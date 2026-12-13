@@ -71,6 +71,7 @@ import { MutationReceipts } from './mutation-receipts';
 		this._boundQueries = new WeakMap();
 		this._boundDelivered = new WeakMap();
 		this._mutationReceipts = new MutationReceipts();
+		this._delivering = false;
 
 		this._queueQueryRefresh = createBatcher(() => { if (!self._destroyed) self._refreshAll(null, true); });
 		this.refreshMapper();
@@ -195,6 +196,19 @@ import { MutationReceipts } from './mutation-receipts';
 		}
 	};
 
+	// The store applies writes one after another, so the events of one block arrive in separate tasks.
+	// The first event takes the chain as it stands; when it settles, one refresh covers every write queued
+	// up to then. A later write starts the next one, so a steady stream cannot starve the views.
+	_component.prototype._deliverWrites = function () {
+		if (this._delivering) return;
+		this._delivering = true;
+		const self = this;
+		Promise.resolve(this.findChildren().store?.settled).then(() => {
+			self._delivering = false;
+			if (!self._destroyed) self._refreshAll(null, false);
+		});
+	};
+
 	_component.prototype._serveElement = function (el, kind, reqQuery, syncMeta) {
 		const c = this.findChildren(), store = c.store;
 		if (reqQuery) this._boundQueries.set(el, reqQuery);
@@ -278,10 +292,11 @@ import { MutationReceipts } from './mutation-receipts';
 		addEventListener(document, 'ln-stat:request-count', e => serve(e, 'stat', 'data-ln-stat'));
 
 		const refresh = e => { self._mutationReceipts.resolve(e.detail); self._refreshAll(null, false); };
+		const written = e => { self._mutationReceipts.resolve(e.detail); self._deliverWrites(); };
 		addEventListener(self.dom, 'ln-data-store:ready', refresh);
-		addEventListener(self.dom, 'ln-data-store:created', refresh);
-		addEventListener(self.dom, 'ln-data-store:updated', refresh);
-		addEventListener(self.dom, 'ln-data-store:deleted', refresh);
+		addEventListener(self.dom, 'ln-data-store:created', written);
+		addEventListener(self.dom, 'ln-data-store:updated', written);
+		addEventListener(self.dom, 'ln-data-store:deleted', written);
 		addEventListener(self.dom, 'ln-data-store:mutation-error', e => self._mutationReceipts.reject(e.detail));
 		addEventListener(self.dom, 'ln-data-store:synced', e => { if (e.detail?.changed) self._refreshAll(e.detail.meta, false); });
 

@@ -225,18 +225,20 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		.then(store => store ? _idbRequest(store.getAll()) : [])
 		.then(records => getCryptoKey() ? Promise.all(records.map(r => _decryptRecord(r))) : records);
 
+	// Keys are typed: 7 and '7' are different records. Returns the key of the other type, if any.
+	const _otherKey = id => {
+		if (typeof id === 'string' && id.trim() !== '' && !isNaN(Number(id))) return Number(id);
+		if (typeof id === 'number') return String(id);
+		return undefined;
+	};
+
 	const _getRecord = (storeName, id) => _tx(storeName, 'readonly')
 		.then(store => {
 			if (!store) return null;
 			return _idbRequest(store.get(id)).then(res => {
 				if (res !== undefined) return res;
-				if (typeof id === 'string' && id.trim() !== '' && !isNaN(Number(id))) {
-					return _idbRequest(store.get(Number(id)));
-				}
-				if (typeof id === 'number') {
-					return _idbRequest(store.get(String(id)));
-				}
-				return null;
+				const other = _otherKey(id);
+				return other === undefined ? null : _idbRequest(store.get(other));
 			});
 		})
 		.then(record => record ? _decryptRecord(record) : null);
@@ -330,6 +332,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		const requestId = detail && detail.requestId;
 		self._mutationChain = self._mutationChain
 			.then(() => self.ready)
+			.then(() => self._population)
 			.then(() => {
 				if (self.initializationError) throw self.initializationError;
 				return operation();
@@ -446,6 +449,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 	function _initStore(self) {
 		const seedRecords = _readSeedRecords(self);
 		self._seedRecords = seedRecords;
+		self._population = Promise.resolve();
 
 		if (seedRecords) {
 			self.lastSyncedAt = Math.floor(Date.now() / 1000);
@@ -459,18 +463,10 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 				dispatch(self.dom, 'ln-data-store:initialized', { store: self._name, hasCache: true, lastSyncedAt: self.lastSyncedAt, count: self.totalCount, source: 'seed' });
 			}, 0);
 
-			// Persist seed asynchronously to IndexedDB in background without blocking immediate queries
-			_openDatabase().then(db => {
-				if (!db) return;
-				return _clearStore(self._name)
-					.then(() => _putBulk(self._name, seedRecords))
-					.then(() => _setMeta(self._name, {
-						schema_version: SCHEMA_VERSION,
-						last_synced_at: self.lastSyncedAt,
-						has_cache: true,
-						record_count: self.totalCount
-					}));
-			}).catch(() => {});
+			// Reads and the first paint use the seed at once; writes wait for it to be stored.
+			self._population = _populateSeed(self, seedRecords);
+			// Handled here; writes see the rejection by awaiting _population.
+			self._population.catch(() => {});
 
 			return Promise.resolve({ ok: true, source: 'seed' });
 		}
@@ -479,7 +475,6 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 			if (!db) throw new Error('IndexedDB is unavailable');
 			return _getMeta(self._name);
 		}).then(meta => {
-			if (seedRecords) return;
 			self.initializationError = null;
 			if (meta && meta.schema_version === SCHEMA_VERSION) {
 				self.lastSyncedAt = meta.last_synced_at || null;
@@ -508,17 +503,6 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 				dispatch(self.dom, 'ln-data-store:initialized', { store: self._name, hasCache: false, lastSyncedAt: null, count: 0 });
 			}
 		}).catch(error => {
-			if (seedRecords) {
-				self.lastSyncedAt = Math.floor(Date.now() / 1000);
-				self.totalCount = seedRecords.length;
-				self.hasCache = true;
-				self.isLoaded = true;
-				self.canServe = true;
-				self.isInitialized = true;
-				dispatch(self.dom, 'ln-data-store:ready', { store: self._name, count: self.totalCount, source: 'seed' });
-				dispatch(self.dom, 'ln-data-store:initialized', { store: self._name, hasCache: true, lastSyncedAt: self.lastSyncedAt, count: self.totalCount, source: 'seed' });
-				return { ok: true, source: 'seed' };
-			}
 			self.isInitialized = true;
 			self.isLoaded = false;
 			self.canServe = false;
@@ -528,6 +512,22 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 			dispatch(self.dom, 'ln-data-store:initialization-error', { store: self._name, error });
 			return { ok: false, error };
 		});
+	}
+
+	// Replaces the stored records with the seed. Rejects when IndexedDB cannot take it:
+	// the seed then keeps answering reads and writes are refused.
+	function _populateSeed(self, records) {
+		return _openDatabase().then(db => {
+			if (!db) throw new Error('IndexedDB is unavailable');
+			return _clearStore(self._name)
+				.then(() => _putBulk(self._name, records))
+				.then(() => _setMeta(self._name, {
+					schema_version: SCHEMA_VERSION,
+					last_synced_at: self.lastSyncedAt,
+					has_cache: true,
+					record_count: self.totalCount
+				}));
+		}).then(() => { self._seedRecords = null; });
 	}
 
 	function _triggerRemoteSync(self) {
@@ -611,18 +611,26 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		return queryRecords(records, options, self._searchFields, _collator);
 	}
 
+	// The seed answers reads until it is stored; then IndexedDB does. One source keeps the four reads in agreement.
+	const _readAll = self => self._seedRecords ? Promise.resolve(self._seedRecords) : _getAllRecords(self._name);
+
+	const _readOne = (self, id) => {
+		if (!self._seedRecords) return _getRecord(self._name, id);
+		const other = _otherKey(id);
+		const found = self._seedRecords.find(r => r.id === id)
+			|| (other === undefined ? null : self._seedRecords.find(r => r.id === other));
+		return Promise.resolve(found || null);
+	};
+
+	// Drops the seed for good: nothing may be answered from it, or written under it.
+	function _dropSeed(self) {
+		self._seedRecords = null;
+		self._population = Promise.resolve();
+	}
+
 	_component.prototype.getAll = function (options = {}) {
 		const self = this;
-		if (self._seedRecords) {
-			const r = _queryLocal(self, self._seedRecords, options);
-			return Promise.resolve({
-				data: _decorate(self, r.records),
-				total: r.total,
-				filtered: r.filtered
-			});
-		}
-
-		return _getAllRecords(self._name).then(records => {
+		return _readAll(self).then(records => {
 			const r = _queryLocal(self, records, options);
 			return {
 				data: _decorate(self, r.records),
@@ -633,26 +641,30 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 	};
 
 	_component.prototype.getById = function (id) {
-		return _getRecord(this._name, id).then(record => record ? _decorate(this, [record])[0] : null);
+		return _readOne(this, id).then(record => record ? _decorate(this, [record])[0] : null);
 	};
 
 	_component.prototype.count = function (filters) {
-		if (this._seedRecords) {
-			const hasFilters = filters && Object.keys(filters).length > 0;
-			return Promise.resolve(hasFilters ? filterRecords(this._seedRecords, filters).length : this._seedRecords.length);
-		}
 		const hasFilters = filters && Object.keys(filters).length > 0;
-		if (!hasFilters) return _countRecords(this._name);
-		return _getAllRecords(this._name).then(records => filterRecords(records, filters).length);
+		if (!hasFilters && !this._seedRecords) return _countRecords(this._name);
+		return _readAll(this).then(records => filterRecords(records, filters).length);
 	};
 
 	_component.prototype.aggregate = function (field, fn) {
-		return _getAllRecords(this._name).then(records => _aggregate(records, field, fn));
+		return _readAll(this).then(records => _aggregate(records, field, fn));
 	};
 
 	_component.prototype.setPresenters = function (presenters) {
 		this.presenters = presenters;
 	};
+
+	// Resolves when every write queued so far has been answered (created/updated/deleted or
+	// mutation-error). Never rejects. Read it again for writes queued later.
+	Object.defineProperty(_component.prototype, 'settled', {
+		get: function () {
+			return this._mutationChain;
+		}
+	});
 
 	// ─── Public Remote Response Synchronization Methods ────
 
@@ -660,7 +672,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		meta = meta || {};
 		const self = this;
 
-		let chain = _getDb().then(db => {
+		let chain = self._population.then(() => _getDb()).then(db => {
 			if (!db) throw new Error('IndexedDB unavailable');
 		});
 		if (upsertedRecords.length > 0) chain = chain.then(() => _putBulk(self._name, upsertedRecords));
@@ -711,7 +723,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		meta = meta || {};
 		const self = this;
 
-		let chain = Promise.resolve();
+		let chain = self._population.catch(() => {});
 		if (upsertedRecords.length > 0) {
 			chain = chain.then(() => _putBulk(self._name, upsertedRecords));
 		}
@@ -738,12 +750,14 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 
 	_component.prototype.fullReload = function () {
 		const self = this;
-		return _clearStore(self._name).then(() => _setMeta(self._name, {
+		// A discard: waits for a pending seed so it cannot land after the clear, whether or not it succeeded.
+		return self._population.catch(() => {}).then(() => _clearStore(self._name)).then(() => _setMeta(self._name, {
 			schema_version: SCHEMA_VERSION,
 			last_synced_at: null,
 			has_cache: false,
 			record_count: 0
 		})).then(() => {
+			_dropSeed(self);
 			self.isLoaded = false;
 			self.hasCache = false;
 			self.lastSyncedAt = null;
@@ -768,7 +782,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 	// ─── clearAll (global) ─────────────────────────────────
 
 	function _clearAll() {
-		return _getDb().then(db => {
+		return Promise.all(Object.values(_stores).map(inst => inst._population.catch(() => {}))).then(() => _getDb()).then(db => {
 			if (!db) return;
 			const storeNames = Array.from(db.objectStoreNames);
 			return new Promise((resolve, reject) => {
@@ -779,6 +793,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 			});
 		}).then(() => {
 			Object.values(_stores).forEach(inst => {
+				_dropSeed(inst);
 				inst.isLoaded = false;
 				inst.canServe = false;
 				inst.isInitialized = false;

@@ -579,6 +579,13 @@ nested fillables MUST guard `if (e.target !== self) return;` — otherwise a
 bubbled `ln-fill` from a descendant fillable double-triggers it. This is why
 `ln-form` has the guard when `[data-ln-fillable]` lives inside `<form data-ln-form>`.
 
+#### Field ownership
+
+`fill(el, record)` in the `ln-fill` handler writes only the bindings that belong to `el`: those below it up to the next `[data-ln-fillable]`.
+A nested fillable is filled by its own `ln-fill`, and a `null` record clears only the owned `[data-ln-field]` elements. Other components between the
+fillable and the field do not matter. A row rendered by `renderList` belongs to its list, so a `fill()` on an ancestor leaves it alone.
+How `null`, `undefined` and `''` are written: `components/ln-core/README.md` (`fill`).
+
 #### Declarative trigger layer (`ln-fill` module)
 
 The `ln-fill` module (`components/ln-fill/`) adds a document-level click listener. On

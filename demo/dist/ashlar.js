@@ -1,4 +1,4 @@
-function me() {
+function ee() {
   if (typeof window > "u") return !1;
   if (window.lnDebug === !0 || window.lnCore && window.lnCore._debugSink) return !0;
   if (typeof document < "u") {
@@ -8,7 +8,7 @@ function me() {
   }
   return !1;
 }
-function Ke(t) {
+function Ve(t) {
   if (typeof window > "u") return !1;
   if (window.lnDebug === !0) return !0;
   if (window.lnCore && window.lnCore._debugIsContained)
@@ -24,49 +24,49 @@ if (typeof window < "u" && (window.lnCore = window.lnCore || {}, !window.lnCore.
   const t = console.warn;
   console.warn = function(...e) {
     if (typeof e[0] == "string" && (e[0].startsWith("[ln-") || e[0].startsWith("[lnCore"))) {
-      let u = null;
+      let l = null;
       for (let p = 1; p < e.length; p++)
         if (e[p] && e[p].nodeType === 1) {
-          u = e[p];
+          l = e[p];
           break;
         }
-      if (!Ke(u))
+      if (!Ve(l))
         return;
     }
     t.apply(console, e);
   };
 }
-function ji(t, e) {
+function Zi(t, e) {
   window.lnCore = window.lnCore || {}, window.lnCore._debugSink = t, window.lnCore._debugIsContained = e || null;
 }
-function Wi(t) {
+function tr(t) {
   window.lnCore = window.lnCore || {}, window.lnCore._persistSink = t;
 }
-function x(t, e, i) {
-  const u = i || {};
-  window.lnCore._debugSink && window.lnCore._debugSink("event", e, t, u), t.dispatchEvent(new CustomEvent(e, {
+function x(t, e, n) {
+  const l = n || {};
+  window.lnCore._debugSink && window.lnCore._debugSink("event", e, t, l), t.dispatchEvent(new CustomEvent(e, {
     bubbles: !0,
-    detail: u
+    detail: l
   }));
 }
-function U(t, e, i) {
-  const u = i || {};
-  window.lnCore._debugSink && window.lnCore._debugSink("event", e, t, u);
+function z(t, e, n) {
+  const l = n || {};
+  window.lnCore._debugSink && window.lnCore._debugSink("event", e, t, l);
   const p = new CustomEvent(e, {
     bubbles: !0,
     cancelable: !0,
-    detail: u
+    detail: l
   });
   return t.dispatchEvent(p), p;
 }
-function Mn(t, e, i) {
+function Un(t, e, n) {
   t._applyFilterAndSort(), t._vStart = -1, t._vEnd = -1, t._render(), t._updateFooter();
-  const u = {
+  const l = {
     sort: t.currentSort,
     filters: t.currentFilters,
     search: t.currentSearch
   };
-  u[i] = t.name, x(t.dom, e, u);
+  l[n] = t.name, x(t.dom, e, l);
 }
 function gt(t, e) {
   if (!document.body) {
@@ -77,119 +77,119 @@ function gt(t, e) {
   }
   t();
 }
-function $t(t) {
+function Gt(t) {
   return !!(t.offsetWidth || t.offsetHeight || t.getClientRects().length);
 }
 function xt(t) {
   return !!(!t || t.ctrlKey || t.metaKey || t.shiftKey || t.altKey || typeof t.button == "number" && t.button !== 0);
 }
-function Vi(t) {
+function er(t) {
   if (!t) return !1;
   if (typeof t.closest == "function")
     return !!t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
   const e = String(t.tagName || "").toLowerCase();
   return e === "input" || e === "textarea" || e === "select" || !!t.isContentEditable;
 }
-function je(t) {
+function $e(t) {
   return !!(!t || t.disabled || typeof t.getAttribute == "function" && t.getAttribute("aria-disabled") === "true" || typeof t.closest == "function" && t.closest("[inert]"));
 }
-function $i(t, e) {
-  return !t || !document.contains(t) || je(t) || e && typeof t[e] != "function" ? !1 : $t(t);
+function nr(t, e) {
+  return !t || !document.contains(t) || $e(t) || e && typeof t[e] != "function" ? !1 : Gt(t);
 }
-function Fn(t, e) {
+function zn(t, e) {
   if (t.ctrlKey || t.metaKey || t.shiftKey || t.altKey || t.button !== 0 || !e) return !1;
-  const i = e.getAttribute("href");
-  return !(!i || e.getAttribute("target") === "_blank" || e.hasAttribute("download") || i.startsWith("mailto:") || i.startsWith("tel:") || i === "#" || i.startsWith("#") || e.hostname && e.hostname !== window.location.hostname);
+  const n = e.getAttribute("href");
+  return !(!n || e.getAttribute("target") === "_blank" || e.hasAttribute("download") || n.startsWith("mailto:") || n.startsWith("tel:") || n === "#" || n.startsWith("#") || e.hostname && e.hostname !== window.location.hostname);
 }
 function yt(t) {
   return t.hasAttribute("value") ? t.getAttribute("value") : t.hasAttribute("data-ln-value") ? t.getAttribute("data-ln-value") : t.tagName === "TIME" && t.hasAttribute("datetime") ? t.getAttribute("datetime") : t.textContent.trim();
 }
-function Pn(t) {
+function Kn(t) {
   const e = t.querySelector('input[name="_method"]');
   return ((e && e.value !== "" ? e.value : t.method) || "").toUpperCase();
 }
-function We(t, e) {
-  const i = !!(e && e.typed), u = e && e.exclude, p = {}, f = t.elements, s = {};
-  if (i)
-    for (let l = 0; l < f.length; l++) {
-      const a = f[l];
-      a.name && a.type === "checkbox" && !a.disabled && (s[a.name] = (s[a.name] || 0) + 1);
+function Ge(t, e) {
+  const n = !!(e && e.typed), l = e && e.exclude, p = {}, f = t.elements, a = {};
+  if (n)
+    for (let c = 0; c < f.length; c++) {
+      const s = f[c];
+      s.name && s.type === "checkbox" && !s.disabled && (a[s.name] = (a[s.name] || 0) + 1);
     }
-  for (let l = 0; l < f.length; l++) {
-    const a = f[l];
-    if (!(!a.name || a.disabled || a.type === "file" || a.type === "submit" || a.type === "button") && !(u && a.matches && a.matches(u)))
-      if (a.type === "checkbox")
-        i && s[a.name] === 1 ? p[a.name] = a.checked : (p[a.name] || (p[a.name] = []), a.checked && p[a.name].push(a.value));
-      else if (a.type === "radio")
-        a.checked && (p[a.name] = a.value);
-      else if (a.type === "select-multiple") {
-        p[a.name] = [];
-        for (let o = 0; o < a.options.length; o++)
-          a.options[o].selected && p[a.name].push(a.options[o].value);
-      } else if (i && a.type === "hidden")
-        p[a.name] = a.value;
-      else if (i && (a.type === "number" || a.type === "range")) {
-        const o = Number(a.value);
-        p[a.name] = a.value === "" || isNaN(o) ? null : o;
+  for (let c = 0; c < f.length; c++) {
+    const s = f[c];
+    if (!(!s.name || s.disabled || s.type === "file" || s.type === "submit" || s.type === "button") && !(l && s.matches && s.matches(l)))
+      if (s.type === "checkbox")
+        n && a[s.name] === 1 ? p[s.name] = s.checked : (p[s.name] || (p[s.name] = []), s.checked && p[s.name].push(s.value));
+      else if (s.type === "radio")
+        s.checked && (p[s.name] = s.value);
+      else if (s.type === "select-multiple") {
+        p[s.name] = [];
+        for (let o = 0; o < s.options.length; o++)
+          s.options[o].selected && p[s.name].push(s.options[o].value);
+      } else if (n && s.type === "hidden")
+        p[s.name] = s.value;
+      else if (n && (s.type === "number" || s.type === "range")) {
+        const o = Number(s.value);
+        p[s.name] = s.value === "" || isNaN(o) ? null : o;
       } else
-        p[a.name] = a.value;
+        p[s.name] = s.value;
   }
   return p;
 }
-function de(t) {
+function fe(t) {
   if (typeof t != "string") return !!t;
   const e = t.trim().toLowerCase();
   return e !== "false" && e !== "0" && e !== "" && e !== "off" && e !== "no";
 }
-function Ve(t, e) {
-  const i = t.elements, u = [], p = {};
-  for (let f = 0; f < i.length; f++) {
-    const s = i[f];
-    s.name && s.type === "checkbox" && (p[s.name] = (p[s.name] || 0) + 1);
+function Qe(t, e) {
+  const n = t.elements, l = [], p = {};
+  for (let f = 0; f < n.length; f++) {
+    const a = n[f];
+    a.name && a.type === "checkbox" && (p[a.name] = (p[a.name] || 0) + 1);
   }
-  for (let f = 0; f < i.length; f++) {
-    const s = i[f];
-    if (s.type === "file" || s.type === "submit" || s.type === "button") continue;
-    const l = s.getAttribute("data-ln-fill-as") || s.name;
-    if (!l || !(l in e)) continue;
-    const a = e[l];
-    if (s.type === "checkbox") {
-      if (Array.isArray(a))
-        s.checked = a.indexOf(s.value) !== -1;
-      else if (p[s.name] > 1) {
-        const o = String(a).split(",").map(function(m) {
+  for (let f = 0; f < n.length; f++) {
+    const a = n[f];
+    if (a.type === "file" || a.type === "submit" || a.type === "button") continue;
+    const c = a.getAttribute("data-ln-fill-as") || a.name;
+    if (!c || !(c in e)) continue;
+    const s = e[c];
+    if (a.type === "checkbox") {
+      if (Array.isArray(s))
+        a.checked = s.indexOf(a.value) !== -1;
+      else if (p[a.name] > 1) {
+        const o = String(s).split(",").map(function(m) {
           return m.trim();
         });
-        s.checked = o.indexOf(s.value) !== -1;
+        a.checked = o.indexOf(a.value) !== -1;
       } else
-        s.checked = de(a);
-      u.push(s);
-    } else if (s.type === "radio")
-      s.checked = s.value === String(a), u.push(s);
-    else if (s.type === "select-multiple") {
-      if (Array.isArray(a))
-        for (let o = 0; o < s.options.length; o++)
-          s.options[o].selected = a.indexOf(s.options[o].value) !== -1;
-      u.push(s);
+        a.checked = fe(s);
+      l.push(a);
+    } else if (a.type === "radio")
+      a.checked = a.value === String(s), l.push(a);
+    else if (a.type === "select-multiple") {
+      if (Array.isArray(s))
+        for (let o = 0; o < a.options.length; o++)
+          a.options[o].selected = s.indexOf(a.options[o].value) !== -1;
+      l.push(a);
     } else
-      s.value = a, s.tagName === "SELECT" && a != null && s.setAttribute("data-ln-value", a), u.push(s);
+      a.value = s, a.tagName === "SELECT" && s != null && a.setAttribute("data-ln-value", s), l.push(a);
   }
-  return u;
+  return l;
 }
-function $e(t, e, { get: i, set: u }) {
+function Xe(t, e, { get: n, set: l }) {
   Object.defineProperty(t, "value", {
     get: function() {
-      return i ? i.call(this) : e.get.call(this);
+      return n ? n.call(this) : e.get.call(this);
     },
     set: function(p) {
-      u ? u.call(this, p, (f) => e.set.call(this, f)) : e.set.call(this, p);
+      l ? l.call(this, p, (f) => e.set.call(this, f)) : e.set.call(this, p);
     },
     configurable: !0
   });
 }
-typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.coerceBool = de, window.lnCore.populateForm = Ve, window.lnCore.serializeForm = We, window.lnCore.resolveFormMethod = Pn);
+typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.coerceBool = fe, window.lnCore.populateForm = Qe, window.lnCore.serializeForm = Ge, window.lnCore.resolveFormMethod = Kn);
 function wt(...t) {
-  return t.filter((e) => e != null && e !== "").map((e, i) => i === 0 ? e.replace(/\/+$/, "") : e.replace(/^\/+/, "").replace(/\/+$/, "")).filter(Boolean).join("/");
+  return t.filter((e) => e != null && e !== "").map((e, n) => n === 0 ? e.replace(/\/+$/, "") : e.replace(/^\/+/, "").replace(/\/+$/, "")).filter(Boolean).join("/");
 }
 function Kt(t, e) {
   return Object.assign({
@@ -197,24 +197,24 @@ function Kt(t, e) {
     Accept: "application/json"
   }, t, e ? { Authorization: e } : null);
 }
-function Bn(t, e = "ln-core") {
+function jn(t, e = "ln-core") {
   try {
     return t ? JSON.parse(t) : {};
-  } catch (i) {
-    return console.error(`[${e}] Invalid headers JSON:`, i), {};
+  } catch (n) {
+    return console.error(`[${e}] Invalid headers JSON:`, n), {};
   }
 }
-const Hn = {};
-function Gi(t, e) {
-  Hn[t] = e;
+const Wn = {};
+function ir(t, e) {
+  Wn[t] = e;
 }
-function Qi(t) {
-  return Hn[t] || { ingress: (e) => e, egress: (e) => e };
+function rr(t) {
+  return Wn[t] || { ingress: (e) => e, egress: (e) => e };
 }
-typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.registerDataMapper = Gi, window.lnCore.getDataMapper = Qi);
+typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.registerDataMapper = ir, window.lnCore.getDataMapper = rr);
 function tt(t) {
-  const e = t ? t.closest("[lang]") : null, i = (e ? e.getAttribute("lang") || e.lang : null) || (typeof document < "u" && document.documentElement ? document.documentElement.getAttribute("lang") || document.documentElement.lang : null) || (typeof navigator < "u" ? navigator.language : null);
-  return i ? i.trim() : "en-US";
+  const e = t ? t.closest("[lang]") : null, n = (e ? e.getAttribute("lang") || e.lang : null) || (typeof document < "u" && document.documentElement ? document.documentElement.getAttribute("lang") || document.documentElement.lang : null) || (typeof navigator < "u" ? navigator.language : null);
+  return n ? n.trim() : "en-US";
 }
 function Ut() {
   typeof window > "u" || (window.lnCore = window.lnCore || {}, !window.lnCore._localeObserverBound && (window.lnCore._localeObserverBound = !0, gt(function() {
@@ -227,70 +227,142 @@ function Ut() {
     });
   }, "ln-core")));
 }
-const Un = {};
-function zn(t, e) {
+const Vn = {};
+function $n(t, e) {
   if (!t || typeof e != "object") return;
-  const i = t.toLowerCase().split("-")[0];
-  Un[i] = e;
+  const n = t.toLowerCase().split("-")[0];
+  Vn[n] = e;
 }
 function Tt(t) {
   if (!t) return null;
   const e = t.toLowerCase().split("-")[0];
-  return Un[e] || null;
+  return Vn[e] || null;
 }
-typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.registerLocaleFallback = zn, window.lnCore.getLocaleFallback = Tt, window.lnCore.ensureLocaleObserver = Ut);
-const ye = {};
-function ue(t, e) {
-  ye[t] || (ye[t] = document.querySelector('[data-ln-template="' + t + '"]'));
-  const i = ye[t];
-  return i ? i.content.cloneNode(!0) : (console.warn("[" + (e || "ln-core") + '] Template "' + t + '" not found'), null);
-}
-function it(t, e, i) {
-  if (t) {
-    const u = t.querySelector('[data-ln-template="' + e + '"]');
-    if (u) return u.content.cloneNode(!0);
+typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.registerLocaleFallback = $n, window.lnCore.getLocaleFallback = Tt, window.lnCore.ensureLocaleObserver = Ut);
+function or(t) {
+  const e = t.length, n = new Int32Array(e), l = [];
+  for (let a = 0; a < e; a++) {
+    const c = t[a];
+    let s = 0, o = l.length;
+    for (; s < o; ) {
+      const m = s + o >> 1;
+      t[l[m]] < c ? s = m + 1 : o = m;
+    }
+    n[a] = s > 0 ? l[s - 1] : -1, l[s] = a;
   }
-  return ue(e, i);
+  const p = new Array(l.length);
+  let f = l.length ? l[l.length - 1] : -1;
+  for (let a = l.length - 1; a >= 0; a--)
+    p[a] = t[f], f = n[f];
+  return p;
+}
+function sr(t, e, n) {
+  t.isConnected && typeof t.moveBefore == "function" ? t.moveBefore(e, n) : t.insertBefore(e, n);
+}
+function ar(t, e) {
+  const n = /* @__PURE__ */ new Map();
+  for (let _ = 0; _ < e.length; _++) n.set(e[_], _);
+  const l = [];
+  let p = !0, f = !1;
+  for (let _ = t.firstChild; _; _ = _.nextSibling) {
+    const b = n.get(_);
+    if (b === void 0) {
+      f = !0;
+      continue;
+    }
+    l.length && b < l[l.length - 1] && (p = !1), l.push(b);
+  }
+  if (f)
+    if (!l.length)
+      t.textContent = "";
+    else
+      for (let _ = t.firstChild; _; ) {
+        const b = _.nextSibling;
+        n.has(_) || t.removeChild(_), _ = b;
+      }
+  const a = new Uint8Array(e.length), c = p ? l : or(l);
+  for (let _ = 0; _ < c.length; _++) a[c[_]] = 1;
+  let s = null, o = null, m = null;
+  for (let _ = e.length - 1; _ >= 0; _--) {
+    const b = e[_];
+    if (b.parentNode !== t) {
+      o || (o = document.createDocumentFragment()), o.insertBefore(b, o.firstChild), m = b;
+      continue;
+    }
+    o && (t.insertBefore(o, s), o = null, s = m), !a[_] && b.nextSibling !== s && sr(t, b, s), s = b;
+  }
+  o && t.insertBefore(o, s);
+}
+const se = /* @__PURE__ */ new Map();
+function he(t, e) {
+  let n = se.has(t) ? se.get(t).deref() : void 0;
+  return (!n || !n.isConnected || n.getAttribute("data-ln-template") !== t) && (n = document.querySelector('[data-ln-template="' + t + '"]'), n ? se.set(t, new WeakRef(n)) : se.delete(t)), n ? n.content.cloneNode(!0) : (console.warn("[" + (e || "ln-core") + '] Template "' + t + '" not found'), null);
+}
+function it(t, e, n) {
+  if (t) {
+    const l = t.querySelector('[data-ln-template="' + e + '"]');
+    if (l) return l.content.cloneNode(!0);
+  }
+  return he(e, n);
+}
+const Ye = "[data-ln-fillable], [data-ln-render-key]";
+function Wt(t, e) {
+  const n = e.parentElement, l = n ? n.closest(Ye) : null;
+  return l !== null && l !== t && t.contains(l);
+}
+function Gn(t, e) {
+  const n = e === null ? "" : String(e);
+  t.textContent !== n && (t.textContent = n);
 }
 function dt(t, e) {
   if (!t || !e) return t;
-  const i = t.querySelectorAll("[data-ln-field]");
-  for (let s = 0; s < i.length; s++) {
-    const l = i[s], a = l.getAttribute("data-ln-field");
-    e[a] != null && (l.textContent = e[a]);
+  const n = t.querySelector(Ye) !== null, l = t.querySelectorAll("[data-ln-field]");
+  for (let c = 0; c < l.length; c++) {
+    const s = l[c], o = e[s.getAttribute("data-ln-field")];
+    o === void 0 || n && Wt(t, s) || Gn(s, o);
   }
-  const u = t.querySelectorAll("[data-ln-attr]");
-  for (let s = 0; s < u.length; s++) {
-    const l = u[s], a = l.getAttribute("data-ln-attr").split(",");
-    for (let o = 0; o < a.length; o++) {
-      const m = a[o].trim().split(":");
-      if (m.length !== 2) continue;
-      const b = m[0].trim(), _ = m[1].trim();
-      e[_] != null && l.setAttribute(b, e[_]);
+  const p = t.querySelectorAll("[data-ln-attr]");
+  for (let c = 0; c < p.length; c++) {
+    const s = p[c];
+    if (n && Wt(t, s)) continue;
+    const o = s.getAttribute("data-ln-attr").split(",");
+    for (let m = 0; m < o.length; m++) {
+      const _ = o[m].trim().split(":");
+      if (_.length !== 2) continue;
+      const b = _[0].trim(), g = e[_[1].trim()];
+      if (g !== void 0)
+        if (g === null)
+          s.removeAttribute(b);
+        else {
+          const d = String(g);
+          s.getAttribute(b) !== d && s.setAttribute(b, d);
+        }
     }
   }
-  const p = t.querySelectorAll("[data-ln-show]");
-  for (let s = 0; s < p.length; s++) {
-    const l = p[s], a = l.getAttribute("data-ln-show");
-    a in e && l.classList.toggle("hidden", !e[a]);
+  const f = t.querySelectorAll("[data-ln-show]");
+  for (let c = 0; c < f.length; c++) {
+    const s = f[c], o = s.getAttribute("data-ln-show");
+    o in e && !(n && Wt(t, s)) && s.classList.toggle("hidden", !e[o]);
   }
-  const f = t.querySelectorAll("[data-ln-class]");
-  for (let s = 0; s < f.length; s++) {
-    const l = f[s], a = l.getAttribute("data-ln-class").split(",");
-    for (let o = 0; o < a.length; o++) {
-      const m = a[o].trim().split(":");
-      if (m.length !== 2) continue;
-      const b = m[0].trim(), _ = m[1].trim();
-      _ in e && l.classList.toggle(b, !!e[_]);
+  const a = t.querySelectorAll("[data-ln-class]");
+  for (let c = 0; c < a.length; c++) {
+    const s = a[c];
+    if (n && Wt(t, s)) continue;
+    const o = s.getAttribute("data-ln-class").split(",");
+    for (let m = 0; m < o.length; m++) {
+      const _ = o[m].trim().split(":");
+      if (_.length !== 2) continue;
+      const b = _[0].trim(), g = _[1].trim();
+      g in e && s.classList.toggle(b, !!e[g]);
     }
   }
   return t;
 }
-function Xi(t, e) {
+function lr(t, e) {
   t.matches && t.matches("[data-ln-form], [data-ln-fillable]") && (window.lnCore._debugSink && window.lnCore._debugSink("event", "ln-fill", t, e ?? null), t.dispatchEvent(new CustomEvent("ln-fill", { detail: e ?? null, bubbles: !0 })));
-  const i = t.querySelectorAll("[data-ln-form], [data-ln-fillable]");
-  for (let u = 0; u < i.length; u++)
-    window.lnCore._debugSink && window.lnCore._debugSink("event", "ln-fill", i[u], e ?? null), i[u].dispatchEvent(new CustomEvent("ln-fill", { detail: e ?? null, bubbles: !0 }));
+  const n = t.querySelectorAll("[data-ln-form], [data-ln-fillable]");
+  for (let l = 0; l < n.length; l++)
+    window.lnCore._debugSink && window.lnCore._debugSink("event", "ln-fill", n[l], e ?? null), n[l].dispatchEvent(new CustomEvent("ln-fill", { detail: e ?? null, bubbles: !0 }));
   return t;
 }
 typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore._fillBound || (window.lnCore._fillBound = !0, document.addEventListener("ln-fill", function(t) {
@@ -298,144 +370,166 @@ typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore._fill
     if (t.detail)
       dt(t.target, t.detail);
     else {
-      const e = t.target.querySelectorAll("[data-ln-field]");
-      for (let i = 0; i < e.length; i++)
-        e[i].textContent = "";
+      const e = t.target, n = e.querySelector(Ye) !== null, l = e.querySelectorAll("[data-ln-field]");
+      for (let p = 0; p < l.length; p++)
+        n && Wt(e, l[p]) || Gn(l[p], null);
     }
 })));
-function te(t, e) {
+function ne(t, e) {
   if (!t || !e) return t;
-  const i = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
-  for (; i.nextNode(); ) {
-    const f = i.currentNode;
+  const n = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+  for (; n.nextNode(); ) {
+    const f = n.currentNode;
     f.textContent.indexOf("{{") !== -1 && (f.textContent = f.textContent.replace(
       /\{\{\s*(\w+)\s*\}\}/g,
-      function(s, l) {
-        return e[l] !== void 0 ? e[l] : "";
+      function(a, c) {
+        return e[c] != null ? e[c] : "";
       }
     ));
   }
-  const u = function(f, s) {
-    return e[s] !== void 0 ? e[s] : "";
+  const l = function(f, a) {
+    return e[a] != null ? e[a] : "";
   }, p = Array.from(t.querySelectorAll("*"));
   t.nodeType === 1 && p.push(t);
   for (let f = 0; f < p.length; f++) {
-    const s = p[f], l = s.attributes;
-    for (let a = 0; a < l.length; a++) {
-      const o = l[a];
-      o.value.indexOf("{{") !== -1 && s.setAttribute(o.name, o.value.replace(/\{\{\s*(\w+)\s*\}\}/g, u));
+    const a = p[f], c = a.attributes;
+    for (let s = 0; s < c.length; s++) {
+      const o = c[s];
+      o.value.indexOf("{{") !== -1 && a.setAttribute(o.name, o.value.replace(/\{\{\s*(\w+)\s*\}\}/g, l));
     }
   }
   return t;
 }
-function Yi(t, e, i, u, p, f) {
-  const s = {};
-  for (let a = 0; a < t.children.length; a++) {
-    const o = t.children[a], m = o.getAttribute("data-ln-render-key");
-    m && (s[m] = o);
-  }
-  const l = document.createDocumentFragment();
+const Re = "data-ln-render-key";
+function cr(t, e) {
+  const n = t.get(e);
+  if (n === void 0) return;
+  if (!Array.isArray(n))
+    return t.delete(e), n;
+  const l = n.shift();
+  return n.length || t.delete(e), l;
+}
+function dr(t, e, n, l) {
+  const p = /* @__PURE__ */ new Set(), f = /* @__PURE__ */ new Set();
   for (let a = 0; a < e.length; a++) {
-    const o = e[a], m = String(u(o));
-    let b = s[m];
-    if (b)
-      p(b, o, a);
-    else {
-      const _ = ue(i, f);
-      if (!_ || (te(_, o), b = _.firstElementChild, !b)) continue;
-      b.setAttribute("data-ln-render-key", m), p(b, o, a);
-    }
-    l.appendChild(b);
+    const c = e[a].getAttribute(Re);
+    p.has(c) ? f.add(c) : p.add(c);
   }
-  t.textContent = "", t.appendChild(l);
+  f.size && console.warn(
+    "[" + (l || "ln-core") + '] renderList "' + n + '": duplicate keys ' + Array.from(f).map(function(a) {
+      return JSON.stringify(a);
+    }).join(", "),
+    t
+  );
 }
-function Ge(t, e) {
-  const i = {}, u = t.querySelectorAll("[" + e + "]");
-  for (let p = 0; p < u.length; p++)
-    i[u[p].getAttribute(e)] = u[p].textContent, u[p].remove();
-  return i;
+function ur(t, e, n, l, p, f) {
+  const a = /* @__PURE__ */ new Map();
+  for (let s = t.firstChild; s; s = s.nextSibling) {
+    const o = s.nodeType === 1 ? s.getAttribute(Re) : null;
+    if (o === null) continue;
+    const m = a.get(o);
+    m === void 0 ? a.set(o, s) : Array.isArray(m) ? m.push(s) : a.set(o, [m, s]);
+  }
+  const c = [];
+  for (let s = 0; s < e.length; s++) {
+    const o = e[s], m = String(l(o));
+    let _ = cr(a, m);
+    if (!_) {
+      const b = he(n, f);
+      if (!b || (ne(b, o), _ = b.firstElementChild, !_)) continue;
+      _.setAttribute(Re, m);
+    }
+    p(_, o, s), c.push(_);
+  }
+  ar(t, c), ee() && dr(t, c, n, f);
 }
-typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.fillTemplate = te, window.lnCore.fill = dt, window.lnCore.lnFill = Xi, window.lnCore.renderList = Yi);
-function V(t, e, i) {
-  const u = t.getAttribute(e);
-  return u === null ? i : u;
+function Je(t, e) {
+  const n = {}, l = t.querySelectorAll("[" + e + "]");
+  for (let p = 0; p < l.length; p++)
+    n[l[p].getAttribute(e)] = l[p].textContent, l[p].remove();
+  return n;
 }
-function Bt(t, e, i) {
-  const u = parseInt(t.getAttribute(e), 10);
-  return isNaN(u) ? i : u;
+typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.fillTemplate = ne, window.lnCore.fill = dt, window.lnCore.lnFill = lr, window.lnCore.renderList = ur);
+function V(t, e, n) {
+  const l = t.getAttribute(e);
+  return l === null ? n : l;
 }
-function Et(t, e, i = !1) {
-  const u = t.getAttribute(e);
-  if (u === null) return !!i;
-  const p = u.trim().toLowerCase();
+function Bt(t, e, n) {
+  const l = parseInt(t.getAttribute(e), 10);
+  return isNaN(l) ? n : l;
+}
+function Et(t, e, n = !1) {
+  const l = t.getAttribute(e);
+  if (l === null) return !!n;
+  const p = l.trim().toLowerCase();
   return !(p === "false" || p === "0");
 }
-function Qe(t, e) {
-  return (t.getAttribute(e) || "").split(",").map((i) => i.trim()).filter(Boolean);
+function Ze(t, e) {
+  return (t.getAttribute(e) || "").split(",").map((n) => n.trim()).filter(Boolean);
 }
-const ve = /* @__PURE__ */ new Map();
-function Kn(t, e) {
-  const i = (t ? t.join("|") : "") + "::" + e;
-  if (ve.has(i)) return ve.get(i);
-  const u = new Set(t || []), p = function(f, s) {
-    const l = f.getAttribute(s);
-    return l !== null && u.has(l) ? l : e;
+const Ee = /* @__PURE__ */ new Map();
+function Qn(t, e) {
+  const n = (t ? t.join("|") : "") + "::" + e;
+  if (Ee.has(n)) return Ee.get(n);
+  const l = new Set(t || []), p = function(f, a) {
+    const c = f.getAttribute(a);
+    return c !== null && l.has(c) ? c : e;
   };
-  return ve.set(i, p), p;
+  return Ee.set(n, p), p;
 }
-function jn(t, e, i) {
-  const u = parseFloat(t.getAttribute(e));
-  return isNaN(u) ? i : u;
+function Xn(t, e, n) {
+  const l = parseFloat(t.getAttribute(e));
+  return isNaN(l) ? n : l;
 }
-function Xe(t, e, i) {
-  const u = t.getAttribute(e);
-  if (!u) return i;
+function tn(t, e, n) {
+  const l = t.getAttribute(e);
+  if (!l) return n;
   try {
-    return JSON.parse(u);
+    return JSON.parse(l);
   } catch {
-    return i;
+    return n;
   }
 }
-function Wn(t, e, i, u, p) {
+function Yn(t, e, n, l, p) {
   if (!t || e === null) return !0;
-  const f = u || "ln-component", s = t.type;
-  if (s === "trigger" || s === "marker" || s === "string" || s === "list" || !s || e === "" && t.fallback !== void 0)
+  const f = l || "ln-component", a = t.type;
+  if (a === "trigger" || a === "marker" || a === "string" || a === "list" || !a || e === "" && t.fallback !== void 0)
     return !0;
-  const l = (a) => {
-    p ? console.warn(a, p) : console.warn(a);
+  const c = (s) => {
+    p ? console.warn(s, p) : console.warn(s);
   };
-  if (s === "boolean") {
-    const a = e.trim().toLowerCase();
-    return a !== "" && a !== "true" && a !== "false" && a !== "1" && a !== "0" ? (l(`[${f}] Invalid value "${e}" for boolean attribute "${i}". Allowed: "true", "false", or presence-only.`), !1) : !0;
+  if (a === "boolean") {
+    const s = e.trim().toLowerCase();
+    return s !== "" && s !== "true" && s !== "false" && s !== "1" && s !== "0" ? (c(`[${f}] Invalid value "${e}" for boolean attribute "${n}". Allowed: "true", "false", or presence-only.`), !1) : !0;
   }
-  if (s === "enum") {
-    const a = t.values || [];
-    return a.includes(e) ? !0 : (l(`[${f}] Invalid value "${e}" for attribute "${i}". Allowed: ${a.join(", ")}. Fallback: "${t.fallback}".`), !1);
+  if (a === "enum") {
+    const s = t.values || [];
+    return s.includes(e) ? !0 : (c(`[${f}] Invalid value "${e}" for attribute "${n}". Allowed: ${s.join(", ")}. Fallback: "${t.fallback}".`), !1);
   }
-  if (s === "integer") {
+  if (a === "integer") {
     if (!/^-?\d+$/.test(e))
-      return l(`[${f}] Invalid integer "${e}" for attribute "${i}". Fallback: ${t.fallback}.`), !1;
-    const a = parseInt(e, 10);
-    return t.min !== void 0 && a < t.min ? (l(`[${f}] Value ${a} for attribute "${i}" is less than min (${t.min}).`), !1) : t.max !== void 0 && a > t.max ? (l(`[${f}] Value ${a} for attribute "${i}" is greater than max (${t.max}).`), !1) : !0;
+      return c(`[${f}] Invalid integer "${e}" for attribute "${n}". Fallback: ${t.fallback}.`), !1;
+    const s = parseInt(e, 10);
+    return t.min !== void 0 && s < t.min ? (c(`[${f}] Value ${s} for attribute "${n}" is less than min (${t.min}).`), !1) : t.max !== void 0 && s > t.max ? (c(`[${f}] Value ${s} for attribute "${n}" is greater than max (${t.max}).`), !1) : !0;
   }
-  if (s === "float")
-    return isNaN(Number(e)) ? (l(`[${f}] Invalid float "${e}" for attribute "${i}". Fallback: ${t.fallback}.`), !1) : !0;
-  if (s === "json")
+  if (a === "float")
+    return isNaN(Number(e)) ? (c(`[${f}] Invalid float "${e}" for attribute "${n}". Fallback: ${t.fallback}.`), !1) : !0;
+  if (a === "json")
     try {
       return JSON.parse(e), !0;
-    } catch (a) {
-      return l(`[${f}] Invalid JSON for attribute "${i}": ${a.message}. Fallback: ${t.fallback}.`), !1;
+    } catch (s) {
+      return c(`[${f}] Invalid JSON for attribute "${n}": ${s.message}. Fallback: ${t.fallback}.`), !1;
     }
   return !0;
 }
-function X(t, e, i) {
-  for (const u in i) {
-    const [p, f, s] = i[u];
-    Object.defineProperty(t, u, {
+function X(t, e, n) {
+  for (const l in n) {
+    const [p, f, a] = n[l];
+    Object.defineProperty(t, l, {
       // Getter only, no setter — assignment throws in strict mode (ES
       // modules are strict). Deliberate: it forbids a drifting copy.
       get: function() {
-        return p(e, f, s);
+        return p(e, f, a);
       },
       enumerable: !0,
       configurable: !0
@@ -445,79 +539,79 @@ function X(t, e, i) {
 }
 function Y(t) {
   const e = {};
-  for (const i in t) {
-    const u = t[i];
-    if (!u || !u.prop) continue;
-    let p = u.read;
-    if (!p && u.type)
-      switch (u.type) {
+  for (const n in t) {
+    const l = t[n];
+    if (!l || !l.prop) continue;
+    let p = l.read;
+    if (!p && l.type)
+      switch (l.type) {
         case "enum":
-          p = Kn(u.values, u.fallback);
+          p = Qn(l.values, l.fallback);
           break;
         case "integer":
           p = Bt;
           break;
         case "float":
-          p = jn;
+          p = Xn;
           break;
         case "boolean":
           p = Et;
           break;
         case "list":
-          p = Qe;
+          p = Ze;
           break;
         case "json":
-          p = Xe;
+          p = tn;
           break;
         case "string":
         default:
           p = V;
           break;
       }
-    p || (p = V), e[u.prop] = [p, i, u.fallback];
+    p || (p = V), e[l.prop] = [p, n, l.fallback];
   }
   return e;
 }
-function Ji(t) {
+function fr(t) {
   const e = {};
-  for (const i in t) {
-    const u = t[i];
-    u && u.effect && (e[i] = u.effect);
+  for (const n in t) {
+    const l = t[n];
+    l && l.effect && (e[n] = l.effect);
   }
   return Object.keys(e).length ? e : null;
 }
-function Zi(t) {
+function hr(t) {
   if (t.onAttrChange && !t.declared) return null;
   const e = /* @__PURE__ */ new Set();
-  if (t.effects) for (const i in t.effects) e.add(i);
-  if (t.onAttrChange && t.declared) for (const i of t.declared) e.add(i);
+  if (t.effects) for (const n in t.effects) e.add(n);
+  if (t.onAttrChange && t.declared) for (const n of t.declared) e.add(n);
   return e;
 }
-typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.defineAttrs = X, window.lnCore.attrSpec = Y, window.lnCore.attrStr = V, window.lnCore.attrInt = Bt, window.lnCore.attrBool = Et, window.lnCore.attrList = Qe, window.lnCore.attrEnum = Kn, window.lnCore.attrFloat = jn, window.lnCore.attrJson = Xe);
-function he(t, e) {
+typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.defineAttrs = X, window.lnCore.attrSpec = Y, window.lnCore.attrStr = V, window.lnCore.attrInt = Bt, window.lnCore.attrBool = Et, window.lnCore.attrList = Ze, window.lnCore.attrEnum = Qn, window.lnCore.attrFloat = Xn, window.lnCore.attrJson = tn);
+function pe(t, e) {
   if (!t[e.attribute]) {
     window.lnCore._persistSink && t.hasAttribute && t.hasAttribute("data-ln-persist") && window.lnCore._persistSink(t, e.selector);
     try {
       t[e.attribute] = new e.ComponentFn(t);
-    } catch (i) {
-      console.error("[" + e.attribute + "] init failed", t, i);
+    } catch (n) {
+      console.error("[" + e.attribute + "] init failed", t, n);
     }
   }
 }
-function Vn(t, e, i, u) {
+function Jn(t, e, n, l) {
   if (t.nodeType !== 1) return;
-  const f = e.indexOf("[") !== -1 || e.indexOf(".") !== -1 || e.indexOf("#") !== -1 ? e : "[" + e + "]", s = { selector: e, attribute: i, ComponentFn: u };
-  if (t.matches && t.matches(f) && he(t, s), t.querySelectorAll) {
-    const l = t.querySelectorAll(f);
-    for (let a = 0; a < l.length; a++)
-      he(l[a], s);
+  const f = e.indexOf("[") !== -1 || e.indexOf(".") !== -1 || e.indexOf("#") !== -1 ? e : "[" + e + "]", a = { selector: e, attribute: n, ComponentFn: l };
+  if (t.matches && t.matches(f) && pe(t, a), t.querySelectorAll) {
+    const c = t.querySelectorAll(f);
+    for (let s = 0; s < c.length; s++)
+      pe(c[s], a);
   }
 }
 typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore._bootHolds = window.lnCore._bootHolds || 0, window.lnCore._bootQueue = window.lnCore._bootQueue || []);
-function tr() {
+function pr() {
   typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore._bootHolds = (window.lnCore._bootHolds || 0) + 1);
 }
-function we() {
+function Se() {
   if (typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore._bootHolds = Math.max(0, (window.lnCore._bootHolds || 0) - 1), window.lnCore._bootHolds === 0 && window.lnCore._bootQueue)) {
     const t = window.lnCore._bootQueue;
     window.lnCore._bootQueue = [];
@@ -525,85 +619,85 @@ function we() {
       t[e]();
   }
 }
-function $n() {
+function Zn() {
   return typeof window < "u" && window.lnCore && window.lnCore._bootHolds || 0;
 }
 function ut(t) {
   typeof window < "u" ? (window.lnCore = window.lnCore || {}, window.lnCore._bootHolds = window.lnCore._bootHolds || 0, window.lnCore._bootQueue = window.lnCore._bootQueue || [], window.lnCore._bootHolds > 0 ? window.lnCore._bootQueue.push(t) : setTimeout(t, 0)) : t();
 }
-function Gn() {
+function ti() {
   window.lnCore = window.lnCore || {};
   const t = window.lnCore._attrRegistry = window.lnCore._attrRegistry || { byAttr: /* @__PURE__ */ new Map(), reactive: [], persist: [] };
   return t.byReactive = t.byReactive || /* @__PURE__ */ new Map(), t.reactiveWildcard = t.reactiveWildcard || [], t;
 }
-function Qn(t) {
-  const e = Gn(), i = t.observed || [];
-  for (let u = 0; u < i.length; u++) {
-    const p = i[u];
+function ei(t) {
+  const e = ti(), n = t.observed || [];
+  for (let l = 0; l < n.length; l++) {
+    const p = n[l];
     e.byAttr.has(p) || e.byAttr.set(p, []), e.byAttr.get(p).push(t);
   }
   if (e.byDeclaredAttr = e.byDeclaredAttr || /* @__PURE__ */ new Map(), t.attributes)
-    for (const u in t.attributes) {
-      e.byDeclaredAttr.has(u) || e.byDeclaredAttr.set(u, []);
-      const p = e.byDeclaredAttr.get(u);
+    for (const l in t.attributes) {
+      e.byDeclaredAttr.has(l) || e.byDeclaredAttr.set(l, []);
+      const p = e.byDeclaredAttr.get(l);
       p.some((f) => f.componentTag === t.componentTag) || p.push({
-        spec: t.attributes[u],
+        spec: t.attributes[l],
         componentTag: t.componentTag
       });
     }
   if (t.onAttrChange || t.effects) {
     e.reactive.push(t);
-    const u = Zi(t);
-    if (u === null)
+    const l = hr(t);
+    if (l === null)
       e.reactiveWildcard.push(t);
     else
-      for (const p of u)
+      for (const p of l)
         e.byReactive.has(p) || e.byReactive.set(p, []), e.byReactive.get(p).push(t);
   }
   t.persist && e.persist.push(t);
 }
-function cn(t, e, i, u) {
+function pn(t, e, n, l) {
   for (let p = 0; p < t.length; p++) {
     const f = t[p];
     if (!e[f.attribute]) continue;
-    const s = f.effects && f.effects[i];
-    s ? s(e, i, u) : f.onAttrChange && (!f.declared || f.declared.has(i)) && f.onAttrChange(e, i, u);
+    const a = f.effects && f.effects[n];
+    a ? a(e, n, l) : f.onAttrChange && (!f.declared || f.declared.has(n)) && f.onAttrChange(e, n, l);
   }
 }
-function er(t) {
-  const e = t.attributeName, i = e.indexOf("data-ln-") === 0, u = Gn(), p = u.byAttr.get(e), f = me() && u.byDeclaredAttr && u.byDeclaredAttr.has(e);
-  if (!i && !p && !f)
+function mr(t) {
+  const e = t.attributeName, n = e.indexOf("data-ln-") === 0, l = ti(), p = l.byAttr.get(e), f = ee() && l.byDeclaredAttr && l.byDeclaredAttr.has(e);
+  if (!n && !p && !f)
     return;
-  const s = t.target;
-  if (t.oldValue !== s.getAttribute(e)) {
-    if (f && Ke(s)) {
-      const l = u.byDeclaredAttr.get(e), a = s.getAttribute(e);
-      for (let o = 0; o < l.length; o++)
-        Wn(l[o].spec, a, e, l[o].componentTag, s);
+  const a = t.target;
+  if (t.oldValue !== a.getAttribute(e)) {
+    if (f && Ve(a)) {
+      const c = l.byDeclaredAttr.get(e), s = a.getAttribute(e);
+      for (let o = 0; o < c.length; o++)
+        Yn(c[o].spec, s, e, c[o].componentTag, a);
     }
-    if (window.lnCore._debugSink && (i || p) && window.lnCore._debugSink("attr", e, s, { oldValue: t.oldValue, newValue: s.getAttribute(e) }), i) {
-      const l = u.byReactive.get(e);
-      l && cn(l, s, e, t.oldValue), u.reactiveWildcard.length && cn(u.reactiveWildcard, s, e, t.oldValue);
+    if (window.lnCore._debugSink && (n || p) && window.lnCore._debugSink("attr", e, a, { oldValue: t.oldValue, newValue: a.getAttribute(e) }), n) {
+      const c = l.byReactive.get(e);
+      c && pn(c, a, e, t.oldValue), l.reactiveWildcard.length && pn(l.reactiveWildcard, a, e, t.oldValue);
     }
     if (p)
-      for (let l = 0; l < p.length; l++) {
-        const a = p[l];
-        if (a.handler) {
-          a.handler(s, e, t.oldValue);
+      for (let c = 0; c < p.length; c++) {
+        const s = p[c];
+        if (s.handler) {
+          s.handler(a, e, t.oldValue);
           continue;
         }
-        a.onAttributeChange && s[a.attribute] ? a.onAttributeChange(s, e) : (Vn(s, a.selector, a.attribute, a.ComponentFn), a.onInit && a.onInit(s));
+        s.onAttributeChange && a[s.attribute] ? s.onAttributeChange(a, e) : (Jn(a, s.selector, s.attribute, s.ComponentFn), s.onInit && s.onInit(a));
       }
   }
 }
-function Xn() {
+function ni() {
   window.lnCore = window.lnCore || {}, !window.lnCore._attrObserverBound && (window.lnCore._attrObserverBound = !0, gt(function() {
     new MutationObserver(function(e) {
-      for (let i = 0; i < e.length; i++)
+      for (let n = 0; n < e.length; n++)
         try {
-          er(e[i]);
-        } catch (u) {
-          console.error("[ln-core] mutation handler failed", e[i].target, u);
+          mr(e[n]);
+        } catch (l) {
+          console.error("[ln-core] mutation handler failed", e[n].target, l);
         }
     }).observe(document.body, {
       attributes: !0,
@@ -612,76 +706,76 @@ function Xn() {
     });
   }, "ln-core"));
 }
-function Ye() {
+function en() {
   return window.lnCore = window.lnCore || {}, window.lnCore._lifecycleRegistry = window.lnCore._lifecycleRegistry || [];
 }
-function Je() {
+function nn() {
   return window.lnCore = window.lnCore || {}, window.lnCore._subtreeRegistry = window.lnCore._subtreeRegistry || [];
 }
-function dn(t, e) {
+function mn(t, e) {
   if (!document.contains(t))
     if (e.attribute) {
-      const i = t[e.attribute];
-      if (i && typeof i.destroy == "function")
+      const n = t[e.attribute];
+      if (n && typeof n.destroy == "function")
         try {
-          i.destroy();
-        } catch (u) {
-          console.error("[" + e.attribute + "] destroy failed", t, u);
+          n.destroy();
+        } catch (l) {
+          console.error("[" + e.attribute + "] destroy failed", t, l);
         }
       delete t[e.attribute];
     } else e.onDestroy && e.onDestroy(t);
 }
-function Yn(t) {
-  const e = Ye();
+function ii(t) {
+  const e = en();
   if (!e.length) return;
-  const i = t.target;
-  if (i) {
-    const p = i.nodeType === 1 ? i : i.parentElement;
+  const n = t.target;
+  if (n) {
+    const p = n.nodeType === 1 ? n : n.parentElement;
     if (p && (p.isContentEditable || p.closest && p.closest('[contenteditable]:not([contenteditable="false"])')))
       return;
   }
-  const u = Je();
-  if (t.target && u.length)
-    for (let p = 0; p < u.length; p++) {
-      const f = u[p], s = f.query, l = t.target.nodeType === 1 ? t.target.matches && t.target.matches(s) ? t.target : t.target.closest ? t.target.closest(s) : null : t.target.parentElement && t.target.parentElement.closest ? t.target.parentElement.closest(s) : null;
-      l && f.onSubtreeChange(l, t);
+  const l = nn();
+  if (t.target && l.length)
+    for (let p = 0; p < l.length; p++) {
+      const f = l[p], a = f.query, c = t.target.nodeType === 1 ? t.target.matches && t.target.matches(a) ? t.target : t.target.closest ? t.target.closest(a) : null : t.target.parentElement && t.target.parentElement.closest ? t.target.parentElement.closest(a) : null;
+      c && f.onSubtreeChange(c, t);
     }
   for (let p = 0; p < t.addedNodes.length; p++) {
     const f = t.addedNodes[p];
     if (f.nodeType !== 1) continue;
-    const s = !!(f.firstElementChild || f.children && f.children.length);
-    for (let l = 0; l < e.length; l++) {
-      const a = e[l], o = a.query;
-      if (o && (f.matches && f.matches(o) && (a.ComponentFn && he(f, a), a.onInit && a.onInit(f)), s && f.querySelectorAll)) {
+    const a = !!(f.firstElementChild || f.children && f.children.length);
+    for (let c = 0; c < e.length; c++) {
+      const s = e[c], o = s.query;
+      if (o && (f.matches && f.matches(o) && (s.ComponentFn && pe(f, s), s.onInit && s.onInit(f)), a && f.querySelectorAll)) {
         const m = f.querySelectorAll(o);
-        for (let b = 0; b < m.length; b++)
-          a.ComponentFn && he(m[b], a), a.onInit && a.onInit(m[b]);
+        for (let _ = 0; _ < m.length; _++)
+          s.ComponentFn && pe(m[_], s), s.onInit && s.onInit(m[_]);
       }
     }
   }
   for (let p = 0; p < t.removedNodes.length; p++) {
     const f = t.removedNodes[p];
     if (f.nodeType !== 1 || document.contains(f)) continue;
-    const s = !!(f.firstElementChild || f.children && f.children.length);
-    for (let l = 0; l < e.length; l++) {
-      const a = e[l], o = a.query;
-      if (o && (f.matches && f.matches(o) && dn(f, a), s && f.querySelectorAll)) {
+    const a = !!(f.firstElementChild || f.children && f.children.length);
+    for (let c = 0; c < e.length; c++) {
+      const s = e[c], o = s.query;
+      if (o && (f.matches && f.matches(o) && mn(f, s), a && f.querySelectorAll)) {
         const m = f.querySelectorAll(o);
-        for (let b = 0; b < m.length; b++) dn(m[b], a);
+        for (let _ = 0; _ < m.length; _++) mn(m[_], s);
       }
     }
   }
 }
-function Jn() {
+function ri() {
   window.lnCore = window.lnCore || {}, !window.lnCore._lifecycleObserverBound && (window.lnCore._lifecycleObserverBound = !0, gt(function() {
     const t = new MutationObserver(function(e) {
-      for (let i = 0; i < e.length; i++) {
-        const u = e[i];
-        if (u.type === "childList")
+      for (let n = 0; n < e.length; n++) {
+        const l = e[n];
+        if (l.type === "childList")
           try {
-            Yn(u);
+            ii(l);
           } catch (p) {
-            console.error("[ln-core] lifecycle handler failed", u.target, p);
+            console.error("[ln-core] lifecycle handler failed", l.target, p);
           }
       }
     });
@@ -691,17 +785,17 @@ function Jn() {
     });
   }, "ln-core"));
 }
-function Zn(t) {
+function oi(t) {
   if (typeof window > "u") return t();
   window.lnCore = window.lnCore || {};
   const e = window.lnCore._lifecycleObserver;
   if (!e) return t();
-  const i = e.takeRecords();
-  for (let u = 0; u < i.length; u++) {
-    const p = i[u];
+  const n = e.takeRecords();
+  for (let l = 0; l < n.length; l++) {
+    const p = n[l];
     if (p.type === "childList")
       try {
-        Yn(p);
+        ii(p);
       } catch (f) {
         console.error("[ln-core] lifecycle handler failed", p.target, f);
       }
@@ -716,164 +810,164 @@ function Zn(t) {
     });
   }
 }
-function ee(t, e) {
-  Qn({ observed: t, handler: e }), Xn();
+function ie(t, e) {
+  ei({ observed: t, handler: e }), ni();
 }
-function Ze(t) {
+function rn(t) {
   if (!t || !t.query) throw new Error('[ln-core] observeLifecycle requires a "query" selector');
-  Ye().push(t), t.onSubtreeChange && Je().push(t), Jn();
+  en().push(t), t.onSubtreeChange && nn().push(t), ri();
 }
-function P(t, e, i, u, p = {}) {
-  const f = p.extraAttributes || [], s = p.onAttributeChange || null, l = p.onSubtreeChange || null, a = p.onInit || null, o = p.onAttrChange || null, m = p.effects || null, b = p.attributes || null, _ = b ? Ji(b) : m, g = b ? new Set(Object.keys(b)) : null, c = p.persist || null;
+function B(t, e, n, l, p = {}) {
+  const f = p.extraAttributes || [], a = p.onAttributeChange || null, c = p.onSubtreeChange || null, s = p.onInit || null, o = p.onAttrChange || null, m = p.effects || null, _ = p.attributes || null, b = _ ? fr(_) : m, g = _ ? new Set(Object.keys(_)) : null, d = p.persist || null;
   function r(v) {
     const h = v || document.body;
-    if (Vn(h, t, e, i), b && me())
-      for (const E in b) {
-        const A = b[E], C = Array.from(h.querySelectorAll("[" + E + "]"));
-        h.matches && h.matches("[" + E + "]") && C.push(h);
+    if (Jn(h, t, e, n), _ && ee())
+      for (const A in _) {
+        const S = _[A], C = Array.from(h.querySelectorAll("[" + A + "]"));
+        h.matches && h.matches("[" + A + "]") && C.push(h);
         for (let T = 0; T < C.length; T++) {
           const k = C[T];
-          Ke(k) && Wn(A, k.getAttribute(E), E, u, k);
+          Ve(k) && Yn(S, k.getAttribute(A), A, l, k);
         }
       }
-    a && a(h);
+    s && s(h);
   }
-  const n = [];
+  const i = [];
   if (t.indexOf("[") !== -1) {
     const v = /\[([\w-]+)/g;
     let h;
     for (; (h = v.exec(t)) !== null; )
-      n.push(h[1]);
+      i.push(h[1]);
   } else
-    n.push(t);
-  Qn({
+    i.push(t);
+  ei({
     selector: t,
     attribute: e,
-    componentTag: u,
-    attributes: b,
-    ComponentFn: i,
-    onInit: a,
-    observed: n.concat(f),
-    onAttributeChange: s,
+    componentTag: l,
+    attributes: _,
+    ComponentFn: n,
+    onInit: s,
+    observed: i.concat(f),
+    onAttributeChange: a,
     onAttrChange: o,
-    effects: _,
+    effects: b,
     declared: g,
-    persist: c
-  }), Xn();
-  const y = t.indexOf("[") !== -1 || t.indexOf(".") !== -1 || t.indexOf("#") !== -1, w = p.subtreeQuery || (y ? t : "[" + t + "]"), S = {
+    persist: d
+  }), ni();
+  const y = t.indexOf("[") !== -1 || t.indexOf(".") !== -1 || t.indexOf("#") !== -1, w = p.subtreeQuery || (y ? t : "[" + t + "]"), E = {
     selector: t,
     attribute: e,
-    ComponentFn: i,
-    onInit: a,
-    onSubtreeChange: l,
+    ComponentFn: n,
+    onInit: s,
+    onSubtreeChange: c,
     query: w
   };
-  Ye().push(S), l && w && Je().push(S), Jn(), window[e] = r, typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.registerComponent = P, window.lnCore.observeLifecycle = Ze, window.lnCore.withoutLifecycle = Zn);
-  function d() {
-    $n() > 0 ? ut(function() {
+  en().push(E), c && w && nn().push(E), ri(), window[e] = r, typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.registerComponent = B, window.lnCore.observeLifecycle = rn, window.lnCore.withoutLifecycle = oi);
+  function u() {
+    Zn() > 0 ? ut(function() {
       r(document.body);
     }) : r(document.body);
   }
-  return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", d) : d(), r;
+  return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", u) : u(), r;
 }
-function ge(t) {
+function _e(t) {
   let e = !1;
-  for (let i = 0; i < t.length; i++) {
-    const u = t[i];
-    if (!(u === "" || u == null) && (e = !0, !Number.isFinite(Number(u))))
+  for (let n = 0; n < t.length; n++) {
+    const l = t[n];
+    if (!(l === "" || l == null) && (e = !0, !Number.isFinite(Number(l))))
       return "string";
   }
   return e ? "number" : "string";
 }
-function _e(t, e, i, u) {
-  if (i === "number") {
-    const s = parseFloat(t), l = parseFloat(e);
-    return (isNaN(s) ? 0 : s) - (isNaN(l) ? 0 : l);
+function be(t, e, n, l) {
+  if (n === "number") {
+    const a = parseFloat(t), c = parseFloat(e);
+    return (isNaN(a) ? 0 : a) - (isNaN(c) ? 0 : c);
   }
   const p = t != null ? String(t) : "", f = e != null ? String(e) : "";
-  return u ? u.compare(p, f) : p < f ? -1 : p > f ? 1 : 0;
+  return l ? l.compare(p, f) : p < f ? -1 : p > f ? 1 : 0;
 }
 function Ht(t, e) {
-  let i = !1;
+  let n = !1;
   return function() {
-    i || (i = !0, queueMicrotask(function() {
-      i = !1, t();
+    n || (n = !0, queueMicrotask(function() {
+      n = !1, t();
     }));
   };
 }
-function ti(t) {
+function si(t) {
   t = t || {};
-  let e = t.windowSize > 0 ? t.windowSize : 1e3, i = t.pageSize > 0 ? t.pageSize : 200, u = t.threshold != null ? t.threshold : 25, p = t.fetchDebounce != null ? t.fetchDebounce : 120;
+  let e = t.windowSize > 0 ? t.windowSize : 1e3, n = t.pageSize > 0 ? t.pageSize : 200, l = t.threshold != null ? t.threshold : 25, p = t.fetchDebounce != null ? t.fetchDebounce : 120;
   const f = typeof t.requestPage == "function" ? t.requestPage : function() {
-  }, s = typeof t.onChange == "function" ? t.onChange : function() {
-  }, l = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Set();
-  let m = 0, b = 0, _ = 0, g = { sort: null, filters: {}, search: "" }, c = null, r = 0, n = 0, y = !1;
+  }, a = typeof t.onChange == "function" ? t.onChange : function() {
+  }, c = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Set();
+  let m = 0, _ = 0, b = 0, g = { sort: null, filters: {}, search: "" }, d = null, r = 0, i = 0, y = !1;
   function w(h) {
-    a.set(h, ++r);
+    s.set(h, ++r);
   }
-  function S() {
+  function E() {
     return !!(g && (g.search || g.filters && Object.keys(g.filters).length));
   }
-  function d() {
-    if (l.size <= e) return;
-    const h = Array.from(l.keys()).sort(function(A, C) {
-      return (a.get(A) || 0) - (a.get(C) || 0);
+  function u() {
+    if (c.size <= e) return;
+    const h = Array.from(c.keys()).sort(function(S, C) {
+      return (s.get(S) || 0) - (s.get(C) || 0);
     });
-    let E = 0;
-    for (; l.size > e && E < h.length; )
-      l.delete(h[E]), a.delete(h[E]), E++;
+    let A = 0;
+    for (; c.size > e && A < h.length; )
+      c.delete(h[A]), s.delete(h[A]), A++;
   }
-  function v(h, E) {
-    o.add(h), f(g, h, E);
+  function v(h, A) {
+    o.add(h), f(g, h, A);
   }
   return {
     get: function(h) {
-      return l.get(h);
+      return c.get(h);
     },
     has: function(h) {
-      return l.has(h);
+      return c.has(h);
     },
     peek: function() {
-      return l.size ? l.values().next().value : void 0;
+      return c.size ? c.values().next().value : void 0;
     },
     get logicalTotal() {
       return m;
     },
     get grandTotal() {
-      return b;
-    },
-    get queryGen() {
       return _;
     },
+    get queryGen() {
+      return b;
+    },
     get size() {
-      return l.size;
+      return c.size;
     },
     // Render client hands its visible logical range; stamps in-range resident
     // rows as freshly used, then checks if any page in range (padded by threshold)
     // is missing from cache and needs to be fetched (page-aligned).
-    ensure: function(h, E) {
-      clearTimeout(c), n = h;
-      for (let q = h; q < E; q++)
-        l.has(q) && w(q);
+    ensure: function(h, A) {
+      clearTimeout(d), i = h;
+      for (let q = h; q < A; q++)
+        c.has(q) && w(q);
       if (m <= 0) return;
-      const A = Math.max(0, h - u), C = Math.min(m, E + u), T = Math.floor(A / i), k = Math.floor(Math.max(0, C - 1) / i);
+      const S = Math.max(0, h - l), C = Math.min(m, A + l), T = Math.floor(S / n), k = Math.floor(Math.max(0, C - 1) / n);
       let I = -1;
       for (let q = T; q <= k; q++) {
-        const D = q * i, N = Math.min(i, m - D);
-        let M = !1;
-        const H = Math.max(D, A), j = Math.min(D + N, C);
-        for (let W = H; W < j; W++)
-          if (!l.has(W)) {
-            M = !0;
+        const R = q * n, O = Math.min(n, m - R);
+        let F = !1;
+        const H = Math.max(R, S), U = Math.min(R + O, C);
+        for (let j = H; j < U; j++)
+          if (!c.has(j)) {
+            F = !0;
             break;
           }
-        if (M && !o.has(D)) {
-          I = D;
+        if (F && !o.has(R)) {
+          I = R;
           break;
         }
       }
-      I !== -1 && (c = setTimeout(function() {
-        v(I, i);
+      I !== -1 && (d = setTimeout(function() {
+        v(I, n);
       }, p));
     },
     // Splice a fetched page. Stale (superseded-query) responses are dropped.
@@ -881,35 +975,35 @@ function ti(t) {
     // Returns whether the page counted as an answer — the render client keys
     // its loading affordance off that.
     ingest: function(h) {
-      if (h = h || {}, h.queryGen != null && h.queryGen !== _) return !1;
-      const E = h.offset || 0, A = h.data || [];
+      if (h = h || {}, h.queryGen != null && h.queryGen !== b) return !1;
+      const A = h.offset || 0, S = h.data || [];
       let C = 0;
-      for (let T = 0; T < A.length; T++)
-        A[T] != null && C++;
+      for (let T = 0; T < S.length; T++)
+        S[T] != null && C++;
       if (C === 0 && h.filtered > 0)
-        return o.delete(E), !1;
-      y && (l.clear(), a.clear(), y = !1), b = h.total != null ? h.total : b, m = h.filtered != null ? h.filtered : h.data ? h.data.length : m;
-      for (let T = 0; T < A.length; T++)
-        A[T] != null && (l.set(E + T, A[T]), w(E + T));
-      return o.delete(E), d(), s(), !0;
+        return o.delete(A), !1;
+      y && (c.clear(), s.clear(), y = !1), _ = h.total != null ? h.total : _, m = h.filtered != null ? h.filtered : h.data ? h.data.length : m;
+      for (let T = 0; T < S.length; T++)
+        S[T] != null && (c.set(A + T, S[T]), w(A + T));
+      return o.delete(A), u(), a(), !0;
     },
     // First load: fetch page 0 at the current generation (no bump).
     requestInitial: function(h) {
-      h && (g = h), v(0, i);
+      h && (g = h), v(0, n);
     },
     // Query change: new generation, stale rows stay visible until the first
     // response of the new generation lands in ingest() — no blanking, no
     // placeholder flash (ln-table--loading is the refresh affordance).
     invalidate: function(h) {
-      _++, o.clear(), clearTimeout(c), h && (g = h), y = !0, v(0, i);
+      b++, o.clear(), clearTimeout(d), h && (g = h), y = !0, v(0, n);
     },
     // Post-mutation refresh of a windowed view: same stale-while-revalidate
     // swap as invalidate(), but re-requests the page at the CURRENT scroll
     // position instead of jumping back to page 0.
     revalidate: function() {
-      _++, o.clear(), clearTimeout(c), y = !0;
-      const h = Math.max(0, Math.floor(n / i) * i);
-      v(h, i);
+      b++, o.clear(), clearTimeout(d), y = !0;
+      const h = Math.max(0, Math.floor(i / n) * n);
+      v(h, n);
     },
     // Failed page fetch: release the offset so the next ensure() (scroll,
     // filter, resize) can re-request it. No onChange(), no auto-retry.
@@ -917,124 +1011,124 @@ function ti(t) {
       o.delete(h);
     },
     destroy: function() {
-      clearTimeout(c), l.clear(), a.clear(), o.clear();
+      clearTimeout(d), c.clear(), s.clear(), o.clear();
     },
     configure: function(h) {
       h = h || {};
-      let E = !1;
+      let A = !1;
       if (h.windowSize != null && h.windowSize > 0 && h.windowSize !== e) {
-        const A = h.windowSize < e;
-        e = h.windowSize, A && d(), E = !0;
+        const S = h.windowSize < e;
+        e = h.windowSize, S && u(), A = !0;
       }
-      h.pageSize != null && h.pageSize > 0 && (i = h.pageSize), h.threshold != null && h.threshold >= 0 && (u = h.threshold), h.fetchDebounce != null && h.fetchDebounce >= 0 && (p = h.fetchDebounce), E && s();
+      h.pageSize != null && h.pageSize > 0 && (n = h.pageSize), h.threshold != null && h.threshold >= 0 && (l = h.threshold), h.fetchDebounce != null && h.fetchDebounce >= 0 && (p = h.fetchDebounce), A && a();
     },
     setGrandTotal: function(h) {
-      h == null || isNaN(h) || h < 0 || (b = h, S() || (m = h), s());
+      h == null || isNaN(h) || h < 0 || (_ = h, E() || (m = h), a());
     }
   };
 }
-function ei(t) {
+function ai(t) {
   return (t || "").replace(/^#/, "");
 }
-function Xt(t) {
-  const e = t === void 0 ? location.hash : t, i = {}, u = ei(e);
-  if (!u) return i;
-  const p = u.split("&");
+function Yt(t) {
+  const e = t === void 0 ? location.hash : t, n = {}, l = ai(e);
+  if (!l) return n;
+  const p = l.split("&");
   for (let f = 0; f < p.length; f++) {
-    const s = p[f];
-    if (!s) continue;
-    const l = s.indexOf(":"), a = l > -1 ? s.slice(0, l) : s, o = l > -1 ? s.slice(l + 1) : "";
-    if (a)
+    const a = p[f];
+    if (!a) continue;
+    const c = a.indexOf(":"), s = c > -1 ? a.slice(0, c) : a, o = c > -1 ? a.slice(c + 1) : "";
+    if (s)
       try {
-        i[a] = decodeURIComponent(o);
+        n[s] = decodeURIComponent(o);
       } catch {
-        i[a] = o;
+        n[s] = o;
       }
   }
-  return i;
+  return n;
 }
 function lt(t) {
   if (!t) return null;
-  const e = Xt();
+  const e = Yt();
   return t in e ? e[t] : null;
 }
 function pt(t, e) {
   if (!t) return;
-  const i = Xt();
-  e == null ? delete i[t] : i[t] = String(e);
-  const p = Object.keys(i).map(function(f) {
-    const s = i[f];
-    return s === "" ? f : f + ":" + encodeURIComponent(s);
+  const n = Yt();
+  e == null ? delete n[t] : n[t] = String(e);
+  const p = Object.keys(n).map(function(f) {
+    const a = n[f];
+    return a === "" ? f : f + ":" + encodeURIComponent(a);
   }).join("&");
-  ei(location.hash) !== p && (location.hash = p);
+  ai(location.hash) !== p && (location.hash = p);
 }
-function tn(t) {
+function on(t) {
   return t.button === 1 || t.ctrlKey || t.metaKey || t.shiftKey ? !1 : (t.preventDefault(), !0);
 }
 function vt(t, e) {
   if (!t || !t.hasAttribute("data-ln-hash")) return null;
-  const i = t.getAttribute("data-ln-hash");
-  if (i && i.trim() !== "") return i.trim();
-  const u = t.getAttribute("data-ln-sort") || t.getAttribute("data-ln-search-for") || t.getAttribute("data-ln-search") || t.getAttribute("data-ln-filter") || t.id;
-  return u ? e ? u + "-" + e : u : e || null;
+  const n = t.getAttribute("data-ln-hash");
+  if (n && n.trim() !== "") return n.trim();
+  const l = t.getAttribute("data-ln-sort") || t.getAttribute("data-ln-search-for") || t.getAttribute("data-ln-search") || t.getAttribute("data-ln-filter") || t.id;
+  return l ? e ? l + "-" + e : l : e || null;
 }
-function ni(t, e) {
+function li(t, e) {
   return !e || e === "none" || t === null || t === void 0 ? null : String(t) + "." + e;
 }
-function xe(t) {
+function De(t) {
   return !t || typeof t != "string" ? null : t.endsWith(".asc") ? { fieldOrColumn: t.slice(0, -4), direction: "asc" } : t.endsWith(".desc") ? { fieldOrColumn: t.slice(0, -5), direction: "desc" } : null;
 }
-function ii(t, e) {
+function ci(t, e) {
   return !t || !Array.isArray(e) || e.length === 0 ? null : t + ":" + e.map(encodeURIComponent).join(",");
 }
-function Ie(t) {
+function Oe(t) {
   if (!t || typeof t != "string") return null;
   const e = t.indexOf(":");
   if (e === -1) return null;
-  const i = t.slice(0, e), u = t.slice(e + 1), p = u ? u.split(",").map(function(f) {
+  const n = t.slice(0, e), l = t.slice(e + 1), p = l ? l.split(",").map(function(f) {
     try {
       return decodeURIComponent(f);
     } catch {
       return f;
     }
   }).filter(Boolean) : [];
-  return { key: i, values: p };
+  return { key: n, values: p };
 }
-typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.hashParse = Xt, window.lnCore.hashGet = lt, window.lnCore.hashSet = pt, window.lnCore.hashLinkClick = tn, window.lnCore.resolveHashNamespace = vt, window.lnCore.hashSortEncode = ni, window.lnCore.hashSortDecode = xe, window.lnCore.hashFilterEncode = ii, window.lnCore.hashFilterDecode = Ie);
-function nr(t) {
+typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.hashParse = Yt, window.lnCore.hashGet = lt, window.lnCore.hashSet = pt, window.lnCore.hashLinkClick = on, window.lnCore.resolveHashNamespace = vt, window.lnCore.hashSortEncode = li, window.lnCore.hashSortDecode = De, window.lnCore.hashFilterEncode = ci, window.lnCore.hashFilterDecode = Oe);
+function gr(t) {
   return (t || "").replace(/^\?/, "");
 }
-function qe(t) {
-  const e = t === void 0 ? typeof window < "u" ? window.location.search : "" : t, i = {}, u = nr(e);
-  if (!u) return i;
-  const p = new URLSearchParams(u);
-  for (const [f, s] of p.entries())
-    i[f] = s;
-  return i;
+function Ne(t) {
+  const e = t === void 0 ? typeof window < "u" ? window.location.search : "" : t, n = {}, l = gr(e);
+  if (!l) return n;
+  const p = new URLSearchParams(l);
+  for (const [f, a] of p.entries())
+    n[f] = a;
+  return n;
 }
 function It(t) {
   if (!t || typeof window > "u") return null;
   const e = new URLSearchParams(window.location.search);
   return e.has(t) ? e.get(t) : null;
 }
-function be(t, e) {
+function ye(t, e) {
   if (!t || typeof window > "u") return;
-  const i = new URL(window.location.href);
-  if (e == null || e === "" ? i.searchParams.delete(t) : i.searchParams.set(t, String(e)), i.search === window.location.search) return;
-  const u = i.pathname + i.search + i.hash;
-  window.history.replaceState(window.history.state, "", u);
+  const n = new URL(window.location.href);
+  if (e == null || e === "" ? n.searchParams.delete(t) : n.searchParams.set(t, String(e)), n.search === window.location.search) return;
+  const l = n.pathname + n.search + n.hash;
+  window.history.replaceState(window.history.state, "", l);
 }
 function kt(t, e) {
   if (!t || !t.hasAttribute("data-ln-query")) return null;
-  const i = t.getAttribute("data-ln-query");
-  if (i && i.trim() !== "") return i.trim();
-  const u = t.getAttribute("data-ln-sort") || t.getAttribute("data-ln-search-for") || t.getAttribute("data-ln-search") || t.getAttribute("data-ln-filter") || t.id;
-  return u ? e ? u + "_" + e : u : e || null;
+  const n = t.getAttribute("data-ln-query");
+  if (n && n.trim() !== "") return n.trim();
+  const l = t.getAttribute("data-ln-sort") || t.getAttribute("data-ln-search-for") || t.getAttribute("data-ln-search") || t.getAttribute("data-ln-filter") || t.id;
+  return l ? e ? l + "_" + e : l : e || null;
 }
-function ri(t, e) {
+function di(t, e) {
   return !e || e === "none" || t === null || t === void 0 ? null : String(t) + "." + e;
 }
-function Re(t, e) {
+function Me(t, e) {
   if (t && typeof t == "string") {
     if (t.endsWith(".asc"))
       return { fieldOrColumn: t.slice(0, -4), direction: "asc" };
@@ -1042,18 +1136,18 @@ function Re(t, e) {
       return { fieldOrColumn: t.slice(0, -5), direction: "desc" };
   }
   if (e && typeof e == "object") {
-    const i = e.sort_field || e.sort_by;
-    if (i) {
-      const u = e.sort_dir && String(e.sort_dir).toLowerCase() === "desc" ? "desc" : "asc";
-      return { fieldOrColumn: i, direction: u };
+    const n = e.sort_field || e.sort_by;
+    if (n) {
+      const l = e.sort_dir && String(e.sort_dir).toLowerCase() === "desc" ? "desc" : "asc";
+      return { fieldOrColumn: n, direction: l };
     }
   }
   return null;
 }
-function oi(t) {
+function ui(t) {
   return !Array.isArray(t) || t.length === 0 ? null : t.map(encodeURIComponent).join(",");
 }
-function De(t) {
+function Fe(t) {
   return !t || typeof t != "string" ? [] : t.split(",").map(function(e) {
     try {
       return decodeURIComponent(e.trim());
@@ -1062,79 +1156,79 @@ function De(t) {
     }
   }).filter(Boolean);
 }
-typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.queryParse = qe, window.lnCore.queryGet = It, window.lnCore.querySet = be, window.lnCore.resolveQueryParam = kt, window.lnCore.querySortEncode = ri, window.lnCore.querySortDecode = Re, window.lnCore.queryFilterEncode = oi, window.lnCore.queryFilterDecode = De);
-function fe(t, e, i, u) {
-  const p = typeof u == "number" ? u : 4, f = window.innerWidth, s = window.innerHeight, l = e.width, a = e.height, o = (i || "bottom").split("-"), m = o[0], b = o[1] === "start" || o[1] === "end" ? o[1] : "center", _ = {
+typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.queryParse = Ne, window.lnCore.queryGet = It, window.lnCore.querySet = ye, window.lnCore.resolveQueryParam = kt, window.lnCore.querySortEncode = di, window.lnCore.querySortDecode = Me, window.lnCore.queryFilterEncode = ui, window.lnCore.queryFilterDecode = Fe);
+function me(t, e, n, l) {
+  const p = typeof l == "number" ? l : 4, f = window.innerWidth, a = window.innerHeight, c = e.width, s = e.height, o = (n || "bottom").split("-"), m = o[0], _ = o[1] === "start" || o[1] === "end" ? o[1] : "center", b = {
     top: ["top", "bottom", "right", "left"],
     bottom: ["bottom", "top", "right", "left"],
     left: ["left", "right", "top", "bottom"],
     right: ["right", "left", "top", "bottom"]
-  }, g = _[m] || _.bottom;
-  function c(S) {
-    return S === "top" || S === "bottom" ? b === "start" ? t.left : b === "end" ? t.right - l : t.left + (t.width - l) / 2 : b === "start" ? t.top : b === "end" ? t.bottom - a : t.top + (t.height - a) / 2;
+  }, g = b[m] || b.bottom;
+  function d(E) {
+    return E === "top" || E === "bottom" ? _ === "start" ? t.left : _ === "end" ? t.right - c : t.left + (t.width - c) / 2 : _ === "start" ? t.top : _ === "end" ? t.bottom - s : t.top + (t.height - s) / 2;
   }
-  function r(S) {
-    let d, v, h = !0;
-    return S === "top" ? (d = t.top - p - a, v = c(S), d < 0 && (h = !1)) : S === "bottom" ? (d = t.bottom + p, v = c(S), d + a > s && (h = !1)) : S === "left" ? (d = c(S), v = t.left - p - l, v < 0 && (h = !1)) : (d = c(S), v = t.right + p, v + l > f && (h = !1)), { top: d, left: v, side: S, fits: h };
+  function r(E) {
+    let u, v, h = !0;
+    return E === "top" ? (u = t.top - p - s, v = d(E), u < 0 && (h = !1)) : E === "bottom" ? (u = t.bottom + p, v = d(E), u + s > a && (h = !1)) : E === "left" ? (u = d(E), v = t.left - p - c, v < 0 && (h = !1)) : (u = d(E), v = t.right + p, v + c > f && (h = !1)), { top: u, left: v, side: E, fits: h };
   }
-  let n = null;
-  for (let S = 0; S < g.length; S++) {
-    const d = r(g[S]);
-    if (d.fits) {
-      n = d;
+  let i = null;
+  for (let E = 0; E < g.length; E++) {
+    const u = r(g[E]);
+    if (u.fits) {
+      i = u;
       break;
     }
   }
-  n || (n = r(g[0]));
-  let y = n.top, w = n.left;
-  return l >= f ? w = 0 : (w < 0 && (w = 0), w + l > f && (w = f - l)), a >= s ? y = 0 : (y < 0 && (y = 0), y + a > s && (y = s - a)), { top: y, left: w, placement: n.side };
+  i || (i = r(g[0]));
+  let y = i.top, w = i.left;
+  return c >= f ? w = 0 : (w < 0 && (w = 0), w + c > f && (w = f - c)), s >= a ? y = 0 : (y < 0 && (y = 0), y + s > a && (y = a - s)), { top: y, left: w, placement: i.side };
 }
-function Oe(t) {
+function Pe(t) {
   if (!t) return { width: 0, height: 0 };
-  const e = t.style, i = e.visibility, u = e.display, p = e.position;
+  const e = t.style, n = e.visibility, l = e.display, p = e.position;
   e.visibility = "hidden", e.display = "block", e.position = "fixed";
-  const f = t.offsetWidth, s = t.offsetHeight;
-  return e.visibility = i, e.display = u, e.position = p, { width: f, height: s };
+  const f = t.offsetWidth, a = t.offsetHeight;
+  return e.visibility = n, e.display = l, e.position = p, { width: f, height: a };
 }
-let Gt = null;
-const ir = "ln-ashlar:storage-salt:v1", un = 32768;
-function hn(t) {
+let Qt = null;
+const _r = "ln-ashlar:storage-salt:v1", gn = 32768;
+function _n(t) {
   let e = "";
-  const i = t.byteLength;
-  for (let u = 0; u < i; u += un)
+  const n = t.byteLength;
+  for (let l = 0; l < n; l += gn)
     e += String.fromCharCode.apply(
       null,
-      t.subarray(u, Math.min(u + un, i))
+      t.subarray(l, Math.min(l + gn, n))
     );
   return btoa(e);
 }
-function fn(t) {
-  const e = atob(t), i = e.length, u = new Uint8Array(i);
-  for (let p = 0; p < i; p++)
-    u[p] = e.charCodeAt(p);
-  return u;
+function bn(t) {
+  const e = atob(t), n = e.length, l = new Uint8Array(n);
+  for (let p = 0; p < n; p++)
+    l[p] = e.charCodeAt(p);
+  return l;
 }
-function si(t, e) {
-  let i = Gt, u = {};
-  return typeof CryptoKey < "u" && t instanceof CryptoKey ? i = t : t && typeof t == "object" && (u = t, typeof CryptoKey < "u" && u.key instanceof CryptoKey && (i = u.key)), { key: i, options: u };
+function fi(t, e) {
+  let n = Qt, l = {};
+  return typeof CryptoKey < "u" && t instanceof CryptoKey ? n = t : t && typeof t == "object" && (l = t, typeof CryptoKey < "u" && l.key instanceof CryptoKey && (n = l.key)), { key: n, options: l };
 }
-async function rr(t, e = {}) {
+async function br(t, e = {}) {
   if (!t)
     throw new Error("[ln-crypto] Key derivation failed: Secret string is required");
-  const i = e.method || "pbkdf2", u = new TextEncoder();
-  if (i === "sha256") {
-    const a = await crypto.subtle.digest("SHA-256", u.encode(t));
+  const n = e.method || "pbkdf2", l = new TextEncoder();
+  if (n === "sha256") {
+    const s = await crypto.subtle.digest("SHA-256", l.encode(t));
     return crypto.subtle.importKey(
       "raw",
-      a,
+      s,
       { name: "AES-GCM" },
       !1,
       ["encrypt", "decrypt"]
     );
   }
-  const p = e.salt || ir, f = typeof p == "string" ? u.encode(p) : p, s = e.iterations || 1e5, l = await crypto.subtle.importKey(
+  const p = e.salt || _r, f = typeof p == "string" ? l.encode(p) : p, a = e.iterations || 1e5, c = await crypto.subtle.importKey(
     "raw",
-    u.encode(t),
+    l.encode(t),
     "PBKDF2",
     !1,
     ["deriveKey"]
@@ -1143,58 +1237,58 @@ async function rr(t, e = {}) {
     {
       name: "PBKDF2",
       salt: f,
-      iterations: s,
+      iterations: a,
       hash: "SHA-256"
     },
-    l,
+    c,
     { name: "AES-GCM", length: 256 },
     !1,
     ["encrypt", "decrypt"]
   );
 }
-async function pn(t, e = {}) {
+async function yn(t, e = {}) {
   if (!t) {
-    Gt = null;
+    Qt = null;
     return;
   }
   try {
-    const i = e.method || "sha256";
-    Gt = await rr(t, { ...e, method: i });
-  } catch (i) {
-    throw console.error("[ln-core/crypto] Key derivation failed:", i), Gt = null, i;
+    const n = e.method || "sha256";
+    Qt = await br(t, { ...e, method: n });
+  } catch (n) {
+    throw console.error("[ln-core/crypto] Key derivation failed:", n), Qt = null, n;
   }
 }
 function Nt() {
-  return Gt;
+  return Qt;
 }
-async function or(t, e, i) {
-  const { key: u } = si(e);
+async function yr(t, e, n) {
+  const { key: l } = fi(e);
   if (t == null)
     return t;
-  if (!u)
+  if (!l)
     throw new Error("[ln-crypto] Encryption failed: No active cryptographic key provided");
   try {
-    const p = new TextEncoder(), f = crypto.getRandomValues(new Uint8Array(12)), s = typeof t == "string" ? t : JSON.stringify(t), l = await crypto.subtle.encrypt(
+    const p = new TextEncoder(), f = crypto.getRandomValues(new Uint8Array(12)), a = typeof t == "string" ? t : JSON.stringify(t), c = await crypto.subtle.encrypt(
       { name: "AES-GCM", iv: f },
-      u,
-      p.encode(s)
+      l,
+      p.encode(a)
     );
     return {
       v: 1,
       alg: "AES-GCM",
       encrypted: !0,
-      iv: hn(f),
-      data: hn(new Uint8Array(l))
+      iv: _n(f),
+      data: _n(new Uint8Array(c))
     };
   } catch (p) {
     throw console.error("[ln-core/crypto] Encryption failed:", p), new Error("[ln-crypto] Encryption failed: " + (p && p.message ? p.message : String(p)));
   }
 }
-async function sr(t, e, i) {
-  const { key: u, options: p } = si(e), f = p.silent === !0;
+async function vr(t, e, n) {
+  const { key: l, options: p } = fi(e), f = p.silent === !0;
   if (!t || !t.encrypted)
     return t;
-  if (!u) {
+  if (!l) {
     if (f)
       return { ...t, decryptionError: !0 };
     throw new Error("[ln-crypto] Decryption failed: No active cryptographic key provided");
@@ -1205,20 +1299,20 @@ async function sr(t, e, i) {
     throw new Error("[ln-crypto] Decryption failed: Malformed envelope (missing iv or data)");
   }
   try {
-    const s = new TextDecoder(), l = fn(t.iv), a = fn(t.data), o = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: l },
-      u,
-      a
-    ), m = s.decode(o);
+    const a = new TextDecoder(), c = bn(t.iv), s = bn(t.data), o = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: c },
+      l,
+      s
+    ), m = a.decode(o);
     try {
       return JSON.parse(m);
     } catch {
       return m;
     }
-  } catch (s) {
+  } catch (a) {
     if (f)
       return { ...t, decryptionError: !0 };
-    throw console.error("[ln-core/crypto] Decryption failed. Key may be incorrect or payload tampered:", s), new Error("[ln-crypto] Decryption failed. Key may be incorrect or payload tampered: " + (s && s.message ? s.message : String(s)));
+    throw console.error("[ln-core/crypto] Decryption failed. Key may be incorrect or payload tampered:", a), new Error("[ln-crypto] Decryption failed. Key may be incorrect or payload tampered: " + (a && a.message ? a.message : String(a)));
   }
 }
 function _t() {
@@ -1228,18 +1322,18 @@ function _t() {
   });
 }
 typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.uuid = _t);
-function ai(t, e = 100, i = 0) {
-  const u = parseFloat(String(t)) || 0, p = parseFloat(String(e)) || 100, f = parseFloat(String(i)) || 0, s = Math.max(f, Math.min(u, p)), l = p - f;
-  let a = 0;
-  return l > 0 && (a = (s - f) / l * 100), a = Math.max(0, Math.min(100, a)), {
-    value: u,
+function hi(t, e = 100, n = 0) {
+  const l = parseFloat(String(t)) || 0, p = parseFloat(String(e)) || 100, f = parseFloat(String(n)) || 0, a = Math.max(f, Math.min(l, p)), c = p - f;
+  let s = 0;
+  return c > 0 && (s = (a - f) / c * 100), s = Math.max(0, Math.min(100, s)), {
+    value: l,
     min: f,
     max: p,
-    clampedValue: s,
-    percentage: a
+    clampedValue: a,
+    percentage: s
   };
 }
-function Yt() {
+function Jt() {
   return typeof window > "u" || typeof window.matchMedia != "function" ? !1 : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 function ot(t) {
@@ -1248,108 +1342,108 @@ function ot(t) {
     return isNaN(t.getTime()) ? null : t;
   const e = Number(t);
   if (!isNaN(e) && e > 0) {
-    const i = e < 1e11 ? e * 1e3 : e, u = new Date(i);
-    return isNaN(u.getTime()) ? null : u;
+    const n = e < 1e11 ? e * 1e3 : e, l = new Date(n);
+    return isNaN(l.getTime()) ? null : l;
   }
   if (typeof t == "string") {
-    const i = t.trim();
-    if (!i) return null;
-    const u = /^(\d{4})-(\d{2})-(\d{2})$/.exec(i);
-    if (u) {
-      const f = +u[1], s = +u[2], l = +u[3], a = new Date(f, s - 1, l);
-      return a.getFullYear() !== f || a.getMonth() !== s - 1 || a.getDate() !== l ? null : a;
+    const n = t.trim();
+    if (!n) return null;
+    const l = /^(\d{4})-(\d{2})-(\d{2})$/.exec(n);
+    if (l) {
+      const f = +l[1], a = +l[2], c = +l[3], s = new Date(f, a - 1, c);
+      return s.getFullYear() !== f || s.getMonth() !== a - 1 || s.getDate() !== c ? null : s;
     }
-    const p = new Date(i);
+    const p = new Date(n);
     return isNaN(p.getTime()) ? null : p;
   }
   return null;
 }
 function Mt(t) {
   if (!t || !(t instanceof Date) || isNaN(t.getTime())) return "";
-  const e = t.getFullYear(), i = String(t.getMonth() + 1).padStart(2, "0"), u = String(t.getDate()).padStart(2, "0");
-  return e + "-" + i + "-" + u;
+  const e = t.getFullYear(), n = String(t.getMonth() + 1).padStart(2, "0"), l = String(t.getDate()).padStart(2, "0");
+  return e + "-" + n + "-" + l;
 }
 const bt = {};
-function Jt(t) {
+function Zt(t) {
   const e = t || "default";
   if (!bt[e]) {
-    const i = new Intl.NumberFormat(t, { useGrouping: !0 }), u = i.formatToParts(1234.5);
+    const n = new Intl.NumberFormat(t, { useGrouping: !0 }), l = n.formatToParts(1234.5);
     let p = "", f = ".";
-    for (let s = 0; s < u.length; s++)
-      u[s].type === "group" && (p = u[s].value), u[s].type === "decimal" && (f = u[s].value);
-    bt[e] = { groupSep: p, decimalSep: f, fmt: i };
+    for (let a = 0; a < l.length; a++)
+      l[a].type === "group" && (p = l[a].value), l[a].type === "decimal" && (f = l[a].value);
+    bt[e] = { groupSep: p, decimalSep: f, fmt: n };
   }
   return bt[e];
 }
-function en(t, e, i) {
+function sn(t, e, n) {
   if (t == null || typeof t != "string") return "";
-  let u = t.trim();
-  return u === "" ? "" : (u = u.replace(/[$€£¥]/g, ""), e && (u = u.split(e).join("")), u = u.replace(/\s/g, ""), i && i !== "." && (u = u.replace(i, ".")), u = u.replace(/[^\d.-]/g, ""), u);
+  let l = t.trim();
+  return l === "" ? "" : (l = l.replace(/[$€£¥]/g, ""), e && (l = l.split(e).join("")), l = l.replace(/\s/g, ""), n && n !== "." && (l = l.replace(n, ".")), l = l.replace(/[^\d.-]/g, ""), l);
 }
-function ar(t, e) {
+function wr(t, e) {
   if (typeof t == "number") return isNaN(t) ? NaN : t;
   if (t == null || typeof t != "string") return NaN;
-  const i = t.trim();
-  if (i === "" || i === "-") return NaN;
-  const u = Jt(e), p = en(i, u.groupSep, u.decimalSep);
+  const n = t.trim();
+  if (n === "" || n === "-") return NaN;
+  const l = Zt(e), p = sn(n, l.groupSep, l.decimalSep);
   if (p === "" || p === "-") return NaN;
   const f = parseFloat(p);
   return isNaN(f) ? NaN : f;
 }
-function rt(t, e, i = {}) {
+function rt(t, e, n = {}) {
   if (typeof t != "number" || isNaN(t) || !Number.isFinite(t)) return "";
-  const u = e || "default", p = i.maxDecimals != null ? parseInt(i.maxDecimals, 10) : null, f = i.userDecimals != null ? i.userDecimals : null;
+  const l = e || "default", p = n.maxDecimals != null ? parseInt(n.maxDecimals, 10) : null, f = n.userDecimals != null ? n.userDecimals : null;
   if (p !== null) {
-    const s = u + "|max:" + p;
-    return bt[s] || (bt[s] = new Intl.NumberFormat(e, {
+    const a = l + "|max:" + p;
+    return bt[a] || (bt[a] = new Intl.NumberFormat(e, {
       useGrouping: !0,
       minimumFractionDigits: 0,
       maximumFractionDigits: p
-    })), bt[s].format(t);
+    })), bt[a].format(t);
   }
   if (f !== null && f > 0) {
-    const s = u + "|exact:" + f;
-    return bt[s] || (bt[s] = new Intl.NumberFormat(e, {
+    const a = l + "|exact:" + f;
+    return bt[a] || (bt[a] = new Intl.NumberFormat(e, {
       useGrouping: !0,
       minimumFractionDigits: f,
       maximumFractionDigits: f
-    })), bt[s].format(t);
+    })), bt[a].format(t);
   }
-  return Jt(e).fmt.format(t);
+  return Zt(e).fmt.format(t);
 }
-function Wt(t) {
+function Vt(t) {
   return String(t || "").trim().toLowerCase();
 }
-function Ne(t) {
-  const e = Wt(t);
+function Be(t) {
+  const e = Vt(t);
   return e ? e.split(/\s+/).filter(Boolean) : [];
 }
-function lr(t) {
+function Ar(t) {
   if (t == null) return null;
-  const e = String(t).split(",").map((i) => i.trim()).filter(Boolean);
+  const e = String(t).split(",").map((n) => n.trim()).filter(Boolean);
   return e.length ? e : null;
 }
-function li(t, e) {
+function pi(t, e) {
   if (!e || e.length === 0) return !0;
   if (!t) return !1;
-  const i = String(t).toLowerCase();
-  for (let u = 0; u < e.length; u++)
-    if (i.indexOf(e[u]) === -1) return !1;
+  const n = String(t).toLowerCase();
+  for (let l = 0; l < e.length; l++)
+    if (n.indexOf(e[l]) === -1) return !1;
   return !0;
 }
-function cr(t) {
+function Er(t) {
   return !t || t.length === 0 ? "" : t.join(" ").replace(/\s+/g, " ").trim().toLowerCase();
 }
-function nn(t, e) {
+function an(t, e) {
   if (!e || e.length === 0) return !0;
   if (t == null) return !1;
-  const i = String(t).trim().toLowerCase();
-  for (let u = 0; u < e.length; u++)
-    if (String(e[u]).trim().toLowerCase() === i)
+  const n = String(t).trim().toLowerCase();
+  for (let l = 0; l < e.length; l++)
+    if (String(e[l]).trim().toLowerCase() === n)
       return !0;
   return !1;
 }
-function dr(t) {
+function Sr(t) {
   if (typeof t == "string") return t;
   if (t && typeof t == "object") {
     if (typeof t.href == "string") return t.href;
@@ -1357,89 +1451,89 @@ function dr(t) {
   }
   return String(t || "");
 }
-function ur(t, e) {
+function Cr(t, e) {
   return e && e.method ? String(e.method).toUpperCase() : t && typeof t == "object" && t.method ? String(t.method).toUpperCase() : "GET";
 }
-function hr(t, e) {
+function Tr(t, e) {
   return (e || "GET") + " " + (t || "");
 }
-function fr(t) {
+function kr(t) {
   const e = (t || "").toUpperCase();
   return e === "GET" || e === "HEAD";
 }
 (function() {
   if (window.lnHttp) return;
-  const t = window.fetch.bind(window), e = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map();
-  function u(s, l) {
-    l = l || {};
-    const a = dr(s), o = ur(s, l), m = hr(a, o);
-    fr(o) && e.has(m) && (e.get(m).abort(), e.delete(m));
-    const b = new AbortController(), _ = l.signal;
+  const t = window.fetch.bind(window), e = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Map();
+  function l(a, c) {
+    c = c || {};
+    const s = Sr(a), o = Cr(a, c), m = Tr(s, o);
+    kr(o) && e.has(m) && (e.get(m).abort(), e.delete(m));
+    const _ = new AbortController(), b = c.signal;
     let g = null;
-    _ && (_.aborted ? b.abort(_.reason) : (g = function() {
-      b.abort(_.reason);
-    }, _.addEventListener("abort", g, { once: !0 })));
-    const c = Object.assign({}, l, { signal: b.signal });
-    return e.set(m, b), t(s, c).finally(function() {
-      _ && g && _.removeEventListener("abort", g), e.get(m) === b && e.delete(m);
+    b && (b.aborted ? _.abort(b.reason) : (g = function() {
+      _.abort(b.reason);
+    }, b.addEventListener("abort", g, { once: !0 })));
+    const d = Object.assign({}, c, { signal: _.signal });
+    return e.set(m, _), t(a, d).finally(function() {
+      b && g && b.removeEventListener("abort", g), e.get(m) === _ && e.delete(m);
     });
   }
-  u.toString = function() {
+  l.toString = function() {
     return "function fetch() { [ln-http wrapped] }";
-  }, window.fetch = u;
-  function p(s) {
-    if (!s.detail || !s.detail.url) return;
-    const l = s.target, a = (s.detail.method || (s.detail.body ? "POST" : "GET")).toUpperCase(), o = s.detail.key;
-    o && i.has(o) && (i.get(o).abort(), i.delete(o));
-    const m = new AbortController(), b = s.detail.signal;
-    let _ = null;
-    b && (b.aborted ? m.abort(b.reason) : (_ = function() {
-      m.abort(b.reason);
-    }, b.addEventListener("abort", _, { once: !0 }))), o && i.set(o, m);
-    const g = { method: a, signal: m.signal };
-    s.detail.body !== void 0 && (g.body = s.detail.body), window.fetch(s.detail.url, g).then(function(c) {
-      b && _ && b.removeEventListener("abort", _), o && i.get(o) === m && i.delete(o), x(l, "ln-http:response", {
-        ok: c.ok,
-        status: c.status,
-        response: c
+  }, window.fetch = l;
+  function p(a) {
+    if (!a.detail || !a.detail.url) return;
+    const c = a.target, s = (a.detail.method || (a.detail.body ? "POST" : "GET")).toUpperCase(), o = a.detail.key;
+    o && n.has(o) && (n.get(o).abort(), n.delete(o));
+    const m = new AbortController(), _ = a.detail.signal;
+    let b = null;
+    _ && (_.aborted ? m.abort(_.reason) : (b = function() {
+      m.abort(_.reason);
+    }, _.addEventListener("abort", b, { once: !0 }))), o && n.set(o, m);
+    const g = { method: s, signal: m.signal };
+    a.detail.body !== void 0 && (g.body = a.detail.body), window.fetch(a.detail.url, g).then(function(d) {
+      _ && b && _.removeEventListener("abort", b), o && n.get(o) === m && n.delete(o), x(c, "ln-http:response", {
+        ok: d.ok,
+        status: d.status,
+        response: d
       });
-    }).catch(function(c) {
-      b && _ && b.removeEventListener("abort", _), o && i.get(o) === m && i.delete(o), !(c && c.name === "AbortError") && x(l, "ln-http:error", {
+    }).catch(function(d) {
+      _ && b && _.removeEventListener("abort", b), o && n.get(o) === m && n.delete(o), !(d && d.name === "AbortError") && x(c, "ln-http:error", {
         ok: !1,
         status: 0,
-        error: c
+        error: d
       });
     });
   }
-  function f(s) {
-    const l = s.detail || {};
-    l.all ? window.lnHttp.cancelAll() : l.key ? window.lnHttp.cancelByKey(l.key) : l.url && window.lnHttp.cancel(l.url);
+  function f(a) {
+    const c = a.detail || {};
+    c.all ? window.lnHttp.cancelAll() : c.key ? window.lnHttp.cancelByKey(c.key) : c.url && window.lnHttp.cancel(c.url);
   }
   document.addEventListener("ln-http:request", p), document.addEventListener("ln-http:cancel", f), window.lnHttp = {
-    cancel: function(s) {
-      let l = !1;
-      return e.forEach(function(a, o) {
-        o.endsWith(" " + s) && (a.abort(), e.delete(o), l = !0);
-      }), l;
+    cancel: function(a) {
+      let c = !1;
+      return e.forEach(function(s, o) {
+        o.endsWith(" " + a) && (s.abort(), e.delete(o), c = !0);
+      }), c;
     },
-    cancelByKey: function(s) {
-      return i.has(s) ? (i.get(s).abort(), i.delete(s), !0) : !1;
+    cancelByKey: function(a) {
+      return n.has(a) ? (n.get(a).abort(), n.delete(a), !0) : !1;
     },
     cancelAll: function() {
-      e.forEach(function(s) {
-        s.abort();
-      }), e.clear(), i.forEach(function(s) {
-        s.abort();
-      }), i.clear();
+      e.forEach(function(a) {
+        a.abort();
+      }), e.clear(), n.forEach(function(a) {
+        a.abort();
+      }), n.clear();
     },
     get inflight() {
-      const s = [];
-      return e.forEach(function(l, a) {
-        const o = a.indexOf(" ");
-        s.push({ method: a.slice(0, o), url: a.slice(o + 1) });
-      }), i.forEach(function(l, a) {
-        s.push({ key: a });
-      }), s;
+      const a = [];
+      return e.forEach(function(c, s) {
+        const o = s.indexOf(" ");
+        a.push({ method: s.slice(0, o), url: s.slice(o + 1) });
+      }), n.forEach(function(c, s) {
+        a.push({ key: s });
+      }), a;
     },
     destroy: function() {
       window.lnHttp.cancelAll(), document.removeEventListener("ln-http:request", p), document.removeEventListener("ln-http:cancel", f), window.fetch = t, delete window.lnHttp;
@@ -1449,93 +1543,93 @@ function fr(t) {
 (function() {
   const t = "template[data-ln-include]", e = "lnInclude";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-include": { prop: "url", read: V, type: "string", fallback: "", description: "URL of external HTML template to fetch and include" }
-  }, u = Y(i), p = /* @__PURE__ */ new Map();
-  function f(s) {
-    if (this.dom = s, X(this, s, u), this._held = !1, this._destroyed = !1, !this.url)
+  }, l = Y(n), p = /* @__PURE__ */ new Map();
+  function f(a) {
+    if (this.dom = a, X(this, a, l), this._held = !1, this._destroyed = !1, !this.url)
       return this;
-    tr(), this._held = !0;
-    const l = this, a = this.url;
-    let o = p.get(a);
-    return o || (o = fetch(a).then(function(m) {
+    pr(), this._held = !0;
+    const c = this, s = this.url;
+    let o = p.get(s);
+    return o || (o = fetch(s).then(function(m) {
       if (!m.ok)
         throw new Error("HTTP error! status: " + m.status);
       return m.text();
     }).catch(function(m) {
-      throw p.delete(a), m;
-    }), p.set(a, o)), o.then(function(m) {
-      if (l._destroyed) return;
-      const b = document.createElement("template");
-      b.innerHTML = m, l.dom.content.appendChild(b.content), x(l.dom, "ln-include:loaded", { target: l.dom, url: l.url }), l._held && (l._held = !1, we());
+      throw p.delete(s), m;
+    }), p.set(s, o)), o.then(function(m) {
+      if (c._destroyed) return;
+      const _ = document.createElement("template");
+      _.innerHTML = m, c.dom.content.appendChild(_.content), x(c.dom, "ln-include:loaded", { target: c.dom, url: c.url }), c._held && (c._held = !1, Se());
     }).catch(function(m) {
-      l._destroyed || (console.error("[ln-include] Failed to fetch template from " + l.url + ":", m), x(l.dom, "ln-include:error", { target: l.dom, url: l.url, error: m }), l._held && (l._held = !1, we()));
+      c._destroyed || (console.error("[ln-include] Failed to fetch template from " + c.url + ":", m), x(c.dom, "ln-include:error", { target: c.dom, url: c.url, error: m }), c._held && (c._held = !1, Se()));
     }), this;
   }
   f.prototype.destroy = function() {
-    this.dom[e] && (this._destroyed = !0, this._held && (this._held = !1, we()), delete this.dom[e]);
-  }, P(t, e, f, "ln-include", {
-    attributes: i
+    this.dom[e] && (this._destroyed = !0, this._held && (this._held = !1, Se()), delete this.dom[e]);
+  }, B(t, e, f, "ln-include", {
+    attributes: n
   });
 })();
 (function() {
   const t = "data-ln-form", e = "lnForm";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-form": { type: "marker", description: "Identifies the form element as an enhanced ln-form" },
     "data-ln-form-action-edit": { prop: "_actionEdit", type: "string", read: V, fallback: "", description: "URL template or endpoint used when editing an existing record" },
     "data-ln-form-action-method": { prop: "_actionMethod", type: "enum", values: ["PUT", "POST", "PATCH"], fallback: "PUT", description: "HTTP method used when submitting edit action" }
-  }, u = Y(i);
+  }, l = Y(n);
   function p(f) {
-    this.dom = f, X(this, f, u), this._baseAction = f.getAttribute("action") || "";
-    const s = this;
-    function l() {
-      const o = s.dom.querySelectorAll('input[type="hidden"]:not([name="_method"])');
+    this.dom = f, X(this, f, l), this._baseAction = f.getAttribute("action") || "";
+    const a = this;
+    function c() {
+      const o = a.dom.querySelectorAll('input[type="hidden"]:not([name="_method"])');
       for (let m = 0; m < o.length; m++)
         o[m].hasAttribute("data-ln-initial-value") || o[m].setAttribute("data-ln-initial-value", o[m].getAttribute("value") || "");
     }
-    function a() {
-      const o = s.dom.querySelectorAll('input[type="hidden"]:not([name="_method"])');
+    function s() {
+      const o = a.dom.querySelectorAll('input[type="hidden"]:not([name="_method"])');
       for (let m = 0; m < o.length; m++)
         o[m].value = o[m].getAttribute("data-ln-initial-value") || "";
     }
-    return l(), this._onLnFill = function(o) {
-      o.target === s.dom && (o.detail ? (l(), s.fill(o.detail), s._applyActionMode(o.detail)) : (s.dom.reset(), a()));
+    return c(), this._onLnFill = function(o) {
+      o.target === a.dom && (o.detail ? (c(), a.fill(o.detail), a._applyActionMode(o.detail)) : (a.dom.reset(), s()));
     }, this._onReset = function() {
-      s._applyActionMode(null), a();
+      a._applyActionMode(null), s();
     }, f.addEventListener("ln-fill", this._onLnFill), f.addEventListener("reset", this._onReset), this;
   }
   p.prototype.fill = function(f) {
-    const s = Ve(this.dom, f);
-    for (let l = 0; l < s.length; l++) {
-      const a = s[l], o = a.tagName === "SELECT" || a.type === "checkbox" || a.type === "radio";
-      a.dispatchEvent(new Event(o ? "change" : "input", { bubbles: !0 }));
+    const a = Qe(this.dom, f);
+    for (let c = 0; c < a.length; c++) {
+      const s = a[c], o = s.tagName === "SELECT" || s.type === "checkbox" || s.type === "radio";
+      s.dispatchEvent(new Event(o ? "change" : "input", { bubbles: !0 }));
     }
   }, p.prototype.reset = function() {
     this.dom.reset(), this._applyActionMode(null);
     const f = this.dom.elements;
-    for (let s = 0; s < f.length; s++) {
-      const l = f[s], a = l.tagName === "SELECT" || l.type === "checkbox" || l.type === "radio";
-      l.dispatchEvent(new Event(a ? "change" : "input", { bubbles: !0 }));
+    for (let a = 0; a < f.length; a++) {
+      const c = f[a], s = c.tagName === "SELECT" || c.type === "checkbox" || c.type === "radio";
+      c.dispatchEvent(new Event(s ? "change" : "input", { bubbles: !0 }));
     }
   }, p.prototype._ensureMethodInput = function() {
     let f = this.dom.querySelector('input[name="_method"]');
     return f || (f = document.createElement("input"), f.type = "hidden", f.name = "_method", f.value = "", this.dom.appendChild(f)), f;
   }, p.prototype._applyActionMode = function(f) {
     if (!this.dom.hasAttribute("data-ln-form-action-edit")) return;
-    const s = f && f.id != null && f.id !== "" ? f.id : null, l = this._ensureMethodInput();
-    if (s !== null) {
-      const a = this._actionEdit;
-      a ? this.dom.setAttribute("action", a.replace(":id", encodeURIComponent(s))) : this.dom.setAttribute("action", this._baseAction.replace(/\/$/, "") + "/" + encodeURIComponent(s)), l.value = this._actionMethod || "PUT";
+    const a = f && f.id != null && f.id !== "" ? f.id : null, c = this._ensureMethodInput();
+    if (a !== null) {
+      const s = this._actionEdit;
+      s ? this.dom.setAttribute("action", s.replace(":id", encodeURIComponent(a))) : this.dom.setAttribute("action", this._baseAction.replace(/\/$/, "") + "/" + encodeURIComponent(a)), c.value = this._actionMethod || "PUT";
     } else
-      this.dom.setAttribute("action", this._baseAction), l.value = "";
+      this.dom.setAttribute("action", this._baseAction), c.value = "";
   }, p.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("ln-fill", this._onLnFill), this.dom.removeEventListener("reset", this._onReset), delete this.dom[e]);
-  }, P(t, e, p, "ln-form", {
-    attributes: i
+  }, B(t, e, p, "ln-form", {
+    attributes: n
   });
 })();
-const mn = {
+const vn = {
   required: "valueMissing",
   typeMismatch: "typeMismatch",
   tooShort: "tooShort",
@@ -1544,273 +1638,273 @@ const mn = {
   rangeUnderflow: "rangeUnderflow",
   rangeOverflow: "rangeOverflow"
 };
-function gn(t, e = 0) {
+function wn(t, e = 0) {
   return t ? !!(t.valid && e === 0) : e === 0;
 }
-function pr(t) {
+function Lr(t) {
   return t.type === "checkbox" || t.type === "radio" ? !!t.checked : !!(t.value && t.value.trim() !== "");
 }
-function mr(t, e) {
-  const i = [];
+function xr(t, e) {
+  const n = [];
   if (t) {
-    const u = Object.keys(mn);
-    for (let p = 0; p < u.length; p++) {
-      const f = u[p], s = mn[f];
-      t[s] && i.push(f);
+    const l = Object.keys(vn);
+    for (let p = 0; p < l.length; p++) {
+      const f = l[p], a = vn[f];
+      t[a] && n.push(f);
     }
   }
   if (e) {
-    const u = Array.from(e);
-    for (let p = 0; p < u.length; p++)
-      u[p] && i.indexOf(u[p]) === -1 && i.push(u[p]);
+    const l = Array.from(e);
+    for (let p = 0; p < l.length; p++)
+      l[p] && n.indexOf(l[p]) === -1 && n.push(l[p]);
   }
-  return i;
+  return n;
 }
 (function() {
-  const t = "data-ln-validate", e = "lnValidate", i = "data-ln-validate-errors", u = "data-ln-validate-error", p = "ln-validate-valid", f = "ln-validate-invalid";
+  const t = "data-ln-validate", e = "lnValidate", n = "data-ln-validate-errors", l = "data-ln-validate-error", p = "ln-validate-valid", f = "ln-validate-invalid";
   if (window[e] !== void 0) return;
-  const s = {
+  const a = {
     "data-ln-validate": { type: "marker", description: "Activates validation on form input or field" },
     "data-ln-validate-errors": { type: "marker", description: "Container element holding validation error message elements" },
     "data-ln-validate-error": { type: "string", description: "Identifies error message template for a specific validation rule" }
   };
-  function l(a) {
-    this.dom = a, this._touched = !1, this._customErrors = /* @__PURE__ */ new Set();
-    const o = this, m = a.tagName, b = a.type, _ = m === "SELECT" || b === "checkbox" || b === "radio";
+  function c(s) {
+    this.dom = s, this._touched = !1, this._customErrors = /* @__PURE__ */ new Set();
+    const o = this, m = s.tagName, _ = s.type, b = m === "SELECT" || _ === "checkbox" || _ === "radio";
     this._onInput = function() {
       o._touched = !0, o.validate();
     }, this._onChange = function() {
       o._touched = !0, o.validate();
-    }, this._onSetCustom = function(c) {
-      const r = c.detail && c.detail.error;
+    }, this._onSetCustom = function(d) {
+      const r = d.detail && d.detail.error;
       if (!r) return;
       o._customErrors.add(r), o._touched = !0;
-      const n = o._getErrorItems();
-      if (n)
-        for (let y = 0; y < n.length; y++)
-          n[y].key === r && n[y].el.classList.remove("hidden");
-      a.classList.remove(p), a.classList.add(f), a.setAttribute("aria-invalid", "true");
-    }, this._onClearCustom = function(c) {
-      const r = c.detail && c.detail.error, n = o._getErrorItems();
+      const i = o._getErrorItems();
+      if (i)
+        for (let y = 0; y < i.length; y++)
+          i[y].key === r && i[y].el.classList.remove("hidden");
+      s.classList.remove(p), s.classList.add(f), s.setAttribute("aria-invalid", "true");
+    }, this._onClearCustom = function(d) {
+      const r = d.detail && d.detail.error, i = o._getErrorItems();
       if (r) {
-        if (o._customErrors.delete(r), n)
-          for (let y = 0; y < n.length; y++)
-            n[y].key === r && n[y].el.classList.add("hidden");
+        if (o._customErrors.delete(r), i)
+          for (let y = 0; y < i.length; y++)
+            i[y].key === r && i[y].el.classList.add("hidden");
       } else {
-        if (n)
-          for (let y = 0; y < n.length; y++)
-            o._customErrors.has(n[y].key) && n[y].el.classList.add("hidden");
+        if (i)
+          for (let y = 0; y < i.length; y++)
+            o._customErrors.has(i[y].key) && i[y].el.classList.add("hidden");
         o._customErrors.clear();
       }
       o._touched && o.validate();
-    }, _ || a.addEventListener("input", this._onInput), a.addEventListener("change", this._onChange), a.addEventListener("ln-validate:set-custom", this._onSetCustom), a.addEventListener("ln-validate:clear-custom", this._onClearCustom);
-    const g = a.form;
+    }, b || s.addEventListener("input", this._onInput), s.addEventListener("change", this._onChange), s.addEventListener("ln-validate:set-custom", this._onSetCustom), s.addEventListener("ln-validate:clear-custom", this._onClearCustom);
+    const g = s.form;
     return g && (g.hasAttribute("novalidate") || g.setAttribute("novalidate", ""), this._onFormReset = function() {
       o.reset();
-    }, this._onValidateRequest = function(c) {
-      o._touched = !0, !o.validate() && c.detail && c.detail.invalidFields && c.detail.invalidFields.push(o.dom);
-    }, g.addEventListener("reset", this._onFormReset), g.addEventListener("ln-validate:request-validate", this._onValidateRequest), g._lnValidateGateBound || (g._lnValidateGateBound = !0, g.addEventListener("submit", function(c) {
+    }, this._onValidateRequest = function(d) {
+      o._touched = !0, !o.validate() && d.detail && d.detail.invalidFields && d.detail.invalidFields.push(o.dom);
+    }, g.addEventListener("reset", this._onFormReset), g.addEventListener("ln-validate:request-validate", this._onValidateRequest), g._lnValidateGateBound || (g._lnValidateGateBound = !0, g.addEventListener("submit", function(d) {
       const r = { invalidFields: [] };
-      x(g, "ln-validate:request-validate", r), r.invalidFields.length > 0 && (c.preventDefault(), r.invalidFields.sort((n, y) => n.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_PRECEDING ? -1 : 1), r.invalidFields[0].focus());
-    }))), pr(a) && (this._touched = !0, this.validate()), this;
+      x(g, "ln-validate:request-validate", r), r.invalidFields.length > 0 && (d.preventDefault(), r.invalidFields.sort((i, y) => i.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_PRECEDING ? -1 : 1), r.invalidFields[0].focus());
+    }))), Lr(s) && (this._touched = !0, this.validate()), this;
   }
-  l.prototype._getErrorItems = function() {
+  c.prototype._getErrorItems = function() {
     if (this._errorItems !== void 0) return this._errorItems;
-    const a = this.dom.closest(":has(> [" + i + "])");
-    if (a) {
-      const o = a.querySelector("[" + i + "]");
+    const s = this.dom.closest(":has(> [" + n + "])");
+    if (s) {
+      const o = s.querySelector("[" + n + "]");
       if (o) {
-        const m = o.querySelectorAll("[" + u + "]");
+        const m = o.querySelectorAll("[" + l + "]");
         this._errorItems = [];
-        for (let b = 0; b < m.length; b++)
+        for (let _ = 0; _ < m.length; _++)
           this._errorItems.push({
-            el: m[b],
-            key: m[b].getAttribute(u)
+            el: m[_],
+            key: m[_].getAttribute(l)
           });
         return this._errorItems;
       }
     }
     return this._errorItems = null, null;
-  }, l.prototype.validate = function() {
-    const a = this.dom, o = a.validity, m = gn(o, this._customErrors.size), b = mr(o, this._customErrors), _ = this._getErrorItems();
-    if (_)
-      for (let r = 0; r < _.length; r++) {
-        const n = !b.includes(_[r].key);
-        _[r].el.classList.contains("hidden") !== n && _[r].el.classList.toggle("hidden", n);
+  }, c.prototype.validate = function() {
+    const s = this.dom, o = s.validity, m = wn(o, this._customErrors.size), _ = xr(o, this._customErrors), b = this._getErrorItems();
+    if (b)
+      for (let r = 0; r < b.length; r++) {
+        const i = !_.includes(b[r].key);
+        b[r].el.classList.contains("hidden") !== i && b[r].el.classList.toggle("hidden", i);
       }
-    a.classList.contains(p) !== m && a.classList.toggle(p, m), a.classList.contains(f) === m && a.classList.toggle(f, !m);
+    s.classList.contains(p) !== m && s.classList.toggle(p, m), s.classList.contains(f) === m && s.classList.toggle(f, !m);
     const g = m ? "false" : "true";
-    return a.getAttribute("aria-invalid") !== g && a.setAttribute("aria-invalid", g), x(a, m ? "ln-validate:valid" : "ln-validate:invalid", { target: a, field: a.name, errors: b }), m;
-  }, l.prototype.reset = function() {
+    return s.getAttribute("aria-invalid") !== g && s.setAttribute("aria-invalid", g), x(s, m ? "ln-validate:valid" : "ln-validate:invalid", { target: s, field: s.name, errors: _ }), m;
+  }, c.prototype.reset = function() {
     this._touched = !1, this._customErrors.clear(), this.dom.classList.contains(p) && this.dom.classList.remove(p), this.dom.classList.contains(f) && this.dom.classList.remove(f), this.dom.hasAttribute("aria-invalid") && this.dom.removeAttribute("aria-invalid");
-    const a = this._getErrorItems();
-    if (a)
-      for (let o = 0; o < a.length; o++)
-        a[o].el.classList.contains("hidden") || a[o].el.classList.add("hidden");
-  }, Object.defineProperty(l.prototype, "isValid", {
+    const s = this._getErrorItems();
+    if (s)
+      for (let o = 0; o < s.length; o++)
+        s[o].el.classList.contains("hidden") || s[o].el.classList.add("hidden");
+  }, Object.defineProperty(c.prototype, "isValid", {
     get: function() {
-      return gn(this.dom.validity, this._customErrors.size);
+      return wn(this.dom.validity, this._customErrors.size);
     }
-  }), l.prototype.destroy = function() {
+  }), c.prototype.destroy = function() {
     if (!this.dom[e]) return;
     this.dom.removeEventListener("input", this._onInput), this.dom.removeEventListener("change", this._onChange), this.dom.removeEventListener("ln-validate:set-custom", this._onSetCustom), this.dom.removeEventListener("ln-validate:clear-custom", this._onClearCustom);
-    const a = this.dom.form;
-    a && (this._onFormReset && a.removeEventListener("reset", this._onFormReset), this._onValidateRequest && a.removeEventListener("ln-validate:request-validate", this._onValidateRequest)), this.dom.classList.remove(p, f), this.dom.removeAttribute("aria-invalid"), this._errorItems = null, delete this.dom[e];
-  }, P(t, e, l, "ln-validate", {
-    attributes: s
+    const s = this.dom.form;
+    s && (this._onFormReset && s.removeEventListener("reset", this._onFormReset), this._onValidateRequest && s.removeEventListener("ln-validate:request-validate", this._onValidateRequest)), this.dom.classList.remove(p, f), this.dom.removeAttribute("aria-invalid"), this._errorItems = null, delete this.dom[e];
+  }, B(t, e, c, "ln-validate", {
+    attributes: a
   });
 })();
 (function() {
-  const t = "data-ln-ajax", e = "lnAjax", i = "data-ln-data-coordinator-scope", u = 'button, input, select, textarea, label, summary, [role="button"], [data-ln-sortable-handle]';
+  const t = "data-ln-ajax", e = "lnAjax", n = "data-ln-data-coordinator-scope", l = 'button, input, select, textarea, label, summary, [role="button"], [data-ln-sortable-handle]';
   if (window[e] !== void 0) return;
   let p = null;
   const f = {
     "data-ln-ajax": { type: "marker", description: "Enables AJAX interception of form submissions and anchor clicks within container" },
     "data-ln-data-coordinator-scope": { type: "string", description: "Excludes form from ln-ajax interception to let data coordinator handle submission" }
   };
-  function s(c) {
-    return this.dom = c, l(c), this;
+  function a(d) {
+    return this.dom = d, c(d), this;
   }
-  s.prototype.destroy = function() {
+  a.prototype.destroy = function() {
     m(this.dom);
   };
-  function l(c) {
-    const r = _(c);
-    a(r.links), o(r.forms);
+  function c(d) {
+    const r = b(d);
+    s(r.links), o(r.forms);
   }
-  function a(c) {
-    for (const r of c) {
+  function s(d) {
+    for (const r of d) {
       if (r[e + "Trigger"] || r.hostname && r.hostname !== window.location.hostname) continue;
-      const n = r.getAttribute("href");
-      if (n && n.includes("#")) continue;
+      const i = r.getAttribute("href");
+      if (i && i.includes("#")) continue;
       const y = function(w) {
-        if (!Fn(w, r)) return;
-        const S = w.target.closest(u);
-        if (S && S !== r && r.contains(S)) return;
+        if (!zn(w, r)) return;
+        const E = w.target.closest(l);
+        if (E && E !== r && r.contains(E)) return;
         w.preventDefault();
-        const d = r.getAttribute("href");
-        d && b("GET", d, null, r);
+        const u = r.getAttribute("href");
+        u && _("GET", u, null, r);
       };
       r.addEventListener("click", y), r[e + "Trigger"] = y;
     }
   }
-  function o(c) {
-    for (const r of c) {
+  function o(d) {
+    for (const r of d) {
       if (r[e + "Trigger"]) continue;
-      if (r.hasAttribute(i)) {
+      if (r.hasAttribute(n)) {
         r[e + "ScopeWarned"] || (r[e + "ScopeWarned"] = !0, console.warn("[ln-ajax] Form has data-ln-data-coordinator-scope — the ln-data-coordinator write pipeline takes precedence; skipping ajax interception for this form."));
         continue;
       }
-      const n = function(y) {
+      const i = function(y) {
         if (y.defaultPrevented) return;
         y.preventDefault();
-        const w = r.method.toUpperCase(), S = r.action, d = new FormData(r);
+        const w = r.method.toUpperCase(), E = r.action, u = new FormData(r);
         for (const v of r.querySelectorAll('button, input[type="submit"]'))
           v.disabled = !0;
-        b(w, S, d, r, function() {
+        _(w, E, u, r, function() {
           for (const v of r.querySelectorAll('button, input[type="submit"]'))
             v.disabled = !1;
         });
       };
-      r.addEventListener("submit", n), r[e + "Trigger"] = n;
+      r.addEventListener("submit", i), r[e + "Trigger"] = i;
     }
   }
-  function m(c) {
-    if (!c[e]) return;
-    const r = _(c);
-    for (const n of r.links)
-      n[e + "Trigger"] && (n.removeEventListener("click", n[e + "Trigger"]), delete n[e + "Trigger"]);
-    for (const n of r.forms)
-      n[e + "Trigger"] && (n.removeEventListener("submit", n[e + "Trigger"]), delete n[e + "Trigger"]);
-    delete c[e];
+  function m(d) {
+    if (!d[e]) return;
+    const r = b(d);
+    for (const i of r.links)
+      i[e + "Trigger"] && (i.removeEventListener("click", i[e + "Trigger"]), delete i[e + "Trigger"]);
+    for (const i of r.forms)
+      i[e + "Trigger"] && (i.removeEventListener("submit", i[e + "Trigger"]), delete i[e + "Trigger"]);
+    delete d[e];
   }
-  function b(c, r, n, y, w) {
-    if (U(y, "ln-ajax:before-start", { method: c, url: r }).defaultPrevented) return;
-    c === "GET" && p && p(), x(y, "ln-ajax:start", { method: c, url: r }), y.classList.add("ln-ajax--loading");
-    const d = document.createElement("span");
-    d.className = "ln-ajax-spinner", y.appendChild(d);
+  function _(d, r, i, y, w) {
+    if (z(y, "ln-ajax:before-start", { method: d, url: r }).defaultPrevented) return;
+    d === "GET" && p && p(), x(y, "ln-ajax:start", { method: d, url: r }), y.classList.add("ln-ajax--loading");
+    const u = document.createElement("span");
+    u.className = "ln-ajax-spinner", y.appendChild(u);
     function v() {
       y.classList.remove("ln-ajax--loading");
       const k = y.querySelector(".ln-ajax-spinner");
       k && k.remove(), w && w();
     }
     let h = r;
-    const E = document.querySelector('meta[name="csrf-token"]'), A = E ? E.getAttribute("content") : null;
-    n instanceof FormData && A && n.append("_token", A);
+    const A = document.querySelector('meta[name="csrf-token"]'), S = A ? A.getAttribute("content") : null;
+    i instanceof FormData && S && i.append("_token", S);
     const C = {
-      method: c,
+      method: d,
       headers: {
         "X-Requested-With": "XMLHttpRequest",
         Accept: "application/json"
       }
     };
-    if (A && (C.headers["X-CSRF-TOKEN"] = A), c === "GET" && n) {
-      const k = new URLSearchParams(n);
+    if (S && (C.headers["X-CSRF-TOKEN"] = S), d === "GET" && i) {
+      const k = new URLSearchParams(i);
       h = r + (r.includes("?") ? "&" : "?") + k.toString();
-    } else c !== "GET" && n && (C.body = n);
+    } else d !== "GET" && i && (C.body = i);
     let T = null;
-    if (c === "GET") {
+    if (d === "GET") {
       const k = new AbortController();
       C.signal = k.signal, T = function() {
-        p = null, k.abort(), v(), x(y, "ln-ajax:aborted", { method: c, url: h });
+        p = null, k.abort(), v(), x(y, "ln-ajax:aborted", { method: d, url: h });
       }, p = T;
     }
     fetch(h, C).then(function(k) {
       const I = k.ok, q = k.status;
-      return k.text().then(function(D) {
-        let N = null, M = null;
-        if (D && D.trim())
+      return k.text().then(function(R) {
+        let O = null, F = null;
+        if (R && R.trim())
           try {
-            N = JSON.parse(D);
+            O = JSON.parse(R);
           } catch (H) {
-            M = H;
+            F = H;
           }
-        return { ok: I, status: q, data: N, parseError: M };
+        return { ok: I, status: q, data: O, parseError: F };
       });
     }).then(function(k) {
       T && p === T && (p = null);
-      const I = k.status, q = k.data, D = k.parseError;
-      if (k.ok && !D) {
+      const I = k.status, q = k.data, R = k.parseError;
+      if (k.ok && !R) {
         if (q && q.title && (document.title = q.title), q && q.content)
-          for (const N in q.content) {
-            const M = document.getElementById(N);
-            M && (M.innerHTML = q.content[N]);
+          for (const O in q.content) {
+            const F = document.getElementById(O);
+            F && (F.innerHTML = q.content[O]);
           }
         if (y.tagName === "A") {
-          const N = y.getAttribute("href");
-          N && window.history.pushState({ ajax: !0 }, "", N);
+          const O = y.getAttribute("href");
+          O && window.history.pushState({ ajax: !0 }, "", O);
         } else y.tagName === "FORM" && y.method.toUpperCase() === "GET" && window.history.pushState({ ajax: !0 }, "", h);
-        x(y, "ln-ajax:success", { method: c, url: h, data: q });
+        x(y, "ln-ajax:success", { method: d, url: h, data: q });
       } else
         x(y, "ln-ajax:error", {
-          method: c,
+          method: d,
           url: h,
           status: I,
           data: q,
-          error: D || null
+          error: R || null
         });
-      v(), x(y, "ln-ajax:complete", { method: c, url: h });
+      v(), x(y, "ln-ajax:complete", { method: d, url: h });
     }).catch(function(k) {
-      k && k.name === "AbortError" || (T && p === T && (p = null), x(y, "ln-ajax:error", { method: c, url: h, status: 0, data: null, error: k }), v(), x(y, "ln-ajax:complete", { method: c, url: h }));
+      k && k.name === "AbortError" || (T && p === T && (p = null), x(y, "ln-ajax:error", { method: d, url: h, status: 0, data: null, error: k }), v(), x(y, "ln-ajax:complete", { method: d, url: h }));
     });
   }
-  function _(c) {
+  function b(d) {
     const r = { links: [], forms: [] };
-    return c.tagName === "A" && c.getAttribute(t) !== "false" ? r.links.push(c) : c.tagName === "FORM" && c.getAttribute(t) !== "false" ? r.forms.push(c) : (r.links = Array.from(c.querySelectorAll('a:not([data-ln-ajax="false"])')), r.forms = Array.from(c.querySelectorAll('form:not([data-ln-ajax="false"])'))), r;
+    return d.tagName === "A" && d.getAttribute(t) !== "false" ? r.links.push(d) : d.tagName === "FORM" && d.getAttribute(t) !== "false" ? r.forms.push(d) : (r.links = Array.from(d.querySelectorAll('a:not([data-ln-ajax="false"])')), r.forms = Array.from(d.querySelectorAll('form:not([data-ln-ajax="false"])'))), r;
   }
-  const g = P(t, e, s, "ln-ajax", {
+  const g = B(t, e, a, "ln-ajax", {
     attributes: f,
     // Links and forms that arrive inside a live root, which is what every swap does.
-    onSubtreeChange: function(c, r) {
-      if (c.getAttribute(t) !== "false")
-        for (const n of r.addedNodes)
-          n.nodeType === 1 && l(n);
+    onSubtreeChange: function(d, r) {
+      if (d.getAttribute(t) !== "false")
+        for (const i of r.addedNodes)
+          i.nodeType === 1 && c(i);
     }
   });
   g.destroy = m;
 })();
-function gr(t, { isHydration: e = !1, hasPrimaryRegion: i = !1, primaryMatch: u = null } = {}) {
-  const p = i ? !u : !t.some((o) => o.match), f = [], s = [];
+function Ir(t, { isHydration: e = !1, hasPrimaryRegion: n = !1, primaryMatch: l = null } = {}) {
+  const p = n ? !l : !t.some((o) => o.match), f = [], a = [];
   for (const o of t)
     if (!(!o.targetEl && !o.isPending)) {
       if (!o.match) {
@@ -1818,348 +1912,348 @@ function gr(t, { isHydration: e = !1, hasPrimaryRegion: i = !1, primaryMatch: u 
         !o.hasKeep && o.hasChildren && !m && o.targetEl && f.push(o);
         continue;
       }
-      o.hasKeep && o.mountedTemplate === o.match.route.templateNode || s.push(Object.assign({}, o, {
+      o.hasKeep && o.mountedTemplate === o.match.route.templateNode || a.push(Object.assign({}, o, {
         skipMount: e && o.hasHydrate && o.hasChildren
       }));
     }
-  s.sort((o, m) => o.regionKey === "__primary__" ? -1 : m.regionKey === "__primary__" ? 1 : 0);
-  const a = s.find((o) => o.regionKey === "__primary__") || s[0] || null;
-  return { notFound: p, clears: f, swaps: s, owner: a };
+  a.sort((o, m) => o.regionKey === "__primary__" ? -1 : m.regionKey === "__primary__" ? 1 : 0);
+  const s = a.find((o) => o.regionKey === "__primary__") || a[0] || null;
+  return { notFound: p, clears: f, swaps: a, owner: s };
 }
-function Qt(t) {
+function Xt(t) {
   if (!t || typeof t != "string") return "";
   let e = t.trim().replace(/\/+$/, "");
   return !e || e === "/" ? "" : e.startsWith("/") ? e : "/" + e;
 }
-function _r(t, e) {
-  const i = Qt(e);
-  if (!i) return t && t.replace(/\/+$/, "") || "/";
-  const u = (t || "/").replace(/\/+$/, "") || "/";
-  return u === i ? "/" : u.startsWith(i + "/") ? u.slice(i.length).replace(/\/+$/, "") || "/" : u;
+function qr(t, e) {
+  const n = Xt(e);
+  if (!n) return t && t.replace(/\/+$/, "") || "/";
+  const l = (t || "/").replace(/\/+$/, "") || "/";
+  return l === n ? "/" : l.startsWith(n + "/") ? l.slice(n.length).replace(/\/+$/, "") || "/" : l;
 }
-function ci(t, e) {
-  const i = Qt(e);
-  if (!i) return t || "/";
-  const u = t || "/", p = u.indexOf("#"), f = p !== -1 ? u.slice(0, p) : u, s = p !== -1 ? u.slice(p) : "", l = f.indexOf("?"), a = l !== -1 ? f.slice(0, l) : f, o = l !== -1 ? f.slice(l) : "";
+function mi(t, e) {
+  const n = Xt(e);
+  if (!n) return t || "/";
+  const l = t || "/", p = l.indexOf("#"), f = p !== -1 ? l.slice(0, p) : l, a = p !== -1 ? l.slice(p) : "", c = f.indexOf("?"), s = c !== -1 ? f.slice(0, c) : f, o = c !== -1 ? f.slice(c) : "";
   let m;
-  if (a === i)
-    m = i + "/";
-  else if (a.startsWith(i + "/"))
-    m = a;
+  if (s === n)
+    m = n + "/";
+  else if (s.startsWith(n + "/"))
+    m = s;
   else {
-    const b = a.startsWith("/") ? a : "/" + a;
-    m = b === "/" ? i + "/" : i + b;
+    const _ = s.startsWith("/") ? s : "/" + s;
+    m = _ === "/" ? n + "/" : n + _;
   }
-  return m + o + s;
+  return m + o + a;
 }
-function Me() {
+function He() {
   if (typeof document > "u") return "";
   const t = document.querySelector("[data-ln-outlet]") || document.querySelector("[data-ln-router-base]");
   if (t && t.hasAttribute("data-ln-router-base"))
-    return Qt(t.getAttribute("data-ln-router-base"));
+    return Xt(t.getAttribute("data-ln-router-base"));
   const e = document.querySelector("base[href]");
   if (e)
     try {
-      const i = new URL(e.getAttribute("href"), window.location.origin);
-      return Qt(i.pathname);
+      const n = new URL(e.getAttribute("href"), window.location.origin);
+      return Xt(n.pathname);
     } catch {
-      return Qt(e.getAttribute("href"));
+      return Xt(e.getAttribute("href"));
     }
   return "";
 }
-const di = {
+const gi = {
   navigate: function(t) {
-    Zt(t, { historyAction: "push" });
+    te(t, { historyAction: "push" });
   },
   replace: function(t) {
-    Zt(t, { historyAction: "replace" });
+    te(t, { historyAction: "replace" });
   },
   base: function() {
-    return Me();
+    return He();
   },
   toUrl: function(t) {
-    return ci(t, Me());
+    return mi(t, He());
   },
   current: function() {
-    return pe === null ? null : {
-      path: pe,
-      fullPath: fi,
-      base: pi,
-      params: mi,
-      query: gi,
-      route: _i,
-      regions: hi
+    return ge === null ? null : {
+      path: ge,
+      fullPath: yi,
+      base: vi,
+      params: wi,
+      query: Ai,
+      route: Ei,
+      regions: bi
     };
   }
-}, rn = "data-ln-route", ui = "lnRoute";
-typeof window < "u" && (window.lnRouter = di);
-function Ae(t) {
-  Ai(t), wi(t), mt.size > 0 && vi();
+}, ln = "data-ln-route", _i = "lnRoute";
+typeof window < "u" && (window.lnRouter = gi);
+function Ce(t) {
+  Li(t), ki(t), mt.size > 0 && Ti();
 }
-const br = {
-  "data-ln-route": { effect: Ae, type: "string", description: "URL path pattern matched by this route template" },
-  "data-ln-route-target": { effect: Ae, type: "string", description: "Target outlet element selector where route content is rendered" },
-  "data-ln-route-title": { effect: Ae, type: "string", description: "Document title template set when route is activated" },
+const Rr = {
+  "data-ln-route": { effect: Ce, type: "string", description: "URL path pattern matched by this route template" },
+  "data-ln-route-target": { effect: Ce, type: "string", description: "Target outlet element selector where route content is rendered" },
+  "data-ln-route-title": { effect: Ce, type: "string", description: "Document title template set when route is activated" },
   "data-ln-route-keep": { type: "boolean", fallback: !1, description: "Preserve mounted DOM nodes in memory instead of rebuilding" },
   "data-ln-router-base": { type: "string", description: 'Base URL prefix for subdirectory routing (e.g. "/spa")' },
   "data-ln-router-hydrate": { type: "boolean", fallback: !1, description: "Hydrate existing DOM content on initial router boot" }
-}, mt = /* @__PURE__ */ new Map(), Ee = /* @__PURE__ */ new WeakMap();
-let hi = /* @__PURE__ */ new Map(), _n = !1, pe = null, fi = null, pi = "", mi = {}, gi = {}, _i = null, Fe = !1;
-function bn(t, e, i) {
-  Fe ? queueMicrotask(function() {
-    x(t, e, i);
-  }) : x(t, e, i);
+}, mt = /* @__PURE__ */ new Map(), Te = /* @__PURE__ */ new WeakMap();
+let bi = /* @__PURE__ */ new Map(), An = !1, ge = null, yi = null, vi = "", wi = {}, Ai = {}, Ei = null, Ue = !1;
+function En(t, e, n) {
+  Ue ? queueMicrotask(function() {
+    x(t, e, n);
+  }) : x(t, e, n);
 }
-function on(t) {
+function cn(t) {
   try {
-    const l = new URL(t, window.location.origin);
-    t = l.pathname + l.search + l.hash;
+    const c = new URL(t, window.location.origin);
+    t = c.pathname + c.search + c.hash;
   } catch {
   }
-  let [e] = t.split("#"), [i, u] = e.split("?");
+  let [e] = t.split("#"), [n, l] = e.split("?");
   const p = {};
-  if (u) {
-    const l = new URLSearchParams(u);
-    for (const [a, o] of l.entries())
-      p[a] = o;
+  if (l) {
+    const c = new URLSearchParams(l);
+    for (const [s, o] of c.entries())
+      p[s] = o;
   }
-  const f = Me();
-  return { path: _r(i, f), query: p, base: f };
+  const f = He();
+  return { path: qr(n, f), query: p, base: f };
 }
-function bi(t, e) {
+function Si(t, e) {
   if (t.pattern === "*") return 1;
   if (e.pattern === "*") return -1;
-  const i = t.segments, u = e.segments, p = Math.max(i.length, u.length);
+  const n = t.segments, l = e.segments, p = Math.max(n.length, l.length);
   for (let f = 0; f < p; f++) {
-    const s = i[f], l = u[f];
-    if (s === void 0) return 1;
-    if (l === void 0) return -1;
-    if (s === "*") return 1;
-    if (l === "*") return -1;
-    const a = s.startsWith(":"), o = l.startsWith(":");
-    if (a && !o) return 1;
-    if (!a && o) return -1;
+    const a = n[f], c = l[f];
+    if (a === void 0) return 1;
+    if (c === void 0) return -1;
+    if (a === "*") return 1;
+    if (c === "*") return -1;
+    const s = a.startsWith(":"), o = c.startsWith(":");
+    if (s && !o) return 1;
+    if (!s && o) return -1;
   }
   return 0;
 }
-function yi(t, e) {
-  const i = t.split("/").filter(Boolean);
-  for (const u of e) {
-    if (u.pattern === "*")
+function Ci(t, e) {
+  const n = t.split("/").filter(Boolean);
+  for (const l of e) {
+    if (l.pattern === "*")
       return {
-        route: u,
+        route: l,
         params: { wildcard: t }
       };
-    const p = u.segments, f = {};
-    let s = !0;
-    if (!(i.length > p.length && p[p.length - 1] !== "*")) {
-      for (let l = 0; l < p.length; l++) {
-        const a = p[l], o = i[l];
-        if (a === "*") {
-          f.wildcard = i.slice(l).join("/");
+    const p = l.segments, f = {};
+    let a = !0;
+    if (!(n.length > p.length && p[p.length - 1] !== "*")) {
+      for (let c = 0; c < p.length; c++) {
+        const s = p[c], o = n[c];
+        if (s === "*") {
+          f.wildcard = n.slice(c).join("/");
           break;
         }
         if (o === void 0) {
-          s = !1;
+          a = !1;
           break;
         }
-        if (a.startsWith(":"))
-          f[a.slice(1)] = decodeURIComponent(o);
-        else if (a !== o) {
-          s = !1;
+        if (s.startsWith(":"))
+          f[s.slice(1)] = decodeURIComponent(o);
+        else if (s !== o) {
+          a = !1;
           break;
         }
       }
-      if (s && (p.indexOf("*") !== -1 || i.length <= p.length))
-        return { route: u, params: f };
+      if (a && (p.indexOf("*") !== -1 || n.length <= p.length))
+        return { route: l, params: f };
     }
   }
   return null;
 }
-function Pe(t, e = {}) {
-  const i = e.warn !== !1;
+function ze(t, e = {}) {
+  const n = e.warn !== !1;
   if (t !== "__primary__") {
     const p = document.getElementById(t);
-    return !p && i && console.warn(`[ln-router] Explicit target element #${t} not found in DOM`), p;
+    return !p && n && console.warn(`[ln-router] Explicit target element #${t} not found in DOM`), p;
   }
-  const u = document.querySelector("[data-ln-outlet]") || document.querySelector("main");
-  return !u && i && console.warn("[ln-router] Default outlet (element with [data-ln-outlet] or <main>) not found in DOM"), u;
+  const l = document.querySelector("[data-ln-outlet]") || document.querySelector("main");
+  return !l && n && console.warn("[ln-router] Default outlet (element with [data-ln-outlet] or <main>) not found in DOM"), l;
 }
-function yn(t) {
+function Sn(t) {
   if (!t) return;
-  const e = Array.from(t.querySelectorAll("*")), i = [t].concat(e);
-  for (const p of i)
+  const e = Array.from(t.querySelectorAll("*")), n = [t].concat(e);
+  for (const p of n)
     for (const f of Object.keys(p))
       if (f.startsWith("ln") && p[f] && typeof p[f].destroy == "function")
         try {
           p[f].destroy();
-        } catch (s) {
-          console.error(`[ln-router] Error destroying component ${f} on element:`, p, s);
+        } catch (a) {
+          console.error(`[ln-router] Error destroying component ${f} on element:`, p, a);
         }
-  const u = document.querySelectorAll('[data-ln-popover="open"]');
-  for (const p of u) {
+  const l = document.querySelectorAll('[data-ln-popover="open"]');
+  for (const p of l) {
     const f = p.lnPopover;
     if (f && f.trigger && t.contains(f.trigger))
       try {
         f.destroy();
-      } catch (s) {
-        console.error("[ln-router] Error destroying open popover:", s);
+      } catch (a) {
+        console.error("[ln-router] Error destroying open popover:", a);
       }
   }
 }
-function Zt(t, e = {}) {
-  const { path: i, query: u, base: p } = on(t), f = ci(t, p), s = /* @__PURE__ */ new Map();
-  for (const [c, r] of mt)
-    s.set(c, yi(i, r.sorted));
-  const l = s.get("__primary__") || null, a = Pe("__primary__", { warn: !!l }), o = mt.has("__primary__"), m = [];
-  for (const [c, r] of s) {
-    const n = c === "__primary__" ? a : Pe(c, { warn: !1 }), y = !n && !!(l && l.route && l.route.templateNode && l.route.templateNode.content && l.route.templateNode.content.querySelector("#" + CSS.escape(c)));
-    !n && !y && r && console.warn(`[ln-router] Explicit target element #${c} not found in DOM`), m.push({
-      regionKey: c,
+function te(t, e = {}) {
+  const { path: n, query: l, base: p } = cn(t), f = mi(t, p), a = /* @__PURE__ */ new Map();
+  for (const [d, r] of mt)
+    a.set(d, Ci(n, r.sorted));
+  const c = a.get("__primary__") || null, s = ze("__primary__", { warn: !!c }), o = mt.has("__primary__"), m = [];
+  for (const [d, r] of a) {
+    const i = d === "__primary__" ? s : ze(d, { warn: !1 }), y = !i && !!(c && c.route && c.route.templateNode && c.route.templateNode.content && c.route.templateNode.content.querySelector("#" + CSS.escape(d)));
+    !i && !y && r && console.warn(`[ln-router] Explicit target element #${d} not found in DOM`), m.push({
+      regionKey: d,
       match: r,
-      targetEl: n,
+      targetEl: i,
       isPending: y,
-      hasKeep: !!n && n.hasAttribute("data-ln-route-keep"),
-      hasHydrate: !!n && n.hasAttribute("data-ln-router-hydrate"),
-      hasChildren: !!n && n.children.length > 0,
-      mountedTemplate: n && Ee.get(n) || null
+      hasKeep: !!i && i.hasAttribute("data-ln-route-keep"),
+      hasHydrate: !!i && i.hasAttribute("data-ln-router-hydrate"),
+      hasChildren: !!i && i.children.length > 0,
+      mountedTemplate: i && Te.get(i) || null
     });
   }
-  const b = gr(m, {
+  const _ = Ir(m, {
     isHydration: !!e.isHydration,
     hasPrimaryRegion: o,
-    primaryMatch: l
+    primaryMatch: c
   });
-  if (b.notFound) {
-    bn(document.body, "ln-router:not-found", { path: i });
+  if (_.notFound) {
+    En(document.body, "ln-router:not-found", { path: n });
     return;
   }
-  if (U(a || document.body, "ln-router:before-navigate", {
-    from: pe,
+  if (z(s || document.body, "ln-router:before-navigate", {
+    from: ge,
     to: f,
-    path: i,
-    params: l ? l.params : {},
-    query: u
+    path: n,
+    params: c ? c.params : {},
+    query: l
   }).defaultPrevented) return;
   e.historyAction === "push" ? window.history.pushState(null, "", f) : e.historyAction === "replace" && window.history.replaceState(null, "", f);
   const g = function() {
-    for (const c of b.clears)
-      yn(c.targetEl), c.targetEl.replaceChildren(), Ee.delete(c.targetEl);
-    for (const c of b.swaps) {
-      if ((c.isPending || !c.targetEl || !document.contains(c.targetEl)) && (c.targetEl = c.regionKey === "__primary__" ? a : document.getElementById(c.regionKey)), !c.targetEl) {
-        console.warn(`[ln-router] Target element #${c.regionKey} could not be resolved`);
+    for (const d of _.clears)
+      Sn(d.targetEl), d.targetEl.replaceChildren(), Te.delete(d.targetEl);
+    for (const d of _.swaps) {
+      if ((d.isPending || !d.targetEl || !document.contains(d.targetEl)) && (d.targetEl = d.regionKey === "__primary__" ? s : document.getElementById(d.regionKey)), !d.targetEl) {
+        console.warn(`[ln-router] Target element #${d.regionKey} could not be resolved`);
         continue;
       }
-      if (c.skipMount || (yn(c.targetEl), c.targetEl.replaceChildren(c.match.route.templateNode.content.cloneNode(!0))), Ee.set(c.targetEl, c.match.route.templateNode), b.owner && c.regionKey === b.owner.regionKey) {
-        if (c.match.route.title) {
-          let r = c.match.route.title;
-          if (c.match.params)
-            for (const [n, y] of Object.entries(c.match.params))
-              r = r.replace(new RegExp("\\{\\{\\s*" + n + "\\s*\\}\\}", "g"), y);
+      if (d.skipMount || (Sn(d.targetEl), d.targetEl.replaceChildren(d.match.route.templateNode.content.cloneNode(!0))), Te.set(d.targetEl, d.match.route.templateNode), _.owner && d.regionKey === _.owner.regionKey) {
+        if (d.match.route.title) {
+          let r = d.match.route.title;
+          if (d.match.params)
+            for (const [i, y] of Object.entries(d.match.params))
+              r = r.replace(new RegExp("\\{\\{\\s*" + i + "\\s*\\}\\}", "g"), y);
           document.title = r;
         }
         if (!e.isHydration) {
-          c.targetEl.hasAttribute("tabindex") || c.targetEl.setAttribute("tabindex", "-1");
-          const r = c.targetEl.querySelector("h1, h2, h3, h4, h5, h6");
-          r ? (r.setAttribute("tabindex", "-1"), r.focus()) : c.targetEl.focus(), c.regionKey === "__primary__" && c.targetEl.scrollIntoView({ block: "start", behavior: "instant" });
+          d.targetEl.hasAttribute("tabindex") || d.targetEl.setAttribute("tabindex", "-1");
+          const r = d.targetEl.querySelector("h1, h2, h3, h4, h5, h6");
+          r ? (r.setAttribute("tabindex", "-1"), r.focus()) : d.targetEl.focus(), d.regionKey === "__primary__" && d.targetEl.scrollIntoView({ block: "start", behavior: "instant" });
         }
       }
-      bn(c.targetEl, "ln-router:navigated", {
-        path: i,
+      En(d.targetEl, "ln-router:navigated", {
+        path: n,
         fullPath: f,
         base: p,
-        params: c.match.params,
-        query: u,
-        route: c.match.route,
-        target: c.targetEl,
-        region: c.regionKey
+        params: d.match.params,
+        query: l,
+        route: d.match.route,
+        target: d.targetEl,
+        region: d.regionKey
       });
     }
-    pe = i, fi = f, pi = p, gi = u, _i = l ? l.route : null, mi = l ? l.params : {}, hi = new Map(
-      Array.from(s.entries()).map(([c, r]) => [c, r ? { route: r.route, params: r.params } : null])
+    ge = n, yi = f, vi = p, Ai = l, Ei = c ? c.route : null, wi = c ? c.params : {}, bi = new Map(
+      Array.from(a.entries()).map(([d, r]) => [d, r ? { route: r.route, params: r.params } : null])
     );
   };
   document.startViewTransition && !e.isHydration ? document.startViewTransition(g) : g();
 }
-function yr(t) {
+function Dr(t) {
   const e = t.target.closest("a");
-  if (!e || !Fn(t, e)) return;
-  const i = e.getAttribute("href"), { path: u } = on(i);
+  if (!e || !zn(t, e)) return;
+  const n = e.getAttribute("href"), { path: l } = cn(n);
   for (const p of mt.values())
-    if (yi(u, p.sorted)) {
-      t.preventDefault(), Zt(i, { historyAction: "push" });
+    if (Ci(l, p.sorted)) {
+      t.preventDefault(), te(n, { historyAction: "push" });
       return;
     }
 }
-function vr(t, e) {
-  const i = Object.keys(t), u = Object.keys(e);
-  if (i.length !== u.length) return !1;
-  for (let p = 0; p < i.length; p++) {
-    const f = i[p];
+function Or(t, e) {
+  const n = Object.keys(t), l = Object.keys(e);
+  if (n.length !== l.length) return !1;
+  for (let p = 0; p < n.length; p++) {
+    const f = n[p];
     if (t[f] !== e[f]) return !1;
   }
   return !0;
 }
-function wr() {
-  const t = window.location.pathname + window.location.search, e = di.current();
+function Nr() {
+  const t = window.location.pathname + window.location.search, e = gi.current();
   if (e && e.path != null) {
-    const i = on(t);
-    if (e.path === i.path && vr(e.query, i.query))
+    const n = cn(t);
+    if (e.path === n.path && Or(e.query, n.query))
       return;
   }
-  Zt(t, { historyAction: "skip" });
+  te(t, { historyAction: "skip" });
 }
-function vi() {
-  _n || (_n = !0, gt(function() {
-    document.addEventListener("click", yr), window.addEventListener("popstate", wr), Fe = !0;
+function Ti() {
+  An || (An = !0, gt(function() {
+    document.addEventListener("click", Dr), window.addEventListener("popstate", Nr), Ue = !0;
     const t = window.location.pathname + window.location.search + window.location.hash;
-    Zt(t, { historyAction: "replace", isHydration: !0 }), Fe = !1;
+    te(t, { historyAction: "replace", isHydration: !0 }), Ue = !1;
   }, "ln-router"));
 }
-function wi(t) {
-  const e = t.getAttribute(rn);
+function ki(t) {
+  const e = t.getAttribute(ln);
   if (!e) return;
-  const i = t.getAttribute("data-ln-route-target") || null;
-  if (i === "__primary__") {
+  const n = t.getAttribute("data-ln-route-target") || null;
+  if (n === "__primary__") {
     console.warn(`[ln-router] "__primary__" is a reserved region key and cannot be used as data-ln-route-target. Route "${e}" rejected.`);
     return;
   }
-  const u = i || "__primary__";
-  mt.has(u) || mt.set(u, { routes: /* @__PURE__ */ new Map(), sorted: [] });
-  const p = mt.get(u);
+  const l = n || "__primary__";
+  mt.has(l) || mt.set(l, { routes: /* @__PURE__ */ new Map(), sorted: [] });
+  const p = mt.get(l);
   if (p.routes.has(e)) {
-    console.warn(`[ln-router] Duplicate route pattern registered: "${e}" in region "${u}"`);
+    console.warn(`[ln-router] Duplicate route pattern registered: "${e}" in region "${l}"`);
     return;
   }
-  const f = t.getAttribute("data-ln-route-title"), s = e.split("/").filter(Boolean), l = {
+  const f = t.getAttribute("data-ln-route-title"), a = e.split("/").filter(Boolean), c = {
     pattern: e,
-    segments: s,
-    target: i,
+    segments: a,
+    target: n,
     title: f,
     templateNode: t
-  }, a = Pe(u);
-  a && a.contains(t) && console.warn(`[ln-router] Route template with pattern "${e}" is declared inside its own outlet element:`, t), p.routes.set(e, l), p.sorted = Array.from(p.routes.values()).sort(bi);
+  }, s = ze(l);
+  s && s.contains(t) && console.warn(`[ln-router] Route template with pattern "${e}" is declared inside its own outlet element:`, t), p.routes.set(e, c), p.sorted = Array.from(p.routes.values()).sort(Si);
 }
-function Ai(t) {
-  const e = t.getAttribute(rn);
+function Li(t) {
+  const e = t.getAttribute(ln);
   if (!e) return;
-  const u = t.getAttribute("data-ln-route-target") || null || "__primary__", p = mt.get(u);
-  p && (p.routes.delete(e), p.sorted = Array.from(p.routes.values()).sort(bi), p.routes.size === 0 && mt.delete(u));
+  const l = t.getAttribute("data-ln-route-target") || null || "__primary__", p = mt.get(l);
+  p && (p.routes.delete(e), p.sorted = Array.from(p.routes.values()).sort(Si), p.routes.size === 0 && mt.delete(l));
 }
-function Ei(t) {
-  return this.dom = t, wi(t), this;
+function xi(t) {
+  return this.dom = t, ki(t), this;
 }
-Ei.prototype.destroy = function() {
-  Ai(this.dom), delete this.dom[ui];
+xi.prototype.destroy = function() {
+  Li(this.dom), delete this.dom[_i];
 };
-P(rn, ui, Ei, "ln-router", {
-  attributes: br,
+B(ln, _i, xi, "ln-router", {
+  attributes: Rr,
   onInit: function() {
-    mt.size > 0 && vi();
+    mt.size > 0 && Ti();
   }
 });
 (function() {
-  const t = "data-ln-modal", e = "lnModal", i = "data-ln-modal-for", u = "data-ln-modal-close";
+  const t = "data-ln-modal", e = "lnModal", n = "data-ln-modal-for", l = "data-ln-modal-close";
   if (window[e] !== void 0) return;
   const p = {
     "data-ln-modal": {
@@ -2184,102 +2278,102 @@ P(rn, ui, Ei, "ln-router", {
       description: "Click dismiss trigger inside the modal"
     }
   }, f = /* @__PURE__ */ new Set();
-  let s = null;
-  function l() {
-    s || (s = function(b) {
-      if (xt(b)) return;
-      const _ = b.target.closest("[" + i + "]");
-      if (!_ || je(_)) return;
-      const g = _.getAttribute(i);
+  let a = null;
+  function c() {
+    a || (a = function(_) {
+      if (xt(_)) return;
+      const b = _.target.closest("[" + n + "]");
+      if (!b || $e(b)) return;
+      const g = b.getAttribute(n);
       if (!g) return;
-      const c = document.getElementById(g);
-      !c || !c[e] || (b.preventDefault(), _.hasAttribute("data-ln-modal-mode") ? c.setAttribute("data-ln-modal-mode", _.getAttribute("data-ln-modal-mode")) : c.hasAttribute("data-ln-modal-mode") && c.setAttribute("data-ln-modal-mode", "new"), c.setAttribute(t, "open"));
-    }, document.addEventListener("click", s));
+      const d = document.getElementById(g);
+      !d || !d[e] || (_.preventDefault(), b.hasAttribute("data-ln-modal-mode") ? d.setAttribute("data-ln-modal-mode", b.getAttribute("data-ln-modal-mode")) : d.hasAttribute("data-ln-modal-mode") && d.setAttribute("data-ln-modal-mode", "new"), d.setAttribute(t, "open"));
+    }, document.addEventListener("click", a));
   }
-  function a() {
-    f.size > 0 || !s || (document.removeEventListener("click", s), s = null);
+  function s() {
+    f.size > 0 || !a || (document.removeEventListener("click", a), a = null);
   }
-  function o(b) {
-    this.dom = b, this.isOpen = b.getAttribute(t) === "open";
-    const _ = this;
+  function o(_) {
+    this.dom = _, this.isOpen = _.getAttribute(t) === "open";
+    const b = this;
     return this._onRequestOpen = function() {
-      _.dom.setAttribute(t, "open");
+      b.dom.setAttribute(t, "open");
     }, this._onRequestClose = function() {
-      _.dom.setAttribute(t, "close");
+      b.dom.setAttribute(t, "close");
     }, this._onCancel = function(g) {
-      g.preventDefault(), _.dom.setAttribute(t, "close");
+      g.preventDefault(), b.dom.setAttribute(t, "close");
     }, this._onClose = function() {
-      !_.isOpen || _.dom.getAttribute(t) !== "open" || _.dom.open || (_._isNativeClosing = !0, _.dom.setAttribute(t, "close"));
+      !b.isOpen || b.dom.getAttribute(t) !== "open" || b.dom.open || (b._isNativeClosing = !0, b.dom.setAttribute(t, "close"));
     }, this._onClickClose = function(g) {
-      const c = g.target.closest("[" + u + "]");
-      c && _.dom.contains(c) && (g.preventDefault(), _.dom.setAttribute(t, "close"));
-    }, this.dom.addEventListener("ln-modal:request-open", this._onRequestOpen), this.dom.addEventListener("ln-modal:request-close", this._onRequestClose), this.dom.addEventListener("cancel", this._onCancel), this.dom.addEventListener("close", this._onClose), this.dom.addEventListener("click", this._onClickClose), f.add(this), l(), this.isOpen && (typeof this.dom.showModal == "function" && this.dom.showModal(), document.body.classList.add("ln-modal-open"), x(this.dom, "ln-modal:open", { modalId: this.dom.id, target: this.dom })), this;
+      const d = g.target.closest("[" + l + "]");
+      d && b.dom.contains(d) && (g.preventDefault(), b.dom.setAttribute(t, "close"));
+    }, this.dom.addEventListener("ln-modal:request-open", this._onRequestOpen), this.dom.addEventListener("ln-modal:request-close", this._onRequestClose), this.dom.addEventListener("cancel", this._onCancel), this.dom.addEventListener("close", this._onClose), this.dom.addEventListener("click", this._onClickClose), f.add(this), c(), this.isOpen && (typeof this.dom.showModal == "function" && this.dom.showModal(), document.body.classList.add("ln-modal-open"), x(this.dom, "ln-modal:open", { modalId: this.dom.id, target: this.dom })), this;
   }
   o.prototype.open = function() {
     this.dom.setAttribute(t, "open");
   }, o.prototype.close = function() {
     this.dom.setAttribute(t, "close");
   }, o.prototype.toggle = function() {
-    const b = this.dom.getAttribute(t);
-    this.dom.setAttribute(t, b === "open" ? "close" : "open");
+    const _ = this.dom.getAttribute(t);
+    this.dom.setAttribute(t, _ === "open" ? "close" : "open");
   }, o.prototype.destroy = function() {
     if (this.dom[e]) {
-      if (this.dom.removeEventListener("ln-modal:request-open", this._onRequestOpen), this.dom.removeEventListener("ln-modal:request-close", this._onRequestClose), this.dom.removeEventListener("cancel", this._onCancel), this.dom.removeEventListener("close", this._onClose), this.dom.removeEventListener("click", this._onClickClose), f.delete(this), a(), this.isOpen) {
-        const b = this.dom;
+      if (this.dom.removeEventListener("ln-modal:request-open", this._onRequestOpen), this.dom.removeEventListener("ln-modal:request-close", this._onRequestClose), this.dom.removeEventListener("cancel", this._onCancel), this.dom.removeEventListener("close", this._onClose), this.dom.removeEventListener("click", this._onClickClose), f.delete(this), s(), this.isOpen) {
+        const _ = this.dom;
         Array.prototype.some.call(
           document.querySelectorAll("[" + t + '="open"]'),
           function(g) {
-            return g !== b;
+            return g !== _;
           }
         ) || document.body.classList.remove("ln-modal-open");
       }
       delete this.dom[e];
     }
   };
-  function m(b) {
-    const _ = b[e];
-    if (!_) return;
-    const g = !!_._isNativeClosing;
-    _._isNativeClosing = !1;
-    const r = b.getAttribute(t) === "open";
-    if (r === _.isOpen) {
-      r && b.isConnected && !b.open && typeof b.showModal == "function" && b.showModal();
+  function m(_) {
+    const b = _[e];
+    if (!b) return;
+    const g = !!b._isNativeClosing;
+    b._isNativeClosing = !1;
+    const r = _.getAttribute(t) === "open";
+    if (r === b.isOpen) {
+      r && _.isConnected && !_.open && typeof _.showModal == "function" && _.showModal();
       return;
     }
     if (r) {
-      if (U(b, "ln-modal:before-open", { modalId: b.id, target: b }).defaultPrevented) {
-        b.setAttribute(t, "close");
+      if (z(_, "ln-modal:before-open", { modalId: _.id, target: _ }).defaultPrevented) {
+        _.setAttribute(t, "close");
         return;
       }
-      _.isOpen = !0, document.body.classList.add("ln-modal-open"), typeof b.showModal == "function" && b.showModal();
-      const y = b.querySelector("[autofocus]");
-      if (y && $t(y))
+      b.isOpen = !0, document.body.classList.add("ln-modal-open"), typeof _.showModal == "function" && _.showModal();
+      const y = _.querySelector("[autofocus]");
+      if (y && Gt(y))
         y.focus();
       else {
-        const w = b.querySelectorAll('input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled])'), S = Array.prototype.find.call(w, $t);
-        if (S) S.focus();
+        const w = _.querySelectorAll('input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled])'), E = Array.prototype.find.call(w, Gt);
+        if (E) E.focus();
         else {
-          const d = b.querySelectorAll("a[href], button:not([disabled])"), v = Array.prototype.find.call(d, $t);
+          const u = _.querySelectorAll("a[href], button:not([disabled])"), v = Array.prototype.find.call(u, Gt);
           v && v.focus();
         }
       }
-      x(b, "ln-modal:open", { modalId: b.id, target: b });
+      x(_, "ln-modal:open", { modalId: _.id, target: _ });
     } else {
-      if (!g && U(b, "ln-modal:before-close", { modalId: b.id, target: b }).defaultPrevented) {
-        b.setAttribute(t, "open");
+      if (!g && z(_, "ln-modal:before-close", { modalId: _.id, target: _ }).defaultPrevented) {
+        _.setAttribute(t, "open");
         return;
       }
-      _.isOpen = !1, b.hasAttribute("data-ln-modal-mode") && b.setAttribute("data-ln-modal-mode", "new"), typeof b.close == "function" && b.open && b.close(), document.querySelector("[" + t + '="open"]') || document.body.classList.remove("ln-modal-open"), x(b, "ln-modal:close", { modalId: b.id, target: b });
+      b.isOpen = !1, _.hasAttribute("data-ln-modal-mode") && _.setAttribute("data-ln-modal-mode", "new"), typeof _.close == "function" && _.open && _.close(), document.querySelector("[" + t + '="open"]') || document.body.classList.remove("ln-modal-open"), x(_, "ln-modal:close", { modalId: _.id, target: _ });
     }
   }
-  P(t, e, o, "ln-modal", {
+  B(t, e, o, "ln-modal", {
     attributes: p
   });
 })();
 (function() {
   const t = "data-ln-ui-coordinator", e = "lnUiCoordinator";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-ui-coordinator": {
       type: "marker",
       description: "Mounts UI coordinator mediating global hash-routing, modals, and toasts"
@@ -2287,58 +2381,58 @@ P(rn, ui, Ei, "ln-router", {
   };
   document.addEventListener("click", function(f) {
     if (f.ctrlKey || f.metaKey || f.button === 1) return;
-    const s = f.target.closest('a[href^="#"]');
-    if (!s) return;
-    const l = s.getAttribute("href"), a = Xt(l);
-    for (const o in a) {
+    const a = f.target.closest('a[href^="#"]');
+    if (!a) return;
+    const c = a.getAttribute("href"), s = Yt(c);
+    for (const o in s) {
       const m = document.getElementById(o);
       if (m && m.lnModal) {
-        if (!tn(f)) return;
-        pt(o, a[o]), m.lnModal.isOpen || x(m, "ln-modal:request-open", {});
+        if (!on(f)) return;
+        pt(o, s[o]), m.lnModal.isOpen || x(m, "ln-modal:request-open", {});
         return;
       }
     }
   });
-  function u() {
+  function l() {
     const f = location.hash;
     if (!f) return;
-    const s = Xt(f);
-    for (const l in s) {
-      const a = document.getElementById(l);
-      a && a.lnModal && !a.lnModal.isOpen && x(a, "ln-modal:request-open", {});
+    const a = Yt(f);
+    for (const c in a) {
+      const s = document.getElementById(c);
+      s && s.lnModal && !s.lnModal.isOpen && x(s, "ln-modal:request-open", {});
     }
   }
-  window.addEventListener("hashchange", u), document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", u) : u(), document.addEventListener("ln-modal:close", function(f) {
-    const s = f.target;
-    s && s.id && lt(s.id) !== null && pt(s.id, null);
+  window.addEventListener("hashchange", l), document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", l) : l(), document.addEventListener("ln-modal:close", function(f) {
+    const a = f.target;
+    a && a.id && lt(a.id) !== null && pt(a.id, null);
   }), document.addEventListener("ln-ajax:success", function(f) {
-    const l = (f.detail || {}).data;
-    if (l && l.message) {
-      const o = l.message;
+    const c = (f.detail || {}).data;
+    if (c && c.message) {
+      const o = c.message;
       x(window, "ln-toast:enqueue", {
         type: o.type || "success",
         title: o.title || "",
         message: typeof o == "string" ? o : o.body || ""
       });
     }
-    const a = f.target.closest("[data-ln-modal]");
-    a && a.lnModal && (a.id && lt(a.id) !== null && pt(a.id, null), x(a, "ln-modal:request-close", {}));
+    const s = f.target.closest("[data-ln-modal]");
+    s && s.lnModal && (s.id && lt(s.id) !== null && pt(s.id, null), x(s, "ln-modal:request-close", {}));
   }), document.addEventListener("ln-ajax:error", function(f) {
-    const l = (f.detail || {}).data;
-    if (l && l.message) {
-      const a = l.message;
+    const c = (f.detail || {}).data;
+    if (c && c.message) {
+      const s = c.message;
       x(window, "ln-toast:enqueue", {
-        type: a.type || "error",
-        title: a.title || "",
-        message: typeof a == "string" ? a : a.body || ""
+        type: s.type || "error",
+        title: s.title || "",
+        message: typeof s == "string" ? s : s.body || ""
       });
     }
   }), document.addEventListener("ln-upload:error", function(f) {
-    const s = f.detail || {};
-    s.message && x(window, "ln-toast:enqueue", {
+    const a = f.detail || {};
+    a.message && x(window, "ln-toast:enqueue", {
       type: "error",
       title: "",
-      message: s.message
+      message: a.message
     });
   });
   function p(f) {
@@ -2346,214 +2440,214 @@ P(rn, ui, Ei, "ln-router", {
   }
   p.prototype.destroy = function() {
     delete this.dom[e];
-  }, P(t, e, p, "ln-ui-coordinator", {
-    attributes: i
+  }, B(t, e, p, "ln-ui-coordinator", {
+    attributes: n
   });
 })();
-function Ar(t, e) {
+function Mr(t, e) {
   if (!t) return 0;
   if (e <= 0)
     return t.startsWith("-") ? 1 : 0;
-  let i = e, u = 0;
-  for (let p = 0; p < t.length && i > 0; p++)
-    u = p + 1, /[0-9]/.test(t[p]) && i--;
-  return i > 0 && (u = t.length), u;
+  let n = e, l = 0;
+  for (let p = 0; p < t.length && n > 0; p++)
+    l = p + 1, /[0-9]/.test(t[p]) && n--;
+  return n > 0 && (l = t.length), l;
 }
 (function() {
   const t = "data-ln-number", e = "lnNumber";
   if (window[e] !== void 0) return;
-  function i(m) {
-    const b = m[e];
-    b && (b.isTextElement ? b._initTextElement() : isNaN(b.value) || b._displayFormatted(b.value));
+  function n(m) {
+    const _ = m[e];
+    _ && (_.isTextElement ? _._initTextElement() : isNaN(_.value) || _._displayFormatted(_.value));
   }
-  const u = {
-    "data-ln-number": { type: "marker", effect: i, description: "Activates localized number formatting on input or text element" },
-    "data-ln-value": { type: "float", effect: i, description: "Raw unformatted numeric value" },
-    "data-ln-number-decimals": { type: "integer", fallback: 0, min: 0, max: 20, effect: i, description: "Number of decimal fraction digits" },
-    "data-ln-number-min": { type: "float", effect: i, description: "Minimum allowed numeric value" },
-    "data-ln-number-max": { type: "float", effect: i, description: "Maximum allowed numeric value" }
+  const l = {
+    "data-ln-number": { type: "marker", effect: n, description: "Activates localized number formatting on input or text element" },
+    "data-ln-value": { type: "float", effect: n, description: "Raw unformatted numeric value" },
+    "data-ln-number-decimals": { type: "integer", fallback: 0, min: 0, max: 20, effect: n, description: "Number of decimal fraction digits" },
+    "data-ln-number-min": { type: "float", effect: n, description: "Minimum allowed numeric value" },
+    "data-ln-number-max": { type: "float", effect: n, description: "Maximum allowed numeric value" }
   }, p = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value"), f = /* @__PURE__ */ new Set();
-  let s = !1;
-  function l() {
-    Ut(), !s && (s = !0, document.addEventListener("ln-core:locale-change", function() {
+  let a = !1;
+  function c() {
+    Ut(), !a && (a = !0, document.addEventListener("ln-core:locale-change", function() {
       f.forEach(function(m) {
         m.isTextElement ? m._formatTextContent() : isNaN(m.value) || m._displayFormatted(m.value);
       });
     }));
   }
-  function a(m) {
+  function s(m) {
     if (m[e]) return m[e];
     m[e] = this, this.dom = m;
-    const b = this;
-    if (f.add(this), l(), m.tagName !== "INPUT")
-      return this.isTextElement = !0, this._animating = !1, this._onCountStart = function(c) {
-        c.target === m && (b._animating = !0);
-      }, this._onCountDone = function(c) {
-        c.target === m && (b._animating = !1, b._formatTextContent());
+    const _ = this;
+    if (f.add(this), c(), m.tagName !== "INPUT")
+      return this.isTextElement = !0, this._animating = !1, this._onCountStart = function(d) {
+        d.target === m && (_._animating = !0);
+      }, this._onCountDone = function(d) {
+        d.target === m && (_._animating = !1, _._formatTextContent());
       }, m.addEventListener("ln-count:start", this._onCountStart), m.addEventListener("ln-count:done", this._onCountDone), this._initTextElement(), this;
-    const _ = document.createElement("input");
-    _.type = "hidden", _.name = m.name, m.removeAttribute("name"), m.hasAttribute("data-ln-fill-as") && _.setAttribute("data-ln-fill-as", m.getAttribute("data-ln-fill-as")), m.type = "text", m.setAttribute("inputmode", "decimal"), m.insertAdjacentElement("afterend", _), this._hidden = _, Object.defineProperty(_, "value", {
+    const b = document.createElement("input");
+    b.type = "hidden", b.name = m.name, m.removeAttribute("name"), m.hasAttribute("data-ln-fill-as") && b.setAttribute("data-ln-fill-as", m.getAttribute("data-ln-fill-as")), m.type = "text", m.setAttribute("inputmode", "decimal"), m.insertAdjacentElement("afterend", b), this._hidden = b, Object.defineProperty(b, "value", {
       get: function() {
-        return p.get.call(_);
+        return p.get.call(b);
       },
-      set: function(c) {
-        if (p.set.call(_, c), c !== "" && !isNaN(parseFloat(c))) {
-          const r = b.dom.getAttribute("data-ln-number-decimals");
-          b._setDisplayRaw(rt(parseFloat(c), tt(b.dom), { maxDecimals: r }));
+      set: function(d) {
+        if (p.set.call(b, d), d !== "" && !isNaN(parseFloat(d))) {
+          const r = _.dom.getAttribute("data-ln-number-decimals");
+          _._setDisplayRaw(rt(parseFloat(d), tt(_.dom), { maxDecimals: r }));
         } else
-          b._setDisplayRaw("");
-        b.dom.dispatchEvent(new Event("input", { bubbles: !0 }));
+          _._setDisplayRaw("");
+        _.dom.dispatchEvent(new Event("input", { bubbles: !0 }));
       }
-    }), $e(m, p, {
+    }), Xe(m, p, {
       get: function() {
         return p.get.call(m);
       },
-      set: function(c) {
-        if (c === "") {
-          b._setDisplayRaw(""), b._setHiddenRaw(""), m.dispatchEvent(new Event("input", { bubbles: !0 }));
+      set: function(d) {
+        if (d === "") {
+          _._setDisplayRaw(""), _._setHiddenRaw(""), m.dispatchEvent(new Event("input", { bubbles: !0 }));
           return;
         }
-        const r = typeof c == "number" ? c : parseFloat(String(c));
+        const r = typeof d == "number" ? d : parseFloat(String(d));
         if (isNaN(r))
-          b._setDisplayRaw(String(c)), b._setHiddenRaw("");
+          _._setDisplayRaw(String(d)), _._setHiddenRaw("");
         else {
-          b._setHiddenRaw(r);
-          const n = m.getAttribute("data-ln-number-decimals");
-          b._setDisplayRaw(rt(r, tt(m), { maxDecimals: n }));
+          _._setHiddenRaw(r);
+          const i = m.getAttribute("data-ln-number-decimals");
+          _._setDisplayRaw(rt(r, tt(m), { maxDecimals: i }));
         }
         m.dispatchEvent(new Event("input", { bubbles: !0 }));
       }
     }), this._onInput = function() {
-      b._handleInput();
-    }, m.addEventListener("input", this._onInput), this._onKeyDown = function(c) {
-      if (c.key !== "Backspace") return;
-      const r = m.selectionStart, n = m.selectionEnd;
-      if (r !== n || r === 0) return;
-      const y = Jt(tt(m)), w = p.get.call(m), S = w[r - 1];
-      if (S === y.groupSep || /\s/.test(S)) {
-        c.preventDefault();
-        const d = r - 2 >= 0 ? r - 2 : 0, v = w.slice(0, d) + w.slice(r);
-        p.set.call(m, v), m.setSelectionRange(d, d), m.dispatchEvent(new Event("input", { bubbles: !0 }));
+      _._handleInput();
+    }, m.addEventListener("input", this._onInput), this._onKeyDown = function(d) {
+      if (d.key !== "Backspace") return;
+      const r = m.selectionStart, i = m.selectionEnd;
+      if (r !== i || r === 0) return;
+      const y = Zt(tt(m)), w = p.get.call(m), E = w[r - 1];
+      if (E === y.groupSep || /\s/.test(E)) {
+        d.preventDefault();
+        const u = r - 2 >= 0 ? r - 2 : 0, v = w.slice(0, u) + w.slice(r);
+        p.set.call(m, v), m.setSelectionRange(u, u), m.dispatchEvent(new Event("input", { bubbles: !0 }));
       }
-    }, m.addEventListener("keydown", this._onKeyDown), this._onPaste = function(c) {
-      c.preventDefault();
-      const r = (c.clipboardData || window.clipboardData).getData("text"), n = ar(r, tt(m));
-      b.value = isNaN(n) ? NaN : n;
+    }, m.addEventListener("keydown", this._onKeyDown), this._onPaste = function(d) {
+      d.preventDefault();
+      const r = (d.clipboardData || window.clipboardData).getData("text"), i = wr(r, tt(m));
+      _.value = isNaN(i) ? NaN : i;
     }, m.addEventListener("paste", this._onPaste);
     const g = m.value;
     if (g !== "") {
-      const c = parseFloat(g);
-      if (!isNaN(c)) {
+      const d = parseFloat(g);
+      if (!isNaN(d)) {
         const r = m.getAttribute("data-ln-number-decimals");
-        this._setHiddenRaw(c), this._setDisplayRaw(rt(c, tt(m), { maxDecimals: r })), m.dispatchEvent(new Event("input", { bubbles: !0 }));
+        this._setHiddenRaw(d), this._setDisplayRaw(rt(d, tt(m), { maxDecimals: r })), m.dispatchEvent(new Event("input", { bubbles: !0 }));
       }
     }
     return m.form && (this._onFormReset = function() {
       setTimeout(function() {
-        const c = m.defaultValue;
-        if (c !== "") {
-          const r = parseFloat(c);
+        const d = m.defaultValue;
+        if (d !== "") {
+          const r = parseFloat(d);
           if (!isNaN(r)) {
-            const n = m.getAttribute("data-ln-number-decimals");
-            b._setHiddenRaw(r), b._setDisplayRaw(rt(r, tt(m), { maxDecimals: n })), m.dispatchEvent(new Event("input", { bubbles: !0 }));
+            const i = m.getAttribute("data-ln-number-decimals");
+            _._setHiddenRaw(r), _._setDisplayRaw(rt(r, tt(m), { maxDecimals: i })), m.dispatchEvent(new Event("input", { bubbles: !0 }));
             return;
           }
         }
-        b._setHiddenRaw(""), b._setDisplayRaw(""), m.dispatchEvent(new Event("input", { bubbles: !0 }));
+        _._setHiddenRaw(""), _._setDisplayRaw(""), m.dispatchEvent(new Event("input", { bubbles: !0 }));
       }, 0);
     }, m.form.addEventListener("reset", this._onFormReset)), this;
   }
-  a.prototype._initTextElement = function() {
+  s.prototype._initTextElement = function() {
     const m = this.dom;
-    let b = m.getAttribute("data-ln-value"), _ = m.getAttribute("data-ln-number");
-    const g = _ !== null && _ !== "" && _ !== "true", c = this._autoValue && b !== null && b === this._mirrorValue;
-    c && (g || m.textContent !== this._formattedText) && (b = null);
+    let _ = m.getAttribute("data-ln-value"), b = m.getAttribute("data-ln-number");
+    const g = b !== null && b !== "" && b !== "true", d = this._autoValue && _ !== null && _ === this._mirrorValue;
+    d && (g || m.textContent !== this._formattedText) && (_ = null);
     let r = null;
-    const n = m.tagName === "DATA" ? m.getAttribute("value") : null;
-    b !== null && b !== "" ? r = b : n !== null && n !== "" ? r = n : g ? r = _ : r = m.textContent.trim();
+    const i = m.tagName === "DATA" ? m.getAttribute("value") : null;
+    _ !== null && _ !== "" ? r = _ : i !== null && i !== "" ? r = i : g ? r = b : r = m.textContent.trim();
     const y = parseFloat(r);
     if (isNaN(y))
       this._rawValue = null;
     else {
-      if (this._rawValue = y, !m.hasAttribute("data-ln-value") || c) {
+      if (this._rawValue = y, !m.hasAttribute("data-ln-value") || d) {
         const w = String(y);
         this._autoValue = !0, this._mirrorValue = w, m.getAttribute("data-ln-value") !== w && m.setAttribute("data-ln-value", w);
       }
       this._formatTextContent();
     }
-  }, a.prototype._formatTextContent = function() {
+  }, s.prototype._formatTextContent = function() {
     if (!this._animating && this._rawValue !== null && !isNaN(this._rawValue)) {
-      const m = this.dom.getAttribute("data-ln-number-decimals"), b = rt(this._rawValue, tt(this.dom), { maxDecimals: m });
-      this._formattedText = b, this.dom.textContent !== b && (this.dom.textContent = b);
+      const m = this.dom.getAttribute("data-ln-number-decimals"), _ = rt(this._rawValue, tt(this.dom), { maxDecimals: m });
+      this._formattedText = _, this.dom.textContent !== _ && (this.dom.textContent = _);
     }
-  }, a.prototype._handleInput = function() {
-    const m = this.dom, b = p.get.call(m);
-    if (b === "") {
+  }, s.prototype._handleInput = function() {
+    const m = this.dom, _ = p.get.call(m);
+    if (_ === "") {
       this._setHiddenRaw(""), x(m, "ln-number:input", { value: NaN, formatted: "" });
       return;
     }
-    if (b === "-") {
+    if (_ === "-") {
       this._setHiddenRaw(""), x(m, "ln-number:input", { value: NaN, formatted: "-" });
       return;
     }
-    const _ = m.selectionStart;
+    const b = m.selectionStart;
     let g = 0;
-    for (let C = 0; C < _; C++)
-      /[0-9]/.test(b[C]) && g++;
-    const c = tt(m), r = Jt(c);
-    let n = b, y = en(b, r.groupSep, r.decimalSep), w = parseFloat(y);
+    for (let C = 0; C < b; C++)
+      /[0-9]/.test(_[C]) && g++;
+    const d = tt(m), r = Zt(d);
+    let i = _, y = sn(_, r.groupSep, r.decimalSep), w = parseFloat(y);
     if (isNaN(w)) {
-      this._setHiddenRaw(""), x(m, "ln-number:input", { value: NaN, formatted: b });
+      this._setHiddenRaw(""), x(m, "ln-number:input", { value: NaN, formatted: _ });
       return;
     }
-    const S = m.getAttribute("data-ln-number-decimals"), d = y.indexOf(".");
-    if (S !== null && d !== -1) {
-      const C = parseInt(S, 10), T = y.slice(d + 1);
+    const E = m.getAttribute("data-ln-number-decimals"), u = y.indexOf(".");
+    if (E !== null && u !== -1) {
+      const C = parseInt(E, 10), T = y.slice(u + 1);
       if (C === 0)
-        y = y.slice(0, d), n = n.split(r.decimalSep)[0], w = parseFloat(y), this._setDisplayRaw(n);
+        y = y.slice(0, u), i = i.split(r.decimalSep)[0], w = parseFloat(y), this._setDisplayRaw(i);
       else if (T.length > C) {
-        y = y.slice(0, d + 1 + C);
-        const k = n.split(r.decimalSep);
-        n = k[0] + r.decimalSep + k[1].slice(0, C), w = parseFloat(y), this._setDisplayRaw(n);
+        y = y.slice(0, u + 1 + C);
+        const k = i.split(r.decimalSep);
+        i = k[0] + r.decimalSep + k[1].slice(0, C), w = parseFloat(y), this._setDisplayRaw(i);
       }
     }
     const v = m.getAttribute("data-ln-number-max");
     if (v !== null && w > parseFloat(v)) {
-      const C = parseFloat(v), T = rt(C, c, { maxDecimals: S });
+      const C = parseFloat(v), T = rt(C, d, { maxDecimals: E });
       this._setDisplayRaw(T), this._setHiddenRaw(C), m.setSelectionRange(T.length, T.length), x(m, "ln-number:input", { value: C, formatted: T });
       return;
     }
-    if (n.endsWith(r.decimalSep) || r.decimalSep !== "." && n.endsWith(".")) {
-      this._setHiddenRaw(w), x(m, "ln-number:input", { value: w, formatted: n });
+    if (i.endsWith(r.decimalSep) || r.decimalSep !== "." && i.endsWith(".")) {
+      this._setHiddenRaw(w), x(m, "ln-number:input", { value: w, formatted: i });
       return;
     }
     const h = y.indexOf(".");
     if (h !== -1 && y.slice(h + 1).endsWith("0")) {
-      this._setHiddenRaw(w), x(m, "ln-number:input", { value: w, formatted: n });
+      this._setHiddenRaw(w), x(m, "ln-number:input", { value: w, formatted: i });
       return;
     }
-    let E;
-    if (S !== null)
-      E = rt(w, c, { maxDecimals: S });
+    let A;
+    if (E !== null)
+      A = rt(w, d, { maxDecimals: E });
     else {
       const C = h !== -1 ? y.slice(h + 1).length : 0;
-      E = rt(w, c, { userDecimals: C });
+      A = rt(w, d, { userDecimals: C });
     }
-    this._setDisplayRaw(E);
-    const A = Ar(E, g);
-    m.setSelectionRange(A, A), this._setHiddenRaw(w), x(m, "ln-number:input", { value: w, formatted: E });
-  }, a.prototype._setHiddenRaw = function(m) {
+    this._setDisplayRaw(A);
+    const S = Mr(A, g);
+    m.setSelectionRange(S, S), this._setHiddenRaw(w), x(m, "ln-number:input", { value: w, formatted: A });
+  }, s.prototype._setHiddenRaw = function(m) {
     this._hidden && p.set.call(this._hidden, String(m));
-  }, a.prototype._setDisplayRaw = function(m) {
+  }, s.prototype._setDisplayRaw = function(m) {
     this.isTextElement ? this.dom.textContent = String(m) : p.set.call(this.dom, String(m));
-  }, a.prototype._displayFormatted = function(m) {
+  }, s.prototype._displayFormatted = function(m) {
     if (this.isTextElement)
       this._formatTextContent();
     else {
-      const b = this.dom.getAttribute("data-ln-number-decimals");
-      this._setDisplayRaw(rt(m, tt(this.dom), { maxDecimals: b }));
+      const _ = this.dom.getAttribute("data-ln-number-decimals");
+      this._setDisplayRaw(rt(m, tt(this.dom), { maxDecimals: _ }));
     }
-  }, Object.defineProperty(a.prototype, "value", {
+  }, Object.defineProperty(s.prototype, "value", {
     get: function() {
       if (this.isTextElement)
         return this._rawValue;
@@ -2561,38 +2655,38 @@ function Ar(t, e) {
       return m === "" ? NaN : parseFloat(m);
     },
     set: function(m) {
-      const b = typeof m == "number" ? m : parseFloat(m);
+      const _ = typeof m == "number" ? m : parseFloat(m);
       if (this.isTextElement) {
-        isNaN(b) ? (this._rawValue = null, this.dom.textContent = "") : (this._rawValue = b, this.dom.setAttribute("data-ln-value", String(b)), this._formatTextContent());
+        isNaN(_) ? (this._rawValue = null, this.dom.textContent = "") : (this._rawValue = _, this.dom.setAttribute("data-ln-value", String(_)), this._formatTextContent());
         return;
       }
-      if (isNaN(b)) {
+      if (isNaN(_)) {
         this._setDisplayRaw(""), this._setHiddenRaw(""), this.dom.dispatchEvent(new Event("input", { bubbles: !0 }));
         return;
       }
-      this._setHiddenRaw(b);
-      const _ = this.dom.getAttribute("data-ln-number-decimals");
-      this._setDisplayRaw(rt(b, tt(this.dom), { maxDecimals: _ })), this.dom.dispatchEvent(new Event("input", { bubbles: !0 }));
+      this._setHiddenRaw(_);
+      const b = this.dom.getAttribute("data-ln-number-decimals");
+      this._setDisplayRaw(rt(_, tt(this.dom), { maxDecimals: b })), this.dom.dispatchEvent(new Event("input", { bubbles: !0 }));
     }
-  }), Object.defineProperty(a.prototype, "formatted", {
+  }), Object.defineProperty(s.prototype, "formatted", {
     get: function() {
       return this.isTextElement ? this.dom.textContent : p.get.call(this.dom);
     }
-  }), a.prototype.destroy = function() {
+  }), s.prototype.destroy = function() {
     this.dom[e] && (f.delete(this), this._onLocaleChange && document.removeEventListener("ln-core:locale-change", this._onLocaleChange), this.isTextElement ? (this.dom.removeEventListener("ln-count:start", this._onCountStart), this.dom.removeEventListener("ln-count:done", this._onCountDone)) : (this._onFormReset && this.dom.form && this.dom.form.removeEventListener("reset", this._onFormReset), this.dom.removeEventListener("input", this._onInput), this.dom.removeEventListener("keydown", this._onKeyDown), this.dom.removeEventListener("paste", this._onPaste), this._hidden && (this.dom.name = this._hidden.name, this._hidden.remove()), this.dom.type = "number", this.dom.removeAttribute("inputmode")), delete this.dom[e]);
   };
   function o(m) {
-    const b = m[e];
-    !b || !b.isTextElement || b._animating || m.textContent !== b._formattedText && (b._autoValue && m.removeAttribute("data-ln-value"), b._initTextElement());
+    const _ = m[e];
+    !_ || !_.isTextElement || _._animating || m.textContent !== _._formattedText && (_._autoValue && m.removeAttribute("data-ln-value"), _._initTextElement());
   }
-  P(t, e, a, "ln-number", {
-    attributes: u,
+  B(t, e, s, "ln-number", {
+    attributes: l,
     extraAttributes: ["lang"],
-    onAttributeChange: i,
+    onAttributeChange: n,
     onSubtreeChange: o
   });
 })();
-const Be = /^(short|medium|long)(\s+datetime)?$/, Er = {
+const Ke = /^(short|medium|long)(\s+datetime)?$/, Fr = {
   short: { dateStyle: "short" },
   medium: { dateStyle: "medium" },
   long: { dateStyle: "long" },
@@ -2600,278 +2694,278 @@ const Be = /^(short|medium|long)(\s+datetime)?$/, Er = {
   "medium datetime": { dateStyle: "medium", timeStyle: "short" },
   "long datetime": { dateStyle: "long", timeStyle: "short" }
 };
-function Sr(t) {
-  return !t || t === "" ? { dateStyle: "medium" } : String(t).trim().match(Be) ? Er[t.trim()] : null;
+function Pr(t) {
+  return !t || t === "" ? { dateStyle: "medium" } : String(t).trim().match(Ke) ? Fr[t.trim()] : null;
 }
 function jt(t) {
   if (!t || typeof t != "string") return null;
   const e = t.trim();
   if (e.length < 6) return null;
-  let i, u;
+  let n, l;
   if (e.indexOf(".") !== -1)
-    i = ".", u = e.split(".");
+    n = ".", l = e.split(".");
   else if (e.indexOf("/") !== -1)
-    i = "/", u = e.split("/");
+    n = "/", l = e.split("/");
   else if (e.indexOf("-") !== -1)
-    i = "-", u = e.split("-");
+    n = "-", l = e.split("-");
   else
     return null;
-  if (u.length !== 3) return null;
+  if (l.length !== 3) return null;
   const p = [];
   for (let o = 0; o < 3; o++) {
-    const m = parseInt(u[o], 10);
+    const m = parseInt(l[o], 10);
     if (isNaN(m)) return null;
     p.push(m);
   }
-  let f, s, l;
-  i === "." ? (f = p[0], s = p[1], l = p[2]) : i === "/" ? (s = p[0], f = p[1], l = p[2]) : u[0].length === 4 ? (l = p[0], s = p[1], f = p[2]) : (f = p[0], s = p[1], l = p[2]), l < 100 && (l += l < 50 ? 2e3 : 1900);
-  const a = new Date(l, s - 1, f);
-  return a.getFullYear() !== l || a.getMonth() !== s - 1 || a.getDate() !== f ? null : a;
+  let f, a, c;
+  n === "." ? (f = p[0], a = p[1], c = p[2]) : n === "/" ? (a = p[0], f = p[1], c = p[2]) : l[0].length === 4 ? (c = p[0], a = p[1], f = p[2]) : (f = p[0], a = p[1], c = p[2]), c < 100 && (c += c < 50 ? 2e3 : 1900);
+  const s = new Date(c, a - 1, f);
+  return s.getFullYear() !== c || s.getMonth() !== a - 1 || s.getDate() !== f ? null : s;
 }
-function Se(t, e, i, u) {
+function ke(t, e, n, l) {
   if (!t || !(t instanceof Date) || isNaN(t.getTime()) || !e || typeof e != "string") return "";
-  const p = t.getDate(), f = t.getMonth(), s = t.getFullYear(), l = t.getHours(), a = t.getMinutes();
+  const p = t.getDate(), f = t.getMonth(), a = t.getFullYear(), c = t.getHours(), s = t.getMinutes();
   let o, m;
-  const b = (i || "").toLowerCase().split("-")[0];
-  let _ = !1;
+  const _ = (n || "").toLowerCase().split("-")[0];
+  let b = !1;
   try {
-    const r = new Intl.DateTimeFormat(i, { month: "long" }).resolvedOptions().locale.toLowerCase().split("-")[0];
-    _ = !!(u && r !== b);
+    const r = new Intl.DateTimeFormat(n, { month: "long" }).resolvedOptions().locale.toLowerCase().split("-")[0];
+    b = !!(l && r !== _);
   } catch {
-    _ = !!u;
+    b = !!l;
   }
-  if (_ && u && u.monthsLong)
-    o = u.monthsLong[f];
+  if (b && l && l.monthsLong)
+    o = l.monthsLong[f];
   else
     try {
-      o = new Intl.DateTimeFormat(i, { month: "long" }).format(t);
+      o = new Intl.DateTimeFormat(n, { month: "long" }).format(t);
     } catch {
       o = String(f + 1);
     }
-  if (_ && u && u.monthsShort)
-    m = u.monthsShort[f];
+  if (b && l && l.monthsShort)
+    m = l.monthsShort[f];
   else
     try {
-      m = new Intl.DateTimeFormat(i, { month: "short" }).format(t);
+      m = new Intl.DateTimeFormat(n, { month: "short" }).format(t);
     } catch {
       m = String(f + 1);
     }
   const g = {
-    yyyy: String(s),
-    yy: String(s).slice(-2),
+    yyyy: String(a),
+    yy: String(a).slice(-2),
     MMMM: o,
     MMM: m,
     MM: String(f + 1).padStart(2, "0"),
     M: String(f + 1),
     dd: String(p).padStart(2, "0"),
     d: String(p),
-    HH: String(l).padStart(2, "0"),
-    mm: String(a).padStart(2, "0")
+    HH: String(c).padStart(2, "0"),
+    mm: String(s).padStart(2, "0")
   };
-  return e.replace(/yyyy|yy|MMMM|MMM|MM|M|dd|d|HH|mm/g, function(c) {
-    return g[c] !== void 0 ? g[c] : c;
+  return e.replace(/yyyy|yy|MMMM|MMM|MM|M|dd|d|HH|mm/g, function(d) {
+    return g[d] !== void 0 ? g[d] : d;
   });
 }
-function oe(t, e, i, u) {
+function ae(t, e, n, l) {
   if (!t || !(t instanceof Date) || isNaN(t.getTime())) return "";
-  const p = Sr(e);
+  const p = Pr(e);
   if (p)
     try {
-      const f = new Intl.DateTimeFormat(i, p), s = (i || "").toLowerCase().split("-")[0], l = f.resolvedOptions().locale.toLowerCase().split("-")[0];
-      return u && l !== s ? Se(t, "dd.MM.yyyy", i, u) : f.format(t);
+      const f = new Intl.DateTimeFormat(n, p), a = (n || "").toLowerCase().split("-")[0], c = f.resolvedOptions().locale.toLowerCase().split("-")[0];
+      return l && c !== a ? ke(t, "dd.MM.yyyy", n, l) : f.format(t);
     } catch {
-      return Se(t, "dd.MM.yyyy", i, u);
+      return ke(t, "dd.MM.yyyy", n, l);
     }
-  return Se(t, e || "dd.MM.yyyy", i, u);
+  return ke(t, e || "dd.MM.yyyy", n, l);
 }
 (function() {
   const t = "data-ln-date", e = "lnDate";
   if (window[e] !== void 0) return;
-  function i(g) {
-    const c = g[e];
-    if (c) {
-      if (c.isTextElement)
-        c._initTextElement();
-      else if (c.value) {
-        const r = ot(c.value);
-        r && c._displayFormatted(r);
+  function n(g) {
+    const d = g[e];
+    if (d) {
+      if (d.isTextElement)
+        d._initTextElement();
+      else if (d.value) {
+        const r = ot(d.value);
+        r && d._displayFormatted(r);
       }
     }
   }
-  const u = {
-    "data-ln-date": { type: "enum", values: ["short", "medium", "long", "full", "iso"], fallback: "medium", effect: i, description: "Date display style preset or activator" },
-    "data-ln-date-format": { type: "string", effect: i, description: "Custom Intl.DateTimeFormat pattern or options" },
-    "data-ln-date-locale": { type: "string", effect: i, description: "BCP 47 language tag override for date formatting" },
-    "data-ln-value": { type: "string", effect: i, description: "Raw ISO date string or timestamp for non-time elements (td, span)" },
+  const l = {
+    "data-ln-date": { type: "enum", values: ["short", "medium", "long", "full", "iso"], fallback: "medium", effect: n, description: "Date display style preset or activator" },
+    "data-ln-date-format": { type: "string", effect: n, description: "Custom Intl.DateTimeFormat pattern or options" },
+    "data-ln-date-locale": { type: "string", effect: n, description: "BCP 47 language tag override for date formatting" },
+    "data-ln-value": { type: "string", effect: n, description: "Raw ISO date string or timestamp for non-time elements (td, span)" },
     "data-ln-date-dict": { type: "marker", description: "Container for date translation dictionary" },
     "data-ln-date-dict-key": { type: "string", description: "Dictionary key for relative time or custom date formatting" },
     "data-ln-date-field": { type: "string", description: "Field name mapping for date record binding" },
     "data-ln-date-label": { type: "string", description: "Accessible label text for the date input" }
   }, p = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
-  function f(g, c, r) {
+  function f(g, d, r) {
     x(g.dom, "ln-date:change", {
-      value: c,
+      value: d,
       formatted: g.dom.value,
       date: r
     }), g.dom.dispatchEvent(new Event("change", { bubbles: !0 }));
   }
-  function s(g, c, r, n) {
-    g._setHiddenRaw(c), p.set.call(g._picker, c), g._lastISO = c, n !== void 0 ? (g._isFormatting = !0, g.dom.value = n, g._isFormatting = !1) : r && g._displayFormatted(r), f(g, c, r);
+  function a(g, d, r, i) {
+    g._setHiddenRaw(d), p.set.call(g._picker, d), g._lastISO = d, i !== void 0 ? (g._isFormatting = !0, g.dom.value = i, g._isFormatting = !1) : r && g._displayFormatted(r), f(g, d, r);
   }
-  function l(g) {
+  function c(g) {
     g._setHiddenRaw(""), p.set.call(g._picker, ""), g._isFormatting = !0, g.dom.value = "", g._isFormatting = !1, g._lastISO = "", f(g, "", null);
   }
-  const a = /* @__PURE__ */ new Set();
+  const s = /* @__PURE__ */ new Set();
   let o = !1;
   function m() {
     Ut(), !o && (o = !0, document.addEventListener("ln-core:locale-change", function() {
-      a.forEach(function(g) {
+      s.forEach(function(g) {
         if (g.isTextElement)
           g._formatTextContent();
         else if (g.value) {
-          const c = ot(g.value);
-          c && g._displayFormatted(c);
+          const d = ot(g.value);
+          d && g._displayFormatted(d);
         }
       });
     }));
   }
-  function b(g) {
+  function _(g) {
     if (g[e]) return g[e];
     g[e] = this, this.dom = g;
-    const c = this;
-    if (a.add(this), m(), g.tagName !== "INPUT")
+    const d = this;
+    if (s.add(this), m(), g.tagName !== "INPUT")
       return this.isTextElement = !0, this._initTextElement(), this;
     this.isTextElement = !1;
-    const r = g.value, n = g.name, y = g.parentNode;
+    const r = g.value, i = g.name, y = g.parentNode;
     if (y) {
-      const E = y.querySelectorAll("[data-ln-date-dict]");
-      for (let A = 0; A < E.length; A++) {
-        const C = E[A].getAttribute("data-ln-date-dict");
+      const A = y.querySelectorAll("[data-ln-date-dict]");
+      for (let S = 0; S < A.length; S++) {
+        const C = A[S].getAttribute("data-ln-date-dict");
         if (C) {
-          const T = Ge(E[A], "data-ln-date-dict-key");
-          T["months-long"] && (T.monthsLong = T["months-long"].split(",").map((k) => k.trim())), T["months-short"] && (T.monthsShort = T["months-short"].split(",").map((k) => k.trim())), zn(C, T);
+          const T = Je(A[S], "data-ln-date-dict-key");
+          T["months-long"] && (T.monthsLong = T["months-long"].split(",").map((k) => k.trim())), T["months-short"] && (T.monthsShort = T["months-short"].split(",").map((k) => k.trim())), $n(C, T);
         }
       }
     }
     const w = document.createElement("span");
     w.setAttribute("data-ln-date-field", ""), g.parentNode.insertBefore(w, g), w.appendChild(g), this._wrapper = w;
-    const S = document.createElement("input");
-    S.type = "hidden", S.name = n, g.removeAttribute("name"), g.hasAttribute("data-ln-fill-as") && S.setAttribute("data-ln-fill-as", g.getAttribute("data-ln-fill-as")), g.insertAdjacentElement("afterend", S), this._hidden = S;
-    const d = document.createElement("input");
-    d.type = "date", d.tabIndex = -1, d.setAttribute("tabindex", "-1"), d.setAttribute("aria-hidden", "true"), d.setAttribute("aria-label", g.getAttribute("data-ln-date-label") || "Date picker"), d.style.cssText = "position:absolute;opacity:0;width:0;height:0;overflow:hidden;pointer-events:none", S.insertAdjacentElement("afterend", d), this._picker = d, g.type = "text";
+    const E = document.createElement("input");
+    E.type = "hidden", E.name = i, g.removeAttribute("name"), g.hasAttribute("data-ln-fill-as") && E.setAttribute("data-ln-fill-as", g.getAttribute("data-ln-fill-as")), g.insertAdjacentElement("afterend", E), this._hidden = E;
+    const u = document.createElement("input");
+    u.type = "date", u.tabIndex = -1, u.setAttribute("tabindex", "-1"), u.setAttribute("aria-hidden", "true"), u.setAttribute("aria-label", g.getAttribute("data-ln-date-label") || "Date picker"), u.style.cssText = "position:absolute;opacity:0;width:0;height:0;overflow:hidden;pointer-events:none", E.insertAdjacentElement("afterend", u), this._picker = u, g.type = "text";
     const v = document.createElement("button");
-    v.type = "button", v.setAttribute("aria-label", g.getAttribute("data-ln-date-label") || "Open date picker"), v.innerHTML = '<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-calendar"></use></svg>', d.insertAdjacentElement("afterend", v), this._btn = v, this._lastISO = "", Object.defineProperty(S, "value", {
+    v.type = "button", v.setAttribute("aria-label", g.getAttribute("data-ln-date-label") || "Open date picker"), v.innerHTML = '<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-calendar"></use></svg>', u.insertAdjacentElement("afterend", v), this._btn = v, this._lastISO = "", Object.defineProperty(E, "value", {
       get: function() {
-        return p.get.call(S);
+        return p.get.call(E);
       },
-      set: function(E) {
-        if (p.set.call(S, E), E && E !== "") {
-          const A = ot(E);
-          A && s(c, E, A);
-        } else E === "" && l(c);
+      set: function(A) {
+        if (p.set.call(E, A), A && A !== "") {
+          const S = ot(A);
+          S && a(d, A, S);
+        } else A === "" && c(d);
       }
-    }), $e(g, p, {
+    }), Xe(g, p, {
       get: function() {
         return p.get.call(g);
       },
-      set: function(E, A) {
-        if (c._isFormatting) {
-          A(E);
+      set: function(A, S) {
+        if (d._isFormatting) {
+          S(A);
           return;
         }
-        if (!E || E === "") {
-          A(""), l(c);
+        if (!A || A === "") {
+          S(""), c(d);
           return;
         }
-        const C = ot(E) || jt(E);
+        const C = ot(A) || jt(A);
         if (C) {
-          const T = Mt(C), k = g.getAttribute(t) || "", I = tt(g), q = Tt(I), D = oe(C, k, I, q);
-          A(D), s(c, T, C, D);
+          const T = Mt(C), k = g.getAttribute(t) || "", I = tt(g), q = Tt(I), R = ae(C, k, I, q);
+          S(R), a(d, T, C, R);
         } else
-          A(String(E)), l(c);
+          S(String(A)), c(d);
       }
     }), this._onPickerChange = function() {
-      const E = d.value;
-      if (E) {
-        const A = ot(E);
-        A && s(c, E, A);
+      const A = u.value;
+      if (A) {
+        const S = ot(A);
+        S && a(d, A, S);
       } else
-        l(c);
-    }, d.addEventListener("change", this._onPickerChange), this._onBlur = function() {
-      const E = c.dom.value.trim();
-      if (E === "") {
-        c._lastISO !== "" && l(c);
+        c(d);
+    }, u.addEventListener("change", this._onPickerChange), this._onBlur = function() {
+      const A = d.dom.value.trim();
+      if (A === "") {
+        d._lastISO !== "" && c(d);
         return;
       }
-      if (c._lastISO) {
-        const C = ot(c._lastISO);
+      if (d._lastISO) {
+        const C = ot(d._lastISO);
         if (C) {
-          const T = c.dom.getAttribute(t) || "", k = tt(c.dom), I = Tt(k);
-          if (E === oe(C, T, k, I)) return;
+          const T = d.dom.getAttribute(t) || "", k = tt(d.dom), I = Tt(k);
+          if (A === ae(C, T, k, I)) return;
         }
       }
-      const A = jt(E);
-      if (A) {
-        const C = Mt(A);
-        s(c, C, A);
-      } else if (c._lastISO) {
-        const C = ot(c._lastISO);
-        C && c._displayFormatted(C);
+      const S = jt(A);
+      if (S) {
+        const C = Mt(S);
+        a(d, C, S);
+      } else if (d._lastISO) {
+        const C = ot(d._lastISO);
+        C && d._displayFormatted(C);
       } else
-        c.dom.value = "";
+        d.dom.value = "";
     }, g.addEventListener("blur", this._onBlur), this._onBtnClick = function() {
-      c._openPicker();
+      d._openPicker();
     }, v.addEventListener("click", this._onBtnClick);
     const h = g.form;
     if (h && (this._form = h, this._onFormReset = function() {
       setTimeout(function() {
-        const E = c.dom.value;
-        if (E) {
-          const A = ot(E) || jt(E);
-          if (A) {
-            const C = Mt(A);
-            s(c, C, A);
+        const A = d.dom.value;
+        if (A) {
+          const S = ot(A) || jt(A);
+          if (S) {
+            const C = Mt(S);
+            a(d, C, S);
             return;
           }
         }
-        l(c);
+        c(d);
       }, 0);
     }, h.addEventListener("reset", this._onFormReset)), r && r !== "") {
-      const E = ot(r);
-      E && s(c, r, E);
+      const A = ot(r);
+      A && a(d, r, A);
     }
     return this;
   }
-  b.prototype._initTextElement = function() {
+  _.prototype._initTextElement = function() {
     const g = this.dom;
-    let c = g.getAttribute("data-ln-value");
-    const r = g.getAttribute("data-ln-date"), n = g.getAttribute("datetime");
+    let d = g.getAttribute("data-ln-value");
+    const r = g.getAttribute("data-ln-date"), i = g.getAttribute("datetime");
     let y = null;
-    n !== null && n !== "" ? y = n : r !== null && r !== "" && r !== "true" && !Be.test(r) && (y = r);
-    const w = this._autoValue && c !== null && c === this._mirrorValue;
-    w && (y !== null || g.textContent !== this._formattedText) && (c = null);
-    let S = null;
-    g.tagName === "TIME" && n !== null && n !== "" ? S = n : c !== null && c !== "" ? S = c : y !== null ? S = y : S = g.textContent.trim();
-    const d = ot(S) || jt(S);
-    if (d && !isNaN(d.getTime())) {
-      const v = Mt(d);
+    i !== null && i !== "" ? y = i : r !== null && r !== "" && r !== "true" && !Ke.test(r) && (y = r);
+    const w = this._autoValue && d !== null && d === this._mirrorValue;
+    w && (y !== null || g.textContent !== this._formattedText) && (d = null);
+    let E = null;
+    g.tagName === "TIME" && i !== null && i !== "" ? E = i : d !== null && d !== "" ? E = d : y !== null ? E = y : E = g.textContent.trim();
+    const u = ot(E) || jt(E);
+    if (u && !isNaN(u.getTime())) {
+      const v = Mt(u);
       this._rawValue = v, g.tagName !== "TIME" && (!g.hasAttribute("data-ln-value") || w) && (this._autoValue = !0, this._mirrorValue = v, g.getAttribute("data-ln-value") !== v && g.setAttribute("data-ln-value", v)), this._formatTextContent();
     } else
       this._rawValue = null;
-  }, b.prototype._formatTextContent = function() {
+  }, _.prototype._formatTextContent = function() {
     if (this._rawValue) {
       const g = ot(this._rawValue);
       if (g) {
         let r = this.dom.getAttribute("data-ln-date-format");
         if (!r) {
-          const S = this.dom.getAttribute("data-ln-date");
-          S && Be.test(S) && (r = S);
+          const E = this.dom.getAttribute("data-ln-date");
+          E && Ke.test(E) && (r = E);
         }
-        const n = tt(this.dom), y = Tt(n), w = oe(g, r || "medium", n, y);
+        const i = tt(this.dom), y = Tt(i), w = ae(g, r || "medium", i, y);
         this._formattedText = w, this.dom.textContent !== w && (this.dom.textContent = w);
       }
     }
-  }, b.prototype._openPicker = function() {
+  }, _.prototype._openPicker = function() {
     if (typeof this._picker.showPicker == "function")
       try {
         this._picker.showPicker();
@@ -2880,12 +2974,12 @@ function oe(t, e, i, u) {
       }
     else
       this._picker.click();
-  }, b.prototype._setHiddenRaw = function(g) {
+  }, _.prototype._setHiddenRaw = function(g) {
     p.set.call(this._hidden, g);
-  }, b.prototype._displayFormatted = function(g) {
-    const c = this.dom.getAttribute(t) || "", r = tt(this.dom), n = Tt(r);
-    this._isFormatting = !0, this.dom.value = oe(g, c, r, n), this._isFormatting = !1;
-  }, Object.defineProperty(b.prototype, "value", {
+  }, _.prototype._displayFormatted = function(g) {
+    const d = this.dom.getAttribute(t) || "", r = tt(this.dom), i = Tt(r);
+    this._isFormatting = !0, this.dom.value = ae(g, d, r, i), this._isFormatting = !1;
+  }, Object.defineProperty(_.prototype, "value", {
     get: function() {
       return this.isTextElement ? this._rawValue || "" : p.get.call(this._hidden);
     },
@@ -2897,18 +2991,18 @@ function oe(t, e, i, u) {
         }
         const r = ot(g) || jt(g);
         if (!r) return;
-        const n = Mt(r);
-        this._rawValue = n, this.dom.tagName === "TIME" ? this.dom.setAttribute("datetime", n) : this.dom.setAttribute("data-ln-value", n), this._formatTextContent();
+        const i = Mt(r);
+        this._rawValue = i, this.dom.tagName === "TIME" ? this.dom.setAttribute("datetime", i) : this.dom.setAttribute("data-ln-value", i), this._formatTextContent();
         return;
       }
       if (!g || g === "") {
-        l(this);
+        c(this);
         return;
       }
-      const c = ot(g);
-      c && s(this, g, c);
+      const d = ot(g);
+      d && a(this, g, d);
     }
-  }), Object.defineProperty(b.prototype, "date", {
+  }), Object.defineProperty(_.prototype, "date", {
     get: function() {
       const g = this.value;
       return g ? ot(g) : null;
@@ -2920,13 +3014,13 @@ function oe(t, e, i, u) {
       }
       this.value = Mt(g);
     }
-  }), Object.defineProperty(b.prototype, "formatted", {
+  }), Object.defineProperty(_.prototype, "formatted", {
     get: function() {
       return this.isTextElement ? this.dom.textContent : this.dom.value;
     }
-  }), b.prototype.destroy = function() {
+  }), _.prototype.destroy = function() {
     if (!this.dom[e]) return;
-    if (a.delete(this), this._onLocaleChange && document.removeEventListener("ln-core:locale-change", this._onLocaleChange), this.isTextElement) {
+    if (s.delete(this), this._onLocaleChange && document.removeEventListener("ln-core:locale-change", this._onLocaleChange), this.isTextElement) {
       delete this.dom[e];
       return;
     }
@@ -2934,94 +3028,94 @@ function oe(t, e, i, u) {
     const g = this.value;
     this._hidden.remove(), this._picker.remove(), this._btn.remove(), this._wrapper && this._wrapper.parentNode && (this._wrapper.parentNode.insertBefore(this.dom, this._wrapper), this._wrapper.remove()), delete this.dom.value, this.dom.name = this._hidden.name, this.dom.type = "date", g && (this.dom.value = g), delete this.dom[e];
   };
-  function _(g) {
-    const c = g[e];
-    !c || !c.isTextElement || g.textContent !== c._formattedText && (c._autoValue && g.removeAttribute("data-ln-value"), c._initTextElement());
+  function b(g) {
+    const d = g[e];
+    !d || !d.isTextElement || g.textContent !== d._formattedText && (d._autoValue && g.removeAttribute("data-ln-value"), d._initTextElement());
   }
-  P(t, e, b, "ln-date", {
-    attributes: u,
+  B(t, e, _, "ln-date", {
+    attributes: l,
     extraAttributes: ["datetime", "lang"],
-    onAttributeChange: i,
-    onSubtreeChange: _
+    onAttributeChange: n,
+    onSubtreeChange: b
   });
 })();
 (function() {
   const t = "data-ln-nav", e = "lnNav";
   if (window[e] !== void 0) return;
-  const i = {
-    "data-ln-nav": { effect: s, type: "string", fallback: "active", description: "CSS class name applied to active navigation links" },
-    "data-ln-nav-exact": { prop: "exact", read: Et, effect: s, type: "boolean", fallback: !1, description: "Match exact URL pathname instead of prefix matching" }
-  }, u = Y(i);
+  const n = {
+    "data-ln-nav": { effect: a, type: "string", fallback: "active", description: "CSS class name applied to active navigation links" },
+    "data-ln-nav-exact": { prop: "exact", read: Et, effect: a, type: "boolean", fallback: !1, description: "Match exact URL pathname instead of prefix matching" }
+  }, l = Y(n);
   if (history._lnNavCallbacks = history._lnNavCallbacks || [], !history._lnNavPatched) {
-    const l = history.pushState;
+    const c = history.pushState;
     history.pushState = function() {
-      l.apply(history, arguments);
+      c.apply(history, arguments);
       for (const o of history._lnNavCallbacks)
         o();
     };
-    const a = history.replaceState;
+    const s = history.replaceState;
     history.replaceState = function() {
-      a.apply(history, arguments);
+      s.apply(history, arguments);
       for (const o of history._lnNavCallbacks)
         o();
     }, history._lnNavPatched = !0;
   }
-  function p(l) {
-    return this.dom = l, X(this, l, u), this.activeClass = l.getAttribute(t) || "active", this.updateHandler = () => this.update(), window.addEventListener("popstate", this.updateHandler), history._lnNavCallbacks.push(this.updateHandler), this.observer = null, this.update(), this;
+  function p(c) {
+    return this.dom = c, X(this, c, l), this.activeClass = c.getAttribute(t) || "active", this.updateHandler = () => this.update(), window.addEventListener("popstate", this.updateHandler), history._lnNavCallbacks.push(this.updateHandler), this.observer = null, this.update(), this;
   }
   p.prototype.update = function() {
-    if (!this.activeClass || U(this.dom, "ln-nav:before-update", { target: this.dom }).defaultPrevented) return;
-    const a = Array.from(this.dom.querySelectorAll("a")), o = window.location.pathname, m = f(o), b = [];
-    for (const _ of a) {
-      const g = _.getAttribute("href");
+    if (!this.activeClass || z(this.dom, "ln-nav:before-update", { target: this.dom }).defaultPrevented) return;
+    const s = Array.from(this.dom.querySelectorAll("a")), o = window.location.pathname, m = f(o), _ = [];
+    for (const b of s) {
+      const g = b.getAttribute("href");
       if (!g || g === "#" || g.startsWith("#") || g.startsWith("javascript:") || g.startsWith("mailto:") || g.startsWith("tel:")) {
-        _.classList.remove(this.activeClass), _.removeAttribute("aria-current");
+        b.classList.remove(this.activeClass), b.removeAttribute("aria-current");
         continue;
       }
-      if (_.hostname && _.hostname !== window.location.hostname) {
-        _.classList.remove(this.activeClass), _.removeAttribute("aria-current");
+      if (b.hostname && b.hostname !== window.location.hostname) {
+        b.classList.remove(this.activeClass), b.removeAttribute("aria-current");
         continue;
       }
-      const c = f(g), r = c === m, n = !this.exact && c !== "/" && m.startsWith(c + "/");
-      r || n ? (_.classList.add(this.activeClass), _.setAttribute("aria-current", "page"), b.push(_)) : (_.classList.remove(this.activeClass), _.removeAttribute("aria-current"));
+      const d = f(g), r = d === m, i = !this.exact && d !== "/" && m.startsWith(d + "/");
+      r || i ? (b.classList.add(this.activeClass), b.setAttribute("aria-current", "page"), _.push(b)) : (b.classList.remove(this.activeClass), b.removeAttribute("aria-current"));
     }
-    x(this.dom, "ln-nav:update", { target: this.dom, activeLinks: b });
+    x(this.dom, "ln-nav:update", { target: this.dom, activeLinks: _ });
   }, p.prototype.destroy = function() {
     if (!this.dom[e]) return;
     this.observer && this.observer.disconnect(), window.removeEventListener("popstate", this.updateHandler);
-    const l = history._lnNavCallbacks.indexOf(this.updateHandler);
-    l !== -1 && history._lnNavCallbacks.splice(l, 1), delete this.dom[e];
+    const c = history._lnNavCallbacks.indexOf(this.updateHandler);
+    c !== -1 && history._lnNavCallbacks.splice(c, 1), delete this.dom[e];
   };
-  function f(l) {
+  function f(c) {
     try {
-      return new URL(l, window.location.href).pathname.replace(/\/$/, "") || "/";
+      return new URL(c, window.location.href).pathname.replace(/\/$/, "") || "/";
     } catch {
-      return l.replace(/\/$/, "") || "/";
+      return c.replace(/\/$/, "") || "/";
     }
   }
-  function s(l, a) {
-    const o = l[e];
+  function a(c, s) {
+    const o = c[e];
     if (o) {
-      if (a === t) {
-        if (!l.hasAttribute(t)) {
+      if (s === t) {
+        if (!c.hasAttribute(t)) {
           o.destroy();
           return;
         }
-        const m = o.activeClass, b = l.getAttribute(t) || "active";
-        if (m !== b) {
-          const _ = l.querySelectorAll("a");
-          for (const g of _)
+        const m = o.activeClass, _ = c.getAttribute(t) || "active";
+        if (m !== _) {
+          const b = c.querySelectorAll("a");
+          for (const g of b)
             m && g.classList.remove(m);
-          o.activeClass = b;
+          o.activeClass = _;
         }
       }
       o.update();
     }
   }
-  P(t, e, p, "ln-nav", {
-    attributes: i,
-    onSubtreeChange: function(l) {
-      l[e] && l[e].update();
+  B(t, e, p, "ln-nav", {
+    attributes: n,
+    onSubtreeChange: function(c) {
+      c[e] && c[e].update();
     }
   });
 })();
@@ -3031,283 +3125,283 @@ function oe(t, e, i, u) {
   function t() {
     return location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
   }
-  function e(s, l) {
-    const a = s.getAttribute("data-ln-persist"), o = a !== null && a !== "" ? a : s.id;
-    return o ? s.getAttribute("data-ln-persist-scope") === "page" ? "ln:" + o + ":" + t() + ":" + l : "ln:" + o + ":" + l : (console.warn('[ln-persist] Element requires id or data-ln-persist="key"', s), null);
+  function e(a, c) {
+    const s = a.getAttribute("data-ln-persist"), o = s !== null && s !== "" ? s : a.id;
+    return o ? a.getAttribute("data-ln-persist-scope") === "page" ? "ln:" + o + ":" + t() + ":" + c : "ln:" + o + ":" + c : (console.warn('[ln-persist] Element requires id or data-ln-persist="key"', a), null);
   }
-  let i = null;
-  function u() {
-    if (i !== null) return i;
+  let n = null;
+  function l() {
+    if (n !== null) return n;
     try {
-      if (typeof localStorage > "u") return i = !1;
-      const s = "__ln_persist_test__";
-      return localStorage.setItem(s, s), localStorage.removeItem(s), i = !0;
+      if (typeof localStorage > "u") return n = !1;
+      const a = "__ln_persist_test__";
+      return localStorage.setItem(a, a), localStorage.removeItem(a), n = !0;
     } catch {
-      return i = !1;
+      return n = !1;
     }
   }
   const p = /* @__PURE__ */ new Set();
-  function f(s, l) {
-    const a = window.lnCore && window.lnCore._attrRegistry, o = a && a.persist || [];
+  function f(a, c) {
+    const s = window.lnCore && window.lnCore._attrRegistry, o = s && s.persist || [];
     let m = null;
-    for (let c = 0; c < o.length; c++)
-      if (o[c].selector === l) {
-        m = o[c];
+    for (let d = 0; d < o.length; d++)
+      if (o[d].selector === c) {
+        m = o[d];
         break;
       }
     if (!m) return;
-    const b = m.persist;
-    if (p.has(b.attr) || (p.add(b.attr), ee([b.attr], function(c, r) {
-      if (!c.hasAttribute("data-ln-persist") || b.hashActive && b.hashActive(c)) return;
-      const n = e(c, r);
-      if (!n || !u()) return;
-      const y = c.getAttribute(r);
+    const _ = m.persist;
+    if (p.has(_.attr) || (p.add(_.attr), ie([_.attr], function(d, r) {
+      if (!d.hasAttribute("data-ln-persist") || _.hashActive && _.hashActive(d)) return;
+      const i = e(d, r);
+      if (!i || !l()) return;
+      const y = d.getAttribute(r);
       try {
-        y === null ? localStorage.removeItem(n) : localStorage.setItem(n, y);
+        y === null ? localStorage.removeItem(i) : localStorage.setItem(i, y);
       } catch {
       }
-    })), b.hashActive && b.hashActive(s)) return;
-    const _ = e(s, b.attr);
-    if (!_ || !u()) return;
-    const g = localStorage.getItem(_);
-    g !== null && s.setAttribute(b.attr, g);
+    })), _.hashActive && _.hashActive(a)) return;
+    const b = e(a, _.attr);
+    if (!b || !l()) return;
+    const g = localStorage.getItem(b);
+    g !== null && a.setAttribute(_.attr, g);
   }
-  Wi(f);
+  tr(f);
 })();
-function vn(t, e, i, u) {
+function Cn(t, e, n, l) {
   const p = (t || "").toLowerCase().trim();
   if (p) return p;
   if ((e || "").toUpperCase() !== "A") return "";
-  const f = i || "";
+  const f = n || "";
   if (!f.startsWith("#")) return "";
-  const s = f.slice(1);
-  if (!s) return "";
-  const l = s.split("&"), a = (u || "").toLowerCase().trim();
-  if (a)
-    for (const b of l) {
-      const _ = b.indexOf(":");
-      if (_ > 0 && b.slice(0, _).toLowerCase().trim() === a)
-        return b.slice(_ + 1).toLowerCase().trim();
+  const a = f.slice(1);
+  if (!a) return "";
+  const c = a.split("&"), s = (l || "").toLowerCase().trim();
+  if (s)
+    for (const _ of c) {
+      const b = _.indexOf(":");
+      if (b > 0 && _.slice(0, b).toLowerCase().trim() === s)
+        return _.slice(b + 1).toLowerCase().trim();
     }
-  const o = l[l.length - 1] || "", m = o.indexOf(":");
+  const o = c[c.length - 1] || "", m = o.indexOf(":");
   return (m > 0 ? o.slice(m + 1) : o).toLowerCase().trim();
 }
-function wn(t, e) {
+function Tn(t, e) {
   if (!Array.isArray(t) || t.length === 0)
     return { hashEnabled: !1, warning: null };
-  const i = t.filter(
+  const n = t.filter(
     (f) => (f.tagName || "").toUpperCase() === "A" && (f.href || "").startsWith("#")
-  ), u = i.length > 0 && i.length === t.length, p = (e || "").toLowerCase().trim();
-  return i.length > 0 && i.length !== t.length ? { hashEnabled: !1, warning: "mixed" } : u && !p ? { hashEnabled: !1, warning: "missing-namespace" } : {
-    hashEnabled: u && !!p,
+  ), l = n.length > 0 && n.length === t.length, p = (e || "").toLowerCase().trim();
+  return n.length > 0 && n.length !== t.length ? { hashEnabled: !1, warning: "mixed" } : l && !p ? { hashEnabled: !1, warning: "missing-namespace" } : {
+    hashEnabled: l && !!p,
     warning: null
   };
 }
-function An(t, e, i) {
-  const u = (t || "").toLowerCase().trim();
-  return u && Array.isArray(e) && e.includes(u) ? u : (i || "").toLowerCase().trim();
+function kn(t, e, n) {
+  const l = (t || "").toLowerCase().trim();
+  return l && Array.isArray(e) && e.includes(l) ? l : (n || "").toLowerCase().trim();
 }
 (function() {
   const t = "data-ln-tabs", e = "lnTabs";
   if (window[e] !== void 0 && window[e] !== null) return;
-  function i(a) {
-    const o = a.getAttribute("data-ln-tabs-active");
-    a[e] && a[e]._applyActive(o);
+  function n(s) {
+    const o = s.getAttribute("data-ln-tabs-active");
+    s[e] && s[e]._applyActive(o);
   }
-  function u(a, o) {
-    return (a.getAttribute(o) || a.id || "").toLowerCase().trim();
+  function l(s, o) {
+    return (s.getAttribute(o) || s.id || "").toLowerCase().trim();
   }
   const p = {
     "data-ln-tabs": { type: "marker", description: "Mounts lnTabs component instance on tabs container" },
-    "data-ln-tabs-active": { effect: i, type: "string", description: "Active tab key identifier" },
+    "data-ln-tabs-active": { effect: n, type: "string", description: "Active tab key identifier" },
     "data-ln-tabs-default": { type: "string", description: "Default fallback tab key when none selected" },
     "data-ln-tabs-focus": { prop: "autoFocus", read: Et, type: "boolean", fallback: !0, description: "Whether to shift focus to newly activated tab panel" },
-    "data-ln-tabs-key": { prop: "nsKey", read: u, type: "string", description: "Hash namespace key for URL hash synchronization" },
+    "data-ln-tabs-key": { prop: "nsKey", read: l, type: "string", description: "Hash namespace key for URL hash synchronization" },
     "data-ln-tab": { type: "string", description: "Tab trigger key identifier" },
     "data-ln-panel": { type: "string", description: "Tab content panel key identifier matching corresponding tab" }
   }, f = Y(p);
-  function s(a) {
-    return this.dom = a, X(this, a, f), this.activeKey = null, l.call(this), this;
+  function a(s) {
+    return this.dom = s, X(this, s, f), this.activeKey = null, c.call(this), this;
   }
-  function l() {
+  function c() {
     this.tabs = Array.from(this.dom.querySelectorAll("[data-ln-tab]")), this.panels = Array.from(this.dom.querySelectorAll("[data-ln-panel]"));
-    const a = this.tabs.map((b) => ({
-      tagName: b.tagName,
-      href: b.getAttribute("href")
-    })), o = wn(a, this.nsKey);
+    const s = this.tabs.map((_) => ({
+      tagName: _.tagName,
+      href: _.getAttribute("href")
+    })), o = Tn(s, this.nsKey);
     this.hashEnabled = o.hashEnabled, o.warning === "mixed" ? console.warn('[ln-tabs] Mixed <a href="#…"> and <button> triggers in one group — using persist mode. Pick one: anchors for URL hash, buttons for localStorage persist.', this.dom) : o.warning === "missing-namespace" && console.warn("[ln-tabs] Anchor triggers need a hash namespace — add id or data-ln-tabs-key to the wrapper. Falling back to non-hash mode.", this.dom), this.mapTabs = {}, this.mapPanels = {};
-    for (const b of this.tabs) {
-      const _ = vn(b.getAttribute("data-ln-tab"), b.tagName, b.getAttribute("href"), this.nsKey);
-      _ ? this.mapTabs[_] = b : console.warn('[ln-tabs] Trigger has no resolvable key — needs `data-ln-tab="key"` or `<a href="#…">`.', b);
+    for (const _ of this.tabs) {
+      const b = Cn(_.getAttribute("data-ln-tab"), _.tagName, _.getAttribute("href"), this.nsKey);
+      b ? this.mapTabs[b] = _ : console.warn('[ln-tabs] Trigger has no resolvable key — needs `data-ln-tab="key"` or `<a href="#…">`.', _);
     }
-    for (const b of this.panels) {
-      const _ = (b.getAttribute("data-ln-panel") || "").toLowerCase().trim();
-      _ && (this.mapPanels[_] = b);
+    for (const _ of this.panels) {
+      const b = (_.getAttribute("data-ln-panel") || "").toLowerCase().trim();
+      b && (this.mapPanels[b] = _);
     }
     this.defaultKey = (this.dom.getAttribute("data-ln-tabs-default") || "").toLowerCase().trim() || Object.keys(this.mapTabs)[0] || "";
     const m = this;
     this._clickHandlers = [];
-    for (const b of this.tabs) {
-      if (b[e + "Trigger"]) continue;
-      const _ = function(g) {
-        const c = b.tagName === "A";
-        if (!c && (g.ctrlKey || g.metaKey || g.button === 1)) return;
-        const r = vn(b.getAttribute("data-ln-tab"), b.tagName, b.getAttribute("href"), m.nsKey);
-        r && (c && !tn(g) || (m.hashEnabled ? lt(m.nsKey) === r ? m.dom.setAttribute("data-ln-tabs-active", r) : pt(m.nsKey, r) : m.dom.setAttribute("data-ln-tabs-active", r)));
+    for (const _ of this.tabs) {
+      if (_[e + "Trigger"]) continue;
+      const b = function(g) {
+        const d = _.tagName === "A";
+        if (!d && (g.ctrlKey || g.metaKey || g.button === 1)) return;
+        const r = Cn(_.getAttribute("data-ln-tab"), _.tagName, _.getAttribute("href"), m.nsKey);
+        r && (d && !on(g) || (m.hashEnabled ? lt(m.nsKey) === r ? m.dom.setAttribute("data-ln-tabs-active", r) : pt(m.nsKey, r) : m.dom.setAttribute("data-ln-tabs-active", r)));
       };
-      b.addEventListener("click", _), b[e + "Trigger"] = _, m._clickHandlers.push({ el: b, handler: _ });
+      _.addEventListener("click", b), _[e + "Trigger"] = b, m._clickHandlers.push({ el: _, handler: b });
     }
-    if (this._onRequestSelect = function(b) {
-      const _ = b.detail && (b.detail.key || b.detail.tab);
-      _ && m.select(_);
+    if (this._onRequestSelect = function(_) {
+      const b = _.detail && (_.detail.key || _.detail.tab);
+      b && m.select(b);
     }, this.dom.addEventListener("ln-tabs:request-select", this._onRequestSelect), this._hashHandler = function() {
       if (!m.hashEnabled) return;
-      const b = lt(m.nsKey);
-      m.dom.setAttribute("data-ln-tabs-active", b !== null ? b : m.defaultKey);
+      const _ = lt(m.nsKey);
+      m.dom.setAttribute("data-ln-tabs-active", _ !== null ? _ : m.defaultKey);
     }, this.hashEnabled)
       window.addEventListener("hashchange", this._hashHandler), this._hashHandler();
     else {
-      const b = An(this.dom.getAttribute("data-ln-tabs-active"), Object.keys(this.mapPanels), this.defaultKey);
-      this.dom.setAttribute("data-ln-tabs-active", b);
+      const _ = kn(this.dom.getAttribute("data-ln-tabs-active"), Object.keys(this.mapPanels), this.defaultKey);
+      this.dom.setAttribute("data-ln-tabs-active", _);
     }
   }
-  s.prototype.select = function(a) {
-    const o = (a + "").toLowerCase().trim();
+  a.prototype.select = function(s) {
+    const o = (s + "").toLowerCase().trim();
     o && (this.hashEnabled ? lt(this.nsKey) === o ? this.dom.setAttribute("data-ln-tabs-active", o) : pt(this.nsKey, o) : this.dom.setAttribute("data-ln-tabs-active", o));
-  }, s.prototype._applyActive = function(a) {
+  }, a.prototype._applyActive = function(s) {
     var m;
-    if (a = An(a, Object.keys(this.mapPanels), this.defaultKey), a === this.activeKey) return;
+    if (s = kn(s, Object.keys(this.mapPanels), this.defaultKey), s === this.activeKey) return;
     const o = this.activeKey;
-    if (o !== null && U(this.dom, "ln-tabs:before-change", {
-      key: a,
+    if (o !== null && z(this.dom, "ln-tabs:before-change", {
+      key: s,
       previousKey: o,
-      tab: this.mapTabs[a],
-      panel: this.mapPanels[a],
+      tab: this.mapTabs[s],
+      panel: this.mapPanels[s],
       target: this.dom
     }).defaultPrevented) {
       o in this.mapPanels && (this.dom.setAttribute("data-ln-tabs-active", o), this.hashEnabled && lt(this.nsKey) !== o && pt(this.nsKey, o));
       return;
     }
-    this.activeKey = a;
-    for (const b in this.mapTabs) {
-      const _ = this.mapTabs[b];
-      b === a ? (_.hasAttribute("data-active") || _.setAttribute("data-active", ""), _.getAttribute("aria-selected") !== "true" && _.setAttribute("aria-selected", "true")) : (_.hasAttribute("data-active") && _.removeAttribute("data-active"), _.getAttribute("aria-selected") !== "false" && _.setAttribute("aria-selected", "false"));
+    this.activeKey = s;
+    for (const _ in this.mapTabs) {
+      const b = this.mapTabs[_];
+      _ === s ? (b.hasAttribute("data-active") || b.setAttribute("data-active", ""), b.getAttribute("aria-selected") !== "true" && b.setAttribute("aria-selected", "true")) : (b.hasAttribute("data-active") && b.removeAttribute("data-active"), b.getAttribute("aria-selected") !== "false" && b.setAttribute("aria-selected", "false"));
     }
-    for (const b in this.mapPanels) {
-      const _ = this.mapPanels[b], g = b === a;
-      _.hidden !== !g && (_.hidden = !g), _.classList.contains("hidden") !== !g && _.classList.toggle("hidden", !g);
-      const c = g ? "false" : "true";
-      _.getAttribute("aria-hidden") !== c && _.setAttribute("aria-hidden", c);
+    for (const _ in this.mapPanels) {
+      const b = this.mapPanels[_], g = _ === s;
+      b.hidden !== !g && (b.hidden = !g), b.classList.contains("hidden") !== !g && b.classList.toggle("hidden", !g);
+      const d = g ? "false" : "true";
+      b.getAttribute("aria-hidden") !== d && b.setAttribute("aria-hidden", d);
     }
     if (this.autoFocus) {
-      const b = (m = this.mapPanels[a]) == null ? void 0 : m.querySelector('input,button,select,textarea,[tabindex]:not([tabindex="-1"])');
-      b && setTimeout(() => b.focus({ preventScroll: !0 }), 0);
+      const _ = (m = this.mapPanels[s]) == null ? void 0 : m.querySelector('input,button,select,textarea,[tabindex]:not([tabindex="-1"])');
+      _ && setTimeout(() => _.focus({ preventScroll: !0 }), 0);
     }
     x(this.dom, "ln-tabs:change", {
-      key: a,
+      key: s,
       previousKey: o,
-      tab: this.mapTabs[a],
-      panel: this.mapPanels[a],
+      tab: this.mapTabs[s],
+      panel: this.mapPanels[s],
       target: this.dom
     });
-  }, s.prototype.destroy = function() {
+  }, a.prototype.destroy = function() {
     if (this.dom[e]) {
       this.dom.removeEventListener("ln-tabs:request-select", this._onRequestSelect);
-      for (const { el: a, handler: o } of this._clickHandlers)
-        a.removeEventListener("click", o), delete a[e + "Trigger"];
+      for (const { el: s, handler: o } of this._clickHandlers)
+        s.removeEventListener("click", o), delete s[e + "Trigger"];
       this.hashEnabled && window.removeEventListener("hashchange", this._hashHandler), delete this.dom[e];
     }
-  }, P(t, e, s, "ln-tabs", {
+  }, B(t, e, a, "ln-tabs", {
     attributes: p,
     persist: {
       attr: "data-ln-tabs-active",
-      hashActive: function(a) {
-        const o = Array.from(a.querySelectorAll("[data-ln-tab]")).map(function(b) {
-          return { tagName: b.tagName, href: b.getAttribute("href") };
-        }), m = (a.getAttribute("data-ln-tabs-key") || a.id || "").toLowerCase().trim();
-        return wn(o, m).hashEnabled;
+      hashActive: function(s) {
+        const o = Array.from(s.querySelectorAll("[data-ln-tab]")).map(function(_) {
+          return { tagName: _.tagName, href: _.getAttribute("href") };
+        }), m = (s.getAttribute("data-ln-tabs-key") || s.id || "").toLowerCase().trim();
+        return Tn(o, m).hashEnabled;
       }
     }
   });
 })();
 (function() {
-  const t = "data-ln-toggle", e = "lnToggle", i = "data-ln-toggle-for", u = "data-ln-toggle-action";
+  const t = "data-ln-toggle", e = "lnToggle", n = "data-ln-toggle-for", l = "data-ln-toggle-action";
   if (window[e] !== void 0) return;
   const p = {
-    "data-ln-toggle": { effect: _, type: "enum", values: ["open", "close"], fallback: "close", description: "Visibility state of toggleable element" },
+    "data-ln-toggle": { effect: b, type: "enum", values: ["open", "close"], fallback: "close", description: "Visibility state of toggleable element" },
     "data-ln-toggle-for": { type: "string", description: "Target element ID to toggle on trigger click" },
     "data-ln-toggle-action": { type: "enum", values: ["open", "close", "toggle"], fallback: "toggle", description: "Action performed on target element when trigger is clicked" }
   }, f = /* @__PURE__ */ new Set();
-  let s = null;
-  function l(g, c) {
-    return c === "open" ? "open" : c === "close" || g === "open" ? "close" : "open";
+  let a = null;
+  function c(g, d) {
+    return d === "open" ? "open" : d === "close" || g === "open" ? "close" : "open";
   }
-  function a() {
-    s || (s = function(g) {
+  function s() {
+    a || (a = function(g) {
       if (xt(g)) return;
-      const c = g.target.closest("[" + i + "]");
-      if (!c || je(c)) return;
-      const r = c.getAttribute(i);
+      const d = g.target.closest("[" + n + "]");
+      if (!d || $e(d)) return;
+      const r = d.getAttribute(n);
       if (!r) return;
-      const n = document.getElementById(r);
-      if (!n || !n[e]) return;
+      const i = document.getElementById(r);
+      if (!i || !i[e]) return;
       g.preventDefault();
-      const y = c.getAttribute(u) || "toggle", w = n.getAttribute(t);
-      n.setAttribute(t, l(w, y));
-    }, document.addEventListener("click", s));
+      const y = d.getAttribute(l) || "toggle", w = i.getAttribute(t);
+      i.setAttribute(t, c(w, y));
+    }, document.addEventListener("click", a));
   }
   function o() {
-    f.size > 0 || !s || (document.removeEventListener("click", s), s = null);
+    f.size > 0 || !a || (document.removeEventListener("click", a), a = null);
   }
-  function m(g, c) {
+  function m(g, d) {
     if (!g || !g.id) return;
     const r = document.querySelectorAll(
-      "[" + i + '="' + g.id + '"]'
+      "[" + n + '="' + g.id + '"]'
     );
-    for (let n = 0; n < r.length; n++)
-      r[n].setAttribute("aria-expanded", c ? "true" : "false");
+    for (let i = 0; i < r.length; i++)
+      r[i].setAttribute("aria-expanded", d ? "true" : "false");
   }
-  function b(g) {
+  function _(g) {
     this.dom = g;
-    const c = this;
+    const d = this;
     return this._onRequestOpen = function() {
-      c.open();
+      d.open();
     }, this._onRequestClose = function() {
-      c.close();
+      d.close();
     }, this._onRequestToggle = function() {
-      c.toggle();
-    }, this.dom.addEventListener("ln-toggle:request-open", this._onRequestOpen), this.dom.addEventListener("ln-toggle:request-close", this._onRequestClose), this.dom.addEventListener("ln-toggle:request-toggle", this._onRequestToggle), this.isOpen = g.getAttribute(t) === "open", this.isOpen && g.classList.add("open"), m(g, this.isOpen), f.add(this), a(), this;
+      d.toggle();
+    }, this.dom.addEventListener("ln-toggle:request-open", this._onRequestOpen), this.dom.addEventListener("ln-toggle:request-close", this._onRequestClose), this.dom.addEventListener("ln-toggle:request-toggle", this._onRequestToggle), this.isOpen = g.getAttribute(t) === "open", this.isOpen && g.classList.add("open"), m(g, this.isOpen), f.add(this), s(), this;
   }
-  b.prototype.open = function() {
+  _.prototype.open = function() {
     this.dom.setAttribute(t, "open");
-  }, b.prototype.close = function() {
+  }, _.prototype.close = function() {
     this.dom.setAttribute(t, "close");
-  }, b.prototype.toggle = function() {
+  }, _.prototype.toggle = function() {
     const g = this.dom.getAttribute(t);
-    this.dom.setAttribute(t, l(g, "toggle"));
-  }, b.prototype.destroy = function() {
+    this.dom.setAttribute(t, c(g, "toggle"));
+  }, _.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("ln-toggle:request-open", this._onRequestOpen), this.dom.removeEventListener("ln-toggle:request-close", this._onRequestClose), this.dom.removeEventListener("ln-toggle:request-toggle", this._onRequestToggle), f.delete(this), delete this.dom[e], o());
   };
-  function _(g) {
-    const c = g[e];
-    if (!c) return;
-    const n = g.getAttribute(t) === "open";
-    if (n !== c.isOpen)
-      if (n) {
-        if (U(g, "ln-toggle:before-open", { target: g }).defaultPrevented) {
+  function b(g) {
+    const d = g[e];
+    if (!d) return;
+    const i = g.getAttribute(t) === "open";
+    if (i !== d.isOpen)
+      if (i) {
+        if (z(g, "ln-toggle:before-open", { target: g }).defaultPrevented) {
           g.setAttribute(t, "close");
           return;
         }
-        c.isOpen = !0, g.classList.add("open"), m(g, !0), x(g, "ln-toggle:open", { target: g });
+        d.isOpen = !0, g.classList.add("open"), m(g, !0), x(g, "ln-toggle:open", { target: g });
       } else {
-        if (U(g, "ln-toggle:before-close", { target: g }).defaultPrevented) {
+        if (z(g, "ln-toggle:before-close", { target: g }).defaultPrevented) {
           g.setAttribute(t, "open");
           return;
         }
-        c.isOpen = !1, g.classList.remove("open"), m(g, !1), x(g, "ln-toggle:close", { target: g });
+        d.isOpen = !1, g.classList.remove("open"), m(g, !1), x(g, "ln-toggle:close", { target: g });
       }
   }
-  P(t, e, b, "ln-toggle", {
+  B(t, e, _, "ln-toggle", {
     attributes: p,
     persist: { attr: t, hashActive: null }
   });
@@ -3315,202 +3409,202 @@ function An(t, e, i) {
 (function() {
   const t = "data-ln-accordion", e = "lnAccordion";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-accordion": { type: "marker", description: "Identifies container as an accordion that coordinates single-panel expansion" }
   };
-  function u(p) {
+  function l(p) {
     return this.dom = p, this._onToggleOpen = function(f) {
       if (!f.detail || !f.detail.target || f.detail.target.closest("[data-ln-accordion]") !== p) return;
-      const s = p.querySelectorAll("[data-ln-toggle]");
-      for (const l of s)
-        l !== f.detail.target && l.closest("[data-ln-accordion]") === p && l.getAttribute("data-ln-toggle") === "open" && l.setAttribute("data-ln-toggle", "close");
+      const a = p.querySelectorAll("[data-ln-toggle]");
+      for (const c of a)
+        c !== f.detail.target && c.closest("[data-ln-accordion]") === p && c.getAttribute("data-ln-toggle") === "open" && c.setAttribute("data-ln-toggle", "close");
       x(p, "ln-accordion:change", { target: f.detail.target });
     }, p.addEventListener("ln-toggle:open", this._onToggleOpen), this;
   }
-  u.prototype.destroy = function() {
+  l.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("ln-toggle:open", this._onToggleOpen), delete this.dom[e]);
-  }, P(t, e, u, "ln-accordion", {
-    attributes: i
+  }, B(t, e, l, "ln-accordion", {
+    attributes: n
   });
 })();
 (function() {
-  const t = "data-ln-dropdown", e = "lnDropdown", i = "bottom-end";
+  const t = "data-ln-dropdown", e = "lnDropdown", n = "bottom-end";
   if (window[e] !== void 0) return;
-  const u = {
+  const l = {
     "data-ln-dropdown": { type: "marker", description: "Initializes the dropdown container" },
-    "data-ln-dropdown-position": { prop: "position", type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], fallback: i, description: "Preferred positioning anchor" },
+    "data-ln-dropdown-position": { prop: "position", type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], fallback: n, description: "Preferred positioning anchor" },
     "data-ln-dropdown-placement": { type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], description: "Active calculated placement applied at runtime" },
     "data-ln-dropdown-menu": { type: "marker", description: "Dropdown menu element containing items" }
-  }, p = Y(u);
-  function f(s) {
-    this.dom = s, X(this, s, p), this.toggleEl = s.querySelector("[data-ln-toggle]"), this._boundDocClick = null, this._docClickTimeout = null, this._boundScrollReposition = null, this._boundResizeClose = null, this.toggleEl && (this.toggleEl.setAttribute("data-ln-dropdown-menu", ""), this.toggleEl.setAttribute("role", "menu"), this.toggleEl.setAttribute("popover", "manual"), this._initMenuAria()), this.triggerBtn = s.querySelector("[data-ln-toggle-for]"), this.triggerBtn && (this.triggerBtn.setAttribute("aria-haspopup", "menu"), this.triggerBtn.setAttribute("aria-expanded", "false"));
-    const l = this;
+  }, p = Y(l);
+  function f(a) {
+    this.dom = a, X(this, a, p), this.toggleEl = a.querySelector("[data-ln-toggle]"), this._boundDocClick = null, this._docClickTimeout = null, this._boundScrollReposition = null, this._boundResizeClose = null, this.toggleEl && (this.toggleEl.setAttribute("data-ln-dropdown-menu", ""), this.toggleEl.setAttribute("role", "menu"), this.toggleEl.setAttribute("popover", "manual"), this._initMenuAria()), this.triggerBtn = a.querySelector("[data-ln-toggle-for]"), this.triggerBtn && (this.triggerBtn.setAttribute("aria-haspopup", "menu"), this.triggerBtn.setAttribute("aria-expanded", "false"));
+    const c = this;
     return this._onRequestOpen = function() {
-      l.toggleEl && l.toggleEl.setAttribute("data-ln-toggle", "open");
+      c.toggleEl && c.toggleEl.setAttribute("data-ln-toggle", "open");
     }, this._onRequestClose = function() {
-      l.toggleEl && l.toggleEl.setAttribute("data-ln-toggle", "close");
+      c.toggleEl && c.toggleEl.setAttribute("data-ln-toggle", "close");
     }, this._onRequestToggle = function() {
-      if (l.toggleEl) {
-        const a = l.toggleEl.getAttribute("data-ln-toggle");
-        l.toggleEl.setAttribute("data-ln-toggle", a === "open" ? "close" : "open");
+      if (c.toggleEl) {
+        const s = c.toggleEl.getAttribute("data-ln-toggle");
+        c.toggleEl.setAttribute("data-ln-toggle", s === "open" ? "close" : "open");
       }
-    }, this._onKeydown = function(a) {
-      const o = l.toggleEl && l.toggleEl.getAttribute("data-ln-toggle") === "open";
-      if (a.key === "Escape") {
-        o && (a.preventDefault(), a.stopPropagation(), l.toggleEl.setAttribute("data-ln-toggle", "close"), l.triggerBtn && l.triggerBtn.focus());
+    }, this._onKeydown = function(s) {
+      const o = c.toggleEl && c.toggleEl.getAttribute("data-ln-toggle") === "open";
+      if (s.key === "Escape") {
+        o && (s.preventDefault(), s.stopPropagation(), c.toggleEl.setAttribute("data-ln-toggle", "close"), c.triggerBtn && c.triggerBtn.focus());
         return;
       }
-      if (a.key === "Tab") {
-        o && (l.triggerBtn && l.triggerBtn.focus(), l.toggleEl.setAttribute("data-ln-toggle", "close"));
+      if (s.key === "Tab") {
+        o && (c.triggerBtn && c.triggerBtn.focus(), c.toggleEl.setAttribute("data-ln-toggle", "close"));
         return;
       }
-      const m = l._getMenuItems();
+      const m = c._getMenuItems();
       if (m.length === 0) return;
-      if (!o && (a.key === "ArrowDown" || a.key === "ArrowUp")) {
-        a.preventDefault(), l.toggleEl.setAttribute("data-ln-toggle", "open"), setTimeout(function() {
-          const _ = l._getMenuItems();
-          _.length > 0 && l._focusItem(_, a.key === "ArrowDown" ? 0 : _.length - 1);
+      if (!o && (s.key === "ArrowDown" || s.key === "ArrowUp")) {
+        s.preventDefault(), c.toggleEl.setAttribute("data-ln-toggle", "open"), setTimeout(function() {
+          const b = c._getMenuItems();
+          b.length > 0 && c._focusItem(b, s.key === "ArrowDown" ? 0 : b.length - 1);
         }, 0);
         return;
       }
       if (!o) return;
-      const b = m.indexOf(document.activeElement);
-      if (a.key === "ArrowDown") {
-        a.preventDefault();
-        const _ = b < m.length - 1 ? b + 1 : 0;
-        l._focusItem(m, _);
-      } else if (a.key === "ArrowUp") {
-        a.preventDefault();
-        const _ = b > 0 ? b - 1 : m.length - 1;
-        l._focusItem(m, _);
-      } else a.key === "Home" ? (a.preventDefault(), l._focusItem(m, 0)) : a.key === "End" && (a.preventDefault(), l._focusItem(m, m.length - 1));
-    }, this.dom.addEventListener("ln-dropdown:request-open", this._onRequestOpen), this.dom.addEventListener("ln-dropdown:request-close", this._onRequestClose), this.dom.addEventListener("ln-dropdown:request-toggle", this._onRequestToggle), this.dom.addEventListener("keydown", this._onKeydown), this._onToggleOpen = function(a) {
-      !a.detail || a.detail.target !== l.toggleEl || (l.triggerBtn && l.triggerBtn.setAttribute("aria-expanded", "true"), typeof l.toggleEl.showPopover == "function" && l.toggleEl.showPopover(), l._initMenuAria(), l._reposition(), l._addOutsideClickListener(), l._addScrollRepositionListener(), l._addResizeCloseListener(), x(s, "ln-dropdown:open", { target: a.detail.target }));
-    }, this._onToggleClose = function(a) {
-      !a.detail || a.detail.target !== l.toggleEl || (l.triggerBtn && l.triggerBtn.setAttribute("aria-expanded", "false"), l._removeOutsideClickListener(), l._removeScrollRepositionListener(), l._removeResizeCloseListener(), l.toggleEl.style.top = "", l.toggleEl.style.left = "", l.toggleEl.removeAttribute("data-ln-dropdown-placement"), typeof l.toggleEl.hidePopover == "function" && l.toggleEl.matches(":popover-open") && l.toggleEl.hidePopover(), x(s, "ln-dropdown:close", { target: a.detail.target }));
+      const _ = m.indexOf(document.activeElement);
+      if (s.key === "ArrowDown") {
+        s.preventDefault();
+        const b = _ < m.length - 1 ? _ + 1 : 0;
+        c._focusItem(m, b);
+      } else if (s.key === "ArrowUp") {
+        s.preventDefault();
+        const b = _ > 0 ? _ - 1 : m.length - 1;
+        c._focusItem(m, b);
+      } else s.key === "Home" ? (s.preventDefault(), c._focusItem(m, 0)) : s.key === "End" && (s.preventDefault(), c._focusItem(m, m.length - 1));
+    }, this.dom.addEventListener("ln-dropdown:request-open", this._onRequestOpen), this.dom.addEventListener("ln-dropdown:request-close", this._onRequestClose), this.dom.addEventListener("ln-dropdown:request-toggle", this._onRequestToggle), this.dom.addEventListener("keydown", this._onKeydown), this._onToggleOpen = function(s) {
+      !s.detail || s.detail.target !== c.toggleEl || (c.triggerBtn && c.triggerBtn.setAttribute("aria-expanded", "true"), typeof c.toggleEl.showPopover == "function" && c.toggleEl.showPopover(), c._initMenuAria(), c._reposition(), c._addOutsideClickListener(), c._addScrollRepositionListener(), c._addResizeCloseListener(), x(a, "ln-dropdown:open", { target: s.detail.target }));
+    }, this._onToggleClose = function(s) {
+      !s.detail || s.detail.target !== c.toggleEl || (c.triggerBtn && c.triggerBtn.setAttribute("aria-expanded", "false"), c._removeOutsideClickListener(), c._removeScrollRepositionListener(), c._removeResizeCloseListener(), c.toggleEl.style.top = "", c.toggleEl.style.left = "", c.toggleEl.removeAttribute("data-ln-dropdown-placement"), typeof c.toggleEl.hidePopover == "function" && c.toggleEl.matches(":popover-open") && c.toggleEl.hidePopover(), x(a, "ln-dropdown:close", { target: s.detail.target }));
     }, this.toggleEl && (this.toggleEl.addEventListener("ln-toggle:open", this._onToggleOpen), this.toggleEl.addEventListener("ln-toggle:close", this._onToggleClose)), this;
   }
   f.prototype._initMenuAria = function() {
     if (!this.toggleEl) return;
-    const s = this.toggleEl.querySelectorAll("li");
-    for (const a of s)
-      a.setAttribute("role", "none");
-    const l = this._getMenuItems();
-    for (let a = 0; a < l.length; a++)
-      l[a].setAttribute("role", "menuitem"), l[a].setAttribute("tabindex", a === 0 ? "0" : "-1");
+    const a = this.toggleEl.querySelectorAll("li");
+    for (const s of a)
+      s.setAttribute("role", "none");
+    const c = this._getMenuItems();
+    for (let s = 0; s < c.length; s++)
+      c[s].setAttribute("role", "menuitem"), c[s].setAttribute("tabindex", s === 0 ? "0" : "-1");
   }, f.prototype._getMenuItems = function() {
     return this.toggleEl ? Array.from(this.toggleEl.querySelectorAll('a[href], button:not([disabled]), [role="menuitem"]:not([disabled])')) : [];
-  }, f.prototype._focusItem = function(s, l) {
-    for (let a = 0; a < s.length; a++)
-      s[a].setAttribute("tabindex", a === l ? "0" : "-1");
-    s[l] && s[l].focus();
+  }, f.prototype._focusItem = function(a, c) {
+    for (let s = 0; s < a.length; s++)
+      a[s].setAttribute("tabindex", s === c ? "0" : "-1");
+    a[c] && a[c].focus();
   }, f.prototype._reposition = function() {
     if (!this.triggerBtn || !this.toggleEl || !document.contains(this.toggleEl)) return;
-    const s = this.triggerBtn.getBoundingClientRect(), l = Oe(this.toggleEl), a = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--size-xs")) * 16 || 4, o = this.position || i, m = fe(s, l, o, a), b = m.top + "px", _ = m.left + "px";
-    this.toggleEl.style.top !== b && (this.toggleEl.style.top = b), this.toggleEl.style.left !== _ && (this.toggleEl.style.left = _), this.toggleEl.getAttribute("data-ln-dropdown-placement") !== m.placement && this.toggleEl.setAttribute("data-ln-dropdown-placement", m.placement);
+    const a = this.triggerBtn.getBoundingClientRect(), c = Pe(this.toggleEl), s = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--size-xs")) * 16 || 4, o = this.position || n, m = me(a, c, o, s), _ = m.top + "px", b = m.left + "px";
+    this.toggleEl.style.top !== _ && (this.toggleEl.style.top = _), this.toggleEl.style.left !== b && (this.toggleEl.style.left = b), this.toggleEl.getAttribute("data-ln-dropdown-placement") !== m.placement && this.toggleEl.setAttribute("data-ln-dropdown-placement", m.placement);
   }, f.prototype._addOutsideClickListener = function() {
     if (this._boundDocClick) return;
-    const s = this;
-    this._boundDocClick = function(l) {
-      s.dom.contains(l.target) || s.toggleEl && s.toggleEl.contains(l.target) || s.toggleEl && s.toggleEl.getAttribute("data-ln-toggle") === "open" && s.toggleEl.setAttribute("data-ln-toggle", "close");
-    }, s._docClickTimeout = setTimeout(function() {
-      s._docClickTimeout = null, document.addEventListener("click", s._boundDocClick);
+    const a = this;
+    this._boundDocClick = function(c) {
+      a.dom.contains(c.target) || a.toggleEl && a.toggleEl.contains(c.target) || a.toggleEl && a.toggleEl.getAttribute("data-ln-toggle") === "open" && a.toggleEl.setAttribute("data-ln-toggle", "close");
+    }, a._docClickTimeout = setTimeout(function() {
+      a._docClickTimeout = null, document.addEventListener("click", a._boundDocClick);
     }, 0);
   }, f.prototype._removeOutsideClickListener = function() {
     this._docClickTimeout && (clearTimeout(this._docClickTimeout), this._docClickTimeout = null), this._boundDocClick && (document.removeEventListener("click", this._boundDocClick), this._boundDocClick = null);
   }, f.prototype._addScrollRepositionListener = function() {
-    const s = this;
+    const a = this;
     this._scrollRepositionRaf = null, this._boundScrollReposition = function() {
-      s._scrollRepositionRaf || (s._scrollRepositionRaf = requestAnimationFrame(function() {
-        s._scrollRepositionRaf = null, s._reposition();
+      a._scrollRepositionRaf || (a._scrollRepositionRaf = requestAnimationFrame(function() {
+        a._scrollRepositionRaf = null, a._reposition();
       }));
     }, window.addEventListener("scroll", this._boundScrollReposition, { passive: !0, capture: !0 });
   }, f.prototype._removeScrollRepositionListener = function() {
     this._scrollRepositionRaf && (cancelAnimationFrame(this._scrollRepositionRaf), this._scrollRepositionRaf = null), this._boundScrollReposition && (window.removeEventListener("scroll", this._boundScrollReposition, { capture: !0 }), this._boundScrollReposition = null);
   }, f.prototype._addResizeCloseListener = function() {
-    const s = this;
+    const a = this;
     this._boundResizeClose = function() {
-      s.toggleEl && s.toggleEl.getAttribute("data-ln-toggle") === "open" && s.toggleEl.setAttribute("data-ln-toggle", "close");
+      a.toggleEl && a.toggleEl.getAttribute("data-ln-toggle") === "open" && a.toggleEl.setAttribute("data-ln-toggle", "close");
     }, window.addEventListener("resize", this._boundResizeClose);
   }, f.prototype._removeResizeCloseListener = function() {
     this._boundResizeClose && (window.removeEventListener("resize", this._boundResizeClose), this._boundResizeClose = null);
   }, f.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("ln-dropdown:request-open", this._onRequestOpen), this.dom.removeEventListener("ln-dropdown:request-close", this._onRequestClose), this.dom.removeEventListener("ln-dropdown:request-toggle", this._onRequestToggle), this.dom.removeEventListener("keydown", this._onKeydown), this._removeOutsideClickListener(), this._removeScrollRepositionListener(), this._removeResizeCloseListener(), this.toggleEl && typeof this.toggleEl.hidePopover == "function" && this.toggleEl.matches(":popover-open") && this.toggleEl.hidePopover(), this.toggleEl && (this.toggleEl.removeAttribute("data-ln-dropdown-placement"), this.toggleEl.removeEventListener("ln-toggle:open", this._onToggleOpen), this.toggleEl.removeEventListener("ln-toggle:close", this._onToggleClose)), delete this.dom[e]);
-  }, P(t, e, f, "ln-dropdown", {
-    attributes: u
+  }, B(t, e, f, "ln-dropdown", {
+    attributes: l
   });
 })();
 (function() {
-  const t = "data-ln-popover", e = "lnPopover", i = "data-ln-popover-for", u = "data-ln-popover-position";
+  const t = "data-ln-popover", e = "lnPopover", n = "data-ln-popover-for", l = "data-ln-popover-position";
   if (window[e] !== void 0) return;
   const p = {
-    "data-ln-popover": { type: "enum", values: ["open", "close"], fallback: "close", effect: b, description: "Control state of the popover" },
+    "data-ln-popover": { type: "enum", values: ["open", "close"], fallback: "close", effect: _, description: "Control state of the popover" },
     "data-ln-popover-for": { type: "string", description: "Target element ID that this trigger controls" },
     "data-ln-popover-position": { type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], fallback: "bottom", description: "Preferred positioning anchor" },
     "data-ln-popover-placement": { type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], description: "Active calculated placement applied at runtime" }
   }, f = [];
-  let s = null;
-  function l() {
-    s || (s = function(_) {
-      if (_.key !== "Escape" || f.length === 0) return;
+  let a = null;
+  function c() {
+    a || (a = function(b) {
+      if (b.key !== "Escape" || f.length === 0) return;
       f[f.length - 1].close();
-    }, document.addEventListener("keydown", s));
+    }, document.addEventListener("keydown", a));
   }
-  function a() {
-    f.length > 0 || s && (document.removeEventListener("keydown", s), s = null);
+  function s() {
+    f.length > 0 || a && (document.removeEventListener("keydown", a), a = null);
   }
-  function o(_) {
-    this.dom = _, this.isOpen = _.getAttribute(t) === "open", this.trigger = null, this._previousFocus = null, this._boundDocClick = null, this._docClickTimeout = null, this._boundReposition = null;
+  function o(b) {
+    this.dom = b, this.isOpen = b.getAttribute(t) === "open", this.trigger = null, this._previousFocus = null, this._boundDocClick = null, this._docClickTimeout = null, this._boundReposition = null;
     const g = this;
-    return this._onRequestOpen = function(c) {
-      const r = c.detail && c.detail.trigger ? c.detail.trigger : null;
+    return this._onRequestOpen = function(d) {
+      const r = d.detail && d.detail.trigger ? d.detail.trigger : null;
       g.open(r);
     }, this._onRequestClose = function() {
       g.close();
-    }, this._onRequestToggle = function(c) {
-      const r = c.detail && c.detail.trigger ? c.detail.trigger : null;
+    }, this._onRequestToggle = function(d) {
+      const r = d.detail && d.detail.trigger ? d.detail.trigger : null;
       g.toggle(r);
-    }, this._onNativeToggle = function(c) {
-      c.newState === "closed" && g.isOpen && (g._applyClose(), g.dom.setAttribute(t, "closed"));
-    }, _.addEventListener("ln-popover:request-open", this._onRequestOpen), _.addEventListener("ln-popover:request-close", this._onRequestClose), _.addEventListener("ln-popover:request-toggle", this._onRequestToggle), _.addEventListener("toggle", this._onNativeToggle), _.hasAttribute("tabindex") || _.setAttribute("tabindex", "-1"), _.hasAttribute("role") || _.setAttribute("role", "dialog"), _.hasAttribute("popover") || _.setAttribute("popover", "manual"), this.isOpen && this._applyOpen(null), this;
+    }, this._onNativeToggle = function(d) {
+      d.newState === "closed" && g.isOpen && (g._applyClose(), g.dom.setAttribute(t, "closed"));
+    }, b.addEventListener("ln-popover:request-open", this._onRequestOpen), b.addEventListener("ln-popover:request-close", this._onRequestClose), b.addEventListener("ln-popover:request-toggle", this._onRequestToggle), b.addEventListener("toggle", this._onNativeToggle), b.hasAttribute("tabindex") || b.setAttribute("tabindex", "-1"), b.hasAttribute("role") || b.setAttribute("role", "dialog"), b.hasAttribute("popover") || b.setAttribute("popover", "manual"), this.isOpen && this._applyOpen(null), this;
   }
-  o.prototype.open = function(_) {
-    this.isOpen || (this.trigger = _ || null, this.dom.setAttribute(t, "open"));
+  o.prototype.open = function(b) {
+    this.isOpen || (this.trigger = b || null, this.dom.setAttribute(t, "open"));
   }, o.prototype.close = function() {
     this.isOpen && this.dom.setAttribute(t, "closed");
-  }, o.prototype.toggle = function(_) {
-    this.isOpen ? this.close() : this.open(_);
-  }, o.prototype._applyOpen = function(_) {
-    this.isOpen = !0, _ && (this.trigger = _), this._previousFocus = document.activeElement, typeof this.dom.showPopover == "function" && this.dom.showPopover();
-    const g = Oe(this.dom);
+  }, o.prototype.toggle = function(b) {
+    this.isOpen ? this.close() : this.open(b);
+  }, o.prototype._applyOpen = function(b) {
+    this.isOpen = !0, b && (this.trigger = b), this._previousFocus = document.activeElement, typeof this.dom.showPopover == "function" && this.dom.showPopover();
+    const g = Pe(this.dom);
     if (this.trigger) {
-      const y = this.trigger.getBoundingClientRect(), w = this.dom.getAttribute(u) || "bottom", S = fe(y, g, w, 8);
-      this.dom.style.top = S.top + "px", this.dom.style.left = S.left + "px", this.dom.setAttribute("data-ln-popover-placement", S.placement), this.trigger.setAttribute("aria-expanded", "true");
+      const y = this.trigger.getBoundingClientRect(), w = this.dom.getAttribute(l) || "bottom", E = me(y, g, w, 8);
+      this.dom.style.top = E.top + "px", this.dom.style.left = E.left + "px", this.dom.setAttribute("data-ln-popover-placement", E.placement), this.trigger.setAttribute("aria-expanded", "true");
     }
-    const c = this.dom.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'), r = Array.prototype.find.call(c, $t);
+    const d = this.dom.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'), r = Array.prototype.find.call(d, Gt);
     r ? r.focus() : this.dom.focus();
-    const n = this;
+    const i = this;
     this._boundDocClick = function(y) {
-      n.dom.contains(y.target) || n.trigger && n.trigger.contains(y.target) || n.close();
-    }, n._docClickTimeout = setTimeout(function() {
-      n._docClickTimeout = null, document.addEventListener("click", n._boundDocClick);
+      i.dom.contains(y.target) || i.trigger && i.trigger.contains(y.target) || i.close();
+    }, i._docClickTimeout = setTimeout(function() {
+      i._docClickTimeout = null, document.addEventListener("click", i._boundDocClick);
     }, 0), this._repositionRaf = null, this._performReposition = function() {
-      if (!n.trigger || !document.contains(n.dom)) return;
-      const y = n.trigger.getBoundingClientRect(), w = Oe(n.dom), S = n.dom.getAttribute(u) || "bottom", d = fe(y, w, S, 8), v = d.top + "px", h = d.left + "px";
-      n.dom.style.top !== v && (n.dom.style.top = v), n.dom.style.left !== h && (n.dom.style.left = h), n.dom.getAttribute("data-ln-popover-placement") !== d.placement && n.dom.setAttribute("data-ln-popover-placement", d.placement);
+      if (!i.trigger || !document.contains(i.dom)) return;
+      const y = i.trigger.getBoundingClientRect(), w = Pe(i.dom), E = i.dom.getAttribute(l) || "bottom", u = me(y, w, E, 8), v = u.top + "px", h = u.left + "px";
+      i.dom.style.top !== v && (i.dom.style.top = v), i.dom.style.left !== h && (i.dom.style.left = h), i.dom.getAttribute("data-ln-popover-placement") !== u.placement && i.dom.setAttribute("data-ln-popover-placement", u.placement);
     }, this._boundReposition = function() {
-      n._repositionRaf || (n._repositionRaf = requestAnimationFrame(function() {
-        n._repositionRaf = null, n._performReposition();
+      i._repositionRaf || (i._repositionRaf = requestAnimationFrame(function() {
+        i._repositionRaf = null, i._performReposition();
       }));
-    }, window.addEventListener("scroll", this._boundReposition, { passive: !0, capture: !0 }), window.addEventListener("resize", this._boundReposition), f.push(this), l(), x(this.dom, "ln-popover:open", {
+    }, window.addEventListener("scroll", this._boundReposition, { passive: !0, capture: !0 }), window.addEventListener("resize", this._boundReposition), f.push(this), c(), x(this.dom, "ln-popover:open", {
       popoverId: this.dom.id,
       target: this.dom,
       trigger: this.trigger
     });
   }, o.prototype._applyClose = function() {
     this.isOpen = !1, this._repositionRaf && (cancelAnimationFrame(this._repositionRaf), this._repositionRaf = null), this._docClickTimeout && (clearTimeout(this._docClickTimeout), this._docClickTimeout = null), this._boundDocClick && (document.removeEventListener("click", this._boundDocClick), this._boundDocClick = null), this._boundReposition && (window.removeEventListener("scroll", this._boundReposition, { capture: !0 }), window.removeEventListener("resize", this._boundReposition), this._boundReposition = null), this.dom.style.top = "", this.dom.style.left = "", this.dom.removeAttribute("data-ln-popover-placement"), this.trigger && this.trigger.setAttribute("aria-expanded", "false"), typeof this.dom.hidePopover == "function" && this.dom.matches(":popover-open") && this.dom.hidePopover();
-    const _ = f.indexOf(this);
-    _ !== -1 && f.splice(_, 1), a(), this._previousFocus && this.trigger && this._previousFocus === this.trigger ? this.trigger.focus() : this.trigger && document.activeElement === document.body && this.trigger.focus(), this._previousFocus = null, x(this.dom, "ln-popover:close", {
+    const b = f.indexOf(this);
+    b !== -1 && f.splice(b, 1), s(), this._previousFocus && this.trigger && this._previousFocus === this.trigger ? this.trigger.focus() : this.trigger && document.activeElement === document.body && this.trigger.focus(), this._previousFocus = null, x(this.dom, "ln-popover:close", {
       popoverId: this.dom.id,
       target: this.dom,
       trigger: this.trigger
@@ -3518,56 +3612,56 @@ function An(t, e, i) {
   }, o.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("ln-popover:request-open", this._onRequestOpen), this.dom.removeEventListener("ln-popover:request-close", this._onRequestClose), this.dom.removeEventListener("ln-popover:request-toggle", this._onRequestToggle), this.dom.removeEventListener("toggle", this._onNativeToggle), this.isOpen && this._applyClose(), delete this.dom[e]);
   };
-  function m(_) {
-    this.dom = _;
-    const g = _.getAttribute(i);
-    return _.setAttribute("aria-haspopup", "dialog"), _.setAttribute("aria-expanded", "false"), _.setAttribute("aria-controls", g), this._onClick = function(c) {
-      if (c.ctrlKey || c.metaKey || c.button === 1) return;
-      c.preventDefault();
+  function m(b) {
+    this.dom = b;
+    const g = b.getAttribute(n);
+    return b.setAttribute("aria-haspopup", "dialog"), b.setAttribute("aria-expanded", "false"), b.setAttribute("aria-controls", g), this._onClick = function(d) {
+      if (d.ctrlKey || d.metaKey || d.button === 1) return;
+      d.preventDefault();
       const r = document.getElementById(g);
       if (!r) return;
-      r[e] && (r[e].trigger = _);
-      const n = r.getAttribute(t);
-      r.setAttribute(t, n === "open" ? "closed" : "open");
-    }, _.addEventListener("click", this._onClick), this;
+      r[e] && (r[e].trigger = b);
+      const i = r.getAttribute(t);
+      r.setAttribute(t, i === "open" ? "closed" : "open");
+    }, b.addEventListener("click", this._onClick), this;
   }
   m.prototype.destroy = function() {
     this.dom.removeEventListener("click", this._onClick), delete this.dom[e + "Trigger"];
   };
-  function b(_) {
-    const g = _[e];
+  function _(b) {
+    const g = b[e];
     if (!g) return;
-    const r = _.getAttribute(t) === "open";
+    const r = b.getAttribute(t) === "open";
     if (r !== g.isOpen)
       if (r) {
-        if (U(_, "ln-popover:before-open", {
-          popoverId: _.id,
-          target: _,
+        if (z(b, "ln-popover:before-open", {
+          popoverId: b.id,
+          target: b,
           trigger: g.trigger
         }).defaultPrevented) {
-          _.setAttribute(t, "closed");
+          b.setAttribute(t, "closed");
           return;
         }
         g._applyOpen(g.trigger);
       } else {
-        if (U(_, "ln-popover:before-close", {
-          popoverId: _.id,
-          target: _,
+        if (z(b, "ln-popover:before-close", {
+          popoverId: b.id,
+          target: b,
           trigger: g.trigger
         }).defaultPrevented) {
-          _.setAttribute(t, "open");
+          b.setAttribute(t, "open");
           return;
         }
         g._applyClose();
       }
   }
-  P(t, e, o, "ln-popover", {
+  B(t, e, o, "ln-popover", {
     attributes: p
-  }), P(i, e + "Trigger", m, "ln-popover-trigger");
+  }), B(n, e + "Trigger", m, "ln-popover-trigger");
 })();
 (function() {
-  const t = "data-ln-tooltip-enhance", e = "data-ln-tooltip", i = "data-ln-tooltip-position", u = "lnTooltipEnhance", p = "ln-tooltip-portal";
-  if (window[u] !== void 0) return;
+  const t = "data-ln-tooltip-enhance", e = "data-ln-tooltip", n = "data-ln-tooltip-position", l = "lnTooltipEnhance", p = "ln-tooltip-portal";
+  if (window[l] !== void 0) return;
   const f = {
     "data-ln-tooltip-enhance": { type: "marker", description: "Activates enhanced tooltip behavior on element or container" },
     "data-ln-tooltip-enhanced": { type: "marker", description: "Runtime marker applied to enhanced tooltip trigger" },
@@ -3575,55 +3669,55 @@ function An(t, e, i) {
     "data-ln-tooltip-position": { type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], fallback: "top", description: "Preferred positioning anchor" },
     "data-ln-tooltip-placement": { type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], description: "Active calculated placement applied at runtime" }
   };
-  let s = 0, l = null, a = null, o = null, m = null, b = null, _ = null;
+  let a = 0, c = null, s = null, o = null, m = null, _ = null, b = null;
   function g() {
-    return l && l.parentNode || (l = document.getElementById(p), l || (l = document.createElement("div"), l.id = p, document.body.appendChild(l)), l.hasAttribute("popover") || l.setAttribute("popover", "manual")), l;
+    return c && c.parentNode || (c = document.getElementById(p), c || (c = document.createElement("div"), c.id = p, document.body.appendChild(c)), c.hasAttribute("popover") || c.setAttribute("popover", "manual")), c;
   }
-  function c() {
-    _ || (_ = function(S) {
-      S.key === "Escape" && y();
-    }, document.addEventListener("keydown", _));
+  function d() {
+    b || (b = function(E) {
+      E.key === "Escape" && y();
+    }, document.addEventListener("keydown", b));
   }
   function r() {
-    _ && (document.removeEventListener("keydown", _), _ = null);
+    b && (document.removeEventListener("keydown", b), b = null);
   }
-  function n(S) {
-    if (o === S) return;
+  function i(E) {
+    if (o === E) return;
     y();
-    const d = S.getAttribute(e) || S.getAttribute("title");
-    if (!d) return;
-    g(), typeof l.showPopover == "function" && l.showPopover(), S.hasAttribute("title") && (m = S.getAttribute("title"), S.removeAttribute("title"));
-    const v = S.getAttribute("aria-describedby");
-    v ? b = v : b = null;
+    const u = E.getAttribute(e) || E.getAttribute("title");
+    if (!u) return;
+    g(), typeof c.showPopover == "function" && c.showPopover(), E.hasAttribute("title") && (m = E.getAttribute("title"), E.removeAttribute("title"));
+    const v = E.getAttribute("aria-describedby");
+    v ? _ = v : _ = null;
     const h = document.createElement("div");
-    h.className = "ln-tooltip", h.textContent = d, S[u + "Uid"] || (s += 1, S[u + "Uid"] = "ln-tooltip-" + s), h.id = S[u + "Uid"], l.appendChild(h);
-    const E = h.offsetWidth, A = h.offsetHeight, C = S.getBoundingClientRect(), T = S.getAttribute(i) || "top", k = fe(C, { width: E, height: A }, T, 6);
-    h.style.top = k.top + "px", h.style.left = k.left + "px", h.setAttribute("data-ln-tooltip-placement", k.placement), b ? S.setAttribute("aria-describedby", b + " " + h.id) : S.setAttribute("aria-describedby", h.id), a = h, o = S, c();
+    h.className = "ln-tooltip", h.textContent = u, E[l + "Uid"] || (a += 1, E[l + "Uid"] = "ln-tooltip-" + a), h.id = E[l + "Uid"], c.appendChild(h);
+    const A = h.offsetWidth, S = h.offsetHeight, C = E.getBoundingClientRect(), T = E.getAttribute(n) || "top", k = me(C, { width: A, height: S }, T, 6);
+    h.style.top = k.top + "px", h.style.left = k.left + "px", h.setAttribute("data-ln-tooltip-placement", k.placement), _ ? E.setAttribute("aria-describedby", _ + " " + h.id) : E.setAttribute("aria-describedby", h.id), s = h, o = E, d();
   }
   function y() {
-    if (!a) {
+    if (!s) {
       r();
       return;
     }
-    o && (b !== null ? o.setAttribute("aria-describedby", b) : o.removeAttribute("aria-describedby"), b = null, m !== null && o.setAttribute("title", m)), m = null, a.parentNode && a.parentNode.removeChild(a), a = null, o = null, l && typeof l.hidePopover == "function" && l.matches(":popover-open") && l.hidePopover(), r();
+    o && (_ !== null ? o.setAttribute("aria-describedby", _) : o.removeAttribute("aria-describedby"), _ = null, m !== null && o.setAttribute("title", m)), m = null, s.parentNode && s.parentNode.removeChild(s), s = null, o = null, c && typeof c.hidePopover == "function" && c.matches(":popover-open") && c.hidePopover(), r();
   }
-  function w(S) {
-    return this.dom = S, S.hasAttribute("data-ln-tooltip-enhanced") || (S.setAttribute("data-ln-tooltip-enhanced", ""), this._addedEnhancedAttr = !0), this._onEnter = function() {
-      n(S);
+  function w(E) {
+    return this.dom = E, E.hasAttribute("data-ln-tooltip-enhanced") || (E.setAttribute("data-ln-tooltip-enhanced", ""), this._addedEnhancedAttr = !0), this._onEnter = function() {
+      i(E);
     }, this._onLeave = function() {
-      o === S && !S.contains(document.activeElement) && y();
+      o === E && !E.contains(document.activeElement) && y();
     }, this._onFocus = function() {
-      n(S);
+      i(E);
     }, this._onBlur = function() {
-      o === S && !S.matches(":hover") && y();
-    }, S.addEventListener("mouseenter", this._onEnter), S.addEventListener("mouseleave", this._onLeave), S.addEventListener("focus", this._onFocus, !0), S.addEventListener("blur", this._onBlur, !0), this;
+      o === E && !E.matches(":hover") && y();
+    }, E.addEventListener("mouseenter", this._onEnter), E.addEventListener("mouseleave", this._onLeave), E.addEventListener("focus", this._onFocus, !0), E.addEventListener("blur", this._onBlur, !0), this;
   }
   w.prototype.destroy = function() {
-    const S = this.dom;
-    S.removeEventListener("mouseenter", this._onEnter), S.removeEventListener("mouseleave", this._onLeave), S.removeEventListener("focus", this._onFocus, !0), S.removeEventListener("blur", this._onBlur, !0), o === S && y(), this._addedEnhancedAttr && S.removeAttribute("data-ln-tooltip-enhanced"), delete S[u], delete S[u + "Uid"];
-  }, P(
+    const E = this.dom;
+    E.removeEventListener("mouseenter", this._onEnter), E.removeEventListener("mouseleave", this._onLeave), E.removeEventListener("focus", this._onFocus, !0), E.removeEventListener("blur", this._onBlur, !0), o === E && y(), this._addedEnhancedAttr && E.removeAttribute("data-ln-tooltip-enhanced"), delete E[l], delete E[l + "Uid"];
+  }, B(
     "[" + t + "], [data-ln-tooltip-enhanced], [" + e + "][title]",
-    u,
+    l,
     w,
     "ln-tooltip",
     {
@@ -3632,192 +3726,192 @@ function An(t, e, i) {
   );
 })();
 (function() {
-  const t = "data-ln-toast", e = "lnToast", i = "ln-toast-item";
+  const t = "data-ln-toast", e = "lnToast", n = "ln-toast-item";
   if (window[e] !== void 0) return;
-  const u = {
+  const l = {
     "data-ln-toast": { type: "marker", description: "Initializes the toast notifications container" },
     "data-ln-toast-timeout": { prop: "timeoutDefault", type: "integer", read: Bt, fallback: 6e3, min: 500, description: "Default auto-dismiss timeout in ms" },
     "data-ln-toast-max": { prop: "max", type: "integer", read: Bt, fallback: 5, min: 1, description: "Maximum visible concurrent toast notifications" },
     "data-ln-toast-close": { type: "trigger", description: "Click dismiss trigger inside a toast item" },
     "data-ln-toast-item": { type: "marker", description: "Individual toast notification element" }
-  }, p = Y(u);
-  function f(n) {
-    if (!(!n || !(n instanceof HTMLElement)) && (n.hasAttribute("popover") || n.setAttribute("popover", "manual"), typeof n.showPopover == "function")) {
-      if (n.matches(":popover-open"))
+  }, p = Y(l);
+  function f(i) {
+    if (!(!i || !(i instanceof HTMLElement)) && (i.hasAttribute("popover") || i.setAttribute("popover", "manual"), typeof i.showPopover == "function")) {
+      if (i.matches(":popover-open"))
         try {
-          n.hidePopover();
+          i.hidePopover();
         } catch {
         }
       try {
-        n.showPopover();
+        i.showPopover();
       } catch {
       }
     }
   }
-  function s(n) {
-    if (!n || !(n instanceof HTMLElement)) return;
-    if (n.querySelectorAll("[data-ln-toast-item]").length === 0 && typeof n.hidePopover == "function" && n.matches(":popover-open"))
+  function a(i) {
+    if (!i || !(i instanceof HTMLElement)) return;
+    if (i.querySelectorAll("[data-ln-toast-item]").length === 0 && typeof i.hidePopover == "function" && i.matches(":popover-open"))
       try {
-        n.hidePopover();
+        i.hidePopover();
       } catch {
       }
   }
-  function l(n) {
-    this.dom = n, X(this, n, p);
-    const y = Array.from(n.querySelectorAll("[data-ln-toast-item]"));
-    for (; y.length > this.max; ) n.removeChild(y.shift());
+  function c(i) {
+    this.dom = i, X(this, i, p);
+    const y = Array.from(i.querySelectorAll("[data-ln-toast-item]"));
+    for (; y.length > this.max; ) i.removeChild(y.shift());
     for (const w of y) g(w, this);
-    return y.length > 0 && f(n), this;
+    return y.length > 0 && f(i), this;
   }
-  l.prototype.enqueue = function(n) {
-    if (!n) return;
-    const y = a(n, this.dom);
+  c.prototype.enqueue = function(i) {
+    if (!i) return;
+    const y = s(i, this.dom);
     if (!y) return;
-    const w = Number.isFinite(n.timeout) ? n.timeout : this.timeoutDefault;
-    m(this, y), w > 0 && (y._timer = setTimeout(() => b(y), w));
-  }, l.prototype.clear = function() {
-    for (const n of Array.from(this.dom.querySelectorAll("[data-ln-toast-item]")))
-      b(n);
-  }, l.prototype.destroy = function() {
+    const w = Number.isFinite(i.timeout) ? i.timeout : this.timeoutDefault;
+    m(this, y), w > 0 && (y._timer = setTimeout(() => _(y), w));
+  }, c.prototype.clear = function() {
+    for (const i of Array.from(this.dom.querySelectorAll("[data-ln-toast-item]")))
+      _(i);
+  }, c.prototype.destroy = function() {
     if (this.dom[e]) {
-      for (const n of Array.from(this.dom.querySelectorAll("[data-ln-toast-item]")))
-        b(n);
-      s(this.dom), delete this.dom[e];
+      for (const i of Array.from(this.dom.querySelectorAll("[data-ln-toast-item]")))
+        _(i);
+      a(this.dom), delete this.dom[e];
     }
   };
-  function a(n, y) {
-    const w = ((n.type || "") + "").trim().toLowerCase(), S = it(y, i, "ln-toast");
-    if (!S)
-      return console.warn('[ln-toast] Template "' + i + '" not found'), null;
-    dt(S, {
+  function s(i, y) {
+    const w = ((i.type || "") + "").trim().toLowerCase(), E = it(y, n, "ln-toast");
+    if (!E)
+      return console.warn('[ln-toast] Template "' + n + '" not found'), null;
+    dt(E, {
       type: w,
-      title: n.title,
-      message: typeof n.message == "string" ? n.message : void 0
+      title: i.title,
+      message: typeof i.message == "string" ? i.message : void 0
     });
-    const d = S.firstElementChild;
-    if (!d) return null;
-    d.hasAttribute("data-ln-toast-item") || d.setAttribute("data-ln-toast-item", ""), d.classList.add("ln-enter");
-    const v = d.querySelector('[data-ln-field="message"]');
-    v && o(v, n);
-    const h = d.querySelector("[data-ln-toast-close]");
+    const u = E.firstElementChild;
+    if (!u) return null;
+    u.hasAttribute("data-ln-toast-item") || u.setAttribute("data-ln-toast-item", ""), u.classList.add("ln-enter");
+    const v = u.querySelector('[data-ln-field="message"]');
+    v && o(v, i);
+    const h = u.querySelector("[data-ln-toast-close]");
     return h && h.addEventListener("click", function() {
-      b(d);
-    }), d;
+      _(u);
+    }), u;
   }
-  function o(n, y) {
+  function o(i, y) {
     if (Array.isArray(y.message)) {
       const w = document.createElement("ul");
-      for (const S of y.message) {
-        const d = document.createElement("li");
-        d.textContent = S, w.appendChild(d);
+      for (const E of y.message) {
+        const u = document.createElement("li");
+        u.textContent = E, w.appendChild(u);
       }
-      n.appendChild(w);
+      i.appendChild(w);
     }
     if (y.data && y.data.errors) {
       const w = document.createElement("ul");
-      for (const S of Object.values(y.data.errors).flat()) {
-        const d = document.createElement("li");
-        d.textContent = S, w.appendChild(d);
+      for (const E of Object.values(y.data.errors).flat()) {
+        const u = document.createElement("li");
+        u.textContent = E, w.appendChild(u);
       }
-      n.appendChild(w);
+      i.appendChild(w);
     }
   }
-  function m(n, y) {
-    const w = Array.from(n.dom.querySelectorAll("[data-ln-toast-item]"));
-    for (; w.length >= n.max && w.length > 0; ) n.dom.removeChild(w.shift());
-    n.dom.appendChild(y), f(n.dom), requestAnimationFrame(() => y.classList.remove("ln-enter"));
+  function m(i, y) {
+    const w = Array.from(i.dom.querySelectorAll("[data-ln-toast-item]"));
+    for (; w.length >= i.max && w.length > 0; ) i.dom.removeChild(w.shift());
+    i.dom.appendChild(y), f(i.dom), requestAnimationFrame(() => y.classList.remove("ln-enter"));
   }
-  function b(n) {
-    if (!n || !n.parentNode) return;
-    const y = n.parentNode;
-    clearTimeout(n._timer), n.classList.remove("ln-enter"), n.classList.add("ln-out"), setTimeout(() => {
-      n.parentNode && (n.parentNode.removeChild(n), s(y));
+  function _(i) {
+    if (!i || !i.parentNode) return;
+    const y = i.parentNode;
+    clearTimeout(i._timer), i.classList.remove("ln-enter"), i.classList.add("ln-out"), setTimeout(() => {
+      i.parentNode && (i.parentNode.removeChild(i), a(y));
     }, 200);
   }
-  function _(n) {
-    let y = n && n.container;
+  function b(i) {
+    let y = i && i.container;
     return typeof y == "string" && (y = document.querySelector(y)), y instanceof HTMLElement || (y = document.querySelector("[" + t + "]") || document.getElementById("ln-toast-container")), y || null;
   }
-  function g(n, y) {
-    if (n._lnToastHydrated) return;
-    n._lnToastHydrated = !0;
-    const w = n.querySelector("[data-ln-toast-close]");
+  function g(i, y) {
+    if (i._lnToastHydrated) return;
+    i._lnToastHydrated = !0;
+    const w = i.querySelector("[data-ln-toast-close]");
     w && w.addEventListener("click", function() {
-      b(n);
+      _(i);
     });
-    const S = +(n.getAttribute("data-ln-toast-timeout") ?? y.timeoutDefault);
-    S > 0 && (n._timer = setTimeout(function() {
-      b(n);
-    }, S));
+    const E = +(i.getAttribute("data-ln-toast-timeout") ?? y.timeoutDefault);
+    E > 0 && (i._timer = setTimeout(function() {
+      _(i);
+    }, E));
   }
-  function c(n) {
-    const y = n.detail || {}, w = _(y);
+  function d(i) {
+    const y = i.detail || {}, w = b(y);
     if (!w) {
       console.warn("[ln-toast] No toast container found");
       return;
     }
-    (w[e] || (w[e] = new l(w))).enqueue(y);
+    (w[e] || (w[e] = new c(w))).enqueue(y);
   }
-  function r(n) {
-    const y = n && n.detail || {};
+  function r(i) {
+    const y = i && i.detail || {};
     if (y.container) {
-      const w = _(y);
-      w && (w[e] || (w[e] = new l(w))).clear();
+      const w = b(y);
+      w && (w[e] || (w[e] = new c(w))).clear();
     } else {
       const w = document.querySelectorAll("[" + t + "]");
-      for (const S of Array.from(w))
-        (S[e] || (S[e] = new l(S))).clear();
+      for (const E of Array.from(w))
+        (E[e] || (E[e] = new c(E))).clear();
     }
   }
   gt(function() {
-    window.addEventListener("ln-toast:enqueue", c), window.addEventListener("ln-toast:clear", r), window.addEventListener("ln-modal:open", function() {
-      const n = document.querySelectorAll("[" + t + "], #ln-toast-container");
-      for (const y of Array.from(n))
+    window.addEventListener("ln-toast:enqueue", d), window.addEventListener("ln-toast:clear", r), window.addEventListener("ln-modal:open", function() {
+      const i = document.querySelectorAll("[" + t + "], #ln-toast-container");
+      for (const y of Array.from(i))
         y.querySelectorAll("[data-ln-toast-item]").length > 0 && f(y);
     });
-  }, "ln-toast"), P(t, e, l, "ln-toast", {
-    attributes: u
+  }, "ln-toast"), B(t, e, c, "ln-toast", {
+    attributes: l
   });
 })();
-function Cr(t) {
+function Br(t) {
   if (!t) return null;
-  const e = String(t).split(",").map((i) => i.trim().toLowerCase()).filter(Boolean).map((i) => i.startsWith(".") ? i.slice(1) : i);
+  const e = String(t).split(",").map((n) => n.trim().toLowerCase()).filter(Boolean).map((n) => n.startsWith(".") ? n.slice(1) : n);
   return e.length ? e : null;
 }
-function Si(t) {
+function Ii(t) {
   return !t || typeof t != "string" || !t.includes(".") ? "" : t.split(".").pop().toLowerCase();
 }
-function Tr(t, e) {
+function Hr(t, e) {
   if (!e || e.length === 0) return !0;
   if (!t) return !1;
-  const i = Si(t.name), u = String(t.type || "").toLowerCase();
+  const n = Ii(t.name), l = String(t.type || "").toLowerCase();
   return e.some((p) => {
     if (p.includes("/")) {
       if (p.endsWith("/*")) {
         const f = p.slice(0, -1);
-        return u.startsWith(f);
+        return l.startsWith(f);
       }
-      return u === p;
+      return l === p;
     }
-    return i === p;
+    return n === p;
   });
 }
-function kr(t, e = "en", i = {}) {
+function Ur(t, e = "en", n = {}) {
   if (typeof t != "number" || isNaN(t) || t === 0)
-    return "0 " + (i["unit-b"] || "B");
-  const u = 1024, p = [
-    i["unit-b"] || "B",
-    i["unit-kb"] || "KB",
-    i["unit-mb"] || "MB",
-    i["unit-gb"] || "GB"
-  ], f = Math.floor(Math.log(t) / Math.log(u)), s = Math.min(f, p.length - 1), l = t / Math.pow(u, s);
+    return "0 " + (n["unit-b"] || "B");
+  const l = 1024, p = [
+    n["unit-b"] || "B",
+    n["unit-kb"] || "KB",
+    n["unit-mb"] || "MB",
+    n["unit-gb"] || "GB"
+  ], f = Math.floor(Math.log(t) / Math.log(l)), a = Math.min(f, p.length - 1), c = t / Math.pow(l, a);
   return new Intl.NumberFormat(e, {
     maximumFractionDigits: 1,
     minimumFractionDigits: 0
-  }).format(l) + " " + p[s];
+  }).format(c) + " " + p[a];
 }
 (function() {
-  const t = "data-ln-upload", e = "lnUpload", i = "file", u = "file_ids[]";
+  const t = "data-ln-upload", e = "lnUpload", n = "file", l = "file_ids[]";
   if (window[e] !== void 0) return;
   const p = {
     "data-ln-upload": { prop: "uploadUrl", read: V, type: "string", fallback: "", description: "Endpoint URL for file uploads" },
@@ -3825,8 +3919,8 @@ function kr(t, e = "en", i = {}) {
     "data-ln-upload-delete": { prop: "deleteUrlPattern", read: V, type: "string", fallback: "", description: "Endpoint URL pattern for deleting uploaded files" },
     "data-ln-upload-max-size": { prop: "maxSize", read: Bt, type: "integer", fallback: 0, min: 0, description: "Maximum allowed file size in bytes (0 for unlimited)" },
     "data-ln-upload-max-files": { prop: "maxFiles", read: Bt, type: "integer", fallback: 0, min: 0, description: "Maximum number of files allowed in upload queue (0 for unlimited)" },
-    "data-ln-upload-file-field": { prop: "fileFieldName", read: V, type: "string", fallback: i, description: "Form data field name used for file payloads" },
-    "data-ln-upload-ids-field": { prop: "idsFieldName", read: V, type: "string", fallback: u, description: "Form field name for submitting uploaded file IDs" },
+    "data-ln-upload-file-field": { prop: "fileFieldName", read: V, type: "string", fallback: n, description: "Form data field name used for file payloads" },
+    "data-ln-upload-ids-field": { prop: "idsFieldName", read: V, type: "string", fallback: l, description: "Form field name for submitting uploaded file IDs" },
     "data-ln-upload-dict": { type: "string", description: "Dictionary key prefix mapping for translatable upload messages" },
     "data-ln-upload-zone": { type: "marker", description: "Designates container as dropzone for drag-and-drop file uploads" },
     "data-ln-upload-list": { type: "marker", description: "Container element holding rendered upload items" },
@@ -3838,35 +3932,35 @@ function kr(t, e = "en", i = {}) {
     "data-ln-upload-size": { type: "integer", min: 0, description: "File size in bytes" },
     "data-ln-upload-ext": { type: "string", description: "Normalized file extension" }
   }, f = Y(p);
-  function s(o, m, b) {
-    return kr(o, m, b);
+  function a(o, m, _) {
+    return Ur(o, m, _);
   }
-  function l() {
+  function c() {
     const o = document.querySelector('meta[name="csrf-token"]');
     return o ? o.getAttribute("content") : "";
   }
-  function a(o) {
-    this.dom = o, X(this, o, f), this.dict = Ge(o, "data-ln-upload-dict"), this.locale = tt(o), this.zone = o.querySelector("[data-ln-upload-zone]") || o, this.list = o.querySelector("[data-ln-upload-list]"), this.input = o.querySelector('input[type="file"]'), this.input || console.warn('[ln-upload] Missing <input type="file"> in container:', o);
+  function s(o) {
+    this.dom = o, X(this, o, f), this.dict = Je(o, "data-ln-upload-dict"), this.locale = tt(o), this.zone = o.querySelector("[data-ln-upload-zone]") || o, this.list = o.querySelector("[data-ln-upload-list]"), this.input = o.querySelector('input[type="file"]'), this.input || console.warn('[ln-upload] Missing <input type="file"> in container:', o);
     const m = o.getAttribute("data-ln-upload-accept") || (this.input ? this.input.getAttribute("accept") : "");
-    return this.allowedExts = Cr(m), this.uploadedFiles = /* @__PURE__ */ new Map(), this.fileIdCounter = 0, this._dragDepth = 0, this._hydrate(), this._bindEvents(), this;
+    return this.allowedExts = Br(m), this.uploadedFiles = /* @__PURE__ */ new Map(), this.fileIdCounter = 0, this._dragDepth = 0, this._hydrate(), this._bindEvents(), this;
   }
-  a.prototype._hydrate = function() {
+  s.prototype._hydrate = function() {
     const o = this;
     if (!this.list) return;
     const m = this.list.querySelectorAll("[data-ln-upload-item]");
-    for (let _ = 0; _ < m.length; _++) {
-      const g = m[_], c = g.getAttribute("data-ln-upload-id"), r = "file-" + ++o.fileIdCounter;
+    for (let b = 0; b < m.length; b++) {
+      const g = m[b], d = g.getAttribute("data-ln-upload-id"), r = "file-" + ++o.fileIdCounter;
       g.setAttribute("data-ln-upload-local-id", r);
-      const n = g.querySelector('[data-ln-field="name"]'), y = g.querySelector('[data-ln-field="sizeText"]'), w = g.getAttribute("data-ln-upload-size"), S = w ? parseInt(w, 10) : null;
+      const i = g.querySelector('[data-ln-field="name"]'), y = g.querySelector('[data-ln-field="sizeText"]'), w = g.getAttribute("data-ln-upload-size"), E = w ? parseInt(w, 10) : null;
       o.uploadedFiles.set(r, {
-        serverId: c || null,
-        name: n ? n.textContent.trim() : "",
-        size: S !== null && !isNaN(S) ? S : y ? y.textContent.trim() : ""
+        serverId: d || null,
+        name: i ? i.textContent.trim() : "",
+        size: E !== null && !isNaN(E) ? E : y ? y.textContent.trim() : ""
       });
     }
-    const b = this.dom.querySelectorAll('input[type="hidden"]');
-    for (let _ = 0; _ < b.length; _++) {
-      const g = b[_];
+    const _ = this.dom.querySelectorAll('input[type="hidden"]');
+    for (let b = 0; b < _.length; b++) {
+      const g = _[b];
       if (g.name === o.idsFieldName && g.value && !Array.from(o.uploadedFiles.values()).some(function(r) {
         return String(r.serverId) === String(g.value);
       })) {
@@ -3879,16 +3973,16 @@ function kr(t, e = "en", i = {}) {
       }
     }
     this._syncHiddenInputs();
-  }, a.prototype._syncHiddenInputs = function() {
+  }, s.prototype._syncHiddenInputs = function() {
     const o = this, m = this.dom.querySelectorAll('input[type="hidden"]');
-    for (let b = 0; b < m.length; b++)
-      m[b].name === o.idsFieldName && m[b].remove();
-    for (const [, b] of this.uploadedFiles)
-      if (b.serverId) {
-        const _ = document.createElement("input");
-        _.type = "hidden", _.name = o.idsFieldName, _.value = b.serverId, o.dom.appendChild(_);
+    for (let _ = 0; _ < m.length; _++)
+      m[_].name === o.idsFieldName && m[_].remove();
+    for (const [, _] of this.uploadedFiles)
+      if (_.serverId) {
+        const b = document.createElement("input");
+        b.type = "hidden", b.name = o.idsFieldName, b.value = _.serverId, o.dom.appendChild(b);
       }
-  }, a.prototype._bindEvents = function() {
+  }, s.prototype._bindEvents = function() {
     const o = this;
     this._onZoneClick = function(m) {
       o.zone === o.dom && m.target.closest("[data-ln-upload-list], [data-ln-upload-action], input, button, a") || o.input && m.target !== o.input && o.input.click();
@@ -3903,27 +3997,27 @@ function kr(t, e = "en", i = {}) {
     }, this._onDrop = function(m) {
       m.preventDefault(), m.stopPropagation(), o._dragDepth = 0, o.zone.removeAttribute("data-ln-upload-state"), m.dataTransfer && m.dataTransfer.files && o.upload(m.dataTransfer.files);
     }, this._onListClick = function(m) {
-      const b = m.target.closest('[data-ln-upload-action="remove"]');
-      if (!b || !o.list || !o.list.contains(b) || b.disabled) return;
-      const _ = b.closest("[data-ln-upload-item]");
-      if (_) {
-        const g = _.getAttribute("data-ln-upload-local-id");
+      const _ = m.target.closest('[data-ln-upload-action="remove"]');
+      if (!_ || !o.list || !o.list.contains(_) || _.disabled) return;
+      const b = _.closest("[data-ln-upload-item]");
+      if (b) {
+        const g = b.getAttribute("data-ln-upload-local-id");
         g && o.remove(g);
       }
     }, this._onRequestUpload = function(m) {
       m.detail && m.detail.files && o.upload(m.detail.files);
     }, this._onRequestRemove = function(m) {
       if (m.detail) {
-        const b = m.detail.localId !== void 0 ? m.detail.localId : m.detail.serverId;
-        b !== void 0 && o.remove(b);
+        const _ = m.detail.localId !== void 0 ? m.detail.localId : m.detail.serverId;
+        _ !== void 0 && o.remove(_);
       }
     }, this._onRequestClear = function() {
       o.clear();
     }, this.zone.addEventListener("click", this._onZoneClick), this.input && this.input.addEventListener("change", this._onInputChange), this.zone.addEventListener("dragenter", this._onDragEnter), this.zone.addEventListener("dragover", this._onDragOver), this.zone.addEventListener("dragleave", this._onDragLeave), this.zone.addEventListener("drop", this._onDrop), this.list && this.list.addEventListener("click", this._onListClick), this.dom.addEventListener("ln-upload:request-upload", this._onRequestUpload), this.dom.addEventListener("ln-upload:request-remove", this._onRequestRemove), this.dom.addEventListener("ln-upload:request-clear", this._onRequestClear);
-  }, a.prototype.upload = function(o) {
-    const m = this, b = Array.from(o);
-    for (let _ = 0; _ < b.length; _++) {
-      const g = b[_];
+  }, s.prototype.upload = function(o) {
+    const m = this, _ = Array.from(o);
+    for (let b = 0; b < _.length; b++) {
+      const g = _[b];
       if (m.maxFiles > 0 && m.uploadedFiles.size >= m.maxFiles) {
         x(m.dom, "ln-upload:invalid", {
           file: g,
@@ -3931,7 +4025,7 @@ function kr(t, e = "en", i = {}) {
         });
         continue;
       }
-      if (!Tr(g, m.allowedExts)) {
+      if (!Hr(g, m.allowedExts)) {
         x(m.dom, "ln-upload:invalid", {
           file: g,
           reason: "accept"
@@ -3945,15 +4039,15 @@ function kr(t, e = "en", i = {}) {
         });
         continue;
       }
-      U(m.dom, "ln-upload:before-upload", { file: g }).defaultPrevented || m._uploadSingleFile(g);
+      z(m.dom, "ln-upload:before-upload", { file: g }).defaultPrevented || m._uploadSingleFile(g);
     }
-  }, a.prototype._uploadSingleFile = function(o) {
-    const m = this, b = "file-" + ++m.fileIdCounter, _ = Si(o.name);
+  }, s.prototype._uploadSingleFile = function(o) {
+    const m = this, _ = "file-" + ++m.fileIdCounter, b = Ii(o.name);
     let g = null;
     if (this.list) {
       const w = it(this.dom, "ln-upload-item", "ln-upload");
       if (w && (g = w.firstElementChild, g)) {
-        g.setAttribute("data-ln-upload-item", ""), g.setAttribute("data-ln-upload-local-id", b), g.setAttribute("data-ln-upload-ext", _), g.setAttribute("data-ln-upload-state", "uploading"), dt(g, {
+        g.setAttribute("data-ln-upload-item", ""), g.setAttribute("data-ln-upload-local-id", _), g.setAttribute("data-ln-upload-ext", b), g.setAttribute("data-ln-upload-state", "uploading"), dt(g, {
           name: o.name,
           sizeText: "0%",
           removeLabel: m.dict.remove || "Remove",
@@ -3961,79 +4055,79 @@ function kr(t, e = "en", i = {}) {
           error: !1,
           deleting: !1
         });
-        const S = g.querySelector('[data-ln-upload-action="remove"]');
-        S && (S.disabled = !0);
-        const d = g.querySelector("[data-ln-progress]");
-        d && d.setAttribute("data-ln-progress", "0"), m.list.appendChild(g);
+        const E = g.querySelector('[data-ln-upload-action="remove"]');
+        E && (E.disabled = !0);
+        const u = g.querySelector("[data-ln-progress]");
+        u && u.setAttribute("data-ln-progress", "0"), m.list.appendChild(g);
       }
     }
-    const c = new FormData();
-    c.append(m.fileFieldName, o);
+    const d = new FormData();
+    d.append(m.fileFieldName, o);
     const r = this.dom.querySelectorAll("input, select, textarea");
     for (let w = 0; w < r.length; w++) {
-      const S = r[w];
-      !S.name || S.name === m.idsFieldName || S.type === "file" || (S.type === "checkbox" || S.type === "radio") && !S.checked || c.append(S.name, S.value);
+      const E = r[w];
+      !E.name || E.name === m.idsFieldName || E.type === "file" || (E.type === "checkbox" || E.type === "radio") && !E.checked || d.append(E.name, E.value);
     }
-    const n = new XMLHttpRequest();
-    m.uploadedFiles.set(b, {
+    const i = new XMLHttpRequest();
+    m.uploadedFiles.set(_, {
       serverId: null,
       name: o.name,
       size: o.size,
-      xhr: n
-    }), n.upload.addEventListener("progress", function(w) {
+      xhr: i
+    }), i.upload.addEventListener("progress", function(w) {
       if (w.lengthComputable) {
-        const S = Math.round(w.loaded / w.total * 100);
+        const E = Math.round(w.loaded / w.total * 100);
         if (g) {
-          const d = g.querySelector("[data-ln-progress]");
-          d && d.setAttribute("data-ln-progress", String(S)), dt(g, { sizeText: S + "%" });
+          const u = g.querySelector("[data-ln-progress]");
+          u && u.setAttribute("data-ln-progress", String(E)), dt(g, { sizeText: E + "%" });
         }
         x(m.dom, "ln-upload:progress", {
-          localId: b,
+          localId: _,
           file: o,
-          percent: S,
+          percent: E,
           loaded: w.loaded,
           total: w.total
         });
       }
-    }), n.addEventListener("load", function() {
-      const w = m.uploadedFiles.get(b);
-      if (w && delete w.xhr, n.status >= 200 && n.status < 300) {
-        let S;
+    }), i.addEventListener("load", function() {
+      const w = m.uploadedFiles.get(_);
+      if (w && delete w.xhr, i.status >= 200 && i.status < 300) {
+        let E;
         try {
-          S = JSON.parse(n.responseText);
+          E = JSON.parse(i.responseText);
         } catch (v) {
-          y(m.dict.error || "Error", n.status, v);
+          y(m.dict.error || "Error", i.status, v);
           return;
         }
-        const d = S.id || S.serverId;
+        const u = E.id || E.serverId;
         if (g) {
-          g.removeAttribute("data-ln-upload-state"), d && g.setAttribute("data-ln-upload-id", String(d)), dt(g, {
-            sizeText: s(S.size || o.size, m.locale, m.dict),
+          g.removeAttribute("data-ln-upload-state"), u && g.setAttribute("data-ln-upload-id", String(u)), dt(g, {
+            sizeText: a(E.size || o.size, m.locale, m.dict),
             uploading: !1
           });
           const v = g.querySelector('[data-ln-upload-action="remove"]');
           v && (v.disabled = !1);
         }
-        w && (w.serverId = d, w.size = S.size || o.size, w.name = S.name || o.name), m._syncHiddenInputs(), x(m.dom, "ln-upload:uploaded", {
-          localId: b,
-          serverId: d,
-          name: S.name || o.name,
-          size: S.size || o.size,
-          response: S
+        w && (w.serverId = u, w.size = E.size || o.size, w.name = E.name || o.name), m._syncHiddenInputs(), x(m.dom, "ln-upload:uploaded", {
+          localId: _,
+          serverId: u,
+          name: E.name || o.name,
+          size: E.size || o.size,
+          response: E
         });
       } else {
-        let S = "";
+        let E = "";
         try {
-          S = JSON.parse(n.responseText).message || "";
+          E = JSON.parse(i.responseText).message || "";
         } catch {
         }
-        y(S, n.status, null);
+        y(E, i.status, null);
       }
-    }), n.addEventListener("error", function() {
-      const w = m.uploadedFiles.get(b);
+    }), i.addEventListener("error", function() {
+      const w = m.uploadedFiles.get(_);
       w && delete w.xhr, y("", 0, null);
     });
-    function y(w, S, d) {
+    function y(w, E, u) {
       if (g) {
         g.setAttribute("data-ln-upload-state", "error"), dt(g, {
           sizeText: m.dict.error || "Error",
@@ -4046,70 +4140,70 @@ function kr(t, e = "en", i = {}) {
       x(m.dom, "ln-upload:error", {
         file: o,
         message: w,
-        status: S,
-        error: d
+        status: E,
+        error: u
       });
     }
-    m.uploadUrl ? (n.open("POST", m.uploadUrl), n.setRequestHeader("X-CSRF-TOKEN", l()), n.setRequestHeader("X-Requested-With", "XMLHttpRequest"), n.setRequestHeader("Accept", "application/json"), n.send(c)) : console.warn("[ln-upload] No upload URL configured (missing data-ln-upload)");
-  }, a.prototype.remove = function(o) {
+    m.uploadUrl ? (i.open("POST", m.uploadUrl), i.setRequestHeader("X-CSRF-TOKEN", c()), i.setRequestHeader("X-Requested-With", "XMLHttpRequest"), i.setRequestHeader("Accept", "application/json"), i.send(d)) : console.warn("[ln-upload] No upload URL configured (missing data-ln-upload)");
+  }, s.prototype.remove = function(o) {
     const m = this;
-    let b = null, _ = null;
+    let _ = null, b = null;
     if (m.uploadedFiles.has(o))
-      b = o, _ = m.uploadedFiles.get(o);
+      _ = o, b = m.uploadedFiles.get(o);
     else
-      for (const [n, y] of m.uploadedFiles)
+      for (const [i, y] of m.uploadedFiles)
         if (String(y.serverId) === String(o)) {
-          b = n, _ = y;
+          _ = i, b = y;
           break;
         }
-    if (!b || !_ || U(m.dom, "ln-upload:before-remove", {
-      localId: b,
-      serverId: _.serverId
+    if (!_ || !b || z(m.dom, "ln-upload:before-remove", {
+      localId: _,
+      serverId: b.serverId
     }).defaultPrevented) return;
-    const c = m.list ? m.list.querySelector('[data-ln-upload-local-id="' + b + '"]') : null;
-    if (_.xhr && typeof _.xhr.abort == "function" && _.xhr.abort(), !_.serverId) {
-      c && c.remove(), m.uploadedFiles.delete(b), m._syncHiddenInputs(), x(m.dom, "ln-upload:removed", { localId: b, serverId: null });
+    const d = m.list ? m.list.querySelector('[data-ln-upload-local-id="' + _ + '"]') : null;
+    if (b.xhr && typeof b.xhr.abort == "function" && b.xhr.abort(), !b.serverId) {
+      d && d.remove(), m.uploadedFiles.delete(_), m._syncHiddenInputs(), x(m.dom, "ln-upload:removed", { localId: _, serverId: null });
       return;
     }
     let r = null;
-    if (m.deleteUrlPattern ? r = m.deleteUrlPattern.replace("{id}", encodeURIComponent(_.serverId)) : m.uploadUrl && m.uploadUrl.includes("{id}") && (r = m.uploadUrl.replace("{id}", encodeURIComponent(_.serverId))), !r) {
-      c && c.remove(), m.uploadedFiles.delete(b), m._syncHiddenInputs(), x(m.dom, "ln-upload:removed", { localId: b, serverId: _.serverId });
+    if (m.deleteUrlPattern ? r = m.deleteUrlPattern.replace("{id}", encodeURIComponent(b.serverId)) : m.uploadUrl && m.uploadUrl.includes("{id}") && (r = m.uploadUrl.replace("{id}", encodeURIComponent(b.serverId))), !r) {
+      d && d.remove(), m.uploadedFiles.delete(_), m._syncHiddenInputs(), x(m.dom, "ln-upload:removed", { localId: _, serverId: b.serverId });
       return;
     }
-    c && (c.setAttribute("data-ln-upload-state", "deleting"), dt(c, { deleting: !0 })), fetch(r, {
+    d && (d.setAttribute("data-ln-upload-state", "deleting"), dt(d, { deleting: !0 })), fetch(r, {
       method: "DELETE",
       headers: {
-        "X-CSRF-TOKEN": l(),
+        "X-CSRF-TOKEN": c(),
         "X-Requested-With": "XMLHttpRequest",
         Accept: "application/json"
       }
-    }).then(function(n) {
-      n.ok ? (c && c.remove(), m.uploadedFiles.delete(b), m._syncHiddenInputs(), x(m.dom, "ln-upload:removed", {
-        localId: b,
-        serverId: _.serverId
-      })) : (c && (c.removeAttribute("data-ln-upload-state"), dt(c, { deleting: !1 })), x(m.dom, "ln-upload:error", {
-        file: _,
+    }).then(function(i) {
+      i.ok ? (d && d.remove(), m.uploadedFiles.delete(_), m._syncHiddenInputs(), x(m.dom, "ln-upload:removed", {
+        localId: _,
+        serverId: b.serverId
+      })) : (d && (d.removeAttribute("data-ln-upload-state"), dt(d, { deleting: !1 })), x(m.dom, "ln-upload:error", {
+        file: b,
         message: "",
-        status: n.status
+        status: i.status
       }));
-    }).catch(function(n) {
-      c && (c.removeAttribute("data-ln-upload-state"), dt(c, { deleting: !1 })), x(m.dom, "ln-upload:error", {
-        file: _,
+    }).catch(function(i) {
+      d && (d.removeAttribute("data-ln-upload-state"), dt(d, { deleting: !1 })), x(m.dom, "ln-upload:error", {
+        file: b,
         message: "",
         status: 0,
-        error: n
+        error: i
       });
     });
-  }, a.prototype.clear = function() {
+  }, s.prototype.clear = function() {
     const o = this;
-    if (!U(o.dom, "ln-upload:before-clear", {}).defaultPrevented) {
-      for (const [, b] of this.uploadedFiles)
-        if (b.xhr && typeof b.xhr.abort == "function" && b.xhr.abort(), b.serverId) {
-          let _ = null;
-          o.deleteUrlPattern ? _ = o.deleteUrlPattern.replace("{id}", encodeURIComponent(b.serverId)) : o.uploadUrl && o.uploadUrl.includes("{id}") && (_ = o.uploadUrl.replace("{id}", encodeURIComponent(b.serverId))), _ && fetch(_, {
+    if (!z(o.dom, "ln-upload:before-clear", {}).defaultPrevented) {
+      for (const [, _] of this.uploadedFiles)
+        if (_.xhr && typeof _.xhr.abort == "function" && _.xhr.abort(), _.serverId) {
+          let b = null;
+          o.deleteUrlPattern ? b = o.deleteUrlPattern.replace("{id}", encodeURIComponent(_.serverId)) : o.uploadUrl && o.uploadUrl.includes("{id}") && (b = o.uploadUrl.replace("{id}", encodeURIComponent(_.serverId))), b && fetch(b, {
             method: "DELETE",
             headers: {
-              "X-CSRF-TOKEN": l(),
+              "X-CSRF-TOKEN": c(),
               "X-Requested-With": "XMLHttpRequest",
               Accept: "application/json"
             }
@@ -4118,11 +4212,11 @@ function kr(t, e = "en", i = {}) {
         }
       o.uploadedFiles.clear(), o.list && (o.list.innerHTML = ""), o._syncHiddenInputs(), x(o.dom, "ln-upload:cleared", {});
     }
-  }, a.prototype.getFileIds = function() {
+  }, s.prototype.getFileIds = function() {
     return Array.from(this.uploadedFiles.values()).map(function(o) {
       return o.serverId;
     }).filter(Boolean);
-  }, a.prototype.getFiles = function() {
+  }, s.prototype.getFiles = function() {
     return Array.from(this.uploadedFiles.values()).map(function(o) {
       return {
         serverId: o.serverId,
@@ -4130,55 +4224,55 @@ function kr(t, e = "en", i = {}) {
         size: o.size
       };
     });
-  }, a.prototype.destroy = function() {
+  }, s.prototype.destroy = function() {
     if (this.dom[e]) {
       for (const [, o] of this.uploadedFiles)
         o.xhr && typeof o.xhr.abort == "function" && o.xhr.abort();
       this.zone.removeEventListener("click", this._onZoneClick), this.input && this.input.removeEventListener("change", this._onInputChange), this.zone.removeEventListener("dragenter", this._onDragEnter), this.zone.removeEventListener("dragover", this._onDragOver), this.zone.removeEventListener("dragleave", this._onDragLeave), this.zone.removeEventListener("drop", this._onDrop), this.list && this.list.removeEventListener("click", this._onListClick), this.dom.removeEventListener("ln-upload:request-upload", this._onRequestUpload), this.dom.removeEventListener("ln-upload:request-remove", this._onRequestRemove), this.dom.removeEventListener("ln-upload:request-clear", this._onRequestClear), this.uploadedFiles.clear(), this.dict = {}, delete this.dom[e];
     }
-  }, P(t, e, a, "ln-upload", {
+  }, B(t, e, s, "ln-upload", {
     attributes: p
   });
 })();
-function Ci(t, e) {
+function qi(t, e) {
   if (t.length !== 1) return t;
-  const i = t.charCodeAt(0);
-  if (i >= 65 && i <= 90) {
-    const u = ((i - 65 + e) % 26 + 26) % 26;
-    return String.fromCharCode(65 + u);
+  const n = t.charCodeAt(0);
+  if (n >= 65 && n <= 90) {
+    const l = ((n - 65 + e) % 26 + 26) % 26;
+    return String.fromCharCode(65 + l);
   }
-  if (i >= 97 && i <= 122) {
-    const u = ((i - 97 + e) % 26 + 26) % 26;
-    return String.fromCharCode(97 + u);
+  if (n >= 97 && n <= 122) {
+    const l = ((n - 97 + e) % 26 + 26) % 26;
+    return String.fromCharCode(97 + l);
   }
-  if (i >= 48 && i <= 57) {
-    const u = ((i - 48 + e) % 10 + 10) % 10;
-    return String.fromCharCode(48 + u);
+  if (n >= 48 && n <= 57) {
+    const l = ((n - 48 + e) % 10 + 10) % 10;
+    return String.fromCharCode(48 + l);
   }
   return t;
 }
-function Ti(t) {
+function Ri(t) {
   if (t == null || t === "") return "";
   const e = String(t);
   if (typeof TextEncoder < "u" && typeof btoa < "u") {
-    const i = new TextEncoder().encode(e);
-    let u = "";
-    const p = i.length;
+    const n = new TextEncoder().encode(e);
+    let l = "";
+    const p = n.length;
     for (let f = 0; f < p; f++)
-      u += String.fromCharCode(i[f]);
-    return btoa(u);
+      l += String.fromCharCode(n[f]);
+    return btoa(l);
   }
   return typeof Buffer < "u" ? Buffer.from(e, "utf-8").toString("base64") : "";
 }
-function ki(t) {
+function Di(t) {
   if (t == null || t === "") return "";
   try {
     const e = String(t).trim();
     if (typeof atob < "u" && typeof TextDecoder < "u") {
-      const i = atob(e), u = new Uint8Array(i.length);
-      for (let p = 0; p < i.length; p++)
-        u[p] = i.charCodeAt(p);
-      return new TextDecoder().decode(u);
+      const n = atob(e), l = new Uint8Array(n.length);
+      for (let p = 0; p < n.length; p++)
+        l[p] = n.charCodeAt(p);
+      return new TextDecoder().decode(l);
     }
     if (typeof Buffer < "u")
       return Buffer.from(e, "base64").toString("utf-8");
@@ -4187,46 +4281,46 @@ function ki(t) {
   }
   return t;
 }
-function Li(t, e) {
-  const i = String(e || "ln-ashlar");
-  let u;
-  typeof TextEncoder < "u" ? u = new TextEncoder().encode(i) : typeof Buffer < "u" ? u = Buffer.from(i, "utf-8") : u = [108, 110];
-  const p = u.length || 1, f = new Uint8Array(t.length);
-  for (let s = 0; s < t.length; s++)
-    f[s] = t[s] ^ u[s % p];
+function Oi(t, e) {
+  const n = String(e || "ln-ashlar");
+  let l;
+  typeof TextEncoder < "u" ? l = new TextEncoder().encode(n) : typeof Buffer < "u" ? l = Buffer.from(n, "utf-8") : l = [108, 110];
+  const p = l.length || 1, f = new Uint8Array(t.length);
+  for (let a = 0; a < t.length; a++)
+    f[a] = t[a] ^ l[a % p];
   return f;
 }
-function xi(t, e = "ln-ashlar") {
+function Ni(t, e = "ln-ashlar") {
   if (t == null || t === "") return "";
-  const i = String(t);
-  let u;
+  const n = String(t);
+  let l;
   if (typeof TextEncoder < "u")
-    u = new TextEncoder().encode(i);
+    l = new TextEncoder().encode(n);
   else if (typeof Buffer < "u")
-    u = Buffer.from(i, "utf-8");
+    l = Buffer.from(n, "utf-8");
   else
     return "";
-  const p = Li(u, e);
+  const p = Oi(l, e);
   let f = "";
-  for (let s = 0; s < p.length; s++)
-    f += String.fromCharCode(p[s]);
+  for (let a = 0; a < p.length; a++)
+    f += String.fromCharCode(p[a]);
   return typeof btoa < "u" ? btoa(f) : typeof Buffer < "u" ? Buffer.from(p).toString("base64") : "";
 }
-function Ii(t, e = "ln-ashlar") {
+function Mi(t, e = "ln-ashlar") {
   if (t == null || t === "") return "";
   try {
-    const i = String(t).trim();
-    let u = "";
+    const n = String(t).trim();
+    let l = "";
     if (typeof atob < "u")
-      u = atob(i);
+      l = atob(n);
     else if (typeof Buffer < "u")
-      u = Buffer.from(i, "base64").toString("binary");
+      l = Buffer.from(n, "base64").toString("binary");
     else
       return t;
-    const p = new Uint8Array(u.length);
-    for (let s = 0; s < u.length; s++)
-      p[s] = u.charCodeAt(s);
-    const f = Li(p, e);
+    const p = new Uint8Array(l.length);
+    for (let a = 0; a < l.length; a++)
+      p[a] = l.charCodeAt(a);
+    const f = Oi(p, e);
     if (typeof TextDecoder < "u")
       return new TextDecoder().decode(f);
     if (typeof Buffer < "u")
@@ -4236,142 +4330,142 @@ function Ii(t, e = "ln-ashlar") {
   }
   return t;
 }
-function qi(t) {
+function Fi(t) {
   if (typeof t == "number" || typeof t == "string" && /^-?\d+$/.test(String(t).trim()))
     return { codec: "rot", shift: Number(t) || 13, key: "ln-ashlar" };
   if (t && typeof t == "object") {
-    const e = (t.codec || (t.key ? "xor" : "rot")).toLowerCase().trim(), i = e === "xor" || e === "base64" ? e : "rot", u = Number(t.shift) || 13, p = t.key || "ln-ashlar";
-    return { codec: i, shift: u, key: p };
+    const e = (t.codec || (t.key ? "xor" : "rot")).toLowerCase().trim(), n = e === "xor" || e === "base64" ? e : "rot", l = Number(t.shift) || 13, p = t.key || "ln-ashlar";
+    return { codec: n, shift: l, key: p };
   }
   return { codec: "rot", shift: 13, key: "ln-ashlar" };
 }
-function Lr(t, e = 13) {
+function zr(t, e = 13) {
   if (t == null || (typeof t != "string" && (t = String(t)), t.length === 0)) return "";
-  const i = qi(e);
-  return i.codec === "base64" ? Ti(t) : i.codec === "xor" ? xi(t, i.key) : t.replace(/[a-zA-Z0-9]/g, (u) => Ci(u, i.shift));
+  const n = Fi(e);
+  return n.codec === "base64" ? Ri(t) : n.codec === "xor" ? Ni(t, n.key) : t.replace(/[a-zA-Z0-9]/g, (l) => qi(l, n.shift));
 }
-function Ce(t, e = 13) {
+function Le(t, e = 13) {
   if (t == null || (typeof t != "string" && (t = String(t)), t.length === 0)) return "";
-  const i = qi(e);
-  return i.codec === "base64" ? ki(t) : i.codec === "xor" ? Ii(t, i.key) : t.replace(/[a-zA-Z0-9]/g, (u) => Ci(u, -i.shift));
+  const n = Fi(e);
+  return n.codec === "base64" ? Di(t) : n.codec === "xor" ? Mi(t, n.key) : t.replace(/[a-zA-Z0-9]/g, (l) => qi(l, -n.shift));
 }
 (function() {
   const t = "data-ln-obfuscator", e = "lnObfuscator";
   if (window[e] !== void 0) return;
-  function i(s) {
-    const l = s[e];
-    l && l.deobfuscate();
+  function n(a) {
+    const c = a[e];
+    c && c.deobfuscate();
   }
-  const u = {
-    "data-ln-obfuscator": { type: "enum", values: ["rot13", "base64", "xor"], fallback: "rot13", effect: i, description: "Codec used to deobfuscate text or links" },
-    "data-ln-obfuscator-codec": { type: "enum", values: ["rot13", "base64", "xor"], fallback: "rot13", effect: i, description: "Explicit codec override attribute" },
-    "data-ln-obfuscator-key": { type: "string", effect: i, description: "Encryption or masking key for XOR codec" }
+  const l = {
+    "data-ln-obfuscator": { type: "enum", values: ["rot13", "base64", "xor"], fallback: "rot13", effect: n, description: "Codec used to deobfuscate text or links" },
+    "data-ln-obfuscator-codec": { type: "enum", values: ["rot13", "base64", "xor"], fallback: "rot13", effect: n, description: "Explicit codec override attribute" },
+    "data-ln-obfuscator-key": { type: "string", effect: n, description: "Encryption or masking key for XOR codec" }
   };
-  function p(s) {
-    return s[e] ? s[e] : (s[e] = this, this.dom = s, this._originalTextNodes = null, this._originalHref = null, this.deobfuscate(), this);
+  function p(a) {
+    return a[e] ? a[e] : (a[e] = this, this.dom = a, this._originalTextNodes = null, this._originalHref = null, this.deobfuscate(), this);
   }
   p.prototype.deobfuscate = function() {
-    const s = !!(this.dom.matches && (this.dom.matches("a") || this.dom.matches("area")));
-    if (this._originalHref === null && s && this.dom.hasAttribute("href") && (this._originalHref = this.dom.getAttribute("href")), (!this._originalTextNodes || this._originalTextNodes.length === 0 || this._originalTextNodes.some((n) => !this.dom.contains(n.node))) && (this._originalTextNodes = [], typeof document < "u" && document.createTreeWalker)) {
-      const n = document.createTreeWalker(this.dom, NodeFilter.SHOW_TEXT, {
+    const a = !!(this.dom.matches && (this.dom.matches("a") || this.dom.matches("area")));
+    if (this._originalHref === null && a && this.dom.hasAttribute("href") && (this._originalHref = this.dom.getAttribute("href")), (!this._originalTextNodes || this._originalTextNodes.length === 0 || this._originalTextNodes.some((i) => !this.dom.contains(i.node))) && (this._originalTextNodes = [], typeof document < "u" && document.createTreeWalker)) {
+      const i = document.createTreeWalker(this.dom, NodeFilter.SHOW_TEXT, {
         acceptNode: function(y) {
           return y.parentElement && y.parentElement.hasAttribute("data-ln-external-links-hint") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
         }
       });
-      for (; n.nextNode(); )
+      for (; i.nextNode(); )
         this._originalTextNodes.push({
-          node: n.currentNode,
-          raw: n.currentNode.nodeValue
+          node: i.currentNode,
+          raw: i.currentNode.nodeValue
         });
     }
-    const a = this.dom.getAttribute(t), o = parseInt(a, 10), m = isNaN(o) ? 13 : o, b = (this.dom.getAttribute("data-ln-obfuscator-codec") || "").toLowerCase().trim(), _ = this.dom.getAttribute("data-ln-obfuscator-key");
+    const s = this.dom.getAttribute(t), o = parseInt(s, 10), m = isNaN(o) ? 13 : o, _ = (this.dom.getAttribute("data-ln-obfuscator-codec") || "").toLowerCase().trim(), b = this.dom.getAttribute("data-ln-obfuscator-key");
     let g = "rot";
-    b === "xor" || b === "base64" ? g = b : _ && (g = "xor");
-    const c = _ || "ln-ashlar", r = { codec: g, shift: m, key: c };
+    _ === "xor" || _ === "base64" ? g = _ : b && (g = "xor");
+    const d = b || "ln-ashlar", r = { codec: g, shift: m, key: d };
     if (this._originalTextNodes)
-      for (let n = 0; n < this._originalTextNodes.length; n++) {
-        const y = this._originalTextNodes[n];
-        y.node && y.raw && y.raw.length > 0 && (y.node.nodeValue = Ce(y.raw, r));
+      for (let i = 0; i < this._originalTextNodes.length; i++) {
+        const y = this._originalTextNodes[i];
+        y.node && y.raw && y.raw.length > 0 && (y.node.nodeValue = Le(y.raw, r));
       }
-    if (s && this._originalHref) {
-      const n = Ce(this._originalHref, r);
-      this.dom.setAttribute("href", n);
+    if (a && this._originalHref) {
+      const i = Le(this._originalHref, r);
+      this.dom.setAttribute("href", i);
     }
     x(this.dom, "ln-obfuscator:deobfuscated", {
       target: this.dom,
       codec: g,
       shift: m,
-      key: g === "xor" ? c : null
+      key: g === "xor" ? d : null
     });
   }, p.prototype.destroy = function() {
     if (this.dom[e]) {
       if (this._originalTextNodes)
-        for (let s = 0; s < this._originalTextNodes.length; s++) {
-          const l = this._originalTextNodes[s];
-          l.node && l.raw && (l.node.nodeValue = l.raw);
+        for (let a = 0; a < this._originalTextNodes.length; a++) {
+          const c = this._originalTextNodes[a];
+          c.node && c.raw && (c.node.nodeValue = c.raw);
         }
       this._originalHref !== null && this.dom.setAttribute("href", this._originalHref), delete this.dom[e];
     }
   };
-  const f = P(t, e, p, "ln-obfuscator", {
-    attributes: u
+  const f = B(t, e, p, "ln-obfuscator", {
+    attributes: l
   });
-  f.obfuscate = Lr, f.deobfuscate = Ce, f.utf8ToBase64 = Ti, f.base64ToUtf8 = ki, f.xorObfuscate = xi, f.xorDeobfuscate = Ii;
+  f.obfuscate = zr, f.deobfuscate = Le, f.utf8ToBase64 = Ri, f.base64ToUtf8 = Di, f.xorObfuscate = Ni, f.xorDeobfuscate = Mi;
 })();
 (function() {
   const t = "a[href], area[href]", e = "lnExternalLinks";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-external-link": { type: "enum", values: ["processed"], description: "Marker indicating link was identified and processed as external" },
     "data-ln-external-links-hint": { type: "marker", description: "Marks the visually hidden hint span appended inside a processed link" },
     "data-ln-external-links-label": { type: "string", fallback: "(opens in new tab)", description: "Text of the screen reader hint, for pages that are not in English. Set on the html element for the whole page, or on any ancestor for one part of it; the nearest one wins. Read when a link is decorated and when the page language changes." }
   };
-  function u(l) {
-    return l.isContentEditable ? !1 : (l.protocol === "http:" || l.protocol === "https:") && l.hostname !== window.location.hostname;
+  function l(c) {
+    return c.isContentEditable ? !1 : (c.protocol === "http:" || c.protocol === "https:") && c.hostname !== window.location.hostname;
   }
-  function p(l) {
-    return ((l.closest("[data-ln-external-links-label]") || document.documentElement).getAttribute("data-ln-external-links-label") || "").trim() || i["data-ln-external-links-label"].fallback;
+  function p(c) {
+    return ((c.closest("[data-ln-external-links-label]") || document.documentElement).getAttribute("data-ln-external-links-label") || "").trim() || n["data-ln-external-links-label"].fallback;
   }
-  function f(l) {
-    return this.dom = l, this._added = null, this.sync(), this;
+  function f(c) {
+    return this.dom = c, this._added = null, this.sync(), this;
   }
   f.prototype.sync = function() {
-    const l = u(this.dom);
-    l && !this._added ? this._decorate() : !l && this._added && this._restore();
+    const c = l(this.dom);
+    c && !this._added ? this._decorate() : !c && this._added && this._restore();
   }, f.prototype._decorate = function() {
-    const l = this.dom;
-    if (l.getAttribute("data-ln-external-link") === "processed") return;
-    const a = ["noopener", "noreferrer"].filter((m) => !l.relList.contains(m)), o = document.createElement("span");
-    o.setAttribute("data-ln-external-links-hint", ""), o.textContent = p(l), this._added = { target: l.getAttribute("target"), rel: a, hint: o }, l.target = "_blank", l.relList.add(...a), l.appendChild(o), l.setAttribute("data-ln-external-link", "processed"), x(l, "ln-external-links:processed", {
-      link: l,
-      href: l.href
+    const c = this.dom;
+    if (c.getAttribute("data-ln-external-link") === "processed") return;
+    const s = ["noopener", "noreferrer"].filter((m) => !c.relList.contains(m)), o = document.createElement("span");
+    o.setAttribute("data-ln-external-links-hint", ""), o.textContent = p(c), this._added = { target: c.getAttribute("target"), rel: s, hint: o }, c.target = "_blank", c.relList.add(...s), c.appendChild(o), c.setAttribute("data-ln-external-link", "processed"), x(c, "ln-external-links:processed", {
+      link: c,
+      href: c.href
     });
   }, f.prototype._restore = function() {
-    const l = this.dom, a = this._added;
-    a && (this._added = null, a.hint.remove(), a.target === null ? l.removeAttribute("target") : l.setAttribute("target", a.target), l.relList.remove(...a.rel), l.relList.length || l.removeAttribute("rel"), l.removeAttribute("data-ln-external-link"));
+    const c = this.dom, s = this._added;
+    s && (this._added = null, s.hint.remove(), s.target === null ? c.removeAttribute("target") : c.setAttribute("target", s.target), c.relList.remove(...s.rel), c.relList.length || c.removeAttribute("rel"), c.removeAttribute("data-ln-external-link"));
   }, f.prototype.destroy = function() {
     this._restore(), delete this.dom[e];
   };
-  const s = P(t, e, f, "ln-external-links", {
-    attributes: i,
-    onAttributeChange: function(l) {
-      l[e].sync();
+  const a = B(t, e, f, "ln-external-links", {
+    attributes: n,
+    onAttributeChange: function(c) {
+      c[e].sync();
     }
   });
-  s.process = function(l) {
-    const a = l || document.body;
-    s(a);
-    for (const o of a.querySelectorAll(t)) o[e].sync();
+  a.process = function(c) {
+    const s = c || document.body;
+    a(s);
+    for (const o of s.querySelectorAll(t)) o[e].sync();
   }, Ut(), document.addEventListener("ln-core:locale-change", function() {
-    for (const l of document.querySelectorAll("[data-ln-external-links-hint]"))
-      l.textContent = p(l.parentElement);
+    for (const c of document.querySelectorAll("[data-ln-external-links-hint]"))
+      c.textContent = p(c.parentElement);
   }), gt(function() {
-    document.body.addEventListener("click", function(l) {
-      const a = l.target.closest("a, area");
-      a && a.getAttribute("data-ln-external-link") === "processed" && x(a, "ln-external-links:clicked", {
-        link: a,
-        href: a.href,
-        text: a.textContent || a.title || ""
+    document.body.addEventListener("click", function(c) {
+      const s = c.target.closest("a, area");
+      s && s.getAttribute("data-ln-external-link") === "processed" && x(s, "ln-external-links:clicked", {
+        link: s,
+        href: s.href,
+        text: s.textContent || s.title || ""
       });
     });
   }, "ln-external-links");
@@ -4379,114 +4473,114 @@ function Ce(t, e = 13) {
 (function() {
   const t = "data-ln-link", e = "lnLink";
   if (window[e] !== void 0) return;
-  let i = null;
-  function u() {
-    i = document.createElement("div"), i.className = "ln-link-status", document.body.appendChild(i);
+  let n = null;
+  function l() {
+    n = document.createElement("div"), n.className = "ln-link-status", document.body.appendChild(n);
   }
   function p(y) {
-    i && (i.textContent = y, i.classList.add("ln-link-status--visible"));
+    n && (n.textContent = y, n.classList.add("ln-link-status--visible"));
   }
   function f() {
-    i && i.classList.remove("ln-link-status--visible");
+    n && n.classList.remove("ln-link-status--visible");
   }
-  function s(y, w) {
+  function a(y, w) {
     if (w.target.closest("a, button, input, select, textarea")) return;
-    const S = y.querySelector("a");
-    if (!S) return;
-    const d = S.getAttribute("href");
-    if (!d) return;
+    const E = y.querySelector("a");
+    if (!E) return;
+    const u = E.getAttribute("href");
+    if (!u) return;
     if (w.ctrlKey || w.metaKey || w.button === 1) {
-      window.open(d, "_blank", "noopener,noreferrer");
+      window.open(u, "_blank", "noopener,noreferrer");
       return;
     }
-    U(y, "ln-link:navigate", { target: y, href: d, link: S }).defaultPrevented || S.click();
+    z(y, "ln-link:navigate", { target: y, href: u, link: E }).defaultPrevented || E.click();
   }
-  function l(y) {
+  function c(y) {
     const w = y.querySelector("a");
     if (!w) return;
-    const S = w.getAttribute("href");
-    S && p(S);
+    const E = w.getAttribute("href");
+    E && p(E);
   }
-  function a() {
+  function s() {
     f();
   }
   function o(y) {
-    y[e + "Row"] || !y.querySelector("a") || (y[e + "Row"] = !0, y._lnLinkClick = function(S) {
-      s(y, S);
+    y[e + "Row"] || !y.querySelector("a") || (y[e + "Row"] = !0, y._lnLinkClick = function(E) {
+      a(y, E);
     }, y._lnLinkEnter = function() {
-      l(y);
-    }, y.addEventListener("click", y._lnLinkClick), y.addEventListener("mouseenter", y._lnLinkEnter), y.addEventListener("mouseleave", a));
+      c(y);
+    }, y.addEventListener("click", y._lnLinkClick), y.addEventListener("mouseenter", y._lnLinkEnter), y.addEventListener("mouseleave", s));
   }
   function m(y) {
-    y[e + "Row"] && (y._lnLinkClick && y.removeEventListener("click", y._lnLinkClick), y._lnLinkEnter && y.removeEventListener("mouseenter", y._lnLinkEnter), y.removeEventListener("mouseleave", a), delete y._lnLinkClick, delete y._lnLinkEnter, delete y[e + "Row"]);
+    y[e + "Row"] && (y._lnLinkClick && y.removeEventListener("click", y._lnLinkClick), y._lnLinkEnter && y.removeEventListener("mouseenter", y._lnLinkEnter), y.removeEventListener("mouseleave", s), delete y._lnLinkClick, delete y._lnLinkEnter, delete y[e + "Row"]);
   }
-  function b(y) {
+  function _(y) {
     if (!y[e + "Init"]) return;
     const w = y.tagName;
     if (w === "TABLE" || w === "TBODY") {
-      const S = w === "TABLE" && y.querySelector("tbody") || y;
-      for (const d of S.querySelectorAll("tr"))
-        m(d);
+      const E = w === "TABLE" && y.querySelector("tbody") || y;
+      for (const u of E.querySelectorAll("tr"))
+        m(u);
     } else
       m(y);
     delete y[e + "Init"];
   }
-  function _(y) {
+  function b(y) {
     if (y[e + "Init"]) return;
     y[e + "Init"] = !0;
     const w = y.tagName;
     if (w === "TABLE" || w === "TBODY") {
-      const S = w === "TABLE" && y.querySelector("tbody") || y;
-      for (const d of S.querySelectorAll("tr"))
-        o(d);
+      const E = w === "TABLE" && y.querySelector("tbody") || y;
+      for (const u of E.querySelectorAll("tr"))
+        o(u);
     } else
       o(y);
   }
   function g(y) {
-    y.hasAttribute && y.hasAttribute(t) && _(y);
+    y.hasAttribute && y.hasAttribute(t) && b(y);
     const w = y.querySelectorAll ? y.querySelectorAll("[" + t + "]") : [];
-    for (const S of w)
-      _(S);
+    for (const E of w)
+      b(E);
   }
-  function c() {
+  function d() {
     gt(function() {
-      Ze({
+      rn({
         query: "[" + t + "]",
         onInit: function(y) {
           g(y);
         },
         onSubtreeChange: function(y, w) {
-          for (let S = 0; S < w.addedNodes.length; S++) {
-            const d = w.addedNodes[S];
-            if (d.nodeType === 1) {
-              if (d.tagName === "TR")
-                o(d);
-              else if (d.querySelectorAll) {
-                const v = d.querySelectorAll("tr");
+          for (let E = 0; E < w.addedNodes.length; E++) {
+            const u = w.addedNodes[E];
+            if (u.nodeType === 1) {
+              if (u.tagName === "TR")
+                o(u);
+              else if (u.querySelectorAll) {
+                const v = u.querySelectorAll("tr");
                 for (let h = 0; h < v.length; h++)
                   o(v[h]);
               }
             }
           }
         }
-      }), ee([t], function(y) {
-        y.hasAttribute && y.hasAttribute(t) ? g(y) : b(y);
+      }), ie([t], function(y) {
+        y.hasAttribute && y.hasAttribute(t) ? g(y) : _(y);
       });
     }, "ln-link");
   }
   function r(y) {
     g(y);
   }
-  window[e] = { init: r, destroy: b };
-  function n() {
-    u(), c(), r(document.body);
+  window[e] = { init: r, destroy: _ };
+  function i() {
+    l(), d(), r(document.body);
   }
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", n) : n();
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", i) : i();
 })();
 (function() {
   const t = "data-ln-scroll", e = "lnScroll";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-scroll": { effect: null, type: "string", description: "Target element ID or CSS selector to scroll into view" },
     "data-ln-scroll-behavior": { effect: null, type: "enum", values: ["smooth", "auto"], fallback: "smooth", description: "Scroll animation behavior transition" },
     "data-ln-scroll-block": { effect: null, type: "enum", values: ["start", "center", "end", "nearest"], fallback: "start", description: "Vertical alignment positioning of scrolled target" },
@@ -4495,83 +4589,83 @@ function Ce(t, e = 13) {
     "data-ln-scroll-delay": { effect: null, type: "integer", fallback: 450, min: 0, description: "Delay in milliseconds before shifting keyboard focus" },
     "data-ln-scroll-update-hash": { effect: null, type: "boolean", fallback: !1, description: "Whether to update URL hash with target ID" }
   };
-  function u(p) {
+  function l(p) {
     if (p[e]) return p[e];
     if (!(!p || p.tagName !== "A" && p.tagName !== "BUTTON"))
       return p[e] = this, this.dom = p, this._handleClick = this._handleClick.bind(this), this.dom.addEventListener("click", this._handleClick), this;
   }
-  u.prototype._handleClick = function(p) {
+  l.prototype._handleClick = function(p) {
     if (this.dom.tagName === "A" && (p.ctrlKey || p.metaKey || p.shiftKey || p.altKey || p.button !== 0))
       return;
     let f = (this.dom.getAttribute("data-ln-scroll") || "").trim();
     if (f || (f = (this.dom.getAttribute("href") || "").trim()), !f || f === "#")
       return;
     !f.startsWith("#") && !f.startsWith(".") && !f.startsWith("[") && (f = "#" + f);
-    let s = null;
+    let a = null;
     try {
-      s = document.querySelector(f);
+      a = document.querySelector(f);
     } catch {
-      const c = f.replace(/^#/, "");
-      s = document.getElementById(c);
+      const d = f.replace(/^#/, "");
+      a = document.getElementById(d);
     }
-    if (!s) return;
+    if (!a) return;
     p.preventDefault();
-    const l = this.dom.getAttribute("data-ln-scroll-set");
-    if (l) {
-      const g = l.indexOf(":");
+    const c = this.dom.getAttribute("data-ln-scroll-set");
+    if (c) {
+      const g = c.indexOf(":");
       if (g !== -1) {
-        const c = l.slice(0, g).trim(), r = l.slice(g + 1).trim();
+        const d = c.slice(0, g).trim(), r = c.slice(g + 1).trim();
         try {
-          const n = document.querySelector(c);
-          n && (n.value = r, n.dispatchEvent(new Event("input", { bubbles: !0 })), n.dispatchEvent(new Event("change", { bubbles: !0 })));
+          const i = document.querySelector(d);
+          i && (i.value = r, i.dispatchEvent(new Event("input", { bubbles: !0 })), i.dispatchEvent(new Event("change", { bubbles: !0 })));
         } catch {
         }
       }
     }
-    if (U(this.dom, "ln-scroll:before-scroll", {
-      target: s,
+    if (z(this.dom, "ln-scroll:before-scroll", {
+      target: a,
       link: this.dom,
       href: f
     }).defaultPrevented) return;
     const o = this.dom.getAttribute("data-ln-scroll-behavior") || "smooth", m = this.dom.getAttribute("data-ln-scroll-block") || "start";
-    if (s.scrollIntoView({ behavior: o, block: m }), Et(this.dom, "data-ln-scroll-update-hash", !1))
+    if (a.scrollIntoView({ behavior: o, block: m }), Et(this.dom, "data-ln-scroll-update-hash", !1))
       try {
         window.history && window.history.pushState && window.history.pushState(null, "", f);
       } catch {
       }
-    const _ = this.dom.getAttribute("data-ln-scroll-focus");
-    if (_ !== "false" && _ !== "0") {
-      const g = parseInt(this.dom.getAttribute("data-ln-scroll-delay"), 10), c = isNaN(g) ? 450 : g;
+    const b = this.dom.getAttribute("data-ln-scroll-focus");
+    if (b !== "false" && b !== "0") {
+      const g = parseInt(this.dom.getAttribute("data-ln-scroll-delay"), 10), d = isNaN(g) ? 450 : g;
       window.setTimeout(function() {
         let r = null;
-        if (_ && _ !== "true" && _ !== "1")
+        if (b && b !== "true" && b !== "1")
           try {
-            r = document.querySelector(_);
+            r = document.querySelector(b);
           } catch {
           }
-        r || (r = s.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])')), !r && s.getAttribute("tabindex") !== null && (r = s), r && typeof r.focus == "function" && r.focus({ preventScroll: !0 });
-      }, c);
+        r || (r = a.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])')), !r && a.getAttribute("tabindex") !== null && (r = a), r && typeof r.focus == "function" && r.focus({ preventScroll: !0 });
+      }, d);
     }
     x(this.dom, "ln-scroll:scrolled", {
-      target: s,
+      target: a,
       link: this.dom,
       href: f
     });
-  }, u.prototype.destroy = function() {
+  }, l.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("click", this._handleClick), delete this.dom[e]);
-  }, P(t, e, u, "ln-scroll", {
-    attributes: i
+  }, B(t, e, l, "ln-scroll", {
+    attributes: n
   });
 })();
-function xr(t) {
+function Kr(t) {
   if (!t.length) return "";
   const e = t[t.length - 1];
   if (e.fullyVisible) return e.id;
-  for (let i = t.length - 1; i >= 0; i--)
-    if (t[i].inZone) return t[i].id;
+  for (let n = t.length - 1; n >= 0; n--)
+    if (t[n].inZone) return t[n].id;
   return "";
 }
-function Ir(t) {
+function jr(t) {
   if (!t || t.charAt(0) !== "#" || t.length < 2) return "";
   try {
     return decodeURIComponent(t.slice(1));
@@ -4580,229 +4674,229 @@ function Ir(t) {
   }
 }
 (function() {
-  const t = "data-ln-scrollspy", e = "lnScrollspy", i = "location";
+  const t = "data-ln-scrollspy", e = "lnScrollspy", n = "location";
   if (window[e] !== void 0) return;
-  const u = {
-    "data-ln-scrollspy": { effect: l, type: "string", description: "Control state: id of the active section. Written by the component as sections scroll past; write an id to activate its link, empty for none." }
+  const l = {
+    "data-ln-scrollspy": { effect: c, type: "string", description: "Control state: id of the active section. Written by the component as sections scroll past; write an id to activate its link, empty for none." }
   }, p = "0px 0px -60% 0px";
-  function f(a) {
-    this.dom = a, this._links = /* @__PURE__ */ new Map(), this._geometry = /* @__PURE__ */ new Map(), this._sections = [], this._committed = a.getAttribute(t) || "";
-    const o = a.querySelectorAll('a[href^="#"]');
-    for (let b = 0; b < o.length; b++) {
-      const _ = Ir(o[b].getAttribute("href")), g = _ ? document.getElementById(_) : null;
-      g && (this._links.has(_) || (this._links.set(_, []), this._sections.push(g), this._geometry.set(_, { inZone: !1, fullyVisible: !1 })), this._links.get(_).push(o[b]));
+  function f(s) {
+    this.dom = s, this._links = /* @__PURE__ */ new Map(), this._geometry = /* @__PURE__ */ new Map(), this._sections = [], this._committed = s.getAttribute(t) || "";
+    const o = s.querySelectorAll('a[href^="#"]');
+    for (let _ = 0; _ < o.length; _++) {
+      const b = jr(o[_].getAttribute("href")), g = b ? document.getElementById(b) : null;
+      g && (this._links.has(b) || (this._links.set(b, []), this._sections.push(g), this._geometry.set(b, { inZone: !1, fullyVisible: !1 })), this._links.get(b).push(o[_]));
     }
-    if (this._sections.sort(function(b, _) {
-      return b.compareDocumentPosition(_) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-    }), s(this, this._committed, !0), !this._sections.length) return this;
+    if (this._sections.sort(function(_, b) {
+      return _.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    }), a(this, this._committed, !0), !this._sections.length) return this;
     const m = this;
-    this._zone = new IntersectionObserver(function(b) {
-      for (let _ = 0; _ < b.length; _++)
-        m._geometry.get(b[_].target.id).inZone = b[_].isIntersecting;
+    this._zone = new IntersectionObserver(function(_) {
+      for (let b = 0; b < _.length; b++)
+        m._geometry.get(_[b].target.id).inZone = _[b].isIntersecting;
       m._update();
-    }, { rootMargin: p, threshold: 0 }), this._end = new IntersectionObserver(function(b) {
-      for (let _ = 0; _ < b.length; _++)
-        m._geometry.get(b[_].target.id).fullyVisible = b[_].intersectionRatio >= 0.98;
+    }, { rootMargin: p, threshold: 0 }), this._end = new IntersectionObserver(function(_) {
+      for (let b = 0; b < _.length; b++)
+        m._geometry.get(_[b].target.id).fullyVisible = _[b].intersectionRatio >= 0.98;
       m._update();
     }, { threshold: [0.98, 1] });
-    for (let b = 0; b < this._sections.length; b++) this._zone.observe(this._sections[b]);
+    for (let _ = 0; _ < this._sections.length; _++) this._zone.observe(this._sections[_]);
     return this._end.observe(this._sections[this._sections.length - 1]), this;
   }
   f.prototype._update = function() {
-    const a = this, o = xr(this._sections.map(function(m) {
-      const b = a._geometry.get(m.id);
-      return { id: m.id, inZone: b.inZone, fullyVisible: b.fullyVisible };
+    const s = this, o = Kr(this._sections.map(function(m) {
+      const _ = s._geometry.get(m.id);
+      return { id: m.id, inZone: _.inZone, fullyVisible: _.fullyVisible };
     }));
     o !== (this.dom.getAttribute(t) || "") && this.dom.setAttribute(t, o);
   }, f.prototype.destroy = function() {
-    this.dom[e] && (this._zone && this._zone.disconnect(), this._end && this._end.disconnect(), s(this, this._committed, !1), delete this.dom[e]);
+    this.dom[e] && (this._zone && this._zone.disconnect(), this._end && this._end.disconnect(), a(this, this._committed, !1), delete this.dom[e]);
   };
-  function s(a, o, m) {
-    const b = o ? a._links.get(o) : null;
-    if (b)
-      for (let _ = 0; _ < b.length; _++)
-        m ? b[_].setAttribute("aria-current", i) : b[_].removeAttribute("aria-current");
+  function a(s, o, m) {
+    const _ = o ? s._links.get(o) : null;
+    if (_)
+      for (let b = 0; b < _.length; b++)
+        m ? _[b].setAttribute("aria-current", n) : _[b].removeAttribute("aria-current");
   }
-  function l(a) {
-    const o = a[e];
+  function c(s) {
+    const o = s[e];
     if (!o) return;
-    const m = o._committed, b = a.getAttribute(t) || "";
-    if (b === m) return;
-    if (U(a, "ln-scrollspy:before-change", { from: m, to: b }).defaultPrevented) {
-      a.setAttribute(t, m);
+    const m = o._committed, _ = s.getAttribute(t) || "";
+    if (_ === m) return;
+    if (z(s, "ln-scrollspy:before-change", { from: m, to: _ }).defaultPrevented) {
+      s.setAttribute(t, m);
       return;
     }
-    s(o, m, !1), s(o, b, !0), o._committed = b;
-    const g = b ? o._links.get(b) : null;
-    x(a, "ln-scrollspy:change", { from: m, to: b, link: g ? g[0] : null });
+    a(o, m, !1), a(o, _, !0), o._committed = _;
+    const g = _ ? o._links.get(_) : null;
+    x(s, "ln-scrollspy:change", { from: m, to: _, link: g ? g[0] : null });
   }
-  P(t, e, f, "ln-scrollspy", {
-    attributes: u
+  B(t, e, f, "ln-scrollspy", {
+    attributes: l
   });
 })();
-function qr(t) {
+function Wr(t) {
   const e = Math.min(1, Math.max(0, t));
   return 1 - Math.pow(1 - e, 3);
 }
-function Rr(t, e, i, u) {
-  const f = t != null && String(t).trim() !== "" ? String(t).trim() : en(String(e || ""), i, u);
+function Vr(t, e, n, l) {
+  const f = t != null && String(t).trim() !== "" ? String(t).trim() : sn(String(e || ""), n, l);
   if (!/^-?\d+(\.\d+)?$/.test(f)) return null;
-  const s = f.indexOf(".");
+  const a = f.indexOf(".");
   return {
     value: parseFloat(f),
-    decimals: s === -1 ? 0 : f.length - s - 1
+    decimals: a === -1 ? 0 : f.length - a - 1
   };
 }
-function Dr(t, e, i) {
-  const u = Math.pow(10, i);
-  return Math.round(t * qr(e) * u) / u;
+function $r(t, e, n) {
+  const l = Math.pow(10, n);
+  return Math.round(t * Wr(e) * l) / l;
 }
 (function() {
   const t = "data-ln-count", e = "lnCount";
   if (window[e] !== void 0) return;
-  const i = {
-    "data-ln-count": { effect: c, type: "enum", values: ["idle", "done"], fallback: "idle", description: "Control state: idle (armed, counts up when it enters the viewport) or done (final value shown). Write idle to re-arm." },
+  const n = {
+    "data-ln-count": { effect: d, type: "enum", values: ["idle", "done"], fallback: "idle", description: "Control state: idle (armed, counts up when it enters the viewport) or done (final value shown). Write idle to re-arm." },
     "data-ln-count-duration": { prop: "duration", type: "integer", fallback: 1600, min: 0, description: "Count-up duration in milliseconds" }
-  }, u = Y(i), p = /* @__PURE__ */ new Set();
+  }, l = Y(n), p = /* @__PURE__ */ new Set();
   let f = null;
-  function s(r) {
-    for (let n = 0; n < r.length; n++) {
-      const y = r[n];
+  function a(r) {
+    for (let i = 0; i < r.length; i++) {
+      const y = r[i];
       if (!y.isIntersecting) continue;
       const w = y.target[e];
-      a(w, y.target), w && w._run();
+      s(w, y.target), w && w._run();
     }
   }
-  function l(r) {
-    f || (f = new IntersectionObserver(s, { threshold: 0.4 })), p.add(r), f.observe(r.dom);
+  function c(r) {
+    f || (f = new IntersectionObserver(a, { threshold: 0.4 })), p.add(r), f.observe(r.dom);
   }
-  function a(r, n) {
-    r && p.delete(r), f && f.unobserve(n), f && p.size === 0 && (f.disconnect(), f = null);
+  function s(r, i) {
+    r && p.delete(r), f && f.unobserve(i), f && p.size === 0 && (f.disconnect(), f = null);
   }
   function o(r) {
     return r.getAttribute(t) === "done" ? "done" : "idle";
   }
   const m = /* @__PURE__ */ new Set();
-  let b = !1;
-  function _() {
-    Ut(), !b && (b = !0, document.addEventListener("ln-core:locale-change", function() {
+  let _ = !1;
+  function b() {
+    Ut(), !_ && (_ = !0, document.addEventListener("ln-core:locale-change", function() {
       m.forEach(function(r) {
         r._onLocaleChange();
       });
     }));
   }
   function g(r) {
-    return this.dom = r, X(this, r, u), this.isRunning = !1, this._frame = 0, this._authored = r.textContent, this._parsed = this._target(), this._committed = o(r), m.add(this), _(), this._committed === "idle" && this._arm(), this;
+    return this.dom = r, X(this, r, l), this.isRunning = !1, this._frame = 0, this._authored = r.textContent, this._parsed = this._target(), this._committed = o(r), m.add(this), b(), this._committed === "idle" && this._arm(), this;
   }
   g.prototype._target = function() {
-    const r = this.dom.getAttribute("value") || this.dom.getAttribute("data-ln-value"), n = Jt(tt(this.dom));
-    return Rr(r, this._authored, n.groupSep, n.decimalSep);
+    const r = this.dom.getAttribute("value") || this.dom.getAttribute("data-ln-value"), i = Zt(tt(this.dom));
+    return Vr(r, this._authored, i.groupSep, i.decimalSep);
   }, g.prototype._onLocaleChange = function() {
     const r = this._target() || this._parsed;
     if (!r) return;
     this._parsed = r;
-    const n = rt(r.value, tt(this.dom), { maxDecimals: r.decimals });
-    this._authored = n, this.isRunning || (this.dom.textContent = n);
+    const i = rt(r.value, tt(this.dom), { maxDecimals: r.decimals });
+    this._authored = i, this.isRunning || (this.dom.textContent = i);
   }, g.prototype._arm = function() {
     if (!this.isRunning) {
       this._authored = this.dom.textContent;
       const r = this._target();
       r && (this._parsed = r);
     }
-    l(this);
+    c(this);
   }, g.prototype._run = function() {
-    const r = this.dom, n = this._target() || this._parsed;
-    if (!n) {
+    const r = this.dom, i = this._target() || this._parsed;
+    if (!i) {
       r.setAttribute(t, "done");
       return;
     }
-    if (this._parsed = n, U(r, "ln-count:before-start", { value: n.value }).defaultPrevented || Yt() || !(this.duration > 0)) {
+    if (this._parsed = i, z(r, "ln-count:before-start", { value: i.value }).defaultPrevented || Jt() || !(this.duration > 0)) {
       r.setAttribute(t, "done");
       return;
     }
-    const w = this, S = this.duration, d = performance.now();
-    this.isRunning = !0, x(r, "ln-count:start", { value: n.value });
+    const w = this, E = this.duration, u = performance.now();
+    this.isRunning = !0, x(r, "ln-count:start", { value: i.value });
     function v(h) {
       if (!document.body.contains(r)) {
         w.isRunning = !1, w._frame = 0;
         return;
       }
-      const E = (h - d) / S;
-      if (E >= 1) {
+      const A = (h - u) / E;
+      if (A >= 1) {
         w._frame = 0, r.setAttribute(t, "done");
         return;
       }
-      r.textContent = rt(Dr(n.value, E, n.decimals), tt(r), { maxDecimals: n.decimals }), w._frame = requestAnimationFrame(v);
+      r.textContent = rt($r(i.value, A, i.decimals), tt(r), { maxDecimals: i.decimals }), w._frame = requestAnimationFrame(v);
     }
     this._frame = requestAnimationFrame(v);
   }, g.prototype._stop = function() {
     this._frame && cancelAnimationFrame(this._frame), this._frame = 0, this.isRunning && (this.dom.textContent = this._authored), this.isRunning = !1;
   }, g.prototype.destroy = function() {
-    this.dom[e] && (m.delete(this), this._stop(), a(this, this.dom), delete this.dom[e]);
+    this.dom[e] && (m.delete(this), this._stop(), s(this, this.dom), delete this.dom[e]);
   };
-  function c(r) {
-    const n = r[e];
-    if (!n) return;
+  function d(r) {
+    const i = r[e];
+    if (!i) return;
     const y = o(r);
-    if (y === n._committed) return;
-    if (n._committed = y, y === "idle") {
-      n._arm();
+    if (y === i._committed) return;
+    if (i._committed = y, y === "idle") {
+      i._arm();
       return;
     }
-    a(n, r), n._stop(), r.textContent = n._authored;
-    const w = n._target();
+    s(i, r), i._stop(), r.textContent = i._authored;
+    const w = i._target();
     x(r, "ln-count:done", { value: w ? w.value : null });
   }
-  P(t, e, g, "ln-count", {
-    attributes: i
+  B(t, e, g, "ln-count", {
+    attributes: n
   });
 })();
-function Or(t, e, i) {
-  return e <= 0 || t < i ? "shown" : "idle";
+function Gr(t, e, n) {
+  return e <= 0 || t < n ? "shown" : "idle";
 }
-function Nr(t, e, i) {
-  return Math.min(Math.max(0, t) * e, i);
+function Qr(t, e, n) {
+  return Math.min(Math.max(0, t) * e, n);
 }
 (function() {
   const t = "data-ln-reveal", e = "lnReveal";
   if (window[e] !== void 0) return;
-  const i = {
-    "data-ln-reveal": { effect: c, type: "enum", values: ["idle", "shown"], fallback: "shown", description: "Control state. Bare: decided on load (visible content stays visible, content below the viewport is armed). idle: hidden, plays the entrance when it scrolls into view. shown: visible." }
-  }, u = 700, p = "cubic-bezier(0.2, 0.7, 0.2, 1)", f = 90, s = 450, l = [
+  const n = {
+    "data-ln-reveal": { effect: d, type: "enum", values: ["idle", "shown"], fallback: "shown", description: "Control state. Bare: decided on load (visible content stays visible, content below the viewport is armed). idle: hidden, plays the entrance when it scrolls into view. shown: visible." }
+  }, l = 700, p = "cubic-bezier(0.2, 0.7, 0.2, 1)", f = 90, a = 450, c = [
     { opacity: 0, translate: "0 1.5rem" },
     { opacity: 1, translate: "0 0" }
-  ], a = /* @__PURE__ */ new Set();
+  ], s = /* @__PURE__ */ new Set();
   let o = null;
   function m(r) {
-    let n = 0;
+    let i = 0;
     for (let y = 0; y < r.length; y++) {
-      const w = r[y], S = w.target[e];
-      if (S) {
-        if (S._committed === "auto") {
-          const d = w.boundingClientRect, v = Or(d.top, d.bottom, window.innerHeight);
-          v === "shown" && _(S), S._quiet = v === "shown", w.target.setAttribute(t, v);
+      const w = r[y], E = w.target[e];
+      if (E) {
+        if (E._committed === "auto") {
+          const u = w.boundingClientRect, v = Gr(u.top, u.bottom, window.innerHeight);
+          v === "shown" && b(E), E._quiet = v === "shown", w.target.setAttribute(t, v);
           continue;
         }
-        w.isIntersecting && (S._delay = Nr(n++, f, s), w.target.setAttribute(t, "shown"));
+        w.isIntersecting && (E._delay = Qr(i++, f, a), w.target.setAttribute(t, "shown"));
       }
     }
   }
-  function b(r) {
-    o || (o = new IntersectionObserver(m, { rootMargin: "0px 0px -8% 0px", threshold: 0 })), a.add(r), o.observe(r.dom);
-  }
   function _(r) {
-    a.delete(r) && (o && o.unobserve(r.dom), o && a.size === 0 && (o.disconnect(), o = null));
+    o || (o = new IntersectionObserver(m, { rootMargin: "0px 0px -8% 0px", threshold: 0 })), s.add(r), o.observe(r.dom);
+  }
+  function b(r) {
+    s.delete(r) && (o && o.unobserve(r.dom), o && s.size === 0 && (o.disconnect(), o = null));
   }
   function g(r) {
     this.dom = r, this._animation = null, this._delay = 0, this._quiet = !1;
-    const n = r.getAttribute(t);
-    return this._committed = n === "idle" || n === "shown" ? n : "auto", Yt() && this._committed !== "shown" ? (this._committed = "shown", r.setAttribute(t, "shown"), this) : (this._committed !== "shown" && b(this), this);
+    const i = r.getAttribute(t);
+    return this._committed = i === "idle" || i === "shown" ? i : "auto", Jt() && this._committed !== "shown" ? (this._committed = "shown", r.setAttribute(t, "shown"), this) : (this._committed !== "shown" && _(this), this);
   }
   g.prototype._play = function() {
-    if (this._animation && this._animation.cancel(), typeof this.dom.animate != "function" || Yt()) return;
+    if (this._animation && this._animation.cancel(), typeof this.dom.animate != "function" || Jt()) return;
     const r = this;
-    this._animation = this.dom.animate(l, {
-      duration: u,
+    this._animation = this.dom.animate(c, {
+      duration: l,
       delay: this._delay,
       easing: p,
       fill: "backwards"
@@ -4810,177 +4904,177 @@ function Nr(t, e, i) {
       r._animation = null;
     };
   }, g.prototype.destroy = function() {
-    this.dom[e] && (_(this), this._animation && this._animation.cancel(), this._animation = null, delete this.dom[e]);
+    this.dom[e] && (b(this), this._animation && this._animation.cancel(), this._animation = null, delete this.dom[e]);
   };
-  function c(r) {
-    const n = r[e];
-    if (!n) return;
+  function d(r) {
+    const i = r[e];
+    if (!i) return;
     const y = r.getAttribute(t) === "idle" ? "idle" : "shown";
-    if (y === n._committed) return;
+    if (y === i._committed) return;
     if (y === "idle") {
-      n._animation && n._animation.cancel(), n._animation = null, n._committed = "idle", b(n);
+      i._animation && i._animation.cancel(), i._animation = null, i._committed = "idle", _(i);
       return;
     }
-    if (n._quiet) {
-      n._quiet = !1, n._committed = "shown";
+    if (i._quiet) {
+      i._quiet = !1, i._committed = "shown";
       return;
     }
-    if (U(r, "ln-reveal:before-show", { target: r }).defaultPrevented) {
+    if (z(r, "ln-reveal:before-show", { target: r }).defaultPrevented) {
       r.setAttribute(t, "idle");
       return;
     }
-    _(n), n._committed = "shown", n._play(), n._delay = 0, x(r, "ln-reveal:show", { target: r });
+    b(i), i._committed = "shown", i._play(), i._delay = 0, x(r, "ln-reveal:show", { target: r });
   }
-  P(t, e, g, "ln-reveal", {
-    attributes: i
+  B(t, e, g, "ln-reveal", {
+    attributes: n
   });
 })();
-function Mr(t, e, i) {
-  const u = t.index;
+function Xr(t, e, n) {
+  const l = t.index;
   if (t.phase === "hold")
-    return { state: { index: u, chars: t.chars, phase: "erase" }, wait: i.erase };
+    return { state: { index: l, chars: t.chars, phase: "erase" }, wait: n.erase };
   if (t.phase === "erase") {
     const f = t.chars - 1;
-    return f <= 0 ? { state: { index: (u + 1) % e.length, chars: 0, phase: "type" }, wait: i.gap } : { state: { index: u, chars: f, phase: "erase" }, wait: i.erase };
+    return f <= 0 ? { state: { index: (l + 1) % e.length, chars: 0, phase: "type" }, wait: n.gap } : { state: { index: l, chars: f, phase: "erase" }, wait: n.erase };
   }
   const p = t.chars + 1;
-  return p >= e[u] ? { state: { index: u, chars: e[u], phase: "hold" }, wait: i.hold } : { state: { index: u, chars: p, phase: "type" }, wait: i.type };
+  return p >= e[l] ? { state: { index: l, chars: e[l], phase: "hold" }, wait: n.hold } : { state: { index: l, chars: p, phase: "type" }, wait: n.type };
 }
-function Fr(t, e) {
+function Yr(t, e) {
   return Array.from(t).slice(0, Math.max(0, e)).join("");
 }
 (function() {
   const t = "data-ln-typewriter", e = "lnTypewriter";
   if (window[e] !== void 0) return;
-  const i = {
-    "data-ln-typewriter": { effect: l, type: "enum", values: ["running", "paused"], fallback: "running", description: "Control state: running (phrases rotate) or paused (current phrase shown in full)" },
+  const n = {
+    "data-ln-typewriter": { effect: c, type: "enum", values: ["running", "paused"], fallback: "running", description: "Control state: running (phrases rotate) or paused (current phrase shown in full)" },
     "data-ln-typewriter-speed": { prop: "speed", type: "integer", fallback: 70, min: 10, description: "Milliseconds per typed character; erasing runs twice as fast" },
     "data-ln-typewriter-hold": { prop: "hold", type: "integer", fallback: 1800, min: 0, description: "Milliseconds a complete phrase stays on screen" }
-  }, u = Y(i), p = 350, f = 300;
-  function s(a) {
-    this.dom = a, X(this, a, u), this._items = [];
-    for (let m = 0; m < a.children.length; m++)
-      a.children[m].tagName === "LI" && this._items.push(a.children[m]);
+  }, l = Y(n), p = 350, f = 300;
+  function a(s) {
+    this.dom = s, X(this, s, l), this._items = [];
+    for (let m = 0; m < s.children.length; m++)
+      s.children[m].tagName === "LI" && this._items.push(s.children[m]);
     if (this._texts = this._items.map(function(m) {
       return m.textContent;
     }), this._lengths = this._texts.map(function(m) {
       return Array.from(m).length;
-    }), this._timer = 0, this._held = !1, this._inert = this._items.length < 2 || Yt(), this._inert) return this;
+    }), this._timer = 0, this._held = !1, this._inert = this._items.length < 2 || Jt(), this._inert) return this;
     this._state = { index: 0, chars: this._lengths[0], phase: "hold" }, this._render();
     const o = this;
     return this._onHold = function() {
       o._held = !0;
     }, this._onRelease = function(m) {
-      m.type === "focusout" && a.contains(m.relatedTarget) || (o._held = !1);
-    }, a.addEventListener("pointerenter", this._onHold), a.addEventListener("pointerleave", this._onRelease), a.addEventListener("focusin", this._onHold), a.addEventListener("focusout", this._onRelease), this._committed = a.getAttribute(t) === "paused" ? "paused" : "running", this._committed === "running" && (a.getAttribute(t) !== "running" && a.setAttribute(t, "running"), this._schedule(this.hold)), this;
+      m.type === "focusout" && s.contains(m.relatedTarget) || (o._held = !1);
+    }, s.addEventListener("pointerenter", this._onHold), s.addEventListener("pointerleave", this._onRelease), s.addEventListener("focusin", this._onHold), s.addEventListener("focusout", this._onRelease), this._committed = s.getAttribute(t) === "paused" ? "paused" : "running", this._committed === "running" && (s.getAttribute(t) !== "running" && s.setAttribute(t, "running"), this._schedule(this.hold)), this;
   }
-  s.prototype._timing = function() {
-    const a = this.speed;
-    return { type: a, erase: Math.round(a / 2), hold: this.hold, gap: p };
-  }, s.prototype._render = function() {
-    const a = this._state;
+  a.prototype._timing = function() {
+    const s = this.speed;
+    return { type: s, erase: Math.round(s / 2), hold: this.hold, gap: p };
+  }, a.prototype._render = function() {
+    const s = this._state;
     for (let o = 0; o < this._items.length; o++) {
       const m = this._items[o];
-      o === a.index ? (m.removeAttribute("hidden"), m.textContent = Fr(this._texts[o], a.chars)) : (m.setAttribute("hidden", ""), m.textContent = this._texts[o]);
+      o === s.index ? (m.removeAttribute("hidden"), m.textContent = Yr(this._texts[o], s.chars)) : (m.setAttribute("hidden", ""), m.textContent = this._texts[o]);
     }
-  }, s.prototype._schedule = function(a) {
+  }, a.prototype._schedule = function(s) {
     const o = this;
     clearTimeout(this._timer), this._timer = setTimeout(function() {
       o._tick();
-    }, a);
-  }, s.prototype._tick = function() {
+    }, s);
+  }, a.prototype._tick = function() {
     if (this._timer = 0, !document.body.contains(this.dom)) return;
     if (this._held || document.hidden) {
       this._schedule(f);
       return;
     }
-    const a = Mr(this._state, this._lengths, this._timing());
-    this._state = a.state, this._render(), this._schedule(a.wait);
-  }, s.prototype._complete = function() {
+    const s = Xr(this._state, this._lengths, this._timing());
+    this._state = s.state, this._render(), this._schedule(s.wait);
+  }, a.prototype._complete = function() {
     clearTimeout(this._timer), this._timer = 0;
-    const a = this._state.index;
-    this._state = { index: a, chars: this._lengths[a], phase: "hold" }, this._render();
-  }, s.prototype.destroy = function() {
+    const s = this._state.index;
+    this._state = { index: s, chars: this._lengths[s], phase: "hold" }, this._render();
+  }, a.prototype.destroy = function() {
     if (this.dom[e]) {
       if (!this._inert) {
         clearTimeout(this._timer), this.dom.removeEventListener("pointerenter", this._onHold), this.dom.removeEventListener("pointerleave", this._onRelease), this.dom.removeEventListener("focusin", this._onHold), this.dom.removeEventListener("focusout", this._onRelease);
-        for (let a = 0; a < this._items.length; a++)
-          this._items[a].removeAttribute("hidden"), this._items[a].textContent = this._texts[a];
+        for (let s = 0; s < this._items.length; s++)
+          this._items[s].removeAttribute("hidden"), this._items[s].textContent = this._texts[s];
       }
       delete this.dom[e];
     }
   };
-  function l(a) {
-    const o = a[e];
+  function c(s) {
+    const o = s[e];
     if (!o || o._inert) return;
-    const m = o._committed, b = a.getAttribute(t) === "paused" ? "paused" : "running";
-    if (b === m) return;
-    const _ = b === "paused";
-    if ((_ ? U(a, "ln-typewriter:before-pause", { index: o._state.index }) : U(a, "ln-typewriter:before-resume", { index: o._state.index })).defaultPrevented) {
-      a.setAttribute(t, m);
+    const m = o._committed, _ = s.getAttribute(t) === "paused" ? "paused" : "running";
+    if (_ === m) return;
+    const b = _ === "paused";
+    if ((b ? z(s, "ln-typewriter:before-pause", { index: o._state.index }) : z(s, "ln-typewriter:before-resume", { index: o._state.index })).defaultPrevented) {
+      s.setAttribute(t, m);
       return;
     }
-    o._committed = b, o._complete(), _ ? x(a, "ln-typewriter:pause", { index: o._state.index }) : (o._schedule(o.hold), x(a, "ln-typewriter:resume", { index: o._state.index }));
+    o._committed = _, o._complete(), b ? x(s, "ln-typewriter:pause", { index: o._state.index }) : (o._schedule(o.hold), x(s, "ln-typewriter:resume", { index: o._state.index }));
   }
-  P(t, e, s, "ln-typewriter", {
-    attributes: i
+  B(t, e, a, "ln-typewriter", {
+    attributes: n
   });
 })();
-function Pr(t, e) {
+function Jr(t, e) {
   return t > 0 ? Math.max(1, Math.ceil(e / t)) * 2 : 2;
 }
 (function() {
-  const t = "data-ln-marquee", e = "lnMarquee", i = "data-ln-marquee-clone";
+  const t = "data-ln-marquee", e = "lnMarquee", n = "data-ln-marquee-clone";
   if (window[e] !== void 0) return;
-  const u = {
+  const l = {
     "data-ln-marquee": { effect: f, type: "enum", values: ["running", "paused"], fallback: "running", description: "Control state: running (track scrolls) or paused. A bare host becomes running once its copies are in place." }
   };
-  function p(s) {
-    this.dom = s, this._originals = [];
-    for (let a = 0; a < s.children.length; a++)
-      s.children[a].tagName === "LI" && this._originals.push(s.children[a]);
-    if (this._clones = [], this._inert = !this._originals.length || !s.parentElement || Yt(), this._inert) return this;
-    this._committed = s.getAttribute(t) === "paused" ? "paused" : "running";
-    const l = this;
+  function p(a) {
+    this.dom = a, this._originals = [];
+    for (let s = 0; s < a.children.length; s++)
+      a.children[s].tagName === "LI" && this._originals.push(a.children[s]);
+    if (this._clones = [], this._inert = !this._originals.length || !a.parentElement || Jt(), this._inert) return this;
+    this._committed = a.getAttribute(t) === "paused" ? "paused" : "running";
+    const c = this;
     return this._resize = new ResizeObserver(function() {
-      l._fill();
-    }), this._resize.observe(s.parentElement), this;
+      c._fill();
+    }), this._resize.observe(a.parentElement), this;
   }
   p.prototype._fill = function() {
-    const s = 1 + this._clones.length / this._originals.length, l = this.dom.scrollWidth / s, a = Pr(l, this.dom.parentElement.clientWidth);
-    for (let o = s; o < a; o++)
+    const a = 1 + this._clones.length / this._originals.length, c = this.dom.scrollWidth / a, s = Jr(c, this.dom.parentElement.clientWidth);
+    for (let o = a; o < s; o++)
       for (let m = 0; m < this._originals.length; m++) {
-        const b = this._originals[m].cloneNode(!0);
-        b.setAttribute(i, ""), b.setAttribute("aria-hidden", "true"), b.setAttribute("inert", "");
-        const _ = b.querySelectorAll("[id]");
-        for (let g = 0; g < _.length; g++) _[g].removeAttribute("id");
-        b.removeAttribute("id"), this.dom.appendChild(b), this._clones.push(b);
+        const _ = this._originals[m].cloneNode(!0);
+        _.setAttribute(n, ""), _.setAttribute("aria-hidden", "true"), _.setAttribute("inert", "");
+        const b = _.querySelectorAll("[id]");
+        for (let g = 0; g < b.length; g++) b[g].removeAttribute("id");
+        _.removeAttribute("id"), this.dom.appendChild(_), this._clones.push(_);
       }
     this.dom.getAttribute(t) || this.dom.setAttribute(t, this._committed);
   }, p.prototype.destroy = function() {
     if (this.dom[e]) {
       this._resize && this._resize.disconnect();
-      for (let s = 0; s < this._clones.length; s++) this._clones[s].remove();
+      for (let a = 0; a < this._clones.length; a++) this._clones[a].remove();
       this._clones = [], delete this.dom[e];
     }
   };
-  function f(s) {
-    const l = s[e];
-    if (!l || l._inert) return;
-    const a = l._committed, o = s.getAttribute(t) === "paused" ? "paused" : "running";
-    if (o === a) return;
+  function f(a) {
+    const c = a[e];
+    if (!c || c._inert) return;
+    const s = c._committed, o = a.getAttribute(t) === "paused" ? "paused" : "running";
+    if (o === s) return;
     const m = o === "paused";
-    if ((m ? U(s, "ln-marquee:before-pause", { target: s }) : U(s, "ln-marquee:before-resume", { target: s })).defaultPrevented) {
-      s.setAttribute(t, a);
+    if ((m ? z(a, "ln-marquee:before-pause", { target: a }) : z(a, "ln-marquee:before-resume", { target: a })).defaultPrevented) {
+      a.setAttribute(t, s);
       return;
     }
-    l._committed = o, m ? x(s, "ln-marquee:pause", { target: s }) : x(s, "ln-marquee:resume", { target: s });
+    c._committed = o, m ? x(a, "ln-marquee:pause", { target: a }) : x(a, "ln-marquee:resume", { target: a });
   }
-  P(t, e, p, "ln-marquee", {
-    attributes: u
+  B(t, e, p, "ln-marquee", {
+    attributes: l
   });
 })();
-const Vt = ["Ctrl", "Alt", "Shift", "Meta"], Br = {
+const $t = ["Ctrl", "Alt", "Shift", "Meta"], Zr = {
   alt: "Alt",
   control: "Ctrl",
   ctrl: "Ctrl",
@@ -5013,259 +5107,259 @@ const Vt = ["Ctrl", "Alt", "Shift", "Meta"], Br = {
   arrowright: "ArrowRight",
   right: "ArrowRight"
 };
-function Ri(t) {
+function Pi(t) {
   if (t === " ") return "Space";
   const e = String(t || "").trim();
   if (!e) return "";
-  const i = Br[e.toLowerCase()];
-  return i || (e.length === 1 || /^f\d{1,2}$/i.test(e) ? e.toUpperCase() : e.charAt(0).toUpperCase() + e.slice(1));
+  const n = Zr[e.toLowerCase()];
+  return n || (e.length === 1 || /^f\d{1,2}$/i.test(e) ? e.toUpperCase() : e.charAt(0).toUpperCase() + e.slice(1));
 }
-function Di(t) {
+function Bi(t) {
   const e = String(t || "").replace(/\s*\+\s*/g, "+").trim();
   if (!e) return "";
-  const i = e.split("+"), u = /* @__PURE__ */ new Set();
+  const n = e.split("+"), l = /* @__PURE__ */ new Set();
   let p = "";
-  for (let s = 0; s < i.length; s++) {
-    const l = Ri(i[s]);
-    if (!l) return "";
-    if (Vt.indexOf(l) !== -1) {
-      u.add(l);
+  for (let a = 0; a < n.length; a++) {
+    const c = Pi(n[a]);
+    if (!c) return "";
+    if ($t.indexOf(c) !== -1) {
+      l.add(c);
       continue;
     }
     if (p) return "";
-    p = l;
+    p = c;
   }
   if (!p) return "";
   const f = [];
-  for (let s = 0; s < Vt.length; s++)
-    u.has(Vt[s]) && f.push(Vt[s]);
+  for (let a = 0; a < $t.length; a++)
+    l.has($t[a]) && f.push($t[a]);
   return f.push(p), f.join("+");
 }
-function Hr(t) {
+function to(t) {
   const e = String(t || "").replace(/\s*\+\s*/g, "+").trim();
   if (!e) return [];
-  const i = e.split(/[\s,]+/), u = [];
-  for (let p = 0; p < i.length; p++) {
-    const f = Di(i[p]);
-    f && u.indexOf(f) === -1 && u.push(f);
+  const n = e.split(/[\s,]+/), l = [];
+  for (let p = 0; p < n.length; p++) {
+    const f = Bi(n[p]);
+    f && l.indexOf(f) === -1 && l.push(f);
   }
-  return u;
+  return l;
 }
-function Ur(t, e) {
-  const i = String(e || "").trim();
-  if (!i || /[\s,]/.test(i)) return "";
-  const u = String(t || "").replace(/\s*\+\s*/g, "+").trim();
-  return /[\s,]/.test(u) ? "" : Di(u ? u + "+" + i : i);
+function eo(t, e) {
+  const n = String(e || "").trim();
+  if (!n || /[\s,]/.test(n)) return "";
+  const l = String(t || "").replace(/\s*\+\s*/g, "+").trim();
+  return /[\s,]/.test(l) ? "" : Bi(l ? l + "+" + n : n);
 }
-function zr(t) {
+function no(t) {
   if (!t) return "";
-  const e = Ri(t.key);
-  if (!e || Vt.indexOf(e) !== -1) return "";
-  const i = [];
-  return t.ctrlKey && i.push("Ctrl"), t.altKey && i.push("Alt"), t.shiftKey && i.push("Shift"), t.metaKey && i.push("Meta"), i.push(e), i.join("+");
+  const e = Pi(t.key);
+  if (!e || $t.indexOf(e) !== -1) return "";
+  const n = [];
+  return t.ctrlKey && n.push("Ctrl"), t.altKey && n.push("Alt"), t.shiftKey && n.push("Shift"), t.metaKey && n.push("Meta"), n.push(e), n.join("+");
 }
-function Kr(t) {
+function io(t) {
   if (!t || !t.tagName) return null;
   const e = String(t.tagName).toLowerCase();
   if (e === "button" || e === "a" && t.hasAttribute && t.hasAttribute("href")) return "click";
   if (e === "input" || e === "textarea" || e === "select" || t.isContentEditable) return "focus";
   if (t.hasAttribute && t.hasAttribute("contenteditable")) {
-    const i = t.getAttribute("contenteditable");
-    if (i === "" || String(i).toLowerCase() !== "false") return "focus";
+    const n = t.getAttribute("contenteditable");
+    if (n === "" || String(n).toLowerCase() !== "false") return "focus";
   }
   return null;
 }
-function jr(t, e, i, u) {
-  if (!t || !e || i !== "click" || t.target !== e || t.ctrlKey || t.altKey || t.shiftKey || t.metaKey) return !1;
+function ro(t, e, n, l) {
+  if (!t || !e || n !== "click" || t.target !== e || t.ctrlKey || t.altKey || t.shiftKey || t.metaKey) return !1;
   const p = String(e.tagName || "").toLowerCase();
-  return p === "button" ? u === "Enter" || u === "Space" : p === "a" && e.hasAttribute && e.hasAttribute("href") && u === "Enter";
+  return p === "button" ? l === "Enter" || l === "Space" : p === "a" && e.hasAttribute && e.hasAttribute("href") && l === "Enter";
 }
 (function() {
-  const t = "data-ln-key", e = "lnKey", i = "data-ln-key-target", u = "data-ln-key-allow-input", p = "data-ln-key-modifier", f = "data-ln-key-for", s = "lnKeyFor";
+  const t = "data-ln-key", e = "lnKey", n = "data-ln-key-target", l = "data-ln-key-allow-input", p = "data-ln-key-modifier", f = "data-ln-key-for", a = "lnKeyFor";
   if (window[e] !== void 0) return;
-  function l(w) {
-    const S = w[e];
-    if (S) {
+  function c(w) {
+    const E = w[e];
+    if (E) {
       if (!w.hasAttribute(t)) {
-        S.destroy();
+        E.destroy();
         return;
       }
-      S.sync();
+      E.sync();
     }
   }
-  function a(w) {
-    const S = w[s];
-    S && !w.hasAttribute(f) && S.destroy();
+  function s(w) {
+    const E = w[a];
+    E && !w.hasAttribute(f) && E.destroy();
   }
   const o = {
-    "data-ln-key": { type: "string", effect: l, description: "Keyboard shortcut combination (e.g. meta+k, ctrl+s)" },
-    "data-ln-key-target": { type: "string", effect: l, description: "Target element selector or ID to receive synthetic click or focus" },
-    "data-ln-key-allow-input": { type: "boolean", effect: l, description: "Permits shortcut execution even when focused inside an editable input" }
+    "data-ln-key": { type: "string", effect: c, description: "Keyboard shortcut combination (e.g. meta+k, ctrl+s)" },
+    "data-ln-key-target": { type: "string", effect: c, description: "Target element selector or ID to receive synthetic click or focus" },
+    "data-ln-key-allow-input": { type: "boolean", effect: c, description: "Permits shortcut execution even when focused inside an editable input" }
   }, m = {
-    "data-ln-key-for": { type: "string", effect: a, description: "Target element ID that this shortcut badge is displayed for" },
+    "data-ln-key-for": { type: "string", effect: s, description: "Target element ID that this shortcut badge is displayed for" },
     "data-ln-key-modifier": { type: "string", description: "Platform modifier text representation override" },
     "data-ln-key-map": { type: "string", description: "Container modifier context alias for external shortcut badges" }
-  }, b = /* @__PURE__ */ new Set();
-  let _ = null;
+  }, _ = /* @__PURE__ */ new Set();
+  let b = null;
   function g() {
-    _ || (_ = function(w) {
+    b || (b = function(w) {
       if (w.defaultPrevented || w.isComposing || w.repeat) return;
-      const S = zr(w);
-      if (!S) return;
-      const d = Vi(w.target), v = document.querySelectorAll("[" + t + "], [" + f + "]");
-      let h = null, E = !1, A = !1;
+      const E = no(w);
+      if (!E) return;
+      const u = er(w.target), v = document.querySelectorAll("[" + t + "], [" + f + "]");
+      let h = null, A = !1, S = !1;
       for (let k = 0; k < v.length; k++) {
-        const I = v[k], q = I[e] || I[s];
-        if (!q || !q.matches(S) || d && !q.allowsInput()) continue;
-        const D = q.resolveTarget(), N = Kr(D);
-        if (!(!N || !$i(D, N))) {
-          if (jr(w, D, N, S)) {
-            A = !0;
+        const I = v[k], q = I[e] || I[a];
+        if (!q || !q.matches(E) || u && !q.allowsInput()) continue;
+        const R = q.resolveTarget(), O = io(R);
+        if (!(!O || !nr(R, O))) {
+          if (ro(w, R, O, E)) {
+            S = !0;
             continue;
           }
-          h ? E = !0 : h = { host: I, target: D, action: N };
+          h ? A = !0 : h = { host: I, target: R, action: O };
         }
       }
-      if (A || !h) return;
-      E && console.warn('[ln-key] Duplicate active shortcut "' + S + '"; first DOM match wins.');
+      if (S || !h) return;
+      A && console.warn('[ln-key] Duplicate active shortcut "' + E + '"; first DOM match wins.');
       const C = {
         source: h.host,
         target: h.target,
         action: h.action,
-        key: S,
+        key: E,
         event: w
       };
-      U(h.host, "ln-key:before-trigger", C).defaultPrevented || (w.preventDefault(), h.target[h.action](), x(h.host, "ln-key:trigger", C));
-    }, document.addEventListener("keydown", _));
+      z(h.host, "ln-key:before-trigger", C).defaultPrevented || (w.preventDefault(), h.target[h.action](), x(h.host, "ln-key:trigger", C));
+    }, document.addEventListener("keydown", b));
   }
-  function c() {
-    b.size > 0 || !_ || (document.removeEventListener("keydown", _), _ = null);
+  function d() {
+    _.size > 0 || !b || (document.removeEventListener("keydown", b), b = null);
   }
   function r(w) {
-    return this.dom = w, this.shortcuts = [], b.add(this), this.sync(), g(), this;
+    return this.dom = w, this.shortcuts = [], _.add(this), this.sync(), g(), this;
   }
   r.prototype.sync = function() {
-    this.shortcuts = Hr(this.dom.getAttribute(t));
+    this.shortcuts = to(this.dom.getAttribute(t));
   }, r.prototype.matches = function(w) {
     return this.shortcuts.indexOf(w) !== -1;
   }, r.prototype.allowsInput = function() {
-    return this.dom.hasAttribute(u);
+    return this.dom.hasAttribute(l);
   }, r.prototype.resolveTarget = function() {
-    const w = this.dom.getAttribute(i);
-    return w ? y(w, i) : this.dom;
+    const w = this.dom.getAttribute(n);
+    return w ? y(w, n) : this.dom;
   }, r.prototype.destroy = function() {
-    this.dom[e] && (b.delete(this), delete this.dom[e], c());
+    this.dom[e] && (_.delete(this), delete this.dom[e], d());
   };
-  function n(w) {
-    return this.dom = w, b.add(this), g(), this;
+  function i(w) {
+    return this.dom = w, _.add(this), g(), this;
   }
-  n.prototype._modifierContext = function() {
+  i.prototype._modifierContext = function() {
     return this.dom.closest("[" + p + "], [data-ln-key-map]");
-  }, n.prototype.shortcut = function() {
-    const w = this._modifierContext(), S = w && (w.getAttribute(p) || w.getAttribute("data-ln-key-map")) || "";
-    return Ur(S, this.dom.textContent);
-  }, n.prototype.matches = function(w) {
+  }, i.prototype.shortcut = function() {
+    const w = this._modifierContext(), E = w && (w.getAttribute(p) || w.getAttribute("data-ln-key-map")) || "";
+    return eo(E, this.dom.textContent);
+  }, i.prototype.matches = function(w) {
     return this.shortcut() === w;
-  }, n.prototype.allowsInput = function() {
-    if (this.dom.hasAttribute(u)) return !0;
+  }, i.prototype.allowsInput = function() {
+    if (this.dom.hasAttribute(l)) return !0;
     const w = this._modifierContext();
-    return !!(w && w.hasAttribute(u));
-  }, n.prototype.resolveTarget = function() {
+    return !!(w && w.hasAttribute(l));
+  }, i.prototype.resolveTarget = function() {
     return y(this.dom.getAttribute(f), f);
-  }, n.prototype.destroy = function() {
-    this.dom[s] && (b.delete(this), delete this.dom[s], c());
+  }, i.prototype.destroy = function() {
+    this.dom[a] && (_.delete(this), delete this.dom[a], d());
   };
-  function y(w, S) {
+  function y(w, E) {
     if (!w) return null;
     try {
-      const d = document.querySelector(w) || document.getElementById(w);
-      return d || console.warn("[ln-key] Target not found for " + S + ' selector or ID "' + w + '".'), d;
+      const u = document.querySelector(w) || document.getElementById(w);
+      return u || console.warn("[ln-key] Target not found for " + E + ' selector or ID "' + w + '".'), u;
     } catch {
       const v = document.getElementById(w);
-      return v || (console.warn("[ln-key] Invalid " + S + ' selector "' + w + '".'), null);
+      return v || (console.warn("[ln-key] Invalid " + E + ' selector "' + w + '".'), null);
     }
   }
-  P(t, e, r, "ln-key", {
+  B(t, e, r, "ln-key", {
     attributes: o
-  }), P(f, s, n, "ln-key-for", {
+  }), B(f, a, i, "ln-key-for", {
     attributes: m
   });
 })();
-function Wr(t, e, i = 100) {
+function oo(t, e, n = 100) {
   if (e != null && e !== "") {
-    const u = parseFloat(String(e));
-    if (!isNaN(u) && u > 0) return u;
+    const l = parseFloat(String(e));
+    if (!isNaN(l) && l > 0) return l;
   }
   if (t != null && t !== "") {
-    const u = parseFloat(String(t));
-    if (!isNaN(u) && u > 0) return u;
+    const l = parseFloat(String(t));
+    if (!isNaN(l) && l > 0) return l;
   }
-  return i;
+  return n;
 }
 (function() {
   const t = "[data-ln-progress]", e = "lnProgress";
   if (window[e] !== void 0) return;
-  function i(s) {
-    const l = s[e];
-    l && f.call(l);
+  function n(a) {
+    const c = a[e];
+    c && f.call(c);
   }
-  const u = {
-    "data-ln-progress": { type: "float", fallback: 0, min: 0, effect: i, description: "Current progress value" },
-    "data-ln-progress-max": { type: "float", fallback: 100, min: 0, effect: i, description: "Maximum progress scale value" }
+  const l = {
+    "data-ln-progress": { type: "float", fallback: 0, min: 0, effect: n, description: "Current progress value" },
+    "data-ln-progress-max": { type: "float", fallback: 100, min: 0, effect: n, description: "Maximum progress scale value" }
   };
-  function p(s) {
-    return this.dom = s, this._parentObserver = null, f.call(this), this;
+  function p(a) {
+    return this.dom = a, this._parentObserver = null, f.call(this), this;
   }
   p.prototype.destroy = function() {
     this.dom[e] && (this._parentObserver && this._parentObserver.disconnect(), delete this.dom[e]);
   };
   function f() {
-    const s = this.dom.getAttribute("data-ln-progress"), l = this.dom.parentElement, a = l ? l.getAttribute("data-ln-progress-max") : null, o = this.dom.getAttribute("data-ln-progress-max"), m = Wr(o, a, 100), b = ai(s, m);
-    this.dom.style.width = b.percentage + "%", this.dom.setAttribute("role", "progressbar"), this.dom.setAttribute("aria-valuemin", String(b.min)), this.dom.setAttribute("aria-valuemax", String(b.max)), this.dom.setAttribute("aria-valuenow", String(b.clampedValue)), x(this.dom, "ln-progress:change", {
+    const a = this.dom.getAttribute("data-ln-progress"), c = this.dom.parentElement, s = c ? c.getAttribute("data-ln-progress-max") : null, o = this.dom.getAttribute("data-ln-progress-max"), m = oo(o, s, 100), _ = hi(a, m);
+    this.dom.style.width = _.percentage + "%", this.dom.setAttribute("role", "progressbar"), this.dom.setAttribute("aria-valuemin", String(_.min)), this.dom.setAttribute("aria-valuemax", String(_.max)), this.dom.setAttribute("aria-valuenow", String(_.clampedValue)), x(this.dom, "ln-progress:change", {
       target: this.dom,
-      value: b.value,
-      max: b.max,
-      percentage: b.percentage
+      value: _.value,
+      max: _.max,
+      percentage: _.percentage
     });
   }
-  P(
+  B(
     t,
     e,
     p,
     "ln-progress",
     {
-      attributes: u
+      attributes: l
     }
-  ), ee(["data-ln-progress-max"], function(s) {
-    const l = s.querySelectorAll ? s.querySelectorAll(t) : [];
-    for (let a = 0; a < l.length; a++) {
-      const o = l[a][e];
+  ), ie(["data-ln-progress-max"], function(a) {
+    const c = a.querySelectorAll ? a.querySelectorAll(t) : [];
+    for (let s = 0; s < c.length; s++) {
+      const o = c[s][e];
       o && f.call(o);
     }
   });
 })();
-function Vr(t, e) {
+function so(t, e) {
   if (!Array.isArray(t) || !Array.isArray(e)) return t !== e;
   if (t.length !== e.length) return !0;
-  for (let i = 0; i < t.length; i++)
-    if (t[i] !== e[i]) return !0;
+  for (let n = 0; n < t.length; n++)
+    if (t[n] !== e[n]) return !0;
   return !1;
 }
-function $r(t, e, i) {
+function ao(t, e, n) {
   if (!e || typeof e != "object") return !0;
-  const u = Object.keys(e);
-  if (u.length === 0) return !0;
-  for (let p = 0; p < u.length; p++) {
-    const f = e[u[p]];
-    let s = "";
-    if (f.col !== null && f.col !== void 0 ? s = t[f.col] || "" : f.attr && i && typeof i.getAttribute == "function" && (s = i.getAttribute(f.attr) || ""), !nn(s, f.values))
+  const l = Object.keys(e);
+  if (l.length === 0) return !0;
+  for (let p = 0; p < l.length; p++) {
+    const f = e[l[p]];
+    let a = "";
+    if (f.col !== null && f.col !== void 0 ? a = t[f.col] || "" : f.attr && n && typeof n.getAttribute == "function" && (a = n.getAttribute(f.attr) || ""), !an(a, f.values))
       return !1;
   }
   return !0;
 }
-function En(t, e, i, u) {
-  if (u != null && !isNaN(u))
-    return parseInt(u, 10);
+function Ln(t, e, n, l) {
+  if (l != null && !isNaN(l))
+    return parseInt(l, 10);
   if (e && typeof e.getAttribute == "function") {
     const p = e.getAttribute("data-ln-filter-col");
     if (p !== null && !isNaN(parseInt(p, 10)))
@@ -5274,13 +5368,13 @@ function En(t, e, i, u) {
       const f = e.closest("th");
       if (f && typeof f.cellIndex == "number")
         return f.cellIndex;
-      const s = e.closest("[data-ln-popover], [id]");
-      if (s && s.id) {
-        const l = t && t.ownerDocument ? t.ownerDocument : e.ownerDocument || (typeof document < "u" ? document : null);
-        if (l && typeof l.querySelector == "function") {
-          const a = l.querySelector('[data-ln-popover-for="' + s.id + '"]');
-          if (a && typeof a.closest == "function") {
-            const o = a.closest("th");
+      const a = e.closest("[data-ln-popover], [id]");
+      if (a && a.id) {
+        const c = t && t.ownerDocument ? t.ownerDocument : e.ownerDocument || (typeof document < "u" ? document : null);
+        if (c && typeof c.querySelector == "function") {
+          const s = c.querySelector('[data-ln-popover-for="' + a.id + '"]');
+          if (s && typeof s.closest == "function") {
+            const o = s.closest("th");
             if (o && typeof o.cellIndex == "number")
               return o.cellIndex;
           }
@@ -5288,44 +5382,44 @@ function En(t, e, i, u) {
       }
     }
   }
-  if (t && i && typeof t.querySelectorAll == "function") {
-    const p = t.querySelectorAll("thead th, tr:first-child th"), f = String(i).trim().toLowerCase();
-    for (let s = 0; s < p.length; s++) {
-      const l = p[s], a = l.getAttribute("data-ln-table-filter-col") || l.getAttribute("data-ln-filter-col") || l.getAttribute("data-ln-filter-key") || l.getAttribute("data-ln-table-col") || l.getAttribute("data-ln-col") || l.getAttribute("data-ln-field");
-      if (a && a.trim().toLowerCase() === f)
-        return typeof l.cellIndex == "number" ? l.cellIndex : s;
+  if (t && n && typeof t.querySelectorAll == "function") {
+    const p = t.querySelectorAll("thead th, tr:first-child th"), f = String(n).trim().toLowerCase();
+    for (let a = 0; a < p.length; a++) {
+      const c = p[a], s = c.getAttribute("data-ln-table-filter-col") || c.getAttribute("data-ln-filter-col") || c.getAttribute("data-ln-filter-key") || c.getAttribute("data-ln-table-col") || c.getAttribute("data-ln-col") || c.getAttribute("data-ln-field");
+      if (s && s.trim().toLowerCase() === f)
+        return typeof c.cellIndex == "number" ? c.cellIndex : a;
     }
     if (e) {
-      const s = e.closest ? e.closest("[data-ln-popover], [id]") : null, l = s && s.id || e.id || null;
-      if (l)
-        for (let a = 0; a < p.length; a++) {
-          const o = p[a];
-          if (typeof o.querySelector == "function" && o.querySelector('[data-ln-popover-for="' + l + '"]'))
-            return typeof o.cellIndex == "number" ? o.cellIndex : a;
+      const a = e.closest ? e.closest("[data-ln-popover], [id]") : null, c = a && a.id || e.id || null;
+      if (c)
+        for (let s = 0; s < p.length; s++) {
+          const o = p[s];
+          if (typeof o.querySelector == "function" && o.querySelector('[data-ln-popover-for="' + c + '"]'))
+            return typeof o.cellIndex == "number" ? o.cellIndex : s;
         }
     }
-    for (let s = 0; s < p.length; s++) {
-      const l = p[s], o = Array.from(l.childNodes || []).filter((b) => b.nodeType === 3), m = (o.length > 0 ? o.map((b) => b.textContent.trim()).join(" ") : l.textContent || "").trim().toLowerCase();
+    for (let a = 0; a < p.length; a++) {
+      const c = p[a], o = Array.from(c.childNodes || []).filter((_) => _.nodeType === 3), m = (o.length > 0 ? o.map((_) => _.textContent.trim()).join(" ") : c.textContent || "").trim().toLowerCase();
       if (m && m === f)
-        return typeof l.cellIndex == "number" ? l.cellIndex : s;
+        return typeof c.cellIndex == "number" ? c.cellIndex : a;
     }
   }
   return null;
 }
-function Gr(t) {
+function lo(t) {
   if (!Array.isArray(t)) return { key: null, values: [] };
   let e = null;
-  const i = [];
-  for (let u = 0; u < t.length; u++) {
-    const p = t[u];
-    !e && p.key && (e = p.key), p.checked && !p.isReset && p.value && i.push(p.value);
+  const n = [];
+  for (let l = 0; l < t.length; l++) {
+    const p = t[l];
+    !e && p.key && (e = p.key), p.checked && !p.isReset && p.value && n.push(p.value);
   }
-  return { key: e, values: i };
+  return { key: e, values: n };
 }
-function Qr(t) {
+function co(t) {
   return !Array.isArray(t) || t.length === 0 ? null : t.map(encodeURIComponent).join(",");
 }
-function Sn(t) {
+function xn(t) {
   return t ? t.split(",").map(function(e) {
     try {
       return decodeURIComponent(e);
@@ -5335,9 +5429,9 @@ function Sn(t) {
   }).filter(Boolean) : [];
 }
 (function() {
-  const t = "data-ln-filter", e = "lnFilter", i = "data-ln-filter-key", u = "data-ln-filter-value", p = "data-ln-filter-hide", f = "data-ln-filter-reset", s = "data-ln-filter-col", l = "data-ln-hash", a = "data-ln-query", o = "data-ln-filter-values", m = "data-ln-filter-target", b = /* @__PURE__ */ new WeakMap();
+  const t = "data-ln-filter", e = "lnFilter", n = "data-ln-filter-key", l = "data-ln-filter-value", p = "data-ln-filter-hide", f = "data-ln-filter-reset", a = "data-ln-filter-col", c = "data-ln-hash", s = "data-ln-query", o = "data-ln-filter-values", m = "data-ln-filter-target", _ = /* @__PURE__ */ new WeakMap();
   if (window[e] !== void 0) return;
-  const _ = {
+  const b = {
     "data-ln-filter": { prop: "targetId", type: "string", read: V, fallback: null, effect: v, description: "Target table or list element ID to filter" },
     "data-ln-hash": { type: "string", effect: v, description: "URL hash routing key for filter state persistence" },
     "data-ln-query": { type: "string", effect: v, description: "URL query parameter name for filter state synchronization" },
@@ -5348,102 +5442,102 @@ function Sn(t) {
     "data-ln-filter-value": { type: "string", description: "Value to match for this filter input" },
     "data-ln-filter-hide": { type: "enum", values: ["collapse", "none"], fallback: "collapse", description: "CSS hiding strategy for non-matching rows" },
     "data-ln-filter-target": { type: "marker", description: "Marker on target container or table observed by ln-filter" }
-  }, g = Y(_);
-  function c(h) {
-    if (!h.hasAttribute(a)) return null;
-    const E = h.getAttribute(a);
-    if (E && E.trim() !== "") return E.trim();
+  }, g = Y(b);
+  function d(h) {
+    if (!h.hasAttribute(s)) return null;
     const A = h.getAttribute(s);
-    if (A && isNaN(parseInt(A, 10))) return A.trim();
-    const C = h.querySelector("[" + i + "]");
+    if (A && A.trim() !== "") return A.trim();
+    const S = h.getAttribute(a);
+    if (S && isNaN(parseInt(S, 10))) return S.trim();
+    const C = h.querySelector("[" + n + "]");
     if (C) {
-      const T = C.getAttribute(i);
+      const T = C.getAttribute(n);
       if (T && T.trim() !== "") return T.trim();
     }
     return kt(h, "filter");
   }
   function r(h) {
-    return h.hasAttribute(f) || !h.getAttribute(u);
+    return h.hasAttribute(f) || !h.getAttribute(l);
   }
-  function n(h) {
-    const E = h.dom.querySelectorAll("[" + i + "]"), A = [];
-    for (let T = 0; T < E.length; T++) {
-      const k = E[T];
-      A.push({
-        key: k.getAttribute(i),
-        value: k.getAttribute(u) || "",
+  function i(h) {
+    const A = h.dom.querySelectorAll("[" + n + "]"), S = [];
+    for (let T = 0; T < A.length; T++) {
+      const k = A[T];
+      S.push({
+        key: k.getAttribute(n),
+        value: k.getAttribute(l) || "",
         checked: k.checked,
         isReset: r(k)
       });
     }
-    const C = Gr(A);
+    const C = lo(S);
     return { key: C.key, values: C.values, targetId: h.targetId };
   }
-  function y(h, E, A) {
-    const C = h.querySelectorAll("[" + i + "]"), T = Array.isArray(A) && A.length > 0;
+  function y(h, A, S) {
+    const C = h.querySelectorAll("[" + n + "]"), T = Array.isArray(S) && S.length > 0;
     for (let k = 0; k < C.length; k++) {
       const I = C[k];
-      r(I) ? I.checked = !T : T && I.getAttribute(i) === E && A.indexOf(I.getAttribute(u)) !== -1 ? I.checked = !0 : I.checked = !1;
+      r(I) ? I.checked = !T : T && I.getAttribute(n) === A && S.indexOf(I.getAttribute(l)) !== -1 ? I.checked = !0 : I.checked = !1;
     }
   }
   function w(h) {
     this.dom = h, X(this, h, g);
-    const E = h.getAttribute(s);
-    this.colIndex = E !== null ? parseInt(E, 10) : null, this._lastSnapshot = null, this._destroyed = !1, this.nsKey = vt(h, "filter"), this.hashEnabled = !!this.nsKey, this.queryParam = c(h), this.queryEnabled = !!this.queryParam;
-    const A = this, C = Ht(function() {
-      A._destroyed || A._render();
+    const A = h.getAttribute(a);
+    this.colIndex = A !== null ? parseInt(A, 10) : null, this._lastSnapshot = null, this._destroyed = !1, this.nsKey = vt(h, "filter"), this.hashEnabled = !!this.nsKey, this.queryParam = d(h), this.queryEnabled = !!this.queryParam;
+    const S = this, C = Ht(function() {
+      S._destroyed || S._render();
     });
     this._queueRender = C;
     const T = Ht(function() {
-      !A._destroyed && !A._delegated && A._applyDomFilter();
+      !S._destroyed && !S._delegated && S._applyDomFilter();
     });
     this._delegated = !1, this._queueDomFilter = T;
     function k() {
-      if (!A.targetId) return;
-      const q = document.getElementById(A.targetId);
-      q && !q.hasAttribute(m) && q.setAttribute(m, A.targetId);
+      if (!S.targetId) return;
+      const q = document.getElementById(S.targetId);
+      q && !q.hasAttribute(m) && q.setAttribute(m, S.targetId);
     }
     this._ensureTargetMarked = k, k(), ut(function() {
-      A._destroyed || k();
+      S._destroyed || k();
     }), this._attachHandlers(), this._onHashChange = function() {
-      if (A._destroyed || !A.hashEnabled) return;
-      const q = lt(A.nsKey), D = Ie(q);
-      D && D.key && D.values.length > 0 ? y(A.dom, D.key, D.values) : y(A.dom, null, []), A._render();
+      if (S._destroyed || !S.hashEnabled) return;
+      const q = lt(S.nsKey), R = Oe(q);
+      R && R.key && R.values.length > 0 ? y(S.dom, R.key, R.values) : y(S.dom, null, []), S._render();
     }, this._onPopState = function() {
-      if (A._destroyed || !A.queryEnabled) return;
-      const q = It(A.queryParam), D = De(q), N = A.dom.querySelector("[" + i + "]"), M = N ? N.getAttribute(i) : A.queryParam;
-      y(A.dom, M, D), A._render();
+      if (S._destroyed || !S.queryEnabled) return;
+      const q = It(S.queryParam), R = Fe(q), O = S.dom.querySelector("[" + n + "]"), F = O ? O.getAttribute(n) : S.queryParam;
+      y(S.dom, F, R), S._render();
     }, this.hashEnabled && window.addEventListener("hashchange", this._onHashChange), this.queryEnabled && window.addEventListener("popstate", this._onPopState);
     let I = !1;
     if (this.hashEnabled) {
-      const q = lt(this.nsKey), D = Ie(q);
-      D && D.key && D.values.length > 0 && (y(h, D.key, D.values), ut(function() {
-        A._destroyed || A._render();
+      const q = lt(this.nsKey), R = Oe(q);
+      R && R.key && R.values.length > 0 && (y(h, R.key, R.values), ut(function() {
+        S._destroyed || S._render();
       }), I = !0);
     } else if (this.queryEnabled) {
-      const q = It(this.queryParam), D = De(q);
-      if (D.length > 0) {
-        const N = h.querySelector("[" + i + "]"), M = N ? N.getAttribute(i) : A.queryParam;
-        y(h, M, D), ut(function() {
-          A._destroyed || A._render();
+      const q = It(this.queryParam), R = Fe(q);
+      if (R.length > 0) {
+        const O = h.querySelector("[" + n + "]"), F = O ? O.getAttribute(n) : S.queryParam;
+        y(h, F, R), ut(function() {
+          S._destroyed || S._render();
         }), I = !0;
       }
     }
     if (!I) {
-      const q = Sn(h.getAttribute(o));
+      const q = xn(h.getAttribute(o));
       if (q.length > 0) {
-        const D = h.querySelector("[" + i + "]"), N = D ? D.getAttribute(i) : null;
-        N && (y(h, N, q), ut(function() {
-          A._destroyed || A._render();
+        const R = h.querySelector("[" + n + "]"), O = R ? R.getAttribute(n) : null;
+        O && (y(h, O, q), ut(function() {
+          S._destroyed || S._render();
         }), I = !0);
       }
     }
     if (!I) {
-      const q = h.querySelectorAll("[" + i + "]");
-      for (let D = 0; D < q.length; D++)
-        if (q[D].checked && !r(q[D])) {
+      const q = h.querySelectorAll("[" + n + "]");
+      for (let R = 0; R < q.length; R++)
+        if (q[R].checked && !r(q[R])) {
           ut(function() {
-            A._destroyed || A._render();
+            S._destroyed || S._render();
           });
           break;
         }
@@ -5452,17 +5546,17 @@ function Sn(t) {
   }
   w.prototype._attachHandlers = function() {
     const h = this;
-    this._onDomChange = function(E) {
-      const A = E.target;
-      if (!A || !A.hasAttribute || !A.hasAttribute(i)) return;
-      const C = Array.from(h.dom.querySelectorAll("[" + i + "]"));
-      if (r(A)) {
+    this._onDomChange = function(A) {
+      const S = A.target;
+      if (!S || !S.hasAttribute || !S.hasAttribute(n)) return;
+      const C = Array.from(h.dom.querySelectorAll("[" + n + "]"));
+      if (r(S)) {
         for (let T = 0; T < C.length; T++)
           r(C[T]) || (C[T].checked = !1);
-        A.checked = !0, h._queueRender();
+        S.checked = !0, h._queueRender();
         return;
       }
-      if (A.checked) {
+      if (S.checked) {
         for (let k = 0; k < C.length; k++)
           r(C[k]) && (C[k].checked = !1);
         let T = !1;
@@ -5496,78 +5590,78 @@ function Sn(t) {
       h._queueRender();
     }, this.dom.addEventListener("change", this._onDomChange);
   }, w.prototype._render = function() {
-    const h = this, E = n(this), A = this._lastSnapshot;
-    if (!(!A || A.key !== E.key || Vr(A.values, E.values))) return;
-    E.key === null || E.values.length;
+    const h = this, A = i(this), S = this._lastSnapshot;
+    if (!(!S || S.key !== A.key || so(S.values, A.values))) return;
+    A.key === null || A.values.length;
     const T = document.getElementById(h.targetId), k = {
-      key: E.key,
-      values: E.values.slice(),
+      key: A.key,
+      values: A.values.slice(),
       targetId: h.targetId
     };
     x(h.dom, "ln-filter:change", k);
     let I = !1;
-    T && T !== h.dom && U(T, "ln-filter:change", k).defaultPrevented && (I = !0);
-    const q = A && A.values.length > 0, D = E.values.length === 0;
-    if (q && D) {
-      const M = { targetId: h.targetId };
-      x(h.dom, "ln-filter:reset", M), T && T !== h.dom && x(T, "ln-filter:reset", M);
+    T && T !== h.dom && z(T, "ln-filter:change", k).defaultPrevented && (I = !0);
+    const q = S && S.values.length > 0, R = A.values.length === 0;
+    if (q && R) {
+      const F = { targetId: h.targetId };
+      x(h.dom, "ln-filter:reset", F), T && T !== h.dom && x(T, "ln-filter:reset", F);
     }
-    this._lastSnapshot = { key: E.key, values: E.values.slice() };
-    const N = Qr(E.values);
-    if (N ? this.dom.setAttribute(o, N) : this.dom.removeAttribute(o), this.hashEnabled) {
-      const M = ii(E.key, E.values);
-      pt(this.nsKey, M);
+    this._lastSnapshot = { key: A.key, values: A.values.slice() };
+    const O = co(A.values);
+    if (O ? this.dom.setAttribute(o, O) : this.dom.removeAttribute(o), this.hashEnabled) {
+      const F = ci(A.key, A.values);
+      pt(this.nsKey, F);
     } else if (this.queryEnabled) {
-      const M = oi(E.values), H = this.queryParam || E.key;
-      H && be(H, M);
+      const F = ui(A.values), H = this.queryParam || A.key;
+      H && ye(H, F);
     }
     this._delegated = I, !I && h._applyDomFilter(T);
   }, w.prototype._applyDomFilter = function(h) {
-    const E = h || document.getElementById(this.targetId);
-    if (!E) return;
-    const A = n(this), C = A.key === null || A.values.length === 0, T = E.tagName === "TABLE" ? E : E.querySelector ? E.querySelector("table") : null;
+    const A = h || document.getElementById(this.targetId);
+    if (!A) return;
+    const S = i(this), C = S.key === null || S.values.length === 0, T = A.tagName === "TABLE" ? A : A.querySelector ? A.querySelector("table") : null;
     if (T)
-      this._filterTableRows(A, T);
+      this._filterTableRows(S, T);
     else {
-      const k = E.children;
+      const k = A.children;
       for (let I = 0; I < k.length; I++) {
-        const q = k[I], D = C ? null : q.getAttribute("data-" + A.key), N = !C && D !== null && !nn(D, A.values), M = q.hasAttribute(p);
-        N && !M ? q.setAttribute(p, "true") : !N && M && q.removeAttribute(p);
+        const q = k[I], R = C ? null : q.getAttribute("data-" + S.key), O = !C && R !== null && !an(R, S.values), F = q.hasAttribute(p);
+        O && !F ? q.setAttribute(p, "true") : !O && F && q.removeAttribute(p);
       }
     }
   };
-  function S(h) {
+  function E(h) {
     if (!h) return "";
-    const E = h.querySelector ? h.querySelector("[data-ln-value]") : null;
-    return yt(E || h);
+    const A = h.querySelector ? h.querySelector("[data-ln-value]") : null;
+    return yt(A || h);
   }
-  function d(h) {
+  function u(h) {
     return !!(!h || typeof h != "object" || h.tagName === "TEMPLATE" || typeof h.hasAttribute == "function" && (h.hasAttribute("data-ln-sort-exclude") || h.hasAttribute("data-ln-table-empty") || h.hasAttribute("hidden")) || h.classList && h.classList.contains("hidden") || h.style && h.style.display === "none");
   }
-  w.prototype._filterTableRows = function(h, E) {
-    if (!E) {
+  w.prototype._filterTableRows = function(h, A) {
+    if (!A) {
       const q = document.getElementById(this.targetId);
-      if (!q || (E = q.tagName === "TABLE" ? q : q.querySelector ? q.querySelector("table") : null, !E)) return;
+      if (!q || (A = q.tagName === "TABLE" ? q : q.querySelector ? q.querySelector("table") : null, !A)) return;
     }
-    const A = En(E, this.dom, h.key, this.colIndex), C = h.key || this.dom.getAttribute("data-ln-filter-key") || (A !== null ? "col" + A : "attr-filter"), T = h.values;
-    b.has(E) || b.set(E, {});
-    const k = b.get(E);
+    const S = Ln(A, this.dom, h.key, this.colIndex), C = h.key || this.dom.getAttribute("data-ln-filter-key") || (S !== null ? "col" + S : "attr-filter"), T = h.values;
+    _.has(A) || _.set(A, {});
+    const k = _.get(A);
     C && T.length > 0 ? k[C] = {
-      col: A,
+      col: S,
       values: T.slice(),
       attr: "data-" + C
     } : C && delete k[C];
-    const I = E.tBodies;
+    const I = A.tBodies;
     for (let q = 0; q < I.length; q++) {
-      const D = I[q].rows;
-      for (let N = 0; N < D.length; N++) {
-        const M = D[N];
-        if (d(M)) continue;
+      const R = I[q].rows;
+      for (let O = 0; O < R.length; O++) {
+        const F = R[O];
+        if (u(F)) continue;
         const H = {};
-        for (let G = 0; G < M.cells.length; G++)
-          H[G] = S(M.cells[G]);
-        const j = !$r(H, k, M), W = M.hasAttribute(p);
-        j && !W ? M.setAttribute(p, "true") : !j && W && M.removeAttribute(p);
+        for (let $ = 0; $ < F.cells.length; $++)
+          H[$] = E(F.cells[$]);
+        const U = !ao(H, k, F), j = F.hasAttribute(p);
+        U && !j ? F.setAttribute(p, "true") : !U && j && F.removeAttribute(p);
       }
     }
   }, w.prototype.destroy = function() {
@@ -5575,50 +5669,50 @@ function Sn(t) {
     this._destroyed = !0;
     const h = document.getElementById(this.targetId);
     if (h) {
-      const E = h.tagName === "TABLE" ? h : h.querySelector ? h.querySelector("table") : null;
-      if (E && b.has(E)) {
-        const A = b.get(E), C = En(E, this.dom, this.dom.getAttribute("data-ln-filter-key"), this.colIndex), T = this.dom.getAttribute("data-ln-filter-key") || (C !== null ? "col" + C : this.colIndex !== null ? "col" + this.colIndex : null);
-        T && A[T] && (delete A[T], this._filterTableRows({ key: null, values: [] }, E)), Object.keys(A).length === 0 && b.delete(E);
+      const A = h.tagName === "TABLE" ? h : h.querySelector ? h.querySelector("table") : null;
+      if (A && _.has(A)) {
+        const S = _.get(A), C = Ln(A, this.dom, this.dom.getAttribute("data-ln-filter-key"), this.colIndex), T = this.dom.getAttribute("data-ln-filter-key") || (C !== null ? "col" + C : this.colIndex !== null ? "col" + this.colIndex : null);
+        T && S[T] && (delete S[T], this._filterTableRows({ key: null, values: [] }, A)), Object.keys(S).length === 0 && _.delete(A);
       }
       this.targetId && document.querySelectorAll("[" + t + '="' + this.targetId + '"]').length <= 1 && h.removeAttribute(m);
     }
     this._onDomChange && (this.dom.removeEventListener("change", this._onDomChange), delete this._onDomChange), this.hashEnabled && this._onHashChange && window.removeEventListener("hashchange", this._onHashChange), this.queryEnabled && this._onPopState && window.removeEventListener("popstate", this._onPopState), delete this.dom[e];
   };
-  function v(h, E) {
-    const A = h[e];
-    if (!(!A || A._destroyed))
-      if (E === l)
-        A.hashEnabled && A._onHashChange && window.removeEventListener("hashchange", A._onHashChange), A.nsKey = vt(h, "filter"), A.hashEnabled = !!A.nsKey, A.hashEnabled && window.addEventListener("hashchange", A._onHashChange);
-      else if (E === a)
-        A.queryEnabled && A._onPopState && window.removeEventListener("popstate", A._onPopState), A.queryParam = c(h), A.queryEnabled = !!A.queryParam, A.queryEnabled && window.addEventListener("popstate", A._onPopState);
-      else if (E === o) {
-        const C = Sn(h.getAttribute(o)), T = h.querySelector("[" + i + "]"), k = T ? T.getAttribute(i) : null;
-        k && (y(h, k, C), A._render());
-      } else E === t && (A.targetId = h.getAttribute(t) || null, A._ensureTargetMarked(), A._render());
+  function v(h, A) {
+    const S = h[e];
+    if (!(!S || S._destroyed))
+      if (A === c)
+        S.hashEnabled && S._onHashChange && window.removeEventListener("hashchange", S._onHashChange), S.nsKey = vt(h, "filter"), S.hashEnabled = !!S.nsKey, S.hashEnabled && window.addEventListener("hashchange", S._onHashChange);
+      else if (A === s)
+        S.queryEnabled && S._onPopState && window.removeEventListener("popstate", S._onPopState), S.queryParam = d(h), S.queryEnabled = !!S.queryParam, S.queryEnabled && window.addEventListener("popstate", S._onPopState);
+      else if (A === o) {
+        const C = xn(h.getAttribute(o)), T = h.querySelector("[" + n + "]"), k = T ? T.getAttribute(n) : null;
+        k && (y(h, k, C), S._render());
+      } else A === t && (S.targetId = h.getAttribute(t) || null, S._ensureTargetMarked(), S._render());
   }
-  P(t, e, w, "ln-filter", {
-    attributes: _,
+  B(t, e, w, "ln-filter", {
+    attributes: b,
     subtreeQuery: "[" + t + "], [" + m + "]",
-    onSubtreeChange: function(h, E) {
-      if (E.addedNodes.length === 0 && E.removedNodes.length === 0) return;
-      let A = null, C = null;
-      if (h.hasAttribute(m) ? (C = h, A = h.getAttribute(m) || h.id) : h.hasAttribute(t) && (A = h.getAttribute(t), C = A ? document.getElementById(A) : null), !A || !C) return;
-      const T = document.querySelectorAll("[" + t + '="' + A + '"]');
+    onSubtreeChange: function(h, A) {
+      if (A.addedNodes.length === 0 && A.removedNodes.length === 0) return;
+      let S = null, C = null;
+      if (h.hasAttribute(m) ? (C = h, S = h.getAttribute(m) || h.id) : h.hasAttribute(t) && (S = h.getAttribute(t), C = S ? document.getElementById(S) : null), !S || !C) return;
+      const T = document.querySelectorAll("[" + t + '="' + S + '"]');
       for (let k = 0; k < T.length; k++) {
         const I = T[k][e];
-        I && !I._destroyed && !I._delegated && n(I).values.length > 0 && I._queueDomFilter();
+        I && !I._destroyed && !I._delegated && i(I).values.length > 0 && I._queueDomFilter();
       }
     },
     persist: {
       attr: o,
       hashActive: function(h) {
-        return !!vt(h, "filter") || !!c(h);
+        return !!vt(h, "filter") || !!d(h);
       }
     }
   });
 })();
 (function() {
-  const t = "data-ln-search", e = "lnSearch", i = "data-ln-search-for", u = "lnSearchControl", p = "data-ln-search-items", f = "data-ln-search-fields", s = "data-ln-search-exclude", l = "data-ln-search-hide", a = "data-ln-hash", o = "data-ln-query";
+  const t = "data-ln-search", e = "lnSearch", n = "data-ln-search-for", l = "lnSearchControl", p = "data-ln-search-items", f = "data-ln-search-fields", a = "data-ln-search-exclude", c = "data-ln-search-hide", s = "data-ln-hash", o = "data-ln-query";
   if (window[e] !== void 0) return;
   const m = {
     "data-ln-search": { type: "string", effect: v, description: "Active search query term on target element or container" },
@@ -5630,201 +5724,201 @@ function Sn(t) {
     "data-ln-search-exclude": { type: "string", description: "CSS selector matching child items to exclude from search" },
     "data-ln-search-hide": { type: "enum", values: ["collapse", "none"], fallback: "collapse", description: "CSS hiding strategy for non-matching rows" },
     "data-ln-search-clear-for": { type: "trigger", description: "Click trigger to clear search input for target" }
-  }, b = Y(m);
-  function _(h) {
-    const E = vt(h, "search");
-    if (E) return E;
+  }, _ = Y(m);
+  function b(h) {
+    const A = vt(h, "search");
+    if (A) return A;
     if (h.id) {
-      const A = document.querySelector("[" + i + '="' + h.id + '"]');
-      if (A) {
-        const C = vt(A, "search");
+      const S = document.querySelector("[" + n + '="' + h.id + '"]');
+      if (S) {
+        const C = vt(S, "search");
         if (C) return C;
       }
     }
     return null;
   }
   function g(h) {
-    const E = kt(h, "search");
-    if (E) return E;
+    const A = kt(h, "search");
+    if (A) return A;
     if (h.id) {
-      const A = document.querySelector("[" + i + '="' + h.id + '"]');
-      if (A) {
-        const C = kt(A, "search");
+      const S = document.querySelector("[" + n + '="' + h.id + '"]');
+      if (S) {
+        const C = kt(S, "search");
         if (C) return C;
       }
     }
     return null;
   }
-  function c(h) {
+  function d(h) {
     return h.matches("input, textarea") ? h : h.querySelector("input, textarea");
   }
-  function r(h, E) {
-    const A = h.childNodes;
-    for (let C = 0; C < A.length; C++) {
-      const T = A[C];
+  function r(h, A) {
+    const S = h.childNodes;
+    for (let C = 0; C < S.length; C++) {
+      const T = S[C];
       if (T.nodeType === 3) {
-        E.push(T.nodeValue);
+        A.push(T.nodeValue);
         continue;
       }
-      T.nodeType === 1 && (T.hasAttribute(s) || r(T, E));
+      T.nodeType === 1 && (T.hasAttribute(a) || r(T, A));
     }
   }
-  function n(h) {
+  function i(h) {
     if (h._lnSearchText !== void 0) return h._lnSearchText;
-    const E = [];
-    r(h, E);
-    const A = cr(E);
-    return h._lnSearchText = A, A;
+    const A = [];
+    r(h, A);
+    const S = Er(A);
+    return h._lnSearchText = S, S;
   }
-  function y(h, E) {
+  function y(h, A) {
     if (!h.id) return;
-    const A = document.querySelectorAll("[" + i + '="' + h.id + '"]');
-    for (const C of A) {
-      const T = c(C);
-      T && T.value !== E && (T.value = E);
+    const S = document.querySelectorAll("[" + n + '="' + h.id + '"]');
+    for (const C of S) {
+      const T = d(C);
+      T && T.value !== A && (T.value = A);
     }
   }
   function w(h) {
     this.dom = h, this.term = h.getAttribute(t) || "", this._destroyed = !1, this._delegated = !1;
-    const E = this;
-    return this.nsKey = _(h), this.hashEnabled = !!this.nsKey, this.queryParam = g(h), this.queryEnabled = !!this.queryParam, this._queueDomFilter = Ht(function() {
-      !E._destroyed && !E._delegated && E._applyDomFilter();
+    const A = this;
+    return this.nsKey = b(h), this.hashEnabled = !!this.nsKey, this.queryParam = g(h), this.queryEnabled = !!this.queryParam, this._queueDomFilter = Ht(function() {
+      !A._destroyed && !A._delegated && A._applyDomFilter();
     }), this._onHashChange = function() {
-      if (E._destroyed || !E.hashEnabled) return;
-      const A = lt(E.nsKey), C = E.dom.getAttribute(t) || "";
-      A !== null && A !== C ? E.dom.setAttribute(t, A) : A === null && C !== "" && E.dom.setAttribute(t, "");
+      if (A._destroyed || !A.hashEnabled) return;
+      const S = lt(A.nsKey), C = A.dom.getAttribute(t) || "";
+      S !== null && S !== C ? A.dom.setAttribute(t, S) : S === null && C !== "" && A.dom.setAttribute(t, "");
     }, this._onPopState = function() {
-      if (E._destroyed || !E.queryEnabled) return;
-      const A = It(E.queryParam) || "", C = E.dom.getAttribute(t) || "";
-      A !== C && E.dom.setAttribute(t, A);
+      if (A._destroyed || !A.queryEnabled) return;
+      const S = It(A.queryParam) || "", C = A.dom.getAttribute(t) || "";
+      S !== C && A.dom.setAttribute(t, S);
     }, this.hashEnabled && window.addEventListener("hashchange", this._onHashChange), this.queryEnabled && window.addEventListener("popstate", this._onPopState), ut(function() {
-      if (!E._destroyed) {
-        if (E.hashEnabled) {
-          const A = lt(E.nsKey);
-          if (A !== null && A !== E.term) {
-            E.term = A, E.dom.setAttribute(t, A), y(E.dom, A), E._apply();
+      if (!A._destroyed) {
+        if (A.hashEnabled) {
+          const S = lt(A.nsKey);
+          if (S !== null && S !== A.term) {
+            A.term = S, A.dom.setAttribute(t, S), y(A.dom, S), A._apply();
             return;
           }
-        } else if (E.queryEnabled) {
-          const A = It(E.queryParam);
-          if (A !== null && A !== E.term) {
-            E.term = A, E.dom.setAttribute(t, A), y(E.dom, A), E._apply();
+        } else if (A.queryEnabled) {
+          const S = It(A.queryParam);
+          if (S !== null && S !== A.term) {
+            A.term = S, A.dom.setAttribute(t, S), y(A.dom, S), A._apply();
             return;
           }
         }
-        Wt(E.term) && (y(E.dom, E.term), E._apply());
+        Vt(A.term) && (y(A.dom, A.term), A._apply());
       }
     }), this;
   }
   w.prototype._apply = function() {
-    const h = this.dom, E = Wt(this.term), A = Ne(E);
-    this.hashEnabled ? pt(this.nsKey, this.term ? this.term : null) : this.queryEnabled && be(this.queryParam, this.term ? this.term : null);
-    const C = lr(h.getAttribute(f)), T = U(h, "ln-search:change", {
-      term: E,
-      tokens: A,
+    const h = this.dom, A = Vt(this.term), S = Be(A);
+    this.hashEnabled ? pt(this.nsKey, this.term ? this.term : null) : this.queryEnabled && ye(this.queryParam, this.term ? this.term : null);
+    const C = Ar(h.getAttribute(f)), T = z(h, "ln-search:change", {
+      term: A,
+      tokens: S,
       targetId: h.id,
       fields: C
     });
-    this._delegated = T.defaultPrevented, !T.defaultPrevented && this._applyDomFilter(A);
+    this._delegated = T.defaultPrevented, !T.defaultPrevented && this._applyDomFilter(S);
   }, w.prototype._applyDomFilter = function(h) {
-    const E = this.dom, A = h !== void 0 ? h : Ne(Wt(this.term)), C = E.getAttribute(p), T = C ? E.querySelectorAll(C) : E.children;
+    const A = this.dom, S = h !== void 0 ? h : Be(Vt(this.term)), C = A.getAttribute(p), T = C ? A.querySelectorAll(C) : A.children;
     for (let k = 0; k < T.length; k++) {
       const I = T[k];
-      if (I.hasAttribute(s)) {
-        I.hasAttribute(l) && I.removeAttribute(l);
+      if (I.hasAttribute(a)) {
+        I.hasAttribute(c) && I.removeAttribute(c);
         continue;
       }
-      const q = A.length > 0 && !li(n(I), A), D = I.hasAttribute(l);
-      q && !D ? I.setAttribute(l, "true") : !q && D && I.removeAttribute(l);
+      const q = S.length > 0 && !pi(i(I), S), R = I.hasAttribute(c);
+      q && !R ? I.setAttribute(c, "true") : !q && R && I.removeAttribute(c);
     }
   }, w.prototype.destroy = function() {
     this.dom[e] && (this._destroyed = !0, this.hashEnabled && this._onHashChange && window.removeEventListener("hashchange", this._onHashChange), this.queryEnabled && this._onPopState && window.removeEventListener("popstate", this._onPopState), delete this.dom[e]);
   };
-  function S(h) {
-    if (this.dom = h, X(this, h, b), this.input = c(h), this._attachHandler(), this.input && this.input.value.trim()) {
-      const E = this;
+  function E(h) {
+    if (this.dom = h, X(this, h, _), this.input = d(h), this._attachHandler(), this.input && this.input.value.trim()) {
+      const A = this;
       ut(function() {
-        const A = document.getElementById(E.targetId);
-        A && ((A.getAttribute(t) || "").trim() || E._write(E.input.value));
+        const S = document.getElementById(A.targetId);
+        S && ((S.getAttribute(t) || "").trim() || A._write(A.input.value));
       });
     }
     return this;
   }
-  S.prototype._write = function(h) {
-    const E = document.getElementById(this.targetId);
-    E && E.getAttribute(t) !== h && E.setAttribute(t, h);
-  }, S.prototype._attachHandler = function() {
+  E.prototype._write = function(h) {
+    const A = document.getElementById(this.targetId);
+    A && A.getAttribute(t) !== h && A.setAttribute(t, h);
+  }, E.prototype._attachHandler = function() {
     if (!this.input) return;
     const h = this;
     this._onInput = function() {
       h._write(h.input.value);
     }, this.input.addEventListener("input", this._onInput);
-  }, S.prototype.destroy = function() {
-    this.dom[u] && (this.input && this._onInput && this.input.removeEventListener("input", this._onInput), delete this.dom[u]);
+  }, E.prototype.destroy = function() {
+    this.dom[l] && (this.input && this._onInput && this.input.removeEventListener("input", this._onInput), delete this.dom[l]);
   };
-  function d(h) {
-    const E = h.getAttribute("data-ln-search-clear-for");
-    if (E) {
-      const I = document.getElementById(E), q = document.querySelector("[" + i + '="' + E + '"]'), D = q ? c(q) : null;
-      return { target: I, input: D };
-    }
-    const A = h.closest("[" + t + "]");
+  function u(h) {
+    const A = h.getAttribute("data-ln-search-clear-for");
     if (A) {
-      const I = A.id ? document.querySelector("[" + i + '="' + A.id + '"]') : null, q = I ? c(I) : null;
-      return { target: A, input: q };
+      const I = document.getElementById(A), q = document.querySelector("[" + n + '="' + A + '"]'), R = q ? d(q) : null;
+      return { target: I, input: R };
+    }
+    const S = h.closest("[" + t + "]");
+    if (S) {
+      const I = S.id ? document.querySelector("[" + n + '="' + S.id + '"]') : null, q = I ? d(I) : null;
+      return { target: S, input: q };
     }
     const C = h.closest("[data-ln-table-source], [data-ln-list-source]");
     if (C) {
       const I = C.getAttribute("data-ln-table-source") || C.getAttribute("data-ln-list-source"), q = I ? document.getElementById(I) : null;
       if (q && q.hasAttribute(t)) {
-        const D = document.querySelector("[" + i + '="' + I + '"]'), N = D ? c(D) : null;
-        return { target: q, input: N };
+        const R = document.querySelector("[" + n + '="' + I + '"]'), O = R ? d(R) : null;
+        return { target: q, input: O };
       }
     }
-    const T = h.closest("[" + i + "]");
+    const T = h.closest("[" + n + "]");
     if (T) {
-      const I = T.getAttribute(i), q = I ? document.getElementById(I) : null, D = c(T);
-      return { target: q, input: D };
+      const I = T.getAttribute(n), q = I ? document.getElementById(I) : null, R = d(T);
+      return { target: q, input: R };
     }
     const k = h.parentElement;
     if (k) {
-      const I = k.querySelector("[" + i + "]");
+      const I = k.querySelector("[" + n + "]");
       if (I) {
-        const q = I.getAttribute(i), D = q ? document.getElementById(q) : null, N = c(I);
-        return { target: D, input: N };
+        const q = I.getAttribute(n), R = q ? document.getElementById(q) : null, O = d(I);
+        return { target: R, input: O };
       }
     }
     return { target: null, input: null };
   }
   document.addEventListener("click", function(h) {
-    const E = h.target.closest("[data-ln-search-clear], [data-ln-search-clear-for]");
-    if (!E) return;
-    const A = d(E);
-    !A.target && !A.input || (h.preventDefault(), A.input && (A.input.value = "", A.input.focus()), A.target && A.target.setAttribute(t, ""));
+    const A = h.target.closest("[data-ln-search-clear], [data-ln-search-clear-for]");
+    if (!A) return;
+    const S = u(A);
+    !S.target && !S.input || (h.preventDefault(), S.input && (S.input.value = "", S.input.focus()), S.target && S.target.setAttribute(t, ""));
   });
-  function v(h, E) {
-    const A = h[e];
-    if (!A || A._destroyed) return;
-    if (E === a) {
-      A._onHashChange && window.removeEventListener("hashchange", A._onHashChange), A.nsKey = _(h), A.hashEnabled = !!A.nsKey, A.hashEnabled && window.addEventListener("hashchange", A._onHashChange);
+  function v(h, A) {
+    const S = h[e];
+    if (!S || S._destroyed) return;
+    if (A === s) {
+      S._onHashChange && window.removeEventListener("hashchange", S._onHashChange), S.nsKey = b(h), S.hashEnabled = !!S.nsKey, S.hashEnabled && window.addEventListener("hashchange", S._onHashChange);
       return;
     }
-    if (E === o) {
-      A._onPopState && window.removeEventListener("popstate", A._onPopState), A.queryParam = g(h), A.queryEnabled = !!A.queryParam, A.queryEnabled && window.addEventListener("popstate", A._onPopState);
+    if (A === o) {
+      S._onPopState && window.removeEventListener("popstate", S._onPopState), S.queryParam = g(h), S.queryEnabled = !!S.queryParam, S.queryEnabled && window.addEventListener("popstate", S._onPopState);
       return;
     }
     const C = h.getAttribute(t) || "";
-    C !== A.term && (A.term = C, y(h, C), A._apply());
+    C !== S.term && (S.term = C, y(h, C), S._apply());
   }
-  P(t, e, w, "ln-search", {
+  B(t, e, w, "ln-search", {
     attributes: m,
-    onSubtreeChange: function(h, E) {
-      const A = E.target;
-      A && A._lnSearchText !== void 0 && delete A._lnSearchText, A && A.parentElement && A.parentElement._lnSearchText !== void 0 && delete A.parentElement._lnSearchText;
+    onSubtreeChange: function(h, A) {
+      const S = A.target;
+      S && S._lnSearchText !== void 0 && delete S._lnSearchText, S && S.parentElement && S.parentElement._lnSearchText !== void 0 && delete S.parentElement._lnSearchText;
       const C = h[e];
-      if (C && !C._destroyed && !C._delegated && Wt(C.term) && (E.addedNodes.length > 0 || E.removedNodes.length > 0)) {
-        for (let T = 0; T < E.addedNodes.length; T++) {
-          const k = E.addedNodes[T];
+      if (C && !C._destroyed && !C._delegated && Vt(C.term) && (A.addedNodes.length > 0 || A.removedNodes.length > 0)) {
+        for (let T = 0; T < A.addedNodes.length; T++) {
+          const k = A.addedNodes[T];
           k._lnSearchText !== void 0 && delete k._lnSearchText;
         }
         C._queueDomFilter();
@@ -5833,288 +5927,288 @@ function Sn(t) {
     persist: {
       attr: t,
       hashActive: function(h) {
-        return !!_(h) || !!g(h);
+        return !!b(h) || !!g(h);
       }
     }
-  }), P(i, u, S, "ln-search-control");
+  }), B(n, l, E, "ln-search-control");
 })();
 function At(t) {
   const e = String(t || "").trim().toLowerCase();
   return e === "asc" || e === "ascending" ? "asc" : e === "desc" || e === "descending" ? "desc" : "none";
 }
-function Xr(t) {
+function uo(t) {
   const e = At(t);
   return e === "asc" ? "ascending" : e === "desc" ? "descending" : "none";
 }
-function Yr(t, e) {
+function fo(t, e) {
   return !t || !e ? !1 : t.field !== null && t.field !== void 0 && e.field !== null && e.field !== void 0 ? t.field === e.field : t.column !== null && t.column !== void 0 && e.column !== null && e.column !== void 0 ? String(t.column) === String(e.column) : !1;
 }
-function Jr(t, e, i, u) {
+function ho(t, e, n, l) {
   const p = At(t);
   if (p === "none") return () => 0;
-  const f = p === "desc" ? -1 : 1, s = typeof u == "function" ? u : (l) => l;
-  return function(l, a) {
-    const o = s(l), m = s(a);
-    return _e(o, m, e, i) * f;
+  const f = p === "desc" ? -1 : 1, a = typeof l == "function" ? l : (c) => c;
+  return function(c, s) {
+    const o = a(c), m = a(s);
+    return be(o, m, e, n) * f;
   };
 }
-function Te(t) {
+function xe(t) {
   return !!(!t || typeof t != "object" || t.nodeType !== 1 || t.tagName === "TEMPLATE" || typeof t.hasAttribute == "function" && (t.hasAttribute("data-ln-sort-exclude") || t.hasAttribute("data-ln-table-empty") || t.hasAttribute("hidden")) || t.classList && t.classList.contains("hidden") || t.style && t.style.display === "none");
 }
-function Zr(t, e) {
+function po(t, e) {
   if (!t || typeof t != "object" || t.nodeType !== 1) return [];
-  const i = e || (typeof t.getAttribute == "function" ? t.getAttribute("data-ln-sort-items") : null) || null;
-  if (i && typeof t.querySelectorAll == "function")
-    return Array.from(t.querySelectorAll(i));
+  const n = e || (typeof t.getAttribute == "function" ? t.getAttribute("data-ln-sort-items") : null) || null;
+  if (n && typeof t.querySelectorAll == "function")
+    return Array.from(t.querySelectorAll(n));
   if (t.tagName === "TABLE") {
-    const u = t.tBodies && t.tBodies.length ? t.tBodies[0] : typeof t.querySelector == "function" ? t.querySelector("tbody") : null;
-    if (u)
-      return Array.from(u.children || []);
+    const l = t.tBodies && t.tBodies.length ? t.tBodies[0] : typeof t.querySelector == "function" ? t.querySelector("tbody") : null;
+    if (l)
+      return Array.from(l.children || []);
     if (typeof t.querySelectorAll == "function")
       return Array.from(t.querySelectorAll("tbody tr, tr"));
   }
   return Array.from(t.children || []);
 }
 (function() {
-  const t = "data-ln-sort", e = "lnSort", i = "data-ln-sort-field", u = "data-ln-sort-state", p = "data-ln-sort-dir", f = "data-ln-hash", s = "data-ln-query";
+  const t = "data-ln-sort", e = "lnSort", n = "data-ln-sort-field", l = "data-ln-sort-state", p = "data-ln-sort-dir", f = "data-ln-hash", a = "data-ln-query";
   if (window[e] !== void 0) return;
-  function l(c, r) {
-    return c.getAttribute(r) || null;
+  function c(d, r) {
+    return d.getAttribute(r) || null;
   }
-  const a = {
+  const s = {
     "data-ln-sort": { prop: "targetId", type: "string", read: V, fallback: null, description: "Target table or list element ID to sort" },
-    "data-ln-sort-field": { prop: "field", type: "string", read: l, effect: g, description: "Field name or column key to sort by" },
+    "data-ln-sort-field": { prop: "field", type: "string", read: c, effect: g, description: "Field name or column key to sort by" },
     "data-ln-sort-dir": { type: "enum", values: ["asc", "desc"], fallback: "asc", description: "Default or requested sort direction" },
-    "data-ln-sort-items": { prop: "itemsSelector", type: "string", read: l, description: "CSS selector matching sortable child items" },
+    "data-ln-sort-items": { prop: "itemsSelector", type: "string", read: c, description: "CSS selector matching sortable child items" },
     "data-ln-sort-state": { type: "enum", values: ["asc", "desc", "none"], fallback: "none", effect: g, description: "Active sort state applied to column or control" },
     "data-ln-hash": { type: "string", effect: g, description: "URL hash routing key for sort state persistence" },
     "data-ln-query": { type: "string", effect: g, description: "URL query parameter name for sort state persistence" }
-  }, o = Y(a), m = /* @__PURE__ */ new WeakMap();
-  function b(c, r, n) {
+  }, o = Y(s), m = /* @__PURE__ */ new WeakMap();
+  function _(d, r, i) {
     if (r) {
-      const y = c.querySelector('[data-ln-field="' + r + '"]');
+      const y = d.querySelector('[data-ln-field="' + r + '"]');
       return y ? yt(y) : "";
     }
-    return n != null && c.cells && c.cells[n] ? yt(c.cells[n]) : yt(c);
+    return i != null && d.cells && d.cells[i] ? yt(d.cells[i]) : yt(d);
   }
-  function _(c) {
-    this.dom = c, X(this, c, o);
-    const r = c.closest("th");
-    this.column = !this.field && r ? r.cellIndex : null, this._state = At(c.getAttribute(u)), c.hasAttribute(u) || c.setAttribute(u, this._state), this._destroyed = !1, this.nsKey = vt(c, "sort"), this.hashEnabled = !!this.nsKey, this.queryParam = kt(c, "sort"), this.queryEnabled = !!this.queryParam;
-    const n = this;
+  function b(d) {
+    this.dom = d, X(this, d, o);
+    const r = d.closest("th");
+    this.column = !this.field && r ? r.cellIndex : null, this._state = At(d.getAttribute(l)), d.hasAttribute(l) || d.setAttribute(l, this._state), this._destroyed = !1, this.nsKey = vt(d, "sort"), this.hashEnabled = !!this.nsKey, this.queryParam = kt(d, "sort"), this.queryEnabled = !!this.queryParam;
+    const i = this;
     this._onClick = function(w) {
-      const S = w.target.closest("[" + p + "]");
-      if (!S) return;
-      const d = At(S.getAttribute(p));
-      n._apply(d);
-    }, c.addEventListener("click", this._onClick), this._onSortChange = function(w) {
-      if (n._destroyed || !w.detail) return;
-      const S = n._resolveTarget();
-      if (!(S && (w.target === S || S.contains(w.target)) || w.detail.targetId && w.detail.targetId === n.targetId)) return;
-      if (Yr(
-        { field: n.field, column: n.column },
+      const E = w.target.closest("[" + p + "]");
+      if (!E) return;
+      const u = At(E.getAttribute(p));
+      i._apply(u);
+    }, d.addEventListener("click", this._onClick), this._onSortChange = function(w) {
+      if (i._destroyed || !w.detail) return;
+      const E = i._resolveTarget();
+      if (!(E && (w.target === E || E.contains(w.target)) || w.detail.targetId && w.detail.targetId === i.targetId)) return;
+      if (fo(
+        { field: i.field, column: i.column },
         { field: w.detail.field, column: w.detail.column }
       )) {
         const h = At(w.detail.direction);
-        h && c.getAttribute(u) !== h && (n._state = h, c.setAttribute(u, h), n._updateAriaSort(h));
+        h && d.getAttribute(l) !== h && (i._state = h, d.setAttribute(l, h), i._updateAriaSort(h));
         return;
       }
-      c.getAttribute(u) !== "none" && (n._state = "none", c.setAttribute(u, "none"), n._updateAriaSort("none"));
+      d.getAttribute(l) !== "none" && (i._state = "none", d.setAttribute(l, "none"), i._updateAriaSort("none"));
     }, document.addEventListener("ln-sort:change", this._onSortChange), this._onHashChange = function() {
-      if (n._destroyed || !n.hashEnabled) return;
-      const w = lt(n.nsKey), S = xe(w);
-      if (S)
-        n.field !== null && S.fieldOrColumn === n.field || n.column !== null && String(n.column) === S.fieldOrColumn ? n._state !== S.direction && n._apply(S.direction, !0) : n._state !== "none" && (n._state = "none", c.setAttribute(u, "none"), n._updateAriaSort("none"));
-      else if (n._state !== "none") {
-        n._state = "none", c.setAttribute(u, "none"), n._updateAriaSort("none");
-        const d = n._resolveTarget();
-        d && (U(d, "ln-sort:change", {
-          field: n.field,
-          column: n.column,
+      if (i._destroyed || !i.hashEnabled) return;
+      const w = lt(i.nsKey), E = De(w);
+      if (E)
+        i.field !== null && E.fieldOrColumn === i.field || i.column !== null && String(i.column) === E.fieldOrColumn ? i._state !== E.direction && i._apply(E.direction, !0) : i._state !== "none" && (i._state = "none", d.setAttribute(l, "none"), i._updateAriaSort("none"));
+      else if (i._state !== "none") {
+        i._state = "none", d.setAttribute(l, "none"), i._updateAriaSort("none");
+        const u = i._resolveTarget();
+        u && (z(u, "ln-sort:change", {
+          field: i.field,
+          column: i.column,
           direction: "none",
-          targetId: n.targetId
-        }).defaultPrevented || n._defaultSort(d, "none"));
+          targetId: i.targetId
+        }).defaultPrevented || i._defaultSort(u, "none"));
       }
     }, this._onPopState = function() {
-      if (n._destroyed || !n.queryEnabled) return;
-      const w = It(n.queryParam), S = qe(), d = Re(w, S);
-      if (d)
-        n.field !== null && d.fieldOrColumn === n.field || n.column !== null && String(n.column) === d.fieldOrColumn ? n._state !== d.direction && n._apply(d.direction, !0) : n._state !== "none" && (n._state = "none", c.setAttribute(u, "none"), n._updateAriaSort("none"));
-      else if (n._state !== "none") {
-        n._state = "none", c.setAttribute(u, "none"), n._updateAriaSort("none");
-        const v = n._resolveTarget();
-        v && (U(v, "ln-sort:change", {
-          field: n.field,
-          column: n.column,
+      if (i._destroyed || !i.queryEnabled) return;
+      const w = It(i.queryParam), E = Ne(), u = Me(w, E);
+      if (u)
+        i.field !== null && u.fieldOrColumn === i.field || i.column !== null && String(i.column) === u.fieldOrColumn ? i._state !== u.direction && i._apply(u.direction, !0) : i._state !== "none" && (i._state = "none", d.setAttribute(l, "none"), i._updateAriaSort("none"));
+      else if (i._state !== "none") {
+        i._state = "none", d.setAttribute(l, "none"), i._updateAriaSort("none");
+        const v = i._resolveTarget();
+        v && (z(v, "ln-sort:change", {
+          field: i.field,
+          column: i.column,
           direction: "none",
-          targetId: n.targetId
-        }).defaultPrevented || n._defaultSort(v, "none"));
+          targetId: i.targetId
+        }).defaultPrevented || i._defaultSort(v, "none"));
       }
     }, this.hashEnabled && window.addEventListener("hashchange", this._onHashChange), this.queryEnabled && window.addEventListener("popstate", this._onPopState);
     let y = !1;
     if (this.hashEnabled) {
-      const w = lt(this.nsKey), S = xe(w);
-      S && ((n.field !== null && S.fieldOrColumn === n.field || n.column !== null && String(n.column) === S.fieldOrColumn) && ut(function() {
-        n._destroyed || n._apply(S.direction, !0);
+      const w = lt(this.nsKey), E = De(w);
+      E && ((i.field !== null && E.fieldOrColumn === i.field || i.column !== null && String(i.column) === E.fieldOrColumn) && ut(function() {
+        i._destroyed || i._apply(E.direction, !0);
       }), y = !0);
     } else if (this.queryEnabled) {
-      const w = It(this.queryParam), S = qe(), d = Re(w, S);
-      d && ((n.field !== null && d.fieldOrColumn === n.field || n.column !== null && String(n.column) === d.fieldOrColumn) && ut(function() {
-        n._destroyed || n._apply(d.direction, !0);
+      const w = It(this.queryParam), E = Ne(), u = Me(w, E);
+      u && ((i.field !== null && u.fieldOrColumn === i.field || i.column !== null && String(i.column) === u.fieldOrColumn) && ut(function() {
+        i._destroyed || i._apply(u.direction, !0);
       }), y = !0);
     }
     if (!y) {
-      const w = At(c.getAttribute(u));
+      const w = At(d.getAttribute(l));
       w && w !== "none" && ut(function() {
-        n._destroyed || n._apply(w, !0);
+        i._destroyed || i._apply(w, !0);
       });
     }
     return this;
   }
-  _.prototype._resolveTarget = function() {
+  b.prototype._resolveTarget = function() {
     return document.getElementById(this.targetId);
-  }, _.prototype._updateAriaSort = function(c) {
+  }, b.prototype._updateAriaSort = function(d) {
     const r = this.dom.closest("th");
-    r && r.setAttribute("aria-sort", Xr(c));
-  }, _.prototype._apply = function(c, r) {
+    r && r.setAttribute("aria-sort", uo(d));
+  }, b.prototype._apply = function(d, r) {
     if (this._destroyed) return;
     if (!this.field && this.column === null) {
-      const d = this.dom.closest("th");
-      d && d.cellIndex !== void 0 && (this.column = d.cellIndex);
+      const u = this.dom.closest("th");
+      u && u.cellIndex !== void 0 && (this.column = u.cellIndex);
     }
-    const n = At(c);
-    this._state = n, this.dom.getAttribute(u) !== n && this.dom.setAttribute(u, n), this._updateAriaSort(n);
+    const i = At(d);
+    this._state = i, this.dom.getAttribute(l) !== i && this.dom.setAttribute(l, i), this._updateAriaSort(i);
     const y = this._resolveTarget();
     if (!y) return;
     const w = {
       field: this.field,
       column: this.column,
-      direction: n,
+      direction: i,
       targetId: this.targetId
     };
     if (!r) {
       if (this.hashEnabled) {
-        const d = ni(this.field !== null ? this.field : this.column, n);
-        pt(this.nsKey, d);
+        const u = li(this.field !== null ? this.field : this.column, i);
+        pt(this.nsKey, u);
       } else if (this.queryEnabled) {
-        const d = ri(this.field !== null ? this.field : this.column, n);
-        be(this.queryParam, d);
+        const u = di(this.field !== null ? this.field : this.column, i);
+        ye(this.queryParam, u);
       }
     }
-    U(y, "ln-sort:change", w).defaultPrevented || this._defaultSort(y, n);
-  }, _.prototype._defaultSort = function(c, r) {
-    const n = Zr(c, this.itemsSelector);
-    if (!n.length) return;
-    const y = n[0].parentNode, w = n.filter(function(d) {
-      return !Te(d);
+    z(y, "ln-sort:change", w).defaultPrevented || this._defaultSort(y, i);
+  }, b.prototype._defaultSort = function(d, r) {
+    const i = po(d, this.itemsSelector);
+    if (!i.length) return;
+    const y = i[0].parentNode, w = i.filter(function(u) {
+      return !xe(u);
     });
     if (!w.length) return;
-    m.has(c) || m.set(c, w.slice());
-    let S;
+    m.has(d) || m.set(d, w.slice());
+    let E;
     if (r === "none") {
-      const d = m.get(c) || w;
-      m.delete(c), S = d.filter(function(v) {
-        return v.parentNode === y && !Te(v);
+      const u = m.get(d) || w;
+      m.delete(d), E = u.filter(function(v) {
+        return v.parentNode === y && !xe(v);
       });
     } else {
-      const d = this.field, v = this.column, h = w.map(function(T) {
-        return { el: T, val: b(T, d, v) };
-      }), E = ge(h.map(function(T) {
+      const u = this.field, v = this.column, h = w.map(function(T) {
+        return { el: T, val: _(T, u, v) };
+      }), A = _e(h.map(function(T) {
         return T.val;
-      })), A = typeof Intl < "u" ? new Intl.Collator(tt(this.dom), { sensitivity: "base", numeric: !0 }) : null, C = Jr(r, E, A, function(T) {
+      })), S = typeof Intl < "u" ? new Intl.Collator(tt(this.dom), { sensitivity: "base", numeric: !0 }) : null, C = ho(r, A, S, function(T) {
         return T.val;
       });
-      h.sort(C), S = h.map(function(T) {
+      h.sort(C), E = h.map(function(T) {
         return T.el;
       });
     }
-    Zn(function() {
-      const d = document.createDocumentFragment();
+    oi(function() {
+      const u = document.createDocumentFragment();
       let v = 0;
-      for (let h = 0; h < n.length; h++) {
-        const E = n[h];
-        Te(E) ? d.appendChild(E) : v < S.length && d.appendChild(S[v++]);
+      for (let h = 0; h < i.length; h++) {
+        const A = i[h];
+        xe(A) ? u.appendChild(A) : v < E.length && u.appendChild(E[v++]);
       }
-      y.appendChild(d);
+      y.appendChild(u);
     });
-  }, _.prototype.destroy = function() {
+  }, b.prototype.destroy = function() {
     this._destroyed || (this._destroyed = !0, this.dom.removeEventListener("click", this._onClick), document.removeEventListener("ln-sort:change", this._onSortChange), this.hashEnabled && this._onHashChange && window.removeEventListener("hashchange", this._onHashChange), this.queryEnabled && this._onPopState && window.removeEventListener("popstate", this._onPopState), delete this.dom[e]);
   };
-  function g(c, r) {
-    const n = c[e];
-    if (!(!n || n._destroyed))
-      if (r === i) {
-        const y = c.closest("th");
-        n.column = !n.field && y ? y.cellIndex : null;
-      } else if (r === u) {
-        const y = At(c.getAttribute(u));
-        y !== n._state && n._apply(y);
-      } else r === f ? (n.hashEnabled && n._onHashChange && window.removeEventListener("hashchange", n._onHashChange), n.nsKey = vt(c, "sort"), n.hashEnabled = !!n.nsKey, n.hashEnabled && window.addEventListener("hashchange", n._onHashChange)) : r === s && (n.queryEnabled && n._onPopState && window.removeEventListener("popstate", n._onPopState), n.queryParam = kt(c, "sort"), n.queryEnabled = !!n.queryParam, n.queryEnabled && window.addEventListener("popstate", n._onPopState));
+  function g(d, r) {
+    const i = d[e];
+    if (!(!i || i._destroyed))
+      if (r === n) {
+        const y = d.closest("th");
+        i.column = !i.field && y ? y.cellIndex : null;
+      } else if (r === l) {
+        const y = At(d.getAttribute(l));
+        y !== i._state && i._apply(y);
+      } else r === f ? (i.hashEnabled && i._onHashChange && window.removeEventListener("hashchange", i._onHashChange), i.nsKey = vt(d, "sort"), i.hashEnabled = !!i.nsKey, i.hashEnabled && window.addEventListener("hashchange", i._onHashChange)) : r === a && (i.queryEnabled && i._onPopState && window.removeEventListener("popstate", i._onPopState), i.queryParam = kt(d, "sort"), i.queryEnabled = !!i.queryParam, i.queryEnabled && window.addEventListener("popstate", i._onPopState));
   }
-  P(t, e, _, "ln-sort", {
-    attributes: a,
+  B(t, e, b, "ln-sort", {
+    attributes: s,
     persist: {
-      attr: u,
-      hashActive: function(c) {
-        return !!vt(c, "sort") || !!kt(c, "sort");
+      attr: l,
+      hashActive: function(d) {
+        return !!vt(d, "sort") || !!kt(d, "sort");
       }
     }
   });
 })();
-function Cn(t, e, i, u, p = 15) {
-  if (u <= 0 || i <= 0)
+function In(t, e, n, l, p = 15) {
+  if (l <= 0 || n <= 0)
     return { start: 0, end: 0, topPadding: 0, bottomPadding: 0 };
-  const f = Math.max(0, t || 0), s = Math.max(0, e || 0), l = Math.floor(f / i), a = Math.ceil(s / i), o = Math.max(0, l - p), m = Math.min(u, l + a + p), b = o * i, _ = Math.max(0, (u - m) * i);
-  return { start: o, end: m, topPadding: b, bottomPadding: _ };
+  const f = Math.max(0, t || 0), a = Math.max(0, e || 0), c = Math.floor(f / n), s = Math.ceil(a / n), o = Math.max(0, c - p), m = Math.min(l, c + s + p), _ = o * n, b = Math.max(0, (l - m) * n);
+  return { start: o, end: m, topPadding: _, bottomPadding: b };
 }
-function to(t, e) {
-  const i = Array.isArray(t) ? t.length : 0, u = e instanceof Set ? e : new Set(e || []);
+function mo(t, e) {
+  const n = Array.isArray(t) ? t.length : 0, l = e instanceof Set ? e : new Set(e || []);
   let p = 0;
   if (Array.isArray(t))
-    for (let l = 0; l < t.length; l++)
-      u.has(t[l]) && p++;
+    for (let c = 0; c < t.length; c++)
+      l.has(t[c]) && p++;
   else
-    p = u.size;
-  const f = i > 0 && p === i, s = p > 0 && p < i;
-  return { totalCount: i, selectedCount: p, isAllSelected: f, isIndeterminate: s };
+    p = l.size;
+  const f = n > 0 && p === n, a = p > 0 && p < n;
+  return { totalCount: n, selectedCount: p, isAllSelected: f, isIndeterminate: a };
 }
-function Tn(t, e, i) {
-  const u = new Set(t);
-  return e == null || ((i !== void 0 ? i : !u.has(e)) ? u.add(e) : u.delete(e)), u;
+function qn(t, e, n) {
+  const l = new Set(t);
+  return e == null || ((n !== void 0 ? n : !l.has(e)) ? l.add(e) : l.delete(e)), l;
 }
-function kn(t, e, i) {
-  const u = new Set(t);
-  if (!Array.isArray(e)) return u;
-  if (i)
+function Rn(t, e, n) {
+  const l = new Set(t);
+  if (!Array.isArray(e)) return l;
+  if (n)
     for (let p = 0; p < e.length; p++)
-      e[p] != null && u.add(e[p]);
+      e[p] != null && l.add(e[p]);
   else
     for (let p = 0; p < e.length; p++)
-      u.delete(e[p]);
-  return u;
+      l.delete(e[p]);
+  return l;
 }
 (function() {
   const t = "data-ln-table", e = "lnTable";
   if (window[e] !== void 0) return;
-  function a(d) {
-    const v = d[e];
+  function s(u) {
+    const v = u[e];
     if (!v || !v.isDataDriven) return;
-    const h = d.hasAttribute("data-ln-table-window");
+    const h = u.hasAttribute("data-ln-table-window");
     h && !v._windowed ? (v._enterWindowedMode(), v._kickWindowInitial()) : !h && v._windowed ? v._exitWindowedMode() : h && v._cache.configure({ windowSize: v._windowSize });
   }
-  function o(d) {
-    const v = d[e];
+  function o(u) {
+    const v = u[e];
     !v || !v._windowed || v._cache.configure({ pageSize: v._windowPage });
   }
-  function m(d) {
-    const v = d[e];
+  function m(u) {
+    const v = u[e];
     !v || !v._windowed || v._cache.configure({ threshold: v._windowThreshold });
   }
-  function b(d) {
-    const v = d[e];
+  function _(u) {
+    const v = u[e];
     !v || !v._windowed || !(v._declaredTotal >= 0) || v._cache.setGrandTotal(v._declaredTotal);
   }
-  const _ = {
+  const b = {
     "data-ln-table": { prop: "name", type: "string", read: V, fallback: "", description: "Table instance name or identifier" },
     "data-ln-table-source": { prop: "source", type: "string", read: V, fallback: "", description: "Source store or coordinator addressing" },
     "data-ln-table-selectable": { prop: "_selectable", type: "boolean", read: Et, description: "Enables row selection check controls" },
@@ -6126,117 +6220,117 @@ function kn(t, e, i) {
     "data-ln-table-col-select": { type: "trigger", description: "Header select-all checkbox trigger" },
     "data-ln-table-cell-attr": { type: "string", description: "Cell attribute template mapping" },
     "data-ln-table-select-all-label": { type: "string", description: "Accessibility label for select-all header trigger" },
-    "data-ln-table-window": { prop: "_windowSize", type: "integer", fallback: 1e3, min: 10, effect: a, description: "Opt-in server-side sliding window (data-driven mode); value is the resident-row cap" },
+    "data-ln-table-window": { prop: "_windowSize", type: "integer", fallback: 1e3, min: 10, effect: s, description: "Opt-in server-side sliding window (data-driven mode); value is the resident-row cap" },
     "data-ln-table-window-page": { prop: "_windowPage", type: "integer", fallback: 200, min: 5, effect: o, description: "Rows requested per page in windowed mode" },
     "data-ln-table-window-threshold": { prop: "_windowThreshold", type: "integer", fallback: 25, min: 0, effect: m, description: "Prefetch margin in rows before an unloaded page boundary in windowed mode" },
-    "data-ln-table-count": { prop: "_declaredTotal", type: "integer", min: 0, effect: b, description: "Declared unfiltered grand total for a windowed table" }
-  }, g = Y(_), c = typeof Intl < "u" ? new Intl.Collator(document.documentElement.lang || void 0, { sensitivity: "base" }) : null;
-  function r(d, v) {
-    if (!d) return;
+    "data-ln-table-count": { prop: "_declaredTotal", type: "integer", min: 0, effect: _, description: "Declared unfiltered grand total for a windowed table" }
+  }, g = Y(b), d = typeof Intl < "u" ? new Intl.Collator(document.documentElement.lang || void 0, { sensitivity: "base" }) : null;
+  function r(u, v) {
+    if (!u) return;
     if (v == null || isNaN(v)) {
-      d.removeAttribute("data-ln-value"), "value" in d && d.tagName === "DATA" && (d.value = ""), d.lnNumber ? d.lnNumber.value = NaN : d.textContent = "";
+      u.removeAttribute("data-ln-value"), "value" in u && u.tagName === "DATA" && (u.value = ""), u.lnNumber ? u.lnNumber.value = NaN : u.textContent = "";
       return;
     }
     const h = String(v);
-    d.setAttribute("data-ln-value", h), "value" in d && d.tagName === "DATA" && (d.value = h), d.lnNumber ? d.lnNumber.value = v : d.textContent = h;
+    u.setAttribute("data-ln-value", h), "value" in u && u.tagName === "DATA" && (u.value = h), u.lnNumber ? u.lnNumber.value = v : u.textContent = h;
   }
-  function n(d, v, h) {
-    d.getAttribute(v) !== h && d.setAttribute(v, h);
+  function i(u, v, h) {
+    u.getAttribute(v) !== h && u.setAttribute(v, h);
   }
-  function y(d, v) {
-    d.textContent !== v && (d.textContent = v);
+  function y(u, v) {
+    u.textContent !== v && (u.textContent = v);
   }
-  function w(d, v) {
-    let h = v ? v.parentElement : d;
+  function w(u, v) {
+    let h = v ? v.parentElement : u;
     for (; h && h !== document.body && h !== document.documentElement; ) {
-      const A = getComputedStyle(h).overflowY;
-      if (A === "auto" || A === "scroll") return h;
+      const S = getComputedStyle(h).overflowY;
+      if (S === "auto" || S === "scroll") return h;
       h = h.parentElement;
     }
     return null;
   }
-  function S(d) {
-    this.dom = d, X(this, d, g), this.table = d.querySelector("table"), this.tbody = d.querySelector("[data-ln-table-body]") || d.querySelector("tbody"), this.thead = d.querySelector("thead");
+  function E(u) {
+    this.dom = u, X(this, u, g), this.table = u.querySelector("table"), this.tbody = u.querySelector("[data-ln-table-body]") || u.querySelector("tbody"), this.thead = u.querySelector("thead");
     const v = this.thead ? this.thead.querySelector("tr:last-child") : null;
-    this.ths = v ? Array.from(v.querySelectorAll("th")) : [], this._totalSpan = d.querySelector("[data-ln-table-total]"), this._filteredSpan = d.querySelector("[data-ln-table-filtered]"), this._filteredSpan && (this._filteredWrap = this._filteredSpan.parentElement !== d ? this._filteredSpan.parentElement : null), this._selectedSpan = d.querySelector("[data-ln-table-selected]"), this._selectedSpan && (this._selectedWrap = this._selectedSpan.parentElement !== d ? this._selectedSpan.parentElement : null), this._loadingIndicator = d.querySelector("[data-ln-table-loading]"), this._loadingIndicator && this._loadingIndicator.classList.add("hidden"), this.isDataDriven = d.hasAttribute("data-ln-table-source"), this._data = [], this._filteredData = [], this._searchTerm = "", this._sortCol = -1, this._sortDir = null, this._columnFilters = {}, this.selectedIds = /* @__PURE__ */ new Set(), this._virtual = !1, this._rowHeight = 0, this._vStart = -1, this._vEnd = -1, this._rafId = null, this._scrollHandler = null, this._resizeHandler = null, this._vResized = !1, this._vTop = 0, this._scrollContainer = null, this._colgroup = null, this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null;
+    this.ths = v ? Array.from(v.querySelectorAll("th")) : [], this._totalSpan = u.querySelector("[data-ln-table-total]"), this._filteredSpan = u.querySelector("[data-ln-table-filtered]"), this._filteredSpan && (this._filteredWrap = this._filteredSpan.parentElement !== u ? this._filteredSpan.parentElement : null), this._selectedSpan = u.querySelector("[data-ln-table-selected]"), this._selectedSpan && (this._selectedWrap = this._selectedSpan.parentElement !== u ? this._selectedSpan.parentElement : null), this._loadingIndicator = u.querySelector("[data-ln-table-loading]"), this._loadingIndicator && this._loadingIndicator.classList.add("hidden"), this.isDataDriven = u.hasAttribute("data-ln-table-source"), this._data = [], this._filteredData = [], this._searchTerm = "", this._sortCol = -1, this._sortDir = null, this._columnFilters = {}, this.selectedIds = /* @__PURE__ */ new Set(), this._virtual = !1, this._rowHeight = 0, this._vStart = -1, this._vEnd = -1, this._rafId = null, this._scrollHandler = null, this._resizeHandler = null, this._vResized = !1, this._vTop = 0, this._scrollContainer = null, this._colgroup = null, this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null;
     const h = this;
-    return this._onSetSearch = function(E) {
-      const A = (E.detail && E.detail.query != null ? E.detail.query : E.detail && E.detail.term != null ? E.detail.term : "").trim();
+    return this._onSetSearch = function(A) {
+      const S = (A.detail && A.detail.query != null ? A.detail.query : A.detail && A.detail.term != null ? A.detail.term : "").trim();
       if (h.isDataDriven)
-        h.currentSearch = A, x(d, "ln-table:search", {
+        h.currentSearch = S, x(u, "ln-table:search", {
           table: h.name,
           query: h.currentSearch
         }), h._requestData();
       else {
-        const C = A.toLowerCase();
+        const C = S.toLowerCase();
         if (C === h._searchTerm) return;
-        h._searchTerm = C, h._applyFilterAndSort(), h._vStart = -1, h._vEnd = -1, h._render(), h._updateFooter(), x(d, "ln-table:filter", {
+        h._searchTerm = C, h._applyFilterAndSort(), h._vStart = -1, h._vEnd = -1, h._render(), h._updateFooter(), x(u, "ln-table:filter", {
           term: h._searchTerm,
           matched: h._filteredData.length,
           total: h._data.length
         });
       }
-    }, d.addEventListener("ln-table:set-search", this._onSetSearch), this._onSearchChange = function(E) {
-      E.preventDefault(), h._onSetSearch(E);
-    }, d.addEventListener("ln-search:change", this._onSearchChange), this._onRequestClearFilters = function() {
-      h.isDataDriven ? (h.currentFilters = {}, h.currentSearch = "", x(d, "ln-table:clear-filters", { table: h.name }), h._requestData()) : (h._searchTerm = "", h._columnFilters = {}, h._applyFilterAndSort(), h._vStart = -1, h._vEnd = -1, h._render(), h._updateFooter(), x(d, "ln-table:filter", {
+    }, u.addEventListener("ln-table:set-search", this._onSetSearch), this._onSearchChange = function(A) {
+      A.preventDefault(), h._onSetSearch(A);
+    }, u.addEventListener("ln-search:change", this._onSearchChange), this._onRequestClearFilters = function() {
+      h.isDataDriven ? (h.currentFilters = {}, h.currentSearch = "", x(u, "ln-table:clear-filters", { table: h.name }), h._requestData()) : (h._searchTerm = "", h._columnFilters = {}, h._applyFilterAndSort(), h._vStart = -1, h._vEnd = -1, h._render(), h._updateFooter(), x(u, "ln-table:filter", {
         term: "",
         matched: h._filteredData.length,
         total: h._data.length
       }));
-    }, d.addEventListener("ln-table:request-clear-filters", this._onRequestClearFilters), this._selectableActive = !1, this._selectable && this._enableSelection(), this.isDataDriven ? (this.isLoaded = !1, this._initialLoaded = !1, this.totalCount = 0, this.visibleCount = 0, this.currentSort = null, this.currentFilters = {}, this.currentSearch = "", this._lastTotal = 0, this._lastFiltered = 0, this._hasInitialSeed = !1, this._windowed = !1, this._cache = null, d.hasAttribute("data-ln-table-window") && this._enterWindowedMode(), this._onSetData = function(E) {
-      const A = E.detail || {}, C = A.data || [], T = A.total != null ? A.total : C.length;
+    }, u.addEventListener("ln-table:request-clear-filters", this._onRequestClearFilters), this._selectableActive = !1, this._selectable && this._enableSelection(), this.isDataDriven ? (this.isLoaded = !1, this._initialLoaded = !1, this.totalCount = 0, this.visibleCount = 0, this.currentSort = null, this.currentFilters = {}, this.currentSearch = "", this._lastTotal = 0, this._lastFiltered = 0, this._hasInitialSeed = !1, this._windowed = !1, this._cache = null, u.hasAttribute("data-ln-table-window") && this._enterWindowedMode(), this._onSetData = function(A) {
+      const S = A.detail || {}, C = S.data || [], T = S.total != null ? S.total : C.length;
       if (!(h._hasInitialSeed && !h.isLoaded && C.length === 0 && T === 0)) {
         if (h._windowed) {
-          h._cache.ingest(A) && (d.classList.remove("ln-table--loading"), d.setAttribute("aria-busy", "false"), h._loadingIndicator && h._loadingIndicator.classList.add("hidden"));
+          h._cache.ingest(S) && (u.classList.remove("ln-table--loading"), u.setAttribute("aria-busy", "false"), h._loadingIndicator && h._loadingIndicator.classList.add("hidden"));
           return;
         }
-        h._data = C, h._lastTotal = T, h._lastFiltered = A.filtered != null ? A.filtered : h._data.length, h.totalCount = h._lastTotal, h.visibleCount = h._lastFiltered, h.isLoaded = !0, h._initialLoaded = !0, h._hasInitialSeed = !1, d.classList.remove("ln-table--loading"), d.setAttribute("aria-busy", "false"), h._loadingIndicator && h._loadingIndicator.classList.add("hidden"), h._vStart = -1, h._vEnd = -1, h._applyFilterAndSort(), h._render(), h._updateFooter(), x(d, "ln-table:rendered", {
+        h._data = C, h._lastTotal = T, h._lastFiltered = S.filtered != null ? S.filtered : h._data.length, h.totalCount = h._lastTotal, h.visibleCount = h._lastFiltered, h.isLoaded = !0, h._initialLoaded = !0, h._hasInitialSeed = !1, u.classList.remove("ln-table--loading"), u.setAttribute("aria-busy", "false"), h._loadingIndicator && h._loadingIndicator.classList.add("hidden"), h._vStart = -1, h._vEnd = -1, h._applyFilterAndSort(), h._render(), h._updateFooter(), x(u, "ln-table:rendered", {
           table: h.name,
           total: h.totalCount,
           visible: h.visibleCount
         });
       }
-    }, d.addEventListener("ln-table:set-data", this._onSetData), this._onSetLoading = function(E) {
-      const A = !!(E.detail && E.detail.loading);
-      A && h._windowed && h._initialLoaded || (d.classList.toggle("ln-table--loading", A), d.setAttribute("aria-busy", A ? "true" : "false"), A && !h._initialLoaded && (h.isLoaded = !1, h._showLoadingState()), h._loadingIndicator && h._loadingIndicator.classList.toggle("hidden", !(A && h._initialLoaded)));
-    }, d.addEventListener("ln-table:set-loading", this._onSetLoading), this._onRequestRevalidate = function() {
+    }, u.addEventListener("ln-table:set-data", this._onSetData), this._onSetLoading = function(A) {
+      const S = !!(A.detail && A.detail.loading);
+      S && h._windowed && h._initialLoaded || (u.classList.toggle("ln-table--loading", S), u.setAttribute("aria-busy", S ? "true" : "false"), S && !h._initialLoaded && (h.isLoaded = !1, h._showLoadingState()), h._loadingIndicator && h._loadingIndicator.classList.toggle("hidden", !(S && h._initialLoaded)));
+    }, u.addEventListener("ln-table:set-loading", this._onSetLoading), this._onRequestRevalidate = function() {
       h._windowed && h._cache.revalidate();
-    }, d.addEventListener("ln-table:request-revalidate", this._onRequestRevalidate), this._onPageFailed = function(E) {
-      h._windowed && h._cache.release(E.detail && E.detail.offset);
-    }, d.addEventListener("ln-table:page-failed", this._onPageFailed), this._onRequestInvalidate = function() {
+    }, u.addEventListener("ln-table:request-revalidate", this._onRequestRevalidate), this._onPageFailed = function(A) {
+      h._windowed && h._cache.release(A.detail && A.detail.offset);
+    }, u.addEventListener("ln-table:page-failed", this._onPageFailed), this._onRequestInvalidate = function() {
       h._windowed && h._requestData();
-    }, d.addEventListener("ln-table:request-invalidate", this._onRequestInvalidate), this._onSort = function(E) {
-      !E.detail || E.detail.field == null || (E.preventDefault(), h.currentSort = E.detail.direction === "none" ? null : { field: E.detail.field, direction: E.detail.direction }, h._requestData());
-    }, d.addEventListener("ln-sort:change", this._onSort), this._onRowClick = function(E) {
-      if (E.target.closest("[data-ln-table-row-select]") || E.target.closest("[data-ln-table-row-action]") || E.target.closest("a") || E.target.closest("button") || E.ctrlKey || E.metaKey || E.button === 1) return;
-      const A = E.target.closest("[data-ln-table-row]");
-      if (!A) return;
-      const C = A.getAttribute("data-ln-table-row-id"), T = A._lnRecord || {};
-      x(d, "ln-table:row-click", {
+    }, u.addEventListener("ln-table:request-invalidate", this._onRequestInvalidate), this._onSort = function(A) {
+      !A.detail || A.detail.field == null || (A.preventDefault(), h.currentSort = A.detail.direction === "none" ? null : { field: A.detail.field, direction: A.detail.direction }, h._requestData());
+    }, u.addEventListener("ln-sort:change", this._onSort), this._onRowClick = function(A) {
+      if (A.target.closest("[data-ln-table-row-select]") || A.target.closest("[data-ln-table-row-action]") || A.target.closest("a") || A.target.closest("button") || A.ctrlKey || A.metaKey || A.button === 1) return;
+      const S = A.target.closest("[data-ln-table-row]");
+      if (!S) return;
+      const C = S.getAttribute("data-ln-table-row-id"), T = S._lnRecord || {};
+      x(u, "ln-table:row-click", {
         table: h.name,
         id: C,
         record: T
       });
-    }, this.tbody && this.tbody.addEventListener("click", this._onRowClick), this._onRowAction = function(E) {
-      const A = E.target.closest("[data-ln-table-row-action]");
-      if (!A) return;
-      const C = A.closest("[data-ln-table-row]");
+    }, this.tbody && this.tbody.addEventListener("click", this._onRowClick), this._onRowAction = function(A) {
+      const S = A.target.closest("[data-ln-table-row-action]");
+      if (!S) return;
+      const C = S.closest("[data-ln-table-row]");
       if (!C) return;
-      const T = A.getAttribute("data-ln-table-row-action"), k = C.getAttribute("data-ln-table-row-id"), I = C._lnRecord || {};
-      x(d, "ln-table:row-action", {
+      const T = S.getAttribute("data-ln-table-row-action"), k = C.getAttribute("data-ln-table-row-id"), I = C._lnRecord || {};
+      x(u, "ln-table:row-action", {
         table: h.name,
         id: k,
         action: T,
         record: I
       });
-    }, this.tbody && this.tbody.addEventListener("click", this._onRowAction), this.tbody && this.tbody.rows.length > 0 ? this._parseRows() : (this._showLoadingState(), d.setAttribute("aria-busy", "true")), setTimeout(function() {
+    }, this.tbody && this.tbody.addEventListener("click", this._onRowAction), this.tbody && this.tbody.rows.length > 0 ? this._parseRows() : (this._showLoadingState(), u.setAttribute("aria-busy", "true")), setTimeout(function() {
       if (!(!h.dom || !document.contains(h.dom))) {
         if (h._windowed) {
           h._kickWindowInitial();
           return;
         }
-        x(d, "ln-table:request-data", {
+        x(u, "ln-table:request-data", {
           table: h.name,
           sort: h.currentSort,
           filters: h.currentFilters,
@@ -6245,82 +6339,82 @@ function kn(t, e, i) {
       }
     }, 0)) : (this._emptyTbodyObserver = null, this.tbody && this.tbody.rows.length > 0 ? this._parseRows() : this.tbody && (this._emptyTbodyObserver = new MutationObserver(function() {
       h.tbody.rows.length > 0 && (h._emptyTbodyObserver.disconnect(), h._emptyTbodyObserver = null, h._parseRows());
-    }), this._emptyTbodyObserver.observe(this.tbody, { childList: !0 })), this._onSort = function(E) {
-      if (!E.detail || E.detail.column == null && E.detail.field == null) return;
-      E.preventDefault();
-      const A = E.detail.direction === "none" ? null : E.detail.direction;
-      let C = E.detail.column;
-      if (C == null && E.detail.field != null) {
+    }), this._emptyTbodyObserver.observe(this.tbody, { childList: !0 })), this._onSort = function(A) {
+      if (!A.detail || A.detail.column == null && A.detail.field == null) return;
+      A.preventDefault();
+      const S = A.detail.direction === "none" ? null : A.detail.direction;
+      let C = A.detail.column;
+      if (C == null && A.detail.field != null) {
         for (let T = 0; T < h.ths.length; T++)
-          if (h.ths[T].getAttribute("data-ln-table-col") === E.detail.field) {
+          if (h.ths[T].getAttribute("data-ln-table-col") === A.detail.field) {
             C = T;
             break;
           }
       }
-      h._sortCol = A === null || C == null ? -1 : C, h._sortDir = A, h._applyFilterAndSort(), h._vStart = -1, h._vEnd = -1, h._render(), x(d, "ln-table:sorted", {
+      h._sortCol = S === null || C == null ? -1 : C, h._sortDir = S, h._applyFilterAndSort(), h._vStart = -1, h._vEnd = -1, h._render(), x(u, "ln-table:sorted", {
         column: C,
-        direction: E.detail.direction,
+        direction: A.detail.direction,
         matched: h._filteredData.length,
         total: h._data.length
       });
-    }, d.addEventListener("ln-sort:change", this._onSort), this._onFilterChange = function(E) {
-      if (E.preventDefault(), !E.detail) return;
-      const A = E.detail.key, C = E.detail.values || [];
-      if (A) {
+    }, u.addEventListener("ln-sort:change", this._onSort), this._onFilterChange = function(A) {
+      if (A.preventDefault(), !A.detail) return;
+      const S = A.detail.key, C = A.detail.values || [];
+      if (S) {
         if (C.length === 0)
-          delete h._columnFilters[A];
+          delete h._columnFilters[S];
         else {
           const T = [];
           for (let k = 0; k < C.length; k++)
             T.push(C[k].toLowerCase());
-          h._columnFilters[A] = T;
+          h._columnFilters[S] = T;
         }
-        h._applyFilterAndSort(), h._vStart = -1, h._vEnd = -1, h._render(), h._updateFooter(), x(d, "ln-table:filter", {
+        h._applyFilterAndSort(), h._vStart = -1, h._vEnd = -1, h._render(), h._updateFooter(), x(u, "ln-table:filter", {
           term: h._searchTerm,
           matched: h._filteredData.length,
           total: h._data.length
         });
       }
-    }, d.addEventListener("ln-filter:change", this._onFilterChange)), this;
+    }, u.addEventListener("ln-filter:change", this._onFilterChange)), this;
   }
-  S.prototype._parseRows = function() {
-    const d = this.tbody.rows, v = this.ths;
-    this._data = [], d.length > 0 && (this._rowHeight = d[0].offsetHeight || 40), this._lockColumnWidths();
-    for (let h = 0; h < d.length; h++) {
-      const E = d[h], A = [], C = [], T = [];
-      for (let q = 0; q < E.cells.length; q++) {
-        const D = E.cells[q], N = D.textContent.trim();
-        A[q] = yt(D), C[q] = N.toLowerCase(), D.querySelector("[data-ln-table-row-action]") || T.push(N.toLowerCase());
+  E.prototype._parseRows = function() {
+    const u = this.tbody.rows, v = this.ths;
+    this._data = [], u.length > 0 && (this._rowHeight = u[0].offsetHeight || 40), this._lockColumnWidths();
+    for (let h = 0; h < u.length; h++) {
+      const A = u[h], S = [], C = [], T = [];
+      for (let q = 0; q < A.cells.length; q++) {
+        const R = A.cells[q], O = R.textContent.trim();
+        S[q] = yt(R), C[q] = O.toLowerCase(), R.querySelector("[data-ln-table-row-action]") || T.push(O.toLowerCase());
       }
       let k = null;
       if (this.isDataDriven) {
         k = {};
-        const q = E.getAttribute("data-ln-table-row-id");
+        const q = A.getAttribute("data-ln-table-row-id");
         q != null && (k.id = q);
-        for (let D = 0; D < v.length; D++) {
-          const N = v[D].getAttribute("data-ln-table-col");
-          if (N) {
-            const M = D;
-            if (M < E.cells.length) {
-              const H = E.cells[M];
-              k[N] = yt(H);
+        for (let R = 0; R < v.length; R++) {
+          const O = v[R].getAttribute("data-ln-table-col");
+          if (O) {
+            const F = R;
+            if (F < A.cells.length) {
+              const H = A.cells[F];
+              k[O] = yt(H);
             }
           }
         }
       }
       const I = {};
-      for (let q = 0; q < E.attributes.length; q++) {
-        const D = E.attributes[q];
-        if (D.name.startsWith("data-") && !D.name.startsWith("data-ln-")) {
-          const N = D.name.slice(5);
-          N && (I[N] = D.value.toLowerCase());
+      for (let q = 0; q < A.attributes.length; q++) {
+        const R = A.attributes[q];
+        if (R.name.startsWith("data-") && !R.name.startsWith("data-ln-")) {
+          const O = R.name.slice(5);
+          O && (I[O] = R.value.toLowerCase());
         }
       }
       this._data.push({
-        values: A,
+        values: S,
         rawTexts: C,
         attrs: I,
-        html: E.outerHTML,
+        html: A.outerHTML,
         searchText: T.join(" "),
         id: this.isDataDriven && k ? k.id : void 0,
         ...k
@@ -6329,79 +6423,79 @@ function kn(t, e, i) {
     this._filteredData = this._data.slice(), this._data.length > 0 && (this._hasInitialSeed = !0), this.isDataDriven && (this._lastTotal = this._data.length, this._lastFiltered = this._data.length, this.totalCount = this._data.length, this.visibleCount = this._data.length, this._updateFooter()), this._render(), x(this.dom, "ln-table:ready", {
       total: this._data.length
     });
-  }, S.prototype._applyFilterAndSort = function() {
+  }, E.prototype._applyFilterAndSort = function() {
     if (this.isDataDriven) {
       this._filteredData = this._data ? this._data.slice() : [], this.visibleCount = this._lastFiltered != null ? this._lastFiltered : this._filteredData.length;
       return;
     }
-    const d = this._data || [], v = this._searchTerm, h = v ? v.split(/\s+/).filter(Boolean) : [], E = this._columnFilters || {}, A = Object.keys(E), C = A.length > 0, T = {};
+    const u = this._data || [], v = this._searchTerm, h = v ? v.split(/\s+/).filter(Boolean) : [], A = this._columnFilters || {}, S = Object.keys(A), C = S.length > 0, T = {};
     if (C)
-      for (let k = 0; k < A.length; k++) {
-        const I = A[k];
+      for (let k = 0; k < S.length; k++) {
+        const I = S[k];
         let q = -1;
-        for (let D = 0; D < this.ths.length; D++) {
-          const N = this.ths[D];
-          if ((N.getAttribute("data-ln-table-filter-col") || N.getAttribute("data-ln-filter-col") || N.getAttribute("data-ln-filter-key") || N.getAttribute("data-ln-table-col")) === I) {
-            q = D;
+        for (let R = 0; R < this.ths.length; R++) {
+          const O = this.ths[R];
+          if ((O.getAttribute("data-ln-table-filter-col") || O.getAttribute("data-ln-filter-col") || O.getAttribute("data-ln-filter-key") || O.getAttribute("data-ln-table-col")) === I) {
+            q = R;
             break;
           }
         }
         T[I] = q;
       }
-    if (h.length === 0 && !C ? this._filteredData = d.slice() : this._filteredData = d.filter(function(k) {
+    if (h.length === 0 && !C ? this._filteredData = u.slice() : this._filteredData = u.filter(function(k) {
       if (h.length > 0) {
         for (let I = 0; I < h.length; I++)
           if (!k.searchText || k.searchText.indexOf(h[I]) === -1) return !1;
       }
       if (C)
-        for (let I = 0; I < A.length; I++) {
-          const q = A[I], D = E[q];
-          if (!D || D.length === 0) continue;
-          const N = T[q];
-          let M = !1;
-          if (N !== -1) {
-            const H = k.rawTexts && k.rawTexts[N] != null ? k.rawTexts[N] : "", j = k.values && k.values[N] != null ? String(k.values[N]).toLowerCase() : "";
-            (D.indexOf(H) !== -1 || D.indexOf(j) !== -1) && (M = !0);
+        for (let I = 0; I < S.length; I++) {
+          const q = S[I], R = A[q];
+          if (!R || R.length === 0) continue;
+          const O = T[q];
+          let F = !1;
+          if (O !== -1) {
+            const H = k.rawTexts && k.rawTexts[O] != null ? k.rawTexts[O] : "", U = k.values && k.values[O] != null ? String(k.values[O]).toLowerCase() : "";
+            (R.indexOf(H) !== -1 || R.indexOf(U) !== -1) && (F = !0);
           }
-          if (!M && k.attrs && k.attrs[q] !== void 0 && D.indexOf(k.attrs[q]) !== -1 && (M = !0), !M) return !1;
+          if (!F && k.attrs && k.attrs[q] !== void 0 && R.indexOf(k.attrs[q]) !== -1 && (F = !0), !F) return !1;
         }
       return !0;
     }), this._sortCol >= 0 && this._sortDir) {
-      const k = this._sortCol, I = this._sortDir === "desc" ? -1 : 1, q = this._filteredData.map(function(N) {
-        return N.values ? N.values[k] : void 0;
-      }), D = ge(q);
-      this._filteredData.sort(function(N, M) {
-        const H = N.values ? N.values[k] : void 0, j = M.values ? M.values[k] : void 0;
-        return _e(H, j, D, c) * I;
+      const k = this._sortCol, I = this._sortDir === "desc" ? -1 : 1, q = this._filteredData.map(function(O) {
+        return O.values ? O.values[k] : void 0;
+      }), R = _e(q);
+      this._filteredData.sort(function(O, F) {
+        const H = O.values ? O.values[k] : void 0, U = F.values ? F.values[k] : void 0;
+        return be(H, U, R, d) * I;
       });
     }
     this.visibleCount = this._filteredData.length;
-  }, S.prototype._lockColumnWidths = function() {
+  }, E.prototype._lockColumnWidths = function() {
     if (!this.table || !this.thead || this._colgroup) return;
-    const d = this.table.querySelector(":scope > colgroup");
-    if (d) {
-      this._colgroup = d;
+    const u = this.table.querySelector(":scope > colgroup");
+    if (u) {
+      this._colgroup = u;
       return;
     }
     if (getComputedStyle(this.table).tableLayout === "fixed" || this.ths.length && !this.ths[0].offsetWidth) return;
     const v = this.dom ? this.dom.clientWidth : 0, h = this.ths.map(function(T) {
       return T.offsetWidth;
-    }), E = h.reduce(function(T, k) {
+    }), A = h.reduce(function(T, k) {
       return T + k;
-    }, 0), A = v > 0 && E > 0 && E <= v + 1, C = document.createElement("colgroup");
+    }, 0), S = v > 0 && A > 0 && A <= v + 1, C = document.createElement("colgroup");
     this.ths.forEach(function(T, k) {
       const I = document.createElement("col");
-      I.style.width = A ? (h[k] / E * 100).toFixed(3) + "%" : h[k] + "px", C.appendChild(I);
+      I.style.width = S ? (h[k] / A * 100).toFixed(3) + "%" : h[k] + "px", C.appendChild(I);
     }), this.table.insertBefore(C, this.table.firstChild), this.table.style.tableLayout = "fixed", this._colgroup = C, this._colgroupOwned = !0;
-  }, S.prototype._render = function() {
+  }, E.prototype._render = function() {
     if (this.tbody) {
       if (this._windowed) {
         this._renderWindowed();
         return;
       }
       if (this.isDataDriven) {
-        const d = this._lastTotal, v = this.visibleCount;
-        if (d === 0) {
+        const u = this._lastTotal, v = this.visibleCount;
+        if (u === 0) {
           if (this._disableVirtualScroll(), !this.isLoaded) {
             this._showLoadingState();
             return;
@@ -6419,30 +6513,30 @@ function kn(t, e, i) {
         }
         this._filteredData.length > 200 ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
       } else {
-        const d = this._filteredData.length;
-        d === 0 && (this._searchTerm || Object.keys(this._columnFilters).length > 0) ? (this._disableVirtualScroll(), this._showEmptyState()) : d > 200 ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
+        const u = this._filteredData.length;
+        u === 0 && (this._searchTerm || Object.keys(this._columnFilters).length > 0) ? (this._disableVirtualScroll(), this._showEmptyState()) : u > 200 ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
       }
     }
-  }, S.prototype._renderAll = function() {
+  }, E.prototype._renderAll = function() {
     this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null;
-    const d = this._filteredData;
-    if (this.isDataDriven || d.length > 0 && !d[0].html) {
+    const u = this._filteredData;
+    if (this.isDataDriven || u.length > 0 && !u[0].html) {
       const v = document.createDocumentFragment();
-      for (let h = 0; h < d.length; h++) {
-        const E = this._buildRow(d[h]);
-        if (!E) break;
-        v.appendChild(E);
+      for (let h = 0; h < u.length; h++) {
+        const A = this._buildRow(u[h]);
+        if (!A) break;
+        v.appendChild(A);
       }
       this.tbody.replaceChildren(v), this._selectable && this._updateSelectAll();
     } else {
       const v = [];
-      for (let h = 0; h < d.length; h++) v.push(d[h].html);
+      for (let h = 0; h < u.length; h++) v.push(u[h].html);
       this.tbody.innerHTML = v.join(""), this._selectable && this._restoreSelection();
     }
-  }, S.prototype._enableVirtualScroll = function() {
+  }, E.prototype._enableVirtualScroll = function() {
     if (this._virtual) return;
     this._virtual = !0, this._vStart = -1, this._vEnd = -1;
-    const d = this;
+    const u = this;
     if (!this._rowHeight)
       if (this._windowed)
         this._rowHeight = this._measureWindowedRow();
@@ -6455,37 +6549,37 @@ function kn(t, e, i) {
     this._scrollContainer = w(this.dom, this.table);
     const v = this._scrollContainer || window;
     this.dom && (this.dom.style.overflowAnchor = "none"), this.table && (this.table.style.overflowAnchor = "none"), this.tbody && (this.tbody.style.overflowAnchor = "none"), this._scrollContainer && (this._scrollContainer.style.overflowAnchor = "none"), this._scrollHandler = function() {
-      d._rafId || (d._rafId = requestAnimationFrame(function() {
-        d._rafId = null, d._windowed ? d._renderWindowed() : d._renderVirtual();
+      u._rafId || (u._rafId = requestAnimationFrame(function() {
+        u._rafId = null, u._windowed ? u._renderWindowed() : u._renderVirtual();
       }));
     }, this._resizeHandler = function() {
-      const h = w(d.dom, d.table);
-      h !== d._scrollContainer && ((d._scrollContainer || window).removeEventListener("scroll", d._scrollHandler), d._scrollContainer && (d._scrollContainer.style.overflowAnchor = ""), d._scrollContainer = h, d._scrollContainer && (d._scrollContainer.style.overflowAnchor = "none"), (d._scrollContainer || window).addEventListener("scroll", d._scrollHandler, { passive: !0 })), d._lockColumnWidths(), d._vResized = !0, d._scrollHandler();
+      const h = w(u.dom, u.table);
+      h !== u._scrollContainer && ((u._scrollContainer || window).removeEventListener("scroll", u._scrollHandler), u._scrollContainer && (u._scrollContainer.style.overflowAnchor = ""), u._scrollContainer = h, u._scrollContainer && (u._scrollContainer.style.overflowAnchor = "none"), (u._scrollContainer || window).addEventListener("scroll", u._scrollHandler, { passive: !0 })), u._lockColumnWidths(), u._vResized = !0, u._scrollHandler();
     }, v.addEventListener("scroll", this._scrollHandler, { passive: !0 }), window.addEventListener("resize", this._resizeHandler, { passive: !0 });
-  }, S.prototype._disableVirtualScroll = function() {
+  }, E.prototype._disableVirtualScroll = function() {
     this._virtual && (this._virtual = !1, this._scrollHandler && ((this._scrollContainer || window).removeEventListener("scroll", this._scrollHandler), window.removeEventListener("resize", this._resizeHandler), this._scrollHandler = null, this._resizeHandler = null), this.dom && (this.dom.style.overflowAnchor = ""), this.table && (this.table.style.overflowAnchor = ""), this.tbody && (this.tbody.style.overflowAnchor = ""), this._scrollContainer && (this._scrollContainer.style.overflowAnchor = ""), this._scrollContainer = null, this._rafId && (cancelAnimationFrame(this._rafId), this._rafId = null), this._vStart = -1, this._vEnd = -1, this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null);
-  }, S.prototype._compileRowBindings = function(d) {
+  }, E.prototype._compileRowBindings = function(u) {
     const v = {
       textNodes: [],
       attrs: [],
       cellAttrs: []
-    }, h = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
+    }, h = document.createTreeWalker(u, NodeFilter.SHOW_TEXT);
     for (; h.nextNode(); ) {
-      const A = h.currentNode;
-      if (A.textContent.indexOf("{{") !== -1) {
-        const C = A.parentElement;
+      const S = h.currentNode;
+      if (S.textContent.indexOf("{{") !== -1) {
+        const C = S.parentElement;
         v.textNodes.push({
-          node: A,
-          raw: A.textContent,
+          node: S,
+          raw: S.textContent,
           el: C,
           isLeaf: !!(C && C.children.length === 0)
         });
       }
     }
-    const E = Array.from(d.querySelectorAll("*"));
-    d.nodeType === 1 && E.push(d);
-    for (let A = 0; A < E.length; A++) {
-      const C = E[A];
+    const A = Array.from(u.querySelectorAll("*"));
+    u.nodeType === 1 && A.push(u);
+    for (let S = 0; S < A.length; S++) {
+      const C = A[S];
       if (C.hasAttribute("data-ln-table-cell-attr")) {
         const k = C.getAttribute("data-ln-table-cell-attr").split(",");
         for (let I = 0; I < k.length; I++) {
@@ -6507,32 +6601,32 @@ function kn(t, e, i) {
         });
       }
     }
-    return d._lnBindings = v, v;
-  }, S.prototype._createTemplateRow = function() {
-    let d = it(this.dom, this.name + "-row", "ln-table");
-    if (!d) {
+    return u._lnBindings = v, v;
+  }, E.prototype._createTemplateRow = function() {
+    let u = it(this.dom, this.name + "-row", "ln-table");
+    if (!u) {
       const h = this.dom.querySelector("template[data-ln-table-row]");
-      h && (d = document.importNode(h.content, !0));
+      h && (u = document.importNode(h.content, !0));
     }
-    let v = d ? d.querySelector("[data-ln-table-row]") || d.firstElementChild : null;
+    let v = u ? u.querySelector("[data-ln-table-row]") || u.firstElementChild : null;
     return v ? (this._compileRowBindings(v), v) : ((window.lnDebug || typeof document < "u" && document.body && document.body.hasAttribute("data-ln-debug")) && console.warn(`[ln-table] Missing row template: <template data-ln-template="${this.name}-row">`), null);
-  }, S.prototype._updateRow = function(d, v) {
+  }, E.prototype._updateRow = function(u, v) {
     if (!v) return;
-    d._lnRecord = v, v.id != null && n(d, "data-ln-table-row-id", String(v.id));
-    const h = d._lnBindings || this._compileRowBindings(d), E = h.textNodes;
-    for (let T = 0; T < E.length; T++) {
-      const k = E[T], I = k.raw.replace(
+    u._lnRecord = v, v.id != null && i(u, "data-ln-table-row-id", String(v.id));
+    const h = u._lnBindings || this._compileRowBindings(u), A = h.textNodes;
+    for (let T = 0; T < A.length; T++) {
+      const k = A[T], I = k.raw.replace(
         /\{\{\s*(\w+)\s*\}\}/g,
-        function(q, D) {
-          return v[D] !== void 0 && v[D] !== null ? v[D] : "";
+        function(q, R) {
+          return v[R] !== void 0 && v[R] !== null ? v[R] : "";
         }
       );
       k.isLeaf && k.el ? y(k.el, I) : k.node && k.node.parentNode ? y(k.node, I) : k.el && y(k.el, I);
     }
-    const A = h.attrs;
-    for (let T = 0; T < A.length; T++) {
-      const k = A[T];
-      n(
+    const S = h.attrs;
+    for (let T = 0; T < S.length; T++) {
+      const k = S[T];
+      i(
         k.el,
         k.name,
         k.raw.replace(
@@ -6546,103 +6640,103 @@ function kn(t, e, i) {
     const C = h.cellAttrs;
     for (let T = 0; T < C.length; T++) {
       const k = C[T], I = v[k.field];
-      I != null && n(k.el, k.attr, String(I));
+      I != null && i(k.el, k.attr, String(I));
     }
     if (h.textNodes.length === 0 && h.attrs.length === 0 && this.ths.length > 0)
       for (let T = 0; T < this.ths.length; T++) {
         const k = this.ths[T].getAttribute("data-ln-table-col");
-        k && T < d.cells.length && v[k] != null && y(d.cells[T], String(v[k]));
+        k && T < u.cells.length && v[k] != null && y(u.cells[T], String(v[k]));
       }
     if (this._selectable) {
       const T = v.id != null ? String(v.id) : null, k = T != null && this.selectedIds.has(T);
-      d.classList.toggle("ln-row-selected", k);
-      const I = d.querySelector("[data-ln-table-row-select]");
+      u.classList.toggle("ln-row-selected", k);
+      const I = u.querySelector("[data-ln-table-row-select]");
       I && (I.checked = k);
     }
-  }, S.prototype._ensureRowPool = function(d, v) {
-    for (this._rowPool ? this._topTd && this._topTd.getAttribute("colspan") !== String(v) && (this._topTd.setAttribute("colspan", v), this._bottomTd.setAttribute("colspan", v)) : (this._rowPool = [], this._topSpacer = document.createElement("tr"), this._topSpacer.className = "ln-table__spacer", this._topSpacer.setAttribute("aria-hidden", "true"), this._topSpacer.style.overflowAnchor = "none", this._topTd = document.createElement("td"), this._topTd.setAttribute("colspan", v), this._topTd.style.padding = "0", this._topTd.style.border = "none", this._topTd.style.overflowAnchor = "none", this._topSpacer.appendChild(this._topTd), this._bottomSpacer = document.createElement("tr"), this._bottomSpacer.className = "ln-table__spacer", this._bottomSpacer.setAttribute("aria-hidden", "true"), this._bottomSpacer.style.overflowAnchor = "none", this._bottomTd = document.createElement("td"), this._bottomTd.setAttribute("colspan", v), this._bottomTd.style.padding = "0", this._bottomTd.style.border = "none", this._bottomTd.style.overflowAnchor = "none", this._bottomSpacer.appendChild(this._bottomTd), this.tbody.replaceChildren(this._topSpacer, this._bottomSpacer)); this._rowPool.length < d; ) {
+  }, E.prototype._ensureRowPool = function(u, v) {
+    for (this._rowPool ? this._topTd && this._topTd.getAttribute("colspan") !== String(v) && (this._topTd.setAttribute("colspan", v), this._bottomTd.setAttribute("colspan", v)) : (this._rowPool = [], this._topSpacer = document.createElement("tr"), this._topSpacer.className = "ln-table__spacer", this._topSpacer.setAttribute("aria-hidden", "true"), this._topSpacer.style.overflowAnchor = "none", this._topTd = document.createElement("td"), this._topTd.setAttribute("colspan", v), this._topTd.style.padding = "0", this._topTd.style.border = "none", this._topTd.style.overflowAnchor = "none", this._topSpacer.appendChild(this._topTd), this._bottomSpacer = document.createElement("tr"), this._bottomSpacer.className = "ln-table__spacer", this._bottomSpacer.setAttribute("aria-hidden", "true"), this._bottomSpacer.style.overflowAnchor = "none", this._bottomTd = document.createElement("td"), this._bottomTd.setAttribute("colspan", v), this._bottomTd.style.padding = "0", this._bottomTd.style.border = "none", this._bottomTd.style.overflowAnchor = "none", this._bottomSpacer.appendChild(this._bottomTd), this.tbody.replaceChildren(this._topSpacer, this._bottomSpacer)); this._rowPool.length < u; ) {
       const h = this._createTemplateRow();
       if (!h) break;
       this._rowPool.push(h), this.tbody.insertBefore(h, this._bottomSpacer);
     }
-  }, S.prototype._shiftRowPool = function(d) {
-    const v = this._rowPool, h = Math.abs(d);
+  }, E.prototype._shiftRowPool = function(u) {
+    const v = this._rowPool, h = Math.abs(u);
     if (!(h === 0 || h >= v.length))
-      if (d > 0) {
-        const E = v.splice(0, h);
-        for (let A = 0; A < h; A++) this.tbody.insertBefore(E[A], this._bottomSpacer);
-        v.push(...E);
+      if (u > 0) {
+        const A = v.splice(0, h);
+        for (let S = 0; S < h; S++) this.tbody.insertBefore(A[S], this._bottomSpacer);
+        v.push(...A);
       } else {
-        const E = v.splice(v.length - h, h), A = v[0];
-        for (let C = 0; C < h; C++) this.tbody.insertBefore(E[C], A);
-        v.unshift(...E);
+        const A = v.splice(v.length - h, h), S = v[0];
+        for (let C = 0; C < h; C++) this.tbody.insertBefore(A[C], S);
+        v.unshift(...A);
       }
-  }, S.prototype._scrollMetrics = function() {
-    const d = this.thead ? this.thead.offsetHeight : 0, v = this._scrollContainer, h = this.table.getBoundingClientRect();
+  }, E.prototype._scrollMetrics = function() {
+    const u = this.thead ? this.thead.offsetHeight : 0, v = this._scrollContainer, h = this.table.getBoundingClientRect();
     if (v) {
-      const C = v.getBoundingClientRect(), T = h.top - C.top + v.scrollTop + d;
+      const C = v.getBoundingClientRect(), T = h.top - C.top + v.scrollTop + u;
       return { scrollIntoData: v.scrollTop - T, viewportH: v.clientHeight };
     }
-    const A = h.top + window.scrollY + d;
-    return { scrollIntoData: window.scrollY - A, viewportH: window.innerHeight };
-  }, S.prototype._renderVirtual = function() {
-    const d = this._filteredData, v = d.length;
+    const S = h.top + window.scrollY + u;
+    return { scrollIntoData: window.scrollY - S, viewportH: window.innerHeight };
+  }, E.prototype._renderVirtual = function() {
+    const u = this._filteredData, v = u.length;
     if (!this._rowHeight || !v) return;
-    const h = this._scrollContainer, E = this._scrollMetrics(), A = E.scrollIntoData, C = E.viewportH;
-    let T = A;
+    const h = this._scrollContainer, A = this._scrollMetrics(), S = A.scrollIntoData, C = A.viewportH;
+    let T = S;
     if (this._vResized) {
       this._vResized = !1;
-      const W = this._vEnd - this._vStart, G = this._rowPool && this._rowPool[W - 1], et = G ? (G.getBoundingClientRect().bottom - this._rowPool[0].getBoundingClientRect().top) / W : 0;
+      const j = this._vEnd - this._vStart, $ = this._rowPool && this._rowPool[j - 1], et = $ ? ($.getBoundingClientRect().bottom - this._rowPool[0].getBoundingClientRect().top) / j : 0;
       et && et !== this._rowHeight && (this._rowHeight = et, this._vStart = -1, this._vTop > 0 && (T = this._vTop * et));
     }
     const k = this._rowHeight;
     this._vTop = T / k;
-    const I = Cn(T, C, k, v, 15), q = I.start, D = I.end;
-    if (q === this._vStart && D === this._vEnd) return;
-    const N = this._vStart, M = N >= 0;
-    this._vStart = q, this._vEnd = D;
-    const H = this.ths.length || 1, j = D - q;
-    this._ensureRowPool(j, H), M && this._shiftRowPool(q - N), I.topPadding > 0 ? (this._topTd.style.height = I.topPadding + "px", this._topSpacer.style.display = "") : (this._topTd.style.height = "0px", this._topSpacer.style.display = "none"), I.bottomPadding > 0 ? (this._bottomTd.style.height = I.bottomPadding + "px", this._bottomSpacer.style.display = "") : (this._bottomTd.style.height = "0px", this._bottomSpacer.style.display = "none");
-    for (let W = 0; W < this._rowPool.length; W++) {
-      const G = this._rowPool[W], et = q + W;
-      if (W < j && et < v) {
-        G.style.display && (G.style.display = "");
-        const Z = d[et];
-        if (M && G._lnRecord === Z) continue;
+    const I = In(T, C, k, v, 15), q = I.start, R = I.end;
+    if (q === this._vStart && R === this._vEnd) return;
+    const O = this._vStart, F = O >= 0;
+    this._vStart = q, this._vEnd = R;
+    const H = this.ths.length || 1, U = R - q;
+    this._ensureRowPool(U, H), F && this._shiftRowPool(q - O), I.topPadding > 0 ? (this._topTd.style.height = I.topPadding + "px", this._topSpacer.style.display = "") : (this._topTd.style.height = "0px", this._topSpacer.style.display = "none"), I.bottomPadding > 0 ? (this._bottomTd.style.height = I.bottomPadding + "px", this._bottomSpacer.style.display = "") : (this._bottomTd.style.height = "0px", this._bottomSpacer.style.display = "none");
+    for (let j = 0; j < this._rowPool.length; j++) {
+      const $ = this._rowPool[j], et = q + j;
+      if (j < U && et < v) {
+        $.style.display && ($.style.display = "");
+        const Z = u[et];
+        if (F && $._lnRecord === Z) continue;
         if (Z && Z.html) {
-          const $ = document.createElement("tbody");
-          $.innerHTML = Z.html;
-          const z = $.firstElementChild;
-          z && (G.innerHTML = z.innerHTML, G.className = z.className, G._lnRecord = Z, Z.id != null && G.setAttribute("data-ln-table-row-id", Z.id));
+          const G = document.createElement("tbody");
+          G.innerHTML = Z.html;
+          const W = G.firstElementChild;
+          W && ($.innerHTML = W.innerHTML, $.className = W.className, $._lnRecord = Z, Z.id != null && $.setAttribute("data-ln-table-row-id", Z.id));
         } else
-          this._updateRow(G, Z);
-      } else G.style.display !== "none" && (G.style.display = "none");
+          this._updateRow($, Z);
+      } else $.style.display !== "none" && ($.style.display = "none");
     }
-    this._selectable && this._updateSelectAll(), T !== A && (h ? h.scrollTop += T - A : window.scrollTo(window.scrollX, window.scrollY + T - A));
-  }, S.prototype._showLoadingState = function() {
+    this._selectable && this._updateSelectAll(), T !== S && (h ? h.scrollTop += T - S : window.scrollTo(window.scrollX, window.scrollY + T - S));
+  }, E.prototype._showLoadingState = function() {
     this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null;
-    const d = this.ths.length || 1;
+    const u = this.ths.length || 1;
     let v = null, h = it(this.dom, this.name + "-loading", "ln-table") || it(this.dom, "table-loading", "ln-table");
     if (!h) {
-      const E = this.dom.querySelector("template[data-ln-table-loading]");
-      E && (h = document.importNode(E.content, !0));
+      const A = this.dom.querySelector("template[data-ln-table-loading]");
+      A && (h = document.importNode(A.content, !0));
     }
     if (h)
       if (h.tagName === "TR")
         v = h;
       else {
-        const E = document.createElement("td");
-        E.setAttribute("colspan", String(d)), E.appendChild(h);
-        const A = document.createElement("tr");
-        A.appendChild(E), v = A;
+        const A = document.createElement("td");
+        A.setAttribute("colspan", String(u)), A.appendChild(h);
+        const S = document.createElement("tr");
+        S.appendChild(A), v = S;
       }
     v ? (v.setAttribute("data-ln-table-empty", ""), this.tbody.replaceChildren(v)) : this.tbody.replaceChildren();
-  }, S.prototype._showEmptyState = function() {
+  }, E.prototype._showEmptyState = function() {
     this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null;
-    const d = this.ths.length || 1;
+    const u = this.ths.length || 1;
     let v = null, h = null;
     if (this.isDataDriven) {
-      const E = this._lastTotal != null ? this._lastTotal : this._data.length, C = this.visibleCount === 0 && E > 0, T = C ? this.name + "-empty-filtered" : this.name + "-empty";
+      const A = this._lastTotal != null ? this._lastTotal : this._data.length, C = this.visibleCount === 0 && A > 0, T = C ? this.name + "-empty-filtered" : this.name + "-empty";
       if (h = it(this.dom, T, "ln-table") || it(this.dom, C ? "table-empty-filtered" : "table-empty", "ln-table"), !h) {
         const k = this.dom.querySelector("template[data-ln-table-empty]");
         if (k) {
@@ -6651,55 +6745,55 @@ function kn(t, e, i) {
         }
       }
     } else if (h = it(this.dom, this.name + "-empty", "ln-table") || it(this.dom, "table-empty", "ln-table"), !h) {
-      const E = this.dom.querySelector("template[data-ln-table-empty]");
-      E && (h = document.importNode(E.content, !0));
+      const A = this.dom.querySelector("template[data-ln-table-empty]");
+      A && (h = document.importNode(A.content, !0));
     }
     if (h)
       if (h.tagName === "TR")
         v = h;
       else {
-        const E = document.createElement("td");
-        E.setAttribute("colspan", String(d)), E.appendChild(h);
-        const A = document.createElement("tr");
-        A.appendChild(E), v = A;
+        const A = document.createElement("td");
+        A.setAttribute("colspan", String(u)), A.appendChild(h);
+        const S = document.createElement("tr");
+        S.appendChild(A), v = S;
       }
     v ? (v.setAttribute("data-ln-table-empty", ""), this.tbody.replaceChildren(v)) : this.tbody.replaceChildren(), x(this.dom, "ln-table:empty", {
       term: this.isDataDriven ? this.currentSearch || "" : this._searchTerm,
       total: this.isDataDriven ? this._lastTotal != null ? this._lastTotal : this._data.length : this._data.length
     });
-  }, S.prototype._fillRow = function(d, v) {
-    te(d, v);
-    const h = d.querySelectorAll("[data-ln-table-cell-attr]");
-    for (let E = 0; E < h.length; E++) {
-      const A = h[E], C = A.getAttribute("data-ln-table-cell-attr").split(",");
+  }, E.prototype._fillRow = function(u, v) {
+    ne(u, v);
+    const h = u.querySelectorAll("[data-ln-table-cell-attr]");
+    for (let A = 0; A < h.length; A++) {
+      const S = h[A], C = S.getAttribute("data-ln-table-cell-attr").split(",");
       for (let T = 0; T < C.length; T++) {
         const k = C[T].trim().split(":");
         if (k.length !== 2) continue;
         const I = k[0].trim(), q = k[1].trim();
-        v[I] != null && A.setAttribute(q, v[I]);
+        v[I] != null && S.setAttribute(q, v[I]);
       }
     }
-  }, S.prototype._buildRow = function(d) {
+  }, E.prototype._buildRow = function(u) {
     let v = it(this.dom, this.name + "-row", "ln-table");
     if (!v) {
-      const E = this.dom.querySelector("template[data-ln-table-row]");
-      E && (v = document.importNode(E.content, !0));
+      const A = this.dom.querySelector("template[data-ln-table-row]");
+      A && (v = document.importNode(A.content, !0));
     }
     let h = v ? v.querySelector("[data-ln-table-row]") || v.firstElementChild : null;
     if (h)
-      this._fillRow(h, d);
-    else if (d && d.html) {
-      const E = document.createElement("tbody");
-      E.innerHTML = d.html, h = E.firstElementChild;
+      this._fillRow(h, u);
+    else if (u && u.html) {
+      const A = document.createElement("tbody");
+      A.innerHTML = u.html, h = A.firstElementChild;
     } else
       return (window.lnDebug || typeof document < "u" && document.body && document.body.hasAttribute("data-ln-debug")) && console.warn(`[ln-table] Missing row template: <template data-ln-template="${this.name}-row">`), null;
-    if (h._lnRecord = d, d.id != null && h.setAttribute("data-ln-table-row-id", d.id), this._selectable && d.id != null && this.selectedIds.has(String(d.id))) {
+    if (h._lnRecord = u, u.id != null && h.setAttribute("data-ln-table-row-id", u.id), this._selectable && u.id != null && this.selectedIds.has(String(u.id))) {
       h.classList.add("ln-row-selected");
-      const E = h.querySelector("[data-ln-table-row-select]");
-      E && (E.checked = !0);
+      const A = h.querySelector("[data-ln-table-row-select]");
+      A && (A.checked = !0);
     }
     return h;
-  }, S.prototype._requestData = function() {
+  }, E.prototype._requestData = function() {
     if (this._windowed) {
       this.dom.classList.add("ln-table--loading"), this.dom.setAttribute("aria-busy", "true"), this._cache.invalidate({
         sort: this.currentSort,
@@ -6708,66 +6802,66 @@ function kn(t, e, i) {
       });
       return;
     }
-    Mn(this, "ln-table:request-data", "table");
-  }, S.prototype._enterWindowedMode = function() {
-    const d = this, v = this.dom;
+    Un(this, "ln-table:request-data", "table");
+  }, E.prototype._enterWindowedMode = function() {
+    const u = this, v = this.dom;
     this._onCacheChange = function() {
-      !d._windowed || !d._cache || (d.totalCount = d._cache.grandTotal, d.visibleCount = d._cache.logicalTotal, d._lastTotal = d._cache.grandTotal, d.isLoaded = !0, d._initialLoaded = !0, d._vStart = -1, d._vEnd = -1, d._render(), d._updateFooter(), x(v, "ln-table:rendered", {
-        table: d.name,
-        total: d.totalCount,
-        visible: d.visibleCount
+      !u._windowed || !u._cache || (u.totalCount = u._cache.grandTotal, u.visibleCount = u._cache.logicalTotal, u._lastTotal = u._cache.grandTotal, u.isLoaded = !0, u._initialLoaded = !0, u._vStart = -1, u._vEnd = -1, u._render(), u._updateFooter(), x(v, "ln-table:rendered", {
+        table: u.name,
+        total: u.totalCount,
+        visible: u.visibleCount
       }));
-    }, this._renderBatch = Ht(this._onCacheChange), this._cache = ti({
+    }, this._renderBatch = Ht(this._onCacheChange), this._cache = si({
       windowSize: this._windowSize,
       pageSize: this._windowPage,
       threshold: this._windowThreshold,
       fetchDebounce: 120,
-      requestPage: function(h, E, A) {
+      requestPage: function(h, A, S) {
         x(v, "ln-table:request-data", {
-          table: d.name,
+          table: u.name,
           sort: h.sort,
           filters: h.filters,
           search: h.search,
-          offset: E,
-          limit: A,
-          queryGen: d._cache.queryGen
+          offset: A,
+          limit: S,
+          queryGen: u._cache.queryGen
         });
       },
       onChange: this._renderBatch
     }), this._windowed = !0, this._selectAllCheckbox && (this._selectAllCheckbox.hidden = !0);
-  }, S.prototype._kickWindowInitial = function() {
+  }, E.prototype._kickWindowInitial = function() {
     if (this._data.length > 0) {
-      const d = this._declaredTotal > 0 ? this._declaredTotal : this._data.length;
-      this._cache.ingest({ data: this._data, offset: 0, total: d, filtered: d });
+      const u = this._declaredTotal > 0 ? this._declaredTotal : this._data.length;
+      this._cache.ingest({ data: this._data, offset: 0, total: u, filtered: u });
     } else
       this._cache.requestInitial({
         sort: this.currentSort,
         filters: this.currentFilters,
         search: this.currentSearch
       });
-  }, S.prototype._teardownWindow = function() {
+  }, E.prototype._teardownWindow = function() {
     this._disableVirtualScroll(), this._cache && this._cache.destroy(), this._cache = null, this._windowed = !1, this._renderBatch = null, this._onCacheChange = null, this._selectAllCheckbox && (this._selectAllCheckbox.hidden = !1);
-  }, S.prototype._exitWindowedMode = function() {
+  }, E.prototype._exitWindowedMode = function() {
     this._teardownWindow(), this._data = [], this._filteredData = [], this._lastTotal = 0, this._lastFiltered = 0, this.isLoaded = !1, this._vStart = -1, this._vEnd = -1, this._requestData();
-  }, S.prototype._measureWindowedRow = function() {
-    const d = this._cache.peek(), v = d ? this._buildRow(d) : null;
+  }, E.prototype._measureWindowedRow = function() {
+    const u = this._cache.peek(), v = u ? this._buildRow(u) : null;
     if (!v || !this.tbody) return 0;
     this.tbody.appendChild(v);
     const h = v.offsetHeight || 40;
     return v.remove(), h;
-  }, S.prototype._buildPlaceholderRow = function(d) {
+  }, E.prototype._buildPlaceholderRow = function(u) {
     const v = document.createElement("tr");
     v.className = "ln-table__placeholder", v.setAttribute("aria-hidden", "true"), v.style.height = this._rowHeight + "px";
     const h = document.createElement("td");
-    return h.setAttribute("colspan", d), v.appendChild(h), v;
-  }, S.prototype._buildSpacerRow = function(d, v) {
+    return h.setAttribute("colspan", u), v.appendChild(h), v;
+  }, E.prototype._buildSpacerRow = function(u, v) {
     const h = document.createElement("tr");
     h.className = "ln-table__spacer", h.setAttribute("aria-hidden", "true");
-    const E = document.createElement("td");
-    return E.setAttribute("colspan", d), E.style.height = v + "px", h.appendChild(E), h;
-  }, S.prototype._renderWindowed = function() {
-    const d = this._cache;
-    if (this.isLoaded && d.logicalTotal === 0) {
+    const A = document.createElement("td");
+    return A.setAttribute("colspan", u), A.style.height = v + "px", h.appendChild(A), h;
+  }, E.prototype._renderWindowed = function() {
+    const u = this._cache;
+    if (this.isLoaded && u.logicalTotal === 0) {
       this._disableVirtualScroll(), this._showEmptyState();
       return;
     }
@@ -6776,395 +6870,395 @@ function kn(t, e, i) {
       const T = this._measureWindowedRow();
       T && T !== this._rowHeight && (this._rowHeight = T, this._vStart = -1);
     }
-    const v = d.logicalTotal;
+    const v = u.logicalTotal;
     if (!this._rowHeight || !v) return;
-    const h = this._scrollMetrics(), E = Cn(h.scrollIntoData, h.viewportH, this._rowHeight, v, 15);
-    if (E.start === this._vStart && E.end === this._vEnd) return;
-    this._vStart = E.start, this._vEnd = E.end;
-    const A = this.ths.length || 1, C = document.createDocumentFragment();
-    E.topPadding > 0 && C.appendChild(this._buildSpacerRow(A, E.topPadding));
-    for (let T = E.start; T < E.end; T++) {
-      const k = d.has(T) ? this._buildRow(d.get(T)) : this._buildPlaceholderRow(A);
+    const h = this._scrollMetrics(), A = In(h.scrollIntoData, h.viewportH, this._rowHeight, v, 15);
+    if (A.start === this._vStart && A.end === this._vEnd) return;
+    this._vStart = A.start, this._vEnd = A.end;
+    const S = this.ths.length || 1, C = document.createDocumentFragment();
+    A.topPadding > 0 && C.appendChild(this._buildSpacerRow(S, A.topPadding));
+    for (let T = A.start; T < A.end; T++) {
+      const k = u.has(T) ? this._buildRow(u.get(T)) : this._buildPlaceholderRow(S);
       k && C.appendChild(k);
     }
-    E.bottomPadding > 0 && C.appendChild(this._buildSpacerRow(A, E.bottomPadding)), this.tbody.replaceChildren(C), this._lockColumnWidths(), d.ensure(E.start, E.end);
-  }, S.prototype._updateSelectAll = function() {
+    A.bottomPadding > 0 && C.appendChild(this._buildSpacerRow(S, A.bottomPadding)), this.tbody.replaceChildren(C), this._lockColumnWidths(), u.ensure(A.start, A.end);
+  }, E.prototype._updateSelectAll = function() {
     if (!this._selectAllCheckbox || !this.tbody) return;
-    const d = this.tbody.querySelectorAll("[data-ln-table-row]"), v = [];
-    for (let E = 0; E < d.length; E++) {
-      const A = d[E].getAttribute("data-ln-table-row-id");
-      A != null && v.push(A);
+    const u = this.tbody.querySelectorAll("[data-ln-table-row]"), v = [];
+    for (let A = 0; A < u.length; A++) {
+      const S = u[A].getAttribute("data-ln-table-row-id");
+      S != null && v.push(S);
     }
-    const h = to(v, this.selectedIds);
+    const h = mo(v, this.selectedIds);
     this._selectAllCheckbox.checked = h.isAllSelected, this._selectAllCheckbox.indeterminate = h.isIndeterminate;
-  }, S.prototype._restoreSelection = function() {
+  }, E.prototype._restoreSelection = function() {
     if (!this.tbody) return;
-    const d = this.tbody.querySelectorAll("[data-ln-table-row]");
-    for (let v = 0; v < d.length; v++) {
-      const h = d[v].getAttribute("data-ln-table-row-id"), E = h != null && this.selectedIds.has(h);
-      d[v].classList.toggle("ln-row-selected", E);
-      const A = d[v].querySelector("[data-ln-table-row-select]");
-      A && (A.checked = E);
+    const u = this.tbody.querySelectorAll("[data-ln-table-row]");
+    for (let v = 0; v < u.length; v++) {
+      const h = u[v].getAttribute("data-ln-table-row-id"), A = h != null && this.selectedIds.has(h);
+      u[v].classList.toggle("ln-row-selected", A);
+      const S = u[v].querySelector("[data-ln-table-row-select]");
+      S && (S.checked = A);
     }
     this._updateSelectAll();
-  }, Object.defineProperty(S.prototype, "selectedCount", {
+  }, Object.defineProperty(E.prototype, "selectedCount", {
     get: function() {
       return this.selectedIds.size;
     },
     set: function() {
     }
-  }), S.prototype._enableSelection = function() {
+  }), E.prototype._enableSelection = function() {
     if (this._selectableActive) return;
     this._selectableActive = !0;
-    const d = this;
+    const u = this;
     if (this._onSelectionChange = function(v) {
       const h = v.target.closest("[data-ln-table-row-select]");
       if (!h) return;
-      const E = h.closest("[data-ln-table-row]");
-      if (!E) return;
-      const A = E.getAttribute("data-ln-table-row-id");
-      A != null && (d.selectedIds = Tn(d.selectedIds, A, h.checked), E.classList.toggle("ln-row-selected", h.checked), d.selectedCount = d.selectedIds.size, d._updateSelectAll(), d._updateFooter(), x(d.dom, "ln-table:select", {
-        table: d.name,
-        selectedIds: d.selectedIds,
-        count: d.selectedCount
+      const A = h.closest("[data-ln-table-row]");
+      if (!A) return;
+      const S = A.getAttribute("data-ln-table-row-id");
+      S != null && (u.selectedIds = qn(u.selectedIds, S, h.checked), A.classList.toggle("ln-row-selected", h.checked), u.selectedCount = u.selectedIds.size, u._updateSelectAll(), u._updateFooter(), x(u.dom, "ln-table:select", {
+        table: u.name,
+        selectedIds: u.selectedIds,
+        count: u.selectedCount
       }));
     }, this.tbody && this.tbody.addEventListener("change", this._onSelectionChange), this._selectAllCheckbox = this.dom.querySelector('[data-ln-table-col-select] input[type="checkbox"]') || this.dom.querySelector("[data-ln-table-col-select]"), this._selectAllCheckbox && this._selectAllCheckbox.tagName === "TH") {
       const v = document.createElement("input");
       v.type = "checkbox";
-      const h = d.dom.querySelector('[data-ln-table-dict="select-all"]'), E = d.dom.getAttribute("data-ln-table-select-all-label") || (h ? h.textContent.trim() : null) || "Select all";
-      v.setAttribute("aria-label", E), this._selectAllCheckbox.appendChild(v), this._selectAllCheckbox = v;
+      const h = u.dom.querySelector('[data-ln-table-dict="select-all"]'), A = u.dom.getAttribute("data-ln-table-select-all-label") || (h ? h.textContent.trim() : null) || "Select all";
+      v.setAttribute("aria-label", A), this._selectAllCheckbox.appendChild(v), this._selectAllCheckbox = v;
     }
     if (this._selectAllCheckbox && (this._onSelectAll = function() {
-      const v = d._selectAllCheckbox.checked, h = d.tbody ? d.tbody.querySelectorAll("[data-ln-table-row]") : [], E = [];
-      for (let A = 0; A < h.length; A++) {
-        const C = h[A].getAttribute("data-ln-table-row-id"), T = h[A].querySelector("[data-ln-table-row-select]");
-        C != null && (E.push(C), h[A].classList.toggle("ln-row-selected", v), T && (T.checked = v));
+      const v = u._selectAllCheckbox.checked, h = u.tbody ? u.tbody.querySelectorAll("[data-ln-table-row]") : [], A = [];
+      for (let S = 0; S < h.length; S++) {
+        const C = h[S].getAttribute("data-ln-table-row-id"), T = h[S].querySelector("[data-ln-table-row-select]");
+        C != null && (A.push(C), h[S].classList.toggle("ln-row-selected", v), T && (T.checked = v));
       }
-      d.selectedIds = kn(d.selectedIds, E, v), d.selectedCount = d.selectedIds.size, x(d.dom, "ln-table:select-all", {
-        table: d.name,
+      u.selectedIds = Rn(u.selectedIds, A, v), u.selectedCount = u.selectedIds.size, x(u.dom, "ln-table:select-all", {
+        table: u.name,
         selected: v
-      }), x(d.dom, "ln-table:select", {
-        table: d.name,
-        selectedIds: d.selectedIds,
-        count: d.selectedCount
-      }), d._updateFooter();
+      }), x(u.dom, "ln-table:select", {
+        table: u.name,
+        selectedIds: u.selectedIds,
+        count: u.selectedCount
+      }), u._updateFooter();
     }, this._selectAllCheckbox.addEventListener("change", this._onSelectAll)), this.tbody) {
       const v = this.tbody.querySelectorAll("[data-ln-table-row]");
       for (let h = 0; h < v.length; h++) {
-        const E = v[h].querySelector("[data-ln-table-row-select]"), A = v[h].getAttribute("data-ln-table-row-id");
-        E && E.checked && A != null && (d.selectedIds = Tn(d.selectedIds, A, !0), v[h].classList.add("ln-row-selected"));
+        const A = v[h].querySelector("[data-ln-table-row-select]"), S = v[h].getAttribute("data-ln-table-row-id");
+        A && A.checked && S != null && (u.selectedIds = qn(u.selectedIds, S, !0), v[h].classList.add("ln-row-selected"));
       }
       this.selectedCount = this.selectedIds.size, this.selectedCount > 0 && this._updateSelectAll();
     }
-  }, S.prototype._disableSelection = function() {
+  }, E.prototype._disableSelection = function() {
     if (!this._selectableActive) return;
     this._selectableActive = !1, this.tbody && this._onSelectionChange && this.tbody.removeEventListener("change", this._onSelectionChange), this._selectAllCheckbox && this._onSelectAll && this._selectAllCheckbox.removeEventListener("change", this._onSelectAll);
-    const d = this.dom.querySelector("[data-ln-table-col-select]");
-    if (d) {
-      const v = d.querySelector('input[type="checkbox"]');
+    const u = this.dom.querySelector("[data-ln-table-col-select]");
+    if (u) {
+      const v = u.querySelector('input[type="checkbox"]');
       v && v.remove();
     }
-    if (this._selectAllCheckbox = null, this.selectedIds = kn(this.selectedIds, Array.from(this.selectedIds), !1), this.selectedCount = 0, this.tbody) {
+    if (this._selectAllCheckbox = null, this.selectedIds = Rn(this.selectedIds, Array.from(this.selectedIds), !1), this.selectedCount = 0, this.tbody) {
       const v = this.tbody.querySelectorAll("[data-ln-table-row]");
       for (let h = 0; h < v.length; h++) {
         v[h].classList.remove("ln-row-selected");
-        const E = v[h].querySelector("[data-ln-table-row-select]");
-        E && (E.checked = !1);
+        const A = v[h].querySelector("[data-ln-table-row-select]");
+        A && (A.checked = !1);
       }
     }
     this._updateFooter();
-  }, S.prototype._updateFooter = function() {
-    let d = 0, v = 0;
-    this.isDataDriven ? (d = this._lastTotal != null ? this._lastTotal : this._data.length, v = this.visibleCount) : (d = this._data.length, v = this._filteredData.length);
-    const h = v < d;
-    if (this._totalSpan && r(this._totalSpan, d), this._filteredSpan && r(this._filteredSpan, h ? v : null), this._filteredWrap && this._filteredWrap.classList.toggle("hidden", !h), this._selectedSpan) {
-      const E = this.selectedIds ? this.selectedIds.size : 0;
-      r(this._selectedSpan, E > 0 ? E : null), this._selectedWrap && this._selectedWrap.classList.toggle("hidden", E === 0);
+  }, E.prototype._updateFooter = function() {
+    let u = 0, v = 0;
+    this.isDataDriven ? (u = this._lastTotal != null ? this._lastTotal : this._data.length, v = this.visibleCount) : (u = this._data.length, v = this._filteredData.length);
+    const h = v < u;
+    if (this._totalSpan && r(this._totalSpan, u), this._filteredSpan && r(this._filteredSpan, h ? v : null), this._filteredWrap && this._filteredWrap.classList.toggle("hidden", !h), this._selectedSpan) {
+      const A = this.selectedIds ? this.selectedIds.size : 0;
+      r(this._selectedSpan, A > 0 ? A : null), this._selectedWrap && this._selectedWrap.classList.toggle("hidden", A === 0);
     }
-  }, S.prototype.destroy = function() {
+  }, E.prototype.destroy = function() {
     this.dom[e] && (this._disableVirtualScroll(), this.dom.removeEventListener("ln-table:set-search", this._onSetSearch), this.dom.removeEventListener("ln-search:change", this._onSearchChange), this.dom.removeEventListener("ln-table:request-clear-filters", this._onRequestClearFilters), this.isDataDriven ? (this.dom.removeEventListener("ln-table:set-data", this._onSetData), this.dom.removeEventListener("ln-table:set-loading", this._onSetLoading), this.dom.removeEventListener("ln-table:request-revalidate", this._onRequestRevalidate), this.dom.removeEventListener("ln-table:page-failed", this._onPageFailed), this.dom.removeEventListener("ln-table:request-invalidate", this._onRequestInvalidate), this.dom.removeEventListener("ln-sort:change", this._onSort), this.tbody && (this.tbody.removeEventListener("click", this._onRowClick), this.tbody.removeEventListener("click", this._onRowAction))) : (this._emptyTbodyObserver && (this._emptyTbodyObserver.disconnect(), this._emptyTbodyObserver = null), this.dom.removeEventListener("ln-sort:change", this._onSort), this.dom.removeEventListener("ln-filter:change", this._onFilterChange)), this._onSelectionChange && this.tbody && this.tbody.removeEventListener("change", this._onSelectionChange), this._selectAllCheckbox && this._onSelectAll && this._selectAllCheckbox.removeEventListener("change", this._onSelectAll), this._colgroup && (this._colgroupOwned && this._colgroup.remove(), this._colgroup = null, this._colgroupOwned = !1), this.table && (this.table.style.tableLayout = ""), this._windowed && this._teardownWindow(), this.dom.classList.remove("ln-table--loading"), this.dom.removeAttribute("aria-busy"), this._loadingIndicator = null, this._data = [], this._filteredData = [], delete this.dom[e]);
-  }, P(t, e, S, "ln-table", {
-    attributes: _
+  }, B(t, e, E, "ln-table", {
+    attributes: b
   });
 })();
 (function() {
   const t = "data-ln-table-coordinator", e = "lnTableCoordinator";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-table-coordinator": { type: "marker", description: "Mounts table coordinator mediating between table, search, filter, and pagination" }
   };
-  document.addEventListener("keydown", function(b) {
-    if (b.key !== "/" || b.defaultPrevented || document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA" || document.activeElement.isContentEditable)) return;
-    const _ = document.querySelector("[" + t + "] [data-ln-search-for]") || document.querySelector("[data-ln-search-for]");
-    if (!_) return;
-    const g = _.tagName === "INPUT" || _.tagName === "TEXTAREA" ? _ : _.querySelector('input[type="search"], input[type="text"], input');
-    g && (b.preventDefault(), g.focus());
+  document.addEventListener("keydown", function(_) {
+    if (_.key !== "/" || _.defaultPrevented || document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA" || document.activeElement.isContentEditable)) return;
+    const b = document.querySelector("[" + t + "] [data-ln-search-for]") || document.querySelector("[data-ln-search-for]");
+    if (!b) return;
+    const g = b.tagName === "INPUT" || b.tagName === "TEXTAREA" ? b : b.querySelector('input[type="search"], input[type="text"], input');
+    g && (_.preventDefault(), g.focus());
   });
-  function u(b) {
-    return !(b.hasAttribute("data-ln-search-hide") || b.hasAttribute("data-ln-filter-hide") || b.hidden || b.classList && b.classList.contains("hidden") || b.style && b.style.display === "none");
+  function l(_) {
+    return !(_.hasAttribute("data-ln-search-hide") || _.hasAttribute("data-ln-filter-hide") || _.hidden || _.classList && _.classList.contains("hidden") || _.style && _.style.display === "none");
   }
-  function p(b) {
-    if (b._emptyEl) return b._emptyEl;
-    const _ = b.dom.querySelector("template[data-ln-table-empty]");
-    if (!_) return null;
-    const g = _.content.firstElementChild;
+  function p(_) {
+    if (_._emptyEl) return _._emptyEl;
+    const b = _.dom.querySelector("template[data-ln-table-empty]");
+    if (!b) return null;
+    const g = b.content.firstElementChild;
     if (!g) return null;
-    const c = document.importNode(g, !0);
-    c.setAttribute("data-ln-table-empty", ""), c.classList.add("hidden"), c.hidden = !0;
-    const r = b.dom.querySelector("table");
-    return r ? ((r.closest(".table-container") || r).insertAdjacentElement("afterend", c), b._emptyEl = c, c) : null;
+    const d = document.importNode(g, !0);
+    d.setAttribute("data-ln-table-empty", ""), d.classList.add("hidden"), d.hidden = !0;
+    const r = _.dom.querySelector("table");
+    return r ? ((r.closest(".table-container") || r).insertAdjacentElement("afterend", d), _._emptyEl = d, d) : null;
   }
-  function f(b) {
-    const _ = b.dom.querySelector("table");
-    if (!_ || _.hasAttribute("data-ln-table") || _.parentElement && _.parentElement.hasAttribute("data-ln-table") || !b.dom.querySelector("template[data-ln-table-empty]")) return;
-    const c = p(b);
-    if (!c) return;
-    const r = _.querySelectorAll("tbody tr");
-    let n = !1;
+  function f(_) {
+    const b = _.dom.querySelector("table");
+    if (!b || b.hasAttribute("data-ln-table") || b.parentElement && b.parentElement.hasAttribute("data-ln-table") || !_.dom.querySelector("template[data-ln-table-empty]")) return;
+    const d = p(_);
+    if (!d) return;
+    const r = b.querySelectorAll("tbody tr");
+    let i = !1;
     for (let w = 0; w < r.length; w++) {
-      const S = r[w];
-      if (!S.hasAttribute("data-ln-table-empty") && u(S)) {
-        n = !0;
+      const E = r[w];
+      if (!E.hasAttribute("data-ln-table-empty") && l(E)) {
+        i = !0;
         break;
       }
     }
-    r.length > 0 && !n ? (c.classList.remove("hidden"), c.hidden = !1) : (c.classList.add("hidden"), c.hidden = !0);
+    r.length > 0 && !i ? (d.classList.remove("hidden"), d.hidden = !1) : (d.classList.add("hidden"), d.hidden = !0);
   }
-  function s(b) {
-    const _ = b.dom.querySelector("table");
-    if (!_ || _.hasAttribute("data-ln-table") || _.parentElement && _.parentElement.hasAttribute("data-ln-table") || !b.dom.querySelector("template[data-ln-table-empty]")) return;
-    const c = _.querySelector("tbody") || _, r = new MutationObserver(function() {
-      f(b);
+  function a(_) {
+    const b = _.dom.querySelector("table");
+    if (!b || b.hasAttribute("data-ln-table") || b.parentElement && b.parentElement.hasAttribute("data-ln-table") || !_.dom.querySelector("template[data-ln-table-empty]")) return;
+    const d = b.querySelector("tbody") || b, r = new MutationObserver(function() {
+      f(_);
     });
-    r.observe(c, {
+    r.observe(d, {
       attributes: !0,
       attributeFilter: ["data-ln-search-hide", "data-ln-filter-hide", "hidden", "class", "style"],
       subtree: !0,
       childList: !0
-    }), b._emptyObserver = r, f(b);
+    }), _._emptyObserver = r, f(_);
   }
-  function l(b) {
-    return this.dom = b, this._emptyEl = null, this._emptyObserver = null, m(this), s(this), this;
+  function c(_) {
+    return this.dom = _, this._emptyEl = null, this._emptyObserver = null, m(this), a(this), this;
   }
-  function a(b, _) {
-    const g = _ ? '[data-ln-search-for="' + _ + '"]' : "[data-ln-search-for]", c = b.querySelector(g) || document.querySelector(g);
-    return c ? c.tagName === "INPUT" || c.tagName === "TEXTAREA" ? c : c.querySelector("input, textarea") : null;
+  function s(_, b) {
+    const g = b ? '[data-ln-search-for="' + b + '"]' : "[data-ln-search-for]", d = _.querySelector(g) || document.querySelector(g);
+    return d ? d.tagName === "INPUT" || d.tagName === "TEXTAREA" ? d : d.querySelector("input, textarea") : null;
   }
-  function o(b, _) {
-    if (_) {
-      const c = b.querySelectorAll('[data-ln-filter="' + _ + '"]');
-      if (c.length > 0) return c;
-      const r = document.querySelectorAll('[data-ln-filter="' + _ + '"]');
+  function o(_, b) {
+    if (b) {
+      const d = _.querySelectorAll('[data-ln-filter="' + b + '"]');
+      if (d.length > 0) return d;
+      const r = document.querySelectorAll('[data-ln-filter="' + b + '"]');
       if (r.length > 0) return r;
     }
-    const g = b.querySelectorAll("[data-ln-filter]");
+    const g = _.querySelectorAll("[data-ln-filter]");
     return g.length > 0 ? g : document.querySelectorAll("[data-ln-filter]");
   }
-  function m(b) {
-    const _ = b.dom;
-    function g(c) {
-      const r = c.target;
+  function m(_) {
+    const b = _.dom;
+    function g(d) {
+      const r = d.target;
       if (r && r.hasAttribute && (r.hasAttribute("data-ln-table") || r.tagName === "TABLE")) return r;
-      const n = c.detail && c.detail.targetId || r && r.id;
-      if (!n) return null;
-      const y = typeof CSS < "u" && typeof CSS.escape == "function" ? CSS.escape(n) : n.replace(/(["\\])/g, "\\$1");
-      return _.querySelector('[data-ln-table-source="' + y + '"]') || _.querySelector('[data-ln-table="' + y + '"]') || (_.id === n ? _ : null) || document.getElementById(n);
+      const i = d.detail && d.detail.targetId || r && r.id;
+      if (!i) return null;
+      const y = typeof CSS < "u" && typeof CSS.escape == "function" ? CSS.escape(i) : i.replace(/(["\\])/g, "\\$1");
+      return b.querySelector('[data-ln-table-source="' + y + '"]') || b.querySelector('[data-ln-table="' + y + '"]') || (b.id === i ? b : null) || document.getElementById(i);
     }
-    b._handlers = {
+    _._handlers = {
       // Query state is not forwarded here. The source owns search/filter/sort
       // (docs/architecture/shared-query.md) and ln-data-coordinator re-serves
       // every view bound to it — a second forwarder would fetch twice for one
       // user change. What is left is the header indicator, which is Layer 2
       // policy: ln-table never sets this class itself.
-      filter: function(c) {
-        if (!c.detail) return;
-        const r = g(c);
+      filter: function(d) {
+        if (!d.detail) return;
+        const r = g(d);
         if (!r) return;
-        const n = c.detail.key, y = c.detail.values || [], w = r.querySelectorAll("th");
-        for (let S = 0; S < w.length; S++)
-          if ((w[S].getAttribute("data-ln-table-filter-col") || w[S].getAttribute("data-ln-filter-col") || w[S].getAttribute("data-ln-filter-key") || w[S].getAttribute("data-ln-field")) === n) {
-            const v = w[S].querySelector("[data-ln-table-col-filter]");
+        const i = d.detail.key, y = d.detail.values || [], w = r.querySelectorAll("th");
+        for (let E = 0; E < w.length; E++)
+          if ((w[E].getAttribute("data-ln-table-filter-col") || w[E].getAttribute("data-ln-filter-col") || w[E].getAttribute("data-ln-filter-key") || w[E].getAttribute("data-ln-field")) === i) {
+            const v = w[E].querySelector("[data-ln-table-col-filter]");
             v && v.classList.toggle("ln-filter-active", y.length > 0);
             break;
           }
-        f(b);
+        f(_);
       },
       // Clear-all has no ID binding of its own — resolve structurally,
       // scoped to this host only (never document-wide).
-      clear: function(c) {
-        const r = c.target.closest("[data-ln-table-clear], [data-ln-table-clear-all]");
+      clear: function(d) {
+        const r = d.target.closest("[data-ln-table-clear], [data-ln-table-clear-all]");
         if (!r) return;
-        const n = r.closest("[data-ln-table], table") || _.querySelector("[data-ln-table], table");
-        if (!n) return;
-        const y = n.lnTable && n.lnTable.name || n.id, w = n.querySelectorAll("th");
-        for (let E = 0; E < w.length; E++) {
-          const A = w[E].querySelector("[data-ln-table-col-filter]");
-          A && A.classList.remove("ln-filter-active");
+        const i = r.closest("[data-ln-table], table") || b.querySelector("[data-ln-table], table");
+        if (!i) return;
+        const y = i.lnTable && i.lnTable.name || i.id, w = i.querySelectorAll("th");
+        for (let A = 0; A < w.length; A++) {
+          const S = w[A].querySelector("[data-ln-table-col-filter]");
+          S && S.classList.remove("ln-filter-active");
         }
-        const S = n.getAttribute("data-ln-table-source") || n.id, d = S ? document.getElementById(S) || _.querySelector('[data-ln-data-coordinator="' + S + '"]') : null;
-        if (d && d.hasAttribute("data-ln-search"))
-          d.setAttribute("data-ln-search", "");
+        const E = i.getAttribute("data-ln-table-source") || i.id, u = E ? document.getElementById(E) || b.querySelector('[data-ln-data-coordinator="' + E + '"]') : null;
+        if (u && u.hasAttribute("data-ln-search"))
+          u.setAttribute("data-ln-search", "");
         else {
-          const E = a(_, S);
-          E && E.value !== "" && (E.value = "", E.dispatchEvent(new Event("input", { bubbles: !0 })));
+          const A = s(b, E);
+          A && A.value !== "" && (A.value = "", A.dispatchEvent(new Event("input", { bubbles: !0 })));
         }
-        const v = d && d.hasAttribute("data-ln-data-coordinator") ? d : d && d.closest ? d.closest("[data-ln-data-coordinator]") : null;
+        const v = u && u.hasAttribute("data-ln-data-coordinator") ? u : u && u.closest ? u.closest("[data-ln-data-coordinator]") : null;
         v && v.getAttribute("data-ln-data-coordinator-search") && v.setAttribute("data-ln-data-coordinator-search", "");
-        const h = o(_, S);
-        for (let E = 0; E < h.length; E++) {
-          const A = h[E].querySelector("[data-ln-filter-reset]");
-          if (!A) continue;
-          const C = h[E].querySelectorAll("input:not([data-ln-filter-reset]):checked").length > 0;
-          (!A.checked || C) && (A.checked = !0, A.dispatchEvent(new Event("change", { bubbles: !0 })));
+        const h = o(b, E);
+        for (let A = 0; A < h.length; A++) {
+          const S = h[A].querySelector("[data-ln-filter-reset]");
+          if (!S) continue;
+          const C = h[A].querySelectorAll("input:not([data-ln-filter-reset]):checked").length > 0;
+          (!S.checked || C) && (S.checked = !0, S.dispatchEvent(new Event("change", { bubbles: !0 })));
         }
-        n.lnTable && !n.hasAttribute("data-ln-table-source") && x(n, "ln-table:request-clear-filters", { table: y }), f(b);
+        i.lnTable && !i.hasAttribute("data-ln-table-source") && x(i, "ln-table:request-clear-filters", { table: y }), f(_);
       }
-    }, _.addEventListener("ln-filter:change", b._handlers.filter), _.addEventListener("click", b._handlers.clear);
+    }, b.addEventListener("ln-filter:change", _._handlers.filter), b.addEventListener("click", _._handlers.clear);
   }
-  l.prototype.destroy = function() {
+  c.prototype.destroy = function() {
     this.dom[e] && (this._emptyObserver && (this._emptyObserver.disconnect(), this._emptyObserver = null), this._emptyEl && (this._emptyEl.parentNode && this._emptyEl.remove(), this._emptyEl = null), this._handlers && (this.dom.removeEventListener("ln-filter:change", this._handlers.filter), this.dom.removeEventListener("click", this._handlers.clear), this._handlers = null), delete this.dom[e]);
-  }, P(t, e, l, "ln-table-coordinator", {
-    attributes: i
+  }, B(t, e, c, "ln-table-coordinator", {
+    attributes: n
   });
 })();
 (function() {
-  const t = "data-ln-list", e = "lnList", i = "data-ln-list-empty";
+  const t = "data-ln-list", e = "lnList", n = "data-ln-list-empty";
   if (window[e] !== void 0) return;
-  function a(d) {
-    const v = d[e];
+  function s(u) {
+    const v = u[e];
     if (!v || !v.isDataDriven) return;
-    const h = d.hasAttribute("data-ln-list-window");
+    const h = u.hasAttribute("data-ln-list-window");
     h && !v._windowed ? (v._enterWindowedMode(), v._kickWindowInitial()) : !h && v._windowed ? v._exitWindowedMode() : h && v._windowed && v._cache.configure({ windowSize: v._windowSize });
   }
-  function o(d) {
-    const v = d[e];
+  function o(u) {
+    const v = u[e];
     !v || !v.isDataDriven || !v._windowed || !v._cache || v._cache.configure({ pageSize: v._windowPage });
   }
-  function m(d) {
-    const v = d[e];
+  function m(u) {
+    const v = u[e];
     !v || !v.isDataDriven || !v._windowed || !v._cache || v._cache.configure({ threshold: v._windowThreshold });
   }
-  function b(d) {
-    const v = d[e];
+  function _(u) {
+    const v = u[e];
     !v || !v.isDataDriven || !v._windowed || !v._cache || !(v._declaredTotal >= 0) || v._cache.setGrandTotal(v._declaredTotal);
   }
-  const _ = {
+  const b = {
     "data-ln-list": { prop: "name", type: "string", read: V, fallback: "", description: "List instance name or identifier" },
     "data-ln-list-source": { prop: "source", type: "string", read: V, fallback: "", description: "Source store or coordinator addressing" },
     "data-ln-list-selectable": { prop: "_selectable", type: "boolean", read: Et, description: "Enables item selection controls" },
-    "data-ln-list-window": { prop: "_windowSize", type: "integer", fallback: 1e3, min: 10, effect: a, description: "Virtual scrolling window size in items" },
+    "data-ln-list-window": { prop: "_windowSize", type: "integer", fallback: 1e3, min: 10, effect: s, description: "Virtual scrolling window size in items" },
     "data-ln-list-window-page": { prop: "_windowPage", type: "integer", fallback: 200, min: 5, effect: o, description: "Virtual scrolling slice page size" },
     "data-ln-list-window-threshold": { prop: "_windowThreshold", type: "integer", fallback: 25, min: 0, effect: m, description: "Scroll threshold margin in items to trigger page fetch" },
-    "data-ln-list-count": { prop: "_declaredTotal", type: "integer", min: 0, effect: b, description: "Total item count override for virtual scrollbar calculation" },
+    "data-ln-list-count": { prop: "_declaredTotal", type: "integer", min: 0, effect: _, description: "Total item count override for virtual scrollbar calculation" },
     "data-ln-list-empty": { type: "marker", description: "Container for list empty state" },
     "data-ln-list-field": { type: "string", description: "Field name mapping for list item binding" }
-  }, g = Y(_);
-  function c(d, v) {
-    if (d == null || isNaN(d)) return "";
+  }, g = Y(b);
+  function d(u, v) {
+    if (u == null || isNaN(u)) return "";
     try {
-      return new Intl.NumberFormat(tt(v)).format(d);
+      return new Intl.NumberFormat(tt(v)).format(u);
     } catch {
-      return String(d);
+      return String(u);
     }
   }
-  function r(d) {
-    let v = d;
+  function r(u) {
+    let v = u;
     for (; v && v !== document.body && v !== document.documentElement; ) {
-      const E = getComputedStyle(v).overflowY;
-      if (E === "auto" || E === "scroll") return v;
+      const A = getComputedStyle(v).overflowY;
+      if (A === "auto" || A === "scroll") return v;
       v = v.parentElement;
     }
     return null;
   }
-  function n(d) {
-    const v = d._scrollContainer || r(d.dom);
+  function i(u) {
+    const v = u._scrollContainer || r(u.dom);
     return {
       container: v,
       top: v ? v.scrollTop : window.scrollY
     };
   }
-  function y(d) {
-    d.container ? d.container.scrollTop = d.top : window.scrollTo(window.scrollX, d.top);
+  function y(u) {
+    u.container ? u.container.scrollTop = u.top : window.scrollTo(window.scrollX, u.top);
   }
-  function w(d) {
-    if (!d) return 0;
-    const v = getComputedStyle(d), h = parseFloat(v.marginTop) || 0, E = parseFloat(v.marginBottom) || 0;
-    return d.offsetHeight + h + E;
+  function w(u) {
+    if (!u) return 0;
+    const v = getComputedStyle(u), h = parseFloat(v.marginTop) || 0, A = parseFloat(v.marginBottom) || 0;
+    return u.offsetHeight + h + A;
   }
-  function S(d) {
-    this.dom = d, X(this, d, g), this.tbody = d.querySelector("[data-ln-list-body]") || d, this.isDataDriven = d.hasAttribute("data-ln-list-source"), this._totalSpan = d.querySelector("[data-ln-list-total]"), this._filteredSpan = d.querySelector("[data-ln-list-filtered]"), this._filteredSpan && (this._filteredWrap = this._filteredSpan.parentElement !== d ? this._filteredSpan.parentElement : null), this._selectedSpan = d.querySelector("[data-ln-list-selected]"), this._selectedSpan && (this._selectedWrap = this._selectedSpan.parentElement !== d ? this._selectedSpan.parentElement : null), this._data = [], this._filteredData = [], this.selectedIds = /* @__PURE__ */ new Set(), this._searchTerm = "", this._filters = {}, this._sortField = null, this._sortDir = null, this._virtual = !1, this._itemHeight = 0, this._vStart = -1, this._vEnd = -1, this._rafId = null, this._scrollHandler = null, this._resizeHandler = null, this._scrollContainer = null, this.isUl = this.tbody.tagName === "UL" || this.tbody.tagName === "OL";
+  function E(u) {
+    this.dom = u, X(this, u, g), this.tbody = u.querySelector("[data-ln-list-body]") || u, this.isDataDriven = u.hasAttribute("data-ln-list-source"), this._totalSpan = u.querySelector("[data-ln-list-total]"), this._filteredSpan = u.querySelector("[data-ln-list-filtered]"), this._filteredSpan && (this._filteredWrap = this._filteredSpan.parentElement !== u ? this._filteredSpan.parentElement : null), this._selectedSpan = u.querySelector("[data-ln-list-selected]"), this._selectedSpan && (this._selectedWrap = this._selectedSpan.parentElement !== u ? this._selectedSpan.parentElement : null), this._data = [], this._filteredData = [], this.selectedIds = /* @__PURE__ */ new Set(), this._searchTerm = "", this._filters = {}, this._sortField = null, this._sortDir = null, this._virtual = !1, this._itemHeight = 0, this._vStart = -1, this._vEnd = -1, this._rafId = null, this._scrollHandler = null, this._resizeHandler = null, this._scrollContainer = null, this.isUl = this.tbody.tagName === "UL" || this.tbody.tagName === "OL";
     const v = this;
     return this._onSetSearch = function(h) {
-      const E = (h.detail && h.detail.query != null ? h.detail.query : h.detail && h.detail.term != null ? h.detail.term : "").trim();
+      const A = (h.detail && h.detail.query != null ? h.detail.query : h.detail && h.detail.term != null ? h.detail.term : "").trim();
       if (v.isDataDriven)
-        v.currentSearch = E, x(d, "ln-list:search", {
+        v.currentSearch = A, x(u, "ln-list:search", {
           list: v.name,
           query: v.currentSearch
         }), v._requestData();
       else {
-        const A = E.toLowerCase();
-        if (A === v._searchTerm) return;
-        v._searchTerm = A, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), x(d, "ln-list:filter", {
+        const S = A.toLowerCase();
+        if (S === v._searchTerm) return;
+        v._searchTerm = S, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), x(u, "ln-list:filter", {
           term: v._searchTerm,
           matched: v._filteredData.length,
           total: v._data.length
         });
       }
-    }, d.addEventListener("ln-list:set-search", this._onSetSearch), this._onSearchChange = function(h) {
+    }, u.addEventListener("ln-list:set-search", this._onSetSearch), this._onSearchChange = function(h) {
       h.preventDefault(), v._onSetSearch(h);
-    }, d.addEventListener("ln-search:change", this._onSearchChange), this._onRequestClearFilters = function() {
-      v.isDataDriven ? (v.currentFilters = {}, v.currentSearch = "", x(d, "ln-list:clear-filters", { list: v.name }), v._requestData()) : (v._searchTerm = "", v._filters = {}, v._sortField = null, v._sortDir = null, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), x(d, "ln-list:filter", {
+    }, u.addEventListener("ln-search:change", this._onSearchChange), this._onRequestClearFilters = function() {
+      v.isDataDriven ? (v.currentFilters = {}, v.currentSearch = "", x(u, "ln-list:clear-filters", { list: v.name }), v._requestData()) : (v._searchTerm = "", v._filters = {}, v._sortField = null, v._sortDir = null, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), x(u, "ln-list:filter", {
         term: "",
         matched: v._filteredData.length,
         total: v._data.length
       }));
-    }, d.addEventListener("ln-list:request-clear-filters", this._onRequestClearFilters), this._selectableActive = !1, this._selectable && this._enableSelection(), this.isDataDriven ? (this.isLoaded = !1, this.totalCount = 0, this.visibleCount = 0, this.currentSort = null, this.currentFilters = {}, this.currentSearch = "", this._lastTotal = 0, this._lastFiltered = 0, this._hasInitialSeed = !1, this._windowed = !1, this._cache = null, d.hasAttribute("data-ln-list-window") && this._enterWindowedMode(), this._onSetData = function(h) {
-      const E = h.detail || {}, A = E.data || [], C = E.total != null ? E.total : A.length;
-      if (!(v._hasInitialSeed && !v.isLoaded && A.length === 0 && C === 0)) {
+    }, u.addEventListener("ln-list:request-clear-filters", this._onRequestClearFilters), this._selectableActive = !1, this._selectable && this._enableSelection(), this.isDataDriven ? (this.isLoaded = !1, this.totalCount = 0, this.visibleCount = 0, this.currentSort = null, this.currentFilters = {}, this.currentSearch = "", this._lastTotal = 0, this._lastFiltered = 0, this._hasInitialSeed = !1, this._windowed = !1, this._cache = null, u.hasAttribute("data-ln-list-window") && this._enterWindowedMode(), this._onSetData = function(h) {
+      const A = h.detail || {}, S = A.data || [], C = A.total != null ? A.total : S.length;
+      if (!(v._hasInitialSeed && !v.isLoaded && S.length === 0 && C === 0)) {
         if (v._windowed) {
-          v._cache.ingest(E) && d.classList.remove("ln-list--loading");
+          v._cache.ingest(A) && u.classList.remove("ln-list--loading");
           return;
         }
-        v._data = A, v._lastTotal = C, v._lastFiltered = E.filtered != null ? E.filtered : v._data.length, v.totalCount = v._lastTotal, v.visibleCount = v._lastFiltered, v.isLoaded = !0, v._hasInitialSeed = !1, d.classList.remove("ln-list--loading"), v._vStart = -1, v._vEnd = -1, v._applyFilterAndSort(), v._render(), v._updateFooter(), x(d, "ln-list:rendered", {
+        v._data = S, v._lastTotal = C, v._lastFiltered = A.filtered != null ? A.filtered : v._data.length, v.totalCount = v._lastTotal, v.visibleCount = v._lastFiltered, v.isLoaded = !0, v._hasInitialSeed = !1, u.classList.remove("ln-list--loading"), v._vStart = -1, v._vEnd = -1, v._applyFilterAndSort(), v._render(), v._updateFooter(), x(u, "ln-list:rendered", {
           list: v.name,
           total: v.totalCount,
           visible: v.visibleCount
         });
       }
-    }, d.addEventListener("ln-list:set-data", this._onSetData), this._onSetLoading = function(h) {
-      const E = h.detail && h.detail.loading;
-      d.classList.toggle("ln-list--loading", !!E), E && (v.isLoaded = !1);
-    }, d.addEventListener("ln-list:set-loading", this._onSetLoading), this._onPageFailed = function(h) {
+    }, u.addEventListener("ln-list:set-data", this._onSetData), this._onSetLoading = function(h) {
+      const A = h.detail && h.detail.loading;
+      u.classList.toggle("ln-list--loading", !!A), A && (v.isLoaded = !1);
+    }, u.addEventListener("ln-list:set-loading", this._onSetLoading), this._onPageFailed = function(h) {
       !v._windowed || !v._cache || v._cache.release(h.detail && h.detail.offset);
-    }, d.addEventListener("ln-list:page-failed", this._onPageFailed), this._onRequestRevalidate = function() {
+    }, u.addEventListener("ln-list:page-failed", this._onPageFailed), this._onRequestRevalidate = function() {
       !v._windowed || !v._cache || v._cache.revalidate();
-    }, d.addEventListener("ln-list:request-revalidate", this._onRequestRevalidate), this._onRequestInvalidate = function() {
+    }, u.addEventListener("ln-list:request-revalidate", this._onRequestRevalidate), this._onRequestInvalidate = function() {
       !v._windowed || !v._cache || v._requestData();
-    }, d.addEventListener("ln-list:request-invalidate", this._onRequestInvalidate), this._onSort = function(h) {
+    }, u.addEventListener("ln-list:request-invalidate", this._onRequestInvalidate), this._onSort = function(h) {
       !h.detail || h.detail.field == null || (h.preventDefault(), v.currentSort = h.detail.direction === "none" ? null : { field: h.detail.field, direction: h.detail.direction }, v._requestData());
-    }, d.addEventListener("ln-sort:change", this._onSort), this._onItemClick = function(h) {
+    }, u.addEventListener("ln-sort:change", this._onSort), this._onItemClick = function(h) {
       if (h.target.closest("[data-ln-item-select]") || h.target.closest("[data-ln-item-action]") || h.target.closest("a") || h.target.closest("button") || h.ctrlKey || h.metaKey || h.button === 1) return;
-      const E = h.target.closest("[data-ln-item]");
-      if (!E) return;
-      const A = E.getAttribute("data-ln-item-id"), C = E._lnRecord || {};
-      x(d, "ln-list:item-click", {
+      const A = h.target.closest("[data-ln-item]");
+      if (!A) return;
+      const S = A.getAttribute("data-ln-item-id"), C = A._lnRecord || {};
+      x(u, "ln-list:item-click", {
         list: v.name,
-        id: A,
+        id: S,
         record: C
       });
     }, this.tbody && this.tbody.addEventListener("click", this._onItemClick), this._onItemAction = function(h) {
-      const E = h.target.closest("[data-ln-item-action]");
-      if (!E) return;
-      const A = E.closest("[data-ln-item]");
+      const A = h.target.closest("[data-ln-item-action]");
       if (!A) return;
-      const C = E.getAttribute("data-ln-item-action"), T = A.getAttribute("data-ln-item-id"), k = A._lnRecord || {};
-      x(d, "ln-list:item-action", {
+      const S = A.closest("[data-ln-item]");
+      if (!S) return;
+      const C = A.getAttribute("data-ln-item-action"), T = S.getAttribute("data-ln-item-id"), k = S._lnRecord || {};
+      x(u, "ln-list:item-action", {
         list: v.name,
         id: T,
         action: C,
         record: k
       });
-    }, this.tbody && this.tbody.addEventListener("click", this._onItemAction), this.tbody && this.tbody.children.length > 0 && this._parseChildren(), this._windowed ? this._kickWindowInitial() : x(d, "ln-list:request-data", {
+    }, this.tbody && this.tbody.addEventListener("click", this._onItemAction), this.tbody && this.tbody.children.length > 0 && this._parseChildren(), this._windowed ? this._kickWindowInitial() : x(u, "ln-list:request-data", {
       list: this.name,
       sort: this.currentSort,
       filters: this.currentFilters,
@@ -7173,64 +7267,64 @@ function kn(t, e, i) {
       v.tbody.children.length > 0 && (v._emptyObserver.disconnect(), v._emptyObserver = null, v._parseChildren());
     }), this._emptyObserver.observe(this.tbody, { childList: !0 })), this._onFilterChange = function(h) {
       if (h.preventDefault(), !h.detail) return;
-      const E = h.detail.key, A = h.detail.values || [];
-      if (E) {
-        if (A.length === 0)
-          delete v._filters[E];
+      const A = h.detail.key, S = h.detail.values || [];
+      if (A) {
+        if (S.length === 0)
+          delete v._filters[A];
         else {
           const C = [];
-          for (let T = 0; T < A.length; T++)
-            C.push(A[T].toLowerCase());
-          v._filters[E] = C;
+          for (let T = 0; T < S.length; T++)
+            C.push(S[T].toLowerCase());
+          v._filters[A] = C;
         }
-        v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), x(d, "ln-list:filter", {
+        v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), x(u, "ln-list:filter", {
           term: v._searchTerm,
           matched: v._filteredData.length,
           total: v._data.length
         });
       }
-    }, d.addEventListener("ln-filter:change", this._onFilterChange), this._onSort = function(h) {
+    }, u.addEventListener("ln-filter:change", this._onFilterChange), this._onSort = function(h) {
       if (!h.detail || h.detail.field == null) return;
       h.preventDefault();
-      const E = h.detail.direction === "none" ? null : h.detail.direction;
-      v._sortField = E === null ? null : h.detail.field, v._sortDir = E, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), x(d, "ln-list:sorted", {
+      const A = h.detail.direction === "none" ? null : h.detail.direction;
+      v._sortField = A === null ? null : h.detail.field, v._sortDir = A, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), x(u, "ln-list:sorted", {
         field: v._sortField,
         direction: h.detail && h.detail.direction,
         matched: v._filteredData.length,
         total: v._data.length
       });
-    }, d.addEventListener("ln-sort:change", this._onSort)), this;
+    }, u.addEventListener("ln-sort:change", this._onSort)), this;
   }
-  S.prototype._parseChildren = function() {
-    const d = Array.from(this.tbody.children).filter((v) => !v.classList.contains("ln-list__spacer"));
-    this._data = [], d.length > 0 && (this._itemHeight = w(d[0]) || 50);
-    for (let v = 0; v < d.length; v++) {
-      const h = d[v], E = h.getAttribute("data-ln-item-id") || h.getAttribute("id"), A = h.textContent.trim().toLowerCase();
+  E.prototype._parseChildren = function() {
+    const u = Array.from(this.tbody.children).filter((v) => !v.classList.contains("ln-list__spacer"));
+    this._data = [], u.length > 0 && (this._itemHeight = w(u[0]) || 50);
+    for (let v = 0; v < u.length; v++) {
+      const h = u[v], A = h.getAttribute("data-ln-item-id") || h.getAttribute("id"), S = h.textContent.trim().toLowerCase();
       let C = null;
       if (this.isDataDriven) {
-        C = {}, E != null && (C.id = E);
+        C = {}, A != null && (C.id = A);
         const I = h.querySelectorAll("[data-ln-list-field]");
         for (let q = 0; q < I.length; q++) {
-          const D = I[q], N = D.getAttribute("data-ln-list-field");
-          N && (C[N] = yt(D));
+          const R = I[q], O = R.getAttribute("data-ln-list-field");
+          O && (C[O] = yt(R));
         }
       }
       const T = {}, k = h.querySelectorAll("[data-ln-list-field], [data-ln-field]");
       for (let I = 0; I < k.length; I++) {
-        const q = k[I], D = q.getAttribute("data-ln-list-field") || q.getAttribute("data-ln-field");
-        D && (T[D] = yt(q));
+        const q = k[I], R = q.getAttribute("data-ln-list-field") || q.getAttribute("data-ln-field");
+        R && (T[R] = yt(q));
       }
       for (let I = 0; I < h.attributes.length; I++) {
         const q = h.attributes[I];
         if (q.name.startsWith("data-") && !q.name.startsWith("data-ln-")) {
-          const D = q.name.slice(5);
-          D && (T[D] = q.value);
+          const R = q.name.slice(5);
+          R && (T[R] = q.value);
         }
       }
       this._data.push({
         html: h.outerHTML,
-        id: E,
-        searchText: A,
+        id: A,
+        searchText: S,
         fields: T,
         ...C || {}
       });
@@ -7238,214 +7332,214 @@ function kn(t, e, i) {
     this._filteredData = this._data.slice(), this._data.length > 0 && (this._hasInitialSeed = !0), this.isDataDriven && (this._lastTotal = this._data.length, this._lastFiltered = this._data.length, this.totalCount = this._data.length, this.visibleCount = this._data.length, this._updateFooter()), this._render(), x(this.dom, "ln-list:ready", {
       total: this._data.length
     });
-  }, S.prototype._applyFilterAndSort = function() {
+  }, E.prototype._applyFilterAndSort = function() {
     if (this.isDataDriven)
       this._filteredData = this._data ? this._data.slice() : [], this.visibleCount = this.isDataDriven && this._lastFiltered != null ? this._lastFiltered : this._filteredData.length;
     else {
-      const d = this._searchTerm, v = d ? d.split(/\s+/).filter(Boolean) : [], h = this._filters || {}, E = Object.keys(h).length > 0;
-      if (v.length === 0 && !E ? this._filteredData = this._data.slice() : this._filteredData = this._data.filter(function(A) {
+      const u = this._searchTerm, v = u ? u.split(/\s+/).filter(Boolean) : [], h = this._filters || {}, A = Object.keys(h).length > 0;
+      if (v.length === 0 && !A ? this._filteredData = this._data.slice() : this._filteredData = this._data.filter(function(S) {
         if (v.length > 0 && !v.every(function(T) {
-          return A.searchText && A.searchText.indexOf(T) !== -1;
+          return S.searchText && S.searchText.indexOf(T) !== -1;
         }))
           return !1;
-        if (E)
+        if (A)
           for (const C in h) {
             const T = h[C];
             if (T && T.length > 0) {
-              const k = A.fields && A.fields[C] !== void 0 ? A.fields[C] : A[C] !== void 0 ? A[C] : null, I = k != null ? String(k).toLowerCase() : "";
+              const k = S.fields && S.fields[C] !== void 0 ? S.fields[C] : S[C] !== void 0 ? S[C] : null, I = k != null ? String(k).toLowerCase() : "";
               if (T.indexOf(I) === -1) return !1;
             }
           }
         return !0;
       }), this._sortField && this._sortDir) {
-        const A = this._sortField, C = this._sortDir === "desc" ? -1 : 1, T = typeof Intl < "u" ? new Intl.Collator(tt(this.dom), { sensitivity: "base" }) : null, k = this._filteredData.map(function(q) {
-          return q.fields && q.fields[A] !== void 0 ? q.fields[A] : q[A];
-        }), I = ge(k);
-        this._filteredData.sort(function(q, D) {
-          const N = q.fields && q.fields[A] !== void 0 ? q.fields[A] : q[A], M = D.fields && D.fields[A] !== void 0 ? D.fields[A] : D[A];
-          return _e(N, M, I, T) * C;
+        const S = this._sortField, C = this._sortDir === "desc" ? -1 : 1, T = typeof Intl < "u" ? new Intl.Collator(tt(this.dom), { sensitivity: "base" }) : null, k = this._filteredData.map(function(q) {
+          return q.fields && q.fields[S] !== void 0 ? q.fields[S] : q[S];
+        }), I = _e(k);
+        this._filteredData.sort(function(q, R) {
+          const O = q.fields && q.fields[S] !== void 0 ? q.fields[S] : q[S], F = R.fields && R.fields[S] !== void 0 ? R.fields[S] : R[S];
+          return be(O, F, I, T) * C;
         });
       }
     }
-  }, S.prototype._render = function() {
+  }, E.prototype._render = function() {
     if (this.tbody)
       if (this.isDataDriven) {
         if (this._windowed) {
           this._renderWindowed();
           return;
         }
-        const d = this._lastTotal, v = this.visibleCount;
-        if (d === 0 || this._filteredData.length === 0 || v === 0) {
+        const u = this._lastTotal, v = this.visibleCount;
+        if (u === 0 || this._filteredData.length === 0 || v === 0) {
           this._disableVirtualScroll(), this._showEmptyState();
           return;
         }
         this._filteredData.length > 200 ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
       } else {
-        const d = this._filteredData.length;
-        d === 0 && (this._searchTerm || Object.keys(this._filters || {}).length > 0) ? (this._disableVirtualScroll(), this._showEmptyState()) : d > 200 ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
+        const u = this._filteredData.length;
+        u === 0 && (this._searchTerm || Object.keys(this._filters || {}).length > 0) ? (this._disableVirtualScroll(), this._showEmptyState()) : u > 200 ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
       }
-  }, S.prototype._renderAll = function() {
+  }, E.prototype._renderAll = function() {
     if (this.isDataDriven) {
-      const d = this._filteredData, v = document.createDocumentFragment();
-      for (let E = 0; E < d.length; E++) {
-        const A = this._buildItem(d[E]);
-        A && v.appendChild(A);
+      const u = this._filteredData, v = document.createDocumentFragment();
+      for (let A = 0; A < u.length; A++) {
+        const S = this._buildItem(u[A]);
+        S && v.appendChild(S);
       }
-      const h = n(this);
+      const h = i(this);
       this.tbody.replaceChildren(v), y(h), this._selectable && this._updateSelectAll();
     } else {
-      const d = [], v = this._filteredData;
-      for (let E = 0; E < v.length; E++) d.push(v[E].html);
-      const h = n(this);
-      this.tbody.innerHTML = d.join(""), y(h), this._selectable && this._restoreSelection();
+      const u = [], v = this._filteredData;
+      for (let A = 0; A < v.length; A++) u.push(v[A].html);
+      const h = i(this);
+      this.tbody.innerHTML = u.join(""), y(h), this._selectable && this._restoreSelection();
     }
-  }, S.prototype._readGridLayout = function() {
-    const d = getComputedStyle(this.tbody), v = d.gridTemplateColumns;
+  }, E.prototype._readGridLayout = function() {
+    const u = getComputedStyle(this.tbody), v = u.gridTemplateColumns;
     let h = 1;
     if (v && v !== "none") {
-      const A = v.trim().split(/\s+/).filter(Boolean);
-      A.length > 0 && (h = A.length);
+      const S = v.trim().split(/\s+/).filter(Boolean);
+      S.length > 0 && (h = S.length);
     }
-    const E = parseFloat(d.rowGap);
-    return { columns: h, rowGap: isNaN(E) ? 0 : E };
-  }, S.prototype._measureItemHeight = function() {
+    const A = parseFloat(u.rowGap);
+    return { columns: h, rowGap: isNaN(A) ? 0 : A };
+  }, E.prototype._measureItemHeight = function() {
     if (this._windowed) {
-      const d = this._cache.peek(), v = d ? this._buildItem(d) : this._buildPlaceholderItem();
+      const u = this._cache.peek(), v = u ? this._buildItem(u) : this._buildPlaceholderItem();
       v && (this.tbody.textContent = "", this.tbody.appendChild(v), this._itemHeight = w(v) || 50, this.tbody.textContent = "");
     } else if (this.isDataDriven) {
       if (this._data.length > 0) {
-        const d = this._buildItem(this._data[0]);
-        d && (this.tbody.textContent = "", this.tbody.appendChild(d), this._itemHeight = w(d) || 50, this.tbody.textContent = "");
+        const u = this._buildItem(this._data[0]);
+        u && (this.tbody.textContent = "", this.tbody.appendChild(u), this._itemHeight = w(u) || 50, this.tbody.textContent = "");
       }
     } else {
-      const d = this.tbody.children;
-      d.length > 0 && (this._itemHeight = w(d[0]) || 50);
+      const u = this.tbody.children;
+      u.length > 0 && (this._itemHeight = w(u[0]) || 50);
     }
-  }, S.prototype._enableVirtualScroll = function() {
+  }, E.prototype._enableVirtualScroll = function() {
     if (this._virtual) return;
     this._virtual = !0, this._vStart = -1, this._vEnd = -1;
-    const d = this;
+    const u = this;
     this._itemHeight || this._measureItemHeight(), this._scrollContainer = r(this.dom);
     const v = this._scrollContainer || window;
     this._scrollHandler = function() {
-      d._rafId || (d._rafId = requestAnimationFrame(function() {
-        d._rafId = null, d._windowed ? d._renderWindowed() : d._renderVirtual();
+      u._rafId || (u._rafId = requestAnimationFrame(function() {
+        u._rafId = null, u._windowed ? u._renderWindowed() : u._renderVirtual();
       }));
     }, this._resizeRafId = null, this._resizeHandler = function() {
-      d._resizeRafId || (d._resizeRafId = requestAnimationFrame(function() {
-        d._resizeRafId = null, d._itemHeight = 0, d._measureItemHeight(), d._vStart = -1, d._vEnd = -1, d._windowed ? d._renderWindowed() : d._renderVirtual();
+      u._resizeRafId || (u._resizeRafId = requestAnimationFrame(function() {
+        u._resizeRafId = null, u._itemHeight = 0, u._measureItemHeight(), u._vStart = -1, u._vEnd = -1, u._windowed ? u._renderWindowed() : u._renderVirtual();
       }));
     }, v.addEventListener("scroll", this._scrollHandler, { passive: !0 }), window.addEventListener("resize", this._resizeHandler, { passive: !0 });
-  }, S.prototype._disableVirtualScroll = function() {
+  }, E.prototype._disableVirtualScroll = function() {
     this._virtual && (this._virtual = !1, this._scrollHandler && ((this._scrollContainer || window).removeEventListener("scroll", this._scrollHandler), this._scrollHandler = null), this._resizeHandler && (window.removeEventListener("resize", this._resizeHandler), this._resizeHandler = null), this._resizeRafId && (cancelAnimationFrame(this._resizeRafId), this._resizeRafId = null), this._scrollContainer = null, this._rafId && (cancelAnimationFrame(this._rafId), this._rafId = null), this._vStart = -1, this._vEnd = -1);
-  }, S.prototype._renderVirtual = function() {
-    const d = this._filteredData, v = d.length, h = this._itemHeight;
+  }, E.prototype._renderVirtual = function() {
+    const u = this._filteredData, v = u.length, h = this._itemHeight;
     if (!h || !v) return;
-    const E = this._scrollContainer;
-    let A, C;
-    if (E) {
-      const Z = this.tbody.getBoundingClientRect(), $ = E.getBoundingClientRect(), z = E === this.tbody ? 0 : Z.top - $.top + E.scrollTop;
-      A = E.scrollTop - z, C = E.clientHeight;
+    const A = this._scrollContainer;
+    let S, C;
+    if (A) {
+      const Z = this.tbody.getBoundingClientRect(), G = A.getBoundingClientRect(), W = A === this.tbody ? 0 : Z.top - G.top + A.scrollTop;
+      S = A.scrollTop - W, C = A.clientHeight;
     } else {
-      const $ = this.tbody.getBoundingClientRect().top + window.scrollY;
-      A = window.scrollY - $, C = window.innerHeight;
+      const G = this.tbody.getBoundingClientRect().top + window.scrollY;
+      S = window.scrollY - G, C = window.innerHeight;
     }
-    const T = this._readGridLayout(), k = T.columns, I = T.rowGap, q = h + I, D = Math.ceil(v / k);
-    let N = Math.max(0, Math.floor(A / q) - 15);
-    N = Math.min(N, D);
-    const M = Math.ceil(C / q) + 30, H = Math.min(N + M, D), j = Math.min(N * k, v), W = Math.min(H * k, v);
-    if (j === this._vStart && W === this._vEnd) return;
-    this._vStart = j, this._vEnd = W;
-    const G = N * q, et = (D - H) * q;
+    const T = this._readGridLayout(), k = T.columns, I = T.rowGap, q = h + I, R = Math.ceil(v / k);
+    let O = Math.max(0, Math.floor(S / q) - 15);
+    O = Math.min(O, R);
+    const F = Math.ceil(C / q) + 30, H = Math.min(O + F, R), U = Math.min(O * k, v), j = Math.min(H * k, v);
+    if (U === this._vStart && j === this._vEnd) return;
+    this._vStart = U, this._vEnd = j;
+    const $ = O * q, et = (R - H) * q;
     if (this.isDataDriven) {
       const Z = document.createDocumentFragment();
-      if (G > 0) {
-        const z = document.createElement(this.isUl ? "li" : "div");
-        z.className = "ln-list__spacer", z.setAttribute("aria-hidden", "true"), z.style.height = G + "px", Z.appendChild(z);
+      if ($ > 0) {
+        const W = document.createElement(this.isUl ? "li" : "div");
+        W.className = "ln-list__spacer", W.setAttribute("aria-hidden", "true"), W.style.height = $ + "px", Z.appendChild(W);
       }
-      for (let z = j; z < W; z++) {
-        const St = this._buildItem(d[z]);
+      for (let W = U; W < j; W++) {
+        const St = this._buildItem(u[W]);
         St && Z.appendChild(St);
       }
       if (et > 0) {
-        const z = document.createElement(this.isUl ? "li" : "div");
-        z.className = "ln-list__spacer", z.setAttribute("aria-hidden", "true"), z.style.height = et + "px", Z.appendChild(z);
+        const W = document.createElement(this.isUl ? "li" : "div");
+        W.className = "ln-list__spacer", W.setAttribute("aria-hidden", "true"), W.style.height = et + "px", Z.appendChild(W);
       }
-      const $ = n(this);
-      this.tbody.replaceChildren(Z), y($), this._selectable && this._updateSelectAll();
+      const G = i(this);
+      this.tbody.replaceChildren(Z), y(G), this._selectable && this._updateSelectAll();
     } else {
       let Z = "";
-      G > 0 && (Z += `<${this.isUl ? "li" : "div"} class="ln-list__spacer" aria-hidden="true" style="height:${G}px"></${this.isUl ? "li" : "div"}>`);
-      for (let z = j; z < W; z++)
-        Z += d[z].html;
+      $ > 0 && (Z += `<${this.isUl ? "li" : "div"} class="ln-list__spacer" aria-hidden="true" style="height:${$}px"></${this.isUl ? "li" : "div"}>`);
+      for (let W = U; W < j; W++)
+        Z += u[W].html;
       et > 0 && (Z += `<${this.isUl ? "li" : "div"} class="ln-list__spacer" aria-hidden="true" style="height:${et}px"></${this.isUl ? "li" : "div"}>`);
-      const $ = n(this);
-      this.tbody.innerHTML = Z, y($), this._selectable && this._restoreSelection();
+      const G = i(this);
+      this.tbody.innerHTML = Z, y(G), this._selectable && this._restoreSelection();
     }
-  }, S.prototype._buildPlaceholderItem = function() {
-    const d = document.createElement(this.isUl ? "li" : "div");
-    return d.className = "ln-list__placeholder", d.setAttribute("aria-hidden", "true"), d.style.height = this._itemHeight + "px", d;
-  }, S.prototype._renderWindowed = function() {
+  }, E.prototype._buildPlaceholderItem = function() {
+    const u = document.createElement(this.isUl ? "li" : "div");
+    return u.className = "ln-list__placeholder", u.setAttribute("aria-hidden", "true"), u.style.height = this._itemHeight + "px", u;
+  }, E.prototype._renderWindowed = function() {
     if (this.isLoaded && this._cache.logicalTotal === 0) {
       this._disableVirtualScroll(), this._showEmptyState();
       return;
     }
     this._virtual || this._enableVirtualScroll();
-    const d = this._itemHeight;
-    if (!d) return;
+    const u = this._itemHeight;
+    if (!u) return;
     const v = this._scrollContainer;
-    let h, E;
+    let h, A;
     if (v) {
-      const $ = this.tbody.getBoundingClientRect(), z = v.getBoundingClientRect(), St = v === this.tbody ? 0 : $.top - z.top + v.scrollTop;
-      h = v.scrollTop - St, E = v.clientHeight;
+      const G = this.tbody.getBoundingClientRect(), W = v.getBoundingClientRect(), St = v === this.tbody ? 0 : G.top - W.top + v.scrollTop;
+      h = v.scrollTop - St, A = v.clientHeight;
     } else {
-      const z = this.tbody.getBoundingClientRect().top + window.scrollY;
-      h = window.scrollY - z, E = window.innerHeight;
+      const W = this.tbody.getBoundingClientRect().top + window.scrollY;
+      h = window.scrollY - W, A = window.innerHeight;
     }
-    const A = this._readGridLayout(), C = A.columns, T = A.rowGap, k = d + T, I = this._cache.logicalTotal, q = Math.ceil(I / C);
-    let D = Math.max(0, Math.floor(h / k) - 15);
-    D = Math.min(D, q);
-    const N = Math.ceil(E / k) + 30, M = Math.min(D + N, q), H = Math.min(D * C, I), j = Math.min(M * C, I), W = D * k, G = (q - M) * k, et = document.createDocumentFragment();
-    if (W > 0) {
-      const $ = document.createElement(this.isUl ? "li" : "div");
-      $.className = "ln-list__spacer", $.setAttribute("aria-hidden", "true"), $.style.height = W + "px", et.appendChild($);
+    const S = this._readGridLayout(), C = S.columns, T = S.rowGap, k = u + T, I = this._cache.logicalTotal, q = Math.ceil(I / C);
+    let R = Math.max(0, Math.floor(h / k) - 15);
+    R = Math.min(R, q);
+    const O = Math.ceil(A / k) + 30, F = Math.min(R + O, q), H = Math.min(R * C, I), U = Math.min(F * C, I), j = R * k, $ = (q - F) * k, et = document.createDocumentFragment();
+    if (j > 0) {
+      const G = document.createElement(this.isUl ? "li" : "div");
+      G.className = "ln-list__spacer", G.setAttribute("aria-hidden", "true"), G.style.height = j + "px", et.appendChild(G);
     }
-    for (let $ = H; $ < j; $++)
-      if (this._cache.has($)) {
-        const z = this._buildItem(this._cache.get($));
-        z && et.appendChild(z);
+    for (let G = H; G < U; G++)
+      if (this._cache.has(G)) {
+        const W = this._buildItem(this._cache.get(G));
+        W && et.appendChild(W);
       } else
         et.appendChild(this._buildPlaceholderItem());
-    if (G > 0) {
-      const $ = document.createElement(this.isUl ? "li" : "div");
-      $.className = "ln-list__spacer", $.setAttribute("aria-hidden", "true"), $.style.height = G + "px", et.appendChild($);
+    if ($ > 0) {
+      const G = document.createElement(this.isUl ? "li" : "div");
+      G.className = "ln-list__spacer", G.setAttribute("aria-hidden", "true"), G.style.height = $ + "px", et.appendChild(G);
     }
-    const Z = n(this);
-    this.tbody.replaceChildren(et), y(Z), this._vStart = H, this._vEnd = j, this._cache.ensure(H, j);
-  }, S.prototype._showEmptyState = function() {
-    let d = null;
+    const Z = i(this);
+    this.tbody.replaceChildren(et), y(Z), this._vStart = H, this._vEnd = U, this._cache.ensure(H, U);
+  }, E.prototype._showEmptyState = function() {
+    let u = null;
     if (this.isDataDriven) {
-      const v = this._lastTotal != null ? this._lastTotal : this._data.length, E = this.visibleCount === 0 && v > 0, A = E ? this.name + "-empty-filtered" : this.name + "-empty";
-      if (d = it(this.dom, A, "ln-list"), !d) {
+      const v = this._lastTotal != null ? this._lastTotal : this._data.length, A = this.visibleCount === 0 && v > 0, S = A ? this.name + "-empty-filtered" : this.name + "-empty";
+      if (u = it(this.dom, S, "ln-list"), !u) {
         const C = this.dom.querySelector("template[data-ln-empty], template[data-ln-list-empty]");
         if (C) {
-          const T = E ? "search" : "initial", k = C.content.querySelector(`[data-ln-empty-when="${T}"]`) || C.content.firstElementChild;
-          k && (d = document.importNode(k, !0));
+          const T = A ? "search" : "initial", k = C.content.querySelector(`[data-ln-empty-when="${T}"]`) || C.content.firstElementChild;
+          k && (u = document.importNode(k, !0));
         }
       }
     } else {
-      const v = this.dom.querySelector(`template[${i}]`);
+      const v = this.dom.querySelector(`template[${n}]`);
       if (v) {
         const h = v.content.firstElementChild;
-        h && (d = document.importNode(h, !0));
+        h && (u = document.importNode(h, !0));
       }
     }
-    if (d)
-      if (d.tagName === "LI" || d.tagName === "TR")
-        this.tbody.replaceChildren(d);
+    if (u)
+      if (u.tagName === "LI" || u.tagName === "TR")
+        this.tbody.replaceChildren(u);
       else {
         const v = document.createElement(this.isUl ? "li" : "div");
-        v.appendChild(d), this.tbody.replaceChildren(v);
+        v.appendChild(u), this.tbody.replaceChildren(v);
       }
     else
       this.tbody.replaceChildren();
@@ -7453,81 +7547,81 @@ function kn(t, e, i) {
       term: this.isDataDriven ? this.currentSearch || "" : this._searchTerm,
       total: this.isDataDriven ? this._lastTotal != null ? this._lastTotal : this._data.length : this._data.length
     });
-  }, S.prototype._buildItem = function(d) {
+  }, E.prototype._buildItem = function(u) {
     let v = it(this.dom, this.name + "-row", "ln-list");
     if (!v) {
-      const E = this.dom.querySelector("template[data-ln-item]");
-      E && (v = document.importNode(E.content, !0));
+      const A = this.dom.querySelector("template[data-ln-item]");
+      A && (v = document.importNode(A.content, !0));
     }
     let h = v ? v.querySelector("[data-ln-item]") || v.firstElementChild : null;
     if (h)
-      te(h, d), dt(h, d);
-    else if (d && d.html) {
-      const E = document.createElement(this.isUl ? "ul" : "div");
-      E.innerHTML = d.html, h = E.firstElementChild;
-    } else if (h = document.createElement(this.isUl ? "li" : "div"), h.setAttribute("data-ln-item", ""), d && typeof d == "object") {
-      for (const E in d)
-        if (E !== "html" && d[E] != null) {
-          const A = document.createElement("span");
-          A.setAttribute("data-ln-field", E), A.textContent = String(d[E]), h.appendChild(A);
+      ne(h, u), dt(h, u);
+    else if (u && u.html) {
+      const A = document.createElement(this.isUl ? "ul" : "div");
+      A.innerHTML = u.html, h = A.firstElementChild;
+    } else if (h = document.createElement(this.isUl ? "li" : "div"), h.setAttribute("data-ln-item", ""), u && typeof u == "object") {
+      for (const A in u)
+        if (A !== "html" && u[A] != null) {
+          const S = document.createElement("span");
+          S.setAttribute("data-ln-field", A), S.textContent = String(u[A]), h.appendChild(S);
         }
     }
-    if (h._lnRecord = d, d && d.id != null && (h.setAttribute("data-ln-item-id", d.id), this._selectable && this.selectedIds.has(String(d.id)))) {
+    if (h._lnRecord = u, u && u.id != null && (h.setAttribute("data-ln-item-id", u.id), this._selectable && this.selectedIds.has(String(u.id)))) {
       h.classList.add("ln-item-selected");
-      const E = h.querySelector("[data-ln-item-select]");
-      E && (E.checked = !0);
+      const A = h.querySelector("[data-ln-item-select]");
+      A && (A.checked = !0);
     }
     return h;
-  }, S.prototype._restoreSelection = function() {
+  }, E.prototype._restoreSelection = function() {
     if (!this.tbody) return;
-    const d = this.tbody.querySelectorAll("[data-ln-item]");
-    for (let v = 0; v < d.length; v++) {
-      const h = d[v].getAttribute("data-ln-item-id"), E = h != null && this.selectedIds.has(String(h));
-      d[v].classList.toggle("ln-item-selected", E);
-      const A = d[v].querySelector("[data-ln-item-select]");
-      A && (A.checked = E);
+    const u = this.tbody.querySelectorAll("[data-ln-item]");
+    for (let v = 0; v < u.length; v++) {
+      const h = u[v].getAttribute("data-ln-item-id"), A = h != null && this.selectedIds.has(String(h));
+      u[v].classList.toggle("ln-item-selected", A);
+      const S = u[v].querySelector("[data-ln-item-select]");
+      S && (S.checked = A);
     }
     this._updateSelectAll();
-  }, S.prototype._enableSelection = function() {
+  }, E.prototype._enableSelection = function() {
     if (this._selectableActive) return;
     this._selectableActive = !0;
-    const d = this;
+    const u = this;
     this._onSelectionChange = function(v) {
       const h = v.target.closest("[data-ln-item-select]");
       if (!h) return;
-      const E = h.closest("[data-ln-item]");
-      if (!E) return;
-      const A = E.getAttribute("data-ln-item-id");
-      A != null && (h.checked ? (d.selectedIds.add(String(A)), E.classList.add("ln-item-selected")) : (d.selectedIds.delete(String(A)), E.classList.remove("ln-item-selected")), d._updateSelectAll(), d._updateFooter(), x(d.dom, "ln-list:select", {
-        list: d.name,
-        selectedIds: d.selectedIds,
-        count: d.selectedIds.size
+      const A = h.closest("[data-ln-item]");
+      if (!A) return;
+      const S = A.getAttribute("data-ln-item-id");
+      S != null && (h.checked ? (u.selectedIds.add(String(S)), A.classList.add("ln-item-selected")) : (u.selectedIds.delete(String(S)), A.classList.remove("ln-item-selected")), u._updateSelectAll(), u._updateFooter(), x(u.dom, "ln-list:select", {
+        list: u.name,
+        selectedIds: u.selectedIds,
+        count: u.selectedIds.size
       }));
     }, this.tbody.addEventListener("change", this._onSelectionChange), this._selectAllCheckbox = this.dom.querySelector("[data-ln-list-select-all]"), this._selectAllCheckbox && (this._onSelectAll = function() {
-      const v = d._selectAllCheckbox.checked, h = d.tbody.querySelectorAll("[data-ln-item]");
-      for (let E = 0; E < h.length; E++) {
-        const A = h[E], C = A.getAttribute("data-ln-item-id"), T = A.querySelector("[data-ln-item-select]");
-        C != null && (v ? (d.selectedIds.add(String(C)), A.classList.add("ln-item-selected")) : (d.selectedIds.delete(String(C)), A.classList.remove("ln-item-selected")), T && (T.checked = v));
+      const v = u._selectAllCheckbox.checked, h = u.tbody.querySelectorAll("[data-ln-item]");
+      for (let A = 0; A < h.length; A++) {
+        const S = h[A], C = S.getAttribute("data-ln-item-id"), T = S.querySelector("[data-ln-item-select]");
+        C != null && (v ? (u.selectedIds.add(String(C)), S.classList.add("ln-item-selected")) : (u.selectedIds.delete(String(C)), S.classList.remove("ln-item-selected")), T && (T.checked = v));
       }
-      x(d.dom, "ln-list:select-all", { list: d.name, selected: v }), x(d.dom, "ln-list:select", {
-        list: d.name,
-        selectedIds: d.selectedIds,
-        count: d.selectedIds.size
-      }), d._updateFooter();
+      x(u.dom, "ln-list:select-all", { list: u.name, selected: v }), x(u.dom, "ln-list:select", {
+        list: u.name,
+        selectedIds: u.selectedIds,
+        count: u.selectedIds.size
+      }), u._updateFooter();
     }, this._selectAllCheckbox.addEventListener("change", this._onSelectAll));
-  }, S.prototype._updateSelectAll = function() {
+  }, E.prototype._updateSelectAll = function() {
     if (!this._selectAllCheckbox) return;
-    const d = this.tbody.querySelectorAll("[data-ln-item]");
-    let v = d.length > 0;
-    for (let h = 0; h < d.length; h++) {
-      const E = d[h].getAttribute("data-ln-item-id");
-      if (E != null && !this.selectedIds.has(String(E))) {
+    const u = this.tbody.querySelectorAll("[data-ln-item]");
+    let v = u.length > 0;
+    for (let h = 0; h < u.length; h++) {
+      const A = u[h].getAttribute("data-ln-item-id");
+      if (A != null && !this.selectedIds.has(String(A))) {
         v = !1;
         break;
       }
     }
     this._selectAllCheckbox.checked = v;
-  }, S.prototype._requestData = function() {
+  }, E.prototype._requestData = function() {
     if (this._windowed) {
       this.dom.classList.add("ln-list--loading"), this._cache.invalidate({
         sort: this.currentSort,
@@ -7536,36 +7630,36 @@ function kn(t, e, i) {
       });
       return;
     }
-    Mn(this, "ln-list:request-data", "list");
-  }, S.prototype._enterWindowedMode = function() {
-    const d = this, v = this.dom, h = parseInt(v.getAttribute("data-ln-list-window"), 10), E = parseInt(v.getAttribute("data-ln-list-window-page"), 10), A = parseInt(v.getAttribute("data-ln-list-window-threshold"), 10);
+    Un(this, "ln-list:request-data", "list");
+  }, E.prototype._enterWindowedMode = function() {
+    const u = this, v = this.dom, h = parseInt(v.getAttribute("data-ln-list-window"), 10), A = parseInt(v.getAttribute("data-ln-list-window-page"), 10), S = parseInt(v.getAttribute("data-ln-list-window-threshold"), 10);
     this._onCacheChange = function() {
-      !d._windowed || !d._cache || (d.totalCount = d._cache.grandTotal, d.visibleCount = d._cache.logicalTotal, d._lastTotal = d._cache.grandTotal, d.isLoaded = !0, d._vStart = -1, d._vEnd = -1, d._render(), d._updateFooter(), x(v, "ln-list:rendered", {
-        list: d.name,
-        total: d.totalCount,
-        visible: d.visibleCount
+      !u._windowed || !u._cache || (u.totalCount = u._cache.grandTotal, u.visibleCount = u._cache.logicalTotal, u._lastTotal = u._cache.grandTotal, u.isLoaded = !0, u._vStart = -1, u._vEnd = -1, u._render(), u._updateFooter(), x(v, "ln-list:rendered", {
+        list: u.name,
+        total: u.totalCount,
+        visible: u.visibleCount
       }));
-    }, this._renderBatch = Ht(this._onCacheChange), this._cache = ti({
+    }, this._renderBatch = Ht(this._onCacheChange), this._cache = si({
       windowSize: h > 0 ? h : 1e3,
-      pageSize: E > 0 ? E : 200,
-      threshold: A >= 0 ? A : 25,
+      pageSize: A > 0 ? A : 200,
+      threshold: S >= 0 ? S : 25,
       fetchDebounce: 120,
       requestPage: function(C, T, k) {
         x(v, "ln-list:request-data", {
-          list: d.name,
+          list: u.name,
           sort: C.sort,
           filters: C.filters,
           search: C.search,
           offset: T,
           limit: k,
-          queryGen: d._cache.queryGen
+          queryGen: u._cache.queryGen
         });
       },
       onChange: this._renderBatch
     }), this._windowed = !0, this._selectable && this._selectAllCheckbox && this._selectAllCheckbox.classList.add("hidden");
-  }, S.prototype._kickWindowInitial = function() {
+  }, E.prototype._kickWindowInitial = function() {
     if (this._data.length > 0) {
-      const d = parseInt(this.dom.getAttribute("data-ln-list-count"), 10), v = d > 0 ? d : this._data.length;
+      const u = parseInt(this.dom.getAttribute("data-ln-list-count"), 10), v = u > 0 ? u : this._data.length;
       this._cache.ingest({
         data: this._data,
         offset: 0,
@@ -7578,45 +7672,45 @@ function kn(t, e, i) {
         filters: this.currentFilters,
         search: this.currentSearch
       });
-  }, S.prototype._exitWindowedMode = function() {
+  }, E.prototype._exitWindowedMode = function() {
     this._disableVirtualScroll(), this._cache && this._cache.destroy(), this._cache = null, this._windowed = !1, this._renderBatch = null, this._onCacheChange = null, this._selectAllCheckbox && this._selectAllCheckbox.classList.remove("hidden"), this._itemHeight = 0, this._vStart = -1, this._vEnd = -1, this._data = [], this._filteredData = [], this.dom.classList.add("ln-list--loading"), this._requestData();
-  }, S.prototype._updateFooter = function() {
-    let d = 0, v = 0;
-    this.isDataDriven ? (d = this._lastTotal != null ? this._lastTotal : this._data.length, v = this.visibleCount) : (d = this._data.length, v = this._filteredData.length);
-    const h = v < d;
-    if (this._totalSpan && (this._totalSpan.textContent = c(d, this.dom)), this._filteredSpan && (this._filteredSpan.textContent = h ? c(v, this.dom) : ""), this._filteredWrap && this._filteredWrap.classList.toggle("hidden", !h), this._selectedSpan) {
-      const E = this.selectedIds ? this.selectedIds.size : 0;
-      this._selectedSpan.textContent = E > 0 ? c(E, this.dom) : "", this._selectedWrap && this._selectedWrap.classList.toggle("hidden", E === 0);
+  }, E.prototype._updateFooter = function() {
+    let u = 0, v = 0;
+    this.isDataDriven ? (u = this._lastTotal != null ? this._lastTotal : this._data.length, v = this.visibleCount) : (u = this._data.length, v = this._filteredData.length);
+    const h = v < u;
+    if (this._totalSpan && (this._totalSpan.textContent = d(u, this.dom)), this._filteredSpan && (this._filteredSpan.textContent = h ? d(v, this.dom) : ""), this._filteredWrap && this._filteredWrap.classList.toggle("hidden", !h), this._selectedSpan) {
+      const A = this.selectedIds ? this.selectedIds.size : 0;
+      this._selectedSpan.textContent = A > 0 ? d(A, this.dom) : "", this._selectedWrap && this._selectedWrap.classList.toggle("hidden", A === 0);
     }
-  }, S.prototype.destroy = function() {
+  }, E.prototype.destroy = function() {
     this.dom[e] && (this._disableVirtualScroll(), this.dom.removeEventListener("ln-list:set-search", this._onSetSearch), this.dom.removeEventListener("ln-search:change", this._onSearchChange), this.dom.removeEventListener("ln-list:request-clear-filters", this._onRequestClearFilters), this.isDataDriven ? (this._cache && this._cache.destroy(), this.dom.removeEventListener("ln-list:set-data", this._onSetData), this.dom.removeEventListener("ln-list:set-loading", this._onSetLoading), this.dom.removeEventListener("ln-list:page-failed", this._onPageFailed), this.dom.removeEventListener("ln-list:request-revalidate", this._onRequestRevalidate), this.dom.removeEventListener("ln-list:request-invalidate", this._onRequestInvalidate), this.dom.removeEventListener("ln-sort:change", this._onSort), this.tbody && (this.tbody.removeEventListener("click", this._onItemClick), this.tbody.removeEventListener("click", this._onItemAction))) : (this._emptyObserver && (this._emptyObserver.disconnect(), this._emptyObserver = null), this._onFilterChange && this.dom.removeEventListener("ln-filter:change", this._onFilterChange), this._onSort && this.dom.removeEventListener("ln-sort:change", this._onSort)), this._onSelectionChange && this.tbody && this.tbody.removeEventListener("change", this._onSelectionChange), this._selectAllCheckbox && this._onSelectAll && this._selectAllCheckbox.removeEventListener("change", this._onSelectAll), this._data = [], this._filteredData = [], delete this.dom[e]);
-  }, P(t, e, S, "ln-list", {
-    attributes: _
+  }, B(t, e, E, "ln-list", {
+    attributes: b
   });
 })();
 (function() {
   const t = "data-ln-circular-progress", e = "lnCircularProgress";
   if (window[e] !== void 0) return;
-  function i(_) {
-    const g = _[e];
-    g && b.call(g);
+  function n(b) {
+    const g = b[e];
+    g && _.call(g);
   }
-  const u = {
-    "data-ln-circular-progress": { type: "float", fallback: 0, min: 0, effect: i, description: "Current circular progress value" },
-    "data-ln-circular-progress-max": { type: "float", fallback: 100, min: 0, effect: i, description: "Maximum circular progress scale value" },
-    "data-ln-circular-progress-label": { type: "string", effect: i, description: "Text label format or template inside circular progress" }
-  }, p = "http://www.w3.org/2000/svg", f = 36, s = 16, l = 2 * Math.PI * s;
-  function a(_) {
-    return this.dom = _, this.svg = null, this.trackCircle = null, this.progressCircle = null, this.labelEl = null, m.call(this), b.call(this), this;
+  const l = {
+    "data-ln-circular-progress": { type: "float", fallback: 0, min: 0, effect: n, description: "Current circular progress value" },
+    "data-ln-circular-progress-max": { type: "float", fallback: 100, min: 0, effect: n, description: "Maximum circular progress scale value" },
+    "data-ln-circular-progress-label": { type: "string", effect: n, description: "Text label format or template inside circular progress" }
+  }, p = "http://www.w3.org/2000/svg", f = 36, a = 16, c = 2 * Math.PI * a;
+  function s(b) {
+    return this.dom = b, this.svg = null, this.trackCircle = null, this.progressCircle = null, this.labelEl = null, m.call(this), _.call(this), this;
   }
-  a.prototype.destroy = function() {
+  s.prototype.destroy = function() {
     this.dom[e] && (this.svg && this.svg.remove(), this.labelEl && this.labelEl.remove(), delete this.dom[e]);
   };
-  function o(_, g) {
-    const c = document.createElementNS(p, _);
-    for (const [r, n] of Object.entries(g))
-      c.setAttribute(r, n);
-    return c;
+  function o(b, g) {
+    const d = document.createElementNS(p, b);
+    for (const [r, i] of Object.entries(g))
+      d.setAttribute(r, i);
+    return d;
   }
   function m() {
     this.svg = o("svg", {
@@ -7626,169 +7720,169 @@ function kn(t, e, i) {
     }), this.svg.classList.add("ln-circular-progress__svg"), this.trackCircle = o("circle", {
       cx: f / 2,
       cy: f / 2,
-      r: s,
+      r: a,
       fill: "none",
       "stroke-width": "3"
     }), this.trackCircle.classList.add("ln-circular-progress__track"), this.progressCircle = o("circle", {
       cx: f / 2,
       cy: f / 2,
-      r: s,
+      r: a,
       fill: "none",
       "stroke-width": "3",
       "stroke-linecap": "round",
-      "stroke-dasharray": l,
-      "stroke-dashoffset": l,
+      "stroke-dasharray": c,
+      "stroke-dashoffset": c,
       transform: "rotate(-90 " + f / 2 + " " + f / 2 + ")"
     }), this.progressCircle.classList.add("ln-circular-progress__fill"), this.svg.appendChild(this.trackCircle), this.svg.appendChild(this.progressCircle), this.labelEl = document.createElement("strong"), this.labelEl.classList.add("ln-circular-progress__label"), this.dom.appendChild(this.svg), this.dom.appendChild(this.labelEl);
   }
-  function b() {
-    const _ = this.dom.getAttribute("data-ln-circular-progress"), g = this.dom.getAttribute("data-ln-circular-progress-max"), c = ai(_, g || 100), r = l - c.percentage / 100 * l;
+  function _() {
+    const b = this.dom.getAttribute("data-ln-circular-progress"), g = this.dom.getAttribute("data-ln-circular-progress-max"), d = hi(b, g || 100), r = c - d.percentage / 100 * c;
     this.progressCircle.setAttribute("stroke-dashoffset", r);
-    const n = this.dom.getAttribute("data-ln-circular-progress-label"), y = n !== null ? n : Math.round(c.percentage) + "%";
-    this.labelEl.textContent = y, this.dom.setAttribute("role", "progressbar"), this.dom.setAttribute("aria-valuemin", String(c.min)), this.dom.setAttribute("aria-valuemax", String(c.max)), this.dom.setAttribute("aria-valuenow", String(c.clampedValue)), this.dom.setAttribute("aria-valuetext", y), x(this.dom, "ln-circular-progress:change", {
+    const i = this.dom.getAttribute("data-ln-circular-progress-label"), y = i !== null ? i : Math.round(d.percentage) + "%";
+    this.labelEl.textContent = y, this.dom.setAttribute("role", "progressbar"), this.dom.setAttribute("aria-valuemin", String(d.min)), this.dom.setAttribute("aria-valuemax", String(d.max)), this.dom.setAttribute("aria-valuenow", String(d.clampedValue)), this.dom.setAttribute("aria-valuetext", y), x(this.dom, "ln-circular-progress:change", {
       target: this.dom,
-      value: c.value,
-      max: c.max,
-      percentage: c.percentage
+      value: d.value,
+      max: d.max,
+      percentage: d.percentage
     });
   }
-  P(t, e, a, "ln-circular-progress", {
-    attributes: u
+  B(t, e, s, "ln-circular-progress", {
+    attributes: l
   });
 })();
 (function() {
-  const t = "data-ln-sortable", e = "lnSortable", i = "data-ln-sortable-handle";
+  const t = "data-ln-sortable", e = "lnSortable", n = "data-ln-sortable-handle";
   if (window[e] !== void 0) return;
-  const u = {
+  const l = {
     "data-ln-sortable": { effect: f, type: "enum", values: ["enabled", "disabled"], fallback: "enabled", description: "Enables drag-and-drop item reordering or disables when set to disabled" },
     "data-ln-sortable-handle": { type: "marker", description: "Designates an element as the drag handle for its parent sortable item" }
   };
-  function p(s) {
-    this.dom = s, this.isEnabled = s.getAttribute(t) !== "disabled", this._dragging = null, s.setAttribute("aria-roledescription", "sortable list");
-    const l = this;
-    return this._onPointerDown = function(a) {
-      l.isEnabled && l._handlePointerDown(a);
-    }, s.addEventListener("pointerdown", this._onPointerDown), this._onHandleClick = function(a) {
-      const o = a.target.closest("[" + i + "]");
-      !o || !s.contains(o) || (a.preventDefault(), a.stopPropagation());
-    }, s.addEventListener("click", this._onHandleClick, !0), this;
+  function p(a) {
+    this.dom = a, this.isEnabled = a.getAttribute(t) !== "disabled", this._dragging = null, a.setAttribute("aria-roledescription", "sortable list");
+    const c = this;
+    return this._onPointerDown = function(s) {
+      c.isEnabled && c._handlePointerDown(s);
+    }, a.addEventListener("pointerdown", this._onPointerDown), this._onHandleClick = function(s) {
+      const o = s.target.closest("[" + n + "]");
+      !o || !a.contains(o) || (s.preventDefault(), s.stopPropagation());
+    }, a.addEventListener("click", this._onHandleClick, !0), this;
   }
   p.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("pointerdown", this._onPointerDown), this.dom.removeEventListener("click", this._onHandleClick, !0), delete this.dom[e]);
-  }, p.prototype._handlePointerDown = function(s) {
-    let l = s.target.closest("[" + i + "]"), a;
-    if (l) {
-      for (a = l; a && a.parentElement !== this.dom; )
-        a = a.parentElement;
-      if (!a || a.parentElement !== this.dom) return;
+  }, p.prototype._handlePointerDown = function(a) {
+    let c = a.target.closest("[" + n + "]"), s;
+    if (c) {
+      for (s = c; s && s.parentElement !== this.dom; )
+        s = s.parentElement;
+      if (!s || s.parentElement !== this.dom) return;
     } else {
-      if (this.dom.querySelector("[" + i + "]")) return;
-      for (a = s.target; a && a.parentElement !== this.dom; )
-        a = a.parentElement;
-      if (!a || a.parentElement !== this.dom) return;
-      l = a;
+      if (this.dom.querySelector("[" + n + "]")) return;
+      for (s = a.target; s && s.parentElement !== this.dom; )
+        s = s.parentElement;
+      if (!s || s.parentElement !== this.dom) return;
+      c = s;
     }
-    const m = Array.from(this.dom.children).indexOf(a);
-    if (U(this.dom, "ln-sortable:before-drag", {
-      item: a,
+    const m = Array.from(this.dom.children).indexOf(s);
+    if (z(this.dom, "ln-sortable:before-drag", {
+      item: s,
       index: m
     }).defaultPrevented) return;
-    s.preventDefault(), s.stopPropagation(), s.stopImmediatePropagation(), l.setPointerCapture(s.pointerId), this._dragging = a, a.classList.add("ln-sortable--dragging"), a.setAttribute("aria-grabbed", "true"), this.dom.classList.add("ln-sortable--active"), x(this.dom, "ln-sortable:drag-start", {
-      item: a,
+    a.preventDefault(), a.stopPropagation(), a.stopImmediatePropagation(), c.setPointerCapture(a.pointerId), this._dragging = s, s.classList.add("ln-sortable--dragging"), s.setAttribute("aria-grabbed", "true"), this.dom.classList.add("ln-sortable--active"), x(this.dom, "ln-sortable:drag-start", {
+      item: s,
       index: m
     });
-    const _ = this;
-    let g = null, c = null;
+    const b = this;
+    let g = null, d = null;
     const r = function(y) {
-      c = y, !g && (g = requestAnimationFrame(function() {
-        g = null, c && _._handlePointerMove(c);
+      d = y, !g && (g = requestAnimationFrame(function() {
+        g = null, d && b._handlePointerMove(d);
       }));
-    }, n = function(y) {
-      g && (cancelAnimationFrame(g), g = null), _._handlePointerEnd(y), l.removeEventListener("pointermove", r), l.removeEventListener("pointerup", n), l.removeEventListener("pointercancel", n);
+    }, i = function(y) {
+      g && (cancelAnimationFrame(g), g = null), b._handlePointerEnd(y), c.removeEventListener("pointermove", r), c.removeEventListener("pointerup", i), c.removeEventListener("pointercancel", i);
     };
-    l.addEventListener("pointermove", r), l.addEventListener("pointerup", n), l.addEventListener("pointercancel", n);
-  }, p.prototype._handlePointerMove = function(s) {
+    c.addEventListener("pointermove", r), c.addEventListener("pointerup", i), c.addEventListener("pointercancel", i);
+  }, p.prototype._handlePointerMove = function(a) {
     if (!this._dragging) return;
-    s && (s.preventDefault(), s.stopPropagation(), s.stopImmediatePropagation());
-    const l = Array.from(this.dom.children), a = this._dragging;
+    a && (a.preventDefault(), a.stopPropagation(), a.stopImmediatePropagation());
+    const c = Array.from(this.dom.children), s = this._dragging;
     let o = null, m = null;
-    for (let b = 0; b < l.length; b++) {
-      const _ = l[b];
-      if (_ === a) continue;
-      const g = _.getBoundingClientRect(), c = g.top + g.height / 2;
-      if (s.clientY >= g.top && s.clientY < c) {
-        o = _, m = "before";
+    for (let _ = 0; _ < c.length; _++) {
+      const b = c[_];
+      if (b === s) continue;
+      const g = b.getBoundingClientRect(), d = g.top + g.height / 2;
+      if (a.clientY >= g.top && a.clientY < d) {
+        o = b, m = "before";
         break;
-      } else if (s.clientY >= c && s.clientY <= g.bottom) {
-        o = _, m = "after";
+      } else if (a.clientY >= d && a.clientY <= g.bottom) {
+        o = b, m = "after";
         break;
       }
     }
     if (!(this._lastDropTarget === o && this._lastDropPos === m)) {
       this._lastDropTarget && this._lastDropTarget !== o && this._lastDropTarget.classList.remove("ln-sortable--drop-before", "ln-sortable--drop-after"), this._lastDropTarget = o, this._lastDropPos = m;
-      for (let b = 0; b < l.length; b++) {
-        const _ = l[b];
-        _ !== o && (_.classList.contains("ln-sortable--drop-before") && _.classList.remove("ln-sortable--drop-before"), _.classList.contains("ln-sortable--drop-after") && _.classList.remove("ln-sortable--drop-after"));
+      for (let _ = 0; _ < c.length; _++) {
+        const b = c[_];
+        b !== o && (b.classList.contains("ln-sortable--drop-before") && b.classList.remove("ln-sortable--drop-before"), b.classList.contains("ln-sortable--drop-after") && b.classList.remove("ln-sortable--drop-after"));
       }
       if (o) {
-        const b = m === "before" ? "ln-sortable--drop-before" : "ln-sortable--drop-after", _ = m === "before" ? "ln-sortable--drop-after" : "ln-sortable--drop-before";
-        o.classList.contains(_) && o.classList.remove(_), o.classList.contains(b) || o.classList.add(b);
+        const _ = m === "before" ? "ln-sortable--drop-before" : "ln-sortable--drop-after", b = m === "before" ? "ln-sortable--drop-after" : "ln-sortable--drop-before";
+        o.classList.contains(b) && o.classList.remove(b), o.classList.contains(_) || o.classList.add(_);
       }
     }
-  }, p.prototype._handlePointerEnd = function(s) {
+  }, p.prototype._handlePointerEnd = function(a) {
     if (!this._dragging) return;
-    s && (s.preventDefault(), s.stopPropagation(), s.stopImmediatePropagation());
-    const l = this._dragging, a = Array.from(this.dom.children), o = a.indexOf(l);
-    let m = null, b = null;
-    for (const _ of a) {
-      if (_.classList.contains("ln-sortable--drop-before")) {
-        m = _, b = "before";
+    a && (a.preventDefault(), a.stopPropagation(), a.stopImmediatePropagation());
+    const c = this._dragging, s = Array.from(this.dom.children), o = s.indexOf(c);
+    let m = null, _ = null;
+    for (const b of s) {
+      if (b.classList.contains("ln-sortable--drop-before")) {
+        m = b, _ = "before";
         break;
       }
-      if (_.classList.contains("ln-sortable--drop-after")) {
-        m = _, b = "after";
+      if (b.classList.contains("ln-sortable--drop-after")) {
+        m = b, _ = "after";
         break;
       }
     }
     this._lastDropTarget = null, this._lastDropPos = null;
-    for (const _ of a)
-      _.classList.remove("ln-sortable--drop-before", "ln-sortable--drop-after");
-    if (l.classList.remove("ln-sortable--dragging"), l.removeAttribute("aria-grabbed"), this.dom.classList.remove("ln-sortable--active"), m && m !== l) {
-      b === "before" ? this.dom.insertBefore(l, m) : this.dom.insertBefore(l, m.nextElementSibling);
-      const g = Array.from(this.dom.children).indexOf(l);
+    for (const b of s)
+      b.classList.remove("ln-sortable--drop-before", "ln-sortable--drop-after");
+    if (c.classList.remove("ln-sortable--dragging"), c.removeAttribute("aria-grabbed"), this.dom.classList.remove("ln-sortable--active"), m && m !== c) {
+      _ === "before" ? this.dom.insertBefore(c, m) : this.dom.insertBefore(c, m.nextElementSibling);
+      const g = Array.from(this.dom.children).indexOf(c);
       x(this.dom, "ln-sortable:reordered", {
-        item: l,
+        item: c,
         oldIndex: o,
         newIndex: g
       });
     }
     this._dragging = null;
   };
-  function f(s) {
-    const l = s[e];
-    if (!l) return;
-    const a = s.getAttribute(t) !== "disabled";
-    a !== l.isEnabled && (l.isEnabled = a, x(s, a ? "ln-sortable:enabled" : "ln-sortable:disabled", { target: s }));
+  function f(a) {
+    const c = a[e];
+    if (!c) return;
+    const s = a.getAttribute(t) !== "disabled";
+    s !== c.isEnabled && (c.isEnabled = s, x(a, s ? "ln-sortable:enabled" : "ln-sortable:disabled", { target: a }));
   }
-  P(t, e, p, "ln-sortable", {
-    attributes: u
+  B(t, e, p, "ln-sortable", {
+    attributes: l
   });
 })();
 (function() {
-  const t = "data-ln-picklist", e = "lnPicklist", i = "data-ln-picklist-list", u = "data-ln-picklist-max";
+  const t = "data-ln-picklist", e = "lnPicklist", n = "data-ln-picklist-list", l = "data-ln-picklist-max";
   if (window[e] !== void 0) return;
   const p = {
-    "data-ln-picklist": { type: "enum", values: ["enabled", "disabled"], fallback: "enabled", effect: l, description: "Controls enabled/disabled state of the dual-list picklist" },
-    "data-ln-picklist-max": { type: "integer", fallback: 1 / 0, min: 1, effect: a, description: "Maximum selectable items in the selected list" },
+    "data-ln-picklist": { type: "enum", values: ["enabled", "disabled"], fallback: "enabled", effect: c, description: "Controls enabled/disabled state of the dual-list picklist" },
+    "data-ln-picklist-max": { type: "integer", fallback: 1 / 0, min: 1, effect: s, description: "Maximum selectable items in the selected list" },
     "data-ln-picklist-list": { type: "enum", values: ["available", "selected"], description: "Role marker for available or selected picklist columns" }
   };
   function f(o) {
-    if (this.dom = o, this.isEnabled = o.getAttribute(t) !== "disabled", this.max = s(o), this.available = o.querySelector("[" + i + '="available"]'), this.selected = o.querySelector("[" + i + '="selected"]'), !this.available || !this.selected)
-      return console.warn("[ln-picklist] requires both [" + i + '="available"] and [' + i + '="selected"]', o), this;
+    if (this.dom = o, this.isEnabled = o.getAttribute(t) !== "disabled", this.max = a(o), this.available = o.querySelector("[" + n + '="available"]'), this.selected = o.querySelector("[" + n + '="selected"]'), !this.available || !this.selected)
+      return console.warn("[ln-picklist] requires both [" + n + '="available"] and [' + n + '="selected"]', o), this;
     this._onChange = this._onChange.bind(this), o.addEventListener("change", this._onChange), this._initial = [];
     for (const m of [this.available, this.selected])
-      for (const b of m.children)
-        this._initial.push(b);
+      for (const _ of m.children)
+        this._initial.push(_);
     return this.sync(), this._form = o.closest("form"), this._form && (this._onFormReset = this._onFormReset.bind(this), this._form.addEventListener("reset", this._onFormReset)), this;
   }
   f.prototype.destroy = function() {
@@ -7800,16 +7894,16 @@ function kn(t, e, i) {
   }, f.prototype.sync = function() {
     if (!this.available || !this.selected) return;
     const o = Array.from(this.available.children).concat(Array.from(this.selected.children));
-    for (let b = 0; b < o.length; b++)
-      this._initial.includes(o[b]) || this._initial.push(o[b]);
+    for (let _ = 0; _ < o.length; _++)
+      this._initial.includes(o[_]) || this._initial.push(o[_]);
     let m = 0;
-    for (let b = 0; b < this._initial.length; b++) {
-      const _ = this._initial[b];
-      if (!_.isConnected) continue;
-      const g = _.querySelector('input[type="checkbox"]');
+    for (let _ = 0; _ < this._initial.length; _++) {
+      const b = this._initial[_];
+      if (!b.isConnected) continue;
+      const g = b.querySelector('input[type="checkbox"]');
       if (!g) continue;
-      let c;
-      g.checked ? this.max === null || m < this.max ? (c = this.selected, m++) : (g.checked = !1, c = this.available) : c = this.available, c.appendChild(_);
+      let d;
+      g.checked ? this.max === null || m < this.max ? (d = this.selected, m++) : (g.checked = !1, d = this.available) : d = this.available, d.appendChild(b);
     }
   }, f.prototype._onFormReset = function(o) {
     const m = this;
@@ -7819,156 +7913,156 @@ function kn(t, e, i) {
   }, f.prototype._onChange = function(o) {
     const m = o.target.closest('input[type="checkbox"]');
     if (!m) return;
-    const b = m.closest("li");
-    if (!b) return;
-    const _ = b.parentElement;
-    if (_ !== this.available && _ !== this.selected) return;
+    const _ = m.closest("li");
+    if (!_) return;
+    const b = _.parentElement;
+    if (b !== this.available && b !== this.selected) return;
     if (!this.isEnabled) {
       m.checked = !m.checked;
       return;
     }
     const g = m.checked ? this.selected : this.available;
-    if (_ === g) return;
+    if (b === g) return;
     if (g === this.selected && this.max !== null && this.selected.children.length >= this.max) {
       m.checked = !m.checked, x(this.dom, "ln-picklist:max-reached", {
         max: this.max,
-        item: b,
+        item: _,
         checkbox: m,
         count: this.selected.children.length
       });
       return;
     }
-    const c = { item: b, from: _, to: g, checkbox: m };
-    if (U(this.dom, "ln-picklist:before-move", c).defaultPrevented) {
+    const d = { item: _, from: b, to: g, checkbox: m };
+    if (z(this.dom, "ln-picklist:before-move", d).defaultPrevented) {
       m.checked = !m.checked;
       return;
     }
     const r = document.activeElement === m;
-    g.appendChild(b), r && m.focus(), x(this.dom, "ln-picklist:move", c);
+    g.appendChild(_), r && m.focus(), x(this.dom, "ln-picklist:move", d);
   };
-  function s(o) {
-    const m = o.getAttribute(u);
+  function a(o) {
+    const m = o.getAttribute(l);
     if (m === null || m === "") return null;
-    const b = parseInt(m, 10);
-    return isNaN(b) || b < 0 ? null : b;
+    const _ = parseInt(m, 10);
+    return isNaN(_) || _ < 0 ? null : _;
   }
-  function l(o) {
+  function c(o) {
     const m = o[e];
     if (!m) return;
-    const b = o.getAttribute(t) !== "disabled";
-    b !== m.isEnabled && (m.isEnabled = b, x(o, b ? "ln-picklist:enabled" : "ln-picklist:disabled", { target: o }));
+    const _ = o.getAttribute(t) !== "disabled";
+    _ !== m.isEnabled && (m.isEnabled = _, x(o, _ ? "ln-picklist:enabled" : "ln-picklist:disabled", { target: o }));
   }
-  function a(o) {
+  function s(o) {
     const m = o[e];
-    m && (m.max = s(o));
+    m && (m.max = a(o));
   }
-  P(t, e, f, "ln-picklist", {
+  B(t, e, f, "ln-picklist", {
     attributes: p
   });
 })();
 (function() {
-  const t = "data-ln-confirm", e = "lnConfirm", i = "data-ln-confirm-state", u = "data-ln-confirm-announcer";
+  const t = "data-ln-confirm", e = "lnConfirm", n = "data-ln-confirm-state", l = "data-ln-confirm-announcer";
   if (window[e] !== void 0) return;
-  function f(b, _, g) {
-    return b.getAttribute(_) || g;
+  function f(_, b, g) {
+    return _.getAttribute(b) || g;
   }
-  function s(b, _, g) {
-    const c = parseFloat(b.getAttribute(_));
-    return isNaN(c) || c <= 0 ? g : c;
+  function a(_, b, g) {
+    const d = parseFloat(_.getAttribute(b));
+    return isNaN(d) || d <= 0 ? g : d;
   }
-  function l(b) {
-    const _ = document.createElement("span");
-    return _.setAttribute(u, ""), _.setAttribute("role", "alert"), _.textContent = b, _;
+  function c(_) {
+    const b = document.createElement("span");
+    return b.setAttribute(l, ""), b.setAttribute("role", "alert"), b.textContent = _, b;
   }
-  const a = {
+  const s = {
     "data-ln-confirm": { prop: "confirmText", type: "string", read: f, fallback: "Confirm?", description: "Prompt text or confirmation action trigger" },
-    "data-ln-confirm-timeout": { prop: "timeout", type: "float", read: s, fallback: 3, min: 0.1, description: "Confirmation timeout in seconds before reverting" },
-    "data-ln-confirm-state": { prop: "confirming", type: "enum", values: ["confirming"], read: (b, _) => b.getAttribute(_) === "confirming", description: 'Active confirmation state marker on button ("confirming")' }
-  }, o = Y(a);
-  function m(b) {
-    this.dom = b, X(this, b, o), this.revertTimer = null, this._submitted = !1, this.idleEl = b.querySelector("[data-ln-confirm-idle]"), this.activeEl = b.querySelector("[data-ln-confirm-active]"), this.isTwoElementMode = !!(this.idleEl || this.activeEl), this.originalText = this.isTwoElementMode ? "" : b.textContent.trim();
-    const _ = this;
+    "data-ln-confirm-timeout": { prop: "timeout", type: "float", read: a, fallback: 3, min: 0.1, description: "Confirmation timeout in seconds before reverting" },
+    "data-ln-confirm-state": { prop: "confirming", type: "enum", values: ["confirming"], read: (_, b) => _.getAttribute(b) === "confirming", description: 'Active confirmation state marker on button ("confirming")' }
+  }, o = Y(s);
+  function m(_) {
+    this.dom = _, X(this, _, o), this.revertTimer = null, this._submitted = !1, this.idleEl = _.querySelector("[data-ln-confirm-idle]"), this.activeEl = _.querySelector("[data-ln-confirm-active]"), this.isTwoElementMode = !!(this.idleEl || this.activeEl), this.originalText = this.isTwoElementMode ? "" : _.textContent.trim();
+    const b = this;
     return this._onClick = function(g) {
       if (!xt(g))
-        if (!_.confirming)
-          g.preventDefault(), g.stopImmediatePropagation(), _._enterConfirm();
+        if (!b.confirming)
+          g.preventDefault(), g.stopImmediatePropagation(), b._enterConfirm();
         else {
-          if (_._submitted) return;
-          _._submitted = !0, _._reset();
+          if (b._submitted) return;
+          b._submitted = !0, b._reset();
         }
-    }, b.addEventListener("click", this._onClick), this;
+    }, _.addEventListener("click", this._onClick), this;
   }
   m.prototype._enterConfirm = function() {
-    if (this.dom.setAttribute(i, "confirming"), this.originalAriaLabel = this.dom.getAttribute("aria-label"), this.originalAriaLive = this.dom.getAttribute("aria-live"), this.isTwoElementMode) {
+    if (this.dom.setAttribute(n, "confirming"), this.originalAriaLabel = this.dom.getAttribute("aria-label"), this.originalAriaLive = this.dom.getAttribute("aria-live"), this.isTwoElementMode) {
       this.idleEl && this.idleEl.setAttribute("hidden", "true"), this.activeEl && this.activeEl.removeAttribute("hidden");
-      const b = this.activeEl ? this.activeEl.textContent.trim() : "";
-      b && (this.dom.setAttribute("aria-label", b), this.dom.setAttribute("aria-live", "polite"));
+      const _ = this.activeEl ? this.activeEl.textContent.trim() : "";
+      _ && (this.dom.setAttribute("aria-label", _), this.dom.setAttribute("aria-live", "polite"));
     } else {
-      const b = this.dom.querySelector("svg.ln-icon use");
-      b && this.originalText === "" ? (this.isIconButton = !0, this.originalIconHref = b.getAttribute("href"), b.setAttribute("href", "#ln-icon-check"), this.dom.setAttribute("aria-label", this.confirmText), this.dom.appendChild(l(this.confirmText))) : this.dom.textContent = this.confirmText;
+      const _ = this.dom.querySelector("svg.ln-icon use");
+      _ && this.originalText === "" ? (this.isIconButton = !0, this.originalIconHref = _.getAttribute("href"), _.setAttribute("href", "#ln-icon-check"), this.dom.setAttribute("aria-label", this.confirmText), this.dom.appendChild(c(this.confirmText))) : this.dom.textContent = this.confirmText;
     }
     this._startTimer(), x(this.dom, "ln-confirm:waiting", { target: this.dom });
   }, m.prototype._startTimer = function() {
     this.revertTimer && clearTimeout(this.revertTimer);
-    const b = this, _ = this.timeout * 1e3;
+    const _ = this, b = this.timeout * 1e3;
     this.revertTimer = setTimeout(function() {
-      b._reset();
-    }, _);
+      _._reset();
+    }, b);
   }, m.prototype._reset = function() {
-    if (this._submitted = !1, this.dom.removeAttribute(i), this.isTwoElementMode)
+    if (this._submitted = !1, this.dom.removeAttribute(n), this.isTwoElementMode)
       this.idleEl && this.idleEl.removeAttribute("hidden"), this.activeEl && this.activeEl.setAttribute("hidden", "true");
     else if (this.isIconButton) {
-      const b = this.dom.querySelector("svg.ln-icon use");
-      b && this.originalIconHref && b.setAttribute("href", this.originalIconHref);
-      const _ = this.dom.querySelector("[" + u + "]");
-      _ && _.remove(), this.isIconButton = !1, this.originalIconHref = null;
+      const _ = this.dom.querySelector("svg.ln-icon use");
+      _ && this.originalIconHref && _.setAttribute("href", this.originalIconHref);
+      const b = this.dom.querySelector("[" + l + "]");
+      b && b.remove(), this.isIconButton = !1, this.originalIconHref = null;
     } else
       this.dom.textContent = this.originalText;
     this.originalAriaLabel !== null && this.originalAriaLabel !== void 0 ? this.dom.setAttribute("aria-label", this.originalAriaLabel) : this.dom.removeAttribute("aria-label"), this.originalAriaLabel = null, this.originalAriaLive !== null && this.originalAriaLive !== void 0 ? this.dom.setAttribute("aria-live", this.originalAriaLive) : this.dom.removeAttribute("aria-live"), this.originalAriaLive = null, this.revertTimer && (clearTimeout(this.revertTimer), this.revertTimer = null);
   }, m.prototype.destroy = function() {
     this.dom[e] && (this.confirming && this._reset(), this.dom.removeEventListener("click", this._onClick), delete this.dom[e]);
-  }, P(t, e, m, "ln-confirm", {
-    attributes: a
+  }, B(t, e, m, "ln-confirm", {
+    attributes: s
   });
 })();
-function Ln(t) {
+function Dn(t) {
   return typeof t == "string" && (t.indexOf("{index}") !== -1 || t.indexOf("{index1}") !== -1);
 }
-function se(t, e) {
+function le(t, e) {
   if (typeof t != "string") return "";
-  const i = Math.max(0, Math.floor(Number(e) || 0));
-  return t.replaceAll("{index1}", String(i + 1)).replaceAll("{index}", String(i));
+  const n = Math.max(0, Math.floor(Number(e) || 0));
+  return t.replaceAll("{index1}", String(n + 1)).replaceAll("{index}", String(n));
 }
-function eo(t, e) {
-  const i = typeof t == "number" && Number.isFinite(t) && t >= 0 ? Math.floor(t) : 0;
-  let u = typeof e == "number" && Number.isFinite(e) && e >= 1 ? Math.floor(e) : 1 / 0;
-  return Number.isFinite(u) && u < i && (u = i), { min: i, max: u };
+function go(t, e) {
+  const n = typeof t == "number" && Number.isFinite(t) && t >= 0 ? Math.floor(t) : 0;
+  let l = typeof e == "number" && Number.isFinite(e) && e >= 1 ? Math.floor(e) : 1 / 0;
+  return Number.isFinite(l) && l < n && (l = n), { min: n, max: l };
 }
-function xn(t, e) {
+function On(t, e) {
   return t < e;
 }
-function In(t, e) {
+function Nn(t, e) {
   return t > e;
 }
-function no(t, e = 0) {
-  let i = -1;
+function _o(t, e = 0) {
+  let n = -1;
   if (Array.isArray(t)) {
     const p = /\[(\d+)\]/g;
     for (let f = 0; f < t.length; f++) {
-      const s = t[f];
-      if (typeof s != "string") continue;
+      const a = t[f];
+      if (typeof a != "string") continue;
       p.lastIndex = 0;
-      let l;
-      for (; (l = p.exec(s)) !== null; ) {
-        const a = parseInt(l[1], 10);
-        a > i && (i = a);
+      let c;
+      for (; (c = p.exec(a)) !== null; ) {
+        const s = parseInt(c[1], 10);
+        s > n && (n = s);
       }
     }
   }
-  const u = Math.max(0, Math.floor(Number(e) || 0));
-  return i >= 0 ? Math.max(i + 1, u) : u;
+  const l = Math.max(0, Math.floor(Number(e) || 0));
+  return n >= 0 ? Math.max(n + 1, l) : l;
 }
-function io(t) {
+function bo(t) {
   if (Array.isArray(t)) return t;
   if (typeof t == "string" && t.trim() !== "")
     try {
@@ -7979,74 +8073,74 @@ function io(t) {
     }
   return null;
 }
-function ro(t) {
+function yo(t) {
   if (typeof t != "string" || !t) return "";
   const e = t.match(/\[([^\]]*)\]/g);
   if (!e || e.length === 0) return t;
-  for (let u = e.length - 1; u >= 0; u--) {
-    const p = e[u].slice(1, -1);
+  for (let l = e.length - 1; l >= 0; l--) {
+    const p = e[l].slice(1, -1);
     if (p !== "" && !/^\d+$/.test(p))
       return p;
   }
-  const i = t.indexOf("[");
-  return i > 0 ? t.slice(0, i) : t;
+  const n = t.indexOf("[");
+  return n > 0 ? t.slice(0, n) : t;
 }
-function oo(t, e, i) {
-  if (typeof t != "string" || e === i) return t || "";
-  const u = "[" + e + "]", p = t.indexOf(u);
-  return p === -1 ? t : t.slice(0, p) + "[" + i + "]" + t.slice(p + u.length);
+function vo(t, e, n) {
+  if (typeof t != "string" || e === n) return t || "";
+  const l = "[" + e + "]", p = t.indexOf(l);
+  return p === -1 ? t : t.slice(0, p) + "[" + n + "]" + t.slice(p + l.length);
 }
 (function() {
-  const t = "data-ln-repeater", e = "lnRepeater", i = "data-ln-repeater-list", u = "data-ln-repeater-item", p = "data-ln-repeater-add", f = "data-ln-repeater-add-for", s = "data-ln-repeater-remove";
+  const t = "data-ln-repeater", e = "lnRepeater", n = "data-ln-repeater-list", l = "data-ln-repeater-item", p = "data-ln-repeater-add", f = "data-ln-repeater-add-for", a = "data-ln-repeater-remove";
   if (window[e] !== void 0) return;
-  const l = {
+  const c = {
     "data-ln-repeater": { prop: "templateName", type: "string", fallback: "", description: "Mounts dynamic row repeater on container; optional value names the template and ln-fill array field key" },
-    "data-ln-repeater-min": { prop: "_minRaw", type: "integer", fallback: 0, min: 0, effect: b, description: "Minimum number of rows; blocks removal below this count and auto-seeds rows on init when empty" },
-    "data-ln-repeater-max": { prop: "_maxRaw", type: "integer", fallback: 1 / 0, min: 1, effect: b, description: "Maximum number of rows allowed; disables add triggers once reached" },
+    "data-ln-repeater-min": { prop: "_minRaw", type: "integer", fallback: 0, min: 0, effect: _, description: "Minimum number of rows; blocks removal below this count and auto-seeds rows on init when empty" },
+    "data-ln-repeater-max": { prop: "_maxRaw", type: "integer", fallback: 1 / 0, min: 1, effect: _, description: "Maximum number of rows allowed; disables add triggers once reached" },
     "data-ln-repeater-reindex": { prop: "reindex", type: "boolean", fallback: !1, description: "When enabled, sequentially re-numbers indexed field attributes after remove or reorder" },
     "data-ln-repeater-list": { type: "marker", description: "List container element (e.g. <ul> or <ol>) where repeated items are appended" },
     "data-ln-repeater-item": { type: "marker", description: "Marks an individual repeated row element inside the repeater list" },
     "data-ln-repeater-add": { type: "trigger", description: "Button trigger inside the repeater root that appends a new row from the template" },
     "data-ln-repeater-add-for": { type: "string", description: "External button trigger referencing a repeater container by element ID" },
     "data-ln-repeater-remove": { type: "trigger", description: "Button trigger inside a repeated row that removes its owning item" }
-  }, a = Y(l), o = 'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)';
-  function m(_) {
-    this.dom = _, X(this, _, a), this._destroyed = !1, this._attrTemplates = /* @__PURE__ */ new WeakMap(), this._textTemplates = /* @__PURE__ */ new WeakMap(), this._itemIndices = /* @__PURE__ */ new WeakMap(), this._triggerSnapshots = /* @__PURE__ */ new Map(), this.listEl = this._resolveList(), this._nextIndex = this._detectInitialNextIndex();
+  }, s = Y(c), o = 'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)';
+  function m(b) {
+    this.dom = b, X(this, b, s), this._destroyed = !1, this._attrTemplates = /* @__PURE__ */ new WeakMap(), this._textTemplates = /* @__PURE__ */ new WeakMap(), this._itemIndices = /* @__PURE__ */ new WeakMap(), this._triggerSnapshots = /* @__PURE__ */ new Map(), this.listEl = this._resolveList(), this._nextIndex = this._detectInitialNextIndex();
     const g = this;
-    return this._onClick = function(c) {
-      if (xt(c)) return;
-      const r = c.target.closest("[" + p + "]");
+    return this._onClick = function(d) {
+      if (xt(d)) return;
+      const r = d.target.closest("[" + p + "]");
       if (r && g._ownsElement(r)) {
         if (r.disabled) return;
-        c.preventDefault(), g.add(null, { focus: !0 });
+        d.preventDefault(), g.add(null, { focus: !0 });
         return;
       }
-      const n = c.target.closest("[" + s + "]");
-      if (n && g._ownsElement(n)) {
-        if (n.disabled) return;
-        c.preventDefault();
-        const y = g._resolveItemFromDescendant(n);
+      const i = d.target.closest("[" + a + "]");
+      if (i && g._ownsElement(i)) {
+        if (i.disabled) return;
+        d.preventDefault();
+        const y = g._resolveItemFromDescendant(i);
         y && g.remove(y, { focusNeighbor: !0 });
       }
-    }, _.addEventListener("click", this._onClick), this._onRequestAdd = function(c) {
-      if (c.target !== g.dom) return;
-      const r = c.detail || {};
+    }, b.addEventListener("click", this._onClick), this._onRequestAdd = function(d) {
+      if (d.target !== g.dom) return;
+      const r = d.detail || {};
       g.add(r.values !== void 0 ? r.values : null, {
         focus: !!r.focus
       });
-    }, this._onRequestRemove = function(c) {
-      if (c.target !== g.dom || !c.detail) return;
-      const r = c.detail.item !== void 0 ? c.detail.item : c.detail.index;
-      r != null && g.remove(r, { focusNeighbor: !!c.detail.focusNeighbor });
-    }, _.addEventListener("ln-repeater:request-add", this._onRequestAdd), _.addEventListener("ln-repeater:request-remove", this._onRequestRemove), this._onReordered = function(c) {
-      c.target === g.listEl && (g.reindex && g._reindexItems(), g._syncControls());
-    }, this.listEl.addEventListener("ln-sortable:reordered", this._onReordered), this._onFill = function(c) {
-      if (c.target === g.dom) {
-        g._handleFill(c.detail);
+    }, this._onRequestRemove = function(d) {
+      if (d.target !== g.dom || !d.detail) return;
+      const r = d.detail.item !== void 0 ? d.detail.item : d.detail.index;
+      r != null && g.remove(r, { focusNeighbor: !!d.detail.focusNeighbor });
+    }, b.addEventListener("ln-repeater:request-add", this._onRequestAdd), b.addEventListener("ln-repeater:request-remove", this._onRequestRemove), this._onReordered = function(d) {
+      d.target === g.listEl && (g.reindex && g._reindexItems(), g._syncControls());
+    }, this.listEl.addEventListener("ln-sortable:reordered", this._onReordered), this._onFill = function(d) {
+      if (d.target === g.dom) {
+        g._handleFill(d.detail);
         return;
       }
-      g._form && c.target === g._form && !g.dom.hasAttribute("data-ln-fillable") && g._handleFill(c.detail);
-    }, _.addEventListener("ln-fill", this._onFill), this._form = _.closest("form"), this._form && this._form !== _ && this._form.addEventListener("ln-fill", this._onFill), this._ensureMin(), this._syncControls(), this;
+      g._form && d.target === g._form && !g.dom.hasAttribute("data-ln-fillable") && g._handleFill(d.detail);
+    }, b.addEventListener("ln-fill", this._onFill), this._form = b.closest("form"), this._form && this._form !== b && this._form.addEventListener("ln-fill", this._onFill), this._ensureMin(), this._syncControls(), this;
   }
   Object.defineProperty(m.prototype, "items", {
     get: function() {
@@ -8060,266 +8154,266 @@ function oo(t, e, i) {
     },
     enumerable: !0,
     configurable: !0
-  }), m.prototype._ownsElement = function(_) {
-    return !!_ && _.closest("[" + t + "]") === this.dom;
+  }), m.prototype._ownsElement = function(b) {
+    return !!b && b.closest("[" + t + "]") === this.dom;
   }, m.prototype._getBounds = function() {
-    return eo(this._minRaw, this._maxRaw);
+    return go(this._minRaw, this._maxRaw);
   }, m.prototype._resolveList = function() {
-    const _ = this.dom.querySelectorAll("[" + i + "]");
-    for (let g = 0; g < _.length; g++)
-      if (this._ownsElement(_[g])) return _[g];
+    const b = this.dom.querySelectorAll("[" + n + "]");
+    for (let g = 0; g < b.length; g++)
+      if (this._ownsElement(b[g])) return b[g];
     return this.dom;
   }, m.prototype._getItems = function() {
-    const _ = this.listEl.children, g = [], c = this.listEl === this.dom;
-    for (let r = 0; r < _.length; r++) {
-      const n = _[r];
-      n.tagName !== "TEMPLATE" && (c && !n.hasAttribute(u) || g.push(n));
+    const b = this.listEl.children, g = [], d = this.listEl === this.dom;
+    for (let r = 0; r < b.length; r++) {
+      const i = b[r];
+      i.tagName !== "TEMPLATE" && (d && !i.hasAttribute(l) || g.push(i));
     }
     return g;
-  }, m.prototype._resolveItemFromDescendant = function(_) {
-    let g = _;
+  }, m.prototype._resolveItemFromDescendant = function(b) {
+    let g = b;
     for (; g && g.parentElement !== this.listEl; )
       g = g.parentElement;
-    return !g || g.parentElement !== this.listEl || g.tagName === "TEMPLATE" || this.listEl === this.dom && !g.hasAttribute(u) ? null : g;
+    return !g || g.parentElement !== this.listEl || g.tagName === "TEMPLATE" || this.listEl === this.dom && !g.hasAttribute(l) ? null : g;
   }, m.prototype._detectInitialNextIndex = function() {
-    const _ = this._getItems(), g = [];
-    for (let c = 0; c < _.length; c++) {
-      const r = _[c];
-      r.hasAttribute(u) || r.setAttribute(u, "");
-      const n = r.querySelectorAll("[name]");
-      for (let y = 0; y < n.length; y++) {
-        const w = n[y].getAttribute("name");
+    const b = this._getItems(), g = [];
+    for (let d = 0; d < b.length; d++) {
+      const r = b[d];
+      r.hasAttribute(l) || r.setAttribute(l, "");
+      const i = r.querySelectorAll("[name]");
+      for (let y = 0; y < i.length; y++) {
+        const w = i[y].getAttribute("name");
         w && g.push(w);
       }
-      this._itemIndices.set(r, c);
+      this._itemIndices.set(r, d);
     }
-    return no(g, _.length);
+    return _o(g, b.length);
   }, m.prototype._cloneRow = function() {
-    const _ = this.templateName;
-    if (_) {
-      const c = this.dom.querySelectorAll('template[data-ln-template="' + _ + '"]');
-      for (let r = 0; r < c.length; r++)
-        if (this._ownsElement(c[r]))
-          return c[r].content.cloneNode(!0);
-      return it(this.dom, _, "ln-repeater");
+    const b = this.templateName;
+    if (b) {
+      const d = this.dom.querySelectorAll('template[data-ln-template="' + b + '"]');
+      for (let r = 0; r < d.length; r++)
+        if (this._ownsElement(d[r]))
+          return d[r].content.cloneNode(!0);
+      return it(this.dom, b, "ln-repeater");
     }
     const g = this.dom.querySelectorAll("template");
-    for (let c = 0; c < g.length; c++)
-      if (this._ownsElement(g[c]))
-        return g[c].content.cloneNode(!0);
-    return me() && console.warn("[ln-repeater] No <template> found for repeater", this.dom), null;
-  }, m.prototype._applyTokens = function(_, g) {
-    const c = Array.from(_.querySelectorAll("*"));
-    c.unshift(_);
-    for (let r = 0; r < c.length; r++) {
-      const n = c[r], y = n.attributes;
+    for (let d = 0; d < g.length; d++)
+      if (this._ownsElement(g[d]))
+        return g[d].content.cloneNode(!0);
+    return ee() && console.warn("[ln-repeater] No <template> found for repeater", this.dom), null;
+  }, m.prototype._applyTokens = function(b, g) {
+    const d = Array.from(b.querySelectorAll("*"));
+    d.unshift(b);
+    for (let r = 0; r < d.length; r++) {
+      const i = d[r], y = i.attributes;
       let w = null;
-      for (let S = 0; S < y.length; S++) {
-        const d = y[S];
-        Ln(d.value) && (w || (w = /* @__PURE__ */ new Map()), w.set(d.name, d.value), n.setAttribute(d.name, se(d.value, g)));
+      for (let E = 0; E < y.length; E++) {
+        const u = y[E];
+        Dn(u.value) && (w || (w = /* @__PURE__ */ new Map()), w.set(u.name, u.value), i.setAttribute(u.name, le(u.value, g)));
       }
-      w && this._attrTemplates.set(n, w), n.id && (!w || !w.has("id")) && document.getElementById(n.id) && n.removeAttribute("id");
+      w && this._attrTemplates.set(i, w), i.id && (!w || !w.has("id")) && document.getElementById(i.id) && i.removeAttribute("id");
     }
     if (typeof document.createTreeWalker == "function") {
-      const r = document.createTreeWalker(_, NodeFilter.SHOW_TEXT);
+      const r = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
       for (; r.nextNode(); ) {
-        const n = r.currentNode;
-        Ln(n.textContent) && (this._textTemplates.set(n, n.textContent), n.textContent = se(n.textContent, g));
+        const i = r.currentNode;
+        Dn(i.textContent) && (this._textTemplates.set(i, i.textContent), i.textContent = le(i.textContent, g));
       }
     }
-    this._itemIndices.set(_, g);
-  }, m.prototype._populateRow = function(_, g) {
+    this._itemIndices.set(b, g);
+  }, m.prototype._populateRow = function(b, g) {
     if (g == null) return;
-    const c = _.querySelectorAll("input, textarea, select");
+    const d = b.querySelectorAll("input, textarea, select");
     if (typeof g != "object") {
-      for (let r = 0; r < c.length; r++) {
-        const n = c[r];
-        if (!(n.type === "hidden" || n.type === "button" || n.type === "submit" || n.type === "file")) {
-          n.type === "checkbox" ? n.checked = de(g) : n.value = String(g);
+      for (let r = 0; r < d.length; r++) {
+        const i = d[r];
+        if (!(i.type === "hidden" || i.type === "button" || i.type === "submit" || i.type === "file")) {
+          i.type === "checkbox" ? i.checked = fe(g) : i.value = String(g);
           break;
         }
       }
       return;
     }
-    for (let r = 0; r < c.length; r++) {
-      const n = c[r];
-      if (n.type === "button" || n.type === "submit" || n.type === "file") continue;
-      const y = n.getAttribute("data-ln-fill-as");
+    for (let r = 0; r < d.length; r++) {
+      const i = d[r];
+      if (i.type === "button" || i.type === "submit" || i.type === "file") continue;
+      const y = i.getAttribute("data-ln-fill-as");
       let w = null;
       if (y && y in g)
         w = y;
-      else if (n.name && n.name in g)
-        w = n.name;
-      else if (n.name) {
-        const d = ro(n.name);
-        d && d in g && (w = d);
+      else if (i.name && i.name in g)
+        w = i.name;
+      else if (i.name) {
+        const u = yo(i.name);
+        u && u in g && (w = u);
       }
       if (w === null) continue;
-      const S = g[w];
-      if (n.type === "checkbox")
-        Array.isArray(S) ? n.checked = S.indexOf(n.value) !== -1 : n.checked = de(S);
-      else if (n.type === "radio")
-        n.checked = n.value === String(S);
-      else if (n.type === "select-multiple" && Array.isArray(S))
-        for (let d = 0; d < n.options.length; d++)
-          n.options[d].selected = S.indexOf(n.options[d].value) !== -1;
+      const E = g[w];
+      if (i.type === "checkbox")
+        Array.isArray(E) ? i.checked = E.indexOf(i.value) !== -1 : i.checked = fe(E);
+      else if (i.type === "radio")
+        i.checked = i.value === String(E);
+      else if (i.type === "select-multiple" && Array.isArray(E))
+        for (let u = 0; u < i.options.length; u++)
+          i.options[u].selected = E.indexOf(i.options[u].value) !== -1;
       else
-        n.value = S == null ? "" : String(S), n.tagName === "SELECT" && S != null && n.setAttribute("data-ln-value", String(S));
+        i.value = E == null ? "" : String(E), i.tagName === "SELECT" && E != null && i.setAttribute("data-ln-value", String(E));
     }
-    dt(_, g);
+    dt(b, g);
   }, m.prototype._reindexItems = function() {
-    const _ = this._getItems();
-    for (let g = 0; g < _.length; g++) {
-      const c = _[g], r = this._itemIndices.has(c) ? this._itemIndices.get(c) : g, n = Array.from(c.querySelectorAll("*"));
-      n.unshift(c);
-      for (let y = 0; y < n.length; y++) {
-        const w = n[y], S = this._attrTemplates.get(w);
-        if (S)
-          S.forEach(function(d, v) {
-            w.setAttribute(v, se(d, g));
+    const b = this._getItems();
+    for (let g = 0; g < b.length; g++) {
+      const d = b[g], r = this._itemIndices.has(d) ? this._itemIndices.get(d) : g, i = Array.from(d.querySelectorAll("*"));
+      i.unshift(d);
+      for (let y = 0; y < i.length; y++) {
+        const w = i[y], E = this._attrTemplates.get(w);
+        if (E)
+          E.forEach(function(u, v) {
+            w.setAttribute(v, le(u, g));
           });
         else if (r !== g) {
-          const d = w.getAttribute("name");
-          d && d.indexOf("[" + r + "]") !== -1 && w.setAttribute("name", oo(d, r, g));
+          const u = w.getAttribute("name");
+          u && u.indexOf("[" + r + "]") !== -1 && w.setAttribute("name", vo(u, r, g));
         }
       }
       if (typeof document.createTreeWalker == "function") {
-        const y = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+        const y = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
         for (; y.nextNode(); ) {
-          const w = y.currentNode, S = this._textTemplates.get(w);
-          S !== void 0 && (w.textContent = se(S, g));
+          const w = y.currentNode, E = this._textTemplates.get(w);
+          E !== void 0 && (w.textContent = le(E, g));
         }
       }
-      this._itemIndices.set(c, g);
+      this._itemIndices.set(d, g);
     }
-    this._nextIndex = _.length, x(this.dom, "ln-repeater:reindexed", {
+    this._nextIndex = b.length, x(this.dom, "ln-repeater:reindexed", {
       target: this.dom,
-      count: _.length
+      count: b.length
     });
   }, m.prototype._getAddTriggers = function() {
-    const _ = [], g = this.dom.querySelectorAll("[" + p + "]");
-    for (let c = 0; c < g.length; c++)
-      this._ownsElement(g[c]) && _.push(g[c]);
+    const b = [], g = this.dom.querySelectorAll("[" + p + "]");
+    for (let d = 0; d < g.length; d++)
+      this._ownsElement(g[d]) && b.push(g[d]);
     if (this.dom.id) {
-      const c = window.CSS && CSS.escape ? CSS.escape(this.dom.id) : this.dom.id, r = document.querySelectorAll("[" + f + '="' + c + '"]');
-      for (let n = 0; n < r.length; n++)
-        _.push(r[n]);
+      const d = window.CSS && CSS.escape ? CSS.escape(this.dom.id) : this.dom.id, r = document.querySelectorAll("[" + f + '="' + d + '"]');
+      for (let i = 0; i < r.length; i++)
+        b.push(r[i]);
     }
-    return _;
-  }, m.prototype._snapshotTrigger = function(_) {
-    this._triggerSnapshots.has(_) || this._triggerSnapshots.set(_, {
-      disabled: _.disabled,
-      ariaDisabled: _.getAttribute("aria-disabled")
+    return b;
+  }, m.prototype._snapshotTrigger = function(b) {
+    this._triggerSnapshots.has(b) || this._triggerSnapshots.set(b, {
+      disabled: b.disabled,
+      ariaDisabled: b.getAttribute("aria-disabled")
     });
-  }, m.prototype._restoreTrigger = function(_) {
-    const g = this._triggerSnapshots.get(_);
-    g && (_.disabled = g.disabled, g.ariaDisabled !== null ? _.setAttribute("aria-disabled", g.ariaDisabled) : _.removeAttribute("aria-disabled"), this._triggerSnapshots.delete(_));
+  }, m.prototype._restoreTrigger = function(b) {
+    const g = this._triggerSnapshots.get(b);
+    g && (b.disabled = g.disabled, g.ariaDisabled !== null ? b.setAttribute("aria-disabled", g.ariaDisabled) : b.removeAttribute("aria-disabled"), this._triggerSnapshots.delete(b));
   }, m.prototype._syncControls = function() {
-    const _ = this._getBounds(), g = this._getItems(), c = g.length, r = xn(c, _.max), n = In(c, _.min), y = this._getAddTriggers();
+    const b = this._getBounds(), g = this._getItems(), d = g.length, r = On(d, b.max), i = Nn(d, b.min), y = this._getAddTriggers();
     for (let w = 0; w < y.length; w++) {
-      const S = y[w];
-      this._snapshotTrigger(S), S.disabled = !r, r ? S.removeAttribute("aria-disabled") : S.setAttribute("aria-disabled", "true");
+      const E = y[w];
+      this._snapshotTrigger(E), E.disabled = !r, r ? E.removeAttribute("aria-disabled") : E.setAttribute("aria-disabled", "true");
     }
     for (let w = 0; w < g.length; w++) {
-      const S = g[w].querySelectorAll("[" + s + "]");
-      for (let d = 0; d < S.length; d++) {
-        const v = S[d];
-        this._ownsElement(v) && (this._snapshotTrigger(v), v.disabled = !n, n ? v.removeAttribute("aria-disabled") : v.setAttribute("aria-disabled", "true"));
+      const E = g[w].querySelectorAll("[" + a + "]");
+      for (let u = 0; u < E.length; u++) {
+        const v = E[u];
+        this._ownsElement(v) && (this._snapshotTrigger(v), v.disabled = !i, i ? v.removeAttribute("aria-disabled") : v.setAttribute("aria-disabled", "true"));
       }
     }
   }, m.prototype._ensureMin = function() {
-    const _ = this._getBounds();
-    let g = _.min;
-    for (; this._getItems().length < _.min && g-- > 0 && this.add(null, { focus: !1, _silent: !0 }); )
+    const b = this._getBounds();
+    let g = b.min;
+    for (; this._getItems().length < b.min && g-- > 0 && this.add(null, { focus: !1, _silent: !0 }); )
       ;
-  }, m.prototype._handleFill = function(_) {
-    if (_ == null) {
+  }, m.prototype._handleFill = function(b) {
+    if (b == null) {
       this.clear({ force: !0, _silent: !0 }), this._nextIndex = 0, this._ensureMin(), this._syncControls();
       return;
     }
     const g = this.templateName;
-    if (!g || !(g in _)) return;
-    const c = io(_[g]);
-    if (c === null) return;
+    if (!g || !(g in b)) return;
+    const d = bo(b[g]);
+    if (d === null) return;
     this.clear({ force: !0, _silent: !0 }), this._nextIndex = 0;
-    const r = this._getBounds(), n = Math.min(c.length, r.max);
-    for (let y = 0; y < n; y++)
-      this.add(c[y], { focus: !1 });
+    const r = this._getBounds(), i = Math.min(d.length, r.max);
+    for (let y = 0; y < i; y++)
+      this.add(d[y], { focus: !1 });
     this._ensureMin(), this._syncControls();
-  }, m.prototype._focusFirstControl = function(_) {
-    if (!_) return;
-    const g = _.querySelector(o);
+  }, m.prototype._focusFirstControl = function(b) {
+    if (!b) return;
+    const g = b.querySelector(o);
     g && typeof g.focus == "function" && g.focus();
-  }, m.prototype._focusAfterRemove = function(_) {
+  }, m.prototype._focusAfterRemove = function(b) {
     const g = this._getItems();
     if (g.length > 0) {
-      const r = g[Math.min(_, g.length - 1)], n = r.querySelector(o) || r.querySelector("[" + s + "]:not(:disabled)");
-      if (n && typeof n.focus == "function") {
-        n.focus();
+      const r = g[Math.min(b, g.length - 1)], i = r.querySelector(o) || r.querySelector("[" + a + "]:not(:disabled)");
+      if (i && typeof i.focus == "function") {
+        i.focus();
         return;
       }
     }
-    const c = this._getAddTriggers();
-    for (let r = 0; r < c.length; r++)
-      if (!c[r].disabled && typeof c[r].focus == "function") {
-        c[r].focus();
+    const d = this._getAddTriggers();
+    for (let r = 0; r < d.length; r++)
+      if (!d[r].disabled && typeof d[r].focus == "function") {
+        d[r].focus();
         return;
       }
-  }, m.prototype.add = function(_, g) {
+  }, m.prototype.add = function(b, g) {
     if (this._destroyed) return null;
-    const c = g || {}, r = this._getBounds(), n = this._getItems().length;
-    if (!xn(n, r.max))
+    const d = g || {}, r = this._getBounds(), i = this._getItems().length;
+    if (!On(i, r.max))
       return x(this.dom, "ln-repeater:max-reached", {
         target: this.dom,
         max: r.max,
-        count: n
+        count: i
       }), null;
-    const y = this.reindex ? n : this._nextIndex;
-    if (!c._silent && U(this.dom, "ln-repeater:before-add", {
+    const y = this.reindex ? i : this._nextIndex;
+    if (!d._silent && z(this.dom, "ln-repeater:before-add", {
       target: this.dom,
       index: y,
-      count: n
+      count: i
     }).defaultPrevented)
       return null;
     const w = this._cloneRow();
     if (!w) return null;
-    const S = w.firstElementChild;
-    return S ? (S.hasAttribute(u) || S.setAttribute(u, ""), this._applyTokens(S, y), this._populateRow(S, _), this.listEl.appendChild(S), this._nextIndex = Math.max(this._nextIndex + 1, y + 1), this._syncControls(), c.focus && this._focusFirstControl(S), c._silent || x(this.dom, "ln-repeater:added", {
+    const E = w.firstElementChild;
+    return E ? (E.hasAttribute(l) || E.setAttribute(l, ""), this._applyTokens(E, y), this._populateRow(E, b), this.listEl.appendChild(E), this._nextIndex = Math.max(this._nextIndex + 1, y + 1), this._syncControls(), d.focus && this._focusFirstControl(E), d._silent || x(this.dom, "ln-repeater:added", {
       target: this.dom,
-      item: S,
+      item: E,
       index: y,
       count: this._getItems().length
-    }), S) : null;
-  }, m.prototype.remove = function(_, g) {
+    }), E) : null;
+  }, m.prototype.remove = function(b, g) {
     if (this._destroyed) return !1;
-    const c = g || {}, r = this._getBounds(), n = this._getItems();
+    const d = g || {}, r = this._getBounds(), i = this._getItems();
     let y = null, w = -1;
-    if (typeof _ == "number" ? (w = _, y = n[w] || null) : (y = _, w = n.indexOf(y)), !y || w === -1) return !1;
-    if (!c.force && !In(n.length, r.min))
+    if (typeof b == "number" ? (w = b, y = i[w] || null) : (y = b, w = i.indexOf(y)), !y || w === -1) return !1;
+    if (!d.force && !Nn(i.length, r.min))
       return x(this.dom, "ln-repeater:min-reached", {
         target: this.dom,
         min: r.min,
-        count: n.length
+        count: i.length
       }), !1;
-    const S = this._itemIndices.has(y) ? this._itemIndices.get(y) : w;
-    if (!c._silent && U(this.dom, "ln-repeater:before-remove", {
+    const E = this._itemIndices.has(y) ? this._itemIndices.get(y) : w;
+    if (!d._silent && z(this.dom, "ln-repeater:before-remove", {
       target: this.dom,
       item: y,
-      index: S,
-      count: n.length
+      index: E,
+      count: i.length
     }).defaultPrevented)
       return !1;
-    const d = !!(document.activeElement && y.contains(document.activeElement));
-    return y.parentNode && y.parentNode.removeChild(y), this.reindex && !c._skipReindex && this._reindexItems(), this._syncControls(), c.focusNeighbor && d && this._focusAfterRemove(w), c._silent || x(this.dom, "ln-repeater:removed", {
+    const u = !!(document.activeElement && y.contains(document.activeElement));
+    return y.parentNode && y.parentNode.removeChild(y), this.reindex && !d._skipReindex && this._reindexItems(), this._syncControls(), d.focusNeighbor && u && this._focusAfterRemove(w), d._silent || x(this.dom, "ln-repeater:removed", {
       target: this.dom,
       item: y,
-      index: S,
+      index: E,
       count: this._getItems().length
     }), !0;
-  }, m.prototype.clear = function(_) {
+  }, m.prototype.clear = function(b) {
     if (this._destroyed) return;
-    const g = _ || {}, c = this._getItems();
-    for (let r = c.length - 1; r >= 0 && this.remove(c[r], {
+    const g = b || {}, d = this._getItems();
+    for (let r = d.length - 1; r >= 0 && this.remove(d[r], {
       force: !!g.force,
       _silent: !!g._silent,
       _skipReindex: !0
@@ -8329,56 +8423,56 @@ function oo(t, e, i) {
   }, m.prototype.destroy = function() {
     if (this.dom[e]) {
       this._destroyed = !0, this.dom.removeEventListener("click", this._onClick), this.dom.removeEventListener("ln-repeater:request-add", this._onRequestAdd), this.dom.removeEventListener("ln-repeater:request-remove", this._onRequestRemove), this.dom.removeEventListener("ln-fill", this._onFill), this.listEl.removeEventListener("ln-sortable:reordered", this._onReordered), this._form && this._form !== this.dom && this._form.removeEventListener("ln-fill", this._onFill);
-      for (const _ of Array.from(this._triggerSnapshots.keys()))
-        this._restoreTrigger(_);
+      for (const b of Array.from(this._triggerSnapshots.keys()))
+        this._restoreTrigger(b);
       this._triggerSnapshots.clear(), delete this.dom[e];
     }
   };
-  function b(_) {
-    const g = _[e];
+  function _(b) {
+    const g = b[e];
     g && (g._ensureMin(), g._syncControls());
   }
-  typeof document < "u" && document.addEventListener("click", function(_) {
-    if (xt(_)) return;
-    const g = _.target.closest("[" + f + "]");
+  typeof document < "u" && document.addEventListener("click", function(b) {
+    if (xt(b)) return;
+    const g = b.target.closest("[" + f + "]");
     if (!g || g.disabled) return;
-    const c = g.getAttribute(f);
-    if (!c) return;
-    const r = document.getElementById(c);
-    r && (_.preventDefault(), x(r, "ln-repeater:request-add", { focus: !0 }));
-  }), P(t, e, m, "ln-repeater", {
-    attributes: l
+    const d = g.getAttribute(f);
+    if (!d) return;
+    const r = document.getElementById(d);
+    r && (b.preventDefault(), x(r, "ln-repeater:request-add", { focus: !0 }));
+  }), B(t, e, m, "ln-repeater", {
+    attributes: c
   });
 })();
-function so(t, e, i = "") {
-  return !t || !e ? "" : i ? `${i}[trans][${e}][${t}]` : `trans[${e}][${t}]`;
+function wo(t, e, n = "") {
+  return !t || !e ? "" : n ? `${n}[trans][${e}][${t}]` : `trans[${e}][${t}]`;
 }
-function ao(t, e) {
+function Ao(t, e) {
   return (t || "{lang} translation").replaceAll("{lang}", e || "");
 }
-function lo(t, e) {
+function Eo(t, e) {
   return (t || "Remove {lang}").replaceAll("{lang}", e || "");
 }
-function qn(t, e = {}) {
+function Mn(t, e = {}) {
   if (!t) return { ...e };
   if (typeof t == "object" && t !== null && !Array.isArray(t))
     return { ...t };
   if (typeof t == "string")
     try {
-      const i = JSON.parse(t);
-      if (typeof i == "object" && i !== null && !Array.isArray(i))
-        return i;
+      const n = JSON.parse(t);
+      if (typeof n == "object" && n !== null && !Array.isArray(n))
+        return n;
     } catch {
     }
   return { ...e };
 }
-function ke(t, e = {}, i = "") {
+function Ie(t, e = {}, n = "") {
   if (!t) return "";
   if (e && e[t])
     return e[t];
   if (typeof Intl < "u" && typeof Intl.DisplayNames == "function")
     try {
-      const p = new Intl.DisplayNames(i ? [i] : void 0, {
+      const p = new Intl.DisplayNames(n ? [n] : void 0, {
         type: "language",
         fallback: "none"
       }).of(t);
@@ -8387,46 +8481,46 @@ function ke(t, e = {}, i = "") {
     }
   return t;
 }
-function co(t, e, i = "") {
+function So(t, e, n = "") {
   if (!t || typeof t != "object") return [];
-  const u = e instanceof Set ? e : new Set(e || []), p = (i || "").toLowerCase().trim(), f = [];
-  for (const [s, l] of Object.entries(t)) {
-    const a = s.toLowerCase().trim();
-    !u.has(s) && !u.has(a) && (!p || a !== p) && f.push([s, l]);
+  const l = e instanceof Set ? e : new Set(e || []), p = (n || "").toLowerCase().trim(), f = [];
+  for (const [a, c] of Object.entries(t)) {
+    const s = a.toLowerCase().trim();
+    !l.has(a) && !l.has(s) && (!p || s !== p) && f.push([a, c]);
   }
   return f;
 }
-function uo(t, e, i = "") {
+function Co(t, e, n = "") {
   if (!t || typeof t != "object" || !e) return "";
-  if (i) {
-    const u = i.replace(/\]/g, "").split("[").filter(Boolean);
+  if (n) {
+    const l = n.replace(/\]/g, "").split("[").filter(Boolean);
     let p = t;
-    for (let l = 0; l < u.length; l++) {
+    for (let c = 0; c < l.length; c++) {
       if (p == null || typeof p != "object") {
         p = void 0;
         break;
       }
-      p = p[u[l]];
+      p = p[l[c]];
     }
     if (p && typeof p == "object" && p[e] !== void 0 && p[e] !== null)
       return String(p[e]);
-    const f = `${i}[${e}]`;
+    const f = `${n}[${e}]`;
     if (t[f] !== void 0 && t[f] !== null)
       return String(t[f]);
-    const s = `${i}.${e}`;
-    return t[s] !== void 0 && t[s] !== null ? String(t[s]) : "";
+    const a = `${n}.${e}`;
+    return t[a] !== void 0 && t[a] !== null ? String(t[a]) : "";
   }
   return t[e] !== void 0 && t[e] !== null ? String(t[e]) : "";
 }
 (function() {
   const t = "data-ln-translations", e = "lnTranslations";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-translations": { type: "marker", description: "Mounts multi-language translation coordinator on form container" },
     "data-ln-translations-default": { prop: "defaultLang", read: V, type: "string", fallback: "", description: "Default primary language code (e.g. en)" },
     "data-ln-translations-placeholder": { prop: "placeholderLabel", read: V, type: "string", fallback: "{lang} translation", description: "Placeholder label pattern for cloned translation inputs" },
     "data-ln-translations-remove-label": { prop: "removeLabel", read: V, type: "string", fallback: "Remove {lang}", description: "Accessible label template for translation removal buttons" },
-    "data-ln-translations-locales": { prop: "_localesRaw", read: Xe, type: "json", fallback: null, description: "JSON dictionary of supported locale codes and display labels" },
+    "data-ln-translations-locales": { prop: "_localesRaw", read: tn, type: "json", fallback: null, description: "JSON dictionary of supported locale codes and display labels" },
     "data-ln-translations-dict": { type: "string", description: "Dictionary key prefix mapping for translatable labels" },
     "data-ln-translations-menu": { type: "marker", description: "Menu container holding available language items" },
     "data-ln-translations-active": { type: "marker", description: "Container holding active language badge tags" },
@@ -8435,134 +8529,134 @@ function uo(t, e, i = "") {
     "data-ln-translations-prefix": { type: "string", description: "Prefix format pattern for nested translatable field names" },
     "data-ln-translatable": { type: "string", description: "Marks form control container as translatable, value is field name" },
     "data-ln-translatable-lang": { type: "string", description: "Language code assigned to specific translatable input instance" }
-  }, u = Y(i);
+  }, l = Y(n);
   function p(f) {
-    this.dom = f, X(this, f, u), this.dict = Ge(f, "data-ln-translations-dict"), this.locale = tt(f), this.activeLanguages = /* @__PURE__ */ new Set(), this._clonedFields = /* @__PURE__ */ new Set(), this._flaggedOriginals = /* @__PURE__ */ new Set(), this._triggerHiddenSnapshots = /* @__PURE__ */ new WeakMap(), this.badgesEl = f.querySelector("[data-ln-translations-active]"), this.menuEl = f.querySelector("[data-ln-translations-menu]") || f.querySelector("[data-ln-dropdown] > [data-ln-toggle]"), this.locales = qn(this._localesRaw, {}), this._applyDefaultLang();
-    const s = this;
-    return this.menuEl && (this._boundMenuClick = function(l) {
-      if (xt(l)) return;
-      const a = l.target.closest("button[data-ln-translations-lang]");
-      if (!a || !s.menuEl.contains(a)) return;
-      l.preventDefault(), l.stopPropagation();
-      const o = a.getAttribute("data-ln-translations-lang");
-      s.menuEl.getAttribute("data-ln-toggle") === "open" && s.menuEl.setAttribute("data-ln-toggle", "close"), o && s.addLanguage(o);
-    }, this.menuEl.addEventListener("click", this._boundMenuClick)), this.badgesEl && (this._boundBadgesClick = function(l) {
-      if (xt(l)) return;
-      const a = l.target.closest("button");
-      if (!a || !s.badgesEl.contains(a)) return;
-      const o = a.closest("[data-ln-translations-lang]"), m = o ? o.getAttribute("data-ln-translations-lang") : null;
-      m && (l.preventDefault(), l.stopPropagation(), s.removeLanguage(m));
-    }, this.badgesEl.addEventListener("click", this._boundBadgesClick)), this._updateDropdown(), this._onRequestAdd = function(l) {
-      l.detail && l.detail.lang && s.addLanguage(l.detail.lang, l.detail.values);
-    }, this._onRequestRemove = function(l) {
-      l.detail && l.detail.lang && s.removeLanguage(l.detail.lang);
-    }, f.addEventListener("ln-translations:request-add", this._onRequestAdd), f.addEventListener("ln-translations:request-remove", this._onRequestRemove), this._onFill = function(l) {
-      if (l.target !== s.dom || (s._clearLanguages(), !l.detail)) return;
-      const a = qn(l.detail.trans);
-      for (const o of Object.keys(a))
-        s.addLanguage(o, a[o]);
+    this.dom = f, X(this, f, l), this.dict = Je(f, "data-ln-translations-dict"), this.locale = tt(f), this.activeLanguages = /* @__PURE__ */ new Set(), this._clonedFields = /* @__PURE__ */ new Set(), this._flaggedOriginals = /* @__PURE__ */ new Set(), this._triggerHiddenSnapshots = /* @__PURE__ */ new WeakMap(), this.badgesEl = f.querySelector("[data-ln-translations-active]"), this.menuEl = f.querySelector("[data-ln-translations-menu]") || f.querySelector("[data-ln-dropdown] > [data-ln-toggle]"), this.locales = Mn(this._localesRaw, {}), this._applyDefaultLang();
+    const a = this;
+    return this.menuEl && (this._boundMenuClick = function(c) {
+      if (xt(c)) return;
+      const s = c.target.closest("button[data-ln-translations-lang]");
+      if (!s || !a.menuEl.contains(s)) return;
+      c.preventDefault(), c.stopPropagation();
+      const o = s.getAttribute("data-ln-translations-lang");
+      a.menuEl.getAttribute("data-ln-toggle") === "open" && a.menuEl.setAttribute("data-ln-toggle", "close"), o && a.addLanguage(o);
+    }, this.menuEl.addEventListener("click", this._boundMenuClick)), this.badgesEl && (this._boundBadgesClick = function(c) {
+      if (xt(c)) return;
+      const s = c.target.closest("button");
+      if (!s || !a.badgesEl.contains(s)) return;
+      const o = s.closest("[data-ln-translations-lang]"), m = o ? o.getAttribute("data-ln-translations-lang") : null;
+      m && (c.preventDefault(), c.stopPropagation(), a.removeLanguage(m));
+    }, this.badgesEl.addEventListener("click", this._boundBadgesClick)), this._updateDropdown(), this._onRequestAdd = function(c) {
+      c.detail && c.detail.lang && a.addLanguage(c.detail.lang, c.detail.values);
+    }, this._onRequestRemove = function(c) {
+      c.detail && c.detail.lang && a.removeLanguage(c.detail.lang);
+    }, f.addEventListener("ln-translations:request-add", this._onRequestAdd), f.addEventListener("ln-translations:request-remove", this._onRequestRemove), this._onFill = function(c) {
+      if (c.target !== a.dom || (a._clearLanguages(), !c.detail)) return;
+      const s = Mn(c.detail.trans);
+      for (const o of Object.keys(s))
+        a.addLanguage(o, s[o]);
     }, f.addEventListener("ln-fill", this._onFill), this._detectExisting(), this;
   }
   p.prototype._applyDefaultLangToWrapper = function(f) {
     if (!this.defaultLang || !f) return;
-    const s = f.querySelectorAll("input:not([data-ln-translatable-lang]), textarea:not([data-ln-translatable-lang]), select:not([data-ln-translatable-lang])");
-    for (const l of s)
-      l.setAttribute("data-ln-translatable-lang", this.defaultLang), this._flaggedOriginals.add(l);
+    const a = f.querySelectorAll("input:not([data-ln-translatable-lang]), textarea:not([data-ln-translatable-lang]), select:not([data-ln-translatable-lang])");
+    for (const c of a)
+      c.setAttribute("data-ln-translatable-lang", this.defaultLang), this._flaggedOriginals.add(c);
   }, p.prototype._applyDefaultLang = function() {
     if (!this.defaultLang) return;
     const f = this.dom.querySelectorAll("[data-ln-translatable]");
-    for (const s of f)
-      this._applyDefaultLangToWrapper(s);
-  }, p.prototype._cloneForWrapper = function(f, s, l) {
-    if (!f || !s || f.querySelector('[data-ln-translatable-lang="' + s + '"]')) return;
-    const a = f.getAttribute("data-ln-translatable"), o = f.getAttribute("data-ln-translations-prefix") || "", m = f.querySelector('[data-ln-translatable-lang="' + this.defaultLang + '"]') || f.querySelector("input, textarea, select");
+    for (const a of f)
+      this._applyDefaultLangToWrapper(a);
+  }, p.prototype._cloneForWrapper = function(f, a, c) {
+    if (!f || !a || f.querySelector('[data-ln-translatable-lang="' + a + '"]')) return;
+    const s = f.getAttribute("data-ln-translatable"), o = f.getAttribute("data-ln-translations-prefix") || "", m = f.querySelector('[data-ln-translatable-lang="' + this.defaultLang + '"]') || f.querySelector("input, textarea, select");
     if (!m) return;
-    const b = ke(s, this.locales, this.locale), _ = this.dict && this.dict.placeholder || this.placeholderLabel, g = ao(_, b), c = m.cloneNode(m.tagName === "SELECT");
-    c.name = so(a, s, o), c.value = l ? uo(l, a, o) : "", c.removeAttribute("id"), "placeholder" in c && (c.placeholder = g), c.setAttribute("aria-label", g), c.setAttribute("data-ln-translatable-lang", s);
-    const r = f.querySelectorAll("[data-ln-translatable-lang]"), n = r.length > 0 ? r[r.length - 1] : m;
-    n.parentNode.insertBefore(c, n.nextSibling), this._clonedFields.add(c);
+    const _ = Ie(a, this.locales, this.locale), b = this.dict && this.dict.placeholder || this.placeholderLabel, g = Ao(b, _), d = m.cloneNode(m.tagName === "SELECT");
+    d.name = wo(s, a, o), d.value = c ? Co(c, s, o) : "", d.removeAttribute("id"), "placeholder" in d && (d.placeholder = g), d.setAttribute("aria-label", g), d.setAttribute("data-ln-translatable-lang", a);
+    const r = f.querySelectorAll("[data-ln-translatable-lang]"), i = r.length > 0 ? r[r.length - 1] : m;
+    i.parentNode.insertBefore(d, i.nextSibling), this._clonedFields.add(d);
   }, p.prototype._syncWrapper = function(f) {
     if (f) {
       this._applyDefaultLangToWrapper(f);
-      for (const s of this.activeLanguages)
-        this._cloneForWrapper(f, s, null);
+      for (const a of this.activeLanguages)
+        this._cloneForWrapper(f, a, null);
     }
   }, p.prototype._onSubtreeChange = function(f) {
     if (!(!f || !f.addedNodes || !f.addedNodes.length))
-      for (let s = 0; s < f.addedNodes.length; s++) {
-        const l = f.addedNodes[s];
-        if (l.nodeType === 1 && (l.matches && l.matches("[data-ln-translatable]") && this._syncWrapper(l), l.querySelectorAll)) {
-          const a = l.querySelectorAll("[data-ln-translatable]");
-          for (let o = 0; o < a.length; o++)
-            this._syncWrapper(a[o]);
+      for (let a = 0; a < f.addedNodes.length; a++) {
+        const c = f.addedNodes[a];
+        if (c.nodeType === 1 && (c.matches && c.matches("[data-ln-translatable]") && this._syncWrapper(c), c.querySelectorAll)) {
+          const s = c.querySelectorAll("[data-ln-translatable]");
+          for (let o = 0; o < s.length; o++)
+            this._syncWrapper(s[o]);
         }
       }
   }, p.prototype._detectExisting = function() {
     const f = this.dom.querySelectorAll("[data-ln-translatable-lang]");
-    for (const s of f) {
-      const l = s.getAttribute("data-ln-translatable-lang");
-      l && l !== this.defaultLang && this.activeLanguages.add(l);
+    for (const a of f) {
+      const c = a.getAttribute("data-ln-translatable-lang");
+      c && c !== this.defaultLang && this.activeLanguages.add(c);
     }
     this.activeLanguages.size > 0 && (this._updateBadges(), this._updateDropdown());
   }, p.prototype._updateDropdown = function() {
     if (!this.menuEl) return;
     this.menuEl.textContent = "";
-    const f = co(this.locales, this.activeLanguages, this.defaultLang);
-    for (let l = 0; l < f.length; l++) {
-      const [a, o] = f[l], m = it(this.dom, "ln-translations-menu-item") || ue("ln-translations-menu-item", "ln-translations");
+    const f = So(this.locales, this.activeLanguages, this.defaultLang);
+    for (let c = 0; c < f.length; c++) {
+      const [s, o] = f[c], m = it(this.dom, "ln-translations-menu-item") || he("ln-translations-menu-item", "ln-translations");
       if (!m) return;
-      const b = m.querySelector("[data-ln-translations-lang]");
-      b && (b.setAttribute("data-ln-translations-lang", a), b.textContent = o, this.menuEl.appendChild(m));
+      const _ = m.querySelector("[data-ln-translations-lang]");
+      _ && (_.setAttribute("data-ln-translations-lang", s), _.textContent = o, this.menuEl.appendChild(m));
     }
-    const s = this.dom.querySelector("[data-ln-translations-add]");
-    s && (this._triggerHiddenSnapshots.has(s) || this._triggerHiddenSnapshots.set(s, s.hidden), s.hidden = f.length === 0);
+    const a = this.dom.querySelector("[data-ln-translations-add]");
+    a && (this._triggerHiddenSnapshots.has(a) || this._triggerHiddenSnapshots.set(a, a.hidden), a.hidden = f.length === 0);
   }, p.prototype._updateBadges = function() {
     if (!this.badgesEl) return;
     this.badgesEl.textContent = "";
-    const f = this, s = this.dict && this.dict["remove-label"] || this.removeLabel;
-    this.activeLanguages.forEach(function(l) {
-      const a = it(f.dom, "ln-translations-badge") || ue("ln-translations-badge", "ln-translations");
-      if (!a) return;
-      const o = a.querySelector("[data-ln-translations-lang]");
+    const f = this, a = this.dict && this.dict["remove-label"] || this.removeLabel;
+    this.activeLanguages.forEach(function(c) {
+      const s = it(f.dom, "ln-translations-badge") || he("ln-translations-badge", "ln-translations");
+      if (!s) return;
+      const o = s.querySelector("[data-ln-translations-lang]");
       if (!o) return;
-      o.setAttribute("data-ln-translations-lang", l);
-      const m = ke(l, f.locales, f.locale), b = o.querySelector("span");
-      b && (b.textContent = m);
-      const _ = o.querySelector("button");
-      _ && _.setAttribute("aria-label", lo(s, m)), f.badgesEl.appendChild(a);
+      o.setAttribute("data-ln-translations-lang", c);
+      const m = Ie(c, f.locales, f.locale), _ = o.querySelector("span");
+      _ && (_.textContent = m);
+      const b = o.querySelector("button");
+      b && b.setAttribute("aria-label", Eo(a, m)), f.badgesEl.appendChild(s);
     });
   }, p.prototype._removeLanguageFields = function(f) {
-    const s = this.dom.querySelectorAll('[data-ln-translatable-lang="' + f + '"]');
-    for (const l of s)
-      this._clonedFields.delete(l), l.parentNode.removeChild(l);
+    const a = this.dom.querySelectorAll('[data-ln-translatable-lang="' + f + '"]');
+    for (const c of a)
+      this._clonedFields.delete(c), c.parentNode.removeChild(c);
     this.activeLanguages.delete(f);
   }, p.prototype._clearLanguages = function() {
     for (const f of Array.from(this.activeLanguages))
       this._removeLanguageFields(f);
     this._updateDropdown(), this._updateBadges();
-  }, p.prototype.addLanguage = function(f, s) {
+  }, p.prototype.addLanguage = function(f, a) {
     if (!f || f === this.defaultLang || this.activeLanguages.has(f)) return;
-    const l = ke(f, this.locales, this.locale);
-    if (U(this.dom, "ln-translations:before-add", {
+    const c = Ie(f, this.locales, this.locale);
+    if (z(this.dom, "ln-translations:before-add", {
       target: this.dom,
       lang: f,
-      langName: l
+      langName: c
     }).defaultPrevented) return;
-    this.activeLanguages.add(f), s = s || {};
+    this.activeLanguages.add(f), a = a || {};
     const o = this.dom.querySelectorAll("[data-ln-translatable]");
     for (const m of o)
-      this._cloneForWrapper(m, f, s);
+      this._cloneForWrapper(m, f, a);
     this._updateDropdown(), this._updateBadges(), x(this.dom, "ln-translations:added", {
       target: this.dom,
       lang: f,
-      langName: l
+      langName: c
     });
   }, p.prototype.sync = function() {
     const f = this.dom.querySelectorAll("[data-ln-translatable]");
-    for (const s of f)
-      this._syncWrapper(s);
+    for (const a of f)
+      this._syncWrapper(a);
   }, p.prototype.removeLanguage = function(f) {
-    !f || f === this.defaultLang || !this.activeLanguages.has(f) || U(this.dom, "ln-translations:before-remove", {
+    !f || f === this.defaultLang || !this.activeLanguages.has(f) || z(this.dom, "ln-translations:before-remove", {
       target: this.dom,
       lang: f
     }).defaultPrevented || (this._removeLanguageFields(f), this._updateDropdown(), this._updateBadges(), x(this.dom, "ln-translations:removed", {
@@ -8575,33 +8669,33 @@ function uo(t, e, i = "") {
     return this.activeLanguages.has(f);
   }, p.prototype.destroy = function() {
     if (!this.dom[e]) return;
-    for (const s of this._clonedFields)
-      s.parentNode && s.parentNode.removeChild(s);
+    for (const a of this._clonedFields)
+      a.parentNode && a.parentNode.removeChild(a);
     this._clonedFields.clear();
-    for (const s of this._flaggedOriginals)
-      s.removeAttribute("data-ln-translatable-lang");
+    for (const a of this._flaggedOriginals)
+      a.removeAttribute("data-ln-translatable-lang");
     this._flaggedOriginals.clear(), this.badgesEl && (this.badgesEl.textContent = "", this._boundBadgesClick && (this.badgesEl.removeEventListener("click", this._boundBadgesClick), this._boundBadgesClick = null)), this.menuEl && (this.menuEl.textContent = "", this._boundMenuClick && (this.menuEl.removeEventListener("click", this._boundMenuClick), this._boundMenuClick = null));
     const f = this.dom.querySelector("[data-ln-translations-add]");
     f && this._triggerHiddenSnapshots.has(f) && (f.hidden = this._triggerHiddenSnapshots.get(f), this._triggerHiddenSnapshots.delete(f)), this.dom.removeEventListener("ln-translations:request-add", this._onRequestAdd), this.dom.removeEventListener("ln-translations:request-remove", this._onRequestRemove), this.dom.removeEventListener("ln-fill", this._onFill), this.activeLanguages.clear(), delete this.dom[e];
-  }, P(t, e, p, "ln-translations", {
-    attributes: i,
-    onSubtreeChange: function(f, s) {
-      f[e] && f[e]._onSubtreeChange(s);
+  }, B(t, e, p, "ln-translations", {
+    attributes: n,
+    onSubtreeChange: function(f, a) {
+      f[e] && f[e]._onSubtreeChange(a);
     }
   });
 })();
-const ho = "ln-autosave:", fo = 1e3;
-function po(t, e) {
-  return e ? ho + (t || "") + ":" + e : null;
+const To = "ln-autosave:", ko = 1e3;
+function Lo(t, e) {
+  return e ? To + (t || "") + ":" + e : null;
 }
-function mo(t, e = fo) {
+function xo(t, e = ko) {
   if (t == null) return 0;
   if (t === "") return e;
-  const i = parseInt(String(t), 10);
-  return isNaN(i) || i < 0 ? e : i;
+  const n = parseInt(String(t), 10);
+  return isNaN(n) || n < 0 ? e : n;
 }
 (function() {
-  const t = "data-ln-autosave", e = "lnAutosave", i = "data-ln-autosave-clear", u = "data-ln-autosave-debounce-input", p = '[data-ln-autosave-exclude], input[type="password"]';
+  const t = "data-ln-autosave", e = "lnAutosave", n = "data-ln-autosave-clear", l = "data-ln-autosave-debounce-input", p = '[data-ln-autosave-exclude], input[type="password"]';
   if (window[e] !== void 0) return;
   const f = {
     "data-ln-autosave": { type: "string", description: "Form autosave storage key identifier" },
@@ -8609,31 +8703,31 @@ function mo(t, e = fo) {
     "data-ln-autosave-clear": { type: "marker", description: "Designates a button that clears saved form data from localStorage" },
     "data-ln-autosave-exclude": { type: "marker", description: "Excludes form control from autosave serialization" }
   };
-  function s(a) {
-    const o = a.tagName;
+  function a(s) {
+    const o = s.tagName;
     return o === "INPUT" || o === "TEXTAREA" || o === "SELECT";
   }
-  function l(a) {
-    const m = a.getAttribute(t) || a.id, b = po(window.location.pathname, m);
-    if (!b) {
-      console.warn("ln-autosave: form needs an id or data-ln-autosave value", a);
+  function c(s) {
+    const m = s.getAttribute(t) || s.id, _ = Lo(window.location.pathname, m);
+    if (!_) {
+      console.warn("ln-autosave: form needs an id or data-ln-autosave value", s);
       return;
     }
-    this.dom = a, this.key = b;
-    let _ = null;
+    this.dom = s, this.key = _;
+    let b = null;
     function g() {
-      const y = We(a, { exclude: p });
+      const y = Ge(s, { exclude: p });
       try {
-        localStorage.setItem(b, JSON.stringify(y));
+        localStorage.setItem(_, JSON.stringify(y));
       } catch {
         return;
       }
-      x(a, "ln-autosave:saved", { target: a, data: y });
+      x(s, "ln-autosave:saved", { target: s, data: y });
     }
-    function c() {
+    function d() {
       let y;
       try {
-        y = localStorage.getItem(b);
+        y = localStorage.getItem(_);
       } catch {
         return;
       }
@@ -8644,62 +8738,62 @@ function mo(t, e = fo) {
       } catch {
         return;
       }
-      if (U(a, "ln-autosave:before-restore", { target: a, data: w }).defaultPrevented) return;
-      const d = Ve(a, w);
-      for (let v = 0; v < d.length; v++)
-        d[v].dispatchEvent(new Event("input", { bubbles: !0 })), d[v].dispatchEvent(new Event("change", { bubbles: !0 }));
-      x(a, "ln-autosave:restored", { target: a, data: w });
+      if (z(s, "ln-autosave:before-restore", { target: s, data: w }).defaultPrevented) return;
+      const u = Qe(s, w);
+      for (let v = 0; v < u.length; v++)
+        u[v].dispatchEvent(new Event("input", { bubbles: !0 })), u[v].dispatchEvent(new Event("change", { bubbles: !0 }));
+      x(s, "ln-autosave:restored", { target: s, data: w });
     }
     function r() {
       try {
-        localStorage.removeItem(b);
+        localStorage.removeItem(_);
       } catch {
         return;
       }
-      x(a, "ln-autosave:cleared", { target: a });
+      x(s, "ln-autosave:cleared", { target: s });
     }
     this._onFocusout = function(y) {
       const w = y.target;
-      s(w) && w.name && !w.matches(p) && g();
+      a(w) && w.name && !w.matches(p) && g();
     }, this._onChange = function(y) {
       const w = y.target;
-      s(w) && w.name && !w.matches(p) && g();
+      a(w) && w.name && !w.matches(p) && g();
     }, this._onSubmit = function() {
       r();
     }, this._onReset = function() {
       r();
     }, this._onClearClick = function(y) {
-      y.target.closest("[" + i + "]") && r();
-    }, a.addEventListener("focusout", this._onFocusout), a.addEventListener("change", this._onChange), a.addEventListener("submit", this._onSubmit), a.addEventListener("reset", this._onReset), a.addEventListener("click", this._onClearClick);
-    const n = mo(a.getAttribute(u));
-    return n > 0 && (this._onInput = function(y) {
+      y.target.closest("[" + n + "]") && r();
+    }, s.addEventListener("focusout", this._onFocusout), s.addEventListener("change", this._onChange), s.addEventListener("submit", this._onSubmit), s.addEventListener("reset", this._onReset), s.addEventListener("click", this._onClearClick);
+    const i = xo(s.getAttribute(l));
+    return i > 0 && (this._onInput = function(y) {
       const w = y.target;
-      !s(w) || !w.name || w.matches(p) || (_ !== null && clearTimeout(_), _ = setTimeout(g, n));
-    }, a.addEventListener("input", this._onInput)), this._getInputTimer = function() {
-      return _;
-    }, c(), this;
+      !a(w) || !w.name || w.matches(p) || (b !== null && clearTimeout(b), b = setTimeout(g, i));
+    }, s.addEventListener("input", this._onInput)), this._getInputTimer = function() {
+      return b;
+    }, d(), this;
   }
-  l.prototype.destroy = function() {
+  c.prototype.destroy = function() {
     if (this.dom[e]) {
       if (this.dom.removeEventListener("focusout", this._onFocusout), this.dom.removeEventListener("change", this._onChange), this.dom.removeEventListener("submit", this._onSubmit), this.dom.removeEventListener("reset", this._onReset), this.dom.removeEventListener("click", this._onClearClick), this._onInput) {
         this.dom.removeEventListener("input", this._onInput);
-        const a = this._getInputTimer();
-        a !== null && clearTimeout(a);
+        const s = this._getInputTimer();
+        s !== null && clearTimeout(s);
       }
       delete this.dom[e];
     }
-  }, P(t, e, l, "ln-autosave", {
+  }, B(t, e, c, "ln-autosave", {
     attributes: f
   });
 })();
 (function() {
   const t = "data-ln-editor", e = "lnEditor";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-editor": { type: "marker", description: "Mounts rich text editor instance on container" },
     "data-ln-editor-action": { type: "enum", values: ["bold", "italic", "underline", "strikethrough", "heading-2", "heading-3", "heading-4", "blockquote", "code", "paragraph", "ordered-list", "unordered-list", "link", "unlink", "clear", "confirm-link", "cancel-link"], description: "Rich text toolbar formatting action" },
     "data-ln-editor-source": { type: "string", description: "Selector or ID of backing textarea synchronized with editor content" }
-  }, u = {
+  }, l = {
     P: !0,
     BR: !0,
     STRONG: !0,
@@ -8731,36 +8825,36 @@ function mo(t, e = fo) {
     blockquote: "blockquote",
     code: "pre",
     paragraph: "p"
-  }, s = {
+  }, a = {
     "ordered-list": "insertOrderedList",
     "unordered-list": "insertUnorderedList"
   };
-  let l = 0;
-  function a(y) {
-    return !!(p[y] || f[y] || s[y] || y === "link");
+  let c = 0;
+  function s(y) {
+    return !!(p[y] || f[y] || a[y] || y === "link");
   }
   function o(y) {
     this.dom = y;
     const w = this;
     if (this._textarea = y.querySelector("textarea"), !this._textarea)
       return console.warn("[ln-editor] No <textarea> found inside", y), this;
-    const S = this._textarea.getAttribute("placeholder") || "";
-    this._textarea.setAttribute("data-ln-editor-source", ""), this._surface = document.createElement("div"), this._surface.className = "ln-editor__surface", this._surface.setAttribute("contenteditable", "true"), this._surface.setAttribute("role", "textbox"), this._surface.setAttribute("aria-multiline", "true"), S && this._surface.setAttribute("data-placeholder", S);
-    const d = this._textarea.id;
-    if (d) {
-      const A = y.querySelector('label[for="' + d + '"]');
-      A && (A.id || (A.id = d + "-label"), this._surface.setAttribute("aria-labelledby", A.id));
+    const E = this._textarea.getAttribute("placeholder") || "";
+    this._textarea.setAttribute("data-ln-editor-source", ""), this._surface = document.createElement("div"), this._surface.className = "ln-editor__surface", this._surface.setAttribute("contenteditable", "true"), this._surface.setAttribute("role", "textbox"), this._surface.setAttribute("aria-multiline", "true"), E && this._surface.setAttribute("data-placeholder", E);
+    const u = this._textarea.id;
+    if (u) {
+      const S = y.querySelector('label[for="' + u + '"]');
+      S && (S.id || (S.id = u + "-label"), this._surface.setAttribute("aria-labelledby", S.id));
     }
-    this._surface.id = d ? d + "-surface" : "ln-editor-surface-" + ++l;
+    this._surface.id = u ? u + "-surface" : "ln-editor-surface-" + ++c;
     const v = this._textarea.value.trim();
     v && (this._surface.innerHTML = v);
     const h = y.querySelector('[role="toolbar"]');
     if (h && h.nextSibling ? y.insertBefore(this._surface, h.nextSibling) : y.appendChild(this._surface), h) {
       h.setAttribute("aria-controls", this._surface.id);
-      const A = h.querySelectorAll("[data-ln-editor-action]");
-      for (let C = 0; C < A.length; C++) {
-        const T = A[C].getAttribute("data-ln-editor-action");
-        a(T) && A[C].setAttribute("aria-pressed", "false");
+      const S = h.querySelectorAll("[data-ln-editor-action]");
+      for (let C = 0; C < S.length; C++) {
+        const T = S[C].getAttribute("data-ln-editor-action");
+        s(T) && S[C].setAttribute("aria-pressed", "false");
       }
     }
     this._onInput = function() {
@@ -8768,17 +8862,17 @@ function mo(t, e = fo) {
         html: w._textarea.value,
         target: w.dom
       });
-    }, this._onMousedownToolbar = function(A) {
-      A.target.closest("[data-ln-editor-action]") && A.preventDefault();
-    }, this._onClickToolbar = function(A) {
-      const C = A.target.closest("[data-ln-editor-action]");
+    }, this._onMousedownToolbar = function(S) {
+      S.target.closest("[data-ln-editor-action]") && S.preventDefault();
+    }, this._onClickToolbar = function(S) {
+      const C = S.target.closest("[data-ln-editor-action]");
       if (!C) return;
       const T = C.getAttribute("data-ln-editor-action");
       w._execAction(T);
-    }, this._onPaste = function(A) {
-      _(w, A);
-    }, this._onKeydown = function(A) {
-      r(w, A);
+    }, this._onPaste = function(S) {
+      b(w, S);
+    }, this._onKeydown = function(S) {
+      r(w, S);
     }, this._listeningSelection = !1, this._rafSelection = null, this._onSelectionChange = function() {
       w._rafSelection || (w._rafSelection = requestAnimationFrame(function() {
         w._rafSelection = null, document.contains(w._surface) && w._updateActiveStates();
@@ -8796,36 +8890,36 @@ function mo(t, e = fo) {
         html: w._textarea.value,
         target: w.dom
       }));
-    }, this._surface.addEventListener("input", this._onInput), this._surface.addEventListener("paste", this._onPaste), this._surface.addEventListener("keydown", this._onKeydown), this._surface.addEventListener("focus", this._onFocus), this._surface.addEventListener("blur", this._onBlur), this._textarea.addEventListener("input", this._onTextareaInput), h && (h.addEventListener("mousedown", this._onMousedownToolbar), h.addEventListener("click", this._onClickToolbar)), this._onSetContent = function(A) {
-      const C = A.detail && A.detail.html;
+    }, this._surface.addEventListener("input", this._onInput), this._surface.addEventListener("paste", this._onPaste), this._surface.addEventListener("keydown", this._onKeydown), this._surface.addEventListener("focus", this._onFocus), this._surface.addEventListener("blur", this._onBlur), this._textarea.addEventListener("input", this._onTextareaInput), h && (h.addEventListener("mousedown", this._onMousedownToolbar), h.addEventListener("click", this._onClickToolbar)), this._onSetContent = function(S) {
+      const C = S.detail && S.detail.html;
       C !== void 0 && (w._surface.innerHTML = C, w._syncToTextarea(), x(w.dom, "ln-editor:changed", {
         html: w._textarea.value,
         target: w.dom
       }));
     }, y.addEventListener("ln-editor:set-content", this._onSetContent);
-    const E = this._textarea.form;
-    return E && (this._onFormReset = function() {
+    const A = this._textarea.form;
+    return A && (this._onFormReset = function() {
       setTimeout(function() {
         w._surface.innerHTML = w._textarea.value, x(y, "ln-editor:changed", {
           html: w._textarea.value,
           target: y
         });
       }, 0);
-    }, E.addEventListener("reset", this._onFormReset)), this;
+    }, A.addEventListener("reset", this._onFormReset)), this;
   }
   o.prototype._syncToTextarea = function() {
     this._textarea && (this._textarea.value = this._surface.innerHTML);
   }, o.prototype._execAction = function(y) {
-    if (!(!y || U(this.dom, "ln-editor:before-change", {
+    if (!(!y || z(this.dom, "ln-editor:before-change", {
       action: y,
       target: this.dom
     }).defaultPrevented)) {
       if (this._surface.focus(), p[y])
         document.execCommand(p[y], !1, null);
       else if (f[y]) {
-        const S = f[y], d = m(this._surface);
-        d && d.toLowerCase() === S ? document.execCommand("formatBlock", !1, "<p>") : document.execCommand("formatBlock", !1, "<" + S + ">");
-      } else s[y] ? document.execCommand(s[y], !1, null) : y === "link" ? n(this) : y === "unlink" ? document.execCommand("unlink", !1, null) : y === "clear" && (document.execCommand("removeFormat", !1, null), document.execCommand("formatBlock", !1, "<p>"));
+        const E = f[y], u = m(this._surface);
+        u && u.toLowerCase() === E ? document.execCommand("formatBlock", !1, "<p>") : document.execCommand("formatBlock", !1, "<" + E + ">");
+      } else a[y] ? document.execCommand(a[y], !1, null) : y === "link" ? i(this) : y === "unlink" ? document.execCommand("unlink", !1, null) : y === "clear" && (document.execCommand("removeFormat", !1, null), document.execCommand("formatBlock", !1, "<p>"));
       this._syncToTextarea(), this._updateActiveStates();
     }
   }, o.prototype._updateActiveStates = function() {
@@ -8833,31 +8927,31 @@ function mo(t, e = fo) {
     if (!y) return;
     const w = window.getSelection();
     if (!w || w.rangeCount === 0) return;
-    const S = w.anchorNode;
-    if (!S || !this._surface.contains(S)) return;
-    const d = y.querySelectorAll("[data-ln-editor-action]");
-    for (let v = 0; v < d.length; v++) {
-      const h = d[v], E = h.getAttribute("data-ln-editor-action");
-      let A = !1;
-      if (p[E])
+    const E = w.anchorNode;
+    if (!E || !this._surface.contains(E)) return;
+    const u = y.querySelectorAll("[data-ln-editor-action]");
+    for (let v = 0; v < u.length; v++) {
+      const h = u[v], A = h.getAttribute("data-ln-editor-action");
+      let S = !1;
+      if (p[A])
         try {
-          A = document.queryCommandState(p[E]);
+          S = document.queryCommandState(p[A]);
         } catch {
         }
-      else if (f[E]) {
+      else if (f[A]) {
         const C = m(this._surface);
-        A = C && C.toLowerCase() === f[E];
-      } else if (s[E])
+        S = C && C.toLowerCase() === f[A];
+      } else if (a[A])
         try {
-          A = document.queryCommandState(s[E]);
+          S = document.queryCommandState(a[A]);
         } catch {
         }
-      else E === "link" && (A = !!b(w.anchorNode, "A", this._surface));
-      if (a(E)) {
-        const C = String(A);
+      else A === "link" && (S = !!_(w.anchorNode, "A", this._surface));
+      if (s(A)) {
+        const C = String(S);
         h.getAttribute("aria-pressed") !== C && h.setAttribute("aria-pressed", C);
       }
-      A ? h.classList.contains("ln-editor-active") || h.classList.add("ln-editor-active") : h.classList.contains("ln-editor-active") && h.classList.remove("ln-editor-active");
+      S ? h.classList.contains("ln-editor-active") || h.classList.add("ln-editor-active") : h.classList.contains("ln-editor-active") && h.classList.remove("ln-editor-active");
     }
   }, o.prototype.getHTML = function() {
     return this._surface ? this._surface.innerHTML : "";
@@ -8875,230 +8969,230 @@ function mo(t, e = fo) {
     if (w && this._onFormReset && w.removeEventListener("reset", this._onFormReset), this._textarea && (this._onTextareaInput && this._textarea.removeEventListener("input", this._onTextareaInput), this._textarea.removeAttribute("data-ln-editor-source")), this._closeLinkPopover)
       this._closeLinkPopover();
     else {
-      const S = this.dom.querySelector(".ln-editor__link-popover");
-      S && S.remove();
+      const E = this.dom.querySelector(".ln-editor__link-popover");
+      E && E.remove();
     }
     delete this.dom[e];
   };
   function m(y) {
     const w = window.getSelection();
     if (!w || w.rangeCount === 0) return null;
-    let S = w.anchorNode;
-    if (!S) return null;
-    for (; S && S !== y; ) {
-      if (S.nodeType === 1) {
-        const d = S.tagName;
-        if (d === "H2" || d === "H3" || d === "H4" || d === "BLOCKQUOTE" || d === "PRE" || d === "P")
-          return d;
+    let E = w.anchorNode;
+    if (!E) return null;
+    for (; E && E !== y; ) {
+      if (E.nodeType === 1) {
+        const u = E.tagName;
+        if (u === "H2" || u === "H3" || u === "H4" || u === "BLOCKQUOTE" || u === "PRE" || u === "P")
+          return u;
       }
-      S = S.parentNode;
+      E = E.parentNode;
     }
     return null;
   }
-  function b(y, w, S) {
-    for (; y && y !== S; ) {
+  function _(y, w, E) {
+    for (; y && y !== E; ) {
       if (y.nodeType === 1 && y.tagName === w)
         return y;
       y = y.parentNode;
     }
     return null;
   }
-  function _(y, w) {
+  function b(y, w) {
     w.preventDefault();
-    let S = "";
-    if (w.clipboardData && (S = w.clipboardData.getData("text/html"), !S)) {
+    let E = "";
+    if (w.clipboardData && (E = w.clipboardData.getData("text/html"), !E)) {
       const v = w.clipboardData.getData("text/plain");
-      v && (S = v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>"), S = "<p>" + S + "</p>");
+      v && (E = v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>"), E = "<p>" + E + "</p>");
     }
-    if (!S) return;
-    const d = g(S);
-    d && document.execCommand("insertHTML", !1, d);
+    if (!E) return;
+    const u = g(E);
+    u && document.execCommand("insertHTML", !1, u);
   }
   function g(y) {
     const w = document.createElement("div");
-    return w.innerHTML = y, c(w), w.innerHTML;
+    return w.innerHTML = y, d(w), w.innerHTML;
   }
-  function c(y) {
+  function d(y) {
     const w = Array.from(y.childNodes);
-    for (let S = 0; S < w.length; S++) {
-      const d = w[S];
-      if (d.nodeType !== 3) {
-        if (d.nodeType !== 1) {
-          y.removeChild(d);
+    for (let E = 0; E < w.length; E++) {
+      const u = w[E];
+      if (u.nodeType !== 3) {
+        if (u.nodeType !== 1) {
+          y.removeChild(u);
           continue;
         }
-        if (u[d.tagName]) {
-          const v = Array.from(d.attributes);
+        if (l[u.tagName]) {
+          const v = Array.from(u.attributes);
           for (let h = 0; h < v.length; h++) {
-            const E = v[h].name;
-            if (d.tagName === "A" && E === "href") {
-              const A = d.getAttribute("href") || "";
-              /^(https?:|mailto:|\/|#)/.test(A) || d.removeAttribute("href");
+            const A = v[h].name;
+            if (u.tagName === "A" && A === "href") {
+              const S = u.getAttribute("href") || "";
+              /^(https?:|mailto:|\/|#)/.test(S) || u.removeAttribute("href");
             } else
-              d.removeAttribute(E);
+              u.removeAttribute(A);
           }
-          d.tagName === "A" && d.setAttribute("rel", "noopener noreferrer"), c(d);
+          u.tagName === "A" && u.setAttribute("rel", "noopener noreferrer"), d(u);
         } else {
-          for (; d.firstChild; )
-            y.insertBefore(d.firstChild, d);
-          y.removeChild(d);
+          for (; u.firstChild; )
+            y.insertBefore(u.firstChild, u);
+          y.removeChild(u);
         }
       }
     }
   }
   function r(y, w) {
     if (!(w.ctrlKey || w.metaKey)) return;
-    let S = null;
+    let E = null;
     switch (w.key.toLowerCase()) {
       case "b":
-        S = "bold";
+        E = "bold";
         break;
       case "i":
-        S = "italic";
+        E = "italic";
         break;
       case "u":
-        S = "underline";
+        E = "underline";
         break;
       case "k":
-        S = "link";
+        E = "link";
         break;
     }
-    S && (w.preventDefault(), y._execAction(S));
+    E && (w.preventDefault(), y._execAction(E));
   }
-  function n(y) {
+  function i(y) {
     const w = window.getSelection();
     if (!w || w.rangeCount === 0) return;
-    const S = b(w.anchorNode, "A", y._surface), d = w.getRangeAt(0).cloneRange();
+    const E = _(w.anchorNode, "A", y._surface), u = w.getRangeAt(0).cloneRange();
     y._closeLinkPopover && y._closeLinkPopover();
     const v = it(y.dom, "ln-editor-link-popover", "ln-editor");
     if (!v) return;
     const h = v.firstElementChild;
     if (!h) return;
-    const E = h.querySelector('input[type="url"]'), A = h.querySelector('[data-ln-editor-action="confirm-link"]'), C = h.querySelector('[data-ln-editor-action="cancel-link"]');
-    S && (E.value = S.getAttribute("href") || "");
+    const A = h.querySelector('input[type="url"]'), S = h.querySelector('[data-ln-editor-action="confirm-link"]'), C = h.querySelector('[data-ln-editor-action="cancel-link"]');
+    E && (A.value = E.getAttribute("href") || "");
     const T = y.dom.querySelector('[role="toolbar"]');
-    T ? T.after(h) : y.dom.insertBefore(h, y._surface), E.focus();
+    T ? T.after(h) : y.dom.insertBefore(h, y._surface), A.focus();
     function k() {
       const H = window.getSelection();
-      H.removeAllRanges(), H.addRange(d);
+      H.removeAllRanges(), H.addRange(u);
     }
     function I() {
-      document.removeEventListener("mousedown", M), y._closeLinkPopover = null, h.remove();
+      document.removeEventListener("mousedown", F), y._closeLinkPopover = null, h.remove();
     }
     function q() {
-      const H = E.value.trim();
+      const H = A.value.trim();
       if (I(), k(), y._surface.focus(), H)
-        if (S)
-          S.setAttribute("href", H), S.setAttribute("rel", "noopener noreferrer"), y._syncToTextarea(), x(y.dom, "ln-editor:changed", {
+        if (E)
+          E.setAttribute("href", H), E.setAttribute("rel", "noopener noreferrer"), y._syncToTextarea(), x(y.dom, "ln-editor:changed", {
             html: y._textarea.value,
             target: y.dom
           });
         else {
           document.execCommand("createLink", !1, H);
-          const j = window.getSelection();
-          if (j && j.anchorNode) {
-            const W = b(j.anchorNode, "A", y._surface);
-            W && (W.setAttribute("rel", "noopener noreferrer"), y._syncToTextarea());
+          const U = window.getSelection();
+          if (U && U.anchorNode) {
+            const j = _(U.anchorNode, "A", y._surface);
+            j && (j.setAttribute("rel", "noopener noreferrer"), y._syncToTextarea());
           }
         }
-      else S && document.execCommand("unlink", !1, null);
+      else E && document.execCommand("unlink", !1, null);
     }
-    function D() {
+    function R() {
       I(), k(), y._surface.focus();
     }
-    function N() {
+    function O() {
       I();
     }
-    function M(H) {
-      const j = y.dom.contains(H.target) && H.target.closest('[data-ln-editor-action="link"]');
-      !h.contains(H.target) && !j && N();
+    function F(H) {
+      const U = y.dom.contains(H.target) && H.target.closest('[data-ln-editor-action="link"]');
+      !h.contains(H.target) && !U && O();
     }
-    y._closeLinkPopover = I, A.addEventListener("click", q), C.addEventListener("click", D), E.addEventListener("keydown", function(H) {
-      H.key === "Enter" ? (H.preventDefault(), q()) : H.key === "Escape" && (H.preventDefault(), D());
-    }), document.addEventListener("mousedown", M);
+    y._closeLinkPopover = I, S.addEventListener("click", q), C.addEventListener("click", R), A.addEventListener("keydown", function(H) {
+      H.key === "Enter" ? (H.preventDefault(), q()) : H.key === "Escape" && (H.preventDefault(), R());
+    }), document.addEventListener("mousedown", F);
   }
-  P(t, e, o, "ln-editor", {
-    attributes: i
+  B(t, e, o, "ln-editor", {
+    attributes: n
   });
 })();
 (function() {
   const t = "lnFill";
   if (window[t] !== void 0) return;
   const e = { lnFillForm: !0, lnFillStore: !0 };
-  function i(p) {
-    const f = {}, s = p.dataset;
-    for (const l in s) {
-      if (!l.startsWith("lnFill") || e[l]) continue;
-      const a = l.slice(6);
-      a && (f[a.charAt(0).toLowerCase() + a.slice(1)] = s[l]);
+  function n(p) {
+    const f = {}, a = p.dataset;
+    for (const c in a) {
+      if (!c.startsWith("lnFill") || e[c]) continue;
+      const s = c.slice(6);
+      s && (f[s.charAt(0).toLowerCase() + s.slice(1)] = a[c]);
     }
     return f;
   }
-  function u(p, f) {
-    const s = window.CSS && CSS.escape ? CSS.escape(f) : f, l = document.querySelectorAll('[data-ln-fill-id="' + s + '"]');
-    if (l.length === 0) return null;
-    for (let a = 0; a < l.length; a++) {
-      const o = l[a].getAttribute("data-ln-fill-form");
+  function l(p, f) {
+    const a = window.CSS && CSS.escape ? CSS.escape(f) : f, c = document.querySelectorAll('[data-ln-fill-id="' + a + '"]');
+    if (c.length === 0) return null;
+    for (let s = 0; s < c.length; s++) {
+      const o = c[s].getAttribute("data-ln-fill-form");
       if (o) {
         const m = document.getElementById(o);
-        if (m && p.contains(m)) return l[a];
+        if (m && p.contains(m)) return c[s];
       }
     }
-    return l[0];
+    return c[0];
   }
   document.addEventListener("click", function(p) {
     if (p.ctrlKey || p.metaKey || p.button === 1) return;
     const f = p.target.closest("[data-ln-fill-form]");
     if (!f) return;
-    const s = f.getAttribute("data-ln-fill-form"), l = document.getElementById(s);
-    if (!l) return;
-    const a = i(f), o = Object.keys(a).length > 0;
-    window.lnCore.lnFill(l, o ? a : null);
+    const a = f.getAttribute("data-ln-fill-form"), c = document.getElementById(a);
+    if (!c) return;
+    const s = n(f), o = Object.keys(s).length > 0;
+    window.lnCore.lnFill(c, o ? s : null);
   }), document.addEventListener("ln-fill:request", function(p) {
     const f = p.detail;
     if (!f) return;
-    const s = p.target, l = f.id;
-    if (l == null) {
-      window.lnCore.lnFill(s, null);
+    const a = p.target, c = f.id;
+    if (c == null) {
+      window.lnCore.lnFill(a, null);
       return;
     }
-    const a = u(s, l);
-    if (!a) return;
-    const o = i(a);
-    window.lnCore.lnFill(s, o);
+    const s = l(a, c);
+    if (!s) return;
+    const o = n(s);
+    window.lnCore.lnFill(a, o);
   }), window[t] = !0;
 })();
-function go(t, e = "-") {
+function Io(t, e = "-") {
   if (t == null) return "";
-  const i = e || "-", u = i.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, i).replace(new RegExp(`${u}+`, "g"), i).replace(new RegExp(`^${u}+|${u}+$`, "g"), "");
+  const n = e || "-", l = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, n).replace(new RegExp(`${l}+`, "g"), n).replace(new RegExp(`^${l}+|${l}+$`, "g"), "");
 }
 (function() {
   const t = "data-ln-slug-from", e = "lnSlug";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-slug-from": { prop: "sourceName", type: "string", read: V, fallback: "", description: "Name of the source input field to derive URL slug from" }
-  }, u = Y(i), p = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
-  function f(s) {
-    if (s.tagName !== "INPUT")
-      return console.warn("[ln-slug] Can only be applied to <input>, got:", s.tagName), this;
-    const l = s.form;
-    if (!l)
-      return console.warn("[ln-slug] Slug input is not inside a <form>:", s), this;
-    X(this, s, u);
-    const a = l.elements[this.sourceName];
-    if (!a)
-      return console.warn('[ln-slug] Source field "' + this.sourceName + '" not found in form:', s), this;
-    if (typeof a.addEventListener != "function")
-      return console.warn('[ln-slug] Source field "' + this.sourceName + '" is a RadioNodeList (same-name group) — single source field required:', s), this;
-    this.dom = s, this.form = l, this.source = a, this._pristine = s.value === "", this._mirroring = !1;
+  }, l = Y(n), p = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  function f(a) {
+    if (a.tagName !== "INPUT")
+      return console.warn("[ln-slug] Can only be applied to <input>, got:", a.tagName), this;
+    const c = a.form;
+    if (!c)
+      return console.warn("[ln-slug] Slug input is not inside a <form>:", a), this;
+    X(this, a, l);
+    const s = c.elements[this.sourceName];
+    if (!s)
+      return console.warn('[ln-slug] Source field "' + this.sourceName + '" not found in form:', a), this;
+    if (typeof s.addEventListener != "function")
+      return console.warn('[ln-slug] Source field "' + this.sourceName + '" is a RadioNodeList (same-name group) — single source field required:', a), this;
+    this.dom = a, this.form = c, this.source = s, this._pristine = a.value === "", this._mirroring = !1;
     const o = this;
-    return $e(s, p, {
+    return Xe(a, p, {
       get: function() {
-        return p.get.call(s);
+        return p.get.call(a);
       },
       set: function(m) {
-        p.set.call(s, m), o._mirroring || (o._pristine = m === "" || m === null || m === void 0);
+        p.set.call(a, m), o._mirroring || (o._pristine = m === "" || m === null || m === void 0);
       }
     }), this._onSource = function() {
       o._pristine && o._mirror();
@@ -9108,23 +9202,23 @@ function go(t, e = "-") {
       setTimeout(function() {
         o._pristine = o.dom.value === "";
       }, 0);
-    }, a.addEventListener("input", this._onSource), s.addEventListener("input", this._onSlug), l.addEventListener("reset", this._onFormReset), this._pristine && a.value && a.value.trim() !== "" && this._mirror(), this;
+    }, s.addEventListener("input", this._onSource), a.addEventListener("input", this._onSlug), c.addEventListener("reset", this._onFormReset), this._pristine && s.value && s.value.trim() !== "" && this._mirror(), this;
   }
   f.prototype._mirror = function() {
-    this._mirroring = !0, this.dom.value = go(this.source.value), this.dom.dispatchEvent(new Event("input", { bubbles: !0 })), this._mirroring = !1;
+    this._mirroring = !0, this.dom.value = Io(this.source.value), this.dom.dispatchEvent(new Event("input", { bubbles: !0 })), this._mirroring = !1;
   }, f.prototype.destroy = function() {
     this.dom[e] && (this.source.removeEventListener("input", this._onSource), this.dom.removeEventListener("input", this._onSlug), this._onFormReset && this.form && this.form.removeEventListener("reset", this._onFormReset), Object.defineProperty(this.dom, "value", p), delete this.dom[e]);
-  }, P(t, e, f, "ln-slug", {
-    attributes: i
+  }, B(t, e, f, "ln-slug", {
+    attributes: n
   });
 })();
-function _o(t, e = Date.now()) {
+function qo(t, e = Date.now()) {
   if (!t)
     return { value: 0, unit: "second", isOlderThanMonth: !1 };
-  const i = typeof e == "number" ? e : e.getTime(), u = t.getTime(), p = Math.floor((u - i) / 1e3), f = Math.abs(p);
+  const n = typeof e == "number" ? e : e.getTime(), l = t.getTime(), p = Math.floor((l - n) / 1e3), f = Math.abs(p);
   return f < 10 ? { value: 0, unit: "second", isOlderThanMonth: !1 } : f < 60 ? { value: p, unit: "second", isOlderThanMonth: !1 } : f < 3600 ? { value: Math.round(p / 60), unit: "minute", isOlderThanMonth: !1 } : f < 86400 ? { value: Math.round(p / 3600), unit: "hour", isOlderThanMonth: !1 } : f < 604800 ? { value: Math.round(p / 86400), unit: "day", isOlderThanMonth: !1 } : f < 2592e3 ? { value: Math.round(p / 604800), unit: "week", isOlderThanMonth: !1 } : { value: Math.round(p / 2592e3), unit: "month", isOlderThanMonth: !0 };
 }
-function ae(t, e, i = /* @__PURE__ */ new Date()) {
+function ce(t, e, n = /* @__PURE__ */ new Date()) {
   switch (t) {
     case "full":
       return { dateStyle: "long", timeStyle: "short" };
@@ -9134,211 +9228,211 @@ function ae(t, e, i = /* @__PURE__ */ new Date()) {
       return { timeStyle: "short" };
     case "short":
     default: {
-      const u = { month: "short", day: "numeric" };
-      return e && e.getFullYear() !== i.getFullYear() && (u.year = "numeric"), u;
+      const l = { month: "short", day: "numeric" };
+      return e && e.getFullYear() !== n.getFullYear() && (l.year = "numeric"), l;
     }
   }
 }
 (function() {
   const t = "data-ln-time", e = "lnTime";
   if (window[e] !== void 0) return;
-  const i = {
-    "data-ln-time": { type: "enum", values: ["relative", "short", "medium", "long", "iso"], fallback: "relative", effect: E, description: "Time format style preset or activator" },
-    "data-ln-time-locale": { type: "string", effect: E, description: "BCP 47 language tag override for time formatting" }
-  }, u = {}, p = {};
+  const n = {
+    "data-ln-time": { type: "enum", values: ["relative", "short", "medium", "long", "iso"], fallback: "relative", effect: A, description: "Time format style preset or activator" },
+    "data-ln-time-locale": { type: "string", effect: A, description: "BCP 47 language tag override for time formatting" }
+  }, l = {}, p = {};
   function f(T) {
     return T.getAttribute("data-ln-time-locale") || tt(T);
   }
-  function s(T, k) {
+  function a(T, k) {
     const I = (T || "") + "|" + JSON.stringify(k);
-    return u[I] || (u[I] = new Intl.DateTimeFormat(T, k)), u[I];
+    return l[I] || (l[I] = new Intl.DateTimeFormat(T, k)), l[I];
   }
-  function l(T) {
+  function c(T) {
     const k = T || "";
     return p[k] || (p[k] = new Intl.RelativeTimeFormat(T, { numeric: "auto", style: "narrow" })), p[k];
   }
-  const a = /* @__PURE__ */ new Set();
+  const s = /* @__PURE__ */ new Set();
   let o = null;
   function m() {
-    o || (o = setInterval(_, 6e4));
-  }
-  function b() {
-    o && (clearInterval(o), o = null);
+    o || (o = setInterval(b, 6e4));
   }
   function _() {
-    for (const T of a) {
+    o && (clearInterval(o), o = null);
+  }
+  function b() {
+    for (const T of s) {
       if (!document.body.contains(T.dom)) {
-        a.delete(T);
+        s.delete(T);
         continue;
       }
       w(T);
     }
-    a.size === 0 && b();
+    s.size === 0 && _();
   }
   function g(T, k) {
-    const I = Tt(k), q = (k || "").toLowerCase().split("-")[0], D = s(k, ae("full", T)), N = D.resolvedOptions().locale.toLowerCase().split("-")[0];
-    if (I && N !== q && I.monthsLong) {
-      const M = I.monthsLong[T.getMonth()], H = T.getDate(), j = T.getFullYear(), W = String(T.getHours()).padStart(2, "0"), G = String(T.getMinutes()).padStart(2, "0");
-      return `${H} ${M} ${j}, ${W}:${G}`;
+    const I = Tt(k), q = (k || "").toLowerCase().split("-")[0], R = a(k, ce("full", T)), O = R.resolvedOptions().locale.toLowerCase().split("-")[0];
+    if (I && O !== q && I.monthsLong) {
+      const F = I.monthsLong[T.getMonth()], H = T.getDate(), U = T.getFullYear(), j = String(T.getHours()).padStart(2, "0"), $ = String(T.getMinutes()).padStart(2, "0");
+      return `${H} ${F} ${U}, ${j}:${$}`;
     }
-    return D.format(T);
+    return R.format(T);
   }
-  function c(T, k) {
-    const I = ae("short", T), q = Tt(k), D = (k || "").toLowerCase().split("-")[0], N = s(k, I), M = N.resolvedOptions().locale.toLowerCase().split("-")[0];
-    if (q && M !== D && q.monthsShort) {
-      const H = q.monthsShort[T.getMonth()], j = T.getDate(), W = I.year ? " " + T.getFullYear() : "";
-      return `${j} ${H}${W}`;
+  function d(T, k) {
+    const I = ce("short", T), q = Tt(k), R = (k || "").toLowerCase().split("-")[0], O = a(k, I), F = O.resolvedOptions().locale.toLowerCase().split("-")[0];
+    if (q && F !== R && q.monthsShort) {
+      const H = q.monthsShort[T.getMonth()], U = T.getDate(), j = I.year ? " " + T.getFullYear() : "";
+      return `${U} ${H}${j}`;
     }
-    return N.format(T);
+    return O.format(T);
   }
   function r(T, k) {
-    return s(k, ae("date", T)).format(T);
+    return a(k, ce("date", T)).format(T);
   }
-  function n(T, k) {
-    return s(k, ae("time", T)).format(T);
+  function i(T, k) {
+    return a(k, ce("time", T)).format(T);
   }
   function y(T, k) {
-    const I = _o(T);
-    return I.isOlderThanMonth ? c(T, k) : l(k).format(I.value, I.unit);
+    const I = qo(T);
+    return I.isOlderThanMonth ? d(T, k) : c(k).format(I.value, I.unit);
   }
   function w(T) {
     const k = T.dom.getAttribute("datetime");
     if (!k) return;
     const I = ot(k);
     if (!I) return;
-    const q = T.dom.getAttribute(t) || "short", D = f(T.dom);
-    let N;
+    const q = T.dom.getAttribute(t) || "short", R = f(T.dom);
+    let O;
     switch (q) {
       case "relative":
-        N = y(I, D);
+        O = y(I, R);
         break;
       case "full":
-        N = g(I, D);
+        O = g(I, R);
         break;
       case "date":
-        N = r(I, D);
+        O = r(I, R);
         break;
       case "time":
-        N = n(I, D);
+        O = i(I, R);
         break;
       default:
-        N = c(I, D);
+        O = d(I, R);
         break;
     }
-    T._formattedText = N, T.dom.textContent !== N && (T.dom.textContent = N), q !== "full" && (T.dom.title = g(I, D));
+    T._formattedText = O, T.dom.textContent !== O && (T.dom.textContent = O), q !== "full" && (T.dom.title = g(I, R));
   }
-  const S = /* @__PURE__ */ new Set();
-  let d = !1;
+  const E = /* @__PURE__ */ new Set();
+  let u = !1;
   function v() {
-    Ut(), !d && (d = !0, document.addEventListener("ln-core:locale-change", function() {
-      S.forEach(function(T) {
+    Ut(), !u && (u = !0, document.addEventListener("ln-core:locale-change", function() {
+      E.forEach(function(T) {
         w(T);
       });
     }));
   }
   function h(T) {
-    return this.dom = T, S.add(this), v(), w(this), T.getAttribute(t) === "relative" && (a.add(this), m()), this;
+    return this.dom = T, E.add(this), v(), w(this), T.getAttribute(t) === "relative" && (s.add(this), m()), this;
   }
   h.prototype.render = function() {
     w(this);
   }, h.prototype.destroy = function() {
-    S.delete(this), this._onLocaleChange && document.removeEventListener("ln-core:locale-change", this._onLocaleChange), a.delete(this), a.size === 0 && b(), delete this.dom[e];
+    E.delete(this), this._onLocaleChange && document.removeEventListener("ln-core:locale-change", this._onLocaleChange), s.delete(this), s.size === 0 && _(), delete this.dom[e];
   };
-  function E(T) {
+  function A(T) {
     const k = T[e];
     if (!k) return;
-    T.getAttribute(t) === "relative" ? (a.add(k), m()) : (a.delete(k), a.size === 0 && b()), w(k);
+    T.getAttribute(t) === "relative" ? (s.add(k), m()) : (s.delete(k), s.size === 0 && _()), w(k);
   }
-  function A(T) {
+  function S(T) {
     T.nodeType === 1 && T.hasAttribute && T.hasAttribute(t) && T[e] && w(T[e]);
   }
   function C(T) {
     const k = T[e];
     k && T.textContent !== k._formattedText && w(k);
   }
-  P(t, e, h, "ln-time", {
-    attributes: i,
+  B(t, e, h, "ln-time", {
+    attributes: n,
     extraAttributes: ["datetime", "lang"],
-    onAttributeChange: E,
+    onAttributeChange: A,
     onSubtreeChange: C,
-    onInit: A
+    onInit: S
   });
 })();
-function bo(t, e, i) {
+function Ro(t, e, n) {
   if (!Array.isArray(t) || !e || !e.field) return t;
-  const { field: u, direction: p } = e, f = p === "desc", s = t.map((a) => a ? a[u] : void 0), l = ge(s);
-  return [...t].sort((a, o) => {
-    const m = a ? a[u] : void 0, b = o ? o[u] : void 0, _ = _e(m, b, l, i);
-    return f ? -_ : _;
+  const { field: l, direction: p } = e, f = p === "desc", a = t.map((s) => s ? s[l] : void 0), c = _e(a);
+  return [...t].sort((s, o) => {
+    const m = s ? s[l] : void 0, _ = o ? o[l] : void 0, b = be(m, _, c, n);
+    return f ? -b : b;
   });
 }
-function He(t, e) {
+function Hi(t, e) {
   if (!Array.isArray(t) || !e || typeof e != "object") return t;
-  const i = Object.keys(e).filter((u) => Array.isArray(e[u]) && e[u].length > 0);
-  return i.length ? t.filter((u) => u ? i.every((p) => nn(u[p], e[p])) : !1) : t;
+  const n = Object.keys(e).filter((l) => Array.isArray(e[l]) && e[l].length > 0);
+  return n.length ? t.filter((l) => l ? n.every((p) => an(l[p], e[p])) : !1) : t;
 }
-function yo(t, e, i) {
-  if (!Array.isArray(t) || !e || !i || !i.length) return t;
-  const u = Ne(e);
-  return u.length ? t.filter((p) => p ? u.every(
-    (f) => i.some((s) => {
-      const l = p[s];
-      return l != null && li(String(l), [f]);
+function Do(t, e, n) {
+  if (!Array.isArray(t) || !e || !n || !n.length) return t;
+  const l = Be(e);
+  return l.length ? t.filter((p) => p ? l.every(
+    (f) => n.some((a) => {
+      const c = p[a];
+      return c != null && pi(String(c), [f]);
     })
   ) : !1) : t;
 }
-function vo(t, e, i) {
+function Oo(t, e, n) {
   if (!Array.isArray(t) || !t.length) return 0;
-  if (i === "count") return t.length;
-  const u = t.map((f) => f && f[e] != null ? parseFloat(f[e]) : NaN).filter((f) => Number.isFinite(f)), p = u.reduce((f, s) => f + s, 0);
-  return i === "sum" ? p : i === "avg" && u.length ? p / u.length : 0;
+  if (n === "count") return t.length;
+  const l = t.map((f) => f && f[e] != null ? parseFloat(f[e]) : NaN).filter((f) => Number.isFinite(f)), p = l.reduce((f, a) => f + a, 0);
+  return n === "sum" ? p : n === "avg" && l.length ? p / l.length : 0;
 }
-function wo(t, e = {}, i = [], u) {
+function No(t, e = {}, n = [], l) {
   if (!Array.isArray(t))
     return { records: [], total: 0, filtered: 0 };
   const p = t.length;
   let f = t;
-  e.filters && (f = He(f, e.filters)), e.search && (f = yo(f, e.search, i));
-  const s = f.length;
-  if (e.sort && (f = bo(f, e.sort, u)), e.offset || e.limit) {
-    const l = e.offset || 0, a = e.limit || f.length;
-    f = f.slice(l, l + a);
+  e.filters && (f = Hi(f, e.filters)), e.search && (f = Do(f, e.search, n));
+  const a = f.length;
+  if (e.sort && (f = Ro(f, e.sort, l)), e.offset || e.limit) {
+    const c = e.offset || 0, s = e.limit || f.length;
+    f = f.slice(c, c + s);
   }
-  return { records: f, total: p, filtered: s };
+  return { records: f, total: p, filtered: a };
 }
-function Ao(t, e) {
-  return !Array.isArray(t) || !e || typeof e != "object" ? t : t.map((i) => {
-    if (!i) return null;
-    const u = { ...i };
+function Mo(t, e) {
+  return !Array.isArray(t) || !e || typeof e != "object" ? t : t.map((n) => {
+    if (!n) return null;
+    const l = { ...n };
     for (const [p, f] of Object.entries(e))
       if (typeof f == "function")
         try {
-          u[p] = f(i);
+          l[p] = f(n);
         } catch {
-          u[p] = void 0;
+          l[p] = void 0;
         }
-    return u;
+    return l;
   });
 }
-function Eo(t, e, i, u = "_meta") {
-  if (!Array.isArray(t) || !t.includes(u)) return !0;
+function Fo(t, e, n, l = "_meta") {
+  if (!Array.isArray(t) || !t.includes(l)) return !0;
   for (const p of Object.keys(e || {})) {
     if (!t.includes(p)) return !0;
-    const f = e[p] && e[p].indexes || [], s = i && i[p] || [];
-    if (f.some((l) => !s.includes(l))) return !0;
+    const f = e[p] && e[p].indexes || [], a = n && n[p] || [];
+    if (f.some((c) => !a.includes(c))) return !0;
   }
   return !1;
 }
-function So(t) {
+function Po(t) {
   return { ok: !1, error: t && t.message ? t.message : String(t) };
 }
-function Co(t) {
+function Bo(t) {
   if (!t || typeof t != "string") return null;
   const e = t.trim();
   if (!e) return null;
   try {
-    const i = JSON.parse(e);
-    return Array.isArray(i) ? i : null;
+    const n = JSON.parse(e);
+    return Array.isArray(n) ? n : null;
   } catch {
     return null;
   }
@@ -9346,34 +9440,34 @@ function Co(t) {
 (function() {
   const t = "data-ln-data-store", e = "lnDataStore";
   if (window[e] !== void 0) return;
-  function i(L, R, O) {
-    const B = L.getAttribute(R);
-    if (B === "never" || B === "-1") return -1;
-    const F = parseInt(B, 10);
-    return isNaN(F) ? O : F;
+  function n(L, D, N) {
+    const P = L.getAttribute(D);
+    if (P === "never" || P === "-1") return -1;
+    const M = parseInt(P, 10);
+    return isNaN(M) ? N : M;
   }
-  const u = {
-    "data-ln-data-store": { type: "marker", effect: ln, description: "Identifies the element as a data-store definition container" },
-    "data-ln-data-store-indexes": { type: "list", effect: ln, description: "Comma-separated index field names for the IndexedDB store" },
+  const l = {
+    "data-ln-data-store": { type: "marker", effect: hn, description: "Identifies the element as a data-store definition container" },
+    "data-ln-data-store-indexes": { type: "list", effect: hn, description: "Comma-separated index field names for the IndexedDB store" },
     "data-ln-data-store-seed": { type: "string", description: "Selector or element ID of an external seed script block" },
-    "data-ln-data-store-stale": { prop: "_staleThreshold", type: "integer", read: i, fallback: 300, description: "Cache staleness threshold in seconds, or -1/never" },
-    "data-ln-data-store-search-fields": { prop: "_searchFields", type: "list", read: Qe, description: "Record fields to index for client-side search" },
+    "data-ln-data-store-stale": { prop: "_staleThreshold", type: "integer", read: n, fallback: 300, description: "Cache staleness threshold in seconds, or -1/never" },
+    "data-ln-data-store-search-fields": { prop: "_searchFields", type: "list", read: Ze, description: "Record fields to index for client-side search" },
     "data-ln-data-store-no-local-query": { prop: "noLocalQuery", type: "boolean", read: Et, description: "Bypasses local IndexedDB query resolution, forcing remote fetching" },
     "data-ln-data-store-frozen": { type: "marker", description: "Applied at runtime to indicate store schema is locked in IndexedDB" }
-  }, p = Y(u), f = "ln_app_cache", s = "_meta", l = "1.0";
-  let a = null, o = null;
+  }, p = Y(l), f = "ln_app_cache", a = "_meta", c = "1.0";
+  let s = null, o = null;
   const m = {};
-  function b(L) {
+  function _(L) {
     L && L.name === "QuotaExceededError" && x(document, "ln-data-store:quota-exceeded", { error: L });
   }
-  function _() {
+  function b() {
     const L = {};
-    for (const R of document.querySelectorAll(`[${t}]`)) {
-      const O = R.id;
-      if (O) {
-        const B = R.getAttribute("data-ln-data-store-indexes") || "";
-        L[O] = {
-          indexes: B.split(",").map((F) => F.trim()).filter(Boolean)
+    for (const D of document.querySelectorAll(`[${t}]`)) {
+      const N = D.id;
+      if (N) {
+        const P = D.getAttribute("data-ln-data-store-indexes") || "";
+        L[N] = {
+          indexes: P.split(",").map((M) => M.trim()).filter(Boolean)
         };
       }
     }
@@ -9383,356 +9477,370 @@ function Co(t) {
     return o || (o = new Promise((L) => {
       if (typeof indexedDB > "u")
         return console.warn("[ln-data-store] IndexedDB is not available in this environment"), L(null);
-      const R = _(), O = Object.keys(R), B = indexedDB.open(f);
-      B.onerror = () => {
+      const D = b(), N = Object.keys(D), P = indexedDB.open(f);
+      P.onerror = () => {
         console.warn("[ln-data-store] IndexedDB open failed"), L(null);
-      }, B.onsuccess = (F) => {
-        const K = F.target.result, Q = Array.from(K.objectStoreNames), J = O.filter((ft) => Q.includes(ft));
+      }, P.onsuccess = (M) => {
+        const K = M.target.result, Q = Array.from(K.objectStoreNames), J = N.filter((ht) => Q.includes(ht));
         let st = {};
         if (J.length > 0) {
-          const ft = K.transaction(J, "readonly");
-          for (const ht of J)
-            st[ht] = Array.from(ft.objectStore(ht).indexNames);
+          const ht = K.transaction(J, "readonly");
+          for (const ft of J)
+            st[ft] = Array.from(ht.objectStore(ft).indexNames);
         }
-        if (!Eo(Q, R, st, s))
-          return c(K), a = K, L(K);
-        const zi = K.version;
+        if (!Fo(Q, D, st, a))
+          return d(K), s = K, L(K);
+        const Yi = K.version;
         K.close();
-        const ie = indexedDB.open(f, zi + 1);
+        const re = indexedDB.open(f, Yi + 1);
         let Rt = !1, Dt = null;
-        ie.onblocked = () => {
+        re.onblocked = () => {
           console.warn("[ln-data-store] Database upgrade blocked — waiting for other tabs to close connection"), x(document, "ln-data-store:blocked", { db: f }), Dt || (Dt = setTimeout(() => {
             Rt || (console.warn("[ln-data-store] Database upgrade timed out while blocked"), Rt = !0, o = null, L(null));
           }, 5e3));
-        }, ie.onerror = () => {
+        }, re.onerror = () => {
           Rt || (Dt && clearTimeout(Dt), Rt = !0, o = null, console.warn("[ln-data-store] Database upgrade failed"), L(null));
-        }, ie.onupgradeneeded = (ft) => {
-          const ht = ft.target.result, Ki = ft.target.transaction;
-          ht.objectStoreNames.contains(s) || ht.createObjectStore(s, { keyPath: "key" });
-          for (const zt of O)
-            if (ht.objectStoreNames.contains(zt)) {
-              const re = Ki.objectStore(zt);
-              for (const Ot of R[zt].indexes)
-                re.indexNames.contains(Ot) || re.createIndex(Ot, Ot, { unique: !1 });
+        }, re.onupgradeneeded = (ht) => {
+          const ft = ht.target.result, Ji = ht.target.transaction;
+          ft.objectStoreNames.contains(a) || ft.createObjectStore(a, { keyPath: "key" });
+          for (const zt of N)
+            if (ft.objectStoreNames.contains(zt)) {
+              const oe = Ji.objectStore(zt);
+              for (const Ot of D[zt].indexes)
+                oe.indexNames.contains(Ot) || oe.createIndex(Ot, Ot, { unique: !1 });
             } else {
-              const re = ht.createObjectStore(zt, { keyPath: "id" });
-              for (const Ot of R[zt].indexes)
-                re.createIndex(Ot, Ot, { unique: !1 });
+              const oe = ft.createObjectStore(zt, { keyPath: "id" });
+              for (const Ot of D[zt].indexes)
+                oe.createIndex(Ot, Ot, { unique: !1 });
             }
-        }, ie.onsuccess = (ft) => {
+        }, re.onsuccess = (ht) => {
           if (Rt) {
-            ft.target.result && ft.target.result.close();
+            ht.target.result && ht.target.result.close();
             return;
           }
           Dt && clearTimeout(Dt), Rt = !0;
-          const ht = ft.target.result;
-          c(ht), a = ht, L(ht);
+          const ft = ht.target.result;
+          d(ft), s = ft, L(ft);
         };
       };
     }), o);
   }
-  function c(L) {
+  function d(L) {
     L.onversionchange = () => {
-      L.close(), a = null, o = null;
+      L.close(), s = null, o = null;
     };
   }
   function r() {
-    return a ? Promise.resolve(a) : (o = null, g());
+    return s ? Promise.resolve(s) : (o = null, g());
   }
-  async function n(L) {
+  async function i(L) {
     if (!Nt() || !L) return L;
-    const R = { ...L }, O = R.id, B = await or(R);
-    return !B || !B.encrypted ? L : {
-      ...B,
-      id: O
+    const D = { ...L }, N = D.id, P = await yr(D);
+    return !P || !P.encrypted ? L : {
+      ...P,
+      id: N
     };
   }
   async function y(L) {
-    return !L || !L.encrypted || !Nt() ? L : sr(L, { silent: !0 });
+    return !L || !L.encrypted || !Nt() ? L : vr(L, { silent: !0 });
   }
-  const w = (L, R) => r().then((O) => O ? O.transaction(L, R).objectStore(L) : null);
-  function S(L) {
-    return new Promise((R, O) => {
-      L.onsuccess = () => R(L.result), L.onerror = () => {
-        b(L.error), O(L.error);
+  const w = (L, D) => r().then((N) => N ? N.transaction(L, D).objectStore(L) : null);
+  function E(L) {
+    return new Promise((D, N) => {
+      L.onsuccess = () => D(L.result), L.onerror = () => {
+        _(L.error), N(L.error);
       };
     });
   }
-  const d = (L) => w(L, "readonly").then((R) => R ? S(R.getAll()) : []).then((R) => Nt() ? Promise.all(R.map((O) => y(O))) : R), v = (L, R) => w(L, "readonly").then((O) => O ? S(O.get(R)).then((B) => B !== void 0 ? B : typeof R == "string" && R.trim() !== "" && !isNaN(Number(R)) ? S(O.get(Number(R))) : typeof R == "number" ? S(O.get(String(R))) : null) : null).then((O) => O ? y(O) : null), h = (L, R) => (Nt() ? n(R) : Promise.resolve(R)).then((B) => w(L, "readwrite").then((F) => F ? S(F.put(B)) : null)), E = (L, R) => w(L, "readwrite").then((O) => O ? S(O.delete(R)).then(() => {
-    if (typeof R == "string" && R.trim() !== "" && !isNaN(Number(R)))
-      return S(O.delete(Number(R)));
-    if (typeof R == "number")
-      return S(O.delete(String(R)));
-  }) : null), A = (L) => w(L, "readwrite").then((R) => R ? S(R.clear()) : null), C = (L) => w(L, "readonly").then((R) => R ? S(R.count()) : 0), T = (L) => w(s, "readonly").then((R) => R ? S(R.get(L)) : null), k = (L, R) => w(s, "readwrite").then((O) => {
-    if (O)
-      return R.key = L, S(O.put(R));
+  const u = (L) => w(L, "readonly").then((D) => D ? E(D.getAll()) : []).then((D) => Nt() ? Promise.all(D.map((N) => y(N))) : D), v = (L) => {
+    if (typeof L == "string" && L.trim() !== "" && !isNaN(Number(L))) return Number(L);
+    if (typeof L == "number") return String(L);
+  }, h = (L, D) => w(L, "readonly").then((N) => N ? E(N.get(D)).then((P) => {
+    if (P !== void 0) return P;
+    const M = v(D);
+    return M === void 0 ? null : E(N.get(M));
+  }) : null).then((N) => N ? y(N) : null), A = (L, D) => (Nt() ? i(D) : Promise.resolve(D)).then((P) => w(L, "readwrite").then((M) => M ? E(M.put(P)) : null)), S = (L, D) => w(L, "readwrite").then((N) => N ? E(N.delete(D)).then(() => {
+    if (typeof D == "string" && D.trim() !== "" && !isNaN(Number(D)))
+      return E(N.delete(Number(D)));
+    if (typeof D == "number")
+      return E(N.delete(String(D)));
+  }) : null), C = (L) => w(L, "readwrite").then((D) => D ? E(D.clear()) : null), T = (L) => w(L, "readonly").then((D) => D ? E(D.count()) : 0), k = (L) => w(a, "readonly").then((D) => D ? E(D.get(L)) : null), I = (L, D) => w(a, "readwrite").then((N) => {
+    if (N)
+      return D.key = L, E(N.put(D));
   });
-  function I(L) {
-    return this.dom = L, this._name = L.id, this._name || console.warn("[ln-data-store] missing id — the store cannot be addressed", L), X(this, L, p), this._handlers = null, this.isLoaded = !1, this.canServe = !1, this.isInitialized = !1, this.initializationError = null, this.hasCache = !1, this.isSyncing = !1, this.lastSyncedAt = null, this.totalCount = 0, this.presenters = null, this._mutationChain = Promise.resolve(), m[this._name] = this, q(this), this.ready = Z(this), this;
-  }
   function q(L) {
+    return this.dom = L, this._name = L.id, this._name || console.warn("[ln-data-store] missing id — the store cannot be addressed", L), X(this, L, p), this._handlers = null, this.isLoaded = !1, this.canServe = !1, this.isInitialized = !1, this.initializationError = null, this.hasCache = !1, this.isSyncing = !1, this.lastSyncedAt = null, this.totalCount = 0, this.presenters = null, this._mutationChain = Promise.resolve(), m[this._name] = this, R(this), this.ready = G(this), this;
+  }
+  function R(L) {
     L._handlers = {
-      create: (R) => D(L, "create", R.detail, () => M(L, R.detail)),
-      update: (R) => D(L, "update", R.detail, () => H(L, R.detail)),
-      delete: (R) => D(L, "delete", R.detail, () => j(L, R.detail)),
-      "bulk-delete": (R) => D(L, "bulk-delete", R.detail, () => W(L, R.detail)),
-      "sync-failed": (R) => {
+      create: (D) => O(L, "create", D.detail, () => H(L, D.detail)),
+      update: (D) => O(L, "update", D.detail, () => U(L, D.detail)),
+      delete: (D) => O(L, "delete", D.detail, () => j(L, D.detail)),
+      "bulk-delete": (D) => O(L, "bulk-delete", D.detail, () => $(L, D.detail)),
+      "sync-failed": (D) => {
         L.isSyncing = !1, x(L.dom, "ln-data-store:sync-error", {
           store: L._name,
-          error: R.detail && R.detail.error,
-          status: R.detail && R.detail.status
+          error: D.detail && D.detail.error,
+          status: D.detail && D.detail.status
         });
       }
     };
-    for (const [R, O] of Object.entries(L._handlers))
-      L.dom.addEventListener(`ln-data-store:request-${R}`, O);
+    for (const [D, N] of Object.entries(L._handlers))
+      L.dom.addEventListener(`ln-data-store:request-${D}`, N);
   }
-  function D(L, R, O, B) {
-    const F = O && O.requestId;
-    return L._mutationChain = L._mutationChain.then(() => L.ready).then(() => {
+  function O(L, D, N, P) {
+    const M = N && N.requestId;
+    return L._mutationChain = L._mutationChain.then(() => L.ready).then(() => L._population).then(() => {
       if (L.initializationError) throw L.initializationError;
-      return B();
-    }).catch((K) => G(L, R, F, K)), L._mutationChain;
+      return P();
+    }).catch((K) => et(L, D, M, K)), L._mutationChain;
   }
-  function N(L) {
-    return C(L._name).then((R) => (L.totalCount = R, L.hasCache = !0, L.isLoaded = !0, L.canServe = !0, k(L._name, {
-      schema_version: l,
+  function F(L) {
+    return T(L._name).then((D) => (L.totalCount = D, L.hasCache = !0, L.isLoaded = !0, L.canServe = !0, I(L._name, {
+      schema_version: c,
       last_synced_at: L.lastSyncedAt,
       has_cache: !0,
       record_count: L.totalCount
     })));
   }
-  function M(L, { tempId: R, data: O = {}, requestId: B } = {}) {
-    const F = { ...O, id: R };
-    return h(L._name, F).then(() => N(L)).then(() => {
-      x(L.dom, "ln-data-store:created", { store: L._name, record: F, tempId: R, requestId: B });
+  function H(L, { tempId: D, data: N = {}, requestId: P } = {}) {
+    const M = { ...N, id: D };
+    return A(L._name, M).then(() => F(L)).then(() => {
+      x(L.dom, "ln-data-store:created", { store: L._name, record: M, tempId: D, requestId: P });
     });
   }
-  function H(L, { id: R, data: O = {}, requestId: B } = {}) {
-    return v(L._name, R).then((F) => {
-      if (!F) throw new Error(`Record not found: ${R}`);
-      const K = F.id, Q = { ...F, ...O, id: K }, J = O.id, st = J !== void 0 && J !== K;
-      return (st ? Fi(L._name, K, { ...Q, id: J }) : h(L._name, Q)).then(() => N(L)).then(() => {
-        x(L.dom, "ln-data-store:updated", { store: L._name, record: st ? { ...Q, id: J } : Q, previous: F, requestId: B });
+  function U(L, { id: D, data: N = {}, requestId: P } = {}) {
+    return h(L._name, D).then((M) => {
+      if (!M) throw new Error(`Record not found: ${D}`);
+      const K = M.id, Q = { ...M, ...N, id: K }, J = N.id, st = J !== void 0 && J !== K;
+      return (st ? ji(L._name, K, { ...Q, id: J }) : A(L._name, Q)).then(() => F(L)).then(() => {
+        x(L.dom, "ln-data-store:updated", { store: L._name, record: st ? { ...Q, id: J } : Q, previous: M, requestId: P });
       });
     });
   }
-  function j(L, { id: R, requestId: O } = {}) {
-    return v(L._name, R).then((B) => {
-      if (!B) {
-        x(L.dom, "ln-data-store:deleted", { store: L._name, id: R, requestId: O, missing: !0 });
+  function j(L, { id: D, requestId: N } = {}) {
+    return h(L._name, D).then((P) => {
+      if (!P) {
+        x(L.dom, "ln-data-store:deleted", { store: L._name, id: D, requestId: N, missing: !0 });
         return;
       }
-      const F = B.id;
-      return E(L._name, F).then(() => N(L)).then(() => {
-        x(L.dom, "ln-data-store:deleted", { store: L._name, id: F, requestId: O });
+      const M = P.id;
+      return S(L._name, M).then(() => F(L)).then(() => {
+        x(L.dom, "ln-data-store:deleted", { store: L._name, id: M, requestId: N });
       });
     });
   }
-  function W(L, { ids: R = [], requestId: O } = {}) {
-    return R.length ? Promise.all(R.map((B) => v(L._name, B))).then((B) => {
-      const F = B.filter(Boolean).map((K) => K.id);
-      return St(L._name, F).then(() => N(L)).then(() => {
-        x(L.dom, "ln-data-store:deleted", { store: L._name, ids: F, requestId: O });
+  function $(L, { ids: D = [], requestId: N } = {}) {
+    return D.length ? Promise.all(D.map((P) => h(L._name, P))).then((P) => {
+      const M = P.filter(Boolean).map((K) => K.id);
+      return un(L._name, M).then(() => F(L)).then(() => {
+        x(L.dom, "ln-data-store:deleted", { store: L._name, ids: M, requestId: N });
       });
-    }) : (x(L.dom, "ln-data-store:deleted", { store: L._name, ids: [], requestId: O }), Promise.resolve());
+    }) : (x(L.dom, "ln-data-store:deleted", { store: L._name, ids: [], requestId: N }), Promise.resolve());
   }
-  function G(L, R, O, B) {
-    console.error("[ln-data-store] " + R + " failed:", B), x(L.dom, "ln-data-store:mutation-error", {
+  function et(L, D, N, P) {
+    console.error("[ln-data-store] " + D + " failed:", P), x(L.dom, "ln-data-store:mutation-error", {
       store: L._name,
-      action: R,
-      requestId: O,
-      error: B
+      action: D,
+      requestId: N,
+      error: P
     });
-  }
-  function et(L) {
-    let R = null;
-    const O = L.dom.getAttribute("data-ln-data-store-seed");
-    if (O && (R = document.getElementById(O), !R))
-      try {
-        R = document.querySelector(O);
-      } catch {
-      }
-    return R || (R = L.dom.querySelector('script[type="application/json"]') || L.dom.querySelector("script")), R && R.textContent ? Co(R.textContent) : null;
   }
   function Z(L) {
-    const R = et(L);
-    return L._seedRecords = R, R ? (L.lastSyncedAt = Math.floor(Date.now() / 1e3), L.totalCount = R.length, L.hasCache = !0, L.isLoaded = !0, L.canServe = !0, L.isInitialized = !0, setTimeout(() => {
-      x(L.dom, "ln-data-store:ready", { store: L._name, count: L.totalCount, source: "seed" }), x(L.dom, "ln-data-store:initialized", { store: L._name, hasCache: !0, lastSyncedAt: L.lastSyncedAt, count: L.totalCount, source: "seed" });
-    }, 0), g().then((O) => {
-      if (O)
-        return A(L._name).then(() => z(L._name, R)).then(() => k(L._name, {
-          schema_version: l,
-          last_synced_at: L.lastSyncedAt,
-          has_cache: !0,
-          record_count: L.totalCount
-        }));
-    }).catch(() => {
-    }), Promise.resolve({ ok: !0, source: "seed" })) : g().then((O) => {
-      if (!O) throw new Error("IndexedDB is unavailable");
-      return T(L._name);
-    }).then((O) => {
-      if (!R)
-        if (L.initializationError = null, O && O.schema_version === l)
-          L.lastSyncedAt = O.last_synced_at || null, L.totalCount = O.record_count || 0, L.hasCache = O.has_cache === !0 || L.totalCount > 0, L.hasCache && (L.isLoaded = !0, L.canServe = !0, x(L.dom, "ln-data-store:ready", { store: L._name, count: L.totalCount, source: "cache" })), L.isInitialized = !0, x(L.dom, "ln-data-store:initialized", { store: L._name, hasCache: L.hasCache, lastSyncedAt: L.lastSyncedAt, count: L.totalCount });
-        else {
-          if (O && O.schema_version !== l)
-            return A(L._name).then(() => k(L._name, { schema_version: l, last_synced_at: null, has_cache: !1, record_count: 0 })).then(() => {
-              L.isInitialized = !0, L.hasCache = !1, x(L.dom, "ln-data-store:initialized", { store: L._name, hasCache: !1, lastSyncedAt: null, count: 0 });
-            });
-          L.isInitialized = !0, L.hasCache = !1, x(L.dom, "ln-data-store:initialized", { store: L._name, hasCache: !1, lastSyncedAt: null, count: 0 });
-        }
-    }).catch((O) => R ? (L.lastSyncedAt = Math.floor(Date.now() / 1e3), L.totalCount = R.length, L.hasCache = !0, L.isLoaded = !0, L.canServe = !0, L.isInitialized = !0, x(L.dom, "ln-data-store:ready", { store: L._name, count: L.totalCount, source: "seed" }), x(L.dom, "ln-data-store:initialized", { store: L._name, hasCache: !0, lastSyncedAt: L.lastSyncedAt, count: L.totalCount, source: "seed" }), { ok: !0, source: "seed" }) : (L.isInitialized = !0, L.isLoaded = !1, L.canServe = !1, L.hasCache = !1, L.isSyncing = !1, L.initializationError = O, x(L.dom, "ln-data-store:initialization-error", { store: L._name, error: O }), { ok: !1, error: O }));
+    let D = null;
+    const N = L.dom.getAttribute("data-ln-data-store-seed");
+    if (N && (D = document.getElementById(N), !D))
+      try {
+        D = document.querySelector(N);
+      } catch {
+      }
+    return D || (D = L.dom.querySelector('script[type="application/json"]') || L.dom.querySelector("script")), D && D.textContent ? Bo(D.textContent) : null;
   }
-  function $(L) {
+  function G(L) {
+    const D = Z(L);
+    return L._seedRecords = D, L._population = Promise.resolve(), D ? (L.lastSyncedAt = Math.floor(Date.now() / 1e3), L.totalCount = D.length, L.hasCache = !0, L.isLoaded = !0, L.canServe = !0, L.isInitialized = !0, setTimeout(() => {
+      x(L.dom, "ln-data-store:ready", { store: L._name, count: L.totalCount, source: "seed" }), x(L.dom, "ln-data-store:initialized", { store: L._name, hasCache: !0, lastSyncedAt: L.lastSyncedAt, count: L.totalCount, source: "seed" });
+    }, 0), L._population = W(L, D), L._population.catch(() => {
+    }), Promise.resolve({ ok: !0, source: "seed" })) : g().then((N) => {
+      if (!N) throw new Error("IndexedDB is unavailable");
+      return k(L._name);
+    }).then((N) => {
+      if (L.initializationError = null, N && N.schema_version === c)
+        L.lastSyncedAt = N.last_synced_at || null, L.totalCount = N.record_count || 0, L.hasCache = N.has_cache === !0 || L.totalCount > 0, L.hasCache && (L.isLoaded = !0, L.canServe = !0, x(L.dom, "ln-data-store:ready", { store: L._name, count: L.totalCount, source: "cache" })), L.isInitialized = !0, x(L.dom, "ln-data-store:initialized", { store: L._name, hasCache: L.hasCache, lastSyncedAt: L.lastSyncedAt, count: L.totalCount });
+      else {
+        if (N && N.schema_version !== c)
+          return C(L._name).then(() => I(L._name, { schema_version: c, last_synced_at: null, has_cache: !1, record_count: 0 })).then(() => {
+            L.isInitialized = !0, L.hasCache = !1, x(L.dom, "ln-data-store:initialized", { store: L._name, hasCache: !1, lastSyncedAt: null, count: 0 });
+          });
+        L.isInitialized = !0, L.hasCache = !1, x(L.dom, "ln-data-store:initialized", { store: L._name, hasCache: !1, lastSyncedAt: null, count: 0 });
+      }
+    }).catch((N) => (L.isInitialized = !0, L.isLoaded = !1, L.canServe = !1, L.hasCache = !1, L.isSyncing = !1, L.initializationError = N, x(L.dom, "ln-data-store:initialization-error", { store: L._name, error: N }), { ok: !1, error: N }));
+  }
+  function W(L, D) {
+    return g().then((N) => {
+      if (!N) throw new Error("IndexedDB is unavailable");
+      return C(L._name).then(() => ve(L._name, D)).then(() => I(L._name, {
+        schema_version: c,
+        last_synced_at: L.lastSyncedAt,
+        has_cache: !0,
+        record_count: L.totalCount
+      }));
+    }).then(() => {
+      L._seedRecords = null;
+    });
+  }
+  function St(L) {
     L.isSyncing = !0, x(L.dom, "ln-data-store:request-remote-sync", { since: L.lastSyncedAt });
   }
-  function z(L, R) {
-    return r().then((O) => O ? (Nt() ? Promise.all(R.map((F) => n(F))) : Promise.resolve(R)).then((F) => new Promise((K, Q) => {
-      const J = O.transaction(L, "readwrite"), st = J.objectStore(L);
-      F.forEach((qt) => st.put(qt)), J.oncomplete = () => K(), J.onerror = () => {
-        b(J.error), Q(J.error);
+  function ve(L, D) {
+    return r().then((N) => N ? (Nt() ? Promise.all(D.map((M) => i(M))) : Promise.resolve(D)).then((M) => new Promise((K, Q) => {
+      const J = N.transaction(L, "readwrite"), st = J.objectStore(L);
+      M.forEach((qt) => st.put(qt)), J.oncomplete = () => K(), J.onerror = () => {
+        _(J.error), Q(J.error);
       };
     })) : void 0);
   }
-  function St(L, R) {
-    return r().then((O) => {
-      if (O)
-        return new Promise((B, F) => {
-          const K = O.transaction(L, "readwrite"), Q = K.objectStore(L);
-          R.forEach((J) => {
+  function un(L, D) {
+    return r().then((N) => {
+      if (N)
+        return new Promise((P, M) => {
+          const K = N.transaction(L, "readwrite"), Q = K.objectStore(L);
+          D.forEach((J) => {
             Q.delete(J), typeof J == "string" && J.trim() !== "" && !isNaN(Number(J)) ? Q.delete(Number(J)) : typeof J == "number" && Q.delete(String(J));
-          }), K.oncomplete = () => B(), K.onerror = () => F(K.error);
+          }), K.oncomplete = () => P(), K.onerror = () => M(K.error);
         });
     });
   }
-  function Fi(L, R, O) {
-    return (Nt() ? n(O) : Promise.resolve(O)).then((F) => r().then((K) => {
+  function ji(L, D, N) {
+    return (Nt() ? i(N) : Promise.resolve(N)).then((M) => r().then((K) => {
       if (K)
         return new Promise((Q, J) => {
           const st = K.transaction(L, "readwrite"), qt = st.objectStore(L);
-          qt.put(F), qt.delete(R), st.oncomplete = () => Q(), st.onerror = () => {
-            b(st.error), J(st.error);
+          qt.put(M), qt.delete(D), st.oncomplete = () => Q(), st.onerror = () => {
+            _(st.error), J(st.error);
           };
         });
     }));
   }
-  const Pi = new Intl.Collator(void 0, { numeric: !0, sensitivity: "base" });
-  function Bi(L, R, O) {
-    return vo(L, R, O);
+  const Wi = new Intl.Collator(void 0, { numeric: !0, sensitivity: "base" });
+  function Vi(L, D, N) {
+    return Oo(L, D, N);
   }
-  function ne(L, R) {
-    return Ao(R, L.presenters && L.presenters.computed);
+  function we(L, D) {
+    return Mo(D, L.presenters && L.presenters.computed);
   }
-  function an(L, R, O) {
-    return wo(R, O, L._searchFields, Pi);
+  function $i(L, D, N) {
+    return No(D, N, L._searchFields, Wi);
   }
-  I.prototype.getAll = function(L = {}) {
-    const R = this;
-    if (R._seedRecords) {
-      const O = an(R, R._seedRecords, L);
-      return Promise.resolve({
-        data: ne(R, O.records),
-        total: O.total,
-        filtered: O.filtered
-      });
-    }
-    return d(R._name).then((O) => {
-      const B = an(R, O, L);
+  const Ae = (L) => L._seedRecords ? Promise.resolve(L._seedRecords) : u(L._name), Gi = (L, D) => {
+    if (!L._seedRecords) return h(L._name, D);
+    const N = v(D), P = L._seedRecords.find((M) => M.id === D) || (N === void 0 ? null : L._seedRecords.find((M) => M.id === N));
+    return Promise.resolve(P || null);
+  };
+  function fn(L) {
+    L._seedRecords = null, L._population = Promise.resolve();
+  }
+  q.prototype.getAll = function(L = {}) {
+    const D = this;
+    return Ae(D).then((N) => {
+      const P = $i(D, N, L);
       return {
-        data: ne(R, B.records),
-        total: B.total,
-        filtered: B.filtered
+        data: we(D, P.records),
+        total: P.total,
+        filtered: P.filtered
       };
     });
-  }, I.prototype.getById = function(L) {
-    return v(this._name, L).then((R) => R ? ne(this, [R])[0] : null);
-  }, I.prototype.count = function(L) {
-    if (this._seedRecords) {
-      const O = L && Object.keys(L).length > 0;
-      return Promise.resolve(O ? He(this._seedRecords, L).length : this._seedRecords.length);
-    }
-    return L && Object.keys(L).length > 0 ? d(this._name).then((O) => He(O, L).length) : C(this._name);
-  }, I.prototype.aggregate = function(L, R) {
-    return d(this._name).then((O) => Bi(O, L, R));
-  }, I.prototype.setPresenters = function(L) {
+  }, q.prototype.getById = function(L) {
+    return Gi(this, L).then((D) => D ? we(this, [D])[0] : null);
+  }, q.prototype.count = function(L) {
+    return !(L && Object.keys(L).length > 0) && !this._seedRecords ? T(this._name) : Ae(this).then((N) => Hi(N, L).length);
+  }, q.prototype.aggregate = function(L, D) {
+    return Ae(this).then((N) => Vi(N, L, D));
+  }, q.prototype.setPresenters = function(L) {
     this.presenters = L;
-  }, I.prototype.applySync = function(L, R, O, B) {
-    B = B || {};
-    const F = this;
-    let K = r().then((Q) => {
+  }, Object.defineProperty(q.prototype, "settled", {
+    get: function() {
+      return this._mutationChain;
+    }
+  }), q.prototype.applySync = function(L, D, N, P) {
+    P = P || {};
+    const M = this;
+    let K = M._population.then(() => r()).then((Q) => {
       if (!Q) throw new Error("IndexedDB unavailable");
     });
-    return L.length > 0 && (K = K.then(() => z(F._name, L))), R.length > 0 && (K = K.then(() => St(F._name, R))), K.then(() => C(F._name)).then((Q) => (F.totalCount = B.total !== void 0 ? B.total : Q, F.hasCache = !0, k(F._name, {
-      schema_version: l,
-      last_synced_at: O,
+    return L.length > 0 && (K = K.then(() => ve(M._name, L))), D.length > 0 && (K = K.then(() => un(M._name, D))), K.then(() => T(M._name)).then((Q) => (M.totalCount = P.total !== void 0 ? P.total : Q, M.hasCache = !0, I(M._name, {
+      schema_version: c,
+      last_synced_at: N,
       has_cache: !0,
-      record_count: F.totalCount
+      record_count: M.totalCount
     }))).then(() => {
-      const Q = !F.isLoaded;
-      return F.isLoaded = !0, F.canServe = !0, F.isSyncing = !1, F.lastSyncedAt = O, Q ? (x(F.dom, "ln-data-store:loaded", { store: F._name, count: F.totalCount, meta: B }), x(F.dom, "ln-data-store:ready", { store: F._name, count: F.totalCount, source: "server", meta: B })) : x(F.dom, "ln-data-store:synced", {
-        store: F._name,
+      const Q = !M.isLoaded;
+      return M.isLoaded = !0, M.canServe = !0, M.isSyncing = !1, M.lastSyncedAt = N, Q ? (x(M.dom, "ln-data-store:loaded", { store: M._name, count: M.totalCount, meta: P }), x(M.dom, "ln-data-store:ready", { store: M._name, count: M.totalCount, source: "server", meta: P })) : x(M.dom, "ln-data-store:synced", {
+        store: M._name,
         added: L.length,
-        deleted: R.length,
+        deleted: D.length,
         changed: !0,
-        meta: B
+        meta: P
       }), { ok: !0 };
     }).catch((Q) => {
-      F.isSyncing = !1;
+      M.isSyncing = !1;
       const J = Q && Q.message ? Q.message : String(Q);
-      return console.error("[ln-data-store] applySync failed:", Q), x(F.dom, "ln-data-store:sync-error", {
-        store: F._name,
+      return console.error("[ln-data-store] applySync failed:", Q), x(M.dom, "ln-data-store:sync-error", {
+        store: M._name,
         error: J
-      }), So(Q);
+      }), Po(Q);
     });
-  }, I.prototype.applyQuery = function(L, R) {
-    R = R || {};
-    const O = this;
-    let B = Promise.resolve();
-    return L.length > 0 && (B = B.then(() => z(O._name, L))), B.then(() => C(O._name)).then((F) => (O.totalCount = R.total !== void 0 ? R.total : F, L.length > 0 && (O.canServe = !0), ne(O, L))).catch((F) => (console.error("[ln-data-store] applyQuery failed:", F), []));
-  }, I.prototype.forceSync = function() {
-    this.isSyncing || $(this);
-  }, I.prototype.fullReload = function() {
+  }, q.prototype.applyQuery = function(L, D) {
+    D = D || {};
+    const N = this;
+    let P = N._population.catch(() => {
+    });
+    return L.length > 0 && (P = P.then(() => ve(N._name, L))), P.then(() => T(N._name)).then((M) => (N.totalCount = D.total !== void 0 ? D.total : M, L.length > 0 && (N.canServe = !0), we(N, L))).catch((M) => (console.error("[ln-data-store] applyQuery failed:", M), []));
+  }, q.prototype.forceSync = function() {
+    this.isSyncing || St(this);
+  }, q.prototype.fullReload = function() {
     const L = this;
-    return A(L._name).then(() => k(L._name, {
-      schema_version: l,
+    return L._population.catch(() => {
+    }).then(() => C(L._name)).then(() => I(L._name, {
+      schema_version: c,
       last_synced_at: null,
       has_cache: !1,
       record_count: 0
     })).then(() => {
-      L.isLoaded = !1, L.hasCache = !1, L.lastSyncedAt = null, L.totalCount = 0, $(L);
+      fn(L), L.isLoaded = !1, L.hasCache = !1, L.lastSyncedAt = null, L.totalCount = 0, St(L);
     });
-  }, I.prototype.destroy = function() {
+  }, q.prototype.destroy = function() {
     if (this._handlers) {
-      for (const [L, R] of Object.entries(this._handlers))
-        this.dom.removeEventListener(`ln-data-store:request-${L}`, R);
+      for (const [L, D] of Object.entries(this._handlers))
+        this.dom.removeEventListener(`ln-data-store:request-${L}`, D);
       this._handlers = null;
     }
     delete m[this._name], delete this.dom[e];
   };
-  function Hi() {
-    return r().then((L) => {
+  function Qi() {
+    return Promise.all(Object.values(m).map((L) => L._population.catch(() => {
+    }))).then(() => r()).then((L) => {
       if (!L) return;
-      const R = Array.from(L.objectStoreNames);
-      return new Promise((O, B) => {
-        const F = L.transaction(R, "readwrite");
-        R.forEach((K) => F.objectStore(K).clear()), F.oncomplete = () => O(), F.onerror = () => B(F.error);
+      const D = Array.from(L.objectStoreNames);
+      return new Promise((N, P) => {
+        const M = L.transaction(D, "readwrite");
+        D.forEach((K) => M.objectStore(K).clear()), M.oncomplete = () => N(), M.onerror = () => P(M.error);
       });
     }).then(() => {
       Object.values(m).forEach((L) => {
-        L.isLoaded = !1, L.canServe = !1, L.isInitialized = !1, L.initializationError = null, L.hasCache = !1, L.isSyncing = !1, L.lastSyncedAt = null, L.totalCount = 0;
+        fn(L), L.isLoaded = !1, L.canServe = !1, L.isInitialized = !1, L.initializationError = null, L.hasCache = !1, L.isSyncing = !1, L.lastSyncedAt = null, L.totalCount = 0;
       });
     });
   }
-  const Ui = "data-ln-data-store-frozen";
-  function ln(L, R) {
-    L.setAttribute(Ui, R);
+  const Xi = "data-ln-data-store-frozen";
+  function hn(L, D) {
+    L.setAttribute(Xi, D);
   }
-  P(t, e, I, "ln-data-store", {
-    attributes: u
-  }), window[e].clearAll = Hi, window[e].init = window[e], window[e].setStorageKey = pn, typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.setStorageKey = pn);
+  B(t, e, q, "ln-data-store", {
+    attributes: l
+  }), window[e].clearAll = Qi, window[e].init = window[e], window[e].setStorageKey = yn, typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.setStorageKey = yn);
 })();
-const To = {
+const Ho = {
   offset: "offset",
   limit: "limit",
   search: "search",
@@ -9740,159 +9848,159 @@ const To = {
   sortDir: "sort_dir"
 };
 function Ct(...t) {
-  return t.filter((e) => e != null && e !== "").map((e, i) => {
-    const u = String(e);
-    return i === 0 ? u.replace(/\/+$/, "") : u.replace(/^\/+/, "").replace(/\/+$/, "");
+  return t.filter((e) => e != null && e !== "").map((e, n) => {
+    const l = String(e);
+    return n === 0 ? l.replace(/\/+$/, "") : l.replace(/^\/+/, "").replace(/\/+$/, "");
   }).filter(Boolean).join("/");
 }
-function ko(t, e) {
+function Uo(t, e) {
   if (!t || typeof t != "object") return "";
-  const i = Object.assign({}, To);
+  const n = Object.assign({}, Ho);
   if (e && typeof e == "object")
     for (const p in e)
-      e[p] !== void 0 && e[p] !== null && e[p] !== "" && (i[p] = e[p]);
-  const u = new URLSearchParams();
-  return t.search && u.append(i.search, t.search), t.offset != null && u.append(i.offset, t.offset), t.limit != null && u.append(i.limit, t.limit), t.sort && t.sort.field && t.sort.direction && (u.append(i.sortField, t.sort.field), u.append(i.sortDir, t.sort.direction)), t.filters && typeof t.filters == "object" && Object.keys(t.filters).forEach((p) => {
+      e[p] !== void 0 && e[p] !== null && e[p] !== "" && (n[p] = e[p]);
+  const l = new URLSearchParams();
+  return t.search && l.append(n.search, t.search), t.offset != null && l.append(n.offset, t.offset), t.limit != null && l.append(n.limit, t.limit), t.sort && t.sort.field && t.sort.direction && (l.append(n.sortField, t.sort.field), l.append(n.sortDir, t.sort.direction)), t.filters && typeof t.filters == "object" && Object.keys(t.filters).forEach((p) => {
     const f = t.filters[p];
-    Array.isArray(f) && f.length > 0 && u.append(p, f.join(","));
-  }), u.toString();
+    Array.isArray(f) && f.length > 0 && l.append(p, f.join(","));
+  }), l.toString();
 }
-function Lo(t, e, i) {
-  let u = Ct(t, e);
-  return i && (u += (u.indexOf("?") !== -1 ? "&" : "?") + i), u;
+function zo(t, e, n) {
+  let l = Ct(t, e);
+  return n && (l += (l.indexOf("?") !== -1 ? "&" : "?") + n), l;
 }
-function Rn(t) {
-  const e = t && t.content !== void 0 ? t.content : t, i = t && t.message ? t.message : null;
-  return { record: e, message: i };
+function Fn(t) {
+  const e = t && t.content !== void 0 ? t.content : t, n = t && t.message ? t.message : null;
+  return { record: e, message: n };
 }
 (function() {
-  const t = "data-ln-api-connector", e = "lnApiConnector", i = "lnConnector";
+  const t = "data-ln-api-connector", e = "lnApiConnector", n = "lnConnector";
   if (window[e] !== void 0) return;
-  function u(g) {
-    const c = g[e];
-    c && c.refreshConfig();
+  function l(g) {
+    const d = g[e];
+    d && d.refreshConfig();
   }
   function p(g) {
     return g.getAttribute("data-ln-api-path") || g.getAttribute("data-ln-api-endpoint") || "";
   }
   const f = {
     "data-ln-api-connector": { type: "marker", description: "Mounts API connector bridging REST backend and Ashlar data coordinators" },
-    "data-ln-api-base-url": { prop: "baseUrl", read: V, type: "string", fallback: "", effect: u, description: "Base URL endpoint for API requests" },
-    "data-ln-api-path": { prop: "path", read: p, type: "string", fallback: "", effect: u, description: "Resource path appended to base URL" },
-    "data-ln-api-endpoint": { read: p, type: "string", fallback: "", effect: u, description: "Alias for data-ln-api-path" },
-    "data-ln-api-headers": { prop: "rawHeaders", read: V, type: "json", fallback: null, effect: u, description: "Custom HTTP headers in JSON format or semicolon-separated pairs" },
-    "data-ln-api-param-offset": { effect: u, type: "string", fallback: "offset", description: "Query parameter name for pagination offset" },
-    "data-ln-api-param-limit": { effect: u, type: "string", fallback: "limit", description: "Query parameter name for pagination page size" },
-    "data-ln-api-param-search": { effect: u, type: "string", fallback: "search", description: "Query parameter name for text search filter" },
-    "data-ln-api-param-sort-field": { effect: u, type: "string", fallback: "sort_field", description: "Query parameter name for sort field" },
-    "data-ln-api-param-sort-dir": { effect: u, type: "string", fallback: "sort_dir", description: "Query parameter name for sort direction" },
-    "data-ln-api-connector-query-debounce": { effect: u, type: "integer", fallback: 200, min: 0, description: "Debounce delay in milliseconds before dispatching query requests" }
-  }, s = Y(f);
-  function l(g) {
-    return g.ok ? g.status === 204 ? null : g.json() : g.json().catch(() => null).then((c) => {
+    "data-ln-api-base-url": { prop: "baseUrl", read: V, type: "string", fallback: "", effect: l, description: "Base URL endpoint for API requests" },
+    "data-ln-api-path": { prop: "path", read: p, type: "string", fallback: "", effect: l, description: "Resource path appended to base URL" },
+    "data-ln-api-endpoint": { read: p, type: "string", fallback: "", effect: l, description: "Alias for data-ln-api-path" },
+    "data-ln-api-headers": { prop: "rawHeaders", read: V, type: "json", fallback: null, effect: l, description: "Custom HTTP headers in JSON format or semicolon-separated pairs" },
+    "data-ln-api-param-offset": { effect: l, type: "string", fallback: "offset", description: "Query parameter name for pagination offset" },
+    "data-ln-api-param-limit": { effect: l, type: "string", fallback: "limit", description: "Query parameter name for pagination page size" },
+    "data-ln-api-param-search": { effect: l, type: "string", fallback: "search", description: "Query parameter name for text search filter" },
+    "data-ln-api-param-sort-field": { effect: l, type: "string", fallback: "sort_field", description: "Query parameter name for sort field" },
+    "data-ln-api-param-sort-dir": { effect: l, type: "string", fallback: "sort_dir", description: "Query parameter name for sort direction" },
+    "data-ln-api-connector-query-debounce": { effect: l, type: "integer", fallback: 200, min: 0, description: "Debounce delay in milliseconds before dispatching query requests" }
+  }, a = Y(f);
+  function c(g) {
+    return g.ok ? g.status === 204 ? null : g.json() : g.json().catch(() => null).then((d) => {
       const r = new Error("HTTP " + g.status + ": " + g.statusText);
-      throw r.status = g.status, r.data = c, r;
+      throw r.status = g.status, r.data = d, r;
     });
   }
-  const a = /* @__PURE__ */ new WeakMap();
+  const s = /* @__PURE__ */ new WeakMap();
   let o = 0;
-  function m(g, c) {
-    return !g || c == null ? g || "query" : (a.has(g) || a.set(g, ++o), "page:" + a.get(g) + ":" + c);
+  function m(g, d) {
+    return !g || d == null ? g || "query" : (s.has(g) || s.set(g, ++o), "page:" + s.get(g) + ":" + d);
   }
-  function b(g) {
-    return this.dom = g, X(this, g, s), g[e] = this, g[i] = this, this.namespace = "ln-api-connector", this._inflight = /* @__PURE__ */ new Map(), this._queryTimers = /* @__PURE__ */ new Map(), this.refreshConfig(), this._handlers = null, _(this), this;
+  function _(g) {
+    return this.dom = g, X(this, g, a), g[e] = this, g[n] = this, this.namespace = "ln-api-connector", this._inflight = /* @__PURE__ */ new Map(), this._queryTimers = /* @__PURE__ */ new Map(), this.refreshConfig(), this._handlers = null, b(this), this;
   }
-  b.prototype.refreshConfig = function() {
+  _.prototype.refreshConfig = function() {
     const g = this.dom;
-    this.credentials = "same-origin", this.headers = Bn(this.rawHeaders);
-    const c = {}, r = g.getAttribute("data-ln-api-param-offset");
-    r && (c.offset = r);
-    const n = g.getAttribute("data-ln-api-param-limit");
-    n && (c.limit = n);
+    this.credentials = "same-origin", this.headers = jn(this.rawHeaders);
+    const d = {}, r = g.getAttribute("data-ln-api-param-offset");
+    r && (d.offset = r);
+    const i = g.getAttribute("data-ln-api-param-limit");
+    i && (d.limit = i);
     const y = g.getAttribute("data-ln-api-param-search");
-    y && (c.search = y);
+    y && (d.search = y);
     const w = g.getAttribute("data-ln-api-param-sort-field");
-    w && (c.sortField = w);
-    const S = g.getAttribute("data-ln-api-param-sort-dir");
-    S && (c.sortDir = S), this.paramKeys = c;
-    const d = g.getAttribute("data-ln-api-connector-query-debounce");
-    this.queryDebounce = d !== null ? +d : 200, x(this.dom, "ln-api-connector:config-changed", {
+    w && (d.sortField = w);
+    const E = g.getAttribute("data-ln-api-param-sort-dir");
+    E && (d.sortDir = E), this.paramKeys = d;
+    const u = g.getAttribute("data-ln-api-connector-query-debounce");
+    this.queryDebounce = u !== null ? +u : 200, x(this.dom, "ln-api-connector:config-changed", {
       baseUrl: this.baseUrl,
       path: this.path,
       headers: this.headers,
       paramKeys: this.paramKeys
     });
-  }, b.prototype._reqHeaders = function(g) {
-    const c = Object.assign({}, this.headers);
-    return !c.Accept && !c.accept && (c.Accept = "application/json"), !c["Content-Type"] && !c["content-type"] && (c["Content-Type"] = "application/json"), g && (c["X-Idempotency-Key"] = g), c;
-  }, b.prototype.cancel = function(g) {
+  }, _.prototype._reqHeaders = function(g) {
+    const d = Object.assign({}, this.headers);
+    return !d.Accept && !d.accept && (d.Accept = "application/json"), !d["Content-Type"] && !d["content-type"] && (d["Content-Type"] = "application/json"), g && (d["X-Idempotency-Key"] = g), d;
+  }, _.prototype.cancel = function(g) {
     return g && this._inflight.has(g) ? (this._inflight.get(g).abort(), this._inflight.delete(g), !0) : !1;
-  }, b.prototype.fetchDelta = function(g, c) {
+  }, _.prototype.fetchDelta = function(g, d) {
     const r = this;
-    let n = Ct(r.baseUrl, r.path);
-    g != null && g !== "" && (n += (n.indexOf("?") !== -1 ? "&" : "?") + "since=" + encodeURIComponent(g));
-    const y = c || "sync";
+    let i = Ct(r.baseUrl, r.path);
+    g != null && g !== "" && (i += (i.indexOf("?") !== -1 ? "&" : "?") + "since=" + encodeURIComponent(g));
+    const y = d || "sync";
     r._inflight.has(y) && r._inflight.get(y).abort();
     const w = new AbortController();
-    return r._inflight.set(y, w), window.fetch(n, {
+    return r._inflight.set(y, w), window.fetch(i, {
       method: "GET",
       headers: r._reqHeaders(),
       credentials: r.credentials,
       signal: w.signal
-    }).then(l).finally(function() {
+    }).then(c).finally(function() {
       r._inflight.get(y) === w && r._inflight.delete(y);
     });
-  }, b.prototype.query = function(g, c) {
-    const r = this, n = ko(g, r.paramKeys), y = Lo(r.baseUrl, r.path, n), w = m(c, g && g.offset);
+  }, _.prototype.query = function(g, d) {
+    const r = this, i = Uo(g, r.paramKeys), y = zo(r.baseUrl, r.path, i), w = m(d, g && g.offset);
     r._inflight.has(w) && r._inflight.get(w).abort();
-    const S = new AbortController();
-    return r._inflight.set(w, S), window.fetch(y, {
+    const E = new AbortController();
+    return r._inflight.set(w, E), window.fetch(y, {
       method: "GET",
       headers: r._reqHeaders(),
       credentials: r.credentials,
-      signal: S.signal
-    }).then(l).finally(function() {
-      r._inflight.get(w) === S && r._inflight.delete(w);
+      signal: E.signal
+    }).then(c).finally(function() {
+      r._inflight.get(w) === E && r._inflight.delete(w);
     });
-  }, b.prototype.create = function(g, c, r) {
-    const n = this;
-    return window.fetch(Ct(n.baseUrl, c || n.path), {
+  }, _.prototype.create = function(g, d, r) {
+    const i = this;
+    return window.fetch(Ct(i.baseUrl, d || i.path), {
       method: "POST",
-      headers: n._reqHeaders(r),
-      credentials: n.credentials,
+      headers: i._reqHeaders(r),
+      credentials: i.credentials,
       body: JSON.stringify(g)
-    }).then(l);
-  }, b.prototype.update = function(g, c, r, n, y) {
+    }).then(c);
+  }, _.prototype.update = function(g, d, r, i, y) {
     const w = this;
-    r != null && (c = Object.assign({}, c, { expected_version: r }));
-    const S = n ? Ct(w.baseUrl, n) : Ct(w.baseUrl, w.path, g);
-    return window.fetch(S, {
+    r != null && (d = Object.assign({}, d, { expected_version: r }));
+    const E = i ? Ct(w.baseUrl, i) : Ct(w.baseUrl, w.path, g);
+    return window.fetch(E, {
       method: "PUT",
       headers: w._reqHeaders(y),
       credentials: w.credentials,
-      body: JSON.stringify(c)
-    }).then(l);
-  }, b.prototype.delete = function(g, c, r) {
-    const n = this;
-    return window.fetch(Ct(n.baseUrl, c || n.path, g), {
+      body: JSON.stringify(d)
+    }).then(c);
+  }, _.prototype.delete = function(g, d, r) {
+    const i = this;
+    return window.fetch(Ct(i.baseUrl, d || i.path, g), {
       method: "DELETE",
-      headers: n._reqHeaders(r),
-      credentials: n.credentials
-    }).then(l);
-  }, b.prototype.bulkDelete = function(g, c, r) {
-    const n = this;
-    return window.fetch(Ct(n.baseUrl, c || n.path, "bulk-delete"), {
+      headers: i._reqHeaders(r),
+      credentials: i.credentials
+    }).then(c);
+  }, _.prototype.bulkDelete = function(g, d, r) {
+    const i = this;
+    return window.fetch(Ct(i.baseUrl, d || i.path, "bulk-delete"), {
       method: "DELETE",
-      headers: n._reqHeaders(r),
-      credentials: n.credentials,
+      headers: i._reqHeaders(r),
+      credentials: i.credentials,
       body: JSON.stringify({ ids: g })
-    }).then(l);
+    }).then(c);
   };
-  function _(g) {
+  function b(g) {
     g._handlers = {
-      sync: function(c) {
-        const r = c.detail || {}, n = r.meta && r.meta.targetEl ? r.meta.targetEl : null;
-        g.fetchDelta(r.since, n).then(function(y) {
+      sync: function(d) {
+        const r = d.detail || {}, i = r.meta && r.meta.targetEl ? r.meta.targetEl : null;
+        g.fetchDelta(r.since, i).then(function(y) {
           x(g.dom, "ln-api-connector:fetched", { data: y, since: r.since, meta: r.meta || null });
         }).catch(function(y) {
           y && y.name === "AbortError" || x(g.dom, "ln-api-connector:error", {
@@ -9905,17 +10013,17 @@ function Rn(t) {
           });
         });
       },
-      query: function(c) {
-        const r = c.detail || {}, n = r.query || r, y = r.meta && r.meta.targetEl ? r.meta.targetEl : null, w = m(y, n.offset), S = g.queryDebounce;
-        function d(h, E, A) {
-          g.query(E, A).then(function(C) {
+      query: function(d) {
+        const r = d.detail || {}, i = r.query || r, y = r.meta && r.meta.targetEl ? r.meta.targetEl : null, w = m(y, i.offset), E = g.queryDebounce;
+        function u(h, A, S) {
+          g.query(A, S).then(function(C) {
             const T = C || {};
             x(g.dom, "ln-api-connector:fetched", {
               data: T.data || (Array.isArray(T) ? T : []),
               total: T.total,
               filtered: T.filtered,
-              offset: E.offset,
-              queryGen: E.queryGen,
+              offset: A.offset,
+              queryGen: A.queryGen,
               meta: h.meta || null
             });
           }).catch(function(C) {
@@ -9928,100 +10036,100 @@ function Rn(t) {
             });
           });
         }
-        if (S === 0) {
-          d(r, n, y);
+        if (E === 0) {
+          u(r, i, y);
           return;
         }
         g._queryTimers.has(w) && clearTimeout(g._queryTimers.get(w));
         const v = setTimeout(function() {
-          g._queryTimers.delete(w), d(r, n, y);
-        }, S);
+          g._queryTimers.delete(w), u(r, i, y);
+        }, E);
         g._queryTimers.set(w, v);
       },
-      cancel: function(c) {
-        const r = c.detail || {}, n = r.meta && r.meta.targetEl ? r.meta.targetEl : r.targetEl || r.key;
-        n && g.cancel(n);
+      cancel: function(d) {
+        const r = d.detail || {}, i = r.meta && r.meta.targetEl ? r.meta.targetEl : r.targetEl || r.key;
+        i && g.cancel(i);
       },
-      create: function(c) {
-        const r = c.detail || {};
-        g.create(r.data, r.url, r.idempotencyKey).then(function(n) {
-          const y = Rn(n);
+      create: function(d) {
+        const r = d.detail || {};
+        g.create(r.data, r.url, r.idempotencyKey).then(function(i) {
+          const y = Fn(i);
           x(g.dom, "ln-api-connector:created", {
             record: y.record,
             tempId: r.tempId,
             message: y.message,
             meta: r.meta || null
           });
-        }).catch(function(n) {
-          n && n.name === "AbortError" || x(g.dom, "ln-api-connector:error", {
+        }).catch(function(i) {
+          i && i.name === "AbortError" || x(g.dom, "ln-api-connector:error", {
             action: "create",
-            error: n.message,
-            status: n.status || 0,
-            data: n.data || null,
+            error: i.message,
+            status: i.status || 0,
+            data: i.data || null,
             tempId: r.tempId,
             meta: r.meta || null
           });
         });
       },
-      update: function(c) {
-        const r = c.detail || {};
-        g.update(r.id, r.data, r.expected_version, r.url, r.idempotencyKey).then(function(n) {
-          const y = Rn(n);
+      update: function(d) {
+        const r = d.detail || {};
+        g.update(r.id, r.data, r.expected_version, r.url, r.idempotencyKey).then(function(i) {
+          const y = Fn(i);
           x(g.dom, "ln-api-connector:updated", {
             record: y.record,
             id: r.id,
             message: y.message,
             meta: r.meta || null
           });
-        }).catch(function(n) {
-          n && n.name === "AbortError" || x(g.dom, "ln-api-connector:error", {
+        }).catch(function(i) {
+          i && i.name === "AbortError" || x(g.dom, "ln-api-connector:error", {
             action: "update",
-            error: n.message,
-            status: n.status || 0,
-            data: n.data || null,
+            error: i.message,
+            status: i.status || 0,
+            data: i.data || null,
             id: r.id,
-            conflictData: n.status === 409 ? n.data : null,
+            conflictData: i.status === 409 ? i.data : null,
             meta: r.meta || null
           });
         });
       },
-      delete: function(c) {
-        const r = c.detail || {};
-        g.delete(r.id, r.url, r.idempotencyKey).then(function(n) {
-          const y = n && n.message ? n.message : null;
+      delete: function(d) {
+        const r = d.detail || {};
+        g.delete(r.id, r.url, r.idempotencyKey).then(function(i) {
+          const y = i && i.message ? i.message : null;
           x(g.dom, "ln-api-connector:deleted", {
-            response: n,
+            response: i,
             id: r.id,
             message: y,
             meta: r.meta || null
           });
-        }).catch(function(n) {
-          n && n.name === "AbortError" || x(g.dom, "ln-api-connector:error", {
+        }).catch(function(i) {
+          i && i.name === "AbortError" || x(g.dom, "ln-api-connector:error", {
             action: "delete",
-            error: n.message,
-            status: n.status || 0,
-            data: n.data || null,
+            error: i.message,
+            status: i.status || 0,
+            data: i.data || null,
             id: r.id,
             meta: r.meta || null
           });
         });
       },
-      bulkDelete: function(c) {
-        const r = c.detail || {};
-        g.bulkDelete(r.ids, r.url, r.idempotencyKey).then(function(n) {
-          const y = n && n.message ? n.message : null;
+      bulkDelete: function(d) {
+        const r = d.detail || {};
+        g.bulkDelete(r.ids, r.url, r.idempotencyKey).then(function(i) {
+          const y = i && i.message ? i.message : null;
           x(g.dom, "ln-api-connector:bulk-deleted", {
-            response: n,
+            response: i,
             ids: r.ids,
             message: y,
             meta: r.meta || null
           });
-        }).catch(function(n) {
-          n && n.name === "AbortError" || x(g.dom, "ln-api-connector:error", {
+        }).catch(function(i) {
+          i && i.name === "AbortError" || x(g.dom, "ln-api-connector:error", {
             action: "bulk-delete",
-            error: n.message,
-            status: n.status || 0,
-            data: n.data || null,
+            error: i.message,
+            status: i.status || 0,
+            data: i.data || null,
             ids: r.ids,
             meta: r.meta || null
           });
@@ -10029,268 +10137,268 @@ function Rn(t) {
       }
     }, g.dom.addEventListener("ln-api-connector:request-sync", g._handlers.sync), g.dom.addEventListener("ln-api-connector:request-query", g._handlers.query), g.dom.addEventListener("ln-api-connector:request-cancel", g._handlers.cancel), g.dom.addEventListener("ln-api-connector:request-create", g._handlers.create), g.dom.addEventListener("ln-api-connector:request-update", g._handlers.update), g.dom.addEventListener("ln-api-connector:request-delete", g._handlers.delete), g.dom.addEventListener("ln-api-connector:request-bulk-delete", g._handlers.bulkDelete);
   }
-  b.prototype.destroy = function() {
+  _.prototype.destroy = function() {
     if (!this.dom[e]) return;
     const g = this;
-    g._inflight && (g._inflight.forEach(function(c) {
-      c.abort();
-    }), g._inflight.clear()), this._queryTimers && (this._queryTimers.forEach(function(c) {
-      c && clearTimeout(c);
-    }), this._queryTimers.clear()), this._handlers && (g.dom.removeEventListener("ln-api-connector:request-sync", g._handlers.sync), g.dom.removeEventListener("ln-api-connector:request-query", g._handlers.query), g.dom.removeEventListener("ln-api-connector:request-cancel", g._handlers.cancel), g.dom.removeEventListener("ln-api-connector:request-create", g._handlers.create), g.dom.removeEventListener("ln-api-connector:request-update", g._handlers.update), g.dom.removeEventListener("ln-api-connector:request-delete", g._handlers.delete), g.dom.removeEventListener("ln-api-connector:request-bulk-delete", g._handlers.bulkDelete), g._handlers = null), delete this.dom[e], delete this.dom[i];
-  }, P(t, e, b, "ln-api-connector", {
+    g._inflight && (g._inflight.forEach(function(d) {
+      d.abort();
+    }), g._inflight.clear()), this._queryTimers && (this._queryTimers.forEach(function(d) {
+      d && clearTimeout(d);
+    }), this._queryTimers.clear()), this._handlers && (g.dom.removeEventListener("ln-api-connector:request-sync", g._handlers.sync), g.dom.removeEventListener("ln-api-connector:request-query", g._handlers.query), g.dom.removeEventListener("ln-api-connector:request-cancel", g._handlers.cancel), g.dom.removeEventListener("ln-api-connector:request-create", g._handlers.create), g.dom.removeEventListener("ln-api-connector:request-update", g._handlers.update), g.dom.removeEventListener("ln-api-connector:request-delete", g._handlers.delete), g.dom.removeEventListener("ln-api-connector:request-bulk-delete", g._handlers.bulkDelete), g._handlers = null), delete this.dom[e], delete this.dom[n];
+  }, B(t, e, _, "ln-api-connector", {
     attributes: f
   });
 })();
 (function() {
-  const t = "data-ln-couchdb-connector", e = "lnCouchDbConnector", i = "lnConnector";
+  const t = "data-ln-couchdb-connector", e = "lnCouchDbConnector", n = "lnConnector";
   if (window[e] !== void 0) return;
-  function u(c) {
-    const r = c[e];
+  function l(d) {
+    const r = d[e];
     r && r.refreshConfig();
   }
   const p = {
     "data-ln-couchdb-connector": { type: "marker", description: "Mounts CouchDB/PouchDB connector bridging database and Ashlar data coordinators" },
-    "data-ln-couchdb-url": { prop: "url", read: V, type: "string", fallback: "", effect: u, description: "CouchDB server base endpoint URL" },
-    "data-ln-couchdb-db": { prop: "db", read: V, type: "string", fallback: "", effect: u, description: "Target CouchDB database name" },
-    "data-ln-couchdb-auth": { prop: "auth", read: V, type: "string", fallback: "", effect: u, description: "Authentication credentials for CouchDB requests" },
-    "data-ln-couchdb-headers": { effect: u, type: "json", fallback: null, description: "Custom HTTP headers in JSON or semicolon-separated format" }
+    "data-ln-couchdb-url": { prop: "url", read: V, type: "string", fallback: "", effect: l, description: "CouchDB server base endpoint URL" },
+    "data-ln-couchdb-db": { prop: "db", read: V, type: "string", fallback: "", effect: l, description: "Target CouchDB database name" },
+    "data-ln-couchdb-auth": { prop: "auth", read: V, type: "string", fallback: "", effect: l, description: "Authentication credentials for CouchDB requests" },
+    "data-ln-couchdb-headers": { effect: l, type: "json", fallback: null, description: "Custom HTTP headers in JSON or semicolon-separated format" }
   }, f = Y(p);
-  function s(c) {
-    const r = c && c.content !== void 0 ? c.content : c, n = c && c.message ? c.message : null;
-    return { content: r, message: n };
+  function a(d) {
+    const r = d && d.content !== void 0 ? d.content : d, i = d && d.message ? d.message : null;
+    return { content: r, message: i };
   }
-  function l(c) {
-    return this.dom = c, X(this, c, f), c[e] = this, c[i] = this, this.namespace = "ln-couchdb-connector", this.refreshConfig(), this._deltaController = null, this._handlers = null, g(this), this;
+  function c(d) {
+    return this.dom = d, X(this, d, f), d[e] = this, d[n] = this, this.namespace = "ln-couchdb-connector", this.refreshConfig(), this._deltaController = null, this._handlers = null, g(this), this;
   }
-  l.prototype.refreshConfig = function() {
-    const c = this.dom;
+  c.prototype.refreshConfig = function() {
+    const d = this.dom;
     this.credentials = "same-origin";
-    const r = c.getAttribute("data-ln-couchdb-headers") || "";
-    this.headers = Bn(r, "ln-couchdb-connector"), this.auth && console.warn("[ln-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ln-couchdb-auth attribute. Storing basic authentication credentials in HTML DOM attributes is highly discouraged and vulnerable to XSS credential extraction. Please use HttpOnly session cookies or a Backend Proxy Gateway instead."), r.toLowerCase().includes("authorization") && console.warn("[ln-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ln-couchdb-headers attribute. Please use HttpOnly session cookies or a Backend Proxy Gateway instead."), x(c, "ln-couchdb-connector:config-changed", {
+    const r = d.getAttribute("data-ln-couchdb-headers") || "";
+    this.headers = jn(r, "ln-couchdb-connector"), this.auth && console.warn("[ln-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ln-couchdb-auth attribute. Storing basic authentication credentials in HTML DOM attributes is highly discouraged and vulnerable to XSS credential extraction. Please use HttpOnly session cookies or a Backend Proxy Gateway instead."), r.toLowerCase().includes("authorization") && console.warn("[ln-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ln-couchdb-headers attribute. Please use HttpOnly session cookies or a Backend Proxy Gateway instead."), x(d, "ln-couchdb-connector:config-changed", {
       url: this.url,
       db: this.db,
       auth: this.auth ? "[REDACTED]" : "",
       headers: this.headers
     });
   };
-  function a(c, r, n) {
-    const y = Object.assign({}, Kt(c.headers, c.auth), n || {});
+  function s(d, r, i) {
+    const y = Object.assign({}, Kt(d.headers, d.auth), i || {});
     return r && (y["Idempotency-Key"] = r), y;
   }
-  l.prototype.fetchDelta = function(c) {
+  c.prototype.fetchDelta = function(d) {
     const r = this;
     this._deltaController && this._deltaController.abort(), this._deltaController = new AbortController();
-    const n = this._deltaController.signal, y = ["include_docs=true", "feed=normal"];
-    c && y.push("since=" + encodeURIComponent(c));
+    const i = this._deltaController.signal, y = ["include_docs=true", "feed=normal"];
+    d && y.push("since=" + encodeURIComponent(d));
     const w = wt(r.url, r.db, "_changes") + "?" + y.join("&");
-    return window.fetch(w, { method: "GET", headers: Kt(r.headers, r.auth), credentials: r.credentials, signal: n }).then((S) => {
-      if (!S.ok) throw new Error("HTTP " + S.status + ": " + S.statusText);
-      return S.json();
-    }).then((S) => {
-      const d = S.results || [];
+    return window.fetch(w, { method: "GET", headers: Kt(r.headers, r.auth), credentials: r.credentials, signal: i }).then((E) => {
+      if (!E.ok) throw new Error("HTTP " + E.status + ": " + E.statusText);
+      return E.json();
+    }).then((E) => {
+      const u = E.results || [];
       return {
-        data: d.filter((v) => !v.deleted && v.doc).map((v) => Object.assign({}, v.doc, { id: v.doc._id })),
-        deleted: d.filter((v) => v.deleted).map((v) => v.id),
-        synced_at: S.last_seq || c || ""
+        data: u.filter((v) => !v.deleted && v.doc).map((v) => Object.assign({}, v.doc, { id: v.doc._id })),
+        deleted: u.filter((v) => v.deleted).map((v) => v.id),
+        synced_at: E.last_seq || d || ""
       };
     }).finally(() => {
-      r._deltaController && r._deltaController.signal === n && (r._deltaController = null);
+      r._deltaController && r._deltaController.signal === i && (r._deltaController = null);
     });
   };
-  function o(c, r, n) {
+  function o(d, r, i) {
     const y = Object.assign({ _id: r.id }, r);
-    return y._id || delete y._id, window.fetch(wt(c.url, c.db), {
+    return y._id || delete y._id, window.fetch(wt(d.url, d.db), {
       method: "POST",
-      headers: a(c, n),
-      credentials: c.credentials,
+      headers: s(d, i),
+      credentials: d.credentials,
       body: JSON.stringify(y)
     }).then((w) => {
       if (!w.ok) throw new Error("HTTP " + w.status + ": " + w.statusText);
       return w.json();
     }).then((w) => {
-      const S = s(w), d = S.content;
-      return { record: Object.assign({}, y, { id: d.id, _id: d.id, _rev: d.rev }), message: S.message };
+      const E = a(w), u = E.content;
+      return { record: Object.assign({}, y, { id: u.id, _id: u.id, _rev: u.rev }), message: E.message };
     });
   }
-  l.prototype.create = function(c, r) {
-    return o(this, c, r).then((n) => n.record);
+  c.prototype.create = function(d, r) {
+    return o(this, d, r).then((i) => i.record);
   };
-  function m(c, r, n, y) {
-    const w = Object.assign({ id: String(r), _id: String(r) }, n), S = w._rev || w.rev;
-    return (S ? Promise.resolve(S) : window.fetch(wt(c.url, c.db, null, r), { method: "GET", headers: Kt(c.headers, c.auth), credentials: c.credentials }).then((v) => {
+  function m(d, r, i, y) {
+    const w = Object.assign({ id: String(r), _id: String(r) }, i), E = w._rev || w.rev;
+    return (E ? Promise.resolve(E) : window.fetch(wt(d.url, d.db, null, r), { method: "GET", headers: Kt(d.headers, d.auth), credentials: d.credentials }).then((v) => {
       if (!v.ok) throw new Error("Could not retrieve document for revision mapping");
       return v.json().then((h) => h._rev);
     })).then((v) => {
       const h = Object.assign({}, w, { _rev: v });
       delete h.rev;
-      const E = a(c, y, { "If-Match": v });
-      return window.fetch(wt(c.url, c.db, null, r), {
+      const A = s(d, y, { "If-Match": v });
+      return window.fetch(wt(d.url, d.db, null, r), {
         method: "PUT",
-        headers: E,
-        credentials: c.credentials,
+        headers: A,
+        credentials: d.credentials,
         body: JSON.stringify(h)
-      }).then((A) => {
-        if (A.ok) return A.json().then((C) => {
-          const T = s(C);
+      }).then((S) => {
+        if (S.ok) return S.json().then((C) => {
+          const T = a(C);
           return { record: Object.assign({}, h, { _rev: T.content.rev }), message: T.message };
         });
-        if (A.status === 409) return A.json().then((C) => {
+        if (S.status === 409) return S.json().then((C) => {
           const T = new Error("Conflict");
           throw T.status = 409, T.data = C, T;
         });
-        throw new Error("HTTP " + A.status + ": " + A.statusText);
+        throw new Error("HTTP " + S.status + ": " + S.statusText);
       });
     });
   }
-  l.prototype.update = function(c, r, n) {
-    return m(this, c, r, n).then((y) => y.record);
+  c.prototype.update = function(d, r, i) {
+    return m(this, d, r, i).then((y) => y.record);
   };
-  function b(c, r, n, y) {
-    return (n ? Promise.resolve(n) : window.fetch(wt(c.url, c.db, null, r), { method: "GET", headers: Kt(c.headers, c.auth), credentials: c.credentials }).then((S) => {
-      if (!S.ok) throw new Error("Could not retrieve document for revision delete");
-      return S.json().then((d) => d._rev);
-    })).then((S) => {
-      const d = wt(c.url, c.db, null, r) + "?rev=" + encodeURIComponent(S);
-      return window.fetch(d, { method: "DELETE", headers: a(c, y), credentials: c.credentials }).then((v) => {
+  function _(d, r, i, y) {
+    return (i ? Promise.resolve(i) : window.fetch(wt(d.url, d.db, null, r), { method: "GET", headers: Kt(d.headers, d.auth), credentials: d.credentials }).then((E) => {
+      if (!E.ok) throw new Error("Could not retrieve document for revision delete");
+      return E.json().then((u) => u._rev);
+    })).then((E) => {
+      const u = wt(d.url, d.db, null, r) + "?rev=" + encodeURIComponent(E);
+      return window.fetch(u, { method: "DELETE", headers: s(d, y), credentials: d.credentials }).then((v) => {
         if (!v.ok) throw new Error("HTTP " + v.status + ": " + v.statusText);
         return v.json();
       }).then((v) => {
-        const h = s(v);
+        const h = a(v);
         return { response: h.content, message: h.message };
       });
     });
   }
-  l.prototype.delete = function(c, r, n) {
-    return b(this, c, r, n).then((y) => y.response);
+  c.prototype.delete = function(d, r, i) {
+    return _(this, d, r, i).then((y) => y.response);
   };
-  function _(c, r, n) {
-    return !r || r.length === 0 ? Promise.resolve({ response: { ok: !0, deletedCount: 0 }, message: null }) : window.fetch(wt(c.url, c.db, "_all_docs"), {
+  function b(d, r, i) {
+    return !r || r.length === 0 ? Promise.resolve({ response: { ok: !0, deletedCount: 0 }, message: null }) : window.fetch(wt(d.url, d.db, "_all_docs"), {
       method: "POST",
-      headers: Kt(c.headers, c.auth),
-      credentials: c.credentials,
+      headers: Kt(d.headers, d.auth),
+      credentials: d.credentials,
       body: JSON.stringify({ keys: r })
     }).then((y) => {
       if (!y.ok) throw new Error("HTTP " + y.status + ": " + y.statusText);
       return y.json();
     }).then((y) => {
-      const S = (y.rows || []).filter((d) => !d.error && d.value && d.value.rev).map((d) => ({ _id: d.id, _rev: d.value.rev, _deleted: !0 }));
-      return S.length === 0 ? { response: { ok: !0, deletedCount: 0 }, message: null } : window.fetch(wt(c.url, c.db, "_bulk_docs"), {
+      const E = (y.rows || []).filter((u) => !u.error && u.value && u.value.rev).map((u) => ({ _id: u.id, _rev: u.value.rev, _deleted: !0 }));
+      return E.length === 0 ? { response: { ok: !0, deletedCount: 0 }, message: null } : window.fetch(wt(d.url, d.db, "_bulk_docs"), {
         method: "POST",
-        headers: a(c, n),
-        credentials: c.credentials,
-        body: JSON.stringify({ docs: S })
-      }).then((d) => {
-        if (!d.ok) throw new Error("HTTP " + d.status + ": " + d.statusText);
-        return d.json();
-      }).then((d) => {
-        const v = s(d);
-        return { response: { ok: !0, results: v.content, deletedCount: S.length }, message: v.message };
+        headers: s(d, i),
+        credentials: d.credentials,
+        body: JSON.stringify({ docs: E })
+      }).then((u) => {
+        if (!u.ok) throw new Error("HTTP " + u.status + ": " + u.statusText);
+        return u.json();
+      }).then((u) => {
+        const v = a(u);
+        return { response: { ok: !0, results: v.content, deletedCount: E.length }, message: v.message };
       });
     });
   }
-  l.prototype.bulkDelete = function(c, r) {
-    return _(this, c, r).then((n) => n.response);
+  c.prototype.bulkDelete = function(d, r) {
+    return b(this, d, r).then((i) => i.response);
   };
-  function g(c) {
-    c._handlers = {
+  function g(d) {
+    d._handlers = {
       sync: function(r) {
-        const n = r.detail || {};
-        c.fetchDelta(n.since).then(function(y) {
-          x(c.dom, "ln-couchdb-connector:fetched", { data: y, since: n.since, meta: n.meta || null });
+        const i = r.detail || {};
+        d.fetchDelta(i.since).then(function(y) {
+          x(d.dom, "ln-couchdb-connector:fetched", { data: y, since: i.since, meta: i.meta || null });
         }).catch(function(y) {
-          y && y.name === "AbortError" || x(c.dom, "ln-couchdb-connector:error", {
+          y && y.name === "AbortError" || x(d.dom, "ln-couchdb-connector:error", {
             action: "sync",
             error: y.message,
             status: y.status || 0,
-            since: n.since,
-            meta: n.meta || null
+            since: i.since,
+            meta: i.meta || null
           });
         });
       },
       create: function(r) {
-        const n = r.detail || {};
-        o(c, n.data, n.idempotencyKey).then(function(y) {
-          x(c.dom, "ln-couchdb-connector:created", { record: y.record, tempId: n.tempId, message: y.message, meta: n.meta || null });
+        const i = r.detail || {};
+        o(d, i.data, i.idempotencyKey).then(function(y) {
+          x(d.dom, "ln-couchdb-connector:created", { record: y.record, tempId: i.tempId, message: y.message, meta: i.meta || null });
         }).catch(function(y) {
-          x(c.dom, "ln-couchdb-connector:error", {
+          x(d.dom, "ln-couchdb-connector:error", {
             action: "create",
             error: y.message,
             status: y.status || 0,
-            tempId: n.tempId,
-            meta: n.meta || null
+            tempId: i.tempId,
+            meta: i.meta || null
           });
         });
       },
       update: function(r) {
-        const n = r.detail || {}, y = Object.assign({}, n.data);
-        n.expected_version !== void 0 && (y._rev = n.expected_version), m(c, n.id, y, n.idempotencyKey).then(function(w) {
-          x(c.dom, "ln-couchdb-connector:updated", { record: w.record, id: n.id, message: w.message, meta: n.meta || null });
+        const i = r.detail || {}, y = Object.assign({}, i.data);
+        i.expected_version !== void 0 && (y._rev = i.expected_version), m(d, i.id, y, i.idempotencyKey).then(function(w) {
+          x(d.dom, "ln-couchdb-connector:updated", { record: w.record, id: i.id, message: w.message, meta: i.meta || null });
         }).catch(function(w) {
-          x(c.dom, "ln-couchdb-connector:error", {
+          x(d.dom, "ln-couchdb-connector:error", {
             action: "update",
             error: w.message,
             status: w.status || 0,
-            id: n.id,
+            id: i.id,
             data: w.status === 409 ? w.data : null,
             conflictData: w.status === 409 ? w.data : null,
-            meta: n.meta || null
+            meta: i.meta || null
           });
         });
       },
       delete: function(r) {
-        const n = r.detail || {};
-        b(c, n.id, n.rev, n.idempotencyKey).then(function(y) {
-          x(c.dom, "ln-couchdb-connector:deleted", { response: y.response, id: n.id, message: y.message, meta: n.meta || null });
+        const i = r.detail || {};
+        _(d, i.id, i.rev, i.idempotencyKey).then(function(y) {
+          x(d.dom, "ln-couchdb-connector:deleted", { response: y.response, id: i.id, message: y.message, meta: i.meta || null });
         }).catch(function(y) {
-          x(c.dom, "ln-couchdb-connector:error", {
+          x(d.dom, "ln-couchdb-connector:error", {
             action: "delete",
             error: y.message,
             status: y.status || 0,
-            id: n.id,
-            meta: n.meta || null
+            id: i.id,
+            meta: i.meta || null
           });
         });
       },
       bulkDelete: function(r) {
-        const n = r.detail || {};
-        _(c, n.ids, n.idempotencyKey).then(function(y) {
-          x(c.dom, "ln-couchdb-connector:bulk-deleted", { response: y.response, ids: n.ids, message: y.message, meta: n.meta || null });
+        const i = r.detail || {};
+        b(d, i.ids, i.idempotencyKey).then(function(y) {
+          x(d.dom, "ln-couchdb-connector:bulk-deleted", { response: y.response, ids: i.ids, message: y.message, meta: i.meta || null });
         }).catch(function(y) {
-          x(c.dom, "ln-couchdb-connector:error", {
+          x(d.dom, "ln-couchdb-connector:error", {
             action: "bulk-delete",
             error: y.message,
             status: y.status || 0,
-            ids: n.ids,
-            meta: n.meta || null
+            ids: i.ids,
+            meta: i.meta || null
           });
         });
       }
-    }, c.dom.addEventListener("ln-couchdb-connector:request-sync", c._handlers.sync), c.dom.addEventListener("ln-couchdb-connector:request-create", c._handlers.create), c.dom.addEventListener("ln-couchdb-connector:request-update", c._handlers.update), c.dom.addEventListener("ln-couchdb-connector:request-delete", c._handlers.delete), c.dom.addEventListener("ln-couchdb-connector:request-bulk-delete", c._handlers.bulkDelete);
+    }, d.dom.addEventListener("ln-couchdb-connector:request-sync", d._handlers.sync), d.dom.addEventListener("ln-couchdb-connector:request-create", d._handlers.create), d.dom.addEventListener("ln-couchdb-connector:request-update", d._handlers.update), d.dom.addEventListener("ln-couchdb-connector:request-delete", d._handlers.delete), d.dom.addEventListener("ln-couchdb-connector:request-bulk-delete", d._handlers.bulkDelete);
   }
-  l.prototype.destroy = function() {
+  c.prototype.destroy = function() {
     if (!this.dom[e]) return;
-    const c = this;
-    c._deltaController && (c._deltaController.abort(), c._deltaController = null), c._handlers && (c.dom.removeEventListener("ln-couchdb-connector:request-sync", c._handlers.sync), c.dom.removeEventListener("ln-couchdb-connector:request-create", c._handlers.create), c.dom.removeEventListener("ln-couchdb-connector:request-update", c._handlers.update), c.dom.removeEventListener("ln-couchdb-connector:request-delete", c._handlers.delete), c.dom.removeEventListener("ln-couchdb-connector:request-bulk-delete", c._handlers.bulkDelete), c._handlers = null), delete this.dom[e], delete this.dom[i];
-  }, P(t, e, l, "ln-couchdb-connector", {
+    const d = this;
+    d._deltaController && (d._deltaController.abort(), d._deltaController = null), d._handlers && (d.dom.removeEventListener("ln-couchdb-connector:request-sync", d._handlers.sync), d.dom.removeEventListener("ln-couchdb-connector:request-create", d._handlers.create), d.dom.removeEventListener("ln-couchdb-connector:request-update", d._handlers.update), d.dom.removeEventListener("ln-couchdb-connector:request-delete", d._handlers.delete), d.dom.removeEventListener("ln-couchdb-connector:request-bulk-delete", d._handlers.bulkDelete), d._handlers = null), delete this.dom[e], delete this.dom[n];
+  }, B(t, e, c, "ln-couchdb-connector", {
     attributes: p
   });
 })();
 (function() {
-  const t = "data-ln-websocket-connector", e = "lnWebsocketConnector", i = "lnConnector";
+  const t = "data-ln-websocket-connector", e = "lnWebsocketConnector", n = "lnConnector";
   if (window[e] !== void 0) return;
-  const u = 1e3, p = 3e4;
-  function f(_) {
-    const g = _[e];
+  const l = 1e3, p = 3e4;
+  function f(b) {
+    const g = b[e];
     g && (g.command === "connect" ? g._open() : g._disconnect());
   }
-  function s(_) {
-    const g = _[e];
+  function a(b) {
+    const g = b[e];
     !g || g.command !== "connect" || (g._drop("url-changed"), g._open());
   }
-  const l = {
+  const c = {
     "data-ln-websocket-connector": { prop: "command", type: "enum", values: ["connect", "disconnect"], fallback: "connect", effect: f, description: "Connection command set from outside: connect or disconnect" },
-    "data-ln-websocket-connector-url": { prop: "url", read: V, type: "string", fallback: "", effect: s, description: "WebSocket endpoint URL (ws:// or wss://)" }
-  }, a = Y(l), o = {
+    "data-ln-websocket-connector-url": { prop: "url", read: V, type: "string", fallback: "", effect: a, description: "WebSocket endpoint URL (ws:// or wss://)" }
+  }, s = Y(c), o = {
     "ln-websocket-connector:request-sync": "sync",
     "ln-websocket-connector:request-query": "query",
     "ln-websocket-connector:request-create": "create",
@@ -10298,68 +10406,68 @@ function Rn(t) {
     "ln-websocket-connector:request-delete": "delete",
     "ln-websocket-connector:request-bulk-delete": "bulk-delete"
   };
-  function m(_, g) {
-    return _ === "sync" ? { since: g.since } : _ === "query" ? { query: g.query || {} } : _ === "create" ? { data: g.data, idempotencyKey: g.idempotencyKey } : _ === "update" ? { id: g.id, data: g.data, expected_version: g.expected_version, idempotencyKey: g.idempotencyKey } : _ === "delete" ? { id: g.id, idempotencyKey: g.idempotencyKey } : { ids: g.ids, idempotencyKey: g.idempotencyKey };
+  function m(b, g) {
+    return b === "sync" ? { since: g.since } : b === "query" ? { query: g.query || {} } : b === "create" ? { data: g.data, idempotencyKey: g.idempotencyKey } : b === "update" ? { id: g.id, data: g.data, expected_version: g.expected_version, idempotencyKey: g.idempotencyKey } : b === "delete" ? { id: g.id, idempotencyKey: g.idempotencyKey } : { ids: g.ids, idempotencyKey: g.idempotencyKey };
   }
-  function b(_) {
-    this.dom = _, X(this, _, a), _[e] = this, _[i] = this, this.namespace = "ln-websocket-connector", this._socket = null, this._status = "disconnected", this._attempt = 0, this._timer = null, this._seq = 0, this._pending = /* @__PURE__ */ new Map(), this._held = [];
+  function _(b) {
+    this.dom = b, X(this, b, s), b[e] = this, b[n] = this, this.namespace = "ln-websocket-connector", this._socket = null, this._status = "disconnected", this._attempt = 0, this._timer = null, this._seq = 0, this._pending = /* @__PURE__ */ new Map(), this._held = [];
     const g = this;
-    this._onRequest = function(c) {
-      g._request(o[c.type], c.detail || {});
+    this._onRequest = function(d) {
+      g._request(o[d.type], d.detail || {});
     };
-    for (const c in o) _.addEventListener(c, this._onRequest);
+    for (const d in o) b.addEventListener(d, this._onRequest);
     return this.command === "connect" && this._open(), this;
   }
-  b.prototype._open = function() {
+  _.prototype._open = function() {
     if (this._socket || this._timer) return;
-    const _ = this, g = this.url;
+    const b = this, g = this.url;
     this._attempt++, this._status = "connecting", x(this.dom, "ln-websocket-connector:connecting", { url: g, attempt: this._attempt });
-    let c;
+    let d;
     try {
-      c = new WebSocket(g);
+      d = new WebSocket(g);
     } catch (r) {
       this._status = "disconnected", this._attempt = 0, this._failAll(this._held, r.message), this._held = [], x(this.dom, "ln-websocket-connector:disconnected", { url: g, code: 0, reason: r.message, willReconnect: !1 });
       return;
     }
-    this._socket = c, c.onopen = function() {
-      _._status = "connected", _._attempt = 0, x(_.dom, "ln-websocket-connector:connected", { url: g });
-      const r = _._held;
-      _._held = [];
-      for (let n = 0; n < r.length; n++) _._send(r[n]);
-    }, c.onmessage = function(r) {
-      _._receive(r.data);
-    }, c.onclose = function(r) {
-      _._socket = null, _._status = "disconnected", _._failPending("connection closed");
-      const n = _.command === "connect";
-      x(_.dom, "ln-websocket-connector:disconnected", { url: g, code: r.code, reason: r.reason, willReconnect: n }), n && _._scheduleReconnect();
+    this._socket = d, d.onopen = function() {
+      b._status = "connected", b._attempt = 0, x(b.dom, "ln-websocket-connector:connected", { url: g });
+      const r = b._held;
+      b._held = [];
+      for (let i = 0; i < r.length; i++) b._send(r[i]);
+    }, d.onmessage = function(r) {
+      b._receive(r.data);
+    }, d.onclose = function(r) {
+      b._socket = null, b._status = "disconnected", b._failPending("connection closed");
+      const i = b.command === "connect";
+      x(b.dom, "ln-websocket-connector:disconnected", { url: g, code: r.code, reason: r.reason, willReconnect: i }), i && b._scheduleReconnect();
     };
-  }, b.prototype._scheduleReconnect = function() {
-    const _ = this, g = Math.min(u * Math.pow(2, Math.max(0, this._attempt - 1)), p);
+  }, _.prototype._scheduleReconnect = function() {
+    const b = this, g = Math.min(l * Math.pow(2, Math.max(0, this._attempt - 1)), p);
     this._timer = setTimeout(function() {
-      _._timer = null, _._open();
+      b._timer = null, b._open();
     }, g);
-  }, b.prototype._drop = function(_) {
+  }, _.prototype._drop = function(b) {
     const g = !!(this._socket || this._timer);
-    clearTimeout(this._timer), this._timer = null, this._attempt = 0, this._socket && (this._socket.onopen = this._socket.onmessage = this._socket.onclose = null, this._socket.close(1e3, _), this._socket = null), g && (this._status = "disconnected", this._failPending("connection closed"), x(this.dom, "ln-websocket-connector:disconnected", { url: this.url, code: 1e3, reason: _, willReconnect: !1 }));
-  }, b.prototype._disconnect = function() {
+    clearTimeout(this._timer), this._timer = null, this._attempt = 0, this._socket && (this._socket.onopen = this._socket.onmessage = this._socket.onclose = null, this._socket.close(1e3, b), this._socket = null), g && (this._status = "disconnected", this._failPending("connection closed"), x(this.dom, "ln-websocket-connector:disconnected", { url: this.url, code: 1e3, reason: b, willReconnect: !1 }));
+  }, _.prototype._disconnect = function() {
     this._drop("disconnect"), this._failAll(this._held, "disconnected"), this._held = [];
-  }, b.prototype._request = function(_, g) {
-    const c = { ref: String(++this._seq), type: _, detail: g };
-    this._status === "connected" ? this._send(c) : this.command === "connect" ? this._held.push(c) : this._fail(c, 0, "disconnected", null);
-  }, b.prototype._send = function(_) {
-    this._pending.set(_.ref, _), this._socket.send(JSON.stringify(Object.assign({ ref: _.ref, type: _.type }, m(_.type, _.detail))));
-  }, b.prototype._receive = function(_) {
+  }, _.prototype._request = function(b, g) {
+    const d = { ref: String(++this._seq), type: b, detail: g };
+    this._status === "connected" ? this._send(d) : this.command === "connect" ? this._held.push(d) : this._fail(d, 0, "disconnected", null);
+  }, _.prototype._send = function(b) {
+    this._pending.set(b.ref, b), this._socket.send(JSON.stringify(Object.assign({ ref: b.ref, type: b.type }, m(b.type, b.detail))));
+  }, _.prototype._receive = function(b) {
     let g;
     try {
-      g = JSON.parse(_);
+      g = JSON.parse(b);
     } catch {
-      console.warn("[ln-websocket-connector] Ignored a frame that is not JSON:", _);
+      console.warn("[ln-websocket-connector] Ignored a frame that is not JSON:", b);
       return;
     }
     if (g.ref !== void 0) {
-      const c = this._pending.get(String(g.ref));
-      if (!c) return;
-      this._pending.delete(c.ref), g.ok ? this._resolve(c, g.content, g.message || null) : this._fail(c, g.status || 0, g.error, g.data);
+      const d = this._pending.get(String(g.ref));
+      if (!d) return;
+      this._pending.delete(d.ref), g.ok ? this._resolve(d, g.content, g.message || null) : this._fail(d, g.status || 0, g.error, g.data);
       return;
     }
     g.type === "changes" && x(this.dom, "ln-websocket-connector:fetched", {
@@ -10367,50 +10475,50 @@ function Rn(t) {
       since: null,
       meta: null
     });
-  }, b.prototype._resolve = function(_, g, c) {
-    const r = _.detail, n = r.meta || null, y = this.dom;
-    if (_.type === "sync")
-      x(y, "ln-websocket-connector:fetched", { data: g, since: r.since, meta: n });
-    else if (_.type === "query") {
-      const w = r.query || {}, S = g || {};
+  }, _.prototype._resolve = function(b, g, d) {
+    const r = b.detail, i = r.meta || null, y = this.dom;
+    if (b.type === "sync")
+      x(y, "ln-websocket-connector:fetched", { data: g, since: r.since, meta: i });
+    else if (b.type === "query") {
+      const w = r.query || {}, E = g || {};
       x(y, "ln-websocket-connector:fetched", {
-        data: S.data || [],
-        total: S.total,
-        filtered: S.filtered,
+        data: E.data || [],
+        total: E.total,
+        filtered: E.filtered,
         offset: w.offset,
         queryGen: w.queryGen,
-        meta: n
+        meta: i
       });
-    } else _.type === "create" ? x(y, "ln-websocket-connector:created", { record: g, tempId: r.tempId, message: c, meta: n }) : _.type === "update" ? x(y, "ln-websocket-connector:updated", { record: g, id: r.id, message: c, meta: n }) : _.type === "delete" ? x(y, "ln-websocket-connector:deleted", { response: g, id: r.id, message: c, meta: n }) : x(y, "ln-websocket-connector:bulk-deleted", { response: g, ids: r.ids, message: c, meta: n });
-  }, b.prototype._fail = function(_, g, c, r) {
-    const n = _.detail;
+    } else b.type === "create" ? x(y, "ln-websocket-connector:created", { record: g, tempId: r.tempId, message: d, meta: i }) : b.type === "update" ? x(y, "ln-websocket-connector:updated", { record: g, id: r.id, message: d, meta: i }) : b.type === "delete" ? x(y, "ln-websocket-connector:deleted", { response: g, id: r.id, message: d, meta: i }) : x(y, "ln-websocket-connector:bulk-deleted", { response: g, ids: r.ids, message: d, meta: i });
+  }, _.prototype._fail = function(b, g, d, r) {
+    const i = b.detail;
     x(this.dom, "ln-websocket-connector:error", {
-      action: _.type,
-      error: c,
+      action: b.type,
+      error: d,
       status: g,
       data: r || null,
       conflictData: g === 409 && r || null,
-      since: n.since,
-      id: n.id,
-      ids: n.ids,
-      tempId: n.tempId,
-      meta: n.meta || null
+      since: i.since,
+      id: i.id,
+      ids: i.ids,
+      tempId: i.tempId,
+      meta: i.meta || null
     });
-  }, b.prototype._failAll = function(_, g) {
-    for (let c = 0; c < _.length; c++) this._fail(_[c], 0, g, null);
-  }, b.prototype._failPending = function(_) {
+  }, _.prototype._failAll = function(b, g) {
+    for (let d = 0; d < b.length; d++) this._fail(b[d], 0, g, null);
+  }, _.prototype._failPending = function(b) {
     const g = Array.from(this._pending.values());
-    this._pending.clear(), this._failAll(g, _);
-  }, b.prototype.destroy = function() {
+    this._pending.clear(), this._failAll(g, b);
+  }, _.prototype.destroy = function() {
     if (this.dom[e]) {
-      for (const _ in o) this.dom.removeEventListener(_, this._onRequest);
-      clearTimeout(this._timer), this._timer = null, this._socket && (this._socket.onopen = this._socket.onmessage = this._socket.onclose = null, this._socket.close(1e3, "destroy"), this._socket = null), this._pending.clear(), this._held = [], delete this.dom[e], delete this.dom[i];
+      for (const b in o) this.dom.removeEventListener(b, this._onRequest);
+      clearTimeout(this._timer), this._timer = null, this._socket && (this._socket.onopen = this._socket.onmessage = this._socket.onclose = null, this._socket.close(1e3, "destroy"), this._socket = null), this._pending.clear(), this._held = [], delete this.dom[e], delete this.dom[n];
     }
-  }, P(t, e, b, "ln-websocket-connector", {
-    attributes: l
+  }, B(t, e, _, "ln-websocket-connector", {
+    attributes: c
   });
 })();
-function xo(t) {
+function Ko(t) {
   return t = t || {}, {
     sort: t.sort,
     filters: t.filters,
@@ -10420,28 +10528,28 @@ function xo(t) {
     queryGen: t.queryGen
   };
 }
-function Io(t, e) {
-  const i = !t || !!t.initializationError, u = !!(t && t.noLocalQuery);
-  return e && (i || !t.canServe || u) ? "remote" : t && !t.initializationError ? "store" : "none";
+function jo(t, e) {
+  const n = !t || !!t.initializationError, l = !!(t && t.noLocalQuery);
+  return e && (n || !t.canServe || l) ? "remote" : t && !t.initializationError ? "store" : "none";
 }
-function qo(t, e) {
-  const i = t || {}, u = e || {}, p = i.filters && typeof i.filters == "object" ? i.filters : {}, f = u.filters && typeof u.filters == "object" ? u.filters : {};
+function Wo(t, e) {
+  const n = t || {}, l = e || {}, p = n.filters && typeof n.filters == "object" ? n.filters : {}, f = l.filters && typeof l.filters == "object" ? l.filters : {};
   return {
-    offset: i.offset,
-    limit: i.limit,
-    queryGen: i.queryGen,
+    offset: n.offset,
+    limit: n.limit,
+    queryGen: n.queryGen,
     filters: Object.assign({}, p, f),
-    search: u.search || i.search || "",
-    sort: u.sort || i.sort || null
+    search: l.search || n.search || "",
+    sort: l.sort || n.sort || null
   };
 }
-class Ro {
+class Vo {
   constructor() {
     this._pending = /* @__PURE__ */ new Map();
   }
   wait(e) {
-    return new Promise((i, u) => {
-      this._pending.set(e, { resolve: i, reject: u });
+    return new Promise((n, l) => {
+      this._pending.set(e, { resolve: n, reject: l });
     });
   }
   resolve(e) {
@@ -10451,32 +10559,32 @@ class Ro {
     return this._settle(e, !0);
   }
   close(e) {
-    const i = e || new Error("Mutation receipt registry closed");
-    for (const u of this._pending.values()) u.reject(i);
+    const n = e || new Error("Mutation receipt registry closed");
+    for (const l of this._pending.values()) l.reject(n);
     this._pending.clear();
   }
-  _settle(e, i) {
-    const u = e && e.requestId;
-    if (!u) return !1;
-    const p = this._pending.get(u);
-    return p ? (this._pending.delete(u), i ? p.reject(e.error || new Error("Store mutation failed")) : p.resolve(e), !0) : !1;
+  _settle(e, n) {
+    const l = e && e.requestId;
+    if (!l) return !1;
+    const p = this._pending.get(l);
+    return p ? (this._pending.delete(l), n ? p.reject(e.error || new Error("Store mutation failed")) : p.resolve(e), !0) : !1;
   }
 }
 (function() {
-  const t = "data-ln-data-coordinator", e = "lnDataCoordinator", i = "data-ln-data-coordinator-scope";
+  const t = "data-ln-data-coordinator", e = "lnDataCoordinator", n = "data-ln-data-coordinator-scope";
   if (window[e] !== void 0) return;
-  const u = "data-ln-data-coordinator-search", p = "data-ln-data-coordinator-filters", f = "data-ln-data-coordinator-sort-field", s = "data-ln-data-coordinator-sort-direction", l = {
+  const l = "data-ln-data-coordinator-search", p = "data-ln-data-coordinator-filters", f = "data-ln-data-coordinator-sort-field", a = "data-ln-data-coordinator-sort-direction", c = {
     "data-ln-data-coordinator": { prop: "_name", type: "string", description: "Coordinator name or identifier for data routing" },
     "data-ln-data-coordinator-scope": { type: "string", description: "Scope name addressing the bound data store and connector" },
     "data-ln-data-coordinator-connector": { type: "string", description: "Selector, identifier, or namespace of the bound connector" },
-    "data-ln-data-coordinator-mapper": { type: "string", effect: c, description: "Name of the registered data mapper transform" },
-    "data-ln-data-coordinator-search": { prop: "_searchAttr", type: "string", effect: c, description: "Active search query term" },
-    "data-ln-data-coordinator-filters": { prop: "_filtersAttr", type: "string", effect: c, description: "Active encoded filter parameters" },
-    "data-ln-data-coordinator-sort-field": { prop: "_sortFieldAttr", type: "string", effect: c, description: "Sort field name" },
-    "data-ln-data-coordinator-sort-direction": { prop: "_sortDirAttr", type: "enum", values: ["asc", "desc"], fallback: "asc", effect: c, description: "Sort direction" },
+    "data-ln-data-coordinator-mapper": { type: "string", effect: d, description: "Name of the registered data mapper transform" },
+    "data-ln-data-coordinator-search": { prop: "_searchAttr", type: "string", effect: d, description: "Active search query term" },
+    "data-ln-data-coordinator-filters": { prop: "_filtersAttr", type: "string", effect: d, description: "Active encoded filter parameters" },
+    "data-ln-data-coordinator-sort-field": { prop: "_sortFieldAttr", type: "string", effect: d, description: "Sort field name" },
+    "data-ln-data-coordinator-sort-direction": { prop: "_sortDirAttr", type: "enum", values: ["asc", "desc"], fallback: "asc", effect: d, description: "Sort direction" },
     "data-ln-data-coordinator-stale": { type: "string", description: "Staleness threshold in seconds, or never/-1" },
     "data-ln-data-coordinator-no-autosync": { type: "boolean", description: "Disables automatic synchronization upon state changes" }
-  }, a = Y(l), o = [
+  }, s = Y(c), o = [
     ["[data-ln-table-source]", "data-ln-table-source", "table"],
     ["[data-ln-list-source]", "data-ln-list-source", "list"],
     ["[data-ln-chart-source]", "data-ln-chart-source", "chart"],
@@ -10484,111 +10592,119 @@ class Ro {
     ["[data-ln-stat]", "data-ln-stat", "stat"]
   ];
   function m(r) {
-    const n = r.getAttribute("data-ln-data-coordinator-connector");
-    if (n) return r.querySelector(n) || document.querySelector(n) || document.getElementById(n);
+    const i = r.getAttribute("data-ln-data-coordinator-connector");
+    if (i) return r.querySelector(i) || document.querySelector(i) || document.getElementById(i);
     const y = r.querySelector("[data-ln-connector], [data-ln-api-connector], [data-ln-couchdb-connector], [data-ln-websocket-connector]");
     if (y) return y;
     for (const w of r.querySelectorAll("*")) {
       if (w.lnConnector) return w;
-      for (const S of w.attributes) if (S.name.startsWith("data-ln-") && S.name.endsWith("-connector")) return w;
+      for (const E of w.attributes) if (E.name.startsWith("data-ln-") && E.name.endsWith("-connector")) return w;
     }
     return null;
   }
-  function b(r) {
+  function _(r) {
     var y;
     if (!r) return "ln-connector";
     if ((y = r.lnConnector) != null && y.namespace) return r.lnConnector.namespace;
-    const n = r.getAttribute("data-ln-connector");
-    if (n && n !== "true") return n.startsWith("ln-") ? n : "ln-" + n + (n.endsWith("-connector") ? "" : "-connector");
+    const i = r.getAttribute("data-ln-connector");
+    if (i && i !== "true") return i.startsWith("ln-") ? i : "ln-" + i + (i.endsWith("-connector") ? "" : "-connector");
     for (const w of r.attributes) if (w.name.startsWith("data-ln-") && w.name.endsWith("-connector")) return w.name.replace(/^data-/, "");
     return "ln-connector";
   }
-  function _(r) {
-    const n = this;
-    return this.dom = r, X(this, r, a), this._name || console.warn("[ln-data-coordinator] missing id — the coordinator cannot be addressed", r), r[e] = this, this._destroyed = !1, this.mapper = null, this._unsubs = [], this._boundQueries = /* @__PURE__ */ new WeakMap(), this._boundDelivered = /* @__PURE__ */ new WeakMap(), this._mutationReceipts = new Ro(), this._queueQueryRefresh = Ht(() => {
-      n._destroyed || n._refreshAll(null, !0);
+  function b(r) {
+    const i = this;
+    return this.dom = r, X(this, r, s), this._name || console.warn("[ln-data-coordinator] missing id — the coordinator cannot be addressed", r), r[e] = this, this._destroyed = !1, this.mapper = null, this._unsubs = [], this._boundQueries = /* @__PURE__ */ new WeakMap(), this._boundDelivered = /* @__PURE__ */ new WeakMap(), this._mutationReceipts = new Vo(), this._delivering = !1, this._queueQueryRefresh = Ht(() => {
+      i._destroyed || i._refreshAll(null, !0);
     }), this.refreshMapper(), g(this), this._checkInitialSync(), this;
   }
-  _.prototype._noAutosync = function(r) {
-    var n;
-    return this.dom.hasAttribute("data-ln-data-coordinator-no-autosync") || !!((n = r.storeEl) != null && n.hasAttribute("data-ln-data-store-no-autosync"));
-  }, _.prototype._isStale = function(r) {
+  b.prototype._noAutosync = function(r) {
+    var i;
+    return this.dom.hasAttribute("data-ln-data-coordinator-no-autosync") || !!((i = r.storeEl) != null && i.hasAttribute("data-ln-data-store-no-autosync"));
+  }, b.prototype._isStale = function(r) {
     var y, w;
-    const n = this.dom.getAttribute("data-ln-data-coordinator-stale") || ((y = r.storeEl) == null ? void 0 : y.getAttribute("data-ln-data-store-stale"));
-    return n === "never" || n === "-1" ? !1 : !((w = r.store) != null && w.lastSyncedAt) || Date.now() / 1e3 - r.store.lastSyncedAt > (parseInt(n, 10) || 300);
-  }, _.prototype._checkInitialSync = function() {
-    const r = this, n = this.findChildren();
-    n.store && Promise.resolve(n.store.ready).then(() => {
+    const i = this.dom.getAttribute("data-ln-data-coordinator-stale") || ((y = r.storeEl) == null ? void 0 : y.getAttribute("data-ln-data-store-stale"));
+    return i === "never" || i === "-1" ? !1 : !((w = r.store) != null && w.lastSyncedAt) || Date.now() / 1e3 - r.store.lastSyncedAt > (parseInt(i, 10) || 300);
+  }, b.prototype._checkInitialSync = function() {
+    const r = this, i = this.findChildren();
+    i.store && Promise.resolve(i.store.ready).then(() => {
       if (r._destroyed) return;
       const y = r.findChildren();
       y.store && y.connector && !r._noAutosync(y) && !y.store.isSyncing && (!y.store.hasCache || r._isStale(y)) && y.store.forceSync();
     }).catch((y) => r._reportError("store-initialize", y, null));
-  }, _.prototype.refreshMapper = function() {
+  }, b.prototype.refreshMapper = function() {
     var y, w;
-    const r = this.dom.getAttribute("data-ln-data-coordinator-mapper") || this.dom.id, n = r && ((w = (y = window.lnCore) == null ? void 0 : y.getDataMapper) == null ? void 0 : w.call(y, r)) || null;
-    this.mapper = { ingress: (n == null ? void 0 : n.ingress) || ((S) => S), egress: (n == null ? void 0 : n.egress) || ((S) => S) };
-  }, _.prototype.findChildren = function() {
-    const r = this.dom.querySelector("[data-ln-data-store]"), n = m(this.dom), y = this.dom.querySelector("[data-ln-api-queue]");
-    return { storeEl: r, connectorEl: n, queueEl: y, store: (r == null ? void 0 : r.lnDataStore) || null, connector: (n == null ? void 0 : n.lnConnector) || (n == null ? void 0 : n.lnApiConnector) || (n == null ? void 0 : n.lnCouchDbConnector) || (n == null ? void 0 : n.lnWebsocketConnector) || null, queue: (y == null ? void 0 : y.lnApiQueue) || null };
-  }, _.prototype._fanOutRemote = function(r, n, y, w) {
-    this.refreshMapper(), r.queue ? x(r.queueEl, "ln-api-queue:request-enqueue", y) : r.connector && x(r.connectorEl, b(r.connectorEl) + ":request-" + n, w);
-  }, _.prototype._fanOutCreate = function(r, n, y) {
-    const w = "_temp_" + _t(), S = this.mapper.egress(n);
-    r.storeEl && x(r.storeEl, "ln-data-store:request-create", { tempId: w, data: S }), this._fanOutRemote(r, "create", { chainKey: w, op: "create", targetId: null, payload: S, expectedVersion: null, meta: { tempId: w, action: y } }, { data: S, url: y, meta: { entryId: _t(), queued: !1, op: "create", tempId: w } });
-  }, _.prototype._fanOutUpdate = function(r, n, y, w, S) {
-    const d = this, v = (h) => {
-      const E = d.mapper.egress(y);
-      r.storeEl && x(r.storeEl, "ln-data-store:request-update", { id: n, data: E }), d._fanOutRemote(r, "update", { chainKey: n, op: "update", targetId: n, payload: E, expectedVersion: w, meta: { id: n, action: S, snapshot: h } }, { id: n, data: E, expected_version: w, url: S, meta: { entryId: _t(), queued: !1, op: "update", id: n, snapshot: h } });
+    const r = this.dom.getAttribute("data-ln-data-coordinator-mapper") || this.dom.id, i = r && ((w = (y = window.lnCore) == null ? void 0 : y.getDataMapper) == null ? void 0 : w.call(y, r)) || null;
+    this.mapper = { ingress: (i == null ? void 0 : i.ingress) || ((E) => E), egress: (i == null ? void 0 : i.egress) || ((E) => E) };
+  }, b.prototype.findChildren = function() {
+    const r = this.dom.querySelector("[data-ln-data-store]"), i = m(this.dom), y = this.dom.querySelector("[data-ln-api-queue]");
+    return { storeEl: r, connectorEl: i, queueEl: y, store: (r == null ? void 0 : r.lnDataStore) || null, connector: (i == null ? void 0 : i.lnConnector) || (i == null ? void 0 : i.lnApiConnector) || (i == null ? void 0 : i.lnCouchDbConnector) || (i == null ? void 0 : i.lnWebsocketConnector) || null, queue: (y == null ? void 0 : y.lnApiQueue) || null };
+  }, b.prototype._fanOutRemote = function(r, i, y, w) {
+    this.refreshMapper(), r.queue ? x(r.queueEl, "ln-api-queue:request-enqueue", y) : r.connector && x(r.connectorEl, _(r.connectorEl) + ":request-" + i, w);
+  }, b.prototype._fanOutCreate = function(r, i, y) {
+    const w = "_temp_" + _t(), E = this.mapper.egress(i);
+    r.storeEl && x(r.storeEl, "ln-data-store:request-create", { tempId: w, data: E }), this._fanOutRemote(r, "create", { chainKey: w, op: "create", targetId: null, payload: E, expectedVersion: null, meta: { tempId: w, action: y } }, { data: E, url: y, meta: { entryId: _t(), queued: !1, op: "create", tempId: w } });
+  }, b.prototype._fanOutUpdate = function(r, i, y, w, E) {
+    const u = this, v = (h) => {
+      const A = u.mapper.egress(y);
+      r.storeEl && x(r.storeEl, "ln-data-store:request-update", { id: i, data: A }), u._fanOutRemote(r, "update", { chainKey: i, op: "update", targetId: i, payload: A, expectedVersion: w, meta: { id: i, action: E, snapshot: h } }, { id: i, data: A, expected_version: w, url: E, meta: { entryId: _t(), queued: !1, op: "update", id: i, snapshot: h } });
     };
-    r.store && typeof r.store.getById == "function" ? r.store.getById(n).then((h) => v(h ? Object.assign({}, h) : null)).catch(() => v(null)) : v(null);
-  }, _.prototype._fanOutDelete = function(r, n) {
-    const y = this, w = (S) => {
-      r.storeEl && x(r.storeEl, "ln-data-store:request-delete", { id: n }), y._fanOutRemote(r, "delete", { chainKey: n, op: "delete", targetId: n, payload: null, expectedVersion: null, meta: { id: n, snapshot: S } }, { id: n, meta: { entryId: _t(), queued: !1, op: "delete", id: n, snapshot: S } });
+    r.store && typeof r.store.getById == "function" ? r.store.getById(i).then((h) => v(h ? Object.assign({}, h) : null)).catch(() => v(null)) : v(null);
+  }, b.prototype._fanOutDelete = function(r, i) {
+    const y = this, w = (E) => {
+      r.storeEl && x(r.storeEl, "ln-data-store:request-delete", { id: i }), y._fanOutRemote(r, "delete", { chainKey: i, op: "delete", targetId: i, payload: null, expectedVersion: null, meta: { id: i, snapshot: E } }, { id: i, meta: { entryId: _t(), queued: !1, op: "delete", id: i, snapshot: E } });
     };
-    r.store && typeof r.store.getById == "function" ? r.store.getById(n).then((S) => w(S ? Object.assign({}, S) : null)).catch(() => w(null)) : w(null);
-  }, _.prototype._fanOutBulkDelete = function(r, n) {
-    const y = n.join(",");
-    r.storeEl && x(r.storeEl, "ln-data-store:request-bulk-delete", { ids: n }), this._fanOutRemote(r, "bulk-delete", { chainKey: y, op: "bulk-delete", targetId: null, payload: { ids: n }, expectedVersion: null, meta: { bulkKey: y, ids: n } }, { ids: n, meta: { entryId: _t(), queued: !1, op: "bulk-delete", bulkKey: y } });
-  }, _.prototype._requestStoreMutation = function(r, n, y) {
+    r.store && typeof r.store.getById == "function" ? r.store.getById(i).then((E) => w(E ? Object.assign({}, E) : null)).catch(() => w(null)) : w(null);
+  }, b.prototype._fanOutBulkDelete = function(r, i) {
+    const y = i.join(",");
+    r.storeEl && x(r.storeEl, "ln-data-store:request-bulk-delete", { ids: i }), this._fanOutRemote(r, "bulk-delete", { chainKey: y, op: "bulk-delete", targetId: null, payload: { ids: i }, expectedVersion: null, meta: { bulkKey: y, ids: i } }, { ids: i, meta: { entryId: _t(), queued: !1, op: "bulk-delete", bulkKey: y } });
+  }, b.prototype._requestStoreMutation = function(r, i, y) {
     if (!r.storeEl) return Promise.reject(new Error("Store element not found"));
-    const w = _t(), S = this._mutationReceipts.wait(w);
-    return x(r.storeEl, "ln-data-store:request-" + n, Object.assign({}, y, { requestId: w })), S;
-  }, _.prototype._reportError = function(r, n, y) {
-    this._destroyed || x(this.dom, "ln-data-coordinator:error", { operation: r, error: n, meta: y || null });
-  }, _.prototype._owns = function(r) {
+    const w = _t(), E = this._mutationReceipts.wait(w);
+    return x(r.storeEl, "ln-data-store:request-" + i, Object.assign({}, y, { requestId: w })), E;
+  }, b.prototype._reportError = function(r, i, y) {
+    this._destroyed || x(this.dom, "ln-data-coordinator:error", { operation: r, error: i, meta: y || null });
+  }, b.prototype._owns = function(r) {
     var y;
-    const n = this._name || ((y = this.findChildren().storeEl) == null ? void 0 : y.id);
-    return !!r && r === n;
-  }, _.prototype._currentQuery = function() {
-    const r = this.dom.getAttribute(f), n = this.dom.getAttribute(s), y = new URLSearchParams(this.dom.getAttribute(p) || ""), w = {};
-    for (const S of new Set(y.keys())) w[S] = y.getAll(S);
-    return { search: this.dom.getAttribute(u) || "", filters: w, sort: r && n ? { field: r, direction: n } : null };
-  }, _.prototype._refreshAll = function(r, n) {
-    for (const [y, w, S] of o)
-      for (const d of this.dom.ownerDocument.querySelectorAll(y))
-        if (this._owns(d.getAttribute(w))) {
-          if ((S === "table" || S === "list") && d.hasAttribute(S === "table" ? "data-ln-table-window" : "data-ln-list-window")) {
-            x(d, "ln-" + S + (n ? ":request-invalidate" : ":request-revalidate"), { query: this._currentQuery() });
+    const i = this._name || ((y = this.findChildren().storeEl) == null ? void 0 : y.id);
+    return !!r && r === i;
+  }, b.prototype._currentQuery = function() {
+    const r = this.dom.getAttribute(f), i = this.dom.getAttribute(a), y = new URLSearchParams(this.dom.getAttribute(p) || ""), w = {};
+    for (const E of new Set(y.keys())) w[E] = y.getAll(E);
+    return { search: this.dom.getAttribute(l) || "", filters: w, sort: r && i ? { field: r, direction: i } : null };
+  }, b.prototype._refreshAll = function(r, i) {
+    for (const [y, w, E] of o)
+      for (const u of this.dom.ownerDocument.querySelectorAll(y))
+        if (this._owns(u.getAttribute(w))) {
+          if ((E === "table" || E === "list") && u.hasAttribute(E === "table" ? "data-ln-table-window" : "data-ln-list-window")) {
+            x(u, "ln-" + E + (i ? ":request-invalidate" : ":request-revalidate"), { query: this._currentQuery() });
             continue;
           }
-          this._serveElement(d, S, null, r);
+          this._serveElement(u, E, null, r);
         }
-  }, _.prototype._serveElement = function(r, n, y, w) {
-    const S = this.findChildren(), d = S.store;
+  }, b.prototype._deliverWrites = function() {
+    var i;
+    if (this._delivering) return;
+    this._delivering = !0;
+    const r = this;
+    Promise.resolve((i = this.findChildren().store) == null ? void 0 : i.settled).then(() => {
+      r._delivering = !1, r._destroyed || r._refreshAll(null, !1);
+    });
+  }, b.prototype._serveElement = function(r, i, y, w) {
+    const E = this.findChildren(), u = E.store;
     y && this._boundQueries.set(r, y);
-    const v = this._boundQueries.get(r) || { sort: null, filters: {}, search: "" }, h = qo(v, this._currentQuery()), E = this;
-    return Promise.resolve(d == null ? void 0 : d.ready).then(() => {
-      if (E._destroyed) return;
-      const A = Io(d, S.connector);
-      if (n === "table" || n === "list" || n === "chart")
-        return A === "remote" ? (x(r, "ln-" + n + ":set-loading", { loading: !0 }), x(S.connectorEl, b(S.connectorEl) + ":request-query", { query: h, meta: { targetEl: r, kind: n, offset: h.offset, limit: h.limit, queryGen: v.queryGen } })) : A !== "store" ? x(r, "ln-" + n + ":set-loading", { loading: !1 }) : d.getAll(h).then((C) => {
-          E._destroyed || !E._boundDelivered || (x(r, "ln-" + n + ":set-loading", { loading: !1 }), x(r, "ln-" + n + ":set-data", { data: C.data, total: (w == null ? void 0 : w.total) ?? C.total, filtered: (w == null ? void 0 : w.filtered) ?? C.filtered, offset: v.offset, queryGen: v.queryGen }), E._boundDelivered.set(r, !0));
+    const v = this._boundQueries.get(r) || { sort: null, filters: {}, search: "" }, h = Wo(v, this._currentQuery()), A = this;
+    return Promise.resolve(u == null ? void 0 : u.ready).then(() => {
+      if (A._destroyed) return;
+      const S = jo(u, E.connector);
+      if (i === "table" || i === "list" || i === "chart")
+        return S === "remote" ? (x(r, "ln-" + i + ":set-loading", { loading: !0 }), x(E.connectorEl, _(E.connectorEl) + ":request-query", { query: h, meta: { targetEl: r, kind: i, offset: h.offset, limit: h.limit, queryGen: v.queryGen } })) : S !== "store" ? x(r, "ln-" + i + ":set-loading", { loading: !1 }) : u.getAll(h).then((C) => {
+          A._destroyed || !A._boundDelivered || (x(r, "ln-" + i + ":set-loading", { loading: !1 }), x(r, "ln-" + i + ":set-data", { data: C.data, total: (w == null ? void 0 : w.total) ?? C.total, filtered: (w == null ? void 0 : w.filtered) ?? C.filtered, offset: v.offset, queryGen: v.queryGen }), A._boundDelivered.set(r, !0));
         });
-      if (n === "options") {
-        if (A === "remote") return x(S.connectorEl, b(S.connectorEl) + ":request-query", { query: {}, meta: { targetEl: r, kind: n } });
-        if (A === "store") return d.getAll({}).then((C) => !E._destroyed && x(r, "ln-options:set-data", { data: C.data }));
+      if (i === "options") {
+        if (S === "remote") return x(E.connectorEl, _(E.connectorEl) + ":request-query", { query: {}, meta: { targetEl: r, kind: i } });
+        if (S === "store") return u.getAll({}).then((C) => !A._destroyed && x(r, "ln-options:set-data", { data: C.data }));
       }
-      if (n === "stat") {
+      if (i === "stat") {
         let C = y == null ? void 0 : y.filters;
         if (!C) {
           const T = r.getAttribute("data-ln-stat-filter");
@@ -10597,226 +10713,228 @@ class Ro {
             C = { [k[0].trim()]: [k.slice(1).join(":").trim()] };
           }
         }
-        if (A === "remote") return x(S.connectorEl, b(S.connectorEl) + ":request-query", { query: { filters: C }, meta: { targetEl: r, kind: n } });
-        if (A === "store") return d.count(C).then((T) => !E._destroyed && x(r, "ln-stat:set-count", { count: T }));
+        if (S === "remote") return x(E.connectorEl, _(E.connectorEl) + ":request-query", { query: { filters: C }, meta: { targetEl: r, kind: i } });
+        if (S === "store") return u.count(C).then((T) => !A._destroyed && x(r, "ln-stat:set-count", { count: T }));
       }
-    }).catch((A) => {
-      E._destroyed || ((n === "table" || n === "list" || n === "chart") && x(r, "ln-" + n + ":set-loading", { loading: !1 }), E._reportError(n + "-query", A, { targetEl: r, kind: n }));
+    }).catch((S) => {
+      A._destroyed || ((i === "table" || i === "list" || i === "chart") && x(r, "ln-" + i + ":set-loading", { loading: !1 }), A._reportError(i + "-query", S, { targetEl: r, kind: i }));
     });
   };
   function g(r) {
-    const n = r._unsubs = [], y = (A, C, T) => {
-      A.addEventListener(C, T), n.push(() => A.removeEventListener(C, T));
+    const i = r._unsubs = [], y = (C, T, k) => {
+      C.addEventListener(T, k), i.push(() => C.removeEventListener(T, k));
     };
-    y(r.dom, "ln-data-store:request-remote-sync", (A) => {
+    y(r.dom, "ln-data-store:request-remote-sync", (C) => {
       r.refreshMapper();
-      const C = r.findChildren();
-      C.store && C.connector && x(C.connectorEl, b(C.connectorEl) + ":request-sync", { since: A.detail.since, meta: { op: "sync" } });
-    }), y(r.dom, "ln-data-coordinator:request-create", (A) => r._fanOutCreate(r.findChildren(), A.detail.data || {}, A.detail.action)), y(r.dom, "ln-data-coordinator:request-update", (A) => r._fanOutUpdate(r.findChildren(), A.detail.id, A.detail.data || {}, A.detail.expected_version, A.detail.action)), y(r.dom, "ln-data-coordinator:request-delete", (A) => r._fanOutDelete(r.findChildren(), A.detail.id)), y(r.dom, "ln-data-coordinator:request-bulk-delete", (A) => r._fanOutBulkDelete(r.findChildren(), A.detail.ids || [])), y(r.dom, "ln-api-queue:send", (A) => r._onQueueSend(A.detail || {})), y(r.dom, "ln-api-queue:failed", (A) => {
-      var C;
-      return r._reportError("queue-failed", ((C = A == null ? void 0 : A.detail) == null ? void 0 : C.error) || new Error("Queue failed"), (A == null ? void 0 : A.detail) || null);
-    }), y(r.dom, "ln-data-store:initialized", (A) => {
+      const T = r.findChildren();
+      T.store && T.connector && x(T.connectorEl, _(T.connectorEl) + ":request-sync", { since: C.detail.since, meta: { op: "sync" } });
+    }), y(r.dom, "ln-data-coordinator:request-create", (C) => r._fanOutCreate(r.findChildren(), C.detail.data || {}, C.detail.action)), y(r.dom, "ln-data-coordinator:request-update", (C) => r._fanOutUpdate(r.findChildren(), C.detail.id, C.detail.data || {}, C.detail.expected_version, C.detail.action)), y(r.dom, "ln-data-coordinator:request-delete", (C) => r._fanOutDelete(r.findChildren(), C.detail.id)), y(r.dom, "ln-data-coordinator:request-bulk-delete", (C) => r._fanOutBulkDelete(r.findChildren(), C.detail.ids || [])), y(r.dom, "ln-api-queue:send", (C) => r._onQueueSend(C.detail || {})), y(r.dom, "ln-api-queue:failed", (C) => {
       var T;
-      const C = r.findChildren();
-      C.store && !C.store.initializationError && C.connector && !r._noAutosync(C) && !C.store.isSyncing && (!((T = A.detail) != null && T.hasCache) || r._isStale(C)) && C.store.forceSync();
+      return r._reportError("queue-failed", ((T = C == null ? void 0 : C.detail) == null ? void 0 : T.error) || new Error("Queue failed"), (C == null ? void 0 : C.detail) || null);
+    }), y(r.dom, "ln-data-store:initialized", (C) => {
+      var k;
+      const T = r.findChildren();
+      T.store && !T.store.initializationError && T.connector && !r._noAutosync(T) && !T.store.isSyncing && (!((k = C.detail) != null && k.hasCache) || r._isStale(T)) && T.store.forceSync();
     });
     const w = () => {
-      const A = r.findChildren();
-      A.store && !A.store.initializationError && A.connector && !r._noAutosync(A) && A.store.isInitialized && !A.store.isSyncing && A.store.forceSync();
+      const C = r.findChildren();
+      C.store && !C.store.initializationError && C.connector && !r._noAutosync(C) && C.store.isInitialized && !C.store.isSyncing && C.store.forceSync();
     };
-    y(r.dom, "ln-websocket-connector:connected", w), y(document, "submit", (A) => r._onFormSubmit(A));
-    const S = (A, C, T) => {
-      var k;
-      r._owns(A.target.getAttribute(T)) && r._serveElement(A.target, C, C === "stat" ? { filters: ((k = A.detail) == null ? void 0 : k.filters) || null } : C === "options" ? null : xo(A.detail || {}), null);
+    y(r.dom, "ln-websocket-connector:connected", w), y(document, "submit", (C) => r._onFormSubmit(C));
+    const E = (C, T, k) => {
+      var I;
+      r._owns(C.target.getAttribute(k)) && r._serveElement(C.target, T, T === "stat" ? { filters: ((I = C.detail) == null ? void 0 : I.filters) || null } : T === "options" ? null : Ko(C.detail || {}), null);
     };
-    y(document, "ln-table:request-data", (A) => S(A, "table", "data-ln-table-source")), y(document, "ln-list:request-data", (A) => S(A, "list", "data-ln-list-source")), y(document, "ln-chart:request-data", (A) => S(A, "chart", "data-ln-chart-source")), y(document, "ln-options:request-data", (A) => S(A, "options", "data-ln-options")), y(document, "ln-stat:request-count", (A) => S(A, "stat", "data-ln-stat"));
-    const d = (A) => {
-      r._mutationReceipts.resolve(A.detail), r._refreshAll(null, !1);
+    y(document, "ln-table:request-data", (C) => E(C, "table", "data-ln-table-source")), y(document, "ln-list:request-data", (C) => E(C, "list", "data-ln-list-source")), y(document, "ln-chart:request-data", (C) => E(C, "chart", "data-ln-chart-source")), y(document, "ln-options:request-data", (C) => E(C, "options", "data-ln-options")), y(document, "ln-stat:request-count", (C) => E(C, "stat", "data-ln-stat"));
+    const u = (C) => {
+      r._mutationReceipts.resolve(C.detail), r._refreshAll(null, !1);
+    }, v = (C) => {
+      r._mutationReceipts.resolve(C.detail), r._deliverWrites();
     };
-    y(r.dom, "ln-data-store:ready", d), y(r.dom, "ln-data-store:created", d), y(r.dom, "ln-data-store:updated", d), y(r.dom, "ln-data-store:deleted", d), y(r.dom, "ln-data-store:mutation-error", (A) => r._mutationReceipts.reject(A.detail)), y(r.dom, "ln-data-store:synced", (A) => {
-      var C;
-      (C = A.detail) != null && C.changed && r._refreshAll(A.detail.meta, !1);
-    }), y(r.dom, "ln-search:change", (A) => {
+    y(r.dom, "ln-data-store:ready", u), y(r.dom, "ln-data-store:created", v), y(r.dom, "ln-data-store:updated", v), y(r.dom, "ln-data-store:deleted", v), y(r.dom, "ln-data-store:mutation-error", (C) => r._mutationReceipts.reject(C.detail)), y(r.dom, "ln-data-store:synced", (C) => {
       var T;
-      A.preventDefault();
-      const C = ((T = A.detail) == null ? void 0 : T.term) != null ? A.detail.term : "";
-      C !== (r.dom.getAttribute(u) || "") && r.dom.setAttribute(u, C);
-    }), y(r.dom, "ln-filter:change", (A) => {
-      var N;
-      A.preventDefault();
-      const C = (N = A.detail) == null ? void 0 : N.key;
-      if (!C) return;
-      const T = (A.detail.values || []).slice(), k = r._currentQuery().filters, I = k[C];
-      if (I ? I.length === T.length && I.every((M, H) => M === T[H]) : !T.length) return;
-      T.length ? k[C] = T : delete k[C];
-      const q = new URLSearchParams();
-      Object.keys(k).forEach((M) => k[M].forEach((H) => q.append(M, H)));
-      const D = q.toString();
-      D ? r.dom.setAttribute(p, D) : r.dom.removeAttribute(p);
-    }), y(r.dom, "ln-sort:change", (A) => {
-      var q, D;
-      A.preventDefault();
-      const C = (q = A.detail) == null ? void 0 : q.field, T = (D = A.detail) == null ? void 0 : D.direction, k = C && T && T !== "none" ? { field: C, direction: T } : null, I = r._currentQuery().sort;
-      !I && !k || I && k && I.field === k.field && I.direction === k.direction || (k ? (r.dom.setAttribute(f, k.field), r.dom.setAttribute(s, k.direction)) : (r.dom.removeAttribute(f), r.dom.removeAttribute(s)));
+      (T = C.detail) != null && T.changed && r._refreshAll(C.detail.meta, !1);
+    }), y(r.dom, "ln-search:change", (C) => {
+      var k;
+      C.preventDefault();
+      const T = ((k = C.detail) == null ? void 0 : k.term) != null ? C.detail.term : "";
+      T !== (r.dom.getAttribute(l) || "") && r.dom.setAttribute(l, T);
+    }), y(r.dom, "ln-filter:change", (C) => {
+      var F;
+      C.preventDefault();
+      const T = (F = C.detail) == null ? void 0 : F.key;
+      if (!T) return;
+      const k = (C.detail.values || []).slice(), I = r._currentQuery().filters, q = I[T];
+      if (q ? q.length === k.length && q.every((H, U) => H === k[U]) : !k.length) return;
+      k.length ? I[T] = k : delete I[T];
+      const R = new URLSearchParams();
+      Object.keys(I).forEach((H) => I[H].forEach((U) => R.append(H, U)));
+      const O = R.toString();
+      O ? r.dom.setAttribute(p, O) : r.dom.removeAttribute(p);
+    }), y(r.dom, "ln-sort:change", (C) => {
+      var R, O;
+      C.preventDefault();
+      const T = (R = C.detail) == null ? void 0 : R.field, k = (O = C.detail) == null ? void 0 : O.direction, I = T && k && k !== "none" ? { field: T, direction: k } : null, q = r._currentQuery().sort;
+      !q && !I || q && I && q.field === I.field && q.direction === I.direction || (I ? (r.dom.setAttribute(f, I.field), r.dom.setAttribute(a, I.direction)) : (r.dom.removeAttribute(f), r.dom.removeAttribute(a)));
     });
-    const v = /* @__PURE__ */ new Set(["ln-api-connector", "ln-couchdb-connector", "ln-websocket-connector", "ln-connector"]), h = r.findChildren().connectorEl;
-    if (h) {
-      const A = b(h);
-      v.add(A), y(r.dom, A + ":connected", w);
+    const h = /* @__PURE__ */ new Set(["ln-api-connector", "ln-couchdb-connector", "ln-websocket-connector", "ln-connector"]), A = r.findChildren().connectorEl;
+    if (A) {
+      const C = _(A);
+      h.add(C), y(r.dom, C + ":connected", w);
     }
-    const E = () => {
-      const A = r.findChildren().store;
-      (!A || A.initializationError) && r._refreshAll(null, !1);
+    const S = () => {
+      const C = r.findChildren().store;
+      (!C || C.initializationError) && r._refreshAll(null, !1);
     };
-    v.forEach((A) => {
-      y(r.dom, A + ":fetched", (C) => r._reconcileServerFetch(C.detail)), y(r.dom, A + ":created", (C) => r._reconcileServerMutation("create", C.detail)), y(r.dom, A + ":updated", (C) => r._reconcileServerMutation("update", C.detail)), y(r.dom, A + ":deleted", (C) => r._reconcileServerMutation("ack", C.detail)), y(r.dom, A + ":bulk-deleted", (C) => r._reconcileServerMutation("ack", C.detail)), y(r.dom, A + ":created", E), y(r.dom, A + ":updated", E), y(r.dom, A + ":deleted", E), y(r.dom, A + ":bulk-deleted", E), y(r.dom, A + ":error", (C) => r._reconcileServerMutation("error", C.detail));
+    h.forEach((C) => {
+      y(r.dom, C + ":fetched", (T) => r._reconcileServerFetch(T.detail)), y(r.dom, C + ":created", (T) => r._reconcileServerMutation("create", T.detail)), y(r.dom, C + ":updated", (T) => r._reconcileServerMutation("update", T.detail)), y(r.dom, C + ":deleted", (T) => r._reconcileServerMutation("ack", T.detail)), y(r.dom, C + ":bulk-deleted", (T) => r._reconcileServerMutation("ack", T.detail)), y(r.dom, C + ":created", S), y(r.dom, C + ":updated", S), y(r.dom, C + ":deleted", S), y(r.dom, C + ":bulk-deleted", S), y(r.dom, C + ":error", (T) => r._reconcileServerMutation("error", T.detail));
     });
   }
-  _.prototype._onQueueSend = function(r) {
+  b.prototype._onQueueSend = function(r) {
     this.refreshMapper();
-    const n = this.findChildren();
-    if (!n.connector || !n.queue) return;
-    const y = r.meta || {}, w = b(n.connectorEl), S = r.idempotencyKey || r.entryId, d = {
-      create: () => x(n.connectorEl, w + ":request-create", { data: r.payload, url: y.action || null, idempotencyKey: S, meta: { entryId: r.entryId, queued: !0, op: "create", tempId: y.tempId } }),
-      update: () => x(n.connectorEl, w + ":request-update", { id: r.targetId, data: r.payload, expected_version: r.expectedVersion, url: y.action || null, idempotencyKey: S, meta: { entryId: r.entryId, queued: !0, op: "update", id: r.targetId } }),
-      delete: () => x(n.connectorEl, w + ":request-delete", { id: r.targetId, idempotencyKey: S, meta: { entryId: r.entryId, queued: !0, op: "delete", id: r.targetId } }),
+    const i = this.findChildren();
+    if (!i.connector || !i.queue) return;
+    const y = r.meta || {}, w = _(i.connectorEl), E = r.idempotencyKey || r.entryId, u = {
+      create: () => x(i.connectorEl, w + ":request-create", { data: r.payload, url: y.action || null, idempotencyKey: E, meta: { entryId: r.entryId, queued: !0, op: "create", tempId: y.tempId } }),
+      update: () => x(i.connectorEl, w + ":request-update", { id: r.targetId, data: r.payload, expected_version: r.expectedVersion, url: y.action || null, idempotencyKey: E, meta: { entryId: r.entryId, queued: !0, op: "update", id: r.targetId } }),
+      delete: () => x(i.connectorEl, w + ":request-delete", { id: r.targetId, idempotencyKey: E, meta: { entryId: r.entryId, queued: !0, op: "delete", id: r.targetId } }),
       "bulk-delete": () => {
         var v;
-        return x(n.connectorEl, w + ":request-bulk-delete", { ids: ((v = r.payload) == null ? void 0 : v.ids) || [], idempotencyKey: S, meta: { entryId: r.entryId, queued: !0, op: "bulk-delete", bulkKey: y.bulkKey } });
+        return x(i.connectorEl, w + ":request-bulk-delete", { ids: ((v = r.payload) == null ? void 0 : v.ids) || [], idempotencyKey: E, meta: { entryId: r.entryId, queued: !0, op: "bulk-delete", bulkKey: y.bulkKey } });
       }
     };
-    d[r.op] && d[r.op]();
-  }, _.prototype._onFormSubmit = function(r) {
-    const n = r.target;
+    u[r.op] && u[r.op]();
+  }, b.prototype._onFormSubmit = function(r) {
+    const i = r.target;
     if (r.defaultPrevented) return;
-    const y = n.hasAttribute(i) ? n.getAttribute(i) : null;
-    if (y === null || (y ? !this._owns(y) : n.closest("[" + t + "]") !== this.dom)) return;
-    const w = Pn(n);
+    const y = i.hasAttribute(n) ? i.getAttribute(n) : null;
+    if (y === null || (y ? !this._owns(y) : i.closest("[" + t + "]") !== this.dom)) return;
+    const w = Kn(i);
     if (w !== "POST" && w !== "PUT" && w !== "PATCH") return;
     r.preventDefault();
-    const S = We(n);
-    delete S._method, delete S._token;
-    const d = S.id, v = S.expected_version, h = n.getAttribute("action") || "", E = this.findChildren();
-    delete S.id, delete S.expected_version, w === "POST" ? this._fanOutCreate(E, S, h) : this._fanOutUpdate(E, d, S, v, h);
-  }, _.prototype._reconcileServerFetch = function(r) {
+    const E = Ge(i);
+    delete E._method, delete E._token;
+    const u = E.id, v = E.expected_version, h = i.getAttribute("action") || "", A = this.findChildren();
+    delete E.id, delete E.expected_version, w === "POST" ? this._fanOutCreate(A, E, h) : this._fanOutUpdate(A, u, E, v, h);
+  }, b.prototype._reconcileServerFetch = function(r) {
     if (!r) return;
-    const n = r.meta || {}, y = this.findChildren(), w = r.data;
+    const i = r.meta || {}, y = this.findChildren(), w = r.data;
     this.refreshMapper();
-    const S = Array.isArray(w) ? w : (w == null ? void 0 : w.data) || [], d = Array.isArray(w == null ? void 0 : w.deleted) ? w.deleted : [], v = Array.isArray(w) ? Math.floor(Date.now() / 1e3) : (w == null ? void 0 : w.synced_at) ?? (w == null ? void 0 : w.since) ?? Math.floor(Date.now() / 1e3), h = S.map((A) => this.mapper.ingress(A)), E = !y.store || y.store.initializationError;
-    if (!(E && !n.kind)) {
-      if (!n.kind) return y.store.applySync(h, d, v, { total: r.total, filtered: r.filtered });
-      (E ? Promise.resolve(h) : y.store.applyQuery(h, { total: r.total })).then((A) => {
-        const C = n.kind;
-        C === "table" || C === "list" || C === "chart" ? (x(n.targetEl, "ln-" + C + ":set-loading", { loading: !1 }), x(n.targetEl, "ln-" + C + ":set-data", { data: A, total: r.total ?? A.length, filtered: r.filtered ?? A.length, offset: r.offset, queryGen: n.queryGen }), this._boundDelivered.set(n.targetEl, !0)) : C === "options" ? E ? x(n.targetEl, "ln-options:set-data", { data: A }) : y.store.getAll({}).then((T) => x(n.targetEl, "ln-options:set-data", { data: T.data })) : C === "stat" && x(n.targetEl, "ln-stat:set-count", { count: r.filtered ?? r.total ?? h.length });
+    const E = Array.isArray(w) ? w : (w == null ? void 0 : w.data) || [], u = Array.isArray(w == null ? void 0 : w.deleted) ? w.deleted : [], v = Array.isArray(w) ? Math.floor(Date.now() / 1e3) : (w == null ? void 0 : w.synced_at) ?? (w == null ? void 0 : w.since) ?? Math.floor(Date.now() / 1e3), h = E.map((S) => this.mapper.ingress(S)), A = !y.store || y.store.initializationError;
+    if (!(A && !i.kind)) {
+      if (!i.kind) return y.store.applySync(h, u, v, { total: r.total, filtered: r.filtered });
+      (A ? Promise.resolve(h) : y.store.applyQuery(h, { total: r.total })).then((S) => {
+        const C = i.kind;
+        C === "table" || C === "list" || C === "chart" ? (x(i.targetEl, "ln-" + C + ":set-loading", { loading: !1 }), x(i.targetEl, "ln-" + C + ":set-data", { data: S, total: r.total ?? S.length, filtered: r.filtered ?? S.length, offset: r.offset, queryGen: i.queryGen }), this._boundDelivered.set(i.targetEl, !0)) : C === "options" ? A ? x(i.targetEl, "ln-options:set-data", { data: S }) : y.store.getAll({}).then((T) => x(i.targetEl, "ln-options:set-data", { data: T.data })) : C === "stat" && x(i.targetEl, "ln-stat:set-count", { count: r.filtered ?? r.total ?? h.length });
       });
     }
-  }, _.prototype._reconcileServerMutation = function(r, n) {
-    var S;
-    if (!n) return;
-    const y = this.findChildren(), w = n.meta || {};
+  }, b.prototype._reconcileServerMutation = function(r, i) {
+    var E;
+    if (!i) return;
+    const y = this.findChildren(), w = i.meta || {};
     if (r === "create") {
-      if (!n.record) return this._reportError("create-empty-response", new Error("Create response missing record payload"), w);
-      const d = this.mapper.ingress(n.record);
-      (y.storeEl ? this._requestStoreMutation(y, "update", { id: w.tempId, data: d }) : Promise.resolve()).then(() => {
-        w.queued && y.queue && x(y.queueEl, "ln-api-queue:resolve-create", { entryId: w.entryId, oldKey: w.tempId, newId: d.id });
+      if (!i.record) return this._reportError("create-empty-response", new Error("Create response missing record payload"), w);
+      const u = this.mapper.ingress(i.record);
+      (y.storeEl ? this._requestStoreMutation(y, "update", { id: w.tempId, data: u }) : Promise.resolve()).then(() => {
+        w.queued && y.queue && x(y.queueEl, "ln-api-queue:resolve-create", { entryId: w.entryId, oldKey: w.tempId, newId: u.id });
       }).catch((v) => this._reportError("create-reconcile", v, w));
     } else if (r === "update") {
-      const d = n.record ? this.mapper.ingress(n.record) : null;
-      (y.storeEl && d ? this._requestStoreMutation(y, "update", { id: w.id, data: d }) : Promise.resolve()).then(() => {
+      const u = i.record ? this.mapper.ingress(i.record) : null;
+      (y.storeEl && u ? this._requestStoreMutation(y, "update", { id: w.id, data: u }) : Promise.resolve()).then(() => {
         w.queued && y.queue && x(y.queueEl, "ln-api-queue:ack", { entryId: w.entryId });
       }).catch((v) => this._reportError("update-reconcile", v, w));
     } else if (r === "ack")
       w.queued && y.queue && x(y.queueEl, "ln-api-queue:ack", { entryId: w.entryId });
     else if (r === "error") {
-      const d = n.status || ((S = n.error) == null ? void 0 : S.status) || 0;
-      w.kind && w.offset != null && x(w.targetEl, "ln-" + w.kind + ":page-failed", { offset: w.offset }), w.queued && y.queue && x(y.queueEl, "ln-api-queue:nack", { entryId: w.entryId, reason: d === 401 || d === 419 ? "auth" : d === 0 || d >= 500 ? "retry" : "drop" }), y.storeEl && (x(y.storeEl, "ln-data-store:request-sync-failed", { error: n.error || n, status: d }), w.queued || (w.op === "update" && w.snapshot ? x(y.storeEl, "ln-data-store:request-update", { id: w.id, data: w.snapshot }) : w.op === "create" && w.tempId ? x(y.storeEl, "ln-data-store:request-delete", { id: w.tempId }) : w.op === "delete" && w.snapshot && x(y.storeEl, "ln-data-store:request-create", { tempId: w.id, data: w.snapshot }))), this._reportError("connector-error", n.error || n, w);
+      const u = i.status || ((E = i.error) == null ? void 0 : E.status) || 0;
+      w.kind && w.offset != null && x(w.targetEl, "ln-" + w.kind + ":page-failed", { offset: w.offset }), w.queued && y.queue && x(y.queueEl, "ln-api-queue:nack", { entryId: w.entryId, reason: u === 401 || u === 419 ? "auth" : u === 0 || u >= 500 ? "retry" : "drop" }), y.storeEl && (x(y.storeEl, "ln-data-store:request-sync-failed", { error: i.error || i, status: u }), w.queued || (w.op === "update" && w.snapshot ? x(y.storeEl, "ln-data-store:request-update", { id: w.id, data: w.snapshot }) : w.op === "create" && w.tempId ? x(y.storeEl, "ln-data-store:request-delete", { id: w.tempId }) : w.op === "delete" && w.snapshot && x(y.storeEl, "ln-data-store:request-create", { tempId: w.id, data: w.snapshot }))), this._reportError("connector-error", i.error || i, w);
     }
-  }, _.prototype.destroy = function() {
+  }, b.prototype.destroy = function() {
     var r;
     if (this.dom[e]) {
       for (this._destroyed = !0; (r = this._unsubs) != null && r.length; ) this._unsubs.pop()();
       this._unsubs = this._boundQueries = this._boundDelivered = this._queueQueryRefresh = null, this._mutationReceipts.close(new Error("Data coordinator destroyed")), this._mutationReceipts = null, delete this.dom[e];
     }
   };
-  function c(r, n) {
+  function d(r, i) {
     const y = r[e];
     if (y) {
-      if (n === "data-ln-data-coordinator-mapper") y.refreshMapper();
-      else if (n === u || n === p || n === f || n === s) {
-        if (n === u) {
-          const w = r.getAttribute(u) || "";
+      if (i === "data-ln-data-coordinator-mapper") y.refreshMapper();
+      else if (i === l || i === p || i === f || i === a) {
+        if (i === l) {
+          const w = r.getAttribute(l) || "";
           r.hasAttribute("data-ln-search") && r.getAttribute("data-ln-search") !== w && r.setAttribute("data-ln-search", w);
         }
         y._queueQueryRefresh();
       }
     }
   }
-  P(t, e, _, "ln-data-coordinator", {
-    attributes: l
+  B(t, e, b, "ln-data-coordinator", {
+    attributes: c
   }), window[e].init = window[e];
 })();
-const Do = "ln_api_queue", Oo = 2, nt = "outbox", at = "_queue_meta";
+const $o = "ln_api_queue", Go = 2, nt = "outbox", at = "_queue_meta";
 function ct(t, e) {
   return t.error || new Error(e);
 }
 function Ft(t, e) {
   return t.bound([e, -1 / 0], [e, 1 / 0]);
 }
-function Dn(t) {
+function Pn(t) {
   return "seq:" + t;
 }
-function le(t) {
+function de(t) {
   return "paused:" + t;
 }
-function On(t) {
+function Bn(t) {
   t.leaseOwner = null, t.leaseUntil = 0;
 }
-function No(t, e, i) {
-  return typeof t != "string" || t.indexOf(e) === -1 ? t : t.split(e).join(i);
+function Qo(t, e, n) {
+  return typeof t != "string" || t.indexOf(e) === -1 ? t : t.split(e).join(n);
 }
-function Mo(t, e, i, u) {
-  const p = /* @__PURE__ */ new Map(), f = [], s = [];
-  for (const l of t || [])
-    p.has(l.chainKey) || p.set(l.chainKey, []), p.get(l.chainKey).push(l);
-  return p.forEach((l, a) => {
-    l.sort((m, b) => m.seq - b.seq);
-    const o = l[0];
+function Xo(t, e, n, l) {
+  const p = /* @__PURE__ */ new Map(), f = [], a = [];
+  for (const c of t || [])
+    p.has(c.chainKey) || p.set(c.chainKey, []), p.get(c.chainKey).push(c);
+  return p.forEach((c, s) => {
+    c.sort((m, _) => m.seq - _.seq);
+    const o = c[0];
     if (!(!o || o.status === "failed")) {
-      if (o.status === "inflight" && (o.leaseUntil || 0) > u) {
-        s.push({ chainKey: a, at: o.leaseUntil });
+      if (o.status === "inflight" && (o.leaseUntil || 0) > l) {
+        a.push({ chainKey: s, at: o.leaseUntil });
         return;
       }
-      if ((o.nextAttemptAt || 0) > u) {
-        s.push({ chainKey: a, at: o.nextAttemptAt });
+      if ((o.nextAttemptAt || 0) > l) {
+        a.push({ chainKey: s, at: o.nextAttemptAt });
         return;
       }
-      o.status = "inflight", o.leaseOwner = e, o.leaseUntil = u + i, o.updatedAt = u, f.push(o);
+      o.status = "inflight", o.leaseOwner = e, o.leaseUntil = l + n, o.updatedAt = l, f.push(o);
     }
-  }), { entries: f, wakeups: s };
+  }), { entries: f, wakeups: a };
 }
-function Fo(t, e, i, u, p) {
-  const f = [], s = [];
-  for (const l of t || []) {
-    if (l.entryId === e) {
-      s.push(l.entryId);
+function Yo(t, e, n, l, p) {
+  const f = [], a = [];
+  for (const c of t || []) {
+    if (c.entryId === e) {
+      a.push(c.entryId);
       continue;
     }
-    l.chainKey === i && (l.chainKey = u, l.targetId === i && (l.targetId = u), l.meta && l.meta.id === i && (l.meta.id = u), l.meta && typeof l.meta.action == "string" && (l.meta.action = No(l.meta.action, i, u)), l.updatedAt = p, f.push(l));
+    c.chainKey === n && (c.chainKey = l, c.targetId === n && (c.targetId = l), c.meta && c.meta.id === n && (c.meta.id = l), c.meta && typeof c.meta.action == "string" && (c.meta.action = Qo(c.meta.action, n, l)), c.updatedAt = p, f.push(c));
   }
-  return { changed: f, deleted: s };
+  return { changed: f, deleted: a };
 }
-class Po {
+class Jo {
   constructor(e) {
-    e = e || {}, this.indexedDB = e.indexedDB || globalThis.indexedDB, this.keyRange = e.IDBKeyRange || globalThis.IDBKeyRange, this.dbName = e.dbName || Do, this.now = e.now || (() => Date.now()), this.uuid = e.uuid || (() => crypto.randomUUID()), this._db = null, this._ready = null;
+    e = e || {}, this.indexedDB = e.indexedDB || globalThis.indexedDB, this.keyRange = e.IDBKeyRange || globalThis.IDBKeyRange, this.dbName = e.dbName || $o, this.now = e.now || (() => Date.now()), this.uuid = e.uuid || (() => crypto.randomUUID()), this._db = null, this._ready = null;
   }
   open() {
-    return this._ready ? this._ready : !this.indexedDB || !this.keyRange ? Promise.resolve(null) : (this._ready = new Promise((e, i) => {
-      const u = this.indexedDB.open(this.dbName, Oo);
-      u.onupgradeneeded = (p) => {
+    return this._ready ? this._ready : !this.indexedDB || !this.keyRange ? Promise.resolve(null) : (this._ready = new Promise((e, n) => {
+      const l = this.indexedDB.open(this.dbName, Go);
+      l.onupgradeneeded = (p) => {
         const f = p.target.result;
-        let s;
-        f.objectStoreNames.contains(nt) ? s = p.target.transaction.objectStore(nt) : s = f.createObjectStore(nt, { keyPath: "entryId" }), s.indexNames.contains("by_scope_chain") || s.createIndex("by_scope_chain", ["scope", "chainKey"], { unique: !1 }), s.indexNames.contains("by_scope_seq") || s.createIndex("by_scope_seq", ["scope", "seq"], { unique: !1 }), f.objectStoreNames.contains(at) || f.createObjectStore(at, { keyPath: "key" });
-      }, u.onerror = () => i(ct(u, "Queue database open failed")), u.onsuccess = (p) => {
+        let a;
+        f.objectStoreNames.contains(nt) ? a = p.target.transaction.objectStore(nt) : a = f.createObjectStore(nt, { keyPath: "entryId" }), a.indexNames.contains("by_scope_chain") || a.createIndex("by_scope_chain", ["scope", "chainKey"], { unique: !1 }), a.indexNames.contains("by_scope_seq") || a.createIndex("by_scope_seq", ["scope", "seq"], { unique: !1 }), f.objectStoreNames.contains(at) || f.createObjectStore(at, { keyPath: "key" });
+      }, l.onerror = () => n(ct(l, "Queue database open failed")), l.onsuccess = (p) => {
         this._db = p.target.result, this._db.onversionchange = () => this.close(), e(this._db);
       };
     }), this._ready);
@@ -10825,33 +10943,33 @@ class Po {
     this._db && this._db.close(), this._db = null, this._ready = null;
   }
   deleteDatabase() {
-    return this.close(), this.indexedDB ? new Promise((e, i) => {
-      const u = this.indexedDB.deleteDatabase(this.dbName);
-      u.onsuccess = () => e(), u.onerror = () => i(ct(u, "Queue database delete failed")), u.onblocked = () => i(new Error("Queue database delete blocked"));
+    return this.close(), this.indexedDB ? new Promise((e, n) => {
+      const l = this.indexedDB.deleteDatabase(this.dbName);
+      l.onsuccess = () => e(), l.onerror = () => n(ct(l, "Queue database delete failed")), l.onblocked = () => n(new Error("Queue database delete blocked"));
     }) : Promise.resolve();
   }
   allForScope(e) {
-    return this.open().then((i) => i ? new Promise((u, p) => {
-      const s = i.transaction(nt, "readonly").objectStore(nt).index("by_scope_seq").getAll(Ft(this.keyRange, e));
-      s.onsuccess = () => u(s.result || []), s.onerror = () => p(ct(s, "Queue scope read failed"));
+    return this.open().then((n) => n ? new Promise((l, p) => {
+      const a = n.transaction(nt, "readonly").objectStore(nt).index("by_scope_seq").getAll(Ft(this.keyRange, e));
+      a.onsuccess = () => l(a.result || []), a.onerror = () => p(ct(a, "Queue scope read failed"));
     }) : []);
   }
-  enqueue(e, i) {
-    return i = i || {}, this.open().then((u) => u ? new Promise((p, f) => {
-      const s = u.transaction([at, nt], "readwrite"), l = s.objectStore(at), a = s.objectStore(nt), o = Dn(e);
+  enqueue(e, n) {
+    return n = n || {}, this.open().then((l) => l ? new Promise((p, f) => {
+      const a = l.transaction([at, nt], "readwrite"), c = a.objectStore(at), s = a.objectStore(nt), o = Pn(e);
       let m = null;
-      const b = (g) => {
-        const c = g + 1;
+      const _ = (g) => {
+        const d = g + 1;
         m = {
           entryId: this.uuid(),
           scope: e,
-          chainKey: i.chainKey,
-          seq: c,
-          op: i.op,
-          targetId: i.targetId !== void 0 ? i.targetId : null,
-          payload: i.payload,
-          expectedVersion: i.expectedVersion !== void 0 ? i.expectedVersion : null,
-          meta: i.meta || {},
+          chainKey: n.chainKey,
+          seq: d,
+          op: n.op,
+          targetId: n.targetId !== void 0 ? n.targetId : null,
+          payload: n.payload,
+          expectedVersion: n.expectedVersion !== void 0 ? n.expectedVersion : null,
+          meta: n.meta || {},
           attempts: 0,
           nextAttemptAt: 0,
           status: "pending",
@@ -10859,278 +10977,278 @@ class Po {
           leaseUntil: 0,
           createdAt: this.now(),
           updatedAt: this.now()
-        }, l.put({ key: o, value: c }), a.put(m);
-      }, _ = l.get(o);
-      _.onerror = () => f(ct(_, "Queue sequence read failed")), _.onsuccess = () => {
-        const g = _.result;
+        }, c.put({ key: o, value: d }), s.put(m);
+      }, b = c.get(o);
+      b.onerror = () => f(ct(b, "Queue sequence read failed")), b.onsuccess = () => {
+        const g = b.result;
         if (g && typeof g.value == "number") {
-          b(g.value);
+          _(g.value);
           return;
         }
-        const c = a.index("by_scope_seq").getAll(Ft(this.keyRange, e));
-        c.onerror = () => f(ct(c, "Queue sequence migration failed")), c.onsuccess = () => {
-          const r = (c.result || []).reduce((n, y) => Math.max(n, y.seq || 0), 0);
-          b(r);
+        const d = s.index("by_scope_seq").getAll(Ft(this.keyRange, e));
+        d.onerror = () => f(ct(d, "Queue sequence migration failed")), d.onsuccess = () => {
+          const r = (d.result || []).reduce((i, y) => Math.max(i, y.seq || 0), 0);
+          _(r);
         };
-      }, s.oncomplete = () => p(m), s.onerror = () => f(s.error || new Error("Queue enqueue transaction failed")), s.onabort = () => f(s.error || new Error("Queue enqueue transaction aborted"));
+      }, a.oncomplete = () => p(m), a.onerror = () => f(a.error || new Error("Queue enqueue transaction failed")), a.onabort = () => f(a.error || new Error("Queue enqueue transaction aborted"));
     }) : null);
   }
-  claimReady(e, i, u) {
-    return this.open().then((p) => p ? new Promise((f, s) => {
-      const l = p.transaction(nt, "readwrite"), a = l.objectStore(nt), o = a.index("by_scope_seq").getAll(Ft(this.keyRange, e)), m = this.now();
-      let b = { entries: [], wakeups: [] };
-      o.onerror = () => s(ct(o, "Queue claim read failed")), o.onsuccess = () => {
-        b = Mo(o.result || [], i, u, m);
-        for (const _ of b.entries) a.put(_);
-      }, l.oncomplete = () => f(b), l.onerror = () => s(l.error || new Error("Queue claim transaction failed")), l.onabort = () => s(l.error || new Error("Queue claim transaction aborted"));
+  claimReady(e, n, l) {
+    return this.open().then((p) => p ? new Promise((f, a) => {
+      const c = p.transaction(nt, "readwrite"), s = c.objectStore(nt), o = s.index("by_scope_seq").getAll(Ft(this.keyRange, e)), m = this.now();
+      let _ = { entries: [], wakeups: [] };
+      o.onerror = () => a(ct(o, "Queue claim read failed")), o.onsuccess = () => {
+        _ = Xo(o.result || [], n, l, m);
+        for (const b of _.entries) s.put(b);
+      }, c.oncomplete = () => f(_), c.onerror = () => a(c.error || new Error("Queue claim transaction failed")), c.onabort = () => a(c.error || new Error("Queue claim transaction aborted"));
     }) : { entries: [], wakeups: [] });
   }
-  ack(e, i) {
-    return this._updateEntry(e, i, (u, p) => (p.delete(u.entryId), { status: "acked", entry: u }));
+  ack(e, n) {
+    return this._updateEntry(e, n, (l, p) => (p.delete(l.entryId), { status: "acked", entry: l }));
   }
-  nack(e, i, u, p) {
+  nack(e, n, l, p) {
     p = p || {};
-    const f = p.maxAttempts || 8, s = p.backoff || [2e3, 5e3, 15e3, 6e4, 3e5];
-    return this.open().then((l) => l ? new Promise((a, o) => {
-      const m = l.transaction([nt, at], "readwrite"), b = m.objectStore(nt), _ = m.objectStore(at), g = b.get(i);
-      let c = null;
+    const f = p.maxAttempts || 8, a = p.backoff || [2e3, 5e3, 15e3, 6e4, 3e5];
+    return this.open().then((c) => c ? new Promise((s, o) => {
+      const m = c.transaction([nt, at], "readwrite"), _ = m.objectStore(nt), b = m.objectStore(at), g = _.get(n);
+      let d = null;
       g.onerror = () => o(ct(g, "Queue nack read failed")), g.onsuccess = () => {
         const r = g.result;
         if (!(!r || r.scope !== e)) {
-          if (u === "drop") {
-            b.delete(r.entryId), c = { status: "dropped", entry: r };
+          if (l === "drop") {
+            _.delete(r.entryId), d = { status: "dropped", entry: r };
             return;
           }
-          if (On(r), r.updatedAt = this.now(), u === "auth") {
-            r.status = "pending", b.put(r), _.put({ key: le(e), value: "auth" }), c = { status: "auth", entry: r };
+          if (Bn(r), r.updatedAt = this.now(), l === "auth") {
+            r.status = "pending", _.put(r), b.put({ key: de(e), value: "auth" }), d = { status: "auth", entry: r };
             return;
           }
-          if (u === "retry") {
+          if (l === "retry") {
             if (r.attempts = (r.attempts || 0) + 1, r.attempts >= f) {
-              r.status = "failed", r.nextAttemptAt = 0, b.put(r), c = { status: "failed", entry: r };
+              r.status = "failed", r.nextAttemptAt = 0, _.put(r), d = { status: "failed", entry: r };
               return;
             }
-            const n = s[Math.min(r.attempts - 1, s.length - 1)];
-            r.status = "pending", r.nextAttemptAt = this.now() + n, b.put(r), c = { status: "retry", entry: r, delay: n };
+            const i = a[Math.min(r.attempts - 1, a.length - 1)];
+            r.status = "pending", r.nextAttemptAt = this.now() + i, _.put(r), d = { status: "retry", entry: r, delay: i };
           }
         }
-      }, m.oncomplete = () => a(c), m.onerror = () => o(m.error || new Error("Queue nack transaction failed")), m.onabort = () => o(m.error || new Error("Queue nack transaction aborted"));
+      }, m.oncomplete = () => s(d), m.onerror = () => o(m.error || new Error("Queue nack transaction failed")), m.onabort = () => o(m.error || new Error("Queue nack transaction aborted"));
     }) : null);
   }
-  remap(e, i, u) {
-    return this._remapTransaction(e, null, i, u);
+  remap(e, n, l) {
+    return this._remapTransaction(e, null, n, l);
   }
-  resolveCreate(e, i, u, p) {
-    return this._remapTransaction(e, i, u, p);
+  resolveCreate(e, n, l, p) {
+    return this._remapTransaction(e, n, l, p);
   }
-  _remapTransaction(e, i, u, p) {
-    return this.open().then((f) => f ? new Promise((s, l) => {
-      const a = f.transaction(nt, "readwrite"), o = a.objectStore(nt), m = o.index("by_scope_seq").getAll(Ft(this.keyRange, e));
-      let b = { changed: [], deleted: [] };
-      m.onerror = () => l(ct(m, "Queue remap read failed")), m.onsuccess = () => {
-        b = Fo(m.result || [], i, u, p, this.now());
-        for (const _ of b.deleted) o.delete(_);
-        for (const _ of b.changed) o.put(_);
-      }, a.oncomplete = () => s(b.changed), a.onerror = () => l(a.error || new Error("Queue remap transaction failed")), a.onabort = () => l(a.error || new Error("Queue remap transaction aborted"));
+  _remapTransaction(e, n, l, p) {
+    return this.open().then((f) => f ? new Promise((a, c) => {
+      const s = f.transaction(nt, "readwrite"), o = s.objectStore(nt), m = o.index("by_scope_seq").getAll(Ft(this.keyRange, e));
+      let _ = { changed: [], deleted: [] };
+      m.onerror = () => c(ct(m, "Queue remap read failed")), m.onsuccess = () => {
+        _ = Yo(m.result || [], n, l, p, this.now());
+        for (const b of _.deleted) o.delete(b);
+        for (const b of _.changed) o.put(b);
+      }, s.oncomplete = () => a(_.changed), s.onerror = () => c(s.error || new Error("Queue remap transaction failed")), s.onabort = () => c(s.error || new Error("Queue remap transaction aborted"));
     }) : []);
   }
   resetFailed(e) {
-    return this.open().then((i) => i ? new Promise((u, p) => {
-      const f = i.transaction(nt, "readwrite"), s = f.objectStore(nt), l = s.index("by_scope_seq").getAll(Ft(this.keyRange, e));
-      let a = 0;
-      l.onerror = () => p(ct(l, "Queue failed-entry read failed")), l.onsuccess = () => {
-        for (const o of l.result || [])
-          o.status === "failed" && (o.status = "pending", o.attempts = 0, o.nextAttemptAt = 0, o.updatedAt = this.now(), On(o), s.put(o), a++);
-      }, f.oncomplete = () => u(a), f.onerror = () => p(f.error || new Error("Queue failed-entry reset failed")), f.onabort = () => p(f.error || new Error("Queue failed-entry reset aborted"));
+    return this.open().then((n) => n ? new Promise((l, p) => {
+      const f = n.transaction(nt, "readwrite"), a = f.objectStore(nt), c = a.index("by_scope_seq").getAll(Ft(this.keyRange, e));
+      let s = 0;
+      c.onerror = () => p(ct(c, "Queue failed-entry read failed")), c.onsuccess = () => {
+        for (const o of c.result || [])
+          o.status === "failed" && (o.status = "pending", o.attempts = 0, o.nextAttemptAt = 0, o.updatedAt = this.now(), Bn(o), a.put(o), s++);
+      }, f.oncomplete = () => l(s), f.onerror = () => p(f.error || new Error("Queue failed-entry reset failed")), f.onabort = () => p(f.error || new Error("Queue failed-entry reset aborted"));
     }) : 0);
   }
   getPaused(e) {
-    return this.open().then((i) => i ? new Promise((u, p) => {
-      const s = i.transaction(at, "readonly").objectStore(at).get(le(e));
-      s.onsuccess = () => {
-        const l = s.result ? s.result.value : !1;
-        u(l || !1);
-      }, s.onerror = () => p(ct(s, "Queue pause-state read failed"));
+    return this.open().then((n) => n ? new Promise((l, p) => {
+      const a = n.transaction(at, "readonly").objectStore(at).get(de(e));
+      a.onsuccess = () => {
+        const c = a.result ? a.result.value : !1;
+        l(c || !1);
+      }, a.onerror = () => p(ct(a, "Queue pause-state read failed"));
     }) : !1);
   }
-  setPaused(e, i) {
-    return this.open().then((u) => {
-      if (u)
+  setPaused(e, n) {
+    return this.open().then((l) => {
+      if (l)
         return new Promise((p, f) => {
-          const s = u.transaction(at, "readwrite"), l = typeof i == "string" ? i : i ? "manual" : !1;
-          s.objectStore(at).put({ key: le(e), value: l }), s.oncomplete = () => p(), s.onerror = () => f(s.error || new Error("Queue pause-state write failed")), s.onabort = () => f(s.error || new Error("Queue pause-state write aborted"));
+          const a = l.transaction(at, "readwrite"), c = typeof n == "string" ? n : n ? "manual" : !1;
+          a.objectStore(at).put({ key: de(e), value: c }), a.oncomplete = () => p(), a.onerror = () => f(a.error || new Error("Queue pause-state write failed")), a.onabort = () => f(a.error || new Error("Queue pause-state write aborted"));
         });
     });
   }
   clear(e) {
-    return this.open().then((i) => {
-      if (i)
-        return new Promise((u, p) => {
-          const f = i.transaction([nt, at], "readwrite"), l = f.objectStore(nt).index("by_scope_seq").openCursor(Ft(this.keyRange, e));
-          l.onsuccess = (a) => {
-            const o = a.target.result;
+    return this.open().then((n) => {
+      if (n)
+        return new Promise((l, p) => {
+          const f = n.transaction([nt, at], "readwrite"), c = f.objectStore(nt).index("by_scope_seq").openCursor(Ft(this.keyRange, e));
+          c.onsuccess = (s) => {
+            const o = s.target.result;
             o && (o.delete(), o.continue());
-          }, l.onerror = () => p(ct(l, "Queue clear failed")), f.objectStore(at).delete(Dn(e)), f.objectStore(at).delete(le(e)), f.oncomplete = () => u(), f.onerror = () => p(f.error || new Error("Queue clear transaction failed")), f.onabort = () => p(f.error || new Error("Queue clear transaction aborted"));
+          }, c.onerror = () => p(ct(c, "Queue clear failed")), f.objectStore(at).delete(Pn(e)), f.objectStore(at).delete(de(e)), f.oncomplete = () => l(), f.onerror = () => p(f.error || new Error("Queue clear transaction failed")), f.onabort = () => p(f.error || new Error("Queue clear transaction aborted"));
         });
     });
   }
-  _updateEntry(e, i, u) {
-    return this.open().then((p) => p ? new Promise((f, s) => {
-      const l = p.transaction(nt, "readwrite"), a = l.objectStore(nt), o = a.get(i);
+  _updateEntry(e, n, l) {
+    return this.open().then((p) => p ? new Promise((f, a) => {
+      const c = p.transaction(nt, "readwrite"), s = c.objectStore(nt), o = s.get(n);
       let m = null;
-      o.onerror = () => s(ct(o, "Queue entry read failed")), o.onsuccess = () => {
-        const b = o.result;
-        !b || b.scope !== e || (m = u(b, a));
-      }, l.oncomplete = () => f(m), l.onerror = () => s(l.error || new Error("Queue entry transaction failed")), l.onabort = () => s(l.error || new Error("Queue entry transaction aborted"));
+      o.onerror = () => a(ct(o, "Queue entry read failed")), o.onsuccess = () => {
+        const _ = o.result;
+        !_ || _.scope !== e || (m = l(_, s));
+      }, c.oncomplete = () => f(m), c.onerror = () => a(c.error || new Error("Queue entry transaction failed")), c.onabort = () => a(c.error || new Error("Queue entry transaction aborted"));
     }) : null);
   }
 }
 (function() {
-  const t = "data-ln-api-queue", e = "lnApiQueue", i = [2e3, 5e3, 15e3, 6e4, 3e5], u = 8, p = 6e4;
+  const t = "data-ln-api-queue", e = "lnApiQueue", n = [2e3, 5e3, 15e3, 6e4, 3e5], l = 8, p = 6e4;
   if (window[e] !== void 0) return;
   function f(o) {
     const m = o[e];
     m && m._drain();
   }
-  const s = {
+  const a = {
     "data-ln-api-queue": { type: "marker", description: "Mounts offline API synchronization queue backed by IndexedDB" },
     "data-ln-api-queue-online": { effect: f, type: "enum", values: ["true", "false"], fallback: "auto", description: "Network connectivity override (true/false, or auto-detect from navigator.onLine)" }
-  }, l = new Po({
+  }, c = new Jo({
     indexedDB: window.indexedDB,
     IDBKeyRange: window.IDBKeyRange,
     uuid: _t
   });
-  function a(o) {
+  function s(o) {
     this.dom = o, o[e] = this;
     const m = o.closest("[data-ln-data-coordinator]");
     this.scope = o.id || (m ? m.id : null) || "default", this._paused = !1, this._timers = /* @__PURE__ */ new Map(), this._workerId = _t(), this._drainPromise = null, this._onlineHandler = () => this._drain(), this._bindEvents(), window.addEventListener("online", this._onlineHandler);
-    const b = this;
-    return l.open().then((_) => _ ? l.getPaused(b.scope) : (console.warn("[ln-api-queue] IndexedDB not available — queue disabled"), !1)).then((_) => {
-      if (b._paused = !!_, b._paused) {
-        const g = typeof _ == "string" ? _ : "auth";
-        x(b.dom, "ln-api-queue:paused", { reason: g, restored: !0 });
+    const _ = this;
+    return c.open().then((b) => b ? c.getPaused(_.scope) : (console.warn("[ln-api-queue] IndexedDB not available — queue disabled"), !1)).then((b) => {
+      if (_._paused = !!b, _._paused) {
+        const g = typeof b == "string" ? b : "auth";
+        x(_.dom, "ln-api-queue:paused", { reason: g, restored: !0 });
       }
-      return b._emitPendingCount();
-    }).then(() => b._drain()).catch((_) => {
-      console.error("[ln-api-queue] Initialization failed:", _), x(b.dom, "ln-api-queue:error", { operation: "initialize", error: _ });
+      return _._emitPendingCount();
+    }).then(() => _._drain()).catch((b) => {
+      console.error("[ln-api-queue] Initialization failed:", b), x(_.dom, "ln-api-queue:error", { operation: "initialize", error: b });
     }), this;
   }
-  a.prototype._isOnline = function() {
+  s.prototype._isOnline = function() {
     const o = this.dom.getAttribute("data-ln-api-queue-online");
     return o === "true" ? !0 : o === "false" ? !1 : navigator.onLine;
-  }, a.prototype._emitPendingCount = function() {
+  }, s.prototype._emitPendingCount = function() {
     const o = this;
-    return l.allForScope(o.scope).then((m) => (x(o.dom, "ln-api-queue:pending-count", { count: m.length, scope: o.scope }), m.length === 0 && x(o.dom, "ln-api-queue:drained", { scope: o.scope }), m));
-  }, a.prototype._clearTimer = function(o) {
+    return c.allForScope(o.scope).then((m) => (x(o.dom, "ln-api-queue:pending-count", { count: m.length, scope: o.scope }), m.length === 0 && x(o.dom, "ln-api-queue:drained", { scope: o.scope }), m));
+  }, s.prototype._clearTimer = function(o) {
     const m = this._timers.get(o);
     m && (clearTimeout(m), this._timers.delete(o));
-  }, a.prototype._scheduleTimer = function(o, m) {
-    const b = Math.max(0, m), _ = this._timers.get(o);
-    _ && clearTimeout(_);
-    const g = this, c = setTimeout(() => {
+  }, s.prototype._scheduleTimer = function(o, m) {
+    const _ = Math.max(0, m), b = this._timers.get(o);
+    b && clearTimeout(b);
+    const g = this, d = setTimeout(() => {
       g._timers.delete(o), g._drain();
-    }, b);
-    this._timers.set(o, c);
-  }, a.prototype._drain = function() {
+    }, _);
+    this._timers.set(o, d);
+  }, s.prototype._drain = function() {
     const o = this;
-    return o._paused || !o._isOnline() ? Promise.resolve() : (o._drainPromise || (o._drainPromise = l.claimReady(o.scope, o._workerId, p).then((m) => {
-      for (const b of m.wakeups)
-        o._scheduleTimer(b.chainKey, b.at - Date.now());
-      for (const b of m.entries)
-        o._clearTimer(b.chainKey), x(o.dom, "ln-api-queue:send", {
-          entryId: b.entryId,
-          chainKey: b.chainKey,
-          op: b.op,
-          targetId: b.targetId,
-          payload: b.payload,
-          expectedVersion: b.expectedVersion,
-          idempotencyKey: b.entryId,
-          meta: b.meta
+    return o._paused || !o._isOnline() ? Promise.resolve() : (o._drainPromise || (o._drainPromise = c.claimReady(o.scope, o._workerId, p).then((m) => {
+      for (const _ of m.wakeups)
+        o._scheduleTimer(_.chainKey, _.at - Date.now());
+      for (const _ of m.entries)
+        o._clearTimer(_.chainKey), x(o.dom, "ln-api-queue:send", {
+          entryId: _.entryId,
+          chainKey: _.chainKey,
+          op: _.op,
+          targetId: _.targetId,
+          payload: _.payload,
+          expectedVersion: _.expectedVersion,
+          idempotencyKey: _.entryId,
+          meta: _.meta
         });
     }).catch((m) => {
       console.error("[ln-api-queue] Drain failed:", m), x(o.dom, "ln-api-queue:error", { operation: "drain", error: m });
     }).finally(() => {
       o._drainPromise = null;
     })), o._drainPromise);
-  }, a.prototype._onEnqueue = function(o) {
+  }, s.prototype._onEnqueue = function(o) {
     const m = this;
-    return l.enqueue(m.scope, o.detail || {}).then((b) => {
-      if (b)
-        return m._emitPendingCount().then((_) => (x(m.dom, "ln-api-queue:enqueued", {
-          entryId: b.entryId,
-          chainKey: b.chainKey,
-          count: _.length
-        }), m._drain()));
-    }).catch((b) => {
-      x(m.dom, "ln-api-queue:error", { operation: "enqueue", error: b });
-    });
-  }, a.prototype._onAck = function(o) {
-    const m = this, b = o.detail || {};
-    return l.ack(m.scope, b.entryId).then(() => m._emitPendingCount()).then(() => m._drain()).catch((_) => {
-      x(m.dom, "ln-api-queue:error", { operation: "ack", entryId: b.entryId, error: _ });
-    });
-  }, a.prototype._onNack = function(o) {
-    const m = this, b = o.detail || {};
-    return l.nack(m.scope, b.entryId, b.reason, {
-      maxAttempts: u,
-      backoff: i
-    }).then((_) => {
+    return c.enqueue(m.scope, o.detail || {}).then((_) => {
       if (_)
-        return _.status === "failed" ? x(m.dom, "ln-api-queue:failed", {
-          entryId: _.entry.entryId,
-          chainKey: _.entry.chainKey,
-          attempts: _.entry.attempts
-        }) : _.status === "retry" ? m._scheduleTimer(_.entry.chainKey, _.delay) : _.status === "auth" && (m._paused = !0, x(m.dom, "ln-api-queue:paused", { reason: "auth" }), x(m.dom, "ln-api-queue:auth-required", {
-          entryId: _.entry.entryId,
-          chainKey: _.entry.chainKey
-        })), m._emitPendingCount().then(() => {
-          if (_.status === "dropped") return m._drain();
-        });
+        return m._emitPendingCount().then((b) => (x(m.dom, "ln-api-queue:enqueued", {
+          entryId: _.entryId,
+          chainKey: _.chainKey,
+          count: b.length
+        }), m._drain()));
     }).catch((_) => {
-      x(m.dom, "ln-api-queue:error", { operation: "nack", entryId: b.entryId, error: _ });
+      x(m.dom, "ln-api-queue:error", { operation: "enqueue", error: _ });
     });
-  }, a.prototype._onRemap = function(o) {
-    const m = this, b = o.detail || {};
-    return l.remap(m.scope, b.oldKey, b.newId).catch((_) => {
-      x(m.dom, "ln-api-queue:error", { operation: "remap", error: _ });
+  }, s.prototype._onAck = function(o) {
+    const m = this, _ = o.detail || {};
+    return c.ack(m.scope, _.entryId).then(() => m._emitPendingCount()).then(() => m._drain()).catch((b) => {
+      x(m.dom, "ln-api-queue:error", { operation: "ack", entryId: _.entryId, error: b });
     });
-  }, a.prototype._onResolveCreate = function(o) {
-    const m = this, b = o.detail || {};
-    return l.resolveCreate(m.scope, b.entryId, b.oldKey, b.newId).then(() => m._emitPendingCount()).then(() => m._drain()).catch((_) => {
+  }, s.prototype._onNack = function(o) {
+    const m = this, _ = o.detail || {};
+    return c.nack(m.scope, _.entryId, _.reason, {
+      maxAttempts: l,
+      backoff: n
+    }).then((b) => {
+      if (b)
+        return b.status === "failed" ? x(m.dom, "ln-api-queue:failed", {
+          entryId: b.entry.entryId,
+          chainKey: b.entry.chainKey,
+          attempts: b.entry.attempts
+        }) : b.status === "retry" ? m._scheduleTimer(b.entry.chainKey, b.delay) : b.status === "auth" && (m._paused = !0, x(m.dom, "ln-api-queue:paused", { reason: "auth" }), x(m.dom, "ln-api-queue:auth-required", {
+          entryId: b.entry.entryId,
+          chainKey: b.entry.chainKey
+        })), m._emitPendingCount().then(() => {
+          if (b.status === "dropped") return m._drain();
+        });
+    }).catch((b) => {
+      x(m.dom, "ln-api-queue:error", { operation: "nack", entryId: _.entryId, error: b });
+    });
+  }, s.prototype._onRemap = function(o) {
+    const m = this, _ = o.detail || {};
+    return c.remap(m.scope, _.oldKey, _.newId).catch((b) => {
+      x(m.dom, "ln-api-queue:error", { operation: "remap", error: b });
+    });
+  }, s.prototype._onResolveCreate = function(o) {
+    const m = this, _ = o.detail || {};
+    return c.resolveCreate(m.scope, _.entryId, _.oldKey, _.newId).then(() => m._emitPendingCount()).then(() => m._drain()).catch((b) => {
       x(m.dom, "ln-api-queue:error", {
         operation: "resolve-create",
-        entryId: b.entryId,
-        error: _
+        entryId: _.entryId,
+        error: b
       });
     });
-  }, a.prototype._onResume = function() {
+  }, s.prototype._onResume = function() {
     const o = this;
-    return l.setPaused(o.scope, !1).then(() => (o._paused = !1, x(o.dom, "ln-api-queue:resumed", {}), o._drain())).catch((m) => {
+    return c.setPaused(o.scope, !1).then(() => (o._paused = !1, x(o.dom, "ln-api-queue:resumed", {}), o._drain())).catch((m) => {
       x(o.dom, "ln-api-queue:error", { operation: "resume", error: m });
     });
-  }, a.prototype._onPause = function() {
+  }, s.prototype._onPause = function() {
     const o = this;
-    return l.setPaused(o.scope, "manual").then(() => {
+    return c.setPaused(o.scope, "manual").then(() => {
       o._paused = !0, x(o.dom, "ln-api-queue:paused", { reason: "manual" });
     }).catch((m) => {
       x(o.dom, "ln-api-queue:error", { operation: "pause", error: m });
     });
-  }, a.prototype._onDrain = function() {
+  }, s.prototype._onDrain = function() {
     const o = this;
-    return l.resetFailed(o.scope).then(() => {
+    return c.resetFailed(o.scope).then(() => {
       const m = o._drainPromise;
       return m ? m.then(() => o._drain()) : o._drain();
     }).catch((m) => {
       x(o.dom, "ln-api-queue:error", { operation: "manual-drain", error: m });
     });
-  }, a.prototype._onClear = function() {
+  }, s.prototype._onClear = function() {
     const o = this;
-    return o._timers.forEach((m) => clearTimeout(m)), o._timers.clear(), l.clear(o.scope).then(() => {
+    return o._timers.forEach((m) => clearTimeout(m)), o._timers.clear(), c.clear(o.scope).then(() => {
       o._paused = !1, x(o.dom, "ln-api-queue:pending-count", { count: 0, scope: o.scope }), x(o.dom, "ln-api-queue:drained", { scope: o.scope });
     }).catch((m) => {
       x(o.dom, "ln-api-queue:error", { operation: "clear", error: m });
     });
-  }, a.prototype._bindEvents = function() {
+  }, s.prototype._bindEvents = function() {
     const o = this;
     o._handlers = {
       enqueue: (m) => o._onEnqueue(m),
@@ -11143,15 +11261,15 @@ class Po {
       drain: () => o._onDrain(),
       clear: () => o._onClear()
     }, o.dom.addEventListener("ln-api-queue:request-enqueue", o._handlers.enqueue), o.dom.addEventListener("ln-api-queue:ack", o._handlers.ack), o.dom.addEventListener("ln-api-queue:nack", o._handlers.nack), o.dom.addEventListener("ln-api-queue:request-remap", o._handlers.remap), o.dom.addEventListener("ln-api-queue:resolve-create", o._handlers.resolveCreate), o.dom.addEventListener("ln-api-queue:request-resume", o._handlers.resume), o.dom.addEventListener("ln-api-queue:request-pause", o._handlers.pause), o.dom.addEventListener("ln-api-queue:request-drain", o._handlers.drain), o.dom.addEventListener("ln-api-queue:request-clear", o._handlers.clear);
-  }, a.prototype.destroy = function() {
+  }, s.prototype.destroy = function() {
     if (!this.dom[e]) return;
     const o = this;
     o.dom.removeEventListener("ln-api-queue:request-enqueue", o._handlers.enqueue), o.dom.removeEventListener("ln-api-queue:ack", o._handlers.ack), o.dom.removeEventListener("ln-api-queue:nack", o._handlers.nack), o.dom.removeEventListener("ln-api-queue:request-remap", o._handlers.remap), o.dom.removeEventListener("ln-api-queue:resolve-create", o._handlers.resolveCreate), o.dom.removeEventListener("ln-api-queue:request-resume", o._handlers.resume), o.dom.removeEventListener("ln-api-queue:request-pause", o._handlers.pause), o.dom.removeEventListener("ln-api-queue:request-drain", o._handlers.drain), o.dom.removeEventListener("ln-api-queue:request-clear", o._handlers.clear), window.removeEventListener("online", o._onlineHandler), o._timers.forEach((m) => clearTimeout(m)), o._timers.clear(), delete o.dom[e];
-  }, P(t, e, a, "ln-api-queue", {
-    attributes: s
+  }, B(t, e, s, "ln-api-queue", {
+    attributes: a
   });
 })();
-function Oi(t) {
+function Ui(t) {
   if (t == null || t === "") return null;
   const e = Number(t);
   return Number.isFinite(e) ? e : null;
@@ -11159,36 +11277,36 @@ function Oi(t) {
 function Pt(t) {
   return String(Math.round(t * 1e3) / 1e3);
 }
-function Bo(t, e, i) {
-  const u = Oi(t);
-  return u === null || u < 0 ? 0 : Math.min(u, Math.min(e, i) / 2);
+function Zo(t, e, n) {
+  const l = Ui(t);
+  return l === null || l < 0 ? 0 : Math.min(l, Math.min(e, n) / 2);
 }
-function Ho(t) {
+function ts(t) {
   if (typeof t != "string") return null;
   const e = t.trim().split(/[\s,]+/).map(Number);
-  return e.length !== 4 || e.some((i) => !Number.isFinite(i)) || e[2] <= 0 || e[3] <= 0 ? null : { x: e[0], y: e[1], width: e[2], height: e[3] };
+  return e.length !== 4 || e.some((n) => !Number.isFinite(n)) || e[2] <= 0 || e[3] <= 0 ? null : { x: e[0], y: e[1], width: e[2], height: e[3] };
 }
-function Uo(t) {
+function es(t) {
   if (!t || typeof t != "string") return null;
-  const e = t.split(":"), i = e[0].trim();
-  return i ? {
-    field: i,
+  const e = t.split(":"), n = e[0].trim();
+  return n ? {
+    field: n,
     direction: e[1] && e[1].trim().toLowerCase() === "desc" ? "desc" : "asc"
   } : null;
 }
-function zo(t, e) {
+function ns(t, e) {
   e = e || {};
-  const i = e.viewBox || { x: 0, y: 0, width: 1e3, height: 320 }, u = e.xField || "label", p = e.yField || "value", f = e.includeZero !== !1, s = Bo(e.padding, i.width, i.height), l = Array.isArray(t) ? t : [], a = [];
-  for (let d = 0; d < l.length; d++) {
-    const v = l[d] || {}, h = Oi(v[p]);
-    h !== null && a.push({
+  const n = e.viewBox || { x: 0, y: 0, width: 1e3, height: 320 }, l = e.xField || "label", p = e.yField || "value", f = e.includeZero !== !1, a = Zo(e.padding, n.width, n.height), c = Array.isArray(t) ? t : [], s = [];
+  for (let u = 0; u < c.length; u++) {
+    const v = c[u] || {}, h = Ui(v[p]);
+    h !== null && s.push({
       record: v,
-      sourceIndex: d,
-      label: v[u] == null ? String(d + 1) : String(v[u]),
+      sourceIndex: u,
+      label: v[l] == null ? String(u + 1) : String(v[l]),
       value: h
     });
   }
-  if (a.length === 0)
+  if (s.length === 0)
     return {
       points: [],
       linePoints: "",
@@ -11198,48 +11316,48 @@ function zo(t, e) {
       max: null,
       domainMin: 0,
       domainMax: 1,
-      baselineY: i.y + i.height - s
+      baselineY: n.y + n.height - a
     };
-  let o = a[0].value, m = a[0].value;
-  for (let d = 1; d < a.length; d++)
-    a[d].value < o && (o = a[d].value), a[d].value > m && (m = a[d].value);
-  let b = o, _ = m;
-  f && (b = Math.min(0, b), _ = Math.max(0, _)), b === _ && (_ === 0 ? _ = 1 : _ > 0 ? b = 0 : _ = 0);
-  const g = Math.max(1, i.width - s * 2), c = Math.max(1, i.height - s * 2), r = _ - b, n = i.y + i.height - s - (0 - b) / r * c, y = [];
-  for (let d = 0; d < a.length; d++) {
-    const v = a[d], h = a.length === 1 ? 0.5 : d / (a.length - 1), E = i.x + s + h * g, A = i.y + i.height - s - (v.value - b) / r * c;
+  let o = s[0].value, m = s[0].value;
+  for (let u = 1; u < s.length; u++)
+    s[u].value < o && (o = s[u].value), s[u].value > m && (m = s[u].value);
+  let _ = o, b = m;
+  f && (_ = Math.min(0, _), b = Math.max(0, b)), _ === b && (b === 0 ? b = 1 : b > 0 ? _ = 0 : b = 0);
+  const g = Math.max(1, n.width - a * 2), d = Math.max(1, n.height - a * 2), r = b - _, i = n.y + n.height - a - (0 - _) / r * d, y = [];
+  for (let u = 0; u < s.length; u++) {
+    const v = s[u], h = s.length === 1 ? 0.5 : u / (s.length - 1), A = n.x + a + h * g, S = n.y + n.height - a - (v.value - _) / r * d;
     y.push({
       record: v.record,
       sourceIndex: v.sourceIndex,
       label: v.label,
       value: v.value,
-      x: E,
-      y: A,
-      pointString: Pt(E) + "," + Pt(A)
+      x: A,
+      y: S,
+      pointString: Pt(A) + "," + Pt(S)
     });
   }
-  const w = y.map((d) => d.pointString).join(" ");
-  let S = "";
+  const w = y.map((u) => u.pointString).join(" ");
+  let E = "";
   if (y.length > 0) {
-    const d = y[0], v = y[y.length - 1], h = Pt(d.x) + "," + Pt(n), E = Pt(v.x) + "," + Pt(n);
-    S = h + " " + w + " " + E;
+    const u = y[0], v = y[y.length - 1], h = Pt(u.x) + "," + Pt(i), A = Pt(v.x) + "," + Pt(i);
+    E = h + " " + w + " " + A;
   }
   return {
     points: y,
     linePoints: w,
-    areaPoints: S,
+    areaPoints: E,
     count: y.length,
     min: o,
     max: m,
-    domainMin: b,
-    domainMax: _,
-    baselineY: n
+    domainMin: _,
+    domainMax: b,
+    baselineY: i
   };
 }
 (function() {
-  const t = "data-ln-chart", e = "lnChart", i = { x: 0, y: 0, width: 1e3, height: 320 };
+  const t = "data-ln-chart", e = "lnChart", n = { x: 0, y: 0, width: 1e3, height: 320 };
   if (window[e] !== void 0) return;
-  function u(o) {
+  function l(o) {
     const m = o[e];
     m && m.requestData();
   }
@@ -11249,238 +11367,238 @@ function zo(t, e) {
   }
   const f = {
     "data-ln-chart": { prop: "name", type: "string", read: V, fallback: "", effect: p, description: "Chart instance name or identifier" },
-    "data-ln-chart-source": { type: "string", effect: u, description: "Source store or coordinator identifier" },
-    "data-ln-chart-sort": { type: "string", effect: u, description: "Field name to sort chart series data by" },
+    "data-ln-chart-source": { type: "string", effect: l, description: "Source store or coordinator identifier" },
+    "data-ln-chart-sort": { type: "string", effect: l, description: "Field name to sort chart series data by" },
     "data-ln-chart-type": { type: "enum", values: ["line", "bar", "area", "scatter"], fallback: "line", effect: p, description: "Visual chart render type" },
     "data-ln-chart-x": { type: "string", effect: p, description: "Field name mapping to X axis" },
     "data-ln-chart-y": { type: "string", effect: p, description: "Field name mapping to Y axis" },
     "data-ln-chart-padding": { type: "integer", fallback: 20, min: 0, effect: p, description: "Internal plot padding in pixels" },
     "data-ln-chart-zero": { type: "boolean", effect: p, description: "Forces Y axis scale to start at zero" }
-  }, s = Y(f);
-  function l(o, m) {
+  }, a = Y(f);
+  function c(o, m) {
     o && (o.textContent = m);
   }
-  function a(o) {
-    this.dom = o, X(this, o, s), this.source = o.getAttribute("data-ln-chart-source") || this.name, this.plot = o.querySelector("[data-ln-chart-plot]"), this.line = o.querySelector("[data-ln-chart-line]"), this.area = o.querySelector("[data-ln-chart-area]"), this.labels = o.querySelector("[data-ln-chart-labels]"), this.empty = o.querySelector("[data-ln-chart-empty]"), this.minimum = o.querySelector("[data-ln-chart-min]"), this.maximum = o.querySelector("[data-ln-chart-max]"), this.count = o.querySelector("[data-ln-chart-count]"), this._data = [], this.model = null, this.isLoaded = !1;
+  function s(o) {
+    this.dom = o, X(this, o, a), this.source = o.getAttribute("data-ln-chart-source") || this.name, this.plot = o.querySelector("[data-ln-chart-plot]"), this.line = o.querySelector("[data-ln-chart-line]"), this.area = o.querySelector("[data-ln-chart-area]"), this.labels = o.querySelector("[data-ln-chart-labels]"), this.empty = o.querySelector("[data-ln-chart-empty]"), this.minimum = o.querySelector("[data-ln-chart-min]"), this.maximum = o.querySelector("[data-ln-chart-max]"), this.count = o.querySelector("[data-ln-chart-count]"), this._data = [], this.model = null, this.isLoaded = !1;
     const m = this;
-    return this._onSetData = function(b) {
-      const _ = b.detail || {};
-      m._data = Array.isArray(_.data) ? _.data : [], m.isLoaded = !0, m._setLoading(!1), m._render();
-    }, this._onSetLoading = function(b) {
-      m._setLoading(!!(b.detail && b.detail.loading));
+    return this._onSetData = function(_) {
+      const b = _.detail || {};
+      m._data = Array.isArray(b.data) ? b.data : [], m.isLoaded = !0, m._setLoading(!1), m._render();
+    }, this._onSetLoading = function(_) {
+      m._setLoading(!!(_.detail && _.detail.loading));
     }, this._onRefresh = function() {
       m.requestData();
     }, o.addEventListener("ln-chart:set-data", this._onSetData), o.addEventListener("ln-chart:set-loading", this._onSetLoading), o.addEventListener("ln-chart:request-refresh", this._onRefresh), this.requestData(), this;
   }
-  a.prototype._readOptions = function() {
-    const o = this.dom.getAttribute("data-ln-chart-padding"), m = o === null ? NaN : Number(o), b = (this.dom.getAttribute("data-ln-chart-type") || "line").toLowerCase();
+  s.prototype._readOptions = function() {
+    const o = this.dom.getAttribute("data-ln-chart-padding"), m = o === null ? NaN : Number(o), _ = (this.dom.getAttribute("data-ln-chart-type") || "line").toLowerCase();
     return {
       xField: this.dom.getAttribute("data-ln-chart-x") || "label",
       yField: this.dom.getAttribute("data-ln-chart-y") || "value",
       includeZero: this.dom.getAttribute("data-ln-chart-zero") !== "false",
       padding: Number.isFinite(m) && m >= 0 ? m : 16,
-      type: b === "area" || b === "polygon" ? "area" : "line",
-      viewBox: this.plot && Ho(this.plot.getAttribute("viewBox")) || i
+      type: _ === "area" || _ === "polygon" ? "area" : "line",
+      viewBox: this.plot && ts(this.plot.getAttribute("viewBox")) || n
     };
-  }, a.prototype._setLoading = function(o) {
+  }, s.prototype._setLoading = function(o) {
     this.dom.classList.toggle("ln-chart--loading", o), this.dom.setAttribute("aria-busy", o ? "true" : "false");
-  }, a.prototype._renderLabels = function(o) {
+  }, s.prototype._renderLabels = function(o) {
     if (!this.labels || (this.labels.replaceChildren(), o.count === 0)) return;
-    const m = this.name + "-label", b = '[data-ln-template="' + m + '"]';
-    if (!this.dom.querySelector(b) && !document.querySelector(b)) return;
-    const _ = it(this.dom, m, "ln-chart");
-    if (!_) return;
+    const m = this.name + "-label", _ = '[data-ln-template="' + m + '"]';
+    if (!this.dom.querySelector(_) && !document.querySelector(_)) return;
+    const b = it(this.dom, m, "ln-chart");
+    if (!b) return;
     const g = tt(this.dom);
-    for (const c of o.points) {
-      const r = _.cloneNode(!0);
-      te(r, {
-        label: c.label,
-        value: rt(c.value, g)
+    for (const d of o.points) {
+      const r = b.cloneNode(!0);
+      ne(r, {
+        label: d.label,
+        value: rt(d.value, g)
       }), this.labels.appendChild(r);
     }
-  }, a.prototype._render = function() {
-    const o = this._readOptions(), m = zo(this._data, o);
+  }, s.prototype._render = function() {
+    const o = this._readOptions(), m = ns(this._data, o);
     this.model = m, this.line && (this.line.setAttribute("points", m.linePoints), this.line.toggleAttribute("hidden", m.count === 0)), this.area && (this.area.setAttribute("points", m.areaPoints), this.area.toggleAttribute("hidden", m.count === 0 || o.type !== "area"));
-    const b = m.count === 0;
-    this.dom.classList.toggle("ln-chart--empty", b), this.empty && this.empty.toggleAttribute("hidden", !b);
-    const _ = tt(this.dom);
-    l(this.minimum, rt(m.min, _)), l(this.maximum, rt(m.max, _)), l(this.count, rt(m.count, _)), this._renderLabels(m), x(this.dom, "ln-chart:rendered", {
+    const _ = m.count === 0;
+    this.dom.classList.toggle("ln-chart--empty", _), this.empty && this.empty.toggleAttribute("hidden", !_);
+    const b = tt(this.dom);
+    c(this.minimum, rt(m.min, b)), c(this.maximum, rt(m.max, b)), c(this.count, rt(m.count, b)), this._renderLabels(m), x(this.dom, "ln-chart:rendered", {
       chart: this.name,
       count: m.count,
       min: m.min,
       max: m.max
     });
-  }, a.prototype.requestData = function() {
+  }, s.prototype.requestData = function() {
     this.source = this.dom.getAttribute("data-ln-chart-source") || this.name, x(this.dom, "ln-chart:request-data", {
       chart: this.name,
       source: this.source,
-      sort: Uo(this.dom.getAttribute("data-ln-chart-sort")),
+      sort: es(this.dom.getAttribute("data-ln-chart-sort")),
       filters: {},
       search: ""
     });
-  }, a.prototype.destroy = function() {
+  }, s.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("ln-chart:set-data", this._onSetData), this.dom.removeEventListener("ln-chart:set-loading", this._onSetLoading), this.dom.removeEventListener("ln-chart:request-refresh", this._onRefresh), this._data = [], this.model = null, delete this.dom[e]);
-  }, P(t, e, a, "ln-chart", {
+  }, B(t, e, s, "ln-chart", {
     attributes: f
   });
 })();
 (function() {
   const t = "data-ln-options", e = "lnOptions";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-options": { prop: "_storeName", type: "string", read: V, fallback: "", description: "Store or coordinator addressing to populate options from" },
     "data-ln-options-value": { prop: "_valueField", type: "string", read: V, fallback: "id", description: "Field name used for option value attribute" },
     "data-ln-options-label": { prop: "_labelField", type: "string", read: V, fallback: "name", description: "Field name used for option visible label text" }
-  }, u = Y(i);
+  }, l = Y(n);
   function p(f) {
-    this.dom = f, X(this, f, u);
-    const s = this;
-    return this._onSetData = function(l) {
-      l.detail && s._rebuild(l.detail.data || []);
+    this.dom = f, X(this, f, l);
+    const a = this;
+    return this._onSetData = function(c) {
+      c.detail && a._rebuild(c.detail.data || []);
     }, f.addEventListener("ln-options:set-data", this._onSetData), x(f, "ln-options:request-data", { options: this._storeName }), this;
   }
   p.prototype._rebuild = function(f) {
-    const s = this.dom, l = this._valueField, a = this._labelField, o = s.getAttribute("data-ln-value") || s.value, m = s.querySelectorAll("option");
-    for (let _ = m.length - 1; _ >= 0; _--)
-      m[_].value !== "" && s.removeChild(m[_]);
-    for (let _ = 0; _ < f.length; _++) {
-      const g = f[_], c = document.createElement("option");
-      c.value = String(g[l]), c.textContent = g[a] != null ? g[a] : "", s.appendChild(c);
+    const a = this.dom, c = this._valueField, s = this._labelField, o = a.getAttribute("data-ln-value") || a.value, m = a.querySelectorAll("option");
+    for (let b = m.length - 1; b >= 0; b--)
+      m[b].value !== "" && a.removeChild(m[b]);
+    for (let b = 0; b < f.length; b++) {
+      const g = f[b], d = document.createElement("option");
+      d.value = String(g[c]), d.textContent = g[s] != null ? g[s] : "", a.appendChild(d);
     }
-    const b = s.options;
-    for (let _ = 0; _ < b.length; _++)
-      if (b[_].value === String(o)) {
-        s.value = String(o);
+    const _ = a.options;
+    for (let b = 0; b < _.length; b++)
+      if (_[b].value === String(o)) {
+        a.value = String(o);
         break;
       }
   }, p.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("ln-options:set-data", this._onSetData), delete this.dom[e]);
-  }, P(t, e, p, "ln-options", {
-    attributes: i
+  }, B(t, e, p, "ln-options", {
+    attributes: n
   });
 })();
-function Ko(t) {
+function is(t) {
   if (!t || typeof t != "string") return null;
   const e = t.indexOf(":");
   if (e === -1) return null;
-  const i = t.slice(0, e).trim(), u = t.slice(e + 1).trim();
-  if (!i) return null;
+  const n = t.slice(0, e).trim(), l = t.slice(e + 1).trim();
+  if (!n) return null;
   const p = {};
-  return p[i] = [u], p;
+  return p[n] = [l], p;
 }
-function jo(t) {
+function rs(t) {
   return t == null ? "" : String(t);
 }
 (function() {
   const t = "data-ln-stat", e = "lnStat";
   if (window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-stat": { prop: "_storeName", type: "string", read: V, fallback: "", description: "Store or entity name to count" },
     "data-ln-stat-filter": { prop: "_filterRaw", type: "string", read: V, fallback: "", description: "JSON or key:value filter criteria for record counting" }
-  }, u = Y(i);
+  }, l = Y(n);
   function p(f) {
-    return this.dom = f, X(this, f, u), this._onSetCount = function(s) {
-      f.textContent = jo(s.detail && s.detail.count), f.classList.remove("is-loading");
+    return this.dom = f, X(this, f, l), this._onSetCount = function(a) {
+      f.textContent = rs(a.detail && a.detail.count), f.classList.remove("is-loading");
     }, f.addEventListener("ln-stat:set-count", this._onSetCount), x(f, "ln-stat:request-count", {
       stat: this._storeName,
-      filters: Ko(this._filterRaw)
+      filters: is(this._filterRaw)
     }), this;
   }
   p.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("ln-stat:set-count", this._onSetCount), delete this.dom[e]);
-  }, P(t, e, p, "ln-stat", {
-    attributes: i
+  }, B(t, e, p, "ln-stat", {
+    attributes: n
   });
 })();
 (function() {
-  const t = "ln-icon-sprite", e = "#ln-icon-", i = "#ln-icon-custom-", u = /* @__PURE__ */ new Set(), p = /* @__PURE__ */ new Set();
+  const t = "ln-icon-sprite", e = "#ln-icon-", n = "#ln-icon-custom-", l = /* @__PURE__ */ new Set(), p = /* @__PURE__ */ new Set();
   let f = null;
-  const s = (window.LN_ICON_CDN || "https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline").replace(/\/$/, ""), l = (window.LN_ICON_CUSTOM_CDN || "").replace(/\/$/, ""), a = "lni:", o = "lni:v", m = "1";
-  function b() {
+  const a = (window.LN_ICON_CDN || "https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline").replace(/\/$/, ""), c = (window.LN_ICON_CUSTOM_CDN || "").replace(/\/$/, ""), s = "lni:", o = "lni:v", m = "1";
+  function _() {
     try {
       if (localStorage.getItem(o) !== m) {
         for (let w = localStorage.length - 1; w >= 0; w--) {
-          const S = localStorage.key(w);
-          S && S.indexOf(a) === 0 && localStorage.removeItem(S);
+          const E = localStorage.key(w);
+          E && E.indexOf(s) === 0 && localStorage.removeItem(E);
         }
         localStorage.setItem(o, m);
       }
     } catch {
     }
   }
-  b();
-  function _() {
+  _();
+  function b() {
     return f || (f = document.getElementById(t), f || (f = document.createElementNS("http://www.w3.org/2000/svg", "svg"), f.id = t, f.setAttribute("hidden", ""), f.setAttribute("aria-hidden", "true"), f.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "defs")), document.body.insertBefore(f, document.body.firstChild))), f;
   }
   function g(w) {
-    return w.indexOf(i) === 0 ? l + "/" + w.slice(i.length) + ".svg" : s + "/" + w.slice(e.length) + ".svg";
+    return w.indexOf(n) === 0 ? c + "/" + w.slice(n.length) + ".svg" : a + "/" + w.slice(e.length) + ".svg";
   }
-  function c(w, S) {
-    const d = S.match(/viewBox="([^"]+)"/), v = d ? d[1] : "0 0 24 24", h = S.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i), E = h ? h[1].trim() : "", A = S.match(/<svg([^>]*)>/i), C = A ? A[1] : "", T = document.createElementNS("http://www.w3.org/2000/svg", "symbol");
+  function d(w, E) {
+    const u = E.match(/viewBox="([^"]+)"/), v = u ? u[1] : "0 0 24 24", h = E.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i), A = h ? h[1].trim() : "", S = E.match(/<svg([^>]*)>/i), C = S ? S[1] : "", T = document.createElementNS("http://www.w3.org/2000/svg", "symbol");
     T.id = w, T.setAttribute("viewBox", v), ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"].forEach(function(k) {
       const I = C.match(new RegExp(k + '="([^"]*)"'));
       I && T.setAttribute(k, I[1]);
-    }), T.innerHTML = E, _().querySelector("defs").appendChild(T);
+    }), T.innerHTML = A, b().querySelector("defs").appendChild(T);
   }
   function r(w) {
-    if (u.has(w) || p.has(w)) return;
-    if (w.indexOf(i) === 0 && !l) {
+    if (l.has(w) || p.has(w)) return;
+    if (w.indexOf(n) === 0 && !c) {
       console.warn("[ln-icon] Custom icon requested but no CUSTOM_CDN configured:", w);
       return;
     }
-    const S = w.slice(1);
+    const E = w.slice(1);
     try {
-      const v = localStorage.getItem(a + S);
+      const v = localStorage.getItem(s + E);
       if (v) {
-        c(S, v), u.add(w);
+        d(E, v), l.add(w);
         return;
       }
     } catch {
     }
     p.add(w);
-    const d = g(w);
-    fetch(d).then(function(v) {
+    const u = g(w);
+    fetch(u).then(function(v) {
       if (!v.ok) throw new Error(v.status);
       return v.text();
     }).then(function(v) {
-      c(S, v), u.add(w), p.delete(w);
+      d(E, v), l.add(w), p.delete(w);
       try {
-        localStorage.setItem(a + S, v);
+        localStorage.setItem(s + E, v);
       } catch {
       }
     }).catch(function(v) {
-      console.error("[ln-icon] Fetch failed for:", S, v), p.delete(w);
+      console.error("[ln-icon] Fetch failed for:", E, v), p.delete(w);
     });
   }
-  function n(w) {
-    const S = 'use[href^="' + e + '"], use[href^="' + i + '"]', d = w.querySelectorAll ? w.querySelectorAll(S) : [];
-    if (w.matches && w.matches(S)) {
+  function i(w) {
+    const E = 'use[href^="' + e + '"], use[href^="' + n + '"]', u = w.querySelectorAll ? w.querySelectorAll(E) : [];
+    if (w.matches && w.matches(E)) {
       const v = w.getAttribute("href");
       v && r(v);
     }
-    Array.prototype.forEach.call(d, function(v) {
+    Array.prototype.forEach.call(u, function(v) {
       const h = v.getAttribute("href");
       h && r(h);
     });
   }
   function y() {
-    n(document), gt(function() {
-      Ze({
+    i(document), gt(function() {
+      rn({
         query: 'use[href^="#ln-icon-"]',
         onInit: function(w) {
-          n(w);
+          i(w);
         }
-      }), ee(["href"], function(w) {
+      }), ie(["href"], function(w) {
         if ((w.tagName ? w.tagName.toLowerCase() : "") === "use") {
-          const d = w.getAttribute("href");
-          d && (d.indexOf(e) === 0 || d.indexOf(i) === 0) && r(d);
+          const u = w.getAttribute("href");
+          u && (u.indexOf(e) === 0 || u.indexOf(n) === 0) && r(u);
         }
       });
     }, "ln-icon");
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", y) : y();
 })();
-const sn = /* @__PURE__ */ new Set([
+const dn = /* @__PURE__ */ new Set([
   "data-ln-accordion",
   "data-ln-ajax",
   "data-ln-api-base-url",
@@ -11806,230 +11924,230 @@ const sn = /* @__PURE__ */ new Set([
   "data-ln-websocket-connector",
   "data-ln-websocket-connector-url"
 ]);
-function Wo(t, e) {
+function os(t, e) {
   if (t === e) return 0;
   if (!t.length) return e.length;
   if (!e.length) return t.length;
-  const i = [];
-  for (let u = 0; u <= e.length; u++) i[u] = [u];
-  for (let u = 0; u <= t.length; u++) i[0][u] = u;
-  for (let u = 1; u <= e.length; u++)
+  const n = [];
+  for (let l = 0; l <= e.length; l++) n[l] = [l];
+  for (let l = 0; l <= t.length; l++) n[0][l] = l;
+  for (let l = 1; l <= e.length; l++)
     for (let p = 1; p <= t.length; p++)
-      e.charAt(u - 1) === t.charAt(p - 1) ? i[u][p] = i[u - 1][p - 1] : i[u][p] = Math.min(
-        i[u - 1][p - 1] + 1,
-        i[u][p - 1] + 1,
-        i[u - 1][p] + 1
+      e.charAt(l - 1) === t.charAt(p - 1) ? n[l][p] = n[l - 1][p - 1] : n[l][p] = Math.min(
+        n[l - 1][p - 1] + 1,
+        n[l][p - 1] + 1,
+        n[l - 1][p] + 1
       );
-  return i[e.length][t.length];
+  return n[e.length][t.length];
 }
-function Vo(t, e = sn) {
+function ss(t, e = dn) {
   if (e.has(t)) return null;
-  let i = null, u = 1 / 0;
+  let n = null, l = 1 / 0;
   const p = Math.max(3, Math.floor(t.length * 0.4));
   for (const f of e) {
-    if (Math.abs(t.length - f.length) > 3 || Math.abs(t.length - f.length) >= u) continue;
-    const s = Wo(t, f);
-    s < u && (u = s, i = f);
+    if (Math.abs(t.length - f.length) > 3 || Math.abs(t.length - f.length) >= l) continue;
+    const a = os(t, f);
+    a < l && (l = a, n = f);
   }
-  return u <= p ? i : null;
+  return l <= p ? n : null;
 }
-function Ni(t) {
+function zi(t) {
   return typeof CSS < "u" && CSS.escape ? CSS.escape(t) : t.replace(/([!"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~])/g, "\\$1");
 }
-function $o(t = document) {
-  const e = t.ownerDocument || t, i = t.nodeType === 9 ? t.body || t.documentElement : t;
-  if (!i) return [];
-  const u = [], p = [i, ...i.querySelectorAll("*")];
+function as(t = document) {
+  const e = t.ownerDocument || t, n = t.nodeType === 9 ? t.body || t.documentElement : t;
+  if (!n) return [];
+  const l = [], p = [n, ...n.querySelectorAll("*")];
   for (let f = 0; f < p.length; f++) {
-    const s = p[f];
-    if (s.attributes)
-      for (let l = 0; l < s.attributes.length; l++) {
-        const a = s.attributes[l];
-        if (a.name.startsWith("data-ln-") && a.name.endsWith("-for")) {
-          const o = (a.value || "").trim();
+    const a = p[f];
+    if (a.attributes)
+      for (let c = 0; c < a.attributes.length; c++) {
+        const s = a.attributes[c];
+        if (s.name.startsWith("data-ln-") && s.name.endsWith("-for")) {
+          const o = (s.value || "").trim();
           if (!o) {
-            u.push({
+            l.push({
               type: "id-empty",
-              element: s,
-              attribute: a.name,
+              element: a,
+              attribute: s.name,
               targetId: "",
-              message: `[ln-debug] Empty ID reference in <${s.tagName.toLowerCase()} ${a.name}="">.`
+              message: `[ln-debug] Empty ID reference in <${a.tagName.toLowerCase()} ${s.name}="">.`
             });
             continue;
           }
-          e.getElementById(o) || e.querySelector("#" + Ni(o)) || u.push({
+          e.getElementById(o) || e.querySelector("#" + zi(o)) || l.push({
             type: "id-unresolved",
-            element: s,
-            attribute: a.name,
+            element: a,
+            attribute: s.name,
             targetId: o,
-            message: `[ln-debug] Unresolved ID reference: <${s.tagName.toLowerCase()} ${a.name}="${o}"> targets "#${o}", but no element with id="${o}" exists in the document.`
+            message: `[ln-debug] Unresolved ID reference: <${a.tagName.toLowerCase()} ${s.name}="${o}"> targets "#${o}", but no element with id="${o}" exists in the document.`
           });
         }
       }
   }
-  return u;
+  return l;
 }
-function Go(t = document) {
-  const e = t.ownerDocument || t, i = t.nodeType === 9 ? t.body || t.documentElement : t;
-  if (!i) return [];
-  const u = [], p = [i, ...i.querySelectorAll("*")];
+function ls(t = document) {
+  const e = t.ownerDocument || t, n = t.nodeType === 9 ? t.body || t.documentElement : t;
+  if (!n) return [];
+  const l = [], p = [n, ...n.querySelectorAll("*")];
   for (let f = 0; f < p.length; f++) {
-    const s = p[f];
-    if (s.attributes)
-      for (let l = 0; l < s.attributes.length; l++) {
-        const a = s.attributes[l];
-        if (a.name.startsWith("data-ln-") && (a.name.endsWith("-source") || a.name.endsWith("-store")) && a.name !== "data-ln-data-store") {
-          const m = (a.value || "").trim();
+    const a = p[f];
+    if (a.attributes)
+      for (let c = 0; c < a.attributes.length; c++) {
+        const s = a.attributes[c];
+        if (s.name.startsWith("data-ln-") && (s.name.endsWith("-source") || s.name.endsWith("-store")) && s.name !== "data-ln-data-store") {
+          const m = (s.value || "").trim();
           if (!m) {
-            u.push({
+            l.push({
               type: "store-empty",
-              element: s,
-              attribute: a.name,
+              element: a,
+              attribute: s.name,
               storeName: "",
-              message: `[ln-debug] Empty store reference in <${s.tagName.toLowerCase()} ${a.name}="">.`
+              message: `[ln-debug] Empty store reference in <${a.tagName.toLowerCase()} ${s.name}="">.`
             });
             continue;
           }
-          const b = Ni(m), _ = e.querySelector(`[data-ln-data-store="${b}"], [data-ln-store="${b}"]`), g = typeof window < "u" && window.lnDataStore && typeof window.lnDataStore.getStore == "function" && window.lnDataStore.getStore(m);
-          !_ && !g && u.push({
+          const _ = zi(m), b = e.querySelector(`[data-ln-data-store="${_}"], [data-ln-store="${_}"]`), g = typeof window < "u" && window.lnDataStore && typeof window.lnDataStore.getStore == "function" && window.lnDataStore.getStore(m);
+          !b && !g && l.push({
             type: "store-unresolved",
-            element: s,
-            attribute: a.name,
+            element: a,
+            attribute: s.name,
             storeName: m,
-            message: `[ln-debug] Unresolved store reference: <${s.tagName.toLowerCase()} ${a.name}="${m}"> targets store "${m}", but no [data-ln-data-store="${m}"] exists in the document.`
+            message: `[ln-debug] Unresolved store reference: <${a.tagName.toLowerCase()} ${s.name}="${m}"> targets store "${m}", but no [data-ln-data-store="${m}"] exists in the document.`
           });
         }
       }
   }
-  return u;
+  return l;
 }
-function Qo(t = document) {
+function cs(t = document) {
   t.ownerDocument;
   const e = t.nodeType === 9 ? t.body || t.documentElement : t;
   if (!e) return [];
-  const i = [], u = Array.from(e.querySelectorAll("[data-ln-data-store]"));
-  e.hasAttribute && e.hasAttribute("data-ln-data-store") && u.unshift(e);
+  const n = [], l = Array.from(e.querySelectorAll("[data-ln-data-store]"));
+  e.hasAttribute && e.hasAttribute("data-ln-data-store") && l.unshift(e);
   const p = /* @__PURE__ */ new Map();
-  for (let f = 0; f < u.length; f++) {
-    const s = u[f], l = (s.getAttribute("data-ln-data-store") || "").trim();
-    l && (p.has(l) || p.set(l, []), p.get(l).push(s));
+  for (let f = 0; f < l.length; f++) {
+    const a = l[f], c = (a.getAttribute("data-ln-data-store") || "").trim();
+    c && (p.has(c) || p.set(c, []), p.get(c).push(a));
   }
-  for (const [f, s] of p.entries())
-    s.length > 1 && i.push({
+  for (const [f, a] of p.entries())
+    a.length > 1 && n.push({
       type: "store-duplicate",
       storeName: f,
-      elements: s,
+      elements: a,
       message: `[ln-debug] Duplicate store name: Multiple elements declare data-ln-data-store="${f}". Store names must be unique across the document.`
     });
-  return i;
+  return n;
 }
-function Xo(t = typeof document < "u" ? document : null, e = sn) {
-  const i = t && (t.nodeType === 9 ? t.body || t.documentElement : t);
-  if (!i) return [];
-  const u = [], p = [i, ...i.querySelectorAll("*")];
+function ds(t = typeof document < "u" ? document : null, e = dn) {
+  const n = t && (t.nodeType === 9 ? t.body || t.documentElement : t);
+  if (!n) return [];
+  const l = [], p = [n, ...n.querySelectorAll("*")];
   for (let f = 0; f < p.length; f++) {
-    const s = p[f];
-    if (s.attributes)
-      for (let l = 0; l < s.attributes.length; l++) {
-        const a = s.attributes[l];
-        if (!a.name.startsWith("data-ln-") || e.has(a.name)) continue;
-        const o = Vo(a.name, e);
-        u.push({
+    const a = p[f];
+    if (a.attributes)
+      for (let c = 0; c < a.attributes.length; c++) {
+        const s = a.attributes[c];
+        if (!s.name.startsWith("data-ln-") || e.has(s.name)) continue;
+        const o = ss(s.name, e);
+        l.push({
           type: "attribute-unknown",
-          element: s,
-          attribute: a.name,
+          element: a,
+          attribute: s.name,
           suggestion: o,
-          message: `[ln-debug] Unknown attribute "${a.name}" on <${s.tagName.toLowerCase()}>.${o ? ` Did you mean "${o}"?` : ""}`
+          message: `[ln-debug] Unknown attribute "${s.name}" on <${a.tagName.toLowerCase()}>.${o ? ` Did you mean "${o}"?` : ""}`
         });
       }
   }
-  return u;
+  return l;
 }
-function Ue(t = typeof document < "u" ? document : null, e = {}) {
+function je(t = typeof document < "u" ? document : null, e = {}) {
   if (!t)
     return { idIssues: [], storeIssues: [], uniquenessIssues: [], spellingIssues: [], total: 0 };
-  const i = e.validAttributes || sn, u = $o(t), p = Go(t), f = Qo(t), s = Xo(t, i), l = [
-    ...u,
+  const n = e.validAttributes || dn, l = as(t), p = ls(t), f = cs(t), a = ds(t, n), c = [
+    ...l,
     ...p,
     ...f,
-    ...s
+    ...a
   ];
   if (!e.silent)
-    for (let a = 0; a < l.length; a++)
-      console.warn(l[a].message);
+    for (let s = 0; s < c.length; s++)
+      console.warn(c[s].message);
   return {
-    idIssues: u,
+    idIssues: l,
     storeIssues: p,
     uniquenessIssues: f,
-    spellingIssues: s,
-    total: l.length
+    spellingIssues: a,
+    total: c.length
   };
 }
-let Le = null;
-function ce(t = typeof document < "u" ? document : null, e = 50, i = null) {
-  if (!t || !me()) return;
-  clearTimeout(Le);
-  const u = () => {
-    Le = setTimeout(() => {
-      Le = null;
-      const p = Ue(t);
-      i && i(p);
+let qe = null;
+function ue(t = typeof document < "u" ? document : null, e = 50, n = null) {
+  if (!t || !ee()) return;
+  clearTimeout(qe);
+  const l = () => {
+    qe = setTimeout(() => {
+      qe = null;
+      const p = je(t);
+      n && n(p);
     }, e);
   };
-  if ($n() > 0) return ut(u);
-  u();
+  if (Zn() > 0) return ut(l);
+  l();
 }
-function Yo(t, e, i, u) {
-  t === "event" ? (console.groupCollapsed("[ln-debug] event", e), console.log("target", i), console.log("detail", u), console.groupEnd()) : t === "attr" && (console.groupCollapsed("[ln-debug] attr", e), console.log("target", i), console.log("old → new", u.oldValue, "→", u.newValue), console.groupEnd());
+function us(t, e, n, l) {
+  t === "event" ? (console.groupCollapsed("[ln-debug] event", e), console.log("target", n), console.log("detail", l), console.groupEnd()) : t === "attr" && (console.groupCollapsed("[ln-debug] attr", e), console.log("target", n), console.log("old → new", l.oldValue, "→", l.newValue), console.groupEnd());
 }
 let Lt = [];
-function Jo() {
+function fs() {
   Lt = Array.from(document.body.querySelectorAll("[data-ln-debug]")), document.body.hasAttribute("data-ln-debug") && Lt.push(document.body);
 }
-function Mi(t) {
+function Ki(t) {
   if (t === window || t === document)
     return Lt.indexOf(document.body) !== -1;
   for (let e = 0; e < Lt.length; e++)
     if (Lt[e].contains(t)) return !0;
   return !1;
 }
-function Zo(t, e, i, u) {
-  Mi(i) && Yo(t, e, i, u);
+function hs(t, e, n, l) {
+  Ki(n) && us(t, e, n, l);
 }
-function ze() {
-  Jo(), ji(Lt.length > 0 ? Zo : null, Lt.length > 0 ? Mi : null);
+function We() {
+  fs(), Zi(Lt.length > 0 ? hs : null, Lt.length > 0 ? Ki : null);
 }
-function Nn() {
-  ze();
+function Hn() {
+  We();
 }
-function ts() {
+function ps() {
   typeof window > "u" || (window.lnCore = window.lnCore || {}, !window.lnCore._debugGateBound && (window.lnCore._debugGateBound = !0, gt(function() {
-    ze(), ee(["data-ln-debug"], ze);
+    We(), ie(["data-ln-debug"], We);
   }, "ln-debug")));
 }
 (function() {
   const t = "data-ln-debug", e = "lnDebug";
   if (typeof window < "u" && window[e] !== void 0) return;
-  const i = {
+  const n = {
     "data-ln-debug": { type: "marker", description: "Enables developer diagnostics overlay, live validation badges, and inspection logging" }
   };
-  ts();
-  function u(f) {
-    return this.dom = f, ce(f), Nn(), this;
+  ps();
+  function l(f) {
+    return this.dom = f, ue(f), Hn(), this;
   }
-  u.prototype.verify = function(f, s) {
-    return Ue(f || (this.dom ? this.dom.ownerDocument || this.dom : document), s);
-  }, u.prototype.destroy = function() {
-    delete this.dom[e], Nn();
+  l.prototype.verify = function(f, a) {
+    return je(f || (this.dom ? this.dom.ownerDocument || this.dom : document), a);
+  }, l.prototype.destroy = function() {
+    delete this.dom[e], Hn();
   };
-  const p = P(t, e, u, "ln-debug", {
-    attributes: i,
-    onInit: (f) => ce(f),
-    onSubtreeChange: (f) => ce(f)
+  const p = B(t, e, l, "ln-debug", {
+    attributes: n,
+    onInit: (f) => ue(f),
+    onSubtreeChange: (f) => ue(f)
   });
-  p.verify = function(f, s) {
-    return Ue(f || document, s);
-  }, p.schedule = function(f, s, l) {
-    return ce(f || document, s, l);
+  p.verify = function(f, a) {
+    return je(f || document, a);
+  }, p.schedule = function(f, a, c) {
+    return ue(f || document, a, c);
   };
 })();

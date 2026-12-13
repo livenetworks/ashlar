@@ -1,0 +1,4 @@
+node_modules/
+build/
+results/quick.json
+results/QUICK.md

@@ -1,0 +1,1704 @@
+{
+	"environment": {
+		"date": "2026-12-11T07:08:52.597Z",
+		"chrome": "Chrome/158.0.8127.108",
+		"repeats": 2,
+		"versions": {
+			"ashlar": "2.8.0",
+			"vue": "3.5.47",
+			"svelte": "5.60.2"
+		}
+	},
+	"probes": [
+		{
+			"id": "mutation",
+			"title": "JS state is mutated and nothing else is called. The page shows",
+			"build": "production",
+			"rows": [
+				{
+					"key": "primitive",
+					"label": "number, 0 → 1",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"0"
+							],
+							"note": "JS state is not observed; schedule() is the refresh call"
+						},
+						"vue": {
+							"observed": [
+								"1"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"key": "nested",
+					"label": "nested property, ann → bob",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"ann"
+							]
+						},
+						"vue": {
+							"observed": [
+								"bob"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"bob"
+							]
+						}
+					}
+				},
+				{
+					"key": "push",
+					"label": "array \"a\", push \"b\"",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"a"
+							]
+						},
+						"vue": {
+							"observed": [
+								"a,b"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"a,b"
+							]
+						}
+					}
+				},
+				{
+					"key": "added",
+					"label": "property added, value \"new\"",
+					"values": {
+						"ashlar": {
+							"observed": [
+								""
+							]
+						},
+						"vue": {
+							"observed": [
+								"new"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"new"
+							]
+						}
+					}
+				},
+				{
+					"key": "deleted",
+					"label": "property deleted, value was \"old\"",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"old"
+							]
+						},
+						"vue": {
+							"observed": [
+								""
+							]
+						},
+						"svelte": {
+							"observed": [
+								""
+							]
+						}
+					}
+				},
+				{
+					"key": "refreshed",
+					"label": "the same five, after the framework's refresh call",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"1 · bob · a,b · new · old"
+							],
+							"note": "fill() skips undefined"
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "fields",
+			"title": "Ten values on the page, one changes",
+			"build": "production",
+			"rows": [
+				{
+					"key": "textWrites",
+					"label": "text nodes written",
+					"values": {
+						"ashlar": {
+							"observed": [
+								10
+							]
+						},
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "derived",
+			"title": "Derived values",
+			"build": "production",
+			"rows": [
+				{
+					"key": "unrelated",
+					"label": "runs of a derived function when an unrelated value changes",
+					"values": {
+						"ashlar": {
+							"observed": [
+								4
+							],
+							"note": "no derived values; plain functions called by the render function"
+						},
+						"vue": {
+							"observed": [
+								0
+							]
+						},
+						"svelte": {
+							"observed": [
+								0
+							]
+						}
+					}
+				},
+				{
+					"key": "chain",
+					"label": "chain of three, runs when the source changes",
+					"values": {
+						"ashlar": {
+							"observed": [
+								3
+							]
+						},
+						"vue": {
+							"observed": [
+								3
+							]
+						},
+						"svelte": {
+							"observed": [
+								3
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "discovery",
+			"title": "An effect reads a second value only while a flag is on",
+			"build": "production",
+			"rows": [
+				{
+					"key": "off",
+					"label": "second value changes while the flag is off, runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								0
+							]
+						},
+						"vue": {
+							"observed": [
+								0
+							]
+						},
+						"svelte": {
+							"observed": [
+								0
+							]
+						}
+					}
+				},
+				{
+					"key": "on",
+					"label": "second value changes after the flag went on, runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								0
+							],
+							"note": "no discovery; an effect belongs to one declared attribute"
+						},
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "coalescing",
+			"title": "One effect, several writes in one block",
+			"build": "production",
+			"rows": [
+				{
+					"key": "abc",
+					"label": "a → b → c, effect runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								2
+							],
+							"note": "effect declared on an attribute"
+						},
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				},
+				{
+					"key": "abcSeen",
+					"label": "a → b → c, values the effect saw",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"c, c"
+							]
+						},
+						"vue": {
+							"observed": [
+								"c"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"c"
+							]
+						}
+					}
+				},
+				{
+					"key": "abcUpdates",
+					"label": "a → b → c, page updates",
+					"values": {
+						"ashlar": {
+							"observed": [
+								1
+							],
+							"note": "through createBatcher"
+						},
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				},
+				{
+					"key": "aba",
+					"label": "a → b → a, effect runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								1
+							]
+						},
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				},
+				{
+					"key": "abaCallback",
+					"label": "a → b → a, callback watcher runs",
+					"values": {
+						"vue": {
+							"observed": [
+								0
+							]
+						}
+					}
+				},
+				{
+					"key": "same",
+					"label": "same value written, effect runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								0
+							]
+						},
+						"vue": {
+							"observed": [
+								0
+							]
+						},
+						"svelte": {
+							"observed": [
+								0
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "stop",
+			"title": "Stop one effect, keep the component",
+			"build": "production",
+			"rows": [
+				{
+					"key": "before",
+					"label": "source changes before stopping, runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								1
+							]
+						},
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				},
+				{
+					"key": "after",
+					"label": "source changes after stopping, runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								1
+							],
+							"note": "no stop call; the probe deleted the effect from the component's table"
+						},
+						"vue": {
+							"observed": [
+								0
+							]
+						},
+						"svelte": {
+							"observed": [
+								0
+							]
+						}
+					}
+				},
+				{
+					"key": "page",
+					"label": "the component still updates the page",
+					"values": {
+						"ashlar": {
+							"observed": [
+								true
+							]
+						},
+						"vue": {
+							"observed": [
+								true
+							]
+						},
+						"svelte": {
+							"observed": [
+								true
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "selfWrite",
+			"title": "An effect that writes its own source (the probe gives up at 5000 runs)",
+			"build": "production",
+			"rows": [
+				{
+					"key": "runs",
+					"label": "runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								5000
+							]
+						},
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1001
+							]
+						}
+					}
+				},
+				{
+					"key": "endedBy",
+					"label": "ended by",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"the probe"
+							]
+						},
+						"vue": {
+							"observed": [
+								"the framework"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"the framework"
+							]
+						}
+					}
+				},
+				{
+					"key": "message",
+					"label": "console message",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"none"
+							]
+						},
+						"vue": {
+							"observed": [
+								"none"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"https://svelte.dev/e/effect_update_depth_exceeded"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "selfWrite",
+			"title": "An effect that writes its own source (the probe gives up at 5000 runs)",
+			"build": "development",
+			"rows": [
+				{
+					"key": "runs",
+					"label": "runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								5000
+							]
+						},
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1001
+							]
+						}
+					}
+				},
+				{
+					"key": "endedBy",
+					"label": "ended by",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"the probe"
+							]
+						},
+						"vue": {
+							"observed": [
+								"the framework"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"the framework"
+							]
+						}
+					}
+				},
+				{
+					"key": "message",
+					"label": "console message",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"none"
+							]
+						},
+						"vue": {
+							"observed": [
+								"none"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"updated at / Svelte error: effect_update_depth_exceeded Maximum update depth exceeded. This typically indicates that an effect reads and writes the same piece of state https://svelte.dev/e/effect_update_depth_exceeded"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "selfWatch",
+			"title": "A callback watcher that writes its own source (the probe gives up at 5000 runs)",
+			"build": "production",
+			"rows": [
+				{
+					"key": "runs",
+					"label": "runs",
+					"values": {
+						"vue": {
+							"observed": [
+								5000
+							]
+						}
+					}
+				},
+				{
+					"key": "endedBy",
+					"label": "ended by",
+					"values": {
+						"vue": {
+							"observed": [
+								"the probe"
+							]
+						}
+					}
+				},
+				{
+					"key": "message",
+					"label": "console message",
+					"values": {
+						"vue": {
+							"observed": [
+								"none"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "selfWatch",
+			"title": "A callback watcher that writes its own source (the probe gives up at 5000 runs)",
+			"build": "development",
+			"rows": [
+				{
+					"key": "runs",
+					"label": "runs",
+					"values": {
+						"vue": {
+							"observed": [
+								101
+							]
+						}
+					}
+				},
+				{
+					"key": "endedBy",
+					"label": "ended by",
+					"values": {
+						"vue": {
+							"observed": [
+								"the framework"
+							]
+						}
+					}
+				},
+				{
+					"key": "message",
+					"label": "console message",
+					"values": {
+						"vue": {
+							"observed": [
+								"[Vue warn]: Unhandled error during execution of app errorHandler / Maximum recursive updates exceeded in component <SelfWrite>. This means you have a reactive effect that is mutating its own dependencies and thus recursively triggering itself. Possible sources include component template, render function, updated hook or watcher source function."
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "list",
+			"title": "Keyed list of 50 rows",
+			"build": "production",
+			"rows": [
+				{
+					"key": "detached",
+					"label": "one item changes, rows detached",
+					"values": {
+						"ashlar": {
+							"observed": [
+								50
+							]
+						},
+						"vue": {
+							"observed": [
+								0
+							]
+						},
+						"svelte": {
+							"observed": [
+								0
+							]
+						}
+					}
+				},
+				{
+					"key": "bindings",
+					"label": "one item changes, value bindings evaluated",
+					"values": {
+						"ashlar": {
+							"observed": [
+								50
+							]
+						},
+						"vue": {
+							"observed": [
+								50
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				},
+				{
+					"key": "sameNodes",
+					"label": "reversed, every row keeps its node",
+					"values": {
+						"ashlar": {
+							"observed": [
+								true
+							]
+						},
+						"vue": {
+							"observed": [
+								true
+							]
+						},
+						"svelte": {
+							"observed": [
+								true
+							]
+						}
+					}
+				},
+				{
+					"key": "focusChange",
+					"label": "focus in row 3 survives a change in another row",
+					"values": {
+						"ashlar": {
+							"observed": [
+								false
+							]
+						},
+						"vue": {
+							"observed": [
+								true
+							]
+						},
+						"svelte": {
+							"observed": [
+								true
+							]
+						}
+					}
+				},
+				{
+					"key": "focusSwap",
+					"label": "focus in row 3 survives a swap of two other rows",
+					"values": {
+						"ashlar": {
+							"observed": [
+								false
+							]
+						},
+						"vue": {
+							"observed": [
+								true
+							]
+						},
+						"svelte": {
+							"observed": [
+								true
+							]
+						}
+					}
+				},
+				{
+					"key": "focusReverse",
+					"label": "focus in row 3 survives reversing the list",
+					"values": {
+						"ashlar": {
+							"observed": [
+								false
+							]
+						},
+						"vue": {
+							"observed": [
+								false
+							]
+						},
+						"svelte": {
+							"observed": [
+								false
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "duplicateKeys",
+			"title": "Three rows, two share a key",
+			"build": "production",
+			"rows": [
+				{
+					"key": "first",
+					"label": "first render",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"a1, b1, c1"
+							]
+						},
+						"vue": {
+							"observed": [
+								"a1, b1, c1"
+							]
+						},
+						"svelte": {
+							"observed": [
+								""
+							]
+						}
+					}
+				},
+				{
+					"key": "second",
+					"label": "second render, new labels",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"a2, c2"
+							]
+						},
+						"vue": {
+							"observed": [
+								"a2, b2, c2"
+							]
+						},
+						"svelte": {
+							"observed": [
+								""
+							]
+						}
+					}
+				},
+				{
+					"key": "third",
+					"label": "third render, new labels, reversed",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"b3, a3"
+							]
+						},
+						"vue": {
+							"observed": [
+								"c3, b3, a3, b3"
+							]
+						},
+						"svelte": {
+							"observed": [
+								""
+							]
+						}
+					}
+				},
+				{
+					"key": "message",
+					"label": "console message",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"none"
+							]
+						},
+						"vue": {
+							"observed": [
+								"none"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"https://svelte.dev/e/each_key_duplicate (3 times)"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "duplicateKeys",
+			"title": "Three rows, two share a key",
+			"build": "development",
+			"rows": [
+				{
+					"key": "first",
+					"label": "first render",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"a1, b1, c1"
+							]
+						},
+						"vue": {
+							"observed": [
+								"a1, b1, c1"
+							]
+						},
+						"svelte": {
+							"observed": [
+								""
+							]
+						}
+					}
+				},
+				{
+					"key": "second",
+					"label": "second render, new labels",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"a2, c2"
+							]
+						},
+						"vue": {
+							"observed": [
+								"a2, b2, c2"
+							]
+						},
+						"svelte": {
+							"observed": [
+								""
+							]
+						}
+					}
+				},
+				{
+					"key": "third",
+					"label": "third render, new labels, reversed",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"b3, a3"
+							]
+						},
+						"vue": {
+							"observed": [
+								"c3, b3, a3, b3"
+							]
+						},
+						"svelte": {
+							"observed": [
+								""
+							]
+						}
+					}
+				},
+				{
+					"key": "message",
+					"label": "console message",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"none"
+							]
+						},
+						"vue": {
+							"observed": [
+								"[Vue warn]: Duplicate keys found during update: 2 Make sure keys are unique. at <Rows>"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"Svelte error: each_key_duplicate Keyed each block has duplicate key `2` at indexes 1 and 2 https://svelte.dev/e/each_key_duplicate in <unknown> in Rows.svelte in undefined (2 times) / Svelte error: each_key_duplicate Keyed each block has duplicate key `2` at indexes 0 and 1 https://svelte.dev/e/each_key_duplicate in <unknown> in Rows.svelte in undefined"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "constructorKey",
+			"title": "Two rows, one key is \"constructor\"",
+			"build": "production",
+			"rows": [
+				{
+					"key": "first",
+					"label": "first render",
+					"values": {
+						"ashlar": {
+							"observed": [
+								""
+							]
+						},
+						"vue": {
+							"observed": [
+								"a1, b1"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"a1, b1"
+							]
+						}
+					}
+				},
+				{
+					"key": "second",
+					"label": "second render, new labels",
+					"values": {
+						"ashlar": {
+							"observed": [
+								""
+							]
+						},
+						"vue": {
+							"observed": [
+								"a2, b2"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"a2, b2"
+							]
+						}
+					}
+				},
+				{
+					"key": "third",
+					"label": "third render, new labels, reversed",
+					"values": {
+						"ashlar": {
+							"observed": [
+								""
+							]
+						},
+						"vue": {
+							"observed": [
+								"b3, a3"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"b3, a3"
+							]
+						}
+					}
+				},
+				{
+					"key": "message",
+					"label": "console message",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"e.querySelectorAll is not a function (3 times)"
+							]
+						},
+						"vue": {
+							"observed": [
+								"none"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"none"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "constructorKey",
+			"title": "Two rows, one key is \"constructor\"",
+			"build": "development",
+			"rows": [
+				{
+					"key": "first",
+					"label": "first render",
+					"values": {
+						"ashlar": {
+							"observed": [
+								""
+							]
+						},
+						"vue": {
+							"observed": [
+								"a1, b1"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"a1, b1"
+							]
+						}
+					}
+				},
+				{
+					"key": "second",
+					"label": "second render, new labels",
+					"values": {
+						"ashlar": {
+							"observed": [
+								""
+							]
+						},
+						"vue": {
+							"observed": [
+								"a2, b2"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"a2, b2"
+							]
+						}
+					}
+				},
+				{
+					"key": "third",
+					"label": "third render, new labels, reversed",
+					"values": {
+						"ashlar": {
+							"observed": [
+								""
+							]
+						},
+						"vue": {
+							"observed": [
+								"b3, a3"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"b3, a3"
+							]
+						}
+					}
+				},
+				{
+					"key": "message",
+					"label": "console message",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"e.querySelectorAll is not a function (3 times)"
+							]
+						},
+						"vue": {
+							"observed": [
+								"none"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"none"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "externalData",
+			"title": "Foreign code sets textNode.data of a bound text to \"foreign\"",
+			"build": "production",
+			"rows": [
+				{
+					"key": "state",
+					"label": "state afterwards (was \"f0\")",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"f0"
+							]
+						},
+						"vue": {
+							"observed": [
+								"f0"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"f0"
+							]
+						}
+					}
+				},
+				{
+					"key": "unrelated",
+					"label": "page after an unrelated value changes",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"f0"
+							]
+						},
+						"vue": {
+							"observed": [
+								"foreign"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"foreign"
+							]
+						}
+					}
+				},
+				{
+					"key": "bound",
+					"label": "page after the bound value changes to \"new\"",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"new"
+							]
+						},
+						"vue": {
+							"observed": [
+								"new"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"new"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "externalContent",
+			"title": "Foreign code sets textContent around a bound text to \"foreign\"",
+			"build": "production",
+			"rows": [
+				{
+					"key": "state",
+					"label": "state afterwards (was \"f0\")",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"f0"
+							]
+						},
+						"vue": {
+							"observed": [
+								"f0"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"f0"
+							]
+						}
+					}
+				},
+				{
+					"key": "unrelated",
+					"label": "page after an unrelated value changes",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"f0"
+							]
+						},
+						"vue": {
+							"observed": [
+								"foreign"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"foreign"
+							]
+						}
+					}
+				},
+				{
+					"key": "bound",
+					"label": "page after the bound value changes to \"new\"",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"new"
+							]
+						},
+						"vue": {
+							"observed": [
+								"new"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"foreign"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "rootAttribute",
+			"title": "Foreign code changes an attribute of the component's root element from 0 to 5. The page shows",
+			"build": "production",
+			"rows": [
+				{
+					"key": "component",
+					"label": "ordinary component",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"5"
+							]
+						},
+						"vue": {
+							"observed": [
+								"0"
+							],
+							"note": "no mechanism"
+						},
+						"svelte": {
+							"observed": [
+								"0"
+							],
+							"note": "no mechanism"
+						}
+					}
+				},
+				{
+					"key": "element",
+					"label": "published as a custom element",
+					"values": {
+						"vue": {
+							"observed": [
+								"5"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"5"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "innerHTML",
+			"title": "The component's HTML is inserted with innerHTML after load. New instances",
+			"build": "production",
+			"rows": [
+				{
+					"key": "component",
+					"label": "ordinary component",
+					"values": {
+						"ashlar": {
+							"observed": [
+								1
+							]
+						},
+						"vue": {
+							"observed": [
+								0
+							],
+							"note": "no mechanism"
+						},
+						"svelte": {
+							"observed": [
+								0
+							],
+							"note": "no mechanism"
+						}
+					}
+				},
+				{
+					"key": "element",
+					"label": "published as a custom element",
+					"values": {
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "removal",
+			"title": "Foreign code calls el.remove(); then the same with the framework's own removal",
+			"build": "production",
+			"rows": [
+				{
+					"key": "foreignCleanup",
+					"label": "el.remove(): cleanup runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								1
+							]
+						},
+						"vue": {
+							"observed": [
+								0
+							]
+						},
+						"svelte": {
+							"observed": [
+								0
+							]
+						}
+					}
+				},
+				{
+					"key": "foreignEffect",
+					"label": "el.remove(): effect runs on a later change",
+					"values": {
+						"ashlar": {
+							"observed": [
+								0
+							],
+							"note": "effect of an attribute"
+						},
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				},
+				{
+					"key": "elementCleanup",
+					"label": "el.remove() on the custom element: cleanup runs",
+					"values": {
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				},
+				{
+					"key": "elementEffect",
+					"label": "el.remove() on the custom element: effect runs on a later change",
+					"values": {
+						"vue": {
+							"observed": [
+								0
+							]
+						},
+						"svelte": {
+							"observed": [
+								0
+							]
+						}
+					}
+				},
+				{
+					"key": "ownCleanup",
+					"label": "own removal: cleanup runs",
+					"values": {
+						"ashlar": {
+							"observed": [
+								1
+							]
+						},
+						"vue": {
+							"observed": [
+								1
+							]
+						},
+						"svelte": {
+							"observed": [
+								1
+							]
+						}
+					}
+				},
+				{
+					"key": "ownEffect",
+					"label": "own removal: effect runs on a later change",
+					"values": {
+						"ashlar": {
+							"observed": [
+								0
+							],
+							"note": "effect of an attribute"
+						},
+						"vue": {
+							"observed": [
+								0
+							]
+						},
+						"svelte": {
+							"observed": [
+								0
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "shared",
+			"title": "One record shown by three independent components",
+			"build": "production",
+			"rows": [
+				{
+					"key": "unshown",
+					"label": "a field nobody shows changes, updates per component",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"1, 1, 1"
+							],
+							"note": "ln-data-store, ln-data-coordinator, three ln-list"
+						},
+						"vue": {
+							"observed": [
+								"0, 0, 0"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"0, 0, 0"
+							]
+						}
+					}
+				},
+				{
+					"key": "burst",
+					"label": "ten writes in one block, updates per component",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"10, 10, 10"
+							]
+						},
+						"vue": {
+							"observed": [
+								"1, 1, 1"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"1, 1, 1"
+							]
+						}
+					}
+				},
+				{
+					"key": "burstText",
+					"label": "ten writes in one block, text in each component",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"n9 p, n9 p, n9 p"
+							]
+						},
+						"vue": {
+							"observed": [
+								"n9 p, n9 p, n9 p"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"n9 p, n9 p, n9 p"
+							]
+						}
+					}
+				},
+				{
+					"key": "writers",
+					"label": "two writers change different fields, text in each component",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"first second, first second, first second"
+							]
+						},
+						"vue": {
+							"observed": [
+								"first second, first second, first second"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"first second, first second, first second"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "input",
+			"title": "A text input and a state value, no listener written by the author",
+			"build": "production",
+			"rows": [
+				{
+					"key": "typed",
+					"label": "user types \"typed\", state is",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"start"
+							],
+							"note": "no input binding for component state"
+						},
+						"vue": {
+							"observed": [
+								"typed"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"typed"
+							]
+						}
+					}
+				},
+				{
+					"key": "pushed",
+					"label": "state becomes \"pushed\", input shows",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"pushed"
+							],
+							"note": "through schedule() and lnFill()"
+						},
+						"vue": {
+							"observed": [
+								"pushed"
+							]
+						},
+						"svelte": {
+							"observed": [
+								"pushed"
+							]
+						}
+					}
+				},
+				{
+					"key": "searchTyped",
+					"label": "ready-made search field: user types \"typed\", attribute is",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"typed"
+							],
+							"note": "ln-search"
+						}
+					}
+				},
+				{
+					"key": "searchPushed",
+					"label": "ready-made search field: attribute becomes \"pushed\", input shows",
+					"values": {
+						"ashlar": {
+							"observed": [
+								"pushed"
+							],
+							"note": "ln-search"
+						}
+					}
+				}
+			]
+		}
+	]
+}

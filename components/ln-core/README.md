@@ -10,7 +10,7 @@ ln-core exposes helpers in these categories:
 
 - **Templates** — clone and populate `<template>` fragments
 - **Events & Lifecycle** — dispatch standard/cancelable CustomEvents; shared data-request cycle (`requestData`); `registerComponent` for MutationObserver-backed auto-init
-- **DOM binding** — declarative data-attribute-driven rendering (`fill`, `renderList`, `fillTemplate`)
+- **DOM binding** — declarative data-attribute-driven rendering (`fill`, `renderList`, `fillTemplate`) and minimal child reordering (`reorderChildren`, `reorder.js`)
 - **Forms & Inputs** — serialize/populate by field `name`, intercept input value getters/setters (`interceptValueProperty`)
 - **Target & Event Predicates** — `shouldIgnoreClick`, `isTargetDisabled`, `isUsableTarget`, `isEditableTarget`
 - **Reactivity & Batching** — microtask-coalesced render batcher (`createBatcher`)
@@ -44,7 +44,7 @@ Source of truth: modular sub-files in `components/ln-core/`. Import from `'../..
 
 ### cloneTemplate(name, componentTag)
 
-Clone a `<template data-ln-template="name">` element. Cached after first lookup.
+Clone a `<template data-ln-template="name">` element. The lookup is cached while the template stays in the document under that name; a template that was replaced, renamed or removed is looked up again, and the cache does not keep a removed template alive.
 
 ```js
 const frag = cloneTemplate('track-item', 'ln-playlist');
@@ -103,16 +103,19 @@ fill(li, { number: 1, title: 'Track', artist: 'Artist', isPlaying: true });
 
 | Attribute | Behavior | Example |
 |-----------|----------|---------|
-| `data-ln-field="prop"` | `el.textContent = data[prop]` | `<span data-ln-field="title"></span>` |
-| `data-ln-attr="attr:prop, attr:prop"` | `el.setAttribute(attr, data[prop])` | `<input data-ln-attr="value:name, placeholder:hint">` |
-| `data-ln-show="prop"` | `el.classList.toggle('hidden', !data[prop])` | `<span data-ln-show="hasError">` |
-| `data-ln-class="cls:prop"` | `el.classList.toggle(cls, !!data[prop])` | `<li data-ln-class="active:isPlaying">` |
+| `data-ln-field="prop"` | `el.textContent = String(data[prop])`, only when it differs; `null` writes an empty text | `<span data-ln-field="title"></span>` |
+| `data-ln-attr="attr:prop, attr:prop"` | `el.setAttribute(attr, String(data[prop]))`, only when it differs; `null` removes the attribute | `<input data-ln-attr="value:name, placeholder:hint">` |
+| `data-ln-show="prop"` | `el.classList.toggle('hidden', !data[prop])` when `prop in data` | `<span data-ln-show="hasError">` |
+| `data-ln-class="cls:prop"` | `el.classList.toggle(cls, !!data[prop])` when `prop in data` | `<li data-ln-class="active:isPlaying">` |
 
 > [!IMPORTANT]
 > These four are `fill()` **binding attributes, not components** — there is no `ln-field`, `ln-attr`, `ln-show`, or `ln-class` element. They apply only where a component calls `fill()`.
 
 - Returns `root` for chaining
-- Skips `null`/`undefined` values (existing content preserved)
+- A property that is missing or `undefined` is not written (existing content is preserved). `null` clears: empty text for `data-ln-field`, `removeAttribute` for `data-ln-attr`, so a static default on the same attribute is removed too. `''` writes the empty string.
+- `data-ln-show` and `data-ln-class` follow the `prop in data` rule: a present key, even `undefined`, is read as its truthiness.
+- Unchanged values are not written, so a repeated `fill()` produces no DOM mutation and a foreign edit of a bound field is repaired on the next call. `classList.toggle` already behaves this way.
+- Bound elements that belong to a nested `[data-ln-fillable]` or a keyed `renderList` row inside `root` are skipped; that fillable receives its own `ln-fill` and that row its own fill function. A fillable that carries a binding on itself is written by the `fill` that contains it. Other components between `root` and the element (dropdown, toggle, modal, `ln-time` …) do not stop `fill()`.
 - Nothing calls `fill()` automatically — a component must call it explicitly, and re-call it to update. Renderer pipelines that clone templates (`ln-table` rows, `renderList`'s clone pass) do not call `fill()`; inside those templates use `{{ field }}` instead. `fill()` does not process `{{ }}` placeholders.
 
 ### lnFill(container, record)
@@ -159,7 +162,7 @@ fillTemplate(frag, { text: 'Engineering' });
   root). For each attribute whose value contains `{{`, replaces tokens via
   `el.setAttribute(attr.name, resolved)`. Uses `setAttribute` — never `innerHTML` —
   so injection risk is the same as `data-ln-attr`. Source: `components/ln-core/template.js` (`fillTemplate`).
-- Missing keys produce empty string in both passes
+- Missing keys, `null` and `undefined` produce an empty string in both passes
 - No-op in either pass when no `{{` is present
 - Returns `clone` for chaining
 - **Different system from `fill()` — not interchangeable.** `fillTemplate` consumes `{{ key }}` placeholders once, at clone time (in both text nodes and element attribute values); after that the content is plain and never updates. `data-ln-field` is read only by `fill()`, and `fill()` runs only where a component explicitly calls it. Neither function processes the other's syntax.
@@ -181,11 +184,22 @@ renderList(
 );
 ```
 
-- `keyFn(item)` returns a unique string key for each item
-- `fillFn(el, item, index)` updates the DOM element with item data
-- Reuses existing elements with matching `data-ln-render-key` (avoids re-clone)
-- Replaces all container children atomically (`textContent = '' + appendChild(frag)`)
+- `keyFn(item)` returns the key of each item; it is compared as `String(key)`, so any text works (`constructor`, `''`, numbers).
+- `fillFn(el, item, index)` updates the DOM element with item data; it is called for every item, in order.
+- A row is reused while its key is present and cloned only for a new key. Rows whose key is gone, and any child that is not a row, are removed.
+- Only rows that must change place are moved (longest increasing run stays, see `reorderChildren`), so focus, typed text, selection, listeners and component instances of the other rows are untouched. A row that does move keeps focus and selection where the browser supports `Element.moveBefore`.
+- Duplicate keys: the n-th item with a key is matched to the n-th existing row with that key, so every item is rendered, in order. When `hasActiveDebug()` is true a repeated key produces one `console.warn` per call naming the template, the container and the keys.
+- A throwing `keyFn` or `fillFn` leaves the container as it was.
 - Calls `fillTemplate(clone, item)` automatically for newly-cloned elements — `{{ key }}` placeholders in the template resolve from the item data without extra wiring.
+
+### reorderChildren(parent, ordered)
+
+Makes the child nodes of `parent` exactly the distinct elements of `ordered`, in that order, with the fewest DOM operations. Not on `window.lnCore`.
+
+- Nodes not in `ordered` (rows that left, spacer-free strays, text, comments) are removed.
+- Elements already in relative order stay; the rest are moved (`moveBefore` when the parent is connected and the browser has it, else `insertBefore`); each run of new elements is inserted with one fragment.
+- `ordered` may mix keyed rows and non-keyed elements (spacers); the helper reads no attribute.
+- Unchanged order and no new elements: no DOM operation.
 
 ### guardBody(setupFn, componentTag)
 

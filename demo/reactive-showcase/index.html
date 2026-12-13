@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Reactive Showcase — Ashlar</title>
+	<meta name="description" content="What Ashlar reactivity does and does not do, measured live in this browser.">
+	<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+	<link rel="stylesheet" href="../dist/ashlar.css">
+	<link rel="stylesheet" href="dist/showcase.css">
+	<script src="../dist/ashlar.iife.js" defer></script>
+	<script src="dist/showcase.js" defer></script>
+</head>
+<body>
+<main id="showcase">
+	<header>
+		<h1>Reactive Showcase</h1>
+		<p>What Ashlar reactivity does and does not do. Every number on this page is measured in your browser. Every verdict is computed from those numbers.</p>
+		<nav aria-label="Scenarios">
+			<ul>
+				<li><a href="#a">Basic state</a></li>
+				<li><a href="#b">Deep changes</a></li>
+				<li><a href="#c">Derived state</a></li>
+				<li><a href="#d">Effects and dependencies</a></li>
+				<li><a href="#e">Batching</a></li>
+				<li><a href="#f">Lists</a></li>
+				<li><a href="#g">Component communication</a></li>
+				<li><a href="#h">DOM and attributes</a></li>
+				<li><a href="#i">Lifecycle</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<section id="summary" aria-labelledby="summary-title" aria-busy="false">
+		<header>
+			<h2 id="summary-title">All checks</h2>
+			<button type="button" id="run">Run all checks</button>
+		</header>
+		<p role="status">
+			<span data-phase="idle">Not run yet.</span>
+			<span data-phase="running" hidden>Running. Keep this tab visible.</span>
+			<span data-phase="done" hidden><b data-ln-field="total"></b> checks: <b data-ln-field="supported"></b> supported, <b data-ln-field="partial"></b> partial, <b data-ln-field="missing"></b> missing, <b data-ln-field="unmeasured"></b> unmeasured, <b data-ln-field="failed"></b> failed.</span>
+		</p>
+		<dl>
+			<dt data-verdict="supported"><strong data-verdict-badge>supported</strong></dt>
+			<dd>Works as a fully reactive system would.</dd>
+			<dt data-verdict="partial"><strong data-verdict-badge>partial</strong></dt>
+			<dd>The result can be right, but it costs extra work or a manual step.</dd>
+			<dt data-verdict="missing"><strong data-verdict-badge>missing</strong></dt>
+			<dd>Does not happen. You have to handle it.</dd>
+		</dl>
+		<section data-results tabindex="0" aria-labelledby="summary-title">
+			<table>
+				<caption>Verdict of every check in the last run</caption>
+				<thead>
+					<tr>
+						<th scope="col">Check</th>
+						<th scope="col">Verdict</th>
+					</tr>
+				</thead>
+				<tbody></tbody>
+			</table>
+		</section>
+	</section>
+
+	<section id="a" data-scenario aria-labelledby="a-title">
+		<header>
+			<h2 id="a-title">A. Basic state</h2>
+			<p>A component keeps state in two places. The library watches attributes. It does not watch JS memory.</p>
+		</header>
+		<article>
+			<section>
+				<h3>Live components</h3>
+				<section data-stage="rx-card"></section>
+			</section>
+			<section data-controls>
+				<h3>Controls</h3>
+				<h4>Attribute state</h4>
+				<ul>
+					<li><button type="button" data-do="qty">Quantity + 1</button></li>
+				</ul>
+				<h4>JS memory</h4>
+				<ul>
+					<li><button type="button" data-do="note" data-value="a newer note">Change the note</button></li>
+					<li><button type="button" data-do="owner" data-value="Boris">Change the owner</button></li>
+					<li><button type="button" data-do="tag" data-value="new">Add a tag</button></li>
+					<li><button type="button" data-do="schedule">Call schedule()</button></li>
+				</ul>
+			</section>
+			<section>
+				<h3>Instruments</h3>
+				<dl data-panel>
+					<dt>Effect runs</dt>
+					<dd data-ln-field="effects"></dd>
+					<dt>Renders</dt>
+					<dd data-ln-field="renders"></dd>
+					<dt>DOM records</dt>
+					<dd data-ln-field="records"></dd>
+				</dl>
+			</section>
+		</article>
+		<h3>Checks</h3>
+		<ol data-checks>
+			<li id="check-A1" data-check="A1">
+				<header>
+					<h4><b>A1</b> An attribute write updates the text by itself</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd><code>setAttribute</code> on the quantity, nothing else.</dd>
+					<dt>Expected</dt>
+					<dd>Text 7.</dd>
+					<dt>Observed</dt>
+					<dd>text <samp data-ln-field="text"></samp>, effects <samp data-ln-field="effects"></samp>, renders <samp data-ln-field="renders"></samp></dd>
+				</dl>
+				<p>The page does not follow the attribute. Render by hand after every write.</p>
+			</li>
+			<li id="check-A2" data-check="A2">
+				<header>
+					<h4><b>A2</b> A change in JS memory updates the text by itself</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Assign <code>note</code>, assign <code>owner.name</code>, push a tag. No <code>schedule()</code>.</dd>
+					<dt>Expected</dt>
+					<dd>All three on the page.</dd>
+					<dt>Observed</dt>
+					<dd>primitive <samp data-ln-field="primitive"></samp>, nested <samp data-ln-field="nested"></samp>, array <samp data-ln-field="array"></samp>, renders <samp data-ln-field="renders"></samp></dd>
+				</dl>
+				<p>Nothing watches JS objects. Call <code>schedule()</code> after every change, or the page stays old without a warning.</p>
+			</li>
+			<li id="check-A3" data-check="A3">
+				<header>
+					<h4><b>A3</b> One <code>schedule()</code> brings JS memory to the page</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>The same three changes, then one <code>schedule()</code>.</dd>
+					<dt>Expected</dt>
+					<dd>All three on the page after one render.</dd>
+					<dt>Observed</dt>
+					<dd>primitive <samp data-ln-field="primitive"></samp>, nested <samp data-ln-field="nested"></samp>, array <samp data-ln-field="array"></samp>, renders <samp data-ln-field="renders"></samp></dd>
+				</dl>
+				<p>Some changes do not reach the page even after <code>schedule()</code>.</p>
+			</li>
+		</ol>
+	</section>
+
+	<section id="b" data-scenario aria-labelledby="b-title">
+		<header>
+			<h2 id="b-title">B. Deep changes</h2>
+			<p>Every button here changes a nested value and then calls <code>schedule()</code>.</p>
+		</header>
+		<article>
+			<section>
+				<h3>Live components</h3>
+				<section data-stage="rx-card"></section>
+			</section>
+			<section data-controls>
+				<h3>Controls</h3>
+				<h4>Nested object</h4>
+				<ul>
+					<li><button type="button" data-do="city" data-value="Bitola">Change the city</button></li>
+					<li><button type="button" data-do="phone" data-value="070 123 456">Add a phone</button></li>
+					<li><button type="button" data-do="remove">Delete the phone</button></li>
+				</ul>
+				<h4>Array</h4>
+				<ul>
+					<li><button type="button" data-do="tag" data-value="urgent">Replace the first tag</button></li>
+				</ul>
+			</section>
+			<section>
+				<h3>Instruments</h3>
+				<dl data-panel>
+					<dt>Renders</dt>
+					<dd data-ln-field="renders"></dd>
+					<dt>DOM records</dt>
+					<dd data-ln-field="records"></dd>
+					<dt>Phone is in state</dt>
+					<dd data-ln-field="property"></dd>
+				</dl>
+			</section>
+		</article>
+		<h3>Checks</h3>
+		<ol data-checks>
+			<li id="check-B1" data-check="B1">
+				<header>
+					<h4><b>B1</b> Only the changed text is written</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Change <code>owner.city</code>, then <code>schedule()</code>.</dd>
+					<dt>Expected</dt>
+					<dd>1 element written.</dd>
+					<dt>Observed</dt>
+					<dd>text <samp data-ln-field="text"></samp>, changed <samp data-ln-field="changed"></samp>, elements written <samp data-ln-field="written"></samp></dd>
+				</dl>
+				<p><code>fill()</code> writes every bound element, also the ones that did not change. Keep the filled area small.</p>
+			</li>
+			<li id="check-B2" data-check="B2">
+				<header>
+					<h4><b>B2</b> A new property appears</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Add <code>owner.phone</code>, then <code>schedule()</code>.</dd>
+					<dt>Expected</dt>
+					<dd>Text 070.</dd>
+					<dt>Observed</dt>
+					<dd>text <samp data-ln-field="text"></samp></dd>
+				</dl>
+				<p>A property added later does not reach the page.</p>
+			</li>
+			<li id="check-B3" data-check="B3">
+				<header>
+					<h4><b>B3</b> A removed property disappears</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Add a phone and render. Delete it and render again.</dd>
+					<dt>Expected</dt>
+					<dd>Empty text.</dd>
+					<dt>Observed</dt>
+					<dd>still in state <samp data-ln-field="property"></samp>, text <samp data-ln-field="text"></samp></dd>
+				</dl>
+				<p><code>fill()</code> leaves a property that is missing or <code>undefined</code> alone. Pass <code>null</code> or an empty string to clear a text.</p>
+			</li>
+			<li id="check-B4" data-check="B4">
+				<header>
+					<h4><b>B4</b> A changed array element appears</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Replace <code>tags[0]</code>, then <code>schedule()</code>.</dd>
+					<dt>Expected</dt>
+					<dd>Text starts with urgent.</dd>
+					<dt>Observed</dt>
+					<dd>text <samp data-ln-field="text"></samp></dd>
+				</dl>
+				<p>An array element changed in place does not reach the page.</p>
+			</li>
+			<li id="check-B5" data-check="B5">
+				<header>
+					<h4><b>B5</b> A dotted path reaches a nested value</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd><code>fill()</code> with <code>data-ln-field="owner.city"</code> and a nested object.</dd>
+					<dt>Expected</dt>
+					<dd>Text Bitola.</dd>
+					<dt>Observed</dt>
+					<dd>flat name <samp data-ln-field="flat"></samp>, dotted name <samp data-ln-field="dotted"></samp></dd>
+				</dl>
+				<p><code>fill()</code> reads top-level keys only. Flatten nested data before you pass it.</p>
+			</li>
+		</ol>
+	</section>
+
+	<section id="c" data-scenario aria-labelledby="c-title">
+		<header>
+			<h2 id="c-title">C. Derived state</h2>
+			<p>Subtotal, VAT and total are plain functions called from <code>render()</code>. The second component is a chain of attribute effects.</p>
+		</header>
+		<article>
+			<section>
+				<h3>Live components</h3>
+				<section data-stage="rx-card rx-chain"></section>
+			</section>
+			<section data-controls>
+				<h3>Controls</h3>
+				<h4>Derived functions</h4>
+				<ul>
+					<li><button type="button" data-do="qty">Quantity + 1</button></li>
+					<li><button type="button" data-do="note" data-value="an unrelated note">Change the note</button></li>
+				</ul>
+				<h4>Effect chain</h4>
+				<ul>
+					<li><button type="button" data-do="chain">a + 1</button></li>
+				</ul>
+			</section>
+			<section>
+				<h3>Instruments</h3>
+				<dl data-panel>
+					<dt>Renders</dt>
+					<dd data-ln-field="renders"></dd>
+					<dt>Runs of subtotal()</dt>
+					<dd data-ln-field="subtotals"></dd>
+					<dt>Chain hops</dt>
+					<dd data-ln-field="hops"></dd>
+				</dl>
+			</section>
+		</article>
+		<h3>Checks</h3>
+		<ol data-checks>
+			<li id="check-C1" data-check="C1">
+				<header>
+					<h4><b>C1</b> A derived value follows its source</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Set the quantity to 3. The unit price is 10.</dd>
+					<dt>Expected</dt>
+					<dd>Subtotal 30, VAT 6, total 36.</dd>
+					<dt>Observed</dt>
+					<dd>subtotal <samp data-ln-field="subtotal"></samp>, VAT <samp data-ln-field="vat"></samp>, total <samp data-ln-field="total"></samp></dd>
+				</dl>
+				<p>Derived values do not follow their source.</p>
+			</li>
+			<li id="check-C2" data-check="C2">
+				<header>
+					<h4><b>C2</b> An unrelated change does not recompute it</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Change only the note, then <code>schedule()</code>.</dd>
+					<dt>Expected</dt>
+					<dd>0 runs of <code>subtotal()</code>.</dd>
+					<dt>Observed</dt>
+					<dd>runs of subtotal <samp data-ln-field="subtotals"></samp></dd>
+				</dl>
+				<p>There is no cached computed value. Every render runs every derived function again. Cache an expensive one yourself.</p>
+			</li>
+			<li id="check-C3" data-check="C3">
+				<header>
+					<h4><b>C3</b> A chain computes each level once per change</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Set the quantity. The total uses the VAT, the VAT uses the subtotal.</dd>
+					<dt>Expected</dt>
+					<dd>1 render, 1 run of <code>subtotal()</code>.</dd>
+					<dt>Observed</dt>
+					<dd>total <samp data-ln-field="total"></samp>, renders <samp data-ln-field="renders"></samp>, runs of subtotal <samp data-ln-field="subtotals"></samp></dd>
+				</dl>
+				<p>The value is right, but every caller runs the function again. Keep the result in a local variable inside <code>render()</code>.</p>
+			</li>
+			<li id="check-C4" data-check="C4">
+				<header>
+					<h4><b>C4</b> One attribute effect can start another</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Set <code>a</code>. Its effect writes <code>b</code>, whose effect writes <code>c</code>.</dd>
+					<dt>Expected</dt>
+					<dd><code>c</code> is 7 before the next task.</dd>
+					<dt>Observed</dt>
+					<dd>c <samp data-ln-field="c"></samp>, hops <samp data-ln-field="hops"></samp>, done in the same task <samp data-ln-field="sameTask"></samp></dd>
+				</dl>
+				<p>The chain needs more than one task, so a half-finished state can be painted.</p>
+			</li>
+			<li id="check-C5" data-check="C5">
+				<header>
+					<h4><b>C5</b> A getter is right at once</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Set the quantity to 9 and read it in the next line of code.</dd>
+					<dt>Expected</dt>
+					<dd>Getter 9, total 108.</dd>
+					<dt>Observed</dt>
+					<dd>getter <samp data-ln-field="getter"></samp>, total <samp data-ln-field="total"></samp>, text at that moment <samp data-ln-field="text"></samp></dd>
+				</dl>
+				<p>A read right after a write returns the old value.</p>
+			</li>
+			<li id="check-C6" data-check="C6">
+				<header>
+					<h4><b>C6</b> A store presenter runs once per record</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Read 3 records twice through a computed field. Nothing changed in between.</dd>
+					<dt>Expected</dt>
+					<dd>3 runs.</dd>
+					<dt>Observed</dt>
+					<dd>records <samp data-ln-field="records"></samp>, reads <samp data-ln-field="reads"></samp>, runs <samp data-ln-field="calls"></samp>, values right <samp data-ln-field="right"></samp></dd>
+				</dl>
+				<p>Presenters run on every read of every record. Keep them cheap.</p>
+			</li>
+		</ol>
+	</section>
+
+	<section id="d" data-scenario aria-labelledby="d-title">
+		<header>
+			<h2 id="d-title">D. Effects and dependencies</h2>
+			<p>An effect is declared per attribute name. The library does not track what a function reads.</p>
+		</header>
+		<article>
+			<section>
+				<h3>Live components</h3>
+				<section data-stage="rx-card"></section>
+			</section>
+			<section data-controls>
+				<h3>Controls</h3>
+				<h4>Write attributes</h4>
+				<ul>
+					<li><button type="button" data-do="one" data-value="4">Quantity</button></li>
+					<li><button type="button" data-do="both" data-value="8">Quantity and price</button></li>
+					<li><button type="button" data-do="currency" data-value="MKD">Currency (no effect)</button></li>
+				</ul>
+				<h4>Stop</h4>
+				<ul>
+					<li><button type="button" data-do="destroy">Call destroy()</button></li>
+				</ul>
+			</section>
+			<section>
+				<h3>Instruments</h3>
+				<dl data-panel>
+					<dt>Effect runs</dt>
+					<dd data-ln-field="effects"></dd>
+					<dt>Renders</dt>
+					<dd data-ln-field="renders"></dd>
+					<dt>Component is alive</dt>
+					<dd data-ln-field="alive"></dd>
+				</dl>
+			</section>
+		</article>
+		<h3>Checks</h3>
+		<ol data-checks>
+			<li id="check-D1" data-check="D1">
+				<header>
+					<h4><b>D1</b> Only a declared attribute runs an effect</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Write a declared attribute, then one the component never declared.</dd>
+					<dt>Expected</dt>
+					<dd>1 effect, then 0.</dd>
+					<dt>Observed</dt>
+					<dd>declared <samp data-ln-field="declared"></samp>, undeclared <samp data-ln-field="other"></samp></dd>
+				</dl>
+				<p>Effects run for attributes the component did not ask for.</p>
+			</li>
+			<li id="check-D2" data-check="D2">
+				<header>
+					<h4><b>D2</b> Dependencies are found automatically</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd><code>render()</code> reads the currency, but no effect is declared for it. Write the currency.</dd>
+					<dt>Expected</dt>
+					<dd>Text MKD.</dd>
+					<dt>Observed</dt>
+					<dd>effects <samp data-ln-field="effects"></samp>, text <samp data-ln-field="alone"></samp>, text after the next quantity change <samp data-ln-field="later"></samp></dd>
+				</dl>
+				<p>Reading a value does not subscribe to it. Declare an effect for every attribute the render reads.</p>
+			</li>
+			<li id="check-D3" data-check="D3">
+				<header>
+					<h4><b>D3</b> Two dependencies changed together run one effect</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Write the quantity and the price in one block.</dd>
+					<dt>Expected</dt>
+					<dd>1 effect run.</dd>
+					<dt>Observed</dt>
+					<dd>effects <samp data-ln-field="effects"></samp>, renders <samp data-ln-field="renders"></samp>, total <samp data-ln-field="total"></samp></dd>
+				</dl>
+				<p>An effect runs once per write. Only the render behind <code>schedule()</code> is merged, so put heavy work there.</p>
+			</li>
+			<li id="check-D4" data-check="D4">
+				<header>
+					<h4><b>D4</b> A destroyed component stops reacting</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Write, call <code>destroy()</code>, write again.</dd>
+					<dt>Expected</dt>
+					<dd>1 effect, then 0.</dd>
+					<dt>Observed</dt>
+					<dd>before <samp data-ln-field="before"></samp>, after <samp data-ln-field="after"></samp></dd>
+				</dl>
+				<p>Effects keep running after <code>destroy()</code>.</p>
+			</li>
+			<li id="check-D5" data-check="D5">
+				<header>
+					<h4><b>D5</b> One effect can be stopped on its own</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Look for a dispose, unobserve, unregister or stop function in <code>ln-core</code>.</dd>
+					<dt>Expected</dt>
+					<dd>At least 1.</dd>
+					<dt>Observed</dt>
+					<dd>exported functions <samp data-ln-field="functions"></samp>, of that kind <samp data-ln-field="disposers"></samp></dd>
+				</dl>
+				<p>An effect lives as long as its component. To pause one, test a flag inside it.</p>
+			</li>
+			<li id="check-D6" data-check="D6">
+				<header>
+					<h4><b>D6</b> A self-writing effect is stopped</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>An effect raises its own attribute. Only a limit inside this demo stops it.</dd>
+					<dt>Expected</dt>
+					<dd>The library stops it earlier.</dd>
+					<dt>Observed</dt>
+					<dd>runs <samp data-ln-field="loops"></samp>, limit of the demo <samp data-ln-field="limit"></samp></dd>
+				</dl>
+				<p>There is no loop guard. An effect that always changes its own attribute freezes the page.</p>
+			</li>
+		</ol>
+	</section>
+
+	<section id="e" data-scenario aria-labelledby="e-title">
+		<header>
+			<h2 id="e-title">E. Batching</h2>
+			<p>JS memory renders in one microtask. Attribute effects run once per write.</p>
+		</header>
+		<article>
+			<section>
+				<h3>Live components</h3>
+				<section data-stage="rx-card"></section>
+			</section>
+			<section data-controls>
+				<h3>Controls</h3>
+				<h4>One synchronous block</h4>
+				<ul>
+					<li><button type="button" data-do="hundred">100 changes in memory</button></li>
+					<li><button type="button" data-do="abc">Write 11, then 12</button></li>
+					<li><button type="button" data-do="zero">Write and undo</button></li>
+				</ul>
+				<h4>Order</h4>
+				<ul>
+					<li><button type="button" data-do="order">Record the order</button></li>
+				</ul>
+			</section>
+			<section>
+				<h3>Instruments</h3>
+				<dl data-panel>
+					<dt>Effect runs</dt>
+					<dd data-ln-field="effects"></dd>
+					<dt>Renders</dt>
+					<dd data-ln-field="renders"></dd>
+				</dl>
+				<h4>Recorded order</h4>
+				<ol data-timeline></ol>
+				<ul hidden>
+					<li data-step-label="sync">Synchronous code ends</li>
+					<li data-step-label="render">Batched render</li>
+					<li data-step-label="effect">Attribute effect</li>
+					<li data-step-label="task">Next task</li>
+					<li data-step-label="frame">Animation frame</li>
+				</ul>
+			</section>
+		</article>
+		<h3>Checks</h3>
+		<ol data-checks>
+			<li id="check-E1" data-check="E1">
+				<header>
+					<h4><b>E1</b> 100 changes cause one render</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>100 changes in one block, each with <code>schedule()</code>.</dd>
+					<dt>Expected</dt>
+					<dd>1 render with the last value.</dd>
+					<dt>Observed</dt>
+					<dd>changes <samp data-ln-field="changes"></samp>, renders <samp data-ln-field="renders"></samp>, text <samp data-ln-field="text"></samp></dd>
+				</dl>
+				<p>Renders are not merged into one.</p>
+			</li>
+			<li id="check-E2" data-check="E2">
+				<header>
+					<h4><b>E2</b> Two writes to one attribute run one effect</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Write 5, then 6, in one block.</dd>
+					<dt>Expected</dt>
+					<dd>1 effect run.</dd>
+					<dt>Observed</dt>
+					<dd>effects <samp data-ln-field="effects"></samp>, renders <samp data-ln-field="renders"></samp>, text <samp data-ln-field="text"></samp></dd>
+				</dl>
+				<p>Every write runs the effect, and each run already sees the last value. Do not count writes in an effect.</p>
+			</li>
+			<li id="check-E3" data-check="E3">
+				<header>
+					<h4><b>E3</b> A change that is undone runs nothing</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Write 3, then 2 again, in one block.</dd>
+					<dt>Expected</dt>
+					<dd>0 effect runs.</dd>
+					<dt>Observed</dt>
+					<dd>effects <samp data-ln-field="effects"></samp>, text <samp data-ln-field="text"></samp></dd>
+				</dl>
+				<p>The effect runs although nothing changed in the end. Make effects safe to run twice.</p>
+			</li>
+			<li id="check-E4" data-check="E4">
+				<header>
+					<h4><b>E4</b> Writing the same value runs nothing</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Write the current quantity again.</dd>
+					<dt>Expected</dt>
+					<dd>0 effect runs.</dd>
+					<dt>Observed</dt>
+					<dd>effects <samp data-ln-field="effects"></samp></dd>
+				</dl>
+				<p>Writing the same value again costs an effect run.</p>
+			</li>
+			<li id="check-E5" data-check="E5">
+				<header>
+					<h4><b>E5</b> Effects and renders finish before the next paint</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Change JS memory and an attribute in one block. Record every step.</dd>
+					<dt>Expected</dt>
+					<dd>All of them before the next task and the next frame.</dd>
+					<dt>Observed</dt>
+					<dd>first <samp data-ln-field="before"></samp>, then <samp data-ln-field="after"></samp></dd>
+				</dl>
+				<p>A paint can show a half-finished state.</p>
+			</li>
+			<li id="check-E6" data-check="E6">
+				<header>
+					<h4><b>E6</b> Both channels together cause one render</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Change JS memory and an attribute in one block, in both orders.</dd>
+					<dt>Expected</dt>
+					<dd>1 render in both orders.</dd>
+					<dt>Observed</dt>
+					<dd>attribute first <samp data-ln-field="attributeFirst"></samp>, JS memory first <samp data-ln-field="stateFirst"></samp></dd>
+				</dl>
+				<p>Memory and attributes use separate queues. When memory changes first, the component renders twice. Write the attribute first.</p>
+			</li>
+		</ol>
+	</section>
+
+	<section id="f" data-scenario aria-labelledby="f-title">
+		<header>
+			<h2 id="f-title">F. Lists</h2>
+			<p><code>renderList()</code> matches rows by key. One render fills every row and moves only the rows that changed place.</p>
+		</header>
+		<article>
+			<section>
+				<h3>Live components</h3>
+				<section data-stage="rx-list"></section>
+			</section>
+			<section data-controls>
+				<h3>Controls</h3>
+				<h4>Items</h4>
+				<ul>
+					<li><button type="button" data-do="reset">Five items</button></li>
+					<li><button type="button" data-do="add">Add one</button></li>
+					<li><button type="button" data-do="remove">Remove the first</button></li>
+					<li><button type="button" data-do="modify">Change the first</button></li>
+					<li><button type="button" data-do="nested">Change a nested value</button></li>
+					<li><button type="button" data-do="reverse">Reverse</button></li>
+				</ul>
+				<h4>Keys</h4>
+				<ul>
+					<li><button type="button" data-do="duplicate">Repeat a key</button></li>
+					<li><button type="button" data-do="reserved">Use the key constructor</button></li>
+				</ul>
+			</section>
+			<section>
+				<h3>Instruments</h3>
+				<dl data-panel>
+					<dt>Items in state</dt>
+					<dd data-ln-field="items"></dd>
+					<dt>Rows on the page</dt>
+					<dd data-ln-field="rows"></dd>
+					<dt>Renders</dt>
+					<dd data-ln-field="renders"></dd>
+					<dt>Rows filled</dt>
+					<dd data-ln-field="fills"></dd>
+					<dt>Last error</dt>
+					<dd data-ln-field="error"></dd>
+				</dl>
+			</section>
+		</article>
+		<h3>Checks</h3>
+		<ol data-checks>
+			<li id="check-F1" data-check="F1">
+				<header>
+					<h4><b>F1</b> A changed item touches one row</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Change 1 of 50 items.</dd>
+					<dt>Expected</dt>
+					<dd>1 row filled, 0 rows detached.</dd>
+					<dt>Observed</dt>
+					<dd>text <samp data-ln-field="text"></samp>, items changed <samp data-ln-field="changed"></samp>, rows filled <samp data-ln-field="fills"></samp>, rows detached <samp data-ln-field="detached"></samp></dd>
+				</dl>
+				<p><code>renderList()</code> calls the fill function for every row, so the work grows with the list. For one known change, call <code>fill()</code> on that row.</p>
+			</li>
+			<li id="check-F2" data-check="F2">
+				<header>
+					<h4><b>F2</b> An added item keeps the other rows</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Add 1 item to 50.</dd>
+					<dt>Expected</dt>
+					<dd>51 rows, 50 of them the same elements.</dd>
+					<dt>Observed</dt>
+					<dd>rows <samp data-ln-field="rows"></samp>, same elements <samp data-ln-field="kept"></samp></dd>
+				</dl>
+				<p>Adding an item builds the other rows again.</p>
+			</li>
+			<li id="check-F3" data-check="F3">
+				<header>
+					<h4><b>F3</b> A removed item keeps the other rows</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Remove 1 item of 50.</dd>
+					<dt>Expected</dt>
+					<dd>49 rows, all of them the same elements.</dd>
+					<dt>Observed</dt>
+					<dd>rows <samp data-ln-field="rows"></samp>, same elements <samp data-ln-field="kept"></samp></dd>
+				</dl>
+				<p>Removing an item builds the other rows again.</p>
+			</li>
+			<li id="check-F4" data-check="F4">
+				<header>
+					<h4><b>F4</b> A new order moves the same elements</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Reverse 50 items.</dd>
+					<dt>Expected</dt>
+					<dd>50 same elements, row 50 first.</dd>
+					<dt>Observed</dt>
+					<dd>first <samp data-ln-field="first"></samp>, same elements <samp data-ln-field="kept"></samp></dd>
+				</dl>
+				<p>Sorting builds the rows again.</p>
+			</li>
+			<li id="check-F5" data-check="F5">
+				<header>
+					<h4><b>F5</b> A nested value inside an item updates its row</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Change <code>owner.city</code> of one item. Later, <code>schedule()</code>.</dd>
+					<dt>Expected</dt>
+					<dd>Text Bitola without <code>schedule()</code>.</dd>
+					<dt>Observed</dt>
+					<dd>change alone <samp data-ln-field="alone"></samp>, after schedule <samp data-ln-field="scheduled"></samp></dd>
+				</dl>
+				<p>Items are plain objects. Nothing notices the change until you call <code>schedule()</code>.</p>
+			</li>
+			<li id="check-F6" data-check="F6">
+				<header>
+					<h4><b>F6</b> Focus survives a change in another row</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Focus the input in row 3, then change row 1.</dd>
+					<dt>Expected</dt>
+					<dd>Focus stays in row 3.</dd>
+					<dt>Observed</dt>
+					<dd>focused before <samp data-ln-field="before"></samp>, focused after <samp data-ln-field="after"></samp>, typed text <samp data-ln-field="typed"></samp></dd>
+				</dl>
+				<p>The person typing loses focus. Do not call <code>renderList()</code> while someone edits inside the list.</p>
+			</li>
+			<li id="check-F7" data-check="F7">
+				<header>
+					<h4><b>F7</b> Two items may share a key</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Render 3 items, two with the same key. Render again without a change.</dd>
+					<dt>Expected</dt>
+					<dd>3 rows both times.</dd>
+					<dt>Observed</dt>
+					<dd>items <samp data-ln-field="items"></samp>, first render <samp data-ln-field="first"></samp>, second render <samp data-ln-field="second"></samp></dd>
+				</dl>
+				<p>A row disappears on the second render, without a warning. Make sure keys are unique.</p>
+			</li>
+			<li id="check-F8" data-check="F8">
+				<header>
+					<h4><b>F8</b> Any text works as a key</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Render an item whose key is the word constructor.</dd>
+					<dt>Expected</dt>
+					<dd>2 rows, no error.</dd>
+					<dt>Observed</dt>
+					<dd>rows before <samp data-ln-field="before"></samp>, error <samp data-ln-field="thrown"></samp>, rows after <samp data-ln-field="after"></samp></dd>
+				</dl>
+				<p>The render throws and the rows already moved are lost. If keys come from people, add a prefix.</p>
+			</li>
+		</ol>
+	</section>
+
+	<section id="g" data-scenario aria-labelledby="g-title">
+		<header>
+			<h2 id="g-title">G. Component communication</h2>
+			<p>Writers send requests to a coordinator. The coordinator writes to the store and refreshes every view it owns. Writers and views do not know each other.</p>
+		</header>
+		<ul id="rx-live-module" data-ln-data-coordinator="rx-live" hidden>
+			<li id="rx-live-store" data-ln-data-store></li>
+		</ul>
+		<ul id="rx-seeded-module" data-ln-data-coordinator="rx-seeded" hidden>
+			<li id="rx-seeded-store" data-ln-data-store>
+				<script type="application/json">[{"id":1,"name":"Seeded one","status":"open"},{"id":2,"name":"Seeded two","status":"open"}]</script>
+			</li>
+			<li data-ln-rx-writer="rx-seeded-module"></li>
+		</ul>
+		<article>
+			<section>
+				<h3>Live components</h3>
+				<section data-stage="">
+					<h4>Store that started empty</h4>
+					<p>All <strong data-ln-stat="rx-live"></strong>, open <strong data-ln-stat="rx-live" data-ln-stat-filter="status:open"></strong></p>
+					<section data-ln-list="rx-live" data-ln-list-source="rx-live" aria-label="Records of the store that started empty">
+						<ul data-ln-list-body></ul>
+						<template data-ln-template="rx-live-row">
+							<li data-ln-item><span data-ln-field="name"></span> <span data-ln-field="status"></span></li>
+						</template>
+						<template data-ln-template="rx-live-empty">
+							<li>No records yet. Create one.</li>
+						</template>
+					</section>
+					<h4>Store that started from a seed</h4>
+					<section data-ln-list="rx-seeded" data-ln-list-source="rx-seeded" aria-label="Records of the seeded store">
+						<ul data-ln-list-body></ul>
+						<template data-ln-template="rx-seeded-row">
+							<li data-ln-item><span data-ln-field="name"></span> <span data-ln-field="status"></span></li>
+						</template>
+					</section>
+				</section>
+			</section>
+			<section data-controls>
+				<h3>Controls</h3>
+				<form data-ln-rx-writer="rx-live-module">
+					<p class="form-element">
+						<label for="writer-name">New record</label>
+						<input type="text" id="writer-name" name="name" required>
+						<input type="hidden" name="status" value="open">
+					</p>
+					<button type="submit">Create</button>
+				</form>
+				<form data-ln-rx-writer="rx-live-module">
+					<p class="form-element">
+						<label for="writer-record">Record</label>
+						<select id="writer-record" name="id" required data-ln-options="rx-live" data-ln-options-value="id" data-ln-options-label="name">
+							<option value="">Choose a record</option>
+						</select>
+					</p>
+					<p class="form-element">
+						<label for="writer-status">Status</label>
+						<select id="writer-status" name="status">
+							<option value="done">done</option>
+							<option value="open">open</option>
+						</select>
+					</p>
+					<button type="submit">Update</button>
+				</form>
+				<h4>Requests</h4>
+				<ul>
+					<li><button type="button" data-do="burst">Create 10 at once</button></li>
+					<li><button type="button" data-do="hidden">Write a field nobody shows</button></li>
+					<li><button type="button" data-do="clear">Delete all</button></li>
+				</ul>
+				<h4>The same rename</h4>
+				<ul>
+					<li><button type="button" data-do="rename-live">Store that started empty</button></li>
+					<li><button type="button" data-do="rename-seeded">Seeded store</button></li>
+				</ul>
+			</section>
+			<section>
+				<h3>Instruments</h3>
+				<dl data-panel>
+					<dt>Deliveries to the list</dt>
+					<dd data-ln-field="list"></dd>
+					<dt>Deliveries to the options</dt>
+					<dd data-ln-field="options"></dd>
+					<dt>Deliveries to counter All</dt>
+					<dd data-ln-field="total"></dd>
+					<dt>Deliveries to counter Open</dt>
+					<dd data-ln-field="open"></dd>
+					<dt>Started empty: store has</dt>
+					<dd data-ln-field="liveStored"></dd>
+					<dt>Started empty: list shows</dt>
+					<dd data-ln-field="liveShown"></dd>
+					<dt>Seeded: store has</dt>
+					<dd data-ln-field="seededStored"></dd>
+					<dt>Seeded: list shows</dt>
+					<dd data-ln-field="seededShown"></dd>
+				</dl>
+			</section>
+		</article>
+		<h3>Checks</h3>
+		<ol data-checks>
+			<li id="check-G1" data-check="G1">
+				<header>
+					<h4><b>G1</b> One write reaches every view</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Send one create request. No view is told.</dd>
+					<dt>Expected</dt>
+					<dd>1 in the list, the options and both counters.</dd>
+					<dt>Observed</dt>
+					<dd>list <samp data-ln-field="list"></samp>, options <samp data-ln-field="options"></samp>, all <samp data-ln-field="total"></samp>, open <samp data-ln-field="open"></samp></dd>
+				</dl>
+				<p>Some views do not follow the store.</p>
+			</li>
+			<li id="check-G2" data-check="G2">
+				<header>
+					<h4><b>G2</b> Two writers change one record at the same time</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>One sends a new name, the other a new status, in one block.</dd>
+					<dt>Expected</dt>
+					<dd>Both values are kept.</dd>
+					<dt>Observed</dt>
+					<dd>name <samp data-ln-field="name"></samp>, status <samp data-ln-field="status"></samp></dd>
+				</dl>
+				<p>One writer overwrites the other.</p>
+			</li>
+			<li id="check-G3" data-check="G3">
+				<header>
+					<h4><b>G3</b> A burst of writes reaches a view once</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>10 create requests in one block.</dd>
+					<dt>Expected</dt>
+					<dd>1 delivery per view.</dd>
+					<dt>Observed</dt>
+					<dd>list <samp data-ln-field="list"></samp>, options <samp data-ln-field="options"></samp>, all <samp data-ln-field="total"></samp>, open <samp data-ln-field="open"></samp>, rows <samp data-ln-field="rows"></samp></dd>
+				</dl>
+				<p>Each write sends the full data to every view again.</p>
+			</li>
+			<li id="check-G4" data-check="G4">
+				<header>
+					<h4><b>G4</b> A view is refreshed only for data it shows</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Write a field no view displays.</dd>
+					<dt>Expected</dt>
+					<dd>0 deliveries.</dd>
+					<dt>Observed</dt>
+					<dd>list <samp data-ln-field="list"></samp>, options <samp data-ln-field="options"></samp>, all <samp data-ln-field="total"></samp>, open <samp data-ln-field="open"></samp></dd>
+				</dl>
+				<p>The coordinator does not know what a view shows. Every write refreshes every view.</p>
+			</li>
+			<li id="check-G5" data-check="G5">
+				<header>
+					<h4><b>G5</b> The list keeps its rows</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Write a field the list does not display.</dd>
+					<dt>Expected</dt>
+					<dd>3 rows, the same elements.</dd>
+					<dt>Observed</dt>
+					<dd>rows <samp data-ln-field="rows"></samp>, same elements <samp data-ln-field="kept"></samp></dd>
+				</dl>
+				<p><code>ln-list</code> builds all rows again on every delivery, up to 200 rows. Focus and typed text inside a row are lost.</p>
+			</li>
+			<li id="check-G6" data-check="G6">
+				<header>
+					<h4><b>G6</b> Views agree with a store that started empty</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Rename a record, then read the store and the list.</dd>
+					<dt>Expected</dt>
+					<dd>Both have the new name.</dd>
+					<dt>Observed</dt>
+					<dd>store has it <samp data-ln-field="stored"></samp>, list shows it <samp data-ln-field="shown"></samp></dd>
+				</dl>
+				<p>The list does not follow the store.</p>
+			</li>
+			<li id="check-G7" data-check="G7">
+				<header>
+					<h4><b>G7</b> Views agree with a store that started from a seed</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>The same rename on a store with an inline JSON seed.</dd>
+					<dt>Expected</dt>
+					<dd>Both have the new name.</dd>
+					<dt>Observed</dt>
+					<dd>store has it <samp data-ln-field="stored"></samp>, list shows it <samp data-ln-field="shown"></samp></dd>
+				</dl>
+				<p>The write is stored, but the views keep reading the seed.</p>
+			</li>
+		</ol>
+	</section>
+
+	<section id="h" data-scenario aria-labelledby="h-title">
+		<header>
+			<h2 id="h-title">H. DOM and attributes</h2>
+			<p>Text on the page is output. Attributes are output and input.</p>
+		</header>
+		<article>
+			<section>
+				<h3>Live components</h3>
+				<section data-stage="rx-card rx-bind"></section>
+			</section>
+			<section data-controls>
+				<h3>Controls</h3>
+				<h4>Card</h4>
+				<ul>
+					<li><button type="button" data-do="outside" data-value="42">Write the attribute from outside</button></li>
+					<li><button type="button" data-do="method">Call setQty()</button></li>
+					<li><button type="button" data-do="edit" data-value="edited on the page">Edit the note text from outside</button></li>
+					<li><button type="button" data-do="schedule">Call schedule()</button></li>
+				</ul>
+				<h4>Input</h4>
+				<ul>
+					<li><button type="button" data-do="push" data-value="from the attribute">Write the attribute</button></li>
+				</ul>
+			</section>
+			<section>
+				<h3>Instruments</h3>
+				<dl data-panel>
+					<dt>Effect runs</dt>
+					<dd data-ln-field="effects"></dd>
+					<dt>Renders</dt>
+					<dd data-ln-field="renders"></dd>
+					<dt>Note in state</dt>
+					<dd data-ln-field="note"></dd>
+					<dt>Attribute of the input</dt>
+					<dd data-ln-field="attribute"></dd>
+				</dl>
+			</section>
+		</article>
+		<h3>Checks</h3>
+		<ol data-checks>
+			<li id="check-H1" data-check="H1">
+				<header>
+					<h4><b>H1</b> An attribute changed from outside is followed</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Write the attribute from outside, as DevTools does. Then remove it.</dd>
+					<dt>Expected</dt>
+					<dd>Text 8, then the fallback 0.</dd>
+					<dt>Observed</dt>
+					<dd>written <samp data-ln-field="written"></samp>, removed <samp data-ln-field="removed"></samp></dd>
+				</dl>
+				<p>A change made from outside is not followed.</p>
+			</li>
+			<li id="check-H2" data-check="H2">
+				<header>
+					<h4><b>H2</b> A component method only writes its attribute</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Call <code>setQty(4)</code>.</dd>
+					<dt>Expected</dt>
+					<dd>Attribute, getter and text are 4 after 1 effect.</dd>
+					<dt>Observed</dt>
+					<dd>attribute <samp data-ln-field="attribute"></samp>, getter <samp data-ln-field="getter"></samp>, text <samp data-ln-field="text"></samp>, effects <samp data-ln-field="effects"></samp></dd>
+				</dl>
+				<p>The method and the attribute can disagree.</p>
+			</li>
+			<li id="check-H3" data-check="H3">
+				<header>
+					<h4><b>H3</b> An input is bound in both directions</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Fill the input with <code>fill()</code>. Type in it. Write the attribute.</dd>
+					<dt>Expected</dt>
+					<dd>All three work without own code.</dd>
+					<dt>Observed</dt>
+					<dd>by fill <samp data-ln-field="filled"></samp>, typing to attribute <samp data-ln-field="typed"></samp>, attribute to input <samp data-ln-field="pushed"></samp></dd>
+				</dl>
+				<p>There is no two-way binding. The component needs one listener and one effect, written by hand.</p>
+			</li>
+			<li id="check-H4" data-check="H4">
+				<header>
+					<h4><b>H4</b> State notices a text edited from outside</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Replace the note text on the page. Then render.</dd>
+					<dt>Expected</dt>
+					<dd>The state has the new text.</dd>
+					<dt>Observed</dt>
+					<dd>noticed <samp data-ln-field="noticed"></samp>, overwritten by the next render <samp data-ln-field="overwritten"></samp></dd>
+				</dl>
+				<p>The text is output only. The next render overwrites the edit without a warning.</p>
+			</li>
+			<li id="check-H5" data-check="H5">
+				<header>
+					<h4><b>H5</b> A detached element still reacts</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Remove the element, write its attribute, put it back.</dd>
+					<dt>Expected</dt>
+					<dd>The text follows while it is detached.</dd>
+					<dt>Observed</dt>
+					<dd>effects <samp data-ln-field="effects"></samp>, text while detached <samp data-ln-field="detached"></samp>, text after return <samp data-ln-field="returned"></samp></dd>
+				</dl>
+				<p>Nothing runs outside the page. The element catches up when it returns, because a new instance reads the attribute.</p>
+			</li>
+		</ol>
+	</section>
+
+	<section id="i" data-scenario aria-labelledby="i-title">
+		<header>
+			<h2 id="i-title">I. Lifecycle</h2>
+			<p>Each mark is a component with one document listener. It counts its own creation and destruction.</p>
+		</header>
+		<article>
+			<section>
+				<h3>Live components</h3>
+				<section data-stage="rx-probe"></section>
+			</section>
+			<section data-controls>
+				<h3>Controls</h3>
+				<h4>Page</h4>
+				<ul>
+					<li><button type="button" data-do="mount">Add 20</button></li>
+					<li><button type="button" data-do="remove">Remove all</button></li>
+					<li><button type="button" data-do="move">Move the first</button></li>
+					<li><button type="button" data-do="reinsert">Remove the first, return it later</button></li>
+				</ul>
+				<h4>Listeners</h4>
+				<ul>
+					<li><button type="button" data-do="ping">Send a document event</button></li>
+				</ul>
+			</section>
+			<section>
+				<h3>Instruments</h3>
+				<dl data-panel>
+					<dt>On the page</dt>
+					<dd data-ln-field="mounted"></dd>
+					<dt>Created</dt>
+					<dd data-ln-field="created"></dd>
+					<dt>Destroyed</dt>
+					<dd data-ln-field="destroyed"></dd>
+					<dt>Answers to the last event</dt>
+					<dd data-ln-field="answers"></dd>
+				</dl>
+			</section>
+		</article>
+		<h3>Checks</h3>
+		<ol data-checks>
+			<li id="check-I1" data-check="I1">
+				<header>
+					<h4><b>I1</b> Every component is created and destroyed once</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Add 20 components, then remove them.</dd>
+					<dt>Expected</dt>
+					<dd>20 created, 20 destroyed.</dd>
+					<dt>Observed</dt>
+					<dd>created <samp data-ln-field="created"></samp>, destroyed <samp data-ln-field="destroyed"></samp></dd>
+				</dl>
+				<p>Some removed components are never destroyed.</p>
+			</li>
+			<li id="check-I2" data-check="I2">
+				<header>
+					<h4><b>I2</b> Nothing runs after removal</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Remove 20 components. Send a document event and write their attributes.</dd>
+					<dt>Expected</dt>
+					<dd>0 listeners answer, 0 effects.</dd>
+					<dt>Observed</dt>
+					<dd>answers while mounted <samp data-ln-field="mounted"></samp>, after removal <samp data-ln-field="removed"></samp>, effects <samp data-ln-field="effects"></samp></dd>
+				</dl>
+				<p>Removed components keep working in the background.</p>
+			</li>
+			<li id="check-I3" data-check="I3">
+				<header>
+					<h4><b>I3</b> A move keeps the instance</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Remove an element and put it back in the same task.</dd>
+					<dt>Expected</dt>
+					<dd>Same instance, 0 destroyed.</dd>
+					<dt>Observed</dt>
+					<dd>same instance <samp data-ln-field="same"></samp>, destroyed <samp data-ln-field="destroyed"></samp></dd>
+				</dl>
+				<p>Moving an element resets it.</p>
+			</li>
+			<li id="check-I4" data-check="I4">
+				<header>
+					<h4><b>I4</b> State survives a later return</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Remove an element, wait for the next task, put it back.</dd>
+					<dt>Expected</dt>
+					<dd>Attribute 5 and memory 5.</dd>
+					<dt>Observed</dt>
+					<dd>same instance <samp data-ln-field="same"></samp>, attribute <samp data-ln-field="attribute"></samp>, memory <samp data-ln-field="memory"></samp></dd>
+				</dl>
+				<p>The element gets a new instance. Attributes survive, JS memory does not. Keep what must survive in an attribute.</p>
+			</li>
+			<li id="check-I5" data-check="I5">
+				<header>
+					<h4><b>I5</b> Removed components can be collected</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Remove 20 components, run the garbage collector, test 40 weak references.</dd>
+					<dt>Expected</dt>
+					<dd>0 alive.</dd>
+					<dt>Observed</dt>
+					<dd>references <samp data-ln-field="tracked"></samp>, alive <samp data-ln-field="alive"></samp></dd>
+				</dl>
+				<p>Not proven. The badge says unmeasured when the browser gives the page no garbage collector. Start Chrome with <code>--js-flags=--expose-gc</code> to measure it.</p>
+			</li>
+			<li id="check-I6" data-check="I6">
+				<header>
+					<h4><b>I6</b> Components work inside editable content</h4>
+					<strong data-verdict-badge data-ln-field="verdict">not run</strong>
+				</header>
+				<dl>
+					<dt>Done</dt>
+					<dd>Add a component inside <code>contenteditable</code>. Then remove it.</dd>
+					<dt>Expected</dt>
+					<dd>1 created, 1 destroyed.</dd>
+					<dt>Observed</dt>
+					<dd>created <samp data-ln-field="created"></samp>, destroyed <samp data-ln-field="destroyed"></samp></dd>
+				</dl>
+				<p>The library ignores changes inside editable content. A component added there never starts, and one that runs is never destroyed.</p>
+			</li>
+		</ol>
+	</section>
+</main>
+
+<!-- Checks mount their own fresh components here. Off-screen, not hidden, because check F6 needs focus. -->
+<section id="bench" aria-hidden="true"></section>
+
+<template data-ln-template="summary-row">
+	<tr>
+		<td><a href="#check-{{ id }}"><span data-ln-field="title"></span></a></td>
+		<td><strong data-verdict-badge data-ln-field="verdict">not run</strong></td>
+	</tr>
+</template>
+
+<template data-ln-template="timeline-step">
+	<li><span data-ln-field="label"></span> <samp><span data-ln-field="at"></span> ms</samp></li>
+</template>
+
+<template data-ln-template="rx-card">
+	<dl data-ln-rx-card data-ln-rx-card-qty="2" data-ln-rx-card-price="10" data-ln-rx-card-currency="EUR">
+		<dt>Quantity</dt>
+		<dd data-ln-field="qty">2</dd>
+		<dt>Unit price</dt>
+		<dd data-ln-field="price">10</dd>
+		<dt>Currency</dt>
+		<dd data-ln-field="currency">EUR</dd>
+		<dt>Subtotal</dt>
+		<dd data-ln-field="subtotal">20</dd>
+		<dt>VAT</dt>
+		<dd data-ln-field="vat">4</dd>
+		<dt>Total</dt>
+		<dd data-ln-field="total">24</dd>
+		<dt>Note</dt>
+		<dd data-ln-field="note">first note</dd>
+		<dt>Owner</dt>
+		<dd data-ln-field="owner">Ana</dd>
+		<dt>City</dt>
+		<dd data-ln-field="city">Ohrid</dd>
+		<dt>Phone</dt>
+		<dd data-ln-field="phone"></dd>
+		<dt>Tags</dt>
+		<dd data-ln-field="tags">draft, paid</dd>
+	</dl>
+</template>
+
+<template data-ln-template="rx-chain">
+	<dl data-ln-rx-chain data-ln-rx-chain-a="1" data-ln-rx-chain-b="2" data-ln-rx-chain-c="3" data-ln-rx-chain-loop="0">
+		<dt>a</dt>
+		<dd data-ln-field="a">1</dd>
+		<dt>b = a + 1</dt>
+		<dd data-ln-field="b">2</dd>
+		<dt>c = b + 1</dt>
+		<dd data-ln-field="c">3</dd>
+	</dl>
+</template>
+
+<template data-ln-template="rx-list">
+	<ul data-ln-rx-list aria-label="Keyed rows"></ul>
+</template>
+
+<template data-ln-template="rx-row">
+	<li><span data-ln-field="name"></span> <span data-ln-field="city"></span> <input type="text" aria-label="Text typed into this row"></li>
+</template>
+
+<template data-ln-template="rx-bind">
+	<section data-ln-rx-bind data-ln-rx-bind-value="" aria-label="Input bound by hand">
+		<p class="form-element">
+			<label for="bound-input">Type here</label>
+			<input type="text" id="bound-input" data-ln-field="value">
+		</p>
+		<p>Attribute value: <samp data-ln-field="echo"></samp></p>
+	</section>
+</template>
+
+<template data-ln-template="rx-probe">
+	<span data-ln-rx-probe data-ln-rx-probe-tick="0"></span>
+</template>
+
+<template data-ln-template="dotted">
+	<p><span data-ln-field="city"></span> <span data-ln-field="owner.city"></span></p>
+</template>
+
+<template data-ln-template="editable">
+	<section contenteditable="true"></section>
+</template>
+</body>
+</html>
