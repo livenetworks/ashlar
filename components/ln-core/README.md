@@ -670,8 +670,7 @@ Two state assignments on the same tick produce one DOM update:
 The pattern is: **state mutation → microtask queue → one render**.
 Never wire sync state updates directly to immediate DOM writes when multiple attributes or filter parameters can change simultaneously — batching prevents layout thrashing.
 
-For further details, see
-[Reactive Rendering Pattern in components/COMPONENTS.md](../../components/COMPONENTS.md#reactive-rendering-pattern).
+For the full architectural reference — including the **Public vs. Internal API matrix** (`ln-core/index.js` vs. `window.lnCore`), attribute observation rules, shared data coalescing (`store.settled`), keyed list reuse, post-refactor benchmarks, and known limitations — see [Reactive Architecture](../../docs/reactive.md) and [Building a Custom Coordinator](../../docs/custom-coordinator.md). See also [Reactive Rendering Pattern in components/COMPONENTS.md](../../components/COMPONENTS.md#reactive-rendering-pattern).
 
 ---
 

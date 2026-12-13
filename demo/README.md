@@ -17,6 +17,7 @@ This directory contains the codebase, assets, and templates for demonstrating th
 * **`corporate/`** — Corporate & enterprise demo (architectural photography, practice areas, leadership, and blog/insights section).
 * **`docuflow/`** — Spacing/layout demo representing document flow styles.
 * **`spa/`** — Single-page application integration demo.
+* **`reactive-showcase/`** — **Ashlar Reactive Workspace** (`index.html`) demonstrating `ln-data-store`, `ln-data-coordinator`, a custom project coordinator (`ln-task-coordinator`), five independent consumers, and scenarios A–K, plus the 52-check reactive audit suite (`checks.html`). Build with `node demo/reactive-showcase/build.mjs`.
 
 ---
 

@@ -1,472 +1,502 @@
-# Reactive Architecture Reference
+# Reactive Architecture
 
-How Ashlar components manage state and drive DOM updates. Covers the core DOM primitives (`fill`, `renderList`) and the `createBatcher` microtask scheduler.
+> How Ashlar manages state, observes DOM attributes, batches renders, shares persistent records across independent components, and updates keyed lists in place — without a Virtual DOM, `Proxy` engine, signals, or automatic JavaScript dependency tracking.
 
-For the high-level pattern summary, see [components/COMPONENTS.md — Reactive Rendering Pattern](../components/COMPONENTS.md).
-
----
-
-## Two-Layer State Model
-
-Every Ashlar component has two state layers that serve different purposes. They are not alternatives — they work together.
-
-### External State — Attributes
-
-Coordinators control components from outside via `setAttribute`. The component observes the change via `MutationObserver` and reacts.
-
-```
-coordinator.setAttribute('data-ln-profile-mode', 'edit')
-    → MutationObserver fires
-    → Component reacts to new attribute value
-```
-
-State is visible in the DOM inspector. Any code can read or set it. This is the intentional interface between the outside world and a component.
-
-**Use for:** mode switches (`view`/`edit`), open/closed, loading state, active tab ID — any externally controlled flag.
-
-### Internal State — JavaScript Memory & Batcher
-
-Complex data (objects, arrays, cache records, query generation counters) lives inside the component instance in JS memory. Synchronous state changes schedule microtask renders via `createBatcher`.
-
-```
-this.data.push(newItem)
-    → this._queueRender()
-    → queueMicrotask schedules _render()
-    → fill() + renderList() update DOM
-    → Component emits change event
-```
-
-Internal state is not exposed directly as DOM attributes. Operational mechanics (promises, AbortController, queryGen) live in JS memory.
-
-**Use for:** record lists, client caches, filter parameters, window indexes — operational data that does not belong on attributes.
-
-### How they connect
-
-An attribute change reaches the component through the single shared attribute observer and its declared effect:
-
-```
-coordinator.setAttribute('data-ln-profile-mode', 'edit')
-    ↓
-Shared attribute observer → declared effect
-    ↓
-this.state.mode = 'edit'
-this.scheduleRender()
-    ↓
-fill() updates DOM
-    ↓
-dispatch('ln-profile:changed', { mode: 'edit' })
-```
-
-The attribute is the interface. The instance fields are working memory, and changing them triggers nothing until the component schedules a render.
+For low-level helper signatures in `components/ln-core/`, see [ln-core Reference](../components/ln-core/README.md). For the complete 11-step custom coordinator tutorial, see [Building a Custom Coordinator](./custom-coordinator.md). For the live interactive workspace, see [Ashlar Reactive Workspace Showcase](./reactive-showcase.md).
 
 ---
 
-## `fill(root, data)` — Declarative DOM Binding
+## 1. Reactive Architecture
 
-`fill` reads four data attributes from the subtree of `root` and applies values from `data`. Eliminates manual `querySelector` + assignment chains.
+Ashlar's reactive model is intentionally split into **four distinct mechanisms**, each with a single source of truth and predictable execution timing:
 
-```javascript
-import { fill } from '../ln-core';
+| Mechanism | Source of Truth | How Changes Are Detected | When the DOM Updates |
+|---|---|---|---|
+| **Attribute State** | HTML attributes on the host element (`data-ln-*` or declared `data-{project}-*`) | Automatically, by one shared `MutationObserver` on `document.body` | Observer microtask (or next `createBatcher` microtask) |
+| **JavaScript State** | Plain fields on the component instance (`this.state`, `this.tasks`) | Not detected automatically — the component explicitly calls `schedule()` | Next microtask, coalesced once per synchronous block |
+| **Shared Data** | [ln-data-store](../components/ln-data-store/README.md) (IndexedDB) | Store events (`created`, `updated`, `deleted`, `synced`), batched by [ln-data-coordinator](../components/ln-data-coordinator/README.md) over `store.settled` | Once per settled block of store writes |
+| **DOM Lifecycle** | Element presence in `document.body` | Automatically, by one shared `childList` `MutationObserver` on `document.body` | Observer microtask (`new ComponentFn(el)` / `inst.destroy()`) |
 
-fill(containerEl, {
-    name: 'Dalibor',
-    email: 'dalibor@example.com',
-    avatar: '/img/dalibor.jpg',
-    isAdmin: true,
-    isBanned: false
-});
-```
+### Deliberate Architectural Non-Goals
 
-### Bindings
+- **No `Proxy` or signal wrappers:** `new Proxy` wrappers and automatic signal trackers do not exist anywhere in Ashlar. Mutating a plain JavaScript object costs raw property assignment (~16–23 ns) with zero getter/setter trap overhead.
+- **No Virtual DOM:** Components bind directly to authored HTML and `<template>` fragments via diff-checked DOM helpers (`fill`, `renderList`, `compileTokens` / `applyTokens`).
+- **No automatic memoised computed graph:** Derived values are ordinary pure JavaScript functions invoked during a component's batched render pass.
 
-> [!IMPORTANT]
-> **These are `fill()` bindings — NOT components.**
-> `data-ln-field`, `data-ln-attr`, `data-ln-show`, and `data-ln-class` are the four
-> binding instructions the `fill(root, data)` helper reads from `ln-core`. None is a
-> custom element or auto-initializing component — there is no `ln-field`, `ln-attr`,
-> `ln-show`, or `ln-class`. They do nothing on their own and take effect only where a
-> component explicitly calls `fill()`. Apply them to standard HTML tags (`<h3>`, `<img>`,
-> `<span>`, …).
+### Public vs. Internal API Surface
 
-**`data-ln-field="prop"` → `textContent`**
+Custom components and coordinators access `ln-core` through one of **two supported public routes**:
 
-```html
-<h3 data-ln-field="name"></h3>
-<p data-ln-field="email"></p>
-```
+1. **Bundled ES Module Route:** Import named helpers from `@livenetworks/ashlar/components/ln-core/index.js`. Do **not** also load `dist/ashlar.iife.js` on the same page (loading a second copy of `ln-core` overwrites `window.lnCore.registerDataMapper`, locale fallbacks, and the crypto key).
+2. **Script-Tag / IIFE Bundle Route:** Load `dist/ashlar.iife.js` (note: the default package entry `dist/ashlar.js` is side-effect-only and has no named JS exports) and destructure from `window.lnCore`.
 
-Sets `el.textContent = String(data[prop])` only when the value differs. Missing or `undefined` properties are not written; `null` clears to empty text; `''` writes an empty string.
-
-> [!WARNING]
-> **`data-ln-field` works only where `fill()` runs — and nothing calls `fill()` automatically.**
-> A component must call `fill(root, data)` explicitly, and re-call it to update. Inside a
-> `renderList` template it works when `fillFn` calls `fill()`; `ln-table` row templates never
-> call `fill()` and use `{{ field }}` / `data-ln-table-cell-attr` instead. Decision matrix:
-> [docs/architecture/data-flow.md](./architecture/data-flow.md).
-
----
-
-**`data-ln-attr="attr:prop, attr:prop"` → `setAttribute`**
-
-```html
-<img data-ln-attr="src:avatar, alt:name">
-<a data-ln-attr="href:url">Link</a>
-```
-
-Each comma-separated pair maps one attribute to one data property, writing only when the value differs. Missing or `undefined` properties are not written; `null` removes the attribute; `''` writes an empty string. For `value:prop`, `fill()` also sets the control's `.value` (`null` clears it).
+| API / Property | ES Module (`ln-core/index.js`) | `window.lnCore` (IIFE Bundle) | Classification & Purpose |
+|---|---|---|---|
+| `registerComponent` | Yes | Yes | **Public** — Auto-init, lifecycle teardown, and declared attribute effects |
+| `defineAttrs`, `attrSpec`, `attrStr`, `attrInt`, `attrFloat`, `attrBool`, `attrEnum`, `attrList`, `attrJson` | Yes | Yes | **Public** — Typed attribute contracts and live DOM getters |
+| `createBatcher` | Yes | Yes | **Public** — Microtask render scheduler (`schedule()`) |
+| `dispatch` | Yes | Yes | **Public** — Bubbling non-cancelable `CustomEvent` helper |
+| `dispatchCancelable` | Yes | No | **Public (Module)** — Bubbling cancelable `CustomEvent` helper (`new CustomEvent(name, { bubbles: true, cancelable: true, detail })` on script-tag pages) |
+| `fill`, `lnFill`, `fillTemplate`, `renderList` | Yes | Yes | **Public** — Declarative DOM bindings, form fan-out, and keyed list reconciliation |
+| `serializeForm`, `populateForm`, `coerceBool`, `resolveFormMethod` | Yes | Yes | **Public** — Form serialization and hydration |
+| `hashParse`, `hashGet`, `hashSet`, `hashSort*`, `hashFilter*`, `resolveHashNamespace` | Yes | Yes | **Public** — Multi-namespace URL `#hash` state codec |
+| `queryParse`, `queryGet`, `querySet`, `querySort*`, `queryFilter*`, `resolveQueryParam` | Yes | Yes | **Public** — URL `?query` parameter state codec |
+| `registerDataMapper`, `getDataMapper`, `registerLocaleFallback`, `getLocaleFallback`, `uuid` | Yes | Yes | **Public** — Schema mapper registry, locale fallbacks, UUID v4 |
+| `cloneTemplate`, `cloneTemplateScoped`, `buildDict`, `getLocale`, `readValue`, `isVisible` | Yes | No | **Public (Module)** — Template lookup/cloning, hidden `<ul hidden>` i18n dictionaries, locale & value readers (script-tag pages use `tmpl.content.cloneNode(true)`) |
+| `observeLifecycle`, `withoutLifecycle` | Yes | Yes | **Advanced Public** — Bespoke non-instance lifecycle hooks (`ln-icon`, `ln-link`) and bulk DOM move suspension |
+| `observeAttributes` | Yes | No | **Library-Internal / Advanced Module** — Raw unfiltered attribute hook for non-instance services; standard components declare `attributes` in `registerComponent` instead |
+| `compileTokens`, `applyTokens`, `reorderChildren`, `warnDuplicateKeys`, `createVirtualScroll`, `calculateVirtualWindow`, `keepScrollPosition`, `createWindowCache`, `requestData` | Yes | No | **Library-Internal Primitives** — Shared engines powering `ln-list` and `ln-table`; not part of the `window.lnCore` application surface |
+| `window.lnCore._attrRegistry`, `_lifecycleRegistry`, `_lifecycleObserver`, `_subtreeRegistry`, `_debugSink`, `_persistSink`, `_bootHolds`, `_bootQueue` | No | Internal `_` properties | **Private Runtime State** — Never read or mutate from application or component code |
 
 ---
 
-**`data-ln-show="prop"` → `classList.toggle('hidden', !value)`**
+## 2. DOM-First State
 
-```html
-<span data-ln-show="isAdmin">Admin</span>
-<div data-ln-show="hasError">...</div>
-```
+Every Ashlar screen separates state into three non-overlapping tiers:
 
-Checks `prop in data`, then toggles `.hidden` by `!data[prop]`. A truthy value shows the element; falsy hides it.
+1. **Public Control State → DOM Attributes (`data-ln-*`, `data-{project}-*`):**
+   Mode switches (`view` / `edit`), open/closed panels, active tab IDs, search terms, active filter strings, selected record IDs, and error flags live directly on HTML attributes. They can be server-rendered, inspected in DevTools, driven by CSS attribute selectors, or mutated by coordinators via `setAttribute`.
+2. **Application Data → `ln-data-store` (IndexedDB):**
+   Domain entities, collections, secondary indexes, and offline sync queues live in `ln-data-store`, never serialized into giant HTML attributes.
+3. **Operational Mechanics & Working Memory → JavaScript Instance Fields:**
+   In-flight `AbortController` instances, `queryGen` counters, timers, `createBatcher` schedulers, and transient view arrays live on the component instance (`this`).
 
----
+### Live Attribute Getters (`ATTRIBUTES` + `defineAttrs`)
 
-**`data-ln-class="cls:prop, cls:prop"` → `classList.toggle(cls, !!value)`**
-
-```html
-<li data-ln-class="active:isSelected, disabled:isLocked">
-```
-
-Checks `prop in data`, then toggles each class by `!!data[prop]`.
-
----
-
-### Rules
-
-- **Idempotent & diff-checked** — only differing values are written
-- **Missing vs. `null` vs. `''`** — `undefined` or missing properties are not written (existing content is preserved); `null` clears (empty text for `data-ln-field`, `removeAttribute` for `data-ln-attr`); `''` writes the empty string
-- **Form controls** — `data-ln-field` writes `textContent`; `data-ln-attr="value:prop"` sets both the attribute and `.value`; populate full forms with `populateForm` / `lnFill`
-- **Scoped** — only queries within `root`, and skips elements inside a nested `[data-ln-fillable]` or a `renderList` row
-
----
-
-## `renderList(container, items, tpl, keyFn, fillFn, tag)` — Keyed List Rendering
-
-Renders a list with in-place DOM reuse. A row whose key stays is the same element, so its focus, typed text, event listeners, and nested components survive. Only genuinely new items are cloned from the template.
-
-```javascript
-import { renderList, fill } from '../ln-core';
-
-renderList(
-    this.dom.querySelector('[data-app-user-list-body]'),
-    this.state.users,
-    'user-item',                          // <template data-ln-template="user-item">
-    function (user) { return user.id; },  // key function — must return unique string/number
-    function (el, user, idx) {
-        fill(el, {
-            name: user.name,
-            email: user.email,
-            isAdmin: user.role === 'admin'
-        });
-    },
-    'app-user-list'                       // optional — componentTag for template-not-found warning
-);
-```
-
-### How it works
-
-1. Existing children are matched to items by `data-ln-render-key` — a row whose key stays is the same element, updated in place by `fillFn(existingEl, item, i)`
-2. New keys clone the template, set `data-ln-render-key`, and run `fillFn(newEl, item, i)`; keys no longer in `items` are removed
-3. Only rows that change place are moved (`reorderChildren`); rows already in order are not touched
-4. Duplicate keys render every item and emit a `console.warn` in development; a throwing `keyFn` or `fillFn` leaves the container as it was
-
-### Requirements
-
-- Each item must have a stable unique key (typically `id`)
-- The template name is `{value}` matching `<template data-ln-template="{value}">`
-- `fillFn` signature: `(el, item, index)` — `el` is the cloned/reused root element
-
----
-
-## State Synchronization & Microtask Batching
-
-Ashlar components manage internal state directly on component instances (or via `ln-data-store` for domain entities) rather than heavyweight reactive proxy wrappers, maintaining the DOM and attributes as the observable single source of truth.
-
----
-
-## `createBatcher(renderFn, afterRender)` — Render Scheduler
-
-Returns a `schedule()` function. The first call to `schedule()` enqueues `renderFn` via `queueMicrotask`. Subsequent calls within the same synchronous block are no-ops. After `renderFn` runs, `afterRender` is called (if provided).
-
-```javascript
-import { createBatcher } from '../ln-core';
-
-const self = this;
-
-const scheduleRender = createBatcher(
-    function () { self._render(); },
-    function () { self._afterRender(); }  // fires after render — dispatch events here
-);
-
-this.state = { key: null, count: 0 };
-this.scheduleRender = scheduleRender;
-```
-
-### Why batching matters
-
-Without batching, calling `_render()` after each synchronous state mutation triggers multiple renders:
-
-```javascript
-this.state.name = 'Dalibor';
-this._render();
-this.state.email = 'a@b.com';
-this._render();
-this.state.mode = 'edit';
-this._render();
-// 3 renders for one logical operation
-```
-
-With `createBatcher`:
-
-```javascript
-this.state.name = 'Dalibor';
-this.scheduleRender();   // queued
-this.state.email = 'a@b.com';
-this.scheduleRender();   // already queued, no-op
-this.state.mode = 'edit';
-this.scheduleRender();   // already queued, no-op
-// --- microtask checkpoint ---
-// _render() fires once with final state
-```
-
-This uses the native `queueMicrotask` API. In development, 100 rounds without a task give one `console.warn`, and a loop is never stopped; see [Loop diagnostics](../components/ln-core/README.md#loop-diagnostics).
-
-### Canonical Render Loop
-
-`createBatcher` + `fill` work together as a lean microtask rendering unit:
-
-```javascript
-import { createBatcher, fill, dispatch } from '../ln-core';
-
-function _component(dom) {
-    this.dom = dom;
-    this.state = {
-        label: '',
-        value: null,
-        isActive: false
-    };
-    const self = this;
-
-    this.scheduleRender = createBatcher(
-        function () {
-            if (!self._destroyed) {
-                self._render();
-            }
-        },
-        function () {
-            if (!self._destroyed) {
-                dispatch(self.dom, 'ln-example:changed', {
-                    value: self.state.value
-                });
-            }
-        }
-    );
-}
-
-_component.prototype._render = function () {
-    fill(this.dom, this.state);
-};
-
-_component.prototype.setValue = function (val) {
-    this.state.value = val;
-    this.scheduleRender();
-};
-```
-
-Any number of `scheduleRender()` calls in one synchronous block give one render. The notification event fires after the DOM is updated.
-
----
-
-## Attribute ↔ State Bridge
-
-When a coordinator sets an attribute, the single shared attribute observer invokes the `effect` declared in `registerComponent`'s `attributes` table, which updates state and schedules a render:
+A component never copies an HTML attribute into a private JS field (`this.isOpen = true`) where it can drift out of sync. Instead, declare an `ATTRIBUTES` map and bind live getters with `attrSpec` and `defineAttrs`:
 
 ```javascript
 const ATTRIBUTES = {
-    'data-app-profile':      { type: 'marker' },
-    'data-app-profile-mode': {
-        type: 'enum',
-        values: ['view', 'edit'],
-        fallback: 'view',
-        effect: function (dom) {
-            const inst = dom.appProfile;
-            if (!inst) return;
-            inst.state.mode = dom.getAttribute('data-app-profile-mode') || 'view';
-            inst.scheduleRender();
-        }
-    }
+	'data-app-panel':      { type: 'marker', description: 'Mounts the panel component' },
+	'data-app-panel-mode': { prop: 'mode', type: 'enum', values: ['view', 'edit'], fallback: 'view', effect: onModeChange, description: 'Current display mode' },
+	'data-app-panel-max':  { prop: 'maxItems', type: 'integer', fallback: 25, min: 1, description: 'Maximum visible items' }
+};
+const ATTR_SPEC = attrSpec(ATTRIBUTES);
+
+function AppPanel(dom) {
+	this.dom = dom;
+	defineAttrs(this, dom, ATTR_SPEC);
+	// this.mode and this.maxItems read the DOM live on every access; assigning to them throws TypeError
+}
+```
+
+When `read` is omitted, `attrSpec()` infers the typed reader automatically from `type` (`'enum'`, `'integer'`, `'float'`, `'boolean'`, `'string'`, `'list'`, `'json'`, `'trigger'`, `'marker'`). In development mode (`window.lnDebug === true` or `[data-ln-debug]` on `<body>`), invalid attribute values emit a `[component-tag]` console warning and fall back safely.
+
+---
+
+## 3. Attribute Observation
+
+Ashlar installs **one** shared attribute `MutationObserver` on `document.body` (`attributes: true, subtree: true, attributeOldValue: true`). Individual components **must never** create their own `MutationObserver` to watch attributes on their own host element.
+
+### How Attribute Mutations Propagate
+
+```
+el.setAttribute('data-app-panel-mode', 'edit')
+    ↓
+Shared attribute MutationObserver on document.body (microtask)
+    ↓
+Fast bailout if attribute is undeclared and not data-ln-*
+    ↓
+Echo guard: if (mut.oldValue === el.getAttribute(name)) return
+    ↓
+Reactive index lookup (registry.byReactive.get(name))
+    ↓
+Instance guard: if (!el[entry.attribute]) continue
+    ↓
+Declared effect(el, name, oldValue) executes
+```
+
+### Project Prefixes vs. Native Attributes
+
+- **Declared `data-*` attributes (any prefix):** Any attribute starting with `data-` declared with an `effect` in `options.attributes` (or `options.effects`) runs for its exact attribute name — whether `data-ln-*`, `data-app-*`, or `data-acme-*`. Undeclared `data-app-*` mutations exit at the fast bailout with zero DOM read.
+- **Unscoped `onAttrChange` catch-all:** Without an `attributes` table, `onAttrChange` receives `data-ln-*` mutations only. With an `attributes` table, it receives declared keys across any `data-*` prefix.
+- **Native HTML attributes (`datetime`, `lang`, `open`, `href`):** Attributes that do not start with `data-` never run through `effects`. List them in `extraAttributes` and handle them in `onAttributeChange`:
+
+```javascript
+const ATTRIBUTES = {
+	'data-ln-time':        { type: 'enum', values: ['relative', 'short', 'medium', 'long', 'iso'], fallback: 'relative', effect: _onAttributeChange },
+	'data-ln-time-locale': { type: 'string', effect: _onAttributeChange }
 };
 
-registerComponent('data-app-profile', 'appProfile', _component, 'app-profile', {
-    attributes: ATTRIBUTES
+registerComponent('data-ln-time', 'lnTime', LnTime, 'ln-time', {
+	attributes: ATTRIBUTES,
+	extraAttributes: ['datetime', 'lang'],
+	onAttributeChange: _onAttributeChange
 });
 ```
 
-The attribute is the external interface. Attribute changes update instance state and call `scheduleRender()` rather than mutating DOM nodes directly inside the effect.
+---
+
+## 4. Explicit JavaScript State Updates
+
+When a component manages internal JavaScript state (such as a list of records delivered via a `CustomEvent`, a parsed selection set, or a bounded log), mutating that state **does not** automatically trigger a render:
+
+```javascript
+// Plain JavaScript mutation — fast (~20 ns), zero hidden watchers or side effects:
+this.state.items.push(newItem);
+this.state.selectedId = newItem.id;
+
+// Explicit render scheduling — required to project changes to the DOM:
+this.scheduleRender();
+```
+
+Use **DOM attributes** when external code, CSS selectors, URL persistence (`ln-persist`), or DevTools need to observe or drive the value. Use **JavaScript instance state + `scheduleRender()`** when holding non-scalar data payloads, derived working sets, or transient runtime mechanics.
 
 ---
 
-## Data Attributes Reference
+## 5. Render Batching
 
-| Attribute | Location | Read by | Effect |
-|-----------|----------|---------|--------|
-| `data-ln-field="prop"` | template / live DOM | `fill` | `el.textContent = data[prop]` |
-| `data-ln-attr="attr:prop, ..."` | template / live DOM | `fill` | `el.setAttribute(attr, data[prop])` |
-| `data-ln-show="prop"` | template / live DOM | `fill` | `classList.toggle('hidden', !data[prop])` |
-| `data-ln-class="cls:prop, ..."` | template / live DOM | `fill` | `classList.toggle(cls, !!data[prop])` |
-| `data-ln-render-key="id"` | rendered list item | `renderList` | keyed DOM node reuse |
+`createBatcher(renderFn, afterRender)` returns a `schedule()` function backed by `queueMicrotask`.
 
-Existing component attributes (`data-ln-modal`, `data-ln-tabs`, etc.) are not part of this layer.
+```javascript
+import { createBatcher, fill, dispatch } from '@livenetworks/ashlar/components/ln-core/index.js';
+
+function CounterCard(dom) {
+	this.dom = dom;
+	this._destroyed = false;
+	this.state = { count: 0, label: 'Idle' };
+
+	this.scheduleRender = createBatcher(
+		() => {
+			if (!this._destroyed) fill(this.dom, this.state);
+		},
+		() => {
+			if (!this._destroyed) dispatch(this.dom, 'app-counter:rendered', { count: this.state.count });
+		}
+	);
+}
+```
+
+### Coalescing Rules
+
+- The first `scheduleRender()` call sets `pending = true` and queues a microtask.
+- All subsequent `scheduleRender()` calls in the same synchronous execution block see `pending === true` and return immediately.
+- At the microtask checkpoint, `pending` resets to `false`, `renderFn()` runs **once** with the final state, and `afterRender()` fires immediately after the DOM is updated.
+- **Pairing effects with `createBatcher`:** Two distinct attribute writes (`a → b` then `b → c`) in one synchronous block fire the attribute observer's `effect` twice (each seeing the final live value `'c'`). Having the effect call `this.scheduleRender()` coalesces both effect runs into a single DOM render.
+
+### Runaway-Loop Diagnostics (Development Only)
+
+If a `renderFn` calls its own `schedule()`, or an attribute `effect` writes a new value to its own observed attribute on every turn, execution loops within the microtask checkpoint.
+
+- When development diagnostics are active (`window.lnDebug === true` or `[data-ln-debug]` with `ln-debug` loaded), `ln-core` counts consecutive rounds before the browser gets a macrotask (`setTimeout(..., 0)`).
+- At **100 consecutive rounds**, `ln-core` logs one `console.warn` per offending render function or `(element, attribute)` pair, passing the function or element to DevTools for one-click source inspection.
+- Diagnostics **never** halt or alter execution, and in production the check reduces to two boolean property reads per flush with zero timers or allocations. See [Loop diagnostics](../components/ln-core/README.md#loop-diagnostics).
 
 ---
 
-## Complete Example
+## 6. Shared Data
 
-A bundled app imports from `@livenetworks/ashlar/components/ln-core/index.js` (and does not also load the IIFE bundle). On a script-tag page, `registerComponent`, `createBatcher`, `dispatch`, `fill`, and `renderList` are all available on `window.lnCore`.
+Independent components on a page (for example, a task list, a details inspector, an edit form, a KPI summary bar, and an activity feed) never hold references to one another. Shared data consistency relies on three rules:
+
+1. **Single Persistence Owner:** Records live in `ln-data-store` (IndexedDB), keyed by `id` (or `data-ln-data-store-key`).
+2. **Field-Level Merge for Multiple Writers:** `ln-data-store:request-update` merges the incoming `data` partial object onto the stored record inside a serialized IndexedDB transaction chain. Two components updating different fields of the same record in the same synchronous block (e.g. a details button updating `status` while a form updates `title`) both survive without overwriting each other.
+3. **Event-Only Delivery:** Views receive cloned/queried data snapshots through `set-data` / `set-*` events and emit `request-*` events when the user acts.
+
+---
+
+## 7. Data Store and Coordinator
+
+[ln-data-store](../components/ln-data-store/README.md) and [ln-data-coordinator](../components/ln-data-coordinator/README.md) form the built-in data pipeline:
+
+```html
+<ul id="tasks-module" data-ln-data-coordinator="tasks" data-ln-search="" hidden>
+	<li id="tasks-store"
+	    data-ln-data-store
+	    data-ln-data-store-indexes="status,priority,assignee"
+	    data-ln-data-store-search-fields="title,description,assignee">
+		<script type="application/json">[
+			{"id":"t-01","title":"Design REST API","status":"active","priority":"high","assignee":"Ana Petrova"}
+		]</script>
+	</li>
+</ul>
+```
+
+### Seeded Store Consistency
+
+- When `<script type="application/json">` seed data is present inside `[data-ln-data-store]`, `store.ready` resolves immediately so initial rendering does not block on IndexedDB open, and all four read methods (`getAll`, `count`, `getById`, `aggregate`) read from the same seed source while seeding runs.
+- Every write path (`request-create`, `request-update`, `request-delete`, `request-bulk-delete`, `applySync`, `applyQuery`, `fullReload`, `clearAll`) waits for the initial seed write to finish before executing, preventing startup write races.
+- Once the seed is committed to IndexedDB, the in-memory seed array is dropped and all reads answer directly from IndexedDB. If IndexedDB refuses storage, reads continue from the seed and writes fail cleanly through `ln-data-store:mutation-error`.
+
+### Coalesced Store Event Delivery (`store.settled`)
+
+Each store write executes in its own IndexedDB transaction task, so ten synchronous `request-create` calls emit ten `ln-data-store:created` events across ten separate macrotasks/microtasks.
+
+- `ln-data-store` exposes a read-only **`store.settled`** getter returning a `Promise` (never rejecting) that resolves when every write queued up to that moment has settled (`created`, `updated`, `deleted`, or `mutation-error`).
+- On the first write notification (`created`, `updated`, or `deleted`), `ln-data-coordinator` captures `store.settled` and refreshes connected views (`ln-list`, `ln-table`, `ln-stat`, `ln-options`, `ln-chart`) **once** when that promise resolves. Writes queued after that snapshot start the next delivery cycle automatically.
+- **Scope naming:** When `data-ln-data-coordinator` has no explicit value, it uses the `id` of its `[data-ln-data-store]` child (and with neither a name nor a store child, it owns no external views).
+
+---
+
+## 8. Building a Custom Coordinator
+
+Built-in `ln-data-coordinator` feeds standard collection views (`ln-list`, `ln-table`, `ln-stat`, `ln-options`). When an application has domain-specific workflows — master-detail selection, multi-writer field ownership, session activity timelines, conditional form prefill, and custom error banners — you build a **Layer 2 Custom Coordinator** component wrapping those consumers:
+
+- **Subtree Boundary:** Mount on a semantic wrapper (`<section data-acme-workspace>`). Attach listeners to `this.dom` (never `document`), guard `e.target.closest('[data-acme-workspace]') === this.dom`, and resolve children exclusively via `this.dom.querySelector` / `querySelectorAll`.
+- **Command & Query Separation (CQS):** Read `store.getById` / `store.getAll` directly after `store.ready`, but issue mutations strictly by dispatching `ln-data-coordinator:request-create`, `request-update`, or `request-delete`.
+- **Self-Announcing Consumers:** Consumers dispatch `*:request-data` at the end of their constructors so both initial and dynamically inserted consumers receive current state without manual registration calls.
+- **Attribute Selection Bridge:** Store active selection on a coordinator attribute (`data-ln-task-coordinator-selected="t-03"`), let its declared `effect` mirror `data-*-task` follow attributes onto child consumers, and drive empty vs. active panels purely in CSS.
+
+Read the complete 11-step walkthrough and architecture diagrams in **[Building a Custom Coordinator](./custom-coordinator.md)**.
+
+---
+
+## 9. Custom Coordinator Complete Example
+
+The complete multi-component task workspace (`ln-task-coordinator` + 5 consumers + 11 live verification scenarios) ships in [demo/reactive-showcase/](../demo/reactive-showcase/index.html) and is documented in full in [Building a Custom Coordinator §4](./custom-coordinator.md#4-complete-executable-code-examples) and [Ashlar Reactive Workspace Showcase](./reactive-showcase.md).
+
+Below is a compact, standalone reactive component + request-event example demonstrating `registerComponent`, `ATTRIBUTES`, `createBatcher`, `renderList`, `fill`, and `destroy()` in a single module:
 
 ```javascript
 import {
-    registerComponent, createBatcher, dispatch, fill, renderList
+	registerComponent, createBatcher, dispatch, fill, renderList
 } from '@livenetworks/ashlar/components/ln-core/index.js';
+// On a script-tag page loading dist/ashlar.iife.js, use:
+// const { registerComponent, createBatcher, dispatch, fill, renderList } = window.lnCore;
 
 (function () {
-    const DOM_SELECTOR = 'data-app-user-list';
-    const DOM_ATTRIBUTE = 'appUserList';
-    if (window[DOM_ATTRIBUTE] !== undefined) return;
+	const DOM_SELECTOR = 'data-app-user-list';
+	const DOM_ATTRIBUTE = 'appUserList';
+	if (window[DOM_ATTRIBUTE] !== undefined) return;
 
-    const ATTRIBUTES = {
-        'data-app-user-list': { type: 'marker', description: 'Activates the user list component' },
-        'data-app-user-list-selected': {
-            type: 'string',
-            effect: function (dom) {
-                const inst = dom[DOM_ATTRIBUTE];
-                if (!inst || inst._destroyed) return;
-                inst.state.selectedId = dom.getAttribute('data-app-user-list-selected') || null;
-                inst.scheduleRender();
-            },
-            description: 'Currently selected user ID'
-        }
-    };
+	const ATTRIBUTES = {
+		'data-app-user-list': { type: 'marker', description: 'Activates the user list component' },
+		'data-app-user-list-selected': {
+			type: 'string',
+			effect: function (dom) {
+				const inst = dom[DOM_ATTRIBUTE];
+				if (!inst || inst._destroyed) return;
+				inst.state.selectedId = dom.getAttribute('data-app-user-list-selected') || null;
+				inst.scheduleRender();
+			},
+			description: 'Currently selected user ID'
+		}
+	};
 
-    function _component(dom) {
-        this.dom = dom;
-        this._destroyed = false;
-        this.state = {
-            users: [],
-            selectedId: dom.getAttribute('data-app-user-list-selected') || null
-        };
-        const self = this;
+	function AppUserList(dom) {
+		this.dom = dom;
+		this._destroyed = false;
+		this.state = {
+			users: [],
+			selectedId: dom.getAttribute('data-app-user-list-selected') || null
+		};
 
-        this.scheduleRender = createBatcher(
-            function () {
-                if (!self._destroyed) self._render();
-            },
-            function () {
-                if (!self._destroyed) {
-                    dispatch(self.dom, 'app-user-list:changed', {
-                        count: self.state.users.length
-                    });
-                }
-            }
-        );
+		this.scheduleRender = createBatcher(
+			() => {
+				if (!this._destroyed) this._render();
+			},
+			() => {
+				if (!this._destroyed) {
+					dispatch(this.dom, 'app-user-list:changed', { count: this.state.users.length });
+				}
+			}
+		);
 
-        this._handlers = {
-            'app-user-list:request-load': function (e) {
-                self.state.users = (e.detail && e.detail.users) ? e.detail.users.slice() : [];
-                self.scheduleRender();
-            },
-            'app-user-list:request-select': function (e) {
-                self.state.selectedId = e.detail ? e.detail.id : null;
-                self.scheduleRender();
-            },
-            'app-user-list:request-add': function (e) {
-                if (!e.detail || !e.detail.user) return;
-                self.state.users.push(e.detail.user);
-                self.scheduleRender();
-            },
-            'app-user-list:request-remove': function (e) {
-                const id = e.detail && e.detail.id;
-                const idx = self.state.users.findIndex(function (u) { return u.id === id; });
-                if (idx !== -1) {
-                    self.state.users.splice(idx, 1);
-                    self.scheduleRender();
-                }
-            }
-        };
+		this._handlers = {
+			'app-user-list:request-load': e => {
+				this.state.users = (e.detail && e.detail.users) ? e.detail.users.slice() : [];
+				this.scheduleRender();
+			},
+			'app-user-list:request-select': e => {
+				const next = (e.detail && e.detail.id) ? String(e.detail.id) : '';
+				if (next) this.dom.setAttribute('data-app-user-list-selected', next);
+				else this.dom.removeAttribute('data-app-user-list-selected');
+			},
+			'app-user-list:request-add': e => {
+				if (!e.detail || !e.detail.user) return;
+				this.state.users.push(e.detail.user);
+				this.scheduleRender();
+			},
+			'app-user-list:request-remove': e => {
+				const id = e.detail && e.detail.id;
+				const idx = this.state.users.findIndex(u => u.id === id);
+				if (idx !== -1) {
+					this.state.users.splice(idx, 1);
+					this.scheduleRender();
+				}
+			}
+		};
 
-        for (const [ev, fn] of Object.entries(this._handlers)) {
-            this.dom.addEventListener(ev, fn);
-        }
+		for (const [ev, fn] of Object.entries(this._handlers)) {
+			this.dom.addEventListener(ev, fn);
+		}
 
-        this._render();
-        return this;
-    }
+		this._render();
+	}
 
-    _component.prototype._render = function () {
-        const self = this;
-        const body = this.dom.querySelector('[data-app-user-list-body]');
+	AppUserList.prototype._render = function () {
+		const body = this.dom.querySelector('[data-app-user-list-body]');
 
-        renderList(
-            body,
-            this.state.users,
-            'user-item',
-            function (u) { return u.id; },
-            function (el, user) {
-                el.classList.toggle('active', String(user.id) === String(self.state.selectedId));
-                fill(el, {
-                    avatar: user.avatar,
-                    name: user.name,
-                    email: user.email,
-                    role: user.role,
-                    isAdmin: user.role === 'admin'
-                });
-            },
-            'app-user-list'
-        );
+		renderList(
+			body,
+			this.state.users,
+			'user-item',
+			u => u.id,
+			(el, user) => {
+				if (String(user.id) === String(this.state.selectedId)) el.setAttribute('aria-current', 'true');
+				else el.removeAttribute('aria-current');
+				fill(el, {
+					avatar: user.avatar,
+					name: user.name,
+					email: user.email,
+					role: user.role,
+					isAdmin: user.role === 'admin'
+				});
+			},
+			'app-user-list'
+		);
 
-        fill(this.dom, {
-            'user-count': this.state.users.length,
-            'has-users': this.state.users.length > 0
-        });
-    };
+		fill(this.dom, {
+			'user-count': this.state.users.length,
+			'has-users': this.state.users.length > 0
+		});
+	};
 
-    _component.prototype.destroy = function () {
-        this._destroyed = true;
-        for (const [ev, fn] of Object.entries(this._handlers)) {
-            this.dom.removeEventListener(ev, fn);
-        }
-        this._handlers = {};
-        delete this.dom[DOM_ATTRIBUTE];
-    };
+	AppUserList.prototype.destroy = function () {
+		this._destroyed = true;
+		for (const [ev, fn] of Object.entries(this._handlers)) {
+			this.dom.removeEventListener(ev, fn);
+		}
+		this._handlers = {};
+		delete this.dom[DOM_ATTRIBUTE];
+	};
 
-    registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'app-user-list', {
-        attributes: ATTRIBUTES
-    });
+	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AppUserList, 'app-user-list', {
+		attributes: ATTRIBUTES
+	});
 })();
 ```
 
 ```html
 <template data-ln-template="user-item">
-    <li>
-        <img data-ln-attr="src:avatar, alt:name">
-        <p data-ln-field="name"></p>
-        <p data-ln-field="email"></p>
-        <p data-ln-field="role"></p>
-        <span data-ln-show="isAdmin">Admin</span>
-    </li>
+	<li>
+		<img data-ln-attr="src:avatar, alt:name">
+		<p data-ln-field="name"></p>
+		<p data-ln-field="email"></p>
+		<p data-ln-field="role"></p>
+		<span data-ln-show="isAdmin">Admin</span>
+	</li>
 </template>
 
 <section data-app-user-list>
-    <ul data-app-user-list-body></ul>
-    <p data-ln-show="has-users">
-        <span data-ln-field="user-count"></span> users
-    </p>
+	<ul data-app-user-list-body></ul>
+	<p data-ln-show="has-users">
+		<strong data-ln-field="user-count">0</strong> users
+	</p>
 </section>
 ```
+
+---
+
+## 10. Lifecycle and Cleanup
+
+`registerComponent` installs a single shared `childList` `MutationObserver` on `document.body`:
+
+- **Automatic Mount:** Any matching element present at boot — or inserted later via `appendChild`, `<template>` cloning, `ln-ajax`, or `innerHTML` — is instantiated once (`el[DOM_ATTRIBUTE] = new ComponentFn(el)`).
+- **Same-Task Move Preservation:** Moving an initialized node to a new parent in the same synchronous task preserves its instance: when the observer microtask runs, `document.contains(node)` is still `true`, so teardown is skipped and double-init is guarded by `el[DOM_ATTRIBUTE]`. Bulk internal reorders (`reorderChildren`, virtual scroll) run inside `withoutLifecycle(fn)` to avoid unnecessary observer traffic altogether.
+- **Automatic Unmount (`destroy()`):** When a node leaves the document, `ln-core` calls `el[DOM_ATTRIBUTE].destroy()` and deletes `el[DOM_ATTRIBUTE]`.
+
+### Mandatory `destroy()` Invariants
+
+1. **Abort & Clear Pending Work:** Abort any `AbortController`, clear timers/intervals/animation frames, tear down windowed caches/virtual scrollers, and set `this._destroyed = true` (or check `this.dom[KEY] === this`).
+2. **Zero Post-Destroy Side Effects:** A destroyed component must never mutate DOM nodes, commit async responses, or dispatch events (including no `:destroyed` event, and no trailing `ln-list:rendered` or `ln-table:request-data`).
+3. **Clean Traces:** Remove all attached event listeners, remove runtime-added attributes/ARIA on the host and foreign controls, restore server-rendered rows if virtualized, and `delete this.dom[DOM_ATTRIBUTE]`.
+
+---
+
+## 11. Rendering and Keyed Lists
+
+### `fill(root, data)` — Diff-Checked Declarative DOM Binding
+
+`fill` queries four binding attributes inside `root` (excluding `root` itself) and updates only values that differ from the current DOM:
+
+| Attribute | Target Operation | `undefined` / Missing Key | `null` Value | `''` (Empty String) |
+|---|---|---|---|---|
+| `data-ln-field="prop"` | `el.textContent` | Skipped (preserves existing text) | Clears (`el.textContent = ''`) | Clears (`el.textContent = ''`) |
+| `data-ln-attr="attr:prop, ..."` | `el.setAttribute` / `removeAttribute` | Skipped (preserves existing attr) | Removes attribute (`removeAttribute`; for `value`, also clears `.value = ''`) | Writes `""` (for `value`, sets `.value = ''`) |
+| `data-ln-show="prop"` | `el.classList.toggle('hidden', !val)` | Skipped when `!(prop in data)`; `undefined` key present in `data` hides | Hides (`.hidden` added) | Hides (`.hidden` added) |
+| `data-ln-class="cls:prop, ..."` | `el.classList.toggle(cls, !!val)` | Skipped when `!(prop in data)`; `undefined` key present in `data` removes `cls` | Removes `cls` | Removes `cls` |
+
+- **Input `.value` synchronization:** `data-ln-attr="value:note"` updates both the HTML `value` attribute and the live `input.value` property when the bound value changes, while leaving an unchanged input's caret and user selection untouched. Forms as a whole are populated via `populateForm` or `lnFill(container, record)` (`null` resets).
+- **Ownership boundary:** An outer `fill(root, data)` automatically skips elements inside a nested `[data-ln-fillable]` (which receives its own `ln-fill`) or inside a keyed `renderList` row (`[data-ln-render-key]`). Other UI wrappers (`ln-toggle`, `ln-modal`, `ln-dropdown`, `ln-time`) between `root` and a field do not block `fill()`.
+- **Explicit invocation only:** Nothing calls `fill()` automatically. Components call `fill()` inside their render pass.
+
+### `fillTemplate` vs. `compileTokens` / `applyTokens`
+
+- **`fillTemplate(clone, data)`:** One-shot replacement of `{{ key }}` tokens in text nodes and attributes on a freshly cloned fragment (`null`, `undefined`, and missing keys print `''`). Once consumed, those placeholders are plain text.
+- **`compileTokens(root)` / `applyTokens(bindings, record)`:** Re-runnable `{{ key }}` bindings used internally by `ln-list` and `ln-table` rows. Compares against the last value written by the binding (so child formatters like `ln-number` or `ln-date` are preserved when the raw value is unchanged, and re-triggered when it changes).
+- **`ln-table` row rule:** `ln-table` row templates use `{{ field }}` and `data-ln-table-cell-attr` — `ln-table` never calls `fill()`. `ln-list` items support **both** `{{ field }}` and `fill()` (`data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class`) on every delivery. Full matrix: [docs/architecture/data-flow.md §5](./architecture/data-flow.md).
+
+### `renderList(container, items, templateName, keyFn, fillFn, componentTag)`
+
+Keyed list reconciliation with in-place DOM reuse:
+
+1. **`Map`-based key lookup:** Existing `[data-ln-render-key]` children are indexed in a `Map` by `String(keyFn(item))`. Object-prototype keys (`"constructor"`, `"__proto__"`, `"toString"`, `""`, numbers) work safely.
+2. **In-place element reuse:** Items whose key remains present keep their exact DOM element, focus, caret position, typed input state, event listeners, and nested component instances. New keys clone `<template data-ln-template="...">` (running `fillTemplate` once on clone) and invoke `fillFn(el, item, index)`.
+3. **Minimal DOM moves (`reorderChildren`):** Uses a longest-increasing-subsequence pass so rows already in relative order are never touched; moved rows use `Element.moveBefore` where supported (Chrome 133+, preserving focus even on moved rows) and `insertBefore` elsewhere.
+4. **Duplicate-key resilience & dev warning:** If a key repeats, the *n*-th item with that key reuses the *n*-th existing row with that key so zero items are lost in production, and development mode logs one `console.warn` naming the template, container, and duplicate keys.
+5. **Exception safety:** Container children are committed only after all `keyFn` and `fillFn` calls succeed; a thrown error leaves the previous DOM intact.
+
+### Incremental Row Reuse & Shared Virtual Scroll in `ln-list` and `ln-table`
+
+- **Plain & Windowed Modes:** Both [ln-list](../components/ln-list/README.md) and [ln-table](../components/ln-table/README.md) reconcile rows by record `id` in place using `reorderChildren`, preserving focus, typed inputs, selection state, and nested components across updates, sorts, filters, and sliding-window page fetches (`data-ln-list-window` / `data-ln-table-window`).
+- **Virtual Scroll (`> 200` rows):** Automatically activates above `VIRTUAL_THRESHOLD = 200` via the shared `virtual-scroll.js` engine (`BUFFER_ROWS = 15`, automatic scroll-container discovery across any overflow wrapper or window, `overflow-anchor: none` to prevent scroll runaway, automatic resize/hidden-panel re-measurement, and full SSR row restoration on `destroy()`). On data updates, `ln-table`'s virtual pool matches rows by `id` first and recycles only leftover pool elements; pure scrolling recycles rows by position.
+- **Template Cache Validation:** `cloneTemplate` caches `<template data-ln-template="name">` via `Map` + `WeakRef` and re-queries automatically if a cached template is disconnected or its `data-ln-template` attribute changes, preventing detached template leaks in SPAs.
+
+---
+
+## 12. Performance Considerations
+
+Measurements below were captured by the automated Puppeteer benchmark harness in `benchmarks/reactivity/` (`npm run bench` and `npm run parity`, 5 rounds in randomized order, 10–75 samples per cell, Intel Core i5-1250P, 32 GB RAM, Windows 11, Node 22.21.1, Chrome 158, comparing Ashlar 2.8.0 full bundle `dist/ashlar.iife.js` with 60 registrations, `ashlar-core` with 1 registration, Vue 3.5.47, and Svelte 5.60.2). Full tables and round spreads live in [benchmarks/reactivity/results/RESULTS.md](../benchmarks/reactivity/results/RESULTS.md) and [PARITY.md](../benchmarks/reactivity/results/PARITY.md).
+
+### Raw State Mutation & Single-Cell Diffing
+
+- **10,000 mutations of one state value (`S1`):** Ashlar mutates plain JS memory at **22.5 ns/mutation** (flush **0.27 ms**, 1 render, 1 text write), compared to **100.0 ns** in Vue and **201.5 ns** in Svelte, because no `Proxy` or signal setter runs per assignment. Mutating via `setAttribute` 10,000 times costs **1,496.5 ns/mutation** (10,000 observer effects coalesced into **1** render).
+- **1,000 independent bound cells, 1 changed (`S2b`):** Guarded `fill()` evaluates 1,000 bindings and performs **1 text write** in **3.32 ms script / 4.51 ms total** (down from 1,000 text writes and 9.70 ms script before guarded writes; Vue: **2.89 ms script / 4.18 ms total**; Svelte: **0.37 ms script / 1.38 ms total**).
+
+### Non-Windowed Keyed List (`renderList`, 10,000 DOM Rows Live in Document)
+
+All 10,000 rows exist in the DOM simultaneously. Medians in milliseconds (**script / total = script + style + layout**):
+
+| 10,000-Row Operation | Ashlar (Before Refactor, total ms) | Ashlar Full Bundle (script / total ms) | `ashlar-core` (script / total ms) | Vue 3.5.47 (script / total ms) | Svelte 5.60.2 (script / total ms) | Node & Focus Preserved |
+|---|---|---|---|---|---|---|
+| **Update 1 row** | 824 | **58.6 / 67.9** (1 text write) | **48.8 / 56.4** | 26.4 / 36.0 | 1.00 / 11.7 | Yes / Yes |
+| **Swap 2 rows** | 741 | **37.8 / 47.3** (2 moves) | **36.2 / 48.1** | 42.2 / 53.0 | 166.4 / 178.6 *(13.0 / 26.5 `$state.raw`)* | Yes / Yes |
+| **Append 100 rows** | 700 | **34.3 / 49.0** (100 added) | **33.9 / 48.8** | 36.0 / 50.8 | 119.5 / 138.4 *(7.4 / 32.2 `$state.raw`)* | Yes / Yes |
+| **Replace all (1 differs)** | 816 | **31.8 / 40.9** (1 text write) | **31.3 / 42.6** | 41.5 / 50.8 | 433.2 / 443.2 *(41.4 / 57.9 `$state.raw`)* | Yes / Yes |
+| **Create all 10,000** | 596 | **418.6 / 806.5** | **146.2 / 520.6** | 69.7 / 430.5 | 1,556.1 / 1,974.8 *(132.1 / 853.7 `$state.raw`)* | — |
+
+### Virtual / Windowed `ln-list` (Separate DOM Topology — ~82 Resident Rows)
+
+> [!IMPORTANT]
+> Virtual/windowed rendering keeps only the visible viewport plus `BUFFER_ROWS = 15` (~82 DOM rows) mounted rather than 10,000 DOM rows. Never compare these figures directly against the 10,000-live-row table above.
+
+| `ln-list` Virtual/Windowed Operation | 1,000 Records (script / total ms) | 10,000 Records (script / total ms) | Resident Rows Added / Text Writes | Node & Focus Preserved |
+|---|---|---|---|---|
+| **Create list** | 6.97 / 11.7 | **8.03 / 13.9** | 82 added | — |
+| **Update 1 row** | 0.50 / 0.51 | **0.62 / 0.63** | 0 added, 0–1 write | Yes / Yes |
+| **Swap 2 rows** | 0.89 / 1.50 | **1.11 / 1.66** | 1 move | Yes / Yes |
+| **Append 100 rows** | 0.61 / 1.00 | **0.95 / 1.38** | 0 offscreen DOM writes | Yes / Yes |
+| **Replace all (1 differs)** | 0.53 / 0.54 | **0.84 / 0.85** | 0–1 write | Yes / Yes |
+
+### Practical Performance Guidelines
+
+1. **Use `ln-list` or `ln-table` for collections > 200 items:** Both activate shared virtual scrolling automatically at 201+ items, keeping update latency around ~0.5–4 ms even at 10,000 records. For datasets > 5,000 records backed by an API, enable server-side sliding-window paging (`data-ln-list-window` / `data-ln-table-window`).
+2. **Full-bundle lifecycle registration cost:** When inserting or clearing thousands of raw DOM nodes at once (`Create all 10,000`, `Mount 1,000 components` at 59.6 ms script in full bundle vs 22.0 ms in `ashlar-core`), the lifecycle observer checks added/removed elements against all 60 registered component selectors. Selective imports reduce that scan linearly.
+3. **Batch writes and renders:** Always route multi-record mutations through one synchronous block (coalesced by `store.settled` in `ln-data-coordinator`) and local renders through `createBatcher`.
+
+---
+
+## 13. Known Limitations
+
+| Area | Actual Behaviour & Architectural Boundary | Supported Pattern |
+|---|---|---|
+| **No automatic JS tracking** | Mutating `this.state.x = 1` or `this.items.push(...)` triggers nothing. | Call `this.schedule()` (from `createBatcher`) explicitly after mutating JS state. |
+| **No automatic memoisation** | Derived functions run on every render pass, and `ln-data-coordinator` delivers to all views bound to a store even when an updated field is not displayed by a particular view. | Keep derived functions pure and fast; `store.settled` and `createBatcher` limit runs to once per batch, and `fill()` skips unchanged DOM writes. |
+| **All `fill()` bindings in scope are checked** | `fill(root, data)` reads every `data-ln-field` / `data-ln-attr` / `data-ln-show` / `data-ln-class` in `root` (skipping nested `[data-ln-fillable]` and `[data-ln-render-key]`) to compare against current DOM values (`O(bindings)` JS comparisons, `O(changed)` DOM writes). | Scope `fill()` to the smallest logical container or per-row `fillFn`. |
+| **`undefined` vs. `null` in `fill()`** | Deleting a property from `data` or setting it to `undefined` leaves existing DOM text/attributes untouched (`fill()` treats `undefined` as "not supplied"). | Pass `null` (clears text and removes attribute) or `''` (empty string) to clear a bound field. |
+| **Mixed sync JS + attribute write order** | Calling `schedule()` *before* `setAttribute()` in the same synchronous block queues the render microtask ahead of the `MutationObserver` microtask, causing two renders; setting the attribute *before* `schedule()` coalesces into one render. | Mutate attributes first, or let the attribute's `effect` call `schedule()`. |
+| **Effects cannot be paused individually** | Declared attribute effects remain active for the lifetime of the component instance. | Guard inside the effect function or call `destroy()` when tearing down the instance. |
+| **Loop diagnostics warn without halting** | In development mode, a self-triggering render or self-writing effect logs one `console.warn` at 100 rounds (`window.lnDebug === true` or `ln-debug` active) and continues running. | Fix the effect/render cycle so effects schedule renders rather than rewriting their own trigger attribute to a new value each turn. |
+| **`[contenteditable]` subtrees** | The shared lifecycle `MutationObserver` deliberately ignores `childList` mutations inside `[contenteditable]` editors so rich-text typing never instantiates or destroys components. | Keep interactive Ashlar components outside `[contenteditable]` surfaces (`ln-editor` toolbars sit outside the editable body). |
+| **Data coordinator active query** | `ln-data-coordinator` exposes no public JS `getQuery()` method or `query-changed` event. | Read `data-ln-data-coordinator-search` and `data-ln-data-coordinator-filters` (`URLSearchParams`) and refresh on `ln-list:rendered` / `ln-table:rendered`. |
+| **Encryption-at-rest batch boundary** | When `ln-data-store` uses Web Crypto encryption (`setCryptoKey`), async decryption splits `getById` across tasks, so rapid concurrent updates can produce two view deliveries instead of one (final data remains consistent). | Normal behaviour; views are idempotent. |

@@ -182,6 +182,9 @@ function buildLlmsTxt() {
   lines.push('');
   lines.push('## Application Patterns & Workflows');
   lines.push('');
+  lines.push('- [Reactive Architecture Guide](docs-mcp/guides/reactive-architecture.md): DOM-first reactive model — attribute observation, explicit JS scheduling (`createBatcher`), shared data (`store.settled`), keyed list reuse, benchmarks, and limitations.');
+  lines.push('- [Custom Coordinator Tutorial](docs-mcp/guides/custom-coordinator.md): Complete 11-step developer tutorial and executable implementation (`ln-task-coordinator`) connecting `ln-data-store` and independent consumers.');
+  lines.push('- [Reactive Workspace Pattern](docs-mcp/patterns/reactive-workspace.md): Multi-panel enterprise task workspace with one custom coordinator, five independent consumers, and multi-writer field ownership.');
   lines.push('- [Modal CRUD Pattern](docs-mcp/patterns/modal-crud.md): Complete create, edit, prefill, and delete workflow connecting tables, modals, and coordinators.');
   lines.push('- [Data Table Sync Pattern](docs-mcp/patterns/data-table-sync.md): Synchronizing search filters, sorting, column popovers, and sliding-window tables.');
   lines.push('- [SPA Routing Guide](docs-mcp/guides/spa-routing.md): Client-side Single Page Application architecture, template routes, and View Transitions.');
@@ -383,6 +386,18 @@ function buildLlmsFullTxt() {
     lines.push('');
     const dtsText = normalize(fs.readFileSync(dataTableSyncPath, 'utf8'));
     lines.push(dtsText.replace(/^---\n[\s\S]*?\n---\n/, '').trim());
+    lines.push('');
+    lines.push('---');
+    lines.push('');
+  }
+
+  // Include Reactive Workspace Pattern
+  const reactiveWorkspacePath = path.join(REPO_ROOT, 'docs-mcp', 'patterns', 'reactive-workspace.md');
+  if (fs.existsSync(reactiveWorkspacePath)) {
+    lines.push('### 6.3 Reactive Workspace & Custom Coordinator Pattern');
+    lines.push('');
+    const rwText = normalize(fs.readFileSync(reactiveWorkspacePath, 'utf8'));
+    lines.push(rwText.replace(/^---\n[\s\S]*?\n---\n/, '').trim());
     lines.push('');
     lines.push('---');
     lines.push('');

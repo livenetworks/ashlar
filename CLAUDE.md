@@ -84,7 +84,7 @@ To completely avoid refactoring and off-doctrine mistakes, **BEFORE writing or m
 | **Primitives vs Vocabulary** | [docs/architecture/reference.md#token-surface-primitives-vocabulary](docs/architecture/reference.md#token-surface-primitives-vocabulary) |
 | **Breakpoints** | [docs/architecture/reference.md#breakpoint-tokens-use-the-mixin-not-the-literal](docs/architecture/reference.md#breakpoint-tokens-use-the-mixin-not-the-literal) |
 | **Icons (Tabler CDN)** | [docs/architecture/reference.md#icons](docs/architecture/reference.md#icons) |
-| **Reactive / core.md** | [components/ln-core/README.md](components/ln-core/README.md) & [docs/architecture/component-guide.md](docs/architecture/component-guide.md) |
+| **Reactive Architecture & Custom Coordinators** | [docs/reactive.md](docs/reactive.md), [docs/custom-coordinator.md](docs/custom-coordinator.md), [components/ln-core/README.md](components/ln-core/README.md) & [docs/architecture/component-guide.md](docs/architecture/component-guide.md) |
 | **Global Standards** | `.claude/skills/` (html, css, js files) |
 
 ---

@@ -136,6 +136,9 @@ The result is a predictable, standards-aligned frontend architecture immune to f
 
 ## Application Patterns & Workflows
 
+- [Reactive Architecture Guide](docs-mcp/guides/reactive-architecture.md): DOM-first reactive model — attribute observation, explicit JS scheduling (`createBatcher`), shared data (`store.settled`), keyed list reuse, benchmarks, and limitations.
+- [Custom Coordinator Tutorial](docs-mcp/guides/custom-coordinator.md): Complete 11-step developer tutorial and executable implementation (`ln-task-coordinator`) connecting `ln-data-store` and independent consumers.
+- [Reactive Workspace Pattern](docs-mcp/patterns/reactive-workspace.md): Multi-panel enterprise task workspace with one custom coordinator, five independent consumers, and multi-writer field ownership.
 - [Modal CRUD Pattern](docs-mcp/patterns/modal-crud.md): Complete create, edit, prefill, and delete workflow connecting tables, modals, and coordinators.
 - [Data Table Sync Pattern](docs-mcp/patterns/data-table-sync.md): Synchronizing search filters, sorting, column popovers, and sliding-window tables.
 - [SPA Routing Guide](docs-mcp/guides/spa-routing.md): Client-side Single Page Application architecture, template routes, and View Transitions.

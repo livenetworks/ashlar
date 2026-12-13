@@ -135,6 +135,8 @@ These are non-visual components designed to decouple client-side local database 
 
 When you build complex features in your project, **never** mix custom logic directly into the reusable library primitives. Instead, write a custom, project-specific coordinator.
 
+> **Complete Store-Backed Tutorial:** For an 11-step walkthrough of a full enterprise coordinator (`ln-task-coordinator`) connecting `ln-data-store`, `ln-data-coordinator`, and five independent consumers (`ln-task-list`, `ln-task-details`, `ln-task-form`, `ln-task-statistics`, `ln-task-activity`), see **[Building a Custom Coordinator](../custom-coordinator.md)** and the live **[Ashlar Reactive Workspace Showcase](../reactive-showcase.md)**.
+
 ### Scenario: A Multi-Step Form Wizard (`[data-ln-wizard]`)
 We want to create a form wizard where only one step is visible at a time. The wizard has "Next" and "Previous" buttons. Each step panel is managed by a standard `data-ln-toggle` primitive.
 

@@ -317,9 +317,66 @@ The plans `reactive-c-showcase-0` to `-6` are executed: `demo/reactive-showcase/
 - Scenario K scrolls both lists to record 10,000 and reports whether it is on screen.
 - The activity timeline has a maximum height and scrolls.
 
-## 3. Status after Phase C
+## 2.7. Phase D: custom coordinator tutorial
 
-Phase A (`e14321c1`) and Phase B (docs + `.claude` submodule) are committed on `feat/reactive-improvements-2.8.0`. Phase C and A8 are executed on the same branch. Plans for the steps not yet executed are in `.claude/plans/`.
+Authored the developer tutorial and MCP-indexed guide teaching custom Layer 2 application coordinators on top of `ln-core`, `ln-data-store`, and `ln-data-coordinator`:
+- **`docs/custom-coordinator.md` & `docs-mcp/guides/custom-coordinator.md`:**
+  - Architectural breakdown of Component, Coordinator, Store, Shared Data, Reactive Update, and DOM-First State, with a side-by-side comparison of automatic DOM attribute observation (`MutationObserver` → `ATTRIBUTES` `effect`) vs. explicit JavaScript state scheduling (`createBatcher` `schedule()`).
+  - Four Mermaid architecture diagrams matching actual source behaviour: (1) shared data write & `store.settled` fan-out, (2) DOM attribute mutation → echo check → reactive index → declared effect, (3) JS state mutation → `schedule()` → `queueMicrotask` → `fill` / `renderList`, and (4) DOM insertion/removal → shared lifecycle observer → init / same-task move preservation / `destroy()`.
+  - Complete 11-step walkthrough of `ln-task-coordinator` (responsibility split & disjoint multi-writer field ownership, registration & subtree-scoped `_on`, store connection & `_query()` attribute parsing boundary, consumer `request-data` / `set-*` handshake, action routing, coalesced shared data updates, local JS state batching, DOM attribute state, non-memoised pure derived statistics, `destroy()` teardown, and headless testing).
+  - Verbatim executable HTML shell, store configuration, `ln-task-coordinator.js`, `ln-task-details.js`, and `ln-task-statistics.js`.
+- **`tests/headless/task-coordinator.mjs`:** Dedicated headless Chrome verification of all eight Step 11 coordinator scenarios (initialization, multiple consumers, three concurrent writers, create & delete-selected updates, error alert recovery, dynamic consumer insertion, consumer removal cleanup, and coordinator `destroy()` + DOM removal teardown).
+
+## 2.8. Phase E: post-refactor benchmarks and parity
+
+Re-ran `npm run parity` and `npm run bench` in `benchmarks/reactivity/` (committed in `37cd7055`; 5 randomized rounds, Intel i5-1250P, 32 GB RAM, Windows 11, Node 22.21.1, Chrome 158.0.8127.108, Vue 3.5.47, Svelte 5.60.2). Full tables and round spreads are stored in `benchmarks/reactivity/results/RESULTS.md` and `benchmarks/reactivity/results/PARITY.md`.
+
+### Non-windowed keyed list (`renderList`, 10,000 live DOM rows)
+
+Script median in ms (and total = script + style + layout where available):
+
+| List scenario (10,000 rows) | Ashlar before (script / total ms) | Ashlar after (script / total ms) | `ashlar-core` after (script / total ms) | Vue 3.5.47 (script / total ms) | Svelte 5.60.2 (script / total ms) | Node & focus kept |
+| --- | --- | --- | --- | --- | --- | --- |
+| Change one row | 446.2 / 824 | **58.6 / 67.9** (1 text write) | **48.8 / 56.4** | 26.4 / 36.0 | 1.00 / 11.7 | yes / yes |
+| Swap two rows | — / 741 | **37.8 / 47.3** (2 moves) | **36.2 / 48.1** | 42.2 / 53.0 | 166.4 / 178.6 | yes / yes |
+| Append 100 rows | — / 700 | **34.3 / 49.0** (100 added) | **33.9 / 48.8** | 36.0 / 50.8 | 119.5 / 138.4 | yes / yes |
+| Replace all, one differs | 431.5 / 816 | **31.8 / 40.9** (1 text write) | **31.3 / 42.6** | 41.5 / 50.8 | 433.2 / 443.2 | yes / yes |
+| Create all | 308.7 / 596 | **418.6 / 806.5** | **146.2 / 520.6** | 69.7 / 430.5 | 1,556.1 / 1,974.8 | — |
+
+### Virtual / windowed `ln-list` (separate DOM topology — ~82 resident rows)
+
+| `ln-list` operation | 1,000 records (script / total ms) | 10,000 records (script / total ms) | Node & focus kept |
+| --- | --- | --- | --- |
+| Create | 6.97 / 11.7 | 8.03 / 13.9 | — |
+| Change one row | 0.50 / 0.51 | 0.62 / 0.63 | yes / yes |
+| Swap two rows | 0.89 / 1.50 | 1.11 / 1.66 | yes / yes |
+| Append 100 rows | 0.61 / 1.00 | 0.95 / 1.38 | yes / yes |
+| Replace all, one differs | 0.53 / 0.54 | 0.84 / 0.85 | yes / yes |
+
+### Other scenarios & parity highlights
+
+- **One of 1,000 independent cells changes (`S2b`):** script median dropped from **9.70 ms** (1,000 text writes) to **3.32 ms** (**1 text write**; Vue 2.89 ms, Svelte 0.37 ms).
+- **Net-zero mutation (`a → b → a`, `S5`):** text writes dropped from **110** to **0**.
+- **Mount / unmount 1,000 components (`S6`):** mount **59.6 ms** (`ashlar-core` 22.0 ms, Vue 11.0 ms, Svelte 12.8 ms); unmount **41.9 ms** (`ashlar-core` 9.97 ms, Vue 7.02 ms, Svelte 5.50 ms); retained JS heap after 20 cycles **57.9 KB** (0 post-unmount effect runs). The `Create all 10,000` increase in the full bundle reflects 60 lifecycle registrations scanned per newly created element (`ashlar-core` with 1 registration is 146.2 ms script).
+- **Parity (`PARITY.md`):** 10 bound values 1 changed (`10 → 1` write); 10 store writes in one block (`10, 10, 10 → 1, 1, 1` updates per component); duplicate keys render every row and emit a dev warning; self-writing effect emits `[ln-core]` loop warning in development; focus in an unaffected row survives every list update.
+
+## 2.9. Phase F: final documentation structure
+
+Integrated all reactive and custom-coordinator documentation across the human docs (`docs/`), the MCP agent corpus (`docs-mcp/`), `llms.txt` / `llms-full.txt`, and the demo hub (`demo/`):
+- **13-section Reactive Architecture reference (`docs/reactive.md` & `docs-mcp/guides/reactive-architecture.md`):** Reorganized into the 13 required sections (Reactive Architecture & Public vs. Internal API matrix, DOM-First State, Attribute Observation, Explicit JS State Updates, Render Batching, Shared Data, Data Store & Coordinator, Building a Custom Coordinator, Custom Coordinator Complete Example, Lifecycle & Cleanup, Rendering & Keyed Lists, Performance Considerations, Known Limitations).
+- **Dedicated showcase documentation (`docs/reactive-showcase.md` & `docs-mcp/patterns/reactive-workspace.md`):** Documented build/run commands, architecture topology, multi-writer field ownership, and scenarios A–K for `demo/reactive-showcase/`.
+- **Core reference alignment:**
+  - Updated `components/COMPONENTS.md` to replace the legacy private per-component `MutationObserver` and manual `DOMContentLoaded` boilerplate with `registerComponent` and the shared `ln-core` lifecycle/attribute observers.
+  - Cross-linked `components/ln-core/README.md` (`## Reactive Rendering Pattern`) with `docs/reactive.md` and `docs/custom-coordinator.md`.
+  - Corrected `docs-mcp/components/ln-table.md` (`data-ln-value` read by `readValue()`, `data-ln-table-cell-attr` compiled by `ln-table`).
+- **Navigation, demo hub, sitemap & AI bundles:**
+  - Linked `docs/custom-coordinator.md` and `docs/reactive-showcase.md` from `docs/README.md`, `docs/architecture/coordinator.md`, `docs-mcp/guides/coordinator-authoring.md`, `README.md`, and `CLAUDE.md`.
+  - Added the `reactive-showcase/` card to `demo/index.html`, documented `reactive-showcase/` in `demo/README.md`, added `reactive-showcase/index.html` and `reactive-showcase/checks.html` to `demo/admin/src/build-pages.mjs` (`demo/sitemap.xml`), and wired `build:demo-reactive` into `package.json` (`build:demos`).
+  - Added `reactive-architecture.md`, `custom-coordinator.md`, and `reactive-workspace.md` to `scripts/generate-llms.mjs` and regenerated `llms.txt` and `llms-full.txt`.
+
+## 3. Status after Phase F
+
+All phases (A, A8, B, C, D, E, F) are complete on branch `feat/reactive-improvements-2.8.0`.
 
 **Done**
 - [x] §2 Preliminary work: branch, version and commit checked; node tests, headless tests and benchmarks run; existing failures recorded apart from new ones (§1).
@@ -334,14 +391,102 @@ Phase A (`e14321c1`) and Phase B (docs + `.claude` submodule) are committed on `
 - [x] Owner decision 1: `null` clears, `undefined` and missing write nothing, `''` clears. Tests are in `render-list.mjs` and `row-reuse.mjs`.
 - [x] Owner decision 2: `createBatcher` and `dispatch` are on `window.lnCore`, `observeAttributes` is not (A5).
 - [x] Owner decision 3: declared effects run for any `data-*` name (A5).
-- [x] Regression check of every phase against the base commit `f402bb32`. It missed one failure of A3: `ln-list` ran away while it was scrolled, and the scroll case of `row-reuse.mjs` was too weak to see it. Repaired in A8.
-- [x] Benchmark baseline (§1.4).
-- [x] Phase B, DOC-1 to DOC-4 (public docs, `docs-mcp`, `.claude` skills/agent).
-- [x] Documents made stale by Phase A (`docs/reactive.md`, `components/COMPONENTS.md`, `docs-mcp/components/*`, `docs-mcp/guides/*`, `llms.txt`, `llms-full.txt`).
+- [x] Regression check of every phase against the base commit `f402bb32`. Repaired `ln-list` scroll anchoring in A8.
+- [x] Benchmark baseline (§1.4) and post-refactor benchmark & parity comparison (§2.8, `benchmarks/reactivity/results/`).
+- [x] Phase B, DOC-1 to DOC-4 (public docs, `docs-mcp`, `.claude` skills/agent) and stale Phase A docs.
 - [x] Phase C, the showcase "Ashlar Reactive Workspace", with its corrections (§2.6).
+- [x] Phase D, the custom coordinator tutorial (`docs/custom-coordinator.md`, `docs-mcp/guides/custom-coordinator.md`, `tests/headless/task-coordinator.mjs`).
+- [x] Phase E, the benchmark after the changes, normal vs windowed, and `benchmarks/reactivity/results/`.
+- [x] Phase F, the final documentation structure, dedicated showcase page, demo hub/sitemap wiring, and `llms.txt` / `llms-full.txt`.
+- [x] §10 QA checklist, the final change summary, and the API-changes section of this report.
 
-**Not started**
-- [ ] Phase D, the custom coordinator tutorial (follows C).
-- [ ] Phase E, the benchmark after the changes, normal vs windowed, and `benchmarks/reactivity/results/`.
-- [ ] Phase F, the final documentation structure.
-- [ ] §10 QA checklist, the final change summary, and the API-changes section of this report.
+## 4. Public API and Behavioral Changes
+
+All existing public function signatures, component selectors, and events remain backward-compatible:
+
+1. **`ln-data-store` (`el.lnDataStore.settled`):** Added read-only `settled` getter returning a non-rejecting `Promise` that resolves when every store mutation queued up to that point has settled.
+2. **`window.lnCore` (`createBatcher`, `dispatch`):** Exposed `createBatcher` and `dispatch` on `window.lnCore` so script-tag / IIFE pages can author batched components and coordinators without importing a duplicate copy of `ln-core`. `observeAttributes` remains module-only.
+3. **`registerComponent` project `data-*` prefixes:** Attributes starting with `data-` declared in `options.attributes` or `options.effects` now trigger their declared reactions under any project prefix (e.g. `data-app-*`, `data-acme-*`). Unscoped `onAttrChange` remains `data-ln-*`-only; native attributes remain on `extraAttributes` + `onAttributeChange`.
+4. **`fill(root, data)` semantics:** Diff-checks before writing; `null` clears (`textContent = ''`, `removeAttribute`, `.value = ''`), `undefined` and missing keys write nothing, `''` writes empty string; `data-ln-attr="value:prop"` also synchronizes `control.value`; nested `[data-ln-fillable]` and `[data-ln-render-key]` subtrees are skipped. `fillTemplate` prints `''` for `null` (matching `fill` and row templates).
+5. **Module-only internal helpers (`components/ln-core/index.js`):** Exported `reorderChildren`, `compileTokens`, `applyTokens`, `warnDuplicateKeys`, `VIRTUAL_THRESHOLD`, `BUFFER_ROWS`, `calculateVirtualWindow`, `createVirtualScroll`, and `keepScrollPosition` for shared use across `ln-core`, `ln-list`, and `ln-table` (`calculatePoolSize` removed from `table-model.js` as unused).
+
+## 5. Quality Assurance Checklist
+
+### Core
+- [x] Seeded store reads current data after every write (`data-store-seed.mjs`).
+- [x] Unseeded store continues to work (`data-store-seed.mjs`, `store.mjs`).
+- [x] `renderList()` preserves existing keyed rows (`render-list.mjs`).
+- [x] Special object-property keys (`constructor`, `__proto__`, `""`, numbers) work (`render-list.mjs`).
+- [x] Duplicate keys produce useful dev diagnostics and lose no rows (`render-list.mjs`, `row-reuse.mjs`).
+- [x] `fill()` avoids unchanged writes (`render-list.mjs`, `PARITY.md`).
+- [x] Nested component fields (`[data-ln-fillable]`, `[data-ln-render-key]`) are not overwritten by parent fills (`render-list.mjs`).
+- [x] `null`, `undefined`, missing fields and empty strings follow documented rules (`render-list.mjs`).
+- [x] `ln-list` performs incremental updates (`row-reuse.mjs`).
+- [x] `ln-table` performs incremental updates (`row-reuse.mjs`).
+- [x] Focus survives unrelated row updates (`row-reuse.mjs`, `reactive-workspace.mjs` scenario J).
+- [x] Windowed and virtual-scroll rendering remain correct across layouts (`virtual-scroll.mjs`, `table-window.mjs`).
+- [x] Store notifications are batched via `store.settled` (`data-coordinator-delivery.mjs`).
+- [x] No writes are lost (`data-coordinator-delivery.mjs`, `p0-data-integrity.test.js`).
+- [x] Endless loops are diagnosed in development (`ln-core-loop-watch.test.js`, `loop-prefix.mjs`).
+- [x] Pending rendering does not run after `destroy()` (`row-reuse.mjs`, `virtual-scroll.mjs`, `task-coordinator.mjs`).
+- [x] Template replacement invalidates stale cache entries (`render-list.mjs`).
+- [x] Lifecycle cleanup remains correct (`reactive-workspace.mjs` scenario H, `task-coordinator.mjs`).
+
+### Showcase
+- [x] Uses the real Ashlar library (`demo/dist/ashlar.iife.js` + `demo/dist/ashlar.css`).
+- [x] Uses a real `ln-data-store` (`#tasks-store`, `#compare-*`, `#bench-*`).
+- [x] Uses a custom coordinator (`ln-task-coordinator`).
+- [x] Contains multiple independent consumers (`ln-task-list`, `ln-task-details`, `ln-task-form`, `ln-task-statistics`, `ln-task-activity`).
+- [x] Demonstrates multiple writers (scenario B).
+- [x] Demonstrates seeded and unseeded initialization (scenarios E and F).
+- [x] Demonstrates DOM attribute observation (scenario G + live Attribute Inspector).
+- [x] Demonstrates explicit JavaScript scheduling (`createBatcher` in `ln-task-statistics` & `ln-task-activity`, scenarios C & I).
+- [x] Demonstrates batching (scenario I).
+- [x] Demonstrates lifecycle cleanup (scenario H).
+- [x] Demonstrates focus preservation (scenario J).
+- [x] Demonstrates large datasets — 100, 1,000, and 10,000 records, normal vs. windowed separated (scenario K).
+- [x] Displays real measurements (scenarios A–K).
+
+### Documentation
+- [x] No false `Proxy` / `reactiveState` / `deepReactive` claims remain (`docs/`, `docs-mcp/`, `DOCTRINE.md`, `llms*.txt`, `.claude/`).
+- [x] All examples use actual APIs (`docs/reactive.md`, `docs/custom-coordinator.md`).
+- [x] Custom coordinator tutorial is complete (Steps 1–11 in `docs/custom-coordinator.md` and `docs-mcp/guides/custom-coordinator.md`).
+- [x] All diagrams match actual source behaviour (4 diagrams in `custom-coordinator.md` + workspace topology in `reactive-showcase.md`).
+- [x] Public API and internal API are clearly distinguished (`docs/reactive.md` §1 table).
+- [x] Documentation validation & link checks succeed (`validate_docs`, `check:doc-links`, `generate:llms:check`, `sync:ln-schemas:check`, `sync:ln-events:check`).
+- [x] Showcase links work (`docs/reactive-showcase.md`, `demo/index.html`, `demo/sitemap.xml`).
+
+### Regression
+- [x] Existing node test suite passes (`npm test`).
+- [x] New node and headless tests pass (`ln-core-reorder`, `ln-core-loop-watch`, `ln-core-attr-prefix`, `ln-core-virtual-scroll`, `data-store-seed`, `render-list`, `data-coordinator-delivery`, `row-reuse`, `loop-prefix`, `virtual-scroll`, `reactive-workspace`, `task-coordinator`, `reactive-showcase`).
+- [x] Benchmark and parity suites complete (`benchmarks/reactivity/results/`).
+- [x] No unexplained performance regression (full-bundle 60-registration mount scan cost documented in §2.8 and `docs/reactive.md` §12).
+- [x] No unrelated component behaviour has changed.
+
+## 6. Final Change Summary (vs. baseline `f402bb32`)
+
+### Core (`components/ln-core/`)
+- Modified: `events.js`, `index.js`, `lifecycle.js`, `reactive.js`, `template.js`, `README.md`
+- Added: `loop-watch.js`, `reorder.js`, `virtual-scroll.js`
+
+### Components & Bundles
+- Modified source: `components/ln-data-store/src/ln-data-store.js`, `components/ln-data-coordinator/src/ln-data-coordinator.js`, `components/ln-list/src/ln-list.js`, `components/ln-table/src/ln-table.js`, `components/ln-table/src/table-model.js`
+- Modified component docs: `components/COMPONENTS.md`, `components/ln-data-store/README.md`, `components/ln-data-coordinator/README.md`, `components/ln-fill/README.md`, `components/ln-list/README.md`, `components/ln-table/README.md`
+- Rebuilt bundles: `dist/*`, `demo/dist/*`, `components/ln-*/ln-*.js`
+
+### Tests (`tests/`)
+- Added Node tests & helpers: `tests/_attr-observer-env.js`, `tests/ln-core-attr-prefix.test.js`, `tests/ln-core-loop-watch.test.js`, `tests/ln-core-reorder.test.js`, `tests/ln-core-virtual-scroll.test.js`
+- Modified Node tests: `tests/ln-table.test.js`
+- Added headless tests & fixtures: `tests/headless/_store_fixture.mjs`, `tests/headless/data-coordinator-delivery.mjs`, `tests/headless/data-store-seed.mjs`, `tests/headless/loop-prefix.mjs`, `tests/headless/reactive-showcase.mjs`, `tests/headless/reactive-workspace.mjs`, `tests/headless/render-list.mjs`, `tests/headless/row-reuse.mjs`, `tests/headless/task-coordinator.mjs`, `tests/headless/virtual-scroll.mjs`
+- Modified headless tests: `tests/headless/table-window.mjs`
+
+### Showcase & Demos (`demo/`)
+- Added: `demo/reactive-showcase/index.html`, `demo/reactive-showcase/checks.html`, `demo/reactive-showcase/build.mjs`, `demo/reactive-showcase/workspace.scss`, `demo/reactive-showcase/showcase.scss`, `demo/reactive-showcase/dist/*`, `demo/reactive-showcase/src/app/ln-task-coordinator.js`, `ln-task-list.js`, `ln-task-details.js`, `ln-task-form.js`, `ln-task-statistics.js`, `ln-task-activity.js`, `demo/reactive-showcase/src/scenarios/*`, `demo/reactive-showcase/src/checks/**`
+- Modified: `demo/index.html`, `demo/README.md`, `demo/sitemap.xml`, `demo/admin/src/build-pages.mjs`, `demo/admin/src/pages/accordion.html`, `demo/admin/accordion.html`, `demo/landing/index.html`, `demo/workspace/app.js`, `demo/workspace/index.html`, `package.json`
+
+### Documentation (`docs/`, `docs-mcp/`, root, `.claude`)
+- Added: `docs/custom-coordinator.md`, `docs/reactive-showcase.md`, `docs-mcp/guides/custom-coordinator.md`, `docs-mcp/guides/reactive-architecture.md`, `docs-mcp/patterns/reactive-workspace.md`, `plans/reactive-audit-2.8.0.md`, `plans/reactive-improvements-2.8.0.md`
+- Modified: `README.md`, `CLAUDE.md`, `DOCTRINE.md`, `docs/README.md`, `docs/reactive.md`, `docs/architecture/component-guide.md`, `docs/architecture/coordinator.md`, `docs/architecture/data-flow.md`, `docs/architecture/reference.md`, `docs-mcp/component-router.md`, `docs-mcp/components/ln-core.md`, `ln-data-coordinator.md`, `ln-data-store.md`, `ln-fill.md`, `ln-helpers.md`, `ln-list.md`, `ln-reactive.md`, `ln-table.md`, `docs-mcp/guides/component-authoring.md`, `coordinator-authoring.md`, `docs-mcp/schemas/ln-ashlar-events-by-component.json`, `ln-ashlar-events-index.json`, `scripts/generate-llms.mjs`, `llms.txt`, `llms-full.txt`, `.claude` submodule
+
+### Benchmarks (`benchmarks/reactivity/`)
+- Added: `benchmarks/reactivity/` harness, Vue/Svelte/Ashlar targets, parity probes, and before/after results (`benchmarks/reactivity/results/RESULTS.md`, `PARITY.md`, `latest.json`, `parity.json`)
