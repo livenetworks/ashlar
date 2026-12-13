@@ -173,7 +173,7 @@ Ashlar applications are strictly structured into three distinct layers:
 
 For deep-dive technical specs on specific domains, consult the sub-doctrines in [`docs-mcp/doctrine/`](docs-mcp/README.md):
 
-* 🧩 **[JS Component Model Doctrine](docs-mcp/doctrine/js-component-model.md)** — Lifecycle hooks, shadow-free encapsulation, and Proxy traps.
+* 🧩 **[JS Component Model Doctrine](docs-mcp/doctrine/js-component-model.md)** — Lifecycle hooks, shadow-free encapsulation, state ownership (attributes and JS memory), and microtask batching.
 * 🏷️ **[HTML Markup Rules](docs-mcp/doctrine/html-markup-rules.md)** — Template cloning, accessibility ARIA patterns, and micro-component specs.
 * 🌊 **[Data Flow Architecture](docs-mcp/doctrine/data-flow.md)** — Event propagation, request-event dispatching, and CQS flows.
 * 🗄️ **[Data Layer Doctrine](docs-mcp/doctrine/data-layer.md)** — Stores, IndexedDB persistence, HTTP connector contracts, and offline caching.

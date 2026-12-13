@@ -107,7 +107,7 @@ The coordinator acts as a parent wrapper enclosing the database cache and transp
 | Attribute | Category | Description |
 |-----------|----------|-------------|
 | `id="name"` | Identity | Unique identifier of the coordinator (the coordinator name/domain/scope). |
-| `data-ln-data-coordinator` | Selector | Marker attribute to declare the component. Its value is the coordinator's name; falls back to `id`. Views and query controls address **this** name, never a child's. |
+| `data-ln-data-coordinator` | Selector | Marker attribute to declare the component. Its value is the coordinator's name; without a value, the `id` of its store child is used, and with no store child it owns no view. Views and query controls address **this** name, never a child's. |
 | `data-ln-data-coordinator-mapper` | Mapping | Reference to an externally registered data mapper name (e.g. `documents`). Defaults to `id` if omitted. |
 | `data-ln-data-coordinator-scope` | Scope | Opts an external `<form>` into this coordinator's write intake loop. |
 | `data-ln-data-coordinator-search` | Query | Current search term, a plain string. Absent or empty means no search. |

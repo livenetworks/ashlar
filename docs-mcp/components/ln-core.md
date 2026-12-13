@@ -27,7 +27,7 @@ Key responsibilities include:
 - **Event Dispatch & Request Primitives (`dispatch`, `dispatchCancelable`, `requestData`):** Emits custom events with standard `bubbles: true` settings and handles cancelable lifecycle hooks and table/list pagination data requests.
 - **Form & Input Processing (`serializeForm`, `populateForm`, `resolveFormMethod`, `interceptValueProperty`, `readValue`):** Serializes typed inputs (booleans, numbers, multi-selects), populates HTML forms, intercepts value properties, and reads raw `data-ln-value` machine values.
 - **Network, Headers & Mapping (`shouldInterceptLink`, `buildUrl`, `getHeaders`, `parseHeaders`, `registerDataMapper`, `getDataMapper`):** Standardizes URL path join math, link interception, JSON headers, and domain record ingress/egress mappers.
-- **Sub-module Aggregation:** Re-exports reactive proxies (`ln-reactive`), window caches (`window-cache`), persistence (`ln-persist`), hash state (`ln-hash`), floating UI math (`positioning`), and encryption (`ln-crypto`).
+- **Sub-module Aggregation:** Re-exports the render batcher (`ln-reactive`), window caches (`window-cache`), persistence (`ln-persist`), hash state (`ln-hash`), floating UI math (`positioning`), and encryption (`ln-crypto`).
 
 > [!IMPORTANT]
 > **What the module does NOT do (Orthogonality Doctrine):**
@@ -45,9 +45,9 @@ Key responsibilities include:
 import { registerComponent, cloneTemplate, fill, dispatch } from '../../ln-core';
 
 // 1. Register a custom component with automatic MutationObserver lifecycle.
-// effects fires per attribute name; onAttrChange is a catch-all for every
-// other data-ln-* on the host. No attribute list to maintain — the shared
-// observer already watches everything and dispatches by registration.
+// Declared effects run for their exact name under any `data-` prefix;
+// `onAttrChange` without an `attributes` table receives `data-ln-*` names only.
+// No attribute list to maintain — the shared observer watches everything.
 registerComponent('[data-ln-card]', 'lnCard', MyCardComponent, 'ln-card', {
     effects: {
         'data-ln-card-status': (dom, attrName, oldValue) => dom.lnCard.render()
@@ -75,7 +75,7 @@ This service module exposes no declarative HTML attributes directly on itself.
 
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
-| `registerComponent` | `(selector: String, attribute: String, ComponentFn: Class\|Function, componentTag?: String, options?: Object)` | `Function` | Registers a component constructor with MutationObserver subtree tracking, auto-instantiation, and automatic `destroy()` teardown on node removal. Attribute reactions are declared via `options.effects` (per-name handlers) and/or `options.onAttrChange` (catch-all), dispatched by the one shared body-level attribute observer; `options.onAttributeChange` / `options.extraAttributes` remain supported for components still on the earlier per-list registration. |
+| `registerComponent` | `(selector: String, attribute: String, ComponentFn: Class\|Function, componentTag?: String, options?: Object)` | `Function` | Registers a component constructor with MutationObserver subtree tracking, auto-instantiation, and automatic `destroy()` teardown on node removal. Attribute reactions are declared via `options.effects` (per-name handlers) and/or `options.onAttrChange` (catch-all), dispatched by the one shared body-level attribute observer: declared effects run for their exact name under any `data-` prefix (undeclared `data-app-*` names run nothing), while unscoped `onAttrChange` receives `data-ln-*` names only; `options.onAttributeChange` / `options.extraAttributes` remain supported for native attributes and components still on per-list registration. |
 | `attrStr` | `(el: HTMLElement, name: String, fallback?: String)` | `String` | Live-reads a string attribute; returns `fallback` when absent. |
 | `attrInt` | `(el: HTMLElement, name: String, fallback?: Number)` | `Number` | Live-reads an integer attribute (`parseInt(..., 10)`); returns `fallback` on `NaN`. `"0"` stays `0`. |
 | `attrBool` | `(el: HTMLElement, name: String, fallback?: Boolean)` | `Boolean` | Live-reads a boolean attribute via `el.hasAttribute(name)`; ignores `fallback`. |
@@ -83,12 +83,12 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `defineAttrs` | `(instance: Object, dom: HTMLElement, spec: Object)` | `Object` | Installs getter-only properties on `instance` that re-read `dom`'s attributes on every access via the typed readers above (or a custom reader of the same `(el, name, fallback)` shape). Assignment throws in strict mode — nothing is copied into instance state. |
 | `observeAttributes` | `(names: Array<String>, handler: Function)` | `void` | Registers a raw handler on the shared attribute observer for components that own their own lifecycle and need only the attribute half of the invariant — no instance gate, no `data-ln-` prefix gate. `handler(el, attributeName, oldValue)`. |
 | `observeLifecycle` | `(entry: { query: String, onInit?: Function, onSubtreeChange?: Function, onDestroy?: Function })` | `void` | Shared `childList` observer for a component that cannot use `registerComponent`. `query` is required: only matching elements are reported, and a missing one throws. |
-| `cloneTemplate` | `(name: String, componentTag?: String)` | `DocumentFragment\|null` | Clones a `<template data-ln-template="name">` element. Caches template lookups after first retrieval. |
+| `cloneTemplate` | `(name: String, componentTag?: String)` | `DocumentFragment\|null` | Clones a `<template data-ln-template="name">` element. A cached template is used only while it is connected and still carries its name. |
 | `cloneTemplateScoped` | `(root: HTMLElement, name: String, componentTag?: String)` | `DocumentFragment\|null` | Searches for a scoped `<template data-ln-template="name">` within `root` before falling back to document-global lookup. |
-| `fillTemplate` | `(clone: DocumentFragment\|HTMLElement, data: Object)` | `DocumentFragment\|HTMLElement` | Replaces `{{ prop }}` placeholders inside text nodes and element attribute values. |
-| `fill` | `(root: HTMLElement\|DocumentFragment, data: Object)` | `HTMLElement\|DocumentFragment` | Binds data to `[data-ln-field]`, `[data-ln-attr]`, `[data-ln-show]`, and `[data-ln-class]` elements inside `root`. |
+| `fillTemplate` | `(clone: DocumentFragment\|HTMLElement, data: Object)` | `DocumentFragment\|HTMLElement` | Replaces `{{ prop }}` placeholders inside text nodes and element attribute values. A missing, `null`, or `undefined` value prints an empty string. |
+| `fill` | `(root: HTMLElement\|DocumentFragment, data: Object)` | `HTMLElement\|DocumentFragment` | Binds data to `[data-ln-field]`, `[data-ln-attr]`, `[data-ln-show]`, and `[data-ln-class]` elements inside `root`. `undefined` or missing properties are not written, `null` clears (empty text or `removeAttribute`), `''` writes an empty string, only differing values are written, `data-ln-attr="value:x"` also sets `.value`, and elements inside a nested `[data-ln-fillable]` or `renderList` row are skipped. |
 | `lnFill` | `(container: HTMLElement, record: Object\|null)` | `HTMLElement` | Dispatches `ln-fill` custom event to `[data-ln-form]` and `[data-ln-fillable]` descendants (or container itself). `null` triggers form/display clear. |
-| `renderList` | `(container: HTMLElement, items: Array, templateName: String, keyFn: Function, fillFn: Function, componentTag?: String)` | `void` | Keyed DOM list renderer. Reuses existing nodes matching `data-ln-render-key` to minimize DOM thrashing. |
+| `renderList` | `(container: HTMLElement, items: Array, templateName: String, keyFn: Function, fillFn: Function, componentTag?: String)` | `void` | Keyed DOM list renderer matching `data-ln-render-key`. A row whose key stays is the same element and only rows that change place are moved; duplicate keys render every item and warn in development, and a throwing `keyFn` or `fillFn` leaves the container as it was. |
 | `dispatch` | `(element: HTMLElement, eventName: String, detail?: Object)` | `void` | Dispatches a bubbling `CustomEvent` (`bubbles: true`). |
 | `dispatchCancelable` | `(element: HTMLElement, eventName: String, detail?: Object)` | `CustomEvent` | Dispatches a bubbling, cancelable `CustomEvent` (`cancelable: true`). Returns the event object to check `event.defaultPrevented`. |
 | `requestData` | `(component: Object, eventName: String, keyName: String)` | `void` | Re-filters, sorts, and re-renders list/table components, then dispatches data request event with current sort, filter, and search state. |
@@ -195,6 +195,6 @@ sequenceDiagram
 ## 7. Related Components
 
 - [`ln-helpers`](./ln-helpers.md) — Complete helper function reference for DOM and form operations.
-- [`ln-reactive`](./ln-reactive.md) — Reactive state proxies and batching.
+- [`ln-reactive`](./ln-reactive.md) — Microtask render batching.
 - [`ln-persist`](./ln-persist.md) — Namespaced `localStorage` persistence.
 - [`guides/component-authoring`](../guides/component-authoring.md) — Guide to authoring custom components using core primitives.

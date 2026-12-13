@@ -81,7 +81,7 @@ modalEl.addEventListener('ln-modal:before-open', function () {
 
 ## 6. Implementation Example: Multi-Step Wizard Coordinator
 
-Coordinators are almost always project-specific mediators. Therefore, developers should use their own namespace or prefix (e.g. `data-acme-wizard` and `acmeWizard`) instead of the core library prefix `data-ln-wizard`.
+Coordinators are almost always project-specific mediators. Therefore, developers should use their own namespace or prefix (e.g. `data-acme-wizard` and `acmeWizard`) instead of the core library prefix `data-ln-wizard`. A declared effect runs for its exact `data-acme-*` name, while an undeclared name runs nothing; see [Project prefixes](../../components/ln-core/README.md#project-prefixes).
 
 Below is a complete, progressive ES component implementing a custom multi-step form wizard coordinator using a project-specific namespace:
 

@@ -13,7 +13,7 @@ tags: [lists, cards, virtual-scrolling, sorting, selection]
 > **Classification:** 🟢 Simple component / Presenter (Layer 1 - Presenter Component)  
 > Applied to a list or grid container via `data-ln-list="name"`. In SSR mode, it coordinates direct DOM search,
 > filter, and sort interactions on its child items. In data-driven mode (`data-ln-list-source="store"`), it listens for
-> `ln-list:set-data` CustomEvents, clones `<template data-ln-template="name-row">`, populates fields via `fill()`,
+> `ln-list:set-data` CustomEvents, clones `<template data-ln-template="name-row">`, where `{{ field }}` bindings and `fill()` attributes both follow the record on every delivery,
 > and mounts rendered items into `[data-ln-list-body]` with optional virtual scroll windowing.
 
 ---
@@ -23,9 +23,11 @@ tags: [lists, cards, virtual-scrolling, sorting, selection]
 `ln-list` is a robust presenter component designed for rendering lists, card layouts, sections, or grids of data. It operates in two fundamental modes:
 
 1. **SSR (Server-Side Rendered) Mode:** Hydrates pre-existing markup directly inside the container or a body wrapper element (`[data-ln-list-body]`). It parses existing DOM elements on initialization to support local in-memory search, filtering, and virtual scrolling.
-2. **Data-Driven Mode:** Acts as a client-side template renderer. When supplied with a dataset, it clones a specified item template (`<template data-ln-template="...-row">`), populates properties using `fillTemplate()` / `fill()`, coordinates selection/actions, and dynamically manages empty state overlays.
+2. **Data-Driven Mode:** Acts as a client-side template renderer. When supplied with a dataset, it clones a specified item template (`<template data-ln-template="...-row">`) where `{{ field }}` bindings and `fill()` attributes both follow the record on every delivery, coordinates selection/actions, and dynamically manages empty state overlays.
 
 For lists containing more than 200 items, `ln-list` automatically activates virtual scrolling, rendering only the items in the viewport plus a small buffer of extra items to keep rendering times low and conserve memory.
+
+Rows are matched to records by `id`: a record that is still shown keeps its row, so focus, typed text, listeners, and nested components survive, and only changed values are written. See [Row reuse](../../components/ln-list/README.md#row-reuse).
 
 The JavaScript source is located at [ln-list.js](../../components/ln-list/src/ln-list.js).
 

@@ -14,7 +14,7 @@ tags: [tables, data-grid, virtual-scrolling, sorting, selection]
 > Applied to a table container via `<div data-ln-table id="...">` or `<table>`. In SSR mode, it indexes server-rendered
 > `<tbody>` rows, intercepting `ln-search`, `ln-filter`, and `ln-sort` CustomEvents to toggle `.hidden` on `<tr>` elements
 > or reorder rows in the DOM. In data-driven mode (`data-ln-table-source="store"`), it listens for `ln-table:set-data` events,
-> clones `<template data-ln-table-row>`, populates cells via `fill()`, and mounts rendered rows into `<tbody>` with sliding-window virtual scrolling.
+> clones `<template data-ln-table-row>`, binds cells via `{{ field }}` and `data-ln-table-cell-attr`, and mounts rendered rows into `<tbody>` with sliding-window virtual scrolling.
 
 ---
 
@@ -23,9 +23,9 @@ tags: [tables, data-grid, virtual-scrolling, sorting, selection]
 `ln-table` is a high-performance presenter component in the Ashlar design system, built for tabular data display. It operates in multiple specialized modes:
 
 1. **Server-Rendered (SSR) Seed Mode (0ms Boot Lag):** Instead of emitting thousands of bulky HTML `<tr><td>` tags from the server, the backend injects an authoritative JSON array inside `<script type="application/json">` (or pairs with a seeded `ln-data-store`). `ln-table` parses the seed instantly with zero network latency.
-2. **Cheetah / Glide Style DOM Row Recycling Pool (60 FPS Virtualization):** Instead of destroying and recreating DOM rows during scroll, `ln-table` allocates a fixed pool of ~30-40 `<tr>` elements and updates values in-place via pre-compiled binding descriptors. Zero Garbage Collection pauses, constant memory footprint, and rock-solid 60 FPS scrolling even with 50,000+ records.
+2. **Cheetah / Glide Style DOM Row Recycling Pool (60 FPS Virtualization):** Instead of destroying and recreating DOM rows during scroll, `ln-table` allocates a fixed pool of ~30-40 `<tr>` elements and updates values in-place via pre-compiled binding descriptors. Scrolling recycles rows by position, while a data change matches rows by `id` first and recycles only the rest. Zero Garbage Collection pauses, constant memory footprint, and rock-solid 60 FPS scrolling even with 50,000+ records.
 3. **Legacy SSR Markup Mode:** Hydrates pre-existing markup in `<tbody>` sent from the server. It parses the rows once on initialization and enables instant client-side sorting, column filtering, search, and virtual scrolling on the existing DOM.
-4. **Data-Driven Mode:** Functions as a dynamic template engine. When provided with a dataset, it clones a specified row template (`<template data-ln-template="...-row">`), performs safe XSS interpolation using double curly braces (`{{ field }}`), manages active row selections, and updates stats counters in the footer.
+4. **Data-Driven Mode:** Functions as a dynamic template engine. When provided with a dataset, it clones a specified row template (`<template data-ln-template="...-row">`), performs safe XSS interpolation using double curly braces (`{{ field }}`) and `data-ln-table-cell-attr` bindings, manages active row selections, and updates stats counters in the footer. Rows are matched to records by `id`: a record that is still shown keeps its row, so focus, typed text, listeners, and nested components survive, and only changed values are written. See [Row reuse](../../components/ln-table/README.md#row-reuse).
 
 The JavaScript source is located at [ln-table.js](../../components/ln-table/src/ln-table.js). Column sorting is delegated entirely to [`ln-sort`](./ln-sort.md) — `ln-table` never renders or owns a sort trigger button itself; it only listens for `ln-sort:change` on its own root and reacts (see §3 Events API).
 

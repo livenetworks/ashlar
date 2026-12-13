@@ -787,7 +787,7 @@ To host custom icons in production:
 
 ## Reactive Architecture
 
-See [components/ln-core/README.md](../../components/ln-core/README.md) for the reactive rendering layer: ln-core shared helpers, Proxy-based state, fill/renderList, attribute bridge pattern.
+See [components/ln-core/README.md](../../components/ln-core/README.md) for the reactive rendering layer: ln-core shared helpers, microtask batching (`createBatcher`), fill/renderList, attribute bridge pattern.
 
 ---
 

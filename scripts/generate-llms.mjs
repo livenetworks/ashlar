@@ -144,7 +144,7 @@ function buildLlmsTxt() {
   lines.push('- [HTML Markup Rules](docs-mcp/doctrine/html-markup-rules.md): Semantic HTML5 rules, list groupings, template cloning, and anti-harvesting specs.');
   lines.push('- [Data Flow Architecture](docs-mcp/doctrine/data-flow.md): Event propagation, request-event dispatching, cancellation protocol, and detail guards.');
   lines.push('- [Data Layer Doctrine](docs-mcp/doctrine/data-layer.md): IndexedDB local stores, offline sync queues, and HTTP connector contracts.');
-  lines.push('- [JS Component Model](docs-mcp/doctrine/js-component-model.md): Two-tier component archetype, Proxy traps, and destroyed component invariant.');
+  lines.push('- [JS Component Model](docs-mcp/doctrine/js-component-model.md): Two-tier component archetype, state ownership, microtask batching, and destroyed component invariant.');
   lines.push('- [SCSS Architecture Doctrine](docs-mcp/doctrine/scss-architecture.md): Two-layer SCSS system, token flow (Brand -> Scale -> Vocabulary -> Primitives), and mixins.');
   lines.push('- [Accessibility (ARIA)](docs-mcp/doctrine/accessibility.md): Accessibility standards, native dialog focus trapping, and screen-reader contracts.');
   lines.push('');

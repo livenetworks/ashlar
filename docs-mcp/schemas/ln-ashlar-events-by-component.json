@@ -1015,7 +1015,7 @@
 				{
 					"name": "ln-data-store:ready",
 					"cancelable": false,
-					"description": "Store change notifications — on any of these, re-queries and re-serves all non-windowed bound view elements using their last cached query. Windowed views (carrying `data-ln-table-window` / `data-ln-list-window`) instead receive `ln-{kind}:request-revalidate` and refresh through their own window cache.",
+					"description": "Store change notifications — `ready` refreshes all bound views at once, while `created` / `updated` / `deleted` are delivered once per block of writes: the first event waits for `store.settled`, then one refresh covers all writes queued up to then. Non-windowed views are re-queried and re-served using their last cached query; windowed views (carrying `data-ln-table-window` / `data-ln-list-window`) instead receive `ln-{kind}:request-revalidate` and refresh through their own window cache.",
 					"detail": "*(handler-internal; no detail consumed)*",
 					"source": "static"
 				},

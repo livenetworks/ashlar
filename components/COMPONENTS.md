@@ -274,7 +274,7 @@ this.queueRender();
 
 ### `fill()` — limitations
 
-`fill()` sets `textContent` for `data-ln-field` — it does **not** set `.value` on `<input>`, `<textarea>`, or `<select>`. For form elements, set `.value` manually after `fill()`.
+`data-ln-field` writes `textContent`, while `data-ln-attr="value:prop"` sets both the attribute and the control's `.value` (`null` clears it). For populating full forms, use `populateForm` or `lnFill`.
 
 ### When to use
 

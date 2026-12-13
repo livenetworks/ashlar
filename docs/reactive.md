@@ -42,23 +42,22 @@ Internal state is not exposed directly as DOM attributes. Operational mechanics 
 
 ### How they connect
 
-An attribute change bridges into internal state via the `MutationObserver` callback:
+An attribute change reaches the component through the single shared attribute observer and its declared effect:
 
 ```
 coordinator.setAttribute('data-ln-profile-mode', 'edit')
     ↓
-MutationObserver: type=attributes, name='data-ln-profile-mode'
+Shared attribute observer → declared effect
     ↓
-this._mode = 'edit'         ← Internal state update
-    ↓
-createBatcher schedules _render()
+this.state.mode = 'edit'
+this.scheduleRender()
     ↓
 fill() updates DOM
     ↓
 dispatch('ln-profile:changed', { mode: 'edit' })
 ```
 
-The attribute is the interface. The Proxy is the internal engine.
+The attribute is the interface. The instance fields are working memory, and changing them triggers nothing until the component schedules a render.
 
 ---
 
@@ -96,14 +95,14 @@ fill(containerEl, {
 <p data-ln-field="email"></p>
 ```
 
-Sets `el.textContent = data[prop]`. Skips if `data[prop]` is `null` or `undefined`.
+Sets `el.textContent = String(data[prop])` only when the value differs. Missing or `undefined` properties are not written; `null` clears to empty text; `''` writes an empty string.
 
 > [!WARNING]
 > **`data-ln-field` works only where `fill()` runs — and nothing calls `fill()` automatically.**
-> A component must call `fill(root, data)` explicitly, and re-call it to update. Template
-> render pipelines never do: `ln-table` row templates and `renderList`'s clone pass process
-> `{{ field }}` text placeholders instead, so a `data-ln-field` inside such a `<template>`
-> is silently ignored. Decision matrix: `docs/architecture/data-flow.md` §5.
+> A component must call `fill(root, data)` explicitly, and re-call it to update. Inside a
+> `renderList` template it works when `fillFn` calls `fill()`; `ln-table` row templates never
+> call `fill()` and use `{{ field }}` / `data-ln-table-cell-attr` instead. Decision matrix:
+> [docs/architecture/data-flow.md](./architecture/data-flow.md).
 
 ---
 
@@ -114,7 +113,7 @@ Sets `el.textContent = data[prop]`. Skips if `data[prop]` is `null` or `undefine
 <a data-ln-attr="href:url">Link</a>
 ```
 
-Each comma-separated pair maps one attribute to one data property. Skips if `data[prop]` is `null` or `undefined`.
+Each comma-separated pair maps one attribute to one data property, writing only when the value differs. Missing or `undefined` properties are not written; `null` removes the attribute; `''` writes an empty string. For `value:prop`, `fill()` also sets the control's `.value` (`null` clears it).
 
 ---
 
@@ -125,7 +124,7 @@ Each comma-separated pair maps one attribute to one data property. Skips if `dat
 <div data-ln-show="hasError">...</div>
 ```
 
-Passes `!data[prop]` to `classList.toggle('hidden', ...)`. A truthy value shows the element; falsy hides it. Skips if `prop` is not in `data`.
+Checks `prop in data`, then toggles `.hidden` by `!data[prop]`. A truthy value shows the element; falsy hides it.
 
 ---
 
@@ -135,28 +134,28 @@ Passes `!data[prop]` to `classList.toggle('hidden', ...)`. A truthy value shows 
 <li data-ln-class="active:isSelected, disabled:isLocked">
 ```
 
-Toggles each class based on the truthiness of its bound property. Skips if `prop` is not in `data`.
+Checks `prop in data`, then toggles each class by `!!data[prop]`.
 
 ---
 
 ### Rules
 
-- **Idempotent** — call again with new data, DOM updates in place
-- **Non-destructive** — skips keys where value is `null` / `undefined`; does not erase existing content
-- **No form values** — `fill` sets `textContent`, not `.value`. For `<input>`, `<textarea>`, `<select>`, set `.value` manually after `fill()`
-- **Scoped** — only queries within `root`, not the full document
+- **Idempotent & diff-checked** — only differing values are written
+- **Missing vs. `null` vs. `''`** — `undefined` or missing properties are not written (existing content is preserved); `null` clears (empty text for `data-ln-field`, `removeAttribute` for `data-ln-attr`); `''` writes the empty string
+- **Form controls** — `data-ln-field` writes `textContent`; `data-ln-attr="value:prop"` sets both the attribute and `.value`; populate full forms with `populateForm` / `lnFill`
+- **Scoped** — only queries within `root`, and skips elements inside a nested `[data-ln-fillable]` or a `renderList` row
 
 ---
 
 ## `renderList(container, items, tpl, keyFn, fillFn, tag)` — Keyed List Rendering
 
-Renders a list with DOM reuse. Existing elements are updated in place; their DOM nodes and event listeners survive. Only genuinely new items are cloned from the template.
+Renders a list with in-place DOM reuse. A row whose key stays is the same element, so its focus, typed text, event listeners, and nested components survive. Only genuinely new items are cloned from the template.
 
 ```javascript
 import { renderList, fill } from '../ln-core';
 
 renderList(
-    this.dom.querySelector('[data-ln-list="users"]'),
+    this.dom.querySelector('[data-app-user-list-body]'),
     this.state.users,
     'user-item',                          // <template data-ln-template="user-item">
     function (user) { return user.id; },  // key function — must return unique string/number
@@ -167,26 +166,16 @@ renderList(
             isAdmin: user.role === 'admin'
         });
     },
-    'ln-user-list'                        // optional — componentTag for template-not-found warning
+    'app-user-list'                       // optional — componentTag for template-not-found warning
 );
 ```
 
 ### How it works
 
-1. Index all current children by their `data-ln-render-key` attribute
-2. For each item in `items`:
-   - If a node with matching key exists → call `fillFn(existingEl, item, i)` — node reused
-   - If not → clone template, set `data-ln-render-key`, call `fillFn(newEl, item, i)`
-3. Atomic replace: `container.textContent = ''` then `container.appendChild(fragment)` — one reflow
-4. Orphaned nodes (keys no longer in `items`) are discarded
-
-### Performance
-
-| Scenario | Result |
-|----------|--------|
-| 200 items, 1 value changes | 200 nodes reused, 0 clones, 1 reflow |
-| 200 items, 5 new records added | 195 nodes reused, 5 clones, 1 reflow |
-| List cleared | `container.textContent = ''`, no iteration |
+1. Existing children are matched to items by `data-ln-render-key` — a row whose key stays is the same element, updated in place by `fillFn(existingEl, item, i)`
+2. New keys clone the template, set `data-ln-render-key`, and run `fillFn(newEl, item, i)`; keys no longer in `items` are removed
+3. Only rows that change place are moved (`reorderChildren`); rows already in order are not touched
+4. Duplicate keys render every item and emit a `console.warn` in development; a throwing `keyFn` or `fillFn` leaves the container as it was
 
 ### Requirements
 
@@ -222,26 +211,32 @@ this.scheduleRender = scheduleRender;
 
 ### Why batching matters
 
-Without batching, multiple synchronous state mutations trigger multiple renders:
+Without batching, calling `_render()` after each synchronous state mutation triggers multiple renders:
 
 ```javascript
-this.state.name = 'Dalibor';   // onChange → _render()
-this.state.email = 'a@b.com';  // onChange → _render()
-this.state.mode = 'edit';      // onChange → _render()
+this.state.name = 'Dalibor';
+this._render();
+this.state.email = 'a@b.com';
+this._render();
+this.state.mode = 'edit';
+this._render();
 // 3 renders for one logical operation
 ```
 
 With `createBatcher`:
 
 ```javascript
-this.state.name = 'Dalibor';   // onChange → schedule()  → queued
-this.state.email = 'a@b.com';  // onChange → schedule()  → already queued, no-op
-this.state.mode = 'edit';      // onChange → schedule()  → already queued, no-op
+this.state.name = 'Dalibor';
+this.scheduleRender();   // queued
+this.state.email = 'a@b.com';
+this.scheduleRender();   // already queued, no-op
+this.state.mode = 'edit';
+this.scheduleRender();   // already queued, no-op
 // --- microtask checkpoint ---
 // _render() fires once with final state
 ```
 
-This is the same mechanism as Vue 3's `nextTick`, using the native `queueMicrotask` API.
+This uses the native `queueMicrotask` API. In development, 100 rounds without a task give one `console.warn`, and a loop is never stopped; see [Loop diagnostics](../components/ln-core/README.md#loop-diagnostics).
 
 ### Canonical Render Loop
 
@@ -285,37 +280,36 @@ _component.prototype.setValue = function (val) {
 };
 ```
 
-Any synchronous changes to `this.state` automatically coalesce into one render pass. The notification event fires after the DOM is updated.
+Any number of `scheduleRender()` calls in one synchronous block give one render. The notification event fires after the DOM is updated.
 
 ---
 
 ## Attribute ↔ State Bridge
 
-When a coordinator sets an attribute, the `MutationObserver` callback routes it into internal state. This is the standard bridge pattern.
+When a coordinator sets an attribute, the single shared attribute observer invokes the `effect` declared in `registerComponent`'s `attributes` table, which updates state and schedules a render:
 
 ```javascript
-// Inside _domObserver() MutationObserver callback
-} else if (mutation.type === 'attributes') {
-    const el = mutation.target;
-    if (el[DOM_ATTRIBUTE]) {
-        el[DOM_ATTRIBUTE]._onAttr(
-            mutation.attributeName,
-            el.getAttribute(mutation.attributeName)
-        );
-    }
-}
-```
-
-```javascript
-_component.prototype._onAttr = function (name, value) {
-    // data-ln-profile-mode="edit" → this.state.mode = 'edit'
-    if (name === DOM_SELECTOR + '-mode') {
-        this.state.mode = value;    // Proxy → scheduleRender()
+const ATTRIBUTES = {
+    'data-app-profile':      { type: 'marker' },
+    'data-app-profile-mode': {
+        type: 'enum',
+        values: ['view', 'edit'],
+        fallback: 'view',
+        effect: function (dom) {
+            const inst = dom.appProfile;
+            if (!inst) return;
+            inst.state.mode = dom.getAttribute('data-app-profile-mode') || 'view';
+            inst.scheduleRender();
+        }
     }
 };
+
+registerComponent('data-app-profile', 'appProfile', _component, 'app-profile', {
+    attributes: ATTRIBUTES
+});
 ```
 
-The attribute is the external interface. The Proxy is the internal reaction engine. Attribute changes always go through state — the component does not apply DOM changes directly in `_onAttr`.
+The attribute is the external interface. Attribute changes update instance state and call `scheduleRender()` rather than mutating DOM nodes directly inside the effect.
 
 ---
 
@@ -335,81 +329,106 @@ Existing component attributes (`data-ln-modal`, `data-ln-tabs`, etc.) are not pa
 
 ## Complete Example
 
+A bundled app imports from `@livenetworks/ashlar/components/ln-core/index.js` (and does not also load the IIFE bundle). On a script-tag page, `registerComponent`, `createBatcher`, `dispatch`, `fill`, and `renderList` are all available on `window.lnCore`.
+
 ```javascript
 import {
-    dispatch, findElements, guardBody, createBatcher,
-    fill, renderList
-} from '../ln-core';
+    registerComponent, createBatcher, dispatch, fill, renderList
+} from '@livenetworks/ashlar/components/ln-core/index.js';
 
 (function () {
-    const DOM_SELECTOR = 'data-ln-user-list';
-    const DOM_ATTRIBUTE = 'lnUserList';
+    const DOM_SELECTOR = 'data-app-user-list';
+    const DOM_ATTRIBUTE = 'appUserList';
     if (window[DOM_ATTRIBUTE] !== undefined) return;
+
+    const ATTRIBUTES = {
+        'data-app-user-list': { type: 'marker', description: 'Activates the user list component' },
+        'data-app-user-list-selected': {
+            type: 'string',
+            effect: function (dom) {
+                const inst = dom[DOM_ATTRIBUTE];
+                if (!inst || inst._destroyed) return;
+                inst.state.selectedId = dom.getAttribute('data-app-user-list-selected') || null;
+                inst.scheduleRender();
+            },
+            description: 'Currently selected user ID'
+        }
+    };
 
     function _component(dom) {
         this.dom = dom;
+        this._destroyed = false;
+        this.state = {
+            users: [],
+            selectedId: dom.getAttribute('data-app-user-list-selected') || null
+        };
         const self = this;
 
         this.scheduleRender = createBatcher(
             function () {
-                if (!self._destroyed) {
-                    self._render();
-                }
+                if (!self._destroyed) self._render();
             },
             function () {
                 if (!self._destroyed) {
-                    dispatch(self.dom, 'ln-user-list:changed', {
+                    dispatch(self.dom, 'app-user-list:changed', {
                         count: self.state.users.length
                     });
                 }
             }
         );
 
-        this.state = {
-            users: [],
-            selectedId: null
+        this._handlers = {
+            'app-user-list:request-load': function (e) {
+                self.state.users = (e.detail && e.detail.users) ? e.detail.users.slice() : [];
+                self.scheduleRender();
+            },
+            'app-user-list:request-select': function (e) {
+                self.state.selectedId = e.detail ? e.detail.id : null;
+                self.scheduleRender();
+            },
+            'app-user-list:request-add': function (e) {
+                if (!e.detail || !e.detail.user) return;
+                self.state.users.push(e.detail.user);
+                self.scheduleRender();
+            },
+            'app-user-list:request-remove': function (e) {
+                const id = e.detail && e.detail.id;
+                const idx = self.state.users.findIndex(function (u) { return u.id === id; });
+                if (idx !== -1) {
+                    self.state.users.splice(idx, 1);
+                    self.scheduleRender();
+                }
+            }
         };
 
-        this._bindEvents();
+        for (const [ev, fn] of Object.entries(this._handlers)) {
+            this.dom.addEventListener(ev, fn);
+        }
+
         this._render();
         return this;
     }
 
-    _component.prototype._bindEvents = function () {
-        const self = this;
-        this.dom.addEventListener('ln-user-list:request-load', function (e) {
-            self.state.users = e.detail.users || [];
-        });
-        this.dom.addEventListener('ln-user-list:request-select', function (e) {
-            self.state.selectedId = e.detail.id;
-        });
-        this.dom.addEventListener('ln-user-list:request-add', function (e) {
-            self.state.users.push(e.detail.user);
-        });
-        this.dom.addEventListener('ln-user-list:request-remove', function (e) {
-            const idx = self.state.users.findIndex(function (u) { return u.id === e.detail.id; });
-            if (idx !== -1) self.state.users.splice(idx, 1);
-        });
-    };
-
     _component.prototype._render = function () {
         const self = this;
+        const body = this.dom.querySelector('[data-app-user-list-body]');
 
         renderList(
-            this.dom.querySelector('[data-ln-list="users"]'),
+            body,
             this.state.users,
             'user-item',
             function (u) { return u.id; },
             function (el, user) {
+                el.classList.toggle('active', String(user.id) === String(self.state.selectedId));
                 fill(el, {
+                    avatar: user.avatar,
                     name: user.name,
                     email: user.email,
                     role: user.role,
-                    isAdmin: user.role === 'admin',
-                    isSelected: user.id === self.state.selectedId
+                    isAdmin: user.role === 'admin'
                 });
             },
-            DOM_SELECTOR
+            'app-user-list'
         );
 
         fill(this.dom, {
@@ -419,43 +438,17 @@ import {
     };
 
     _component.prototype.destroy = function () {
+        this._destroyed = true;
+        for (const [ev, fn] of Object.entries(this._handlers)) {
+            this.dom.removeEventListener(ev, fn);
+        }
+        this._handlers = {};
         delete this.dom[DOM_ATTRIBUTE];
     };
 
-    function _domObserver() {
-        guardBody(function () {
-            const observer = new MutationObserver(function (mutations) {
-                for (let i = 0; i < mutations.length; i++) {
-                    const m = mutations[i];
-                    if (m.type === 'childList') {
-                        for (let j = 0; j < m.addedNodes.length; j++) {
-                            if (m.addedNodes[j].nodeType === 1) {
-                                findElements(m.addedNodes[j], DOM_SELECTOR, DOM_ATTRIBUTE, _component);
-                            }
-                        }
-                    } else if (m.type === 'attributes') {
-                        findElements(m.target, DOM_SELECTOR, DOM_ATTRIBUTE, _component);
-                    }
-                }
-            });
-            observer.observe(document.body, {
-                childList: true,
-                subtree: true,
-                attributes: true,
-                attributeFilter: [DOM_SELECTOR]
-            });
-            findElements(document.body, DOM_SELECTOR, DOM_ATTRIBUTE, _component);
-        }, DOM_SELECTOR);
-    }
-
-    // Manual init API — window.lnUserList(someRoot)
-    // Auto-init on document.body is handled inside _domObserver via guardBody
-    function constructor(domRoot) {
-        findElements(domRoot, DOM_SELECTOR, DOM_ATTRIBUTE, _component);
-    }
-
-    window[DOM_ATTRIBUTE] = constructor;
-    _domObserver();
+    registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'app-user-list', {
+        attributes: ATTRIBUTES
+    });
 })();
 ```
 
@@ -470,8 +463,8 @@ import {
     </li>
 </template>
 
-<section data-ln-user-list>
-    <ul data-ln-list="users"></ul>
+<section data-app-user-list>
+    <ul data-app-user-list-body></ul>
     <p data-ln-show="has-users">
         <span data-ln-field="user-count"></span> users
     </p>

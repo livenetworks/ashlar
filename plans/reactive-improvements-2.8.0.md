@@ -258,9 +258,22 @@ Behaviour:
 - A page with a `data-ln-debug` host but without the `ln-debug` component gets the other `ln-core` warnings, but not the loop warning.
 - `demo/workspace/app.js` calls `window.lnCore.cloneTemplate`, which nothing assigns.
 
-## 3. Status after Phase A
+## 2.5. Phase B: documents
 
-All changes are in the working tree; nothing is committed. Plans for the steps not yet executed are in `.claude/plans/` (gitignored).
+All seven steps (B1–B7) executed against baseline `e14321c1`. Documents only (plus the description string in `scripts/generate-llms.mjs`, regenerated `llms.txt` / `llms-full.txt`, and `docs-mcp/schemas/ln-ashlar-events-by-component.json` refreshed by `sync:ln-events`).
+
+- **B1 (public docs, DOC-1 to DOC-4):** Updated `docs/architecture/reference.md`, `DOCTRINE.md`, `scripts/generate-llms.mjs`, `components/ln-data-coordinator/README.md`, `docs/architecture/component-guide.md` (replaced invalid `effects: { 'datetime' }` example with real `ln-time` `ATTRIBUTES` + `extraAttributes: ['datetime', 'lang']`), `docs-mcp/guides/component-authoring.md`, and `docs-mcp/guides/coordinator-authoring.md`.
+- **B2 (`docs-mcp` core group):** Updated `docs-mcp/components/ln-core.md`, `ln-helpers.md`, `ln-reactive.md`, and `ln-fill.md` (removed Proxy references, aligned `registerComponent` prefix rules, `cloneTemplate` cache semantics, `fill` `undefined`/`null`/`''` & `.value` & nested-owner rules, `fillTemplate` empty-string behavior, `renderList` in-place reuse & duplicate-key/throw semantics, and `createBatcher` `window.lnCore` + loop-diagnostics link). `compileTokens`, `applyTokens`, `reorderChildren`, and `warnDuplicateKeys` were left out of `ln-core.md` because its table does not enumerate every export of `components/ln-core/index.js`.
+- **B3 (`docs-mcp` data group):** Updated `docs-mcp/components/ln-data-store.md` (SSR seed behavior, `settled` property, `fullReload` verified against `src/ln-data-store.js:751`, `clearAll`, writes waiting for pending seed) and `docs-mcp/components/ln-data-coordinator.md` (name fallback to store child's `id`, batched `created`/`updated`/`deleted` delivery via `store.settled`). Ran `npm run sync:ln-events` to refresh `docs-mcp/schemas/ln-ashlar-events-by-component.json` (+1/-1 line) after updating the event description.
+- **B4 (`docs-mcp` view group):** Updated `docs-mcp/components/ln-list.md` and `ln-table.md` (`{{ field }}` / `data-ln-table-cell-attr` bindings, pool id-matching on data change vs positional scroll recycling, row reuse by `id`, linked to both README `#row-reuse` sections).
+- **B5 (`docs/reactive.md` and `components/COMPONENTS.md`):** Rewrote `docs/reactive.md` in place (removed Proxy claims, hand-written `_domObserver`, `container.textContent = ''` algorithm and performance table; corrected `fill` rules and `data-ln-field` warning; replaced `[data-ln-list="users"]` with `[data-app-user-list-body]`; rewrote Complete Example using `registerComponent`, `ATTRIBUTES`, `createBatcher`, `renderList`, `fill`, `destroy()`). Updated `components/COMPONENTS.md` (`fill()` limitations).
+  - **Example verification:** Ran the Complete Example in headless Chrome via `tests/headless/_harness.mjs` (scratchpad script, not added to repo). The first run caught that `data-ln-class` on the `<li>` template root is not queried by `fill(el, ...)` (which queries descendants only); moved the `active` class toggle to `el.classList.toggle(...)` in `fillFn` and updated the example. Re-run passed 10/10 assertions + 0 uncaught page errors (load 2 rows & count 2, avatar `src` filled, select keeps both row elements & toggles `active`, add appends 1, remove drops 1, `null` email clears text, post-`destroy()` event changes nothing and emits no `changed` event).
+- **B6 (`.claude` submodule):** Updated `.claude/skills/ashlar-js/SKILL.md`, `.claude/skills/ashlar-architecture/SKILL.md`, `.claude/skills/ashlar-architecture/coordinator-pattern.md`, and `.claude/agents/js-architect.md` (removed Proxy claims, documented `createBatcher`, instance fields, and `data-app-*` attribute declarations).
+- **B7 (close phase):** Regenerated `llms.txt` (+1/-1) and `llms-full.txt` (+28/-26). Passed `generate:llms:check`, `check:doc-links` (218 files, 0 broken links), `sync:ln-schemas:check`, and `sync:ln-events:check` (0 undocumented, 0 phantom). Repository-wide sweep returned 0 forbidden proxy hits (only the two allowed negative statements in `docs/reactive.md:190` and `components/ln-toast/README.md:170`) and 0 `skip`/`null` hits.
+
+## 3. Status after Phase B
+
+Phase A (`e14321c1`) and Phase B (docs + `.claude` submodule) are committed on `feat/reactive-improvements-2.8.0`. Plans for the steps not yet executed are in `.claude/plans/`.
 
 **Done**
 - [x] §2 Preliminary work: branch, version and commit checked; node tests, headless tests and benchmarks run; existing failures recorded apart from new ones (§1).
@@ -276,10 +289,10 @@ All changes are in the working tree; nothing is committed. Plans for the steps n
 - [x] Owner decision 3: declared effects run for any `data-*` name (A5).
 - [x] Regression check of every phase against the base commit `f402bb32`: no new failure.
 - [x] Benchmark baseline (§1.4).
+- [x] Phase B, DOC-1 to DOC-4 (public docs, `docs-mcp`, `.claude` skills/agent).
+- [x] Documents made stale by Phase A (`docs/reactive.md`, `components/COMPONENTS.md`, `docs-mcp/components/*`, `docs-mcp/guides/*`, `llms.txt`, `llms-full.txt`).
 
 **Not started**
-- [ ] Phase B, DOC-1 to DOC-4. The concrete edits for DOC-2 and DOC-3 are listed in `.claude/plans/reactive-a5-loops-prefixes.md` §3.9. DOC-1 also covers `docs/architecture/reference.md:790`, which says "Proxy-based state". `DOCTRINE.md:176` and `llms.txt:40` say the component-model doctrine covers "Proxy traps"; that document never mentions a Proxy.
-- [ ] Documents made stale by Phase A, not edited yet: `docs/reactive.md`, `docs-mcp/components/` (`ln-core`, `ln-helpers`, `ln-fill`, `ln-list`, `ln-table`, `ln-data-store`, `ln-data-coordinator`), `docs-mcp/guides/component-authoring.md`, `coordinator-authoring.md`, `llms.txt`, `llms-full.txt`.
 - [ ] Phase C, the showcase "Ashlar Reactive Workspace": plans 0 to 6 are written in `.claude/plans/reactive-c-showcase-*.md`. Their preflight needed A3 and A5, and both are in now.
 - [ ] Phase D, the custom coordinator tutorial (follows C).
 - [ ] Phase E, the benchmark after the changes, normal vs windowed, and `benchmarks/reactivity/results/`.

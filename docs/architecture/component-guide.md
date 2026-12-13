@@ -147,19 +147,26 @@ your own element.
 Declare the reaction in the same `registerComponent` call:
 
 ```javascript
-registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'ln-time', {
-    effects: {
-        'datetime': function (dom) { _render(dom[DOM_ATTRIBUTE]) },
-        'data-ln-time': function (dom) { _render(dom[DOM_ATTRIBUTE]) }
-    }
-})
+const ATTRIBUTES = {
+    'data-ln-time':        { type: 'enum', values: ['relative', 'short', 'medium', 'long', 'iso'], fallback: 'relative', effect: _onAttributeChange, description: 'Time format style preset or activator' },
+    'data-ln-time-locale': { type: 'string', effect: _onAttributeChange, description: 'BCP 47 language tag override for time formatting' }
+};
+
+registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _constructor, 'ln-time', {
+    attributes: ATTRIBUTES,
+    extraAttributes: ['datetime', 'lang'],
+    onAttributeChange: _onAttributeChange
+});
 ```
 
-- `effects` maps one attribute name to its own handler; `onAttrChange` is the
-  catch-all for every other `data-ln-*` on the host not covered by `effects`.
+- A declared effect (in `attributes` or `effects`) runs for its exact name when
+  the name starts with `data-`, under any prefix; an undeclared `data-app-*`
+  name runs nothing. The unscoped `onAttrChange` catch-all receives `data-ln-*`
+  names only. Native attribute names (`datetime`, `lang`, `open`) go in
+  `extraAttributes` with `onAttributeChange`.
 - No attribute list to maintain for performance — the shared observer already
   watches every mutation under `<body>`. Cost is one Map lookup per mutation,
-  guarded by an echo check (`oldValue === current value` → skip); a `data-ln-`
+  guarded by an echo check (`oldValue === current value` → skip); a `data-`
   name costs a second lookup into the reactive index, which is keyed by the
   names you declare, so a mutation no component declared reaches no component.
   Declaring an `effect` is what puts your component on that index — the cost of
