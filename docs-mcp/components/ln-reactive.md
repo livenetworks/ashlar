@@ -67,7 +67,7 @@ This service module exposes no declarative HTML attributes directly.
 
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
-| `createBatcher` | `(renderFn: Function, afterRender?: Function)` | `Function` | Returns a `schedule()` function that queues `renderFn` and optional `afterRender` on the microtask queue. Multiple calls within the same tick execute `renderFn` exactly once. |
+| `createBatcher` | `(renderFn: Function, afterRender?: Function)` | `Function` | Returns a `schedule()` function that queues `renderFn` and optional `afterRender` on the microtask queue (available as an ES import and as `window.lnCore.createBatcher`). Multiple calls within the same tick execute `renderFn` exactly once; a render that schedules itself loops without limit and prints one `console.warn` in development (see [Loop diagnostics](../../components/ln-core/README.md#loop-diagnostics)). |
 
 ### Events API
 

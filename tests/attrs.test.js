@@ -330,6 +330,11 @@ test('hasActiveDebug detects debug activation dynamically and bypasses when inac
 
 		assert.equal(hasActiveDebug(), false, 'Inactive when no debug flags exist');
 
+		// <html> is outside the observed subtree and must not trigger the debug gate
+		global.document.documentElement = { hasAttribute: (a) => a === 'data-ln-debug' };
+		assert.equal(hasActiveDebug(), false, 'Must reject html[data-ln-debug]');
+		delete global.document.documentElement;
+
 		// window.lnDebug
 		global.window.lnDebug = true;
 		assert.equal(hasActiveDebug(), true);

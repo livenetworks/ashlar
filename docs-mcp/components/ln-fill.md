@@ -104,12 +104,12 @@ When `lnCore.lnFill` populates a `[data-ln-fillable]` container — or a compone
 
 | Attribute | Element | Applies | Description |
 |---|---|---|---|
-| `data-ln-field` | Display node | `el.textContent = data[prop]` | Binds one record property to text content. |
-| `data-ln-attr` | Display node | `el.setAttribute(attr, data[prop])` | Comma-separated `attr:prop` pairs, e.g. `src:avatar, alt:name`. |
+| `data-ln-field` | Display node | `el.textContent = data[prop]` | Binds one record property to text content; `null` clears it to an empty string. |
+| `data-ln-attr` | Display node | `el.setAttribute(attr, data[prop])` | Comma-separated `attr:prop` pairs, e.g. `src:avatar, alt:name`; `null` removes the attribute, and `value:prop` also sets the control's `.value`. |
 | `data-ln-show` | Display node | `el.classList.toggle('hidden', !data[prop])` | Shows the node when the bound property is truthy. |
 | `data-ln-class` | Display node | `el.classList.toggle(cls, !!data[prop])` | Comma-separated `cls:prop` pairs, e.g. `active:isSelected`. |
 
-All four skip `null`/`undefined` values, preserving existing content. Source: `components/ln-core/template.js` (`fill`).
+`undefined` or missing properties are not written; `null` clears (`textContent = ''` or `removeAttribute`); `''` writes an empty string. `data-ln-show` and `data-ln-class` check `prop in data`, then truthiness. Only differing values are written, elements inside a nested `[data-ln-fillable]` or `renderList` row are skipped, and `data-ln-attr="value:x"` also sets the control's `.value`. Source: `components/ln-core/template.js` (`fill`).
 
 ### Programmatic JS API
 

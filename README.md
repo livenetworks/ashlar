@@ -1,4 +1,4 @@
-# 🚀 Ashlar — A DOM-First Frontend Library for Long-Lived Enterprise Applications
+# 🚀 Ashlar — A Frontend Architecture for Long-Lived Enterprise Applications
 
 🌐 **Website:** [ashlar.software](https://ashlar.software/) · **Live Demo:** [demo.ashlar.software](https://demo.ashlar.software/) · **Docs:** [docs.ashlar.software](https://docs.ashlar.software/) · **npm:** [@livenetworks/ashlar](https://www.npmjs.com/package/@livenetworks/ashlar)
 
@@ -8,7 +8,7 @@
 
 ## 🧱 Overview & Philosophy
 
-Ashlar is a zero-dependency, DOM-first frontend library engineered for building maintainable, scalable, and long-lived enterprise web applications.
+Ashlar is a zero-dependency frontend architecture — paired with a standards-based runtime and component system — engineered for building maintainable, scalable, and long-lived enterprise web applications.
 
 Built directly on permanent W3C web standards rather than transient framework abstractions, Ashlar keeps semantic HTML at the foundation of the interface, CSS responsible for presentation, and JavaScript focused on behavior and application logic.
 
@@ -211,7 +211,9 @@ Deep architectural blueprints detailing the engine driving Ashlar.
 | 📖 **[Architecture Philosophy](docs/architecture/philosophy.md)** | The DOM-First engineering manifesto detailing computing cycles, framework EOL risks, performance, security, **and full 17-category comparison tables**. |
 | 🔄 **[Data Flow Architecture](docs/architecture/data-flow.md)** | Rules governing how data moves. Splits responsibilities into **four isolated concerns**: Data (`ln-data-store` + `ln-data-coordinator`), Render (`ln-table`), Submit (`ln-form`), and Validate (`ln-validate`). Details the **parallel fan-out write pipeline** with Mermaid sequence diagrams. |
 | 🧭 **[3-Tier Local-First Storage Specs](docs/architecture/data-store-architecture.md)** | Technical reference for decoupling storage caches (`ln-data-store`), network gateways (`ln-*-connector`), and data transformations (`ln-mapper`). |
-| ⚡ **[Reactive Architecture Reference](docs/reactive.md)** | Blueprint on how components manage state using microtask batching (`createBatcher`), DOM bindings (`fill`, `renderList`), and attribute-to-state bridges. |
+| ⚡ **[Reactive Architecture Reference](docs/reactive.md)** | Blueprint on how components manage state using DOM-first attributes, microtask batching (`createBatcher`), keyed DOM bindings (`fill`, `renderList`), shared store delivery (`store.settled`), and post-refactor benchmarks. |
+| 🎛️ **[Building a Custom Coordinator](docs/custom-coordinator.md)** | Complete 11-step tutorial, architecture diagrams, and executable reference (`ln-task-coordinator`) connecting `ln-data-store` and five independent consumers. |
+| 🧪 **[Reactive Workspace Showcase](docs/reactive-showcase.md)** | Guide to `demo/reactive-showcase/` — live enterprise task workspace, scenarios A–K, and the 52-check reactive audit page. |
 | 📐 **[Design System Specifications](docs/architecture/reference.md)** | Complete styling specs covering CSS Custom Properties, layout grids, buttons, responsive breakpoints, typography hierarchies, dark mode theming, and icons. |
 | 🛡️ **[Security & Threat Mitigation](docs/architecture/security.md)** | Deep architectural security analysis covering Web Crypto API encryption-at-rest, strict CSP compliance (no dynamic eval), sensitive DOM attribute protections, and the same-origin AJAX fragment trust boundary. |
 | 🧠 **[Architect Overview Guide](docs/architecture/overview.md)** | Master developer guide introducing the DOM-First doctrine, component inventories, override architectures, and new project integration pipelines. |
@@ -335,6 +337,7 @@ demo/admin/index.html       ← Dashboard Overview (cards, navigation, timelines
 demo/admin/mixins.html      ← Interactive visual catalog of all SCSS mixins
 demo/admin/icons.html       ← Live SVG sprite icons browser (with live search/filter)
 demo/admin/{component}.html ← Standalone interactive playground pages for JS components
+demo/reactive-showcase/     ← Ashlar Reactive Workspace (custom coordinator + scenarios A–K + 52-check audit)
 ```
 
 ---

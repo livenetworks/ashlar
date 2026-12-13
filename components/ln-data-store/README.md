@@ -2,8 +2,8 @@
 
 > Applied to a hidden element via `data-ln-data-store id="name"`. It initializes and queries an IndexedDB database
 > (`ln_app_cache`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
-> listening for request CustomEvents (`ln-data-store:request-query`, `request-save`, `request-delete`), resolving results
-> against local records, and emitting `ln-data-store:stale` when cached data exceeds its configured timeout.
+> listening for mutation and sync CustomEvents (`ln-data-store:request-create`, `request-update`, `request-delete`, `request-bulk-delete`, `request-force-sync`, `request-apply-sync`, `request-apply-query`, `request-sync-failed`),
+> answering reads via async query methods (`getAll`, `getById`, `count`, `aggregate`), and emitting `ln-data-store:request-remote-sync` when a sync is requested.
 
 ---
 
@@ -36,6 +36,10 @@ Embed authoritative server data directly in a `<script type="application/json">`
     </script>
 </ul>
 ```
+
+The seed answers `getAll`, `getById`, `count` and `aggregate` from memory until it has been stored in IndexedDB; IndexedDB answers them from then on, and the four always agree. `ready` resolves at once with `source: 'seed'`, so the first paint does not wait for IndexedDB. Writes wait until the seed is stored, so a write made right after start is never lost or applied under the seed. An empty array is a valid empty seed. A seed that is not valid JSON, or not an array, is ignored and the store starts without one.
+
+If the seed cannot be stored (IndexedDB unavailable, quota, transaction error), reads keep answering from the seed and every write is refused: `ln-data-store:mutation-error` for a request event, `{ ok: false, error }` plus `ln-data-store:sync-error` for `applySync`.
 
 ---
 
@@ -122,10 +126,11 @@ store.setPresenters({
 | `getById(id)` | `Promise<Object\|null>` | Returns a single record (decorated with presenters) or `null`. |
 | `count(filters)` | `Promise<Number>` | Returns the total count of records. If filters are provided, returns the filtered count. |
 | `aggregate(field, fn)` | `Promise<Number>` | Performs aggregation. `fn` must be `'count'`, `'sum'`, or `'avg'`. |
+| `settled` | `Promise<void>` (read-only) | Resolves when all local mutations, sync/page commits, and `fullReload` / `clearAll` resets queued up to the moment `settled` was read have finished (`created`, `updated`, `deleted`, or `mutation-error`). Does not wait for downstream DOM rendering or outbound network transport. Never rejects; read it again for operations queued later. |
 | `setPresenters(presenters)` | `void` | Registers presenters (decorators) for computed fields. |
 | `applySync(upserted, deleted, syncedAt, meta)` | `Promise<{ ok: boolean, error?: string }>` | Feeds synchronization delta updates into the cache. Resolves `{ ok: true }` on success, or `{ ok: false, error }` on failure while dispatching `ln-data-store:sync-error`. |
 | `forceSync()` | `void` | Dispatches `ln-data-store:request-remote-sync` with the current last sync timestamp. |
-| `fullReload()` | `Promise<void>` | Clears the IndexedDB store, resets sync metadata, and triggers a sync. |
+| `fullReload()` | `Promise<void>` | Waits for a pending seed, clears the IndexedDB store, drops the seed, resets sync metadata, and triggers a sync. |
 | `destroy()` | `void` | Cleans up the instance, removes event listeners, and deletes the DOM reference. |
 
 ---
@@ -175,6 +180,11 @@ An empty bulk-delete is an explicit no-op: it returns a resolved mutation,
 emits `deleted {ids: []}`, and does not rewrite record-count metadata because
 no local state changed.
 
+For coordinator-to-store Command & Query Separation (CQS), the store also listens for:
+- `ln-data-store:request-force-sync`: invokes `forceSync()` (`ln-data-store:request-remote-sync`) when not already syncing.
+- `ln-data-store:request-apply-sync` `{ records, deletedIds, syncedAt, meta, respondWith? }`: queues `applySync()` in the FIFO write chain.
+- `ln-data-store:request-apply-query` `{ records, meta, respondWith? }`: queues `applyQuery()` in the FIFO write chain and passes the decorated records promise to `respondWith(promise)`.
+
 ---
 
 ### Notifications (Emitted by the Store)
@@ -207,7 +217,7 @@ These events bubble up and can be listened to by coordinators or rendering views
 
 | Static Method | Description |
 |---|---|
-| `window.lnDataStore.clearAll()` | Clears all records and metadata from all stores in the IndexedDB database. |
+| `window.lnDataStore.clearAll()` | Waits for pending seeds, then clears all records and metadata from all stores in the IndexedDB database and drops every seed. |
 | `window.lnDataStore.setStorageKey(key)` | Sets the global cryptographic key for record encryption. |
 
 ---
@@ -238,10 +248,12 @@ the store emits `ln-data-store:request-remote-sync`, cleared on `applySync`),
 
 Local mutations are serialized per store instance. After the record write,
 the store recounts and persists `_meta` before emitting the post-event. The
-mutation chain waits for `ready`; an unavailable store emits `mutation-error`
+mutation chain waits for `ready` and for a seed to be stored; an unavailable
+store, or a seed that could not be stored, emits `mutation-error`
 instead of reporting a no-op write as successful.
 Reconciliation commands may include a `requestId`; the same id is returned on
-`created`/`updated`/`deleted` or `mutation-error`.
+`created`/`updated`/`deleted` or `mutation-error`. `settled` is the tail of the
+mutation chain: the coordinator reads it to deliver one refresh for a block of writes.
 
 `hasCache` is deliberately not derived from `record_count`. A synchronized or
 optimistically-mutated snapshot with zero rows is still authoritative local

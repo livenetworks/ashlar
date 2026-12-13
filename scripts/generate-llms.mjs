@@ -144,7 +144,7 @@ function buildLlmsTxt() {
   lines.push('- [HTML Markup Rules](docs-mcp/doctrine/html-markup-rules.md): Semantic HTML5 rules, list groupings, template cloning, and anti-harvesting specs.');
   lines.push('- [Data Flow Architecture](docs-mcp/doctrine/data-flow.md): Event propagation, request-event dispatching, cancellation protocol, and detail guards.');
   lines.push('- [Data Layer Doctrine](docs-mcp/doctrine/data-layer.md): IndexedDB local stores, offline sync queues, and HTTP connector contracts.');
-  lines.push('- [JS Component Model](docs-mcp/doctrine/js-component-model.md): Two-tier component archetype, Proxy traps, and destroyed component invariant.');
+  lines.push('- [JS Component Model](docs-mcp/doctrine/js-component-model.md): Two-tier component archetype, state ownership, microtask batching, and destroyed component invariant.');
   lines.push('- [SCSS Architecture Doctrine](docs-mcp/doctrine/scss-architecture.md): Two-layer SCSS system, token flow (Brand -> Scale -> Vocabulary -> Primitives), and mixins.');
   lines.push('- [Accessibility (ARIA)](docs-mcp/doctrine/accessibility.md): Accessibility standards, native dialog focus trapping, and screen-reader contracts.');
   lines.push('');
@@ -182,6 +182,9 @@ function buildLlmsTxt() {
   lines.push('');
   lines.push('## Application Patterns & Workflows');
   lines.push('');
+  lines.push('- [Reactive Architecture Guide](docs-mcp/guides/reactive-architecture.md): DOM-first reactive model — attribute observation, explicit JS scheduling (`createBatcher`), shared data (`store.settled`), keyed list reuse, benchmarks, and limitations.');
+  lines.push('- [Custom Coordinator Tutorial](docs-mcp/guides/custom-coordinator.md): Complete 11-step developer tutorial and executable implementation (`ln-task-coordinator`) connecting `ln-data-store` and independent consumers.');
+  lines.push('- [Reactive Workspace Pattern](docs-mcp/patterns/reactive-workspace.md): Multi-panel enterprise task workspace with one custom coordinator, five independent consumers, and multi-writer field ownership.');
   lines.push('- [Modal CRUD Pattern](docs-mcp/patterns/modal-crud.md): Complete create, edit, prefill, and delete workflow connecting tables, modals, and coordinators.');
   lines.push('- [Data Table Sync Pattern](docs-mcp/patterns/data-table-sync.md): Synchronizing search filters, sorting, column popovers, and sliding-window tables.');
   lines.push('- [SPA Routing Guide](docs-mcp/guides/spa-routing.md): Client-side Single Page Application architecture, template routes, and View Transitions.');
@@ -383,6 +386,18 @@ function buildLlmsFullTxt() {
     lines.push('');
     const dtsText = normalize(fs.readFileSync(dataTableSyncPath, 'utf8'));
     lines.push(dtsText.replace(/^---\n[\s\S]*?\n---\n/, '').trim());
+    lines.push('');
+    lines.push('---');
+    lines.push('');
+  }
+
+  // Include Reactive Workspace Pattern
+  const reactiveWorkspacePath = path.join(REPO_ROOT, 'docs-mcp', 'patterns', 'reactive-workspace.md');
+  if (fs.existsSync(reactiveWorkspacePath)) {
+    lines.push('### 6.3 Reactive Workspace & Custom Coordinator Pattern');
+    lines.push('');
+    const rwText = normalize(fs.readFileSync(reactiveWorkspacePath, 'utf8'));
+    lines.push(rwText.replace(/^---\n[\s\S]*?\n---\n/, '').trim());
     lines.push('');
     lines.push('---');
     lines.push('');

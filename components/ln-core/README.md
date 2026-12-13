@@ -10,11 +10,12 @@ ln-core exposes helpers in these categories:
 
 - **Templates** — clone and populate `<template>` fragments
 - **Events & Lifecycle** — dispatch standard/cancelable CustomEvents; shared data-request cycle (`requestData`); `registerComponent` for MutationObserver-backed auto-init
-- **DOM binding** — declarative data-attribute-driven rendering (`fill`, `renderList`, `fillTemplate`)
+- **DOM binding** — declarative data-attribute-driven rendering (`fill`, `renderList`, `fillTemplate`, `compileTokens`, `applyTokens`) and minimal child reordering (`reorderChildren`, `reorder.js`)
 - **Forms & Inputs** — serialize/populate by field `name`, intercept input value getters/setters (`interceptValueProperty`)
 - **Target & Event Predicates** — `shouldIgnoreClick`, `isTargetDisabled`, `isUsableTarget`, `isEditableTarget`
-- **Reactivity & Batching** — microtask-coalesced render batcher (`createBatcher`)
+- **Reactivity & Batching** — microtask-coalesced render batcher (`createBatcher`) and development-only runaway-loop diagnostics (`loop-watch.js`)
 - **Windowing** — sliding-window sparse cache for server-side virtualization (`createWindowCache`)
+- **Virtual scroll** — which elements scroll the rows, which part of them is visible, and which records belong in the DOM (`createVirtualScroll`, `calculateVirtualWindow`, `keepScrollPosition`) (`virtual-scroll.js`)
 - **Layout & Positioning** — viewport-aware positioning (`computePlacement`), measurement (`measureHidden`)
 - **Hash codec** — namespaced URL fragment state (`hashParse`, `hashGet`, `hashSet`, `hashSortEncode`, `hashSortDecode`, `hashFilterEncode`, `hashFilterDecode`, `resolveHashNamespace`)
 - **Query codec** — URL search query parameter state (`queryParse`, `queryGet`, `querySet`, `querySortEncode`, `querySortDecode`, `queryFilterEncode`, `queryFilterDecode`, `resolveQueryParam`) (`query.js`)
@@ -28,6 +29,11 @@ ln-core exposes helpers in these categories:
 - **Attribute Contracts & Parsers** — attribute specs, live getters, typed readers, and dev-time validation (`attrSpec`, `defineAttrs`, `attrStr`, `attrInt`, `attrFloat`, `attrBool`, `attrEnum`, `attrJson`, `validateAttrValue`, `isDevMode`) (`attrs.js`)
 
 Source of truth: modular sub-files in `components/ln-core/`. Import from `'../../ln-core'` (barrel).
+
+A custom component reaches the core by one of two supported routes:
+
+- A bundled app imports `@livenetworks/ashlar/components/ln-core/index.js` and does NOT also load the IIFE bundle (a second copy of ln-core re-assigns `window.lnCore.registerDataMapper`, the locale fallbacks and the storage key).
+- A script-tag page uses `window.lnCore`. Among the helpers it carries `createBatcher` and `dispatch`; `observeAttributes` is not on it (declare effects with `registerComponent` instead).
 
 ## Core Helpers & Submodules (`helpers.js`)
 
@@ -44,7 +50,7 @@ Source of truth: modular sub-files in `components/ln-core/`. Import from `'../..
 
 ### cloneTemplate(name, componentTag)
 
-Clone a `<template data-ln-template="name">` element. Cached after first lookup.
+Clone a `<template data-ln-template="name">` element. The lookup is cached while the template stays in the document under that name; a template that was replaced, renamed or removed is looked up again, and the cache does not keep a removed template alive.
 
 ```js
 const frag = cloneTemplate('track-item', 'ln-playlist');
@@ -87,9 +93,9 @@ requestData(this, 'ln-list:request-data', 'list');    // inside ln-list
 requestData(this, 'ln-table:request-data', 'table');  // inside ln-table
 ```
 
-- Render order: `_applyFilterAndSort()` → reset `_vStart`/`_vEnd` to `-1` → `_render()` → `_updateFooter()` → `dispatch`.
+- Render order: `_applyFilterAndSort()` → reset `_vStart`/`_vEnd` to `-1` → `_render()` → `_updateFooter()` → increment `_queryGen` → `dispatch`.
 - `eventName` — the `*:request-data` event the component emits.
-- `keyName` — the payload property carrying the component name (`'list'` / `'table'`). The dispatched `detail` is always `{ sort, filters, search, [keyName]: component.name }` — same shape, only the identifier key varies per component.
+- `keyName` — the payload property carrying the component name (`'list'` / `'table'`). The dispatched `detail` is always `{ queryGen, sort, filters, search, [keyName]: component.name }` — same shape, only the identifier key varies per component.
 - **Instance contract:** `component` must expose `_applyFilterAndSort()`, `_render()`, `_updateFooter()`, `_vStart`, `_vEnd`, `dom`, `name`, `currentSort`, `currentFilters`, `currentSearch`. Both `ln-table` and `ln-list` satisfy it; each defines its own one-line `_requestData` wrapper around this helper.
 - Dispatches via `dispatch` — the emitted event bubbles and is non-cancelable.
 
@@ -103,16 +109,19 @@ fill(li, { number: 1, title: 'Track', artist: 'Artist', isPlaying: true });
 
 | Attribute | Behavior | Example |
 |-----------|----------|---------|
-| `data-ln-field="prop"` | `el.textContent = data[prop]` | `<span data-ln-field="title"></span>` |
-| `data-ln-attr="attr:prop, attr:prop"` | `el.setAttribute(attr, data[prop])` | `<input data-ln-attr="value:name, placeholder:hint">` |
-| `data-ln-show="prop"` | `el.classList.toggle('hidden', !data[prop])` | `<span data-ln-show="hasError">` |
-| `data-ln-class="cls:prop"` | `el.classList.toggle(cls, !!data[prop])` | `<li data-ln-class="active:isPlaying">` |
+| `data-ln-field="prop"` | `el.textContent = String(data[prop])`, only when it differs; `null` writes an empty text | `<span data-ln-field="title"></span>` |
+| `data-ln-attr="attr:prop, attr:prop"` | `el.setAttribute(attr, String(data[prop]))`, only when it differs; `null` removes the attribute. For `value` the control's `.value` follows (a typed-in input shows a changed bound value; `null` clears it) | `<input data-ln-attr="value:name, placeholder:hint">` |
+| `data-ln-show="prop"` | `el.classList.toggle('hidden', !data[prop])` when `prop in data` | `<span data-ln-show="hasError">` |
+| `data-ln-class="cls:prop"` | `el.classList.toggle(cls, !!data[prop])` when `prop in data` | `<li data-ln-class="active:isPlaying">` |
 
 > [!IMPORTANT]
 > These four are `fill()` **binding attributes, not components** — there is no `ln-field`, `ln-attr`, `ln-show`, or `ln-class` element. They apply only where a component calls `fill()`.
 
 - Returns `root` for chaining
-- Skips `null`/`undefined` values (existing content preserved)
+- A property that is missing or `undefined` is not written (existing content is preserved). `null` clears: empty text for `data-ln-field`, `removeAttribute` for `data-ln-attr`, so a static default on the same attribute is removed too. `''` writes the empty string.
+- `data-ln-show` and `data-ln-class` follow the `prop in data` rule: a present key, even `undefined`, is read as its truthiness.
+- Unchanged values are not written, so a repeated `fill()` produces no DOM mutation and a foreign edit of a bound field is repaired on the next call. `classList.toggle` already behaves this way.
+- Bound elements that belong to a nested `[data-ln-fillable]` or a keyed `renderList` row inside `root` are skipped; that fillable receives its own `ln-fill` and that row its own fill function. A fillable that carries a binding on itself is written by the `fill` that contains it. Other components between `root` and the element (dropdown, toggle, modal, `ln-time` …) do not stop `fill()`.
 - Nothing calls `fill()` automatically — a component must call it explicitly, and re-call it to update. Renderer pipelines that clone templates (`ln-table` rows, `renderList`'s clone pass) do not call `fill()`; inside those templates use `{{ field }}` instead. `fill()` does not process `{{ }}` placeholders.
 
 ### lnFill(container, record)
@@ -159,12 +168,32 @@ fillTemplate(frag, { text: 'Engineering' });
   root). For each attribute whose value contains `{{`, replaces tokens via
   `el.setAttribute(attr.name, resolved)`. Uses `setAttribute` — never `innerHTML` —
   so injection risk is the same as `data-ln-attr`. Source: `components/ln-core/template.js` (`fillTemplate`).
-- Missing keys produce empty string in both passes
+- Missing keys, `null` and `undefined` produce an empty string in both passes
 - No-op in either pass when no `{{` is present
 - Returns `clone` for chaining
 - **Different system from `fill()` — not interchangeable.** `fillTemplate` consumes `{{ key }}` placeholders once, at clone time (in both text nodes and element attribute values); after that the content is plain and never updates. `data-ln-field` is read only by `fill()`, and `fill()` runs only where a component explicitly calls it. Neither function processes the other's syntax.
 - Called automatically by `renderList` on freshly cloned elements only — on keyed re-renders the placeholders are already consumed, so `{{ key }}` values never update. Values that must update on re-render belong in your `fillFn` (e.g. `fill()` + `data-ln-field`).
 - **`ln-table` row templates never call `fill()`** — rows support `{{ field }}` and `data-ln-table-cell-attr` only; a `data-ln-field` inside a row template is silently ignored. Decision matrix: `docs/architecture/data-flow.md` §5.
+- `ln-list` and `ln-table` rows do not use `fillTemplate`: they keep their `{{ key }}` bindings with `compileTokens` / `applyTokens` (below) and rewrite them on every data change.
+
+### compileTokens(root) / applyTokens(bindings, data)
+
+The re-runnable form of the `{{ key }}` placeholders, used by `ln-list` and `ln-table` rows.
+
+```js
+const bindings = compileTokens(row);   // once, on the cloned row, before anything is written
+applyTokens(bindings, record);         // on every data change
+```
+
+- `compileTokens(root)` finds every `{{ key }}` in text nodes and attribute values of `root` and its descendants (including `root` itself) and keeps the original text. It writes nothing.
+- `applyTokens(bindings, data)` writes each binding only when its new value differs from the value that binding wrote last; a missing, `undefined` or `null` key prints as an empty string. The comparison is with the last written value, never with the DOM text, so a cell that a formatter (`ln-number`, `ln-date`) rewrote is left alone while its value is unchanged and is written again when it changes.
+- A text node that is its parent's only child is written through the parent (`textContent`), so formatters watching the element notice the change. Other text nodes are written through `nodeValue`.
+- A bound `value` attribute also sets the control's `.value`, so a changed value shows in an input the user has typed in, and an unchanged one leaves the typed text alone.
+- Two bindings on the same element and attribute are not defined.
+
+### warnDuplicateKeys(tag, name, keys, container, prefix)
+
+Dev-only warning for views that match rows by record id. `keys` is the key of every rendered record (`null` for a record without an id). When a key repeats and `isDevMode(container)` is true it writes one `console.warn` (`[tag] "name": duplicate keys "1", "7"`, or `[tag] renderList "name": ...` when `prefix` is given, with `container` as the second argument); otherwise it does nothing.
 
 ### renderList(container, items, templateName, keyFn, fillFn, componentTag)
 
@@ -181,11 +210,22 @@ renderList(
 );
 ```
 
-- `keyFn(item)` returns a unique string key for each item
-- `fillFn(el, item, index)` updates the DOM element with item data
-- Reuses existing elements with matching `data-ln-render-key` (avoids re-clone)
-- Replaces all container children atomically (`textContent = '' + appendChild(frag)`)
+- `keyFn(item)` returns the key of each item; it is compared as `String(key)`, so any text works (`constructor`, `''`, numbers).
+- `fillFn(el, item, index)` updates the DOM element with item data; it is called for every item, in order.
+- A row is reused while its key is present and cloned only for a new key. Rows whose key is gone, and any child that is not a row, are removed.
+- Only rows that must change place are moved (longest increasing run stays, see `reorderChildren`), so focus, typed text, selection, listeners and component instances of the other rows are untouched. A row that does move keeps focus and selection where the browser supports `Element.moveBefore`.
+- Duplicate keys: the n-th item with a key is matched to the n-th existing row with that key, so every item is rendered, in order. When `isDevMode(container)` is true a repeated key produces one `console.warn` per call naming the template, the container and the keys.
+- A throwing `keyFn` or `fillFn` leaves the container's child list and order untouched (structural changes are committed only after every item's callback succeeds; any in-place edits already written by `fillFn` on reused rows remain).
 - Calls `fillTemplate(clone, item)` automatically for newly-cloned elements — `{{ key }}` placeholders in the template resolve from the item data without extra wiring.
+
+### reorderChildren(parent, ordered)
+
+Makes the child nodes of `parent` exactly the distinct elements of `ordered`, in that order, with the fewest DOM operations. Not on `window.lnCore`.
+
+- Nodes not in `ordered` (rows that left, spacer-free strays, text, comments) are removed.
+- Elements already in relative order stay; the rest are moved (`moveBefore` when the parent is connected and the browser has it, else `insertBefore`); each run of new elements is inserted with one fragment.
+- `ordered` may mix keyed rows and non-keyed elements (spacers); the helper reads no attribute.
+- Unchanged order and no new elements: no DOM operation.
 
 ### guardBody(setupFn, componentTag)
 
@@ -383,12 +423,18 @@ registerComponent('data-ln-example', 'lnExample', _component, 'ln-example', {
 - `options.effects` — `{ attributeName: handler(target, name, oldValue) }`.
   A per-attribute reaction dispatched by the shared attribute observer's
   registry. Fires when the mutated element already owns an instance
-  (`el[attribute]` is truthy) and the attribute name starts with `data-ln-`.
+  (`el[attribute]` is truthy) and the attribute name starts with `data-`.
+  The declared name is the configuration: `data-app-qty` runs its declared
+  effect under any prefix, and a `data-app-*` name no component declared runs
+  nothing. A name that does not start with `data-` (`datetime`, `lang`,
+  `open`) never reaches an effect: list it in `extraAttributes` and handle it
+  in `onAttributeChange`.
 - `options.onAttrChange(target, name, oldValue)` — catch-all reaction for
   any `data-ln-*` attribute on the host not covered by an `effects` key and
-  present in `options.attributes` when a table is supplied. Without a table, the
-  catch-all is unscoped and fires for every `data-ln-*` attribute on the host.
-  Same instance and prefix gate as `effects`.
+  present in `options.attributes` when a table is supplied. With a table it also
+  reaches the declared names of any `data-` prefix. Without a table, the
+  catch-all is unscoped and fires for every `data-ln-*` attribute on the host,
+  never for another prefix. Same instance gate as `effects`.
 - `options.onAttributeChange(target, attrName)` — called when an attribute
   in this registration's observed set (the selector's own attribute name,
   plus `extraAttributes`) changes on an already-initialized element. The
@@ -396,7 +442,9 @@ registerComponent('data-ln-example', 'lnExample', _component, 'ln-example', {
 - `options.extraAttributes` — additional attribute names, beyond the
   selector's own, added to this registration's observed set in the shared
   attribute registry (e.g. state attributes set by a coordinator). Read by
-  the `onAttributeChange` path.
+  the `onAttributeChange` path. Native names (`datetime`, `lang`) belong here.
+  A name that is both a declared effect and listed here runs both reactions,
+  once each.
 - `options.onInit(root)` — called after `findElements` per subtree
   (initial DOM, added childList nodes, attribute-mutated subtrees).
 - `options.onSubtreeChange(host, mutation)` — called on every `childList`
@@ -405,6 +453,23 @@ registerComponent('data-ln-example', 'lnExample', _component, 'ln-example', {
   alongside, not instead of, the added/removed-node instantiation and
   teardown `registerComponent` already performs.
 - Returns the constructor function (also stored at `window[attribute]`).
+
+#### Project prefixes
+
+A project component declares its attributes under its own prefix; the declaration is the configuration.
+
+```js
+registerComponent('data-app-cart', 'appCart', _component, 'app-cart', {
+    attributes: {
+        'data-app-cart':     { type: 'marker' },
+        'data-app-cart-qty': { type: 'integer', fallback: 0, effect: _renderQty }
+    }
+});
+```
+
+- A declared effect runs for its exact name when the name starts with `data-`, under any prefix. Two components with different prefixes on one page do not see each other's attributes, and a name no component declared (`data-app-other`) runs nothing.
+- The unscoped `onAttrChange` stays limited to `data-ln-*`.
+- Library components declare `data-ln-*` names only; the schema scan (`sync:ln-schemas`) reads `data-ln-*` and nothing else.
 
 ### observeAttributes(names, handler)
 
@@ -578,6 +643,17 @@ const batchRender = createBatcher(
 - Multiple calls to `schedule()` within the same microtask result in one `renderFn` call
 - Optional `afterRender` callback fires after each render
 - Pattern: used in `ln-search`, `ln-filter`, `ln-list`, `ln-data-coordinator` to debounce/coalesce state and render operations
+- A render that schedules itself loops without a limit. In development the batcher reports it (see Loop diagnostics); it never stops or delays the loop.
+
+### Loop diagnostics
+
+A render that schedules itself and an effect that writes its own attribute loop inside one microtask checkpoint: the browser runs no other task until they stop. In development the library names the loop.
+
+- A round is one `createBatcher` flush, or one call of the shared attribute observer's callback in which an effect (or an `onAttrChange`) ran for an element and an attribute. The records of one callback count once.
+- 100 rounds of the same render function, or of the same element and attribute, before the next task starts produce one `console.warn` per key per task. An effect warning reads `[ln-core] <tag>: the effect for "<attribute>" ran 100 rounds …` with the element as second argument; a render warning reads `[ln-core] A render function ran 100 rounds …` with the function as second argument, so DevTools links to its source.
+- The count restarts when a task runs, so updates spread over tasks never accumulate. Nothing is stopped, delayed or changed.
+- Development means `window.lnDebug === true` or an installed debug sink (a `data-ln-debug` host with `ln-debug` loaded). In production the cost is two property reads per flush and per observer callback: no timer, no allocation, no DOM access.
+- Not counted: `observeAttributes` handlers and `onAttributeChange` hooks.
 
 ---
 
@@ -594,8 +670,7 @@ Two state assignments on the same tick produce one DOM update:
 The pattern is: **state mutation → microtask queue → one render**.
 Never wire sync state updates directly to immediate DOM writes when multiple attributes or filter parameters can change simultaneously — batching prevents layout thrashing.
 
-For further details, see
-[Reactive Rendering Pattern in components/COMPONENTS.md](../../components/COMPONENTS.md#reactive-rendering-pattern).
+For the full architectural reference — including the **Public vs. Internal API matrix** (`ln-core/index.js` vs. `window.lnCore`), attribute observation rules, shared data coalescing (`store.settled`), keyed list reuse, post-refactor benchmarks, and known limitations — see [Reactive Architecture](../../docs/reactive.md) and [Building a Custom Coordinator](../../docs/custom-coordinator.md). See also [Reactive Rendering Pattern in components/COMPONENTS.md](../../components/COMPONENTS.md#reactive-rendering-pattern).
 
 ---
 
@@ -661,6 +736,58 @@ cache.requestInitial({ sort: null, filters: {}, search: '' });
 - Pages splice at their own `offset`, so out-of-order arrivals are safe — order is irrelevant.
 - Pure function core, no DOM — shared by the `ln-table` and `ln-list` windowed paths.
 - `configure`/`setGrandTotal` make the cache's own config live-observable; the owning component (`ln-table`/`ln-list`) wires them to `data-ln-*-window-page` / `-window-threshold` / `-count` attribute changes so no re-init is required.
+
+---
+
+## virtual-scroll.js
+
+What scrolling means for a list and a table alike. Shared by `ln-list` and `ln-table`; not on `window.lnCore`. Measuring a row, building rows, the spacers and the window cache stay in the component.
+
+### createVirtualScroll(config)
+
+Finds everything that scrolls the rows, listens to it, and asks the component to render at most once per animation frame.
+
+```js
+this._scroll = createVirtualScroll({
+	host: this.dom,
+	body: this.tbody,
+	onFrame: function () { self._renderVirtual(); },
+	onResize: function () { self._itemHeight = 0; self._measureItemHeight(); }
+});
+```
+
+**Config:**
+
+| Key | Default | Purpose |
+|---|---|---|
+| `host` | required | The component's element. A change of its width means that the rows may have a new height. |
+| `body` | required | The element that holds the rows. |
+| `from` | `body` | Where the search for scrollers starts. `ln-table` passes the parent of the `<table>`, because overflow does not apply to a table and its sections. |
+| `onFrame()` | required | Render. Called in an animation frame after a scroll or a change of size. |
+| `onResize()` | required | Measure again. Called right before `onFrame()` when the window was resized or the width of `host` changed, a hidden panel that was shown included. |
+
+**Returns:**
+
+| Method | Signature | Purpose |
+|---|---|---|
+| `metrics` | `() → { offset, height }` | `offset`: how far the first row is scrolled past the top of the visible area, negative while it is below that top. `height`: the height of the visible area. |
+| `scrollBy` | `(delta)` | Scrolls the innermost element that has something to scroll, or the window. |
+| `destroy` | `()` | Removes every listener, the observer and a waiting frame, and puts the inline `overflow-anchor` values back. |
+
+- **Scrollers:** every element from `from` upward whose computed `overflow-y` is `auto` or `scroll`, and always the window. The search stops after an element with `position: fixed`: an open dialog does not move with its DOM ancestors. The scrollers are looked up again whenever `onResize()` is due.
+- **Visible area:** the innermost scroller's box, cut to what each scroller around it, and the window at the end, can show of it at once. Outside the window it is the nearest part, so a list below the fold has its rows before it comes into view.
+- **Hidden host:** nothing is measured or rendered while the host has no width.
+- **Scroll anchoring:** `overflow-anchor: none` is set inline on the host and on scrollers inside it. Rows stay in the DOM while the spacer above them changes height; the browser would anchor to such a row and scroll by the difference, without end. Elements outside the host are not touched.
+
+### calculateVirtualWindow(offset, viewportHeight, rowHeight, totalCount, bufferRows = 15, columns = 1)
+
+Pure math: `{ start, end, topPadding, bottomPadding }`, the range of records to render and the height of the rows left out above and below them. `rowHeight` runs from the top of one row to the top of the next. The number of rows is the same at every position except next to the end, and an offset past the last record gives the last rows.
+
+### keepScrollPosition(el, write)
+
+Runs `write()` and puts every scroller of `el` back where it was. For renders outside virtual scrolling, where scroll anchoring is on and the browser would follow a row to its new place.
+
+`VIRTUAL_THRESHOLD` (200) is the number of records above which a component renders only the rows near the visible area. `BUFFER_ROWS` (15) is the number of rows kept on each side of it.
 
 ---
 

@@ -70,7 +70,7 @@ run('demo/admin/include.html', async ({ page }) => {
 		return {
 			total: t.querySelector('[data-ln-table-total]').textContent,
 			filtered: filtered.textContent,
-			wrapHidden: filtered.parentElement.classList.contains('hidden')
+			wrapHidden: filtered.parentElement.hidden
 		};
 	});
 

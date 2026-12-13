@@ -1,15 +1,21 @@
+import { isDevMode } from './events.js';
+import { reorderChildren } from './reorder.js';
+
 // ─── Template Cache ────────────────────────────────────────
-const _tmplCache = {};
+// Weak, so a template that left the page is not kept alive by its name.
+const _tmplCache = new Map();
 
 /**
  * Clone a <template data-ln-template="name"> element.
- * Cached after first lookup.
+ * The lookup is cached while the template stays in the document under that name.
  */
 export function cloneTemplate(name, componentTag) {
-	if (!_tmplCache[name]) {
-		_tmplCache[name] = document.querySelector('[data-ln-template="' + name + '"]');
+	let tmpl = _tmplCache.has(name) ? _tmplCache.get(name).deref() : undefined;
+	if (!tmpl || !tmpl.isConnected || tmpl.getAttribute('data-ln-template') !== name) {
+		tmpl = document.querySelector('[data-ln-template="' + name + '"]');
+		if (tmpl) _tmplCache.set(name, new WeakRef(tmpl));
+		else _tmplCache.delete(name);
 	}
-	const tmpl = _tmplCache[name];
 	if (!tmpl) {
 		console.warn('[' + (componentTag || 'ln-core') + '] Template "' + name + '" not found');
 		return null;
@@ -27,29 +33,56 @@ export function cloneTemplateScoped(root, name, componentTag) {
 
 // ─── Declarative DOM Binding ───────────────────────────────
 
+const FILL_OWNER = '[data-ln-fillable], [data-ln-render-key]';
+
+// A bound element belongs to the nearest fill target above it. A nested fillable gets its own
+// ln-fill and a renderList row its own fillFn, so an outer fill leaves their elements alone. Starts at the parent: a fillable
+// that carries a binding itself is written by the fill that contains it.
+function _ownedByNested(root, el) {
+	const parent = el.parentElement;
+	const owner = parent ? parent.closest(FILL_OWNER) : null;
+	return owner !== null && owner !== root && root.contains(owner);
+}
+
+// null clears, anything else is written as text, and only when it differs.
+function _setText(el, value) {
+	const text = value === null ? '' : String(value);
+	if (el.textContent !== text) el.textContent = text;
+}
+
 export function fill(root, data) {
 	if (!root || !data) return root;
+
+	const nested = root.querySelector(FILL_OWNER) !== null;
 
 	const fields = root.querySelectorAll('[data-ln-field]');
 	for (let i = 0; i < fields.length; i++) {
 		const el = fields[i];
-		const prop = el.getAttribute('data-ln-field');
-		if (data[prop] != null) {
-			el.textContent = data[prop];
-		}
+		const value = data[el.getAttribute('data-ln-field')];
+		if (value === undefined || (nested && _ownedByNested(root, el))) continue;
+		_setText(el, value);
 	}
 
 	const attrs = root.querySelectorAll('[data-ln-attr]');
 	for (let i = 0; i < attrs.length; i++) {
 		const el = attrs[i];
+		if (nested && _ownedByNested(root, el)) continue;
 		const pairs = el.getAttribute('data-ln-attr').split(',');
 		for (let j = 0; j < pairs.length; j++) {
 			const parts = pairs[j].trim().split(':');
 			if (parts.length !== 2) continue;
 			const attr = parts[0].trim();
-			const prop = parts[1].trim();
-			if (data[prop] != null) {
-				el.setAttribute(attr, data[prop]);
+			const value = data[parts[1].trim()];
+			if (value === undefined) continue;
+			if (value === null) {
+				if (el.hasAttribute(attr)) el.removeAttribute(attr);
+				if (attr === 'value' && 'value' in el && el.value !== '') el.value = '';
+			} else {
+				const text = String(value);
+				if (el.getAttribute(attr) !== text) {
+					el.setAttribute(attr, text);
+					if (attr === 'value' && 'value' in el) el.value = text;
+				}
 			}
 		}
 	}
@@ -58,7 +91,7 @@ export function fill(root, data) {
 	for (let i = 0; i < shows.length; i++) {
 		const el = shows[i];
 		const prop = el.getAttribute('data-ln-show');
-		if (prop in data) {
+		if (prop in data && !(nested && _ownedByNested(root, el))) {
 			el.classList.toggle('hidden', !data[prop]);
 		}
 	}
@@ -66,6 +99,7 @@ export function fill(root, data) {
 	const classes = root.querySelectorAll('[data-ln-class]');
 	for (let i = 0; i < classes.length; i++) {
 		const el = classes[i];
+		if (nested && _ownedByNested(root, el)) continue;
 		const pairs = el.getAttribute('data-ln-class').split(',');
 		for (let j = 0; j < pairs.length; j++) {
 			const parts = pairs[j].trim().split(':');
@@ -105,9 +139,12 @@ if (typeof window !== 'undefined') {
 			if (e.detail) {
 				fill(e.target, e.detail);
 			} else {
-				const fields = e.target.querySelectorAll('[data-ln-field]');
+				const root = e.target;
+				const nested = root.querySelector(FILL_OWNER) !== null;
+				const fields = root.querySelectorAll('[data-ln-field]');
 				for (let i = 0; i < fields.length; i++) {
-					fields[i].textContent = '';
+					if (nested && _ownedByNested(root, fields[i])) continue;
+					_setText(fields[i], null);
 				}
 			}
 		});
@@ -125,12 +162,12 @@ export function fillTemplate(clone, data) {
 		if (node.textContent.indexOf('{{') !== -1) {
 			node.textContent = node.textContent.replace(
 				/\{\{\s*(\w+)\s*\}\}/g,
-				function (_, key) { return data[key] !== undefined ? data[key] : ''; }
+				function (_, key) { return data[key] != null ? data[key] : ''; }
 			);
 		}
 	}
 
-	const _replaceTokens = function (_, key) { return data[key] !== undefined ? data[key] : ''; };
+	const _replaceTokens = function (_, key) { return data[key] != null ? data[key] : ''; };
 	const elements = Array.from(clone.querySelectorAll('*'));
 	if (clone.nodeType === 1) elements.push(clone);
 	for (let i = 0; i < elements.length; i++) {
@@ -147,39 +184,179 @@ export function fillTemplate(clone, data) {
 	return clone;
 }
 
-// ─── Keyed List Rendering ──────────────────────────────────
+// ─── Compiled Token Bindings ───────────────────────────────
 
-export function renderList(container, items, templateName, keyFn, fillFn, componentTag) {
-	const existingByKey = {};
-	for (let i = 0; i < container.children.length; i++) {
-		const child = container.children[i];
-		const key = child.getAttribute('data-ln-render-key');
-		if (key) existingByKey[key] = child;
+const TOKEN = /\{\{\s*(\w+)\s*\}\}/g;
+
+function _interpolate(raw, data) {
+	return raw.replace(TOKEN, function (_, key) {
+		const value = data[key];
+		return value == null ? '' : value;
+	});
+}
+
+// Finds the {{ key }} bindings of a freshly cloned row once, so applyTokens can rewrite them on every
+// data change. `last` is what the binding wrote last: the next write is compared with it, not with the
+// DOM text, which a formatter (ln-number, ln-date) may own.
+export function compileTokens(root) {
+	const texts = [];
+	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+	while (walker.nextNode()) {
+		const node = walker.currentNode;
+		if (node.nodeValue.indexOf('{{') === -1) continue;
+		const parent = node.parentNode;
+		// An only child is written through its parent: a formatter watching the element's children notices it.
+		texts.push({ node: node, el: parent.childNodes.length === 1 ? parent : null, raw: node.nodeValue, last: node.nodeValue });
 	}
 
-	const frag = document.createDocumentFragment();
+	const attrs = [];
+	const elements = Array.from(root.querySelectorAll('*'));
+	elements.push(root);
+	for (let i = 0; i < elements.length; i++) {
+		const list = elements[i].attributes;
+		for (let j = 0; j < list.length; j++) {
+			if (list[j].value.indexOf('{{') !== -1) {
+				attrs.push({ el: elements[i], name: list[j].name, raw: list[j].value, last: list[j].value });
+			}
+		}
+	}
 
+	return { texts: texts, attrs: attrs };
+}
+
+// null and undefined print as an empty string. A value is written only when it differs from the last one written.
+export function applyTokens(bindings, data) {
+	const texts = bindings.texts;
+	for (let i = 0; i < texts.length; i++) {
+		const b = texts[i];
+		const value = _interpolate(b.raw, data);
+		if (value === b.last) continue;
+		b.last = value;
+		if (b.el) b.el.textContent = value;
+		else b.node.nodeValue = value;
+	}
+
+	const attrs = bindings.attrs;
+	for (let i = 0; i < attrs.length; i++) {
+		const b = attrs[i];
+		const value = _interpolate(b.raw, data);
+		if (value === b.last) continue;
+		b.last = value;
+		b.el.setAttribute(b.name, value);
+		// Once the user has typed, the attribute no longer decides what the control shows.
+		if (b.name === 'value' && 'value' in b.el) b.el.value = value;
+	}
+}
+
+// Dev only: one warning naming the keys that more than one record carries. `keys` holds the key of every
+// record rendered (null for a record without an id). Scoped dev-mode check runs only when a duplicate exists.
+export function warnDuplicateKeys(tag, name, keys, container, prefix) {
+	const seen = new Set();
+	const repeated = new Set();
+	for (let i = 0; i < keys.length; i++) {
+		const key = keys[i];
+		if (key === null) continue;
+		if (seen.has(key)) repeated.add(key);
+		else seen.add(key);
+	}
+	if (!repeated.size || !isDevMode(container)) return;
+	const label = prefix ? prefix + ' "' + name + '"' : '"' + name + '"';
+	console.warn(
+		'[' + (tag || 'ln-core') + '] ' + label + ': duplicate keys ' +
+		Array.from(repeated).map(function (key) { return JSON.stringify(key); }).join(', '),
+		container
+	);
+}
+
+// ─── Keyed Row Pool & List Rendering ───────────────────────
+
+const RENDER_KEY = 'data-ln-render-key';
+const OPEN_TAG_ATTR = /\s([^\s"'=<>`/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
+function _extractOpenTagAttr(html, target) {
+	const start = html.indexOf('<');
+	if (start === -1) return null;
+	const gt = html.indexOf('>', start);
+	if (gt === -1) return null;
+	const openTag = html.slice(start, gt);
+	const lower = target.toLowerCase();
+	OPEN_TAG_ATTR.lastIndex = 0;
+	let match;
+	while ((match = OPEN_TAG_ATTR.exec(openTag)) !== null) {
+		if (match[1].toLowerCase() === lower) {
+			const val = match[2] !== undefined ? match[2] : (match[3] !== undefined ? match[3] : (match[4] !== undefined ? match[4] : ''));
+			return val !== '' ? val : null;
+		}
+	}
+	return null;
+}
+
+// Resolves a stable key for HTML-backed records ({ id, html } or authored id attribute on the root tag).
+export function htmlRecordKey(record, idAttr) {
+	if (!record) return null;
+	if (record.id != null) return String(record.id);
+	if (typeof record.html === 'string') {
+		return (idAttr && _extractOpenTagAttr(record.html, idAttr)) || _extractOpenTagAttr(record.html, 'id');
+	}
+	return null;
+}
+
+// Single node for a unique key; [cursor, el1, el2, ...] for repeated or null keys (O(1) take, no shift()).
+export function createKeyPool() {
+	const rows = new Map();
+	return {
+		add: function (key, el) {
+			const known = rows.get(key);
+			if (known === undefined) rows.set(key, el);
+			else if (Array.isArray(known)) known.push(el);
+			else rows.set(key, [1, known, el]);
+		},
+		take: function (key) {
+			const known = rows.get(key);
+			if (known === undefined) return undefined;
+			if (!Array.isArray(known)) {
+				rows.delete(key);
+				return known;
+			}
+			const el = known[known[0]++];
+			if (known[0] >= known.length) rows.delete(key);
+			return el;
+		}
+	};
+}
+
+export function renderList(container, items, templateName, keyFn, fillFn, componentTag) {
+	// A Map, so keys such as "constructor", "__proto__" or "" work; attribute values are strings.
+	const pool = createKeyPool();
+	for (let n = container.firstChild; n; n = n.nextSibling) {
+		const key = n.nodeType === 1 ? n.getAttribute(RENDER_KEY) : null;
+		if (key !== null) pool.add(key, n);
+	}
+
+	// Structural child order is committed only after every keyFn and fillFn succeeds;
+	// in-place mutations made by fillFn on reused rows before an exception are not rolled back.
+	const keys = [];
+	const ordered = [];
 	for (let i = 0; i < items.length; i++) {
 		const item = items[i];
 		const key = String(keyFn(item));
-		let el = existingByKey[key];
+		keys.push(key);
+		let el = pool.take(key);
 
-		if (el) {
-			fillFn(el, item, i);
-		} else {
+		if (!el) {
 			const clone = cloneTemplate(templateName, componentTag);
 			if (!clone) continue;
 			fillTemplate(clone, item);
 			el = clone.firstElementChild;
 			if (!el) continue;
-			el.setAttribute('data-ln-render-key', key);
-			fillFn(el, item, i);
+			el.setAttribute(RENDER_KEY, key);
 		}
-		frag.appendChild(el);
+		fillFn(el, item, i);
+		ordered.push(el);
 	}
 
-	container.textContent = '';
-	container.appendChild(frag);
+	reorderChildren(container, ordered);
+	warnDuplicateKeys(componentTag || 'ln-core', templateName, keys, container, 'renderList');
 }
 
 // ─── Dictionary (i18n) ────────────────────────────────────

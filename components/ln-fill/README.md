@@ -44,6 +44,12 @@ So `lnFill()` is not an imperative bypass of the event model — it IS the
 event dispatcher. The targeted fan-out loop and the payload contract have to
 live somewhere; the helper is that single canonical place.
 
+### Nested fillables
+
+A fillable owns the `data-ln-field`, `data-ln-attr`, `data-ln-show` and `data-ln-class` elements below it, up to the next `[data-ln-fillable]` or keyed `renderList` row.
+`lnFill` dispatches `ln-fill` at every fillable, so a nested one is filled by its own event and the outer fillable does not write into it. The same
+boundary applies when the record is `null`: only the owned fields are cleared. `[data-ln-form]` is not a boundary; a form is filled by `name`.
+
 ---
 
 ## 2. Minimal Blueprint

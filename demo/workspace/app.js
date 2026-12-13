@@ -62,6 +62,11 @@
 		}));
 	}
 
+	function cloneTemplate(name) {
+		const template = document.querySelector('template[data-ln-template="' + name + '"]');
+		return template ? template.content.cloneNode(true) : null;
+	}
+
 	function readSeedJson(scriptId) {
 		const el = document.getElementById(scriptId);
 		if (!el || !el.textContent) return [];
@@ -392,7 +397,7 @@
 				if (listEl) {
 					const frag = document.createDocumentFragment();
 					items.forEach(function (rec) {
-						const clone = window.lnCore.cloneTemplate('ws-issue-row', 'workspace');
+						const clone = cloneTemplate('ws-issue-row');
 						if (!clone) return;
 						window.lnCore.fill(clone, rec);
 						const li = clone.firstElementChild;
@@ -452,7 +457,7 @@
 			const frag = document.createDocumentFragment();
 
 			items.forEach(function (rec) {
-				const clone = window.lnCore.cloneTemplate('ws-sortable-item', 'workspace');
+				const clone = cloneTemplate('ws-sortable-item');
 				if (!clone) return;
 				window.lnCore.fill(clone, rec);
 				frag.appendChild(clone);
@@ -480,7 +485,7 @@
 			const frag = document.createDocumentFragment();
 
 			items.forEach(function (rec) {
-				const clone = window.lnCore.cloneTemplate('ws-triage-item', 'workspace');
+				const clone = cloneTemplate('ws-triage-item');
 				if (!clone) return;
 				window.lnCore.fill(clone, rec);
 				frag.appendChild(clone);
@@ -805,7 +810,7 @@
 		if (body) body.setAttribute('data-ln-toggle', 'open');
 		const list = document.getElementById(listId);
 		if (!list || !window.lnCore) return;
-		const clone = window.lnCore.cloneTemplate('ws-resource-item', 'workspace');
+		const clone = cloneTemplate('ws-resource-item');
 		if (!clone) return;
 		window.lnCore.fill(clone, data);
 		list.appendChild(clone);

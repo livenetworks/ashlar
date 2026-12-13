@@ -4,10 +4,9 @@
 	"generator": "scripts/sync-ln-schemas.mjs",
 	"attributes": {
 		"data-ln-debug": {
-			"direction": "author",
+			"direction": null,
 			"sources": [
-				"ln-table-dev.scss",
-				"src/ln-table.js"
+				"ln-table-dev.scss"
 			]
 		},
 		"data-ln-filter-col": {
@@ -148,7 +147,7 @@
 			"description": "Action trigger inside a table row"
 		},
 		"data-ln-table-row-id": {
-			"direction": "both",
+			"direction": "author",
 			"sources": [
 				"src/ln-table.js"
 			],

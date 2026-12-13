@@ -95,6 +95,9 @@ export const DYNAMIC_ALLOWLIST = [
 			'ln-data-store:request-update',
 			'ln-data-store:request-delete',
 			'ln-data-store:request-bulk-delete',
+			'ln-data-store:request-force-sync',
+			'ln-data-store:request-apply-sync',
+			'ln-data-store:request-apply-query',
 			'ln-data-store:request-sync-failed'
 		]
 	}

@@ -1,6 +1,6 @@
 # Ashlar Documentation
 
-Unified frontend library — SCSS CSS framework + vanilla JS components.
+Zero-dependency frontend architecture — standards-based SCSS design system + vanilla JS component runtime.
 
 ## How docs are organized
 
@@ -78,6 +78,7 @@ Each component ships one file — usage guide plus architecture reference
 | Filter | `data-ln-filter` | [components/ln-filter/README.md](../components/ln-filter/README.md) |
 | Search | `data-ln-search` | [components/ln-search/README.md](../components/ln-search/README.md) |
 | Table | `data-ln-table` | [components/ln-table/README.md](../components/ln-table/README.md) |
+| List | `data-ln-list` | [components/ln-list/README.md](../components/ln-list/README.md) |
 | Sort | `data-ln-sort` | [components/ln-sort/README.md](../components/ln-sort/README.md) |
 | Sortable | `data-ln-sortable` | [components/ln-sortable/README.md](../components/ln-sortable/README.md) |
 | Progress | `data-ln-progress` | [components/ln-progress/README.md](../components/ln-progress/README.md) |
@@ -90,6 +91,7 @@ Each component ships one file — usage guide plus architecture reference
 | Router | `data-ln-route` | [components/ln-router/README.md](../components/ln-router/README.md) |
 | HTTP | — | [components/ln-http/README.md](../components/ln-http/README.md) |
 | Store | `data-ln-data-store` | [components/ln-data-store/README.md](../components/ln-data-store/README.md) |
+| Data Coordinator | `data-ln-data-coordinator` | [components/ln-data-coordinator/README.md](../components/ln-data-coordinator/README.md) |
 | Form | `data-ln-form` | [components/ln-form/README.md](../components/ln-form/README.md) |
 | Validate | `data-ln-validate` | [components/ln-validate/README.md](../components/ln-validate/README.md) |
 | Time | `data-ln-time` | [components/ln-time/README.md](../components/ln-time/README.md) |
@@ -113,7 +115,11 @@ Each component ships one file — usage guide plus architecture reference
 | Master Architect Overview | [architecture/overview.md](architecture/overview.md) |
 | Component Coding Standards (Two-Tier Model) | [architecture/component-coding-standards.md](architecture/component-coding-standards.md) |
 | JS Component Patterns | [architecture/component-guide.md](architecture/component-guide.md) |
+| The Coordinator Doctrine | [architecture/coordinator.md](architecture/coordinator.md) |
+| Data Flow Architecture | [architecture/data-flow.md](architecture/data-flow.md) |
 | Reactive Architecture | [reactive.md](reactive.md) |
+| Building a Custom Coordinator (Tutorial) | [custom-coordinator.md](custom-coordinator.md) |
+| Reactive Workspace Showcase | [reactive-showcase.md](reactive-showcase.md) |
 | Container Queries | [ashlar-container-queries.md](ashlar-container-queries.md) |
 | Core Component & Styling Specs | [architecture/reference.md](architecture/reference.md) |
 | Security Architecture & Best Practices | [architecture/security.md](architecture/security.md) |

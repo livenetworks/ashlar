@@ -43,8 +43,9 @@ Key responsibilities include:
 import { registerComponent } from '../../ln-core';
 
 // Automatically instantiates MyWidget on page load & dynamic MutationObserver insertion.
-// effects fires per attribute name; the shared observer watches everything,
-// so there is no attribute list to maintain.
+// Declared effects run for their exact name under any `data-` prefix;
+// `onAttrChange` without an `attributes` table receives `data-ln-*` names only.
+// No attribute list to maintain — the shared observer watches everything.
 registerComponent('[data-ln-widget]', 'lnWidget', MyWidget, 'ln-widget', {
     effects: {
         'data-ln-widget-status': (dom, attrName, oldValue) => dom.lnWidget.render()
@@ -107,15 +108,15 @@ populateForm(form, { name: "Jane", age: 31, isAdmin: false });
 
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
-| `registerComponent` | `(selector: String, attribute: String, ComponentFn: Class\|Function, componentTag?: String, options?: Object)` | `Function` | Registers a component constructor with MutationObserver subtree tracking, auto-instantiation, and automatic `destroy()` teardown on node removal. Attribute reactions are declared via `options.effects` (per-name handlers) and/or `options.onAttrChange` (catch-all), dispatched by the one shared body-level attribute observer; `options.onAttributeChange` / `options.extraAttributes` remain supported. |
+| `registerComponent` | `(selector: String, attribute: String, ComponentFn: Class\|Function, componentTag?: String, options?: Object)` | `Function` | Registers a component constructor with MutationObserver subtree tracking, auto-instantiation, and automatic `destroy()` teardown on node removal. Attribute reactions are declared via `options.effects` (per-name handlers) and/or `options.onAttrChange` (catch-all), dispatched by the one shared body-level attribute observer: declared effects run for their exact name under any `data-` prefix (undeclared `data-app-*` names run nothing), while unscoped `onAttrChange` receives `data-ln-*` names only; `options.onAttributeChange` / `options.extraAttributes` remain supported for native attributes and components still on per-list registration. |
 | `observeAttributes` | `(names: Array<String>, handler: Function)` | `void` | Registers a raw handler on the shared attribute observer for components that own their own lifecycle and need only the attribute half of the invariant — no instance gate, no `data-ln-` prefix gate. `handler(el, attributeName, oldValue)`. |
 | `observeLifecycle` | `(entry: { query: String, onInit?: Function, onSubtreeChange?: Function, onDestroy?: Function })` | `void` | Shared `childList` observer for a component that cannot use `registerComponent`. `query` is required: only matching elements are reported, and a missing one throws. |
-| `cloneTemplate` | `(name: String, componentTag?: String)` | `DocumentFragment\|null` | Clones a `<template data-ln-template="name">` element. Caches template lookups after first retrieval. |
+| `cloneTemplate` | `(name: String, componentTag?: String)` | `DocumentFragment\|null` | Clones a `<template data-ln-template="name">` element. A cached template is used only while it is connected and still carries its name. |
 | `cloneTemplateScoped` | `(root: HTMLElement, name: String, componentTag?: String)` | `DocumentFragment\|null` | Searches for a scoped `<template data-ln-template="name">` within `root` before falling back to document-global lookup. |
-| `fillTemplate` | `(clone: DocumentFragment\|HTMLElement, data: Object)` | `DocumentFragment\|HTMLElement` | Replaces `{{ prop }}` placeholders inside text nodes and element attribute values. |
-| `fill` | `(root: HTMLElement\|DocumentFragment, data: Object)` | `HTMLElement\|DocumentFragment` | Executes declarative attribute binding (`data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class`) inside `root`. |
+| `fillTemplate` | `(clone: DocumentFragment\|HTMLElement, data: Object)` | `DocumentFragment\|HTMLElement` | Replaces `{{ prop }}` placeholders inside text nodes and element attribute values. A missing, `null`, or `undefined` value prints an empty string. |
+| `fill` | `(root: HTMLElement\|DocumentFragment, data: Object)` | `HTMLElement\|DocumentFragment` | Binds data to `[data-ln-field]`, `[data-ln-attr]`, `[data-ln-show]`, and `[data-ln-class]` elements inside `root`. `undefined` or missing properties are not written, `null` clears (empty text or `removeAttribute`), `''` writes an empty string, only differing values are written, `data-ln-attr="value:x"` also sets `.value`, and elements inside a nested `[data-ln-fillable]` or `renderList` row are skipped. |
 | `lnFill` | `(container: HTMLElement, record: Object\|null)` | `HTMLElement` | Dispatches `ln-fill` custom event across `[data-ln-form]` and `[data-ln-fillable]` descendants. `null` triggers form/display clear. |
-| `renderList` | `(container: HTMLElement, items: Array, templateName: String, keyFn: Function, fillFn: Function, componentTag?: String)` | `void` | Performs keyed list reconciliation on `container` matching `data-ln-render-key`. |
+| `renderList` | `(container: HTMLElement, items: Array, templateName: String, keyFn: Function, fillFn: Function, componentTag?: String)` | `void` | Keyed DOM list renderer matching `data-ln-render-key`. A row whose key stays is the same element and only rows that change place are moved; duplicate keys render every item and warn in development, and a throwing `keyFn` or `fillFn` leaves the container as it was. |
 | `dispatch` | `(element: HTMLElement, eventName: String, detail?: Object)` | `void` | Dispatches a bubbling `CustomEvent`. |
 | `dispatchCancelable` | `(element: HTMLElement, eventName: String, detail?: Object)` | `CustomEvent` | Dispatches a cancelable bubbling `CustomEvent`. Returns event object to check `defaultPrevented`. |
 | `requestData` | `(component: Object, eventName: String, keyName: String)` | `void` | Re-filters, sorts, and re-renders list/table components, then dispatches data request event with current sort, filter, and search state. |

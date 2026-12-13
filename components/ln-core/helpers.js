@@ -12,7 +12,7 @@
 export { dispatch, dispatchCancelable, requestData, setDebugSink, setPersistSink, hasActiveDebug, isDevMode } from './events.js';
 
 // DOM & Target Predicates
-export { guardBody, isVisible, shouldIgnoreClick, isEditableTarget, isTargetDisabled, isUsableTarget, shouldInterceptLink, readValue } from './dom.js';
+export { guardBody, isVisible, shouldIgnoreClick, isEditableTarget, isTargetDisabled, isUsableTarget, shouldInterceptLink, readValue, setHidden, restoreHidden } from './dom.js';
 
 // Form Utilities
 export { coerceBool, resolveFormMethod, serializeForm, populateForm, interceptValueProperty } from './form.js';

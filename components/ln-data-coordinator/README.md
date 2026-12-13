@@ -31,7 +31,7 @@ Use `setPresenters` for fields like `updated_display`, `size_display`, `status_l
 
 Presenters live in the store. A coordinator without a store has none: records reach the view through `mapper.ingress` alone, so a computed field a template needs (`updated_display`, `status_label`, …) is produced by the mapper.
 
-The coordinator listens on `this.dom` for `ln-data-store:ready`, `created`, `updated`, `deleted`, and `synced` (only when `changed`). On these store-change events, `_refreshAll()` re-queries all bound view elements using their last cached query parameters. Without a store child, the connector's `:created`, `:updated`, `:deleted` and `:bulk-deleted` confirmations trigger the same `_refreshAll()`. With a store child they do not: the store's own events already do.
+The coordinator listens on `this.dom` for `ln-data-store:ready`, `created`, `updated`, `deleted`, and `synced` (only when `changed`). `_refreshAll()` re-queries all bound view elements using their last cached query parameters. It runs at once on `ready` and `synced`. Writes (`created`, `updated`, `deleted`) are delivered once per block: the first event takes `store.settled`, and when it resolves one `_refreshAll()` covers every write queued up to then, so ten writes issued together reach each view once. A write queued later gets the next delivery. Without a store child, the connector's `:created`, `:updated`, `:deleted` and `:bulk-deleted` confirmations trigger the same `_refreshAll()`. With a store child they do not: the store's own events already do.
 
 ### Zero-JS Example
 
@@ -107,7 +107,7 @@ The coordinator acts as a parent wrapper enclosing the database cache and transp
 | Attribute | Category | Description |
 |-----------|----------|-------------|
 | `id="name"` | Identity | Unique identifier of the coordinator (the coordinator name/domain/scope). |
-| `data-ln-data-coordinator` | Selector | Marker attribute to declare the component. Its value is the coordinator's name; falls back to `id`. Views and query controls address **this** name, never a child's. |
+| `data-ln-data-coordinator` | Selector | Marker attribute to declare the component. Its value is the coordinator's name; without a value, the `id` of its store child is used, and with no store child it owns no view. Views and query controls address **this** name, never a child's. |
 | `data-ln-data-coordinator-mapper` | Mapping | Reference to an externally registered data mapper name (e.g. `documents`). Defaults to `id` if omitted. |
 | `data-ln-data-coordinator-scope` | Scope | Opts an external `<form>` into this coordinator's write intake loop. |
 | `data-ln-data-coordinator-search` | Query | Current search term, a plain string. Absent or empty means no search. |
@@ -544,7 +544,7 @@ The binder awaits `store.ready` when a store child exists, then picks a source w
 
 ### Refresh trigger
 
-On `ln-data-store:ready`/`created`/`updated`/`deleted`, `synced` (only when `e.detail.changed`), and query attribute mutations on the coordinator, `_refreshAll()` re-queries every bound view element using its last cached query parameters (or defaults) — so a filter/sort/search a user set on a table survives a background sync. Without a store child the same re-query runs on the connector's `:created` / `:updated` / `:deleted` / `:bulk-deleted` confirmations.
+On `ln-data-store:ready`/`created`/`updated`/`deleted`, `synced` (only when `e.detail.changed`), and query attribute mutations on the coordinator, `_refreshAll()` re-queries every bound view element using its last cached query parameters (or defaults) — so a filter/sort/search a user set on a table survives a background sync. `ready` and `synced` refresh at once. `created`/`updated`/`deleted` settle their mutation receipt at once and are delivered once per block: the first event takes `store.settled` (the store's mutation chain as it stands), sets a pending flag, and when it resolves one `_refreshAll()` runs; events that arrive meanwhile belong to writes already in that snapshot, and writes queued after it get the next delivery, so a continuous stream cannot starve the views. A view connected while a delivery is pending still gets its own `request-data` answer, a view removed meanwhile gets nothing, and a destroyed coordinator delivers nothing. Query changes are batched separately (`request-invalidate` for windowed views) from data changes (`request-revalidate`). Without a store child the same re-query runs on the connector's `:created` / `:updated` / `:deleted` / `:bulk-deleted` confirmations.
 
 ### `data-ln-table-filter-options` — removed
 

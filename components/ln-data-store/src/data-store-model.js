@@ -194,7 +194,19 @@ export function parseSeedRecords(raw) {
 	if (!trimmed) return null;
 	try {
 		const parsed = JSON.parse(trimmed);
-		return Array.isArray(parsed) ? parsed : null;
+		if (!Array.isArray(parsed)) return null;
+		// Match IndexedDB put() and getAll(): last record per typed id wins,
+		// numbers before strings, each in ascending key order.
+		const byId = new Map();
+		for (const record of parsed) {
+			const id = record?.id;
+			if (typeof id !== 'string' && typeof id !== 'number') return null;
+			byId.set(id, record);
+		}
+		return Array.from(byId.values()).sort((a, b) => {
+			if (typeof a.id !== typeof b.id) return typeof a.id === 'number' ? -1 : 1;
+			return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+		});
 	} catch (_) {
 		return null;
 	}

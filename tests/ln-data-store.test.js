@@ -117,3 +117,10 @@ test('parseSeedRecords parses valid JSON array and handles empty or invalid stri
 	assert.equal(parseSeedRecords('{"not": "an array"}'), null);
 	assert.equal(parseSeedRecords('invalid-json'), null);
 });
+
+test('seed uses typed IndexedDB order and the last record per key', () => {
+	const input = [{ id: '7' }, { id: 7 }, { id: 2 }, { id: 7, name: 'last' }, { id: '10' }];
+	assert.deepEqual(parseSeedRecords(JSON.stringify(input)), [input[2], input[3], input[4], input[0]]);
+	assert.equal(parseSeedRecords('[{"id":2},{}]'), null);
+	assert.equal(parseSeedRecords('[null]'), null);
+});

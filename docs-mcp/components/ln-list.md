@@ -13,7 +13,7 @@ tags: [lists, cards, virtual-scrolling, sorting, selection]
 > **Classification:** 🟢 Simple component / Presenter (Layer 1 - Presenter Component)  
 > Applied to a list or grid container via `data-ln-list="name"`. In SSR mode, it coordinates direct DOM search,
 > filter, and sort interactions on its child items. In data-driven mode (`data-ln-list-source="store"`), it listens for
-> `ln-list:set-data` CustomEvents, clones `<template data-ln-template="name-row">`, populates fields via `fill()`,
+> `ln-list:set-data` CustomEvents, clones `<template data-ln-template="name-row">`, where `{{ field }}` bindings and `fill()` attributes both follow the record on every delivery,
 > and mounts rendered items into `[data-ln-list-body]` with optional virtual scroll windowing.
 
 ---
@@ -23,9 +23,11 @@ tags: [lists, cards, virtual-scrolling, sorting, selection]
 `ln-list` is a robust presenter component designed for rendering lists, card layouts, sections, or grids of data. It operates in two fundamental modes:
 
 1. **SSR (Server-Side Rendered) Mode:** Hydrates pre-existing markup directly inside the container or a body wrapper element (`[data-ln-list-body]`). It parses existing DOM elements on initialization to support local in-memory search, filtering, and virtual scrolling.
-2. **Data-Driven Mode:** Acts as a client-side template renderer. When supplied with a dataset, it clones a specified item template (`<template data-ln-template="...-row">`), populates properties using `fillTemplate()` / `fill()`, coordinates selection/actions, and dynamically manages empty state overlays.
+2. **Data-Driven Mode:** Acts as a client-side template renderer. When supplied with a dataset, it clones a specified item template (`<template data-ln-template="...-row">`) where `{{ field }}` bindings and `fill()` attributes both follow the record on every delivery, coordinates selection/actions, and dynamically manages empty state overlays.
 
 For lists containing more than 200 items, `ln-list` automatically activates virtual scrolling, rendering only the items in the viewport plus a small buffer of extra items to keep rendering times low and conserve memory.
+
+Rows are matched to records by `id` across template, SSR (`entry.el` retention without HTML re-parsing), `data[i].html` (`htmlRecordKey` reuse for unchanged `html`), and generated-span modes: a record that is still shown keeps its row, so focus, typed text, listeners, and nested components survive, and only changed values are written. See [Row reuse](../../components/ln-list/README.md#row-reuse).
 
 The JavaScript source is located at [ln-list.js](../../components/ln-list/src/ln-list.js).
 
@@ -155,8 +157,8 @@ In Data-Driven mode, the list requests data via coordinator events and populates
   <template data-ln-template="users_list-row">
     <li class="user-card" data-ln-item>
       <input type="checkbox" data-ln-item-select />
-      <strong data-ln-fill="name" data-ln-list-field="name"></strong>
-      <span data-ln-fill="email" data-ln-list-field="email"></span>
+      <strong data-ln-field="name" data-ln-list-field="name"></strong>
+      <span data-ln-field="email" data-ln-list-field="email"></span>
       
       <button type="button" data-ln-item-action="delete">Delete</button>
     </li>
@@ -205,8 +207,8 @@ In Data-Driven mode, the list requests data via coordinator events and populates
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
 | `data-ln-list` | Root container | `String` | - | Identifies the list component and names the generated events. |
-| `data-ln-list-source` | Root container | `String` | - | Enables Data-Driven mode. Specifies a key or Store ID to request data. |
-| `data-ln-list-selectable` | Root container | `Flag` | - | Enables selection logic and row select checkbox listeners. |
+| `data-ln-list-source` | Root container | `String` | - | Enables Data-Driven mode. Addresses a `data-ln-data-coordinator` name (or its child store `id` when unnamed). Observable — adding, changing, or removing it switches mode and source live. |
+| `data-ln-list-selectable` | Root container | `Flag` | - | Enables selection logic and row select checkbox listeners. Observable at runtime. |
 | `data-ln-list-window` | Root container | `Number` | - | Opt-in server-side sliding-window virtualization. Sets the resident-item cap (`windowSize`) for the internal `ln-core.createWindowCache` instance. Observable — adding/removing it toggles windowed mode ON/OFF live, no re-init; changing the value while windowed reconfigures the live cache. |
 | `data-ln-list-window-page` | Root container | `Number` | `200` | Configures the chunk/page fetch size (`pageSize` / `limit`) for page-aligned server requests. Observable — applies to the live cache without re-init. |
 | `data-ln-list-window-threshold` | Root container | `Number` | `25` | Prefetch margin threshold in items before reaching unloaded page boundaries. Observable — applies to the live cache without re-init. |
@@ -236,6 +238,7 @@ In Data-Driven mode, the list requests data via coordinator events and populates
 | `ln-list:request-invalidate` | Listens | No | Windowed mode (`data-ln-list-window`): invalidates the window cache and resets to page 0. | *(no payload)* |
 | `ln-list:set-search` | Listens | No | Applies a search term. Data-Driven mode emits `ln-list:search` and requests fresh data; SSR mode filters in memory and emits `ln-list:filter`. | `{ query: String }` (`term` is read when `query` is absent) |
 | `ln-list:request-clear-filters` | Listens | No | Resets all active filters and search term. In Data-Driven mode, dispatches `ln-list:clear-filters` and requests fresh data; in SSR mode, re-evaluates in-memory filters. | *(no payload)* |
+| `ln-list:request-clear-selection` | Listens | No | Clears `selectedIds`, unchecks rendered item checkboxes and select-all, updates footer counters, and emits `ln-list:select` with `count: 0`. | *(no payload)* |
 | `ln-search:change` | Listens | Yes | In SSR mode, filters in-memory records by search tokens and updates the virtual view. In Data-Driven mode, `ln-search` targets the Store directly. | `{ term: String, targetId: String }` |
 | `ln-filter:change` | Listens | Yes | In SSR mode, filters in-memory records by key/values and updates the virtual view. In Data-Driven mode, `ln-filter` targets the Store directly. | `{ key: String, values: Array, targetId: String }` |
 | `ln-sort:change` | Listens | Yes | In Data-Driven mode with `field !== null`, sets `currentSort`, re-sorts `_filteredData` locally (non-windowed) or calls `_requestData()` for fresh slice (windowed). In SSR mode, sorts in-memory records by field/value and updates the virtual view. | `{ field: String\|null, column: Number\|null, direction: 'asc'\|'desc'\|'none', targetId: String }` |
@@ -256,32 +259,35 @@ In Data-Driven mode, the list requests data via coordinator events and populates
 
 ## 4. CSS Styling & Behavioral Concept
 
-To support virtual scrolling correctly, items must have a predictable height. If the list body wrapper (`.list-body`) displays in a grid layout, the virtual scroll mechanism reads the grid track parameters and coordinates rendering offsets using `.ln-list__spacer` elements.
+Virtual scrolling counts with one height for all items. When the list body is a grid, `ln-list` reads the number of columns and the row gap from its computed style, and the spacers take a full row above and below the rendered items.
+
+**Scroll container.** Any element may scroll the list: `[data-ln-list-body]`, the `[data-ln-list]` root, an ancestor, the page, or several of them one inside the other. They are found automatically; no attribute, class or height is required. A list that gets its data inside a hidden tab or a closed dialog is measured when it is shown.
 
 ### CSS Classes & Layout Contract
-- `.list-body`: Required scrolling container (`overflow-y: auto`, `max-height`) where the scroll event is monitored.
-- `.ln-list__spacer`: Empty element generated by JavaScript to placeholder the unrendered virtual scroll space above and below the viewport.
+- `.ln-list__spacer`: Empty element generated by JavaScript in place of the items that are not rendered above and below the visible area.
+- `.ln-list__placeholder`: Element generated by JavaScript in place of an item whose page is not loaded yet (windowed mode).
 - `.ln-item-selected`: Applied to selected `[data-ln-item]` rows for active highlights.
 - `.ln-list--loading`: Temporary class applied to root container when data is fetching.
 
 ```scss
-/* Source details from components/ln-list/ln-list.scss */
-.list-body {
-    position: relative;
-    overflow-y: auto;
-    max-height: 600px; /* Mandatory for virtual scroll constraint */
+/* components/ln-list/ln-list.scss (excerpt) */
+.ln-list--loading [data-ln-list-body] {
+    opacity: 0.5;
+    pointer-events: none;
 }
 
 .ln-list__spacer {
-    pointer-events: none;
-    visibility: hidden;
     grid-column: 1 / -1; /* Spans full grid width in Grid layout */
-}
-
-[data-ln-list].ln-list--loading {
-    opacity: 0.6;
     pointer-events: none;
-    transition: opacity 0.2s ease;
+}
+```
+
+To scroll the list inside its own frame, limit the height of one of these elements in the project's stylesheet:
+
+```scss
+#users_list [data-ln-list-body] {
+    max-height: 600px;
+    overflow-y: auto;
 }
 ```
 
@@ -296,8 +302,8 @@ To support virtual scrolling correctly, items must have a predictable height. If
 ### Common Pitfalls & Anti-patterns
 
 > [!CAUTION]
-> 1. **Hidden Parent Dimension Zeroing:** If the list initializes inside a collapsed tab, details accordion, or dropdown, its height reads as `0`. The virtual scroll mechanism will fall back to a default row height of `50px`, causing layout issues.
->    * **Fix:** When changing the parent wrapper's visibility, trigger `window.dispatchEvent(new Event('resize'))` to force dimensions recalculation.
+> 1. **Items of Different Heights:** Virtual scroll measures one item and counts every item as equally high. With items of very different heights the scrollbar is not exact and part of the visible area can stay empty.
+>    * **Fix:** Give the items one height in lists of more than 200 items, for example by limiting the text to a fixed number of lines.
 > 2. **Bulk Actions Confirmation Gating:** Gating high-impact or bulk operations (e.g. deleting all selected items via `selectedIds`) with a simple in-place `ln-confirm` is forbidden. High-risk bulk operations MUST invoke an explicit [`ln-modal`](./ln-modal.md) listing the affected items and requiring positive button confirmation.
 > 3. **Windowed Select-All:** When `data-ln-list-window` is active, the global "select all" checkbox (`data-ln-list-select-all`) is automatically hidden — a windowed list cannot select items it has never fetched. Per-item selection (`data-ln-item-select`) still works and survives LRU eviction.
 

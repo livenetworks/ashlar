@@ -1,3 +1,5 @@
+import { beginRound, noteRound } from './loop-watch.js';
+
 // ─── Render Batcher ────────────────────────────────────────
 
 export function createBatcher(renderFn, afterRender) {
@@ -8,8 +10,15 @@ export function createBatcher(renderFn, afterRender) {
 		pending = true;
 		queueMicrotask(function () {
 			pending = false;
+			const round = beginRound();
+			if (round) noteRound(round, renderFn, '');
 			renderFn();
 			if (afterRender) afterRender();
 		});
 	};
+}
+
+if (typeof window !== 'undefined') {
+	window.lnCore = window.lnCore || {};
+	window.lnCore.createBatcher = createBatcher;
 }

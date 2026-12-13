@@ -1,9 +1,9 @@
 # ln-list
 
 > Applied to a list or grid container via `data-ln-list="name"`. In SSR mode, it coordinates direct DOM search,
-> filter, and sort interactions on its child items. In data-driven mode (`data-ln-list-source="store"`), it listens for
-> `ln-data-store:data` CustomEvents, clones `<template data-ln-template="name-row">`, populates fields via `fill()`,
-> and mounts rendered items into `[data-ln-list-body]` with optional virtual scroll windowing.
+> filter, and sort interactions on its child items. In data-driven mode (`data-ln-list-source="coordinator"`), it emits
+> `ln-list:request-data` and listens for `ln-list:set-data` CustomEvents, clones `<template data-ln-template="name-row">`,
+> updates both `{{ field }}` tokens and `fill()` bindings (`data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class`), and mounts items into `[data-ln-list-body]` with optional virtual scroll windowing.
 
 ---
 
@@ -28,11 +28,13 @@ For a server-rendered list where the backend outputs `<li>` elements directly:
 ```
 
 ### 2. Data-Driven Grid List (with Virtual Scroll)
-Opted-in by adding the `data-ln-list-source` attribute pointing to a `data-ln-data-store`. The search input targets the store:
+Opted-in by setting `data-ln-list-source` to the name of a `data-ln-data-coordinator` (or its child `data-ln-data-store` `id` when the coordinator's attribute value is empty). The search input targets the coordinator:
 
 ```html
-<!-- Store is the State Host for queries in Data-Driven mode -->
-<div data-ln-data-store="documents" data-ln-search=""></div>
+<!-- Coordinator owns query state and routes between store and connector -->
+<ul id="documents" data-ln-data-coordinator="documents" data-ln-search="" hidden>
+    <li id="documents-store" data-ln-data-store></li>
+</ul>
 
 <search aria-label="Search documents">
     <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
@@ -74,6 +76,8 @@ Opted-in by adding the `data-ln-list-source` attribute pointing to a `data-ln-da
 </section>
 ```
 
+Rows are matched to records by `id`. A delivery (`set-data`, sort, search, window page, scroll) keeps the row of every record that is still shown and writes only the values that changed, so focus, typed text, listeners and component instances inside a row survive. `{{ field }}` text and attribute values, `data-ln-field`, `data-ln-attr`, `data-ln-show` and `data-ln-class` all follow the record; a `null` value prints as an empty string. A record that loses a key gets a freshly built row.
+
 ---
 
 ## 🛠️ Attributes Reference
@@ -114,6 +118,7 @@ Opted-in by adding the `data-ln-list-source` attribute pointing to a `data-ln-da
 * `ln-list:request-revalidate`: Windowed mode — asks the cache to revalidate the currently visible page after a local mutation.
 * `ln-list:request-invalidate`: Windowed mode — invalidates window cache and resets to page 0.
 * `ln-list:request-clear-filters`: Layer 1 command to clear search and active filters.
+* `ln-list:request-clear-selection`: Layer 1 command to clear `selectedIds`, uncheck rendered items, update footer counters, and emit `ln-list:select` with `count: 0`.
 * `ln-search:change` `{ term }`: Top-level search change. In Data-Driven mode, triggers query refetch via `_requestData()`. In SSR mode, filters in-memory records and updates DOM.
 * `ln-filter:change` `{ key, values }`: SSR mode — filters in-memory records by field / data attributes.
 * `ln-sort:change` `{ field, direction }`: In Data-Driven mode, sets `currentSort` and triggers query refetch via `_requestData()`. In SSR mode, sorts in-memory records and updates virtual scroll.
@@ -143,9 +148,26 @@ Source: `components/ln-list/src/ln-list.js`.
 
 Virtual scroll needs top/bottom spacer elements to preserve scroll height without rendering off-screen rows. If `[data-ln-list-body]` is a `<ul>`/`<ol>`, spacers are `<li class="ln-list__spacer" aria-hidden="true">` to stay HTML5-valid and accessible; any other container gets `<div class="ln-list__spacer" aria-hidden="true">`.
 
+### Scroll container
+
+Any element may scroll the list: `[data-ln-list-body]`, the component itself, an ancestor, the page, or several of them one inside the other. They are found automatically and need no configuration; see [`createVirtualScroll`](../ln-core/README.md#createvirtualscrollconfig). A list that gets its data inside a hidden panel is measured when the panel is shown.
+
+`destroy()` of a server-rendered list above 200 items puts all items of the current filter and sort back.
+
 ### Slice / Windowed virtualization
 
 When windowed virtualization is enabled (`data-ln-list-window`), `ln-list` operates with slice rendering via `createWindowCache`. Only a sliding window of records is kept resident in the view. When the user scrolls, `ln-list` renders placeholder items for records that are not yet loaded and dispatches `ln-list:request-data` with `{ offset, limit }` to fetch the missing slice from the coordinator.
+
+### Row reuse
+
+A template row carries its compiled `{{ }}` bindings (`_lnTokens`) and a copy of the record it last showed (`_lnSeen`). On every render of the data-driven plain, virtual and windowed paths `_itemsFor` indexes the rows in the body by `String(id)` of that copy (the n-th record with an id takes the n-th row that shows it; records without an id are matched by occurrence), compares the record with the copy and writes only what changed (`applyTokens` for `{{ }}`, `fill` for `data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class`). The comparison is with the copy, not with the previous object, so a record mutated in place and delivered again is still seen. A record that lost a key (a key the previous record had is gone or became `undefined`) gets a fresh row, because `fill` leaves a missing key alone. Selection (class and checkbox) is reconciled on every row in both directions. `_mount` then arranges the body with `reorderChildren` between the persistent spacers, so rows that stay in order are not touched and rows that move keep their focus where the browser has `Element.moveBefore`.
+
+- **SSR & pre-delivery hybrid seed**: `_parseChildren()` keeps a direct reference to each authored DOM element (`entry.el`). Boot, search, filter, sort, virtual scrolling (`> 200`), and `destroy()` reuse `entry.el` via `reorderChildren` without re-parsing HTML, preserving focus, typed values, listeners, and nested components.
+- **Data-driven `item.html` mode** (no row `<template>`): keyed via `htmlRecordKey(item, 'data-ln-item-id')` (`item.id`, root `data-ln-item-id`, or root `id`). Unaffected items (`el._lnHtml === item.html`) keep their exact DOM element across updates, reorders, inserts, deletes, and virtual/windowed scrolling. When a keyed item's `item.html` string changes, only that item is re-parsed; unkeyed `item.html` items keep visible elements while scrolling the same dataset and are replaced cleanly across distinct `set-data` payloads.
+- **Generated-span fallback** (no `<template>`, no `item.html`): reuses keyed elements in place via `fill()` while the set of non-null property keys matches, rebuilding only items whose field shape changed.
+- Duplicate ids: every record gets a row; when `isDevMode(tbody)` is true one `console.warn` per render names the keys.
+- Two bindings on the same element and attribute (`{{ }}` and `data-ln-field`) are not defined.
+- `destroy()` of a windowed list tears the window down (`_teardownWindow`): a batch queued before it neither renders nor dispatches `ln-list:rendered`, and the select-all checkbox it hid is shown again.
 
 ### `_parseChildren()`
 

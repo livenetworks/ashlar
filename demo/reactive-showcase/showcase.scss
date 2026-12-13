@@ -1,0 +1,243 @@
+// Reactive Showcase — project layer on top of dist/ashlar.css. Only the delta.
+@use '../../theme/config/mixins' as *;
+
+// Label/value pairs: two columns, label muted.
+@mixin facts {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	align-items: baseline;
+	gap: var(--size-xs) var(--size-md);
+	margin: 0;
+
+	dt {
+		@include typography(label-md);
+		color: var(--fg-muted);
+	}
+
+	dd {
+		@include typography(body-md);
+		@include font-tabular;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+}
+
+#showcase {
+	@include container(showcase);
+	max-inline-size: 72rem;
+	margin-inline: auto;
+	padding: var(--size-lg) var(--size-md);
+
+	> header {
+		margin-block-end: var(--size-xl);
+
+		> p { max-inline-size: 65ch; }
+
+		ul {
+			@include flex;
+			@include flex-wrap;
+			gap: var(--size-xs) var(--size-md);
+		}
+	}
+
+	samp {
+		@include font-mono;
+		@include font-semibold;
+	}
+
+	// A measured value that is an empty string must still be visible.
+	dd:empty::before,
+	samp:empty::before {
+		content: '–';
+		color: var(--fg-muted);
+	}
+}
+
+#showcase > header a {
+	display: inline-block;
+	padding-block: var(--size-2xs);
+}
+
+[data-verdict-badge] { @include badge; --color-primary: var(--color-neutral-500); }
+
+[data-verdict='supported'] [data-verdict-badge] { @include semantic-color(success); }
+[data-verdict='partial'] [data-verdict-badge] { @include semantic-color(warning); }
+[data-verdict='missing'] [data-verdict-badge],
+[data-verdict='failed'] [data-verdict-badge] { @include semantic-color(error); }
+
+#summary {
+	@include card;
+	margin-block-end: var(--size-2xl);
+
+	> p,
+	> dl { padding: var(--size-md) var(--card-padding-x) 0; }
+
+	> p { margin: 0; }
+
+	> dl {
+		@include facts;
+		padding-block-end: var(--size-md);
+	}
+
+	#run { @include btn; }
+
+	caption { @include sr-only; }
+
+	td:last-child { inline-size: 9rem; }
+}
+
+[data-results] {
+	--table-max-block-size: 24rem;
+	max-block-size: var(--table-max-block-size);
+	overflow: auto;
+	@include border-t;
+
+	&:focus-visible { @include focus-ring; }
+}
+
+[data-scenario] {
+	margin-block-end: var(--size-2xl);
+
+	> header {
+		margin-block-end: var(--size-md);
+
+		> p { max-inline-size: 65ch; }
+	}
+
+	> article {
+		@include card;
+		margin-block-end: var(--size-lg);
+
+		> section {
+			padding: var(--size-md) var(--card-padding-x);
+			min-inline-size: 0;
+
+			+ section { @include border-t; }
+		}
+
+		@include cq-up(medium, showcase) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+
+			> section + section {
+				border-block-start: 0;
+				@include border-l;
+			}
+		}
+	}
+}
+
+[data-stage] {
+	@include stack(var(--size-md));
+
+	> dl { @include facts; }
+
+	li {
+		@include flex;
+		@include flex-wrap;
+		@include items-center;
+		gap: var(--size-xs) var(--size-sm);
+		padding-block: var(--size-xs);
+	}
+
+	> section > ul {
+		max-block-size: 16rem;
+		overflow: auto;
+	}
+
+	[data-ln-rx-list] input { flex: 1 1 8rem; inline-size: 8rem; }
+
+	p, h4 { margin: 0; }
+}
+
+// Probes are only marks, so they flow in a row.
+[data-stage]:has(> [data-ln-rx-probe]) {
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: var(--size-xs);
+
+	[data-ln-rx-probe] {
+		inline-size: var(--size-md);
+		block-size: var(--size-md);
+		border-radius: var(--radius-xs);
+		background: var(--color-accent);
+	}
+}
+
+[data-controls] {
+	ul {
+		@include flex;
+		@include flex-wrap;
+		gap: var(--size-sm);
+		margin-block-end: var(--size-md);
+	}
+
+	form {
+		@include stack(var(--size-sm));
+		margin-block-end: var(--size-lg);
+		align-items: flex-start;
+	}
+
+	.form-element {
+		@include w-full;
+		margin: 0;
+	}
+}
+
+[data-panel] {
+	@include facts;
+
+	+ h4 { margin-block-start: var(--size-md); }
+}
+
+[data-timeline] {
+	@include stack(var(--size-xs));
+	@include typography(body-sm);
+
+	li {
+		@include flex;
+		@include justify-between;
+	}
+}
+
+[data-checks] {
+	display: grid;
+	gap: var(--size-md);
+
+	@include cq-up(medium, showcase) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	> li {
+		@include border;
+		border-radius: var(--radius);
+		padding: var(--size-md);
+		background: var(--bg-base);
+		scroll-margin-block-start: var(--size-md);
+
+		&:target { border-color: var(--color-accent); }
+
+		> header {
+			@include flex;
+			@include justify-between;
+			align-items: flex-start;
+			gap: var(--size-sm);
+
+			[data-verdict-badge] { flex-shrink: 0; }
+		}
+
+		> dl { @include facts; }
+
+		// The limit: shown only once the verdict says there is one.
+		> p {
+			display: none;
+			margin-block-start: var(--size-sm);
+			padding-block-start: var(--size-sm);
+			@include border-t;
+		}
+
+		&:is([data-verdict='partial'], [data-verdict='missing'], [data-verdict='unmeasured']) > p { display: block; }
+	}
+}
+
+#bench { @include sr-only; }

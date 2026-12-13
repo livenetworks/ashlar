@@ -1,47 +1,4 @@
 /**
- * Calculates virtual scrolling slicing indices and padding heights.
- * @param {number} scrollTop
- * @param {number} viewportHeight
- * @param {number} rowHeight
- * @param {number} totalCount
- * @param {number} [bufferRows=15]
- * @returns {{ start: number, end: number, topPadding: number, bottomPadding: number }}
- */
-export function calculateVirtualWindow(scrollTop, viewportHeight, rowHeight, totalCount, bufferRows = 15) {
-	if (totalCount <= 0 || rowHeight <= 0) {
-		return { start: 0, end: 0, topPadding: 0, bottomPadding: 0 };
-	}
-
-	const safeScrollTop = Math.max(0, scrollTop || 0);
-	const safeViewportHeight = Math.max(0, viewportHeight || 0);
-
-	const visibleStartIndex = Math.floor(safeScrollTop / rowHeight);
-	const visibleCount = Math.ceil(safeViewportHeight / rowHeight);
-
-	const start = Math.max(0, visibleStartIndex - bufferRows);
-	const end = Math.min(totalCount, visibleStartIndex + visibleCount + bufferRows);
-
-	const topPadding = start * rowHeight;
-	const bottomPadding = Math.max(0, (totalCount - end) * rowHeight);
-
-	return { start, end, topPadding, bottomPadding };
-}
-
-/**
- * Computes the required row pool size based on viewport height, row height, and buffer.
- * @param {number} viewportHeight
- * @param {number} rowHeight
- * @param {number} [bufferRows=15]
- * @returns {number}
- */
-export function calculatePoolSize(viewportHeight, rowHeight, bufferRows = 15) {
-	if (rowHeight <= 0) return 0;
-	const safeViewportHeight = Math.max(0, viewportHeight || 0);
-	const visibleCount = Math.ceil(safeViewportHeight / rowHeight);
-	return visibleCount + (bufferRows * 2);
-}
-
-/**
  * Parses raw JSON seed string for a table into an array of records.
  * @param {string} raw
  * @returns {Array<Record<string, any>> | null}

@@ -12,9 +12,9 @@ tags: [tables, data-grid, virtual-scrolling, sorting, selection]
 
 > **Classification:** 🟢 Simple component / Presenter (Layer 1 - Data Grid View)  
 > Applied to a table container via `<div data-ln-table id="...">` or `<table>`. In SSR mode, it indexes server-rendered
-> `<tbody>` rows, intercepting `ln-search`, `ln-filter`, and `ln-sort` CustomEvents to toggle `.hidden` on `<tr>` elements
-> or reorder rows in the DOM. In data-driven mode (`data-ln-table-source="store"`), it listens for `ln-table:set-data` events,
-> clones `<template data-ln-table-row>`, populates cells via `fill()`, and mounts rendered rows into `<tbody>` with sliding-window virtual scrolling.
+> `<tbody>` rows, intercepting `ln-search`, `ln-filter`, and `ln-sort` CustomEvents to filter or reorder rows in the DOM.
+> In data-driven mode (`data-ln-table-source="coordinator"`), it emits `ln-table:request-data` and listens for `ln-table:set-data` events,
+> clones `<template data-ln-table-row>`, binds cells via `{{ field }}` and `data-ln-table-cell-attr`, and mounts rendered rows into `<tbody>` with sliding-window virtual scrolling.
 
 ---
 
@@ -23,9 +23,9 @@ tags: [tables, data-grid, virtual-scrolling, sorting, selection]
 `ln-table` is a high-performance presenter component in the Ashlar design system, built for tabular data display. It operates in multiple specialized modes:
 
 1. **Server-Rendered (SSR) Seed Mode (0ms Boot Lag):** Instead of emitting thousands of bulky HTML `<tr><td>` tags from the server, the backend injects an authoritative JSON array inside `<script type="application/json">` (or pairs with a seeded `ln-data-store`). `ln-table` parses the seed instantly with zero network latency.
-2. **Cheetah / Glide Style DOM Row Recycling Pool (60 FPS Virtualization):** Instead of destroying and recreating DOM rows during scroll, `ln-table` allocates a fixed pool of ~30-40 `<tr>` elements and updates values in-place via pre-compiled binding descriptors. Zero Garbage Collection pauses, constant memory footprint, and rock-solid 60 FPS scrolling even with 50,000+ records.
-3. **Legacy SSR Markup Mode:** Hydrates pre-existing markup in `<tbody>` sent from the server. It parses the rows once on initialization and enables instant client-side sorting, column filtering, search, and virtual scrolling on the existing DOM.
-4. **Data-Driven Mode:** Functions as a dynamic template engine. When provided with a dataset, it clones a specified row template (`<template data-ln-template="...-row">`), performs safe XSS interpolation using double curly braces (`{{ field }}`), manages active row selections, and updates stats counters in the footer.
+2. **Cheetah / Glide Style DOM Row Recycling Pool:** Instead of destroying and recreating DOM rows during scroll, `ln-table` maintains a bounded pool of `<tr>` elements sized to the visible scrollport height, measured row height, and `BUFFER_ROWS = 15` (typically ~35–50 rows in a standard viewport), updating compiled binding descriptors in place. Scrolling recycles rows by position, while a data change matches rows by `id` first and recycles only the rest.
+3. **Legacy SSR Markup Mode:** Hydrates pre-existing markup in `<tbody>` sent from the server. It retains each authored `<tr>` element (`entry.el`) and enables instant client-side sorting, column filtering, search, and virtual scrolling on the existing DOM elements without HTML re-parsing.
+4. **Data-Driven Mode:** Functions as a dynamic template engine. When provided with a dataset, it clones a specified row template (`<template data-ln-template="...-row">`), performs safe XSS interpolation using double curly braces (`{{ field }}`), `data-ln-table-cell-attr`, or `<th data-ln-table-col>` column mappings (or renders keyed `record.html` rows when no row `<template>` is authored), manages active row selections, and updates stats counters in the footer. Rows are matched to records by `id`: a record that is still shown keeps its row, so focus, typed text, listeners, and nested components survive, and only changed values are written. See [Row reuse](../../components/ln-table/README.md#row-reuse).
 
 The JavaScript source is located at [ln-table.js](../../components/ln-table/src/ln-table.js). Column sorting is delegated entirely to [`ln-sort`](./ln-sort.md) — `ln-table` never renders or owns a sort trigger button itself; it only listens for `ln-sort:change` on its own root and reacts (see §3 Events API).
 
@@ -259,7 +259,7 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `data-ln-table-window-threshold` | Root container | `Integer` (min 0) | `25` | Prefetch margin in rows before an unloaded page boundary in windowed mode. |
 | `data-ln-table-count` | Root container | `Integer` (min 0) | - | Declared unfiltered grand total for a windowed table seeded with resident rows. |
 | `data-ln-table-col` | `<th>` | `String` | - | Maps a table header to a JSON payload field. |
-| `data-ln-value` | `<td>` | `String` | - | Raw computer-readable sorting value, ignoring HTML formatting. *(Processed externally via `ln-core.js` / `fill()`)* |
+| `data-ln-value` | `<td>` | `String` | - | Raw machine-readable value used for sorting and filtering in place of formatted cell text (read via `readValue()` in `ln-core`). |
 | `data-ln-table-col-filter` | `<button>` | - | - | Receives `.ln-filter-active` styling when filters are active on the column. |
 | `data-ln-table-col-select` | `<th>` | - | - | Marks a header column containing the global "Select All" checkbox. |
 | `data-ln-table-row` | `<tr>` | - | - | Identifies the row element inside a row template. |
@@ -274,7 +274,7 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `data-ln-table-empty` | `<tr>` / Template | `Marker` | - | Written by ln-table on the rendered empty and loading placeholder row. ln-sort and ln-filter skip rows that carry it. Author it on a hand-written placeholder row in a plain table. On a `<template>` it holds the empty-state content. |
 | `data-ln-table-clear` | `<button>` | - | - | Resets local search inputs and column filters in SSR mode. |
 | `data-ln-table-clear-all` | `<button>` | - | - | Resets all active filters and triggers a new data request in Data-Driven mode. |
-| `data-ln-table-cell-attr` | Template element | `String` | - | List of `field:attribute` mappings for attribute interpolation. *(Processed externally via `ln-core.js` / `fillTemplate()`)* |
+| `data-ln-table-cell-attr` | Template element | `String` | - | Comma-separated `field:attribute` mappings for row template attribute binding, compiled and diff-written directly by `ln-table`. |
 | `data-ln-table-empty-when` | Template element | `initial`\|`search` | - | Targets empty state variant to show based on search vs initial load. |
 | `data-ln-table-select-all-label` | Root container | `String` | `"Select all"` | Accessible `aria-label` for the select-all header checkbox. |
 | `data-ln-table-dict` | Hidden `<li>` | `"select-all"` | - | Translatable dictionary key for table UI strings (fallback before `"Select all"`). |
@@ -291,6 +291,8 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `ln-table:request-revalidate` | Listens | No | Windowed mode only. Sent by `ln-data-coordinator` on a data change: re-requests the page at the current scroll position under a new `queryGen`; rows stay visible until the swap. | `{ query: Object }` |
 | `ln-table:page-failed` | Listens | No | Windowed mode only. Sent by [`ln-data-coordinator`](./ln-data-coordinator.md) when a page query failed at the connector: the table releases that offset from its window cache's in-flight set so a later scroll pass can request it again; there is no automatic retry. | `{ offset: Number }` |
 | `ln-table:set-search` | Listens | No | Applies a search term. Data-Driven mode emits `ln-table:search` and requests fresh data; SSR mode filters in memory and emits `ln-table:filter`. | `{ query: String }` (`term` is read when `query` is absent) |
+| `ln-table:request-clear-filters` | Listens | No | Resets active filters and search term. In Data-Driven mode, emits `ln-table:clear-filters` and requests fresh data; in SSR mode, clears local search and column filters. | *(no payload)* |
+| `ln-table:request-clear-selection` | Listens | No | Clears `selectedIds`, unchecks rendered row checkboxes and the header select-all control, updates footer counters, and emits `ln-table:select` with `count: 0`. | *(no payload)* |
 | `ln-search:change` | Listens | Yes (`preventDefault`) | Consumed directly on itself in SSR mode only, triggering local in-memory search matching. In Data-Driven mode `ln-table-coordinator` intercepts this event on the search input's target and dispatches `ln-table:set-search` instead. | `{ term: String }` |
 | `ln-filter:change` | Listens | Yes (`preventDefault`) | Consumed directly on itself in SSR mode only (`!this.isDataDriven`), applying column filters to the in-memory `_data` cache. | `{ key: String, values: Array, targetId: String }` |
 | `ln-sort:change` | Listens | No | Column sort intent from [`ln-sort`](./ln-sort.md). SSR mode re-orders in-memory rows locally and dispatches `ln-table:sorted`; Data-Driven mode sets `currentSort` and dispatches a fresh `ln-table:request-data`. `ln-table` always calls `preventDefault()`, superseding `ln-sort`'s own default DOM-reorder fallback. | `{ field: String\|null, column: Number\|null, direction: 'asc'\|'desc'\|'none', targetId: String }` |
@@ -303,8 +305,8 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `ln-table:clear-filters` | Emits | No | Emitted on clear-all button click, before requesting fresh data (Data-Driven mode). | `{ table: String }` |
 | `ln-table:row-click` | Emits | No | Emitted on row left-click or `Enter` keypress (Data-Driven mode). | `{ table: String, id: String, record: Object }` |
 | `ln-table:row-action` | Emits | No | Emitted on a row action button click (Data-Driven mode). | `{ table: String, id: String, action: String, record: Object }` |
-| `ln-table:select` | Emits | No | Emitted on individual row selection toggle and after select-all (Data-Driven mode). | `{ table: String, selectedIds: Set, count: Number }` |
-| `ln-table:select-all` | Emits | No | Emitted when the header "select all" checkbox is toggled (Data-Driven mode). | `{ table: String, selected: Boolean }` |
+| `ln-table:select` | Emits | No | Emitted on individual row selection toggle and after select-all (SSR and Data-Driven modes). | `{ table: String, selectedIds: Set, count: Number }` |
+| `ln-table:select-all` | Emits | No | Emitted when the header "select all" checkbox is toggled (SSR and Data-Driven modes). | `{ table: String, selected: Boolean }` |
 | `ln-table:empty` | Emits | No | Emitted when the empty-state template is rendered (SSR and Data-Driven modes). | `{ term: String, total: Number }` |
 
 ---
@@ -327,9 +329,10 @@ Styles are divided according to **Separation of Concerns**:
 
 #### 1. Virtual Scrolling
 Automatically activates when rows exceed `VIRTUAL_THRESHOLD = 200`.
-* **Row Measurement:** Component measures the `offsetHeight` of the first row on render.
-* **Scroll Container:** Traverses up the DOM via `_findScrollContainer` searching for an element with `overflow-y: auto/scroll`. Falls back to the `window` scroll height.
-* **Buffering:** Renders `BUFFER_ROWS = 15` offscreen rows above and below the viewport to prevent scroll flashing. Dynamically changes heights of `.ln-table__spacer` rows at the top and bottom of `<tbody>` to keep scrollbars accurate.
+* **Row Measurement:** Component measures the `offsetHeight` of the first row on render, and the rendered rows again when the window is resized or the component's own width changes. A table that gets its data inside a hidden tab or a closed dialog is measured when it is shown.
+* **Scroll Container:** Any element may scroll the table: an element around the `<table>`, the `[data-ln-table]` root, an ancestor, the page, or several of them one inside the other. They are found automatically; no attribute, class or height is required.
+* **Buffering:** Renders `BUFFER_ROWS = 15` offscreen rows above and below the visible area to prevent scroll flashing; at the top of the table both buffers are below it. Dynamically changes heights of `.ln-table__spacer` rows at the top and bottom of `<tbody>` to keep scrollbars accurate.
+* **Server-Rendered Rows:** Above 200 rows each row in the visible area is built from the HTML the server wrote, with all its attributes. No row template is needed. A row keeps its element while it stays near the visible area; a selected row that leaves it comes back selected.
 
 ```html
 <tbody data-ln-table-body>

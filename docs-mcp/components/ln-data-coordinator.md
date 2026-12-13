@@ -110,7 +110,7 @@ When users type, filter, or sort, `ln-search`/`ln-filter`/`ln-sort` update the U
 
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
-| `data-ln-data-coordinator` | Wrapper | `String` | falls back to `id` | Activates the coordinator. Its value is the coordinator's **name** — the address every view and query control binds to. |
+| `data-ln-data-coordinator` | Wrapper | `String` | the store child's `id` | Activates the coordinator. Its value is the coordinator's **name** — the address every view and query control binds to; without a value, the store child's `id` is used, and with no store child it owns no view. |
 | `data-ln-data-coordinator-mapper` | Wrapper | `String` | — | Optional custom data mapper function key name. |
 | `data-ln-data-coordinator-scope` | `<form>` | `String` | — | Opts an external form into this coordinator's write intake loop. |
 | `data-ln-data-coordinator-stale` | Wrapper | `Number` | `300` | Stale cache window in seconds. Falls back to store rules. |
@@ -180,7 +180,7 @@ When users type, filter, or sort, `ln-search`/`ln-filter`/`ln-sort` update the U
 | `ln-{kind}:request-invalidate` | Emits | No | Pattern row — `{kind}` is `table` or `list`. Sent to a windowed view when the coordinator's query changes: the view drops its window and restarts from page 0. | *(no payload)* |
 | `ln-options:set-data` | Emits | No | Delivers all records to a bound options binder. | `{ data: Array }` |
 | `ln-stat:set-count` | Emits | No | Delivers the resolved count to a bound stat binder. | `{ count: Number }` |
-| `ln-data-store:ready` / `:loaded` / `:created` / `:updated` / `:deleted` | Listens | No | Store change notifications — on any of these, re-queries and re-serves all non-windowed bound view elements using their last cached query. Windowed views (carrying `data-ln-table-window` / `data-ln-list-window`) instead receive `ln-{kind}:request-revalidate` and refresh through their own window cache. | *(handler-internal; no detail consumed)* |
+| `ln-data-store:ready` / `:loaded` / `:created` / `:updated` / `:deleted` | Listens | No | Store change notifications — `ready` refreshes all bound views at once, while `created` / `updated` / `deleted` are delivered once per block of writes: the first event waits for `store.settled`, then one refresh covers all writes queued up to then. Non-windowed views are re-queried and re-served using their last cached query; windowed views (carrying `data-ln-table-window` / `data-ln-list-window`) instead receive `ln-{kind}:request-revalidate` and refresh through their own window cache. | *(handler-internal; no detail consumed)* |
 | `ln-data-store:synced` | Listens | No | Same re-serve as above, but only when `detail.changed` is true. | `{ changed: Boolean }` |
 
 **Write-Pipeline / Infrastructure Wiring**
@@ -188,6 +188,7 @@ When users type, filter, or sort, `ln-search`/`ln-filter`/`ln-sort` update the U
 | Event | Direction | Cancelable | Description | `detail` Object |
 |---|---|---|---|---|
 | `ln-data-store:request-create` / `:request-update` / `:request-delete` / `:request-bulk-delete` | Emits | No | Dispatched to the store child as the local-write half of the parallel fan-out. | `{ tempId?, id?, ids?, data? }` (shape per op) |
+| `ln-data-store:request-force-sync` / `:request-apply-sync` / `:request-apply-query` | Emits | No | CQS commands dispatched to the store child to request a remote sync or commit fetched sync/query payloads. | `{ records?, deletedIds?, syncedAt?, meta?, respondWith? }` |
 | `ln-api-connector:request-create` / `:request-update` / `:request-delete` / `:request-bulk-delete` | Emits | No | Dispatched to the connector child — direct path (no queue) or the queued-transport path via `ln-api-queue:send`. | `{ data?, id?, ids?, url?, meta: Object }` |
 | `ln-api-connector:request-sync` | Emits | No | Dispatched to the connector on `ln-data-store:request-remote-sync`, to trigger the delta fetch. | `{ since: String, meta: Object }` |
 | `ln-data-store:request-sync-failed` | Emits | No | Dispatched to the store when the connector's sync fails. | `{ error: String, status: Number }` |
@@ -196,7 +197,7 @@ When users type, filter, or sort, `ln-search`/`ln-filter`/`ln-sort` update the U
 | `ln-data-store:mutation-error` | Listens | No | Rejects the pending store-mutation receipt matched by `requestId`. | `{ store: String, action: String, requestId: String, error: Error }` |
 | `ln-api-queue:failed` | Listens | No | Terminal retry-exhaustion notification from the queue — emits `ln-data-coordinator:error` with `operation: 'queue-failed'`. | `{ entryId: ID, chainKey: String, attempts: Number }` |
 | `ln-api-connector:fetched` / `:created` / `:updated` / `:deleted` / `:bulk-deleted` / `:error` | Listens | No | Connector response handling (also namespaced under `ln-couchdb-connector:...` and `ln-websocket-connector:...` — generalized across concrete connector implementations). Reconciles the store, fires toasts, and drives queue ack/nack. A socket beside a REST connector delivers its pushes here as `:fetched`. With no store child, a view query's `:fetched` answer is delivered straight to the requesting view and `:created` / `:updated` / `:deleted` / `:bulk-deleted` confirmations re-serve all bound views. An `:error` whose `meta` carries `kind` and `offset` is additionally reported to that view as `ln-{kind}:page-failed`. | *(shape per response — see [`ln-api-connector.md`](./ln-api-connector.md) Events API)* |
-| `ln-websocket-connector:connected` | Listens | No | Catch-up after a (re)opened socket: runs `store.forceSync()`, a delta since `lastSyncedAt` over the request connector. | `{ url: String }` |
+| `ln-websocket-connector:connected` | Listens | No | Catch-up after a (re)opened socket: dispatches `ln-data-store:request-force-sync`, a delta since `lastSyncedAt` over the request connector. | `{ url: String }` |
 
 **Read routing**
 

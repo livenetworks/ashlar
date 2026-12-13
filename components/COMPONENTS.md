@@ -65,11 +65,10 @@ Every project using Ashlar JS components **MUST** follow three layers:
 
 ## IIFE Pattern (mandatory)
 
-Every component is an IIFE (Immediately Invoked Function Expression). Shared helpers are imported from `ln-core`; the IIFE body has no exports.
+Every component is an IIFE (Immediately Invoked Function Expression) that self-registers via `registerComponent` from `ln-core`; the IIFE body has no exports.
 
 ```javascript
-import { dispatch } from '../ln-core';
-import { createBatcher } from '../ln-core';
+import { registerComponent, dispatch, createBatcher } from '../ln-core';
 
 (function () {
     const DOM_SELECTOR = 'data-ln-{name}';
@@ -78,9 +77,22 @@ import { createBatcher } from '../ln-core';
     // Guard against double loading
     if (window[DOM_ATTRIBUTE] !== undefined) return;
 
-    // ... component ...
+    const ATTRIBUTES = {
+        'data-ln-{name}': { type: 'marker', description: 'Activates ln-{name}' }
+    };
 
-    window[DOM_ATTRIBUTE] = constructor;
+    function _component(dom) {
+        this.dom = dom;
+        // ... init ...
+    }
+
+    _component.prototype.destroy = function () {
+        delete this.dom[DOM_ATTRIBUTE];
+    };
+
+    registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'ln-{name}', {
+        attributes: ATTRIBUTES
+    });
 })();
 ```
 
@@ -88,15 +100,16 @@ import { createBatcher } from '../ln-core';
 
 | Import | Purpose |
 |--------|---------|
-| `findElements(root, selector, attr, Constructor)` | Find all `[selector]` under root, skip initialized, instantiate |
-| `dispatch(el, name, detail)` | Fire non-cancelable CustomEvent |
-| `dispatchCancelable(el, name, detail)` | Fire cancelable CustomEvent, returns event |
-| `cloneTemplate(name, tag)` | Clone `<template data-ln-template="name">`, cached |
-| `fill(root, data)` | Declarative DOM binding via `data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class` |
-| `fillTemplate(clone, data)` | Replace `{{ key }}` text-node placeholders in cloned template with `data[key]` values |
+| `registerComponent(selector, attr, ComponentFn, tag, opts)` | Auto-init via shared lifecycle observer, declared attribute `effects`, and `destroy()` teardown |
+| `defineAttrs(inst, dom, spec)` / `attrSpec(ATTRIBUTES)` | Live getter-only properties backed directly by DOM attributes |
+| `dispatch(el, name, detail)` | Fire non-cancelable bubbling CustomEvent |
+| `dispatchCancelable(el, name, detail)` | Fire cancelable bubbling CustomEvent, returns event |
+| `cloneTemplate(name, tag)` | Clone `<template data-ln-template="name">`, `WeakRef`-cached |
+| `fill(root, data)` | Diff-checked declarative DOM binding via `data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class` |
+| `fillTemplate(clone, data)` | One-shot `{{ key }}` replacement in cloned template text nodes and attributes |
 | `buildDict(root, selector)` | Read hidden i18n elements once at init, return plain object, remove from DOM |
-| `renderList(container, items, tpl, keyFn, fillFn, tag)` | Keyed list rendering with DOM reuse |
-| `createBatcher(renderFn, afterRender)` | Coalesce multiple sync state changes into one render |
+| `renderList(container, items, tpl, keyFn, fillFn, tag)` | Keyed in-place list reconciliation with DOM node and focus preservation |
+| `createBatcher(renderFn, afterRender)` | Coalesce multiple sync state changes into one microtask render |
 
 Import only what the component needs. Vite tree-shakes unused exports.
 
@@ -172,42 +185,35 @@ While utilizing an `<input type="checkbox">` and the CSS sibling selector (`:che
 
 ---
 
-## MutationObserver (mandatory)
+## Shared Lifecycle & Attribute Observers (mandatory)
 
-Every component must watch for **two types** of changes:
+`ln-core` installs **two single shared `MutationObserver`s** on `document.body`:
 
-1. **`childList`** — new element added to DOM (AJAX, `innerHTML`, `appendChild`)
-2. **`attributes`** — `data-ln-*` attribute added to existing element (Inspector, `setAttribute`)
+1. **`childList` lifecycle observer** — automatically mounts matching elements when added (`AJAX`, `innerHTML`, `appendChild`, `<template>` clone), preserves instances moved within the same synchronous task, and calls `el[DOM_ATTRIBUTE].destroy()` when removed from the document.
+2. **`attributes` observer** — dispatches host attribute mutations (after an `oldValue === currentValue` echo check) to reactions declared in `registerComponent`'s `attributes` table (`effect` / `onAttrChange`), or `extraAttributes` + `onAttributeChange` for native attributes (`datetime`, `lang`).
 
 ```javascript
-function _domObserver() {
-    const observer = new MutationObserver(function (mutations) {
-        for (const mutation of mutations) {
-            if (mutation.type === 'childList') {
-                for (const node of mutation.addedNodes) {
-                    if (node.nodeType === 1) {
-                        findElements(node, DOM_SELECTOR, DOM_ATTRIBUTE, _component);
-                    }
-                }
-            } else if (mutation.type === 'attributes') {
-                findElements(mutation.target, DOM_SELECTOR, DOM_ATTRIBUTE, _component);
-            }
-        }
-    });
+const ATTRIBUTES = {
+    'data-ln-example': {
+        type: 'enum',
+        values: ['open', 'close'],
+        fallback: 'close',
+        effect: function (dom) {
+            if (dom.lnExample) dom.lnExample._syncAttribute();
+        },
+        description: 'Open or close state'
+    }
+};
 
-    observer.observe(document.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: [DOM_SELECTOR]
-    });
-}
+registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'ln-example', {
+    attributes: ATTRIBUTES
+});
 ```
 
 **Rules:**
-- `attributeFilter` always includes `DOM_SELECTOR` (and optionally trigger attributes like `'data-ln-toggle-for'`)
-- `attributeFilter` is mandatory — without it the observer fires on EVERY attribute change (performance issue)
-- On `attributes` mutation, `mutation.target` is the element whose attribute changed — call `findElements` directly on it
+- **Never instantiate a private `MutationObserver` for attributes on your own host element** — doing so duplicates delivery and bypasses the shared echo guard and dev-time type validator (`docs/architecture/component-guide.md`).
+- Declared `effect` handlers run for their exact `data-*` name under any prefix (`data-ln-*` in library components, `data-app-*` / `data-acme-*` in project components); undeclared `data-app-*` attributes run nothing.
+- Native attributes (`datetime`, `lang`, `open`) do not start with `data-`; declare them in `extraAttributes` and handle them in `onAttributeChange`.
 
 ---
 
@@ -274,7 +280,7 @@ this.queueRender();
 
 ### `fill()` — limitations
 
-`fill()` sets `textContent` for `data-ln-field` — it does **not** set `.value` on `<input>`, `<textarea>`, or `<select>`. For form elements, set `.value` manually after `fill()`.
+`data-ln-field` writes `textContent`, while `data-ln-attr="value:prop"` sets both the attribute and the control's `.value` (`null` clears it). For populating full forms, use `populateForm` or `lnFill`.
 
 ### When to use
 
@@ -287,7 +293,7 @@ Use `createBatcher` when a component has **frequent or multiple state updates** 
 
 ### Used in
 
-Used in `ln-search`, `ln-filter`, `ln-list`, and `ln-data-coordinator` for microtask render coalescing.
+Used in `ln-search`, `ln-filter`, `ln-list`, and `ln-data-coordinator` for microtask render coalescing. For the complete 13-section guide, benchmarks, and public API matrix, see [docs/reactive.md](../docs/reactive.md).
 
 ---
 
@@ -478,19 +484,14 @@ The same pattern scales from library to application:
 
 ---
 
-## Auto-init on DOMContentLoaded
+## Auto-init via `registerComponent`
+
+`registerComponent` handles initial DOM scanning (waiting for `document.body` and any active `holdInit()` boot gates) and continuous `MutationObserver` lifecycle mounting automatically — never write manual `DOMContentLoaded` or `_domObserver()` wrappers around registered components:
 
 ```javascript
-window[DOM_ATTRIBUTE] = constructor;
-_domObserver();
-
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-        constructor(document.body);
-    });
-} else {
-    constructor(document.body);
-}
+registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'ln-example', {
+    attributes: ATTRIBUTES
+});
 ```
 
 ---
@@ -704,6 +705,8 @@ For commands that require synchronous feedback or list gathering (such as batch 
 2. **Form processing** — read input, validate, clear, close modal
 3. **Notification → UI feedback** — toast, modal close, highlight
 4. **Bridge** — event from component A → attribute/request on component B
+
+For a subtree-scoped, store-backed custom coordinator registered with `registerComponent` (`ln-task-coordinator`), follow the complete tutorial in [docs/custom-coordinator.md](../docs/custom-coordinator.md).
 
 ---
 

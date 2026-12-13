@@ -147,19 +147,26 @@ your own element.
 Declare the reaction in the same `registerComponent` call:
 
 ```javascript
-registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'ln-time', {
-    effects: {
-        'datetime': function (dom) { _render(dom[DOM_ATTRIBUTE]) },
-        'data-ln-time': function (dom) { _render(dom[DOM_ATTRIBUTE]) }
-    }
-})
+const ATTRIBUTES = {
+    'data-ln-time':        { type: 'enum', values: ['relative', 'short', 'medium', 'long', 'iso'], fallback: 'relative', effect: _onAttributeChange, description: 'Time format style preset or activator' },
+    'data-ln-time-locale': { type: 'string', effect: _onAttributeChange, description: 'BCP 47 language tag override for time formatting' }
+};
+
+registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _constructor, 'ln-time', {
+    attributes: ATTRIBUTES,
+    extraAttributes: ['datetime', 'lang'],
+    onAttributeChange: _onAttributeChange
+});
 ```
 
-- `effects` maps one attribute name to its own handler; `onAttrChange` is the
-  catch-all for every other `data-ln-*` on the host not covered by `effects`.
+- A declared effect (in `attributes` or `effects`) runs for its exact name when
+  the name starts with `data-`, under any prefix; an undeclared `data-app-*`
+  name runs nothing. The unscoped `onAttrChange` catch-all receives `data-ln-*`
+  names only. Native attribute names (`datetime`, `lang`, `open`) go in
+  `extraAttributes` with `onAttributeChange`.
 - No attribute list to maintain for performance — the shared observer already
   watches every mutation under `<body>`. Cost is one Map lookup per mutation,
-  guarded by an echo check (`oldValue === current value` → skip); a `data-ln-`
+  guarded by an echo check (`oldValue === current value` → skip); a `data-`
   name costs a second lookup into the reactive index, which is keyed by the
   names you declare, so a mutation no component declared reaches no component.
   Declaring an `effect` is what puts your component on that index — the cost of
@@ -280,7 +287,7 @@ function _cloneTemplate(name) {
 ```
 
 **Rules:**
-- Template is cached on first use (never re-queried)
+- `cloneTemplate` in `ln-core` caches templates via `Map` + `WeakRef` and automatically re-queries if a cached `<template>` is disconnected or renamed
 - Always check return value — template might not exist
 - Missing template = `console.warn` + return null (never throw)
 - JS fills values via `querySelector` on the cloned fragment, then appends to DOM
@@ -389,7 +396,7 @@ dom.addEventListener('ln-{component}:set-data', function (e) {
 ```javascript
 // Coordinator listens for data requests
 document.addEventListener('ln-{component}:request-data', function (e) {
-    storeEl.lnStore.getAll(e.detail).then(function (result) {
+    storeEl.lnDataStore.getAll(e.detail).then(function (result) {
         componentEl.dispatchEvent(new CustomEvent('ln-{component}:set-data', {
             bubbles: true, detail: result
         }))
@@ -399,7 +406,7 @@ document.addEventListener('ln-{component}:request-data', function (e) {
 // Coordinator re-feeds data when store syncs
 document.addEventListener('ln-data-store:synced', function (e) {
     // Re-query with component's current state
-    storeEl.lnStore.getAll({
+    storeEl.lnDataStore.getAll({
         sort: componentEl.lnComponent.currentSort,
         filters: componentEl.lnComponent.currentFilters,
         search: componentEl.lnComponent.currentSearch
@@ -477,7 +484,7 @@ try {
 
 ### Code
 - [ ] Guard: `if (window[DOM_ATTRIBUTE] !== undefined) return`
-- [ ] Uses `findElements` from `ln-core` (not custom MutationObserver for init)
+- [ ] Uses `registerComponent` from `ln-core` (not custom MutationObserver for init)
 - [ ] **Zero display text in JS** — all user-facing text from templates, dict, or Intl
 - [ ] Attribute reactions declared via `effects` / `onAttrChange` in `registerComponent` (or `observeAttributes` for a bespoke lifecycle) — no private attribute `MutationObserver` on your own host
 - [ ] every attribute your reaction (or a helper it calls synchronously) reads as a render/derive input is covered by an `effects` key, `onAttrChange`, or read live via `defineAttrs` at render time — nothing parsed once into instance state and left to drift

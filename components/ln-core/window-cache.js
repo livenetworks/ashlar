@@ -23,7 +23,7 @@ export function createWindowCache(config) {
 	const inflight = new Set();  // offsets currently requested (dedup)
 	let logicalTotal = 0;
 	let grandTotal = 0;
-	let queryGen = 0;
+	let queryGen = config.queryGen ?? 0;
 	let query = { sort: null, filters: {}, search: '' };
 	let debounceId = null;
 	let seq = 0;
@@ -33,18 +33,35 @@ export function createWindowCache(config) {
 
 	function stamp(i) { touch.set(i, ++seq); }
 
+	function retainedRange() {
+		const start = Math.min(lastRangeStart, logicalTotal);
+		const end = Math.min(lastRangeEnd, logicalTotal);
+		if (end <= start) return [start, start];
+		const margin = Math.min(threshold, Math.floor(Math.max(0, windowSize - (end - start)) / 2));
+		const checkStart = Math.max(0, start - margin);
+		const checkEnd = Math.min(logicalTotal, end + margin);
+		return [checkStart, checkEnd];
+	}
+
 	function hasActiveQuery() {
 		return !!(query && (query.search || (query.filters && Object.keys(query.filters).length)));
 	}
 
 	function evict() {
-		if (map.size <= windowSize) return;
-		// LRU: drop least-recently touched/requested rows first
+		// Protect the range ensure() can request, then evict the oldest spare rows.
+		const [start, end] = lastRangeEnd > lastRangeStart
+			? retainedRange()
+			: [0, Math.min(windowSize, logicalTotal)];
+		const capacity = Math.max(windowSize, end - start);
+		if (map.size <= capacity) return;
 		const keys = Array.from(map.keys()).sort(function (a, b) {
+			const keepA = a >= start && a < end;
+			const keepB = b >= start && b < end;
+			if (keepA !== keepB) return keepA ? 1 : -1;
 			return (touch.get(a) || 0) - (touch.get(b) || 0);
 		});
 		let i = 0;
-		while (map.size > windowSize && i < keys.length) {
+		while (map.size > capacity && i < keys.length) {
 			map.delete(keys[i]);
 			touch.delete(keys[i]);
 			i++;
@@ -76,10 +93,11 @@ export function createWindowCache(config) {
 			for (let i = startRow; i < endRow; i++) {
 				if (map.has(i)) stamp(i);
 			}
+			evict();
 			if (logicalTotal <= 0) return;
 
-			const checkStart = Math.max(0, startRow - threshold);
-			const checkEnd = Math.min(logicalTotal, endRow + threshold);
+			const [checkStart, checkEnd] = retainedRange();
+			if (checkEnd <= checkStart) return;
 
 			const firstPage = Math.floor(checkStart / pageSize);
 			const lastPage = Math.floor(Math.max(0, checkEnd - 1) / pageSize);
@@ -206,6 +224,7 @@ export function createWindowCache(config) {
 		},
 
 		destroy: function () {
+			queryGen++;
 			clearTimeout(debounceId);
 			map.clear();
 			touch.clear();
@@ -224,6 +243,7 @@ export function createWindowCache(config) {
 			if (partial.pageSize != null && partial.pageSize > 0) pageSize = partial.pageSize;
 			if (partial.threshold != null && partial.threshold >= 0) threshold = partial.threshold;
 			if (partial.fetchDebounce != null && partial.fetchDebounce >= 0) fetchDebounce = partial.fetchDebounce;
+			this.ensure(lastRangeStart, lastRangeEnd);
 			if (geometryChanged) onChange();
 		},
 

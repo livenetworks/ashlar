@@ -79,7 +79,7 @@ Use when synchronizing with a REST backend API.
 
 ### Variant 3: Server-Rendered (SSR) Instant Seed (Zero-Network Fetch)
 
-Use when backend pre-populates dataset into the initial page response. The store parses the array instantly, populating IndexedDB and serving reads without needing an API connector.
+Use when backend pre-populates dataset into the initial page response. The seed answers reads from memory until it is stored in IndexedDB, and IndexedDB answers from then on. `ready` resolves at once (`source: 'seed'`), while writes wait until the seed is stored. If the seed cannot be stored, reads keep working from memory and writes are refused through `ln-data-store:mutation-error` (or `ln-data-store:sync-error` for `applySync`). See [ln-data-store README](../../components/ln-data-store/README.md).
 
 #### HTML Markup
 ```html
@@ -123,17 +123,18 @@ Exposed on the root element via `el.lnDataStore`:
 | `getById` | `(id: ID)` | `Promise<Object\|null>` | Returns a single record (decorated with presenters) or `null`. |
 | `count` | `(filters?: Object)` | `Promise<Number>` | Returns total or filtered record count. |
 | `aggregate` | `(field: String, fn: String)` | `Promise<Number>` | Aggregation. `fn` can be `'count'`, `'sum'`, or `'avg'`. |
+| `settled` | *(read-only property)* | `Promise<void>` | Resolves when all local mutations, sync/page commits, and `fullReload` / `clearAll` resets queued up to the moment `settled` was read have finished (`created`, `updated`, `deleted`, or `mutation-error`). Does not wait for downstream DOM rendering or network transport. Never rejects; read it again for later operations. |
 | `setPresenters` | `(presenters: Object)` | `void` | Registers computed virtual field decorators. |
 | `applySync` | `(upserted: Array, deleted: Array, syncedAt: Number)` | `Promise<void>` | Merges backend sync delta updates into the store cache. |
 | `forceSync` | `()` | `void` | Triggers a background sync event request. |
-| `fullReload` | `()` | `Promise<void>` | Resets the in-memory tracking fields (`isLoaded`, `lastSyncedAt`, `totalCount`) and triggers a full sync; does not clear the persisted meta entry. |
+| `fullReload` | `()` | `Promise<void>` | Waits for a pending seed, clears the IndexedDB store, drops the seed, resets sync metadata, and triggers a sync. |
 | `destroy` | `()` | `void` | Cleans up the store listeners and DOM references. |
 
 #### Global static methods on `window.lnDataStore`:
 
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
-| `window.lnDataStore.clearAll` | `()` | `Promise<void>` | Clears all registers stores and metadata in the database. |
+| `window.lnDataStore.clearAll` | `()` | `Promise<void>` | Waits for pending seeds, clears all registered stores and metadata in the database, and drops every seed. |
 | `window.lnDataStore.setStorageKey` | `(key: String)` | `Promise<void>` | Sets the global AES-GCM encryption key. |
 
 ### Events API
@@ -144,6 +145,9 @@ Exposed on the root element via `el.lnDataStore`:
 | `ln-data-store:request-update` | Listens | No | Optimistically updates a record or rekeys ID. | `{ id: ID, data: Object }` |
 | `ln-data-store:request-delete` | Listens | No | Optimistically deletes a record. | `{ id: ID }` |
 | `ln-data-store:request-bulk-delete` | Listens | No | Optimistically deletes multiple records. | `{ ids: Array }` |
+| `ln-data-store:request-force-sync` | Listens | No | Triggers `forceSync()`, emitting `ln-data-store:request-remote-sync` if no sync is currently in flight. | *(no payload)* |
+| `ln-data-store:request-apply-sync` | Listens | No | Queues a remote delta sync commit (`applySync`) in the store's serialized write chain. | `{ records: Array, deletedIds: Array, syncedAt: Number, meta?: Object, respondWith?: Function }` |
+| `ln-data-store:request-apply-query` | Listens | No | Queues a fetched query page commit (`applyQuery`) in the store's serialized write chain and hands the decorated records promise to `respondWith`. | `{ records: Array, meta?: Object, respondWith?: Function }` |
 | `ln-data-store:request-sync-failed` | Listens | No | The coordinator reports a failed connector sync. Clears `isSyncing` and re-emits it as `ln-data-store:sync-error`. | `{ error: String, status: Number }` |
 | `ln-data-store:request-remote-sync` | Emits | No | Triggers network sync request. | `{ since: Number\|null }` |
 | `ln-data-store:initialized` | Emits | No | Emitted when store IndexedDB is configured. | `{ store: String, hasCache: Boolean, lastSyncedAt: Number\|null, count: Number }` |
@@ -165,7 +169,7 @@ Exposed on the root element via `el.lnDataStore`:
 
 - **Storage:** Standard browser `IndexedDB` (database name: `ln_app_cache`) and a metadata store (`_meta`).
 - **Key format:** Stores are created dynamically matching the `data-ln-data-store` name. Keys in `_meta` match the store name.
-- **Written when:** Written instantly during optimistic write requests (`request-create`, `request-update`, `request-delete`, `request-bulk-delete`) and during backend sync payloads (`applySync`).
+- **Written when:** Written during optimistic write requests (`request-create`, `request-update`, `request-delete`, `request-bulk-delete`) and backend sync payloads (`applySync`). Writes wait for any pending seed to finish storing before executing.
 - **Invalidation / versioning:** The store schema version is tracked. On a `SCHEMA_VERSION` mismatch, the cache store is cleared and its metadata reset — the IndexedDB database version itself is not bumped by this. The database version is only incremented separately, in `_openDatabase`, when a required object store or index is missing.
 
 ---

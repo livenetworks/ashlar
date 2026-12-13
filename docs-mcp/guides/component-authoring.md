@@ -21,7 +21,7 @@ This guide provides a step-by-step tutorial on how to author custom, reusable Ja
 Every component in Ashlar is structured as a self-initializing Immediately Invoked Function Expression (IIFE). This encapsulates private helpers, prevents global scope pollution, and allows tree-shaking of imports from [`ln-core`](../components/ln-core.md).
 
 > [!IMPORTANT]
-> **Custom Namespace Recommendation:** When authoring custom, project-specific components, it is highly recommended to use your own namespace prefix (e.g. `data-acme-*` and JavaScript `acmeName`) instead of the default core library prefix (`data-ln-*`). This prevents future naming collisions with core library updates and keeps the architecture clean.
+> **Custom Namespace Recommendation:** When authoring custom, project-specific components, it is highly recommended to use your own namespace prefix (e.g. `data-acme-*` and JavaScript `acmeName`) instead of the default core library prefix (`data-ln-*`). This prevents future naming collisions with core library updates and keeps the architecture clean. A declared effect runs for its exact `data-acme-*` name, while a name no component declares runs nothing; see [Project prefixes](../../components/ln-core/README.md#project-prefixes).
 
 ### Non-Negotiable Naming Rules:
 - **`DOM_SELECTOR`:** The functional data-attribute name, e.g., `'data-acme-awesome'`.
@@ -107,7 +107,7 @@ In Ashlar, the DOM is the single source of truth. Direct, in-memory state manipu
 
 ### The Rule:
 - **Write to the DOM:** Prototype methods that mutate state must **only** modify HTML attributes (e.g. calling `setAttribute`).
-- **Read from the DOM:** The shared core attribute observer intercepts the modification and dispatches it to the component's declared reaction — an `effects[attributeName]` handler or a catch-all `onAttrChange` passed to `registerComponent` — which in turn calls the component's own `sync()` method to update internal properties (`this.isOpen`) and classes.
+- **Read from the DOM:** The shared core attribute observer intercepts the modification and dispatches it to the component's declared reaction — an `effects[attributeName]` handler or a catch-all `onAttrChange` (without an `attributes` table it receives `data-ln-*` names only) passed to `registerComponent` — which in turn calls the component's own `sync()` method to update internal properties (`this.isOpen`) and classes.
 
 This ensures that mutating state programmatically via JS behaves identically to modifying elements directly in the browser's developer console.
 

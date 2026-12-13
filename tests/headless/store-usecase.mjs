@@ -94,7 +94,7 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		return {
 			total: Number(t.textContent.replace(/\D/g, '')),
 			filtered: f.textContent.trim() === '' ? null : Number(f.textContent.replace(/\D/g, '')),
-			filteredHidden: f.parentElement.classList.contains('hidden')
+			filteredHidden: f.parentElement.hidden
 		};
 	});
 
