@@ -41,7 +41,22 @@ await run('task-coordinator', async ({ page, baseUrl }) => {
 	assert(init.rows === 24 && init.shown === '24' && init.total === '24', 'seeded store hydrated 24 tasks across list and statistics');
 	assert(init.overdue === '4', 'derived statistics calculated 4 overdue tasks against 2026-12-14');
 
-	console.log('\n--- 2. Multiple consumers ---');
+	console.log('\n--- 2. Multiple consumers & selection clearing ---');
+	const readDetailsDom = () => page.evaluate(() => {
+		const root = document.querySelector('#task-details [data-state="task"]');
+		const fields = {};
+		for (const name of ['title', 'description', 'status', 'priority', 'assignee', 'due', 'note']) {
+			fields[name] = root.querySelector(`[data-ln-field="${name}"]`)?.textContent ?? '';
+		}
+		return {
+			fields,
+			statusAttr: root.querySelector('[data-ln-field="status"]').getAttribute('data-status'),
+			priorityAttr: root.querySelector('[data-ln-field="priority"]').getAttribute('data-priority'),
+			dueAttr: root.querySelector('[data-ln-field="due"]').getAttribute('datetime'),
+			pressed: [...root.querySelectorAll('[data-ln-task-details-status]')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('data-ln-task-details-status'))
+		};
+	});
+
 	await page.evaluate(() => {
 		window.lnCore.dispatch(document.getElementById('task-list'), 'ln-task-list:request-select', { id: 't-03' });
 	});
@@ -54,9 +69,56 @@ await run('task-coordinator', async ({ page, baseUrl }) => {
 		currentRows: document.querySelectorAll('#task-list [aria-current="true"]').length,
 		formTitle: document.querySelector('#task-form [name="title"]').value
 	}));
+	const selectedDetails = await readDetailsDom();
 	assert(synced.selected === 't-03', 'coordinator stored selection on data-ln-task-coordinator-selected');
 	assert(synced.listTask === 't-03' && synced.detailsTask === 't-03' && synced.formTask === 't-03', 'coordinator mirrored selection attribute to list, details, and form');
 	assert(synced.currentRows === 1 && synced.formTitle === 'Write onboarding guide', 'list row marked current and form prefilled');
+	assert(
+		selectedDetails.fields.title === 'Write onboarding guide'
+		&& selectedDetails.fields.description === 'Step-by-step guide for new team members, with screenshots.'
+		&& selectedDetails.fields.status === 'todo'
+		&& selectedDetails.fields.priority === 'medium'
+		&& selectedDetails.fields.assignee === 'Elena Stojanova'
+		&& selectedDetails.fields.due === '2026-12-22'
+		&& selectedDetails.statusAttr === 'todo'
+		&& selectedDetails.priorityAttr === 'medium'
+		&& selectedDetails.dueAttr === '2026-12-22'
+		&& selectedDetails.pressed.join(',') === 'todo',
+		'selecting a task populates all rendered detail fields, bound attributes, and aria-pressed'
+	);
+
+	// Clear selection and verify rendered fields + attributes are emptied (no stale DOM values)
+	await page.evaluate(() => {
+		window.lnCore.dispatch(document.getElementById('task-form'), 'ln-task-form:request-new', {});
+	});
+	await waitFor(page, () => !document.getElementById('task-details').hasAttribute('data-ln-task-details-task') && document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]').textContent === '');
+	const clearedDetails = await readDetailsDom();
+	assert(
+		Object.values(clearedDetails.fields).every(v => v === '')
+		&& clearedDetails.statusAttr === null
+		&& clearedDetails.priorityAttr === null
+		&& clearedDetails.dueAttr === null
+		&& clearedDetails.pressed.length === 0,
+		'clearing selection empties all rendered detail fields, removes bound attributes, and resets aria-pressed'
+	);
+
+	// Select another task after clearing, then re-select t-03 for the multi-writer step
+	await page.evaluate(() => {
+		window.lnCore.dispatch(document.getElementById('task-list'), 'ln-task-list:request-select', { id: 't-02' });
+	});
+	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]')?.textContent === 'Fix API rate limiter bug');
+	const nextDetails = await readDetailsDom();
+	assert(
+		nextDetails.fields.title === 'Fix API rate limiter bug'
+		&& nextDetails.fields.assignee === 'Marko Nikolov'
+		&& nextDetails.priorityAttr === 'urgent'
+		&& nextDetails.pressed.join(',') === 'active',
+		'selecting another task after clearing renders its fields and status cleanly'
+	);
+	await page.evaluate(() => {
+		window.lnCore.dispatch(document.getElementById('task-list'), 'ln-task-list:request-select', { id: 't-03' });
+	});
+	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]')?.textContent === 'Write onboarding guide');
 
 	console.log('\n--- 3. Multiple writers ---');
 	await page.evaluate(() => {
@@ -118,19 +180,46 @@ await run('task-coordinator', async ({ page, baseUrl }) => {
 	await page.evaluate(id => {
 		window.lnCore.dispatch(document.getElementById('task-list'), 'ln-task-list:request-select', { id });
 	}, createdId.id);
-	await waitFor(page, id => document.getElementById('task-details').getAttribute('data-ln-task-details-task') === id, createdId.id);
+	await waitFor(page, id => document.getElementById('task-details').getAttribute('data-ln-task-details-task') === id && document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]').textContent === 'Coordinator tutorial task', createdId.id);
 
 	await page.evaluate(id => {
 		window.lnCore.dispatch(document.getElementById('task-details'), 'ln-task-details:request-delete', { id });
 	}, createdId.id);
-	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 24);
+	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 24 && document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]').textContent === '');
 	const afterDelete = await page.evaluate(() => ({
 		selected: document.getElementById('workspace-app').hasAttribute('data-ln-task-coordinator-selected'),
 		detailsTask: document.getElementById('task-details').hasAttribute('data-ln-task-details-task'),
 		latestLog: document.querySelector('#task-activity ol > li h4')?.textContent.replace(/\s+/g, ' ').trim() ?? ''
 	}));
+	const deletedDetails = await readDetailsDom();
 	assert(!afterDelete.selected && !afterDelete.detailsTask, 'deleting the selected task cleared selection on coordinator and details');
+	assert(
+		Object.values(deletedDetails.fields).every(v => v === '')
+		&& deletedDetails.statusAttr === null
+		&& deletedDetails.priorityAttr === null
+		&& deletedDetails.dueAttr === null
+		&& deletedDetails.pressed.length === 0,
+		'deleting the selected task cleared all rendered detail fields, attributes, and aria-pressed'
+	);
 	assert(afterDelete.latestLog.includes('deleted') && afterDelete.latestLog.includes('Coordinator tutorial task'), 'activity log captured title before store deletion');
+
+	// Verify selecting another task and updating status after delete still works
+	await page.evaluate(() => {
+		window.lnCore.dispatch(document.getElementById('task-list'), 'ln-task-list:request-select', { id: 't-04' });
+	});
+	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]')?.textContent === 'Review API authentication flow');
+	await page.evaluate(() => {
+		document.querySelector('#task-details [data-ln-task-details-status="active"]').click();
+	});
+	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ln-field="status"]')?.textContent === 'active');
+	await page.evaluate(() => {
+		document.querySelector('#task-details [data-ln-task-details-status="review"]').click();
+	});
+	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ln-field="status"]')?.textContent === 'review');
+	await page.evaluate(() => {
+		window.lnCore.dispatch(document.getElementById('task-form'), 'ln-task-form:request-new', {});
+	});
+	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]').textContent === '');
 
 	console.log('\n--- 5. Error handling ---');
 	await page.evaluate(() => {
@@ -234,6 +323,37 @@ await run('task-coordinator', async ({ page, baseUrl }) => {
 	assert(afterDestroy.instanceDeleted, 'destroy() deleted workspace.lnTaskCoordinator');
 	assert(afterDestroy.errorCleared && afterDestroy.listFollowCleared && afterDestroy.detailsFollowCleared && afterDestroy.formFollowCleared, 'destroy() cleared error attribute and all consumer follow attributes');
 	assert(afterDestroy.selectedUnchanged && afterDestroy.storeUnchanged, 'destroyed coordinator ignored subsequent select, write, and error events');
+
+	// Verify ln-task-details destroy() removes set-task and click listeners and clears fields
+	const detailsTeardown = await page.evaluate(() => {
+		const details = document.getElementById('task-details');
+		details.setAttribute('data-ln-task-details-task', 't-01');
+		let outboundRequests = 0;
+		details.addEventListener('ln-task-details:request-update', () => { outboundRequests++; });
+		details.addEventListener('ln-task-details:request-delete', () => { outboundRequests++; });
+
+		details.lnTaskDetails.destroy();
+
+		window.lnCore.dispatch(details, 'ln-task-details:set-task', {
+			task: { title: 'Stale after destroy', description: 'Should not render', status: 'active', priority: 'high', assignee: 'Ana', due: '2026-12-18', note: 'x' }
+		});
+		details.querySelector('[data-ln-task-details-status="done"]').click();
+		return {
+			instanceDeleted: details.lnTaskDetails === undefined,
+			titleAfterSet: details.querySelector('[data-ln-field="title"]').textContent,
+			statusAttr: details.querySelector('[data-ln-field="status"]').getAttribute('data-status'),
+			anyPressed: [...details.querySelectorAll('[data-ln-task-details-status]')].some(b => b.hasAttribute('aria-pressed')),
+			outboundRequests
+		};
+	});
+	assert(
+		detailsTeardown.instanceDeleted
+		&& detailsTeardown.titleAfterSet === ''
+		&& detailsTeardown.statusAttr === null
+		&& !detailsTeardown.anyPressed
+		&& detailsTeardown.outboundRequests === 0,
+		'destroying ln-task-details clears fields/ARIA and leaves no active set-task or click listeners'
+	);
 
 	assert(consoleErrors.length === 0, 'no console errors (' + consoleErrors.join(' | ') + ')');
 });

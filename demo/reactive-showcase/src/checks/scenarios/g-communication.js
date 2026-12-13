@@ -39,7 +39,10 @@ scenario('g', {
 			const [first] = await records(live);
 			if (first) updater.request('update', { id: first.id, data: { memo: String(Date.now()) } });
 		},
-		clear: async () => creator.request('bulk-delete', { ids: (await records(live)).map(record => record.id) }),
+		clear: async () => {
+			const ids = (await records(live)).map(record => record.id);
+			if (ids.length) creator.request('bulk-delete', { ids });
+		},
 		'rename-live': async () => {
 			if ((await records(live)).length) compared.live = await rename(live, updater);
 		},

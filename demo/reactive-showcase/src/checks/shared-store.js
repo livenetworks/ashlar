@@ -56,7 +56,7 @@ export const records = async target => (await storeOf(target).getAll()).data;
 export async function reset(size) {
 	const [writer] = writersOf(live);
 	const ids = (await records(live)).map(record => record.id);
-	await writes(live, 1, () => writer.request('bulk-delete', { ids }));
+	if (ids.length) await writes(live, 1, () => writer.request('bulk-delete', { ids }));
 	if (!size) return [];
 	await writes(live, size, () => {
 		for (let i = 1; i <= size; i++) writer.request('create', { data: { name: 'record ' + i, status: 'open' } });

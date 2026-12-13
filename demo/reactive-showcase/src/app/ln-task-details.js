@@ -5,6 +5,8 @@
 
 	const KEY = 'lnTaskDetails';
 	const FIELDS = ['title', 'description', 'status', 'priority', 'assignee', 'due', 'note'];
+	const BLANK = {};
+	for (const name of FIELDS) BLANK[name] = null;
 
 	const ATTRIBUTES = {
 		'data-ln-task-details': { type: 'marker', description: 'Shows the selected task and turns its buttons into requests' },
@@ -28,11 +30,11 @@
 			}
 		};
 		this._onSet = e => {
+			if (!e.detail || !('task' in e.detail)) return;
 			const task = e.detail.task;
-			if (!task) return;
-			fill(dom, task);
+			fill(dom, task ? Object.assign({}, BLANK, task) : BLANK);
 			for (const button of dom.querySelectorAll('[data-ln-task-details-status]')) {
-				button.setAttribute('aria-pressed', String(button.getAttribute('data-ln-task-details-status') === task.status));
+				button.setAttribute('aria-pressed', String(Boolean(task) && button.getAttribute('data-ln-task-details-status') === task.status));
 			}
 		};
 
@@ -45,9 +47,7 @@
 		this.dom.removeEventListener('click', this._onClick);
 		this.dom.removeEventListener('ln-task-details:set-task', this._onSet);
 		for (const button of this.dom.querySelectorAll('[data-ln-task-details-status]')) button.removeAttribute('aria-pressed');
-		const blank = {};
-		for (const name of FIELDS) blank[name] = null;
-		fill(this.dom, blank);
+		fill(this.dom, BLANK);
 		delete this.dom[KEY];
 	};
 

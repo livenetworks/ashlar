@@ -1,6 +1,6 @@
 # Behaviour parity: observed values
 
-Ashlar 2.8.0, Vue 3.5.47, Svelte 5.60.2, Chrome/158.0.8127.108, 2026-12-13T17:20:07.089Z. Every probe ran 2 times; "a or b" means the runs differed. A dash means the framework has no counterpart to ask.
+Ashlar 2.8.0, Vue 3.5.47, Svelte 5.60.2, Chrome/158.0.8127.108, 2026-12-13T21:15:16.774Z. Every probe ran 2 times; "a or b" means the runs differed. A dash means the framework has no counterpart to ask.
 
 | Probe | Observed | Build | Ashlar | Vue | Svelte |
 | --- | --- | --- | --- | --- | --- |

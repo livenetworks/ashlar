@@ -105,9 +105,15 @@ await run('reactive-workspace', async ({ page, baseUrl }) => {
 
 	await page.click('[data-ln-task-details-delete]');
 	await page.click('[data-ln-task-details-delete]');
-	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 24);
+	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 24 && document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]').textContent === '');
 	assert(await page.evaluate(() => !document.querySelector('#workspace-app').hasAttribute('data-ln-task-coordinator-selected')), 'deleting the selected task cleared the selection');
-	assert(await page.evaluate(() => !document.querySelector('#task-details').hasAttribute('data-ln-task-details-task')), 'the details went back to the empty state');
+	assert(await page.evaluate(() => {
+		const details = document.querySelector('#task-details');
+		const fieldsEmpty = [...details.querySelectorAll('[data-state="task"] [data-ln-field]')].every(el => el.textContent === '');
+		const attrsCleared = !details.querySelector('[data-status]') && !details.querySelector('[data-priority]') && !details.querySelector('time[datetime]');
+		const pressedCleared = !details.querySelector('[data-ln-task-details-status][aria-pressed="true"]');
+		return !details.hasAttribute('data-ln-task-details-task') && fieldsEmpty && attrsCleared && pressedCleared;
+	}), 'the details went back to the empty state and cleared all rendered fields and attributes');
 	assert(/deleted/.test(await newestActivity(page)) && (await newestActivity(page)).includes('Headless task v2'), 'the activity timeline recorded the deletion with the title');
 
 	console.log('\n--- inspector ---');
@@ -118,8 +124,8 @@ await run('reactive-workspace', async ({ page, baseUrl }) => {
 	await page.$eval('#inspect-selected', el => { el.focus(); el.select(); });
 	await page.keyboard.press('Backspace');
 	await page.click('form[data-inspector="workspace-app"] button[type="submit"]');
-	await waitFor(page, () => !document.querySelector('#workspace-app').hasAttribute('data-ln-task-coordinator-selected'));
-	assert(true, 'emptying the value in the inspector removed the attribute');
+	await waitFor(page, () => !document.querySelector('#workspace-app').hasAttribute('data-ln-task-coordinator-selected') && document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]').textContent === '');
+	assert(await page.evaluate(() => [...document.querySelectorAll('#task-details [data-state="task"] [data-ln-field]')].every(el => el.textContent === '')), 'emptying the value in the inspector removed the attribute and cleared rendered detail fields');
 
 	console.log('\n--- error state ---');
 	await page.evaluate(() => window.lnCore.dispatch(document.getElementById('tasks-module'), 'ln-data-coordinator:error', { operation: 'test', error: new Error('test'), meta: null }));

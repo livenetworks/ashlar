@@ -21,7 +21,7 @@ tags: [core, helpers, dom-binding, templates, service]
 The JavaScript source is entry-pointed at [index.js](../../components/ln-core/index.js) and implemented across modular sub-files in [components/ln-core/](../../components/ln-core/).
 
 Key responsibilities include:
-- **Component Lifecycle Registration (`registerComponent`):** Registers component classes with MutationObserver-based lifecycle management — a per-registration `childList` observer for auto-instantiation and teardown, plus a single library-wide shared attribute observer (installed once on `document.body`, no per-name filter) that dispatches attribute mutations to each component's declared reaction (`effects` / `onAttrChange`, or the earlier `onAttributeChange` / `extraAttributes`, both still supported).
+- **Component Lifecycle Registration (`registerComponent`):** Registers component classes with MutationObserver-based lifecycle management — a single library-wide shared `childList` observer for auto-instantiation and teardown, plus a single library-wide shared attribute observer (installed once on `document.body`, no per-name filter) that dispatches attribute mutations to each component's declared reaction (`effects` / `onAttrChange`, or the earlier `onAttributeChange` / `extraAttributes`, both still supported).
 - **Template System (`cloneTemplate`, `cloneTemplateScoped`, `fillTemplate`):** Clones HTML `<template>` tags safely and interpolates text nodes and attribute placeholders (`{{ prop }}`).
 - **Declarative DOM Binding (`fill`, `lnFill`):** Maps Javascript objects directly onto DOM elements via `data-ln-field`, `data-ln-attr`, `data-ln-show`, and `data-ln-class`, and broadcasts `ln-fill` events across form and display containers.
 - **Event Dispatch & Request Primitives (`dispatch`, `dispatchCancelable`, `requestData`):** Emits custom events with standard `bubbles: true` settings and handles cancelable lifecycle hooks and table/list pagination data requests.
@@ -178,8 +178,8 @@ sequenceDiagram
     participant DOM as Component DOM / Template
 
     App->>Core: registerComponent('[data-ln-widget]', 'lnWidget', WidgetClass, 'ln-widget', { effects })
-    Core->>DOM: childList observer tracks added/removed nodes
-    Core->>DOM: shared body-level attribute observer dispatches data-ln-* mutations to effects/onAttrChange
+    Core->>DOM: shared childList observer tracks added/removed nodes
+    Core->>DOM: shared body-level attribute observer dispatches declared data-* / data-ln-* mutations to effects/onAttrChange
     
     App->>Core: cloneTemplate('row-template')
     Core->>DOM: Clone <template> node

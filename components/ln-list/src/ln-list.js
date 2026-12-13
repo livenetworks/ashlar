@@ -1,4 +1,4 @@
-import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, registerComponent, readValue, setHidden, restoreHidden, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, BUFFER_ROWS } from '../../ln-core';
+import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, registerComponent, readValue, setHidden, restoreHidden, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, BUFFER_ROWS } from '../../ln-core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ln-list';
@@ -117,6 +117,19 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 			if (!(k in next) || (next[k] === undefined && seen[k] !== undefined)) return false;
 		}
 		return changed;
+	}
+
+	function _sameGeneratedShape(seen, next) {
+		if (!seen || !next || typeof next !== 'object') return false;
+		for (const k in next) {
+			if (k === 'html') continue;
+			if ((next[k] != null) !== (seen[k] != null)) return false;
+		}
+		for (const k in seen) {
+			if (k === 'html') continue;
+			if ((next[k] != null) !== (seen[k] != null)) return false;
+		}
+		return true;
 	}
 
 	// ─── Component ─────────────────────────────────────────────
@@ -240,7 +253,7 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 			this._enableSelection();
 		}
 
-		if (this.isDataDriven) this._serverMarkup = _items(this.tbody).map(function (row) { return row.outerHTML; }).join('');
+		if (this.isDataDriven) this._authoredItems = _items(this.tbody);
 		this._bindSourceMode(true);
 		return this;
 	}
@@ -495,7 +508,7 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		if (source === this._boundSource) return;
 
 		if (!this.isDataDriven) {
-			this._serverMarkup = this._data.map(function (row) { return row.html; }).join('');
+			this._authoredItems = this._data.map(function (row) { return row.el; }).filter(Boolean);
 		}
 		this._unbindSourceMode();
 		this._disableVirtualScroll();
@@ -510,13 +523,13 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		this._vEnd = -1;
 		this.dom.classList.remove('ln-list--loading');
 		this.dom.removeAttribute('aria-busy');
-		this._replaceItemsHTML(this.isDataDriven ? '' : this._serverMarkup);
+		this._mount(this.isDataDriven ? [] : (this._authoredItems || []), 0, 0);
 		this._bindSourceMode(!this.isDataDriven);
 		if (!this.isDataDriven) {
 			this._applyFilterAndSort();
 			this._render();
 			this._updateFooter();
-			this._serverMarkup = null;
+			this._authoredItems = null;
 		}
 	};
 
@@ -564,13 +577,16 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 				}
 			}
 
-			this._data.push({
-				html: el.outerHTML,
+			const entry = {
 				id: id,
 				searchText: text,
 				fields: fields,
-				...(record || {})
-			});
+				...(record || {}),
+				el: el,
+				html: el.outerHTML
+			};
+			el._lnRecord = entry;
+			this._data.push(entry);
 		}
 
 		this._filteredData = this._data.slice();
@@ -695,17 +711,24 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 
 	_component.prototype._renderAll = function () {
 		const self = this;
-		if (this.isDataDriven) {
+		if (this.isDataDriven && !this._hasInitialSeed) {
 			const items = this._itemsFor(this._filteredData);
 			keepScrollPosition(this.tbody, function () { self._mount(items, 0, 0); });
 
 			if (this._selectable) this._updateSelectAll();
 		} else {
-			const html = [];
 			const data = this._filteredData;
-			for (let i = 0; i < data.length; i++) html.push(data[i].html);
+			const items = [];
+			for (let i = 0; i < data.length; i++) {
+				const el = data[i].el || this._parseHtmlItem(data[i].html);
+				if (el) {
+					data[i].el = el;
+					el._lnRecord = data[i];
+					items.push(el);
+				}
+			}
 
-			keepScrollPosition(this.tbody, function () { self._replaceItemsHTML(html.join('')); });
+			keepScrollPosition(this.tbody, function () { self._mount(items, 0, 0); });
 
 			if (this._selectable) this._restoreSelection();
 		}
@@ -722,11 +745,6 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		}
 		el.style.height = height + 'px';
 		return el;
-	};
-
-	_component.prototype._replaceItemsHTML = function (html) {
-		this.tbody.replaceChildren(..._templates(this.tbody));
-		if (html) this.tbody.insertAdjacentHTML('beforeend', html);
 	};
 
 	// Makes the body hold exactly these rows between the spacers; rows already in order are not touched.
@@ -831,23 +849,22 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		const vw = this._nextWindow(data.length);
 		if (!vw) return;
 
-		if (this.isDataDriven) {
+		if (this.isDataDriven && !this._hasInitialSeed) {
 			this._mount(this._itemsFor(data.slice(vw.start, vw.end)), vw.topPadding, vw.bottomPadding);
 
 			if (this._selectable) this._updateSelectAll();
 		} else {
-			let html = '';
-			if (vw.topPadding > 0) {
-				html += `<${this.isUl ? 'li' : 'div'} class="ln-list__spacer" aria-hidden="true" style="height:${vw.topPadding}px"></${this.isUl ? 'li' : 'div'}>`;
-			}
+			const items = [];
 			for (let i = vw.start; i < vw.end; i++) {
-				html += data[i].html;
-			}
-			if (vw.bottomPadding > 0) {
-				html += `<${this.isUl ? 'li' : 'div'} class="ln-list__spacer" aria-hidden="true" style="height:${vw.bottomPadding}px"></${this.isUl ? 'li' : 'div'}>`;
+				const el = data[i].el || this._parseHtmlItem(data[i].html);
+				if (el) {
+					data[i].el = el;
+					el._lnRecord = data[i];
+					items.push(el);
+				}
 			}
 
-			this._replaceItemsHTML(html);
+			this._mount(items, vw.topPadding, vw.bottomPadding);
 
 			if (this._selectable) this._restoreSelection();
 		}
@@ -929,12 +946,36 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		});
 	};
 
-	// Rows for the records, in order. A template row that already shows the record (same id) is updated
-	// in place, any other record gets a new row, and null stands for a record that is not loaded yet.
+	_component.prototype._hasRowTemplate = function () {
+		const tplName = '[data-ln-template="' + this.name + '-row"]';
+		return !!(this.dom.querySelector(tplName + ', template[data-ln-item]') || document.querySelector(tplName));
+	};
+
+	_component.prototype._parseHtmlItem = function (html) {
+		if (!html) return null;
+		const temp = document.createElement(this.isUl ? 'ul' : 'div');
+		temp.innerHTML = html;
+		return temp.firstElementChild;
+	};
+
+	// Rows for the records, in order. Template rows and generated rows match by id and update in place;
+	// HTML rows (item.html without a template) reuse their DOM node when their key and html string match.
 	_component.prototype._itemsFor = function (records) {
+		const hasTemplate = this._hasRowTemplate();
 		const pool = createKeyPool();
+		const htmlPool = createKeyPool();
+		const unkeyedHtml = new Map();
+		const genPool = createKeyPool();
+
 		for (let n = this.tbody.firstElementChild; n; n = n.nextElementSibling) {
-			if (n._lnTokens) pool.add(_key(n._lnSeen), n);
+			if (n._lnTokens) {
+				pool.add(_key(n._lnSeen), n);
+			} else if (n._lnHtml !== undefined) {
+				if (n._lnHtmlKey !== null) htmlPool.add(n._lnHtmlKey, n);
+				else if (n._lnRecord) unkeyedHtml.set(n._lnRecord, n);
+			} else if (n._lnGenerated) {
+				genPool.add(_key(n._lnSeen), n);
+			}
 		}
 
 		const keys = [];
@@ -945,10 +986,44 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 				items.push(this._buildPlaceholderItem());
 				continue;
 			}
-			const key = _key(record);
-			keys.push(key);
-			const el = pool.take(key);
-			items.push((el && this._reuseItem(el, record)) || this._buildItem(record));
+			if (hasTemplate) {
+				const key = _key(record);
+				keys.push(key);
+				const el = pool.take(key);
+				const built = (el && this._reuseItem(el, record)) || this._buildTemplateItem(record);
+				if (built) items.push(built);
+			} else if (record && record.html) {
+				const key = htmlRecordKey(record, 'data-ln-item-id');
+				keys.push(key);
+				let el = null;
+				if (key !== null) {
+					const candidate = htmlPool.take(key);
+					if (candidate && candidate._lnHtml === record.html) el = candidate;
+				} else {
+					const candidate = unkeyedHtml.get(record);
+					if (candidate && candidate._lnHtml === record.html) {
+						unkeyedHtml.delete(record);
+						el = candidate;
+					}
+				}
+				if (!el) {
+					el = this._parseHtmlItem(record.html);
+					if (el) {
+						el._lnHtml = record.html;
+						el._lnHtmlKey = key;
+					}
+				}
+				if (el) {
+					this._markHtmlItem(el, record);
+					items.push(el);
+				}
+			} else {
+				const key = _key(record);
+				keys.push(key);
+				const el = genPool.take(key);
+				const built = (el && this._reuseGeneratedItem(el, record)) || this._buildGeneratedItem(record);
+				if (built) items.push(built);
+			}
 		}
 		warnDuplicateKeys('ln-list', this.name, keys, this.tbody);
 		return items;
@@ -965,7 +1040,16 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		return el;
 	};
 
-	_component.prototype._buildItem = function (item) {
+	_component.prototype._reuseGeneratedItem = function (el, record) {
+		if (!_sameGeneratedShape(el._lnSeen, record)) return null;
+		const changed = _delta(el._lnSeen, record);
+		if (changed === false) return null;
+		if (changed !== null) fill(el, changed);
+		this._markItem(el, record);
+		return el;
+	};
+
+	_component.prototype._buildTemplateItem = function (item) {
 		let clone = cloneTemplateScoped(this.dom, this.name + '-row', 'ln-list');
 		if (!clone) {
 			const genericTpl = this.dom.querySelector('template[data-ln-item]');
@@ -974,46 +1058,74 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 			}
 		}
 
-		let el = clone ? (clone.querySelector('[data-ln-item]') || clone.firstElementChild) : null;
-
-		if (!el) {
-			if (item && item.html) {
-				const temp = document.createElement(this.isUl ? 'ul' : 'div');
-				temp.innerHTML = item.html;
-				el = temp.firstElementChild;
-			} else {
-				el = document.createElement(this.isUl ? 'li' : 'div');
-				el.setAttribute('data-ln-item', '');
-				if (item && typeof item === 'object') {
-					for (const prop in item) {
-						if (prop !== 'html' && item[prop] != null) {
-							const span = document.createElement('span');
-							span.setAttribute('data-ln-field', prop);
-							span.textContent = String(item[prop]);
-							el.appendChild(span);
-						}
-					}
-				}
-			}
-		} else {
-			el._lnTokens = compileTokens(el);
-			applyTokens(el._lnTokens, item);
-			fill(el, item);
-		}
-
+		const el = clone ? (clone.querySelector('[data-ln-item]') || clone.firstElementChild) : null;
+		if (!el) return null;
+		el._lnTokens = compileTokens(el);
+		applyTokens(el._lnTokens, item);
+		fill(el, item);
 		this._markItem(el, item);
 		return el;
+	};
+
+	_component.prototype._buildGeneratedItem = function (item) {
+		const el = document.createElement(this.isUl ? 'li' : 'div');
+		el.setAttribute('data-ln-item', '');
+		el._lnGenerated = true;
+		if (item && typeof item === 'object') {
+			for (const prop in item) {
+				if (prop !== 'html' && item[prop] != null) {
+					const span = document.createElement('span');
+					span.setAttribute('data-ln-field', prop);
+					span.textContent = String(item[prop]);
+					el.appendChild(span);
+				}
+			}
+		}
+		this._markItem(el, item);
+		return el;
+	};
+
+	_component.prototype._buildItem = function (item) {
+		if (this._hasRowTemplate()) {
+			const tplEl = this._buildTemplateItem(item);
+			if (tplEl) return tplEl;
+		}
+		if (item && item.html) {
+			const htmlEl = this._parseHtmlItem(item.html);
+			if (htmlEl) {
+				htmlEl._lnHtml = item.html;
+				htmlEl._lnHtmlKey = htmlRecordKey(item, 'data-ln-item-id');
+				this._markHtmlItem(htmlEl, item);
+			}
+			return htmlEl;
+		}
+		return this._buildGeneratedItem(item);
 	};
 
 	// Record, id attribute and selection of a row, for a new row and for a reused one alike.
 	_component.prototype._markItem = function (el, item) {
 		el._lnRecord = item;
-		if (el._lnTokens) el._lnSeen = Object.assign({}, item);
+		if (el._lnTokens || el._lnGenerated) el._lnSeen = Object.assign({}, item);
 		const id = _key(item);
 		if (id === null) el.removeAttribute('data-ln-item-id');
 		else if (el.getAttribute('data-ln-item-id') !== id) el.setAttribute('data-ln-item-id', id);
 		if (this._selectable) {
 			const selected = id !== null && this.selectedIds.has(id);
+			el.classList.toggle('ln-item-selected', selected);
+			const cb = el.querySelector('[data-ln-item-select]');
+			if (cb && cb.checked !== selected) cb.checked = selected;
+		}
+	};
+
+	_component.prototype._markHtmlItem = function (el, item) {
+		el._lnRecord = item;
+		if (item.id != null) {
+			const id = String(item.id);
+			if (el.getAttribute('data-ln-item-id') !== id) el.setAttribute('data-ln-item-id', id);
+		}
+		if (this._selectable) {
+			const itemId = el.getAttribute('data-ln-item-id');
+			const selected = itemId !== null && this.selectedIds.has(itemId);
 			el.classList.toggle('ln-item-selected', selected);
 			const cb = el.querySelector('[data-ln-item-select]');
 			if (cb && cb.checked !== selected) cb.checked = selected;
@@ -1131,6 +1243,14 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 			for (let i = 0; i < items.length; i++) {
 				items[i].classList.remove('ln-item-selected');
 				const cb = items[i].querySelector('[data-ln-item-select]');
+				if (cb) cb.checked = false;
+			}
+		}
+		for (let i = 0; i < this._data.length; i++) {
+			const el = this._data[i] && this._data[i].el;
+			if (el) {
+				el.classList.remove('ln-item-selected');
+				const cb = el.querySelector('[data-ln-item-select]');
 				if (cb) cb.checked = false;
 			}
 		}

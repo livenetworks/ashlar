@@ -287,7 +287,7 @@ function _cloneTemplate(name) {
 ```
 
 **Rules:**
-- Template is cached on first use (never re-queried)
+- `cloneTemplate` in `ln-core` caches templates via `Map` + `WeakRef` and automatically re-queries if a cached `<template>` is disconnected or renamed
 - Always check return value — template might not exist
 - Missing template = `console.warn` + return null (never throw)
 - JS fills values via `querySelector` on the cloned fragment, then appends to DOM
@@ -396,7 +396,7 @@ dom.addEventListener('ln-{component}:set-data', function (e) {
 ```javascript
 // Coordinator listens for data requests
 document.addEventListener('ln-{component}:request-data', function (e) {
-    storeEl.lnStore.getAll(e.detail).then(function (result) {
+    storeEl.lnDataStore.getAll(e.detail).then(function (result) {
         componentEl.dispatchEvent(new CustomEvent('ln-{component}:set-data', {
             bubbles: true, detail: result
         }))
@@ -406,7 +406,7 @@ document.addEventListener('ln-{component}:request-data', function (e) {
 // Coordinator re-feeds data when store syncs
 document.addEventListener('ln-data-store:synced', function (e) {
     // Re-query with component's current state
-    storeEl.lnStore.getAll({
+    storeEl.lnDataStore.getAll({
         sort: componentEl.lnComponent.currentSort,
         filters: componentEl.lnComponent.currentFilters,
         search: componentEl.lnComponent.currentSearch
@@ -484,7 +484,7 @@ try {
 
 ### Code
 - [ ] Guard: `if (window[DOM_ATTRIBUTE] !== undefined) return`
-- [ ] Uses `findElements` from `ln-core` (not custom MutationObserver for init)
+- [ ] Uses `registerComponent` from `ln-core` (not custom MutationObserver for init)
 - [ ] **Zero display text in JS** — all user-facing text from templates, dict, or Intl
 - [ ] Attribute reactions declared via `effects` / `onAttrChange` in `registerComponent` (or `observeAttributes` for a bespoke lifecycle) — no private attribute `MutationObserver` on your own host
 - [ ] every attribute your reaction (or a helper it calls synchronously) reads as a render/derive input is covered by an `effects` key, `onAttrChange`, or read live via `defineAttrs` at render time — nothing parsed once into instance state and left to drift

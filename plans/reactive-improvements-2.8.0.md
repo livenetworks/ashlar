@@ -374,9 +374,53 @@ Integrated all reactive and custom-coordinator documentation across the human do
   - Added the `reactive-showcase/` card to `demo/index.html`, documented `reactive-showcase/` in `demo/README.md`, added `reactive-showcase/index.html` and `reactive-showcase/checks.html` to `demo/admin/src/build-pages.mjs` (`demo/sitemap.xml`), and wired `build:demo-reactive` into `package.json` (`build:demos`).
   - Added `reactive-architecture.md`, `custom-coordinator.md`, and `reactive-workspace.md` to `scripts/generate-llms.mjs` and regenerated `llms.txt` and `llms-full.txt`.
 
+## 2.10. Phase G: independent review resolution & final QA
+
+Addressed all remaining functional, architectural, and documentation issues identified during the independent review of `feat/reactive-improvements-2.8.0` (`5d105194`):
+
+### Bugs Fixed
+1. **`ln-task-details` stale selection state on `{ task: null }` (`demo/reactive-showcase/src/app/ln-task-details.js`):**
+   - Previously `_onSet` ignored `e.detail.task === null`, leaving the previously selected task's title, description, status/priority badges, assignee, due date, note, and `aria-pressed` button states rendered when selection was cleared or the selected task was deleted.
+   - Fixed by mapping all 7 bound `FIELDS` (`title`, `description`, `status`, `priority`, `assignee`, `due`, `note`) to `null` in a module-level `BLANK` object (`fill(dom, task ? Object.assign({}, BLANK, task) : BLANK)`), resetting every status button's `aria-pressed` to `'false'` when `task` is `null`, adding an `e.detail` guard, and reusing `BLANK` in `destroy()` with zero state duplication.
+2. **Showcase audit `checks.html` empty `bulk-delete` timeout (`demo/reactive-showcase/src/checks/shared-store.js` & `scenarios/g-communication.js`):**
+   - Since commit `7fee5ffb`, `ln-data-coordinator` ignores `request-bulk-delete` with empty `ids: []`. `shared-store.js` (`reset()`) awaited a store write even when `ids.length === 0`, causing 7 checks (`C6`, `G1`–`G6`) to time out (`Error: store did not answer`). Guarded `bulk-delete` with `if (ids.length)` and rebuilt `demo/reactive-showcase/dist/showcase.js`.
+3. **Eliminated remaining DOM replacement paths in `ln-list` and `ln-table` (`components/ln-core/template.js`, `components/ln-list/src/ln-list.js`, `components/ln-table/src/ln-table.js`):**
+   - Lifted `htmlRecordKey(record, idAttr)` into `ln-core/template.js` (resolves `String(record.id)` or extracts the root opening tag's `data-ln-item-id` / `data-ln-table-row-id` / `id` attribute from `record.html`).
+   - Removed `_replaceItemsHTML` (`this.tbody.replaceChildren(..._templates(this.tbody))` + `insertAdjacentHTML`) from `ln-list` and `this.tbody.innerHTML = html.join('')` from `ln-table`.
+   - **SSR mode (`!isDataDriven`) & pre-delivery hybrid seed (`_hasInitialSeed`):** `_parseChildren()` and `_parseRows()` retain each authored DOM element (`entry.el`) and reorder live elements via `reorderChildren` across boot, search, filter, sort, virtual scroll (`> 200`), source toggling (`_syncSource`), and `destroy()` without re-parsing HTML. Wrapped `ln-table._renderAll` in `keepScrollPosition` so restoring >200 server-rendered rows on `destroy()` preserves the exact scroll offset (`3000px`).
+   - **Data-driven `data[i].html` mode (no row `<template>`):** Reuses existing DOM elements in place across plain, virtual (`> 200`), and windowed modes whenever `htmlRecordKey` matches and `el._lnHtml === record.html` (and by `record` object reference during unkeyed virtual scrolling). Fixed `ln-table._renderVirtual` (`> 200` rows) in `data[i].html` mode so it renders via `_rowsFor` + `reorderChildren` instead of failing in `_assignPool` / `_createTemplateRow()` with 0 rows.
+   - **Token-less `ln-table` templates & `ln-list` generated-span fallback:** Removed the `(!t.texts.length && !t.attrs.length)` exclusion in `ln-table`'s `_rowsById` so column-mapped (`<th data-ln-table-col>`) and `data-ln-table-cell-attr`-only templates preserve keyed DOM identity; added `_reuseGeneratedItem` in `ln-list` so generated-span items reuse keyed elements via `fill()` when non-null property keys match.
+   - Synchronized `components/ln-list/ln-list.schema.json` via `npm run sync:ln-schemas` and rebuilt all JS bundles (`dist/*`, `demo/dist/*`, and 59 standalone `components/ln-*/ln-*.js` bundles) with zero CSS changes.
+
+### Tests Added & Results
+- **Node unit tests (`npm test` & `npm run test:p0`):** Added `htmlRecordKey` unit coverage in `tests/ln-core-helpers.test.js` (**308/308** Node tests pass; **24/24** `p0-data-integrity` tests pass; 223 markdown files link-checked with 0 broken links; `sync:ln-schemas:check`, `sync:ln-events:check`, `sync:css-tokens:check`, `sync:changelog:check`, `generate:llms:check`, and MCP `validate_docs` across 130 files all pass with 0 issues).
+- **Extended `tests/headless/task-coordinator.mjs` & `tests/headless/reactive-workspace.mjs`:** Verified actual rendered `ln-task-details` fields, `data-status`, `data-priority`, `<time datetime>`, and `aria-pressed` across task selection, selection clearing (`request-new` & inspector clear), selected-task deletion, subsequent task re-selection + status mutation, and `lnTaskDetails.destroy()` listener teardown (**all pass**).
+- **Verified `tests/headless/reactive-showcase.mjs`:** **52/52** checks pass across both runs (`C6` and `G1`–`G6` restored) + 43 live controls + layout checks.
+- **Extended `tests/headless/row-reuse.mjs`:** Added listener non-duplication assertions to the 6-mode template matrix, plus dedicated acceptance sections for `list` & `table` `data[i].html` across `plain`, `virtual`, and `windowed` modes (DOM identity, focus/caret/typed text, selection, nested `ln-progress` preservation, reorder, delete, insert, non-duplicated listeners, virtual scroll reuse, post-`destroy()` guard), `list` & `table` SSR mode boot/sort/filter/restore identity, token-less `ln-table` template & generated-span `ln-list` reuse, and unkeyed `data[i].html` scroll preservation vs. distinct-payload replacement (**all pass, 0 uncaught errors**).
+- **Full virtual scroll & table/list regression suites:** `virtual-scroll.mjs` (**314/314 pass**), `table-window.mjs` (**61/61 pass**), `table-seed.mjs`, `table-filter.mjs`, `tables.mjs`, `view-source.mjs`, `render-list.mjs`, `data-store-seed.mjs`, `data-coordinator-delivery.mjs`, `loop-prefix.mjs`, `diagnostics.mjs`, `store.mjs`, `coordinator.mjs` (**all pass**).
+
+### Post-QA Benchmark & Parity Comparison (`benchmarks/reactivity/`)
+Re-ran `node parity.mjs` and the full 5-round `node run.mjs` (636 s, Chrome 158.0.8127.108, Intel i5-1250P, 32 GB RAM):
+- **Behavioral parity (`PARITY.md`):** 100% identical to baseline across every production and development probe (only timestamp changed).
+- **DOM operations & node/focus preservation (`RESULTS.md`):** 100% identical DOM write/add/remove counts across all list sizes (`100`, `1,000`, `10,000`) and virtual/windowed `ashlar-ln-list`; `yes / yes` node reuse and focus preservation on every update, swap, prepend, remove, append, and replace operation.
+- **Execution time comparison (Baseline → Final QA, `ashlar` full bundle script / total median ms):**
+  - `100` rows: `updateOne` `0.56 / 0.84` → `0.72 / 1.07` (`ashlar-core`: `0.64 / 0.93` → `0.62 / 0.92`), `updateEvery10` `0.77 / 1.44` → `0.74 / 1.51`, `swap` `0.71 / 1.31` → `0.75 / 1.33`, `append100` `4.50 / 7.62` → `5.13 / 8.27`, `replaceAll` `0.82 / 1.19` → `1.00 / 1.34`.
+  - `1,000` rows: `updateOne` `5.87 / 6.97` → `6.95 / 7.98` (`ashlar-core`: `4.77 / 5.87` → `4.54 / 5.53`), `updateEvery10` `3.79 / 6.68` → `3.62 / 6.49`, `swap` `3.06 / 4.77` → `2.99 / 4.65`, `append100` `6.46 / 11.5` → `6.65 / 11.5`, `replaceAll` `3.47 / 4.71` → `3.35 / 4.70`.
+  - `10,000` rows: `create` `418.6 / 806.5` → `368.6 / 700.2`, `updateOne` `58.6 / 67.9` → `44.2 / 55.1`, `updateEvery10` `50.2 / 87.3` → `44.5 / 76.8`, `swap` `37.8 / 47.3` → `33.8 / 45.3`, `append100` `34.3 / 49.0` → `38.5 / 55.2`, `replaceAll` `31.8 / 40.9` → `30.1 / 41.4`.
+  - Virtual/windowed `ashlar-ln-list` (`~82` resident rows): at `1,000` records `0.65–1.22 ms` script (`0.72–1.92 ms` total); at `10,000` records `0.75–1.76 ms` script (`1.01–2.43 ms` total).
+  - Component lifecycle (`S6` 1,000 mount/unmount): mount `59.6 / 94.5` → `53.8 / 85.3`, unmount `41.9 / 42.0` → `38.2 / 38.3`, retained JS heap `57.9 KB` → `54.5 KB` (`0` post-unmount effect runs). Zero regressions.
+
+### Documentation Changes
+- Updated `docs/custom-coordinator.md` (`ln-task-details.js` `BLANK` clearing snippet), `components/ln-list/README.md`, `components/ln-table/README.md`, `docs/reactive.md`, `docs-mcp/guides/reactive-architecture.md`, `docs-mcp/components/ln-list.md` (including fixing `data-ln-fill` → `data-ln-field`), `docs-mcp/components/ln-table.md`, `docs-mcp/components/ln-core.md` (single shared `childList` observer + declared `data-*` effects), and `docs/architecture/component-guide.md` (`lnDataStore`, `registerComponent`, `WeakRef` template cache). Regenerated `llms.txt` and `llms-full.txt`.
+
+### Intentional Backwards-Compatible Limitations & Remaining Boundaries
+- **Changed `data[i].html` single-row re-parse:** In `ln-list` / `ln-table` HTML-row mode (no `<template>`), unaffected keyed rows (`el._lnHtml === record.html`) preserve their exact DOM element, focus, listeners, and nested components. When a keyed row's *own* `record.html` string changes, that single row is re-parsed as a unit rather than introducing a second HTML-string diffing/VDOM engine. Applications needing intra-row in-place updates on a changing record should use `<template>` with `{{ }}` / `fill()` bindings.
+- **Unkeyed `data[i].html` across distinct payloads:** When `data[i].html` carries neither `record.id` nor a root `data-ln-*-id` / `id` attribute, no stable identity exists across distinct `set-data` payloads, so elements are replaced cleanly to avoid misattributing user input state across unrelated items (while virtual scrolling over the same `_data` array still reuses visible elements by `record` reference).
+- **Core DOM-first boundaries (unchanged by design):** No `Proxy` / signals / automatic JS state tracking (`schedule()` required); no memoised computed selectors; `fill()` skips `undefined` and clears on `null` / `''`; dev loop diagnostics warn at 100 rounds without halting execution; `[contenteditable]` subtrees are ignored by the lifecycle observer; full-bundle bulk raw DOM creation scans all 60 registered component selectors.
+
 ## 3. Status after Phase F
 
-All phases (A, A8, B, C, D, E, F) are complete on branch `feat/reactive-improvements-2.8.0`.
+All phases (A, A8, B, C, D, E, F, G) are complete on branch `feat/reactive-improvements-2.8.0`.
 
 **Done**
 - [x] §2 Preliminary work: branch, version and commit checked; node tests, headless tests and benchmarks run; existing failures recorded apart from new ones (§1).
@@ -398,6 +442,7 @@ All phases (A, A8, B, C, D, E, F) are complete on branch `feat/reactive-improvem
 - [x] Phase D, the custom coordinator tutorial (`docs/custom-coordinator.md`, `docs-mcp/guides/custom-coordinator.md`, `tests/headless/task-coordinator.mjs`).
 - [x] Phase E, the benchmark after the changes, normal vs windowed, and `benchmarks/reactivity/results/`.
 - [x] Phase F, the final documentation structure, dedicated showcase page, demo hub/sitemap wiring, and `llms.txt` / `llms-full.txt`.
+- [x] Phase G, independent review resolution (`ln-task-details` null-clearing, `shared-store.js` empty bulk-delete guard, full SSR & `data[i].html` & column-template keyed DOM preservation in `ln-list` / `ln-table`, post-QA benchmark & full test gate).
 - [x] §10 QA checklist, the final change summary, and the API-changes section of this report.
 
 ## 4. Public API and Behavioral Changes
@@ -408,7 +453,7 @@ All existing public function signatures, component selectors, and events remain 
 2. **`window.lnCore` (`createBatcher`, `dispatch`):** Exposed `createBatcher` and `dispatch` on `window.lnCore` so script-tag / IIFE pages can author batched components and coordinators without importing a duplicate copy of `ln-core`. `observeAttributes` remains module-only.
 3. **`registerComponent` project `data-*` prefixes:** Attributes starting with `data-` declared in `options.attributes` or `options.effects` now trigger their declared reactions under any project prefix (e.g. `data-app-*`, `data-acme-*`). Unscoped `onAttrChange` remains `data-ln-*`-only; native attributes remain on `extraAttributes` + `onAttributeChange`.
 4. **`fill(root, data)` semantics:** Diff-checks before writing; `null` clears (`textContent = ''`, `removeAttribute`, `.value = ''`), `undefined` and missing keys write nothing, `''` writes empty string; `data-ln-attr="value:prop"` also synchronizes `control.value`; nested `[data-ln-fillable]` and `[data-ln-render-key]` subtrees are skipped. `fillTemplate` prints `''` for `null` (matching `fill` and row templates).
-5. **Module-only internal helpers (`components/ln-core/index.js`):** Exported `reorderChildren`, `compileTokens`, `applyTokens`, `warnDuplicateKeys`, `VIRTUAL_THRESHOLD`, `BUFFER_ROWS`, `calculateVirtualWindow`, `createVirtualScroll`, and `keepScrollPosition` for shared use across `ln-core`, `ln-list`, and `ln-table` (`calculatePoolSize` removed from `table-model.js` as unused).
+5. **Module-only internal helpers (`components/ln-core/index.js`):** Exported `reorderChildren`, `compileTokens`, `applyTokens`, `warnDuplicateKeys`, `createKeyPool`, `htmlRecordKey`, `VIRTUAL_THRESHOLD`, `BUFFER_ROWS`, `calculateVirtualWindow`, `createVirtualScroll`, and `keepScrollPosition` for shared use across `ln-core`, `ln-list`, and `ln-table` (`calculatePoolSize` removed from `table-model.js` as unused).
 
 ## 5. Quality Assurance Checklist
 

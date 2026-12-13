@@ -18,6 +18,7 @@ import {
 	fill,
 	renderList,
 	createKeyPool,
+	htmlRecordKey,
 	staleDelivery
 } from '../components/ln-core/index.js';
 
@@ -595,6 +596,18 @@ test('staleDelivery enforces queryGen ordering on plain and windowed views while
 	assert.equal(staleDelivery(windowed, { queryGen: 4 }), true);
 	assert.equal(staleDelivery(windowed, { queryGen: 3 }), false);
 	assert.equal(staleDelivery(windowed, {}), false);
+});
+
+test('htmlRecordKey resolves explicit record.id, root-tag id attributes, and unkeyed records safely', () => {
+	assert.equal(htmlRecordKey({ id: 0, html: '<li data-ln-item-id="99">Zero</li>' }, 'data-ln-item-id'), '0');
+	assert.equal(htmlRecordKey({ id: 'abc', html: '<tr><td>A</td></tr>' }, 'data-ln-table-row-id'), 'abc');
+	assert.equal(htmlRecordKey({ html: '<li data-ln-item data-ln-item-id="42">Item</li>' }, 'data-ln-item-id'), '42');
+	assert.equal(htmlRecordKey({ html: '<tr data-ln-table-row data-ln-table-row-id=\'row-7\'><td>7</td></tr>' }, 'data-ln-table-row-id'), 'row-7');
+	assert.equal(htmlRecordKey({ html: '<li data-other-id="fake" id="dom-id">Item</li>' }, 'data-ln-item-id'), 'dom-id');
+	assert.equal(htmlRecordKey({ html: '<li title=\'x id="fake"\' id="real-id">Item</li>' }, 'data-ln-item-id'), 'real-id');
+	assert.equal(htmlRecordKey({ html: '<li data-other-id="fake">No key</li>' }, 'data-ln-item-id'), null);
+	assert.equal(htmlRecordKey({ html: '<li>Unkeyed</li>' }, 'data-ln-item-id'), null);
+	assert.equal(htmlRecordKey(null, 'data-ln-item-id'), null);
 });
 
 

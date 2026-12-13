@@ -204,26 +204,31 @@ async function matrix(page, kind, mode) {
 	assert(mode === 'plain' ? start.ids.length === 50 : start.ids.length >= 8 && start.ids.length < 120, 'rendered ' + start.ids.length + ' rows of ' + N);
 	assert(start.ids[0] === '1' && start.bars, 'first row is record 1 and the nested ln-progress instances exist');
 
-	// 1. update one record: the other rows keep their element and get no mutation; nested instances survive
+	// 1. update one record: the other rows keep their element and get no mutation; nested instances & listeners survive
 	const one = await page.evaluate(async () => {
 		const rows = rr.rows();
 		const target = rows[3].getAttribute(rr.ID);
+		let clicksOnRow1 = 0;
+		rows[1].addEventListener('click', () => { clicksOnRow1++; });
 		const bars = rows.map(r => r.querySelector('.bar').lnProgress);
 		const watch = rr.watch(rows.filter((r, i) => i !== 3));
 		await rr.edit(target, { name: 'renamed' });
 		const after = rr.rows();
 		const stopped = watch.stop();
+		after[1].click();
 		return {
 			same: after.length === rows.length && after.every((r, i) => r === rows[i]),
 			count: stopped.count, first: stopped.first,
 			name: rr.val(target, '.nm'),
-			bars: after.every((r, i) => r.querySelector('.bar').lnProgress === bars[i])
+			bars: after.every((r, i) => r.querySelector('.bar').lnProgress === bars[i]),
+			clicksOnRow1
 		};
 	});
 	assert(one.same, 'update one record: every row is still the same element');
 	assert(one.count === 0, 'update one record: no mutation inside the other rows (' + one.count + ' ' + one.first + ')');
 	assert(one.name === 'renamed', 'the changed row shows the new value in its input');
 	assert(one.bars, 'nested component instances are the same objects');
+	assert(one.clicksOnRow1 === 1, 'attached row event listener fired once without duplication (' + one.clicksOnRow1 + ')');
 
 	// 2. focus, typed text and caret
 	const typed = await page.evaluate(async () => {
@@ -565,6 +570,290 @@ run('ln-list and ln-table update rows in place (real components, real bundle)', 
 		assert(timer.built, 'the table was constructed within the microtask queue');
 		assert(timer.requests === 0, 'a destroyed table does not dispatch ln-table:request-data from its start-up timer (' + timer.requests + ')');
 	});
+
+	// Data-driven HTML-based rendering (`data[i].html`, no <template>) across plain, virtual, and windowed modes
+	for (const kind of ['list', 'table']) {
+		for (const mode of ['plain', 'virtual', 'windowed']) {
+			await section(kind + ' data[i].html (' + mode + ')', async () => {
+				const N = mode === 'plain' ? 30 : 300;
+				const win = mode === 'windowed' ? ' data-ln-' + kind + '-window="120" data-ln-' + kind + '-window-page="60"' : '';
+				const markup = kind === 'list'
+					? CSS + '<div id="scroll"><section id="v" data-ln-list="hr" data-ln-list-source="hr" data-ln-list-selectable' + win + '><ul data-ln-list-body></ul></section></div>'
+					: CSS + '<div id="scroll"><section id="v" data-ln-table="hr" data-ln-table-source="hr" data-ln-table-selectable' + win + '><table><thead><tr><th data-ln-table-col-select></th><th data-ln-table-col="name">Name</th></tr></thead><tbody></tbody></table></section></div>';
+				await open(page, { markup });
+				const res = await page.evaluate(async ({ kind, mode, N }) => {
+					const EVT = 'ln-' + kind;
+					const NAME = kind === 'list' ? 'lnList' : 'lnTable';
+					const ROW = kind === 'list' ? '[data-ln-item]' : 'tbody tr[data-ln-table-row]';
+					const ID = kind === 'list' ? 'data-ln-item-id' : 'data-ln-table-row-id';
+					const SEL = kind === 'list' ? 'ln-item-selected' : 'ln-row-selected';
+					const view = document.getElementById('v');
+					const wait = ms => new Promise(r => setTimeout(r, ms));
+					const frame = () => new Promise(r => requestAnimationFrame(() => r()));
+					const settle = async () => { await wait(mode === 'windowed' ? 450 : 80); await frame(); await wait(30); };
+					const rowHtml = (id, label, embeddedOnly) => {
+						const attr = embeddedOnly ? ' ' + ID + '="' + id + '"' : '';
+						const inner = '<input class="sel" type="checkbox" ' + (kind === 'list' ? 'data-ln-item-select' : 'data-ln-table-row-select') + ' aria-label="sel">'
+							+ '<span class="lbl">' + label + '</span>'
+							+ '<input class="nt" type="text" value="init ' + id + '" aria-label="note">'
+							+ '<span class="bar" data-ln-progress="' + (Number(id) * 10) + '"></span>';
+						const rec = { html: kind === 'list' ? '<li data-ln-item' + attr + '>' + inner + '</li>' : '<tr data-ln-table-row' + attr + '><td>' + inner + '</td><td>' + label + '</td></tr>' };
+						if (!embeddedOnly) rec.id = id;
+						return rec;
+					};
+					let dataset = Array.from({ length: N }, (_, i) => rowHtml(i + 1, 'Item ' + (i + 1), i % 2 === 1));
+					if (mode === 'windowed') {
+						view.addEventListener(EVT + ':request-data', e => {
+							const d = e.detail;
+							const offset = d.offset || 0;
+							const limit = d.limit || dataset.length;
+							setTimeout(() => view.dispatchEvent(new CustomEvent(EVT + ':set-data', {
+								detail: { data: dataset.slice(offset, offset + limit), offset, total: dataset.length, filtered: dataset.length, queryGen: d.queryGen }
+							})), 0);
+						});
+					}
+					while (!view[NAME]) await wait(10);
+					const push = async next => {
+						dataset = next;
+						if (mode === 'windowed') view.dispatchEvent(new CustomEvent(EVT + ':request-revalidate', { detail: {} }));
+						else view.dispatchEvent(new CustomEvent(EVT + ':set-data', { detail: { data: dataset.slice(), total: dataset.length, filtered: dataset.length } }));
+						await settle();
+					};
+					await push(dataset);
+
+					const rows = () => Array.from(view.querySelectorAll(ROW));
+					const rowOf = id => rows().find(r => r.getAttribute(ID) === String(id));
+
+					// Arm focus, typed text, caret, selection, nested component check, and custom listener on row 2
+					const r2 = rowOf(2);
+					const bar2 = r2.querySelector('.bar').lnProgress;
+					r2.querySelector('.sel').click();
+					let r2Clicks = 0;
+					r2.addEventListener('click', () => { r2Clicks++; });
+					const nt2 = r2.querySelector('.nt');
+					nt2.focus();
+					nt2.value = 'draft 2';
+					nt2.setSelectionRange(1, 5);
+
+					// 1. Update row 4 HTML: row 2 and all other unaffected visible rows must keep exact DOM element
+					const beforeUpdate = new Map(rows().map(r => [r.getAttribute(ID), r]));
+					const nextUpdate = dataset.map((rec, idx) => idx === 3 ? rowHtml(4, 'Item 4 EDITED', true) : Object.assign({}, rec));
+					await push(nextUpdate);
+					const unaffectedSame = rows().filter(r => r.getAttribute(ID) !== '4').every(r => beforeUpdate.get(r.getAttribute(ID)) === r);
+					const updatedText = rowOf(4).querySelector('.lbl').textContent === 'Item 4 EDITED';
+					const focusKept = document.activeElement === nt2 && nt2.value === 'draft 2' && nt2.selectionStart === 1 && nt2.selectionEnd === 5;
+					const selKept = rowOf(2).classList.contains(SEL) && rowOf(2).querySelector('.sel').checked;
+					const barKept = rowOf(2).querySelector('.bar').lnProgress === bar2;
+
+					// 2. Reorder rows 1..6: all visible rows keep their exact DOM element
+					const beforeReorder = new Map(rows().map(r => [r.getAttribute(ID), r]));
+					const reordered = dataset.slice();
+					const [moved] = reordered.splice(4, 1);
+					reordered.unshift(moved);
+					await push(reordered);
+					const reorderOrder = rows().slice(0, 5).map(r => r.getAttribute(ID)).join(',');
+					const reorderSame = rows().filter(r => beforeReorder.has(r.getAttribute(ID))).every(r => beforeReorder.get(r.getAttribute(ID)) === r);
+
+					// 3. Delete row 3: remaining rows keep exact DOM element
+					const beforeDel = new Map(rows().map(r => [r.getAttribute(ID), r]));
+					const afterDelData = dataset.filter((_, idx) => idx !== 3); // removes id 3
+					await push(afterDelData);
+					const delGone = !rowOf(3);
+					const delSame = rows().filter(r => beforeDel.has(r.getAttribute(ID))).every(r => beforeDel.get(r.getAttribute(ID)) === r);
+
+					// 4. Insert row 999 at index 1: existing rows keep exact DOM element
+					const beforeIns = new Map(rows().map(r => [r.getAttribute(ID), r]));
+					const afterInsData = dataset.slice();
+					afterInsData.splice(1, 0, rowHtml(999, 'Inserted 999', false));
+					await push(afterInsData);
+					const insAt = rows()[1].getAttribute(ID) === '999';
+					const insSame = rows().filter(r => r.getAttribute(ID) !== '999' && beforeIns.has(r.getAttribute(ID))).every(r => beforeIns.get(r.getAttribute(ID)) === r);
+
+					// Custom listener on row 2 still fires once (not duplicated, not lost)
+					rowOf(2).querySelector('.lbl').click();
+					const focusAfterAll = document.activeElement === nt2 && nt2.value === 'draft 2';
+
+					// 5. Virtual scroll check for virtual & windowed modes
+					let scrollOk = true;
+					if (mode !== 'plain') {
+						const sc = document.getElementById('scroll');
+						const beforeScroll = new Map(rows().map(r => [r.getAttribute(ID), r]));
+						sc.scrollTop = 700;
+						await settle();
+						const common = rows().filter(r => beforeScroll.has(r.getAttribute(ID)));
+						scrollOk = common.length >= 2 && common.every(r => beforeScroll.get(r.getAttribute(ID)) === r);
+						sc.scrollTop = 0;
+						await settle();
+					}
+
+					// 6. Destroy guard: pending delivery does not render after destroy()
+					let renderedAfter = 0;
+					view.addEventListener(EVT + ':rendered', () => { renderedAfter++; });
+					view[NAME].destroy();
+					view.dispatchEvent(new CustomEvent(EVT + ':set-data', { detail: { data: [rowHtml(1, 'Late', false)], total: 1, filtered: 1 } }));
+					await wait(120);
+
+					return {
+						count: beforeUpdate.size,
+						unaffectedSame, updatedText, focusKept, selKept, barKept,
+						reorderOrder, reorderSame, delGone, delSame, insAt, insSame,
+						r2Clicks, focusAfterAll, scrollOk, renderedAfter
+					};
+				}, { kind, mode, N });
+				assert(mode === 'plain' ? res.count === 30 : res.count >= 8 && res.count < 120, 'initial HTML mode rendered bounded rows (' + res.count + ')');
+				assert(res.unaffectedSame && res.updatedText, 'HTML mode update: updated changed row and preserved DOM identity of all unaffected rows');
+				assert(res.focusKept && res.selKept && res.barKept, 'HTML mode update: preserved focus, typed text, caret, selection, and nested ln-progress instance');
+				assert(res.reorderOrder === '5,1,2,3,4' && res.reorderSame, 'HTML mode reorder: reordered and reused every existing element (' + res.reorderOrder + ')');
+				assert(res.delGone && res.delSame, 'HTML mode delete: removed deleted row without recreating remaining rows');
+				assert(res.insAt && res.insSame, 'HTML mode insert: inserted new row without recreating existing rows');
+				assert(res.r2Clicks === 1 && res.focusAfterAll, 'HTML mode interaction: row listener fired once without duplication and focus survived moves');
+				assert(res.scrollOk, 'HTML mode virtual scroll: windowing preserved surviving row elements');
+				assert(res.renderedAfter === 0, 'HTML mode destroy: zero renders after component destruction');
+			});
+		}
+	}
+
+	// SSR mode (`!isDataDriven`): boot, search, filter, and sort preserve exact authored DOM elements
+	for (const kind of ['list', 'table']) {
+		await section(kind + ' SSR mode preserves authored DOM identity across boot, search, filter, and sort', async () => {
+			const markup = kind === 'list'
+				? CSS + '<section id="v" data-ln-list="ssr" data-ln-list-selectable><ul data-ln-list-body>'
+					+ '<li data-ln-item data-ln-item-id="1" data-group="a"><input type="checkbox" data-ln-item-select><span data-ln-list-field="name">Charlie</span><input class="nt" value="n1"><span class="bar" data-ln-progress="20"></span></li>'
+					+ '<li data-ln-item data-ln-item-id="2" data-group="b"><input type="checkbox" data-ln-item-select><span data-ln-list-field="name">Alpha</span><input class="nt" value="n2"><span class="bar" data-ln-progress="40"></span></li>'
+					+ '<li data-ln-item data-ln-item-id="3" data-group="a"><input type="checkbox" data-ln-item-select><span data-ln-list-field="name">Bravo</span><input class="nt" value="n3"><span class="bar" data-ln-progress="60"></span></li>'
+					+ '</ul></section>'
+				: CSS + '<section id="v" data-ln-table="ssr" data-ln-table-selectable><table><thead><tr><th data-ln-table-col-select></th><th data-ln-table-col="name">Name</th></tr></thead><tbody>'
+					+ '<tr data-ln-table-row data-ln-table-row-id="1" data-group="a"><td><input type="checkbox" data-ln-table-row-select></td><td>Charlie <input class="nt" value="n1"><span class="bar" data-ln-progress="20"></span></td></tr>'
+					+ '<tr data-ln-table-row data-ln-table-row-id="2" data-group="b"><td><input type="checkbox" data-ln-table-row-select></td><td>Alpha <input class="nt" value="n2"><span class="bar" data-ln-progress="40"></span></td></tr>'
+					+ '<tr data-ln-table-row data-ln-table-row-id="3" data-group="a"><td><input type="checkbox" data-ln-table-row-select></td><td>Bravo <input class="nt" value="n3"><span class="bar" data-ln-progress="60"></span></td></tr>'
+					+ '</tbody></table></section>';
+			// Capture exact pre-init DOM references in `before` script before Ashlar boots
+			const before = `document.addEventListener('readystatechange', () => {}); window.__preBoot = Array.from(document.querySelectorAll('${kind === 'list' ? '[data-ln-item]' : 'tbody tr'}'));`;
+			await open(page, { markup, script: before });
+			const ssr = await page.evaluate(async kind => {
+				const NAME = kind === 'list' ? 'lnList' : 'lnTable';
+				const ROW = kind === 'list' ? '[data-ln-item]' : 'tbody tr[data-ln-table-row]';
+				const ID = kind === 'list' ? 'data-ln-item-id' : 'data-ln-table-row-id';
+				const view = document.getElementById('v');
+				while (!view[NAME]) await new Promise(r => setTimeout(r, 10));
+				const rows = () => Array.from(view.querySelectorAll(ROW));
+				const ids = () => rows().map(r => r.getAttribute(ID)).join(',');
+				const bootKept = rows().length === 3 && rows().every((r, i) => r === window.__preBoot[i]);
+
+				const r3 = rows()[2];
+				const bar3 = r3.querySelector('.bar').lnProgress;
+				let clicks = 0;
+				r3.addEventListener('click', () => { clicks++; });
+				const nt3 = r3.querySelector('.nt');
+				nt3.focus();
+				nt3.value = 'ssr typed';
+				nt3.setSelectionRange(0, 3);
+
+				// Sort ascending by name -> Alpha (2), Bravo (3), Charlie (1)
+				view.dispatchEvent(new CustomEvent('ln-sort:change', { bubbles: true, cancelable: true, detail: kind === 'list' ? { field: 'name', direction: 'asc' } : { column: 1, direction: 'asc' } }));
+				const sortedOrder = ids();
+				const sortKept = rows().every(r => window.__preBoot.includes(r)) && document.activeElement === nt3 && nt3.value === 'ssr typed';
+
+				// Filter group=a -> Bravo (3), Charlie (1)
+				view.dispatchEvent(new CustomEvent('ln-filter:change', { bubbles: true, cancelable: true, detail: { key: 'group', values: ['a'] } }));
+				const filteredOrder = ids();
+				const filterKept = rows()[0] === r3 && document.activeElement === nt3 && nt3.value === 'ssr typed' && r3.querySelector('.bar').lnProgress === bar3;
+
+				// Clear filter -> Alpha (2), Bravo (3), Charlie (1)
+				view.dispatchEvent(new CustomEvent('ln-filter:change', { bubbles: true, cancelable: true, detail: { key: 'group', values: [] } }));
+				const restoredOrder = ids();
+				const allOriginal = rows().every(r => window.__preBoot.includes(r));
+				r3.click();
+
+				return { bootKept, sortedOrder, sortKept, filteredOrder, filterKept, restoredOrder, allOriginal, clicks };
+			}, kind);
+			assert(ssr.bootKept, 'SSR boot kept all 3 pre-rendered DOM elements without innerHTML replacement');
+			assert(ssr.sortedOrder === '2,3,1' && ssr.sortKept, 'SSR sort reordered authored elements in place and preserved focus/typed input (' + ssr.sortedOrder + ')');
+			assert(ssr.filteredOrder === '3,1' && ssr.filterKept, 'SSR filter preserved surviving authored elements, focus, and nested ln-progress (' + ssr.filteredOrder + ')');
+			assert(ssr.restoredOrder === '2,3,1' && ssr.allOriginal && ssr.clicks === 1, 'SSR clearing filter restored the exact original elements and single listener');
+		});
+	}
+
+	// Token-less ln-table template (column-mapped data-ln-table-col) and ln-list generated-span fallback
+	await section('token-less ln-table template and generated-span ln-list preserve keyed DOM identity', async () => {
+		const markup = CSS
+			+ '<section id="vl" data-ln-list="gen" data-ln-list-source="gen"><ul data-ln-list-body></ul></section>'
+			+ '<section id="vt" data-ln-table="col" data-ln-table-source="col"><table><thead><tr><th data-ln-table-col="name">Name</th><th data-ln-table-col="role">Role</th></tr></thead><tbody></tbody></table>'
+			+ '<template data-ln-template="col-row"><tr data-ln-table-row data-ln-table-cell-attr="role:data-role"><td>—</td><td>—</td></tr></template></section>';
+		await open(page, { markup });
+		const out = await page.evaluate(async () => {
+			const vl = document.getElementById('vl');
+			const vt = document.getElementById('vt');
+			while (!vl.lnList || !vt.lnTable) await new Promise(r => setTimeout(r, 10));
+			const initial = [{ id: 'a', name: 'Ana', role: 'dev' }, { id: 'b', name: 'Bojan', role: 'ops' }, { id: 'c', name: 'Cvetan', role: 'qa' }];
+			vl.dispatchEvent(new CustomEvent('ln-list:set-data', { detail: { data: initial } }));
+			vt.dispatchEvent(new CustomEvent('ln-table:set-data', { detail: { data: initial } }));
+
+			const lBefore = Array.from(vl.querySelectorAll('[data-ln-item]'));
+			const tBefore = Array.from(vt.querySelectorAll('tbody tr[data-ln-table-row]'));
+
+			const updated = [{ id: 'c', name: 'Cvetan', role: 'qa' }, { id: 'a', name: 'Ana Edited', role: 'lead' }];
+			vl.dispatchEvent(new CustomEvent('ln-list:set-data', { detail: { data: updated } }));
+			vt.dispatchEvent(new CustomEvent('ln-table:set-data', { detail: { data: updated } }));
+
+			const lAfter = Array.from(vl.querySelectorAll('[data-ln-item]'));
+			const tAfter = Array.from(vt.querySelectorAll('tbody tr[data-ln-table-row]'));
+
+			return {
+				listSameC: lAfter[0] === lBefore[2],
+				listSameA: lAfter[1] === lBefore[0],
+				listTextA: lAfter[1].querySelector('[data-ln-field="name"]').textContent,
+				tableSameC: tAfter[0] === tBefore[2],
+				tableSameA: tAfter[1] === tBefore[0],
+				tableTextA: tAfter[1].cells[0].textContent,
+				tableAttrA: tAfter[1].getAttribute('data-role')
+			};
+		});
+		assert(out.listSameC && out.listSameA && out.listTextA === 'Ana Edited', 'generated-span ln-list reused keyed elements across reorder, delete, and field edit');
+		assert(out.tableSameC && out.tableSameA && out.tableTextA === 'Ana Edited' && out.tableAttrA === 'lead', 'token-less column-mapped ln-table reused keyed elements across reorder, delete, and cell edit');
+	});
+
+	// Unkeyed `data[i].html` (no `id`, no `data-ln-*-id`): distinct payloads replace safely without misattributing state, while virtual scrolling preserves visible elements
+	for (const kind of ['list', 'table']) {
+		await section(kind + ' unkeyed data[i].html replaces across distinct payloads and reuses across scroll', async () => {
+			const markup = kind === 'list'
+				? CSS + '<div id="scroll"><section id="v" data-ln-list="uk" data-ln-list-source="uk"><ul data-ln-list-body></ul></section></div>'
+				: CSS + '<div id="scroll"><section id="v" data-ln-table="uk" data-ln-table-source="uk"><table><thead><tr><th>Name</th></tr></thead><tbody></tbody></table></section></div>';
+			await open(page, { markup });
+			const uk = await page.evaluate(async kind => {
+				const EVT = 'ln-' + kind;
+				const ROW = kind === 'list' ? '[data-ln-item]' : 'tbody tr[data-ln-table-row]';
+				const view = document.getElementById('v');
+				const wait = ms => new Promise(r => setTimeout(r, ms));
+				const frame = () => new Promise(r => requestAnimationFrame(() => r()));
+				while (!view[kind === 'list' ? 'lnList' : 'lnTable']) await wait(10);
+				const make = n => Array.from({ length: n }, (_, i) => ({
+					html: kind === 'list' ? '<li data-ln-item><input class="nt" value="">Item ' + i + '</li>' : '<tr data-ln-table-row><td><input class="nt" value="">Item ' + i + '</td></tr>'
+				}));
+				view.dispatchEvent(new CustomEvent(EVT + ':set-data', { detail: { data: make(250), total: 250, filtered: 250 } }));
+				await wait(80); await frame();
+				const firstRows = Array.from(view.querySelectorAll(ROW));
+				firstRows[0].querySelector('.nt').value = 'typed on unkeyed 0';
+
+				// Virtual scroll over the SAME dataset preserves in-window unkeyed elements
+				document.getElementById('scroll').scrollTop = 350;
+				await wait(80); await frame();
+				const scrolledRows = Array.from(view.querySelectorAll(ROW));
+				const scrollOverlap = scrolledRows.filter(r => firstRows.includes(r)).length;
+
+				// A new distinct unkeyed payload replaces unkeyed elements cleanly so typed state is not misattributed
+				document.getElementById('scroll').scrollTop = 0;
+				view.dispatchEvent(new CustomEvent(EVT + ':set-data', { detail: { data: make(250), total: 250, filtered: 250 } }));
+				await wait(80); await frame();
+				const replacedRows = Array.from(view.querySelectorAll(ROW));
+				const distinctReplaced = replacedRows.every(r => !firstRows.includes(r)) && replacedRows[0].querySelector('.nt').value === '';
+
+				return { scrollOverlap, distinctReplaced };
+			}, kind);
+			assert(uk.scrollOverlap >= 2, 'unkeyed HTML virtual scroll preserved overlapping visible elements (' + uk.scrollOverlap + ')');
+			assert(uk.distinctReplaced, 'unkeyed HTML replaced elements cleanly on a new unkeyed payload without leaking typed input state');
+		});
+	}
 
 	if (failures.length) throw new Error(failures.length + ' section(s) failed:\n  - ' + failures.join('\n  - '));
 });

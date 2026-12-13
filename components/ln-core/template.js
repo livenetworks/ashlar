@@ -271,6 +271,35 @@ export function warnDuplicateKeys(tag, name, keys, container, prefix) {
 // ─── Keyed Row Pool & List Rendering ───────────────────────
 
 const RENDER_KEY = 'data-ln-render-key';
+const OPEN_TAG_ATTR = /\s([^\s"'=<>`/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
+function _extractOpenTagAttr(html, target) {
+	const start = html.indexOf('<');
+	if (start === -1) return null;
+	const gt = html.indexOf('>', start);
+	if (gt === -1) return null;
+	const openTag = html.slice(start, gt);
+	const lower = target.toLowerCase();
+	OPEN_TAG_ATTR.lastIndex = 0;
+	let match;
+	while ((match = OPEN_TAG_ATTR.exec(openTag)) !== null) {
+		if (match[1].toLowerCase() === lower) {
+			const val = match[2] !== undefined ? match[2] : (match[3] !== undefined ? match[3] : (match[4] !== undefined ? match[4] : ''));
+			return val !== '' ? val : null;
+		}
+	}
+	return null;
+}
+
+// Resolves a stable key for HTML-backed records ({ id, html } or authored id attribute on the root tag).
+export function htmlRecordKey(record, idAttr) {
+	if (!record) return null;
+	if (record.id != null) return String(record.id);
+	if (typeof record.html === 'string') {
+		return (idAttr && _extractOpenTagAttr(record.html, idAttr)) || _extractOpenTagAttr(record.html, 'id');
+	}
+	return null;
+}
 
 // Single node for a unique key; [cursor, el1, el2, ...] for repeated or null keys (O(1) take, no shift()).
 export function createKeyPool() {

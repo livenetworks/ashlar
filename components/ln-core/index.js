@@ -9,7 +9,7 @@ export { computePlacement, measureHidden } from './positioning.js';
 export { setCryptoKey, getCryptoKey, clearCryptoKey, hasCryptoKey, deriveCryptoKey, encryptData, decryptData, uint8ToBase64, base64ToUint8, uuid } from './crypto.js';
 export { calculateProgress } from './progress.js';
 export { reorderChildren } from './reorder.js';
-export { compileTokens, applyTokens, warnDuplicateKeys, createKeyPool } from './template.js';
+export { compileTokens, applyTokens, warnDuplicateKeys, createKeyPool, htmlRecordKey } from './template.js';
 export { prefersReducedMotion } from './motion.js';
 export { parseDateInput, formatDateToISO } from './date.js';
 export { getSeparators, cleanNumericString, parseNumber, formatNumber } from './number.js';

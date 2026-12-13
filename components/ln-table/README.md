@@ -320,12 +320,12 @@ For remote datasets, an opt-in sliding window is available — see Windowed cach
 
 ## 🔧 Internals
 
-Source: `components/ln-table/ln-table.js`. Sort is a separate, co-loaded component — see `components/ln-sort/ln-sort.js`. Imports from `ln-core`: `cloneTemplateScoped`, `dispatch`, `registerComponent`, `readValue`, `detectValueType`, `compareValues`, `compileTokens`, `applyTokens`, `reorderChildren`, `warnDuplicateKeys`, `createVirtualScroll`, `calculateVirtualWindow`.
+Source: `components/ln-table/ln-table.js`. Sort is a separate, co-loaded component — see `components/ln-sort/ln-sort.js`. Imports from `ln-core`: `cloneTemplateScoped`, `dispatch`, `registerComponent`, `readValue`, `detectValueType`, `compareValues`, `compileTokens`, `applyTokens`, `reorderChildren`, `warnDuplicateKeys`, `createKeyPool`, `htmlRecordKey`, `createVirtualScroll`, `calculateVirtualWindow`, `keepScrollPosition`.
 
 ### Mode detection & lifecycle
 
 - `this.isDataDriven` reflects the presence of `data-ln-table-source` and transitions live when that attribute is added, changed, or removed.
-- **SSR**: reads `<tbody>` rows once at bootstrap, caches them as static HTML strings in `_data`, and re-sorts/filters that in-memory cache on `ln-search:change`, `ln-sort:change`, and `ln-filter:change`. No row template is needed at any number of rows: see [Row reuse](#row-reuse).
+- **SSR**: reads `<tbody>` rows once at bootstrap, retains each authored `<tr>` element (`entry.el`) in `_data`, and re-sorts/filters those live elements via `reorderChildren` on `ln-search:change`, `ln-sort:change`, and `ln-filter:change`. No row template is needed at any number of rows: see [Row reuse](#row-reuse).
 - **Data-driven**: `isLoaded = false` until the first `ln-table:set-data`. If `<tbody>` already has rows (hybrid), they're parsed synchronously first — instant local sort/filter/search response before the authoritative dataset arrives. When the background sync lands, `_vStart`/`_vEnd` reset to `-1` and virtual scroll re-initializes against the full dataset.
 - **Loading state**: In Data-Driven mode with no initial rows, `_showLoadingState()` immediately renders the loading state template and sets `aria-busy="true"`, preventing empty-state flash before data arrives. When `_initialLoaded = true`, subsequent `ln-table:set-loading {loading:true}` events preserve existing rows, toggle `.ln-table--loading`, and display the `[data-ln-table-loading]` footer indicator. `ln-table:set-data` clears loading state automatically.
 
@@ -335,7 +335,7 @@ Source: `components/ln-table/ln-table.js`. Sort is a separate, co-loaded compone
 |---|---|
 | Initial load (data-driven) | Clones loading template into `<tbody>` with `colspan`, sets `aria-busy="true"` on wrapper |
 | `set-loading` (subsequent) | `.ln-table--loading` on wrapper, toggles `[data-ln-table-loading]` in footer, sets `aria-busy` |
-| `set-data` / sort / filter / search | data-driven: rows are matched to records by id and rewritten in place (only values that changed), new records get a cloned template row, rows of records that left are removed, `reorderChildren` moves only rows that changed place; SSR: cached HTML put back; footer counters (`data-ln-table-total` / `-filtered` / `-selected`) updated; `[data-ln-table-loading]` hidden |
+| `set-data` / sort / filter / search | data-driven: rows are matched to records by id and updated/reused in place, new records get a cloned template (or parsed `record.html`) row, rows of records that left are removed, `reorderChildren` moves only rows that changed place; SSR: authored `<tr>` elements reordered via `reorderChildren`; footer counters (`data-ln-table-total` / `-filtered` / `-selected`) updated; `[data-ln-table-loading]` hidden |
 | sort click | `data-ln-sort-state` on the `[data-ln-sort]` element, owned entirely by `ln-sort` — `ln-table` never touches it |
 | filter change | `.ln-filter-active` toggled on the column's filter button |
 
@@ -349,8 +349,9 @@ In data-driven mode a row belongs to the record with its `id`. A delivery (`set-
 - A `null` or missing value prints as an empty string; a cell attribute whose value becomes `null` or missing returns to what the template carried.
 - A bound `value` attribute also sets the control's `.value`: a typed-in input shows a changed bound value and keeps its text while the bound value is unchanged.
 - Duplicate ids: every record gets a row; when `isDevMode(tbody)` is true one `console.warn` per render names the keys.
-- Rows of a template without any `{{ }}` token (filled by column name), rows from `record.html` and generated rows are not matched: they are rebuilt (plain, windowed) or recycled by position (pool).
-- **Rows from the server** show the HTML the server wrote, with every attribute. Up to 200 rows it is put back on each sort, search and filter. Above 200 each record in the window gets its own row, built from that HTML, and the row keeps its element while its record stays in the window. A row is never recycled for another record. The selection is applied again from `selectedIds` on every render. A table with a source shows its server rows the same way above 200 rows, until its first delivery replaces them.
+- **Template rows without `{{ }}` tokens** (column-mapped via `<th data-ln-table-col="field">` and/or `data-ln-table-cell-attr`) are matched by `id` the same way and updated in place by `_bindRow`.
+- **Data-driven `record.html` rows** (when no row `<template>` is authored) are keyed via `htmlRecordKey(record, 'data-ln-table-row-id')` (`record.id`, root `data-ln-table-row-id`, or root `id`). Unaffected rows (`tr._lnHtml === record.html`) keep their exact `<tr>` element, focus, typed text, listeners, selection, and nested components across plain, virtual (`> 200`), and windowed modes. When a keyed row's own `record.html` string changes, only that single `<tr>` is re-parsed; unkeyed `record.html` rows preserve visible elements while scrolling the same dataset and are replaced cleanly across distinct `set-data` payloads.
+- **Rows from the server** retain the exact `<tr>` element the server wrote (`entry.el`) across boot, sort, search, filter, virtual scrolling (`> 200`), and `destroy()` (wrapped in `keepScrollPosition` outside virtual scroll). A server row is never recycled for another record, and selection is reconciled from `selectedIds` on every render. A table with a source shows its pre-rendered server rows the same way until its first `set-data` delivery replaces them.
 - `destroy()` of a server-rendered table above 200 rows puts all rows of the current filter and sort back in the body.
 - Two bindings on the same element and attribute (`{{ }}` and `data-ln-table-cell-attr`) are not defined.
 - `destroy()` also stops the start-up `ln-table:request-data` of a table destroyed in the task it was built in.

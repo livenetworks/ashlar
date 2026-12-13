@@ -27,7 +27,7 @@ tags: [lists, cards, virtual-scrolling, sorting, selection]
 
 For lists containing more than 200 items, `ln-list` automatically activates virtual scrolling, rendering only the items in the viewport plus a small buffer of extra items to keep rendering times low and conserve memory.
 
-Rows are matched to records by `id`: a record that is still shown keeps its row, so focus, typed text, listeners, and nested components survive, and only changed values are written. See [Row reuse](../../components/ln-list/README.md#row-reuse).
+Rows are matched to records by `id` across template, SSR (`entry.el` retention without HTML re-parsing), `data[i].html` (`htmlRecordKey` reuse for unchanged `html`), and generated-span modes: a record that is still shown keeps its row, so focus, typed text, listeners, and nested components survive, and only changed values are written. See [Row reuse](../../components/ln-list/README.md#row-reuse).
 
 The JavaScript source is located at [ln-list.js](../../components/ln-list/src/ln-list.js).
 
@@ -157,8 +157,8 @@ In Data-Driven mode, the list requests data via coordinator events and populates
   <template data-ln-template="users_list-row">
     <li class="user-card" data-ln-item>
       <input type="checkbox" data-ln-item-select />
-      <strong data-ln-fill="name" data-ln-list-field="name"></strong>
-      <span data-ln-fill="email" data-ln-list-field="email"></span>
+      <strong data-ln-field="name" data-ln-list-field="name"></strong>
+      <span data-ln-field="email" data-ln-list-field="email"></span>
       
       <button type="button" data-ln-item-action="delete">Delete</button>
     </li>

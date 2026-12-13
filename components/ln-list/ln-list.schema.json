@@ -161,6 +161,12 @@
 			"fallback": 25,
 			"min": 0,
 			"description": "Scroll threshold margin in items to trigger page fetch"
+		},
+		"data-ln-template": {
+			"direction": null,
+			"sources": [
+				"src/ln-list.js"
+			]
 		}
 	}
 }

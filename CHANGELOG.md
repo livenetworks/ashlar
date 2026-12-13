@@ -7,6 +7,48 @@ For GitHub releases and individual release pages, see [GitHub Releases](https://
 
 ---
 
+## [v2.9.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v2.9.0.md) — December 13, 2026
+
+> **Summary:** Comprehensive DOM-first reactive runtime upgrades across `ln-core`, `ln-data-store`, `ln-data-coordinator`, `ln-list`, and `ln-table` — introducing keyed in-place DOM reconciliation (`renderList`, `reorderChildren` with `Element.moveBefore`), consistent seeded store reads and batched `store.settled` deliveries, shared virtual scrolling, keyed DOM preservation across SSR and `data[i].html` modes, development loop/duplicate-key diagnostics, and the **Ashlar Reactive Workspace** showcase (`demo/reactive-showcase/`) with updated architecture guides.
+
+### Overview
+
+**1. Keyed In-Place DOM Reconciliation (`renderList`, `reorderChildren`, `fill`).**
+- `renderList()` now matches existing `[data-ln-render-key]` rows via `Map` (safe for keys like `"constructor"`, `"__proto__"`, `""`, and numbers), preserves DOM identity, focus, caret position, typed input state, event listeners, and nested component instances, and reorders with minimal DOM moves using a longest-increasing-subsequence pass (`reorderChildren`) and `Element.moveBefore` where supported.
+- Duplicate keys render all items in order and emit a single development warning when debug mode is active (`hasActiveDebug()`). Container child membership is left untouched if `keyFn` or `fillFn` throws.
+- `fill()` diff-checks DOM values before writing, skips `undefined`/missing keys, clears on `null` (`textContent = ''`, `removeAttribute`, `.value = ''`), synchronizes `.value` for `data-ln-attr="value:..."`, and respects `[data-ln-fillable]` and `[data-ln-render-key]` ownership boundaries. `fillTemplate()` prints `''` for `null` and `undefined`.
+- `cloneTemplate()` validates cached `<template>` elements via `Map` + `WeakRef` and re-queries automatically if replaced or disconnected.
+
+**2. Keyed DOM Preservation in `ln-list` & `ln-table` + Shared Virtual Scroll.**
+- Extracted shared `virtual-scroll.js` (`createVirtualScroll`, `calculateVirtualWindow`, `keepScrollPosition`, `VIRTUAL_THRESHOLD = 200`, `BUFFER_ROWS = 15`), resolving scroll-anchoring runaway in `ln-list`, hidden-panel measurement, and overflow container detection.
+- Data-driven template rows (including column-mapped `<th data-ln-table-col>` and `data-ln-table-cell-attr`-only `ln-table` templates, and `ln-list` generated-span rows) reuse existing DOM rows in place by record `id` across plain, virtual (`> 200`), and windowed (`data-ln-*-window`) modes via `compileTokens` / `applyTokens` and `reorderChildren`.
+- SSR mode (`!isDataDriven`) and pre-delivery hybrid seeds retain each authored DOM element (`entry.el`) across boot, search, filter, sort, virtual scroll, and `destroy()` without HTML re-parsing, preserving scroll position via `keepScrollPosition`.
+- Data-driven `data[i].html` mode (no `<template>`) keys rows via `htmlRecordKey` (`record.id` or root `data-ln-*-id` / `id`) and preserves unaffected DOM elements across updates, reorders, inserts, deletes, and virtual/windowed scrolling.
+- Fixed `destroy()` guards in windowed `ln-list` and `ln-table` start-up timers so destroyed instances never mutate DOM or dispatch trailing events.
+
+**3. Consistent `ln-data-store` Seeding & Batched `ln-data-coordinator` Delivery.**
+- `ln-data-store` answers all four read methods (`getAll`, `count`, `getById`, `aggregate`) consistently from inline `<script type="application/json">` seeds until IndexedDB storage completes, and queues all write paths behind seed persistence.
+- Added read-only `el.lnDataStore.settled` promise getter (never rejects) so `ln-data-coordinator` coalesces synchronous bursts of store writes into a single refresh per view instead of delivering once per IndexedDB transaction.
+
+**4. Public `window.lnCore` Helpers, Project `data-*` Effects & Loop Diagnostics.**
+- Exposed `createBatcher` and `dispatch` on `window.lnCore` for script-tag / IIFE pages without loading a second copy of `ln-core`.
+- Declared `attributes` / `effects` in `registerComponent` now fire for their exact `data-*` name under any project prefix (e.g. `data-app-*`, `data-acme-*`), while unscoped `onAttrChange` remains `data-ln-*`-only.
+- Added development-only loop diagnostics (`loop-watch.js`): 100 consecutive self-scheduling renders or self-writing effects without a macrotask emit one `console.warn` without halting execution.
+
+**5. Reactive Workspace Showcase, Benchmarks & Documentation.**
+- Added `demo/reactive-showcase/` ("Ashlar Reactive Workspace" and `checks.html` audit suite) demonstrating multi-writer `ln-task-coordinator`, `ln-task-details`, `ln-task-statistics`, `ln-task-activity`, and scenarios A–K.
+- Added `benchmarks/reactivity/` comparing Ashlar, `ashlar-core`, Vue 3.5.47, and Svelte 5.60.2 (`RESULTS.md`, `PARITY.md`).
+- Updated `docs/reactive.md`, `docs/custom-coordinator.md`, `docs/reactive-showcase.md`, `docs-mcp/`, `DOCTRINE.md`, `.claude/`, `llms.txt`, and `llms-full.txt` to reflect the actual DOM-first architecture.
+
+### Upgrading
+
+- **No breaking public API changes.** Existing component markup, attributes, events, and helper signatures remain backwards-compatible.
+- **`fill()` `null` vs. `undefined`:** Passing `null` now clears text/attributes (`''` / `removeAttribute`), whereas `undefined` or an omitted key leaves existing DOM values untouched.
+- **IIFE / script-tag pages:** Use `window.lnCore.createBatcher` and `window.lnCore.dispatch` instead of importing a second copy of `components/ln-core/index.js` alongside `dist/ashlar.iife.js`.
+- **Single-row `data[i].html` updates:** When a keyed `data[i].html` record's own `html` string changes, that row is re-parsed as a unit while all unaffected rows keep their DOM identity; use `<template>` bindings when intra-row in-place updates are needed on changing rows.
+
+---
+
 ## [v2.8.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v2.8.0.md) — December 10, 2026
 
 > **Summary:** `ln-external-links` and `ln-ajax` react to markup added after page load again, which had been broken since `v2.1.12`. Both are now ordinary `registerComponent` components, `ln-external-links` removes only what it added and never touches editable content, and `observeLifecycle` refuses an entry that could never be called. Also: compact header buttons scale through `--btn-*` tokens, `ln-reveal` is safe to print, and the hint of `ln-external-links` can be translated.

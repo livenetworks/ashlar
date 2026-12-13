@@ -37,7 +37,7 @@ Custom code reaches [`ln-core`](../components/ln-core.md) by one of two supporte
 
 - **Public on both `ln-core/index.js` and `window.lnCore`:** `registerComponent`, `defineAttrs`, `attrSpec`, `attrStr`, `attrInt`, `attrFloat`, `attrBool`, `attrEnum`, `attrList`, `attrJson`, `createBatcher`, `dispatch`, `fill`, `lnFill`, `fillTemplate`, `renderList`, `serializeForm`, `populateForm`, `coerceBool`, `resolveFormMethod`, `hash*` / `query*` codecs, `registerDataMapper`, `getDataMapper`, `registerLocaleFallback`, `getLocaleFallback`, `observeLifecycle`, `withoutLifecycle`, `uuid`.
 - **Public ES Module exports only (not on `window.lnCore`):** `dispatchCancelable`, `cloneTemplate`, `cloneTemplateScoped`, `buildDict`, `getLocale`, `readValue`, `isVisible`. (On script-tag pages, clone templates via `tmpl.content.cloneNode(true)`.)
-- **Library-Internal exports (not for application code):** `observeAttributes`, `compileTokens`, `applyTokens`, `reorderChildren`, `warnDuplicateKeys`, `createVirtualScroll`, `calculateVirtualWindow`, `keepScrollPosition`, `createWindowCache`, `requestData`.
+- **Library-Internal exports (not for application code):** `observeAttributes`, `compileTokens`, `applyTokens`, `createKeyPool`, `htmlRecordKey`, `reorderChildren`, `warnDuplicateKeys`, `createVirtualScroll`, `calculateVirtualWindow`, `keepScrollPosition`, `createWindowCache`, `requestData`.
 - **Private runtime fields (`window.lnCore._*`):** `_attrRegistry`, `_lifecycleRegistry`, `_lifecycleObserver`, `_subtreeRegistry`, `_debugSink`, `_persistSink`, `_bootHolds`, `_bootQueue` — internal engine mechanics; never access directly.
 
 ---
@@ -122,7 +122,7 @@ Every `destroy()` implementation must:
 
 - **[`fill(root, data)`](../components/ln-fill.md):** Diff-checked writes for `data-ln-field`, `data-ln-attr`, `data-ln-show`, and `data-ln-class`. `undefined` and missing keys are skipped; `null` clears (`textContent = ''`, `removeAttribute`, `.value = ''`); `''` writes empty string. `data-ln-attr="value:prop"` syncs `.value`. Skips nested `[data-ln-fillable]` and `[data-ln-render-key]` subtrees.
 - **`renderList(container, items, tpl, keyFn, fillFn, tag)`:** Matches rows via a `Map` on `data-ln-render-key` (safe for `"constructor"`, `"__proto__"`, numbers), reuses existing DOM nodes in place (preserving focus, caret, typed text, listeners, and child components), moves only out-of-order rows via `reorderChildren` (LIS + `Element.moveBefore` where available), renders all duplicate-key items while warning in dev mode, and leaves the container untouched if `keyFn` or `fillFn` throws.
-- **[`ln-list`](../components/ln-list.md) & [`ln-table`](../components/ln-table.md):** Reconcile rows in place by record `id` across plain, shared virtual-scroll (`> 200` rows), and windowed (`data-ln-list-window` / `data-ln-table-window`) modes. `ln-table` rows use `{{ field }}` and `data-ln-table-cell-attr` (never `fill()`); `ln-list` rows support both `{{ field }}` and `fill()`.
+- **[`ln-list`](../components/ln-list.md) & [`ln-table`](../components/ln-table.md):** Reconcile rows in place by record `id` across plain, SSR (`entry.el` retention without HTML re-parsing), `data[i].html` (`htmlRecordKey` reuse for unchanged `html`), shared virtual-scroll (`> 200` rows), and windowed (`data-ln-list-window` / `data-ln-table-window`) modes. `ln-table` template rows use `{{ field }}`, `data-ln-table-cell-attr`, or `<th data-ln-table-col>` (never `fill()`); `ln-list` rows support both `{{ field }}` and `fill()`.
 - **Template Cache:** `cloneTemplate` caches via `Map` + `WeakRef` and re-queries automatically if a `<template>` is replaced or disconnected.
 
 ---
@@ -145,6 +145,7 @@ Measured medians in Chrome 158 (Intel i5-1250P, 5 rounds; full report in `benchm
 - **Loop diagnostics warn only:** Dev mode warns once at 100 rounds without stopping the loop.
 - **`[contenteditable]` ignored by lifecycle observer:** Components are intentionally not mounted or destroyed inside editable rich-text bodies.
 - **Data coordinator query read:** Parse `data-ln-data-coordinator-search` and `data-ln-data-coordinator-filters` (`URLSearchParams`) when a custom coordinator needs the active filter query.
+- **`data[i].html` opaque markup boundary:** Keyed `data[i].html` rows (`record.id` or root `data-ln-*-id` / `id`) preserve unaffected DOM elements, but a row whose `record.html` string changed is re-parsed as a unit, and unkeyed `data[i].html` rows are replaced across distinct `set-data` payloads. Prefer `<template>` bindings for in-place intra-row updates.
 
 ---
 

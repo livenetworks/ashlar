@@ -1,4 +1,4 @@
-import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, createVirtualScroll, calculateVirtualWindow, VIRTUAL_THRESHOLD } from '../../ln-core';
+import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD } from '../../ln-core';
 import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './table-model.js';
 
 (function () {
@@ -145,17 +145,26 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		return rows;
 	}
 
-	// Rows that can be matched to a record by id. A hidden pool row shows no record, and a row whose template
-	// has no {{ }} token is filled by column name; both are recycled by position or rebuilt instead.
+	// Rows that can be matched to a record by id. A hidden pool row shows no record.
 	function _rowsById(rows) {
 		const pool = createKeyPool();
 		for (let i = 0; i < rows.length; i++) {
 			const tr = rows[i];
-			const t = tr._lnBindings.tokens;
-			if (tr.style.display === 'none' || (!t.texts.length && !t.attrs.length)) continue;
+			if (tr.style.display === 'none') continue;
 			pool.add(_rowKey(tr._lnRecord), tr);
 		}
 		return pool;
+	}
+
+	function _htmlRows(tbody) {
+		const keyed = createKeyPool();
+		const unkeyed = new Map();
+		for (let n = tbody.firstElementChild; n; n = n.nextElementSibling) {
+			if (n._lnHtml === undefined) continue;
+			if (n._lnHtmlKey !== null) keyed.add(n._lnHtmlKey, n);
+			else if (n._lnRecord) unkeyed.set(n._lnRecord, n);
+		}
+		return { keyed: keyed, unkeyed: unkeyed };
 	}
 
 	// A row as the server wrote it.
@@ -311,7 +320,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			this._enableSelection();
 		}
 
-		if (this.isDataDriven) this._serverMarkup = this.tbody?.innerHTML ?? '';
+		if (this.isDataDriven) this._authoredRows = this.tbody ? Array.from(this.tbody.rows) : [];
 		this._bindSourceMode(true);
 		return this;
 	}
@@ -588,7 +597,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		if (source === this._boundSource) return;
 
 		if (!this.isDataDriven) {
-			this._serverMarkup = this._data.map(function (row) { return row.html; }).join('');
+			this._authoredRows = this._data.map(function (row) { return row.el; }).filter(Boolean);
 		}
 		this._unbindSourceMode();
 		this._disableVirtualScroll();
@@ -604,13 +613,13 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		this.dom.classList.remove('ln-table--loading');
 		this.dom.removeAttribute('aria-busy');
 		setHidden(this._authoredVisibility, this._loadingIndicator, true);
-		if (this.tbody) this.tbody.innerHTML = this.isDataDriven ? '' : this._serverMarkup;
+		if (this.tbody) reorderChildren(this.tbody, this.isDataDriven ? [] : (this._authoredRows || []));
 		this._bindSourceMode(!this.isDataDriven);
 		if (!this.isDataDriven) {
 			this._applyFilterAndSort();
 			this._render();
 			this._updateFooter();
-			this._serverMarkup = null;
+			this._authoredRows = null;
 		}
 	};
 
@@ -669,15 +678,18 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 				}
 			}
 
-			this._data.push({
+			const entry = {
 				values: values,
 				rawTexts: rawTexts,
 				attrs: rowAttrs,
-				html: tr.outerHTML,
 				searchText: searchParts.join(' '),
 				id: this.isDataDriven && record ? record.id : undefined,
-				...record
-			});
+				...record,
+				el: tr,
+				html: tr.outerHTML
+			};
+			tr._lnRecord = entry;
+			this._data.push(entry);
 		}
 
 		this._filteredData = this._data.slice();
@@ -889,17 +901,27 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		this._bottomSpacer = null;
 		this._bottomTd = null;
 
+		const self = this;
+		const scrollFrom = (this.table && this.table.parentElement) || this.tbody;
 		const data = this._filteredData;
 
-		if (this.isDataDriven || (data.length > 0 && !data[0].html)) {
-			reorderChildren(this.tbody, this._rowsFor(data));
+		if ((this.isDataDriven && !this._hasInitialSeed) || (data.length > 0 && !data[0].html && !data[0].el)) {
+			const rows = this._rowsFor(data);
+			keepScrollPosition(scrollFrom, function () { reorderChildren(self.tbody, rows); });
 
 			if (this._selectable) this._updateSelectAll();
 		} else {
-			const html = [];
-			for (let i = 0; i < data.length; i++) html.push(data[i].html);
+			const rows = [];
+			for (let i = 0; i < data.length; i++) {
+				const tr = data[i].el || _serverRow(data[i]);
+				if (tr) {
+					data[i].el = tr;
+					tr._lnRecord = data[i];
+					rows.push(tr);
+				}
+			}
 
-			this.tbody.innerHTML = html.join('');
+			keepScrollPosition(scrollFrom, function () { reorderChildren(self.tbody, rows); });
 
 			if (this._selectable) this._restoreSelection();
 		}
@@ -983,6 +1005,11 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		}
 		tr._lnBindings = { tokens: compileTokens(tr), cellAttrs: cellAttrs };
 		return tr._lnBindings;
+	};
+
+	_component.prototype._hasRowTemplate = function () {
+		const tplName = '[data-ln-template="' + this.name + '-row"]';
+		return !!(this.dom.querySelector(tplName + ', template[data-ln-table-row]') || document.querySelector(tplName));
 	};
 
 	_component.prototype._cloneRow = function () {
@@ -1123,15 +1150,17 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		reorderChildren(this.tbody, [this._topSpacer].concat(pool, [this._bottomSpacer]));
 	};
 
-	// Rows the server wrote: each record has its own, so nothing is recycled. A row whose record is still in
-	// the window stays in the DOM.
+	// Rows the server wrote: each record owns its authored <tr> element, so nothing is recycled across records.
 	_component.prototype._showServerRows = function (records) {
 		const shown = new Map(this._rowPool.map(function (tr) { return [tr._lnRecord, tr]; }));
 		this._rowPool = records.map(function (record) {
-			const tr = shown.get(record) || _serverRow(record);
-			tr._lnRecord = record;
+			const tr = record.el || shown.get(record) || _serverRow(record);
+			if (tr) {
+				record.el = tr;
+				tr._lnRecord = record;
+			}
 			return tr;
-		});
+		}).filter(Boolean);
 		reorderChildren(this.tbody, [this._topSpacer].concat(this._rowPool, [this._bottomSpacer]));
 	};
 
@@ -1199,27 +1228,35 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		if (!this._rowPool) this._rowPool = [];
 		// Until a delivery replaces them, the records are the rows the server wrote.
 		const serverRows = this._hasInitialSeed;
+		const htmlRows = !serverRows && !this._hasRowTemplate();
 		if (serverRows) {
 			this._showServerRows(data.slice(startRow, endRow));
-		} else if (scrolled) {
-			this._growPool(neededRows);
-			this._shiftRowPool(startRow - prevStart);
+			this._setSpacers(vw.topPadding, vw.bottomPadding);
+		} else if (htmlRows) {
+			this._setSpacers(vw.topPadding, vw.bottomPadding);
+			this._rowPool = this._rowsFor(data.slice(startRow, endRow), colSpan);
+			reorderChildren(this.tbody, [this._topSpacer].concat(this._rowPool, [this._bottomSpacer]));
 		} else {
-			this._assignPool(data, startRow, neededRows);
-		}
-		this._setSpacers(vw.topPadding, vw.bottomPadding);
+			if (scrolled) {
+				this._growPool(neededRows);
+				this._shiftRowPool(startRow - prevStart);
+			} else {
+				this._assignPool(data, startRow, neededRows);
+			}
+			this._setSpacers(vw.topPadding, vw.bottomPadding);
 
-		for (let k = 0; k < this._rowPool.length; k++) {
-			const rowEl = this._rowPool[k];
-			const dataIndex = startRow + k;
-			if (k < neededRows && dataIndex < total) {
-				if (rowEl.style.display) rowEl.style.display = '';
-				const rec = data[dataIndex];
-				// A server row, and after the shift a row still inside the window, already shows its record.
-				if ((serverRows || scrolled) && rowEl._lnRecord === rec) continue;
-				this._updateRow(rowEl, rec);
-			} else if (rowEl.style.display !== 'none') {
-				rowEl.style.display = 'none';
+			for (let k = 0; k < this._rowPool.length; k++) {
+				const rowEl = this._rowPool[k];
+				const dataIndex = startRow + k;
+				if (k < neededRows && dataIndex < total) {
+					if (rowEl.style.display) rowEl.style.display = '';
+					const rec = data[dataIndex];
+					// After the shift a row still inside the window already shows its record.
+					if (scrolled && rowEl._lnRecord === rec) continue;
+					this._updateRow(rowEl, rec);
+				} else if (rowEl.style.display !== 'none') {
+					rowEl.style.display = 'none';
+				}
 			}
 		}
 
@@ -1349,36 +1386,96 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 
 	// ─── Templating / Row helpers ──────────────────────────────
 
-	_component.prototype._buildRow = function (record) {
-		const tr = this._cloneRow() || (record && record.html ? _serverRow(record) : null);
-		if (!tr) {
-			if (isDevMode(this.dom)) {
-				console.warn(`[ln-table] Missing row template: <template data-ln-template="${this.name}-row">`, this.dom);
-			}
-			return null;
+	_component.prototype._markHtmlRow = function (tr, record) {
+		tr._lnRecord = record;
+		if (record.id != null) {
+			_setAttr(tr, 'data-ln-table-row-id', String(record.id));
 		}
-		this._bindRow(tr, record);
-		return tr;
+		if (this._selectable) {
+			const rowId = tr.getAttribute('data-ln-table-row-id');
+			const isSelected = rowId !== null && this.selectedIds.has(rowId);
+			tr.classList.toggle('ln-row-selected', isSelected);
+			const rowCb = tr.querySelector('[data-ln-table-row-select]');
+			if (rowCb && rowCb.checked !== isSelected) rowCb.checked = isSelected;
+		}
 	};
 
-	// Rows for the records, in order. A bound row that already shows the record (same id) is updated in place,
-	// any other record gets a new row, and null stands for a record that is not loaded yet.
+	_component.prototype._buildRow = function (record) {
+		if (this._hasRowTemplate()) {
+			const tr = this._cloneRow();
+			if (tr) {
+				this._bindRow(tr, record);
+				return tr;
+			}
+		}
+		if (record && record.html) {
+			const htmlTr = _serverRow(record);
+			if (htmlTr) {
+				htmlTr._lnHtml = record.html;
+				htmlTr._lnHtmlKey = htmlRecordKey(record, 'data-ln-table-row-id');
+				this._markHtmlRow(htmlTr, record);
+			}
+			return htmlTr;
+		}
+		if (isDevMode(this.dom)) {
+			console.warn(`[ln-table] Missing row template: <template data-ln-template="${this.name}-row">`, this.dom);
+		}
+		return null;
+	};
+
+	// Rows for the records, in order. Template rows match by id and update in place; HTML rows (record.html
+	// without a template) reuse their DOM node when their key and html string match; null is an unloaded slot.
 	_component.prototype._rowsFor = function (records, colSpan) {
-		const byId = _rowsById(_boundRows(this.tbody));
+		const hasTemplate = this._hasRowTemplate();
+		const byId = hasTemplate ? _rowsById(_boundRows(this.tbody)) : null;
+		const htmlPool = hasTemplate ? null : _htmlRows(this.tbody);
 		const keys = [];
 		const rows = [];
+		let warnedMissing = false;
 		for (let i = 0; i < records.length; i++) {
 			const record = records[i];
 			if (record === null) {
 				rows.push(this._buildPlaceholderRow(colSpan));
 				continue;
 			}
-			const key = _rowKey(record);
-			keys.push(key);
-			let tr = byId.take(key);
-			if (tr) this._bindRow(tr, record);
-			else tr = this._buildRow(record);
-			if (tr) rows.push(tr);
+			if (hasTemplate) {
+				const key = _rowKey(record);
+				keys.push(key);
+				let tr = byId.take(key);
+				if (tr) this._bindRow(tr, record);
+				else tr = this._buildRow(record);
+				if (tr) rows.push(tr);
+			} else if (record && record.html) {
+				const key = htmlRecordKey(record, 'data-ln-table-row-id');
+				keys.push(key);
+				let tr = null;
+				if (key !== null) {
+					const candidate = htmlPool.keyed.take(key);
+					if (candidate && candidate._lnHtml === record.html) tr = candidate;
+				} else {
+					const candidate = htmlPool.unkeyed.get(record);
+					if (candidate && candidate._lnHtml === record.html) {
+						htmlPool.unkeyed.delete(record);
+						tr = candidate;
+					}
+				}
+				if (!tr) {
+					tr = _serverRow(record);
+					if (tr) {
+						tr._lnHtml = record.html;
+						tr._lnHtmlKey = key;
+					}
+				}
+				if (tr) {
+					this._markHtmlRow(tr, record);
+					rows.push(tr);
+				}
+			} else if (!warnedMissing) {
+				warnedMissing = true;
+				if (isDevMode(this.dom)) {
+					console.warn(`[ln-table] Missing row template: <template data-ln-template="${this.name}-row">`, this.dom);
+				}
+			}
 		}
 		warnDuplicateKeys('ln-table', this.name, keys, this.tbody);
 		return rows;
@@ -1709,6 +1806,14 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			for (let i = 0; i < rows.length; i++) {
 				rows[i].classList.remove('ln-row-selected');
 				const cb = rows[i].querySelector('[data-ln-table-row-select]');
+				if (cb) cb.checked = false;
+			}
+		}
+		for (let i = 0; i < this._data.length; i++) {
+			const tr = this._data[i] && this._data[i].el;
+			if (tr) {
+				tr.classList.remove('ln-row-selected');
+				const cb = tr.querySelector('[data-ln-table-row-select]');
 				if (cb) cb.checked = false;
 			}
 		}
