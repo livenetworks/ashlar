@@ -1,4 +1,4 @@
-import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, readValue, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, BUFFER_ROWS } from '../../ln-core';
+import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, registerComponent, readValue, setHidden, restoreHidden, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, BUFFER_ROWS } from '../../ln-core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ln-list';
@@ -12,11 +12,25 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 
 	// ─── Attribute Contract (SSOT) ──────────────────────────
 	// The shared observer calls effect(el, name, oldValue): the first argument is the host element.
+	function _applySource(el) {
+		el[DOM_ATTRIBUTE]?._syncSource();
+	}
+
+	function _applySelectable(el) {
+		const inst = el[DOM_ATTRIBUTE];
+		if (!inst) return;
+		inst._selectable ? inst._enableSelection() : inst._disableSelection();
+	}
+
 	function _applyWindow(el) {
 		const inst = el[DOM_ATTRIBUTE];
-		if (!inst || !inst.isDataDriven) return;
+		if (!inst || !inst.isDataDriven || el.getAttribute('data-ln-list-source') !== inst._boundSource) return;
 		const present = el.hasAttribute('data-ln-list-window');
 		if (present && !inst._windowed) {
+			inst._queryGen++;
+			inst._data = [];
+			inst._filteredData = [];
+			inst._hasInitialSeed = false;
 			inst._enterWindowedMode();
 			inst._kickWindowInitial();
 		} else if (!present && inst._windowed) {
@@ -46,8 +60,8 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 
 	const ATTRIBUTES = {
 		'data-ln-list':                  { prop: 'name', type: 'string', read: attrStr, fallback: '', description: 'List instance name or identifier' },
-		'data-ln-list-source':           { prop: 'source', type: 'string', read: attrStr, fallback: '', description: 'Source store or coordinator addressing' },
-		'data-ln-list-selectable':       { prop: '_selectable', type: 'boolean', read: attrBool, description: 'Enables item selection controls' },
+		'data-ln-list-source':           { prop: 'source', type: 'string', read: attrStr, fallback: '', effect: _applySource, description: 'Source store or coordinator addressing' },
+		'data-ln-list-selectable':       { prop: '_selectable', type: 'boolean', read: attrBool, effect: _applySelectable, description: 'Enables item selection controls' },
 		'data-ln-list-window':           { prop: '_windowSize',      type: 'integer', fallback: WINDOW_DEFAULT, min: 10, effect: _applyWindow,          description: 'Virtual scrolling window size in items' },
 		'data-ln-list-window-page':      { prop: '_windowPage',      type: 'integer', fallback: WINDOW_PAGE,    min: 5,  effect: _applyWindowPage,      description: 'Virtual scrolling slice page size' },
 		'data-ln-list-window-threshold': { prop: '_windowThreshold', type: 'integer', fallback: 25,             min: 0,  effect: _applyWindowThreshold, description: 'Scroll threshold margin in items to trigger page fetch' },
@@ -73,6 +87,14 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 		const mt = parseFloat(cs.marginTop) || 0;
 		const mb = parseFloat(cs.marginBottom) || 0;
 		return el.offsetHeight + mt + mb;
+	}
+
+	function _templates(body) {
+		return Array.from(body.children).filter(el => el.tagName === 'TEMPLATE');
+	}
+
+	function _items(body) {
+		return Array.from(body.children).filter(el => el.tagName !== 'TEMPLATE' && !el.classList.contains('ln-list__spacer'));
 	}
 
 	// A row belongs to the record with its id; rows of id-less records are matched by occurrence.
@@ -101,9 +123,12 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 
 	function _component(dom) {
 		this.dom = dom;
+		this._authoredVisibility = new Map();
 		defineAttrs(this, dom, ATTR_SPEC);
 		this.tbody = dom.querySelector('[data-ln-list-body]') || dom;
-		this.isDataDriven = dom.hasAttribute('data-ln-list-source');
+		this._boundSource = dom.getAttribute('data-ln-list-source');
+		this.isDataDriven = this._boundSource !== null;
+		this._queryGen = 0;
 
 		// Footer elements — both modes
 		this._totalSpan = dom.querySelector('[data-ln-list-total]');
@@ -200,6 +225,14 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			}
 		};
 		dom.addEventListener('ln-list:request-clear-filters', this._onRequestClearFilters);
+		this._onRequestClearSelection = function () {
+			if (!self._selectableActive) return;
+			self.selectedIds.clear();
+			self._restoreSelection();
+			self._updateFooter();
+			dispatch(dom, 'ln-list:select', { list: self.name, selectedIds: self.selectedIds, count: 0 });
+		};
+		dom.addEventListener('ln-list:request-clear-selection', this._onRequestClearSelection);
 
 		// --- Selection (both modes) ---
 		this._selectableActive = false;
@@ -207,8 +240,18 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			this._enableSelection();
 		}
 
+		if (this.isDataDriven) this._serverMarkup = _items(this.tbody).map(function (row) { return row.outerHTML; }).join('');
+		this._bindSourceMode(true);
+		return this;
+	}
+
+	_component.prototype._bindSourceMode = function (hydrate) {
+		const self = this;
+		const dom = this.dom;
+
 		if (this.isDataDriven) {
 			this.isLoaded = false;
+			this._initialLoaded = false;
 			this.totalCount = 0;
 			this.visibleCount = 0;
 			this.currentSort = null;
@@ -217,6 +260,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 
 			this._lastTotal = 0;
 			this._lastFiltered = 0;
+			this._resultSearch = '';
 			this._hasInitialSeed = false;
 
 			this._windowed = false;
@@ -226,6 +270,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			// --- Event listeners ---
 			this._onSetData = function (e) {
 				const detail = e.detail || {};
+				if (dom.getAttribute('data-ln-list-source') !== self._boundSource || staleDelivery(self, detail)) return;
 				const newData = detail.data || [];
 				const newTotal = detail.total != null ? detail.total : newData.length;
 
@@ -234,11 +279,17 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 					return;
 				}
 
+				const resultSearch = typeof detail.search === 'string' ? detail.search : self.currentSearch;
 				if (self._windowed) {
 					// Only an accepted page ends the refresh; a declined one leaves it running.
-					if (self._cache.ingest(detail)) dom.classList.remove('ln-list--loading');
+					if (self._cache.ingest(detail)) {
+						self._resultSearch = resultSearch;
+						dom.classList.remove('ln-list--loading');
+						dom.setAttribute('aria-busy', 'false');
+					}
 					return;
 				}
+				self._resultSearch = resultSearch;
 				self._data = newData;
 				self._lastTotal = newTotal;
 				self._lastFiltered = detail.filtered != null ? detail.filtered : self._data.length;
@@ -246,9 +297,11 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 				self.totalCount = self._lastTotal;
 				self.visibleCount = self._lastFiltered;
 				self.isLoaded = true;
+				self._initialLoaded = true;
 				self._hasInitialSeed = false;
 
 				dom.classList.remove('ln-list--loading');
+				dom.setAttribute('aria-busy', 'false');
 
 				self._vStart = -1;
 				self._vEnd = -1;
@@ -266,15 +319,20 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			dom.addEventListener('ln-list:set-data', this._onSetData);
 
 			this._onSetLoading = function (e) {
-				const loading = e.detail && e.detail.loading;
-				dom.classList.toggle('ln-list--loading', !!loading);
-				if (loading) {
+				if (dom.getAttribute('data-ln-list-source') !== self._boundSource || staleDelivery(self, e.detail)) return;
+				const loading = !!(e.detail && e.detail.loading);
+				// Windowed: a scroll page fetch is signalled by placeholder items; a query change dims through _requestData.
+				if (loading && self._windowed && self._initialLoaded) return;
+				dom.classList.toggle('ln-list--loading', loading);
+				dom.setAttribute('aria-busy', loading ? 'true' : 'false');
+				if (loading && !self._initialLoaded) {
 					self.isLoaded = false;
 				}
 			};
 			dom.addEventListener('ln-list:set-loading', this._onSetLoading);
 
 			this._onPageFailed = function (e) {
+				if (dom.getAttribute('data-ln-list-source') !== self._boundSource || staleDelivery(self, e.detail)) return;
 				if (!self._windowed || !self._cache) return;
 				self._cache.release(e.detail && e.detail.offset);
 			};
@@ -346,7 +404,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			if (this.tbody) this.tbody.addEventListener('click', this._onItemAction);
 
 			// Local hydration of initial items
-			if (this.tbody && this.tbody.children.length > 0) {
+			if (hydrate && _items(this.tbody).length > 0) {
 				this._parseChildren();
 			}
 
@@ -355,6 +413,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 				this._kickWindowInitial();
 			} else {
 				dispatch(dom, 'ln-list:request-data', {
+					queryGen: self._queryGen,
 					list: this.name,
 					sort: this.currentSort,
 					filters: this.currentFilters,
@@ -366,11 +425,11 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			// SSR Mode
 			this._emptyObserver = null;
 
-			if (this.tbody && this.tbody.children.length > 0) {
+			if (_items(this.tbody).length > 0) {
 				this._parseChildren();
 			} else if (this.tbody) {
 				this._emptyObserver = new MutationObserver(function () {
-					if (self.tbody.children.length > 0) {
+					if (_items(self.tbody).length > 0) {
 						self._emptyObserver.disconnect();
 						self._emptyObserver = null;
 						self._parseChildren();
@@ -429,13 +488,42 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			dom.addEventListener('ln-sort:change', this._onSort);
 		}
 
-		return this;
-	}
+	};
+
+	_component.prototype._syncSource = function () {
+		const source = this.dom.getAttribute('data-ln-list-source');
+		if (source === this._boundSource) return;
+
+		if (!this.isDataDriven) {
+			this._serverMarkup = this._data.map(function (row) { return row.html; }).join('');
+		}
+		this._unbindSourceMode();
+		this._disableVirtualScroll();
+		this._boundSource = source;
+		this.isDataDriven = source !== null;
+		this._queryGen++;
+		this._data = [];
+		this._filteredData = [];
+		this.selectedIds.clear();
+		this._itemHeight = 0;
+		this._vStart = -1;
+		this._vEnd = -1;
+		this.dom.classList.remove('ln-list--loading');
+		this.dom.removeAttribute('aria-busy');
+		this._replaceItemsHTML(this.isDataDriven ? '' : this._serverMarkup);
+		this._bindSourceMode(!this.isDataDriven);
+		if (!this.isDataDriven) {
+			this._applyFilterAndSort();
+			this._render();
+			this._updateFooter();
+			this._serverMarkup = null;
+		}
+	};
 
 	// ─── Parse Children into in-memory array ───────────────────
 
 	_component.prototype._parseChildren = function () {
-		const children = Array.from(this.tbody.children).filter(el => !el.classList.contains('ln-list__spacer'));
+		const children = _items(this.tbody);
 		this._data = [];
 
 		if (children.length > 0) this._itemHeight = _getOuterHeight(children[0]) || 50;
@@ -617,7 +705,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			const data = this._filteredData;
 			for (let i = 0; i < data.length; i++) html.push(data[i].html);
 
-			keepScrollPosition(this.tbody, function () { self.tbody.innerHTML = html.join(''); });
+			keepScrollPosition(this.tbody, function () { self._replaceItemsHTML(html.join('')); });
 
 			if (this._selectable) this._restoreSelection();
 		}
@@ -636,9 +724,14 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 		return el;
 	};
 
+	_component.prototype._replaceItemsHTML = function (html) {
+		this.tbody.replaceChildren(..._templates(this.tbody));
+		if (html) this.tbody.insertAdjacentHTML('beforeend', html);
+	};
+
 	// Makes the body hold exactly these rows between the spacers; rows already in order are not touched.
 	_component.prototype._mount = function (items, topHeight, bottomHeight) {
-		const ordered = [];
+		const ordered = _templates(this.tbody);
 		const top = this._spacer('_spacerTop', topHeight);
 		const bottom = this._spacer('_spacerBottom', bottomHeight);
 		if (top) ordered.push(top);
@@ -674,9 +767,9 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			if (sample) el = this._buildItem(sample);
 			else if (this._windowed) el = this._buildPlaceholderItem();
 			if (el) {
-				this.tbody.replaceChildren(el);
+				this._mount([el], 0, 0);
 				this._itemHeight = _getOuterHeight(el) || 50;
-				this.tbody.replaceChildren();
+				this._mount([], 0, 0);
 			}
 		} else {
 			const el = this.tbody.querySelector(':scope > :not(.ln-list__spacer)');
@@ -754,7 +847,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 				html += `<${this.isUl ? 'li' : 'div'} class="ln-list__spacer" aria-hidden="true" style="height:${vw.bottomPadding}px"></${this.isUl ? 'li' : 'div'}>`;
 			}
 
-			this.tbody.innerHTML = html;
+			this._replaceItemsHTML(html);
 
 			if (this._selectable) this._restoreSelection();
 		}
@@ -820,18 +913,18 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 
 		if (el) {
 			if (el.tagName === 'LI' || el.tagName === 'TR') {
-				this.tbody.replaceChildren(el);
+				this._mount([el], 0, 0);
 			} else {
 				const item = document.createElement(this.isUl ? 'li' : 'div');
 				item.appendChild(el);
-				this.tbody.replaceChildren(item);
+				this._mount([item], 0, 0);
 			}
 		} else {
-			this.tbody.replaceChildren();
+			this._mount([], 0, 0);
 		}
 
 		dispatch(this.dom, 'ln-list:empty', {
-			term: this.isDataDriven ? (this.currentSearch || '') : this._searchTerm,
+			term: this.isDataDriven ? this._resultSearch : this._searchTerm,
 			total: this.isDataDriven ? (this._lastTotal != null ? this._lastTotal : this._data.length) : this._data.length
 		});
 	};
@@ -839,13 +932,9 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 	// Rows for the records, in order. A template row that already shows the record (same id) is updated
 	// in place, any other record gets a new row, and null stands for a record that is not loaded yet.
 	_component.prototype._itemsFor = function (records) {
-		const byId = new Map();
+		const pool = createKeyPool();
 		for (let n = this.tbody.firstElementChild; n; n = n.nextElementSibling) {
-			if (!n._lnTokens) continue;
-			const key = _key(n._lnSeen);
-			const rows = byId.get(key);
-			if (rows) rows.push(n);
-			else byId.set(key, [n]);
+			if (n._lnTokens) pool.add(_key(n._lnSeen), n);
 		}
 
 		const keys = [];
@@ -858,8 +947,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			}
 			const key = _key(record);
 			keys.push(key);
-			const rows = byId.get(key);
-			const el = rows && rows.length ? rows.shift() : null;
+			const el = pool.take(key);
 			items.push((el && this._reuseItem(el, record)) || this._buildItem(record));
 		}
 		warnDuplicateKeys('ln-list', this.name, keys, this.tbody);
@@ -921,15 +1009,14 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 	_component.prototype._markItem = function (el, item) {
 		el._lnRecord = item;
 		if (el._lnTokens) el._lnSeen = Object.assign({}, item);
-		if (item && item.id != null) {
-			const id = String(item.id);
-			if (el.getAttribute('data-ln-item-id') !== id) el.setAttribute('data-ln-item-id', id);
-			if (this._selectable) {
-				const selected = this.selectedIds.has(id);
-				el.classList.toggle('ln-item-selected', selected);
-				const cb = el.querySelector('[data-ln-item-select]');
-				if (cb && cb.checked !== selected) cb.checked = selected;
-			}
+		const id = _key(item);
+		if (id === null) el.removeAttribute('data-ln-item-id');
+		else if (el.getAttribute('data-ln-item-id') !== id) el.setAttribute('data-ln-item-id', id);
+		if (this._selectable) {
+			const selected = id !== null && this.selectedIds.has(id);
+			el.classList.toggle('ln-item-selected', selected);
+			const cb = el.querySelector('[data-ln-item-select]');
+			if (cb && cb.checked !== selected) cb.checked = selected;
 		}
 	};
 
@@ -962,7 +1049,10 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			if (!itemEl) return;
 
 			const id = itemEl.getAttribute('data-ln-item-id');
-			if (id == null) return;
+			if (id == null) {
+				cb.checked = false;
+				return;
+			}
 
 			if (cb.checked) {
 				self.selectedIds.add(String(id));
@@ -985,6 +1075,10 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 
 		this._selectAllCheckbox = this.dom.querySelector('[data-ln-list-select-all]');
 		if (this._selectAllCheckbox) {
+			this._authoredSelectAll = {
+				checked: this._selectAllCheckbox.checked,
+				indeterminate: this._selectAllCheckbox.indeterminate
+			};
 			this._onSelectAll = function () {
 				const checked = self._selectAllCheckbox.checked;
 				const items = self.tbody.querySelectorAll('[data-ln-item]');
@@ -1013,26 +1107,57 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 				self._updateFooter();
 			};
 			this._selectAllCheckbox.addEventListener('change', this._onSelectAll);
+			if (this._windowed) setHidden(this._authoredVisibility, this._selectAllCheckbox, true);
 		}
+	};
+
+	_component.prototype._disableSelection = function () {
+		if (!this._selectableActive) return;
+		this._selectableActive = false;
+
+		if (this.tbody && this._onSelectionChange) {
+			this.tbody.removeEventListener('change', this._onSelectionChange);
+		}
+		if (this._selectAllCheckbox) {
+			if (this._onSelectAll) this._selectAllCheckbox.removeEventListener('change', this._onSelectAll);
+			if (this._authoredSelectAll) Object.assign(this._selectAllCheckbox, this._authoredSelectAll);
+			restoreHidden(this._authoredVisibility, this._selectAllCheckbox);
+			this._selectAllCheckbox = null;
+		}
+
+		this.selectedIds.clear();
+		if (this.tbody) {
+			const items = this.tbody.querySelectorAll('[data-ln-item]');
+			for (let i = 0; i < items.length; i++) {
+				items[i].classList.remove('ln-item-selected');
+				const cb = items[i].querySelector('[data-ln-item-select]');
+				if (cb) cb.checked = false;
+			}
+		}
+		this._updateFooter();
 	};
 
 	_component.prototype._updateSelectAll = function () {
 		if (!this._selectAllCheckbox) return;
 		const items = this.tbody.querySelectorAll('[data-ln-item]');
-		let allSelected = items.length > 0;
+		let allSelected = true;
+		let hasId = false;
 		for (let i = 0; i < items.length; i++) {
 			const id = items[i].getAttribute('data-ln-item-id');
-			if (id != null && !this.selectedIds.has(String(id))) {
+			if (id == null) continue;
+			hasId = true;
+			if (!this.selectedIds.has(id)) {
 				allSelected = false;
 				break;
 			}
 		}
-		this._selectAllCheckbox.checked = allSelected;
+		this._selectAllCheckbox.checked = hasId && allSelected;
 	};
 
 	_component.prototype._requestData = function () {
 		if (this._windowed) {
 			this.dom.classList.add('ln-list--loading');
+			this.dom.setAttribute('aria-busy', 'true');
 			this._cache.invalidate({
 				sort: this.currentSort,
 				filters: this.currentFilters,
@@ -1048,16 +1173,14 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 	_component.prototype._enterWindowedMode = function () {
 		const self = this;
 		const dom = this.dom;
-		const winAttr = parseInt(dom.getAttribute('data-ln-list-window'), 10);
-		const pageAttr = parseInt(dom.getAttribute('data-ln-list-window-page'), 10);
-		const threshAttr = parseInt(dom.getAttribute('data-ln-list-window-threshold'), 10);
 
 		this._onCacheChange = function () {
-			if (!self._windowed || !self._cache) return;
+			if (self._cache !== cache || dom.getAttribute('data-ln-list-source') !== self._boundSource) return;
 			self.totalCount = self._cache.grandTotal;
 			self.visibleCount = self._cache.logicalTotal;
 			self._lastTotal = self._cache.grandTotal;
 			self.isLoaded = true;
+			self._initialLoaded = true;
 			self._vStart = -1;
 			self._vEnd = -1;
 			self._render();
@@ -1070,12 +1193,14 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 		};
 		this._renderBatch = createBatcher(this._onCacheChange);
 
-		this._cache = createWindowCache({
-			windowSize: winAttr > 0 ? winAttr : WINDOW_DEFAULT,
-			pageSize: pageAttr > 0 ? pageAttr : WINDOW_PAGE,
-			threshold: threshAttr >= 0 ? threshAttr : 25,
+		const cache = this._cache = createWindowCache({
+			queryGen: this._queryGen,
+			windowSize: this._windowSize,
+			pageSize: this._windowPage,
+			threshold: this._windowThreshold,
 			fetchDebounce: FETCH_DEBOUNCE,
 			requestPage: function (query, offset, limit) {
+				if (dom.getAttribute('data-ln-list-source') !== self._boundSource) return;
 				dispatch(dom, 'ln-list:request-data', {
 					list: self.name,
 					sort: query.sort,
@@ -1092,7 +1217,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 		this._windowed = true;
 
 		if (this._selectable && this._selectAllCheckbox) {
-			this._selectAllCheckbox.classList.add('hidden');
+			setHidden(this._authoredVisibility, this._selectAllCheckbox, true);
 		}
 	};
 
@@ -1101,7 +1226,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			// SSR-seeded / warm-seeded: page 0 is already resident, the grand
 			// total is declared in markup — no initial fetch needed. No
 			// queryGen on the seed — it must never be dropped as stale.
-			const declaredTotal = parseInt(this.dom.getAttribute('data-ln-list-count'), 10);
+			const declaredTotal = this._declaredTotal;
 			const seedTotal = declaredTotal > 0 ? declaredTotal : this._data.length;
 			this._cache.ingest({
 				data: this._data,
@@ -1111,6 +1236,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			});
 		} else {
 			this.dom.classList.add('ln-list--loading');
+			this.dom.setAttribute('aria-busy', 'true');
 			this._cache.requestInitial({
 				sort: this.currentSort,
 				filters: this.currentFilters,
@@ -1121,13 +1247,16 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 
 	_component.prototype._teardownWindow = function () {
 		this._disableVirtualScroll();
-		if (this._cache) this._cache.destroy();
+		if (this._cache) {
+			this._queryGen = this._cache.queryGen;
+			this._cache.destroy();
+		}
 		this._cache = null;
 		this._windowed = false;
 		this._renderBatch = null;
 		this._onCacheChange = null;
 		if (this._selectAllCheckbox) {
-			this._selectAllCheckbox.classList.remove('hidden');
+			restoreHidden(this._authoredVisibility, this._selectAllCheckbox);
 		}
 	};
 
@@ -1139,6 +1268,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 		this._data = [];
 		this._filteredData = [];
 		this.dom.classList.add('ln-list--loading');
+		this.dom.setAttribute('aria-busy', 'true');
 		this._requestData();
 	};
 
@@ -1158,28 +1288,18 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 
 		if (this._totalSpan) this._totalSpan.textContent = _formatNum(total, this.dom);
 		if (this._filteredSpan) this._filteredSpan.textContent = hasActiveFilter ? _formatNum(filtered, this.dom) : '';
-		if (this._filteredWrap) this._filteredWrap.classList.toggle('hidden', !hasActiveFilter);
+		if (this._filteredWrap) setHidden(this._authoredVisibility, this._filteredWrap, !hasActiveFilter);
 
 		if (this._selectedSpan) {
 			const selected = this.selectedIds ? this.selectedIds.size : 0;
 			this._selectedSpan.textContent = selected > 0 ? _formatNum(selected, this.dom) : '';
 			if (this._selectedWrap) {
-				this._selectedWrap.classList.toggle('hidden', selected === 0);
+				setHidden(this._authoredVisibility, this._selectedWrap, selected === 0);
 			}
 		}
 	};
 
-	_component.prototype.destroy = function () {
-		if (!this.dom[DOM_ATTRIBUTE]) return;
-
-		const serverWindow = this._virtual && !this.isDataDriven;
-		this._disableVirtualScroll();
-		// Only the items near the visible area are in the DOM; nobody else can bring back the others.
-		if (serverWindow) this._renderAll();
-		this.dom.removeEventListener('ln-list:set-search', this._onSetSearch);
-		this.dom.removeEventListener('ln-search:change', this._onSearchChange);
-		this.dom.removeEventListener('ln-list:request-clear-filters', this._onRequestClearFilters);
-
+	_component.prototype._unbindSourceMode = function () {
 		if (this.isDataDriven) {
 			if (this._windowed) this._teardownWindow();
 			this.dom.removeEventListener('ln-list:set-data', this._onSetData);
@@ -1201,14 +1321,33 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			if (this._onFilterChange) this.dom.removeEventListener('ln-filter:change', this._onFilterChange);
 			if (this._onSort) this.dom.removeEventListener('ln-sort:change', this._onSort);
 		}
+	};
+
+	_component.prototype.destroy = function () {
+		if (!this.dom[DOM_ATTRIBUTE]) return;
+
+		const serverWindow = this._virtual && !this.isDataDriven;
+		this._disableVirtualScroll();
+		// Only the items near the visible area are in the DOM; nobody else can bring back the others.
+		if (serverWindow) this._renderAll();
+		this.dom.removeEventListener('ln-list:set-search', this._onSetSearch);
+		this.dom.removeEventListener('ln-search:change', this._onSearchChange);
+		this.dom.removeEventListener('ln-list:request-clear-filters', this._onRequestClearFilters);
+		this.dom.removeEventListener('ln-list:request-clear-selection', this._onRequestClearSelection);
+
+		this._unbindSourceMode();
+		this.dom.classList.remove('ln-list--loading');
+		this.dom.removeAttribute('aria-busy');
 
 		if (this._onSelectionChange && this.tbody) {
 			this.tbody.removeEventListener('change', this._onSelectionChange);
 		}
 		if (this._selectAllCheckbox && this._onSelectAll) {
 			this._selectAllCheckbox.removeEventListener('change', this._onSelectAll);
+			Object.assign(this._selectAllCheckbox, this._authoredSelectAll);
 		}
 
+		for (const el of Array.from(this._authoredVisibility.keys())) restoreHidden(this._authoredVisibility, el);
 		this._data = [];
 		this._filteredData = [];
 		delete this.dom[DOM_ATTRIBUTE];

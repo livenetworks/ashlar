@@ -1,16 +1,10 @@
-function X() {
+function P() {
   return typeof window > "u" ? !1 : window.lnDebug === !0 ? !0 : !!(window.lnCore && window.lnCore._debugSink);
 }
-function x() {
-  if (X()) return !0;
-  if (typeof document < "u") {
-    if (document.documentElement && document.documentElement.hasAttribute("data-ln-debug")) return !0;
-    if (document.body)
-      return document.body.hasAttribute("data-ln-debug") || document.body.querySelector("[data-ln-debug]") !== null;
-  }
-  return !1;
+function X() {
+  return P() ? !0 : typeof document < "u" && document.body ? document.body.hasAttribute("data-ln-debug") || document.body.querySelector("[data-ln-debug]") !== null : !1;
 }
-function N(e) {
+function y(e) {
   if (typeof window > "u") return !1;
   if (window.lnDebug === !0) return !0;
   if (window.lnCore && window.lnCore._debugIsContained)
@@ -32,7 +26,7 @@ if (typeof window < "u" && (window.lnCore = window.lnCore || {}, !window.lnCore.
           a = t[r];
           break;
         }
-      if (!N(a))
+      if (!y(a))
         return;
     }
     e.apply(console, t);
@@ -49,10 +43,10 @@ function Y(e, t, n) {
   }));
 }
 typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.dispatch = Y);
-function y(e, t) {
+function C(e, t) {
   if (!document.body) {
     document.addEventListener("DOMContentLoaded", function() {
-      y(e, t);
+      C(e, t);
     }), console.warn("[" + t + '] Script loaded before <body> — add "defer" to your <script> tag');
     return;
   }
@@ -111,8 +105,8 @@ function Le(e, t) {
       if (Array.isArray(o))
         l.checked = o.indexOf(l.value) !== -1;
       else if (r[l.name] > 1) {
-        const s = String(o).split(",").map(function(u) {
-          return u.trim();
+        const s = String(o).split(",").map(function(c) {
+          return c.trim();
         });
         l.checked = s.indexOf(l.value) !== -1;
       } else
@@ -140,7 +134,7 @@ function Oe(e) {
 }
 typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.registerDataMapper = $e, window.lnCore.getDataMapper = Oe);
 function Te() {
-  typeof window > "u" || (window.lnCore = window.lnCore || {}, !window.lnCore._localeObserverBound && (window.lnCore._localeObserverBound = !0, y(function() {
+  typeof window > "u" || (window.lnCore = window.lnCore || {}, !window.lnCore._localeObserverBound && (window.lnCore._localeObserverBound = !0, C(function() {
     new MutationObserver(function() {
       Y(document, "ln-core:locale-change", {});
     }).observe(document.documentElement, {
@@ -168,8 +162,8 @@ function Fe(e) {
     const d = e[l];
     let o = 0, s = a.length;
     for (; o < s; ) {
-      const u = o + s >> 1;
-      e[a[u]] < d ? o = u + 1 : s = u;
+      const c = o + s >> 1;
+      e[a[c]] < d ? o = c + 1 : s = c;
     }
     n[l] = o > 0 ? a[o - 1] : -1, a[o] = l;
   }
@@ -183,47 +177,51 @@ function Be(e, t, n) {
   e.isConnected && typeof e.moveBefore == "function" ? e.moveBefore(t, n) : e.insertBefore(t, n);
 }
 function Ne(e, t) {
-  const n = /* @__PURE__ */ new Map();
-  for (let c = 0; c < t.length; c++) n.set(t[c], c);
-  const a = [];
-  let r = !0, i = !1;
-  for (let c = e.firstChild; c; c = c.nextSibling) {
-    const f = n.get(c);
-    if (f === void 0) {
-      i = !0;
+  let n = e.firstChild, a = 0;
+  for (; n && a < t.length && n === t[a]; )
+    n = n.nextSibling, a++;
+  if (!n && a === t.length) return;
+  const r = /* @__PURE__ */ new Map();
+  for (let f = 0; f < t.length; f++) r.set(t[f], f);
+  const i = [];
+  let l = !0, d = !1;
+  for (let f = e.firstChild; f; f = f.nextSibling) {
+    const h = r.get(f);
+    if (h === void 0) {
+      d = !0;
       continue;
     }
-    a.length && f < a[a.length - 1] && (r = !1), a.push(f);
+    i.length && h < i[i.length - 1] && (l = !1), i.push(h);
   }
-  if (i)
-    if (!a.length)
+  if (d)
+    if (!i.length)
       e.textContent = "";
     else
-      for (let c = e.firstChild; c; ) {
-        const f = c.nextSibling;
-        n.has(c) || e.removeChild(c), c = f;
+      for (let f = e.firstChild; f; ) {
+        const h = f.nextSibling;
+        r.has(f) || e.removeChild(f), f = h;
       }
-  const l = new Uint8Array(t.length), d = r ? a : Fe(a);
-  for (let c = 0; c < d.length; c++) l[d[c]] = 1;
-  let o = null, s = null, u = null;
-  for (let c = t.length - 1; c >= 0; c--) {
-    const f = t[c];
-    if (f.parentNode !== e) {
-      s || (s = document.createDocumentFragment()), s.insertBefore(f, s.firstChild), u = f;
+  const o = new Uint8Array(t.length), s = l ? i : Fe(i);
+  for (let f = 0; f < s.length; f++) o[s[f]] = 1;
+  let c = null, u = null, w = null;
+  for (let f = t.length - 1; f >= 0; f--) {
+    const h = t[f];
+    if (h.parentNode !== e) {
+      u || (u = document.createDocumentFragment()), u.insertBefore(h, u.firstChild), w = h;
       continue;
     }
-    s && (e.insertBefore(s, o), s = null, o = u), !l[c] && f.nextSibling !== o && Be(e, f, o), o = f;
+    u && (e.insertBefore(u, c), u = null, c = w), !o[f] && h.nextSibling !== c && Be(e, h, c), c = h;
   }
-  s && e.insertBefore(s, o);
+  u && e.insertBefore(u, c);
 }
-const A = /* @__PURE__ */ new Map();
+const v = /* @__PURE__ */ new Map();
 function je(e, t) {
-  let n = A.has(e) ? A.get(e).deref() : void 0;
-  return (!n || !n.isConnected || n.getAttribute("data-ln-template") !== e) && (n = document.querySelector('[data-ln-template="' + e + '"]'), n ? A.set(e, new WeakRef(n)) : A.delete(e)), n ? n.content.cloneNode(!0) : (console.warn("[" + (t || "ln-core") + '] Template "' + e + '" not found'), null);
+  let n = v.has(e) ? v.get(e).deref() : void 0;
+  return (!n || !n.isConnected || n.getAttribute("data-ln-template") !== e) && (n = document.querySelector('[data-ln-template="' + e + '"]'), n ? v.set(e, new WeakRef(n)) : v.delete(e)), n ? n.content.cloneNode(!0) : (console.warn("[" + (t || "ln-core") + '] Template "' + e + '" not found'), null);
 }
-const j = "[data-ln-fillable], [data-ln-render-key]";
+const B = "[data-ln-fillable], [data-ln-render-key]";
 function m(e, t) {
-  const n = t.parentElement, a = n ? n.closest(j) : null;
+  const n = t.parentElement, a = n ? n.closest(B) : null;
   return a !== null && a !== e && e.contains(a);
 }
 function ne(e, t) {
@@ -232,7 +230,7 @@ function ne(e, t) {
 }
 function ae(e, t) {
   if (!e || !t) return e;
-  const n = e.querySelector(j) !== null, a = e.querySelectorAll("[data-ln-field]");
+  const n = e.querySelector(B) !== null, a = e.querySelectorAll("[data-ln-field]");
   for (let d = 0; d < a.length; d++) {
     const o = a[d], s = t[o.getAttribute("data-ln-field")];
     s === void 0 || n && m(e, o) || ne(o, s);
@@ -242,16 +240,16 @@ function ae(e, t) {
     const o = r[d];
     if (n && m(e, o)) continue;
     const s = o.getAttribute("data-ln-attr").split(",");
-    for (let u = 0; u < s.length; u++) {
-      const c = s[u].trim().split(":");
-      if (c.length !== 2) continue;
-      const f = c[0].trim(), w = t[c[1].trim()];
-      if (w !== void 0)
-        if (w === null)
-          o.hasAttribute(f) && (o.removeAttribute(f), f === "value" && "value" in o && (o.value = ""));
+    for (let c = 0; c < s.length; c++) {
+      const u = s[c].trim().split(":");
+      if (u.length !== 2) continue;
+      const w = u[0].trim(), f = t[u[1].trim()];
+      if (f !== void 0)
+        if (f === null)
+          o.hasAttribute(w) && o.removeAttribute(w), w === "value" && "value" in o && o.value !== "" && (o.value = "");
         else {
-          const b = String(w);
-          o.getAttribute(f) !== b && (o.setAttribute(f, b), f === "value" && "value" in o && (o.value = b));
+          const h = String(f);
+          o.getAttribute(w) !== h && (o.setAttribute(w, h), w === "value" && "value" in o && (o.value = h));
         }
     }
   }
@@ -265,11 +263,11 @@ function ae(e, t) {
     const o = l[d];
     if (n && m(e, o)) continue;
     const s = o.getAttribute("data-ln-class").split(",");
-    for (let u = 0; u < s.length; u++) {
-      const c = s[u].trim().split(":");
-      if (c.length !== 2) continue;
-      const f = c[0].trim(), w = c[1].trim();
-      w in t && o.classList.toggle(f, !!t[w]);
+    for (let c = 0; c < s.length; c++) {
+      const u = s[c].trim().split(":");
+      if (u.length !== 2) continue;
+      const w = u[0].trim(), f = u[1].trim();
+      f in t && o.classList.toggle(w, !!t[f]);
     }
   }
   return e;
@@ -286,7 +284,7 @@ typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore._fill
     if (e.detail)
       ae(e.target, e.detail);
     else {
-      const t = e.target, n = t.querySelector(j) !== null, a = t.querySelectorAll("[data-ln-field]");
+      const t = e.target, n = t.querySelector(B) !== null, a = t.querySelectorAll("[data-ln-field]");
       for (let r = 0; r < a.length; r++)
         n && m(t, a[r]) || ne(a[r], null);
     }
@@ -316,51 +314,61 @@ function oe(e, t) {
   }
   return e;
 }
-const O = "data-ln-render-key";
-function Ue(e, t) {
-  const n = e.get(t);
-  if (n === void 0) return;
-  if (!Array.isArray(n))
-    return e.delete(t), n;
-  const a = n.shift();
-  return n.length || e.delete(t), a;
-}
-function Ve(e, t, n, a) {
-  const r = /* @__PURE__ */ new Set(), i = /* @__PURE__ */ new Set();
-  for (let l = 0; l < t.length; l++) {
-    const d = t[l].getAttribute(O);
-    r.has(d) ? i.add(d) : r.add(d);
+function Ue(e, t, n, a, r) {
+  const i = /* @__PURE__ */ new Set(), l = /* @__PURE__ */ new Set();
+  for (let o = 0; o < n.length; o++) {
+    const s = n[o];
+    s !== null && (i.has(s) ? l.add(s) : i.add(s));
   }
-  i.size && console.warn(
-    "[" + (a || "ln-core") + '] renderList "' + n + '": duplicate keys ' + Array.from(i).map(function(l) {
-      return JSON.stringify(l);
+  if (!l.size || !y(a)) return;
+  const d = r + ' "' + t + '"';
+  console.warn(
+    "[" + e + "] " + d + ": duplicate keys " + Array.from(l).map(function(o) {
+      return JSON.stringify(o);
     }).join(", "),
-    e
+    a
   );
 }
-function He(e, t, n, a, r, i) {
-  const l = /* @__PURE__ */ new Map();
-  for (let o = e.firstChild; o; o = o.nextSibling) {
-    const s = o.nodeType === 1 ? o.getAttribute(O) : null;
-    if (s === null) continue;
-    const u = l.get(s);
-    u === void 0 ? l.set(s, o) : Array.isArray(u) ? u.push(o) : l.set(s, [u, o]);
-  }
-  const d = [];
-  for (let o = 0; o < t.length; o++) {
-    const s = t[o], u = String(a(s));
-    let c = Ue(l, u);
-    if (!c) {
-      const f = je(n, i);
-      if (!f || (oe(f, s), c = f.firstElementChild, !c)) continue;
-      c.setAttribute(O, u);
+const G = "data-ln-render-key";
+function Ve() {
+  const e = /* @__PURE__ */ new Map();
+  return {
+    add: function(t, n) {
+      const a = e.get(t);
+      a === void 0 ? e.set(t, n) : Array.isArray(a) ? a.push(n) : e.set(t, [1, a, n]);
+    },
+    take: function(t) {
+      const n = e.get(t);
+      if (n === void 0) return;
+      if (!Array.isArray(n))
+        return e.delete(t), n;
+      const a = n[n[0]++];
+      return n[0] >= n.length && e.delete(t), a;
     }
-    r(c, s, o), d.push(c);
+  };
+}
+function He(e, t, n, a, r, i) {
+  const l = Ve();
+  for (let s = e.firstChild; s; s = s.nextSibling) {
+    const c = s.nodeType === 1 ? s.getAttribute(G) : null;
+    c !== null && l.add(c, s);
   }
-  Ne(e, d), x() && Ve(e, d, n, i);
+  const d = [], o = [];
+  for (let s = 0; s < t.length; s++) {
+    const c = t[s], u = String(a(c));
+    d.push(u);
+    let w = l.take(u);
+    if (!w) {
+      const f = je(n, i);
+      if (!f || (oe(f, c), w = f.firstElementChild, !w)) continue;
+      w.setAttribute(G, u);
+    }
+    r(w, c, s), o.push(w);
+  }
+  Ne(e, o), Ue(i || "ln-core", n, d, e, "renderList");
 }
 typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.fillTemplate = oe, window.lnCore.fill = ae, window.lnCore.lnFill = We, window.lnCore.renderList = He);
-function T(e, t, n) {
+function O(e, t, n) {
   const a = e.getAttribute(t);
   return a === null ? n : a;
 }
@@ -475,10 +483,10 @@ function Ge(e) {
           break;
         case "string":
         default:
-          r = T;
+          r = O;
           break;
       }
-    r || (r = T), t[a.prop] = [r, n, a.fallback];
+    r || (r = O), t[a.prop] = [r, n, a.fallback];
   }
   return t;
 }
@@ -490,27 +498,27 @@ function Qe(e) {
   }
   return Object.keys(t).length ? t : null;
 }
-function Je(e) {
+function Ke(e) {
   if (e.onAttrChange && !e.declared) return null;
   const t = /* @__PURE__ */ new Set();
   if (e.effects) for (const n in e.effects) t.add(n);
   if (e.onAttrChange && e.declared) for (const n of e.declared) t.add(n);
   return t;
 }
-typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.defineAttrs = ze, window.lnCore.attrSpec = Ge, window.lnCore.attrStr = T, window.lnCore.attrInt = re, window.lnCore.attrBool = le, window.lnCore.attrList = ie, window.lnCore.attrEnum = de, window.lnCore.attrFloat = se, window.lnCore.attrJson = ce);
-const L = 100, M = /* @__PURE__ */ new Map();
-let R = !1;
-function Ke() {
-  M.clear(), R = !1;
+typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.defineAttrs = ze, window.lnCore.attrSpec = Ge, window.lnCore.attrStr = O, window.lnCore.attrInt = re, window.lnCore.attrBool = le, window.lnCore.attrList = ie, window.lnCore.attrEnum = de, window.lnCore.attrFloat = se, window.lnCore.attrJson = ce);
+const L = 100, T = /* @__PURE__ */ new Map();
+let M = !1;
+function Je() {
+  T.clear(), M = !1;
 }
 function fe() {
-  return X() ? {} : null;
+  return P() ? {} : null;
 }
 function we(e, t, n, a) {
-  let r = M.get(t);
-  r || M.set(t, r = /* @__PURE__ */ new Map());
+  let r = T.get(t);
+  r || T.set(t, r = /* @__PURE__ */ new Map());
   let i = r.get(n);
-  i || r.set(n, i = { count: 0, round: null }), i.round !== e && (i.round = e, R || (R = !0, setTimeout(Ke, 0)), ++i.count === L && console.warn(
+  i || r.set(n, i = { count: 0, round: null }), i.round !== e && (i.round = e, M || (M = !0, setTimeout(Je, 0)), ++i.count === L && console.warn(
     n ? "[ln-core] " + a + ': the effect for "' + n + '" ran ' + L + " rounds in a row without the browser getting a turn. Likely a loop: an effect that writes its own attribute." : "[ln-core] A render function ran " + L + " rounds in a row without the browser getting a turn. Likely a loop: a render that schedules itself.",
     t
   ));
@@ -563,7 +571,7 @@ function me(e) {
     }
   if (e.onAttrChange || e.effects) {
     t.reactive.push(e);
-    const a = Je(e);
+    const a = Ke(e);
     if (a === null)
       t.reactiveWildcard.push(e);
     else
@@ -572,7 +580,7 @@ function me(e) {
   }
   e.persist && t.persist.push(e);
 }
-function J(e, t, n, a, r) {
+function Q(e, t, n, a, r) {
   for (let i = 0; i < e.length; i++) {
     const l = e[i];
     if (!t[l.attribute]) continue;
@@ -581,29 +589,29 @@ function J(e, t, n, a, r) {
   }
 }
 function Pe(e, t) {
-  const n = e.attributeName, a = n.indexOf("data-ln-") === 0, r = ge(), i = r.byAttr.get(n), l = n.indexOf("data-") === 0 ? r.byReactive.get(n) : void 0, d = x() && r.byDeclaredAttr && r.byDeclaredAttr.has(n);
-  if (!a && !i && !d && !l)
+  const n = e.attributeName, a = n.indexOf("data-ln-") === 0, r = ge(), i = r.byAttr.get(n), l = n.indexOf("data-") === 0 ? r.byReactive.get(n) : void 0, d = !!(r.byDeclaredAttr && r.byDeclaredAttr.has(n));
+  if (!a && !i && !l && !(d && y(e.target)))
     return;
   const o = e.target;
   if (e.oldValue !== o.getAttribute(n)) {
-    if (d && N(o)) {
-      const s = r.byDeclaredAttr.get(n), u = o.getAttribute(n);
-      for (let c = 0; c < s.length; c++)
-        ue(s[c].spec, u, n, s[c].componentTag, o);
+    if (d && y(o)) {
+      const s = r.byDeclaredAttr.get(n), c = o.getAttribute(n);
+      for (let u = 0; u < s.length; u++)
+        ue(s[u].spec, c, n, s[u].componentTag, o);
     }
-    if (window.lnCore._debugSink && (a || i || l) && window.lnCore._debugSink("attr", n, o, { oldValue: e.oldValue, newValue: o.getAttribute(n) }), l && J(l, o, n, e.oldValue, t), a && r.reactiveWildcard.length && J(r.reactiveWildcard, o, n, e.oldValue, t), !!i)
+    if (window.lnCore._debugSink && (a || i || l) && window.lnCore._debugSink("attr", n, o, { oldValue: e.oldValue, newValue: o.getAttribute(n) }), l && Q(l, o, n, e.oldValue, t), a && r.reactiveWildcard.length && Q(r.reactiveWildcard, o, n, e.oldValue, t), !!i)
       for (let s = 0; s < i.length; s++) {
-        const u = i[s];
-        if (u.handler) {
-          u.handler(o, n, e.oldValue);
+        const c = i[s];
+        if (c.handler) {
+          c.handler(o, n, e.oldValue);
           continue;
         }
-        u.onAttributeChange && o[u.attribute] ? u.onAttributeChange(o, n) : (he(o, u.selector, u.attribute, u.ComponentFn), u.onInit && u.onInit(o));
+        c.onAttributeChange && o[c.attribute] ? c.onAttributeChange(o, n) : (he(o, c.selector, c.attribute, c.ComponentFn), c.onInit && c.onInit(o));
       }
   }
 }
 function ye() {
-  window.lnCore = window.lnCore || {}, !window.lnCore._attrObserverBound && (window.lnCore._attrObserverBound = !0, y(function() {
+  window.lnCore = window.lnCore || {}, !window.lnCore._attrObserverBound && (window.lnCore._attrObserverBound = !0, C(function() {
     new MutationObserver(function(t) {
       const n = fe();
       for (let a = 0; a < t.length; a++)
@@ -619,10 +627,10 @@ function ye() {
     });
   }, "ln-core"));
 }
-function W() {
+function N() {
   return window.lnCore = window.lnCore || {}, window.lnCore._lifecycleRegistry = window.lnCore._lifecycleRegistry || [];
 }
-function U() {
+function j() {
   return window.lnCore = window.lnCore || {}, window.lnCore._subtreeRegistry = window.lnCore._subtreeRegistry || [];
 }
 function K(e, t) {
@@ -639,7 +647,7 @@ function K(e, t) {
     } else t.onDestroy && t.onDestroy(e);
 }
 function Ce(e) {
-  const t = W();
+  const t = N();
   if (!t.length) return;
   const n = e.target;
   if (n) {
@@ -647,7 +655,7 @@ function Ce(e) {
     if (r && (r.isContentEditable || r.closest && r.closest('[contenteditable]:not([contenteditable="false"])')))
       return;
   }
-  const a = U();
+  const a = j();
   if (e.target && a.length)
     for (let r = 0; r < a.length; r++) {
       const i = a[r], l = i.query, d = e.target.nodeType === 1 ? e.target.matches && e.target.matches(l) ? e.target : e.target.closest ? e.target.closest(l) : null : e.target.parentElement && e.target.parentElement.closest ? e.target.parentElement.closest(l) : null;
@@ -660,9 +668,9 @@ function Ce(e) {
     for (let d = 0; d < t.length; d++) {
       const o = t[d], s = o.query;
       if (s && (i.matches && i.matches(s) && (o.ComponentFn && S(i, o), o.onInit && o.onInit(i)), l && i.querySelectorAll)) {
-        const u = i.querySelectorAll(s);
-        for (let c = 0; c < u.length; c++)
-          o.ComponentFn && S(u[c], o), o.onInit && o.onInit(u[c]);
+        const c = i.querySelectorAll(s);
+        for (let u = 0; u < c.length; u++)
+          o.ComponentFn && S(c[u], o), o.onInit && o.onInit(c[u]);
       }
     }
   }
@@ -673,14 +681,14 @@ function Ce(e) {
     for (let d = 0; d < t.length; d++) {
       const o = t[d], s = o.query;
       if (s && (i.matches && i.matches(s) && K(i, o), l && i.querySelectorAll)) {
-        const u = i.querySelectorAll(s);
-        for (let c = 0; c < u.length; c++) K(u[c], o);
+        const c = i.querySelectorAll(s);
+        for (let u = 0; u < c.length; u++) K(c[u], o);
       }
     }
   }
 }
 function Ae() {
-  window.lnCore = window.lnCore || {}, !window.lnCore._lifecycleObserverBound && (window.lnCore._lifecycleObserverBound = !0, y(function() {
+  window.lnCore = window.lnCore || {}, !window.lnCore._lifecycleObserverBound && (window.lnCore._lifecycleObserverBound = !0, C(function() {
     const e = new MutationObserver(function(t) {
       for (let n = 0; n < t.length; n++) {
         const a = t[n];
@@ -728,60 +736,60 @@ function Ye(e, t) {
 }
 function Ze(e) {
   if (!e || !e.query) throw new Error('[ln-core] observeLifecycle requires a "query" selector');
-  W().push(e), e.onSubtreeChange && U().push(e), Ae();
+  N().push(e), e.onSubtreeChange && j().push(e), Ae();
 }
 function ve(e, t, n, a, r = {}) {
-  const i = r.extraAttributes || [], l = r.onAttributeChange || null, d = r.onSubtreeChange || null, o = r.onInit || null, s = r.onAttrChange || null, u = r.effects || null, c = r.attributes || null, f = c ? Qe(c) : u, w = c ? new Set(Object.keys(c)) : null, b = r.persist || null;
-  function C(_) {
-    const h = _ || document.body;
-    if (he(h, e, t, n), c && x())
-      for (const g in c) {
-        const Ee = c[g], E = Array.from(h.querySelectorAll("[" + g + "]"));
-        h.matches && h.matches("[" + g + "]") && E.push(h);
+  const i = r.extraAttributes || [], l = r.onAttributeChange || null, d = r.onSubtreeChange || null, o = r.onInit || null, s = r.onAttrChange || null, c = r.effects || null, u = r.attributes || null, w = u ? Qe(u) : c, f = u ? new Set(Object.keys(u)) : null, h = r.persist || null;
+  function A(_) {
+    const p = _ || document.body;
+    if (he(p, e, t, n), u && X())
+      for (const g in u) {
+        const Ee = u[g], E = Array.from(p.querySelectorAll("[" + g + "]"));
+        p.matches && p.matches("[" + g + "]") && E.push(p);
         for (let I = 0; I < E.length; I++) {
           const q = E[I];
-          N(q) && ue(Ee, q.getAttribute(g), g, a, q);
+          y(q) && ue(Ee, q.getAttribute(g), g, a, q);
         }
       }
-    o && o(h);
+    o && o(p);
   }
   const k = [];
   if (e.indexOf("[") !== -1) {
     const _ = /\[([\w-]+)/g;
-    let h;
-    for (; (h = _.exec(e)) !== null; )
-      k.push(h[1]);
+    let p;
+    for (; (p = _.exec(e)) !== null; )
+      k.push(p[1]);
   } else
     k.push(e);
   me({
     selector: e,
     attribute: t,
     componentTag: a,
-    attributes: c,
+    attributes: u,
     ComponentFn: n,
     onInit: o,
     observed: k.concat(i),
     onAttributeChange: l,
     onAttrChange: s,
-    effects: f,
-    declared: w,
-    persist: b
+    effects: w,
+    declared: f,
+    persist: h
   }), ye();
-  const _e = e.indexOf("[") !== -1 || e.indexOf(".") !== -1 || e.indexOf("#") !== -1, z = r.subtreeQuery || (_e ? e : "[" + e + "]"), G = {
+  const _e = e.indexOf("[") !== -1 || e.indexOf(".") !== -1 || e.indexOf("#") !== -1, V = r.subtreeQuery || (_e ? e : "[" + e + "]"), H = {
     selector: e,
     attribute: t,
     ComponentFn: n,
     onInit: o,
     onSubtreeChange: d,
-    query: z
+    query: V
   };
-  W().push(G), d && z && U().push(G), Ae(), window[t] = C, typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.registerComponent = ve, window.lnCore.observeLifecycle = Ze, window.lnCore.withoutLifecycle = Xe);
-  function Q() {
+  N().push(H), d && V && j().push(H), Ae(), window[t] = A, typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.registerComponent = ve, window.lnCore.observeLifecycle = Ze, window.lnCore.withoutLifecycle = Xe);
+  function z() {
     pe() > 0 ? be(function() {
-      C(document.body);
-    }) : C(document.body);
+      A(document.body);
+    }) : A(document.body);
   }
-  return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Q) : Q(), C;
+  return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", z) : z(), A;
 }
 function et(e, t) {
   let n = !1;
@@ -794,11 +802,11 @@ function et(e, t) {
   };
 }
 typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.createBatcher = et);
-function Se(e) {
+function xe(e) {
   return (e || "").replace(/^#/, "");
 }
-function V(e) {
-  const t = e === void 0 ? location.hash : e, n = {}, a = Se(t);
+function W(e) {
+  const t = e === void 0 ? location.hash : e, n = {}, a = xe(t);
   if (!a) return n;
   const r = a.split("&");
   for (let i = 0; i < r.length; i++) {
@@ -816,18 +824,18 @@ function V(e) {
 }
 function tt(e) {
   if (!e) return null;
-  const t = V();
+  const t = W();
   return e in t ? t[e] : null;
 }
 function nt(e, t) {
   if (!e) return;
-  const n = V();
+  const n = W();
   t == null ? delete n[e] : n[e] = String(t);
   const r = Object.keys(n).map(function(i) {
     const l = n[i];
     return l === "" ? i : i + ":" + encodeURIComponent(l);
   }).join("&");
-  Se(location.hash) !== r && (location.hash = r);
+  xe(location.hash) !== r && (location.hash = r);
 }
 function at(e) {
   return e.button === 1 || e.ctrlKey || e.metaKey || e.shiftKey ? !1 : (e.preventDefault(), !0);
@@ -861,7 +869,7 @@ function dt(e) {
   }).filter(Boolean) : [];
   return { key: n, values: r };
 }
-typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.hashParse = V, window.lnCore.hashGet = tt, window.lnCore.hashSet = nt, window.lnCore.hashLinkClick = at, window.lnCore.resolveHashNamespace = ot, window.lnCore.hashSortEncode = rt, window.lnCore.hashSortDecode = lt, window.lnCore.hashFilterEncode = it, window.lnCore.hashFilterDecode = dt);
+typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.hashParse = W, window.lnCore.hashGet = tt, window.lnCore.hashSet = nt, window.lnCore.hashLinkClick = at, window.lnCore.resolveHashNamespace = ot, window.lnCore.hashSortEncode = rt, window.lnCore.hashSortDecode = lt, window.lnCore.hashFilterEncode = it, window.lnCore.hashFilterDecode = dt);
 function st(e) {
   return (e || "").replace(/^\?/, "");
 }
@@ -931,7 +939,7 @@ function mt() {
   });
 }
 typeof window < "u" && (window.lnCore = window.lnCore || {}, window.lnCore.uuid = mt);
-const H = /* @__PURE__ */ new Set([
+const U = /* @__PURE__ */ new Set([
   "data-ln-accordion",
   "data-ln-ajax",
   "data-ln-api-base-url",
@@ -1273,7 +1281,7 @@ function yt(e, t) {
       );
   return n[t.length][e.length];
 }
-function Ct(e, t = H) {
+function Ct(e, t = U) {
   if (t.has(e)) return null;
   let n = null, a = 1 / 0;
   const r = Math.max(3, Math.floor(e.length * 0.4));
@@ -1284,7 +1292,7 @@ function Ct(e, t = H) {
   }
   return a <= r ? n : null;
 }
-function xe(e) {
+function Se(e) {
   return typeof CSS < "u" && CSS.escape ? CSS.escape(e) : e.replace(/([!"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~])/g, "\\$1");
 }
 function At(e = document) {
@@ -1308,7 +1316,7 @@ function At(e = document) {
             });
             continue;
           }
-          t.getElementById(s) || t.querySelector("#" + xe(s)) || a.push({
+          t.getElementById(s) || t.querySelector("#" + Se(s)) || a.push({
             type: "id-unresolved",
             element: l,
             attribute: o.name,
@@ -1330,8 +1338,8 @@ function vt(e = document) {
       for (let d = 0; d < l.attributes.length; d++) {
         const o = l.attributes[d];
         if (o.name.startsWith("data-ln-") && (o.name.endsWith("-source") || o.name.endsWith("-store")) && o.name !== "data-ln-data-store") {
-          const u = (o.value || "").trim();
-          if (!u) {
+          const c = (o.value || "").trim();
+          if (!c) {
             a.push({
               type: "store-empty",
               element: l,
@@ -1341,20 +1349,20 @@ function vt(e = document) {
             });
             continue;
           }
-          const c = xe(u), f = t.querySelector(`[data-ln-data-store="${c}"], [data-ln-store="${c}"]`), w = typeof window < "u" && window.lnDataStore && typeof window.lnDataStore.getStore == "function" && window.lnDataStore.getStore(u);
-          !f && !w && a.push({
+          const u = Se(c), w = t.querySelector(`[data-ln-data-store="${u}"], [data-ln-store="${u}"]`), f = typeof window < "u" && window.lnDataStore && typeof window.lnDataStore.getStore == "function" && window.lnDataStore.getStore(c);
+          !w && !f && a.push({
             type: "store-unresolved",
             element: l,
             attribute: o.name,
-            storeName: u,
-            message: `[ln-debug] Unresolved store reference: <${l.tagName.toLowerCase()} ${o.name}="${u}"> targets store "${u}", but no [data-ln-data-store="${u}"] exists in the document.`
+            storeName: c,
+            message: `[ln-debug] Unresolved store reference: <${l.tagName.toLowerCase()} ${o.name}="${c}"> targets store "${c}", but no [data-ln-data-store="${c}"] exists in the document.`
           });
         }
       }
   }
   return a;
 }
-function St(e = document) {
+function xt(e = document) {
   e.ownerDocument;
   const t = e.nodeType === 9 ? e.body || e.documentElement : e;
   if (!t) return [];
@@ -1374,7 +1382,7 @@ function St(e = document) {
     });
   return n;
 }
-function xt(e = typeof document < "u" ? document : null, t = H) {
+function St(e = typeof document < "u" ? document : null, t = U) {
   const n = e && (e.nodeType === 9 ? e.body || e.documentElement : e);
   if (!n) return [];
   const a = [], r = [n, ...n.querySelectorAll("*")];
@@ -1396,10 +1404,10 @@ function xt(e = typeof document < "u" ? document : null, t = H) {
   }
   return a;
 }
-function F(e = typeof document < "u" ? document : null, t = {}) {
+function R(e = typeof document < "u" ? document : null, t = {}) {
   if (!e)
     return { idIssues: [], storeIssues: [], uniquenessIssues: [], spellingIssues: [], total: 0 };
-  const n = t.validAttributes || H, a = At(e), r = vt(e), i = St(e), l = xt(e, n), d = [
+  const n = t.validAttributes || U, a = At(e), r = vt(e), i = xt(e), l = St(e, n), d = [
     ...a,
     ...r,
     ...i,
@@ -1417,13 +1425,13 @@ function F(e = typeof document < "u" ? document : null, t = {}) {
   };
 }
 let $ = null;
-function v(e = typeof document < "u" ? document : null, t = 50, n = null) {
-  if (!e || !x()) return;
+function x(e = typeof document < "u" ? document : null, t = 50, n = null) {
+  if (!e || !X()) return;
   clearTimeout($);
   const a = () => {
     $ = setTimeout(() => {
       $ = null;
-      const r = F(e);
+      const r = R(e);
       n && n(r);
     }, t);
   };
@@ -1433,29 +1441,29 @@ function v(e = typeof document < "u" ? document : null, t = 50, n = null) {
 function kt(e, t, n, a) {
   e === "event" ? (console.groupCollapsed("[ln-debug] event", t), console.log("target", n), console.log("detail", a), console.groupEnd()) : e === "attr" && (console.groupCollapsed("[ln-debug] attr", t), console.log("target", n), console.log("old → new", a.oldValue, "→", a.newValue), console.groupEnd());
 }
-let p = [];
+let b = [];
 function _t() {
-  p = Array.from(document.body.querySelectorAll("[data-ln-debug]")), document.body.hasAttribute("data-ln-debug") && p.push(document.body);
+  b = Array.from(document.body.querySelectorAll("[data-ln-debug]")), document.body.hasAttribute("data-ln-debug") && b.push(document.body);
 }
 function ke(e) {
   if (e === window || e === document)
-    return p.indexOf(document.body) !== -1;
-  for (let t = 0; t < p.length; t++)
-    if (p[t].contains(e)) return !0;
+    return b.indexOf(document.body) !== -1;
+  for (let t = 0; t < b.length; t++)
+    if (b[t].contains(e)) return !0;
   return !1;
 }
 function Et(e, t, n, a) {
   ke(n) && kt(e, t, n, a);
 }
-function B() {
-  _t(), Ie(p.length > 0 ? Et : null, p.length > 0 ? ke : null);
+function F() {
+  _t(), Ie(b.length > 0 ? Et : null, b.length > 0 ? ke : null);
 }
-function P() {
-  B();
+function J() {
+  F();
 }
 function It() {
-  typeof window > "u" || (window.lnCore = window.lnCore || {}, !window.lnCore._debugGateBound && (window.lnCore._debugGateBound = !0, y(function() {
-    B(), Ye(["data-ln-debug"], B);
+  typeof window > "u" || (window.lnCore = window.lnCore || {}, !window.lnCore._debugGateBound && (window.lnCore._debugGateBound = !0, C(function() {
+    F(), Ye(["data-ln-debug"], F);
   }, "ln-debug")));
 }
 (function() {
@@ -1466,25 +1474,25 @@ function It() {
   };
   It();
   function a(i) {
-    return this.dom = i, v(i), P(), this;
+    return this.dom = i, x(i), J(), this;
   }
   a.prototype.verify = function(i, l) {
-    return F(i || (this.dom ? this.dom.ownerDocument || this.dom : document), l);
+    return R(i || (this.dom ? this.dom.ownerDocument || this.dom : document), l);
   }, a.prototype.destroy = function() {
-    delete this.dom[t], P();
+    delete this.dom[t], J();
   };
   const r = ve(e, t, a, "ln-debug", {
     attributes: n,
-    onInit: (i) => v(i),
-    onSubtreeChange: (i) => v(i)
+    onInit: (i) => x(i),
+    onSubtreeChange: (i) => x(i)
   });
   r.verify = function(i, l) {
-    return F(i || document, l);
+    return R(i || document, l);
   }, r.schedule = function(i, l, d) {
-    return v(i || document, l, d);
+    return x(i || document, l, d);
   };
 })();
 export {
-  v as scheduleVerification,
-  F as verifyDOM
+  x as scheduleVerification,
+  R as verifyDOM
 };

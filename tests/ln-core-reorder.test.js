@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { longestIncreasingSubsequence } from '../components/ln-core/reorder.js';
+import { longestIncreasingSubsequence, reorderChildren } from '../components/ln-core/reorder.js';
 
 const isIncreasing = (seq) => seq.every((v, i) => i === 0 || seq[i - 1] < v);
 
@@ -43,4 +43,72 @@ test('longestIncreasingSubsequence matches brute force on every permutation of 7
 		assert.ok(isIncreasing(got));
 		assert.equal(got.length, bruteLength(seq));
 	}
+});
+
+test('reorderChildren fast-bails with zero DOM mutations when order is unchanged and still cleans stray nodes', () => {
+	let ops = 0;
+	const makeParent = (initial) => {
+		const p = {
+			isConnected: false,
+			firstChild: initial[0] || null,
+			children() {
+				const out = [];
+				for (let n = this.firstChild; n; n = n.nextSibling) out.push(n);
+				return out;
+			},
+			removeChild(c) {
+				ops++;
+				let prev = null, cur = this.firstChild;
+				while (cur) {
+					if (cur === c) {
+						if (prev) prev.nextSibling = cur.nextSibling;
+						else this.firstChild = cur.nextSibling;
+						c.parentNode = null;
+						c.nextSibling = null;
+						return;
+					}
+					prev = cur;
+					cur = cur.nextSibling;
+				}
+			},
+			insertBefore(el, ref) {
+				ops++;
+				if (el.parentNode === this) this.removeChild(el);
+				el.parentNode = this;
+				if (!ref) {
+					if (!this.firstChild) { this.firstChild = el; el.nextSibling = null; return; }
+					let cur = this.firstChild;
+					while (cur.nextSibling) cur = cur.nextSibling;
+					cur.nextSibling = el;
+					el.nextSibling = null;
+				} else if (this.firstChild === ref) {
+					el.nextSibling = ref;
+					this.firstChild = el;
+				} else {
+					let cur = this.firstChild;
+					while (cur && cur.nextSibling !== ref) cur = cur.nextSibling;
+					el.nextSibling = ref;
+					if (cur) cur.nextSibling = el;
+				}
+			}
+		};
+		for (let i = 0; i < initial.length; i++) {
+			initial[i].parentNode = p;
+			initial[i].nextSibling = initial[i + 1] || null;
+		}
+		return p;
+	};
+
+	const a = { id: 'a' }, b = { id: 'b' }, c = { id: 'c' }, stray = { id: 'text' };
+	const parent = makeParent([a, b, c]);
+	reorderChildren(parent, [a, b, c]);
+	assert.equal(ops, 0, 'unchanged order performs zero DOM operations');
+
+	// Stray trailing text node prevents fast bailout and is removed
+	c.nextSibling = stray;
+	stray.parentNode = parent;
+	stray.nextSibling = null;
+	reorderChildren(parent, [a, b, c]);
+	assert.deepEqual(parent.children(), [a, b, c]);
+	assert.equal(ops, 1, 'only the stray node is removed');
 });

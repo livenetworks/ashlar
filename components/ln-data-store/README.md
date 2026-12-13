@@ -2,8 +2,8 @@
 
 > Applied to a hidden element via `data-ln-data-store id="name"`. It initializes and queries an IndexedDB database
 > (`ln_app_cache`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
-> listening for request CustomEvents (`ln-data-store:request-query`, `request-save`, `request-delete`), resolving results
-> against local records, and emitting `ln-data-store:stale` when cached data exceeds its configured timeout.
+> listening for mutation and sync CustomEvents (`ln-data-store:request-create`, `request-update`, `request-delete`, `request-bulk-delete`, `request-force-sync`, `request-apply-sync`, `request-apply-query`, `request-sync-failed`),
+> answering reads via async query methods (`getAll`, `getById`, `count`, `aggregate`), and emitting `ln-data-store:request-remote-sync` when a sync is requested.
 
 ---
 
@@ -126,7 +126,7 @@ store.setPresenters({
 | `getById(id)` | `Promise<Object\|null>` | Returns a single record (decorated with presenters) or `null`. |
 | `count(filters)` | `Promise<Number>` | Returns the total count of records. If filters are provided, returns the filtered count. |
 | `aggregate(field, fn)` | `Promise<Number>` | Performs aggregation. `fn` must be `'count'`, `'sum'`, or `'avg'`. |
-| `settled` | `Promise<void>` (read-only) | Resolves when every write queued so far has been answered (`created`, `updated`, `deleted` or `mutation-error`). Never rejects. Read it again for writes queued later. |
+| `settled` | `Promise<void>` (read-only) | Resolves when all local mutations, sync/page commits, and `fullReload` / `clearAll` resets queued up to the moment `settled` was read have finished (`created`, `updated`, `deleted`, or `mutation-error`). Does not wait for downstream DOM rendering or outbound network transport. Never rejects; read it again for operations queued later. |
 | `setPresenters(presenters)` | `void` | Registers presenters (decorators) for computed fields. |
 | `applySync(upserted, deleted, syncedAt, meta)` | `Promise<{ ok: boolean, error?: string }>` | Feeds synchronization delta updates into the cache. Resolves `{ ok: true }` on success, or `{ ok: false, error }` on failure while dispatching `ln-data-store:sync-error`. |
 | `forceSync()` | `void` | Dispatches `ln-data-store:request-remote-sync` with the current last sync timestamp. |
@@ -179,6 +179,11 @@ cancel their own pending receipts when they are destroyed.
 An empty bulk-delete is an explicit no-op: it returns a resolved mutation,
 emits `deleted {ids: []}`, and does not rewrite record-count metadata because
 no local state changed.
+
+For coordinator-to-store Command & Query Separation (CQS), the store also listens for:
+- `ln-data-store:request-force-sync`: invokes `forceSync()` (`ln-data-store:request-remote-sync`) when not already syncing.
+- `ln-data-store:request-apply-sync` `{ records, deletedIds, syncedAt, meta, respondWith? }`: queues `applySync()` in the FIFO write chain.
+- `ln-data-store:request-apply-query` `{ records, meta, respondWith? }`: queues `applyQuery()` in the FIFO write chain and passes the decorated records promise to `respondWith(promise)`.
 
 ---
 

@@ -9,11 +9,8 @@ export function hasDebugFlag() {
 
 export function hasActiveDebug() {
 	if (hasDebugFlag()) return true;
-	if (typeof document !== 'undefined') {
-		if (document.documentElement && document.documentElement.hasAttribute('data-ln-debug')) return true;
-		if (document.body) {
-			return document.body.hasAttribute('data-ln-debug') || document.body.querySelector('[data-ln-debug]') !== null;
-		}
+	if (typeof document !== 'undefined' && document.body) {
+		return document.body.hasAttribute('data-ln-debug') || document.body.querySelector('[data-ln-debug]') !== null;
 	}
 	return false;
 }
@@ -125,11 +122,25 @@ export function requestData(component, eventName, keyName) {
 	component._render();
 	component._updateFooter();
 
+	component._queryGen = (component._queryGen ?? 0) + 1;
 	const detail = {
+		queryGen: component._queryGen,
 		sort: component.currentSort,
 		filters: component.currentFilters,
 		search: component.currentSearch
 	};
 	detail[keyName] = component.name;
 	dispatch(component.dom, eventName, detail);
+}
+
+// Untagged direct deliveries remain valid. A window has its own generation,
+// while a plain view can also receive a newer generation from a custom source.
+export function staleDelivery(view, detail) {
+	const gen = detail?.queryGen;
+	if (gen == null) return false;
+	if (!Number.isSafeInteger(gen) || gen < 0) return true;
+	if (view._windowed) return gen !== view._cache.queryGen;
+	if (gen < view._queryGen) return true;
+	view._queryGen = gen;
+	return false;
 }

@@ -207,8 +207,8 @@ In Data-Driven mode, the list requests data via coordinator events and populates
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
 | `data-ln-list` | Root container | `String` | - | Identifies the list component and names the generated events. |
-| `data-ln-list-source` | Root container | `String` | - | Enables Data-Driven mode. Specifies a key or Store ID to request data. |
-| `data-ln-list-selectable` | Root container | `Flag` | - | Enables selection logic and row select checkbox listeners. |
+| `data-ln-list-source` | Root container | `String` | - | Enables Data-Driven mode. Addresses a `data-ln-data-coordinator` name (or its child store `id` when unnamed). Observable — adding, changing, or removing it switches mode and source live. |
+| `data-ln-list-selectable` | Root container | `Flag` | - | Enables selection logic and row select checkbox listeners. Observable at runtime. |
 | `data-ln-list-window` | Root container | `Number` | - | Opt-in server-side sliding-window virtualization. Sets the resident-item cap (`windowSize`) for the internal `ln-core.createWindowCache` instance. Observable — adding/removing it toggles windowed mode ON/OFF live, no re-init; changing the value while windowed reconfigures the live cache. |
 | `data-ln-list-window-page` | Root container | `Number` | `200` | Configures the chunk/page fetch size (`pageSize` / `limit`) for page-aligned server requests. Observable — applies to the live cache without re-init. |
 | `data-ln-list-window-threshold` | Root container | `Number` | `25` | Prefetch margin threshold in items before reaching unloaded page boundaries. Observable — applies to the live cache without re-init. |
@@ -238,6 +238,7 @@ In Data-Driven mode, the list requests data via coordinator events and populates
 | `ln-list:request-invalidate` | Listens | No | Windowed mode (`data-ln-list-window`): invalidates the window cache and resets to page 0. | *(no payload)* |
 | `ln-list:set-search` | Listens | No | Applies a search term. Data-Driven mode emits `ln-list:search` and requests fresh data; SSR mode filters in memory and emits `ln-list:filter`. | `{ query: String }` (`term` is read when `query` is absent) |
 | `ln-list:request-clear-filters` | Listens | No | Resets all active filters and search term. In Data-Driven mode, dispatches `ln-list:clear-filters` and requests fresh data; in SSR mode, re-evaluates in-memory filters. | *(no payload)* |
+| `ln-list:request-clear-selection` | Listens | No | Clears `selectedIds`, unchecks rendered item checkboxes and select-all, updates footer counters, and emits `ln-list:select` with `count: 0`. | *(no payload)* |
 | `ln-search:change` | Listens | Yes | In SSR mode, filters in-memory records by search tokens and updates the virtual view. In Data-Driven mode, `ln-search` targets the Store directly. | `{ term: String, targetId: String }` |
 | `ln-filter:change` | Listens | Yes | In SSR mode, filters in-memory records by key/values and updates the virtual view. In Data-Driven mode, `ln-filter` targets the Store directly. | `{ key: String, values: Array, targetId: String }` |
 | `ln-sort:change` | Listens | Yes | In Data-Driven mode with `field !== null`, sets `currentSort`, re-sorts `_filteredData` locally (non-windowed) or calls `_requestData()` for fresh slice (windowed). In SSR mode, sorts in-memory records by field/value and updates the virtual view. | `{ field: String\|null, column: Number\|null, direction: 'asc'\|'desc'\|'none', targetId: String }` |

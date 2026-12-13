@@ -484,23 +484,24 @@ attribute-mapping twin of `{{ }}` — same owner, same lifecycle.
 
 ### 5.3 `data-ln-field` — re-runnable binding, requires an explicit `fill()` caller
 
-**Not a template syntax.** `data-ln-field` (with `data-ln-attr`,
+**Not a standalone template syntax.** `data-ln-field` (with `data-ln-attr`,
 `data-ln-show`, `data-ln-class`) is processed only by `fill(root, data)` —
-and nothing calls `fill()` automatically. It works exactly where component
-code explicitly calls `fill()` and re-calls it on updates (e.g. `ln-filter`,
-`ln-options`, a `renderList` `fillFn`, modal prefill).
+and nothing calls `fill()` automatically unless the component or callback
+invokes it (e.g. `ln-list` templated items, `ln-filter`, `ln-options`, a
+`renderList` `fillFn`, modal prefill).
 
-The render pipelines that process `{{ }}` **never call `fill()`**: a
-`data-ln-field` inside an `ln-table` row template is inert — present in the
-DOM, read by nobody, silently ignored.
+`ln-table` **never calls `fill()`** on its rows: a `data-ln-field` inside an
+`ln-table` row template is inert — present in the DOM, read by nobody,
+silently ignored. `ln-list`, by contrast, runs **both** `applyTokens()` and
+`fill()` on templated items.
 
 ### 5.4 Decision matrix
 
-| Need | Use | Processed by | Lifecycle |
-| --- | --- | --- | --- |
-| Text content inside a cloned template (table row, list item) | `{{ field }}` | `applyTokens()` in `ln-table` / `ln-list` rows; `fillTemplate()` elsewhere | every data change in rows; once, at clone, elsewhere |
-| Attribute on an element inside a cloned row | `data-ln-table-cell-attr="field:attr"` | renderer (`_bindRow`) | every data change |
-| Text / attribute / visibility on an element your code re-fills on updates | `data-ln-field` (+ `data-ln-attr` / `data-ln-show` / `data-ln-class`) with an explicit `fill()` call | `fill()` | every `fill()` call |
+| Context | `{{ field }}` | `data-ln-field` and sibling `fill()` bindings |
+| --- | --- | --- |
+| `renderList` | Once at clone time (`fillTemplate`) | On every render where your `fillFn` calls `fill()` |
+| `ln-list` with template | On creation and when the value changes (`applyTokens`) | Yes — full record on creation, changed keys on row reuse |
+| `ln-table` with template | On creation and when the value changes (`applyTokens`) | No automatic `fill()` on row cells; use `data-ln-table-cell-attr="field:attr"` for attributes |
 
 ### 5.5 The trap — `data-ln-field` inside a row template
 

@@ -1,4 +1,4 @@
-import { cloneTemplateScoped, dispatch, fill, readValue, detectValueType, compareValues, registerComponent, requestData, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createVirtualScroll, calculateVirtualWindow, VIRTUAL_THRESHOLD } from '../../ln-core';
+import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, createVirtualScroll, calculateVirtualWindow, VIRTUAL_THRESHOLD } from '../../ln-core';
 import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './table-model.js';
 
 (function () {
@@ -13,14 +13,30 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 
 	// ─── Window attribute effects ───────────────────────────
 	// The shared observer calls effect(el, name, oldValue): the first argument is the host element.
+	function _applySource(el) {
+		el[DOM_ATTRIBUTE]?._syncSource();
+	}
+
+	function _applySelectable(el) {
+		const inst = el[DOM_ATTRIBUTE];
+		if (!inst) return;
+		inst._selectable ? inst._enableSelection() : inst._disableSelection();
+	}
+
 	function _applyWindow(el) {
 		const inst = el[DOM_ATTRIBUTE];
-		if (!inst || !inst.isDataDriven) return;
+		if (!inst || !inst.isDataDriven || el.getAttribute('data-ln-table-source') !== inst._boundSource) return;
 		const present = el.hasAttribute('data-ln-table-window');
 		if (present && !inst._windowed) {
+			clearTimeout(inst._initialRequestTimer);
+			inst._queryGen++;
+			inst._data = [];
+			inst._filteredData = [];
+			inst._hasInitialSeed = false;
 			inst._enterWindowedMode();
 			inst._kickWindowInitial();
 		} else if (!present && inst._windowed) {
+			clearTimeout(inst._initialRequestTimer);
 			inst._exitWindowedMode();
 		} else if (present) {
 			inst._cache.configure({ windowSize: inst._windowSize });
@@ -48,8 +64,8 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 	// ─── Attribute Contract (SSOT) ──────────────────────────
 	const ATTRIBUTES = {
 		'data-ln-table':                  { prop: 'name', type: 'string', read: attrStr, fallback: '', description: 'Table instance name or identifier' },
-		'data-ln-table-source':           { prop: 'source', type: 'string', read: attrStr, fallback: '', description: 'Source store or coordinator addressing' },
-		'data-ln-table-selectable':       { prop: '_selectable', type: 'boolean', read: attrBool, description: 'Enables row selection check controls' },
+		'data-ln-table-source':           { prop: 'source', type: 'string', read: attrStr, fallback: '', effect: _applySource, description: 'Source store or coordinator addressing' },
+		'data-ln-table-selectable':       { prop: '_selectable', type: 'boolean', read: attrBool, effect: _applySelectable, description: 'Enables row selection check controls' },
 		'data-ln-table-row':              { type: 'marker', description: 'Table row template element' },
 		'data-ln-table-row-id':           { type: 'string', description: 'Record identifier on row element' },
 		'data-ln-table-row-action':       { type: 'trigger', description: 'Action trigger inside a table row' },
@@ -66,10 +82,13 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
-	// Singleton — same lang for all table instances on the page
-	const _collator = typeof Intl !== 'undefined'
-		? new Intl.Collator(document.documentElement.lang || undefined, { sensitivity: 'base' })
-		: null;
+	// Cached per resolved locale so dynamic <html lang> or subtree lang attributes stay accurate.
+	const _collators = Object.create(null);
+	function _getCollator(dom) {
+		if (typeof Intl === 'undefined') return null;
+		const key = getLocale(dom) || '';
+		return (_collators[key] ??= new Intl.Collator(key || undefined, { sensitivity: 'base' }));
+	}
 
 	function _setNumberValue(el, val) {
 		if (!el) return;
@@ -129,23 +148,14 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 	// Rows that can be matched to a record by id. A hidden pool row shows no record, and a row whose template
 	// has no {{ }} token is filled by column name; both are recycled by position or rebuilt instead.
 	function _rowsById(rows) {
-		const byId = new Map();
+		const pool = createKeyPool();
 		for (let i = 0; i < rows.length; i++) {
 			const tr = rows[i];
 			const t = tr._lnBindings.tokens;
 			if (tr.style.display === 'none' || (!t.texts.length && !t.attrs.length)) continue;
-			const key = _rowKey(tr._lnRecord);
-			const same = byId.get(key);
-			if (same) same.push(tr);
-			else byId.set(key, [tr]);
+			pool.add(_rowKey(tr._lnRecord), tr);
 		}
-		return byId;
-	}
-
-	// The n-th record with an id takes the n-th row that shows that id.
-	function _takeRow(byId, key) {
-		const rows = byId.get(key);
-		return rows && rows.length ? rows.shift() : undefined;
+		return pool;
 	}
 
 	// A row as the server wrote it.
@@ -171,6 +181,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 
 	function _component(dom) {
 		this.dom = dom;
+		this._authoredVisibility = new Map();
 		defineAttrs(this, dom, ATTR_SPEC);
 		this.table = dom.querySelector('table');
 		this.tbody = dom.querySelector('[data-ln-table-body]') || dom.querySelector('tbody');
@@ -195,10 +206,12 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		}
 		this._loadingIndicator = dom.querySelector('[data-ln-table-loading]');
 		if (this._loadingIndicator) {
-			this._loadingIndicator.classList.add('hidden');
+			setHidden(this._authoredVisibility, this._loadingIndicator, true);
 		}
 
-		this.isDataDriven = dom.hasAttribute('data-ln-table-source');
+		this._boundSource = dom.getAttribute('data-ln-table-source');
+		this.isDataDriven = this._boundSource !== null;
+		this._queryGen = 0;
 
 		this._data = [];
 		this._filteredData = [];
@@ -282,12 +295,30 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			}
 		};
 		dom.addEventListener('ln-table:request-clear-filters', this._onRequestClearFilters);
+		this._onRequestClearSelection = function () {
+			if (!self._selectableActive) return;
+			self.selectedIds = toggleSelectAll(self.selectedIds, Array.from(self.selectedIds), false);
+			self.selectedCount = 0;
+			self._restoreSelection();
+			self._updateFooter();
+			dispatch(dom, 'ln-table:select', { table: self.name, selectedIds: self.selectedIds, count: 0 });
+		};
+		dom.addEventListener('ln-table:request-clear-selection', this._onRequestClearSelection);
 
 		// --- Selection (both modes) ---
 		this._selectableActive = false;
 		if (this._selectable) {
 			this._enableSelection();
 		}
+
+		if (this.isDataDriven) this._serverMarkup = this.tbody?.innerHTML ?? '';
+		this._bindSourceMode(true);
+		return this;
+	}
+
+	_component.prototype._bindSourceMode = function (hydrate) {
+		const self = this;
+		const dom = this.dom;
 
 		if (this.isDataDriven) {
 			this.isLoaded = false;
@@ -300,6 +331,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 
 			this._lastTotal = 0;
 			this._lastFiltered = 0;
+			this._resultSearch = '';
 			this._hasInitialSeed = false;
 			this._windowed = false;
 			this._cache = null;
@@ -308,6 +340,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			// --- Event listeners ---
 			this._onSetData = function (e) {
 				const detail = e.detail || {};
+				if (dom.getAttribute('data-ln-table-source') !== self._boundSource || staleDelivery(self, detail)) return;
 				const newData = detail.data || [];
 				const newTotal = detail.total != null ? detail.total : newData.length;
 
@@ -316,16 +349,19 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 					return;
 				}
 
+				const resultSearch = typeof detail.search === 'string' ? detail.search : self.currentSearch;
 				if (self._windowed) {
 					// Only an accepted page ends the refresh; a declined one leaves it running.
 					if (self._cache.ingest(detail)) {
+						self._resultSearch = resultSearch;
 						dom.classList.remove('ln-table--loading');
 						dom.setAttribute('aria-busy', 'false');
-						if (self._loadingIndicator) self._loadingIndicator.classList.add('hidden');
+						if (self._loadingIndicator) setHidden(self._authoredVisibility, self._loadingIndicator, true);
 					}
 					return;
 				}
 
+				self._resultSearch = resultSearch;
 				self._data = newData;
 				self._lastTotal = newTotal;
 				self._lastFiltered = detail.filtered != null ? detail.filtered : self._data.length;
@@ -339,7 +375,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 				dom.classList.remove('ln-table--loading');
 				dom.setAttribute('aria-busy', 'false');
 				if (self._loadingIndicator) {
-					self._loadingIndicator.classList.add('hidden');
+					setHidden(self._authoredVisibility, self._loadingIndicator, true);
 				}
 
 				self._vStart = -1;
@@ -358,6 +394,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			dom.addEventListener('ln-table:set-data', this._onSetData);
 
 			this._onSetLoading = function (e) {
+				if (dom.getAttribute('data-ln-table-source') !== self._boundSource || staleDelivery(self, e.detail)) return;
 				const loading = !!(e.detail && e.detail.loading);
 				// Windowed: a scroll page fetch is signalled by placeholder rows; a query change dims through _requestData.
 				if (loading && self._windowed && self._initialLoaded) return;
@@ -368,7 +405,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 					self._showLoadingState();
 				}
 				if (self._loadingIndicator) {
-					self._loadingIndicator.classList.toggle('hidden', !(loading && self._initialLoaded));
+					setHidden(self._authoredVisibility, self._loadingIndicator, !(loading && self._initialLoaded));
 				}
 			};
 			dom.addEventListener('ln-table:set-loading', this._onSetLoading);
@@ -380,6 +417,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			dom.addEventListener('ln-table:request-revalidate', this._onRequestRevalidate);
 
 			this._onPageFailed = function (e) {
+				if (dom.getAttribute('data-ln-table-source') !== self._boundSource || staleDelivery(self, e.detail)) return;
 				if (!self._windowed) return;
 				self._cache.release(e.detail && e.detail.offset);
 			};
@@ -444,7 +482,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			if (this.tbody) this.tbody.addEventListener('click', this._onRowAction);
 
 			// Local hydration of initial SSR rows or initial loading state
-			if (this.tbody && this.tbody.rows.length > 0) {
+			if (hydrate && this.tbody && this.tbody.rows.length > 0) {
 				this._parseRows();
 			} else {
 				this._showLoadingState();
@@ -452,13 +490,15 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			}
 
 			// Initial request-data deferred so coordinators have attached listeners
-			setTimeout(function () {
-				if (!self.dom[DOM_ATTRIBUTE] || !document.contains(self.dom)) return;
+			this._initialRequestTimer = setTimeout(function () {
+				if (!self.dom[DOM_ATTRIBUTE] || !document.contains(self.dom)
+					|| dom.getAttribute('data-ln-table-source') !== self._boundSource) return;
 				if (self._windowed) {
 					self._kickWindowInitial();
 					return;
 				}
 				dispatch(dom, 'ln-table:request-data', {
+					queryGen: self._queryGen,
 					table: self.name,
 					sort: self.currentSort,
 					filters: self.currentFilters,
@@ -541,8 +581,38 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			dom.addEventListener('ln-filter:change', this._onFilterChange);
 		}
 
-		return this;
-	}
+	};
+
+	_component.prototype._syncSource = function () {
+		const source = this.dom.getAttribute('data-ln-table-source');
+		if (source === this._boundSource) return;
+
+		if (!this.isDataDriven) {
+			this._serverMarkup = this._data.map(function (row) { return row.html; }).join('');
+		}
+		this._unbindSourceMode();
+		this._disableVirtualScroll();
+		this._boundSource = source;
+		this.isDataDriven = source !== null;
+		this._queryGen++;
+		this._data = [];
+		this._filteredData = [];
+		this.selectedIds.clear();
+		this._rowHeight = 0;
+		this._vStart = -1;
+		this._vEnd = -1;
+		this.dom.classList.remove('ln-table--loading');
+		this.dom.removeAttribute('aria-busy');
+		setHidden(this._authoredVisibility, this._loadingIndicator, true);
+		if (this.tbody) this.tbody.innerHTML = this.isDataDriven ? '' : this._serverMarkup;
+		this._bindSourceMode(!this.isDataDriven);
+		if (!this.isDataDriven) {
+			this._applyFilterAndSort();
+			this._render();
+			this._updateFooter();
+			this._serverMarkup = null;
+		}
+	};
 
 	// ─── Parse rows into in-memory array ───────────────────────
 
@@ -704,6 +774,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		if (this._sortCol >= 0 && this._sortDir) {
 			const col = this._sortCol;
 			const multiplier = this._sortDir === 'desc' ? -1 : 1;
+			const collator = _getCollator(this.dom);
 			const sampleValues = this._filteredData.map(function (r) {
 				return r.values ? r.values[col] : undefined;
 			});
@@ -711,7 +782,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			this._filteredData.sort(function (a, b) {
 				const va = a.values ? a.values[col] : undefined;
 				const vb = b.values ? b.values[col] : undefined;
-				return compareValues(va, vb, valueType, _collator) * multiplier;
+				return compareValues(va, vb, valueType, collator) * multiplier;
 			});
 		}
 
@@ -914,7 +985,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		return tr._lnBindings;
 	};
 
-	_component.prototype._createTemplateRow = function () {
+	_component.prototype._cloneRow = function () {
 		let clone = cloneTemplateScoped(this.dom, this.name + '-row', 'ln-table');
 		if (!clone) {
 			const genericTpl = this.dom.querySelector('template[data-ln-table-row]');
@@ -922,17 +993,16 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 				clone = document.importNode(genericTpl.content, true);
 			}
 		}
+		const tr = clone ? (clone.querySelector('[data-ln-table-row]') || clone.firstElementChild) : null;
+		if (tr) this._compileRowBindings(tr);
+		return tr;
+	};
 
-		let tr = clone ? (clone.querySelector('[data-ln-table-row]') || clone.firstElementChild) : null;
-
-		if (!tr) {
-			if (window.lnDebug || (typeof document !== 'undefined' && document.body && document.body.hasAttribute('data-ln-debug'))) {
-				console.warn(`[ln-table] Missing row template: <template data-ln-template="${this.name}-row">`);
-			}
-			return null;
+	_component.prototype._createTemplateRow = function () {
+		const tr = this._cloneRow();
+		if (!tr && isDevMode(this.dom)) {
+			console.warn(`[ln-table] Missing row template: <template data-ln-template="${this.name}-row">`, this.dom);
 		}
-
-		this._compileRowBindings(tr);
 		return tr;
 	};
 
@@ -940,16 +1010,6 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		if (!record) return;
 		if (!tr._lnBindings) this._compileRowBindings(tr);
 		this._bindRow(tr, record);
-
-		const t = tr._lnBindings.tokens;
-		if (t.texts.length === 0 && t.attrs.length === 0 && this.ths.length > 0) {
-			for (let j = 0; j < this.ths.length; j++) {
-				const colName = this.ths[j].getAttribute('data-ln-table-col');
-				if (colName && j < tr.cells.length && record[colName] != null) {
-					_setText(tr.cells[j], String(record[colName]));
-				}
-			}
-		}
 	};
 
 	// Makes a row show a record, for a new row and for a reused one alike: what it ends up as does not depend on
@@ -968,10 +1028,28 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 				c.last = next;
 				_setAttr(c.el, c.attr, next);
 			}
+			if (b.tokens.texts.length === 0 && b.tokens.attrs.length === 0) {
+				b.columns ??= this.ths.flatMap(function (th, index) {
+					const field = th.getAttribute('data-ln-table-col');
+					const cell = tr.cells[index];
+					return field && cell ? [{ field, cell, initial: Array.from(cell.childNodes, function (n) { return n.cloneNode(true); }), last: null }] : [];
+				});
+				for (const column of b.columns) {
+					const value = record[column.field];
+					const next = value == null ? null : String(value);
+					if (next === column.last) continue;
+					column.last = next;
+					if (next !== null) {
+						column.cell.textContent = next;
+					} else {
+						column.cell.replaceChildren(...column.initial.map(function (n) { return n.cloneNode(true); }));
+					}
+				}
+			}
 		}
 
 		const rowId = record.id == null ? null : String(record.id);
-		if (rowId !== null && tr.getAttribute('data-ln-table-row-id') !== rowId) tr.setAttribute('data-ln-table-row-id', rowId);
+		_setAttr(tr, 'data-ln-table-row-id', rowId);
 
 		if (this._selectable) {
 			const isSelected = rowId !== null && this.selectedIds.has(rowId);
@@ -1027,7 +1105,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		for (let k = 0; k < count; k++) {
 			const key = _rowKey(data[start + k]);
 			keys.push(key);
-			const tr = _takeRow(byId, key);
+			const tr = byId.take(key);
 			if (tr) used.add(tr);
 			slots.push(tr);
 		}
@@ -1264,7 +1342,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		}
 
 		dispatch(this.dom, 'ln-table:empty', {
-			term: this.isDataDriven ? (this.currentSearch || '') : this._searchTerm,
+			term: this.isDataDriven ? this._resultSearch : this._searchTerm,
 			total: this.isDataDriven ? (this._lastTotal != null ? this._lastTotal : this._data.length) : this._data.length
 		});
 	};
@@ -1272,29 +1350,13 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 	// ─── Templating / Row helpers ──────────────────────────────
 
 	_component.prototype._buildRow = function (record) {
-		let clone = cloneTemplateScoped(this.dom, this.name + '-row', 'ln-table');
-		if (!clone) {
-			const genericTpl = this.dom.querySelector('template[data-ln-table-row]');
-			if (genericTpl) {
-				clone = document.importNode(genericTpl.content, true);
-			}
-		}
-
-		let tr = clone ? (clone.querySelector('[data-ln-table-row]') || clone.firstElementChild) : null;
-
+		const tr = this._cloneRow() || (record && record.html ? _serverRow(record) : null);
 		if (!tr) {
-			if (record && record.html) {
-				tr = _serverRow(record);
-			} else {
-				if (window.lnDebug || (typeof document !== 'undefined' && document.body && document.body.hasAttribute('data-ln-debug'))) {
-					console.warn(`[ln-table] Missing row template: <template data-ln-template="${this.name}-row">`);
-				}
-				return null;
+			if (isDevMode(this.dom)) {
+				console.warn(`[ln-table] Missing row template: <template data-ln-template="${this.name}-row">`, this.dom);
 			}
-		} else {
-			this._compileRowBindings(tr);
+			return null;
 		}
-
 		this._bindRow(tr, record);
 		return tr;
 	};
@@ -1313,7 +1375,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			}
 			const key = _rowKey(record);
 			keys.push(key);
-			let tr = _takeRow(byId, key);
+			let tr = byId.take(key);
 			if (tr) this._bindRow(tr, record);
 			else tr = this._buildRow(record);
 			if (tr) rows.push(tr);
@@ -1343,7 +1405,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		const dom = this.dom;
 
 		this._onCacheChange = function () {
-			if (!self._windowed || !self._cache) return;
+			if (self._cache !== cache || dom.getAttribute('data-ln-table-source') !== self._boundSource) return;
 			self.totalCount = self._cache.grandTotal;
 			self.visibleCount = self._cache.logicalTotal;
 			self._lastTotal = self._cache.grandTotal;
@@ -1361,12 +1423,14 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		};
 		this._renderBatch = createBatcher(this._onCacheChange);
 
-		this._cache = createWindowCache({
+		const cache = this._cache = createWindowCache({
+			queryGen: this._queryGen,
 			windowSize: this._windowSize,
 			pageSize: this._windowPage,
 			threshold: this._windowThreshold,
 			fetchDebounce: FETCH_DEBOUNCE,
 			requestPage: function (query, offset, limit) {
+				if (dom.getAttribute('data-ln-table-source') !== self._boundSource) return;
 				dispatch(dom, 'ln-table:request-data', {
 					table: self.name,
 					sort: query.sort,
@@ -1383,7 +1447,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		this._windowed = true;
 
 		// Select-all would cover resident rows only.
-		if (this._selectAllCheckbox) this._selectAllCheckbox.hidden = true;
+		if (this._selectAllCheckbox) setHidden(this._authoredVisibility, this._selectAllCheckbox, true);
 	};
 
 	_component.prototype._kickWindowInitial = function () {
@@ -1403,12 +1467,15 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 
 	_component.prototype._teardownWindow = function () {
 		this._disableVirtualScroll();
-		if (this._cache) this._cache.destroy();
+		if (this._cache) {
+			this._queryGen = this._cache.queryGen;
+			this._cache.destroy();
+		}
 		this._cache = null;
 		this._windowed = false;
 		this._renderBatch = null;
 		this._onCacheChange = null;
-		if (this._selectAllCheckbox) this._selectAllCheckbox.hidden = false;
+		if (this._selectAllCheckbox) restoreHidden(this._authoredVisibility, this._selectAllCheckbox);
 	};
 
 	_component.prototype._exitWindowedMode = function () {
@@ -1531,7 +1598,10 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			const tr = checkbox.closest('[data-ln-table-row]');
 			if (!tr) return;
 			const id = tr.getAttribute('data-ln-table-row-id');
-			if (id == null) return;
+			if (id == null) {
+				checkbox.checked = false;
+				return;
+			}
 
 			self.selectedIds = toggleRowSelection(self.selectedIds, id, checkbox.checked);
 			tr.classList.toggle('ln-row-selected', checkbox.checked);
@@ -1548,6 +1618,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		};
 		if (this.tbody) this.tbody.addEventListener('change', this._onSelectionChange);
 
+		this._createdSelectAll = false;
 		this._selectAllCheckbox = this.dom.querySelector('[data-ln-table-col-select] input[type="checkbox"]')
 			|| this.dom.querySelector('[data-ln-table-col-select]');
 		if (this._selectAllCheckbox && this._selectAllCheckbox.tagName === 'TH') {
@@ -1558,9 +1629,14 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			cb.setAttribute('aria-label', label);
 			this._selectAllCheckbox.appendChild(cb);
 			this._selectAllCheckbox = cb;
+			this._createdSelectAll = true;
 		}
 
 		if (this._selectAllCheckbox) {
+			this._authoredSelectAll = {
+				checked: this._selectAllCheckbox.checked,
+				indeterminate: this._selectAllCheckbox.indeterminate
+			};
 			this._onSelectAll = function () {
 				const checked = self._selectAllCheckbox.checked;
 				const rows = self.tbody ? self.tbody.querySelectorAll('[data-ln-table-row]') : [];
@@ -1589,6 +1665,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 				self._updateFooter();
 			};
 			this._selectAllCheckbox.addEventListener('change', this._onSelectAll);
+			if (this._windowed) setHidden(this._authoredVisibility, this._selectAllCheckbox, true);
 		}
 
 		if (this.tbody) {
@@ -1613,18 +1690,16 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		if (this.tbody && this._onSelectionChange) {
 			this.tbody.removeEventListener('change', this._onSelectionChange);
 		}
-		if (this._selectAllCheckbox && this._onSelectAll) {
-			this._selectAllCheckbox.removeEventListener('change', this._onSelectAll);
-		}
-
-		const th = this.dom.querySelector('[data-ln-table-col-select]');
-		if (th) {
-			const cb = th.querySelector('input[type="checkbox"]');
-			if (cb) {
-				cb.remove();
+		if (this._selectAllCheckbox) {
+			if (this._onSelectAll) this._selectAllCheckbox.removeEventListener('change', this._onSelectAll);
+			if (this._authoredSelectAll) Object.assign(this._selectAllCheckbox, this._authoredSelectAll);
+			restoreHidden(this._authoredVisibility, this._selectAllCheckbox);
+			if (this._createdSelectAll) {
+				this._selectAllCheckbox.remove();
+				this._createdSelectAll = false;
 			}
+			this._selectAllCheckbox = null;
 		}
-		this._selectAllCheckbox = null;
 
 		this.selectedIds = toggleSelectAll(this.selectedIds, Array.from(this.selectedIds), false);
 		this.selectedCount = 0;
@@ -1666,14 +1741,14 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		}
 
 		if (this._filteredWrap) {
-			this._filteredWrap.classList.toggle('hidden', !isFiltered);
+			setHidden(this._authoredVisibility, this._filteredWrap, !isFiltered);
 		}
 
 		if (this._selectedSpan) {
 			const count = this.selectedIds ? this.selectedIds.size : 0;
 			_setNumberValue(this._selectedSpan, count > 0 ? count : null);
 			if (this._selectedWrap) {
-				this._selectedWrap.classList.toggle('hidden', count === 0);
+				setHidden(this._authoredVisibility, this._selectedWrap, count === 0);
 			}
 		}
 	};
@@ -1682,18 +1757,10 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 
 	// ─── Destroy ───────────────────────────────────────────────
 
-	_component.prototype.destroy = function () {
-		if (!this.dom[DOM_ATTRIBUTE]) return;
-		const serverWindow = this._virtual && !this.isDataDriven;
-		this._disableVirtualScroll();
-		// Only the rows near the visible area are in the DOM; nobody else can bring back the others.
-		if (serverWindow) this._renderAll();
-
-		this.dom.removeEventListener('ln-table:set-search', this._onSetSearch);
-		this.dom.removeEventListener('ln-search:change', this._onSearchChange);
-		this.dom.removeEventListener('ln-table:request-clear-filters', this._onRequestClearFilters);
-
+	_component.prototype._unbindSourceMode = function () {
+		clearTimeout(this._initialRequestTimer);
 		if (this.isDataDriven) {
+			if (this._windowed) this._teardownWindow();
 			this.dom.removeEventListener('ln-table:set-data', this._onSetData);
 			this.dom.removeEventListener('ln-table:set-loading', this._onSetLoading);
 			this.dom.removeEventListener('ln-table:request-revalidate', this._onRequestRevalidate);
@@ -1712,9 +1779,28 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			this.dom.removeEventListener('ln-sort:change', this._onSort);
 			this.dom.removeEventListener('ln-filter:change', this._onFilterChange);
 		}
+	};
+
+	_component.prototype.destroy = function () {
+		if (!this.dom[DOM_ATTRIBUTE]) return;
+		const serverWindow = this._virtual && !this.isDataDriven;
+		this._disableVirtualScroll();
+		// Only the rows near the visible area are in the DOM; nobody else can bring back the others.
+		if (serverWindow) this._renderAll();
+
+		this.dom.removeEventListener('ln-table:set-search', this._onSetSearch);
+		this.dom.removeEventListener('ln-search:change', this._onSearchChange);
+		this.dom.removeEventListener('ln-table:request-clear-filters', this._onRequestClearFilters);
+		this.dom.removeEventListener('ln-table:request-clear-selection', this._onRequestClearSelection);
+
+		this._unbindSourceMode();
 
 		if (this._onSelectionChange && this.tbody) this.tbody.removeEventListener('change', this._onSelectionChange);
-		if (this._selectAllCheckbox && this._onSelectAll) this._selectAllCheckbox.removeEventListener('change', this._onSelectAll);
+		if (this._selectAllCheckbox && this._onSelectAll) {
+			this._selectAllCheckbox.removeEventListener('change', this._onSelectAll);
+			Object.assign(this._selectAllCheckbox, this._authoredSelectAll);
+			if (this._createdSelectAll) this._selectAllCheckbox.remove();
+		}
 
 		if (this._colgroup) {
 			if (this._colgroupOwned) this._colgroup.remove();
@@ -1726,6 +1812,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		this.dom.classList.remove('ln-table--loading');
 		this.dom.removeAttribute('aria-busy');
 		this._loadingIndicator = null;
+		for (const el of Array.from(this._authoredVisibility.keys())) restoreHidden(this._authoredVisibility, el);
 		this._data = [];
 		this._filteredData = [];
 		delete this.dom[DOM_ATTRIBUTE];

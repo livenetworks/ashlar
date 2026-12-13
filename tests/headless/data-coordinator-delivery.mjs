@@ -62,6 +62,7 @@ run('ln-data-coordinator: a block of store writes is delivered once (real compon
 	// Fresh page; `count` records r1..rN written straight to the store; the views are quiet afterwards.
 	async function fresh(count) {
 		await open(page, { markup, script });
+		await page.evaluate(() => storeOf('cm-store').ready);
 		await page.evaluate(n => measure(n, () => {
 			for (let i = 1; i <= n; i++) write('cm-store', 'create', { tempId: 'r' + i, data: { name: 'r' + i, status: 'open' } });
 		}), count);
@@ -201,6 +202,81 @@ run('ln-data-coordinator: a block of store writes is delivered once (real compon
 			return order;
 		});
 		assert(json(order) === json(['receipt', 'receipt', 'receipt', 'receipt', 'receipt', 'delivery']), 'five receipts, then one delivery ' + json(order));
+	});
+
+	await section('Malformed commands are ignored, zero is a valid record id', async () => {
+		await fresh(0);
+		const result = await page.evaluate(async () => {
+			for (const op of ['create', 'update', 'delete', 'bulk-delete']) {
+				ask(op, null);
+				ask(op, { ids: 'wrong type' });
+			}
+			write('cm-store', 'create', { tempId: 0, data: { name: 'zero' } });
+			await storeOf('cm-store').settled;
+			ask('update', { id: 0, data: { name: 'changed' } });
+			await until(() => logged('updated') > 0);
+			return [landed(), (await storeOf('cm-store').getById(0)).name];
+		});
+		assert(json(result) === '[2,"changed"]', 'only the two valid mutations ran');
+	});
+
+	await section('Remote reads respect coordinator changes, window pages and teardown', async () => {
+		await open(page, { markup: '<div id="c" data-ln-data-coordinator="apps"><div id="conn" data-ln-connector="ln-test"></div></div><div id="target" data-ln-table-source="apps"></div>' });
+		const result = await page.evaluate(async () => {
+			const c = document.getElementById('c'), conn = document.getElementById('conn'), target = document.getElementById('target');
+			conn.lnConnector = { namespace: 'ln-test' };
+			const requests = [], events = [];
+			conn.addEventListener('ln-test:request-query', e => requests.push(e.detail.meta));
+			target.addEventListener('ln-table:set-data', e => events.push(e.detail.data[0].name));
+			target.addEventListener('ln-table:set-loading', e => events.push(e.detail.loading));
+			target.addEventListener('ln-table:page-failed', () => events.push('released'));
+			c.addEventListener('ln-data-coordinator:error', () => events.push('error'));
+			const ask = detail => lnCore.dispatch(target, 'ln-table:request-data', detail);
+			const answer = (meta, name) => lnCore.dispatch(conn, 'ln-test:fetched', { data: [{ name }], meta });
+			ask({ queryGen: 0 });
+			await until(() => requests.length === 1);
+			c.setAttribute('data-ln-data-coordinator-search', 'new');
+			await until(() => requests.length === 2);
+			events.length = 0;
+			answer(requests[0], 'stale');
+			lnCore.dispatch(conn, 'ln-test:error', { meta: requests[0] });
+			answer(requests[1], 'new');
+			await Promise.resolve();
+			ask({ queryGen: 2, offset: 0, limit: 20 });
+			ask({ queryGen: 2, offset: 20, limit: 20 });
+			await until(() => requests.length === 4);
+			answer(requests[3], 'second page');
+			answer(requests[2], 'first page');
+			await Promise.resolve();
+			answer(requests[3], 'too late');
+			c.lnDataCoordinator.destroy();
+			await new Promise(resolve => setTimeout(resolve, 50));
+			return [events, __unhandled];
+		});
+		assert(json(result) === json([[false, 'new', true, true, 'second page', 'first page'], []]), 'late data and errors have no effects ' + json(result));
+	});
+
+	await section('Plain views accept newer and untagged data but ignore stale deliveries', async () => {
+		await fresh(0);
+		const names = await page.evaluate(async () => {
+			const direct = ['list', 'table'].map(kind => {
+				const el = document.getElementById('v-' + kind);
+				const send = (name, queryGen) => lnCore.dispatch(el, 'ln-' + kind + ':set-data', { data: [{ id: 1, name }], queryGen });
+				send('current', 2);
+				send('stale', 1);
+				const node = el.querySelector(kind === 'list' ? '[data-ln-item]' : 'tbody tr');
+				const kept = node.textContent;
+				send('direct');
+				return [kept, node.textContent];
+			});
+			await measure(1, () => write('cm-store', 'create', { tempId: 'after-gen', data: { name: 'from-store', status: 'open' } }));
+			const refreshed = ['list', 'table'].map(kind => {
+				const el = document.getElementById('v-' + kind);
+				return el.querySelector(kind === 'list' ? '[data-ln-item]' : 'tbody tr').textContent;
+			});
+			return [...direct, refreshed];
+		});
+		assert(json(names) === json([['current', 'direct'], ['current', 'direct'], ['from-store', 'from-store']]), 'plain view generation checks and subsequent coordinator refresh ' + json(names));
 	});
 
 	await section('synced keeps its own delivery with its meta', async () => {

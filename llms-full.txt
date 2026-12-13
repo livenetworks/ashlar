@@ -1419,6 +1419,7 @@ When users type, filter, or sort, `ln-search`/`ln-filter`/`ln-sort` update the U
 | Event | Direction | Cancelable | Description | `detail` Object |
 |---|---|---|---|---|
 | `ln-data-store:request-create` / `:request-update` / `:request-delete` / `:request-bulk-delete` | Emits | No | Dispatched to the store child as the local-write half of the parallel fan-out. | `{ tempId?, id?, ids?, data? }` (shape per op) |
+| `ln-data-store:request-force-sync` / `:request-apply-sync` / `:request-apply-query` | Emits | No | CQS commands dispatched to the store child to request a remote sync or commit fetched sync/query payloads. | `{ records?, deletedIds?, syncedAt?, meta?, respondWith? }` |
 | `ln-api-connector:request-create` / `:request-update` / `:request-delete` / `:request-bulk-delete` | Emits | No | Dispatched to the connector child — direct path (no queue) or the queued-transport path via `ln-api-queue:send`. | `{ data?, id?, ids?, url?, meta: Object }` |
 | `ln-api-connector:request-sync` | Emits | No | Dispatched to the connector on `ln-data-store:request-remote-sync`, to trigger the delta fetch. | `{ since: String, meta: Object }` |
 | `ln-data-store:request-sync-failed` | Emits | No | Dispatched to the store when the connector's sync fails. | `{ error: String, status: Number }` |
@@ -1427,7 +1428,7 @@ When users type, filter, or sort, `ln-search`/`ln-filter`/`ln-sort` update the U
 | `ln-data-store:mutation-error` | Listens | No | Rejects the pending store-mutation receipt matched by `requestId`. | `{ store: String, action: String, requestId: String, error: Error }` |
 | `ln-api-queue:failed` | Listens | No | Terminal retry-exhaustion notification from the queue — emits `ln-data-coordinator:error` with `operation: 'queue-failed'`. | `{ entryId: ID, chainKey: String, attempts: Number }` |
 | `ln-api-connector:fetched` / `:created` / `:updated` / `:deleted` / `:bulk-deleted` / `:error` | Listens | No | Connector response handling (also namespaced under `ln-couchdb-connector:...` and `ln-websocket-connector:...` — generalized across concrete connector implementations). Reconciles the store, fires toasts, and drives queue ack/nack. A socket beside a REST connector delivers its pushes here as `:fetched`. With no store child, a view query's `:fetched` answer is delivered straight to the requesting view and `:created` / `:updated` / `:deleted` / `:bulk-deleted` confirmations re-serve all bound views. An `:error` whose `meta` carries `kind` and `offset` is additionally reported to that view as `ln-{kind}:page-failed`. | *(shape per response — see [`ln-api-connector.md`](./ln-api-connector.md) Events API)* |
-| `ln-websocket-connector:connected` | Listens | No | Catch-up after a (re)opened socket: runs `store.forceSync()`, a delta since `lastSyncedAt` over the request connector. | `{ url: String }` |
+| `ln-websocket-connector:connected` | Listens | No | Catch-up after a (re)opened socket: dispatches `ln-data-store:request-force-sync`, a delta since `lastSyncedAt` over the request connector. | `{ url: String }` |
 
 **Read routing**
 
@@ -1536,7 +1537,7 @@ Exposed on the root element via `el.lnDataStore`:
 | `getById` | `(id: ID)` | `Promise<Object\|null>` | Returns a single record (decorated with presenters) or `null`. |
 | `count` | `(filters?: Object)` | `Promise<Number>` | Returns total or filtered record count. |
 | `aggregate` | `(field: String, fn: String)` | `Promise<Number>` | Aggregation. `fn` can be `'count'`, `'sum'`, or `'avg'`. |
-| `settled` | *(read-only property)* | `Promise<void>` | Resolves when every write queued so far has been answered (`created`, `updated`, `deleted`, or `mutation-error`). Never rejects; read it again for writes queued later. |
+| `settled` | *(read-only property)* | `Promise<void>` | Resolves when all local mutations, sync/page commits, and `fullReload` / `clearAll` resets queued up to the moment `settled` was read have finished (`created`, `updated`, `deleted`, or `mutation-error`). Does not wait for downstream DOM rendering or network transport. Never rejects; read it again for later operations. |
 | `setPresenters` | `(presenters: Object)` | `void` | Registers computed virtual field decorators. |
 | `applySync` | `(upserted: Array, deleted: Array, syncedAt: Number)` | `Promise<void>` | Merges backend sync delta updates into the store cache. |
 | `forceSync` | `()` | `void` | Triggers a background sync event request. |
@@ -1558,6 +1559,9 @@ Exposed on the root element via `el.lnDataStore`:
 | `ln-data-store:request-update` | Listens | No | Optimistically updates a record or rekeys ID. | `{ id: ID, data: Object }` |
 | `ln-data-store:request-delete` | Listens | No | Optimistically deletes a record. | `{ id: ID }` |
 | `ln-data-store:request-bulk-delete` | Listens | No | Optimistically deletes multiple records. | `{ ids: Array }` |
+| `ln-data-store:request-force-sync` | Listens | No | Triggers `forceSync()`, emitting `ln-data-store:request-remote-sync` if no sync is currently in flight. | *(no payload)* |
+| `ln-data-store:request-apply-sync` | Listens | No | Queues a remote delta sync commit (`applySync`) in the store's serialized write chain. | `{ records: Array, deletedIds: Array, syncedAt: Number, meta?: Object, respondWith?: Function }` |
+| `ln-data-store:request-apply-query` | Listens | No | Queues a fetched query page commit (`applyQuery`) in the store's serialized write chain and hands the decorated records promise to `respondWith`. | `{ records: Array, meta?: Object, respondWith?: Function }` |
 | `ln-data-store:request-sync-failed` | Listens | No | The coordinator reports a failed connector sync. Clears `isSyncing` and re-emits it as `ln-data-store:sync-error`. | `{ error: String, status: Number }` |
 | `ln-data-store:request-remote-sync` | Emits | No | Triggers network sync request. | `{ since: Number\|null }` |
 | `ln-data-store:initialized` | Emits | No | Emitted when store IndexedDB is configured. | `{ store: String, hasCache: Boolean, lastSyncedAt: Number\|null, count: Number }` |
@@ -3099,8 +3103,8 @@ In Data-Driven mode, the list requests data via coordinator events and populates
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
 | `data-ln-list` | Root container | `String` | - | Identifies the list component and names the generated events. |
-| `data-ln-list-source` | Root container | `String` | - | Enables Data-Driven mode. Specifies a key or Store ID to request data. |
-| `data-ln-list-selectable` | Root container | `Flag` | - | Enables selection logic and row select checkbox listeners. |
+| `data-ln-list-source` | Root container | `String` | - | Enables Data-Driven mode. Addresses a `data-ln-data-coordinator` name (or its child store `id` when unnamed). Observable — adding, changing, or removing it switches mode and source live. |
+| `data-ln-list-selectable` | Root container | `Flag` | - | Enables selection logic and row select checkbox listeners. Observable at runtime. |
 | `data-ln-list-window` | Root container | `Number` | - | Opt-in server-side sliding-window virtualization. Sets the resident-item cap (`windowSize`) for the internal `ln-core.createWindowCache` instance. Observable — adding/removing it toggles windowed mode ON/OFF live, no re-init; changing the value while windowed reconfigures the live cache. |
 | `data-ln-list-window-page` | Root container | `Number` | `200` | Configures the chunk/page fetch size (`pageSize` / `limit`) for page-aligned server requests. Observable — applies to the live cache without re-init. |
 | `data-ln-list-window-threshold` | Root container | `Number` | `25` | Prefetch margin threshold in items before reaching unloaded page boundaries. Observable — applies to the live cache without re-init. |
@@ -3130,6 +3134,7 @@ In Data-Driven mode, the list requests data via coordinator events and populates
 | `ln-list:request-invalidate` | Listens | No | Windowed mode (`data-ln-list-window`): invalidates the window cache and resets to page 0. | *(no payload)* |
 | `ln-list:set-search` | Listens | No | Applies a search term. Data-Driven mode emits `ln-list:search` and requests fresh data; SSR mode filters in memory and emits `ln-list:filter`. | `{ query: String }` (`term` is read when `query` is absent) |
 | `ln-list:request-clear-filters` | Listens | No | Resets all active filters and search term. In Data-Driven mode, dispatches `ln-list:clear-filters` and requests fresh data; in SSR mode, re-evaluates in-memory filters. | *(no payload)* |
+| `ln-list:request-clear-selection` | Listens | No | Clears `selectedIds`, unchecks rendered item checkboxes and select-all, updates footer counters, and emits `ln-list:select` with `count: 0`. | *(no payload)* |
 | `ln-search:change` | Listens | Yes | In SSR mode, filters in-memory records by search tokens and updates the virtual view. In Data-Driven mode, `ln-search` targets the Store directly. | `{ term: String, targetId: String }` |
 | `ln-filter:change` | Listens | Yes | In SSR mode, filters in-memory records by key/values and updates the virtual view. In Data-Driven mode, `ln-filter` targets the Store directly. | `{ key: String, values: Array, targetId: String }` |
 | `ln-sort:change` | Listens | Yes | In Data-Driven mode with `field !== null`, sets `currentSort`, re-sorts `_filteredData` locally (non-windowed) or calls `_requestData()` for fresh slice (windowed). In SSR mode, sorts in-memory records by field/value and updates the virtual view. | `{ field: String\|null, column: Number\|null, direction: 'asc'\|'desc'\|'none', targetId: String }` |
@@ -5292,8 +5297,8 @@ Multiple `data-ln-table-coordinator` wrappers can safely exist on the same page.
 
 > **Classification:** 🟢 Simple component / Presenter (Layer 1 - Data Grid View)  
 > Applied to a table container via `<div data-ln-table id="...">` or `<table>`. In SSR mode, it indexes server-rendered
-> `<tbody>` rows, intercepting `ln-search`, `ln-filter`, and `ln-sort` CustomEvents to toggle `.hidden` on `<tr>` elements
-> or reorder rows in the DOM. In data-driven mode (`data-ln-table-source="store"`), it listens for `ln-table:set-data` events,
+> `<tbody>` rows, intercepting `ln-search`, `ln-filter`, and `ln-sort` CustomEvents to filter or reorder rows in the DOM.
+> In data-driven mode (`data-ln-table-source="coordinator"`), it emits `ln-table:request-data` and listens for `ln-table:set-data` events,
 > clones `<template data-ln-table-row>`, binds cells via `{{ field }}` and `data-ln-table-cell-attr`, and mounts rendered rows into `<tbody>` with sliding-window virtual scrolling.
 
 #### Minimal HTML Markup & Usage:
@@ -5548,6 +5553,8 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `ln-table:request-revalidate` | Listens | No | Windowed mode only. Sent by `ln-data-coordinator` on a data change: re-requests the page at the current scroll position under a new `queryGen`; rows stay visible until the swap. | `{ query: Object }` |
 | `ln-table:page-failed` | Listens | No | Windowed mode only. Sent by [`ln-data-coordinator`](./ln-data-coordinator.md) when a page query failed at the connector: the table releases that offset from its window cache's in-flight set so a later scroll pass can request it again; there is no automatic retry. | `{ offset: Number }` |
 | `ln-table:set-search` | Listens | No | Applies a search term. Data-Driven mode emits `ln-table:search` and requests fresh data; SSR mode filters in memory and emits `ln-table:filter`. | `{ query: String }` (`term` is read when `query` is absent) |
+| `ln-table:request-clear-filters` | Listens | No | Resets active filters and search term. In Data-Driven mode, emits `ln-table:clear-filters` and requests fresh data; in SSR mode, clears local search and column filters. | *(no payload)* |
+| `ln-table:request-clear-selection` | Listens | No | Clears `selectedIds`, unchecks rendered row checkboxes and the header select-all control, updates footer counters, and emits `ln-table:select` with `count: 0`. | *(no payload)* |
 | `ln-search:change` | Listens | Yes (`preventDefault`) | Consumed directly on itself in SSR mode only, triggering local in-memory search matching. In Data-Driven mode `ln-table-coordinator` intercepts this event on the search input's target and dispatches `ln-table:set-search` instead. | `{ term: String }` |
 | `ln-filter:change` | Listens | Yes (`preventDefault`) | Consumed directly on itself in SSR mode only (`!this.isDataDriven`), applying column filters to the in-memory `_data` cache. | `{ key: String, values: Array, targetId: String }` |
 | `ln-sort:change` | Listens | No | Column sort intent from [`ln-sort`](./ln-sort.md). SSR mode re-orders in-memory rows locally and dispatches `ln-table:sorted`; Data-Driven mode sets `currentSort` and dispatches a fresh `ln-table:request-data`. `ln-table` always calls `preventDefault()`, superseding `ln-sort`'s own default DOM-reorder fallback. | `{ field: String\|null, column: Number\|null, direction: 'asc'\|'desc'\|'none', targetId: String }` |

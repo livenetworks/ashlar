@@ -1,4 +1,4 @@
-import { hasActiveDebug } from './events.js';
+import { isDevMode } from './events.js';
 import { reorderChildren } from './reorder.js';
 
 // ─── Template Cache ────────────────────────────────────────
@@ -75,10 +75,8 @@ export function fill(root, data) {
 			const value = data[parts[1].trim()];
 			if (value === undefined) continue;
 			if (value === null) {
-				if (el.hasAttribute(attr)) {
-					el.removeAttribute(attr);
-					if (attr === 'value' && 'value' in el) el.value = '';
-				}
+				if (el.hasAttribute(attr)) el.removeAttribute(attr);
+				if (attr === 'value' && 'value' in el && el.value !== '') el.value = '';
 			} else {
 				const text = String(value);
 				if (el.getAttribute(attr) !== text) {
@@ -251,9 +249,8 @@ export function applyTokens(bindings, data) {
 }
 
 // Dev only: one warning naming the keys that more than one record carries. `keys` holds the key of every
-// record rendered (null for a record without an id). The document scan behind hasActiveDebug() runs only
-// when a duplicate exists.
-export function warnDuplicateKeys(tag, name, keys, container) {
+// record rendered (null for a record without an id). Scoped dev-mode check runs only when a duplicate exists.
+export function warnDuplicateKeys(tag, name, keys, container, prefix) {
 	const seen = new Set();
 	const repeated = new Set();
 	for (let i = 0; i < keys.length; i++) {
@@ -262,66 +259,60 @@ export function warnDuplicateKeys(tag, name, keys, container) {
 		if (seen.has(key)) repeated.add(key);
 		else seen.add(key);
 	}
-	if (!repeated.size || !hasActiveDebug()) return;
+	if (!repeated.size || !isDevMode(container)) return;
+	const label = prefix ? prefix + ' "' + name + '"' : '"' + name + '"';
 	console.warn(
-		'[' + tag + '] "' + name + '": duplicate keys ' +
+		'[' + (tag || 'ln-core') + '] ' + label + ': duplicate keys ' +
 		Array.from(repeated).map(function (key) { return JSON.stringify(key); }).join(', '),
 		container
 	);
 }
 
-// ─── Keyed List Rendering ──────────────────────────────────
+// ─── Keyed Row Pool & List Rendering ───────────────────────
 
 const RENDER_KEY = 'data-ln-render-key';
 
-// Hands out the existing row for a key; a key that repeats holds its rows in document order.
-function _take(rows, key) {
-	const known = rows.get(key);
-	if (known === undefined) return undefined;
-	if (!Array.isArray(known)) {
-		rows.delete(key);
-		return known;
-	}
-	const el = known.shift();
-	if (!known.length) rows.delete(key);
-	return el;
-}
-
-function _warnDuplicateKeys(container, ordered, templateName, componentTag) {
-	const seen = new Set();
-	const repeated = new Set();
-	for (let i = 0; i < ordered.length; i++) {
-		const key = ordered[i].getAttribute(RENDER_KEY);
-		if (seen.has(key)) repeated.add(key);
-		else seen.add(key);
-	}
-	if (!repeated.size) return;
-	console.warn(
-		'[' + (componentTag || 'ln-core') + '] renderList "' + templateName + '": duplicate keys ' +
-		Array.from(repeated).map(function (key) { return JSON.stringify(key); }).join(', '),
-		container
-	);
+// Single node for a unique key; [cursor, el1, el2, ...] for repeated or null keys (O(1) take, no shift()).
+export function createKeyPool() {
+	const rows = new Map();
+	return {
+		add: function (key, el) {
+			const known = rows.get(key);
+			if (known === undefined) rows.set(key, el);
+			else if (Array.isArray(known)) known.push(el);
+			else rows.set(key, [1, known, el]);
+		},
+		take: function (key) {
+			const known = rows.get(key);
+			if (known === undefined) return undefined;
+			if (!Array.isArray(known)) {
+				rows.delete(key);
+				return known;
+			}
+			const el = known[known[0]++];
+			if (known[0] >= known.length) rows.delete(key);
+			return el;
+		}
+	};
 }
 
 export function renderList(container, items, templateName, keyFn, fillFn, componentTag) {
 	// A Map, so keys such as "constructor", "__proto__" or "" work; attribute values are strings.
-	const rows = new Map();
+	const pool = createKeyPool();
 	for (let n = container.firstChild; n; n = n.nextSibling) {
 		const key = n.nodeType === 1 ? n.getAttribute(RENDER_KEY) : null;
-		if (key === null) continue;
-		const known = rows.get(key);
-		if (known === undefined) rows.set(key, n);
-		else if (Array.isArray(known)) known.push(n);
-		else rows.set(key, [known, n]);
+		if (key !== null) pool.add(key, n);
 	}
 
-	// Nothing in the container changes until every item has been filled, so a throwing
-	// keyFn or fillFn leaves the list as it was.
+	// Structural child order is committed only after every keyFn and fillFn succeeds;
+	// in-place mutations made by fillFn on reused rows before an exception are not rolled back.
+	const keys = [];
 	const ordered = [];
 	for (let i = 0; i < items.length; i++) {
 		const item = items[i];
 		const key = String(keyFn(item));
-		let el = _take(rows, key);
+		keys.push(key);
+		let el = pool.take(key);
 
 		if (!el) {
 			const clone = cloneTemplate(templateName, componentTag);
@@ -336,8 +327,7 @@ export function renderList(container, items, templateName, keyFn, fillFn, compon
 	}
 
 	reorderChildren(container, ordered);
-
-	if (hasActiveDebug()) _warnDuplicateKeys(container, ordered, templateName, componentTag);
+	warnDuplicateKeys(componentTag || 'ln-core', templateName, keys, container, 'renderList');
 }
 
 // ─── Dictionary (i18n) ────────────────────────────────────

@@ -98,6 +98,42 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 		assert(json(await page.evaluate(n => eval(n), names)) === json(['seven', 'a', null]), 'from IndexedDB: the same answers');
 	});
 
+	await section('Typed deletes remove only the resolved key, including sync tombstones', async () => {
+		await open(page, { markup: store('typed', '[]') });
+		const left = await page.evaluate(async () => {
+			const s = storeOf('typed');
+			const results = [];
+			for (const kind of ['delete', 'bulk-delete', 'sync']) {
+				for (const id of [7, '7']) {
+					await s.applySync([{ id: 7 }, { id: '7' }], [], 1);
+					const remove = () => {
+						if (kind === 'sync') return s.applySync([], [id], 2);
+						write('typed', kind, { id, ids: [id] });
+						return s.settled;
+					};
+					await remove();
+					results.push((await raw('typed')).map(r => r.id));
+					await remove();
+					results.push((await raw('typed')).length);
+				}
+			}
+			return results;
+		});
+		assert(json(left) === json(Array(3).fill([['7'], 0, [7], 0]).flat()), 'exact match wins, second deletion falls back to the remaining type');
+	});
+
+	await section('Seed pagination is stable across the IndexedDB handoff', async () => {
+		const seed = json([{ id: 3 }, { id: 1 }, { id: 2 }, { id: 1, name: 'last' }]);
+		const script = "document.addEventListener('DOMContentLoaded', () => { window.__first = storeOf('p').getAll({ limit: 1 }); });";
+		await open(page, { markup: store('p', seed), script });
+		const pages = await page.evaluate(async () => {
+			const s = storeOf('p');
+			await until(async () => (await raw('p')).length === 3);
+			return [await __first, await s.getAll({ limit: 1 }), s.totalCount];
+		});
+		assert(json(pages[0]) === json(pages[1]) && pages[0].data[0].name === 'last' && pages[2] === 3, 'same first record and unique-key count');
+	});
+
 	await section('Empty seed is a valid seed', async () => {
 		await open(page, { markup: store('e', '[]'), script: early('e') });
 		assert(json(await page.evaluate(() => window.__early)) === json(expectation([])), 'an empty seed reads as empty');
@@ -136,6 +172,7 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 		await agrees(page, 'f', SEED, 'after the refused sync');
 		const queried = await page.evaluate(() => storeOf('f').applyQuery([{ id: 99, name: 'x', price: 1 }]));
 		assert(queried.length === 1 && queried[0].name === 'x', 'applyQuery still returns the fetched records');
+		assert(await page.evaluate(async () => storeOf('f').totalCount === 3 && (await raw('f')).length === 0), 'applyQuery preserves the seed total and leaves storage alone');
 		await page.evaluate(() => { IDBObjectStore.prototype.clear = window.__clear; return window.lnDataStore.clearAll(); });
 		await agrees(page, 'f', [], 'clearAll discards the seed');
 		await page.evaluate(() => write('f', 'create', { tempId: 1, data: { name: 'one', price: 10 } }));
@@ -173,6 +210,7 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 		await open(page, { markup: store('c', json(SEED)), script: "document.addEventListener('DOMContentLoaded', () => { window.__clearAll = window.lnDataStore.clearAll(); });" });
 		await page.evaluate(() => window.__clearAll);
 		await agrees(page, 'c', [], 'clearAll while the seed is being stored');
+		assert(await page.evaluate(() => storeOf('c').isInitialized && __log.length === 0), 'clearAll cancels pending seed ready timer and keeps store initialized');
 		await sleep(300);
 		await inIndexedDb(page, 'c', [], 'the seed did not land after the clear');
 		await page.evaluate(() => write('c', 'create', { tempId: 1, data: { name: 'one', price: 10 } }));
@@ -180,9 +218,52 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 		await agrees(page, 'c', [SEED[0]], 'a write after clearAll');
 	});
 
+	await section('Failed seed put rolls back clear and metadata', async () => {
+		await open(page, { markup: store('replace', json(SEED)) });
+		const retained = await page.evaluate(async () => {
+			const el = document.getElementById('replace');
+			await until(async () => (await raw('replace')).length === 3);
+			el.lnDataStore.destroy();
+			const template = el.cloneNode(true);
+			template.querySelector('script').textContent = '[{"id":4},{"id":5}]';
+			const put = IDBObjectStore.prototype.put;
+			IDBObjectStore.prototype.put = function (record) {
+				if (this.name === 'replace' && record.id === 5) throw new DOMException('refused', 'DataError');
+				return put.apply(this, arguments);
+			};
+			el.replaceWith(template);
+			await until(() => template.lnDataStore);
+			write('replace', 'create', { tempId: 6 });
+			await template.lnDataStore.settled;
+			IDBObjectStore.prototype.put = put;
+			return [(await raw('replace')).map(r => r.id), (await raw('_meta')).find(r => r.key === 'replace').record_count];
+		});
+		assert(json(retained) === '[[1,2,3],3]', 'the previous snapshot and its count survived');
+	});
+
+	for (const reset of ['fullReload', 'clearAll']) {
+		await section(reset + ' orders writes on both sides of the reset', async () => {
+			await open(page, { markup: store('fifo', json(SEED)) + store('peer', '[]') });
+			const result = await page.evaluate(async reset => {
+				const s = storeOf('fifo'), peer = storeOf('peer');
+				for (let id = 4; id <= 8; id++) write('fifo', 'create', { tempId: id });
+				const query = s.applyQuery([{ id: 9 }]);
+				const sync = s.applySync([{ id: 10 }], [], 12);
+				write('peer', 'create', { tempId: 1 });
+				const cleared = reset === 'fullReload' ? s.fullReload() : window.lnDataStore.clearAll();
+				write('fifo', 'create', { tempId: 11 });
+				write('peer', 'create', { tempId: 2 });
+				await Promise.all([query, sync, cleared, s.settled, peer.settled]);
+				return [(await raw('fifo')).map(r => r.id), s.totalCount, (await raw('peer')).map(r => r.id)];
+			}, reset);
+			assert(json(result) === json([[11], 1, reset === 'fullReload' ? [1, 2] : [2]]), 'only subsequent writes survive in each cleared store');
+		});
+	}
+
 	await section('Destroy during population', async () => {
-		await open(page, { markup: store('d', json(SEED)), script: "document.addEventListener('DOMContentLoaded', () => { storeOf('d').destroy(); });" });
+		await open(page, { markup: store('d', json(SEED)), script: "document.addEventListener('DOMContentLoaded', () => { write('d', 'create', { tempId: 9 }); storeOf('d').fullReload(); storeOf('d').destroy(); });" });
 		await sleep(500);
+		assert(await page.evaluate(async () => __log.length === 0 && (await raw('d')).length === 0), 'no late writes or events after destroy');
 		assert(json(await page.evaluate(() => window.__unhandled)) === '[]', 'no unhandled rejection after destroy');
 	});
 

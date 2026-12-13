@@ -12,7 +12,13 @@ import {
 	registerComponent,
 	observeLifecycle,
 	findElements,
-	readValue
+	readValue,
+	setHidden,
+	restoreHidden,
+	fill,
+	renderList,
+	createKeyPool,
+	staleDelivery
 } from '../components/ln-core/index.js';
 
 test('observeLifecycle rejects an entry without a query', () => {
@@ -427,7 +433,7 @@ test('helpers.js barrel file exports all 44 symbols and initializes module side 
 
 	const expectedSymbols = [
 		'dispatch', 'dispatchCancelable', 'requestData', 'setDebugSink', 'setPersistSink', 'hasActiveDebug', 'isDevMode',
-		'guardBody', 'isVisible', 'shouldIgnoreClick', 'isEditableTarget', 'isTargetDisabled', 'isUsableTarget', 'shouldInterceptLink', 'readValue',
+		'guardBody', 'isVisible', 'shouldIgnoreClick', 'isEditableTarget', 'isTargetDisabled', 'isUsableTarget', 'shouldInterceptLink', 'readValue', 'setHidden', 'restoreHidden',
 		'resolveFormMethod', 'serializeForm', 'populateForm', 'interceptValueProperty',
 		'buildUrl', 'getHeaders', 'parseHeaders', 'registerDataMapper', 'getDataMapper',
 		'getLocale', 'ensureLocaleObserver', 'registerLocaleFallback', 'getLocaleFallback',
@@ -436,7 +442,7 @@ test('helpers.js barrel file exports all 44 symbols and initializes module side 
 		'compareValues', 'detectValueType'
 	];
 
-	assert.equal(expectedSymbols.length, 44);
+	assert.equal(expectedSymbols.length, 46);
 	for (const sym of expectedSymbols) {
 		assert.equal(typeof helpers[sym] !== 'undefined', true, `Symbol ${sym} must be exported by helpers.js`);
 	}
@@ -448,6 +454,147 @@ test('helpers.js barrel file exports all 44 symbols and initializes module side 
 	if (typeof globalThis.window !== 'undefined' && globalThis.window.lnCore) {
 		assert.equal(typeof globalThis.window.lnCore.fill, 'function');
 	}
+});
+
+test('fill resets live control .value on null even without an authored value attribute while preserving typed text when unchanged', () => {
+	const makeInput = (initialAttr) => {
+		const attrs = Object.create(null);
+		attrs['data-ln-attr'] = 'value:name';
+		if (initialAttr !== undefined) attrs.value = initialAttr;
+		return {
+			value: initialAttr ?? '',
+			hasAttribute: k => k in attrs,
+			getAttribute: k => (k in attrs ? attrs[k] : null),
+			setAttribute: (k, v) => { attrs[k] = String(v); },
+			removeAttribute: k => { delete attrs[k]; }
+		};
+	};
+	const makeRoot = input => ({
+		querySelector: () => null,
+		querySelectorAll: sel => sel === '[data-ln-attr]' ? [input] : []
+	});
+
+	// 1. No HTML value attribute, user typed "draft", fill({ name: null }) clears .value
+	const bareInput = makeInput(undefined);
+	bareInput.value = 'draft';
+	fill(makeRoot(bareInput), { name: null });
+	assert.equal(bareInput.value, '');
+	assert.equal(bareInput.hasAttribute('value'), false);
+
+	// 2. Authored value="saved", user typed "draft", unchanged non-null fill({ name: "saved" }) preserves "draft"
+	const editedInput = makeInput('saved');
+	editedInput.value = 'draft';
+	fill(makeRoot(editedInput), { name: 'saved' });
+	assert.equal(editedInput.value, 'draft');
+
+	// 3. Explicit null reset clears both attribute and live .value
+	fill(makeRoot(editedInput), { name: null });
+	assert.equal(editedInput.value, '');
+	assert.equal(editedInput.hasAttribute('value'), false);
+});
+
+test('renderList preserves container child structure when fillFn throws on a later row while keeping earlier in-place callback mutations', () => {
+	const makeRow = (key, text) => ({
+		nodeType: 1,
+		textContent: text,
+		parentNode: null,
+		nextSibling: null,
+		getAttribute: k => k === 'data-ln-render-key' ? key : null,
+		setAttribute: () => {}
+	});
+	const r1 = makeRow('a', 'A');
+	const r2 = makeRow('b', 'B');
+	let reorderOps = 0;
+	const container = {
+		firstChild: r1,
+		isConnected: false,
+		insertBefore: () => { reorderOps++; },
+		removeChild: () => { reorderOps++; }
+	};
+	r1.parentNode = container;
+	r1.nextSibling = r2;
+	r2.parentNode = container;
+
+	assert.throws(() => {
+		renderList(container, [{ id: 'b', text: 'Y' }, { id: 'a', text: 'X' }], 'unused', it => it.id, (el, it, idx) => {
+			if (idx === 1) throw new Error('boom');
+			el.textContent = it.text;
+		});
+	}, /boom/);
+
+	// Structural child order [r1, r2] is untouched (no reorder committed), while r2's in-place callback edit happened before throw
+	assert.equal(reorderOps, 0);
+	assert.equal(container.firstChild, r1);
+	assert.equal(r1.nextSibling, r2);
+	assert.equal(r1.textContent, 'A');
+	assert.equal(r2.textContent, 'Y');
+});
+
+test('createKeyPool hands out unique, repeated, null, and prototype keys in FIFO order without shifting arrays', () => {
+	const pool = createKeyPool();
+	const n1 = { id: 1 }, n2 = { id: 2 }, n3 = { id: 3 }, nProto = { id: 4 }, nNull1 = { id: 5 }, nNull2 = { id: 6 };
+	pool.add('dup', n1);
+	pool.add('dup', n2);
+	pool.add('unique', n3);
+	pool.add('__proto__', nProto);
+	pool.add(null, nNull1);
+	pool.add(null, nNull2);
+
+	assert.equal(pool.take('unique'), n3);
+	assert.equal(pool.take('unique'), undefined);
+	assert.equal(pool.take('__proto__'), nProto);
+	assert.equal(pool.take('dup'), n1);
+	assert.equal(pool.take('dup'), n2);
+	assert.equal(pool.take('dup'), undefined);
+	assert.equal(pool.take(null), nNull1);
+	assert.equal(pool.take(null), nNull2);
+	assert.equal(pool.take(null), undefined);
+});
+
+test('setHidden and restoreHidden migrate legacy .hidden class to native hidden and restore authored markup', () => {
+	const saved = new Map();
+	const classes = new Set(['hidden']);
+	const attrs = { hidden: 'until-found' };
+	const el = {
+		hidden: true,
+		classList: {
+			contains: c => classes.has(c),
+			add: c => classes.add(c),
+			remove: c => classes.delete(c)
+		},
+		getAttribute: k => (k in attrs ? attrs[k] : null),
+		setAttribute: (k, v) => { attrs[k] = v; el.hidden = true; },
+		removeAttribute: k => { delete attrs[k]; el.hidden = false; }
+	};
+
+	setHidden(saved, el, false);
+	assert.equal(el.hidden, false);
+	assert.equal(classes.has('hidden'), false);
+
+	setHidden(saved, el, true);
+	assert.equal(el.hidden, true);
+
+	restoreHidden(saved, el);
+	assert.equal(attrs.hidden, 'until-found');
+	assert.equal(classes.has('hidden'), true);
+	assert.equal(saved.size, 0);
+});
+
+test('staleDelivery enforces queryGen ordering on plain and windowed views while allowing untagged deliveries', () => {
+	const plain = { _windowed: false, _queryGen: 0 };
+	assert.equal(staleDelivery(plain, {}), false);
+	assert.equal(staleDelivery(plain, { queryGen: 2 }), false);
+	assert.equal(plain._queryGen, 2);
+	assert.equal(staleDelivery(plain, { queryGen: 1 }), true);
+	assert.equal(staleDelivery(plain, { queryGen: -1 }), true);
+	assert.equal(staleDelivery(plain, { queryGen: '2' }), true);
+	assert.equal(staleDelivery(plain, {}), false);
+
+	const windowed = { _windowed: true, _cache: { queryGen: 3 } };
+	assert.equal(staleDelivery(windowed, { queryGen: 2 }), true);
+	assert.equal(staleDelivery(windowed, { queryGen: 4 }), true);
+	assert.equal(staleDelivery(windowed, { queryGen: 3 }), false);
+	assert.equal(staleDelivery(windowed, {}), false);
 });
 
 

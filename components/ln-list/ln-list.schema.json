@@ -69,7 +69,7 @@
 			]
 		},
 		"data-ln-list-count": {
-			"direction": "author",
+			"direction": null,
 			"sources": [
 				"src/ln-list.js"
 			],
@@ -144,7 +144,7 @@
 			"description": "Virtual scrolling window size in items"
 		},
 		"data-ln-list-window-page": {
-			"direction": "author",
+			"direction": null,
 			"sources": [
 				"src/ln-list.js"
 			],
@@ -153,7 +153,7 @@
 			"description": "Virtual scrolling slice page size"
 		},
 		"data-ln-list-window-threshold": {
-			"direction": "author",
+			"direction": null,
 			"sources": [
 				"src/ln-list.js"
 			],

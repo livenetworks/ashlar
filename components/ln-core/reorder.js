@@ -38,6 +38,14 @@ function _move(parent, el, ref) {
  * the rest are moved, and each run of new elements is inserted in one operation.
  */
 export function reorderChildren(parent, ordered) {
+	let cur = parent.firstChild;
+	let idx = 0;
+	while (cur && idx < ordered.length && cur === ordered[idx]) {
+		cur = cur.nextSibling;
+		idx++;
+	}
+	if (!cur && idx === ordered.length) return;
+
 	const target = new Map();
 	for (let i = 0; i < ordered.length; i++) target.set(ordered[i], i);
 

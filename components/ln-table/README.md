@@ -1,9 +1,9 @@
 # ln-table
 
 > Applied to a table container via `<div data-ln-table id="...">` or `<table>`. In SSR mode, it indexes server-rendered
-> `<tbody>` rows, intercepting `ln-search`, `ln-filter`, and `ln-sort` CustomEvents to toggle `.hidden` on `<tr>` elements
-> or reorder rows in the DOM. In data-driven mode (`data-ln-table-source="store"`), it listens for `ln-data-store:data` events,
-> clones `<template data-ln-table-row>`, populates cells via `fill()`, and mounts rendered rows into `<tbody>` with sliding-window virtual scrolling.
+> `<tbody>` rows, intercepting `ln-search`, `ln-filter`, and `ln-sort` CustomEvents to filter or reorder rows in the DOM.
+> In data-driven mode (`data-ln-table-source="coordinator"`), it emits `ln-table:request-data` and listens for `ln-table:set-data`,
+> cloning `<template data-ln-template="...-row">` (or `<template data-ln-table-row>`), binding cells via `{{ field }}` and `data-ln-table-cell-attr`, and mounting rows into `<tbody>` with virtual scrolling or sliding-window pagination.
 
 ---
 
@@ -11,8 +11,8 @@
 
 1. **Server-Rendered (SSR) Seed Mode (0ms Boot Lag)**:
    Instead of generating thousands of heavy `<tr><td>` elements on the server (which freezes browser HTML parsers), the server embeds an authoritative JSON array inside `<script type="application/json">` (or pairs with a seeded `ln-data-store`). `ln-table` ingests this dataset instantly with zero network requests.
-2. **Cheetah / Glide Style DOM Row Recycling Pool (60 FPS Virtualization)**:
-   Instead of destroying and recreating DOM rows on scroll (`innerHTML` or `replaceChildren`), `ln-table` allocates a fixed pool of ~30-40 `<tr>` elements and updates values in-place via pre-compiled binding descriptors. Zero Garbage Collection pauses, constant memory, and fluid 60 FPS scrolling even with 50,000+ records.
+2. **Cheetah / Glide Style DOM Row Recycling Pool**:
+   Instead of destroying and recreating DOM rows on scroll (`innerHTML` or `replaceChildren`), `ln-table` maintains a bounded pool of `<tr>` elements sized to the visible scrollport height, measured row height, and `BUFFER_ROWS = 15` (typically ~35–50 rows in a standard viewport), updating compiled binding descriptors in place. Measured scroll and update numbers are tracked in [benchmarks/reactivity/results/RESULTS.md](../../benchmarks/reactivity/results/RESULTS.md).
 3. **Legacy Server-Rendered (SSR) Markup Mode**:
    Hydrates standard, backend-printed HTML tables in-place. Reads the existing `<tbody>` rows once on load and layers sorting, filtering, text searches, and scroll virtualization on top of pre-rendered markup.
 4. **Data-Driven Mode**:
@@ -24,7 +24,7 @@
 
 `ln-table` strictly operates as a **Layer 1 Component** (Data & DOM presenter):
 - Manages internal data arrays, virtual scroll rendering, sliding window cache, row template cloning, cell formatting, and selection state.
-- Responds to command/request events (`ln-table:set-search`, `ln-table:set-filter`, `ln-table:set-data`, `ln-table:set-loading`, `ln-table:request-clear-filters`).
+- Responds to command/request events (`ln-table:set-search`, `ln-table:set-data`, `ln-table:set-loading`, `ln-table:request-clear-filters`, `ln-table:request-clear-selection`).
 - Emits lifecycle notifications (`ln-table:ready`, `ln-table:rendered`, `ln-table:filter`, `ln-table:sorted`, `ln-table:select`).
 
 External UI controls (`ln-search`, `ln-filter`, filter header buttons, clear buttons, keyboard focus shortcuts) are orchestrated by **Layer 2 Coordinator** [`ln-table-coordinator`](../ln-table-coordinator/README.md).
@@ -198,8 +198,8 @@ A bounded sliding window over a large remote dataset. The table sits in a bounde
 | Attribute | Elements | Description |
 | :--- | :--- | :--- |
 | `data-ln-table` | Root wrapper | Component identifier. Target must carry a unique `id`. |
-| `data-ln-table-source` | Root wrapper | Opt-in indicator for Data-Driven Mode (maps to `ln-data-store` ID). |
-| `data-ln-table-selectable` | Root wrapper | Enables checkbox-based row selections. |
+| `data-ln-table-source` | Root wrapper | Opt-in address for Data-Driven Mode: matches `data-ln-data-coordinator` (or its child `ln-data-store` `id` when the coordinator has no explicit name). Observable at runtime. |
+| `data-ln-table-selectable` | Root wrapper | Enables checkbox-based row selections. Observable at runtime. |
 | `data-ln-table-window` | Root wrapper | Opt-in sliding window for Data-Driven Mode; value = resident-row cap (default 1000). Requires `data-ln-table-source`. |
 | `data-ln-table-window-page` | Root wrapper | Rows requested per page in windowed mode (default 200). |
 | `data-ln-table-window-threshold` | Root wrapper | Prefetch margin in rows before an unloaded page boundary (default 25). |
@@ -248,6 +248,8 @@ A bounded sliding window over a large remote dataset. The table sits in a bounde
 
 - **`ln-table:page-failed`** `{ offset }`  
   Sent by `ln-data-coordinator` to windowed tables when a page query failed; releases that offset from the window cache so the next scroll or resize pass can request it again (no automatic retry).
+- **`ln-table:request-clear-selection`**  
+  Clears `selectedIds`, unchecks rendered row checkboxes and the header select-all control, updates footer counters, and emits `ln-table:select` with `count: 0`.
 
 
 ---
@@ -322,7 +324,7 @@ Source: `components/ln-table/ln-table.js`. Sort is a separate, co-loaded compone
 
 ### Mode detection & lifecycle
 
-- The constructor branches once, at construction: `this.isDataDriven = dom.hasAttribute('data-ln-table-source')`.
+- `this.isDataDriven` reflects the presence of `data-ln-table-source` and transitions live when that attribute is added, changed, or removed.
 - **SSR**: reads `<tbody>` rows once at bootstrap, caches them as static HTML strings in `_data`, and re-sorts/filters that in-memory cache on `ln-search:change`, `ln-sort:change`, and `ln-filter:change`. No row template is needed at any number of rows: see [Row reuse](#row-reuse).
 - **Data-driven**: `isLoaded = false` until the first `ln-table:set-data`. If `<tbody>` already has rows (hybrid), they're parsed synchronously first — instant local sort/filter/search response before the authoritative dataset arrives. When the background sync lands, `_vStart`/`_vEnd` reset to `-1` and virtual scroll re-initializes against the full dataset.
 - **Loading state**: In Data-Driven mode with no initial rows, `_showLoadingState()` immediately renders the loading state template and sets `aria-busy="true"`, preventing empty-state flash before data arrives. When `_initialLoaded = true`, subsequent `ln-table:set-loading {loading:true}` events preserve existing rows, toggle `.ln-table--loading`, and display the `[data-ln-table-loading]` footer indicator. `ln-table:set-data` clears loading state automatically.
@@ -346,7 +348,7 @@ In data-driven mode a row belongs to the record with its `id`. A delivery (`set-
 - `_bindRow` is the only place that makes a row show a record, for new and reused rows alike: `applyTokens` writes the `{{ }}` bindings, then the `data-ln-table-cell-attr` bindings, the id attribute and the selection (class and checkbox, both directions). A binding is written only when its value differs from the last value it wrote, so an unchanged cell, a formatted `ln-number` / `ln-date` cell included, gets no DOM mutation.
 - A `null` or missing value prints as an empty string; a cell attribute whose value becomes `null` or missing returns to what the template carried.
 - A bound `value` attribute also sets the control's `.value`: a typed-in input shows a changed bound value and keeps its text while the bound value is unchanged.
-- Duplicate ids: every record gets a row; when `hasActiveDebug()` is true one `console.warn` per render names the keys.
+- Duplicate ids: every record gets a row; when `isDevMode(tbody)` is true one `console.warn` per render names the keys.
 - Rows of a template without any `{{ }}` token (filled by column name), rows from `record.html` and generated rows are not matched: they are rebuilt (plain, windowed) or recycled by position (pool).
 - **Rows from the server** show the HTML the server wrote, with every attribute. Up to 200 rows it is put back on each sort, search and filter. Above 200 each record in the window gets its own row, built from that HTML, and the row keeps its element while its record stays in the window. A row is never recycled for another record. The selection is applied again from `selectedIds` on every render. A table with a source shows its server rows the same way above 200 rows, until its first delivery replaces them.
 - `destroy()` of a server-rendered table above 200 rows puts all rows of the current filter and sort back in the body.

@@ -2,6 +2,60 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createWindowCache } from '../components/ln-core/window-cache.js';
+import { setTimeout as wait } from 'node:timers/promises';
+
+test('a small cache retains its rendered range across oversized pages and configuration changes', async () => {
+	const requests = [];
+	const rendered = [195, 255];
+	const ingest = (offset, limit) => cache.ingest({
+		data: Array.from({ length: limit }, (_, i) => offset + i),
+		offset,
+		total: 700,
+		filtered: 700,
+		queryGen: cache.queryGen
+	});
+	const cache = createWindowCache({
+		windowSize: 100,
+		pageSize: 200,
+		threshold: 200,
+		fetchDebounce: 0,
+		requestPage(query, offset, limit) {
+			requests.push([offset, limit]);
+			ingest(offset, limit);
+		}
+	});
+	try {
+		cache.requestInitial();
+		cache.ensure(0, 60);
+		await wait(10);
+		assert.deepEqual(requests, [[0, 200]]);
+
+		for (let i = 0; i < 4; i++) {
+			cache.ensure(...rendered);
+			await wait(10);
+		}
+		assert.deepEqual(requests, [[0, 200], [0, 200], [200, 200]]);
+		assert.equal(cache.size, 100);
+		for (let i = rendered[0]; i < rendered[1]; i++) assert.equal(cache.get(i), i);
+
+		cache.configure({ windowSize: 30, pageSize: 150, threshold: 300 });
+		await wait(10);
+		assert.equal(cache.size, 60);
+		for (let i = rendered[0]; i < rendered[1]; i++) assert.equal(cache.get(i), i);
+		assert.equal(requests.length, 3);
+
+		// Move to a range crossing a page boundary in the new geometry.
+		for (let i = 0; i < 4; i++) {
+			cache.ensure(425, 475);
+			await wait(10);
+		}
+		assert.deepEqual(requests.slice(3), [[300, 150], [450, 150]]);
+		assert.equal(cache.size, 50);
+		for (let i = 425; i < 475; i++) assert.equal(cache.get(i), i);
+	} finally {
+		cache.destroy();
+	}
+});
 
 test('createWindowCache requests initial page, ingests records, and drops stale queryGen responses', () => {
 	const requests = [];

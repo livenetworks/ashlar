@@ -12,8 +12,8 @@ tags: [tables, data-grid, virtual-scrolling, sorting, selection]
 
 > **Classification:** 🟢 Simple component / Presenter (Layer 1 - Data Grid View)  
 > Applied to a table container via `<div data-ln-table id="...">` or `<table>`. In SSR mode, it indexes server-rendered
-> `<tbody>` rows, intercepting `ln-search`, `ln-filter`, and `ln-sort` CustomEvents to toggle `.hidden` on `<tr>` elements
-> or reorder rows in the DOM. In data-driven mode (`data-ln-table-source="store"`), it listens for `ln-table:set-data` events,
+> `<tbody>` rows, intercepting `ln-search`, `ln-filter`, and `ln-sort` CustomEvents to filter or reorder rows in the DOM.
+> In data-driven mode (`data-ln-table-source="coordinator"`), it emits `ln-table:request-data` and listens for `ln-table:set-data` events,
 > clones `<template data-ln-table-row>`, binds cells via `{{ field }}` and `data-ln-table-cell-attr`, and mounts rendered rows into `<tbody>` with sliding-window virtual scrolling.
 
 ---
@@ -23,7 +23,7 @@ tags: [tables, data-grid, virtual-scrolling, sorting, selection]
 `ln-table` is a high-performance presenter component in the Ashlar design system, built for tabular data display. It operates in multiple specialized modes:
 
 1. **Server-Rendered (SSR) Seed Mode (0ms Boot Lag):** Instead of emitting thousands of bulky HTML `<tr><td>` tags from the server, the backend injects an authoritative JSON array inside `<script type="application/json">` (or pairs with a seeded `ln-data-store`). `ln-table` parses the seed instantly with zero network latency.
-2. **Cheetah / Glide Style DOM Row Recycling Pool (60 FPS Virtualization):** Instead of destroying and recreating DOM rows during scroll, `ln-table` allocates a fixed pool of ~30-40 `<tr>` elements and updates values in-place via pre-compiled binding descriptors. Scrolling recycles rows by position, while a data change matches rows by `id` first and recycles only the rest. Zero Garbage Collection pauses, constant memory footprint, and rock-solid 60 FPS scrolling even with 50,000+ records.
+2. **Cheetah / Glide Style DOM Row Recycling Pool:** Instead of destroying and recreating DOM rows during scroll, `ln-table` maintains a bounded pool of `<tr>` elements sized to the visible scrollport height, measured row height, and `BUFFER_ROWS = 15` (typically ~35–50 rows in a standard viewport), updating compiled binding descriptors in place. Scrolling recycles rows by position, while a data change matches rows by `id` first and recycles only the rest.
 3. **Legacy SSR Markup Mode:** Hydrates pre-existing markup in `<tbody>` sent from the server. It parses the rows once on initialization and enables instant client-side sorting, column filtering, search, and virtual scrolling on the existing DOM.
 4. **Data-Driven Mode:** Functions as a dynamic template engine. When provided with a dataset, it clones a specified row template (`<template data-ln-template="...-row">`), performs safe XSS interpolation using double curly braces (`{{ field }}`) and `data-ln-table-cell-attr` bindings, manages active row selections, and updates stats counters in the footer. Rows are matched to records by `id`: a record that is still shown keeps its row, so focus, typed text, listeners, and nested components survive, and only changed values are written. See [Row reuse](../../components/ln-table/README.md#row-reuse).
 
@@ -291,6 +291,8 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `ln-table:request-revalidate` | Listens | No | Windowed mode only. Sent by `ln-data-coordinator` on a data change: re-requests the page at the current scroll position under a new `queryGen`; rows stay visible until the swap. | `{ query: Object }` |
 | `ln-table:page-failed` | Listens | No | Windowed mode only. Sent by [`ln-data-coordinator`](./ln-data-coordinator.md) when a page query failed at the connector: the table releases that offset from its window cache's in-flight set so a later scroll pass can request it again; there is no automatic retry. | `{ offset: Number }` |
 | `ln-table:set-search` | Listens | No | Applies a search term. Data-Driven mode emits `ln-table:search` and requests fresh data; SSR mode filters in memory and emits `ln-table:filter`. | `{ query: String }` (`term` is read when `query` is absent) |
+| `ln-table:request-clear-filters` | Listens | No | Resets active filters and search term. In Data-Driven mode, emits `ln-table:clear-filters` and requests fresh data; in SSR mode, clears local search and column filters. | *(no payload)* |
+| `ln-table:request-clear-selection` | Listens | No | Clears `selectedIds`, unchecks rendered row checkboxes and the header select-all control, updates footer counters, and emits `ln-table:select` with `count: 0`. | *(no payload)* |
 | `ln-search:change` | Listens | Yes (`preventDefault`) | Consumed directly on itself in SSR mode only, triggering local in-memory search matching. In Data-Driven mode `ln-table-coordinator` intercepts this event on the search input's target and dispatches `ln-table:set-search` instead. | `{ term: String }` |
 | `ln-filter:change` | Listens | Yes (`preventDefault`) | Consumed directly on itself in SSR mode only (`!this.isDataDriven`), applying column filters to the in-memory `_data` cache. | `{ key: String, values: Array, targetId: String }` |
 | `ln-sort:change` | Listens | No | Column sort intent from [`ln-sort`](./ln-sort.md). SSR mode re-orders in-memory rows locally and dispatches `ln-table:sorted`; Data-Driven mode sets `currentSort` and dispatches a fresh `ln-table:request-data`. `ln-table` always calls `preventDefault()`, superseding `ln-sort`'s own default DOM-reorder fallback. | `{ field: String\|null, column: Number\|null, direction: 'asc'\|'desc'\|'none', targetId: String }` |

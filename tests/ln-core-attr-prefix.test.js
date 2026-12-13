@@ -162,3 +162,36 @@ test('the debug sink logs a declared project attribute and not an undeclared one
 		env.restore();
 	}
 });
+
+test('1,000 irrelevant title mutations trigger zero body.querySelector or element.getAttribute calls', () => {
+	const env = setupAttrObserver();
+	try {
+		let queryScans = 0;
+		let attrReads = 0;
+		globalThis.document.body.querySelector = () => {
+			queryScans++;
+			return null;
+		};
+		registerComponent('data-ln-probe', 'lnProbe', Noop, 'ln-probe', {
+			attributes: {
+				'data-ln-probe': { type: 'enum', values: ['a', 'b'], fallback: 'a' }
+			}
+		});
+		queryScans = 0;
+		const host = makeHost({ 'data-ln-probe': 'a' }, 'lnProbe');
+		const origGet = host.getAttribute;
+		host.getAttribute = name => {
+			attrReads++;
+			return origGet(name);
+		};
+		const records = [];
+		for (let i = 0; i < 1000; i++) {
+			records.push(host.write('title', 'tip-' + i));
+		}
+		env.fire(records);
+		assert.equal(queryScans, 0, 'observer must not scan document.body for [data-ln-debug] on undeclared attributes');
+		assert.equal(attrReads, 0, 'observer must bail out before reading DOM attributes on undeclared mutations');
+	} finally {
+		env.restore();
+	}
+});

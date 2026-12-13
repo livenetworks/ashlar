@@ -35,7 +35,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 
 	let _db = null;
 	let _dbReady = null;
-	const _stores = {};
+	const _stores = Object.create(null);
 
 	function _checkQuota(err) {
 		if (err && err.name === 'QuotaExceededError') {
@@ -214,10 +214,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 	function _idbRequest(request) {
 		return new Promise((resolve, reject) => {
 			request.onsuccess = () => resolve(request.result);
-			request.onerror = () => {
-				_checkQuota(request.error);
-				reject(request.error);
-			};
+			request.onerror = () => reject(request.error);
 		});
 	}
 
@@ -227,8 +224,11 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 
 	// Keys are typed: 7 and '7' are different records. Returns the key of the other type, if any.
 	const _otherKey = id => {
-		if (typeof id === 'string' && id.trim() !== '' && !isNaN(Number(id))) return Number(id);
-		if (typeof id === 'number') return String(id);
+		if (typeof id === 'string' && id.trim() !== '') {
+			const num = Number(id);
+			return Number.isFinite(num) && String(num) === id.trim() ? num : undefined;
+		}
+		if (typeof id === 'number' && Number.isFinite(id)) return String(id);
 		return undefined;
 	};
 
@@ -243,33 +243,59 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		})
 		.then(record => record ? _decryptRecord(record) : null);
 
-	const _putRecord = (storeName, record) => {
-		const prepPromise = getCryptoKey() ? _encryptRecord(record) : Promise.resolve(record);
-		return prepPromise.then(prepped => _tx(storeName, 'readwrite').then(store => store ? _idbRequest(store.put(prepped)) : null));
-	};
-
-	const _deleteRecord = (storeName, id) => _tx(storeName, 'readwrite').then(store => {
-		if (!store) return null;
-		return _idbRequest(store.delete(id)).then(() => {
-			if (typeof id === 'string' && id.trim() !== '' && !isNaN(Number(id))) {
-				return _idbRequest(store.delete(Number(id)));
-			}
-			if (typeof id === 'number') {
-				return _idbRequest(store.delete(String(id)));
-			}
-		});
-	});
-	const _clearStore = storeName => _tx(storeName, 'readwrite').then(store => store ? _idbRequest(store.clear()) : null);
 	const _countRecords = storeName => _tx(storeName, 'readonly').then(store => store ? _idbRequest(store.count()) : 0);
-
-	// ─── Meta Store ────────────────────────────────────────
-
 	const _getMeta = storeName => _tx(META_STORE, 'readonly').then(store => store ? _idbRequest(store.get(storeName)) : null);
-	const _setMeta = (storeName, data) => _tx(META_STORE, 'readwrite').then(store => {
-		if (!store) return;
-		data.key = storeName;
-		return _idbRequest(store.put(data));
-	});
+
+	function _checkAlive(self) {
+		if (self._destroyed) throw new DOMException('Data store destroyed', 'AbortError');
+	}
+
+	// Every write owns one transaction, including its metadata. Prepare encrypted
+	// payloads first: waiting for Web Crypto inside a transaction would close it.
+	async function _commit(self, { records = [], ids = [], resolveIds = false, reset = false,
+		snapshot = true, syncedAt = self.lastSyncedAt, total } = {}) {
+		_checkAlive(self);
+		const prepared = getCryptoKey() ? await Promise.all(records.map(_encryptRecord)) : records;
+		const db = await _getDb();
+		_checkAlive(self);
+		if (!db) throw new Error('IndexedDB is unavailable');
+
+		const tx = self._writing = db.transaction(snapshot ? [self._name, META_STORE] : self._name, 'readwrite');
+		const done = new Promise((resolve, reject) => {
+			tx.oncomplete = resolve;
+			tx.onabort = () => reject(tx.error || new DOMException('Write aborted', 'AbortError'));
+		});
+		try {
+			const store = tx.objectStore(self._name);
+			if (reset) store.clear();
+			for (const record of prepared) store.put(record);
+
+			// Local commands already resolved the key. A sync can also carry
+			// string ids for numeric records. Resolve all keys before deleting any.
+			if (resolveIds && ids.length) {
+				const keys = await Promise.all(ids.map(id => _idbRequest(store.getKey(id))));
+				ids = ids.map((id, i) => keys[i] === undefined ? _otherKey(id) : id);
+			}
+			for (const id of ids) if (id !== undefined) store.delete(id);
+			const count = total !== undefined ? total : await _idbRequest(store.count());
+			if (snapshot) tx.objectStore(META_STORE).put({
+				key: self._name, schema_version: SCHEMA_VERSION, last_synced_at: syncedAt,
+				has_cache: !reset || syncedAt !== null, record_count: count
+			});
+			await done;
+			_checkAlive(self);
+			return count;
+		} catch (error) {
+			// A synchronous DataError (e.g. invalid key) does not implicitly
+			// roll back a previously queued clear() or put().
+			try { tx.abort(); } catch (_) { /* already finished */ }
+			await done.catch(() => {});
+			if (!self._destroyed) _checkQuota(tx.error || error);
+			throw tx.error || error;
+		} finally {
+			self._writing = null;
+		}
+	}
 
 	// ─── Component Constructor ─────────────────────────────
 
@@ -297,6 +323,8 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		// Read live off the host — see the effects map at registration.
 		this.totalCount = 0;
 		this.presenters = null;
+		this._destroyed = false;
+		this._writing = null;
 		this._mutationChain = Promise.resolve();
 
 		_stores[this._name] = this;
@@ -314,6 +342,19 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 			'update': e => _queueMutation(self, 'update', e.detail, () => _handleUpdateRequest(self, e.detail)),
 			'delete': e => _queueMutation(self, 'delete', e.detail, () => _handleDeleteRequest(self, e.detail)),
 			'bulk-delete': e => _queueMutation(self, 'bulk-delete', e.detail, () => _handleBulkDeleteRequest(self, e.detail)),
+			'force-sync': () => self.forceSync(),
+			'apply-query': e => {
+				const d = e.detail;
+				if (!Array.isArray(d?.records)) return;
+				const result = self.applyQuery(d.records, d.meta);
+				if (typeof d.respondWith === 'function') d.respondWith(result);
+			},
+			'apply-sync': e => {
+				const d = e.detail;
+				if (!Array.isArray(d?.records) || !Array.isArray(d.deletedIds)) return;
+				const result = self.applySync(d.records, d.deletedIds, d.syncedAt, d.meta);
+				if (typeof d.respondWith === 'function') d.respondWith(result);
+			},
 			'sync-failed': e => {
 				self.isSyncing = false;
 				dispatch(self.dom, 'ln-data-store:sync-error', {
@@ -328,100 +369,70 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		}
 	}
 
-	function _queueMutation(self, action, detail, operation) {
-		const requestId = detail && detail.requestId;
-		self._mutationChain = self._mutationChain
-			.then(() => self.ready)
-			.then(() => self._population)
-			.then(() => {
-				if (self.initializationError) throw self.initializationError;
-				return operation();
-			})
-			.catch(error => _mutationError(self, action, requestId, error));
-		return self._mutationChain;
+	// Reserve the slot synchronously, including for clear/reload. A failed
+	// operation is visible to its caller without poisoning the next slot.
+	function _enqueue(self, operation) {
+		const result = self._mutationChain.then(async () => {
+			_checkAlive(self);
+			await self.ready;
+			_checkAlive(self);
+			return operation();
+		});
+		self._mutationChain = result.then(() => {}, () => {});
+		return result;
 	}
 
-	function _persistMutationMeta(self) {
-		return _countRecords(self._name).then(count => {
-			self.totalCount = count;
-			self.hasCache = true;
-			self.isLoaded = true;
-			self.canServe = true;
-			return _setMeta(self._name, {
-				schema_version: SCHEMA_VERSION,
-				last_synced_at: self.lastSyncedAt,
-				has_cache: true,
-				record_count: self.totalCount
+	function _queueMutation(self, action, detail, operation) {
+		return _enqueue(self, async () => {
+			await self._population;
+			_checkAlive(self);
+			if (self.initializationError) throw self.initializationError;
+			return operation();
+		}).catch(error => {
+			if (self._destroyed) return;
+			console.error('[ln-data-store] ' + action + ' failed:', error);
+			dispatch(self.dom, 'ln-data-store:mutation-error', {
+				store: self._name, action, requestId: detail && detail.requestId, error
 			});
 		});
+	}
+
+	async function _mutate(self, change) {
+		const count = await _commit(self, change);
+		_checkAlive(self);
+		self.totalCount = count;
+		self.hasCache = self.isLoaded = self.canServe = true;
 	}
 
 	// ─── Optimistic Writing Pipeline ─────────────────────────
 
-	function _handleCreateRequest(self, { tempId, data = {}, requestId } = {}) {
+	async function _handleCreateRequest(self, { tempId, data = {}, requestId } = {}) {
 		const record = { ...data, id: tempId };
+		await _mutate(self, { records: [record] });
+		if (!self._destroyed) dispatch(self.dom, 'ln-data-store:created', { store: self._name, record, tempId, requestId });
+	}
 
-		return _putRecord(self._name, record).then(() => _persistMutationMeta(self)).then(() => {
-			dispatch(self.dom, 'ln-data-store:created', { store: self._name, record, tempId, requestId });
+	async function _handleUpdateRequest(self, { id, data = {}, requestId } = {}) {
+		const existing = await _getRecord(self._name, id);
+		if (!existing) throw new Error(`Record not found: ${id}`);
+		const record = { ...existing, ...data, id: data.id === undefined ? existing.id : data.id };
+		await _mutate(self, { records: [record], ids: record.id !== existing.id ? [existing.id] : [] });
+		if (!self._destroyed) dispatch(self.dom, 'ln-data-store:updated', { store: self._name, record, previous: existing, requestId });
+	}
+
+	async function _handleDeleteRequest(self, { id, requestId } = {}) {
+		const existing = await _getRecord(self._name, id);
+		if (existing) await _mutate(self, { ids: [existing.id] });
+		if (!self._destroyed) dispatch(self.dom, 'ln-data-store:deleted', {
+			store: self._name, id: existing ? existing.id : id, requestId, ...(!existing && { missing: true })
 		});
 	}
 
-	function _handleUpdateRequest(self, { id, data = {}, requestId } = {}) {
-		return _getRecord(self._name, id).then(existing => {
-			if (!existing) throw new Error(`Record not found: ${id}`);
-
-			const canonicalId = existing.id;
-			const updated = { ...existing, ...data, id: canonicalId };
-			const newId = data.id;
-			const isRekey = newId !== undefined && newId !== canonicalId;
-
-			const write = isRekey
-				? _rekeyRecord(self._name, canonicalId, { ...updated, id: newId })
-				: _putRecord(self._name, updated);
-
-			return write.then(() => _persistMutationMeta(self)).then(() => {
-				dispatch(self.dom, 'ln-data-store:updated', { store: self._name, record: isRekey ? { ...updated, id: newId } : updated, previous: existing, requestId });
-			});
-		});
-	}
-
-	function _handleDeleteRequest(self, { id, requestId } = {}) {
-		return _getRecord(self._name, id).then(existing => {
-			if (!existing) {
-				dispatch(self.dom, 'ln-data-store:deleted', { store: self._name, id, requestId, missing: true });
-				return;
-			}
-
-			const canonicalId = existing.id;
-			return _deleteRecord(self._name, canonicalId).then(() => _persistMutationMeta(self)).then(() => {
-				dispatch(self.dom, 'ln-data-store:deleted', { store: self._name, id: canonicalId, requestId });
-			});
-		});
-	}
-
-	function _handleBulkDeleteRequest(self, { ids = [], requestId } = {}) {
-		if (!ids.length) {
-			dispatch(self.dom, 'ln-data-store:deleted', { store: self._name, ids: [], requestId });
-			return Promise.resolve();
-		}
-
-		return Promise.all(ids.map(id => _getRecord(self._name, id))).then(records => {
-			const savedIds = records.filter(Boolean).map(r => r.id);
-
-			return _deleteBulk(self._name, savedIds).then(() => _persistMutationMeta(self)).then(() => {
-				dispatch(self.dom, 'ln-data-store:deleted', { store: self._name, ids: savedIds, requestId });
-			});
-		});
-	}
-
-	function _mutationError(self, action, requestId, error) {
-		console.error('[ln-data-store] ' + action + ' failed:', error);
-		dispatch(self.dom, 'ln-data-store:mutation-error', {
-			store: self._name,
-			action,
-			requestId,
-			error
-		});
+	async function _handleBulkDeleteRequest(self, { ids = [], requestId } = {}) {
+		const records = await Promise.all(ids.map(id => _getRecord(self._name, id)));
+		const savedIds = records.filter(Boolean).map(r => r.id);
+		if (savedIds.length) await _mutate(self, { ids: savedIds });
+		if (!self._destroyed) dispatch(self.dom, 'ln-data-store:deleted', { store: self._name, ids: savedIds, requestId });
 	}
 
 	// ─── Initialization ────────────────────────────────────
@@ -458,13 +469,17 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 			self.isLoaded = true;
 			self.canServe = true;
 			self.isInitialized = true;
-			setTimeout(() => {
+			self._readyTimer = setTimeout(() => {
+				if (self._destroyed) return;
 				dispatch(self.dom, 'ln-data-store:ready', { store: self._name, count: self.totalCount, source: 'seed' });
-				dispatch(self.dom, 'ln-data-store:initialized', { store: self._name, hasCache: true, lastSyncedAt: self.lastSyncedAt, count: self.totalCount, source: 'seed' });
+				if (!self._destroyed) dispatch(self.dom, 'ln-data-store:initialized', { store: self._name, hasCache: true, lastSyncedAt: self.lastSyncedAt, count: self.totalCount, source: 'seed' });
 			}, 0);
 
 			// Reads and the first paint use the seed at once; writes wait for it to be stored.
-			self._population = _populateSeed(self, seedRecords);
+			self._population = _openDatabase().then(db => {
+				if (!db) throw new Error('IndexedDB is unavailable');
+				return _commit(self, { records: seedRecords, reset: true });
+			}).then(() => { if (!self._destroyed) self._seedRecords = null; });
 			// Handled here; writes see the rejection by awaiting _population.
 			self._population.catch(() => {});
 
@@ -474,35 +489,25 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		return _openDatabase().then(db => {
 			if (!db) throw new Error('IndexedDB is unavailable');
 			return _getMeta(self._name);
-		}).then(meta => {
-			self.initializationError = null;
-			if (meta && meta.schema_version === SCHEMA_VERSION) {
-				self.lastSyncedAt = meta.last_synced_at || null;
-				self.totalCount = meta.record_count || 0;
-				self.hasCache = meta.has_cache === true || self.totalCount > 0;
-
-				if (self.hasCache) {
-					self.isLoaded = true;
-					self.canServe = true;
-					dispatch(self.dom, 'ln-data-store:ready', { store: self._name, count: self.totalCount, source: 'cache' });
-				}
-
-				self.isInitialized = true;
-				dispatch(self.dom, 'ln-data-store:initialized', { store: self._name, hasCache: self.hasCache, lastSyncedAt: self.lastSyncedAt, count: self.totalCount });
-			} else if (meta && meta.schema_version !== SCHEMA_VERSION) {
-				return _clearStore(self._name)
-					.then(() => _setMeta(self._name, { schema_version: SCHEMA_VERSION, last_synced_at: null, has_cache: false, record_count: 0 }))
-					.then(() => {
-						self.isInitialized = true;
-						self.hasCache = false;
-						dispatch(self.dom, 'ln-data-store:initialized', { store: self._name, hasCache: false, lastSyncedAt: null, count: 0 });
-					});
-			} else {
-				self.isInitialized = true;
-				self.hasCache = false;
-				dispatch(self.dom, 'ln-data-store:initialized', { store: self._name, hasCache: false, lastSyncedAt: null, count: 0 });
+		}).then(async meta => {
+			if (self._destroyed) return;
+			if (meta && meta.schema_version !== SCHEMA_VERSION) {
+				await _commit(self, { reset: true });
+				if (self._destroyed) return;
+				meta = null;
 			}
+			self.lastSyncedAt = meta?.last_synced_at || null;
+			self.totalCount = meta?.record_count || 0;
+			self.hasCache = meta?.has_cache === true || self.totalCount > 0;
+			if (self.hasCache) {
+				self.isLoaded = self.canServe = true;
+				dispatch(self.dom, 'ln-data-store:ready', { store: self._name, count: self.totalCount, source: 'cache' });
+				if (self._destroyed) return;
+			}
+			self.isInitialized = true;
+			dispatch(self.dom, 'ln-data-store:initialized', { store: self._name, hasCache: self.hasCache, lastSyncedAt: self.lastSyncedAt, count: self.totalCount });
 		}).catch(error => {
+			if (self._destroyed) return;
 			self.isInitialized = true;
 			self.isLoaded = false;
 			self.canServe = false;
@@ -514,85 +519,9 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		});
 	}
 
-	// Replaces the stored records with the seed. Rejects when IndexedDB cannot take it:
-	// the seed then keeps answering reads and writes are refused.
-	function _populateSeed(self, records) {
-		return _openDatabase().then(db => {
-			if (!db) throw new Error('IndexedDB is unavailable');
-			return _clearStore(self._name)
-				.then(() => _putBulk(self._name, records))
-				.then(() => _setMeta(self._name, {
-					schema_version: SCHEMA_VERSION,
-					last_synced_at: self.lastSyncedAt,
-					has_cache: true,
-					record_count: self.totalCount
-				}));
-		}).then(() => { self._seedRecords = null; });
-	}
-
 	function _triggerRemoteSync(self) {
 		self.isSyncing = true;
 		dispatch(self.dom, 'ln-data-store:request-remote-sync', { since: self.lastSyncedAt });
-	}
-
-	// ─── Bulk IndexedDB Operations ─────────────────────────
-
-	function _putBulk(storeName, records) {
-		return _getDb().then(db => {
-			if (!db) return;
-
-			const prepPromise = getCryptoKey()
-				? Promise.all(records.map(r => _encryptRecord(r)))
-				: Promise.resolve(records);
-
-			return prepPromise.then(preppedRecords => {
-				return new Promise((resolve, reject) => {
-					const tx = db.transaction(storeName, 'readwrite');
-					const store = tx.objectStore(storeName);
-					preppedRecords.forEach(r => store.put(r));
-					tx.oncomplete = () => resolve();
-					tx.onerror = () => {
-						_checkQuota(tx.error);
-						reject(tx.error);
-					};
-				});
-			});
-		});
-	}
-
-	function _deleteBulk(storeName, ids) {
-		return _getDb().then(db => {
-			if (!db) return;
-			return new Promise((resolve, reject) => {
-				const tx = db.transaction(storeName, 'readwrite');
-				const store = tx.objectStore(storeName);
-				ids.forEach(id => {
-					store.delete(id);
-					if (typeof id === 'string' && id.trim() !== '' && !isNaN(Number(id))) {
-						store.delete(Number(id));
-					} else if (typeof id === 'number') {
-						store.delete(String(id));
-					}
-				});
-				tx.oncomplete = () => resolve();
-				tx.onerror = () => reject(tx.error);
-			});
-		});
-	}
-
-	function _rekeyRecord(storeName, oldId, newRecord) {
-		const prepPromise = getCryptoKey() ? _encryptRecord(newRecord) : Promise.resolve(newRecord);
-		return prepPromise.then(prepped => _getDb().then(db => {
-			if (!db) return;
-			return new Promise((resolve, reject) => {
-				const tx = db.transaction(storeName, 'readwrite');
-				const store = tx.objectStore(storeName);
-				store.put(prepped);
-				store.delete(oldId);
-				tx.oncomplete = () => resolve();
-				tx.onerror = () => { _checkQuota(tx.error); reject(tx.error); };
-			});
-		}));
 	}
 
 	const _collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -658,8 +587,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		this.presenters = presenters;
 	};
 
-	// Resolves when every write queued so far has been answered (created/updated/deleted or
-	// mutation-error). Never rejects. Read it again for writes queued later.
+	// All writes and resets queued so far. Never rejects. Read again for later operations.
 	Object.defineProperty(_component.prototype, 'settled', {
 		get: function () {
 			return this._mutationChain;
@@ -672,22 +600,12 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		meta = meta || {};
 		const self = this;
 
-		let chain = self._population.then(() => _getDb()).then(db => {
-			if (!db) throw new Error('IndexedDB unavailable');
-		});
-		if (upsertedRecords.length > 0) chain = chain.then(() => _putBulk(self._name, upsertedRecords));
-		if (deletedIds.length > 0) chain = chain.then(() => _deleteBulk(self._name, deletedIds));
-
-		return chain.then(() => _countRecords(self._name)).then(count => {
-			self.totalCount = meta.total !== undefined ? meta.total : count;
+		return _enqueue(self, async () => {
+			await self._population;
+			const count = await _commit(self, { records: upsertedRecords, ids: deletedIds, resolveIds: true, syncedAt, total: meta.total });
+			_checkAlive(self);
+			self.totalCount = count;
 			self.hasCache = true;
-			return _setMeta(self._name, {
-				schema_version: SCHEMA_VERSION,
-				last_synced_at: syncedAt,
-				has_cache: true,
-				record_count: self.totalCount
-			});
-		}).then(() => {
 			const isInitialLoad = !self.isLoaded;
 			self.isLoaded = true;
 			self.canServe = true;
@@ -696,7 +614,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 
 			if (isInitialLoad) {
 				dispatch(self.dom, 'ln-data-store:loaded', { store: self._name, count: self.totalCount, meta: meta });
-				dispatch(self.dom, 'ln-data-store:ready', { store: self._name, count: self.totalCount, source: 'server', meta: meta });
+				if (!self._destroyed) dispatch(self.dom, 'ln-data-store:ready', { store: self._name, count: self.totalCount, source: 'server', meta: meta });
 			} else {
 				dispatch(self.dom, 'ln-data-store:synced', {
 					store: self._name,
@@ -708,6 +626,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 			}
 			return { ok: true };
 		}).catch(err => {
+			if (self._destroyed) return normalizeSyncError(err);
 			self.isSyncing = false;
 			const errorMsg = (err && err.message) ? err.message : String(err);
 			console.error('[ln-data-store] applySync failed:', err);
@@ -723,20 +642,21 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		meta = meta || {};
 		const self = this;
 
-		let chain = self._population.catch(() => {});
-		if (upsertedRecords.length > 0) {
-			chain = chain.then(() => _putBulk(self._name, upsertedRecords));
-		}
-
-		return chain.then(() => _countRecords(self._name)).then(count => {
-			self.totalCount = meta.total !== undefined ? meta.total : count;
+		return _enqueue(self, async () => {
+			// A failed seed stays authoritative. Remote pages can still be
+			// displayed, but must not alter the cache or its counters.
+			try { await self._population; }
+			catch (_) { return self._destroyed ? [] : _decorate(self, upsertedRecords); }
+			const count = await _commit(self, { records: upsertedRecords, snapshot: false, total: meta.total });
+			_checkAlive(self);
+			self.totalCount = count;
 			// record_count/has_cache/isLoaded stay untouched — a page fetch is not an
 			// authoritative cache; it would corrupt _isStale/storeInitialized sync gating.
 			// It does leave records behind, so the store can serve reads from here on.
 			if (upsertedRecords.length > 0) self.canServe = true;
 			return _decorate(self, upsertedRecords);
 		}).catch(err => {
-			console.error('[ln-data-store] applyQuery failed:', err);
+			if (!self._destroyed) console.error('[ln-data-store] applyQuery failed:', err);
 			return [];
 		});
 	};
@@ -744,29 +664,32 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 	// ─── Manual Triggers & Cleanup ─────────────────────────
 
 	_component.prototype.forceSync = function () {
-		if (this.isSyncing) return;
+		if (this._destroyed || this.isSyncing) return;
 		_triggerRemoteSync(this);
 	};
 
 	_component.prototype.fullReload = function () {
 		const self = this;
-		// A discard: waits for a pending seed so it cannot land after the clear, whether or not it succeeded.
-		return self._population.catch(() => {}).then(() => _clearStore(self._name)).then(() => _setMeta(self._name, {
-			schema_version: SCHEMA_VERSION,
-			last_synced_at: null,
-			has_cache: false,
-			record_count: 0
-		})).then(() => {
+		return _enqueue(self, async () => {
+			await self._population.catch(() => {});
+			await _commit(self, { reset: true, syncedAt: null });
 			_dropSeed(self);
-			self.isLoaded = false;
-			self.hasCache = false;
+			self.isLoaded = self.hasCache = self.canServe = false;
 			self.lastSyncedAt = null;
 			self.totalCount = 0;
 			_triggerRemoteSync(self);
+		}).catch(err => {
+			if (!self._destroyed) throw err;
 		});
 	};
 
 	_component.prototype.destroy = function () {
+		if (this._destroyed) return;
+		this._destroyed = true;
+		clearTimeout(this._readyTimer);
+		if (this._writing) {
+			try { this._writing.abort(); } catch (_) { /* already committed */ }
+		}
 		if (this._handlers) {
 			for (const [event, fn] of Object.entries(this._handlers)) {
 				this.dom.removeEventListener(`ln-data-store:request-${event}`, fn);
@@ -774,7 +697,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 			this._handlers = null;
 		}
 
-		delete _stores[this._name];
+		if (_stores[this._name] === this) delete _stores[this._name];
 
 		delete this.dom[DOM_ATTRIBUTE];
 	};
@@ -782,21 +705,28 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 	// ─── clearAll (global) ─────────────────────────────────
 
 	function _clearAll() {
-		return Promise.all(Object.values(_stores).map(inst => inst._population.catch(() => {}))).then(() => _getDb()).then(db => {
-			if (!db) return;
+		// Capture all tails before installing the barrier. Later operations
+		// wait behind it, even when submitted in the same turn.
+		const stores = Object.values(_stores);
+		for (const inst of stores) clearTimeout(inst._readyTimer);
+		const pending = stores.map(inst => Promise.all([inst.ready, inst._population.catch(() => {}), inst._mutationChain]));
+		const cleared = Promise.all(pending).then(() => _getDb()).then(db => {
+			if (!db) return false;
 			const storeNames = Array.from(db.objectStoreNames);
 			return new Promise((resolve, reject) => {
 				const tx = db.transaction(storeNames, 'readwrite');
 				storeNames.forEach(name => tx.objectStore(name).clear());
-				tx.oncomplete = () => resolve();
-				tx.onerror = () => reject(tx.error);
+				tx.oncomplete = () => resolve(true);
+				tx.onabort = () => reject(tx.error);
 			});
-		}).then(() => {
-			Object.values(_stores).forEach(inst => {
+		}).then(didClear => {
+			if (!didClear) return;
+			stores.forEach(inst => {
+				if (inst._destroyed) return;
 				_dropSeed(inst);
 				inst.isLoaded = false;
 				inst.canServe = false;
-				inst.isInitialized = false;
+				inst.isInitialized = true;
 				inst.initializationError = null;
 				inst.hasCache = false;
 				inst.isSyncing = false;
@@ -804,6 +734,9 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 				inst.totalCount = 0;
 			});
 		});
+		const barrier = cleared.catch(() => {});
+		for (const inst of stores) inst._mutationChain = barrier;
+		return cleared;
 	}
 
 	// ─── Registration ──────────────────────────────────────

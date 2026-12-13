@@ -689,6 +689,20 @@
 					"source": "static"
 				},
 				{
+					"name": "ln-data-store:request-apply-query",
+					"cancelable": false,
+					"description": "Queues a fetched query page commit (`applyQuery`) in the store's serialized write chain and hands the decorated records promise to `respondWith`.",
+					"detail": "{ records: Array, meta?: Object, respondWith?: Function }",
+					"source": "static"
+				},
+				{
+					"name": "ln-data-store:request-apply-sync",
+					"cancelable": false,
+					"description": "Queues a remote delta sync commit (`applySync`) in the store's serialized write chain.",
+					"detail": "{ records: Array, deletedIds: Array, syncedAt: Number, meta?: Object, respondWith?: Function }",
+					"source": "static"
+				},
+				{
 					"name": "ln-data-store:request-bulk-delete",
 					"cancelable": false,
 					"description": "Optimistically deletes multiple records.",
@@ -707,6 +721,13 @@
 					"cancelable": false,
 					"description": "Optimistically deletes a record.",
 					"detail": "{ id: ID }",
+					"source": "static"
+				},
+				{
+					"name": "ln-data-store:request-force-sync",
+					"cancelable": false,
+					"description": "CQS commands dispatched to the store child to request a remote sync or commit fetched sync/query payloads.",
+					"detail": "{ records?, deletedIds?, syncedAt?, meta?, respondWith? }",
 					"source": "static"
 				},
 				{
@@ -1099,7 +1120,7 @@
 				{
 					"name": "ln-websocket-connector:connected",
 					"cancelable": false,
-					"description": "Catch-up after a (re)opened socket: runs `store.forceSync()`, a delta since `lastSyncedAt` over the request connector.",
+					"description": "Catch-up after a (re)opened socket: dispatches `ln-data-store:request-force-sync`, a delta since `lastSyncedAt` over the request connector.",
 					"detail": "{ url: String }",
 					"source": "static"
 				},
@@ -1236,6 +1257,20 @@
 			],
 			"listens": [
 				{
+					"name": "ln-data-store:request-apply-query",
+					"cancelable": false,
+					"description": "Queues a fetched query page commit (`applyQuery`) in the store's serialized write chain and hands the decorated records promise to `respondWith`.",
+					"detail": "{ records: Array, meta?: Object, respondWith?: Function }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ln-data-store:request-apply-sync",
+					"cancelable": false,
+					"description": "Queues a remote delta sync commit (`applySync`) in the store's serialized write chain.",
+					"detail": "{ records: Array, deletedIds: Array, syncedAt: Number, meta?: Object, respondWith?: Function }",
+					"source": "dynamic-allowlist"
+				},
+				{
 					"name": "ln-data-store:request-bulk-delete",
 					"cancelable": false,
 					"description": "Optimistically deletes multiple records.",
@@ -1254,6 +1289,13 @@
 					"cancelable": false,
 					"description": "Optimistically deletes a record.",
 					"detail": "{ id: ID }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ln-data-store:request-force-sync",
+					"cancelable": false,
+					"description": "Triggers `forceSync()`, emitting `ln-data-store:request-remote-sync` if no sync is currently in flight.",
+					"detail": "*(no payload)*",
 					"source": "dynamic-allowlist"
 				},
 				{
@@ -1656,6 +1698,13 @@
 					"name": "ln-list:request-clear-filters",
 					"cancelable": false,
 					"description": "Resets all active filters and search term. In Data-Driven mode, dispatches `ln-list:clear-filters` and requests fresh data; in SSR mode, re-evaluates in-memory filters.",
+					"detail": "*(no payload)*",
+					"source": "static"
+				},
+				{
+					"name": "ln-list:request-clear-selection",
+					"cancelable": false,
+					"description": "Clears `selectedIds`, unchecks rendered item checkboxes and select-all, updates footer counters, and emits `ln-list:select` with `count: 0`.",
 					"detail": "*(no payload)*",
 					"source": "static"
 				},
@@ -2375,8 +2424,15 @@
 				{
 					"name": "ln-table:request-clear-filters",
 					"cancelable": false,
-					"description": "Dispatched to child SSR `[data-ln-table]` element on clear button click.",
-					"detail": "{ table: String }",
+					"description": "Resets active filters and search term. In Data-Driven mode, emits `ln-table:clear-filters` and requests fresh data; in SSR mode, clears local search and column filters.",
+					"detail": "*(no payload)*",
+					"source": "static"
+				},
+				{
+					"name": "ln-table:request-clear-selection",
+					"cancelable": false,
+					"description": "Clears `selectedIds`, unchecks rendered row checkboxes and the header select-all control, updates footer counters, and emits `ln-table:select` with `count: 0`.",
+					"detail": "*(no payload)*",
 					"source": "static"
 				},
 				{

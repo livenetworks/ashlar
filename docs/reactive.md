@@ -108,8 +108,8 @@ Declared effect(el, name, oldValue) executes
 
 ### Project Prefixes vs. Native Attributes
 
-- **Declared `data-*` attributes (any prefix):** Any attribute starting with `data-` declared with an `effect` in `options.attributes` (or `options.effects`) runs for its exact attribute name — whether `data-ln-*`, `data-app-*`, or `data-acme-*`. Undeclared `data-app-*` mutations exit at the fast bailout with zero DOM read.
-- **Unscoped `onAttrChange` catch-all:** Without an `attributes` table, `onAttrChange` receives `data-ln-*` mutations only. With an `attributes` table, it receives declared keys across any `data-*` prefix.
+- **Declared `data-*` attributes (any prefix):** Any attribute starting with `data-` declared with an `effect` in `options.attributes` (or `options.effects`) runs for its exact attribute name — whether `data-ln-*`, `data-app-*`, or `data-acme-*`. Undeclared non-`data-ln-*` mutations exit at the fast bailout before any debug check or DOM read; declared attributes check `isDevMode(el)` only when present in the declared-attribute index.
+- **Unscoped `onAttrChange` catch-all:** Without an `attributes` table, `onAttrChange` is restricted to `data-ln-*` mutations only. With an `attributes` table, it receives declared keys across any `data-*` prefix.
 - **Native HTML attributes (`datetime`, `lang`, `open`, `href`):** Attributes that do not start with `data-` never run through `effects`. List them in `extraAttributes` and handle them in `onAttributeChange`:
 
 ```javascript
@@ -265,7 +265,6 @@ import {
 			effect: function (dom) {
 				const inst = dom[DOM_ATTRIBUTE];
 				if (!inst || inst._destroyed) return;
-				inst.state.selectedId = dom.getAttribute('data-app-user-list-selected') || null;
 				inst.scheduleRender();
 			},
 			description: 'Currently selected user ID'
@@ -276,8 +275,7 @@ import {
 		this.dom = dom;
 		this._destroyed = false;
 		this.state = {
-			users: [],
-			selectedId: dom.getAttribute('data-app-user-list-selected') || null
+			users: []
 		};
 
 		this.scheduleRender = createBatcher(
@@ -325,6 +323,7 @@ import {
 
 	AppUserList.prototype._render = function () {
 		const body = this.dom.querySelector('[data-app-user-list-body]');
+		const selectedId = this.dom.getAttribute('data-app-user-list-selected');
 
 		renderList(
 			body,
@@ -332,7 +331,7 @@ import {
 			'user-item',
 			u => u.id,
 			(el, user) => {
-				if (String(user.id) === String(this.state.selectedId)) el.setAttribute('aria-current', 'true');
+				if (selectedId !== null && String(user.id) === selectedId) el.setAttribute('aria-current', 'true');
 				else el.removeAttribute('aria-current');
 				fill(el, {
 					avatar: user.avatar,
@@ -433,8 +432,8 @@ Keyed list reconciliation with in-place DOM reuse:
 1. **`Map`-based key lookup:** Existing `[data-ln-render-key]` children are indexed in a `Map` by `String(keyFn(item))`. Object-prototype keys (`"constructor"`, `"__proto__"`, `"toString"`, `""`, numbers) work safely.
 2. **In-place element reuse:** Items whose key remains present keep their exact DOM element, focus, caret position, typed input state, event listeners, and nested component instances. New keys clone `<template data-ln-template="...">` (running `fillTemplate` once on clone) and invoke `fillFn(el, item, index)`.
 3. **Minimal DOM moves (`reorderChildren`):** Uses a longest-increasing-subsequence pass so rows already in relative order are never touched; moved rows use `Element.moveBefore` where supported (Chrome 133+, preserving focus even on moved rows) and `insertBefore` elsewhere.
-4. **Duplicate-key resilience & dev warning:** If a key repeats, the *n*-th item with that key reuses the *n*-th existing row with that key so zero items are lost in production, and development mode logs one `console.warn` naming the template, container, and duplicate keys.
-5. **Exception safety:** Container children are committed only after all `keyFn` and `fillFn` calls succeed; a thrown error leaves the previous DOM intact.
+4. **Duplicate-key resilience & dev warning:** If a key repeats, the *n*-th item with that key reuses the *n*-th existing row with that key so zero items are lost in production, and development mode (`isDevMode(container)`) logs one `console.warn` naming the template, container, and duplicate keys.
+5. **Structural exception safety:** Container child membership and ordering are committed only after all `keyFn` and `fillFn` calls succeed; if a callback throws, no children are added, removed, or reordered (though in-place edits already made by `fillFn` on reused rows before the throw remain).
 
 ### Incremental Row Reuse & Shared Virtual Scroll in `ln-list` and `ln-table`
 

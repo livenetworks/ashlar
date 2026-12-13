@@ -1,9 +1,9 @@
 # ln-list
 
 > Applied to a list or grid container via `data-ln-list="name"`. In SSR mode, it coordinates direct DOM search,
-> filter, and sort interactions on its child items. In data-driven mode (`data-ln-list-source="store"`), it listens for
-> `ln-data-store:data` CustomEvents, clones `<template data-ln-template="name-row">`, populates fields via `fill()`,
-> and mounts rendered items into `[data-ln-list-body]` with optional virtual scroll windowing.
+> filter, and sort interactions on its child items. In data-driven mode (`data-ln-list-source="coordinator"`), it emits
+> `ln-list:request-data` and listens for `ln-list:set-data` CustomEvents, clones `<template data-ln-template="name-row">`,
+> updates both `{{ field }}` tokens and `fill()` bindings (`data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class`), and mounts items into `[data-ln-list-body]` with optional virtual scroll windowing.
 
 ---
 
@@ -28,11 +28,13 @@ For a server-rendered list where the backend outputs `<li>` elements directly:
 ```
 
 ### 2. Data-Driven Grid List (with Virtual Scroll)
-Opted-in by adding the `data-ln-list-source` attribute pointing to a `data-ln-data-store`. The search input targets the store:
+Opted-in by setting `data-ln-list-source` to the name of a `data-ln-data-coordinator` (or its child `data-ln-data-store` `id` when the coordinator's attribute value is empty). The search input targets the coordinator:
 
 ```html
-<!-- Store is the State Host for queries in Data-Driven mode -->
-<div data-ln-data-store="documents" data-ln-search=""></div>
+<!-- Coordinator owns query state and routes between store and connector -->
+<ul id="documents" data-ln-data-coordinator="documents" data-ln-search="" hidden>
+    <li id="documents-store" data-ln-data-store></li>
+</ul>
 
 <search aria-label="Search documents">
     <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
@@ -116,6 +118,7 @@ Rows are matched to records by `id`. A delivery (`set-data`, sort, search, windo
 * `ln-list:request-revalidate`: Windowed mode — asks the cache to revalidate the currently visible page after a local mutation.
 * `ln-list:request-invalidate`: Windowed mode — invalidates window cache and resets to page 0.
 * `ln-list:request-clear-filters`: Layer 1 command to clear search and active filters.
+* `ln-list:request-clear-selection`: Layer 1 command to clear `selectedIds`, uncheck rendered items, update footer counters, and emit `ln-list:select` with `count: 0`.
 * `ln-search:change` `{ term }`: Top-level search change. In Data-Driven mode, triggers query refetch via `_requestData()`. In SSR mode, filters in-memory records and updates DOM.
 * `ln-filter:change` `{ key, values }`: SSR mode — filters in-memory records by field / data attributes.
 * `ln-sort:change` `{ field, direction }`: In Data-Driven mode, sets `currentSort` and triggers query refetch via `_requestData()`. In SSR mode, sorts in-memory records and updates virtual scroll.
@@ -160,7 +163,7 @@ When windowed virtualization is enabled (`data-ln-list-window`), `ln-list` opera
 A template row carries its compiled `{{ }}` bindings (`_lnTokens`) and a copy of the record it last showed (`_lnSeen`). On every render of the data-driven plain, virtual and windowed paths `_itemsFor` indexes the rows in the body by `String(id)` of that copy (the n-th record with an id takes the n-th row that shows it; records without an id are matched by occurrence), compares the record with the copy and writes only what changed (`applyTokens` for `{{ }}`, `fill` for `data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class`). The comparison is with the copy, not with the previous object, so a record mutated in place and delivered again is still seen. A record that lost a key (a key the previous record had is gone or became `undefined`) gets a fresh row, because `fill` leaves a missing key alone. Selection (class and checkbox) is reconciled on every row in both directions. `_mount` then arranges the body with `reorderChildren` between the persistent spacers, so rows that stay in order are not touched and rows that move keep their focus where the browser has `Element.moveBefore`.
 
 - Rows without a template (generated spans, `item.html`) are rebuilt on every render.
-- Duplicate ids: every record gets a row; when `hasActiveDebug()` is true one `console.warn` per render names the keys.
+- Duplicate ids: every record gets a row; when `isDevMode(tbody)` is true one `console.warn` per render names the keys.
 - Two bindings on the same element and attribute (`{{ }}` and `data-ln-field`) are not defined.
 - `destroy()` of a windowed list tears the window down (`_teardownWindow`): a batch queued before it neither renders nor dispatches `ln-list:rendered`, and the select-all checkbox it hid is shown again.
 

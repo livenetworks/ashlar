@@ -57,16 +57,16 @@ Data moves strictly in predictable, asynchronous loops:
 
 ## 3. Template Syntax Decision Matrix
 
-Ashlar features three ways to map data fields onto DOM nodes. Choosing the correct mechanism depends on **who** populates the element and **when** it occurs:
+Ashlar maps data fields onto DOM nodes differently depending on the rendering context:
 
-| Mechanism | Syntax | Processor | Lifecycle | Use Case |
-|---|---|---|---|---|
-| **One-Shot Text** | `{{ field }}` | `fillTemplate()` | Once, at clone time. | Flat text insertion inside cloned templates (e.g. table rows, list items). Once cloned, the template placeholders are consumed. |
-| **One-Shot Attribute** | `data-ln-table-cell-attr="field:attr"` | Renderer (`_fillRow`) | Once, at clone time. | Stamping element attributes (like `href` or `title`) inside cloned table rows. |
-| **Reactive Field** | `data-ln-field="prop"` | `fill(root, data)` | Re-runnable on every `fill()` call. | Fields populated dynamically via explicit JavaScript calls (e.g. forms, overlays, dynamic display regions). |
+| Context | `{{ field }}` | `data-ln-field` and sibling `fill()` bindings |
+|---|---|---|
+| **`renderList`** | Once, at clone time (`fillTemplate()`). | Re-run on every render where the caller's `fillFn` invokes `fill()`. |
+| **`ln-list` with template** | On item creation and whenever the raw value changes (`applyTokens()`). | Yes — full record on creation, changed keys on in-place row reuse. |
+| **`ln-table` with template** | On row creation and whenever the raw value changes (`applyTokens()`). | No automatic `fill()` on row cells; use `data-ln-table-cell-attr="field:attr"` for attributes. |
 
 > [!WARNING]
-> **The Row Template Trap:** Putting `data-ln-field` inside a cloned `ln-table` or `ln-list` row template is a silent no-op. The renderer's row-compilation pipeline only executes `fillTemplate()` and `data-ln-table-cell-attr` at clone time. It does **not** call `fill()`.
+> **The Table Row Template Trap:** Putting `data-ln-field` inside a cloned `ln-table` row template is a silent no-op. `ln-table`'s row pipeline executes `compileTokens`/`applyTokens` and `data-ln-table-cell-attr` — it never calls `fill()`. (`ln-list` does call `fill()` alongside `applyTokens` on templated items.)
 
 ---
 

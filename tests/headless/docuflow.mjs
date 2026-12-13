@@ -169,7 +169,7 @@ run('demo/docuflow (ln-router + DocuFlow Admin views)', async ({ page, baseUrl }
 		return {
 			total: t.querySelector('[data-ln-table-total]').textContent.trim(),
 			filtered: filteredSpan.textContent.trim(),
-			filteredHidden: filteredSpan.parentElement.classList.contains('hidden')
+			filteredHidden: filteredSpan.parentElement.hidden
 		};
 	}, tableId);
 

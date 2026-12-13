@@ -119,6 +119,7 @@ function _registerAttrEntry(entry) {
 		}
 	}
 	if (entry.onAttrChange || entry.effects) {
+		// Retained on window.lnCore._attrRegistry for mixed pre-2.8 standalone component bundles.
 		registry.reactive.push(entry);
 
 		const names = reactiveNames(entry);
@@ -153,10 +154,10 @@ function _handleAttrMutation(mut, round) {
 	const entries = registry.byAttr.get(name);
 	// A declared effect runs for its exact name under any data- prefix. Native names (datetime, lang) stay on extraAttributes.
 	const byName = name.indexOf('data-') === 0 ? registry.byReactive.get(name) : undefined;
-	const hasDeclared = hasActiveDebug() && registry.byDeclaredAttr && registry.byDeclaredAttr.has(name);
+	const isDeclared = !!(registry.byDeclaredAttr && registry.byDeclaredAttr.has(name));
 
-	// Fast bailout: if attribute is not a data-ln-* attribute, not observed, not declared and carries no declared effect, exit immediately without DOM read
-	if (!isDataLn && !entries && !hasDeclared && !byName) {
+	// Fast bailout: undeclared non-library attributes exit before any debug check or DOM read.
+	if (!isDataLn && !entries && !byName && !(isDeclared && isDevMode(mut.target))) {
 		return;
 	}
 
@@ -166,7 +167,7 @@ function _handleAttrMutation(mut, round) {
 	if (mut.oldValue === el.getAttribute(name)) return;
 
 	// Dev-mode runtime attribute validation (validates all declared attributes on host or child)
-	if (hasDeclared && isDevMode(el)) {
+	if (isDeclared && isDevMode(el)) {
 		const declared = registry.byDeclaredAttr.get(name);
 		const val = el.getAttribute(name);
 		for (let i = 0; i < declared.length; i++) {

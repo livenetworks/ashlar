@@ -182,7 +182,7 @@ run('windowed ln-table (data-ln-table-window)', async ({ page }) => {
 		const expected = (await apiJson('limit=1&search=' + encodeURIComponent('security policy'))).filtered;
 		await setCoord('data-ln-data-coordinator-search', 'security policy');
 		assert(await wait(n => document.querySelector('#win-table [data-ln-table-filtered]').textContent === String(n), expected), `filtered label = ${expected}`);
-		assert(await page.evaluate(() => !document.querySelector('#win-table [data-ln-table-filtered]').parentElement.classList.contains('hidden')), 'filtered wrap shown');
+		assert(await page.evaluate(() => !document.querySelector('#win-table [data-ln-table-filtered]').parentElement.hidden), 'filtered wrap shown');
 		assert((await label('#win-table [data-ln-table-total]')) === String(GRAND_TOTAL), 'total unchanged');
 		assert(net.some(u => u.searchParams.get('search') === 'security policy' && u.searchParams.get('offset') === '0'), 'api.php received the search at offset 0');
 		await settled();

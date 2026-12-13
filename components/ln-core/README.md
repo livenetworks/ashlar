@@ -93,9 +93,9 @@ requestData(this, 'ln-list:request-data', 'list');    // inside ln-list
 requestData(this, 'ln-table:request-data', 'table');  // inside ln-table
 ```
 
-- Render order: `_applyFilterAndSort()` → reset `_vStart`/`_vEnd` to `-1` → `_render()` → `_updateFooter()` → `dispatch`.
+- Render order: `_applyFilterAndSort()` → reset `_vStart`/`_vEnd` to `-1` → `_render()` → `_updateFooter()` → increment `_queryGen` → `dispatch`.
 - `eventName` — the `*:request-data` event the component emits.
-- `keyName` — the payload property carrying the component name (`'list'` / `'table'`). The dispatched `detail` is always `{ sort, filters, search, [keyName]: component.name }` — same shape, only the identifier key varies per component.
+- `keyName` — the payload property carrying the component name (`'list'` / `'table'`). The dispatched `detail` is always `{ queryGen, sort, filters, search, [keyName]: component.name }` — same shape, only the identifier key varies per component.
 - **Instance contract:** `component` must expose `_applyFilterAndSort()`, `_render()`, `_updateFooter()`, `_vStart`, `_vEnd`, `dom`, `name`, `currentSort`, `currentFilters`, `currentSearch`. Both `ln-table` and `ln-list` satisfy it; each defines its own one-line `_requestData` wrapper around this helper.
 - Dispatches via `dispatch` — the emitted event bubbles and is non-cancelable.
 
@@ -191,9 +191,9 @@ applyTokens(bindings, record);         // on every data change
 - A bound `value` attribute also sets the control's `.value`, so a changed value shows in an input the user has typed in, and an unchanged one leaves the typed text alone.
 - Two bindings on the same element and attribute are not defined.
 
-### warnDuplicateKeys(tag, name, keys, container)
+### warnDuplicateKeys(tag, name, keys, container, prefix)
 
-Dev-only warning for views that match rows by record id. `keys` is the key of every rendered record (`null` for a record without an id). When a key repeats and `hasActiveDebug()` is true it writes one `console.warn` (`[tag] "name": duplicate keys "1", "7"`, with `container` as the second argument); otherwise it does nothing.
+Dev-only warning for views that match rows by record id. `keys` is the key of every rendered record (`null` for a record without an id). When a key repeats and `isDevMode(container)` is true it writes one `console.warn` (`[tag] "name": duplicate keys "1", "7"`, or `[tag] renderList "name": ...` when `prefix` is given, with `container` as the second argument); otherwise it does nothing.
 
 ### renderList(container, items, templateName, keyFn, fillFn, componentTag)
 
@@ -214,8 +214,8 @@ renderList(
 - `fillFn(el, item, index)` updates the DOM element with item data; it is called for every item, in order.
 - A row is reused while its key is present and cloned only for a new key. Rows whose key is gone, and any child that is not a row, are removed.
 - Only rows that must change place are moved (longest increasing run stays, see `reorderChildren`), so focus, typed text, selection, listeners and component instances of the other rows are untouched. A row that does move keeps focus and selection where the browser supports `Element.moveBefore`.
-- Duplicate keys: the n-th item with a key is matched to the n-th existing row with that key, so every item is rendered, in order. When `hasActiveDebug()` is true a repeated key produces one `console.warn` per call naming the template, the container and the keys.
-- A throwing `keyFn` or `fillFn` leaves the container as it was.
+- Duplicate keys: the n-th item with a key is matched to the n-th existing row with that key, so every item is rendered, in order. When `isDevMode(container)` is true a repeated key produces one `console.warn` per call naming the template, the container and the keys.
+- A throwing `keyFn` or `fillFn` leaves the container's child list and order untouched (structural changes are committed only after every item's callback succeeds; any in-place edits already written by `fillFn` on reused rows remain).
 - Calls `fillTemplate(clone, item)` automatically for newly-cloned elements — `{{ key }}` placeholders in the template resolve from the item data without extra wiring.
 
 ### reorderChildren(parent, ordered)

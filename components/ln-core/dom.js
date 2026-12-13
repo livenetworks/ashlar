@@ -113,3 +113,24 @@ export function readValue(el) {
 	}
 	return el.textContent.trim();
 }
+
+// ─── Native Hidden State with Authored Markup Restoration ──
+
+export function setHidden(saved, el, hidden) {
+	if (!el) return;
+	if (!saved.has(el)) {
+		const legacyHidden = el.classList.contains('hidden');
+		saved.set(el, { hidden: el.getAttribute('hidden'), legacyHidden });
+		if (legacyHidden) el.classList.remove('hidden');
+	}
+	el.hidden = hidden;
+}
+
+export function restoreHidden(saved, el) {
+	const state = saved.get(el);
+	if (!state) return;
+	if (state.hidden === null) el.removeAttribute('hidden');
+	else el.setAttribute('hidden', state.hidden);
+	if (state.legacyHidden) el.classList.add('hidden');
+	saved.delete(el);
+}
