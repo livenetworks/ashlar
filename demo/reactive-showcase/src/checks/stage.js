@@ -1,4 +1,4 @@
-import { cloneTemplate } from '../../../components/ln-core/index.js';
+import { cloneTemplate } from '../../../../components/ln-core/index.js';
 import { countRecords, panel, repaint } from './instruments.js';
 
 // Wires one scenario section: clones the live component(s) named in

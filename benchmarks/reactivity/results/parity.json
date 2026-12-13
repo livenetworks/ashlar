@@ -1,6 +1,6 @@
 {
 	"environment": {
-		"date": "2026-12-11T07:08:52.597Z",
+		"date": "2026-12-13T17:20:07.089Z",
 		"chrome": "Chrome/158.0.8127.108",
 		"repeats": 2,
 		"versions": {
@@ -146,7 +146,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								10
+								1
 							]
 						},
 						"vue": {
@@ -582,7 +582,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								"none"
+								"[ln-core] par-self-write: the effect for \"data-ln-par-self-write\" ran 100 rounds in a row without the browser getting a turn. Likely a loop: an effect that writes its own attribute. [node HTMLParagraphElement]"
 							]
 						},
 						"vue": {
@@ -690,7 +690,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								50
+								0
 							]
 						},
 						"vue": {
@@ -753,7 +753,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								false
+								true
 							]
 						},
 						"vue": {
@@ -774,7 +774,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								false
+								true
 							]
 						},
 						"vue": {
@@ -795,7 +795,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								false
+								true
 							]
 						},
 						"vue": {
@@ -844,7 +844,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								"a2, c2"
+								"a2, b2, c2"
 							]
 						},
 						"vue": {
@@ -865,7 +865,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								"b3, a3"
+								"c3, b3, a3"
 							]
 						},
 						"vue": {
@@ -935,7 +935,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								"a2, c2"
+								"a2, b2, c2"
 							]
 						},
 						"vue": {
@@ -956,7 +956,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								"b3, a3"
+								"c3, b3, a3"
 							]
 						},
 						"vue": {
@@ -977,7 +977,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								"none"
+								"[par-rows] renderList \"par-row\": duplicate keys \"2\" [node HTMLUListElement] (3 times)"
 							]
 						},
 						"vue": {
@@ -1005,7 +1005,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								""
+								"a1, b1"
 							]
 						},
 						"vue": {
@@ -1026,7 +1026,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								""
+								"a2, b2"
 							]
 						},
 						"vue": {
@@ -1047,7 +1047,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								""
+								"b3, a3"
 							]
 						},
 						"vue": {
@@ -1068,7 +1068,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								"e.querySelectorAll is not a function (3 times)"
+								"none"
 							]
 						},
 						"vue": {
@@ -1096,7 +1096,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								""
+								"a1, b1"
 							]
 						},
 						"vue": {
@@ -1117,7 +1117,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								""
+								"a2, b2"
 							]
 						},
 						"vue": {
@@ -1138,7 +1138,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								""
+								"b3, a3"
 							]
 						},
 						"vue": {
@@ -1159,7 +1159,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								"e.querySelectorAll is not a function (3 times)"
+								"none"
 							]
 						},
 						"vue": {
@@ -1566,7 +1566,7 @@
 					"values": {
 						"ashlar": {
 							"observed": [
-								"10, 10, 10"
+								"1, 1, 1"
 							]
 						},
 						"vue": {

@@ -2205,7 +2205,7 @@
 			],
 			"listened_by": [],
 			"cancelable": false,
-			"description": "Emitted on individual row selection toggle and after select-all (Data-Driven mode).",
+			"description": "Emitted on individual row selection toggle and after select-all (SSR and Data-Driven modes).",
 			"detail": "{ table: String, selectedIds: Set, count: Number }",
 			"source": "static"
 		},
@@ -2215,7 +2215,7 @@
 			],
 			"listened_by": [],
 			"cancelable": false,
-			"description": "Emitted when the header \"select all\" checkbox is toggled (Data-Driven mode).",
+			"description": "Emitted when the header \"select all\" checkbox is toggled (SSR and Data-Driven modes).",
 			"detail": "{ table: String, selected: Boolean }",
 			"source": "static"
 		},

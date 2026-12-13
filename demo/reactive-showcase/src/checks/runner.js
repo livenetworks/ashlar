@@ -1,4 +1,4 @@
-import { cloneTemplate, fill, renderList } from '../../../components/ln-core/index.js';
+import { cloneTemplate, fill, renderList } from '../../../../components/ln-core/index.js';
 import { hold, nextTask } from './instruments.js';
 
 const registry = new Map();

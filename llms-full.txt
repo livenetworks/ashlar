@@ -228,7 +228,7 @@ Only the flags that change a decision. Everything else → `get_attribute`.
 
 ---
 
-*Ashlar DOM-First UI Library — Live Networks. Selection only; markup lives in MCP.*
+*Ashlar Frontend Architecture — Live Networks. Selection only; markup lives in MCP.*
 
 ---
 
@@ -5560,8 +5560,8 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `ln-table:clear-filters` | Emits | No | Emitted on clear-all button click, before requesting fresh data (Data-Driven mode). | `{ table: String }` |
 | `ln-table:row-click` | Emits | No | Emitted on row left-click or `Enter` keypress (Data-Driven mode). | `{ table: String, id: String, record: Object }` |
 | `ln-table:row-action` | Emits | No | Emitted on a row action button click (Data-Driven mode). | `{ table: String, id: String, action: String, record: Object }` |
-| `ln-table:select` | Emits | No | Emitted on individual row selection toggle and after select-all (Data-Driven mode). | `{ table: String, selectedIds: Set, count: Number }` |
-| `ln-table:select-all` | Emits | No | Emitted when the header "select all" checkbox is toggled (Data-Driven mode). | `{ table: String, selected: Boolean }` |
+| `ln-table:select` | Emits | No | Emitted on individual row selection toggle and after select-all (SSR and Data-Driven modes). | `{ table: String, selectedIds: Set, count: Number }` |
+| `ln-table:select-all` | Emits | No | Emitted when the header "select all" checkbox is toggled (SSR and Data-Driven modes). | `{ table: String, selected: Boolean }` |
 | `ln-table:empty` | Emits | No | Emitted when the empty-state template is rendered (SSR and Data-Driven modes). | `{ term: String, total: Number }` |
 
 ---

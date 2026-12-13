@@ -15,6 +15,7 @@ ln-core exposes helpers in these categories:
 - **Target & Event Predicates** — `shouldIgnoreClick`, `isTargetDisabled`, `isUsableTarget`, `isEditableTarget`
 - **Reactivity & Batching** — microtask-coalesced render batcher (`createBatcher`) and development-only runaway-loop diagnostics (`loop-watch.js`)
 - **Windowing** — sliding-window sparse cache for server-side virtualization (`createWindowCache`)
+- **Virtual scroll** — which elements scroll the rows, which part of them is visible, and which records belong in the DOM (`createVirtualScroll`, `calculateVirtualWindow`, `keepScrollPosition`) (`virtual-scroll.js`)
 - **Layout & Positioning** — viewport-aware positioning (`computePlacement`), measurement (`measureHidden`)
 - **Hash codec** — namespaced URL fragment state (`hashParse`, `hashGet`, `hashSet`, `hashSortEncode`, `hashSortDecode`, `hashFilterEncode`, `hashFilterDecode`, `resolveHashNamespace`)
 - **Query codec** — URL search query parameter state (`queryParse`, `queryGet`, `querySet`, `querySortEncode`, `querySortDecode`, `queryFilterEncode`, `queryFilterDecode`, `resolveQueryParam`) (`query.js`)
@@ -736,6 +737,58 @@ cache.requestInitial({ sort: null, filters: {}, search: '' });
 - Pages splice at their own `offset`, so out-of-order arrivals are safe — order is irrelevant.
 - Pure function core, no DOM — shared by the `ln-table` and `ln-list` windowed paths.
 - `configure`/`setGrandTotal` make the cache's own config live-observable; the owning component (`ln-table`/`ln-list`) wires them to `data-ln-*-window-page` / `-window-threshold` / `-count` attribute changes so no re-init is required.
+
+---
+
+## virtual-scroll.js
+
+What scrolling means for a list and a table alike. Shared by `ln-list` and `ln-table`; not on `window.lnCore`. Measuring a row, building rows, the spacers and the window cache stay in the component.
+
+### createVirtualScroll(config)
+
+Finds everything that scrolls the rows, listens to it, and asks the component to render at most once per animation frame.
+
+```js
+this._scroll = createVirtualScroll({
+	host: this.dom,
+	body: this.tbody,
+	onFrame: function () { self._renderVirtual(); },
+	onResize: function () { self._itemHeight = 0; self._measureItemHeight(); }
+});
+```
+
+**Config:**
+
+| Key | Default | Purpose |
+|---|---|---|
+| `host` | required | The component's element. A change of its width means that the rows may have a new height. |
+| `body` | required | The element that holds the rows. |
+| `from` | `body` | Where the search for scrollers starts. `ln-table` passes the parent of the `<table>`, because overflow does not apply to a table and its sections. |
+| `onFrame()` | required | Render. Called in an animation frame after a scroll or a change of size. |
+| `onResize()` | required | Measure again. Called right before `onFrame()` when the window was resized or the width of `host` changed, a hidden panel that was shown included. |
+
+**Returns:**
+
+| Method | Signature | Purpose |
+|---|---|---|
+| `metrics` | `() → { offset, height }` | `offset`: how far the first row is scrolled past the top of the visible area, negative while it is below that top. `height`: the height of the visible area. |
+| `scrollBy` | `(delta)` | Scrolls the innermost element that has something to scroll, or the window. |
+| `destroy` | `()` | Removes every listener, the observer and a waiting frame, and puts the inline `overflow-anchor` values back. |
+
+- **Scrollers:** every element from `from` upward whose computed `overflow-y` is `auto` or `scroll`, and always the window. The search stops after an element with `position: fixed`: an open dialog does not move with its DOM ancestors. The scrollers are looked up again whenever `onResize()` is due.
+- **Visible area:** the innermost scroller's box, cut to what each scroller around it, and the window at the end, can show of it at once. Outside the window it is the nearest part, so a list below the fold has its rows before it comes into view.
+- **Hidden host:** nothing is measured or rendered while the host has no width.
+- **Scroll anchoring:** `overflow-anchor: none` is set inline on the host and on scrollers inside it. Rows stay in the DOM while the spacer above them changes height; the browser would anchor to such a row and scroll by the difference, without end. Elements outside the host are not touched.
+
+### calculateVirtualWindow(offset, viewportHeight, rowHeight, totalCount, bufferRows = 15, columns = 1)
+
+Pure math: `{ start, end, topPadding, bottomPadding }`, the range of records to render and the height of the rows left out above and below them. `rowHeight` runs from the top of one row to the top of the next. The number of rows is the same at every position except next to the end, and an offset past the last record gives the last rows.
+
+### keepScrollPosition(el, write)
+
+Runs `write()` and puts every scroller of `el` back where it was. For renders outside virtual scrolling, where scroll anchoring is on and the browser would follow a row to its new place.
+
+`VIRTUAL_THRESHOLD` (200) is the number of records above which a component renders only the rows near the visible area. `BUFFER_ROWS` (15) is the number of rows kept on each side of it.
 
 ---
 

@@ -77,7 +77,7 @@ run('demo/reactive-showcase (all checks, live controls, narrow layout)', async (
 	const client = await page.createCDPSession();
 	await page.exposeFunction('gc', () => client.send('HeapProfiler.collectGarbage'));
 
-	await page.goto(new URL('../reactive-showcase/index.html', baseUrl).href, { waitUntil: 'load' });
+	await page.goto(new URL('../reactive-showcase/checks.html', baseUrl).href, { waitUntil: 'load' });
 	await page.waitForFunction(() => Boolean(window.reactiveShowcase));
 
 	// ─── Checks, twice: the second run starts from a used store ───

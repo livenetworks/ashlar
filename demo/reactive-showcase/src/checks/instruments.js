@@ -8,7 +8,7 @@
 //   checks run.
 // - Counters are keyed weakly, so a counted element can still be collected.
 // - records() keeps node references only until its caller drops the result.
-import { fill } from '../../../components/ln-core/index.js';
+import { fill } from '../../../../components/ln-core/index.js';
 
 const counts = new WeakMap();
 const panels = [];
@@ -59,7 +59,7 @@ export function trace(fn) {
 	tracer = fn;
 }
 
-// ─── Live panels ───────────────────────────────────────────
+// â”€â”€â”€ Live panels â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export function panel(el, read) {
 	panels.push({ el, read });

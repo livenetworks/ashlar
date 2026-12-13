@@ -1,4 +1,4 @@
-import { attrSpec, defineAttrs, fill, registerComponent } from '../../../../components/ln-core/index.js';
+import { attrSpec, defineAttrs, fill, registerComponent } from '../../../../../components/ln-core/index.js';
 import { bump } from '../instruments.js';
 
 const KEY = 'lnRxBind';
@@ -9,7 +9,7 @@ const ATTRIBUTES = {
 };
 const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
-// State → input. The comparison keeps the caret in place while typing.
+// State â†’ input. The comparison keeps the caret in place while typing.
 function onValue(el) {
 	bump(el, 'effects');
 	const self = el[KEY];
@@ -21,7 +21,7 @@ function Bind(dom) {
 	this.dom = dom;
 	defineAttrs(this, dom, ATTR_SPEC);
 	this.input = dom.querySelector('input');
-	// Input → state.
+	// Input â†’ state.
 	this._onInput = () => dom.setAttribute('data-ln-rx-bind-value', this.input.value);
 	this.input.addEventListener('input', this._onInput);
 }

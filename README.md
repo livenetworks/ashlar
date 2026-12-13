@@ -1,4 +1,4 @@
-# 🚀 Ashlar — A DOM-First Frontend Library for Long-Lived Enterprise Applications
+# 🚀 Ashlar — A Frontend Architecture for Long-Lived Enterprise Applications
 
 🌐 **Website:** [ashlar.software](https://ashlar.software/) · **Live Demo:** [demo.ashlar.software](https://demo.ashlar.software/) · **Docs:** [docs.ashlar.software](https://docs.ashlar.software/) · **npm:** [@livenetworks/ashlar](https://www.npmjs.com/package/@livenetworks/ashlar)
 
@@ -8,7 +8,7 @@
 
 ## 🧱 Overview & Philosophy
 
-Ashlar is a zero-dependency, DOM-first frontend library engineered for building maintainable, scalable, and long-lived enterprise web applications.
+Ashlar is a zero-dependency frontend architecture — paired with a standards-based runtime and component system — engineered for building maintainable, scalable, and long-lived enterprise web applications.
 
 Built directly on permanent W3C web standards rather than transient framework abstractions, Ashlar keeps semantic HTML at the foundation of the interface, CSS responsible for presentation, and JavaScript focused on behavior and application logic.
 

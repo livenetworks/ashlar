@@ -147,4 +147,4 @@ Only the flags that change a decision. Everything else → `get_attribute`.
 
 ---
 
-*Ashlar DOM-First UI Library — Live Networks. Selection only; markup lives in MCP.*
+*Ashlar Frontend Architecture — Live Networks. Selection only; markup lives in MCP.*

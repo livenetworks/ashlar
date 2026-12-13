@@ -17,7 +17,7 @@ await build({
 		outDir: out,
 		emptyOutDir: true,
 		lib: {
-			entry: join(here, 'src/main.js'),
+			entry: join(here, 'src/checks/main.js'),
 			name: 'ReactiveShowcaseBundle',
 			formats: ['iife'],
 			fileName: () => 'showcase.js'
@@ -25,5 +25,8 @@ await build({
 	}
 });
 
-writeFileSync(join(out, 'showcase.css'), sass.compile(join(here, 'showcase.scss'), { style: 'compressed' }).css);
-console.log('[reactive-showcase] built → dist/showcase.js, dist/showcase.css');
+// emptyOutDir wipes dist/ on every build, so both stylesheets are written after the bundle.
+for (const name of ['showcase', 'workspace']) {
+	writeFileSync(join(out, `${name}.css`), sass.compile(join(here, `${name}.scss`), { style: 'compressed' }).css);
+}
+console.log('[reactive-showcase] built → dist/showcase.js, dist/showcase.css, dist/workspace.css');

@@ -176,7 +176,7 @@ function listMarkup(mode) {
 }
 
 function tableMarkup(mode) {
-	const win = mode === 'windowed' ? ' data-ln-table-window="60" data-ln-table-window-page="30"' : '';
+	const win = mode === 'windowed' ? ' data-ln-table-window="120" data-ln-table-window-page="60"' : '';
 	return CSS + '<div id="scroll"><section id="v" data-ln-table="rr" data-ln-table-source="rr" data-ln-table-selectable' + win + '>'
 		+ '<table><thead><tr><th data-ln-table-col-select></th><th data-ln-table-col="name">name</th><th data-ln-table-col="note">note</th>'
 		+ '<th data-ln-table-col="id">id</th><th data-ln-table-col="qty">qty</th><th data-ln-table-col="due">due</th><th data-ln-table-col="flag">flag</th></tr></thead><tbody></tbody></table>'
@@ -388,6 +388,9 @@ async function matrix(page, kind, mode) {
 		const scrolled = await page.evaluate(async () => {
 			const sc = document.getElementById('scroll');
 			const before = new Map(rr.rows().map(r => [r.getAttribute(rr.ID), r]));
+			// Two steps: scroll anchoring acts only when the rows move on from a scrolled position.
+			sc.scrollTop = 1400;
+			await rr.settle();
 			sc.scrollTop = 1500;
 			await rr.settle();
 			const at = sc.scrollTop;
@@ -398,7 +401,7 @@ async function matrix(page, kind, mode) {
 			await rr.settle();
 			return { at, common: common.length, same, firstShown, top: rr.ids()[0] };
 		});
-		assert(scrolled.at > 1000 && Number(scrolled.firstShown) > 5, 'scrolled to ' + scrolled.at + ', first row ' + scrolled.firstShown);
+		assert(Math.abs(scrolled.at - 1500) <= 2 && Number(scrolled.firstShown) > 5, 'the position stays where it was set (' + scrolled.at + '), first row ' + scrolled.firstShown);
 		assert(scrolled.common >= 3 && scrolled.same, 'scroll: ' + scrolled.common + ' rows stayed in the window and kept their element');
 		assert(scrolled.top === '1', 'scrolled back to the first record');
 	}

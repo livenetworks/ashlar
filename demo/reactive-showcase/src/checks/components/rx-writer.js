@@ -1,4 +1,4 @@
-import { attrSpec, defineAttrs, dispatch, registerComponent } from '../../../../components/ln-core/index.js';
+import { attrSpec, defineAttrs, dispatch, registerComponent } from '../../../../../components/ln-core/index.js';
 
 const KEY = 'lnRxWriter';
 

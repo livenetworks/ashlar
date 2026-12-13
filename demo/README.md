@@ -1,6 +1,6 @@
 # 🛠️ Ashlar Demo Infrastructure
 
-This directory contains the codebase, assets, and templates for demonstrating the Ashlar UI library components.
+This directory contains the codebase, assets, and templates for demonstrating the Ashlar frontend architecture and its components.
 
 ---
 

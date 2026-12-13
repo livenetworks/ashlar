@@ -1,4 +1,4 @@
-import { buildDict, fill, renderList } from '../../../../components/ln-core/index.js';
+import { buildDict, fill, renderList } from '../../../../../components/ln-core/index.js';
 import { count, measure, nextFrame, nextTask, trace } from '../instruments.js';
 import { check, mount, rate } from '../runner.js';
 import { cardIn, scenario, textOf } from '../stage.js';

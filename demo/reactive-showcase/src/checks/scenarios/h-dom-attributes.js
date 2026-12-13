@@ -1,4 +1,4 @@
-import { fill } from '../../../../components/ln-core/index.js';
+import { fill } from '../../../../../components/ln-core/index.js';
 import { count, measure, nextTask } from '../instruments.js';
 import { check, mount, rate } from '../runner.js';
 import { cardIn, scenario, textOf } from '../stage.js';

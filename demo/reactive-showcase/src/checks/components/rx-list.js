@@ -1,4 +1,4 @@
-import { createBatcher, fill, registerComponent, renderList } from '../../../../components/ln-core/index.js';
+import { createBatcher, fill, registerComponent, renderList } from '../../../../../components/ln-core/index.js';
 import { bump } from '../instruments.js';
 
 const KEY = 'lnRxList';

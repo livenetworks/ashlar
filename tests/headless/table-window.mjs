@@ -1,4 +1,4 @@
-import { run, assert, BASE_URL } from './_harness.mjs';
+import { run, assert, sleep, BASE_URL } from './_harness.mjs';
 
 // Windowed ln-table (data-ln-table-window). A store-less coordinator + api connector + windowed table are
 // injected at runtime into a quiet admin page (technique of coordinator.mjs section 10); no page is edited.
@@ -38,7 +38,7 @@ run('windowed ln-table (data-ln-table-window)', async ({ page }) => {
 	const scrollFraction = f => page.evaluate(sel => {
 		const el = document.querySelector(sel);
 		return el.scrollHeight;
-	}, TABLE).then(h => page.evaluate((sel, top) => { document.querySelector(sel).scrollTop = top; }, TABLE, Math.floor(h * f)));
+	}, TABLE).then(h => page.evaluate((sel, top) => { document.querySelector(sel).scrollTop = top; }, TABLE, Math.floor(h * f))).then(() => sleep(150));
 	const settled = () => wait(sel => {
 		const t = document.querySelector(sel);
 		return t && !t.classList.contains('ln-table--loading')

@@ -1,4 +1,4 @@
-import * as lnCore from '../../../../components/ln-core/index.js';
+import * as lnCore from '../../../../../components/ln-core/index.js';
 import { LOOP_LIMIT } from '../components/rx-chain.js';
 import { count, measure } from '../instruments.js';
 import { check, mount, rate } from '../runner.js';

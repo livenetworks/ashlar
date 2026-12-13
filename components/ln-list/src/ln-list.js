@@ -1,11 +1,9 @@
-import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, readValue, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys } from '../../ln-core';
+import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, readValue, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, BUFFER_ROWS } from '../../ln-core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ln-list';
 	const DOM_ATTRIBUTE = 'lnList';
 	const EMPTY_TEMPLATE = 'data-ln-list-empty';
-	const VIRTUAL_THRESHOLD = 200;
-	const BUFFER_ROWS = 15;
 	const WINDOW_DEFAULT = 1000;
 	const WINDOW_PAGE = 200;
 	const FETCH_DEBOUNCE = 120;
@@ -68,34 +66,6 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			return String(n);
 		}
 	}
-
-	function _findScrollContainer(el) {
-		let p = el;
-		while (p && p !== document.body && p !== document.documentElement) {
-			const cs = getComputedStyle(p);
-			const oy = cs.overflowY;
-			if (oy === 'auto' || oy === 'scroll') return p;
-			p = p.parentElement;
-		}
-		return null;
-	}
-
-	function _saveScroll(self) {
-		const sc = self._scrollContainer || _findScrollContainer(self.dom);
-		return {
-			container: sc,
-			top: sc ? sc.scrollTop : window.scrollY
-		};
-	}
-
-	function _restoreScroll(state) {
-		if (state.container) {
-			state.container.scrollTop = state.top;
-		} else {
-			window.scrollTo(window.scrollX, state.top);
-		}
-	}
-
 
 	function _getOuterHeight(el) {
 		if (!el) return 0;
@@ -165,10 +135,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 		this._itemHeight = 0;
 		this._vStart = -1;
 		this._vEnd = -1;
-		this._rafId = null;
-		this._scrollHandler = null;
-		this._resizeHandler = null;
-		this._scrollContainer = null;
+		this._scroll = null;
 		this._spacerTop = null;
 		this._spacerBottom = null;
 		this.isUl = this.tbody.tagName === 'UL' || this.tbody.tagName === 'OL';
@@ -639,8 +606,10 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 	};
 
 	_component.prototype._renderAll = function () {
+		const self = this;
 		if (this.isDataDriven) {
-			this._mount(this._itemsFor(this._filteredData), 0, 0);
+			const items = this._itemsFor(this._filteredData);
+			keepScrollPosition(this.tbody, function () { self._mount(items, 0, 0); });
 
 			if (this._selectable) this._updateSelectAll();
 		} else {
@@ -648,9 +617,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			const data = this._filteredData;
 			for (let i = 0; i < data.length; i++) html.push(data[i].html);
 
-			const scrollState = _saveScroll(this);
-			this.tbody.innerHTML = html.join('');
-			_restoreScroll(scrollState);
+			keepScrollPosition(this.tbody, function () { self.tbody.innerHTML = html.join(''); });
 
 			if (this._selectable) this._restoreSelection();
 		}
@@ -678,9 +645,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 		for (let i = 0; i < items.length; i++) ordered.push(items[i]);
 		if (bottom) ordered.push(bottom);
 
-		const scrollState = _saveScroll(this);
 		reorderChildren(this.tbody, ordered);
-		_restoreScroll(scrollState);
 	};
 
 	// ─── Virtual scroll ────────────────────────────────────────
@@ -714,10 +679,8 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 				this.tbody.replaceChildren();
 			}
 		} else {
-			const children = this.tbody.children;
-			if (children.length > 0) {
-				this._itemHeight = _getOuterHeight(children[0]) || 50;
-			}
+			const el = this.tbody.querySelector(':scope > :not(.ln-list__spacer)');
+			if (el) this._itemHeight = _getOuterHeight(el) || 50;
 		}
 	};
 
@@ -732,125 +695,66 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 			this._measureItemHeight();
 		}
 
-		this._scrollContainer = _findScrollContainer(this.dom);
-		const container = this._scrollContainer || window;
-
-		this._scrollHandler = function () {
-			if (!self._rafId) {
-				self._rafId = requestAnimationFrame(function () {
-					self._rafId = null;
-					self._windowed ? self._renderWindowed() : self._renderVirtual();
-				});
-			}
-		};
-
-		this._resizeRafId = null;
-		this._resizeHandler = function () {
-			if (self._resizeRafId) return;
-			self._resizeRafId = requestAnimationFrame(function () {
-				self._resizeRafId = null;
+		this._scroll = createVirtualScroll({
+			host: this.dom,
+			body: this.tbody,
+			onFrame: function () {
+				self._windowed ? self._renderWindowed() : self._renderVirtual();
+			},
+			onResize: function () {
 				self._itemHeight = 0;
 				self._measureItemHeight();
 				self._vStart = -1;
 				self._vEnd = -1;
-				self._windowed ? self._renderWindowed() : self._renderVirtual();
-			});
-		};
-
-		container.addEventListener('scroll', this._scrollHandler, { passive: true });
-		window.addEventListener('resize', this._resizeHandler, { passive: true });
+			}
+		});
 	};
 
 	_component.prototype._disableVirtualScroll = function () {
 		if (!this._virtual) return;
 		this._virtual = false;
 
-		if (this._scrollHandler) {
-			const container = this._scrollContainer || window;
-			container.removeEventListener('scroll', this._scrollHandler);
-			this._scrollHandler = null;
-		}
-		if (this._resizeHandler) {
-			window.removeEventListener('resize', this._resizeHandler);
-			this._resizeHandler = null;
-		}
-		if (this._resizeRafId) {
-			cancelAnimationFrame(this._resizeRafId);
-			this._resizeRafId = null;
-		}
-		this._scrollContainer = null;
-
-		if (this._rafId) {
-			cancelAnimationFrame(this._rafId);
-			this._rafId = null;
-		}
+		this._scroll.destroy();
+		this._scroll = null;
 		this._vStart = -1;
 		this._vEnd = -1;
 	};
 
+	// The records to show at the present scroll position; null when they are the ones already shown.
+	_component.prototype._nextWindow = function (total) {
+		const metrics = this._scroll.metrics();
+		const layout = this._readGridLayout();
+		const vw = calculateVirtualWindow(metrics.offset, metrics.height, this._itemHeight + layout.rowGap, total, BUFFER_ROWS, layout.columns);
+		if (vw.start === this._vStart && vw.end === this._vEnd) return null;
+		this._vStart = vw.start;
+		this._vEnd = vw.end;
+		return vw;
+	};
+
 	_component.prototype._renderVirtual = function () {
 		const data = this._filteredData;
-		const count = data.length;
-		const itemHeight = this._itemHeight;
-		if (!itemHeight || !count) return;
+		if (!this._itemHeight || !data.length) return;
 
-		const container = this._scrollContainer;
-		let scrollTop, viewportHeight;
-
-		if (container) {
-			const rect = this.tbody.getBoundingClientRect();
-			const containerRect = container.getBoundingClientRect();
-			const relativeTop = (container === this.tbody) ? 0 : (rect.top - containerRect.top + container.scrollTop);
-			scrollTop = container.scrollTop - relativeTop;
-			viewportHeight = container.clientHeight;
-		} else {
-			const rect = this.tbody.getBoundingClientRect();
-			const absoluteTop = rect.top + window.scrollY;
-			scrollTop = window.scrollY - absoluteTop;
-			viewportHeight = window.innerHeight;
-		}
-
-		const layout = this._readGridLayout();
-		const columns = layout.columns;
-		const rowGap = layout.rowGap;
-		const rowHeight = itemHeight + rowGap;
-		const totalRows = Math.ceil(count / columns);
-
-		let firstRow = Math.max(0, Math.floor(scrollTop / rowHeight) - BUFFER_ROWS);
-		firstRow = Math.min(firstRow, totalRows);
-		const visibleRows = Math.ceil(viewportHeight / rowHeight) + BUFFER_ROWS * 2;
-		const lastRow = Math.min(firstRow + visibleRows, totalRows);
-
-		const start = Math.min(firstRow * columns, count);
-		const end = Math.min(lastRow * columns, count);
-
-		if (start === this._vStart && end === this._vEnd) return;
-
-		this._vStart = start;
-		this._vEnd = end;
-
-		const topSpacerHeight = firstRow * rowHeight;
-		const bottomSpacerHeight = (totalRows - lastRow) * rowHeight;
+		const vw = this._nextWindow(data.length);
+		if (!vw) return;
 
 		if (this.isDataDriven) {
-			this._mount(this._itemsFor(data.slice(start, end)), topSpacerHeight, bottomSpacerHeight);
+			this._mount(this._itemsFor(data.slice(vw.start, vw.end)), vw.topPadding, vw.bottomPadding);
 
 			if (this._selectable) this._updateSelectAll();
 		} else {
 			let html = '';
-			if (topSpacerHeight > 0) {
-				html += `<${this.isUl ? 'li' : 'div'} class="ln-list__spacer" aria-hidden="true" style="height:${topSpacerHeight}px"></${this.isUl ? 'li' : 'div'}>`;
+			if (vw.topPadding > 0) {
+				html += `<${this.isUl ? 'li' : 'div'} class="ln-list__spacer" aria-hidden="true" style="height:${vw.topPadding}px"></${this.isUl ? 'li' : 'div'}>`;
 			}
-			for (let i = start; i < end; i++) {
+			for (let i = vw.start; i < vw.end; i++) {
 				html += data[i].html;
 			}
-			if (bottomSpacerHeight > 0) {
-				html += `<${this.isUl ? 'li' : 'div'} class="ln-list__spacer" aria-hidden="true" style="height:${bottomSpacerHeight}px"></${this.isUl ? 'li' : 'div'}>`;
+			if (vw.bottomPadding > 0) {
+				html += `<${this.isUl ? 'li' : 'div'} class="ln-list__spacer" aria-hidden="true" style="height:${vw.bottomPadding}px"></${this.isUl ? 'li' : 'div'}>`;
 			}
 
-			const scrollState = _saveScroll(this);
 			this.tbody.innerHTML = html;
-			_restoreScroll(scrollState);
 
 			if (this._selectable) this._restoreSelection();
 		}
@@ -872,54 +776,17 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 		}
 		if (!this._virtual) this._enableVirtualScroll();
 
-		const itemHeight = this._itemHeight;
-		if (!itemHeight) return;
+		if (!this._itemHeight) return;
 
-		const container = this._scrollContainer;
-		let scrollTop, viewportHeight;
-		if (container) {
-			const rect = this.tbody.getBoundingClientRect();
-			const containerRect = container.getBoundingClientRect();
-			const relativeTop = (container === this.tbody) ? 0 : (rect.top - containerRect.top + container.scrollTop);
-			scrollTop = container.scrollTop - relativeTop;
-			viewportHeight = container.clientHeight;
-		} else {
-			const rect = this.tbody.getBoundingClientRect();
-			const absoluteTop = rect.top + window.scrollY;
-			scrollTop = window.scrollY - absoluteTop;
-			viewportHeight = window.innerHeight;
-		}
-
-		const layout = this._readGridLayout();
-		const columns = layout.columns;
-		const rowGap = layout.rowGap;
-		const rowHeight = itemHeight + rowGap;
-		const total = this._cache.logicalTotal;
-		const totalRows = Math.ceil(total / columns);
-
-		let firstRow = Math.max(0, Math.floor(scrollTop / rowHeight) - BUFFER_ROWS);
-		firstRow = Math.min(firstRow, totalRows);
-		const visibleRows = Math.ceil(viewportHeight / rowHeight) + BUFFER_ROWS * 2;
-		const lastRow = Math.min(firstRow + visibleRows, totalRows);
-
-		const start = Math.min(firstRow * columns, total);
-		const end = Math.min(lastRow * columns, total);
-
-		// No start===_vStart early-return: windowed must re-render when a page
-		// splices in even if the range is unchanged.
-
-		const topSpacerHeight = firstRow * rowHeight;
-		const bottomSpacerHeight = (totalRows - lastRow) * rowHeight;
+		const vw = this._nextWindow(this._cache.logicalTotal);
+		if (!vw) return;
 
 		const records = [];
-		for (let i = start; i < end; i++) records.push(this._cache.has(i) ? this._cache.get(i) : null);
-		this._mount(this._itemsFor(records), topSpacerHeight, bottomSpacerHeight);
+		for (let i = vw.start; i < vw.end; i++) records.push(this._cache.has(i) ? this._cache.get(i) : null);
+		this._mount(this._itemsFor(records), vw.topPadding, vw.bottomPadding);
 
 		// Select-all disabled in windowed mode — no _updateSelectAll().
-		this._vStart = start;
-		this._vEnd = end;
-
-		this._cache.ensure(start, end);
+		this._cache.ensure(vw.start, vw.end);
 	};
 
 	_component.prototype._showEmptyState = function () {
@@ -1305,7 +1172,10 @@ import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, re
 	_component.prototype.destroy = function () {
 		if (!this.dom[DOM_ATTRIBUTE]) return;
 
+		const serverWindow = this._virtual && !this.isDataDriven;
 		this._disableVirtualScroll();
+		// Only the items near the visible area are in the DOM; nobody else can bring back the others.
+		if (serverWindow) this._renderAll();
 		this.dom.removeEventListener('ln-list:set-search', this._onSetSearch);
 		this.dom.removeEventListener('ln-search:change', this._onSearchChange);
 		this.dom.removeEventListener('ln-list:request-clear-filters', this._onRequestClearFilters);

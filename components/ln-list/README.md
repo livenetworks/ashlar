@@ -145,6 +145,12 @@ Source: `components/ln-list/src/ln-list.js`.
 
 Virtual scroll needs top/bottom spacer elements to preserve scroll height without rendering off-screen rows. If `[data-ln-list-body]` is a `<ul>`/`<ol>`, spacers are `<li class="ln-list__spacer" aria-hidden="true">` to stay HTML5-valid and accessible; any other container gets `<div class="ln-list__spacer" aria-hidden="true">`.
 
+### Scroll container
+
+Any element may scroll the list: `[data-ln-list-body]`, the component itself, an ancestor, the page, or several of them one inside the other. They are found automatically and need no configuration; see [`createVirtualScroll`](../ln-core/README.md#createvirtualscrollconfig). A list that gets its data inside a hidden panel is measured when the panel is shown.
+
+`destroy()` of a server-rendered list above 200 items puts all items of the current filter and sort back.
+
 ### Slice / Windowed virtualization
 
 When windowed virtualization is enabled (`data-ln-list-window`), `ln-list` operates with slice rendering via `createWindowCache`. Only a sliding window of records is kept resident in the view. When the user scrolls, `ln-list` renders placeholder items for records that are not yet loaded and dispatches `ln-list:request-data` with `{ offset, limit }` to fetch the missing slice from the coordinator.

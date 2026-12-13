@@ -303,8 +303,8 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `ln-table:clear-filters` | Emits | No | Emitted on clear-all button click, before requesting fresh data (Data-Driven mode). | `{ table: String }` |
 | `ln-table:row-click` | Emits | No | Emitted on row left-click or `Enter` keypress (Data-Driven mode). | `{ table: String, id: String, record: Object }` |
 | `ln-table:row-action` | Emits | No | Emitted on a row action button click (Data-Driven mode). | `{ table: String, id: String, action: String, record: Object }` |
-| `ln-table:select` | Emits | No | Emitted on individual row selection toggle and after select-all (Data-Driven mode). | `{ table: String, selectedIds: Set, count: Number }` |
-| `ln-table:select-all` | Emits | No | Emitted when the header "select all" checkbox is toggled (Data-Driven mode). | `{ table: String, selected: Boolean }` |
+| `ln-table:select` | Emits | No | Emitted on individual row selection toggle and after select-all (SSR and Data-Driven modes). | `{ table: String, selectedIds: Set, count: Number }` |
+| `ln-table:select-all` | Emits | No | Emitted when the header "select all" checkbox is toggled (SSR and Data-Driven modes). | `{ table: String, selected: Boolean }` |
 | `ln-table:empty` | Emits | No | Emitted when the empty-state template is rendered (SSR and Data-Driven modes). | `{ term: String, total: Number }` |
 
 ---
@@ -327,9 +327,10 @@ Styles are divided according to **Separation of Concerns**:
 
 #### 1. Virtual Scrolling
 Automatically activates when rows exceed `VIRTUAL_THRESHOLD = 200`.
-* **Row Measurement:** Component measures the `offsetHeight` of the first row on render.
-* **Scroll Container:** Traverses up the DOM via `_findScrollContainer` searching for an element with `overflow-y: auto/scroll`. Falls back to the `window` scroll height.
-* **Buffering:** Renders `BUFFER_ROWS = 15` offscreen rows above and below the viewport to prevent scroll flashing. Dynamically changes heights of `.ln-table__spacer` rows at the top and bottom of `<tbody>` to keep scrollbars accurate.
+* **Row Measurement:** Component measures the `offsetHeight` of the first row on render, and the rendered rows again when the window is resized or the component's own width changes. A table that gets its data inside a hidden tab or a closed dialog is measured when it is shown.
+* **Scroll Container:** Any element may scroll the table: an element around the `<table>`, the `[data-ln-table]` root, an ancestor, the page, or several of them one inside the other. They are found automatically; no attribute, class or height is required.
+* **Buffering:** Renders `BUFFER_ROWS = 15` offscreen rows above and below the visible area to prevent scroll flashing; at the top of the table both buffers are below it. Dynamically changes heights of `.ln-table__spacer` rows at the top and bottom of `<tbody>` to keep scrollbars accurate.
+* **Server-Rendered Rows:** Above 200 rows each row in the visible area is built from the HTML the server wrote, with all its attributes. No row template is needed. A row keeps its element while it stays near the visible area; a selected row that leaves it comes back selected.
 
 ```html
 <tbody data-ln-table-body>

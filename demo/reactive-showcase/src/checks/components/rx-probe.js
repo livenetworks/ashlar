@@ -1,4 +1,4 @@
-import { attrSpec, defineAttrs, registerComponent } from '../../../../components/ln-core/index.js';
+import { attrSpec, defineAttrs, registerComponent } from '../../../../../components/ln-core/index.js';
 import { bump } from '../instruments.js';
 
 const KEY = 'lnRxProbe';

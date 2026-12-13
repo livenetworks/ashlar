@@ -1,6 +1,6 @@
 # Ashlar Documentation
 
-Unified frontend library — SCSS CSS framework + vanilla JS components.
+Zero-dependency frontend architecture — standards-based SCSS design system + vanilla JS component runtime.
 
 ## How docs are organized
 

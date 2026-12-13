@@ -1,4 +1,4 @@
-import { createBatcher, cloneTemplate, defineAttrs, attrSpec, dispatch, fill, renderList, registerComponent } from '../../../../components/ln-core/index.js';
+import { createBatcher, cloneTemplate, fillTemplate, defineAttrs, attrSpec, dispatch, fill, renderList, registerComponent } from '../../../../components/ln-core/index.js';
 import { PROP_KEYS, CELL_KEYS, IDS } from '../data.js';
 import { tally, hit, sink } from '../tally.js';
 import { expose } from '../harness.js';
@@ -10,6 +10,19 @@ const targeted = target === 'ashlar-targeted';
 
 const keyOf = item => item.id;
 const fillRow = (el, item) => fill(el, { label: hit(item.data.label) });
+
+// Stamp static template children once so outer fill() owns their fields
+// (renderList() marks rows with data-ln-render-key, which outer fill() skips).
+function stampStatic(container, items, templateName, after) {
+	const frag = document.createDocumentFragment();
+	for (let i = 0; i < items.length; i++) {
+		const el = cloneTemplate(templateName, 'bench');
+		fillTemplate(el, items[i]);
+		if (after) after(el, items[i]);
+		frag.appendChild(el);
+	}
+	container.appendChild(frag);
+}
 
 function batched(component) {
 	return createBatcher(() => {
@@ -68,7 +81,7 @@ class BenchFan {
 		this.dom = dom;
 		this.source = 0;
 		this.schedule = batched(this);
-		renderList(dom, IDS.map(id => ({ id })), 'bench-fan-row', keyOf, el => fill(el, { source: 0 }), 'bench-fan');
+		stampStatic(dom, IDS.map(id => ({ id })), 'bench-fan-row', el => fill(el, { source: 0 }));
 	}
 	render() { fill(this.dom, { source: hit(this.source) }); }
 	setSource(value) {
@@ -84,7 +97,7 @@ class BenchCells {
 		this.dom = dom;
 		this.cells = Object.fromEntries(CELL_KEYS.map(key => [key, 0]));
 		this.schedule = batched(this);
-		renderList(dom, CELL_KEYS.map(key => ({ key })), 'bench-cells-row', item => item.key, () => {}, 'bench-cells');
+		stampStatic(dom, CELL_KEYS.map(key => ({ key })), 'bench-cells-row');
 		this.render();
 	}
 	render() {
@@ -136,7 +149,7 @@ class BenchMixed {
 		this.props = Object.fromEntries(PROP_KEYS.map(key => [key, 0]));
 		this.rows = IDS.slice(0, 100).map(id => ({ id, data: { label: 'start' } }));
 		this.schedule = batched(this);
-		renderList(this.propsEl, PROP_KEYS.map(key => ({ key })), 'bench-cells-row', item => item.key, () => {}, 'bench-mixed');
+		stampStatic(this.propsEl, PROP_KEYS.map(key => ({ key })), 'bench-cells-row');
 		this.render();
 	}
 	render() {

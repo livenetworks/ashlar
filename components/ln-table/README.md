@@ -310,18 +310,20 @@ Options come from the domain (backend enum or lookup), never derived from the da
 
 For large datasets, `ln-table` automatically activates DOM row virtualization (`calculateVirtualWindow`) when the row count exceeds `VIRTUAL_THRESHOLD` (200 rows). It mounts top/bottom spacer elements and maintains a recycled pool of ~35–50 rows in the DOM corresponding to the active scroll viewport, providing smooth 60fps scrolling over tens of thousands of records. A data change matches the pool to the records by `id`, so rows keep their element, focus, typed text and component instances; scrolling recycles pool rows by position.
 
+**Scroll container.** Any element may scroll the table: an element around the `<table>`, the component itself, an ancestor, the page, or several of them one inside the other. They are found automatically and need no configuration; see [`createVirtualScroll`](../ln-core/README.md#createvirtualscrollconfig). A table that gets its data inside a hidden panel is measured when the panel is shown.
+
 For remote datasets, an opt-in sliding window is available — see Windowed cache mechanics. The window lives in the table (`ln-core.createWindowCache`), not in `ln-data-store`: the table requests pages from its source by position and evicts rows that leave the window.
 
 ---
 
 ## 🔧 Internals
 
-Source: `components/ln-table/ln-table.js`. Sort is a separate, co-loaded component — see `components/ln-sort/ln-sort.js`. Imports from `ln-core`: `cloneTemplateScoped`, `dispatch`, `registerComponent`, `readValue`, `detectValueType`, `compareValues`, `compileTokens`, `applyTokens`, `reorderChildren`, `warnDuplicateKeys`.
+Source: `components/ln-table/ln-table.js`. Sort is a separate, co-loaded component — see `components/ln-sort/ln-sort.js`. Imports from `ln-core`: `cloneTemplateScoped`, `dispatch`, `registerComponent`, `readValue`, `detectValueType`, `compareValues`, `compileTokens`, `applyTokens`, `reorderChildren`, `warnDuplicateKeys`, `createVirtualScroll`, `calculateVirtualWindow`.
 
 ### Mode detection & lifecycle
 
 - The constructor branches once, at construction: `this.isDataDriven = dom.hasAttribute('data-ln-table-source')`.
-- **SSR**: reads `<tbody>` rows once at bootstrap, caches them as static HTML strings in `_data`, and re-sorts/filters that in-memory cache on `ln-search:change`, `ln-sort:change`, and `ln-filter:change`.
+- **SSR**: reads `<tbody>` rows once at bootstrap, caches them as static HTML strings in `_data`, and re-sorts/filters that in-memory cache on `ln-search:change`, `ln-sort:change`, and `ln-filter:change`. No row template is needed at any number of rows: see [Row reuse](#row-reuse).
 - **Data-driven**: `isLoaded = false` until the first `ln-table:set-data`. If `<tbody>` already has rows (hybrid), they're parsed synchronously first — instant local sort/filter/search response before the authoritative dataset arrives. When the background sync lands, `_vStart`/`_vEnd` reset to `-1` and virtual scroll re-initializes against the full dataset.
 - **Loading state**: In Data-Driven mode with no initial rows, `_showLoadingState()` immediately renders the loading state template and sets `aria-busy="true"`, preventing empty-state flash before data arrives. When `_initialLoaded = true`, subsequent `ln-table:set-loading {loading:true}` events preserve existing rows, toggle `.ln-table--loading`, and display the `[data-ln-table-loading]` footer indicator. `ln-table:set-data` clears loading state automatically.
 
@@ -346,6 +348,8 @@ In data-driven mode a row belongs to the record with its `id`. A delivery (`set-
 - A bound `value` attribute also sets the control's `.value`: a typed-in input shows a changed bound value and keeps its text while the bound value is unchanged.
 - Duplicate ids: every record gets a row; when `hasActiveDebug()` is true one `console.warn` per render names the keys.
 - Rows of a template without any `{{ }}` token (filled by column name), rows from `record.html` and generated rows are not matched: they are rebuilt (plain, windowed) or recycled by position (pool).
+- **Rows from the server** show the HTML the server wrote, with every attribute. Up to 200 rows it is put back on each sort, search and filter. Above 200 each record in the window gets its own row, built from that HTML, and the row keeps its element while its record stays in the window. A row is never recycled for another record. The selection is applied again from `selectedIds` on every render. A table with a source shows its server rows the same way above 200 rows, until its first delivery replaces them.
+- `destroy()` of a server-rendered table above 200 rows puts all rows of the current filter and sort back in the body.
 - Two bindings on the same element and attribute (`{{ }}` and `data-ln-table-cell-attr`) are not defined.
 - `destroy()` also stops the start-up `ln-table:request-data` of a table destroyed in the task it was built in.
 
@@ -387,9 +391,9 @@ A single observer on `document.body`: new `data-ln-table` root injected → `new
 
 ### Virtual scroll row height
 
-`_rowHeight` is measured once, from the first rows that exist (`_parseRows`, else `_enableVirtualScroll`). While virtual scrolling is active, a window `resize` sets a flag and goes through the same rAF as scroll. The next `_renderVirtual` re-measures the pitch of the rendered block (first to last pool row) before it writes anything. If the pitch changed, for example because a media query turned rows into stacked cards, the window is recomputed and the scroll position moves so the record at the top of the viewport stays there. `calculateVirtualWindow` still assumes uniform rows, so the pitch is an average. Changes in container width that do not resize the window are not observed.
+`_rowHeight` is measured once, from the first rows that exist (`_parseRows`, else `_enableVirtualScroll`). While virtual scrolling is active, a window `resize` and a change of the component's own width (a sidebar that opens, a hidden panel that is shown) set a flag in the same animation frame as scroll. The next `_renderVirtual` re-measures the pitch of the rendered block (first to last pool row) before it writes anything. If the pitch changed, for example because a media query turned rows into stacked cards, the window is recomputed and the scroll position moves so the record at the top of the viewport stays there. `calculateVirtualWindow` still assumes uniform rows, so the pitch is an average.
 
-Column widths are locked once (`<colgroup>` + inline `table-layout: fixed`), from the column-header row, and only while that row has a box. A header that is hidden at bootstrap (stacked-card mode, or a hidden ancestor) defers the lock. A virtual table retries it on each window `resize` until it succeeds. A non-virtual table stays on automatic layout.
+Column widths are locked once (`<colgroup>` + inline `table-layout: fixed`), from the column-header row, and only while that row has a box. A header that is hidden at bootstrap (stacked-card mode, or a hidden ancestor) defers the lock. A virtual table retries it on each window `resize` and each change of its own width until it succeeds. A non-virtual table stays on automatic layout.
 
 ### Windowed cache mechanics
 

@@ -1,12 +1,9 @@
-import { cloneTemplateScoped, dispatch, fill, readValue, detectValueType, compareValues, registerComponent, requestData, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys } from '../../ln-core';
-import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, toggleRowSelection, toggleSelectAll } from './table-model.js';
+import { cloneTemplateScoped, dispatch, fill, readValue, detectValueType, compareValues, registerComponent, requestData, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createVirtualScroll, calculateVirtualWindow, VIRTUAL_THRESHOLD } from '../../ln-core';
+import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './table-model.js';
 
 (function () {
 	const DOM_SELECTOR = 'data-ln-table';
 	const DOM_ATTRIBUTE = 'lnTable';
-	// Tuning constant — duplicated in ln-data-table for component independence
-	const VIRTUAL_THRESHOLD = 200;
-	const BUFFER_ROWS = 15;
 	const WINDOW_DEFAULT = 1000;
 	const WINDOW_PAGE = 200;
 	const WINDOW_THRESHOLD = 25;
@@ -151,29 +148,23 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 		return rows && rows.length ? rows.shift() : undefined;
 	}
 
+	// A row as the server wrote it.
+	function _serverRow(record) {
+		const temp = document.createElement('tbody');
+		temp.innerHTML = record.html;
+		return temp.firstElementChild;
+	}
+
 	function _spacerRow(colSpan) {
 		const tr = document.createElement('tr');
 		tr.className = 'ln-table__spacer';
 		tr.setAttribute('aria-hidden', 'true');
-		tr.style.overflowAnchor = 'none';
 		const td = document.createElement('td');
 		td.setAttribute('colspan', colSpan);
 		td.style.padding = '0';
 		td.style.border = 'none';
-		td.style.overflowAnchor = 'none';
 		tr.appendChild(td);
 		return tr;
-	}
-
-	function _findScrollContainer(el, table) {
-		let p = table ? table.parentElement : el;
-		while (p && p !== document.body && p !== document.documentElement) {
-			const cs = getComputedStyle(p);
-			const oy = cs.overflowY;
-			if (oy === 'auto' || oy === 'scroll') return p;
-			p = p.parentElement;
-		}
-		return null;
 	}
 
 	// ─── Component ─────────────────────────────────────────────
@@ -222,12 +213,9 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 		this._rowHeight = 0;
 		this._vStart = -1;
 		this._vEnd = -1;
-		this._rafId = null;
-		this._scrollHandler = null;
-		this._resizeHandler = null;
 		this._vResized = false;
 		this._vTop = 0;
-		this._scrollContainer = null;
+		this._scroll = null;
 		this._colgroup = null;
 		this._rowPool = null;
 		this._topSpacer = null;
@@ -873,65 +861,28 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 			}
 		}
 
-		this._scrollContainer = _findScrollContainer(this.dom, this.table);
-		const scrollTarget = this._scrollContainer || window;
-
-		// Disable browser scroll anchoring on table, tbody, and scroll container
-		// to prevent runaway scroll feedback loops when spacer heights dynamically resize.
-		if (this.dom) this.dom.style.overflowAnchor = 'none';
-		if (this.table) this.table.style.overflowAnchor = 'none';
-		if (this.tbody) this.tbody.style.overflowAnchor = 'none';
-		if (this._scrollContainer) this._scrollContainer.style.overflowAnchor = 'none';
-
-		this._scrollHandler = function () {
-			if (self._rafId) return;
-			self._rafId = requestAnimationFrame(function () {
-				self._rafId = null;
+		// Overflow does not apply to the table and its sections, so the search starts above the table.
+		this._scroll = createVirtualScroll({
+			host: this.dom,
+			body: this.tbody,
+			from: this.table.parentElement,
+			onFrame: function () {
 				self._windowed ? self._renderWindowed() : self._renderVirtual();
-			});
-		};
-
-		// Resize shares the scroll rAF; the flag scopes re-measuring to resize frames.
-		// A lock deferred while the header row had no box happens here, before the re-measure.
-		this._resizeHandler = function () {
-			const nextScrollContainer = _findScrollContainer(self.dom, self.table);
-			if (nextScrollContainer !== self._scrollContainer) {
-				const prevTarget = self._scrollContainer || window;
-				prevTarget.removeEventListener('scroll', self._scrollHandler);
-				if (self._scrollContainer) self._scrollContainer.style.overflowAnchor = '';
-				self._scrollContainer = nextScrollContainer;
-				if (self._scrollContainer) self._scrollContainer.style.overflowAnchor = 'none';
-				(self._scrollContainer || window).addEventListener('scroll', self._scrollHandler, { passive: true });
+			},
+			// A lock deferred while the header row had no box happens here, before the re-measure.
+			onResize: function () {
+				self._lockColumnWidths();
+				self._vResized = true;
 			}
-			self._lockColumnWidths();
-			self._vResized = true;
-			self._scrollHandler();
-		};
-
-		scrollTarget.addEventListener('scroll', this._scrollHandler, { passive: true });
-		window.addEventListener('resize', this._resizeHandler, { passive: true });
+		});
 	};
 
 	_component.prototype._disableVirtualScroll = function () {
 		if (!this._virtual) return;
 		this._virtual = false;
 
-		if (this._scrollHandler) {
-			const scrollTarget = this._scrollContainer || window;
-			scrollTarget.removeEventListener('scroll', this._scrollHandler);
-			window.removeEventListener('resize', this._resizeHandler);
-			this._scrollHandler = null;
-			this._resizeHandler = null;
-		}
-		if (this.dom) this.dom.style.overflowAnchor = '';
-		if (this.table) this.table.style.overflowAnchor = '';
-		if (this.tbody) this.tbody.style.overflowAnchor = '';
-		if (this._scrollContainer) this._scrollContainer.style.overflowAnchor = '';
-		this._scrollContainer = null;
-		if (this._rafId) {
-			cancelAnimationFrame(this._rafId);
-			this._rafId = null;
-		}
+		this._scroll.destroy();
+		this._scroll = null;
 		this._vStart = -1;
 		this._vEnd = -1;
 		this._rowPool = null;
@@ -1019,11 +970,11 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 			}
 		}
 
-		if (record.id != null) _setAttr(tr, 'data-ln-table-row-id', String(record.id));
+		const rowId = record.id == null ? null : String(record.id);
+		if (rowId !== null && tr.getAttribute('data-ln-table-row-id') !== rowId) tr.setAttribute('data-ln-table-row-id', rowId);
 
 		if (this._selectable) {
-			const id = record.id != null ? String(record.id) : null;
-			const isSelected = id != null && this.selectedIds.has(id);
+			const isSelected = rowId !== null && this.selectedIds.has(rowId);
 			tr.classList.toggle('ln-row-selected', isSelected);
 			const rowCb = tr.querySelector('[data-ln-table-row-select]');
 			if (rowCb && rowCb.checked !== isSelected) rowCb.checked = isSelected;
@@ -1094,6 +1045,18 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 		reorderChildren(this.tbody, [this._topSpacer].concat(pool, [this._bottomSpacer]));
 	};
 
+	// Rows the server wrote: each record has its own, so nothing is recycled. A row whose record is still in
+	// the window stays in the DOM.
+	_component.prototype._showServerRows = function (records) {
+		const shown = new Map(this._rowPool.map(function (tr) { return [tr._lnRecord, tr]; }));
+		this._rowPool = records.map(function (record) {
+			const tr = shown.get(record) || _serverRow(record);
+			tr._lnRecord = record;
+			return tr;
+		});
+		reorderChildren(this.tbody, [this._topSpacer].concat(this._rowPool, [this._bottomSpacer]));
+	};
+
 	// Pool slot k shows record (window start + k). When the window moves by `shift`
 	// rows, rotate the pool the same way (rows leaving at one end move to the other),
 	// so the rows still inside the window keep their records and only the moved rows
@@ -1114,35 +1077,17 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 		}
 	};
 
-	// Viewport scroll position relative to the first data row, and viewport height.
-	_component.prototype._scrollMetrics = function () {
-		const theadH = this.thead ? this.thead.offsetHeight : 0;
-		const sc = this._scrollContainer;
-		const tableRect = this.table.getBoundingClientRect();
-		if (sc) {
-			const scRect = sc.getBoundingClientRect();
-			const dataStartInContainer = (tableRect.top - scRect.top) + sc.scrollTop + theadH;
-			return { scrollIntoData: sc.scrollTop - dataStartInContainer, viewportH: sc.clientHeight };
-		}
-		const tableTopInPage = tableRect.top + window.scrollY;
-		const dataStartInPage = tableTopInPage + theadH;
-		return { scrollIntoData: window.scrollY - dataStartInPage, viewportH: window.innerHeight };
-	};
-
 	_component.prototype._renderVirtual = function () {
 		const data = this._filteredData;
 		const total = data.length;
 		if (!this._rowHeight || !total) return;
 
-		const sc = this._scrollContainer;
-		const metrics = this._scrollMetrics();
-		const scrollIntoData = metrics.scrollIntoData;
-		const viewportH = metrics.viewportH;
+		const metrics = this._scroll.metrics();
 
 		// After a resize a media query may have restyled rows (e.g. stacked cards):
 		// re-measure the rendered block's pitch (read before any write) and keep the
 		// record that was at the viewport top in place.
-		let target = scrollIntoData;
+		let target = metrics.offset;
 		if (this._vResized) {
 			this._vResized = false;
 			const n = this._vEnd - this._vStart;
@@ -1157,7 +1102,7 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 		const rowH = this._rowHeight;
 		this._vTop = target / rowH;
 
-		const vw = calculateVirtualWindow(target, viewportH, rowH, total, BUFFER_ROWS);
+		const vw = calculateVirtualWindow(target, metrics.height, rowH, total);
 		const startRow = vw.start;
 		const endRow = vw.end;
 
@@ -1174,7 +1119,11 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 
 		this._ensureSpacers(colSpan);
 		if (!this._rowPool) this._rowPool = [];
-		if (scrolled) {
+		// Until a delivery replaces them, the records are the rows the server wrote.
+		const serverRows = this._hasInitialSeed;
+		if (serverRows) {
+			this._showServerRows(data.slice(startRow, endRow));
+		} else if (scrolled) {
 			this._growPool(neededRows);
 			this._shiftRowPool(startRow - prevStart);
 		} else {
@@ -1188,32 +1137,20 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 			if (k < neededRows && dataIndex < total) {
 				if (rowEl.style.display) rowEl.style.display = '';
 				const rec = data[dataIndex];
-				// After the shift a row still inside the window already shows its record.
-				if (scrolled && rowEl._lnRecord === rec) continue;
-				if (rec && rec.html) {
-					const temp = document.createElement('tbody');
-					temp.innerHTML = rec.html;
-					const parsedTr = temp.firstElementChild;
-					if (parsedTr) {
-						rowEl.innerHTML = parsedTr.innerHTML;
-						rowEl.className = parsedTr.className;
-						rowEl._lnRecord = rec;
-						if (rec.id != null) rowEl.setAttribute('data-ln-table-row-id', rec.id);
-					}
-				} else {
-					this._updateRow(rowEl, rec);
-				}
+				// A server row, and after the shift a row still inside the window, already shows its record.
+				if ((serverRows || scrolled) && rowEl._lnRecord === rec) continue;
+				this._updateRow(rowEl, rec);
 			} else if (rowEl.style.display !== 'none') {
 				rowEl.style.display = 'none';
 			}
 		}
 
-		if (this._selectable) this._updateSelectAll();
-
-		if (target !== scrollIntoData) {
-			if (sc) sc.scrollTop += target - scrollIntoData;
-			else window.scrollTo(window.scrollX, window.scrollY + target - scrollIntoData);
+		if (this._selectable) {
+			if (serverRows) this._restoreSelection();
+			else this._updateSelectAll();
 		}
+
+		if (target !== metrics.offset) this._scroll.scrollBy(target - metrics.offset);
 	};
 
 
@@ -1347,9 +1284,7 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 
 		if (!tr) {
 			if (record && record.html) {
-				const temp = document.createElement('tbody');
-				temp.innerHTML = record.html;
-				tr = temp.firstElementChild;
+				tr = _serverRow(record);
 			} else {
 				if (window.lnDebug || (typeof document !== 'undefined' && document.body && document.body.hasAttribute('data-ln-debug'))) {
 					console.warn(`[ln-table] Missing row template: <template data-ln-template="${this.name}-row">`);
@@ -1532,8 +1467,8 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 		const total = cache.logicalTotal;
 		if (!this._rowHeight || !total) return;
 
-		const metrics = this._scrollMetrics();
-		const vw = calculateVirtualWindow(metrics.scrollIntoData, metrics.viewportH, this._rowHeight, total, BUFFER_ROWS);
+		const metrics = this._scroll.metrics();
+		const vw = calculateVirtualWindow(metrics.offset, metrics.height, this._rowHeight, total);
 		if (vw.start === this._vStart && vw.end === this._vEnd) return;
 		this._vStart = vw.start;
 		this._vEnd = vw.end;
@@ -1749,7 +1684,10 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 
 	_component.prototype.destroy = function () {
 		if (!this.dom[DOM_ATTRIBUTE]) return;
+		const serverWindow = this._virtual && !this.isDataDriven;
 		this._disableVirtualScroll();
+		// Only the rows near the visible area are in the DOM; nobody else can bring back the others.
+		if (serverWindow) this._renderAll();
 
 		this.dom.removeEventListener('ln-table:set-search', this._onSetSearch);
 		this.dom.removeEventListener('ln-search:change', this._onSearchChange);

@@ -1,4 +1,4 @@
-import { attrSpec, createBatcher, defineAttrs, fill, registerComponent } from '../../../../components/ln-core/index.js';
+import { attrSpec, createBatcher, defineAttrs, fill, registerComponent } from '../../../../../components/ln-core/index.js';
 import { bump } from '../instruments.js';
 
 const KEY = 'lnRxChain';
