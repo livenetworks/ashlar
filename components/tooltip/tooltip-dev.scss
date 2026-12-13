@@ -1,0 +1,9 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Empty Tooltip: accessibility warning
+	// Flags a [data-ashlar-tooltip] declared empty with no native title fallback (renders an empty bubble); :not([title]) honors the documented title fallback
+	[data-ashlar-tooltip=""]:not([title]) {
+		@include dev-inline-error("data-ashlar-tooltip is empty and has no title fallback");
+	}
+}

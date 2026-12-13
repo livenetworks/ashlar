@@ -15,29 +15,29 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-// 25 состојбени класи што ги пишува JS
+// Состојбени класи што ги пишува JS
 const KNOWN_STATE_CLASSES = [
-	'ln-modal-open',
-	'ln-out',
-	'ln-enter',
-	'ln-row-selected',
-	'ln-row-focused',
-	'ln-item-selected',
-	'ln-table--loading',
-	'ln-list--loading',
-	'ln-filter-active',
-	'ln-editor-active',
-	'ln-sortable--dragging',
-	'ln-sortable--drop-before',
-	'ln-sortable--drop-after',
-	'ln-sortable--active',
-	'ln-ajax--loading',
-	'ln-chart--loading',
-	'ln-chart--empty',
-	'ln-link-status--visible',
-	'ln-circular-progress__track',
-	'ln-circular-progress__fill',
-	'ln-circular-progress__label',
+	'ashlar-modal-open',
+	'ashlar-out',
+	'ashlar-enter',
+	'ashlar-row-selected',
+	'ashlar-row-focused',
+	'ashlar-item-selected',
+	'ashlar-table--loading',
+	'ashlar-list--loading',
+	'ashlar-filter-active',
+	'ashlar-editor-active',
+	'ashlar-sortable--dragging',
+	'ashlar-sortable--drop-before',
+	'ashlar-sortable--drop-after',
+	'ashlar-sortable--active',
+	'ashlar-ajax--loading',
+	'ashlar-chart--loading',
+	'ashlar-chart--empty',
+	'ashlar-link-status--visible',
+	'ashlar-circular-progress__track',
+	'ashlar-circular-progress__fill',
+	'ashlar-circular-progress__label',
 	'is-loading',
 	'open',
 	'hidden'
@@ -45,21 +45,21 @@ const KNOWN_STATE_CLASSES = [
 
 // Мапирање на состојбени класи и атрибути по компонента
 const COMPONENT_STATE_MAPPING = {
-	'ln-modal': ['.ln-modal-open', '.ln-out', '.ln-enter', '[open]'],
-	'ln-table': ['.ln-row-selected', '.ln-row-focused', '.ln-table--loading'],
-	'ln-list': ['.ln-item-selected', '.ln-list--loading'],
-	'ln-filter': ['.ln-filter-active'],
-	'ln-editor': ['.ln-editor-active'],
-	'ln-sortable': ['.ln-sortable--dragging', '.ln-sortable--drop-before', '.ln-sortable--drop-after'],
-	'ln-ajax': ['.ln-ajax--loading'],
-	'ln-chart': ['.ln-chart--loading', '.ln-chart--empty'],
-	'ln-link': ['.ln-link-status--visible'],
-	'ln-circular-progress': ['.ln-circular-progress__track', '.ln-circular-progress__fill', '.ln-circular-progress__label'],
-	'ln-toggle': ['[open]', '.open'],
-	'ln-accordion': ['[open]'],
-	'ln-dropdown': ['[open]', '.open'],
-	'ln-form': ['.is-loading'],
-	'ln-validate': ['.is-loading']
+	'modal': ['.ashlar-modal-open', '.ashlar-out', '.ashlar-enter', '[open]'],
+	'table': ['.ashlar-row-selected', '.ashlar-row-focused', '.ashlar-table--loading'],
+	'list': ['.ashlar-item-selected', '.ashlar-list--loading'],
+	'filter': ['.ashlar-filter-active'],
+	'editor': ['.ashlar-editor-active'],
+	'sortable': ['.ashlar-sortable--dragging', '.ashlar-sortable--drop-before', '.ashlar-sortable--drop-after'],
+	'ajax': ['.ashlar-ajax--loading'],
+	'chart': ['.ashlar-chart--loading', '.ashlar-chart--empty'],
+	'link': ['.ashlar-link-status--visible'],
+	'circular-progress': ['.ashlar-circular-progress__track', '.ashlar-circular-progress__fill', '.ashlar-circular-progress__label'],
+	'toggle': ['[open]', '.open'],
+	'accordion': ['[open]'],
+	'dropdown': ['[open]', '.open'],
+	'form': ['.is-loading'],
+	'validate': ['.is-loading']
 };
 
 // Void HTML elements
@@ -133,7 +133,7 @@ function loadSchemas(schemasDir) {
 				const content = fs.readFileSync(schemaPath, 'utf8');
 				const json = JSON.parse(content);
 				const compName = json.component || entry.name;
-				const rootAttr = `data-${compName}`;
+				const rootAttr = `data-ashlar-${compName}`;
 				const attrs = new Set(Object.keys(json.attributes || {}));
 
 				schemaMap.set(compName, {
@@ -372,14 +372,14 @@ function findMatchingClosingTag(html, startIndex, tagName) {
 }
 
 /**
- * Нормализира DOM елемент во концизен селектор (таг, класи, data-ln-* атрибути, состојби)
+ * Нормализира DOM елемент во концизен селектор (таг, класи, data-ashlar-* атрибути, состојби)
  */
 function normalizeElement(node) {
 	const tag = node.tagName;
 	const attrs = node.attributes || {};
 
-	// Зачувај `data-ln-*` атрибути
-	const dataLnAttrs = Object.keys(attrs).filter((a) => a.startsWith('data-ln-'));
+	// Зачувај `data-ashlar-*` атрибути
+	const dataAshlarAttrs = Object.keys(attrs).filter((a) => a.startsWith('data-ashlar-'));
 
 	// Зачувај релевантни CSS класи
 	const classAttr = attrs.class || '';
@@ -388,11 +388,11 @@ function normalizeElement(node) {
 		.filter(Boolean)
 		.filter((c) => !c.startsWith('demo-') && !c.startsWith('js-') && c !== 'active');
 
-	// Корен или специјални data-ln- атрибути
-	const hasDataLnRoot = dataLnAttrs.some((a) => a === 'data-ln-modal' || a === 'data-ln-table' || a === 'data-ln-form' || a === 'data-ln-tabs' || a === 'data-ln-accordion' || a === 'data-ln-toggle');
+	// Корен или специјални data-ashlar- атрибути
+	const hasDataAshlarRoot = dataAshlarAttrs.some((a) => a === 'data-ashlar-modal' || a === 'data-ashlar-table' || a === 'data-ashlar-form' || a === 'data-ashlar-tabs' || a === 'data-ashlar-accordion' || a === 'data-ashlar-toggle');
 
-	if (hasDataLnRoot) {
-		const rootAttr = dataLnAttrs.find((a) => a === 'data-ln-modal' || a === 'data-ln-table' || a === 'data-ln-form' || a === 'data-ln-tabs' || a === 'data-ln-accordion' || a === 'data-ln-toggle');
+	if (hasDataAshlarRoot) {
+		const rootAttr = dataAshlarAttrs.find((a) => a === 'data-ashlar-modal' || a === 'data-ashlar-table' || a === 'data-ashlar-form' || a === 'data-ashlar-tabs' || a === 'data-ashlar-accordion' || a === 'data-ashlar-toggle');
 		return `[${rootAttr}]`;
 	}
 
@@ -408,7 +408,7 @@ function normalizeElement(node) {
 		sel += '.' + classes.slice(0, 2).join('.');
 	}
 
-	for (const attr of dataLnAttrs) {
+	for (const attr of dataAshlarAttrs) {
 		sel += `[${attr}]`;
 	}
 
@@ -468,7 +468,7 @@ function extractManifestData(htmlFiles, schemaMap, maxDepth) {
 		// Провери за секоја позната компонента
 		for (const [compName, schema] of schemaMap.entries()) {
 			const rootAttr = schema.rootAttr;
-			if (rootAttr in attrs || (node.tagName === 'dialog' && compName === 'ln-modal')) {
+			if (rootAttr in attrs || (node.tagName === 'dialog' && compName === 'modal')) {
 				const rootSel = `[${rootAttr}]`;
 				let entry = componentMap.get(rootSel);
 				if (!entry) {
@@ -621,22 +621,22 @@ function scanTargetCss(targetPath) {
 
 // Headless / безвизуелни логички JS компоненти што немаат CSS корен/слој
 const HEADLESS_COMPONENTS = new Set([
-	'ln-api-connector',
-	'ln-http',
-	'ln-couchdb-connector',
-	'ln-websocket-connector',
-	'ln-data-store',
-	'ln-data-coordinator',
-	'ln-slug',
-	'ln-time',
-	'ln-include',
-	'ln-autosave',
-	'ln-fill',
-	'ln-router',
-	'ln-api-queue',
-	'ln-options',
-	'ln-table-coordinator',
-	'ln-ui-coordinator'
+	'api-connector',
+	'http',
+	'couchdb-connector',
+	'websocket-connector',
+	'data-store',
+	'data-coordinator',
+	'slug',
+	'time',
+	'include',
+	'autosave',
+	'fill',
+	'router',
+	'api-queue',
+	'options',
+	'table-coordinator',
+	'ui-coordinator'
 ]);
 
 /**
@@ -665,11 +665,11 @@ function validateManifestAgainstTarget(componentMap, schemaMap, targetInfo, targ
 		if (HEADLESS_COMPONENTS.has(compName)) continue;
 
 		const schema = schemaMap.get(compName);
-		const rootAttr = schema ? schema.rootAttr : `data-${compName}`;
+		const rootAttr = schema ? schema.rootAttr : `data-ashlar-${compName}`;
 
 		// 1. Проверка на корен во селекторите
-		const rootAttrPattern = `data-${compName}`;
-		const compClassPattern = `.${compName}`;
+		const rootAttrPattern = `data-ashlar-${compName}`;
+		const compClassPattern = `.ashlar-${compName}`;
 
 		const rootMatched = selectorStrings.some((sel) =>
 			sel.includes(rootAttrPattern) || sel.includes(compClassPattern) || sel.includes(`[${rootAttr}]`)

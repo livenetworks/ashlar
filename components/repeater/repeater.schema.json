@@ -1,0 +1,125 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "repeater",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"repeater-dev.scss"
+			]
+		},
+		"data-ashlar-fill-as": {
+			"direction": "author",
+			"sources": [
+				"src/repeater.js"
+			]
+		},
+		"data-ashlar-fillable": {
+			"direction": "author",
+			"sources": [
+				"src/repeater.js"
+			]
+		},
+		"data-ashlar-repeater": {
+			"direction": "author",
+			"sources": [
+				"repeater-dev.scss",
+				"src/repeater.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Mounts dynamic row repeater on container; optional value names the template and ashlar-fill array field key"
+		},
+		"data-ashlar-repeater-add": {
+			"direction": "author",
+			"sources": [
+				"repeater-dev.scss",
+				"repeater.scss",
+				"src/repeater.js"
+			],
+			"type": "trigger",
+			"description": "Button trigger inside the repeater root that appends a new row from the template"
+		},
+		"data-ashlar-repeater-add-for": {
+			"direction": "author",
+			"sources": [
+				"repeater-dev.scss",
+				"repeater.scss",
+				"src/repeater.js"
+			],
+			"type": "string",
+			"description": "External button trigger referencing a repeater container by element ID"
+		},
+		"data-ashlar-repeater-item": {
+			"direction": "both",
+			"sources": [
+				"repeater-dev.scss",
+				"repeater.scss",
+				"src/repeater.js"
+			],
+			"type": "marker",
+			"description": "Marks an individual repeated row element inside the repeater list"
+		},
+		"data-ashlar-repeater-list": {
+			"direction": "author",
+			"sources": [
+				"repeater-dev.scss",
+				"repeater.scss",
+				"src/repeater.js"
+			],
+			"type": "marker",
+			"description": "List container element (e.g. <ul> or <ol>) where repeated items are appended"
+		},
+		"data-ashlar-repeater-max": {
+			"direction": null,
+			"sources": [
+				"src/repeater.js"
+			],
+			"type": "integer",
+			"min": 1,
+			"description": "Maximum number of rows allowed; disables add triggers once reached"
+		},
+		"data-ashlar-repeater-min": {
+			"direction": null,
+			"sources": [
+				"src/repeater.js"
+			],
+			"type": "integer",
+			"fallback": 0,
+			"min": 0,
+			"description": "Minimum number of rows; blocks removal below this count and auto-seeds rows on init when empty"
+		},
+		"data-ashlar-repeater-reindex": {
+			"direction": null,
+			"sources": [
+				"src/repeater.js"
+			],
+			"type": "boolean",
+			"fallback": false,
+			"description": "When enabled, sequentially re-numbers indexed field attributes after remove or reorder"
+		},
+		"data-ashlar-repeater-remove": {
+			"direction": "author",
+			"sources": [
+				"repeater-dev.scss",
+				"repeater.scss",
+				"src/repeater.js"
+			],
+			"type": "trigger",
+			"description": "Button trigger inside a repeated row that removes its owning item"
+		},
+		"data-ashlar-template": {
+			"direction": "author",
+			"sources": [
+				"src/repeater.js"
+			]
+		},
+		"data-ashlar-value": {
+			"direction": "runtime",
+			"sources": [
+				"src/repeater.js"
+			]
+		}
+	}
+}

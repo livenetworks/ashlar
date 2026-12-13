@@ -1,0 +1,42 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "circular-progress",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-circular-progress": {
+			"direction": "author",
+			"sources": [
+				"circular-progress-dev.scss",
+				"src/circular-progress.js"
+			],
+			"type": "float",
+			"fallback": 0,
+			"min": 0,
+			"description": "Current circular progress value"
+		},
+		"data-ashlar-circular-progress-label": {
+			"direction": "author",
+			"sources": [
+				"src/circular-progress.js"
+			],
+			"type": "string",
+			"description": "Text label format or template inside circular progress"
+		},
+		"data-ashlar-circular-progress-max": {
+			"direction": "author",
+			"sources": [
+				"src/circular-progress.js"
+			],
+			"type": "float",
+			"fallback": 100,
+			"min": 0,
+			"description": "Maximum circular progress scale value"
+		},
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"circular-progress-dev.scss"
+			]
+		}
+	}
+}

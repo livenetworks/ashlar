@@ -2,29 +2,29 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Page kind: demo/admin/src/pages/tooltip.html mixes TWO mechanisms.
 //   Sections 1-3 (CSS baseline): pure CSS, no JS. The `tooltip` mixin renders the bubble
-//     as `[data-ln-tooltip]::after { content: attr(data-ln-tooltip); opacity: 0 }`, which
+//     as `[data-ashlar-tooltip]::after { content: attr(data-ashlar-tooltip); opacity: 0 }`, which
 //     becomes opacity 1 on :hover / :focus-visible (theme/config/mixins/_tooltip.scss).
-//   Sections 4-8 (JS enhance): the REAL library component ln-tooltip
-//     (components/ln-tooltip/src/ln-tooltip.js), bound to
-//     [data-ln-tooltip-enhance], [data-ln-tooltip-enhanced], [data-ln-tooltip][title].
-//     It mounts a `div.ln-tooltip` into the shared popover="manual" portal #ln-tooltip-portal,
-//     sets data-ln-tooltip-placement (via ln-core computePlacement) and aria-describedby.
+//   Sections 4-8 (JS enhance): the REAL library component ashlar-tooltip
+//     (components/ashlar-tooltip/src/ashlar-tooltip.js), bound to
+//     [data-ashlar-tooltip-enhance], [data-ashlar-tooltip-enhanced], [data-ashlar-tooltip][title].
+//     It mounts a `div.ashlar-tooltip` into the shared popover="manual" portal #ashlar-tooltip-portal,
+//     sets data-ashlar-tooltip-placement (via ashlar-core computePlacement) and aria-describedby.
 // There is no inline mock script on the page.
 
 const PAGE_URL = BASE_URL + 'tooltip.html';
-const PORTAL = '#ln-tooltip-portal';
-const BUBBLE = '#ln-tooltip-portal .ln-tooltip';
+const PORTAL = '#ashlar-tooltip-portal';
+const BUBBLE = '#ashlar-tooltip-portal .ashlar-tooltip';
 
-const btn = text => `button[data-ln-tooltip="${text}"]`;
+const btn = text => `button[data-ashlar-tooltip="${text}"]`;
 const SEL = {
 	cssOnly: btn('Edit (CSS only)'),
 	enhanced: btn('Edit (JS enhanced)'),
 	flipFirst: btn('First button'),
 	flipSecond: btn('Second button'),
 	flipLast: btn('I flipped to the left — no room on right!'),
-	long: 'button[data-ln-tooltip^="This is a very long tooltip text"]',
+	long: 'button[data-ashlar-tooltip^="This is a very long tooltip text"]',
 	keyboard: '#demo-keyboard-focus-btn',
-	abbr: 'abbr[data-ln-tooltip][title]'
+	abbr: 'abbr[data-ashlar-tooltip][title]'
 };
 const ABBR_TITLE = 'International Organization for Standardization';
 
@@ -56,10 +56,10 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 			const flipLast = document.querySelector(b);
 			const kb = document.querySelector(c);
 			const abbr = document.querySelector(d);
-			return !!(enhanced && enhanced.lnTooltipEnhance
-				&& flipLast && flipLast.lnTooltipEnhance
-				&& kb && kb.lnTooltipEnhance
-				&& abbr && abbr.lnTooltipEnhance);
+			return !!(enhanced && enhanced.ashlarTooltipEnhance
+				&& flipLast && flipLast.ashlarTooltipEnhance
+				&& kb && kb.ashlarTooltipEnhance
+				&& abbr && abbr.ashlarTooltipEnhance);
 		}, { timeout: 10000 }, SEL.enhanced, SEL.flipLast, SEL.keyboard, SEL.abbr);
 		await page.mouse.move(0, 0);
 	}
@@ -94,9 +94,9 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 	await step('1. CSS baseline: icon toolbar (hover shows ::after)', async () => {
 		await load();
 		const sel = btn('Save as draft');
-		assert(await page.evaluate(() => document.querySelectorAll('.tooltip-toolbar > button[data-ln-tooltip]').length) === 3,
+		assert(await page.evaluate(() => document.querySelectorAll('.tooltip-toolbar > button[data-ashlar-tooltip]').length) === 3,
 			'Toolbar has 3 tooltip buttons');
-		assert(await afterStyle(sel, 'content') === '"Save as draft"', '::after content is the data-ln-tooltip text');
+		assert(await afterStyle(sel, 'content') === '"Save as draft"', '::after content is the data-ashlar-tooltip text');
 		assert(await afterStyle(sel, 'opacity') === '0', '::after is hidden (opacity 0) at rest');
 		await page.hover(sel);
 		await waitAfterOpacity(sel, '1');
@@ -113,11 +113,11 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 		const expected = {
 			top: 'Top tooltip', bottom: 'Bottom tooltip', left: 'Left tooltip', right: 'Right tooltip'
 		};
-		const count = await page.evaluate(() => document.querySelectorAll('.tooltip-grid > button[data-ln-tooltip-position]').length);
+		const count = await page.evaluate(() => document.querySelectorAll('.tooltip-grid > button[data-ashlar-tooltip-position]').length);
 		assert(count === 4, 'Compass grid has 4 positioned buttons');
 		for (const [pos, text] of Object.entries(expected)) {
-			const sel = `.tooltip-grid > button[data-ln-tooltip-position="${pos}"]`;
-			assert(await attr(sel, 'data-ln-tooltip') === text, `${pos} trigger carries "${text}"`);
+			const sel = `.tooltip-grid > button[data-ashlar-tooltip-position="${pos}"]`;
+			assert(await attr(sel, 'data-ashlar-tooltip') === text, `${pos} trigger carries "${text}"`);
 			assert(await afterStyle(sel, 'content') === `"${text}"`, `${pos}: ::after content is the tooltip text`);
 			await page.hover(sel);
 			await waitAfterOpacity(sel, '1');
@@ -129,7 +129,7 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 
 	await step('3. CSS baseline: inline text', async () => {
 		await load();
-		const sel = 'span[data-ln-tooltip="ISO 9001 Quality Management"]';
+		const sel = 'span[data-ashlar-tooltip="ISO 9001 Quality Management"]';
 		assert(await afterStyle(sel, 'content') === '"ISO 9001 Quality Management"', '::after content is the full standard name');
 		await page.hover(sel);
 		await waitAfterOpacity(sel, '1');
@@ -141,8 +141,8 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 
 	await step('4. JS enhance: side by side (CSS only vs enhanced)', async () => {
 		await load();
-		assert(await attr(SEL.enhanced, 'data-ln-tooltip-enhanced') === '', 'Enhanced button gets runtime data-ln-tooltip-enhanced marker');
-		assert(await attr(SEL.cssOnly, 'data-ln-tooltip-enhanced') === null, 'CSS-only button has no enhanced marker');
+		assert(await attr(SEL.enhanced, 'data-ashlar-tooltip-enhanced') === '', 'Enhanced button gets runtime data-ashlar-tooltip-enhanced marker');
+		assert(await attr(SEL.cssOnly, 'data-ashlar-tooltip-enhanced') === null, 'CSS-only button has no enhanced marker');
 		assert(await afterStyle(SEL.enhanced, 'content') === 'none', 'Enhanced button: CSS ::after content is none (JS took over)');
 		assert(await bubbleCount() === 0, 'No bubble in portal at rest');
 		assert(!(await popoverOpen()), 'Portal popover closed at rest');
@@ -158,9 +158,9 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 		assert(await popoverOpen(), 'Portal is open as a popover (top layer) while shown');
 		assert(await page.evaluate(p => document.querySelector(p).getAttribute('popover'), PORTAL) === 'manual', 'Portal has popover="manual"');
 		const describedBy = await attr(SEL.enhanced, 'aria-describedby');
-		assert(/^ln-tooltip-\d+$/.test(describedBy), 'Hovered enhanced button gets aria-describedby ln-tooltip-N');
+		assert(/^ashlar-tooltip-\d+$/.test(describedBy), 'Hovered enhanced button gets aria-describedby ashlar-tooltip-N');
 		assert(await page.evaluate(b => document.querySelector(b).id, BUBBLE) === describedBy, 'aria-describedby points at the bubble id');
-		assert(/^(top|bottom|left|right)$/.test(await attr(BUBBLE, 'data-ln-tooltip-placement')), 'Bubble has data-ln-tooltip-placement');
+		assert(/^(top|bottom|left|right)$/.test(await attr(BUBBLE, 'data-ashlar-tooltip-placement')), 'Bubble has data-ashlar-tooltip-placement');
 		assert(await page.evaluate(b => document.querySelector(b).hasAttribute('style'), BUBBLE), 'Bubble carries coordinate styles');
 
 		await page.mouse.move(0, 0);
@@ -186,10 +186,10 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 
 	await step('5. JS enhance: placement and edge auto-flip', async () => {
 		await load();
-		assert(await page.evaluate(() => document.querySelectorAll('.tooltip-flip-row > button[data-ln-tooltip-position="right"]').length) === 3,
+		assert(await page.evaluate(() => document.querySelectorAll('.tooltip-flip-row > button[data-ashlar-tooltip-position="right"]').length) === 3,
 			'Flip row has 3 buttons preferring right');
 
-		// [source] ln-core computePlacement: 'right' fits iff rect.right + 6 + width <= innerWidth.
+		// [source] ashlar-core computePlacement: 'right' fits iff rect.right + 6 + width <= innerWidth.
 		for (const sel of [SEL.flipFirst, SEL.flipSecond, SEL.flipLast]) {
 			await page.hover(sel);
 			await waitBubble();
@@ -198,10 +198,10 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 				const node = document.querySelector(b);
 				return {
 					rightFits: rect.right + 6 + node.offsetWidth <= window.innerWidth,
-					placement: node.getAttribute('data-ln-tooltip-placement')
+					placement: node.getAttribute('data-ashlar-tooltip-placement')
 				};
 			}, sel, BUBBLE);
-			const label = await attr(sel, 'data-ln-tooltip');
+			const label = await attr(sel, 'data-ashlar-tooltip');
 			assert(info.placement === (info.rightFits ? 'right' : 'left'),
 				`"${label}": placement ${info.placement} matches source rule (right fits: ${info.rightFits})`);
 			if (sel === SEL.flipLast) {
@@ -251,7 +251,7 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 		await waitBubble();
 		assert(await bubbleText() === 'Focus this button to see aria-describedby wired', 'Focus shows the tooltip text');
 		const describedBy = await attr(SEL.keyboard, 'aria-describedby');
-		assert(/^ln-tooltip-\d+$/.test(describedBy), 'Focused button gets aria-describedby ln-tooltip-N');
+		assert(/^ashlar-tooltip-\d+$/.test(describedBy), 'Focused button gets aria-describedby ashlar-tooltip-N');
 		assert(await page.evaluate(b => document.querySelector(b).id, BUBBLE) === describedBy, 'aria-describedby matches the bubble id in the portal');
 
 		await page.keyboard.press('Escape');
@@ -285,17 +285,17 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 
 	// ─── 8. Title fallback ────────────────────────────────────────
 
-	await step('8. JS enhance: auto-attach on [data-ln-tooltip][title] (abbr)', async () => {
+	await step('8. JS enhance: auto-attach on [data-ashlar-tooltip][title] (abbr)', async () => {
 		await load();
-		assert(await attr(SEL.abbr, 'data-ln-tooltip') === '', 'abbr has empty data-ln-tooltip');
-		assert(await attr(SEL.abbr, 'data-ln-tooltip-enhance') === null, 'abbr has no data-ln-tooltip-enhance flag');
-		assert(await attr(SEL.abbr, 'data-ln-tooltip-enhanced') === '', 'abbr auto-enhanced (runtime marker set)');
+		assert(await attr(SEL.abbr, 'data-ashlar-tooltip') === '', 'abbr has empty data-ashlar-tooltip');
+		assert(await attr(SEL.abbr, 'data-ashlar-tooltip-enhance') === null, 'abbr has no data-ashlar-tooltip-enhance flag');
+		assert(await attr(SEL.abbr, 'data-ashlar-tooltip-enhanced') === '', 'abbr auto-enhanced (runtime marker set)');
 		assert(await attr(SEL.abbr, 'title') === ABBR_TITLE, 'title present at rest');
 
 		await page.hover(SEL.abbr.replace('[title]', ''));
 		await waitBubble();
 		assert(await bubbleText() === ABBR_TITLE, 'Bubble text falls back to the title');
-		assert(await page.evaluate(() => document.querySelector('abbr[data-ln-tooltip]').getAttribute('title')) === null,
+		assert(await page.evaluate(() => document.querySelector('abbr[data-ashlar-tooltip]').getAttribute('title')) === null,
 			'title is stripped while the tooltip is visible');
 		await page.mouse.move(0, 0);
 		await waitNoBubble();

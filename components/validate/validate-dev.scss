@@ -1,0 +1,10 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Validation Input Missing ID: input, select, textarea elements utilizing data-ashlar-validate must have an ID
+	input[data-ashlar-validate]:not([id]),
+	select[data-ashlar-validate]:not([id]),
+	textarea[data-ashlar-validate]:not([id]) {
+		@include dev-inline-error("data-ashlar-validate element is missing required 'id' attribute");
+	}
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VALID_ATTRIBUTES } from '../components/ln-debug/src/generated-attributes.js';
+import { VALID_ATTRIBUTES } from '../components/debug/src/generated-attributes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,7 +22,7 @@ test('schemas: ashlar.html-data.json is valid and covers all attributes', () => 
 
 	const attrMap = new Map();
 	for (const attr of data.globalAttributes) {
-		assert.ok(attr.name.startsWith('data-ln-'), `Attribute name must start with data-ln-: ${attr.name}`);
+		assert.ok(attr.name.startsWith('data-ashlar-'), `Attribute name must start with data-ashlar-: ${attr.name}`);
 		assert.ok(typeof attr.description === 'string' && attr.description.length > 0, `Description required: ${attr.name}`);
 		attrMap.set(attr.name, attr);
 	}
@@ -32,11 +32,11 @@ test('schemas: ashlar.html-data.json is valid and covers all attributes', () => 
 	}
 
 	// Verify enum values mapping
-	const modalAttr = attrMap.get('data-ln-modal');
-	assert.ok(modalAttr, 'data-ln-modal must exist');
-	assert.ok(Array.isArray(modalAttr.values), 'data-ln-modal must have values array');
+	const modalAttr = attrMap.get('data-ashlar-modal');
+	assert.ok(modalAttr, 'data-ashlar-modal must exist');
+	assert.ok(Array.isArray(modalAttr.values), 'data-ashlar-modal must have values array');
 	const modalValues = modalAttr.values.map(v => v.name);
-	assert.ok(modalValues.includes('open') && modalValues.includes('close'), 'data-ln-modal values must include open and close');
+	assert.ok(modalValues.includes('open') && modalValues.includes('close'), 'data-ashlar-modal values must include open and close');
 });
 
 test('schemas: web-types.json is valid and conforms to JetBrains Web-Types specification', () => {
@@ -55,7 +55,7 @@ test('schemas: web-types.json is valid and conforms to JetBrains Web-Types speci
 
 	const attrMap = new Map();
 	for (const attr of attributes) {
-		assert.ok(attr.name.startsWith('data-ln-'));
+		assert.ok(attr.name.startsWith('data-ashlar-'));
 		assert.ok(attr.value && typeof attr.value.type === 'string');
 		attrMap.set(attr.name, attr);
 	}
@@ -65,7 +65,7 @@ test('schemas: web-types.json is valid and conforms to JetBrains Web-Types speci
 	}
 
 	// Check enum type
-	const modalAttr = attrMap.get('data-ln-modal');
+	const modalAttr = attrMap.get('data-ashlar-modal');
 	assert.equal(modalAttr.value.type, 'enum');
 	assert.ok(modalAttr.value.items.includes('open') && modalAttr.value.items.includes('close'));
 });

@@ -1,9 +1,9 @@
-<!-- ln-page: title="WebSocket Connector — Ashlar" h1="WebSocket Connector" -->
+<!-- ashlar-page: title="WebSocket Connector — Ashlar" h1="WebSocket Connector" -->
 
 <section class="section-card">
 	<header><h3>Overview &amp; Philosophy</h3></header>
 	<main>
-		<p>Applied to an element via <code>data-ln-websocket-connector</code> inside a <code>ln-data-coordinator</code> tree, this component opens a WebSocket connection, turns server pushes into <code>ln-websocket-connector:fetched</code>, and answers the same request events as <code>ln-api-connector</code> and <code>ln-couchdb-connector</code>. Connection status is private state announced by events (<code>:connecting</code>, <code>:connected</code>, <code>:disconnected</code>) &mdash; never mirrored as a DOM attribute.</p>
+		<p>Applied to an element via <code>data-ashlar-websocket-connector</code> inside a <code>ashlar-data-coordinator</code> tree, this component opens a WebSocket connection, turns server pushes into <code>ashlar-websocket-connector:fetched</code>, and answers the same request events as <code>ashlar-api-connector</code> and <code>ashlar-couchdb-connector</code>. Connection status is private state announced by events (<code>:connecting</code>, <code>:connected</code>, <code>:disconnected</code>) &mdash; never mirrored as a DOM attribute.</p>
 		<p>As a zero-dependency push transport, it can run beside a REST connector to deliver live backend changes into local stores, or run standalone to carry reads, writes, and real-time pushes over a single duplex socket.</p>
 		<p>Both examples below talk to one local mock. Start it, then reload this page:</p>
 		<pre><code>php demo/websocket/ws-mock.php</code></pre>
@@ -14,10 +14,10 @@
 <section class="section-card ws-example">
 	<header><h3>1. REST reads and writes, socket pushes</h3></header>
 	<main>
-		<ul data-ln-data-coordinator="ws-rest" hidden>
-			<li data-ln-data-store="ws-rest" id="ws-rest"></li>
-			<li data-ln-api-connector data-ln-api-base-url="http://localhost:8090" data-ln-api-path="tasks"></li>
-			<li data-ln-websocket-connector data-ln-websocket-connector-url="ws://localhost:8090" id="ws-rest-socket"></li>
+		<ul data-ashlar-data-coordinator="ws-rest" hidden>
+			<li data-ashlar-data-store="ws-rest" id="ws-rest"></li>
+			<li data-ashlar-api-connector data-ashlar-api-base-url="http://localhost:8090" data-ashlar-api-path="tasks"></li>
+			<li data-ashlar-websocket-connector data-ashlar-websocket-connector-url="ws://localhost:8090" id="ws-rest-socket"></li>
 		</ul>
 
 		<ul class="ws-controls">
@@ -32,7 +32,7 @@
 			<li><button type="button" data-ws-command="disconnect" data-ws-for="ws-rest-socket">Disconnect</button></li>
 		</ul>
 
-		<form method="post" action="http://localhost:8090/tasks" class="ws-add" data-ln-data-coordinator-scope="ws-rest">
+		<form method="post" action="http://localhost:8090/tasks" class="ws-add" data-ashlar-data-coordinator-scope="ws-rest">
 			<div class="form-element">
 				<label for="ws-rest-title">New task (sent over REST)</label>
 				<input type="text" id="ws-rest-title" name="title" required>
@@ -40,7 +40,7 @@
 			<button type="submit">Add task</button>
 		</form>
 
-		<section data-ln-table="ws-rest-list" data-ln-table-source="ws-rest" id="ws-rest-table">
+		<section data-ashlar-table="ws-rest-list" data-ashlar-table-source="ws-rest" id="ws-rest-table">
 			<table>
 				<thead>
 					<tr>
@@ -51,10 +51,10 @@
 						<th scope="col">Assignee</th>
 					</tr>
 				</thead>
-				<tbody data-ln-table-body></tbody>
+				<tbody data-ashlar-table-body></tbody>
 			</table>
-			<template data-ln-template="ws-rest-list-row">
-				<tr data-ln-table-row>
+			<template data-ashlar-template="ws-rest-list-row">
+				<tr data-ashlar-table-row>
 					<td>{{ id }}</td>
 					<td>{{ title }}</td>
 					<td>{{ status }}</td>
@@ -62,7 +62,7 @@
 					<td>{{ assignee }}</td>
 				</tr>
 			</template>
-			<template data-ln-template="ws-rest-list-empty">
+			<template data-ashlar-template="ws-rest-list-empty">
 				<p>No tasks yet — is the mock running?</p>
 			</template>
 		</section>
@@ -72,9 +72,9 @@
 <section class="section-card ws-example">
 	<header><h3>2. Socket alone — reads, writes and pushes</h3></header>
 	<main>
-		<ul data-ln-data-coordinator="ws-socket" hidden>
-			<li data-ln-data-store="ws-socket" id="ws-socket"></li>
-			<li data-ln-websocket-connector data-ln-websocket-connector-url="ws://localhost:8090" id="ws-socket-socket"></li>
+		<ul data-ashlar-data-coordinator="ws-socket" hidden>
+			<li data-ashlar-data-store="ws-socket" id="ws-socket"></li>
+			<li data-ashlar-websocket-connector data-ashlar-websocket-connector-url="ws://localhost:8090" id="ws-socket-socket"></li>
 		</ul>
 
 		<ul class="ws-controls">
@@ -89,7 +89,7 @@
 			<li><button type="button" data-ws-command="disconnect" data-ws-for="ws-socket-socket">Disconnect</button></li>
 		</ul>
 
-		<form method="post" action="/tasks" class="ws-add" data-ln-data-coordinator-scope="ws-socket">
+		<form method="post" action="/tasks" class="ws-add" data-ashlar-data-coordinator-scope="ws-socket">
 			<div class="form-element">
 				<label for="ws-socket-title">New task (sent over the socket)</label>
 				<input type="text" id="ws-socket-title" name="title" required>
@@ -97,7 +97,7 @@
 			<button type="submit">Add task</button>
 		</form>
 
-		<section data-ln-table="ws-socket-list" data-ln-table-source="ws-socket" id="ws-socket-table">
+		<section data-ashlar-table="ws-socket-list" data-ashlar-table-source="ws-socket" id="ws-socket-table">
 			<table>
 				<thead>
 					<tr>
@@ -108,10 +108,10 @@
 						<th scope="col">Assignee</th>
 					</tr>
 				</thead>
-				<tbody data-ln-table-body></tbody>
+				<tbody data-ashlar-table-body></tbody>
 			</table>
-			<template data-ln-template="ws-socket-list-row">
-				<tr data-ln-table-row>
+			<template data-ashlar-template="ws-socket-list-row">
+				<tr data-ashlar-table-row>
 					<td>{{ id }}</td>
 					<td>{{ title }}</td>
 					<td>{{ status }}</td>
@@ -119,7 +119,7 @@
 					<td>{{ assignee }}</td>
 				</tr>
 			</template>
-			<template data-ln-template="ws-socket-list-empty">
+			<template data-ashlar-template="ws-socket-list-empty">
 				<p>No tasks yet — is the mock running?</p>
 			</template>
 		</section>

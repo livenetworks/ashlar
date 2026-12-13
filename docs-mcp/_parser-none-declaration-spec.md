@@ -74,8 +74,8 @@ The ONLY legal 8th section is `State & Persistence`, and ONLY at position 4.
 Any other extra, missing, or reordered section remains an error, same as
 today.
 
-Corpus docs that carry §4 today: `ln-toggle`, `ln-autosave`,
-`ln-data-store`, `ln-api-queue` — currently failing the exactly-7 check;
+Corpus docs that carry §4 today: `toggle`, `autosave`,
+`data-store`, `api-queue` — currently failing the exactly-7 check;
 they become PASS with Rule 3 and need no repo edits.
 
 ## Sequencing (important)
@@ -91,8 +91,8 @@ required (the four affected docs already carry §4).
 
 ## Canonical none-declaration sentences (authoring convention, NOT parser-enforced)
 
-- Attributes: `This component reads no data-ln-* configuration attributes.`
-- Events: `This component emits and listens to no custom ln-* events.`
+- Attributes: `This component reads no data-ashlar-* configuration attributes.`
+- Events: `This component emits and listens to no custom ashlar-* events.`
 
 ## Test cases (input → expected)
 

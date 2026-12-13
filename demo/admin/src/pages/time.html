@@ -1,16 +1,16 @@
-<!-- ln-page: title="Time — Ashlar" h1="Time" -->
+<!-- ashlar-page: title="Time — Ashlar" h1="Time" -->
 
 				<!-- Overview / philosophy -->
 				<section class="section-card">
 					<header><h3>Overview &amp; Philosophy</h3></header>
 					<main class="prose">
-						<p><strong><code>ln-time</code></strong> is applied to semantic HTML5 <code>&lt;time data-ln-time="..." datetime="..."&gt;</code> elements, where <code>datetime</code> contains a Unix timestamp in seconds. On boot and whenever attributes change, it formats the timestamp into a localized string using native browser <code>Intl.DateTimeFormat</code> or <code>Intl.RelativeTimeFormat</code> APIs without external date libraries. When configured for relative display (e.g. <code>data-ln-time="relative"</code>), a shared, single-interval timer periodically updates visible text in place without polling the server.</p>
+						<p><strong><code>ashlar-time</code></strong> is applied to semantic HTML5 <code>&lt;time data-ashlar-time="..." datetime="..."&gt;</code> elements, where <code>datetime</code> contains a Unix timestamp in seconds. On boot and whenever attributes change, it formats the timestamp into a localized string using native browser <code>Intl.DateTimeFormat</code> or <code>Intl.RelativeTimeFormat</code> APIs without external date libraries. When configured for relative display (e.g. <code>data-ashlar-time="relative"</code>), a shared, single-interval timer periodically updates visible text in place without polling the server.</p>
 
 						<p>In Ashlar, this zero-dependency progressive enhancement layer upgrades native HTML <code>&lt;time&gt;</code> elements into timezone-aware, localized date displays.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Localized Datetime Doctrine
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
@@ -27,11 +27,11 @@
 									<strong>Centralized Interval Timer:</strong> Relative timestamps are updated dynamically. To maximize performance, the component runs a single global 60-second background ticker to update all elements on the page, automatically sweeping away orphaned nodes.
 								</li>
 								<li>
-									<strong>Reactive Property Mutation:</strong> Fully integrates with modern reactive workflows. Any dynamic updates to <code>datetime</code> or <code>data-ln-time</code> attributes via JavaScript are observed and rendered instantly.
+									<strong>Reactive Property Mutation:</strong> Fully integrates with modern reactive workflows. Any dynamic updates to <code>datetime</code> or <code>data-ashlar-time</code> attributes via JavaScript are observed and rendered instantly.
 								</li>
 							</ol>
 
-							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-time/README.md"><code>ln-time</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-time/README.md">architecture reference</a>.</p>
+							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-time/README.md"><code>ashlar-time</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-time/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -43,9 +43,9 @@
 							<table>
 								<thead><tr><th>Attribute</th><th>On</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td data-label="Attribute"><code>data-ln-time="mode"</code></td><td data-label="On element"><code>&lt;time&gt;</code></td><td data-label="Description">Format mode: <code>relative</code>, <code>short</code>, <code>full</code>, <code>date</code>, <code>time</code></td></tr>
-									<tr><td data-label="Attribute"><code>datetime="1736952600"</code></td><td data-label="On element"><code>&lt;time&gt;</code></td><td data-label="Description">Unix timestamp in seconds</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-time-locale="mk"</code></td><td data-label="On element"><code>&lt;time&gt;</code></td><td data-label="Description">Override locale (default: <code>&lt;html lang&gt;</code> or browser)</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-time="mode"</code></td><td data-ashlar-label="On element"><code>&lt;time&gt;</code></td><td data-ashlar-label="Description">Format mode: <code>relative</code>, <code>short</code>, <code>full</code>, <code>date</code>, <code>time</code></td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>datetime="1736952600"</code></td><td data-ashlar-label="On element"><code>&lt;time&gt;</code></td><td data-ashlar-label="Description">Unix timestamp in seconds</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-time-locale="mk"</code></td><td data-ashlar-label="On element"><code>&lt;time&gt;</code></td><td data-ashlar-label="Description">Override locale (default: <code>&lt;html lang&gt;</code> or browser)</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -117,7 +117,7 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Locale Override</h3></header>
 						<main>
-							<p>Default locale comes from <code>&lt;html lang="en"&gt;</code>. Override per-element with <code>data-ln-time-locale</code>.</p>
+							<p>Default locale comes from <code>&lt;html lang="en"&gt;</code>. Override per-element with <code>data-ashlar-time-locale</code>.</p>
 							<div class="table-container">
 							<table id="demo-locale-table">
 								<thead><tr><th>Locale</th><th>Full</th><th>Relative</th></tr></thead>
@@ -141,8 +141,8 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Reactive Attribute Changes</h3></header>
 						<main>
-							<p>Changing <code>datetime</code> or <code>data-ln-time</code> re-renders automatically.</p>
-							<p><time id="demo-reactive" data-ln-time="full" datetime="1736952600">loading...</time></p>
+							<p>Changing <code>datetime</code> or <code>data-ashlar-time</code> re-renders automatically.</p>
+							<p><time id="demo-reactive" data-ashlar-time="full" datetime="1736952600">loading...</time></p>
 							<button id="demo-reactive-ts">Change timestamp</button>
 							<button id="demo-reactive-mode">Cycle mode</button>
 						</main>
@@ -158,22 +158,22 @@
 								<tbody>
 									<tr>
 										<td>Empty datetime</td>
-										<td><time data-ln-time="short" datetime="">fallback text</time></td>
+										<td><time data-ashlar-time="short" datetime="">fallback text</time></td>
 										<td>Skipped — fallback text preserved</td>
 									</tr>
 									<tr>
 										<td>Missing datetime</td>
-										<td><time data-ln-time="short">no datetime attr</time></td>
+										<td><time data-ashlar-time="short">no datetime attr</time></td>
 										<td>Skipped — text preserved</td>
 									</tr>
 									<tr>
 										<td>Non-numeric datetime</td>
-										<td><time data-ln-time="short" datetime="2025-01-15T14:30:00Z">ISO string</time></td>
+										<td><time data-ashlar-time="short" datetime="2025-01-15T14:30:00Z">ISO string</time></td>
 										<td>Skipped — not a Unix timestamp</td>
 									</tr>
 									<tr>
 										<td>Epoch zero</td>
-										<td><time data-ln-time="full" datetime="0">epoch</time></td>
+										<td><time data-ashlar-time="full" datetime="0">epoch</time></td>
 										<td>Rendered normally (Jan 1, 1970)</td>
 									</tr>
 								</tbody>
@@ -189,16 +189,16 @@
 						<header><h3>API</h3></header>
 						<main>
 							<pre><code>// Manual init (not needed for normal use — MutationObserver handles it)
-window.lnTime(document.body);
+window.Ashlar.ashlarTime(document.body);
 
 // Instance API
-const el = document.querySelector('time[data-ln-time]');
-el.lnTime.render();    // Force re-render
-el.lnTime.destroy();   // Cleanup (remove from auto-update pool)
+const el = document.querySelector('time[data-ashlar-time]');
+el.ashlarTime.render();    // Force re-render
+el.ashlarTime.destroy();   // Cleanup (remove from auto-update pool)
 
 // Reactive update — just change the attribute
 el.setAttribute('datetime', '1700000000');
-el.setAttribute('data-ln-time', 'date');  // switch mode</code></pre>
+el.setAttribute('data-ashlar-time', 'date');  // switch mode</code></pre>
 						</main>
 					</section>
 
@@ -216,9 +216,9 @@ el.setAttribute('data-ln-time', 'date');  // switch mode</code></pre>
 
 	function makeTime(mode, ts, locale) {
 		const t = document.createElement('time');
-		t.setAttribute('data-ln-time', mode);
+		t.setAttribute('data-ashlar-time', mode);
 		t.setAttribute('datetime', String(ts));
-		if (locale) t.setAttribute('data-ln-time-locale', locale);
+		if (locale) t.setAttribute('data-ashlar-time-locale', locale);
 		t.textContent = 'loading…';
 		return t;
 	}
@@ -254,7 +254,7 @@ el.setAttribute('data-ln-time', 'date');  // switch mode</code></pre>
 
 			const tdHtml = document.createElement('td');
 			const htmlCode = document.createElement('code');
-			htmlCode.textContent = '<time data-ln-time="' + mode + '" datetime="' + ts + '">';
+			htmlCode.textContent = '<time data-ashlar-time="' + mode + '" datetime="' + ts + '">';
 			tdHtml.appendChild(htmlCode);
 			tr.appendChild(tdHtml);
 
@@ -335,7 +335,7 @@ el.setAttribute('data-ln-time', 'date');  // switch mode</code></pre>
 			const p = document.createElement('p');
 			p.appendChild(document.createTextNode('Inserted at ' + hh + ':' + mm + ':' + ss + ' — '));
 			const t = document.createElement('time');
-			t.setAttribute('data-ln-time', 'relative');
+			t.setAttribute('data-ashlar-time', 'relative');
 			t.setAttribute('datetime', String(now));
 			t.textContent = 'just now';
 			p.appendChild(t);
@@ -360,7 +360,7 @@ el.setAttribute('data-ln-time', 'date');  // switch mode</code></pre>
 
 		modeBtn.addEventListener('click', function() {
 			modeIndex = (modeIndex + 1) % modes.length;
-			reactive.setAttribute('data-ln-time', modes[modeIndex]);
+			reactive.setAttribute('data-ashlar-time', modes[modeIndex]);
 		});
 	})();
 })();

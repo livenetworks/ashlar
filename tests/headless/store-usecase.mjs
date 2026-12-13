@@ -1,12 +1,12 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
-// REAL COMPONENTS, no inline mock: this drives the page's own ln-data-store / ln-data-coordinator /
-// ln-api-connector / ln-table / ln-search / ln-sort / ln-filter / ln-table-coordinator / ln-popover /
-// ln-modal / ln-fill / ln-form / ln-confirm / ln-stat / ln-options against the page's shipped mock backend
+// REAL COMPONENTS, no inline mock: this drives the page's own ashlar-data-store / ashlar-data-coordinator /
+// ashlar-api-connector / ashlar-table / ashlar-search / ashlar-sort / ashlar-filter / ashlar-table-coordinator / ashlar-popover /
+// ashlar-modal / ashlar-fill / ashlar-form / ashlar-confirm / ashlar-stat / ln-options against the page's shipped mock backend
 // (demo/admin/dist/mock-store-usecase.js, GET/POST/PUT/DELETE /api/documents, persisted in localStorage).
 //
 // Every fact below is read from demo/admin/src/pages/store-usecase.html, that mock and the fixture
-// demo/admin/data/documents.json. Counts are computed from the fixture with ln-core's matching rule
+// demo/admin/data/documents.json. Counts are computed from the fixture with ashlar-core's matching rule
 // (AND of whitespace tokens, each token a substring of title|department|owner).
 //
 // Seed size: every table operation is a full query over the cached records (~2 s at the shipped 10,000),
@@ -15,7 +15,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 // The "Reset seed data" section at the end uses the page's real button, which wipes that key, so the mock
 // loads the complete 10,000-record fixture, and asserts the full seed.
 // Not covered here (cut to fit the 150 s budget; the first drafts of these were not verified): sim-conflict 409 refill,
-// IndexedDB reload persistence, ln-confirm row delete, sim-failure, Reset seed data button, combined search+filter+sort, OR of two checked values in one column (that query alone took ~10 s).
+// IndexedDB reload persistence, ashlar-confirm row delete, sim-failure, Reset seed data button, combined search+filter+sort, OR of two checked values in one column (that query alone took ~10 s).
 // Known demo defect (left failing on purpose): the "Zero-JS Declarative Binding" tree never loads, see section 5.
 
 const PAGE_URL = BASE_URL + 'store-usecase.html';
@@ -85,12 +85,12 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 	const settle = (fn, timeout, ...args) => page.waitForFunction(fn, { timeout, polling: 50 }, ...args).catch(() => {});
 
 	const T = '#documents-table';
-	const SEARCH_INPUT = T + ' input[data-ln-search-for="documents"]';
+	const SEARCH_INPUT = T + ' input[data-ashlar-search-for="documents"]';
 
 	// Page-side footer reader, repeated inside predicates (page functions cannot close over Node).
 	const footer = () => page.evaluate(() => {
-		const t = document.querySelector('#documents-table [data-ln-table-total]');
-		const f = document.querySelector('#documents-table [data-ln-table-filtered]');
+		const t = document.querySelector('#documents-table [data-ashlar-table-total]');
+		const f = document.querySelector('#documents-table [data-ashlar-table-filtered]');
 		return {
 			total: Number(t.textContent.replace(/\D/g, '')),
 			filtered: f.textContent.trim() === '' ? null : Number(f.textContent.replace(/\D/g, '')),
@@ -98,21 +98,21 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		};
 	});
 
-	const rendered = () => page.evaluate(() => Array.from(document.querySelectorAll('#documents-table tbody tr[data-ln-table-row]'))
+	const rendered = () => page.evaluate(() => Array.from(document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]'))
 		.map(tr => ({
-			id: tr.getAttribute('data-ln-table-row-id'),
+			id: tr.getAttribute('data-ashlar-table-row-id'),
 			title: tr.cells[1].textContent.trim(),
 			department: tr.cells[2].textContent.trim(),
 			status: tr.cells[3].textContent.trim(),
-			size: Number(tr.cells[4].getAttribute('data-ln-value')),
-			updated: Number(tr.cells[5].getAttribute('data-ln-value'))
+			size: Number(tr.cells[4].getAttribute('data-ashlar-value')),
+			updated: Number(tr.cells[5].getAttribute('data-ashlar-value'))
 		})));
 
 	// Waits until the footer shows `total` (and `filtered`, null = unfiltered) and rows are rendered.
 	async function expectFooter(total, filtered, label) {
 		await settle((tot, fil) => {
-			const t = document.querySelector('#documents-table [data-ln-table-total]');
-			const f = document.querySelector('#documents-table [data-ln-table-filtered]');
+			const t = document.querySelector('#documents-table [data-ashlar-table-total]');
+			const f = document.querySelector('#documents-table [data-ashlar-table-filtered]');
 			if (!t || !f) return false;
 			const curT = Number(t.textContent.replace(/\D/g, ''));
 			const curF = f.textContent.trim() === '' ? null : Number(f.textContent.replace(/\D/g, ''));
@@ -128,10 +128,10 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		await settle(tot => {
 			const table = document.getElementById('documents-table');
 			const store = document.getElementById('documents');
-			const t = document.querySelector('#documents-table [data-ln-table-total]');
-			return !!(table && table.lnTable && store && store.lnDataStore && t
+			const t = document.querySelector('#documents-table [data-ashlar-table-total]');
+			return !!(table && table.ashlarTable && store && store.ashlarDataStore && t
 				&& Number(t.textContent.replace(/\D/g, '')) === tot
-				&& document.querySelector('#documents-table tbody tr[data-ln-table-row]'));
+				&& document.querySelector('#documents-table tbody tr[data-ashlar-table-row]'));
 		}, 45000, total);
 		const f = await footer();
 		assert(f.total === total, `page is ready: footer total is ${total} (got ${f.total})`);
@@ -156,49 +156,49 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		await page.keyboard.sendCharacter(term);
 	}
 
-	const clickClear = () => page.evaluate(() => document.querySelector('#documents-table button[data-ln-search-clear]').click());
+	const clickClear = () => page.evaluate(() => document.querySelector('#documents-table button[data-ashlar-search-clear]').click());
 
 	const searchState = () => page.evaluate(() => ({
-		input: document.querySelector('#documents-table input[data-ln-search-for="documents"]').value,
-		storeAttr: document.getElementById('documents').getAttribute('data-ln-search'),
-		coordAttr: document.getElementById('documents-coordinator').getAttribute('data-ln-data-coordinator-search')
+		input: document.querySelector('#documents-table input[data-ashlar-search-for="documents"]').value,
+		storeAttr: document.getElementById('documents').getAttribute('data-ashlar-search'),
+		coordAttr: document.getElementById('documents-coordinator').getAttribute('data-ashlar-data-coordinator-search')
 	}));
 
 	const clickSort = (field, dir) => page.evaluate((f, d) => {
-		document.querySelector('#documents-table ul[data-ln-sort="documents"][data-ln-sort-field="' + f + '"] button[data-ln-sort-dir="' + d + '"]').click();
+		document.querySelector('#documents-table ul[data-ashlar-sort="documents"][data-ashlar-sort-field="' + f + '"] button[data-ashlar-sort-dir="' + d + '"]').click();
 	}, field, dir);
 
 	const sortState = field => page.evaluate(f => {
-		const ul = document.querySelector('#documents-table ul[data-ln-sort="documents"][data-ln-sort-field="' + f + '"]');
-		return { state: ul.getAttribute('data-ln-sort-state'), aria: ul.closest('th').getAttribute('aria-sort') };
+		const ul = document.querySelector('#documents-table ul[data-ashlar-sort="documents"][data-ashlar-sort-field="' + f + '"]');
+		return { state: ul.getAttribute('data-ashlar-sort-state'), aria: ul.closest('th').getAttribute('aria-sort') };
 	}, field);
 
 	// Waits until the first rendered row satisfies `field === value`.
 	const settleFirstRow = (field, value) => settle((f, v) => {
-		const tr = document.querySelector('#documents-table tbody tr[data-ln-table-row]');
+		const tr = document.querySelector('#documents-table tbody tr[data-ashlar-table-row]');
 		if (!tr) return false;
-		const cells = { id: () => tr.getAttribute('data-ln-table-row-id'), title: () => tr.cells[1].textContent.trim(), department: () => tr.cells[2].textContent.trim(),
-			size: () => Number(tr.cells[4].getAttribute('data-ln-value')), updated: () => Number(tr.cells[5].getAttribute('data-ln-value')) };
+		const cells = { id: () => tr.getAttribute('data-ashlar-table-row-id'), title: () => tr.cells[1].textContent.trim(), department: () => tr.cells[2].textContent.trim(),
+			size: () => Number(tr.cells[4].getAttribute('data-ashlar-value')), updated: () => Number(tr.cells[5].getAttribute('data-ashlar-value')) };
 		return cells[f]() === v;
 	}, 20000, field, value);
 
 	const clickFilter = (key, value) => page.evaluate((k, v) => {
 		const sel = v === null
-			? 'input[data-ln-filter-key="' + k + '"][data-ln-filter-reset]'
-			: 'input[data-ln-filter-key="' + k + '"][data-ln-filter-value="' + v + '"]';
-		document.querySelector('ul[data-ln-filter="documents"] ' + sel).click();
+			? 'input[data-ashlar-filter-key="' + k + '"][data-ashlar-filter-reset]'
+			: 'input[data-ashlar-filter-key="' + k + '"][data-ashlar-filter-value="' + v + '"]';
+		document.querySelector('ul[data-ashlar-filter="documents"] ' + sel).click();
 	}, key, value);
 
 	// Reset checkbox is reported as '*'.
 	const checkedValues = key => page.evaluate(k => Array.from(document.querySelectorAll(
-		'ul[data-ln-filter="documents"] input[data-ln-filter-key="' + k + '"]:checked'))
-		.map(i => i.hasAttribute('data-ln-filter-reset') ? '*' : i.getAttribute('data-ln-filter-value')), key);
+		'ul[data-ashlar-filter="documents"] input[data-ashlar-filter-key="' + k + '"]:checked'))
+		.map(i => i.hasAttribute('data-ashlar-filter-reset') ? '*' : i.getAttribute('data-ashlar-filter-value')), key);
 
 	const filterIndicator = key => page.evaluate(k => document
-		.querySelector('#documents-table th[data-ln-table-filter-col="' + k + '"] button[data-ln-table-col-filter]')
-		.classList.contains('ln-filter-active'), key);
+		.querySelector('#documents-table th[data-ashlar-table-filter-col="' + k + '"] button[data-ashlar-table-col-filter]')
+		.classList.contains('ashlar-filter-active'), key);
 
-	const clickClearAll = () => page.evaluate(() => document.querySelector('#documents-table [data-ln-table-clear-all]').click());
+	const clickClearAll = () => page.evaluate(() => document.querySelector('#documents-table [data-ashlar-table-clear-all]').click());
 
 	const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 	const isAscending = list => list.every((v, i) => i === 0 || list[i - 1] <= v);
@@ -226,11 +226,11 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 	async function findByTitle(term, expectedTitle) {
 		if ((await searchState()).input !== '') {
 			await clickClear();
-			await settle(() => document.querySelector('#documents-table input[data-ln-search-for="documents"]').value === '', 10000);
+			await settle(() => document.querySelector('#documents-table input[data-ashlar-search-for="documents"]').value === '', 10000);
 		}
 		await typeSearch(term);
 		await settle(t => {
-			const rows = document.querySelectorAll('#documents-table tbody tr[data-ln-table-row]');
+			const rows = document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]');
 			return rows.length === 1 && rows[0].cells[1].textContent.trim() === t;
 		}, 20000, expectedTitle);
 		return rendered();
@@ -250,29 +250,29 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 				`row ${i}: id ${exp.id} "${exp.title}" / ${exp.department} / ${exp.status} / ${exp.size} (got ${JSON.stringify(r)})`);
 		});
 		const cells = await page.evaluate(() => {
-			const tr = document.querySelector('#documents-table tbody tr[data-ln-table-row]');
+			const tr = document.querySelector('#documents-table tbody tr[data-ashlar-table-row]');
 			return { size: tr.cells[4].textContent, updatedText: tr.cells[5].textContent.trim(), updatedDt: tr.cells[5].querySelector('time').getAttribute('datetime') };
 		});
 		assert(cells.size.replace(/\D/g, '') === '11112' && cells.size.includes('KB'), `size cell shows the number and the KB suffix ("${cells.size.trim()}")`);
 		assert(cells.updatedText !== '' && !cells.updatedText.includes('{{') && cells.updatedDt === '1776339624', `updated cell is rendered by the template ("${cells.updatedText}", datetime ${cells.updatedDt})`);
 	});
 
-	await check('Initial state: virtual scroll renders only a window of the seeded rows [source: ln-table VIRTUAL_THRESHOLD 200]', async () => {
+	await check('Initial state: virtual scroll renders only a window of the seeded rows [source: ashlar-table VIRTUAL_THRESHOLD 200]', async () => {
 		const info = await page.evaluate(() => ({
-			rows: document.querySelectorAll('#documents-table tbody tr[data-ln-table-row]').length,
-			spacers: document.querySelectorAll('#documents-table tbody tr.ln-table__spacer').length
+			rows: document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]').length,
+			spacers: document.querySelectorAll('#documents-table tbody tr.ashlar-table__spacer').length
 		}));
 		assert(info.rows > 0 && info.rows < 200, `rendered row count is a window, not all records (${info.rows})`);
 		assert(info.spacers > 0, `spacer rows stand in for the unrendered records (${info.spacers})`);
 	});
 
 	await check('Initial state: sort lists, filters and search start neutral', async () => {
-		const lists = await page.evaluate(() => Array.from(document.querySelectorAll('#documents-table ul[data-ln-sort="documents"]'))
-			.map(ul => ({ field: ul.getAttribute('data-ln-sort-field'), state: ul.getAttribute('data-ln-sort-state'), inst: !!ul.lnSort })));
-		assert(lists.length === SORT_LISTS && lists.every(l => l.inst), `${SORT_LISTS} ln-sort lists are mounted (${lists.map(l => l.field).join(', ')})`);
-		assert(lists.every(l => l.state === 'none'), 'every sort list starts at data-ln-sort-state="none"');
-		const filters = await page.evaluate(() => document.querySelectorAll('ul[data-ln-filter="documents"]').length);
-		assert(filters === FILTER_LISTS, `${FILTER_LISTS} ln-filter lists target "documents"`);
+		const lists = await page.evaluate(() => Array.from(document.querySelectorAll('#documents-table ul[data-ashlar-sort="documents"]'))
+			.map(ul => ({ field: ul.getAttribute('data-ashlar-sort-field'), state: ul.getAttribute('data-ashlar-sort-state'), inst: !!ul.ashlarSort })));
+		assert(lists.length === SORT_LISTS && lists.every(l => l.inst), `${SORT_LISTS} ashlar-sort lists are mounted (${lists.map(l => l.field).join(', ')})`);
+		assert(lists.every(l => l.state === 'none'), 'every sort list starts at data-ashlar-sort-state="none"');
+		const filters = await page.evaluate(() => document.querySelectorAll('ul[data-ashlar-filter="documents"]').length);
+		assert(filters === FILTER_LISTS, `${FILTER_LISTS} ashlar-filter lists target "documents"`);
 		assert(same(await checkedValues('department'), ['*']), 'department filter starts on "All"');
 		assert(same(await checkedValues('status'), ['*']), 'status filter starts on "All"');
 		assert(await filterIndicator('department') === false && await filterIndicator('status') === false, 'no header filter indicator is active');
@@ -293,8 +293,8 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		assert(rows[0].id === COMPLIANCE.firstId, `first match is id ${COMPLIANCE.firstId} (got ${rows[0].id})`);
 		assert(rows.every(r => /compliance/i.test(r.title)), 'every rendered row matches the term');
 		const s = await searchState();
-		assert(s.storeAttr === 'compliance', `store element data-ln-search holds the term ("${s.storeAttr}")`);
-		assert(s.coordAttr === 'compliance', `coordinator data-ln-data-coordinator-search holds the term ("${s.coordAttr}")`);
+		assert(s.storeAttr === 'compliance', `store element data-ashlar-search holds the term ("${s.storeAttr}")`);
+		assert(s.coordAttr === 'compliance', `coordinator data-ashlar-data-coordinator-search holds the term ("${s.coordAttr}")`);
 	});
 
 	await check('Search: whitespace tokens are AND-ed across title/department/owner', async () => {
@@ -316,26 +316,26 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 	await check('Search: no match shows the empty-filtered state, "Clear all filters" restores', async () => {
 		await typeSearch('zzzzqq');
 		await expectFooter(SEED_TOTAL, 0, 'search "zzzzqq"');
-		await settle(() => !!document.querySelector('#documents-table tbody [data-ln-table-clear-all]'), 10000);
+		await settle(() => !!document.querySelector('#documents-table tbody [data-ashlar-table-clear-all]'), 10000);
 		const empty = await page.evaluate(() => ({
-			rows: document.querySelectorAll('#documents-table tbody tr[data-ln-table-row]').length,
+			rows: document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]').length,
 			heading: (document.querySelector('#documents-table tbody h3') || {}).textContent,
-			button: !!document.querySelector('#documents-table tbody button[data-ln-table-clear-all]')
+			button: !!document.querySelector('#documents-table tbody button[data-ashlar-table-clear-all]')
 		}));
 		assert(empty.rows === 0 && empty.heading === 'No results' && empty.button, `documents-empty-filtered template is shown (rows ${empty.rows}, heading "${empty.heading}")`);
 		await clickClearAll();
 		await expectFooter(SEED_TOTAL, null, 'after clear-all');
 		const s = await searchState();
-		assert(s.input === '' && s.storeAttr === '', 'clear-all emptied the search input and store data-ln-search');
+		assert(s.input === '' && s.storeAttr === '', 'clear-all emptied the search input and store data-ashlar-search');
 		const rows = await rendered();
 		assert(rows.length > 0 && rows[0].id === '1', 'rows are back, first row id 1');
 	});
 
-	await check('Search: "/" shortcut focuses the documents search input (ln-table-coordinator)', async () => {
+	await check('Search: "/" shortcut focuses the documents search input (ashlar-table-coordinator)', async () => {
 		await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
 		await page.keyboard.press('/');
 		const focused = await page.evaluate(() => {
-			const input = document.querySelector('#documents-table input[data-ln-search-for="documents"]');
+			const input = document.querySelector('#documents-table input[data-ashlar-search-for="documents"]');
 			return document.activeElement === input && input.value === '';
 		});
 		assert(focused, 'documents search input is focused and no "/" was typed into it');
@@ -349,9 +349,9 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		const rows = await rendered();
 		assert(rows.length > 0 && rows.every(r => r.department === 'Finance'), 'every rendered row is Finance');
 		assert(same(await checkedValues('department'), ['Finance']), '"All" unchecked, only Finance checked');
-		assert(await filterIndicator('department') === true, 'ln-table-coordinator marks the department header button ln-filter-active');
+		assert(await filterIndicator('department') === true, 'ashlar-table-coordinator marks the department header button ashlar-filter-active');
 		assert(await filterIndicator('status') === false, 'status header button is not marked');
-		const coord = await page.evaluate(() => document.getElementById('documents-coordinator').getAttribute('data-ln-data-coordinator-filters'));
+		const coord = await page.evaluate(() => document.getElementById('documents-coordinator').getAttribute('data-ashlar-data-coordinator-filters'));
 		assert(coord === 'department=Finance', `coordinator holds the encoded filter ("${coord}")`);
 	});
 
@@ -373,7 +373,7 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 	await check('Filter: a value with no records (Engineering) shows the empty-filtered state', async () => {
 		await clickFilter('department', 'Engineering');
 		await expectFooter(SEED_TOTAL, 0, 'department Engineering');
-		await settle(() => !!document.querySelector('#documents-table tbody [data-ln-table-clear-all]'), 10000);
+		await settle(() => !!document.querySelector('#documents-table tbody [data-ashlar-table-clear-all]'), 10000);
 		const heading = await page.evaluate(() => (document.querySelector('#documents-table tbody h3') || {}).textContent);
 		assert(heading === 'No results', `"No results" template is shown (got "${heading}")`);
 		await clickClearAll();
@@ -383,27 +383,27 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 	});
 
 	await check('Filter popover: open from the header, search its options, pick by label, Escape closes', async () => {
-		await page.click('button[data-ln-popover-for="filter-documents-table-dept"]');
-		await settle(() => document.getElementById('filter-documents-table-dept').getAttribute('data-ln-popover') === 'open', 5000);
+		await page.click('button[data-ashlar-popover-for="filter-documents-table-dept"]');
+		await settle(() => document.getElementById('filter-documents-table-dept').getAttribute('data-ashlar-popover') === 'open', 5000);
 		const opened = await page.evaluate(() => ({
 			topLayer: document.getElementById('filter-documents-table-dept').matches(':popover-open'),
-			expanded: document.querySelector('button[data-ln-popover-for="filter-documents-table-dept"]').getAttribute('aria-expanded')
+			expanded: document.querySelector('button[data-ashlar-popover-for="filter-documents-table-dept"]').getAttribute('aria-expanded')
 		}));
 		assert(opened.topLayer && opened.expanded === 'true', 'popover is open (:popover-open) and trigger aria-expanded="true"');
-		await page.type('#filter-documents-table-dept input[data-ln-search-for="filter-documents-table-dept-list"]', 'fin');
-		await settle(() => document.querySelector('#filter-documents-table-dept-list input[data-ln-filter-value="Legal"]').closest('label').hasAttribute('data-ln-search-hide'), 5000);
+		await page.type('#filter-documents-table-dept input[data-ashlar-search-for="filter-documents-table-dept-list"]', 'fin');
+		await settle(() => document.querySelector('#filter-documents-table-dept-list input[data-ashlar-filter-value="Legal"]').closest('label').hasAttribute('data-ashlar-search-hide'), 5000);
 		const hidden = await page.evaluate(() => ({
-			legal: document.querySelector('#filter-documents-table-dept-list input[data-ln-filter-value="Legal"]').closest('label').hasAttribute('data-ln-search-hide'),
-			finance: document.querySelector('#filter-documents-table-dept-list input[data-ln-filter-value="Finance"]').closest('label').hasAttribute('data-ln-search-hide')
+			legal: document.querySelector('#filter-documents-table-dept-list input[data-ashlar-filter-value="Legal"]').closest('label').hasAttribute('data-ashlar-search-hide'),
+			finance: document.querySelector('#filter-documents-table-dept-list input[data-ashlar-filter-value="Finance"]').closest('label').hasAttribute('data-ashlar-search-hide')
 		}));
 		assert(hidden.legal === true && hidden.finance === false, 'option search "fin" hides Legal and keeps Finance');
 		const label = await page.evaluateHandle(() => document
-			.querySelector('#filter-documents-table-dept-list input[data-ln-filter-value="Finance"]').closest('label'));
+			.querySelector('#filter-documents-table-dept-list input[data-ashlar-filter-value="Finance"]').closest('label'));
 		await label.asElement().click();
 		await expectFooter(SEED_TOTAL, FINANCE, 'clicking the "Finance" label');
-		assert(await filterIndicator('department') === true, 'header button marked ln-filter-active');
+		assert(await filterIndicator('department') === true, 'header button marked ashlar-filter-active');
 		await page.keyboard.press('Escape');
-		await settle(() => document.querySelector('button[data-ln-popover-for="filter-documents-table-dept"]').getAttribute('aria-expanded') === 'false', 5000);
+		await settle(() => document.querySelector('button[data-ashlar-popover-for="filter-documents-table-dept"]').getAttribute('aria-expanded') === 'false', 5000);
 		const closed = await page.evaluate(() => document.getElementById('filter-documents-table-dept').matches(':popover-open'));
 		assert(closed === false, 'Escape closes the popover');
 		await clickFilter('department', null);
@@ -418,22 +418,22 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		let rows = await rendered();
 		assert(rows[0].size === SIZE_MIN && isAscending(rows.map(r => r.size)), `size asc: ${SIZE_MIN} first, rendered rows nondecreasing`);
 		let s = await sortState('file_size');
-		assert(s.state === 'asc' && s.aria === 'ascending', 'ul data-ln-sort-state="asc" and th aria-sort="ascending"');
+		assert(s.state === 'asc' && s.aria === 'ascending', 'ul data-ashlar-sort-state="asc" and th aria-sort="ascending"');
 		await clickSort('file_size', 'desc');
 		await settleFirstRow('size', SIZE_MAX);
 		rows = await rendered();
 		assert(rows[0].size === SIZE_MAX && isDescending(rows.map(r => r.size)), `size desc: ${SIZE_MAX} first, rendered rows nonincreasing`);
 		s = await sortState('file_size');
-		assert(s.state === 'desc' && s.aria === 'descending', 'ul data-ln-sort-state="desc" and th aria-sort="descending"');
+		assert(s.state === 'desc' && s.aria === 'descending', 'ul data-ashlar-sort-state="desc" and th aria-sort="descending"');
 		await clickSort('file_size', 'none');
 		await settleFirstRow('id', '1');
 		rows = await rendered();
 		assert(rows[0].id === '1' && rows[1].id === '2', 'none restores the store order (ids 1, 2, ...)');
 		s = await sortState('file_size');
-		assert(s.state === 'none' && s.aria === 'none', 'ul data-ln-sort-state="none" and th aria-sort="none"');
+		assert(s.state === 'none' && s.aria === 'none', 'ul data-ashlar-sort-state="none" and th aria-sort="none"');
 	});
 
-	await check('Sort: updated_at uses the raw Unix timestamp (data-ln-value)', async () => {
+	await check('Sort: updated_at uses the raw Unix timestamp (data-ashlar-value)', async () => {
 		await clickSort('updated_at', 'asc');
 		await settleFirstRow('updated', UPDATED_MIN);
 		let rows = await rendered();
@@ -457,13 +457,13 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 
 	await check('Sort: sorting one column resets the others', async () => {
 		await clickSort('department', 'asc');
-		await settle(() => document.querySelector('#documents-table ul[data-ln-sort-field="title"]').getAttribute('data-ln-sort-state') === 'none', 10000);
+		await settle(() => document.querySelector('#documents-table ul[data-ashlar-sort-field="title"]').getAttribute('data-ashlar-sort-state') === 'none', 10000);
 		const title = await sortState('title');
 		const dept = await sortState('department');
 		assert(title.state === 'none' && title.aria === 'none', 'title list reset to none when department is sorted');
 		assert(dept.state === 'asc' && dept.aria === 'ascending', 'department list is asc / ascending');
 		await settle(d => {
-			const tr = document.querySelector('#documents-table tbody tr[data-ln-table-row]');
+			const tr = document.querySelector('#documents-table tbody tr[data-ashlar-table-row]');
 			return !!tr && tr.cells[2].textContent.trim() === d;
 		}, 20000, DEPT_FIRST_ASC);
 		const rows = await rendered();
@@ -474,23 +474,23 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 
 	await check('Declarative binding: the people table is filled by the coordinator without page script', async () => {
 		await settle(tot => {
-			const t = document.querySelector('#people-table [data-ln-table-total]');
+			const t = document.querySelector('#people-table [data-ashlar-table-total]');
 			return !!t && Number(t.textContent.replace(/\D/g, '')) === tot;
 		}, 6000, SEED_TOTAL);
 		const info = await page.evaluate(() => ({
-			total: document.querySelector('#people-table [data-ln-table-total]').textContent,
-			rows: document.querySelectorAll('#people-table tbody tr[data-ln-table-row]').length
+			total: document.querySelector('#people-table [data-ashlar-table-total]').textContent,
+			rows: document.querySelectorAll('#people-table tbody tr[data-ashlar-table-row]').length
 		}));
 		assert(Number(info.total.replace(/\D/g, '')) === SEED_TOTAL, `people table footer total is ${SEED_TOTAL} (got "${info.total}")`);
 		assert(info.rows > 0, `people table renders rows (${info.rows})`);
 	});
 
-	await check('Declarative binding: ln-stat shows the total and the filtered count', async () => {
-		await settle(() => document.querySelector('strong[data-ln-stat="people"]:not([data-ln-stat-filter])').textContent !== '', 2000);
+	await check('Declarative binding: ashlar-stat shows the total and the filtered count', async () => {
+		await settle(() => document.querySelector('strong[data-ashlar-stat="people"]:not([data-ashlar-stat-filter])').textContent !== '', 2000);
 		const stats = await page.evaluate(() => ({
-			total: document.querySelector('strong[data-ln-stat="people"]:not([data-ln-stat-filter])').textContent,
-			approved: document.querySelector('strong[data-ln-stat="people"][data-ln-stat-filter="status:Approved"]').textContent,
-			loading: document.querySelector('strong[data-ln-stat="people"][data-ln-stat-filter="status:Approved"]').classList.contains('is-loading')
+			total: document.querySelector('strong[data-ashlar-stat="people"]:not([data-ashlar-stat-filter])').textContent,
+			approved: document.querySelector('strong[data-ashlar-stat="people"][data-ashlar-stat-filter="status:Approved"]').textContent,
+			loading: document.querySelector('strong[data-ashlar-stat="people"][data-ashlar-stat-filter="status:Approved"]').classList.contains('is-loading')
 		}));
 		assert(stats.total === String(SEED_TOTAL), `Total stat is ${SEED_TOTAL} (got "${stats.total}")`);
 		assert(stats.approved === String(SEED_APPROVED), `Approved stat is ${SEED_APPROVED} (got "${stats.approved}")`);
@@ -509,19 +509,19 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 	});
 
 	await check('Declarative binding: people table sort and department filter drive the same source', async () => {
-		await page.evaluate(() => document.querySelector('#people-table ul[data-ln-sort="people"][data-ln-sort-field="title"] button[data-ln-sort-dir="asc"]').click());
+		await page.evaluate(() => document.querySelector('#people-table ul[data-ashlar-sort="people"][data-ashlar-sort-field="title"] button[data-ashlar-sort-dir="asc"]').click());
 		await settle(t => {
-			const tr = document.querySelector('#people-table tbody tr[data-ln-table-row]');
+			const tr = document.querySelector('#people-table tbody tr[data-ashlar-table-row]');
 			return !!tr && tr.cells[0].textContent.trim() === t;
 		}, 2000, TITLE_FIRST_ASC);
-		const first = await page.evaluate(() => (document.querySelector('#people-table tbody tr[data-ln-table-row]') || { cells: [{ textContent: '' }] }).cells[0].textContent.trim());
+		const first = await page.evaluate(() => (document.querySelector('#people-table tbody tr[data-ashlar-table-row]') || { cells: [{ textContent: '' }] }).cells[0].textContent.trim());
 		assert(first === TITLE_FIRST_ASC, `title asc: "${TITLE_FIRST_ASC}" first (got "${first}")`);
-		await page.evaluate(() => document.querySelector('ul[data-ln-filter="people"] input[data-ln-filter-key="department"][data-ln-filter-value="Finance"]').click());
+		await page.evaluate(() => document.querySelector('ul[data-ashlar-filter="people"] input[data-ashlar-filter-key="department"][data-ashlar-filter-value="Finance"]').click());
 		await settle(n => {
-			const f = document.querySelector('#people-table [data-ln-table-filtered]');
+			const f = document.querySelector('#people-table [data-ashlar-table-filtered]');
 			return !!f && Number(f.textContent.replace(/\D/g, '')) === n;
 		}, 2000, FINANCE);
-		const filtered = await page.evaluate(() => document.querySelector('#people-table [data-ln-table-filtered]').textContent);
+		const filtered = await page.evaluate(() => document.querySelector('#people-table [data-ashlar-table-filtered]').textContent);
 		assert(Number(filtered.replace(/\D/g, '')) === FINANCE, `department Finance: filtered ${FINANCE} (got "${filtered}")`);
 	});
 
@@ -529,20 +529,20 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 
 	await check('Bulk delete: selection, confirm modal, cancel keeps data, confirm removes both', async () => {
 		await reload();
-		const selectRow = idx => page.evaluate(i => document.querySelectorAll('#documents-table tbody tr[data-ln-table-row] input[data-ln-table-row-select]')[i].click(), idx);
+		const selectRow = idx => page.evaluate(i => document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row] input[data-ashlar-table-row-select]')[i].click(), idx);
 		const bulk = () => page.evaluate(() => ({
 			hidden: document.getElementById('bulk-delete-btn').classList.contains('hidden'),
-			count: document.querySelector('#documents-table [data-ln-table-selected]').textContent,
-			selectedRows: document.querySelectorAll('#documents-table tbody tr.ln-row-selected').length
+			count: document.querySelector('#documents-table [data-ashlar-table-selected]').textContent,
+			selectedRows: document.querySelectorAll('#documents-table tbody tr.ashlar-row-selected').length
 		}));
 		await selectRow(0);
 		let b = await bulk();
-		assert(!b.hidden && b.count === '1' && b.selectedRows === 1, `one row selected: button visible, count "${b.count}", ln-row-selected rows ${b.selectedRows}`);
+		assert(!b.hidden && b.count === '1' && b.selectedRows === 1, `one row selected: button visible, count "${b.count}", ashlar-row-selected rows ${b.selectedRows}`);
 		await page.evaluate(() => document.getElementById('bulk-delete-btn').click());
 		await waitModal('confirm-delete-modal', true);
 		let msg = await page.evaluate(() => document.getElementById('confirm-delete-message').textContent);
 		assert(await modalOpen('confirm-delete-modal') && msg === 'Delete 1 document?', `confirm modal opens with "${msg}"`);
-		await page.click('#confirm-delete-modal footer button[data-ln-modal-close]');
+		await page.click('#confirm-delete-modal footer button[data-ashlar-modal-close]');
 		await waitModal('confirm-delete-modal', false);
 		assert((await footer()).total === SEED_TOTAL && await mockHasId(1), 'Cancel deletes nothing');
 		await selectRow(1);
@@ -576,9 +576,9 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		const m = await page.evaluate(() => {
 			const modal = document.getElementById('document-modal');
 			const vis = {};
-			modal.querySelectorAll('[data-ln-modal-when]').forEach(s => { vis[s.getAttribute('data-ln-modal-when')] = getComputedStyle(s).display !== 'none'; });
+			modal.querySelectorAll('[data-ashlar-modal-when]').forEach(s => { vis[s.getAttribute('data-ashlar-modal-when')] = getComputedStyle(s).display !== 'none'; });
 			return {
-				open: modal.open, mode: modal.getAttribute('data-ln-modal-mode'), vis,
+				open: modal.open, mode: modal.getAttribute('data-ashlar-modal-mode'), vis,
 				id: document.querySelector('#document-form [name="id"]').value,
 				title: document.getElementById('doc-title').value,
 				department: document.getElementById('doc-department').value,
@@ -586,11 +586,11 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 				focus: document.activeElement && document.activeElement.id
 			};
 		});
-		assert(m.open && m.mode === 'new', 'dialog is open, data-ln-modal-mode="new"');
+		assert(m.open && m.mode === 'new', 'dialog is open, data-ashlar-modal-mode="new"');
 		assert(m.vis.new === true && m.vis.edit === false, 'title shows "New document", hides "Edit document"');
 		assert(m.id === '' && m.title === '' && m.department === '' && m.status === 'Draft', `form is reset (id "${m.id}", title "${m.title}", dept "${m.department}", status "${m.status}")`);
 		assert(m.focus === 'doc-title', `autofocus lands on the title input (got "${m.focus}")`);
-		await page.click('#document-modal button[data-ln-modal-close][type="button"]:not([aria-label])');
+		await page.click('#document-modal button[data-ashlar-modal-close][type="button"]:not([aria-label])');
 		await waitModal('document-modal', false);
 		assert(await modalOpen('document-modal') === false, 'Cancel closes the modal');
 		assert((await footer()).total === AFTER_BULK, 'cancelling creates nothing');
@@ -608,21 +608,21 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		probeId = rec.id;
 		const rows = await findByTitle('headless create', PROBE);
 		assert(rows.length === 1 && rows[0].department === 'Legal' && rows[0].status === 'Pending', 'the new row is findable through search with the saved values');
-		await settle(id => document.querySelector('#documents-table tbody tr[data-ln-table-row]')?.getAttribute('data-ln-table-row-id') === String(id), 15000, probeId);
-		const rowId = await page.evaluate(() => document.querySelector('#documents-table tbody tr[data-ln-table-row]').getAttribute('data-ln-table-row-id'));
+		await settle(id => document.querySelector('#documents-table tbody tr[data-ashlar-table-row]')?.getAttribute('data-ashlar-table-row-id') === String(id), 15000, probeId);
+		const rowId = await page.evaluate(() => document.querySelector('#documents-table tbody tr[data-ashlar-table-row]').getAttribute('data-ashlar-table-row-id'));
 		assert(rowId === String(probeId), `temp id was reconciled to the server id (row id "${rowId}")`);
 	});
 
 	await check('Edit: row edit opens the modal in "edit" mode filled from the row', async () => {
 		const rec = await mockFind(PROBE);
-		await page.evaluate(() => document.querySelector('#documents-table tbody tr[data-ln-table-row] button[data-ln-table-row-action="edit"]').click());
+		await page.evaluate(() => document.querySelector('#documents-table tbody tr[data-ashlar-table-row] button[data-ashlar-table-row-action="edit"]').click());
 		await waitModal('document-modal', true);
 		const m = await page.evaluate(() => {
 			const modal = document.getElementById('document-modal');
 			const vis = {};
-			modal.querySelectorAll('[data-ln-modal-when]').forEach(s => { vis[s.getAttribute('data-ln-modal-when')] = getComputedStyle(s).display !== 'none'; });
+			modal.querySelectorAll('[data-ashlar-modal-when]').forEach(s => { vis[s.getAttribute('data-ashlar-modal-when')] = getComputedStyle(s).display !== 'none'; });
 			return {
-				mode: modal.getAttribute('data-ln-modal-mode'), vis,
+				mode: modal.getAttribute('data-ashlar-modal-mode'), vis,
 				id: document.querySelector('#document-form [name="id"]').value,
 				version: document.querySelector('#document-form [name="expected_version"]').value,
 				title: document.getElementById('doc-title').value,
@@ -630,16 +630,16 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 				status: document.getElementById('doc-status').value
 			};
 		});
-		assert(m.mode === 'edit' && m.vis.edit === true && m.vis.new === false, 'data-ln-modal-mode="edit", title shows "Edit document"');
+		assert(m.mode === 'edit' && m.vis.edit === true && m.vis.new === false, 'data-ashlar-modal-mode="edit", title shows "Edit document"');
 		assert(m.id === String(rec.id) && m.title === PROBE && m.department === 'Legal' && m.status === 'Pending',
 			`fields filled from the row (id "${m.id}", "${m.title}", ${m.department}, ${m.status})`);
 		assert(m.version === String(rec.updated_at), `expected_version carries the record's updated_at (${m.version} vs ${rec.updated_at})`);
-		await page.click('#document-modal button[data-ln-modal-close][type="button"]:not([aria-label])');
+		await page.click('#document-modal button[data-ashlar-modal-close][type="button"]:not([aria-label])');
 		await waitModal('document-modal', false);
 	});
 
 	await check('Edit: submitting an edit updates the row and the mock backend', async () => {
-		await page.evaluate(() => document.querySelector('#documents-table tbody tr[data-ln-table-row] button[data-ln-table-row-action="edit"]').click());
+		await page.evaluate(() => document.querySelector('#documents-table tbody tr[data-ashlar-table-row] button[data-ashlar-table-row-action="edit"]').click());
 		await waitModal('document-modal', true);
 		await page.focus('#doc-title');
 		await page.evaluate(() => document.getElementById('doc-title').select());

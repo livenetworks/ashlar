@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Store Table Name Check: data-ashlar-data-store requires an ID to serve as the store table name
+	[data-ashlar-data-store]:not([id]) {
+		@include dev-dom-error("[data-ashlar-data-store] requires a unique 'id' attribute as store table name.");
+	}
+
+	// 2. Frozen Attribute Edit: the IndexedDB schema and store name are fixed at init time
+	[data-ashlar-data-store][data-ashlar-data-store-frozen] {
+		@include dev-dom-error("data-ashlar-data-store / -indexes are read once at init — the IndexedDB schema can only change in a versionchange transaction. Reload to apply.");
+	}
+}

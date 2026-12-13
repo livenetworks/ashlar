@@ -1,0 +1,23 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "include",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"include-dev.scss"
+			]
+		},
+		"data-ashlar-include": {
+			"direction": null,
+			"sources": [
+				"include-dev.scss",
+				"src/include.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "URL of external HTML template to fetch and include"
+		}
+	}
+}

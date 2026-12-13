@@ -2,7 +2,7 @@
 // prefers-reduced-motion: no-preference.
 //
 // Usage:
-//   .ln-modal__overlay {
+//   .ashlar-modal__overlay {
 //       @include motion-safe {
 //           animation: fadeIn var(--transition-base);
 //       }
@@ -21,12 +21,12 @@
 // Entrance transitions (dropdowns, popovers, tooltips, dialogs)
 @mixin enter-scale-fade($duration: var(--transition-fast)) {
 	@include motion-safe {
-		animation: ln-scale-in $duration cubic-bezier(0.16, 1, 0.3, 1) both;
+		animation: ashlar-scale-in $duration cubic-bezier(0.16, 1, 0.3, 1) both;
 	}
 }
 
 @mixin enter-slide-fade($duration: var(--transition-base)) {
 	@include motion-safe {
-		animation: ln-slide-in $duration cubic-bezier(0.16, 1, 0.3, 1) both;
+		animation: ashlar-slide-in $duration cubic-bezier(0.16, 1, 0.3, 1) both;
 	}
 }

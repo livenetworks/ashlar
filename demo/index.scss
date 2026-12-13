@@ -19,7 +19,7 @@ body {
 }
 
 .container {
-	max-width: 800px;
+	max-width: 75rem;
 	@include w-full;
 	@include p(2rem);
 	@include text-center;
@@ -55,13 +55,26 @@ p {
 }
 
 .demo-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-	@include gap(2rem);
+	--gap: 2rem;
+	@include flex;
+	@include flex-wrap;
+	@include justify-center;
+	@include gap(var(--gap));
 	@include mt(2rem);
 }
 
 .demo-card {
+	flex: 0 1 100%;
+	min-inline-size: 0;
+
+	@include mq-up(md) {
+		flex: 0 1 calc((100% - var(--gap)) / 2);
+	}
+
+	@include mq-up(lg) {
+		flex: 0 1 calc((100% - var(--gap) * 2) / 3);
+	}
+
 	background: var(--bg-base);
 	@include rounded-lg;
 	@include p(2rem);
@@ -99,6 +112,7 @@ p {
 }
 
 .badge {
+	margin-block-start: auto;
 	@include text-xs;
 	@include font-semibold;
 	@include px(0.75rem);

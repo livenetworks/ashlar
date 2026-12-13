@@ -1,4 +1,4 @@
-import { cloneTemplate } from '../../../../components/ln-core/index.js';
+import { cloneTemplate } from '../../../../components/core/index.js';
 import { countRecords, panel, repaint } from './instruments.js';
 
 // Wires one scenario section: clones the live component(s) named in
@@ -19,6 +19,6 @@ export function scenario(id, { controls, read }) {
 	return stage;
 }
 
-export const cardIn = root => root.querySelector('[data-ln-rx-card]');
+export const cardIn = root => root.querySelector('[data-ashlar-rx-card]');
 
-export const textOf = (root, field) => root.querySelector('[data-ln-field="' + field + '"]').textContent;
+export const textOf = (root, field) => root.querySelector('[data-ashlar-field="' + field + '"]').textContent;

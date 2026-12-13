@@ -54,7 +54,7 @@
 }
 
 // Enterprise Edge: flush register + side column joined by a hairline divider
-[data-skin="enterprise-edge"] #dashboard-main {
+[data-ashlar-skin="enterprise-edge"] #dashboard-main {
 	@include gap(0);
 
 	@include cq-up(wide) {
@@ -79,7 +79,7 @@
 
 	> main { padding: 0; }
 
-	[data-ln-panel] { padding: 0; }
+	[data-ashlar-panel] { padding: 0; }
 
 	table {
 		margin: 0;

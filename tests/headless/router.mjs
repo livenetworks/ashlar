@@ -1,11 +1,11 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/router.html (live playground),
-// components/ln-router/src/ln-router.js + router-model.js, ln-core shouldInterceptLink,
-// and demo/admin/tpl/router-profile.html (the ln-include'd /profile view).
+// components/ashlar-router/src/ashlar-router.js + router-model.js, ashlar-core shouldInterceptLink,
+// and demo/admin/tpl/router-profile.html (the ashlar-include'd /profile view).
 
 const PAGE_URL = BASE_URL + 'router.html';
-const OUTLET = '[data-ln-outlet]';
+const OUTLET = '[data-ashlar-outlet]';
 
 run('demo/admin/router.html', async ({ page }) => {
 
@@ -26,24 +26,24 @@ run('demo/admin/router.html', async ({ page }) => {
 		}
 	}
 
-	// Fresh page; collects ln-router:navigated events from here on.
+	// Fresh page; collects ashlar-router:navigated events from here on.
 	async function load() {
 		await page.goto(PAGE_URL, { waitUntil: 'load' });
 		await page.evaluate(() => localStorage.clear());
 		await page.reload({ waitUntil: 'load' });
 		await page.waitForFunction(() => {
-			if (!window.lnRouter || !window.lnRouter.current()) return false;
+			if (!window.Ashlar.router || !window.Ashlar.router.current()) return false;
 			if (!document.querySelector('#router-sidebar h5')) return false;
-			const tmpl = document.querySelector('template[data-ln-route="/profile"]:not([data-ln-route-target])');
+			const tmpl = document.querySelector('template[data-ashlar-route="/profile"]:not([data-ashlar-route-target])');
 			return !!(tmpl && tmpl.content.querySelector('h4'));
 		}, { timeout: 10000 });
 		await page.evaluate(() => {
 			window.__nav = [];
 			window.__notFound = 0;
-			document.addEventListener('ln-router:navigated', e => {
+			document.addEventListener('ashlar-router:navigated', e => {
 				window.__nav.push({ region: e.detail.region, path: e.detail.path, pattern: e.detail.route.pattern });
 			});
-			document.addEventListener('ln-router:not-found', () => { window.__notFound++; });
+			document.addEventListener('ashlar-router:not-found', () => { window.__notFound++; });
 		});
 	}
 
@@ -54,7 +54,7 @@ run('demo/admin/router.html', async ({ page }) => {
 	const clickBtn = id => page.evaluate(i => document.getElementById(i).click(), id);
 
 	const waitPath = (path, timeout = 5000) => page.waitForFunction(
-		p => window.lnRouter.current() && window.lnRouter.current().path === p, { timeout }, path);
+		p => window.Ashlar.router.current() && window.Ashlar.router.current().path === p, { timeout }, path);
 
 	const outletText = () => page.evaluate(sel => document.querySelector(sel).textContent.replace(/\s+/g, ' ').trim(), OUTLET);
 	const regionText = id => page.evaluate(i => document.getElementById(i).textContent.replace(/\s+/g, ' ').trim(), id);
@@ -67,21 +67,21 @@ run('demo/admin/router.html', async ({ page }) => {
 	await check('Boot: router API and initial hydration pass', async () => {
 		await load();
 		const api = await page.evaluate(() => ({
-			navigate: typeof window.lnRouter.navigate,
-			replace: typeof window.lnRouter.replace,
-			base: window.lnRouter.base(),
-			toUrl: window.lnRouter.toUrl('/x'),
-			current: window.lnRouter.current().route.pattern,
-			path: window.lnRouter.current().path,
+			navigate: typeof window.Ashlar.router.navigate,
+			replace: typeof window.Ashlar.router.replace,
+			base: window.Ashlar.router.base(),
+			toUrl: window.Ashlar.router.toUrl('/x'),
+			current: window.Ashlar.router.current().route.pattern,
+			path: window.Ashlar.router.current().path,
 			loc: location.pathname.replace(/\/+$/, '') || '/'
 		}));
-		assert(api.navigate === 'function' && api.replace === 'function', 'lnRouter.navigate and lnRouter.replace exist');
+		assert(api.navigate === 'function' && api.replace === 'function', 'Ashlar.router.navigate and Ashlar.router.replace exist');
 		assert(api.base === '', 'no base configured: router.base() is ""');
 		assert(api.toUrl === '/x', 'no base: router.toUrl("/x") is "/x"');
 		assert(api.path === api.loc, `boot path is the page URL path (${api.loc})`);
 		assert(api.current === '*', 'boot matches the primary catch-all route "*" (page URL matches no other route)');
 
-		// Source: hydrate guard reads the OUTLET element, the page puts data-ln-router-hydrate on an inner div.
+		// Source: hydrate guard reads the OUTLET element, the page puts data-ashlar-router-hydrate on an inner div.
 		const outlet = await outletText();
 		assert(outlet.includes('404 - Page Not Found'), 'primary outlet shows the catch-all view at boot');
 		assert(!outlet.includes('SSR Server-Rendered View'), 'SSR placeholder inside the outlet is replaced (hydrate attr is not on the outlet itself)');
@@ -89,8 +89,8 @@ run('demo/admin/router.html', async ({ page }) => {
 		assert((await regionText('router-sidebar')).includes('Sidebar — Default'), 'sidebar renders its "*" template at boot');
 		assert((await regionChildren('detail-pane')) === 0, 'detail-pane has no matching route at boot and is cleared (not keep)');
 		const log = await logText();
-		assert(log.includes('ln-router:navigated — region: "__primary__"'), 'diagnostics log shows boot navigated event for the primary region');
-		assert(log.includes('ln-router:navigated — region: "router-sidebar"'), 'diagnostics log shows boot navigated event for router-sidebar');
+		assert(log.includes('ashlar-router:navigated — region: "__primary__"'), 'diagnostics log shows boot navigated event for the primary region');
+		assert(log.includes('ashlar-router:navigated — region: "router-sidebar"'), 'diagnostics log shows boot navigated event for router-sidebar');
 	});
 
 	await check('Link interception: static routes, title, focus, history', async () => {
@@ -111,8 +111,8 @@ run('demo/admin/router.html', async ({ page }) => {
 		await clickLink('/profile');
 		await waitPath('/profile');
 		await page.waitForFunction(sel => document.querySelector(sel).textContent.includes('User Profile View'), { timeout: 5000 }, OUTLET);
-		assert((await outletText()).includes('This is the profile page at static route /profile.'), '/profile renders the ln-include d external view');
-		assert(await page.evaluate(() => document.title) === 'Profile — ln-router', 'document.title set from data-ln-route-title');
+		assert((await outletText()).includes('This is the profile page at static route /profile.'), '/profile renders the ashlar-include d external view');
+		assert(await page.evaluate(() => document.title) === 'Profile — ashlar-router', 'document.title set from data-ashlar-route-title');
 		assert((await regionText('router-sidebar')).includes('Sidebar — Profile Mode'), 'sidebar swaps to the /profile template (different keep template)');
 	});
 
@@ -142,7 +142,7 @@ run('demo/admin/router.html', async ({ page }) => {
 		assert((await outletText()).includes('404 - Page Not Found'), 'unknown path renders the "*" view');
 		assert((await urlParts()).path === '/non-existent-page', 'URL pushed to the unknown path');
 		assert((await regionText('router-sidebar')).includes('Sidebar — Default'), 'sidebar renders its "*" template');
-		assert(await page.evaluate(() => window.__notFound) === 0, 'ln-router:not-found is not fired when a "*" route exists in the primary region');
+		assert(await page.evaluate(() => window.__notFound) === 0, 'ashlar-router:not-found is not fired when a "*" route exists in the primary region');
 	});
 
 	await check('Multi-region: sidebar survives param change, swaps on template change', async () => {
@@ -236,7 +236,7 @@ run('demo/admin/router.html', async ({ page }) => {
 
 	await check('Link interception safety guards', async () => {
 		await load();
-		const startPath = await page.evaluate(() => window.lnRouter.current().path);
+		const startPath = await page.evaluate(() => window.Ashlar.router.current().path);
 		// Dispatch a cancelable click; the router's document listener runs first, a window listener
 		// records whether it called preventDefault, then always cancels so nothing really navigates.
 		const probe = (selector, init) => page.evaluate((sel, opts) => new Promise(resolve => {
@@ -258,7 +258,7 @@ run('demo/admin/router.html', async ({ page }) => {
 		assert(await probe('a[href="/profile"][download]') === false, 'download link is not intercepted');
 		assert(await probe('a[href="#test-anchor"]') === false, 'hash-only link is not intercepted');
 		assert(await probe('a[href="/profile"]:not([download])', { ctrlKey: true }) === false, 'ctrl-click is not intercepted');
-		assert(await page.evaluate(() => window.lnRouter.current().path) === startPath, 'no guarded link changed the router path');
+		assert(await page.evaluate(() => window.Ashlar.router.current().path) === startPath, 'no guarded link changed the router path');
 	});
 
 	await check('before-navigate cancellation', async () => {
@@ -271,12 +271,12 @@ run('demo/admin/router.html', async ({ page }) => {
 		await clickLink('/profile');
 		await page.waitForFunction(() => document.getElementById('diagnostics-log').textContent.includes('Navigation BLOCKED via preventDefault()'), { timeout: 5000 });
 		const log = await logText();
-		assert(log.includes('ln-router:before-navigate from "/users/42" to "/profile"'), 'before-navigate detail carries from "/users/42" and to "/profile"');
-		assert(await page.evaluate(() => window.lnRouter.current().path) === '/users/42', 'router state unchanged when blocked');
+		assert(log.includes('ashlar-router:before-navigate from "/users/42" to "/profile"'), 'before-navigate detail carries from "/users/42" and to "/profile"');
+		assert(await page.evaluate(() => window.Ashlar.router.current().path) === '/users/42', 'router state unchanged when blocked');
 		assert((await urlParts()).path === before.path, 'URL unchanged when blocked');
 		assert((await outletText()).includes('Displaying user with ID: 42'), 'outlet content unchanged when blocked');
 		await page.waitForFunction(() => {
-			const t = document.querySelector('ul[data-ln-toast]');
+			const t = document.querySelector('ul[data-ashlar-toast]');
 			return !!t && t.textContent.includes('Blocked!');
 		}, { timeout: 5000 });
 		assert(true, 'error toast "Blocked!" is shown');

@@ -9,11 +9,11 @@
 	function fillUsageItem(el, item) {
 		const nameEl = el.querySelector('[data-pkg-usage-name]');
 		const countEl = el.querySelector('[data-pkg-usage-count]');
-		const barEl = el.querySelector('[data-ln-progress]');
+		const barEl = el.querySelector('[data-ashlar-progress]');
 		const link = el.querySelector('a');
 		if (nameEl) nameEl.textContent = item.name;
 		if (countEl) countEl.textContent = item.count;
-		if (barEl) barEl.setAttribute('data-ln-progress', item.pct);
+		if (barEl) barEl.setAttribute('data-ashlar-progress', item.pct);
 		if (link && item.id != null) link.setAttribute('href', 'tenants?package=' + encodeURIComponent(item.id));
 	}
 
@@ -22,8 +22,8 @@
 		const packagesStoreEl = document.getElementById('packages');
 		const tenantsStoreEl = document.getElementById('tenants');
 		if (!list || !packagesStoreEl || !tenantsStoreEl) return;
-		const pStore = packagesStoreEl.lnDataStore;
-		const tStore = tenantsStoreEl.lnDataStore;
+		const pStore = packagesStoreEl.ashlarDataStore;
+		const tStore = tenantsStoreEl.ashlarDataStore;
 		if (!pStore || !tStore) return;
 
 		Promise.all([pStore.getAll({}), tStore.getAll({})]).then(function (results) {
@@ -41,7 +41,7 @@
 					pct: Math.round((n / totalTenants) * 100)
 				};
 			});
-			window.lnCore.renderList(
+			window.Ashlar.renderList(
 				list, items, 'pkg-usage-item',
 				function (i) { return i.id; },
 				fillUsageItem,
@@ -60,16 +60,16 @@
 		const tStoreEl = document.getElementById('tenants');
 
 		this._checkLoaded = () => {
-			if (pStoreEl?.lnDataStore?.isLoaded && tStoreEl?.lnDataStore?.isLoaded) {
+			if (pStoreEl?.ashlarDataStore?.isLoaded && tStoreEl?.ashlarDataStore?.isLoaded) {
 				this.dom.classList.remove('is-loading');
 			}
 		};
 
 		[pStoreEl, tStoreEl].forEach(storeEl => {
 			if (!storeEl) return;
-			storeEl.addEventListener('ln-data-store:synced', this._onStoreMutation);
-			storeEl.addEventListener('ln-data-store:ready', this._onStoreMutation);
-			storeEl.addEventListener('ln-data-store:loaded', this._checkLoaded);
+			storeEl.addEventListener('ashlar-data-store:synced', this._onStoreMutation);
+			storeEl.addEventListener('ashlar-data-store:ready', this._onStoreMutation);
+			storeEl.addEventListener('ashlar-data-store:loaded', this._checkLoaded);
 		});
 
 		window.addEventListener('app:packages-rebuild', this._onStoreMutation);
@@ -84,9 +84,9 @@
 
 		[pStoreEl, tStoreEl].forEach(storeEl => {
 			if (!storeEl) return;
-			storeEl.removeEventListener('ln-data-store:synced', this._onStoreMutation);
-			storeEl.removeEventListener('ln-data-store:ready', this._onStoreMutation);
-			storeEl.removeEventListener('ln-data-store:loaded', this._checkLoaded);
+			storeEl.removeEventListener('ashlar-data-store:synced', this._onStoreMutation);
+			storeEl.removeEventListener('ashlar-data-store:ready', this._onStoreMutation);
+			storeEl.removeEventListener('ashlar-data-store:loaded', this._checkLoaded);
 		});
 
 		window.removeEventListener('app:packages-rebuild', this._onStoreMutation);
@@ -95,7 +95,7 @@
 
 	window[DOM_ATTRIBUTE] = DocuflowDashboard;
 
-	if (window.lnCore && window.lnCore.registerComponent) {
-		window.lnCore.registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, DocuflowDashboard, 'docuflow-dashboard');
+	if (window.Ashlar && window.Ashlar.registerComponent) {
+		window.Ashlar.registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, DocuflowDashboard, 'docuflow-dashboard');
 	}
 })();

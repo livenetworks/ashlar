@@ -1,0 +1,38 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "sortable",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"sortable-dev.scss"
+			]
+		},
+		"data-ashlar-sortable": {
+			"direction": "author",
+			"sources": [
+				"sortable-dev.scss",
+				"sortable.scss",
+				"src/sortable.js"
+			],
+			"type": "enum",
+			"values": [
+				"enabled",
+				"disabled"
+			],
+			"fallback": "enabled",
+			"description": "Enables drag-and-drop item reordering or disables when set to disabled"
+		},
+		"data-ashlar-sortable-handle": {
+			"direction": "author",
+			"sources": [
+				"sortable-dev.scss",
+				"sortable.scss",
+				"src/sortable.js"
+			],
+			"type": "marker",
+			"description": "Designates an element as the drag handle for its parent sortable item"
+		}
+	}
+}

@@ -6,13 +6,13 @@ import {
 	claimQueueHeads,
 	remapQueueEntries,
 	QueueStorage
-} from '../components/ln-api-queue/src/queue-storage.js';
+} from '../components/api-queue/src/queue-storage.js';
 import {
 	normalizeDataQuery,
 	selectDataSource
-} from '../components/ln-data-coordinator/src/data-read-policy.js';
-import { MutationReceipts } from '../components/ln-data-coordinator/src/mutation-receipts.js';
-import { checkNeedsUpgrade, normalizeSyncError } from '../components/ln-data-store/src/data-store-model.js';
+} from '../components/data-coordinator/src/data-read-policy.js';
+import { MutationReceipts } from '../components/data-coordinator/src/mutation-receipts.js';
+import { checkNeedsUpgrade, normalizeSyncError } from '../components/data-store/src/data-store-model.js';
 
 let databaseSequence = 0;
 
@@ -39,7 +39,7 @@ function createQueueStorage(options) {
 	return new QueueStorage({
 		indexedDB,
 		IDBKeyRange,
-		dbName: `ln-p0-test-${process.pid}-${++databaseSequence}`,
+		dbName: `ashlar-p0-test-${process.pid}-${++databaseSequence}`,
 		now: options.now || (() => 1000),
 		uuid: options.uuid || (() => `entry-${++uuidSequence}`)
 	});
@@ -247,7 +247,7 @@ test('closing mutation receipts rejects every outstanding request', async () => 
 });
 
 test('IndexedDB ID coercion fallback resolves string vs numeric keys', async () => {
-	const dbName = `ln-idb-key-test-${process.pid}-${++databaseSequence}`;
+	const dbName = `ashlar-idb-key-test-${process.pid}-${++databaseSequence}`;
 	const openReq = indexedDB.open(dbName, 1);
 	await new Promise((resolve, reject) => {
 		openReq.onupgradeneeded = () => {
@@ -317,7 +317,7 @@ test('normalizeSyncError formats errors cleanly into standard response shape', (
 });
 
 test('Existing store index upgrade creates missing index on existing store in versionchange transaction', async () => {
-	const dbName = `ln-idb-upgrade-test-${process.pid}-${++databaseSequence}`;
+	const dbName = `ashlar-idb-upgrade-test-${process.pid}-${++databaseSequence}`;
 
 	// Step 1: Create DB v1 with store 'items' without 'category' index
 	const v1Req = indexedDB.open(dbName, 1);
@@ -409,36 +409,36 @@ test('reconciliation behavior handles HTTP 204 no-content updates cleanly withou
 
 test('generic connector polymorphism: resolves namespace dynamically from element attributes or instance', () => {
 	function mockConnNs(el) {
-		if (!el) return 'ln-connector';
-		if (el.lnConnector && el.lnConnector.namespace) return el.lnConnector.namespace;
-		const explicit = el.getAttribute ? el.getAttribute('data-ln-connector') : null;
+		if (!el) return 'ashlar-connector';
+		if (el.ashlarConnector && el.ashlarConnector.namespace) return el.ashlarConnector.namespace;
+		const explicit = el.getAttribute ? el.getAttribute('data-ashlar-connector') : null;
 		if (explicit && explicit !== 'true' && explicit !== '') {
-			return explicit.startsWith('ln-') ? explicit : ('ln-' + explicit + (explicit.endsWith('-connector') ? '' : '-connector'));
+			return explicit.startsWith('ashlar-') ? explicit : ('ashlar-' + explicit + (explicit.endsWith('-connector') ? '' : '-connector'));
 		}
 		const attrs = el.attributes || [];
 		for (let i = 0; i < attrs.length; i++) {
 			const name = attrs[i].name;
-			if (name.startsWith('data-ln-') && name.endsWith('-connector')) {
+			if (name.startsWith('data-ashlar-') && name.endsWith('-connector')) {
 				return name.replace(/^data-/, '');
 			}
 		}
-		return 'ln-connector';
+		return 'ashlar-connector';
 	}
 
-	// 1. Explicit data-ln-connector attribute
-	const el1 = { getAttribute: (k) => k === 'data-ln-connector' ? 'graphql' : null, attributes: [] };
-	assert.equal(mockConnNs(el1), 'ln-graphql-connector');
+	// 1. Explicit data-ashlar-connector attribute
+	const el1 = { getAttribute: (k) => k === 'data-ashlar-connector' ? 'graphql' : null, attributes: [] };
+	assert.equal(mockConnNs(el1), 'ashlar-graphql-connector');
 
 	// 2. Custom attribute ending in -connector
-	const el2 = { getAttribute: () => null, attributes: [{ name: 'data-ln-supabase-connector' }] };
-	assert.equal(mockConnNs(el2), 'ln-supabase-connector');
+	const el2 = { getAttribute: () => null, attributes: [{ name: 'data-ashlar-supabase-connector' }] };
+	assert.equal(mockConnNs(el2), 'ashlar-supabase-connector');
 
 	// 3. Instance namespace override
-	const el3 = { lnConnector: { namespace: 'custom-driver-connector' }, getAttribute: () => null, attributes: [] };
+	const el3 = { ashlarConnector: { namespace: 'custom-driver-connector' }, getAttribute: () => null, attributes: [] };
 	assert.equal(mockConnNs(el3), 'custom-driver-connector');
 
 	// 4. Default fallback
 	const el4 = { getAttribute: () => null, attributes: [] };
-	assert.equal(mockConnNs(el4), 'ln-connector');
+	assert.equal(mockConnNs(el4), 'ashlar-connector');
 });
 

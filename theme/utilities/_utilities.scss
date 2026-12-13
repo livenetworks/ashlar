@@ -41,7 +41,7 @@
 .neutral { --color-primary: var(--color-neutral-400); }
 
 // Numeric & tabular figures
-[data-ln-number],
+[data-ashlar-number],
 .tabular-nums {
 	@include font-tabular;
 }

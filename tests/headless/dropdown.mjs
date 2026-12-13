@@ -1,7 +1,7 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/dropdown.html (Examples 1 and 2)
-// and components/ln-dropdown/src/ln-dropdown.js + components/ln-toggle/src/ln-toggle.js.
+// and components/ashlar-dropdown/src/ashlar-dropdown.js + components/ashlar-toggle/src/ashlar-toggle.js.
 
 const PAGE_URL = BASE_URL + 'dropdown.html';
 
@@ -11,7 +11,7 @@ const MENUS = {
 	end: { id: 'demo-menu-end', items: ['Action 1', 'Action 2', 'Action 3'], position: 'bottom-end' }
 };
 
-const trigger = menu => `button[data-ln-toggle-for="${menu.id}"]`;
+const trigger = menu => `button[data-ashlar-toggle-for="${menu.id}"]`;
 const menuSel = menu => `#${menu.id}`;
 
 run('demo/admin/dropdown.html', async ({ page }) => {
@@ -23,12 +23,12 @@ run('demo/admin/dropdown.html', async ({ page }) => {
 	// Waits until all three dropdowns and their toggles are initialised.
 	async function ready() {
 		await page.waitForFunction(ids => {
-			const hosts = document.querySelectorAll('[data-ln-dropdown]');
+			const hosts = document.querySelectorAll('[data-ashlar-dropdown]');
 			if (hosts.length !== ids.length) return false;
-			if (!Array.from(hosts).every(el => el.lnDropdown)) return false;
+			if (!Array.from(hosts).every(el => el.ashlarDropdown)) return false;
 			return ids.every(id => {
 				const el = document.getElementById(id);
-				return el && el.lnToggle && el.getAttribute('popover') === 'manual';
+				return el && el.ashlarToggle && el.getAttribute('popover') === 'manual';
 			});
 		}, { timeout: 10000 }, Object.values(MENUS).map(m => m.id));
 	}
@@ -38,11 +38,11 @@ run('demo/admin/dropdown.html', async ({ page }) => {
 		await page.evaluate(() => localStorage.clear());
 		await page.reload({ waitUntil: 'load' });
 		await ready();
-		// Installed once per load: records ln-dropdown:open / ln-dropdown:close (bubbling to document).
+		// Installed once per load: records ashlar-dropdown:open / ashlar-dropdown:close (bubbling to document).
 		await page.evaluate(() => {
 			window.__ddEvents = [];
 			['open', 'close'].forEach(name => {
-				document.addEventListener('ln-dropdown:' + name, e => {
+				document.addEventListener('ashlar-dropdown:' + name, e => {
 					window.__ddEvents.push({ name, id: e.detail.target.id, host: e.target.contains(e.detail.target) });
 				});
 			});
@@ -57,11 +57,11 @@ run('demo/admin/dropdown.html', async ({ page }) => {
 		const t = document.querySelector(tSel);
 		const m = document.querySelector(mSel);
 		return {
-			toggle: m.getAttribute('data-ln-toggle'),
+			toggle: m.getAttribute('data-ashlar-toggle'),
 			popoverOpen: m.matches(':popover-open'),
 			display: getComputedStyle(m).display,
 			expanded: t.getAttribute('aria-expanded'),
-			placement: m.getAttribute('data-ln-dropdown-placement'),
+			placement: m.getAttribute('data-ashlar-dropdown-placement'),
 			active: document.activeElement === t ? 'trigger' : (m.contains(document.activeElement) ? document.activeElement.textContent.trim() : 'other')
 		};
 	}, trigger(menu), menuSel(menu));
@@ -70,14 +70,14 @@ run('demo/admin/dropdown.html', async ({ page }) => {
 		await page.waitForFunction(sel => document.querySelector(sel).matches(':popover-open'), { timeout: 5000 }, menuSel(menu)).catch(() => {});
 		const s = await state(menu);
 		assert(s.toggle === 'open' && s.popoverOpen && s.display !== 'none' && s.expanded === 'true',
-			`${label}: open (data-ln-toggle=${s.toggle}, popover-open=${s.popoverOpen}, display=${s.display}, aria-expanded=${s.expanded})`);
+			`${label}: open (data-ashlar-toggle=${s.toggle}, popover-open=${s.popoverOpen}, display=${s.display}, aria-expanded=${s.expanded})`);
 	}
 
 	async function expectClosed(menu, label) {
 		await page.waitForFunction(sel => !document.querySelector(sel).matches(':popover-open'), { timeout: 5000 }, menuSel(menu)).catch(() => {});
 		const s = await state(menu);
 		assert(s.toggle === 'close' && !s.popoverOpen && s.display === 'none' && s.expanded === 'false' && s.placement === null,
-			`${label}: closed (data-ln-toggle=${s.toggle}, popover-open=${s.popoverOpen}, display=${s.display}, aria-expanded=${s.expanded}, placement=${s.placement})`);
+			`${label}: closed (data-ashlar-toggle=${s.toggle}, popover-open=${s.popoverOpen}, display=${s.display}, aria-expanded=${s.expanded}, placement=${s.placement})`);
 	}
 
 	async function expectActive(menu, expected, label) {
@@ -95,16 +95,16 @@ run('demo/admin/dropdown.html', async ({ page }) => {
 	const events = () => page.evaluate(() => window.__ddEvents.slice());
 
 	// ─── Initialisation ────────────────────────────────────────
-	section('Init: ARIA written by ln-dropdown');
+	section('Init: ARIA written by ashlar-dropdown');
 	await load();
 
 	const init = await page.evaluate(menus => menus.map(m => {
 		const menu = document.getElementById(m.id);
-		const t = document.querySelector('button[data-ln-toggle-for="' + m.id + '"]');
+		const t = document.querySelector('button[data-ashlar-toggle-for="' + m.id + '"]');
 		const items = Array.from(menu.querySelectorAll('button'));
 		return {
 			id: m.id,
-			menuAttr: menu.hasAttribute('data-ln-dropdown-menu'),
+			menuAttr: menu.hasAttribute('data-ashlar-dropdown-menu'),
 			role: menu.getAttribute('role'),
 			popover: menu.getAttribute('popover'),
 			haspopup: t.getAttribute('aria-haspopup'),
@@ -113,14 +113,14 @@ run('demo/admin/dropdown.html', async ({ page }) => {
 			itemRoles: items.every(b => b.getAttribute('role') === 'menuitem'),
 			tabindexes: items.map(b => b.getAttribute('tabindex')),
 			texts: items.map(b => b.textContent.trim()),
-			closed: menu.getAttribute('data-ln-toggle'),
+			closed: menu.getAttribute('data-ashlar-toggle'),
 			display: getComputedStyle(menu).display
 		};
 	}), Object.values(MENUS));
 
 	for (const m of init) {
 		const spec = Object.values(MENUS).find(x => x.id === m.id);
-		assert(m.menuAttr && m.role === 'menu' && m.popover === 'manual', `${m.id}: menu has data-ln-dropdown-menu, role=menu, popover=manual`);
+		assert(m.menuAttr && m.role === 'menu' && m.popover === 'manual', `${m.id}: menu has data-ashlar-dropdown-menu, role=menu, popover=manual`);
 		assert(m.haspopup === 'menu' && m.expanded === 'false', `${m.id}: trigger aria-haspopup=menu, aria-expanded=false`);
 		assert(m.liRoles && m.itemRoles, `${m.id}: li role=none and buttons role=menuitem`);
 		assert(m.tabindexes.every((v, i) => v === (i === 0 ? '0' : '-1')), `${m.id}: roving tabindex (first 0, rest -1): [${m.tabindexes.join(',')}]`);
@@ -135,23 +135,23 @@ run('demo/admin/dropdown.html', async ({ page }) => {
 	await expectOpen(MENUS.basic, 'Click trigger');
 	let ev = await events();
 	assert(ev.length === 1 && ev[0].name === 'open' && ev[0].id === MENUS.basic.id && ev[0].host,
-		`ln-dropdown:open fired once with detail.target = #${MENUS.basic.id}`);
+		`ashlar-dropdown:open fired once with detail.target = #${MENUS.basic.id}`);
 
 	// computePlacement reports the winning side ('bottom'), alignment is checked by geometry.
 	const geo1 = await page.evaluate((tSel, mSel) => {
 		const t = document.querySelector(tSel).getBoundingClientRect();
 		const m = document.querySelector(mSel);
 		const r = m.getBoundingClientRect();
-		return { placement: m.getAttribute('data-ln-dropdown-placement'), dRight: r.right - t.right };
+		return { placement: m.getAttribute('data-ashlar-dropdown-placement'), dRight: r.right - t.right };
 	}, trigger(MENUS.basic), menuSel(MENUS.basic));
-	assert(geo1.placement === 'bottom', `Winning side written to data-ln-dropdown-placement = bottom (got ${geo1.placement})`);
+	assert(geo1.placement === 'bottom', `Winning side written to data-ashlar-dropdown-placement = bottom (got ${geo1.placement})`);
 	assert(Math.abs(geo1.dRight) <= 1.5, `Default position bottom-end: menu right edge aligns with trigger right (delta ${geo1.dRight.toFixed(2)}px)`);
 
 	await page.click(trigger(MENUS.basic));
 	await expectClosed(MENUS.basic, 'Click trigger again');
 	ev = await events();
 	assert(ev.length === 2 && ev[1].name === 'close' && ev[1].id === MENUS.basic.id,
-		'ln-dropdown:close fired with detail.target after second click');
+		'ashlar-dropdown:close fired with detail.target after second click');
 
 	// ─── Outside click ─────────────────────────────────────────
 	section('Example 1: outside click closes');
@@ -228,7 +228,7 @@ run('demo/admin/dropdown.html', async ({ page }) => {
 		const t = document.querySelector(tSel).getBoundingClientRect();
 		const m = document.querySelector(mSel);
 		const r = m.getBoundingClientRect();
-		return { placement: m.getAttribute('data-ln-dropdown-placement'), dLeft: r.left - t.left, belowTrigger: r.top >= t.bottom };
+		return { placement: m.getAttribute('data-ashlar-dropdown-placement'), dLeft: r.left - t.left, belowTrigger: r.top >= t.bottom };
 	}, trigger(MENUS.start), menuSel(MENUS.start));
 	assert(startGeo.placement === 'bottom', `bottom-start: winning side = bottom (got ${startGeo.placement})`);
 	assert(Math.abs(startGeo.dLeft) <= 1.5, `bottom-start: menu left edge aligns with trigger left (delta ${startGeo.dLeft.toFixed(2)}px)`);
@@ -242,7 +242,7 @@ run('demo/admin/dropdown.html', async ({ page }) => {
 		const t = document.querySelector(tSel).getBoundingClientRect();
 		const m = document.querySelector(mSel);
 		const r = m.getBoundingClientRect();
-		return { placement: m.getAttribute('data-ln-dropdown-placement'), dRight: r.right - t.right, belowTrigger: r.top >= t.bottom };
+		return { placement: m.getAttribute('data-ashlar-dropdown-placement'), dRight: r.right - t.right, belowTrigger: r.top >= t.bottom };
 	}, trigger(MENUS.end), menuSel(MENUS.end));
 	assert(endGeo.placement === 'bottom', `bottom-end: winning side = bottom (got ${endGeo.placement})`);
 	assert(Math.abs(endGeo.dRight) <= 1.5, `bottom-end: menu right edge aligns with trigger right (delta ${endGeo.dRight.toFixed(2)}px)`);

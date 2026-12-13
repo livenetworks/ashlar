@@ -1,0 +1,206 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "data-coordinator",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-api-connector": {
+			"direction": "author",
+			"sources": [
+				"data-coordinator-dev.scss",
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-api-queue": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-chart-source": {
+			"direction": null,
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-connector": {
+			"direction": "author",
+			"sources": [
+				"data-coordinator-dev.scss",
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-couchdb-connector": {
+			"direction": "author",
+			"sources": [
+				"data-coordinator-dev.scss",
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-data-coordinator": {
+			"direction": "author",
+			"sources": [
+				"data-coordinator-dev.scss",
+				"src/data-coordinator.js"
+			],
+			"type": "string",
+			"description": "Coordinator name or identifier for data routing"
+		},
+		"data-ashlar-data-coordinator-connector": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			],
+			"type": "string",
+			"description": "Selector, identifier, or namespace of the bound connector"
+		},
+		"data-ashlar-data-coordinator-filters": {
+			"direction": "both",
+			"sources": [
+				"src/data-coordinator.js"
+			],
+			"type": "string",
+			"description": "Active encoded filter parameters"
+		},
+		"data-ashlar-data-coordinator-mapper": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			],
+			"type": "string",
+			"description": "Name of the registered data mapper transform"
+		},
+		"data-ashlar-data-coordinator-no-autosync": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			],
+			"type": "boolean",
+			"description": "Disables automatic synchronization upon state changes"
+		},
+		"data-ashlar-data-coordinator-scope": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			],
+			"type": "string",
+			"description": "Scope name addressing the bound data store and connector"
+		},
+		"data-ashlar-data-coordinator-search": {
+			"direction": "both",
+			"sources": [
+				"src/data-coordinator.js"
+			],
+			"type": "string",
+			"description": "Active search query term"
+		},
+		"data-ashlar-data-coordinator-sort-direction": {
+			"direction": "both",
+			"sources": [
+				"src/data-coordinator.js"
+			],
+			"type": "enum",
+			"values": [
+				"asc",
+				"desc"
+			],
+			"fallback": "asc",
+			"description": "Sort direction"
+		},
+		"data-ashlar-data-coordinator-sort-field": {
+			"direction": "both",
+			"sources": [
+				"src/data-coordinator.js"
+			],
+			"type": "string",
+			"description": "Sort field name"
+		},
+		"data-ashlar-data-coordinator-stale": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			],
+			"type": "string",
+			"description": "Staleness threshold in seconds, or never/-1"
+		},
+		"data-ashlar-data-store": {
+			"direction": "author",
+			"sources": [
+				"data-coordinator-dev.scss",
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-data-store-no-autosync": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-data-store-stale": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"data-coordinator-dev.scss"
+			]
+		},
+		"data-ashlar-list-source": {
+			"direction": null,
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-list-window": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-options": {
+			"direction": null,
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-search": {
+			"direction": "both",
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-stat": {
+			"direction": null,
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-stat-filter": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-table-source": {
+			"direction": null,
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-table-window": {
+			"direction": "author",
+			"sources": [
+				"src/data-coordinator.js"
+			]
+		},
+		"data-ashlar-websocket-connector": {
+			"direction": "author",
+			"sources": [
+				"data-coordinator-dev.scss",
+				"src/data-coordinator.js"
+			]
+		}
+	}
+}

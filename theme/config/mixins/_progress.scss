@@ -11,8 +11,8 @@
 //
 // HTML:
 //   <div class="progress">
-//       <div data-ln-progress="60" class="success"></div>
-//       <div data-ln-progress="20" class="error"></div>
+//       <div data-ashlar-progress="60" class="success"></div>
+//       <div data-ashlar-progress="20" class="error"></div>
 //   </div>
 //
 // Color variants: .success, .warning, .error override background-color
@@ -28,7 +28,7 @@
 	@include flex;
 
 	// Inner bar segments
-	> [data-ln-progress] {
+	> [data-ashlar-progress] {
 		width: 0;
 		@include motion-safe {
 			transition: width var(--transition-base);

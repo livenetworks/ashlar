@@ -1,16 +1,16 @@
-<!-- ln-page: title="Forms &amp; Buttons — Ashlar" h1="Forms &amp; Buttons" -->
+<!-- ashlar-page: title="Forms &amp; Buttons — Ashlar" h1="Forms &amp; Buttons" -->
 
 				<!-- Overview / philosophy -->
 				<section class="section-card">
 					<header><h3>Overview &amp; Philosophy</h3></header>
 					<main class="prose">
-						<p><strong><code>ln-form</code></strong> is applied to standard HTML forms via <code>&lt;form data-ln-form action="..." method="..."&gt;</code>. It listens for <code>ln-fill</code> events carrying record payloads to populate matching controls (<code>[name="key"]</code>) and dispatches synthetic <code>input</code> and <code>change</code> events so reactive components (like <code>ln-validate</code> and <code>ln-autoresize</code>) update in sync. In edit workflows, it automatically ensures an <code>&lt;input type="hidden" name="_method" value="PUT"&gt;</code> exists for RESTful method spoofing, without intercepting native form submission.</p>
+						<p><strong><code>ashlar-form</code></strong> is applied to standard HTML forms via <code>&lt;form data-ashlar-form action="..." method="..."&gt;</code>. It listens for <code>ashlar-fill</code> events carrying record payloads to populate matching controls (<code>[name="key"]</code>) and dispatches synthetic <code>input</code> and <code>change</code> events so reactive components (like <code>ashlar-validate</code> and <code>ashlar-autoresize</code>) update in sync. In edit workflows, it automatically ensures an <code>&lt;input type="hidden" name="_method" value="PUT"&gt;</code> exists for RESTful method spoofing, without intercepting native form submission.</p>
 
 						<p>In Ashlar, forms are built on a strict, platform-first **Coordinator &amp; Primitive** doctrine: upgrading native HTML forms instead of inventing a custom JavaScript state engine.</p>
 
 						<div class="alert-box">
 							<h4>
-								<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-info-circle"></use></svg>
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg>
 								The Decoupled Form Doctrine
 							</h4>
 							<p>
@@ -24,26 +24,26 @@
 								<strong>The Layout Engine (CSS Grid Mixins):</strong> Responsive multi-column layouts are handled purely in SCSS using the <code>@include form-grid</code> mixin. Column spans are defined inside form-specific stylesheets via semantic <code>nth-child</code> selectors. The HTML contains no layout classes (like <code>.col-md-6</code> or <code>.form-row</code>), keeping markup clean and flexible.
 							</li>
 							<li>
-								<strong>The Validity Primitive (<code>ln-validate</code>):</strong> Each input, select, or textarea is a standalone validation primitive. It wraps the browser's native <code>ValidityState</code>, controls when to surface errors visually (only after the field is touched), and manages custom/server-side errors via the <code>ln-validate:set-custom</code> event channel.
+								<strong>The Validity Primitive (<code>ashlar-validate</code>):</strong> Each input, select, or textarea is a standalone validation primitive. It wraps the browser's native <code>ValidityState</code>, controls when to surface errors visually (only after the field is touched), and manages custom/server-side errors via the <code>ashlar-validate:set-custom</code> event channel.
 							</li>
 							<li>
-								<strong>The Form Coordinator (<code>ln-form</code>):</strong> This is the coordinator. It sits on the root <code>&lt;form&gt;</code> element and manages fill/reset and, for local-first write pages, the submit validation gate (blocks invalid <code>POST</code>/<code>PUT</code>/<code>PATCH</code> submits on any <code>data-ln-form</code> form; <code>novalidate</code> is injected automatically by <code>ln-validate</code> wherever a field needs it). Field-level validation state is <code>ln-validate</code>'s job; a valid submit is claimed by <code>ln-data-coordinator</code>, not dispatched by <code>ln-form</code>.
+								<strong>The Form Coordinator (<code>ashlar-form</code>):</strong> This is the coordinator. It sits on the root <code>&lt;form&gt;</code> element and manages fill/reset and, for local-first write pages, the submit validation gate (blocks invalid <code>POST</code>/<code>PUT</code>/<code>PATCH</code> submits on any <code>data-ashlar-form</code> form; <code>novalidate</code> is injected automatically by <code>ashlar-validate</code> wherever a field needs it). Field-level validation state is <code>ashlar-validate</code>'s job; a valid submit is claimed by <code>ashlar-data-coordinator</code>, not dispatched by <code>ashlar-form</code>.
 							</li>
 						</ol>
 
 						<h4>Data and Validation Flow</h4>
 						<p>When a user interacts with a form:</p>
 						<ol>
-							<li>The user types in a field. The field's <code>ln-validate</code> primitive catches the <code>input</code> or <code>change</code> event, marks the field as touched, evaluates validity using <code>dom.checkValidity()</code>, updates the input's visual classes (<code>.ln-validate-valid</code> / <code>.ln-validate-invalid</code>), toggles the matching error in the error list, and dispatches a bubbled <code>ln-validate:valid</code> or <code>ln-validate:invalid</code> CustomEvent.</li>
-							<li>The event bubbles up to the root <code>[data-ln-form]</code>. The coordinator intercepts it, scans the active fields, and re-calculates the submit button's <code>disabled</code> state.</li>
-							<li>Without <code>data-ln-data-coordinator-scope</code>, submit is left entirely native — the browser submits to <code>action</code>/<code>method</code> as usual, or a separate ajax component may intercept the native <code>submit</code> event. With <code>data-ln-data-coordinator-scope</code>, a valid submit is still left native — the matching <code>ln-data-coordinator</code> claims it via <code>preventDefault()</code> (document, bubble phase) and serializes the form itself.</li>
+							<li>The user types in a field. The field's <code>ashlar-validate</code> primitive catches the <code>input</code> or <code>change</code> event, marks the field as touched, evaluates validity using <code>dom.checkValidity()</code>, updates the input's visual classes (<code>.ashlar-validate-valid</code> / <code>.ashlar-validate-invalid</code>), toggles the matching error in the error list, and dispatches a bubbled <code>ashlar-validate:valid</code> or <code>ashlar-validate:invalid</code> CustomEvent.</li>
+							<li>The event bubbles up to the root <code>[data-ashlar-form]</code>. The coordinator intercepts it, scans the active fields, and re-calculates the submit button's <code>disabled</code> state.</li>
+							<li>Without <code>data-ashlar-data-coordinator-scope</code>, submit is left entirely native — the browser submits to <code>action</code>/<code>method</code> as usual, or a separate ajax component may intercept the native <code>submit</code> event. With <code>data-ashlar-data-coordinator-scope</code>, a valid submit is still left native — the matching <code>ashlar-data-coordinator</code> claims it via <code>preventDefault()</code> (document, bubble phase) and serializes the form itself.</li>
 						</ol>
 
 						<h4>Why This Decoupled Approach is Superior</h4>
 						<ul>
 							<li><strong>Ultra-Lightweight &amp; Responsive:</strong> Because validation is delegated to the browser's native engine, there is no sluggish JS-based validation loop running on every keystroke. Typing remains instantaneous.</li>
-							<li><strong>Seamless Server Integration:</strong> Server-side validation errors are easily mapped back to fields using standard <code>ln-validate:set-custom</code> events. The coordinator and form are agnostic to where errors originate.</li>
-							<li><strong>Unified Execution on Fill/Reset:</strong> Programmatic bulk population (via <code>lnForm.fill()</code>) fires synthetic events, ensuring textareas resize instantly, fields re-validate, and the submit button enables itself.</li>
+							<li><strong>Seamless Server Integration:</strong> Server-side validation errors are easily mapped back to fields using standard <code>ashlar-validate:set-custom</code> events. The coordinator and form are agnostic to where errors originate.</li>
+							<li><strong>Unified Execution on Fill/Reset:</strong> Programmatic bulk population (via <code>ashlarForm.fill()</code>) fires synthetic events, ensuring textareas resize instantly, fields re-validate, and the submit button enables itself.</li>
 						</ul>
 					</main>
 				</section>
@@ -66,29 +66,29 @@
 							</thead>
 							<tbody>
 								<tr>
-									<td data-label="Element">Root Form</td>
-									<td data-label="Rule"><code>&lt;form data-ln-form&gt;</code></td>
+									<td data-ashlar-label="Element">Root Form</td>
+									<td data-ashlar-label="Rule"><code>&lt;form data-ashlar-form&gt;</code></td>
 									<td>Creates the form coordinator instance. Styled with <code>@include form-grid</code>.</td>
 								</tr>
 								<tr>
-									<td data-label="Element">Field Wrapper</td>
-									<td data-label="Rule"><code>&lt;div class="form-element"&gt;</code></td>
+									<td data-ashlar-label="Element">Field Wrapper</td>
+									<td data-ashlar-label="Rule"><code>&lt;div class="form-element"&gt;</code></td>
 									<td>Wraps the label, input control, and error list. Controls alignment and column spans.</td>
 								</tr>
 								<tr>
-									<td data-label="Element">Label</td>
-									<td data-label="Rule"><code>&lt;label for="my-id"&gt;</code></td>
+									<td data-ashlar-label="Element">Label</td>
+									<td data-ashlar-label="Rule"><code>&lt;label for="my-id"&gt;</code></td>
 									<td>Explicit association with input's ID for premium accessibility (clicks focus input).</td>
 								</tr>
 								<tr>
 									<td>Input / Control</td>
-									<td><code>&lt;input id="my-id" data-ln-validate&gt;</code></td>
+									<td><code>&lt;input id="my-id" data-ashlar-validate&gt;</code></td>
 									<td>The native control. Rules like <code>required</code> or <code>type="email"</code> reside natively here.</td>
 								</tr>
 								<tr>
 									<td>Error List</td>
-									<td><code>&lt;ul data-ln-validate-errors&gt;</code></td>
-									<td>Container for <code>&lt;li class="hidden" data-ln-validate-error="rule"&gt;</code> error messages.</td>
+									<td><code>&lt;ul data-ashlar-validate-errors&gt;</code></td>
+									<td>Container for <code>&lt;li class="hidden" data-ashlar-validate-error="rule"&gt;</code> error messages.</td>
 								</tr>
 								<tr>
 									<td>Button Group</td>
@@ -102,17 +102,17 @@
 				</section>
 
 				<!-- ==========================================
-				     LIVE DEMO — ln-validate + ln-form
+				     LIVE DEMO — ashlar-validate + ashlar-form
 				     ========================================== -->
 				<section class="section-card" data-demo-html>
-					<header><h3>Live demo — ln-validate + ln-form</h3></header>
+					<header><h3>Live demo — ashlar-validate + ashlar-form</h3></header>
 					<main>
-						<form id="demo-form-grid" data-ln-form action="#" method="post">
+						<form id="demo-form-grid" data-ashlar-form action="#" method="post">
 							<div class="form-element">
 								<label for="demo-fname">First Name</label>
-								<input type="text" id="demo-fname" name="fname" required placeholder="John" data-ln-validate>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">First name is required</li>
+								<input type="text" id="demo-fname" name="fname" required placeholder="John" data-ashlar-validate>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">First name is required</li>
 								</ul>
 							</div>
 							<div class="form-element">
@@ -121,19 +121,19 @@
 							</div>
 							<div class="form-element">
 								<label for="demo-email">Email</label>
-								<input type="email" id="demo-email" name="email" required minlength="5" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" placeholder="email@example.com" data-ln-validate>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Email is required</li>
-									<li class="hidden" data-ln-validate-error="typeMismatch">Invalid email format</li>
-									<li class="hidden" data-ln-validate-error="patternMismatch">Invalid email format (missing top-level domain)</li>
-									<li class="hidden" data-ln-validate-error="tooShort">Must be at least 5 characters</li>
+								<input type="email" id="demo-email" name="email" required minlength="5" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" placeholder="email@example.com" data-ashlar-validate>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Email is required</li>
+									<li class="hidden" data-ashlar-validate-error="typeMismatch">Invalid email format</li>
+									<li class="hidden" data-ashlar-validate-error="patternMismatch">Invalid email format (missing top-level domain)</li>
+									<li class="hidden" data-ashlar-validate-error="tooShort">Must be at least 5 characters</li>
 								</ul>
 							</div>
 							<div class="form-element">
 								<label for="demo-phone">Phone</label>
-								<input type="tel" id="demo-phone" name="phone" placeholder="+1 555 ..." pattern="^\+?[\d\s\-]{7,}$" data-ln-validate>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="patternMismatch">Invalid phone format</li>
+								<input type="tel" id="demo-phone" name="phone" placeholder="+1 555 ..." pattern="^\+?[\d\s\-]{7,}$" data-ashlar-validate>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="patternMismatch">Invalid phone format</li>
 								</ul>
 							</div>
 							<div class="form-element">
@@ -205,42 +205,42 @@ textarea {
 					<main>
 						<p>Populate form fields programmatically or declaratively. Three patterns:</p>
 						<nav class="demo-actions">
-							<button type="button" class="btn" id="demo-fill-api-btn"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg> Fill (API)</button>
-							<button type="button" class="btn" id="demo-fill-coordinator-btn"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg> Fill (Coordinator)</button>
+							<button type="button" class="btn" id="demo-fill-api-btn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg> Fill (API)</button>
+							<button type="button" class="btn" id="demo-fill-coordinator-btn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg> Fill (Coordinator)</button>
 							<button type="button" class="btn"
-							        data-ln-fill-form="demo-form-grid"
-							        data-ln-fill-fname="Dalibor"
-							        data-ln-fill-lname="Sojic"
-							        data-ln-fill-email="dalibor@example.com"
-							        data-ln-fill-phone="+389 70 123 456"
-							        data-ln-fill-city="Skopje"
-							        data-ln-fill-zip="1000"
-							        data-ln-fill-country="Germany"
-							        data-ln-fill-message="Filled declaratively via ln-fill!"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg> Fill (Declarative ln-fill)</button>
-							<button type="button" id="demo-reset-btn"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-refresh"></use></svg> Reset</button>
+							        data-ashlar-fill-form="demo-form-grid"
+							        data-ashlar-fill-fname="Dalibor"
+							        data-ashlar-fill-lname="Sojic"
+							        data-ashlar-fill-email="dalibor@example.com"
+							        data-ashlar-fill-phone="+389 70 123 456"
+							        data-ashlar-fill-city="Skopje"
+							        data-ashlar-fill-zip="1000"
+							        data-ashlar-fill-country="Germany"
+							        data-ashlar-fill-message="Filled declaratively via ashlar-fill!"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg> Fill (Declarative ashlar-fill)</button>
+							<button type="button" id="demo-reset-btn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-refresh"></use></svg> Reset</button>
 						</nav>
 						<h4>Code</h4>
 						<pre><code>// Pattern 1: Direct API — caller has a reference to the form
-form.lnForm.fill({ fname: 'Dalibor', email: 'd@test.com' });
+form.ashlarForm.fill({ fname: 'Dalibor', email: 'd@test.com' });
 
 // Pattern 2: Coordinator — routes external events to the form
 // Table doesn't know about the form. Form doesn't know about the table.
 // The coordinator is the glue.
-table.addEventListener('ln-table:row-click', function (e) {
-    form.lnForm.fill(e.detail.record);
+table.addEventListener('ashlar-table:row-click', function (e) {
+    form.ashlarForm.fill(e.detail.record);
 });
 
-// Pattern 3: Declarative (HTML only) — using data-ln-fill-form and data-ln-fill-*
+// Pattern 3: Declarative (HTML only) — using data-ashlar-fill-form and data-ashlar-fill-*
 // Trigger:
 &lt;button type="button"
-        data-ln-fill-form="my-form"
-        data-ln-fill-fname="Dalibor"
-        data-ln-fill-email="d@test.com"&gt;
+        data-ashlar-fill-form="my-form"
+        data-ashlar-fill-fname="Dalibor"
+        data-ashlar-fill-email="d@test.com"&gt;
     Fill Form
 &lt;/button&gt;
 
 // Reset
-form.lnForm.reset();</code></pre>
+form.ashlarForm.reset();</code></pre>
 					</main>
 				</section>
 
@@ -506,15 +506,15 @@ label.pill-switch {
 								<input type="text" id="state-readonly" readonly value="Read only value">
 							</div>
 							<div class="form-element">
-								<label for="state-invalid">Invalid (ln-validate)</label>
-								<input type="email" id="state-invalid" class="ln-validate-invalid" value="bad@">
-								<ul data-ln-validate-errors>
-									<li data-ln-validate-error="typeMismatch">Invalid email address</li>
+								<label for="state-invalid">Invalid (ashlar-validate)</label>
+								<input type="email" id="state-invalid" class="ashlar-validate-invalid" value="bad@">
+								<ul data-ashlar-validate-errors>
+									<li data-ashlar-validate-error="typeMismatch">Invalid email address</li>
 								</ul>
 							</div>
 							<div class="form-element">
-								<label for="state-valid">Valid (ln-validate)</label>
-								<input type="email" id="state-valid" class="ln-validate-valid" value="john@example.com">
+								<label for="state-valid">Valid (ashlar-validate)</label>
+								<input type="email" id="state-valid" class="ashlar-validate-valid" value="john@example.com">
 							</div>
 						</section>
 					</main>
@@ -527,10 +527,10 @@ input {
         opacity: 0.5;
         background: var(--bg-sunken);
     }
-    &.ln-validate-invalid {
+    &.ashlar-validate-invalid {
         @include form-validate-invalid;
     }
-    &.ln-validate-valid {
+    &.ashlar-validate-valid {
         @include form-validate-valid;
     }
 }
@@ -565,7 +565,7 @@ input {
 							</div>
 							<div class="form-element">
 								<label for="demo-ta-auto">Textarea with autoresize</label>
-								<textarea id="demo-ta-auto" data-ln-autoresize placeholder="Type here — height grows automatically..."></textarea>
+								<textarea id="demo-ta-auto" data-ashlar-autoresize placeholder="Type here — height grows automatically..."></textarea>
 							</div>
 							<div class="form-element">
 								<label for="demo-ta-dis">Disabled textarea</label>
@@ -646,11 +646,11 @@ input[type="radio"] {
 						<h4>3. Action button — <code>class="btn"</code></h4>
 						<p>Non-submit action buttons (Add, Delete, Export). In production, apply via <code>@include btn</code> on a semantic selector in project SCSS. <code>class="btn"</code> is for prototyping only.</p>
 						<nav class="demo-actions">
-							<button type="button" class="btn"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg> Add</button>
-							<button type="button" class="btn error"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg> Delete</button>
-							<button type="button" class="btn success"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-device-floppy"></use></svg> Approve</button>
-							<button type="button" class="btn warning"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg> Archive</button>
-							<button type="button" class="btn info"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-download"></use></svg> Export</button>
+							<button type="button" class="btn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg> Add</button>
+							<button type="button" class="btn error"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg> Delete</button>
+							<button type="button" class="btn success"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-device-floppy"></use></svg> Approve</button>
+							<button type="button" class="btn warning"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg> Archive</button>
+							<button type="button" class="btn info"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-download"></use></svg> Export</button>
 							<button type="button" class="btn" disabled>Disabled</button>
 						</nav>
 
@@ -716,11 +716,11 @@ button[type="submit"] {
 					<main>
 						<p>Icon-only buttons use no class — they get neutral global styling (transparent, gray hover). No padding override needed.</p>
 						<nav class="demo-actions">
-							<button type="button" title="Edit"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg></button>
-							<button type="button" title="Copy"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-copy"></use></svg></button>
-							<button type="button" title="Print"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-printer"></use></svg></button>
-							<button type="button" title="Refresh"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-refresh"></use></svg></button>
-							<button type="button" title="Delete"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg></button>
+							<button type="button" title="Edit"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg></button>
+							<button type="button" title="Copy"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-copy"></use></svg></button>
+							<button type="button" title="Print"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-printer"></use></svg></button>
+							<button type="button" title="Refresh"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-refresh"></use></svg></button>
+							<button type="button" title="Delete"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg></button>
 						</nav>
 					</main>
 					<script type="text/plain" data-demo-scss>
@@ -741,10 +741,10 @@ button.btn-icon {
 					<main>
 						<p>Row action buttons grouped with small gap. In projects: <code>#users-table .row-actions { @include btn-group; }</code></p>
 						<ul class="btn-group">
-							<li><button type="button" title="Edit"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg></button></li>
-							<li><button type="button" title="View"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-eye"></use></svg></button></li>
-							<li><button type="button" title="Copy"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-copy"></use></svg></button></li>
-							<li><button type="button" title="Delete"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg></button></li>
+							<li><button type="button" title="Edit"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg></button></li>
+							<li><button type="button" title="View"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-eye"></use></svg></button></li>
+							<li><button type="button" title="Copy"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-copy"></use></svg></button></li>
+							<li><button type="button" title="Delete"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg></button></li>
 						</ul>
 					</main>
 					<script type="text/plain" data-demo-scss>
@@ -762,22 +762,22 @@ button.btn-icon {
 					<header><h3>Implementation</h3></header>
 					<main>
 						<h4>HTML</h4>
-						<pre><code>&lt;form id="my-form" data-ln-form&gt;
+						<pre><code>&lt;form id="my-form" data-ashlar-form&gt;
 
   &lt;div class="form-element"&gt;
     &lt;label for="name"&gt;Name&lt;/label&gt;
-    &lt;input type="text" id="name" name="name" required data-ln-validate&gt;
-    &lt;ul data-ln-validate-errors&gt;
-      &lt;li class="hidden" data-ln-validate-error="required"&gt;Required field&lt;/li&gt;
+    &lt;input type="text" id="name" name="name" required data-ashlar-validate&gt;
+    &lt;ul data-ashlar-validate-errors&gt;
+      &lt;li class="hidden" data-ashlar-validate-error="required"&gt;Required field&lt;/li&gt;
     &lt;/ul&gt;
   &lt;/p&gt;
 
   &lt;div class="form-element"&gt;
     &lt;label for="email"&gt;Email&lt;/label&gt;
-    &lt;input type="email" id="email" name="email" required data-ln-validate&gt;
-    &lt;ul data-ln-validate-errors&gt;
-      &lt;li class="hidden" data-ln-validate-error="required"&gt;Required&lt;/li&gt;
-      &lt;li class="hidden" data-ln-validate-error="typeMismatch"&gt;Invalid email&lt;/li&gt;
+    &lt;input type="email" id="email" name="email" required data-ashlar-validate&gt;
+    &lt;ul data-ashlar-validate-errors&gt;
+      &lt;li class="hidden" data-ashlar-validate-error="required"&gt;Required&lt;/li&gt;
+      &lt;li class="hidden" data-ashlar-validate-error="typeMismatch"&gt;Invalid email&lt;/li&gt;
     &lt;/ul&gt;
   &lt;/p&gt;
 
@@ -806,16 +806,16 @@ button.btn-icon {
 }</code></pre>
 
 						<h4>Coordinator (local-first write pages)</h4>
-						<pre><code>&lt;form id="my-form" data-ln-form data-ln-data-coordinator-scope="my-resource"
-      method="post" action="/api/resource" data-ln-form-action-edit&gt;
+						<pre><code>&lt;form id="my-form" data-ashlar-form data-ashlar-data-coordinator-scope="my-resource"
+      method="post" action="/api/resource" data-ashlar-form-action-edit&gt;
 
-// The nearest (or named) [data-ln-data-coordinator] claims
+// The nearest (or named) [data-ashlar-data-coordinator] claims
 // the native submit automatically (preventDefault) — no application JS
 // needed to build request-create/request-update events by hand. React to
 // the store outcome instead of a form-level event:
-document.addEventListener('ln-data-store:created', function (e) {
+document.addEventListener('ashlar-data-store:created', function (e) {
     if (e.detail.store !== 'my-resource') return;
-    document.getElementById('my-modal').setAttribute('data-ln-modal', 'close');
+    document.getElementById('my-modal').setAttribute('data-ashlar-modal', 'close');
 });</code></pre>
 					</main>
 				</section>
@@ -830,12 +830,12 @@ document.addEventListener('ln-data-store:created', function (e) {
 							<div class="form-element">
 								<label for="fr-name">Name</label>
 								<input type="text" id="fr-name" placeholder="John Smith">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fr-email">Email</label>
 								<input type="email" id="fr-email" placeholder="john@example.com">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fr-role">Role</label>
@@ -845,7 +845,7 @@ document.addEventListener('ln-data-store:created', function (e) {
 									<option>Editor</option>
 									<option>Viewer</option>
 								</select>
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<ul class="form-actions">
 								<li><button type="button">Cancel</button></li>
@@ -869,12 +869,12 @@ input:focus-visible {
 							<div class="form-element">
 								<label for="fbt-name">Name</label>
 								<input type="text" id="fbt-name" placeholder="John Smith">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fbt-email">Email</label>
 								<input type="email" id="fbt-email" placeholder="john@example.com">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fbt-role">Role</label>
@@ -884,7 +884,7 @@ input:focus-visible {
 									<option>Editor</option>
 									<option>Viewer</option>
 								</select>
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<ul class="form-actions">
 								<li><button type="button">Cancel</button></li>
@@ -908,12 +908,12 @@ input:focus-visible {
 							<div class="form-element">
 								<label for="fc-name">Name</label>
 								<input type="text" id="fc-name" placeholder="John Smith">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fc-email">Email</label>
 								<input type="email" id="fc-email" placeholder="john@example.com">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fc-role">Role</label>
@@ -923,7 +923,7 @@ input:focus-visible {
 									<option>Editor</option>
 									<option>Viewer</option>
 								</select>
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<ul class="form-actions">
 								<li><button type="button">Cancel</button></li>
@@ -947,12 +947,12 @@ input:focus-visible {
 							<div class="form-element">
 								<label for="fbs-name">Name</label>
 								<input type="text" id="fbs-name" placeholder="John Smith">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fbs-email">Email</label>
 								<input type="email" id="fbs-email" placeholder="john@example.com">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fbs-role">Role</label>
@@ -962,7 +962,7 @@ input:focus-visible {
 									<option>Editor</option>
 									<option>Viewer</option>
 								</select>
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<ul class="form-actions">
 								<li><button type="button">Cancel</button></li>
@@ -986,12 +986,12 @@ input:focus-visible {
 							<div class="form-element">
 								<label for="fal-name">Name</label>
 								<input type="text" id="fal-name" placeholder="John Smith">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fal-email">Email</label>
 								<input type="email" id="fal-email" placeholder="john@example.com">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fal-role">Role</label>
@@ -1001,7 +1001,7 @@ input:focus-visible {
 									<option>Editor</option>
 									<option>Viewer</option>
 								</select>
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<ul class="form-actions">
 								<li><button type="button">Cancel</button></li>
@@ -1025,12 +1025,12 @@ input:focus-visible {
 							<div class="form-element">
 								<label for="fis-name">Name</label>
 								<input type="text" id="fis-name" placeholder="John Smith">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fis-email">Email</label>
 								<input type="email" id="fis-email" placeholder="john@example.com">
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<div class="form-element">
 								<label for="fis-role">Role</label>
@@ -1040,7 +1040,7 @@ input:focus-visible {
 									<option>Editor</option>
 									<option>Viewer</option>
 								</select>
-								<ul data-ln-validate-errors></ul>
+								<ul data-ashlar-validate-errors></ul>
 							</div>
 							<ul class="form-actions">
 								<li><button type="button">Cancel</button></li>
@@ -1076,8 +1076,8 @@ input:focus-visible {
 	};
 
 	// ─── 1A — Live demo event log ──────────────────────────────
-	// demo-form-grid has no data-ln-data-coordinator-scope, so ln-form never intercepts
-	// submit (see js/ln-form/README.md §6) — listen to the native event and
+	// demo-form-grid has no data-ashlar-data-coordinator-scope, so ashlar-form never intercepts
+	// submit (see js/ashlar-form/README.md §6) — listen to the native event and
 	// serialize with FormData, exactly as an unscoped-form consumer would.
 	const liveForm = document.getElementById('demo-form-grid');
 	const liveLog = document.getElementById('form-log');
@@ -1112,16 +1112,16 @@ input:focus-visible {
 	const fillApiBtn = document.getElementById('demo-fill-api-btn');
 	if (fillApiBtn && liveForm) {
 		fillApiBtn.addEventListener('click', function () {
-			liveForm.lnForm.fill(sampleData);
+			liveForm.ashlarForm.fill(sampleData);
 		});
 	}
 
 	// Pattern 2 — event-based coordinator
 	// Listener simulates the form coordinator: catches a synthetic table row-click
-	// and routes the record into the form via lnForm.fill().
+	// and routes the record into the form via ashlarForm.fill().
 	if (liveForm) {
-		document.addEventListener('ln-table:row-click', function (e) {
-			liveForm.lnForm.fill(e.detail.record);
+		document.addEventListener('ashlar-table:row-click', function (e) {
+			liveForm.ashlarForm.fill(e.detail.record);
 		});
 	}
 
@@ -1129,7 +1129,7 @@ input:focus-visible {
 	if (fillCoordBtn) {
 		fillCoordBtn.addEventListener('click', function (e) {
 			// Dispatch from the button itself — no synthetic table needed for the demo.
-			e.currentTarget.dispatchEvent(new CustomEvent('ln-table:row-click', {
+			e.currentTarget.dispatchEvent(new CustomEvent('ashlar-table:row-click', {
 				bubbles: true,
 				detail: { record: sampleData }
 			}));
@@ -1140,7 +1140,7 @@ input:focus-visible {
 	const resetBtn = document.getElementById('demo-reset-btn');
 	if (resetBtn && liveForm) {
 		resetBtn.addEventListener('click', function () {
-			liveForm.lnForm.reset();
+			liveForm.ashlarForm.reset();
 		});
 	}
 })();
@@ -1152,31 +1152,31 @@ input:focus-visible {
 <section class="section-card" data-demo-html>
 	<header><h3>RESTful action routing — create vs. edit</h3></header>
 	<main>
-		<p>Add <code>data-ln-form-action-edit</code> to opt in. On fill with a record that has an <code>id</code>, <code>ln-form</code> rewrites <code>form.action</code> to the per-record URL and injects a hidden <code>&lt;input name="_method"&gt;</code>. On new (no <code>id</code>), it restores the base action and clears <code>_method</code>. No coordinator JS required.</p>
+		<p>Add <code>data-ashlar-form-action-edit</code> to opt in. On fill with a record that has an <code>id</code>, <code>ashlar-form</code> rewrites <code>form.action</code> to the per-record URL and injects a hidden <code>&lt;input name="_method"&gt;</code>. On new (no <code>id</code>), it restores the base action and clears <code>_method</code>. No coordinator JS required.</p>
 
 		<nav class="demo-actions">
 			<button type="button" class="btn"
-			        data-ln-modal-for="demo-rest-modal"
-			        data-ln-fill-form="demo-rest-form">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+			        data-ashlar-modal-for="demo-rest-modal"
+			        data-ashlar-fill-form="demo-rest-form">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
 				New package
 			</button>
 			<button type="button" class="btn"
-			        data-ln-modal-for="demo-rest-modal"
-			        data-ln-fill-form="demo-rest-form"
-			        data-ln-fill-id="7"
-			        data-ln-fill-name="Starter"
-			        data-ln-fill-max-users="5">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg>
+			        data-ashlar-modal-for="demo-rest-modal"
+			        data-ashlar-fill-form="demo-rest-form"
+			        data-ashlar-fill-id="7"
+			        data-ashlar-fill-name="Starter"
+			        data-ashlar-fill-max-users="5">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg>
 				Edit #7
 			</button>
 			<button type="button" class="btn"
-			        data-ln-modal-for="demo-rest-modal"
-			        data-ln-fill-form="demo-rest-form"
-			        data-ln-fill-id="42"
-			        data-ln-fill-name="Enterprise"
-			        data-ln-fill-max-users="500">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg>
+			        data-ashlar-modal-for="demo-rest-modal"
+			        data-ashlar-fill-form="demo-rest-form"
+			        data-ashlar-fill-id="42"
+			        data-ashlar-fill-name="Enterprise"
+			        data-ashlar-fill-max-users="500">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg>
 				Edit #42
 			</button>
 		</nav>
@@ -1212,33 +1212,33 @@ input:focus-visible {
 				readout.textContent = 'action: ' + form.getAttribute('action') + '\n_method: ' + method;
 			};
 
-			// ln-form rewrites action during the ln-fill event.
+			// ashlar-form rewrites action during the ashlar-fill event.
 			// Read on the next tick so we observe the post-rewrite state.
-			form.addEventListener('ln-fill', function () {
+			form.addEventListener('ashlar-fill', function () {
 				setTimeout(updateReadout, 0);
 			});
 
 			// Also update when the modal opens (covers all open paths).
-			modal.addEventListener('ln-modal:open', function () {
+			modal.addEventListener('ashlar-modal:open', function () {
 				updateReadout();
 			});
 
-			// Intercept ln-ajax:before-start to prevent the 404
-			// (cancelable — see js/ln-ajax/README.md step 3).
-			form.addEventListener('ln-ajax:before-start', function (e) {
+			// Intercept ashlar-ajax:before-start to prevent the 404
+			// (cancelable — see js/ashlar-ajax/README.md step 3).
+			form.addEventListener('ashlar-ajax:before-start', function (e) {
 				e.preventDefault();
 				const methodInput = form.querySelector('input[name="_method"]');
 				const verb = (methodInput && methodInput.value) ? methodInput.value : 'POST';
 				const action = form.getAttribute('action');
 				appendLog('[' + ts() + '] → would ' + verb + ' ' + action + ' (demo: no backend)');
-				modal.setAttribute('data-ln-modal', 'close');
+				modal.setAttribute('data-ashlar-modal', 'close');
 			});
 		})();
 		</script>
 	</main>
 	<script type="text/plain" data-demo-scss>
 // RESTful action routing demo modal
-.ln-modal {
+.ashlar-modal {
 	&#demo-rest-modal > form {
 		@include modal-panel;
 		@include modal-sm;
@@ -1255,8 +1255,8 @@ input:focus-visible {
 	<main>
 		<p>A <code>form &gt; main</code> with <code>@include form-grid</code> holds a hidden input first and then <code>.form-element</code> fields. Each field spans 3 of 6 columns, so two fields share a row; below the <code>md</code> breakpoint the grid becomes one column.</p>
 		<nav class="demo-actions">
-			<button type="button" class="btn" data-ln-modal-for="demo-grid-modal">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+			<button type="button" class="btn" data-ashlar-modal-for="demo-grid-modal">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
 				Open form-grid modal
 			</button>
 		</nav>
@@ -1273,45 +1273,45 @@ input:focus-visible {
 </section>
 
 <!-- REST action-routing demo modal (outside section — document-level overlay) -->
-<dialog class="ln-modal" data-ln-modal data-ln-modal-mode="new" id="demo-rest-modal">
+<dialog class="ashlar-modal" data-ashlar-modal data-ashlar-modal-mode="new" id="demo-rest-modal">
 	<form id="demo-rest-form"
-	      data-ln-form
-	      data-ln-ajax
+	      data-ashlar-form
+	      data-ashlar-ajax
 	      method="post"
 	      action="/api/packages"
-	      data-ln-form-action-edit="/api/packages/:id"
-	      data-ln-form-action-method="PUT">
+	      data-ashlar-form-action-edit="/api/packages/:id"
+	      data-ashlar-form-action-method="PUT">
 		<header>
-			<h3 data-ln-fillable>
-				<span data-ln-modal-when="new">New package</span>
-				<span data-ln-modal-when="edit">Edit package #<span data-ln-field="id"></span></span>
+			<h3 data-ashlar-fillable>
+				<span data-ashlar-modal-when="new">New package</span>
+				<span data-ashlar-modal-when="edit">Edit package #<span data-ashlar-field="id"></span></span>
 			</h3>
-			<button type="button" data-ln-modal-close aria-label="Close">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+			<button type="button" data-ashlar-modal-close aria-label="Close">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 			</button>
 		</header>
 		<main>
 			<div class="form-element">
 				<label for="rest-name">Package name</label>
 				<input type="text" id="rest-name" name="name" required
-				       placeholder="e.g. Starter" data-ln-validate>
-				<ul data-ln-validate-errors>
-					<li class="hidden" data-ln-validate-error="required">Name is required</li>
+				       placeholder="e.g. Starter" data-ashlar-validate>
+				<ul data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Name is required</li>
 				</ul>
 			</div>
 			<div class="form-element">
 				<label for="rest-max-users">Max users</label>
 				<input type="number" id="rest-max-users" name="max_users" required
-				       min="1" placeholder="e.g. 50" data-ln-validate
-				       data-ln-fill-as="maxUsers">
-				<ul data-ln-validate-errors>
-					<li class="hidden" data-ln-validate-error="required">Max users is required</li>
-					<li class="hidden" data-ln-validate-error="rangeUnderflow">Must be at least 1</li>
+				       min="1" placeholder="e.g. 50" data-ashlar-validate
+				       data-ashlar-fill-as="maxUsers">
+				<ul data-ashlar-validate-errors>
+					<li class="hidden" data-ashlar-validate-error="required">Max users is required</li>
+					<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Must be at least 1</li>
 				</ul>
 			</div>
 		</main>
 		<footer>
-			<button type="button" data-ln-modal-close>Cancel</button>
+			<button type="button" data-ashlar-modal-close>Cancel</button>
 			<button type="submit">Save</button>
 		</footer>
 	</form>
@@ -1319,12 +1319,12 @@ input:focus-visible {
 
 
 <!-- Form-grid demo modal (outside section — document-level overlay) -->
-<dialog class="ln-modal" data-ln-modal id="demo-grid-modal">
+<dialog class="ashlar-modal" data-ashlar-modal id="demo-grid-modal">
 	<form action="#">
 		<header>
 			<h3>Form grid in a modal</h3>
-			<button type="button" data-ln-modal-close aria-label="Close">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+			<button type="button" data-ashlar-modal-close aria-label="Close">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 			</button>
 		</header>
 		<main>
@@ -1355,7 +1355,7 @@ input:focus-visible {
 			</div>
 		</main>
 		<footer>
-			<button type="button" data-ln-modal-close>Close</button>
+			<button type="button" data-ashlar-modal-close>Close</button>
 		</footer>
 	</form>
 </dialog>

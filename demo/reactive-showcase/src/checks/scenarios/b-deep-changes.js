@@ -1,10 +1,10 @@
-import { fill } from '../../../../../components/ln-core/index.js';
+import { fill } from '../../../../../components/core/index.js';
 import { count, nextTask, records } from '../instruments.js';
 import { check, mount, rate } from '../runner.js';
 import { cardIn, scenario, textOf } from '../stage.js';
 
 const change = act => (stage, value) => {
-	const card = cardIn(stage).lnRxCard;
+	const card = cardIn(stage).ashlarRxCard;
 	act(card.state, value);
 	card.schedule();
 };
@@ -19,14 +19,14 @@ scenario('b', {
 	read: stage => ({
 		renders: count(cardIn(stage), 'renders'),
 		records: count(stage, 'records'),
-		property: 'phone' in cardIn(stage).lnRxCard.state.owner
+		property: 'phone' in cardIn(stage).ashlarRxCard.state.owner
 	})
 });
 
 async function cardWith(act) {
 	const el = await mount('rx-card');
-	act(el.lnRxCard.state);
-	el.lnRxCard.schedule();
+	act(el.ashlarRxCard.state);
+	el.ashlarRxCard.schedule();
 	await nextTask();
 	return el;
 }
@@ -34,8 +34,8 @@ async function cardWith(act) {
 check('B1', async () => {
 	const el = await mount('rx-card');
 	const found = await records(el, () => {
-		el.lnRxCard.state.owner.city = 'Bitola';
-		el.lnRxCard.schedule();
+		el.ashlarRxCard.state.owner.city = 'Bitola';
+		el.ashlarRxCard.schedule();
 	});
 	return { text: textOf(el, 'city'), changed: 1, written: new Set(found.map(record => record.target)).size };
 }, o => rate(o.text === 'Bitola' && o.written === o.changed, o.text === 'Bitola'));
@@ -47,10 +47,10 @@ check('B2', async () => {
 
 check('B3', async () => {
 	const el = await cardWith(state => { state.owner.phone = '070'; });
-	delete el.lnRxCard.state.owner.phone;
-	el.lnRxCard.schedule();
+	delete el.ashlarRxCard.state.owner.phone;
+	el.ashlarRxCard.schedule();
 	await nextTask();
-	return { property: 'phone' in el.lnRxCard.state.owner, text: textOf(el, 'phone') };
+	return { property: 'phone' in el.ashlarRxCard.state.owner, text: textOf(el, 'phone') };
 }, o => rate(o.text === ''));
 
 check('B4', async () => {

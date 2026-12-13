@@ -4,30 +4,30 @@ const SIZES = [1, 10, 100];
 const IDS = Array.from({ length: 24 }, (_, index) => 't-' + String(index + 1).padStart(2, '0'));
 let runs = 0;
 
-const rowOfNode = node => (node.nodeType === 1 ? node : node.parentElement)?.closest('[data-ln-item]');
+const rowOfNode = node => (node.nodeType === 1 ? node : node.parentElement)?.closest('[data-ashlar-item]');
 
 async function measure(size) {
 	await clearQuery();
 	runs++;
 	const list = one('#task-list');
-	const store = watch(one('#tasks-store'), ['ln-data-store:updated']);
-	const listEvents = watch(list, ['ln-list:set-data', 'ln-list:rendered']);
-	const statistics = watch(one('#task-statistics'), ['ln-task-statistics:set-tasks']);
-	const activity = watch(one('#task-activity'), ['ln-task-activity:set-entries']);
+	const store = watch(one('#tasks-store'), ['ashlar-data-store:updated']);
+	const listEvents = watch(list, ['ashlar-list:set-data', 'ashlar-list:rendered']);
+	const statistics = watch(one('#task-statistics'), ['ashlar-task-statistics:set-tasks']);
+	const activity = watch(one('#task-activity'), ['ashlar-task-activity:set-entries']);
 
 	const dom = { created: 0, removed: 0, changed: 0 };
 	const tally = records => {
 		for (const record of records) {
 			if (record.type === 'childList') {
-				dom.created += [...record.addedNodes].filter(node => node.matches?.('[data-ln-item]')).length;
-				dom.removed += [...record.removedNodes].filter(node => node.matches?.('[data-ln-item]')).length;
+				dom.created += [...record.addedNodes].filter(node => node.matches?.('[data-ashlar-item]')).length;
+				dom.removed += [...record.removedNodes].filter(node => node.matches?.('[data-ashlar-item]')).length;
 			} else if (rowOfNode(record.target)) {
 				dom.changed++;
 			}
 		}
 	};
 	const observer = new MutationObserver(tally);
-	observer.observe(one('[data-ln-list-body]', list), { childList: true, subtree: true, attributes: true, characterData: true });
+	observer.observe(one('[data-ashlar-list-body]', list), { childList: true, subtree: true, attributes: true, characterData: true });
 	const computedBefore = computedCount();
 
 	// N writes in one synchronous block, spread over the 24 tasks.
@@ -52,12 +52,12 @@ async function measure(size) {
 	const domHolds = [...written].every(([id, note]) => one('input', rowOf(id)).value === note);
 	const result = {
 		['b' + size + 'Requests']: size,
-		['b' + size + 'StoreWrites']: store.counts['ln-data-store:updated'],
-		['b' + size + 'ListDeliveries']: listEvents.counts['ln-list:set-data'],
-		['b' + size + 'Rendered']: listEvents.counts['ln-list:rendered'],
-		['b' + size + 'StatisticsDeliveries']: statistics.counts['ln-task-statistics:set-tasks'],
+		['b' + size + 'StoreWrites']: store.counts['ashlar-data-store:updated'],
+		['b' + size + 'ListDeliveries']: listEvents.counts['ashlar-list:set-data'],
+		['b' + size + 'Rendered']: listEvents.counts['ashlar-list:rendered'],
+		['b' + size + 'StatisticsDeliveries']: statistics.counts['ashlar-task-statistics:set-tasks'],
 		['b' + size + 'StatisticsRuns']: computedCount() - computedBefore,
-		['b' + size + 'ActivityDeliveries']: activity.counts['ln-task-activity:set-entries'],
+		['b' + size + 'ActivityDeliveries']: activity.counts['ashlar-task-activity:set-entries'],
 		['b' + size + 'RowsCreated']: dom.created,
 		['b' + size + 'RowsRemoved']: dom.removed,
 		['b' + size + 'RowMutations']: dom.changed,

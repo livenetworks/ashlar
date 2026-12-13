@@ -4,14 +4,14 @@ export const PAGE_SPECS = {
 	'accordion': {
 		name: 'accordion',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-accordion]', '[data-ln-toggle]'],
+		selectors: ['.section-card', '[data-ashlar-accordion]', '[data-ashlar-toggle]'],
 		interaction: async (page, engine) => {
-			const trigger = await page.$('[data-ln-toggle-for="panel2"]');
+			const trigger = await page.$('[data-ashlar-toggle-for="panel2"]');
 			if (trigger) {
 				await trigger.click();
 				await page.waitForFunction(() => {
 					const p = document.getElementById('panel2');
-					return p && p.getAttribute('data-ln-toggle') === 'open';
+					return p && p.getAttribute('data-ashlar-toggle') === 'open';
 				}, { timeout: 3000 });
 				assert(true, `${engine}: Panel2 opened on accordion click`);
 			}
@@ -22,7 +22,7 @@ export const PAGE_SPECS = {
 		interactive: true,
 		selectors: ['.section-card', 'table'],
 		interaction: async (page, engine) => {
-			const btn = await page.$('button[data-ln-ajax], button.btn');
+			const btn = await page.$('button[data-ashlar-ajax], button.btn');
 			if (btn) {
 				await btn.click();
 				await sleep(100);
@@ -57,9 +57,9 @@ export const PAGE_SPECS = {
 	'autoresize': {
 		name: 'autoresize',
 		interactive: true,
-		selectors: ['.section-card', 'textarea[data-ln-autoresize]'],
+		selectors: ['.section-card', 'textarea[data-ashlar-autoresize]'],
 		interaction: async (page, engine) => {
-			const ta = await page.$('textarea[data-ln-autoresize]');
+			const ta = await page.$('textarea[data-ashlar-autoresize]');
 			if (ta) {
 				const hBefore = await page.evaluate(el => el.getBoundingClientRect().height, ta);
 				await ta.type('Line 1\nLine 2\nLine 3\nLine 4\nLine 5');
@@ -72,9 +72,9 @@ export const PAGE_SPECS = {
 	'autosave': {
 		name: 'autosave',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-autosave]', 'form'],
+		selectors: ['.section-card', '[data-ashlar-autosave]', 'form'],
 		interaction: async (page, engine) => {
-			const input = await page.$('input[data-ln-autosave], [data-ln-autosave] input');
+			const input = await page.$('input[data-ashlar-autosave], [data-ashlar-autosave] input');
 			if (input) {
 				await input.type(' test auto');
 				await sleep(150);
@@ -111,13 +111,13 @@ export const PAGE_SPECS = {
 	'confirm': {
 		name: 'confirm',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-confirm]'],
+		selectors: ['.section-card', '[data-ashlar-confirm]'],
 		interaction: async (page, engine) => {
-			const btn = await page.$('[data-ln-confirm]');
+			const btn = await page.$('[data-ashlar-confirm]');
 			if (btn) {
 				await btn.click();
 				await sleep(100);
-				const state = await page.evaluate(el => el.getAttribute('data-ln-confirm'), btn);
+				const state = await page.evaluate(el => el.getAttribute('data-ashlar-confirm'), btn);
 				assert(state !== null, `${engine}: Confirm button entered state (${state})`);
 			}
 		}
@@ -148,10 +148,10 @@ export const PAGE_SPECS = {
 		selectors: ['.section-card', 'table', 'form'],
 		interaction: async (page, engine) => {
 			await page.evaluate(() => {
-				document.documentElement.setAttribute('data-density', 'spacious');
+				document.documentElement.setAttribute('data-ashlar-density', 'spacious');
 			});
 			await sleep(100);
-			const density = await page.evaluate(() => document.documentElement.getAttribute('data-density'));
+			const density = await page.evaluate(() => document.documentElement.getAttribute('data-ashlar-density'));
 			assert(density === 'spacious', `${engine}: Density switched to spacious`);
 		}
 	},
@@ -163,16 +163,16 @@ export const PAGE_SPECS = {
 	'dropdown': {
 		name: 'dropdown',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-dropdown-for]', '[data-ln-dropdown]'],
+		selectors: ['.section-card', '[data-ashlar-dropdown-for]', '[data-ashlar-dropdown]'],
 		interaction: async (page, engine) => {
-			const trig = await page.$('[data-ln-dropdown-for]');
+			const trig = await page.$('[data-ashlar-dropdown-for]');
 			if (trig) {
 				await trig.click();
 				await sleep(150);
 				const open = await page.evaluate(el => {
-					const id = el.getAttribute('data-ln-dropdown-for');
+					const id = el.getAttribute('data-ashlar-dropdown-for');
 					const menu = document.getElementById(id);
-					return menu && (menu.getAttribute('data-ln-dropdown') === 'open' || !menu.hidden);
+					return menu && (menu.getAttribute('data-ashlar-dropdown') === 'open' || !menu.hidden);
 				}, trig);
 				assert(open, `${engine}: Dropdown opened on trigger click`);
 			}
@@ -204,9 +204,9 @@ export const PAGE_SPECS = {
 	'filter': {
 		name: 'filter',
 		interactive: true,
-		selectors: ['.section-card', 'input[data-ln-filter]'],
+		selectors: ['.section-card', 'input[data-ashlar-filter]'],
 		interaction: async (page, engine) => {
-			const input = await page.$('input[data-ln-filter]');
+			const input = await page.$('input[data-ashlar-filter]');
 			if (input) {
 				await input.type('a');
 				await sleep(150);
@@ -240,7 +240,7 @@ export const PAGE_SPECS = {
 	'icons': {
 		name: 'icons',
 		interactive: false,
-		selectors: ['.section-card', 'svg.ln-icon']
+		selectors: ['.section-card', 'svg.ashlar-icon']
 	},
 	'include': {
 		name: 'include',
@@ -263,7 +263,7 @@ export const PAGE_SPECS = {
 				if (compactBtn) compactBtn.click();
 			});
 			await sleep(50);
-			const compactDensity = await page.evaluate(() => document.documentElement.getAttribute('data-density'));
+			const compactDensity = await page.evaluate(() => document.documentElement.getAttribute('data-ashlar-density'));
 			assert(compactDensity === 'compact', `${engine}: Density switched to compact via dashboard menu`);
 
 			// Switch to spacious
@@ -274,7 +274,7 @@ export const PAGE_SPECS = {
 				if (spaciousBtn) spaciousBtn.click();
 			});
 			await sleep(50);
-			const spaciousDensity = await page.evaluate(() => document.documentElement.getAttribute('data-density'));
+			const spaciousDensity = await page.evaluate(() => document.documentElement.getAttribute('data-ashlar-density'));
 			assert(spaciousDensity === 'spacious', `${engine}: Density switched to spacious via dashboard menu`);
 
 			// Restore to comfortable
@@ -283,7 +283,7 @@ export const PAGE_SPECS = {
 				if (comfortableBtn) comfortableBtn.click();
 			});
 			await sleep(50);
-			const restoredDensity = await page.evaluate(() => document.documentElement.getAttribute('data-density'));
+			const restoredDensity = await page.evaluate(() => document.documentElement.getAttribute('data-ashlar-density'));
 			assert(restoredDensity === 'comfortable', `${engine}: Density restored to comfortable`);
 		}
 	},
@@ -308,8 +308,8 @@ export const PAGE_SPECS = {
 		ignoreSelectors: ['header', 'li'],
 		selectors: ['.section-card', '#hybrid-list'],
 		interaction: async (page, engine) => {
-			await page.waitForSelector('#hybrid-list > li[data-ln-item]');
-			const items = await page.$$('#hybrid-list > li[data-ln-item]');
+			await page.waitForSelector('#hybrid-list > li[data-ashlar-item]');
+			const items = await page.$$('#hybrid-list > li[data-ashlar-item]');
 			assert(items.length > 0, `${engine}: Virtual list rendered ${items.length} items`);
 		}
 	},
@@ -330,15 +330,15 @@ export const PAGE_SPECS = {
 	'modal': {
 		name: 'modal',
 		interactive: true,
-		selectors: ['.section-card', 'dialog[data-ln-modal]', 'button[data-ln-modal-for="demo-basic"]'],
+		selectors: ['.section-card', 'dialog[data-ashlar-modal]', 'button[data-ashlar-modal-for="demo-basic"]'],
 		interaction: async (page, engine) => {
-			await page.click('button[data-ln-modal-for="demo-basic"]');
+			await page.click('button[data-ashlar-modal-for="demo-basic"]');
 			await page.waitForFunction(() => {
 				const d = document.getElementById('demo-basic');
 				return d && d.open;
 			}, { timeout: 4000 });
 			assert(true, `${engine}: Modal opened`);
-			await page.click('#demo-basic [data-ln-modal-close]');
+			await page.click('#demo-basic [data-ashlar-modal-close]');
 			await sleep(200);
 		}
 	},
@@ -350,9 +350,9 @@ export const PAGE_SPECS = {
 	'obfuscator': {
 		name: 'obfuscator',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-obfuscator]'],
+		selectors: ['.section-card', '[data-ashlar-obfuscator]'],
 		interaction: async (page, engine) => {
-			const el = await page.$('[data-ln-obfuscator]');
+			const el = await page.$('[data-ashlar-obfuscator]');
 			if (el) {
 				await el.hover();
 				await sleep(100);
@@ -368,7 +368,7 @@ export const PAGE_SPECS = {
 	'persist': {
 		name: 'persist',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-persist]'],
+		selectors: ['.section-card', '[data-ashlar-persist]'],
 		interaction: async (page, engine) => {
 			await sleep(100);
 			assert(true, `${engine}: Persistence instances loaded`);
@@ -377,7 +377,7 @@ export const PAGE_SPECS = {
 	'picklist': {
 		name: 'picklist',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-picklist]', 'select'],
+		selectors: ['.section-card', '[data-ashlar-picklist]', 'select'],
 		interaction: async (page, engine) => {
 			await sleep(100);
 			assert(true, `${engine}: Picklist mounted`);
@@ -386,9 +386,9 @@ export const PAGE_SPECS = {
 	'popover': {
 		name: 'popover',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-popover-for]', '[data-ln-popover]'],
+		selectors: ['.section-card', '[data-ashlar-popover-for]', '[data-ashlar-popover]'],
 		interaction: async (page, engine) => {
-			const trig = await page.$('[data-ln-popover-for]');
+			const trig = await page.$('[data-ashlar-popover-for]');
 			if (trig) {
 				await trig.click();
 				await sleep(150);
@@ -399,7 +399,7 @@ export const PAGE_SPECS = {
 	'progress': {
 		name: 'progress',
 		interactive: true,
-		selectors: ['.section-card', 'progress, [data-ln-progress]'],
+		selectors: ['.section-card', 'progress, [data-ashlar-progress]'],
 		interaction: async (page, engine) => {
 			await sleep(100);
 			assert(true, `${engine}: Progress bar rendered`);
@@ -413,7 +413,7 @@ export const PAGE_SPECS = {
 	'router': {
 		name: 'router',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-router]'],
+		selectors: ['.section-card', '[data-ashlar-router]'],
 		interaction: async (page, engine) => {
 			await sleep(100);
 			assert(true, `${engine}: Router mounted`);
@@ -422,9 +422,9 @@ export const PAGE_SPECS = {
 	'search': {
 		name: 'search',
 		interactive: true,
-		selectors: ['.section-card', 'input[data-ln-search]'],
+		selectors: ['.section-card', 'input[data-ashlar-search]'],
 		interaction: async (page, engine) => {
-			const inp = await page.$('input[data-ln-search]');
+			const inp = await page.$('input[data-ashlar-search]');
 			if (inp) {
 				await inp.type('test');
 				await sleep(150);
@@ -440,9 +440,9 @@ export const PAGE_SPECS = {
 	'slug': {
 		name: 'slug',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-slug]'],
+		selectors: ['.section-card', '[data-ashlar-slug]'],
 		interaction: async (page, engine) => {
-			const inp = await page.$('input[data-ln-slug-source], input[type="text"]');
+			const inp = await page.$('input[data-ashlar-slug-source], input[type="text"]');
 			if (inp) {
 				await inp.type('Hello World');
 				await sleep(150);
@@ -453,7 +453,7 @@ export const PAGE_SPECS = {
 	'sortable': {
 		name: 'sortable',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-sortable]'],
+		selectors: ['.section-card', '[data-ashlar-sortable]'],
 		interaction: async (page, engine) => {
 			await sleep(100);
 			assert(true, `${engine}: Sortable list mounted`);
@@ -472,7 +472,7 @@ export const PAGE_SPECS = {
 	'stepper': {
 		name: 'stepper',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-stepper]'],
+		selectors: ['.section-card', '[data-ashlar-stepper]'],
 		interaction: async (page, engine) => {
 			await sleep(100);
 			assert(true, `${engine}: Stepper mounted`);
@@ -481,7 +481,7 @@ export const PAGE_SPECS = {
 	'store': {
 		name: 'store',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-store]'],
+		selectors: ['.section-card', '[data-ashlar-store]'],
 		interaction: async (page, engine) => {
 			await sleep(100);
 			assert(true, `${engine}: Data store mounted`);
@@ -499,9 +499,9 @@ export const PAGE_SPECS = {
 	'table': {
 		name: 'table',
 		interactive: true,
-		selectors: ['.section-card', 'table[data-ln-table]', 'th[data-ln-sort]'],
+		selectors: ['.section-card', 'table[data-ashlar-table]', 'th[data-ashlar-sort]'],
 		interaction: async (page, engine) => {
-			const th = await page.$('th[data-ln-sort]');
+			const th = await page.$('th[data-ashlar-sort]');
 			if (th) {
 				await th.click();
 				await sleep(150);
@@ -514,7 +514,7 @@ export const PAGE_SPECS = {
 		interactive: true,
 		selectors: ['.section-card', 'table', 'th'],
 		interaction: async (page, engine) => {
-			const th = await page.$('th[data-ln-sort], th');
+			const th = await page.$('th[data-ashlar-sort], th');
 			if (th) {
 				await th.click();
 				await sleep(150);
@@ -552,9 +552,9 @@ export const PAGE_SPECS = {
 	'tabs': {
 		name: 'tabs',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-tabs]'],
+		selectors: ['.section-card', '[data-ashlar-tabs]'],
 		interaction: async (page, engine) => {
-			const nextTab = await page.$('[data-ln-tabs] button:not([data-active]), [data-ln-tabs] a:not([data-active])');
+			const nextTab = await page.$('[data-ashlar-tabs] button:not([data-ashlar-active]), [data-ashlar-tabs] a:not([data-ashlar-active])');
 			if (nextTab) {
 				await nextTab.click();
 				await sleep(150);
@@ -575,10 +575,10 @@ export const PAGE_SPECS = {
 	'toast': {
 		name: 'toast',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-toast]'],
+		selectors: ['.section-card', '[data-ashlar-toast]'],
 		interaction: async (page, engine) => {
 			await page.evaluate(() => {
-				window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+				window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 					detail: { type: 'success', title: 'Test', message: 'Dual engine toast' }
 				}));
 			});
@@ -589,9 +589,9 @@ export const PAGE_SPECS = {
 	'toggle': {
 		name: 'toggle',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-toggle]'],
+		selectors: ['.section-card', '[data-ashlar-toggle]'],
 		interaction: async (page, engine) => {
-			const trig = await page.$('[data-ln-toggle-for]');
+			const trig = await page.$('[data-ashlar-toggle-for]');
 			if (trig) {
 				await trig.click();
 				await sleep(150);
@@ -602,9 +602,9 @@ export const PAGE_SPECS = {
 	'tooltip': {
 		name: 'tooltip',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-tooltip]'],
+		selectors: ['.section-card', '[data-ashlar-tooltip]'],
 		interaction: async (page, engine) => {
-			const tip = await page.$('[data-ln-tooltip]');
+			const tip = await page.$('[data-ashlar-tooltip]');
 			if (tip) {
 				await tip.hover();
 				await sleep(100);
@@ -629,7 +629,7 @@ export const PAGE_SPECS = {
 	'upload': {
 		name: 'upload',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-upload]'],
+		selectors: ['.section-card', '[data-ashlar-upload]'],
 		interaction: async (page, engine) => {
 			await sleep(100);
 			assert(true, `${engine}: Upload zone mounted`);
@@ -643,9 +643,9 @@ export const PAGE_SPECS = {
 	'validate': {
 		name: 'validate',
 		interactive: true,
-		selectors: ['.section-card', '[data-ln-validate]', 'form'],
+		selectors: ['.section-card', '[data-ashlar-validate]', 'form'],
 		interaction: async (page, engine) => {
-			const inp = await page.$('input[data-ln-validate]');
+			const inp = await page.$('input[data-ashlar-validate]');
 			if (inp) {
 				await inp.type('invalid-input');
 				await inp.evaluate(el => el.blur());

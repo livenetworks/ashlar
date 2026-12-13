@@ -1,0 +1,18 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Orphan Check: repeater sub-elements must live inside a [data-ashlar-repeater] root
+	:is([data-ashlar-repeater-list], [data-ashlar-repeater-item], [data-ashlar-repeater-add], [data-ashlar-repeater-remove]):not([data-ashlar-repeater] *) {
+		@include dev-inline-error("ashlar-repeater sub-element is orphaned (not inside a [data-ashlar-repeater] root)");
+	}
+
+	// 2. Button Type Check: helper buttons inside a <form> must declare type="button" so they do not submit the form
+	form button:is([data-ashlar-repeater-add], [data-ashlar-repeater-add-for], [data-ashlar-repeater-remove]):not([type="button"]) {
+		@include dev-inline-error("ashlar-repeater button inside <form> must set type='button'");
+	}
+
+	// 3. Anonymous Repeater Template Check: bare data-ashlar-repeater without a value needs a local <template>
+	[data-ashlar-repeater=""]:not(:has(> template, template)) {
+		@include dev-inline-error("bare data-ashlar-repeater requires a local <template> or a named template value");
+	}
+}

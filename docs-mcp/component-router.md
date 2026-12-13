@@ -16,105 +16,105 @@
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ln-modal` | Create/edit forms, confirmations, detail views — anything requiring attention before continuing | Inline confirmations → `ln-confirm`; non-blocking notices → `ln-toast` |
-| `ln-popover` | Rich overlays: column filters, tool panels, dropdowns needing more than a `<ul>` | Simple link menus → `ln-dropdown`; blocking dialogs → `ln-modal` |
-| `ln-tooltip` | Icon-only buttons, abbreviations, passive extra context | Rich content → `ln-popover`; mobile primary interactions |
-| `ln-confirm` | Two-click destructive actions (delete) where a modal is overkill | Anything needing user input |
+| `modal` | Create/edit forms, confirmations, detail views — anything requiring attention before continuing | Inline confirmations → `confirm`; non-blocking notices → `toast` |
+| `popover` | Rich overlays: column filters, tool panels, dropdowns needing more than a `<ul>` | Simple link menus → `dropdown`; blocking dialogs → `modal` |
+| `tooltip` | Icon-only buttons, abbreviations, passive extra context | Rich content → `popover`; mobile primary interactions |
+| `confirm` | Two-click destructive actions (delete) where a modal is overkill | Anything needing user input |
 
 ## Data Display
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ln-table` | Any tabular data. Sorting, filtering, search, selection, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids |
-| `ln-chart` | Ordered numeric datasets shown as responsive line/area SVG, SSR shell or coordinator-backed | Multi-series analytical dashboards or highly interactive charting |
-| `ln-progress` / `ln-circular-progress` | Known-percentage progress: uploads, wizards, form completion | Indeterminate loading → skeletons / `ln-toast` |
+| `ashlar-table` | Any tabular data. Sorting, filtering, search, selection, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids |
+| `chart` | Ordered numeric datasets shown as responsive line/area SVG, SSR shell or coordinator-backed | Multi-series analytical dashboards or highly interactive charting |
+| `progress` / `circular-progress` | Known-percentage progress: uploads, wizards, form completion | Indeterminate loading → skeletons / `toast` |
 
 ## Forms & Input
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ln-form` | Forms needing prefill (edit mode) or RESTful create/update routing | Static forms with no prefill → plain `<form>` |
-| `ln-validate` | Field-level constraint validation with visual errors | Server-side validation feedback |
-| `ln-upload` | Drag-and-drop file intake | Single trivial file input; camera capture |
-| `ln-autosave` | Long forms, comment boxes — draft persistence to localStorage | Sensitive data (unencrypted) |
-| `ln-autoresize` | Textareas with unpredictable content length. **Not a JS component** — pure CSS (`field-sizing: content`) only | Fixed-height inputs |
-| `ln-picklist` | Choosing a subset from a long pool — available list on the left, chosen on the right | Few options -> inline pill group; filtering a view rather than moving items -> `ln-filter` |
-| `ln-repeater` | Dynamic repeatable form rows cloned from `<template>` (single-field options, multi-field line items, translatable/sortable rows) with `min`/`max` bounds and `ln-fill` hydration | Fixed static form fields; rendering read-only data collections → `ln-list` / `ln-table` |
+| `form` | Forms needing prefill (edit mode) or RESTful create/update routing | Static forms with no prefill → plain `<form>` |
+| `validate` | Field-level constraint validation with visual errors | Server-side validation feedback |
+| `upload` | Drag-and-drop file intake | Single trivial file input; camera capture |
+| `autosave` | Long forms, comment boxes — draft persistence to localStorage | Sensitive data (unencrypted) |
+| `autoresize` | Textareas with unpredictable content length. **Not a JS component** — pure CSS (`field-sizing: content`) only | Fixed-height inputs |
+| `picklist` | Choosing a subset from a long pool — available list on the left, chosen on the right | Few options -> inline pill group; filtering a view rather than moving items -> `filter` |
+| `repeater` | Dynamic repeatable form rows cloned from `<template>` (single-field options, multi-field line items, translatable/sortable rows) with `min`/`max` bounds and `ashlar-fill` hydration | Fixed static form fields; rendering read-only data collections → `list` / `ashlar-table` |
 
 ## Navigation
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ln-nav` | Primary navigation: navbars, sidebars | Breadcrumbs; panel switching → `ln-tabs`; single-page section tracking → `ln-scrollspy` |
-| `ln-scrollspy` | One-page / presentation navigation highlighting the active `#section` with `aria-current="location"` | Multi-page / SPA pathname highlighting → `ln-nav`; smooth scrolling → `ln-scroll` |
-| `ln-tabs` | Mutually exclusive panels. Hash deep-linking or localStorage persistence | Independent collapsibles → `ln-accordion` / `ln-toggle` |
-| `ln-breadcrumbs` | Location trail in deep hierarchies. **Not a JS component** — semantic HTML + SCSS only | Primary navigation → `ln-nav` |
-| `ln-link` | Links needing special behaviour: external, download, route hints | Standard internal navigation → plain `<a>` |
-| `ln-external-links` | Content pages where authors won't add security attrs manually | Apps with only internal navigation |
+| `nav` | Primary navigation: navbars, sidebars | Breadcrumbs; panel switching → `tabs`; single-page section tracking → `scrollspy` |
+| `scrollspy` | One-page / presentation navigation highlighting the active `#section` with `aria-current="location"` | Multi-page / SPA pathname highlighting → `nav`; smooth scrolling → `scroll` |
+| `tabs` | Mutually exclusive panels. Hash deep-linking or localStorage persistence | Independent collapsibles → `accordion` / `toggle` |
+| `breadcrumbs` | Location trail in deep hierarchies. **Not a JS component** — semantic HTML + SCSS only | Primary navigation → `nav` |
+| `link` | Links needing special behaviour: external, download, route hints | Standard internal navigation → plain `<a>` |
+| `external-links` | Content pages where authors won't add security attrs manually | Apps with only internal navigation |
 
 ## Feedback
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ln-toast` | Non-blocking success/error/warning/info stack. Triggered by window event, not attributes | Blocking confirmation → `ln-modal` / `ln-confirm`; field errors → `ln-validate` |
+| `toast` | Non-blocking success/error/warning/info stack. Triggered by window event, not attributes | Blocking confirmation → `modal` / `confirm`; field errors → `validate` |
 
 ## State Primitives
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ln-toggle` | **The base binary primitive.** Collapsible panels, show/hide | Exclusive selection → `ln-tabs` / `ln-accordion` |
-| `ln-accordion` | Coordinator enforcing single-open across `ln-toggle` panels | Independent collapsibles → bare `ln-toggle` instances |
-| `ln-dropdown` | Menu-grade coordinator: click-outside, top-layer, auto-positioning. Any `<ul>` of links/actions | Rich panels → `ln-popover` |
-| `ln-sortable` | Drag-to-reorder lists, builder canvases | Paginated data; tree structures (unsupported) |
+| `toggle` | **The base binary primitive.** Collapsible panels, show/hide | Exclusive selection → `tabs` / `accordion` |
+| `accordion` | Coordinator enforcing single-open across `toggle` panels | Independent collapsibles → bare `toggle` instances |
+| `dropdown` | Menu-grade coordinator: click-outside, top-layer, auto-positioning. Any `<ul>` of links/actions | Rich panels → `popover` |
+| `sortable` | Drag-to-reorder lists, builder canvases | Paginated data; tree structures (unsupported) |
 
 ## Interaction Primitives
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ln-key` | Application keyboard shortcuts or grouped retrofit maps that activate/focus existing semantic targets | Replacing native button/link keyboard behavior; arbitrary command execution |
-| `ln-scroll` | Smooth anchor scrolling to targets (`href` or `data-ln-scroll`) with optional form presets | Full SPA page navigation → `ln-router` |
+| `key` | Application keyboard shortcuts or grouped retrofit maps that activate/focus existing semantic targets | Replacing native button/link keyboard behavior; arbitrary command execution |
+| `scroll` | Smooth anchor scrolling to targets (`href` or `data-ashlar-scroll`) with optional form presets | Full SPA page navigation → `router` |
 
 ## Presentation & Motion
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ln-count` | Scroll-triggered count-up for hero/KPI metrics (`<data value="...">`) that restores authored text | Static formatted numbers → `ln-number`; years, phone numbers, or codes |
-| `ln-marquee` | Endless horizontal logo, skill, or partner ticker (`<ul>`) on the CSS compositor | Interactive carousels, paginated lists, or long readable paragraphs |
-| `ln-reveal` | One-time fade-and-rise viewport entrance for below-the-fold sections and staggered card grids | Above-the-fold hero content; permanent visibility toggling → `ln-toggle` |
-| `ln-typewriter` | Rotating typed/erased short hero phrases in a `<ul>` with blinking caret | Multi-line paragraphs, links/markup inside items, or live announcements |
+| `count` | Scroll-triggered count-up for hero/KPI metrics (`<data value="...">`) that restores authored text | Static formatted numbers → `number`; years, phone numbers, or codes |
+| `ashlar-marquee` | Endless horizontal logo, skill, or partner ticker (`<ul>`) on the CSS compositor | Interactive carousels, paginated lists, or long readable paragraphs |
+| `reveal` | One-time fade-and-rise viewport entrance for below-the-fold sections and staggered card grids | Above-the-fold hero content; permanent visibility toggling → `toggle` |
+| `typewriter` | Rotating typed/erased short hero phrases in a `<ul>` with blinking caret | Multi-line paragraphs, links/markup inside items, or live announcements |
 
 ## Data Flow & AJAX
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ln-ajax` | Progressive enhancement: form submit / link load without reload | File uploads; forms claimed by a coordinator |
-| `ln-include` | Loading a `<template>` element's content from an external file, deduplicated, gating boot until initial hosts resolve | Loading page content into the visible DOM → `ln-ajax`; per-record fill → `ln-form` |
-| `ln-data-store` | Local-first cache: offline survival, optimistic writes, encryption at rest | Always-fresh read-only data → fetch on demand |
-| `ln-data-coordinator` | Parent that wires store ↔ connector ↔ mappers ↔ form writes | Read-only views with no local state |
-| `ln-api-connector` / `ln-couchdb-connector` | Network gateway from store to REST / CouchDB backend | Static sites without a backend |
-| `ln-filter` | Checkbox filter groups feeding `ln-table` | Text search → `ln-search`; ranges |
-| `ln-search` | Real-time text filtering of a table or popover list | Global site search; autocomplete |
+| `ajax` | Progressive enhancement: form submit / link load without reload | File uploads; forms claimed by a coordinator |
+| `include` | Loading a `<template>` element's content from an external file, deduplicated, gating boot until initial hosts resolve | Loading page content into the visible DOM → `ajax`; per-record fill → `form` |
+| `data-store` | Local-first cache: offline survival, optimistic writes, encryption at rest | Always-fresh read-only data → fetch on demand |
+| `data-coordinator` | Parent that wires store ↔ connector ↔ mappers ↔ form writes | Read-only views with no local state |
+| `api-connector` / `couchdb-connector` | Network gateway from store to REST / CouchDB backend | Static sites without a backend |
+| `filter` | Checkbox filter groups feeding `ashlar-table` | Text search → `search`; ranges |
+| `search` | Real-time text filtering of a table or popover list | Global site search; autocomplete |
 
 ## Utilities
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ln-time` | Auto-updating relative timestamps | Precise absolute dates → plain `<time>` |
-| `ln-obfuscator` | Anti-crawler text & email/phone/link obfuscation (`data-ln-obfuscator`) | Cryptographic encryption at rest/in transit → `ln-core crypto` |
-| `ln-translations` | Multi-language form field cloning (`data-ln-translatable`) with locale dropdown & active badges | Static UI label translation → dictionary (`<ul hidden>`) / `Intl`; RTL layout (CSS concern) |
-| `ln-icon` | Sprite-based icons, localStorage-cached | Inline one-off SVGs |
+| `time` | Auto-updating relative timestamps | Precise absolute dates → plain `<time>` |
+| `obfuscator` | Anti-crawler text & email/phone/link obfuscation (`data-ashlar-obfuscator`) | Cryptographic encryption at rest/in transit → `core crypto` |
+| `translations` | Multi-language form field cloning (`data-ashlar-translatable`) with locale dropdown & active badges | Static UI label translation → dictionary (`<ul hidden>`) / `Intl`; RTL layout (CSS concern) |
+| `icon` | Sprite-based icons, localStorage-cached | Inline one-off SVGs |
 
 ## Styling & SCSS Architecture
 
 | Styling Concern | Route to Document | Don't Do |
 |---|---|---|
 | Surfaces, colors, tokens, interaction tints | `css/tokens`, `doctrine/scss-architecture` | Inventing token names or reading scale tokens inside mixins |
-| Dark mode, scoped theme islands, brand.css, presets | `css/theming` | Overriding colors per component instead of data-theme / data-mode / data-skin / brand tokens |
+| Dark mode, scoped theme islands, brand.css, presets | `css/theming` | Overriding colors per component instead of data-ashlar-theme / data-ashlar-mode / data-ashlar-skin / brand tokens |
 | Mixin catalogue, recipe binding, override rules | `css/mixins`, `doctrine/scss-architecture` | Writing bespoke CSS utilities or inline style blocks |
 | Spacing scales, density modes (`compact`, `spacious`) | `css/density`, `css/tokens` | Hardcoding pixel/rem spacings in component styles |
 | Breakpoints, media queries, responsive containers | `css/breakpoints`, `css/layout` | Ad-hoc media queries outside defined breakpoint scale |
 | Layout primitives (grid, stack, row, flex) | `css/layout`, `css/mixins` | Adding presentational layout wrapper classes to HTML |
-| 3-column full-height split workspace, `enterprise-edge` skin | `patterns/workspace-shell`, `css/theming` | Expecting `data-skin` alone to convert 2-column `app-shell` into 3 panes |
+| 3-column full-height split workspace, `enterprise-edge` skin | `patterns/workspace-shell`, `css/theming` | Expecting `data-ashlar-skin` alone to convert 2-column `app-shell` into 3 panes |
 
 *Styling rule: Never invent a token or mixin name — call `search_docs` / `get_doctrine` first.*
 
@@ -124,26 +124,26 @@
 
 Only the flags that change a decision. Everything else → `get_attribute`.
 
-- `ln-table` + `data-ln-table-window` → server-side sliding-window virtualization exists; don't hand-roll paging.
-- `ln-form` + `data-ln-data-coordinator-scope` → local-first write path; the coordinator claims submit, so **do not** also add `ln-ajax`.
-- `data-ln-persist` → available on `ln-toggle` and `ln-tabs` for localStorage state.
-- `ln-accordion` → removing the wrapper attribute turns panels multi-open. No config needed.
-- `ln-toast` → server can render items directly for SSR flash messages; JS only hydrates timers.
-- `ln-modal`, `ln-popover`, `ln-dropdown`, `ln-accordion` are all built **on top of** `ln-toggle`.
+- `ashlar-table` + `data-ashlar-table-window` → server-side sliding-window virtualization exists; don't hand-roll paging.
+- `form` + `data-ashlar-data-coordinator-scope` → local-first write path; the coordinator claims submit, so **do not** also add `ajax`.
+- `data-ashlar-persist` → available on `toggle` and `tabs` for localStorage state.
+- `accordion` → removing the wrapper attribute turns panels multi-open. No config needed.
+- `toast` → server can render items directly for SSR flash messages; JS only hydrates timers.
+- `modal`, `popover`, `dropdown`, `accordion` are all built **on top of** `toggle`.
 
 ---
 
 ## Golden Rules
 
 1. HTML describes **what**, not how. No layout classes in markup.
-2. Public control state lives in `data-ln-*` attributes, never mirrored in JS variables. (Application data lives in `ln-data-store`/IndexedDB; operational mechanics and transient runtime status like `AbortController`, `queryGen`, timers, or loading/connecting flags stay private in JS.)
+2. Public control state lives in `data-ashlar-*` attributes, never mirrored in JS variables. (Application data lives in `data-store`/IndexedDB; operational mechanics and transient runtime status like `AbortController`, `queryGen`, timers, or loading/connecting flags stay private in JS.)
 3. Zero initialization — `MutationObserver` handles everything. Never `new LnX()`.
 4. Semantic elements only: `<dialog>`, `<nav>`, `<form>`, `<section>`, `<article>`.
 5. SCSS mixins on IDs/selectors, not utility classes.
-6. JS is transport-agnostic — `ln-form` never submits; `ln-ajax`, the coordinator, or native HTML does.
-7. Icons come from `ln-icon`.
+6. JS is transport-agnostic — `form` never submits; `ajax`, the coordinator, or native HTML does.
+7. Icons come from `icon`.
 
-**Known exception:** inactive `ln-tabs` panels carry `class="hidden"`. This is the one sanctioned functional class — it does not license utility classes anywhere else.
+**Known exception:** inactive `tabs` panels carry `class="hidden"`. This is the one sanctioned functional class — it does not license utility classes anywhere else.
 
 ---
 

@@ -7,13 +7,13 @@ const [seedWriter] = writersOf(seeded);
 const viewOf = selector => live.views.find(el => el.matches(selector));
 const views = {
 	list: live.list,
-	options: viewOf('[data-ln-options]'),
-	total: viewOf('[data-ln-stat]:not([data-ln-stat-filter])'),
-	open: viewOf('[data-ln-stat-filter]')
+	options: viewOf('[data-ashlar-options]'),
+	total: viewOf('[data-ashlar-stat]:not([data-ashlar-stat-filter])'),
+	open: viewOf('[data-ashlar-stat-filter]')
 };
 const eachView = read => Object.fromEntries(Object.entries(views).map(([name, el]) => [name, read(el)]));
 const every = (o, n) => Object.keys(views).every(name => o[name] === n);
-const rowsOf = target => Array.from(target.list.querySelectorAll('[data-ln-item]'));
+const rowsOf = target => Array.from(target.list.querySelectorAll('[data-ashlar-item]'));
 
 const burst = () => {
 	for (let i = 1; i <= 10; i++) creator.request('create', { data: { name: 'burst ' + i, status: 'open' } });
@@ -26,7 +26,7 @@ async function rename(target, writer) {
 	const [{ id }] = await records(target);
 	const name = 'renamed ' + (++renames);
 	await writes(target, 1, () => writer.request('update', { id, data: { name } }));
-	const row = rowsOf(target).find(el => el.getAttribute('data-ln-item-id') === String(id));
+	const row = rowsOf(target).find(el => el.getAttribute('data-ashlar-item-id') === String(id));
 	return { written: name, stored: (await storeOf(target).getById(id)).name, shown: textOf(row, 'name') };
 }
 

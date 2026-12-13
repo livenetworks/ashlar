@@ -1,6 +1,6 @@
 @use '../config/mixins' as *;
 
-[data-ln-stat-card] {
+[data-ashlar-stat-card] {
 	@include stat-card;
 	@include stat-card-tone;
 }

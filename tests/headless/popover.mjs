@@ -1,7 +1,7 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/popover.html (six live demos)
-// and components/ln-popover/src/ln-popover.js (+ ln-core positioning.js computePlacement).
+// and components/ashlar-popover/src/ashlar-popover.js (+ ashlar-core positioning.js computePlacement).
 
 const PAGE_URL = BASE_URL + 'popover.html';
 const POPOVER_COUNT = 12; // 10 demo popovers (1+4+1+2+1+1) + 2 shell pickers (demo-theme-picker, demo-density-picker)
@@ -27,11 +27,11 @@ run('demo/admin/popover.html', async ({ page }) => {
 	async function load() {
 		await page.goto(PAGE_URL, { waitUntil: 'load' });
 		await page.waitForFunction((pc, tc) => {
-			const pops = document.querySelectorAll('[data-ln-popover]');
-			const trigs = document.querySelectorAll('[data-ln-popover-for]');
+			const pops = document.querySelectorAll('[data-ashlar-popover]');
+			const trigs = document.querySelectorAll('[data-ashlar-popover-for]');
 			return pops.length === pc && trigs.length === tc
-				&& Array.from(pops).every(el => el.lnPopover)
-				&& Array.from(trigs).every(el => el.lnPopoverTrigger);
+				&& Array.from(pops).every(el => el.ashlarPopover)
+				&& Array.from(trigs).every(el => el.ashlarPopoverTrigger);
 		}, { timeout: 10000 }, POPOVER_COUNT, TRIGGER_COUNT);
 	}
 
@@ -45,7 +45,7 @@ run('demo/admin/popover.html', async ({ page }) => {
 	}, id);
 
 	async function waitState(id, state) {
-		await page.waitForFunction((i, s) => document.getElementById(i).getAttribute('data-ln-popover') === s,
+		await page.waitForFunction((i, s) => document.getElementById(i).getAttribute('data-ashlar-popover') === s,
 			{ timeout: 5000 }, id, state);
 	}
 
@@ -55,7 +55,7 @@ run('demo/admin/popover.html', async ({ page }) => {
 		await page.click(selector);
 	}
 
-	const trig = id => `[data-ln-popover-for="${id}"]`;
+	const trig = id => `[data-ashlar-popover-for="${id}"]`;
 
 	// Click on a neutral spot (overview heading) -> counts as an outside click.
 	const clickOutside = () => page.evaluate(() => document.querySelector('section.section-card header h3').click());
@@ -63,7 +63,7 @@ run('demo/admin/popover.html', async ({ page }) => {
 	// ═══ 0. Initial state ═════════════════════════════════════
 	await guarded('Initial state', async () => {
 		await load();
-		const ids = await page.evaluate(() => Array.from(document.querySelectorAll('[data-ln-popover]')).map(e => e.id));
+		const ids = await page.evaluate(() => Array.from(document.querySelectorAll('[data-ashlar-popover]')).map(e => e.id));
 		assert(ids.length === POPOVER_COUNT, `${POPOVER_COUNT} popover containers mounted (incl. 2 shell pickers)`);
 		assert(await attr('#demo-account-popover', 'popover') === 'manual', 'popover="manual" written on mount');
 		assert(await attr('#demo-account-popover', 'role') === 'dialog', 'role="dialog" written on mount');
@@ -82,7 +82,7 @@ run('demo/admin/popover.html', async ({ page }) => {
 		await page.evaluate(() => {
 			window.__ev = [];
 			const el = document.getElementById('demo-account-popover');
-			['ln-popover:before-open', 'ln-popover:open', 'ln-popover:before-close', 'ln-popover:close']
+			['ashlar-popover:before-open', 'ashlar-popover:open', 'ashlar-popover:before-close', 'ashlar-popover:close']
 				.forEach(n => el.addEventListener(n, () => window.__ev.push(n)));
 		});
 		await clickTrigger(t);
@@ -90,16 +90,16 @@ run('demo/admin/popover.html', async ({ page }) => {
 		assert(await isOpenNative('demo-account-popover'), 'open: native :popover-open (top layer)');
 		assert(await visible('demo-account-popover'), 'open: popover visible');
 		assert(await attr(t, 'aria-expanded') === 'true', 'open: trigger aria-expanded="true"');
-		assert(await attr('#demo-account-popover', 'data-ln-popover-placement') === 'bottom', 'open: default placement is bottom');
+		assert(await attr('#demo-account-popover', 'data-ashlar-popover-placement') === 'bottom', 'open: default placement is bottom');
 		assert(await page.evaluate(() => document.activeElement.textContent.trim() === 'Settings'
 			&& document.getElementById('demo-account-popover').contains(document.activeElement)),
 		'open: focus moved to first focusable inside popover (Settings link)');
 		const ev = await page.evaluate(() => window.__ev);
-		assert(ev.join(',') === 'ln-popover:before-open,ln-popover:open', `open events fired in order: ${ev.join(',')}`);
+		assert(ev.join(',') === 'ashlar-popover:before-open,ashlar-popover:open', `open events fired in order: ${ev.join(',')}`);
 
 		// Click inside popover keeps it open
 		await page.evaluate(() => document.querySelector('#demo-account-popover p').click());
-		assert(await attr('#demo-account-popover', 'data-ln-popover') === 'open', 'click inside popover keeps it open');
+		assert(await attr('#demo-account-popover', 'data-ashlar-popover') === 'open', 'click inside popover keeps it open');
 
 		// Outside click closes
 		await clickOutside();
@@ -107,9 +107,9 @@ run('demo/admin/popover.html', async ({ page }) => {
 		assert(!(await isOpenNative('demo-account-popover')), 'outside click: native popover closed');
 		assert(!(await visible('demo-account-popover')), 'outside click: popover hidden');
 		assert(await attr(t, 'aria-expanded') === 'false', 'outside click: aria-expanded="false"');
-		assert(await attr('#demo-account-popover', 'data-ln-popover-placement') === null, 'close: placement attribute removed');
+		assert(await attr('#demo-account-popover', 'data-ashlar-popover-placement') === null, 'close: placement attribute removed');
 		const ev2 = await page.evaluate(() => window.__ev);
-		assert(ev2.slice(2).join(',') === 'ln-popover:before-close,ln-popover:close', `close events fired in order: ${ev2.slice(2).join(',')}`);
+		assert(ev2.slice(2).join(',') === 'ashlar-popover:before-close,ashlar-popover:close', `close events fired in order: ${ev2.slice(2).join(',')}`);
 
 		// Trigger toggles
 		await clickTrigger(t);
@@ -132,11 +132,11 @@ run('demo/admin/popover.html', async ({ page }) => {
 		await load();
 		for (const pos of ['top', 'bottom', 'left', 'right']) {
 			const id = `demo-pos-${pos}`;
-			assert(await attr('#' + id, 'data-ln-popover-position') === pos, `${id} declares position="${pos}"`);
+			assert(await attr('#' + id, 'data-ashlar-popover-position') === pos, `${id} declares position="${pos}"`);
 			await clickTrigger(trig(id));
 			await waitState(id, 'open');
 			assert(await visible(id), `${pos}: popover visible`);
-			const placement = await attr('#' + id, 'data-ln-popover-placement');
+			const placement = await attr('#' + id, 'data-ashlar-popover-placement');
 			assert(placement === pos, `${pos}: placement = "${placement}" (preferred side fits)`);
 			const geo = await page.evaluate((i, s) => {
 				const p = document.getElementById(i).getBoundingClientRect();
@@ -160,10 +160,10 @@ run('demo/admin/popover.html', async ({ page }) => {
 	// ═══ 3. Auto-flip ═════════════════════════════════════════
 	await guarded('3. Auto-flip near viewport edge', async () => {
 		await load();
-		assert(await attr('#demo-autoflip', 'data-ln-popover-position') === 'right', 'demo-autoflip prefers right');
+		assert(await attr('#demo-autoflip', 'data-ashlar-popover-position') === 'right', 'demo-autoflip prefers right');
 		await clickTrigger(trig('demo-autoflip'));
 		await waitState('demo-autoflip', 'open');
-		const placement = await attr('#demo-autoflip', 'data-ln-popover-placement');
+		const placement = await attr('#demo-autoflip', 'data-ashlar-popover-placement');
 		assert(placement === 'left', `placement flipped to "left" (got "${placement}")`);
 		const inView = await page.evaluate(() => {
 			const r = document.getElementById('demo-autoflip').getBoundingClientRect();
@@ -182,13 +182,13 @@ run('demo/admin/popover.html', async ({ page }) => {
 		assert(await visible('demo-nested-a'), 'A open');
 		await page.click(trig('demo-nested-b'));
 		await waitState('demo-nested-b', 'open');
-		assert(await attr('#demo-nested-a', 'data-ln-popover') === 'open', 'A stays open when B opens');
+		assert(await attr('#demo-nested-a', 'data-ashlar-popover') === 'open', 'A stays open when B opens');
 		assert(await isOpenNative('demo-nested-a') && await isOpenNative('demo-nested-b'), 'A and B both :popover-open');
 		assert(await visible('demo-nested-a') && await visible('demo-nested-b'), 'A and B both visible');
 
 		await page.keyboard.press('Escape');
 		await waitState('demo-nested-b', 'closed');
-		assert(await attr('#demo-nested-a', 'data-ln-popover') === 'open', 'Escape #1 closes B only; A still open');
+		assert(await attr('#demo-nested-a', 'data-ashlar-popover') === 'open', 'Escape #1 closes B only; A still open');
 		assert(!(await visible('demo-nested-b')), 'B hidden after first Escape');
 
 		await page.keyboard.press('Escape');
@@ -202,7 +202,7 @@ run('demo/admin/popover.html', async ({ page }) => {
 		const t = trig('demo-form-popover');
 		await page.evaluate(() => {
 			window.__toasts = [];
-			window.addEventListener('ln-toast:enqueue', e => window.__toasts.push(e.detail));
+			window.addEventListener('ashlar-toast:enqueue', e => window.__toasts.push(e.detail));
 		});
 
 		await clickTrigger(t);
@@ -210,12 +210,12 @@ run('demo/admin/popover.html', async ({ page }) => {
 		assert(await page.evaluate(() => document.activeElement.id === 'invite-email'), 'open: focus on email input (first focusable)');
 
 		await page.keyboard.type('colleague@example.test');
-		assert(await attr('#demo-form-popover', 'data-ln-popover') === 'open', 'typing keeps popover open');
+		assert(await attr('#demo-form-popover', 'data-ashlar-popover') === 'open', 'typing keeps popover open');
 		assert(await page.evaluate(() => document.getElementById('invite-email').value) === 'colleague@example.test', 'email typed into input');
 
 		await page.keyboard.press('Tab');
 		assert(await page.evaluate(() => document.activeElement.textContent.trim()) === 'Send invite', 'Tab moves to "Send invite"');
-		assert(await attr('#demo-form-popover', 'data-ln-popover') === 'open', 'Tab keeps popover open');
+		assert(await attr('#demo-form-popover', 'data-ashlar-popover') === 'open', 'Tab keeps popover open');
 
 		// Cancel closes
 		await page.click('#demo-form-popover-cancel');

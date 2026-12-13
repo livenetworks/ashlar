@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Host Element Check: data-ashlar-time belongs on native <time> elements
+	[data-ashlar-time]:not(time) {
+		@include dev-inline-error("data-ashlar-time belongs on native <time> elements");
+	}
+
+	// 2. Datetime Attribute Check: <time data-ashlar-time> requires a datetime attribute
+	time[data-ashlar-time]:not([datetime]) {
+		@include dev-inline-error("<time data-ashlar-time> is missing required datetime attribute");
+	}
+}

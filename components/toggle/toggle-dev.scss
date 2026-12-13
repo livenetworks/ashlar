@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Toggle Panel Missing ID: panels controlled by data-ashlar-toggle must have an id for triggering/ARIA linking
+	[data-ashlar-toggle]:not([id]) {
+		@include dev-dom-error("[data-ashlar-toggle] is missing a required 'id' attribute for trigger linking.");
+	}
+
+	// 2. Toggle Trigger Empty ID: trigger elements must point to a target panel ID
+	[data-ashlar-toggle-for=""] {
+		@include dev-inline-error("data-ashlar-toggle-for target ID cannot be empty");
+	}
+}

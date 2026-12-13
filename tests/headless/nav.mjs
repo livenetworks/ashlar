@@ -1,13 +1,13 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/nav.html (live demos: four
-// <nav data-ln-nav="active"> inside article.demo-nav-example) and
-// components/ln-nav/src/ln-nav.js (match rules, events, attribute sync).
+// <nav data-ashlar-nav="active"> inside article.demo-nav-example) and
+// components/ashlar-nav/src/ashlar-nav.js (match rules, events, attribute sync).
 
 const PAGE_URL = BASE_URL + 'nav.html';
-const NAVS = 'article.demo-nav-example nav[data-ln-nav]';
+const NAVS = 'article.demo-nav-example nav[data-ashlar-nav]';
 const NAV_COUNT = 4;
-// Nav order on the page: 0 top, 1 side, 2 default (prefix), 3 exact-only (data-ln-nav-exact).
+// Nav order on the page: 0 top, 1 side, 2 default (prefix), 3 exact-only (data-ashlar-nav-exact).
 const PREFIX = 2;
 const EXACT = 3;
 
@@ -34,7 +34,7 @@ run('demo/admin/nav.html', async ({ page }) => {
 		await page.goto(PAGE_URL, { waitUntil: 'load' });
 		await page.waitForFunction((sel, count) => {
 			const navs = document.querySelectorAll(sel);
-			return navs.length === count && Array.from(navs).every(n => n.lnNav);
+			return navs.length === count && Array.from(navs).every(n => n.ashlarNav);
 		}, { timeout: 10000 }, NAVS, NAV_COUNT);
 	}
 
@@ -79,7 +79,7 @@ run('demo/admin/nav.html', async ({ page }) => {
 
 	// ─── 2. pushState: prefix vs exact matching ────────────────
 
-	await guarded('pushState: parent (prefix) match vs data-ln-nav-exact', async () => {
+	await guarded('pushState: parent (prefix) match vs data-ashlar-nav-exact', async () => {
 		await load();
 		await pushPath('/users');
 		await expectActive(PREFIX, ['Users'], 'prefix nav on /users (exact path)');
@@ -128,12 +128,12 @@ run('demo/admin/nav.html', async ({ page }) => {
 
 	// ─── 4. Events ─────────────────────────────────────────────
 
-	await guarded('ln-nav:update event reports active links', async () => {
+	await guarded('ashlar-nav:update event reports active links', async () => {
 		await load();
 		await page.evaluate(sel => {
 			const nav = document.querySelectorAll(sel)[2];
 			window.__navUpdates = [];
-			nav.addEventListener('ln-nav:update', e => {
+			nav.addEventListener('ashlar-nav:update', e => {
 				window.__navUpdates.push(Array.from(e.detail.activeLinks).map(a => a.textContent.trim()));
 			});
 		}, NAVS);
@@ -141,14 +141,14 @@ run('demo/admin/nav.html', async ({ page }) => {
 		await page.waitForFunction(() => window.__navUpdates.length > 0, { timeout: 5000 });
 		const last = await page.evaluate(() => window.__navUpdates[window.__navUpdates.length - 1]);
 		assert(JSON.stringify(last) === JSON.stringify(['Users']),
-			`ln-nav:update detail.activeLinks = [Users], got [${last.join(',')}]`);
+			`ashlar-nav:update detail.activeLinks = [Users], got [${last.join(',')}]`);
 	});
 
-	await guarded('ln-nav:before-update is cancelable', async () => {
+	await guarded('ashlar-nav:before-update is cancelable', async () => {
 		await load();
 		await page.evaluate(sel => {
 			const nav = document.querySelectorAll(sel)[2];
-			nav.addEventListener('ln-nav:before-update', e => e.preventDefault());
+			nav.addEventListener('ashlar-nav:before-update', e => e.preventDefault());
 		}, NAVS);
 		await pushPath('/users/42');
 		await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -175,10 +175,10 @@ run('demo/admin/nav.html', async ({ page }) => {
 
 	// ─── 6. Attribute changes ──────────────────────────────────
 
-	await guarded('Changing data-ln-nav value swaps the active class', async () => {
+	await guarded('Changing data-ashlar-nav value swaps the active class', async () => {
 		await load();
 		await page.evaluate(sel => {
-			document.querySelectorAll(sel)[0].setAttribute('data-ln-nav', 'is-here');
+			document.querySelectorAll(sel)[0].setAttribute('data-ashlar-nav', 'is-here');
 		}, NAVS);
 		await page.waitForFunction(sel => {
 			const a = document.querySelectorAll(sel)[0].querySelector('a');
@@ -189,18 +189,18 @@ run('demo/admin/nav.html', async ({ page }) => {
 		assert(aria === 'page', 'aria-current="page" kept after class swap');
 	});
 
-	await guarded('Toggling data-ln-nav-exact re-evaluates matching', async () => {
+	await guarded('Toggling data-ashlar-nav-exact re-evaluates matching', async () => {
 		await load();
 		await pushPath('/users/42');
 		await expectActive(PREFIX, ['Users'], 'prefix nav active on /users/42');
 		await page.evaluate(sel => {
-			document.querySelectorAll(sel)[2].setAttribute('data-ln-nav-exact', '');
+			document.querySelectorAll(sel)[2].setAttribute('data-ashlar-nav-exact', '');
 		}, NAVS);
-		await expectActive(PREFIX, [], 'after adding data-ln-nav-exact: Users deactivated');
+		await expectActive(PREFIX, [], 'after adding data-ashlar-nav-exact: Users deactivated');
 		await page.evaluate(sel => {
-			document.querySelectorAll(sel)[2].removeAttribute('data-ln-nav-exact');
+			document.querySelectorAll(sel)[2].removeAttribute('data-ashlar-nav-exact');
 		}, NAVS);
-		await expectActive(PREFIX, ['Users'], 'after removing data-ln-nav-exact: Users active again');
+		await expectActive(PREFIX, ['Users'], 'after removing data-ashlar-nav-exact: Users active again');
 	});
 
 	if (failures > 0) {

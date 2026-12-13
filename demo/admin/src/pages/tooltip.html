@@ -1,20 +1,20 @@
-<!-- ln-page: title="Tooltip — Ashlar" h1="Tooltip" -->
+<!-- ashlar-page: title="Tooltip — Ashlar" h1="Tooltip" -->
 
 				<!-- Overview / philosophy -->
 				<section class="section-card">
 					<header><h3>Overview &amp; Philosophy</h3></header>
 					<main class="prose">
-						<p><strong><code>ln-tooltip</code></strong> is applied to any HTML element via <code>data-ln-tooltip="text"</code>. In its baseline CSS-first mode, tooltips display instantly on <code>:hover</code> and <code>:focus</code> via styled <code>::after</code> pseudo-elements with zero JavaScript overhead. Adding <code>data-ln-tooltip-enhance</code> activates the JS top-layer engine: on mouse enter or keyboard focus, it mounts a tooltip bubble into a shared portal (<code>#ln-tooltip-portal</code>), promotes it via the native Popover API (<code>popover="manual"</code>) to escape ancestor overflow clipping, and calculates viewport boundary-aware coordinates.</p>
+						<p><strong><code>ashlar-tooltip</code></strong> is applied to any HTML element via <code>data-ashlar-tooltip="text"</code>. In its baseline CSS-first mode, tooltips display instantly on <code>:hover</code> and <code>:focus</code> via styled <code>::after</code> pseudo-elements with zero JavaScript overhead. Adding <code>data-ashlar-tooltip-enhance</code> activates the JS top-layer engine: on mouse enter or keyboard focus, it mounts a tooltip bubble into a shared portal (<code>#ashlar-tooltip-portal</code>), promotes it via the native Popover API (<code>popover="manual"</code>) to escape ancestor overflow clipping, and calculates viewport boundary-aware coordinates.</p>
 
 						<p>It is engineered on a progressive enhancement model, allowing simple tooltips to remain 100% CSS-driven while complex layouts upgrade to top-layer collision avoidance on demand.</p>
 
 						<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 							<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-								<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+								<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 								The progressive Tooltip Doctrine
 							</h4>
 							<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-								A tooltip is a non-interactive decorative bubble. For interactive panels, menus, or click-triggered overlays, use <code>ln-popover</code>. The CSS baseline handles standard layouts cleanly. The JS portal layer should only be used when escaping ancestor clipping or requiring screen reader descriptions. <strong>The `data-ln-tooltip` attribute is the sole contract.</strong>
+								A tooltip is a non-interactive decorative bubble. For interactive panels, menus, or click-triggered overlays, use <code>ashlar-popover</code>. The CSS baseline handles standard layouts cleanly. The JS portal layer should only be used when escaping ancestor clipping or requiring screen reader descriptions. <strong>The `data-ashlar-tooltip` attribute is the sole contract.</strong>
 							</p>
 						</div>
 
@@ -24,7 +24,7 @@
 								<strong>CSS Baseline (Pure CSS, Zero JS):</strong> Triggers instantly on hover or keyboard focus using standard pseudo-elements. Super-lightweight, zero bundle size impact.
 							</li>
 							<li>
-								<strong>JS Progressive Portal Layer:</strong> Appends the tooltip to a global <code>#ln-tooltip-portal</code> at the body root, allowing tooltips to escape parent containers styled with <code>overflow: hidden</code>.
+								<strong>JS Progressive Portal Layer:</strong> Appends the tooltip to a global <code>#ashlar-tooltip-portal</code> at the body root, allowing tooltips to escape parent containers styled with <code>overflow: hidden</code>.
 							</li>
 							<li>
 								<strong>Viewport-Aware Placement:</strong> Preferred positioning (top, bottom, left, right) serves as a starting seed. If the bubble hits the edge of the viewport, the JS layer automatically flips it to the opposite side.
@@ -34,7 +34,7 @@
 							</li>
 						</ol>
 
-						<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-tooltip/README.md"><code>ln-tooltip</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-tooltip/README.md">architecture reference</a>.</p>
+						<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-tooltip/README.md"><code>ashlar-tooltip</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-tooltip/README.md">architecture reference</a>.</p>
 					</main>
 				</section>
 
@@ -44,22 +44,22 @@
 				<section class="section-card" data-demo-html>
 					<header><h3>1. CSS baseline — default position (top)</h3></header>
 					<main>
-						<p>Icon buttons with <code>data-ln-tooltip="…"</code>. The default position is <code>top</code>. <code>aria-label</code> is still required for screen readers — the tooltip text is only visual.</p>
+						<p>Icon buttons with <code>data-ashlar-tooltip="…"</code>. The default position is <code>top</code>. <code>aria-label</code> is still required for screen readers — the tooltip text is only visual.</p>
 						<div class="tooltip-toolbar">
-							<button type="button" data-ln-tooltip="Save as draft" aria-label="Save as draft">
-								<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-device-floppy"></use></svg>
+							<button type="button" data-ashlar-tooltip="Save as draft" aria-label="Save as draft">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-device-floppy"></use></svg>
 							</button>
-							<button type="button" data-ln-tooltip="Delete document" aria-label="Delete document">
-								<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg>
+							<button type="button" data-ashlar-tooltip="Delete document" aria-label="Delete document">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
 							</button>
-							<button type="button" data-ln-tooltip="Edit title" aria-label="Edit title">
-								<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-pencil"></use></svg>
+							<button type="button" data-ashlar-tooltip="Edit title" aria-label="Edit title">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-pencil"></use></svg>
 							</button>
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
 					// Baseline CSS tooltip styling
-					[data-ln-tooltip] {
+					[data-ashlar-tooltip] {
 						@include tooltip;
 					}
 					</script>
@@ -69,17 +69,17 @@
 				<section class="section-card" data-demo-html>
 					<header><h3>2. CSS baseline — all four positions</h3></header>
 					<main>
-						<p>Override the default with <code>data-ln-tooltip-position="bottom|left|right"</code>. The compass layout below places one trigger per position.</p>
+						<p>Override the default with <code>data-ashlar-tooltip-position="bottom|left|right"</code>. The compass layout below places one trigger per position.</p>
 						<div class="tooltip-grid">
-							<button type="button" data-ln-tooltip="Top tooltip" data-ln-tooltip-position="top" aria-label="Top tooltip example">Top</button>
-							<button type="button" data-ln-tooltip="Bottom tooltip" data-ln-tooltip-position="bottom" aria-label="Bottom tooltip example">Bottom</button>
-							<button type="button" data-ln-tooltip="Left tooltip" data-ln-tooltip-position="left" aria-label="Left tooltip example">Left</button>
-							<button type="button" data-ln-tooltip="Right tooltip" data-ln-tooltip-position="right" aria-label="Right tooltip example">Right</button>
+							<button type="button" data-ashlar-tooltip="Top tooltip" data-ashlar-tooltip-position="top" aria-label="Top tooltip example">Top</button>
+							<button type="button" data-ashlar-tooltip="Bottom tooltip" data-ashlar-tooltip-position="bottom" aria-label="Bottom tooltip example">Bottom</button>
+							<button type="button" data-ashlar-tooltip="Left tooltip" data-ashlar-tooltip-position="left" aria-label="Left tooltip example">Left</button>
+							<button type="button" data-ashlar-tooltip="Right tooltip" data-ashlar-tooltip-position="right" aria-label="Right tooltip example">Right</button>
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
 					// Baseline CSS tooltip handles all 4 placements
-					[data-ln-tooltip] {
+					[data-ashlar-tooltip] {
 						@include tooltip;
 					}
 					</script>
@@ -89,11 +89,11 @@
 				<section class="section-card" data-demo-html>
 					<header><h3>3. CSS baseline — on inline text</h3></header>
 					<main>
-						<p>Hover over <span data-ln-tooltip="ISO 9001 Quality Management">ISO 9001</span> to see the full standard name. This is the pure CSS baseline — no JS runs for elements without a <code>title</code> attribute.</p>
+						<p>Hover over <span data-ashlar-tooltip="ISO 9001 Quality Management">ISO 9001</span> to see the full standard name. This is the pure CSS baseline — no JS runs for elements without a <code>title</code> attribute.</p>
 					</main>
 					<script type="text/plain" data-demo-scss>
 					// Inline text triggers
-					[data-ln-tooltip] {
+					[data-ashlar-tooltip] {
 						@include tooltip;
 					}
 					</script>
@@ -107,22 +107,22 @@
 					<main>
 						<p>Hover both buttons. Both show a tooltip. Only the enhanced button gets <code>aria-describedby</code> when focused — inspect with DevTools.</p>
 						<nav class="demo-actions">
-							<button type="button" data-ln-tooltip="Edit (CSS only)">
+							<button type="button" data-ashlar-tooltip="Edit (CSS only)">
 								CSS only
 							</button>
-							<button type="button" data-ln-tooltip="Edit (JS enhanced)" data-ln-tooltip-enhance>
+							<button type="button" data-ashlar-tooltip="Edit (JS enhanced)" data-ashlar-tooltip-enhance>
 								JS enhanced
 							</button>
 						</nav>
-						<p><small>Tab to the JS-enhanced button. Open DevTools Elements tab. The button should have <code>aria-describedby="ln-tooltip-1"</code> pointing at a node inside <code>#ln-tooltip-portal</code>.</small></p>
+						<p><small>Tab to the JS-enhanced button. Open DevTools Elements tab. The button should have <code>aria-describedby="ashlar-tooltip-1"</code> pointing at a node inside <code>#ashlar-tooltip-portal</code>.</small></p>
 					</main>
 					<script type="text/plain" data-demo-scss>
 					// JS enhanced tooltips render in a global portal container
-					.ln-tooltip-portal {
+					.ashlar-tooltip-portal {
 						@include tooltip-portal;
 					}
 
-					.ln-tooltip {
+					.ashlar-tooltip {
 						@include tooltip-element;
 					}
 					</script>
@@ -132,16 +132,16 @@
 				<section class="section-card" data-demo-html>
 					<header><h3>5. JS enhance — edge auto-flip (right &rarr; left)</h3></header>
 					<main>
-						<p>The last button is pushed to the far right edge of the container. Its preferred side is <code>right</code>. Hover it — the tooltip should appear on the <strong>left</strong> because there is no room on the right. Inspect <code>data-ln-tooltip-placement</code> on the tooltip node.</p>
+						<p>The last button is pushed to the far right edge of the container. Its preferred side is <code>right</code>. Hover it — the tooltip should appear on the <strong>left</strong> because there is no room on the right. Inspect <code>data-ashlar-tooltip-placement</code> on the tooltip node.</p>
 						<div class="tooltip-flip-row">
-							<button type="button" data-ln-tooltip="First button" data-ln-tooltip-enhance data-ln-tooltip-position="right">Right (fits)</button>
-							<button type="button" data-ln-tooltip="Second button" data-ln-tooltip-enhance data-ln-tooltip-position="right">Right (fits)</button>
-							<button type="button" data-ln-tooltip="I flipped to the left — no room on right!" data-ln-tooltip-enhance data-ln-tooltip-position="right">Far right — flip me</button>
+							<button type="button" data-ashlar-tooltip="First button" data-ashlar-tooltip-enhance data-ashlar-tooltip-position="right">Right (fits)</button>
+							<button type="button" data-ashlar-tooltip="Second button" data-ashlar-tooltip-enhance data-ashlar-tooltip-position="right">Right (fits)</button>
+							<button type="button" data-ashlar-tooltip="I flipped to the left — no room on right!" data-ashlar-tooltip-enhance data-ashlar-tooltip-position="right">Far right — flip me</button>
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
 					// Viewport-aware tooltips are rendered in the portal
-					.ln-tooltip {
+					.ashlar-tooltip {
 						@include tooltip-element;
 					}
 					</script>
@@ -152,13 +152,13 @@
 					<header><h3>6. JS enhance — long-text max-width wrap</h3></header>
 					<main>
 						<p>The tooltip below has text that exceeds 20 rem. Hover it to verify the <code>max-width: 20rem</code> wraps the text instead of overflowing the viewport.</p>
-						<button type="button" data-ln-tooltip="This is a very long tooltip text that should wrap at twenty rem maximum width. It demonstrates that the max-width constraint in ln-tooltip.scss is working correctly and the text does not overflow off the right edge of the screen." data-ln-tooltip-enhance>
+						<button type="button" data-ashlar-tooltip="This is a very long tooltip text that should wrap at twenty rem maximum width. It demonstrates that the max-width constraint in ashlar-tooltip.scss is working correctly and the text does not overflow off the right edge of the screen." data-ashlar-tooltip-enhance>
 							Long tooltip text
 						</button>
 					</main>
 					<script type="text/plain" data-demo-scss>
 					// Portal elements carry standard styling and wrap automatically
-					.ln-tooltip {
+					.ashlar-tooltip {
 						@include tooltip-element;
 					}
 					</script>
@@ -168,14 +168,14 @@
 				<section class="section-card" data-demo-html>
 					<header><h3>7. JS enhance — keyboard focus + <code>aria-describedby</code></h3></header>
 					<main>
-						<p><strong>Instructions:</strong> Tab to the button below. Open DevTools (F12) and switch to the Elements panel. Inspect the button — it should have <code>aria-describedby="ln-tooltip-N"</code>. Inspect <code>#ln-tooltip-portal</code> in the body — there should be a <code>&lt;div class="ln-tooltip"&gt;</code> with the matching id. Tab away — both attributes should disappear.</p>
-						<button type="button" data-ln-tooltip="Focus this button to see aria-describedby wired" data-ln-tooltip-enhance id="demo-keyboard-focus-btn">
+						<p><strong>Instructions:</strong> Tab to the button below. Open DevTools (F12) and switch to the Elements panel. Inspect the button — it should have <code>aria-describedby="ashlar-tooltip-N"</code>. Inspect <code>#ashlar-tooltip-portal</code> in the body — there should be a <code>&lt;div class="ashlar-tooltip"&gt;</code> with the matching id. Tab away — both attributes should disappear.</p>
+						<button type="button" data-ashlar-tooltip="Focus this button to see aria-describedby wired" data-ashlar-tooltip-enhance id="demo-keyboard-focus-btn">
 							Tab to me
 						</button>
 					</main>
 					<script type="text/plain" data-demo-scss>
 					// Focus triggered portal tooltips
-					.ln-tooltip {
+					.ashlar-tooltip {
 						@include tooltip-element;
 					}
 					</script>
@@ -183,14 +183,14 @@
 
 				<!-- 8. Title fallback (<abbr> pattern) -->
 				<section class="section-card" data-demo-html>
-					<header><h3>8. JS enhance — auto-attach on <code>[data-ln-tooltip][title]</code></h3></header>
+					<header><h3>8. JS enhance — auto-attach on <code>[data-ashlar-tooltip][title]</code></h3></header>
 					<main>
-						<p>Any element with both <code>data-ln-tooltip</code> and <code>title</code> auto-enhances — the JS layer attaches without requiring <code>data-ln-tooltip-enhance</code>. The CSS baseline cannot strip <code>title</code>, so the browser's native tooltip would leak alongside the styled one. Auto-enhance resolves this for the semantic <code>&lt;abbr&gt;</code> pattern.</p>
-						<p>Hover (or tab to) <abbr data-ln-tooltip title="International Organization for Standardization" tabindex="0">ISO</abbr>. Open DevTools and watch the <code>title</code> attribute — it is stripped while the styled tooltip is visible and restored on hide. No <code>data-ln-tooltip-enhance</code> flag is required.</p>
+						<p>Any element with both <code>data-ashlar-tooltip</code> and <code>title</code> auto-enhances — the JS layer attaches without requiring <code>data-ashlar-tooltip-enhance</code>. The CSS baseline cannot strip <code>title</code>, so the browser's native tooltip would leak alongside the styled one. Auto-enhance resolves this for the semantic <code>&lt;abbr&gt;</code> pattern.</p>
+						<p>Hover (or tab to) <abbr data-ashlar-tooltip title="International Organization for Standardization" tabindex="0">ISO</abbr>. Open DevTools and watch the <code>title</code> attribute — it is stripped while the styled tooltip is visible and restored on hide. No <code>data-ashlar-tooltip-enhance</code> flag is required.</p>
 					</main>
 					<script type="text/plain" data-demo-scss>
 					// Auto-attach wraps [title] attributes with the JS portal
-					.ln-tooltip {
+					.ashlar-tooltip {
 						@include tooltip-element;
 					}
 					</script>

@@ -1,0 +1,86 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "tooltip",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"tooltip-dev.scss"
+			]
+		},
+		"data-ashlar-tooltip": {
+			"direction": "author",
+			"sources": [
+				"src/tooltip.js",
+				"tooltip-dev.scss",
+				"tooltip.scss"
+			],
+			"type": "string",
+			"description": "Tooltip text content to display"
+		},
+		"data-ashlar-tooltip-enhance": {
+			"direction": null,
+			"sources": [
+				"src/tooltip.js",
+				"tooltip.scss"
+			],
+			"type": "marker",
+			"description": "Activates enhanced tooltip behavior on element or container"
+		},
+		"data-ashlar-tooltip-enhanced": {
+			"direction": "both",
+			"sources": [
+				"src/tooltip.js",
+				"tooltip.scss"
+			],
+			"type": "marker",
+			"description": "Runtime marker applied to enhanced tooltip trigger"
+		},
+		"data-ashlar-tooltip-placement": {
+			"direction": "runtime",
+			"sources": [
+				"src/tooltip.js"
+			],
+			"type": "enum",
+			"values": [
+				"top",
+				"top-start",
+				"top-end",
+				"bottom",
+				"bottom-start",
+				"bottom-end",
+				"left",
+				"left-start",
+				"left-end",
+				"right",
+				"right-start",
+				"right-end"
+			],
+			"description": "Active calculated placement applied at runtime"
+		},
+		"data-ashlar-tooltip-position": {
+			"direction": "author",
+			"sources": [
+				"src/tooltip.js"
+			],
+			"type": "enum",
+			"values": [
+				"top",
+				"top-start",
+				"top-end",
+				"bottom",
+				"bottom-start",
+				"bottom-end",
+				"left",
+				"left-start",
+				"left-end",
+				"right",
+				"right-start",
+				"right-end"
+			],
+			"fallback": "top",
+			"description": "Preferred positioning anchor"
+		}
+	}
+}

@@ -1,0 +1,172 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "list",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"list-dev.scss"
+			]
+		},
+		"data-ashlar-empty": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-empty-when": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-field": {
+			"direction": "both",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-item": {
+			"direction": "both",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-item-action": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-item-id": {
+			"direction": "both",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-item-select": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-list": {
+			"direction": null,
+			"sources": [
+				"list-dev.scss",
+				"src/list.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "List instance name or identifier"
+		},
+		"data-ashlar-list-body": {
+			"direction": "author",
+			"sources": [
+				"list.scss",
+				"src/list.js"
+			]
+		},
+		"data-ashlar-list-count": {
+			"direction": null,
+			"sources": [
+				"src/list.js"
+			],
+			"type": "integer",
+			"min": 0,
+			"description": "Total item count override for virtual scrollbar calculation"
+		},
+		"data-ashlar-list-empty": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			],
+			"type": "marker",
+			"description": "Container for list empty state"
+		},
+		"data-ashlar-list-field": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			],
+			"type": "string",
+			"description": "Field name mapping for list item binding"
+		},
+		"data-ashlar-list-filtered": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-list-select-all": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-list-selectable": {
+			"direction": null,
+			"sources": [
+				"src/list.js"
+			],
+			"type": "boolean",
+			"description": "Enables item selection controls"
+		},
+		"data-ashlar-list-selected": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-list-source": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Source store or coordinator addressing"
+		},
+		"data-ashlar-list-total": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			]
+		},
+		"data-ashlar-list-window": {
+			"direction": "author",
+			"sources": [
+				"src/list.js"
+			],
+			"type": "integer",
+			"min": 10,
+			"description": "Virtual scrolling window size in items"
+		},
+		"data-ashlar-list-window-page": {
+			"direction": null,
+			"sources": [
+				"src/list.js"
+			],
+			"type": "integer",
+			"min": 5,
+			"description": "Virtual scrolling slice page size"
+		},
+		"data-ashlar-list-window-threshold": {
+			"direction": null,
+			"sources": [
+				"src/list.js"
+			],
+			"type": "integer",
+			"fallback": 25,
+			"min": 0,
+			"description": "Scroll threshold margin in items to trigger page fetch"
+		},
+		"data-ashlar-template": {
+			"direction": null,
+			"sources": [
+				"src/list.js"
+			]
+		}
+	}
+}

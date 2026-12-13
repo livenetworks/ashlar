@@ -85,7 +85,7 @@
 	box-shadow: var(--shadow-sm);
 	transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
 
-	&[data-popular],
+	&[data-ashlar-popular],
 	&.pricing-popular {
 		border-color: hsl(var(--color-primary));
 		box-shadow: 0 12px 35px -10px hsl(var(--color-primary) / 0.22), var(--shadow-md);
@@ -102,13 +102,13 @@
 		}
 	}
 
-	&:hover:not([data-popular]):not(.pricing-popular) {
+	&:hover:not([data-ashlar-popular]):not(.pricing-popular) {
 		transform: translateY(-2px);
 		border-color: color-mix(in srgb, hsl(var(--color-primary)) 35%, var(--color-border));
 		box-shadow: var(--shadow-md);
 	}
 
-	> [data-badge],
+	> [data-ashlar-badge],
 	.pricing-popular-badge {
 		position: absolute;
 		top: -0.75rem;
@@ -194,7 +194,7 @@
 			margin: 0;
 
 			svg,
-			.ln-icon {
+			.ashlar-icon {
 				width: 1.125rem;
 				height: 1.125rem;
 				color: hsl(var(--color-primary));
@@ -207,7 +207,7 @@
 				text-decoration: line-through;
 
 				svg,
-				.ln-icon {
+				.ashlar-icon {
 					color: var(--fg-muted);
 					opacity: 0.5;
 				}

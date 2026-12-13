@@ -120,19 +120,20 @@
 // soft token `--border-block-start` (no :root default) to suppress
 // each child's top edge after the first.
 //
-// Works on any child that reads --radius and --shadow for
+// Works on any child that reads --panel-radius and --shadow for
 // its own chrome (card, section-card, stat-card, bare <article>
-// with @include card). Self-contained: also re-binds --radius: 0
-// and --shadow: none on direct children so rounded corners
-// and elevation shadows do not conflict with the flat shared rule.
+// with @include card). Self-contained: re-binds --panel-radius: 0
+// and --shadow: none on direct children so rounded panel corners
+// and elevation shadows do not conflict with the flat shared rule,
+// while nested controls keep their own --radius.
 //
-// Cascade note: the --radius / --shadow re-binds cascade
+// Cascade note: the --panel-radius / --shadow re-binds cascade
 // into grandchildren. If a consumer nests a rounded card inside a
-// flat-stack panel, re-bind --radius on that nested element. Exception: a
-// grandchild carrying [data-mode] / [data-theme] / [data-skin] matches the
-// four-axis base-defaults block in _palette.scss, which re-derives --radius
+// flat-stack panel, re-bind --panel-radius on that nested element. Exception: a
+// grandchild carrying [data-ashlar-mode] / [data-ashlar-theme] / [data-ashlar-skin] matches the
+// four-axis base-defaults block in _palette.scss, which re-derives --panel-radius
 // and --shadow on it directly — no flat-stack rule reaches a grandchild to
-// contest that, so it silently gets root radius/shadow back.
+// contest that, so it silently gets root panel-radius/shadow back.
 //
 // Block-axis only. For horizontal joined controls use btn-group or
 // pill-group — they use border-radius tricks on first/last children
@@ -145,7 +146,6 @@
 	--gap: 0;
 
 	> * {
-		--radius: 0;
 		--panel-radius: 0;
 		--shadow: none;
 	}

@@ -1,0 +1,193 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "upload",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"upload-dev.scss"
+			]
+		},
+		"data-ashlar-field": {
+			"direction": "author",
+			"sources": [
+				"src/upload.js"
+			]
+		},
+		"data-ashlar-progress": {
+			"direction": "both",
+			"sources": [
+				"src/upload.js"
+			]
+		},
+		"data-ashlar-upload": {
+			"direction": null,
+			"sources": [
+				"src/upload.js",
+				"upload-dev.scss",
+				"upload.scss"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Endpoint URL for file uploads"
+		},
+		"data-ashlar-upload-accept": {
+			"direction": "author",
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "string",
+			"description": "Comma-separated list of allowed file extensions or MIME types"
+		},
+		"data-ashlar-upload-action": {
+			"direction": "author",
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "enum",
+			"values": [
+				"remove",
+				"retry"
+			],
+			"description": "Action button within upload item"
+		},
+		"data-ashlar-upload-delete": {
+			"direction": null,
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Endpoint URL pattern for deleting uploaded files"
+		},
+		"data-ashlar-upload-dict": {
+			"direction": null,
+			"sources": [
+				"src/upload.js",
+				"upload.scss"
+			],
+			"type": "string",
+			"description": "Dictionary key prefix mapping for translatable upload messages"
+		},
+		"data-ashlar-upload-ext": {
+			"direction": "runtime",
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "string",
+			"description": "Normalized file extension"
+		},
+		"data-ashlar-upload-file-field": {
+			"direction": null,
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "string",
+			"description": "Form data field name used for file payloads"
+		},
+		"data-ashlar-upload-id": {
+			"direction": "both",
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "string",
+			"description": "Server-assigned file identifier for completed upload"
+		},
+		"data-ashlar-upload-ids-field": {
+			"direction": null,
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "string",
+			"description": "Form field name for submitting uploaded file IDs"
+		},
+		"data-ashlar-upload-item": {
+			"direction": "both",
+			"sources": [
+				"src/upload.js",
+				"upload.scss"
+			],
+			"type": "marker",
+			"description": "Container element for an individual file upload item"
+		},
+		"data-ashlar-upload-list": {
+			"direction": "author",
+			"sources": [
+				"src/upload.js",
+				"upload-dev.scss"
+			],
+			"type": "marker",
+			"description": "Container element holding rendered upload items"
+		},
+		"data-ashlar-upload-local-id": {
+			"direction": "both",
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "string",
+			"description": "Client-generated unique ID for tracking file item in DOM"
+		},
+		"data-ashlar-upload-max-files": {
+			"direction": null,
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "integer",
+			"fallback": 0,
+			"min": 0,
+			"description": "Maximum number of files allowed in upload queue (0 for unlimited)"
+		},
+		"data-ashlar-upload-max-size": {
+			"direction": null,
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "integer",
+			"fallback": 0,
+			"min": 0,
+			"description": "Maximum allowed file size in bytes (0 for unlimited)"
+		},
+		"data-ashlar-upload-progress": {
+			"direction": null,
+			"sources": [
+				"upload.scss"
+			]
+		},
+		"data-ashlar-upload-size": {
+			"direction": "author",
+			"sources": [
+				"src/upload.js"
+			],
+			"type": "integer",
+			"min": 0,
+			"description": "File size in bytes"
+		},
+		"data-ashlar-upload-state": {
+			"direction": "runtime",
+			"sources": [
+				"src/upload.js",
+				"upload.scss"
+			],
+			"type": "enum",
+			"values": [
+				"ready",
+				"dragover",
+				"pending",
+				"uploading",
+				"success",
+				"error"
+			],
+			"description": "Runtime status of dropzone or individual upload item"
+		},
+		"data-ashlar-upload-zone": {
+			"direction": "author",
+			"sources": [
+				"src/upload.js",
+				"upload-dev.scss"
+			],
+			"type": "marker",
+			"description": "Designates container as dropzone for drag-and-drop file uploads"
+		}
+	}
+}

@@ -60,7 +60,7 @@ export async function launchBrowser() {
 
 export async function setCssEngine(page, engine) {
 	await page.evaluate((eng) => {
-		const KEY = 'ln-demo-engine';
+		const KEY = 'ashlar-demo-engine';
 		const linkAshlar = document.getElementById('theme-ashlar');
 		const linkTailwind = document.getElementById('theme-tailwind');
 
@@ -103,8 +103,8 @@ export async function getLayoutMetrics(page, extraSelectors = [], ignoreSelector
 			elements[sel] = nodeList.map(el => {
 				const rect = el.getBoundingClientRect();
 				const style = window.getComputedStyle(el);
-				const isCollapsibleClosed = el.classList.contains('collapsible') && !el.classList.contains('open') && el.getAttribute('data-ln-toggle') !== 'open';
-				const isToggleClosed = el.hasAttribute('data-ln-toggle') && el.getAttribute('data-ln-toggle') !== 'open';
+				const isCollapsibleClosed = el.classList.contains('collapsible') && !el.classList.contains('open') && el.getAttribute('data-ashlar-toggle') !== 'open';
+				const isToggleClosed = el.hasAttribute('data-ashlar-toggle') && el.getAttribute('data-ashlar-toggle') !== 'open';
 				const isClosed = isCollapsibleClosed || isToggleClosed;
 
 				return {
@@ -205,7 +205,7 @@ export async function runDualEngineTest({
 		// ─── 1. ASHLAR SCSS ENGINE ────────────────────────────
 		console.log(`\n--- Loading in Ashlar SCSS Mode ---`);
 		await page.evaluateOnNewDocument(() => {
-			localStorage.setItem('ln-demo-engine', 'ashlar');
+			localStorage.setItem('ashlar-demo-engine', 'ashlar');
 		});
 		await page.goto(url, { waitUntil: 'load', timeout: 35000 });
 		await sleep(200);
@@ -232,7 +232,7 @@ export async function runDualEngineTest({
 		console.log(`\n--- Switching to Tailwind v4 Mode ---`);
 		// Reset to clean page in Tailwind mode
 		await page.evaluateOnNewDocument(() => {
-			localStorage.setItem('ln-demo-engine', 'tailwind');
+			localStorage.setItem('ashlar-demo-engine', 'tailwind');
 		});
 		await page.goto(url, { waitUntil: 'load', timeout: 35000 });
 		await setCssEngine(page, 'tailwind');

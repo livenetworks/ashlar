@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ashlar-mode="light" data-ashlar-skin="enterprise-edge" data-ashlar-density="compact">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,22 @@
 		if (window.location.pathname.startsWith('/spa')) {
 			document.querySelector('base').setAttribute('href', '/spa/');
 		}
+		(function () {
+			var map = [
+				{ key: 'ashlar-spa-mode', attr: 'data-ashlar-mode', valid: ['light', 'dark'] },
+				{ key: 'ashlar-spa-skin', attr: 'data-ashlar-skin', valid: ['default', 'enterprise-edge', 'outline', 'hairline', 'glass'] },
+				{ key: 'ashlar-spa-theme', attr: 'data-ashlar-theme', valid: ['default', 'ocean', 'sunset', 'midnight', 'glass'] },
+				{ key: 'ashlar-spa-density', attr: 'data-ashlar-density', valid: ['compact', 'comfortable', 'spacious'] }
+			];
+			try {
+				for (var i = 0; i < map.length; i++) {
+					var v = localStorage.getItem(map[i].key);
+					if (!v || map[i].valid.indexOf(v) === -1) continue;
+					if (v === 'default') document.documentElement.removeAttribute(map[i].attr);
+					else document.documentElement.setAttribute(map[i].attr, v);
+				}
+			} catch (e) { /* storage unavailable */ }
+		})();
 	</script>
 	<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 	<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-dark-32x32.png" media="(prefers-color-scheme: dark)">
@@ -21,8 +37,9 @@
 	<link rel="manifest" href="../site.webmanifest">
 	<link rel="shortcut icon" href="../favicon.ico">
 
-	<!-- App styles: compiled framework + modules SCSS -->
+	<!-- App styles: compiled framework + modules SCSS + enterprise-edge skin -->
 	<link rel="stylesheet" href="dist/app.css">
+	<link rel="stylesheet" href="../themes/enterprise-edge.css">
 
 	<!-- Ashlar components bundle -->
 	<script src="../dist/ashlar.iife.js" defer></script>
@@ -37,8 +54,8 @@
 		<div class="app-wrapper">
 	<header class="app-header">
 		<div class="header-left">
-			<button type="button" class="menu-toggle" data-ln-toggle-for="app-sidebar" aria-label="Open menu">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg>
+			<button type="button" class="menu-toggle" data-ashlar-toggle-for="app-sidebar" aria-label="Open menu">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg>
 			</button>
 			<a class="app-brand" href="./">
 				<picture>
@@ -49,9 +66,54 @@
 				<span>DocuFlow</span>
 			</a>
 		</div>
+		<div class="header-right">
+			<div class="header-actions">
+				<button type="button" id="spa-theme-trigger" class="btn btn-ghost btn-sm" data-ashlar-popover-for="spa-theme-picker" aria-label="Appearance">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg>
+					<span>Appearance</span>
+				</button>
+				<div id="spa-theme-picker" data-ashlar-popover>
+					<section>
+						<h4>Mode</h4>
+						<ul>
+							<li><button type="button" data-spa-mode="light">Light</button></li>
+							<li><button type="button" data-spa-mode="dark">Dark</button></li>
+						</ul>
+					</section>
+					<section>
+						<h4>Skin</h4>
+						<ul>
+							<li><button type="button" data-spa-skin="enterprise-edge">Enterprise Edge</button></li>
+							<li><button type="button" data-spa-skin="default">Solid</button></li>
+							<li><button type="button" data-spa-skin="outline">Outline</button></li>
+							<li><button type="button" data-spa-skin="hairline">Hairline</button></li>
+							<li><button type="button" data-spa-skin="glass">Glass</button></li>
+						</ul>
+					</section>
+					<section>
+						<h4>Theme</h4>
+						<ul>
+							<li><button type="button" data-spa-theme="default">Default</button></li>
+							<li><button type="button" data-spa-theme="ocean">Ocean</button></li>
+							<li><button type="button" data-spa-theme="sunset">Sunset</button></li>
+							<li><button type="button" data-spa-theme="midnight">Midnight</button></li>
+							<li><button type="button" data-spa-theme="glass">Glass</button></li>
+						</ul>
+					</section>
+					<section>
+						<h4>Density</h4>
+						<ul>
+							<li><button type="button" data-spa-density="compact">Compact</button></li>
+							<li><button type="button" data-spa-density="comfortable">Comfortable</button></li>
+							<li><button type="button" data-spa-density="spacious">Spacious</button></li>
+						</ul>
+					</section>
+				</div>
+			</div>
+		</div>
 	</header>
 	<main class="app-main">
-		<aside class="app-sidebar" id="app-sidebar" data-ln-toggle="open">
+		<aside class="app-sidebar" id="app-sidebar" data-ashlar-toggle="open">
 			<header>
 				<picture>
 					<source srcset="../assets/ashlar-emblem-dark-64.png" media="(prefers-color-scheme: dark)">
@@ -59,28 +121,28 @@
 					<img src="../assets/ashlar-emblem-dark-64.png" alt="DocuFlow" width="24" height="24" style="border-radius: var(--radius-sm, 4px);">
 				</picture>
 				<span class="app-name">DocuFlow</span>
-				<button type="button" data-ln-toggle-for="app-sidebar" data-ln-toggle-action="close" aria-label="Close sidebar">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+				<button type="button" data-ashlar-toggle-for="app-sidebar" data-ashlar-toggle-action="close" aria-label="Close sidebar">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 				</button>
 			</header>
 			<main>
-				<nav aria-label="Main navigation" data-ln-nav="active">
+				<nav aria-label="Main navigation" data-ashlar-nav="active">
 					<ul>
 						<li>
 							<a href="./">
-								<svg class="ln-icon nav-icon" aria-hidden="true"><use href="#ln-icon-layout-dashboard"></use></svg>
+								<svg class="ashlar-icon nav-icon" aria-hidden="true"><use href="#ashlar-icon-layout-dashboard"></use></svg>
 								<span class="nav-label">Dashboard</span>
 							</a>
 						</li>
 						<li>
 							<a href="packages">
-								<svg class="ln-icon nav-icon" aria-hidden="true"><use href="#ln-icon-package"></use></svg>
+								<svg class="ashlar-icon nav-icon" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
 								<span class="nav-label">Packages</span>
 							</a>
 						</li>
 						<li>
 							<a href="tenants">
-								<svg class="ln-icon nav-icon" aria-hidden="true"><use href="#ln-icon-building"></use></svg>
+								<svg class="ashlar-icon nav-icon" aria-hidden="true"><use href="#ashlar-icon-building"></use></svg>
 								<span class="nav-label">Tenants</span>
 							</a>
 						</li>
@@ -89,14 +151,14 @@
 			</main>
 			<footer>
 				<button type="button" id="reset-demo" class="btn">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-refresh"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-refresh"></use></svg>
 					Reset demo data
 				</button>
 				<p class="sidebar-caption">Demo data — resets on demand</p>
 			</footer>
 		</aside>
-		<section id="app-view" data-ln-outlet></section>
-		<div class="app-scrim" data-ln-toggle-for="app-sidebar" data-ln-toggle-action="close" aria-hidden="true"></div>
+		<section id="app-view" data-ashlar-outlet></section>
+		<div class="app-scrim" data-ashlar-toggle-for="app-sidebar" data-ashlar-toggle-action="close" aria-hidden="true"></div>
 	</main>
 </div>
 
@@ -104,46 +166,46 @@
 	
 		<!-- data/data.html -->
 		<!-- Packages data layer -->
-<div data-ln-data-coordinator="packages" data-ln-data-coordinator-mapper="packages" id="packages-coordinator" hidden>
-	<div data-ln-data-store
-	     data-ln-data-store-stale="-1"
-	     data-ln-data-store-indexes="active"
-	     data-ln-data-store-search-fields="name"
-	     data-ln-search=""
+<div data-ashlar-data-coordinator="packages" data-ashlar-data-coordinator-mapper="packages" id="packages-coordinator" hidden>
+	<div data-ashlar-data-store
+	     data-ashlar-data-store-stale="-1"
+	     data-ashlar-data-store-indexes="active"
+	     data-ashlar-data-store-search-fields="name"
+	     data-ashlar-search=""
 	     id="packages"></div>
-	<div data-ln-api-connector
-	     data-ln-api-base-url="../docuflow/api"
-	     data-ln-api-path="/packages"></div>
+	<div data-ashlar-api-connector
+	     data-ashlar-api-base-url="../docuflow/api"
+	     data-ashlar-api-path="/packages"></div>
 </div>
 
 <!-- Tenants data layer -->
-<div data-ln-data-coordinator="tenants" data-ln-data-coordinator-mapper="tenants" id="tenants-coordinator" hidden>
-	<div data-ln-data-store
-	     data-ln-data-store-stale="-1"
-	     data-ln-data-store-indexes="package_id,auth_method,active"
-	     data-ln-data-store-search-fields="name,slug,custom_domain"
-	     data-ln-search=""
+<div data-ashlar-data-coordinator="tenants" data-ashlar-data-coordinator-mapper="tenants" id="tenants-coordinator" hidden>
+	<div data-ashlar-data-store
+	     data-ashlar-data-store-stale="-1"
+	     data-ashlar-data-store-indexes="package_id,auth_method,active"
+	     data-ashlar-data-store-search-fields="name,slug,custom_domain"
+	     data-ashlar-search=""
 	     id="tenants"></div>
-	<div data-ln-api-connector
-	     data-ln-api-base-url="../docuflow/api"
-	     data-ln-api-path="/tenants"></div>
+	<div data-ashlar-api-connector
+	     data-ashlar-api-base-url="../docuflow/api"
+	     data-ashlar-api-path="/tenants"></div>
 </div>
 
 		<!-- packages/packages.html -->
 		<!-- Package modal -->
-<dialog class="ln-modal" data-ln-modal data-ln-ui-coordinator data-ln-modal-mode="new" id="package-modal">
-	<form data-ln-form="package-form" id="package-form"
-	      data-ln-data-coordinator-scope="packages"
+<dialog class="ashlar-modal" data-ashlar-modal data-ashlar-ui-coordinator data-ashlar-modal-mode="new" id="package-modal">
+	<form data-ashlar-form="package-form" id="package-form"
+	      data-ashlar-data-coordinator-scope="packages"
 	      method="post"
 	      action="/packages"
-	      data-ln-form-action-edit>
+	      data-ashlar-form-action-edit>
 		<header>
-			<h3 id="package-modal-title" data-ln-fillable>
-				<span data-ln-modal-when="new">New package</span>
-				<span data-ln-modal-when="edit">Edit package — <span data-ln-field="name"></span></span>
+			<h3 id="package-modal-title" data-ashlar-fillable>
+				<span data-ashlar-modal-when="new">New package</span>
+				<span data-ashlar-modal-when="edit">Edit package — <span data-ashlar-field="name"></span></span>
 			</h3>
-			<button type="button" aria-label="Close" data-ln-modal-close>
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+			<button type="button" aria-label="Close" data-ashlar-modal-close>
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 			</button>
 		</header>
 		<main>
@@ -152,9 +214,9 @@
 				<legend>Identity</legend>
 				<div class="form-element">
 					<label for="pkg-name">Name</label>
-					<input id="pkg-name" name="name" required data-ln-validate>
-					<ul data-ln-validate-errors>
-						<li class="hidden" data-ln-validate-error="required">Name is required.</li>
+					<input id="pkg-name" name="name" required data-ashlar-validate>
+					<ul data-ashlar-validate-errors>
+						<li class="hidden" data-ashlar-validate-error="required">Name is required.</li>
 					</ul>
 				</div>
 			</fieldset>
@@ -164,28 +226,28 @@
 					<div class="form-element">
 						<label for="pkg-max-users">Max users</label>
 						<input id="pkg-max-users" name="max_users" type="number" min="0" value="0"
-						       data-ln-number data-ln-number-min="0" data-ln-fill-as="maxUsers">
+						       data-ashlar-number data-ashlar-number-min="0" data-ashlar-fill-as="maxUsers">
 						<small class="hint">0 = unlimited</small>
 					</div>
 					<div class="form-element">
 						<label for="pkg-max-guests">Max guests</label>
 						<input id="pkg-max-guests" name="max_guests" type="number" min="0" value="0"
-						       data-ln-number data-ln-number-min="0" data-ln-fill-as="maxGuests">
+						       data-ashlar-number data-ashlar-number-min="0" data-ashlar-fill-as="maxGuests">
 					</div>
 					<div class="form-element">
 						<label for="pkg-max-standards">Max standards</label>
 						<input id="pkg-max-standards" name="max_standards" type="number" min="0" value="0"
-						       data-ln-number data-ln-number-min="0" data-ln-fill-as="maxStandards">
+						       data-ashlar-number data-ashlar-number-min="0" data-ashlar-fill-as="maxStandards">
 					</div>
 					<div class="form-element">
 						<label for="pkg-max-documents">Max documents</label>
 						<input id="pkg-max-documents" name="max_documents" type="number" min="0" value="0"
-						       data-ln-number data-ln-number-min="0" data-ln-fill-as="maxDocuments">
+						       data-ashlar-number data-ashlar-number-min="0" data-ashlar-fill-as="maxDocuments">
 					</div>
 					<div class="form-element">
 						<label for="pkg-max-storage">Max storage (GB)</label>
 						<input id="pkg-max-storage" name="max_storage" type="number" min="0" value="0"
-						       data-ln-number data-ln-number-min="0" data-ln-fill-as="maxStorage">
+						       data-ashlar-number data-ashlar-number-min="0" data-ashlar-fill-as="maxStorage">
 					</div>
 				</div>
 			</fieldset>
@@ -197,7 +259,7 @@
 			</div>
 		</main>
 		<footer class="form-actions">
-			<button type="button" class="btn-outline" data-ln-modal-close>Cancel</button>
+			<button type="button" class="btn-outline" data-ashlar-modal-close>Cancel</button>
 			<button type="submit" class="btn">Save</button>
 		</footer>
 	</form>
@@ -206,30 +268,30 @@
 		<!-- shell/shell.html -->
 		<!-- Offline banner (persistent, hidden until window offline) -->
 <aside id="offline-banner" class="hidden" role="alert">
-	<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-wifi-off"></use></svg>
+	<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-wifi-off"></use></svg>
 	<p>Server unreachable — changes are not saved.</p>
 </aside>
 
 <!-- Toasts -->
-<ul data-ln-toast data-ln-toast-timeout="6000" data-ln-toast-max="5">
-	<template data-ln-template="ln-toast-item">
-		<li data-ln-toast-item data-ln-attr="class:type">
+<ul data-ashlar-toast data-ashlar-toast-timeout="6000" data-ashlar-toast-max="5">
+	<template data-ashlar-template="ashlar-toast-item">
+		<li data-ashlar-toast-item data-ashlar-attr="class:type">
 			<div class="icon">
 				<ul>
-					<li data-ln-toast-when="success"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-check"></use></svg></li>
-					<li data-ln-toast-when="error"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-x"></use></svg></li>
-					<li data-ln-toast-when="warn"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg></li>
-					<li data-ln-toast-when="info"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-info-circle"></use></svg></li>
+					<li data-ashlar-toast-when="success"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg></li>
+					<li data-ashlar-toast-when="error"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg></li>
+					<li data-ashlar-toast-when="warn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg></li>
+					<li data-ashlar-toast-when="info"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg></li>
 				</ul>
 			</div>
 			<section class="content">
 				<header>
-					<strong class="title" data-ln-field="title"></strong>
-					<button type="button" data-ln-toast-close aria-label="Close">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+					<strong class="title" data-ashlar-field="title"></strong>
+					<button type="button" data-ashlar-toast-close aria-label="Close">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 					</button>
 				</header>
-				<main class="body" data-ln-field="message"></main>
+				<main class="body" data-ashlar-field="message"></main>
 			</section>
 		</li>
 	</template>
@@ -237,15 +299,15 @@
 
 		<!-- tenants/tenants.html -->
 		<!-- Tenant create modal -->
-<dialog class="ln-modal" data-ln-modal data-ln-ui-coordinator data-ln-modal-mode="new" id="tenant-modal">
-	<form data-ln-form="tenant-create" id="tenant-create-form"
-	      data-ln-data-coordinator-scope="tenants"
+<dialog class="ashlar-modal" data-ashlar-modal data-ashlar-ui-coordinator data-ashlar-modal-mode="new" id="tenant-modal">
+	<form data-ashlar-form="tenant-create" id="tenant-create-form"
+	      data-ashlar-data-coordinator-scope="tenants"
 	      method="post"
 	      action="/tenants">
 		<header>
 			<h3 id="tenant-modal-title">New tenant</h3>
-			<button type="button" aria-label="Close" data-ln-modal-close>
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+			<button type="button" aria-label="Close" data-ashlar-modal-close>
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 			</button>
 		</header>
 		<main>
@@ -255,18 +317,18 @@
 				<div class="form-grid">
 					<div class="form-element">
 						<label for="tc-tenant-name">Name</label>
-						<input id="tc-tenant-name" name="name" required data-ln-validate>
-						<ul data-ln-validate-errors>
-							<li class="hidden" data-ln-validate-error="required">Name is required.</li>
+						<input id="tc-tenant-name" name="name" required data-ashlar-validate>
+						<ul data-ashlar-validate-errors>
+							<li class="hidden" data-ashlar-validate-error="required">Name is required.</li>
 						</ul>
 					</div>
 					<div class="form-element">
 						<label for="tc-tenant-slug">Slug</label>
-						<input id="tc-tenant-slug" name="slug" required pattern="[a-z0-9\-]+" data-ln-validate data-ln-slug-from="name">
+						<input id="tc-tenant-slug" name="slug" required pattern="[a-z0-9\-]+" data-ashlar-validate data-ashlar-slug-from="name">
 						<small class="hint">Lowercase letters, numbers and dashes only.</small>
-						<ul data-ln-validate-errors>
-							<li class="hidden" data-ln-validate-error="required">Slug is required.</li>
-							<li class="hidden" data-ln-validate-error="patternMismatch">Only lowercase letters, numbers and dashes.</li>
+						<ul data-ashlar-validate-errors>
+							<li class="hidden" data-ashlar-validate-error="required">Slug is required.</li>
+							<li class="hidden" data-ashlar-validate-error="patternMismatch">Only lowercase letters, numbers and dashes.</li>
 						</ul>
 					</div>
 					<div class="form-element">
@@ -280,11 +342,11 @@
 				<div class="form-grid">
 					<div class="form-element">
 						<label for="tc-tenant-package-id">Package</label>
-						<select id="tc-tenant-package-id" name="package_id" required data-ln-validate data-ln-options="packages" data-ln-options-value="id" data-ln-options-label="name">
+						<select id="tc-tenant-package-id" name="package_id" required data-ashlar-validate data-ashlar-options="packages" data-ashlar-options-value="id" data-ashlar-options-label="name">
 							<option value="">Select a package…</option>
 						</select>
-						<ul data-ln-validate-errors>
-							<li class="hidden" data-ln-validate-error="required">Choose a package.</li>
+						<ul data-ashlar-validate-errors>
+							<li class="hidden" data-ashlar-validate-error="required">Choose a package.</li>
 						</ul>
 					</div>
 					<div class="form-element">
@@ -313,9 +375,9 @@
 					<div class="form-element">
 						<label for="tc-tenant-review-interval">Review interval (days)</label>
 						<input id="tc-tenant-review-interval" name="review_interval" type="number" min="1" value="365"
-						       data-ln-number data-ln-number-min="1" data-ln-validate>
-						<ul data-ln-validate-errors>
-							<li class="hidden" data-ln-validate-error="rangeUnderflow">Must be at least 1 day.</li>
+						       data-ashlar-number data-ashlar-number-min="1" data-ashlar-validate>
+						<ul data-ashlar-validate-errors>
+							<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Must be at least 1 day.</li>
 						</ul>
 					</div>
 					<div class="form-element">
@@ -341,16 +403,16 @@
 			</fieldset>
 		</main>
 		<footer class="form-actions">
-			<button type="button" class="btn-outline" data-ln-modal-close>Cancel</button>
+			<button type="button" class="btn-outline" data-ashlar-modal-close>Cancel</button>
 			<button type="submit" class="btn">Save</button>
 		</footer>
 	</form>
 </dialog>
 
-	<!-- Route templates, swapped into the outlet by ln-router. -->
+	<!-- Route templates, swapped into the outlet by ashlar-router. -->
 	
 		<!-- dashboard/dashboard.html -->
-		<template data-ln-route="/" data-ln-route-title="Dashboard — DocuFlow">
+		<template data-ashlar-route="/" data-ashlar-route-title="Dashboard — DocuFlow">
 	<section id="dashboard" class="is-loading" data-docuflow-dashboard>
 		<header class="page-header">
 			<hgroup>
@@ -361,26 +423,26 @@
 		<ul class="stat-grid">
 			<li>
 				<a href="packages">
-					<span data-ln-stat-label>Packages</span>
-					<strong data-ln-stat-value data-ln-stat="packages" class="is-loading">—</strong>
+					<span data-ashlar-stat-label>Packages</span>
+					<strong data-ashlar-stat-value data-ashlar-stat="packages" class="is-loading">—</strong>
 				</a>
 			</li>
 			<li>
 				<a href="tenants">
-					<span data-ln-stat-label>Tenants</span>
-					<strong data-ln-stat-value data-ln-stat="tenants" class="is-loading">—</strong>
+					<span data-ashlar-stat-label>Tenants</span>
+					<strong data-ashlar-stat-value data-ashlar-stat="tenants" class="is-loading">—</strong>
 				</a>
 			</li>
 			<li>
 				<a href="tenants?active=true">
-					<span data-ln-stat-label>Active tenants</span>
-					<strong data-ln-stat-value data-ln-stat="tenants" data-ln-stat-filter="active:true" class="is-loading">—</strong>
+					<span data-ashlar-stat-label>Active tenants</span>
+					<strong data-ashlar-stat-value data-ashlar-stat="tenants" data-ashlar-stat-filter="active:true" class="is-loading">—</strong>
 				</a>
 			</li>
 			<li>
 				<a href="packages?active=true">
-					<span data-ln-stat-label>Active packages</span>
-					<strong data-ln-stat-value data-ln-stat="packages" data-ln-stat-filter="active:true" class="is-loading">—</strong>
+					<span data-ashlar-stat-label>Active packages</span>
+					<strong data-ashlar-stat-value data-ashlar-stat="packages" data-ashlar-stat-filter="active:true" class="is-loading">—</strong>
 				</a>
 			</li>
 		</ul>
@@ -388,19 +450,19 @@
 			<header><h3>Tenants per package</h3></header>
 			<main>
 				<ul data-pkg-usage></ul>
-				<template data-ln-template="pkg-usage-item">
+				<template data-ashlar-template="pkg-usage-item">
 					<li>
 						<a href="tenants">
 							<span class="pkg-usage-name" data-pkg-usage-name></span>
 							<span class="pkg-usage-count" data-pkg-usage-count></span>
-							<span class="progress"><span data-ln-progress="0"></span></span>
+							<span class="progress"><span data-ashlar-progress="0"></span></span>
 						</a>
 					</li>
 				</template>
 			</main>
 		</section>
 		<article data-view-error hidden>
-			<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg>
+			<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg>
 			<h3>Failed to load stats</h3>
 			<p data-view-error-msg>The server did not respond. Changes are not saved while it is unreachable.</p>
 			<button type="button" class="btn" data-view-retry>Retry</button>
@@ -409,10 +471,10 @@
 </template>
 
 		<!-- not-found/not-found.html -->
-		<template data-ln-route="*" data-ln-route-title="Not found — DocuFlow">
+		<template data-ashlar-route="*" data-ashlar-route-title="Not found — DocuFlow">
 	<section id="not-found">
 		<article class="not-found-state">
-			<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-error-404"></use></svg>
+			<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-error-404"></use></svg>
 			<h1>Page not found</h1>
 			<p>The page you are looking for does not exist.</p>
 			<a href="./" class="btn">Back to dashboard</a>
@@ -421,30 +483,30 @@
 </template>
 
 		<!-- packages/packages.html -->
-		<template data-ln-route="/packages" data-ln-route-title="Packages — DocuFlow">
+		<template data-ashlar-route="/packages" data-ashlar-route-title="Packages — DocuFlow">
 	<section id="packages-view" data-packages-coordinator>
 		<header class="page-header">
 			<hgroup>
 				<h1>Packages</h1>
-				<p><span data-ln-stat="packages">—</span> packages defined</p>
+				<p><span data-ashlar-stat="packages">—</span> packages defined</p>
 			</hgroup>
 			<a href="#package-modal" id="new-package" class="btn"
-				data-ln-modal-for="package-modal"
-				data-ln-modal-mode="new"
-				data-ln-fill-form="package-form">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+				data-ashlar-modal-for="package-modal"
+				data-ashlar-modal-mode="new"
+				data-ashlar-fill-form="package-form">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
 				New package
 			</a>
 		</header>
 
-		<section data-ln-table-coordinator>
-		<section data-ln-table="packages" data-ln-table-source="packages" id="packages-table">
-			<header class="ln-table__toolbar">
+		<section data-ashlar-table-coordinator>
+		<section data-ashlar-table="packages" data-ashlar-table-source="packages" id="packages-table">
+			<header class="ashlar-table__toolbar">
 				<search aria-label="Search packages">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-					<input type="search" placeholder="Search packages…" data-ln-search-for="packages" data-ln-query="q">
-					<button type="button" data-ln-search-clear aria-label="Clear search">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+					<input type="search" placeholder="Search packages…" data-ashlar-search-for="packages" data-ashlar-query="q">
+					<button type="button" data-ashlar-search-clear aria-label="Clear search">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 					</button>
 				</search>
 			</header>
@@ -452,122 +514,122 @@
 			<table>
 				<thead>
 					<tr>
-						<th data-ln-table-col="name">Name <ul data-ln-sort="packages" data-ln-sort-field="name" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="name">Name <ul data-ashlar-sort="packages" data-ashlar-sort-field="name" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="max_users">Max users <ul data-ln-sort="packages" data-ln-sort-field="max_users" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="max_users">Max users <ul data-ashlar-sort="packages" data-ashlar-sort-field="max_users" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="max_documents">Documents <ul data-ln-sort="packages" data-ln-sort-field="max_documents" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="max_documents">Documents <ul data-ashlar-sort="packages" data-ashlar-sort-field="max_documents" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="max_storage">Storage <ul data-ln-sort="packages" data-ln-sort-field="max_storage" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="max_storage">Storage <ul data-ashlar-sort="packages" data-ashlar-sort-field="max_storage" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="active" data-ln-table-filter-col="active">Status <button type="button" data-ln-table-col-filter data-ln-popover-for="filter-packages-active" aria-label="Filter status"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg></button> <ul data-ln-sort="packages" data-ln-sort-field="active" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="active" data-ashlar-table-filter-col="active">Status <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-packages-active" aria-label="Filter status"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button> <ul data-ashlar-sort="packages" data-ashlar-sort-field="active" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
 						<th>Actions</th>
 					</tr>
 				</thead>
-				<tbody data-ln-table-body></tbody>
+				<tbody data-ashlar-table-body></tbody>
 			</table>
 
-			<footer class="ln-table__footer">
+			<footer class="ashlar-table__footer">
 				<div>
-					<span data-ln-table-total></span> items
-					<span class="hidden"> · <span data-ln-table-filtered></span> filtered</span>
+					<span data-ashlar-table-total></span> items
+					<span class="hidden"> · <span data-ashlar-table-filtered></span> filtered</span>
 				</div>
-				<div data-ln-table-loading class="table-loading hidden" aria-hidden="true">
-					<svg class="ln-icon ln-ajax-spinner"><use href="#ln-icon-loader-2"></use></svg>
+				<div data-ashlar-table-loading class="table-loading hidden" aria-hidden="true">
+					<svg class="ashlar-icon ashlar-ajax-spinner"><use href="#ashlar-icon-loader-2"></use></svg>
 				</div>
 			</footer>
 
-			<template data-ln-template="packages-loading">
-				<article data-ln-empty-state="loading">
-					<svg class="ln-icon ln-icon--xl ln-ajax-spinner" aria-hidden="true"><use href="#ln-icon-loader-2"></use></svg>
+			<template data-ashlar-template="packages-loading">
+				<article data-ashlar-empty-state="loading">
+					<svg class="ashlar-icon ashlar-icon--xl ashlar-ajax-spinner" aria-hidden="true"><use href="#ashlar-icon-loader-2"></use></svg>
 					<h3>Loading packages…</h3>
 					<p>Please wait while records are being fetched.</p>
 				</article>
 			</template>
 
-			<template data-ln-template="packages-row">
-				<tr data-ln-table-row>
-					<td data-label="Name">{{ name }}</td>
-					<td data-label="Max users" data-ln-table-cell-attr="max_users:data-ln-value">{{ max_users_display }}</td>
-					<td data-label="Documents">{{ max_documents }}</td>
-					<td data-label="Storage" data-ln-table-cell-attr="max_storage:data-ln-value">{{ max_storage }} GB</td>
-					<td data-label="Status"><span data-ln-table-cell-attr="status_class:class">{{ status_display }}</span></td>
-					<td data-label="Actions">
+			<template data-ashlar-template="packages-row">
+				<tr data-ashlar-table-row>
+					<td data-ashlar-label="Name">{{ name }}</td>
+					<td data-ashlar-label="Max users" data-ashlar-table-cell-attr="max_users:data-ashlar-value">{{ max_users_display }}</td>
+					<td data-ashlar-label="Documents">{{ max_documents }}</td>
+					<td data-ashlar-label="Storage" data-ashlar-table-cell-attr="max_storage:data-ashlar-value">{{ max_storage }} GB</td>
+					<td data-ashlar-label="Status"><span data-ashlar-table-cell-attr="status_class:class">{{ status_display }}</span></td>
+					<td data-ashlar-label="Actions">
 						<ul class="row-actions">
-							<li><a href="#package-modal:{{ id }}" aria-label="Edit package" data-ln-tooltip="Edit"
-								data-ln-modal-for="package-modal"
-								data-ln-modal-mode="edit"
-								data-ln-fill-form="package-form"
-								data-ln-fill-id="{{ id }}"
-								data-ln-fill-name="{{ name }}"
-								data-ln-fill-max-users="{{ max_users }}"
-								data-ln-fill-max-guests="{{ max_guests }}"
-								data-ln-fill-max-standards="{{ max_standards }}"
-								data-ln-fill-max-documents="{{ max_documents }}"
-								data-ln-fill-max-storage="{{ max_storage }}"
-								data-ln-fill-active="{{ active }}"
-								data-ln-modal-name="{{ name }}"
-							><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg></a></li>
-							<li><button type="button" data-ln-table-row-action="delete" aria-label="Delete package" data-ln-tooltip="Delete" data-ln-confirm="Delete package?"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg></button></li>
+							<li><a href="#package-modal:{{ id }}" aria-label="Edit package" data-ashlar-tooltip="Edit"
+								data-ashlar-modal-for="package-modal"
+								data-ashlar-modal-mode="edit"
+								data-ashlar-fill-form="package-form"
+								data-ashlar-fill-id="{{ id }}"
+								data-ashlar-fill-name="{{ name }}"
+								data-ashlar-fill-max-users="{{ max_users }}"
+								data-ashlar-fill-max-guests="{{ max_guests }}"
+								data-ashlar-fill-max-standards="{{ max_standards }}"
+								data-ashlar-fill-max-documents="{{ max_documents }}"
+								data-ashlar-fill-max-storage="{{ max_storage }}"
+								data-ashlar-fill-active="{{ active }}"
+								data-ashlar-modal-name="{{ name }}"
+							><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg></a></li>
+							<li><button type="button" data-ashlar-table-row-action="delete" aria-label="Delete package" data-ashlar-tooltip="Delete" data-ashlar-confirm="Delete package?"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg></button></li>
 						</ul>
 					</td>
 				</tr>
 			</template>
 
-			<template data-ln-template="packages-empty">
-				<article class="ln-table__empty-state">
-					<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-package"></use></svg>
+			<template data-ashlar-template="packages-empty">
+				<article class="ashlar-table__empty-state">
+					<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
 					<h3>No packages yet</h3>
 					<p>Create your first package to define tenant limits.</p>
 					<a href="#package-modal" class="btn" data-spa-empty-new
-						data-ln-modal-for="package-modal"
-						data-ln-modal-mode="new"
-						data-ln-fill-form="package-form">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+						data-ashlar-modal-for="package-modal"
+						data-ashlar-modal-mode="new"
+						data-ashlar-fill-form="package-form">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
 						New package
 					</a>
 				</article>
 			</template>
 
-			<template data-ln-template="packages-empty-filtered">
-				<article class="ln-table__empty-state">
-					<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
+			<template data-ashlar-template="packages-empty-filtered">
+				<article class="ashlar-table__empty-state">
+					<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
 					<h3>No results</h3>
 					<p>Try adjusting your search or filters.</p>
-					<button type="button" data-ln-table-clear-all class="btn">Clear all filters</button>
+					<button type="button" data-ashlar-table-clear-all class="btn">Clear all filters</button>
 				</article>
 			</template>
 
 		</section>
 
 		<!-- Packages table: status filter popover -->
-		<div data-ln-popover id="filter-packages-active">
-			<ul data-ln-filter="packages" data-ln-query="active">
-				<li><label><input type="checkbox" data-ln-filter-key="active" data-ln-filter-reset checked> All</label></li>
-				<li><label><input type="checkbox" data-ln-filter-key="active" data-ln-filter-value="true"> Active</label></li>
-				<li><label><input type="checkbox" data-ln-filter-key="active" data-ln-filter-value="false"> Inactive</label></li>
+		<div data-ashlar-popover id="filter-packages-active">
+			<ul data-ashlar-filter="packages" data-ashlar-query="active">
+				<li><label><input type="checkbox" data-ashlar-filter-key="active" data-ashlar-filter-reset checked> All</label></li>
+				<li><label><input type="checkbox" data-ashlar-filter-key="active" data-ashlar-filter-value="true"> Active</label></li>
+				<li><label><input type="checkbox" data-ashlar-filter-key="active" data-ashlar-filter-value="false"> Inactive</label></li>
 			</ul>
 		</div>
 		</section>
 
 		<article data-view-error hidden>
-			<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg>
+			<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg>
 			<h3>Failed to load packages</h3>
 			<p data-view-error-msg>The server did not respond. Changes are not saved while it is unreachable.</p>
 			<button type="button" class="btn" data-view-retry>Retry</button>
@@ -576,42 +638,42 @@
 </template>
 
 		<!-- tenant-editor/tenant-editor.html -->
-		<template data-ln-route="/tenants/:id" data-ln-route-title="Tenant — DocuFlow">
+		<template data-ashlar-route="/tenants/:id" data-ashlar-route-title="Tenant — DocuFlow">
 	<section id="tenant-editor" data-docuflow-tenant-editor>
-		<header class="page-header" data-ln-fillable>
+		<header class="page-header" data-ashlar-fillable>
 			<nav aria-label="Breadcrumb">
 				<ol>
 					<li><a href="tenants">Tenants</a></li>
-					<li aria-current="page" data-ln-field="name">Tenant</li>
+					<li aria-current="page" data-ashlar-field="name">Tenant</li>
 				</ol>
 			</nav>
-			<h1>Edit tenant — <span data-ln-field="name"></span></h1>
+			<h1>Edit tenant — <span data-ashlar-field="name"></span></h1>
 		</header>
 		<section class="section-card">
 			<main>
-				<form data-ln-form="tenant-form" id="tenant-form"
-				      data-ln-data-coordinator-scope="tenants"
+				<form data-ashlar-form="tenant-form" id="tenant-form"
+				      data-ashlar-data-coordinator-scope="tenants"
 				      method="post"
 				      action="/tenants"
-				      data-ln-form-action-edit="/tenants/:id">
+				      data-ashlar-form-action-edit="/tenants/:id">
 					<input type="hidden" name="id">
 					<fieldset>
 						<legend>Identity</legend>
 						<div class="form-grid">
 							<div class="form-element">
 								<label for="tenant-name">Name</label>
-								<input id="tenant-name" name="name" required data-ln-validate>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Name is required.</li>
+								<input id="tenant-name" name="name" required data-ashlar-validate>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Name is required.</li>
 								</ul>
 							</div>
 							<div class="form-element">
 								<label for="tenant-slug">Slug</label>
-								<input id="tenant-slug" name="slug" required pattern="[a-z0-9\-]+" data-ln-validate data-ln-slug-from="name">
+								<input id="tenant-slug" name="slug" required pattern="[a-z0-9\-]+" data-ashlar-validate data-ashlar-slug-from="name">
 								<small class="hint">Lowercase letters, numbers and dashes only.</small>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Slug is required.</li>
-									<li class="hidden" data-ln-validate-error="patternMismatch">Only lowercase letters, numbers and dashes.</li>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Slug is required.</li>
+									<li class="hidden" data-ashlar-validate-error="patternMismatch">Only lowercase letters, numbers and dashes.</li>
 								</ul>
 							</div>
 							<div class="form-element">
@@ -625,11 +687,11 @@
 						<div class="form-grid">
 							<div class="form-element">
 								<label for="tenant-package-id">Package</label>
-								<select id="tenant-package-id" name="package_id" required data-ln-validate data-ln-options="packages" data-ln-options-value="id" data-ln-options-label="name">
+								<select id="tenant-package-id" name="package_id" required data-ashlar-validate data-ashlar-options="packages" data-ashlar-options-value="id" data-ashlar-options-label="name">
 									<option value="">Select a package…</option>
 								</select>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Choose a package.</li>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Choose a package.</li>
 								</ul>
 							</div>
 							<div class="form-element">
@@ -658,9 +720,9 @@
 							<div class="form-element">
 								<label for="tenant-review-interval">Review interval (days)</label>
 								<input id="tenant-review-interval" name="review_interval" type="number" min="1"
-								       data-ln-number data-ln-number-min="1" data-ln-validate>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="rangeUnderflow">Must be at least 1 day.</li>
+								       data-ashlar-number data-ashlar-number-min="1" data-ashlar-validate>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Must be at least 1 day.</li>
 								</ul>
 							</div>
 							<div class="form-element">
@@ -695,166 +757,166 @@
 </template>
 
 		<!-- tenants/tenants.html -->
-		<template data-ln-route="/tenants" data-ln-route-title="Tenants — DocuFlow">
+		<template data-ashlar-route="/tenants" data-ashlar-route-title="Tenants — DocuFlow">
 	<section id="tenants-view">
 		<header class="page-header">
 			<hgroup>
 				<h1>Tenants</h1>
-				<p><span data-ln-stat="tenants">—</span> tenants registered</p>
+				<p><span data-ashlar-stat="tenants">—</span> tenants registered</p>
 			</hgroup>
-			<a href="#tenant-modal" id="new-tenant" class="btn" data-ln-fill-form="tenant-create-form">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+			<a href="#tenant-modal" id="new-tenant" class="btn" data-ashlar-fill-form="tenant-create-form">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
 				New tenant
 			</a>
 		</header>
 
-		<section data-ln-table-coordinator>
-		<section data-ln-table="tenants" data-ln-table-source="tenants" data-ln-table-selectable id="tenants-table">
-			<header class="ln-table__toolbar">
+		<section data-ashlar-table-coordinator>
+		<section data-ashlar-table="tenants" data-ashlar-table-source="tenants" data-ashlar-table-selectable id="tenants-table">
+			<header class="ashlar-table__toolbar">
 				<search aria-label="Search tenants">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-					<input type="search" placeholder="Search tenants…" data-ln-search-for="tenants" data-ln-query="q">
-					<button type="button" data-ln-search-clear aria-label="Clear search">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+					<input type="search" placeholder="Search tenants…" data-ashlar-search-for="tenants" data-ashlar-query="q">
+					<button type="button" data-ashlar-search-clear aria-label="Clear search">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 					</button>
 				</search>
-				<button type="button" id="bulk-delete-tenants" class="btn hidden" data-ln-confirm="Delete selected tenants?">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg>
-					Delete selected (<span data-ln-table-selected></span>)
+				<button type="button" id="bulk-delete-tenants" class="btn hidden" data-ashlar-confirm="Delete selected tenants?">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
+					Delete selected (<span data-ashlar-table-selected></span>)
 				</button>
 			</header>
 
 			<table>
 				<thead>
 					<tr>
-						<th data-ln-table-col-select></th>
-						<th data-ln-table-col="name">Name <ul data-ln-sort="tenants" data-ln-sort-field="name" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col-select></th>
+						<th data-ashlar-table-col="name">Name <ul data-ashlar-sort="tenants" data-ashlar-sort-field="name" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="slug">Slug <ul data-ln-sort="tenants" data-ln-sort-field="slug" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="slug">Slug <ul data-ashlar-sort="tenants" data-ashlar-sort-field="slug" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="custom_domain">Domain <ul data-ln-sort="tenants" data-ln-sort-field="custom_domain" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="custom_domain">Domain <ul data-ashlar-sort="tenants" data-ashlar-sort-field="custom_domain" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="package_name" data-ln-table-filter-col="package_id">Package <button type="button" data-ln-table-col-filter data-ln-popover-for="filter-tenants-package" aria-label="Filter package"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg></button> <ul data-ln-sort="tenants" data-ln-sort-field="package_name" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="package_name" data-ashlar-table-filter-col="package_id">Package <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-tenants-package" aria-label="Filter package"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button> <ul data-ashlar-sort="tenants" data-ashlar-sort-field="package_name" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="auth_method" data-ln-table-filter-col="auth_method">Auth <button type="button" data-ln-table-col-filter data-ln-popover-for="filter-tenants-auth" aria-label="Filter auth method"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg></button> <ul data-ln-sort="tenants" data-ln-sort-field="auth_method" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="auth_method" data-ashlar-table-filter-col="auth_method">Auth <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-tenants-auth" aria-label="Filter auth method"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button> <ul data-ashlar-sort="tenants" data-ashlar-sort-field="auth_method" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="active" data-ln-table-filter-col="active">Status <button type="button" data-ln-table-col-filter data-ln-popover-for="filter-tenants-active" aria-label="Filter status"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg></button> <ul data-ln-sort="tenants" data-ln-sort-field="active" data-ln-query="sort">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="active" data-ashlar-table-filter-col="active">Status <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-tenants-active" aria-label="Filter status"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button> <ul data-ashlar-sort="tenants" data-ashlar-sort-field="active" data-ashlar-query="sort">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
 						<th>Actions</th>
 					</tr>
 				</thead>
-				<tbody data-ln-table-body></tbody>
+				<tbody data-ashlar-table-body></tbody>
 			</table>
 
-			<footer class="ln-table__footer">
+			<footer class="ashlar-table__footer">
 				<div>
-					<span data-ln-table-total></span> items
-					<span class="hidden"> · <span data-ln-table-filtered></span> filtered</span>
+					<span data-ashlar-table-total></span> items
+					<span class="hidden"> · <span data-ashlar-table-filtered></span> filtered</span>
 				</div>
-				<div data-ln-table-loading class="table-loading hidden" aria-hidden="true">
-					<svg class="ln-icon ln-ajax-spinner"><use href="#ln-icon-loader-2"></use></svg>
+				<div data-ashlar-table-loading class="table-loading hidden" aria-hidden="true">
+					<svg class="ashlar-icon ashlar-ajax-spinner"><use href="#ashlar-icon-loader-2"></use></svg>
 				</div>
 			</footer>
 
-			<template data-ln-template="tenants-loading">
-				<article data-ln-empty-state="loading">
-					<svg class="ln-icon ln-icon--xl ln-ajax-spinner" aria-hidden="true"><use href="#ln-icon-loader-2"></use></svg>
+			<template data-ashlar-template="tenants-loading">
+				<article data-ashlar-empty-state="loading">
+					<svg class="ashlar-icon ashlar-icon--xl ashlar-ajax-spinner" aria-hidden="true"><use href="#ashlar-icon-loader-2"></use></svg>
 					<h3>Loading tenants…</h3>
 					<p>Please wait while records are being fetched.</p>
 				</article>
 			</template>
 
-			<template data-ln-template="tenants-row">
-				<tr data-ln-table-row>
-					<td><input type="checkbox" data-ln-table-row-select></td>
-					<td data-label="Name">{{ name }}</td>
-					<td data-label="Slug">{{ slug }}</td>
-					<td data-label="Domain">{{ custom_domain }}</td>
-					<td data-label="Package"><span class="ln-chip">{{ package_name }}</span></td>
-					<td data-label="Auth">{{ auth_method }}</td>
-					<td data-label="Status"><span data-ln-table-cell-attr="status_class:class">{{ status_display }}</span></td>
-					<td data-label="Actions">
+			<template data-ashlar-template="tenants-row">
+				<tr data-ashlar-table-row>
+					<td><input type="checkbox" data-ashlar-table-row-select></td>
+					<td data-ashlar-label="Name">{{ name }}</td>
+					<td data-ashlar-label="Slug">{{ slug }}</td>
+					<td data-ashlar-label="Domain">{{ custom_domain }}</td>
+					<td data-ashlar-label="Package"><span class="ashlar-chip">{{ package_name }}</span></td>
+					<td data-ashlar-label="Auth">{{ auth_method }}</td>
+					<td data-ashlar-label="Status"><span data-ashlar-table-cell-attr="status_class:class">{{ status_display }}</span></td>
+					<td data-ashlar-label="Actions">
 						<ul class="row-actions">
-							<li><a href="tenants/{{ id }}" aria-label="Edit tenant" data-ln-tooltip="Edit"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg></a></li>
-							<li><button type="button" data-ln-table-row-action="delete" aria-label="Delete tenant" data-ln-tooltip="Delete" data-ln-confirm="Delete tenant?"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg></button></li>
+							<li><a href="tenants/{{ id }}" aria-label="Edit tenant" data-ashlar-tooltip="Edit"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg></a></li>
+							<li><button type="button" data-ashlar-table-row-action="delete" aria-label="Delete tenant" data-ashlar-tooltip="Delete" data-ashlar-confirm="Delete tenant?"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg></button></li>
 						</ul>
 					</td>
 				</tr>
 			</template>
 
-			<template data-ln-template="tenants-empty">
-				<article class="ln-table__empty-state">
-					<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-building"></use></svg>
+			<template data-ashlar-template="tenants-empty">
+				<article class="ashlar-table__empty-state">
+					<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-building"></use></svg>
 					<h3>No tenants yet</h3>
 					<p>Register your first tenant to get started.</p>
-					<a href="#tenant-modal" data-spa-empty-new-tenant class="btn" data-ln-fill-form="tenant-create-form">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+					<a href="#tenant-modal" data-spa-empty-new-tenant class="btn" data-ashlar-fill-form="tenant-create-form">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
 						New tenant
 					</a>
 				</article>
 			</template>
 
-			<template data-ln-template="tenants-empty-filtered">
-				<article class="ln-table__empty-state">
-					<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
+			<template data-ashlar-template="tenants-empty-filtered">
+				<article class="ashlar-table__empty-state">
+					<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
 					<h3>No results</h3>
 					<p>Try adjusting your search or filters.</p>
-					<button type="button" data-ln-table-clear-all class="btn">Clear all filters</button>
+					<button type="button" data-ashlar-table-clear-all class="btn">Clear all filters</button>
 				</article>
 			</template>
 
 		</section>
 
 		<!-- Tenants table: package filter popover -->
-		<div data-ln-popover id="filter-tenants-package">
-			<ul data-ln-filter="tenants" data-ln-query="package">
-				<li><label><input type="checkbox" data-ln-filter-key="package_id" data-ln-filter-reset checked> All</label></li>
-				<li><label><input type="checkbox" data-ln-filter-key="package_id" data-ln-filter-value="1"> Starter</label></li>
-				<li><label><input type="checkbox" data-ln-filter-key="package_id" data-ln-filter-value="2"> Professional</label></li>
-				<li><label><input type="checkbox" data-ln-filter-key="package_id" data-ln-filter-value="3"> Enterprise</label></li>
-				<li><label><input type="checkbox" data-ln-filter-key="package_id" data-ln-filter-value="4"> Legacy</label></li>
+		<div data-ashlar-popover id="filter-tenants-package">
+			<ul data-ashlar-filter="tenants" data-ashlar-query="package">
+				<li><label><input type="checkbox" data-ashlar-filter-key="package_id" data-ashlar-filter-reset checked> All</label></li>
+				<li><label><input type="checkbox" data-ashlar-filter-key="package_id" data-ashlar-filter-value="1"> Starter</label></li>
+				<li><label><input type="checkbox" data-ashlar-filter-key="package_id" data-ashlar-filter-value="2"> Professional</label></li>
+				<li><label><input type="checkbox" data-ashlar-filter-key="package_id" data-ashlar-filter-value="3"> Enterprise</label></li>
+				<li><label><input type="checkbox" data-ashlar-filter-key="package_id" data-ashlar-filter-value="4"> Legacy</label></li>
 			</ul>
 		</div>
 
 		<!-- Tenants table: auth method filter popover -->
-		<div data-ln-popover id="filter-tenants-auth">
-			<ul data-ln-filter="tenants" data-ln-query="auth_method">
-				<li><label><input type="checkbox" data-ln-filter-key="auth_method" data-ln-filter-reset checked> All</label></li>
-				<li><label><input type="checkbox" data-ln-filter-key="auth_method" data-ln-filter-value="Local"> Local</label></li>
-				<li><label><input type="checkbox" data-ln-filter-key="auth_method" data-ln-filter-value="LDAP"> LDAP</label></li>
+		<div data-ashlar-popover id="filter-tenants-auth">
+			<ul data-ashlar-filter="tenants" data-ashlar-query="auth_method">
+				<li><label><input type="checkbox" data-ashlar-filter-key="auth_method" data-ashlar-filter-reset checked> All</label></li>
+				<li><label><input type="checkbox" data-ashlar-filter-key="auth_method" data-ashlar-filter-value="Local"> Local</label></li>
+				<li><label><input type="checkbox" data-ashlar-filter-key="auth_method" data-ashlar-filter-value="LDAP"> LDAP</label></li>
 			</ul>
 		</div>
 
 		<!-- Tenants table: status filter popover -->
-		<div data-ln-popover id="filter-tenants-active">
-			<ul data-ln-filter="tenants" data-ln-query="active">
-				<li><label><input type="checkbox" data-ln-filter-key="active" data-ln-filter-reset checked> All</label></li>
-				<li><label><input type="checkbox" data-ln-filter-key="active" data-ln-filter-value="true"> Active</label></li>
-				<li><label><input type="checkbox" data-ln-filter-key="active" data-ln-filter-value="false"> Inactive</label></li>
+		<div data-ashlar-popover id="filter-tenants-active">
+			<ul data-ashlar-filter="tenants" data-ashlar-query="active">
+				<li><label><input type="checkbox" data-ashlar-filter-key="active" data-ashlar-filter-reset checked> All</label></li>
+				<li><label><input type="checkbox" data-ashlar-filter-key="active" data-ashlar-filter-value="true"> Active</label></li>
+				<li><label><input type="checkbox" data-ashlar-filter-key="active" data-ashlar-filter-value="false"> Inactive</label></li>
 			</ul>
 		</div>
 		</section>
 
 		<article data-view-error hidden>
-			<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg>
+			<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg>
 			<h3>Failed to load tenants</h3>
 			<p data-view-error-msg>The server did not respond. Changes are not saved while it is unreachable.</p>
 			<button type="button" class="btn" data-view-retry>Retry</button>

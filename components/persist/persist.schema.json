@@ -1,0 +1,28 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "persist",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-persist": {
+			"direction": "author",
+			"sources": [
+				"src/persist.js"
+			],
+			"type": "string",
+			"description": "Storage key identifier for persisting component state in localStorage"
+		},
+		"data-ashlar-persist-scope": {
+			"direction": "author",
+			"sources": [
+				"src/persist.js"
+			],
+			"type": "enum",
+			"values": [
+				"global",
+				"page"
+			],
+			"fallback": "global",
+			"description": "Persistence scope namespace (global or per-page path)"
+		}
+	}
+}

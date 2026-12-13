@@ -30,8 +30,8 @@ When writing diagnostic checks, a developer only needs to write the CSS selector
 Best for block elements or component wrappers. It applies a prominent red dashed border around the element and injects a warning banner at the top.
 *   **SCSS Usage:**
     ```scss
-    [data-ln-table]:not([id]) {
-        @include dev-dom-error("[data-ln-table] is missing an id attribute");
+    [data-ashlar-table]:not([id]) {
+        @include dev-dom-error("[data-ashlar-table] is missing an id attribute");
     }
     ```
 
@@ -39,8 +39,8 @@ Best for block elements or component wrappers. It applies a prominent red dashed
 Best for inline elements, labels, or inline warnings. It appends a clean red text label with a warning icon adjacent to the target element.
 *   **SCSS Usage:**
     ```scss
-    [data-ln-search-for=""] {
-        @include dev-inline-error("data-ln-search-for target ID cannot be empty");
+    [data-ashlar-search-for=""] {
+        @include dev-inline-error("data-ashlar-search-for target ID cannot be empty");
     }
     ```
 
@@ -48,35 +48,35 @@ Best for inline elements, labels, or inline warnings. It appends a clean red tex
 
 ## Active Diagnostic Rules & Modular Coverage
 
-The framework implements domain-specific visual validation rules for all interactive components via dedicated modular stylesheets (`components/<component>/<component>-dev.scss`). All rules are aggregated in [`theme/ashlar-dev.scss`](../../theme/ashlar-dev.scss) and activated under `[data-ln-debug]`.
+The framework implements domain-specific visual validation rules for all interactive components via dedicated modular stylesheets (`components/<component>/<component>-dev.scss`). All rules are aggregated in [`theme/ashlar-dev.scss`](../../theme/ashlar-dev.scss) and activated under `[data-ashlar-debug]`.
 
-### 1. Tables (`ln-table`)
-* **Missing Table ID:** `[data-ln-table]:not([id])` — Flags interactive table wrappers missing a unique `id` required for search and filter bridging.
+### 1. Tables (`ashlar-table`)
+* **Missing Table ID:** `[data-ashlar-table]:not([id])` — Flags interactive table wrappers missing a unique `id` required for search and filter bridging.
 
-### 2. Forms & Validation (`ln-validate`, `ln-form`)
-* **Unidentified Validated Inputs:** `input[data-ln-validate]:not([id])` — Flags validated inputs missing an `id`.
-* **Improper Nesting:** `[data-ln-validate]` outside a `.form-element` or `[data-ln-form]` wrapper.
-* **Empty Form Target:** `[data-ln-form-for=""]` — Flags trigger buttons with empty target form references.
+### 2. Forms & Validation (`validate`, `form`)
+* **Unidentified Validated Inputs:** `input[data-ashlar-validate]:not([id])` — Flags validated inputs missing an `id`.
+* **Improper Nesting:** `[data-ashlar-validate]` outside a `.form-element` or `[data-ashlar-form]` wrapper.
+* **Empty Form Target:** `[data-ashlar-form-for=""]` — Flags trigger buttons with empty target form references.
 
-### 3. Popovers & Dropdowns (`ln-popover`, `ln-dropdown`)
-* **Missing Container ID:** `[data-ln-popover]:not([id])`, `[data-ln-dropdown]:not([id])` — Flags menus missing IDs for trigger binding.
-* **Empty Trigger Reference:** `[data-ln-popover-for=""]`, `[data-ln-dropdown-for=""]` — Flags trigger buttons targeting empty IDs.
+### 3. Popovers & Dropdowns (`popover`, `dropdown`)
+* **Missing Container ID:** `[data-ashlar-popover]:not([id])`, `[data-ashlar-dropdown]:not([id])` — Flags menus missing IDs for trigger binding.
+* **Empty Trigger Reference:** `[data-ashlar-popover-for=""]`, `[data-ashlar-dropdown-for=""]` — Flags trigger buttons targeting empty IDs.
 
-### 4. Toggles & Modals (`ln-toggle`, `ln-modal`)
-* **Missing Modal/Toggle Target:** `[data-ln-toggle-for=""]`, `[data-ln-modal-for=""]` — Flags controls that lack target IDs.
-* **Missing Dialog ID:** `dialog[data-ln-modal]:not([id])` — Flags modal dialogs missing IDs for coordinator/URL hash routing.
+### 4. Toggles & Modals (`toggle`, `modal`)
+* **Missing Modal/Toggle Target:** `[data-ashlar-toggle-for=""]`, `[data-ashlar-modal-for=""]` — Flags controls that lack target IDs.
+* **Missing Dialog ID:** `dialog[data-ashlar-modal]:not([id])` — Flags modal dialogs missing IDs for coordinator/URL hash routing.
 
-### 5. Search & Filter (`ln-search`, `ln-filter`)
-* **Empty Search Target:** `[data-ln-search-for=""]` — Flags search inputs without a target container ID.
-* **Empty Filter Keys:** `[data-ln-filter-key=""]` — Flags filter inputs with missing filter keys.
+### 5. Search & Filter (`search`, `filter`)
+* **Empty Search Target:** `[data-ashlar-search-for=""]` — Flags search inputs without a target container ID.
+* **Empty Filter Keys:** `[data-ashlar-filter-key=""]` — Flags filter inputs with missing filter keys.
 
-### 6. Localization & Translations (`ln-translations`, `ln-date`, `ln-number`, `ln-time`)
-* **Missing Active Badges List:** `[data-ln-translations]:not(:has([data-ln-translations-active]))` — Flags translation containers lacking the active pills container.
-* **Empty Translatable Field:** `[data-ln-translatable=""]` — Flags elements with empty translation keys.
-* **Malformed Date/Time Targets:** Flags misuse of `data-ln-date` or `data-ln-time` without required values or target structures.
+### 6. Localization & Translations (`translations`, `date`, `number`, `time`)
+* **Missing Active Badges List:** `[data-ashlar-translations]:not(:has([data-ashlar-translations-active]))` — Flags translation containers lacking the active pills container.
+* **Empty Translatable Field:** `[data-ashlar-translatable=""]` — Flags elements with empty translation keys.
+* **Malformed Date/Time Targets:** Flags misuse of `data-ashlar-date` or `data-ashlar-time` without required values or target structures.
 
 ### 7. Other Components & Coordinators
-Dedicated modular diagnostics are also active for `ln-accordion`, `ln-ajax`, `ln-autoresize`, `ln-autosave`, `ln-circular-progress`, `ln-confirm`, `ln-data-coordinator`, `ln-data-store`, `ln-editor`, `ln-include`, `ln-key`, `ln-link`, `ln-list`, `ln-options`, `ln-progress`, `ln-router`, `ln-slug`, `ln-sort`, `ln-sortable`, `ln-stat`, `ln-tabs`, `ln-toast`, `ln-tooltip`, and `ln-upload`.
+Dedicated modular diagnostics are also active for `accordion`, `ajax`, `autoresize`, `autosave`, `circular-progress`, `confirm`, `data-coordinator`, `data-store`, `editor`, `include`, `key`, `link`, `list`, `options`, `progress`, `router`, `slug`, `sort`, `sortable`, `stat`, `tabs`, `toast`, `tooltip`, and `upload`.
 
 ---
 

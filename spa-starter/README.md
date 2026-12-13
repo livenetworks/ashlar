@@ -1,7 +1,7 @@
 # Ashlar SPA starter
 
 A module-per-folder authoring scaffold for building complex SPAs on
-Ashlar + `ln-router`. You write small, co-located modules; the build
+Ashlar + `router`. You write small, co-located modules; the build
 concatenates them back into a single deployable `index.html`, `app.js`, and
 `app.css`. No framework, no per-file bundling, no central `app.js` to edit by
 hand when you add a feature.
@@ -75,13 +75,13 @@ Everything before the first marker defaults to `routes`.
 
 | Zone | Lands in `<body>` as | Use for |
 |---|---|---|
-| `shell` | persistent chrome | header, sidebar, the `data-ln-outlet` |
+| `shell` | persistent chrome | header, sidebar, the `data-ashlar-outlet` |
 | `persistent` | persistent, outside the outlet | modals, data stores, toast host, banners |
-| `routes` | the `<template data-ln-route>` list | views swapped into the outlet |
+| `routes` | the `<template data-ashlar-route>` list | views swapped into the outlet |
 
 This is the key correction over a naïve "route / modal / partial" taxonomy:
 **a modal or a data store is not a route.** It must exist in the DOM for the
-whole session (e.g. `data-ln-modal-for` triggers and focus-restore need the
+whole session (e.g. `data-ashlar-modal-for` triggers and focus-restore need the
 modal present *before* the click). So a feature folder may contribute markup
 to *two* zones — its route to `routes`, its modal/store to `persistent`.
 
@@ -89,7 +89,7 @@ to *two* zones — its route to `routes`, its modal/store to `persistent`.
 
 ## 4. Layer 2 Coordinators (Event-Driven JS)
 
-Every JS module file is a standard **Layer 2 Coordinator** (an IIFE) that interacts strictly through public DOM and Ashlar events (`ln-router:navigated`, `ln-data-store:*`, etc.). There is no custom runtime registry or `window.App`.
+Every JS module file is a standard **Layer 2 Coordinator** (an IIFE) that interacts strictly through public DOM and Ashlar events (`ashlar-router:navigated`, `ashlar-data-store:*`, etc.). There is no custom runtime registry or `window.App`.
 
 ### Persistent chrome & session-long behaviour
 
@@ -113,27 +113,27 @@ For behaviour that lives the whole session (e.g. closing mobile sidebar drawers,
 
 ### Route-specific view behaviour
 
-When `ln-router` navigates to a new route, it clones the `<template data-ln-route>` into the outlet and emits `ln-router:navigated` on the document with details: `{ target, params, query, route, path }`.
+When `router` navigates to a new route, it clones the `<template data-ashlar-route>` into the outlet and emits `ashlar-router:navigated` on the document with details: `{ target, params, query, route, path }`.
 
-A route coordinator listens to `ln-router:navigated`, checks the matched pattern, and activates its logic:
+A route coordinator listens to `ashlar-router:navigated`, checks the matched pattern, and activates its logic:
 
 ```js
 (function () {
   'use strict';
 
-  document.addEventListener('ln-router:navigated', function (e) {
+  document.addEventListener('ashlar-router:navigated', function (e) {
     var pattern = e.detail && e.detail.route && e.detail.route.pattern;
     if (pattern !== '/spa-starter/hello/:name') return;
 
     // View logic: populate data, bind controls
-    window.lnCore.fillTemplate(e.detail.target, { name: e.detail.params.name });
+    window.Ashlar.fillTemplate(e.detail.target, { name: e.detail.params.name });
   });
 })();
 ```
 
 > **Lifecycle & Teardown:**
-> DOM event listeners attached to elements inside `e.detail.target` are discarded automatically when `ln-router` clears the outlet.
-> For global intervals or timers (e.g. `setInterval`), stop the timer on every `ln-router:navigated` before conditionally re-starting it for the active route. See `home/home.js` for the canonical example.
+> DOM event listeners attached to elements inside `e.detail.target` are discarded automatically when `router` clears the outlet.
+> For global intervals or timers (e.g. `setInterval`), stop the timer on every `ashlar-router:navigated` before conditionally re-starting it for the active route. See `home/home.js` for the canonical example.
 
 ### Persistent vs. view — pick by lifetime, not by file
 
@@ -147,16 +147,16 @@ in a view route listener.
 
 ## 5. Data binding helpers (public globals)
 
-`window.lnCore` exposes the safe binders — never use `innerHTML` for
+`window.Ashlar` exposes the safe binders — never use `innerHTML` for
 URL/user data:
 
 | Helper | Purpose |
 |---|---|
-| `lnCore.fill(root, data)` | Bind onto existing nodes via `data-ln-field` / `data-ln-attr` / `data-ln-show` / `data-ln-class`. |
-| `lnCore.fillTemplate(clone, data)` | Replace `{{ key }}` text placeholders (XSS-safe). |
-| `lnCore.renderList(container, items, tmplName, keyFn, fillFn, tag)` | Keyed list reconciliation from a `<template data-ln-template>`. |
+| `Ashlar.fill(root, data)` | Bind onto existing nodes via `data-ashlar-field` / `data-ashlar-attr` / `data-ashlar-show` / `data-ashlar-class`. |
+| `Ashlar.fillTemplate(clone, data)` | Replace `{{ key }}` text placeholders (XSS-safe). |
+| `Ashlar.renderList(container, items, tmplName, keyFn, fillFn, tag)` | Keyed list reconciliation from a `<template data-ashlar-template>`. |
 
-`window.lnRouter` exposes `navigate(path)`, `replace(path)`, `current()`.
+`window.Ashlar.router` exposes `navigate(path)`, `replace(path)`, `current()`.
 
 ---
 
@@ -167,7 +167,7 @@ URL/user data:
 
    ```html
    <!-- @zone routes -->
-   <template data-ln-route="/spa-starter/reports" data-ln-route-title="Reports">
+   <template data-ashlar-route="/spa-starter/reports" data-ashlar-route-title="Reports">
      <section id="reports"><h1>Reports</h1><ul data-list></ul></section>
    </template>
    ```
@@ -177,11 +177,11 @@ URL/user data:
    (function () {
      'use strict';
 
-     document.addEventListener('ln-router:navigated', function (e) {
+     document.addEventListener('ashlar-router:navigated', function (e) {
        var pattern = e.detail && e.detail.route && e.detail.route.pattern;
        if (pattern !== '/spa-starter/reports') return;
 
-       // fetch data + lnCore.renderList(...)
+       // fetch data + Ashlar.renderList(...)
      });
    })();
    ```

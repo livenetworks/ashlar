@@ -1,7 +1,7 @@
 @use '../../../../theme/config/mixins' as *;
 
 // ─── Tenant create modal ────────────────────────────────────────────
-.ln-modal#tenant-modal > form { @include modal-lg; }
+.ashlar-modal#tenant-modal > form { @include modal-lg; }
 
 // ─── Tenant create modal field spans ────────────────────────────────
 #tenant-create-form {

@@ -103,10 +103,10 @@
 // The region's FIRST child is a <figure><img></figure>; it fills the region
 // behind everything that follows. The scrim is mixed from the region's own
 // --bg-base, so the region's text tokens stay legible in light mode, dark
-// mode and scoped theme islands — set data-mode / data-theme on the region,
+// mode and scoped theme islands — set data-ashlar-mode / data-ashlar-theme on the region,
 // never a hardcoded text color.
 //
-//   <section id="hero" class="hero-section photo-backdrop" data-mode="dark">
+//   <section id="hero" class="hero-section photo-backdrop" data-ashlar-mode="dark">
 //       <figure><img src="…" alt="…"></figure>
 //       <div class="landing-container">…</div>
 //   </section>
@@ -133,7 +133,7 @@
 @mixin photo-backdrop($scrim: photo-scrim()) {
 	position: relative;
 	isolation: isolate;
-	// [data-mode] re-derives --color-fg on the region, but `color` itself is
+	// [data-ashlar-mode] re-derives --color-fg on the region, but `color` itself is
 	// inherited already resolved from <body>; re-read it here.
 	color: var(--color-fg);
 

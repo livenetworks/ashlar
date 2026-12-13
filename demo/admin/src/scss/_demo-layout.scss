@@ -110,7 +110,7 @@
 					background-color: var(--border-subtle);
 				}
 
-				&[data-active] {
+				&[data-ashlar-active] {
 					color: hsl(var(--color-primary));
 					background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
 				}

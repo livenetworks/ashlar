@@ -5,7 +5,7 @@
 //
 // Below the `nav` breakpoint the inline .nav-menu collapses: .menu-toggle
 // in .nav-actions opens a <nav> that is a direct child of .site-header
-// (ln-toggle + .collapsible). Above it, the toggle and the panel are hidden.
+// (ashlar-toggle + .collapsible). Above it, the toggle and the panel are hidden.
 //
 //   <header class="site-header">
 //       <div class="landing-container">
@@ -13,11 +13,11 @@
 //               …brand, ul.nav-menu…
 //               <div class="nav-actions">
 //                   <button type="button" class="btn btn-ghost btn-sm menu-toggle"
-//                           data-ln-toggle-for="site-menu" aria-label="Menu">…</button>
+//                           data-ashlar-toggle-for="site-menu" aria-label="Menu">…</button>
 //               </div>
 //           </nav>
 //       </div>
-//       <nav id="site-menu" data-ln-toggle class="collapsible" aria-label="Menu">
+//       <nav id="site-menu" data-ashlar-toggle class="collapsible" aria-label="Menu">
 //           <div class="collapsible-body"><ul><li><a href="…">…</a></li></ul></div>
 //       </nav>
 //   </header>

@@ -31,7 +31,7 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 			const initialRowCount = rows.length;
 
 			// Measure Search Latency (5 queries)
-			const searchInput = document.querySelector('input[data-ln-search-for="demo-table"]');
+			const searchInput = document.querySelector('input[data-ashlar-search-for="demo-table"]');
 			const searchQueries = ['Electronics', 'Apple', 'Pro', 'Desk', ''];
 			const searchTimes = [];
 
@@ -44,7 +44,7 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 			}
 
 			// Measure Sort Latency
-			const priceSortBtn = document.querySelector('th.numeric ul[data-ln-sort="demo-table"] button[data-ln-sort-dir="asc"]');
+			const priceSortBtn = document.querySelector('th.numeric ul[data-ashlar-sort="demo-table"] button[data-ashlar-sort-dir="asc"]');
 			const sortTimes = [];
 			if (priceSortBtn) {
 				const s1 = performance.now();
@@ -53,7 +53,7 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 				await new Promise(r => setTimeout(r, 30));
 			}
 
-			const descBtn = document.querySelector('th.numeric ul[data-ln-sort="demo-table"] button[data-ln-sort-dir="desc"]');
+			const descBtn = document.querySelector('th.numeric ul[data-ashlar-sort="demo-table"] button[data-ashlar-sort-dir="desc"]');
 			if (descBtn) {
 				const s2 = performance.now();
 				descBtn.click();
@@ -99,15 +99,15 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 		await page.goto(BASE_URL + 'table-api.html', { waitUntil: 'networkidle2' });
 		const apiLoadTime = performance.now() - t0;
 
-		await page.waitForSelector('#hybrid-table tbody tr[data-ln-table-row]', { timeout: 5000 });
+		await page.waitForSelector('#hybrid-table tbody tr[data-ashlar-table-row]', { timeout: 5000 });
 
 		const apiStats = await page.evaluate(async () => {
 			const table = document.getElementById('hybrid-table');
-			const tbody = table.querySelector('tbody[data-ln-table-body]');
-			const rows = tbody.querySelectorAll('tr:not(.ln-table__spacer):not(.ln-table__placeholder)');
+			const tbody = table.querySelector('tbody[data-ashlar-table-body]');
+			const rows = tbody.querySelectorAll('tr:not(.ashlar-table__spacer):not(.ashlar-table__placeholder)');
 			const poolSize = rows.length;
 
-			const totalEl = table.querySelector('[data-ln-table-total]');
+			const totalEl = table.querySelector('[data-ashlar-table-total]');
 			const grandTotal = parseInt(totalEl?.textContent?.replace(/\D/g, '') || '0', 10);
 
 			// Measure Scroll Frame Timings within cached window (0-800px)
@@ -130,7 +130,7 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 			const remoteJumpDuration = performance.now() - tJumpStart;
 
 			// Measure Remote Search
-			const searchInput = document.querySelector('input[data-ln-search-for="hybrid-docs"]');
+			const searchInput = document.querySelector('input[data-ashlar-search-for="hybrid-docs"]');
 			const tSearchStart = performance.now();
 			if (searchInput) {
 				searchInput.value = 'Security';
@@ -141,7 +141,7 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 			const searchDuration = performance.now() - tSearchStart;
 
 			// Measure Sort
-			const sortBtn = document.querySelector('ul[data-ln-sort-field="title"] button[data-ln-sort-dir="asc"]');
+			const sortBtn = document.querySelector('ul[data-ashlar-sort-field="title"] button[data-ashlar-sort-dir="asc"]');
 			const tSortStart = performance.now();
 			if (sortBtn) sortBtn.click();
 			await new Promise(r => setTimeout(r, 600));
@@ -189,19 +189,19 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 		await page.goto(BASE_URL + 'table-seed.html', { waitUntil: 'load' });
 		const seedLoadTime = performance.now() - t0;
 
-		await page.waitForSelector('#seed-table tbody tr[data-ln-table-row]', { timeout: 30000 });
+		await page.waitForSelector('#seed-table tbody tr[data-ashlar-table-row]', { timeout: 30000 });
 
 		const seedStats = await page.evaluate(async () => {
 			const table = document.getElementById('seed-table');
-			const tbody = table.querySelector('tbody[data-ln-table-body]');
-			const poolRowsInitial = Array.from(tbody.querySelectorAll('tr:not(.ln-table__spacer)'));
+			const tbody = table.querySelector('tbody[data-ashlar-table-body]');
+			const poolRowsInitial = Array.from(tbody.querySelectorAll('tr:not(.ashlar-table__spacer)'));
 			const initialPoolCount = poolRowsInitial.length;
 
-			const totalEl = table.querySelector('[data-ln-table-total]');
+			const totalEl = table.querySelector('[data-ashlar-table-total]');
 			const totalRecords = parseInt(totalEl?.textContent?.replace(/\D/g, '') || '0', 10);
 
 			// 1. Benchmark Cheetah/Glide In-Memory Search (5 queries)
-			const searchInput = document.querySelector('input[data-ln-search-for="seed-docs"]');
+			const searchInput = document.querySelector('input[data-ashlar-search-for="seed-docs"]');
 			const searchQueries = ['Security', 'Operations', 'Policy', 'Approved', ''];
 			const searchDurations = [];
 
@@ -225,13 +225,13 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 				scrollDurations.push(performance.now() - start);
 				await new Promise(r => requestAnimationFrame(r));
 
-				const activeRows = tbody.querySelectorAll('tr:not(.ln-table__spacer)').length;
+				const activeRows = tbody.querySelectorAll('tr:not(.ashlar-table__spacer)').length;
 				if (activeRows > maxPoolElementsDetected) maxPoolElementsDetected = activeRows;
 			}
 
 			// 3. Benchmark In-Memory Column Sort
-			const sortBtnAsc = document.querySelector('ul[data-ln-sort-field="title"] button[data-ln-sort-dir="asc"]');
-			const sortBtnDesc = document.querySelector('ul[data-ln-sort-field="title"] button[data-ln-sort-dir="desc"]');
+			const sortBtnAsc = document.querySelector('ul[data-ashlar-sort-field="title"] button[data-ashlar-sort-dir="asc"]');
+			const sortBtnDesc = document.querySelector('ul[data-ashlar-sort-field="title"] button[data-ashlar-sort-dir="desc"]');
 			const sortDurations = [];
 
 			if (sortBtnAsc) {
@@ -249,7 +249,7 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 			}
 
 			// 4. Benchmark In-Memory Popover Filter
-			const deptCheckbox = document.querySelector('#filter-seed-dept-list input[data-ln-filter-value="Operations"]');
+			const deptCheckbox = document.querySelector('#filter-seed-dept-list input[data-ashlar-filter-value="Operations"]');
 			const filterDurations = [];
 			if (deptCheckbox) {
 				const f1 = performance.now();
@@ -258,7 +258,7 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 				filterDurations.push(performance.now() - f1);
 			}
 
-			const resetCheckbox = document.querySelector('#filter-seed-dept-list input[data-ln-filter-reset]');
+			const resetCheckbox = document.querySelector('#filter-seed-dept-list input[data-ashlar-filter-reset]');
 			if (resetCheckbox) {
 				const f2 = performance.now();
 				resetCheckbox.click();

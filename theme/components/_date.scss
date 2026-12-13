@@ -1,11 +1,11 @@
 @use '../config/mixins' as *;
 
-// ─── Date field — ln-date merged input ──────────────────────────
-// Applied to the wrapper <span> that ln-date generates around the
+// ─── Date field — ashlar-date merged input ──────────────────────────
+// Applied to the wrapper <span> that ashlar-date generates around the
 // visible input, hidden submit input, native picker, and calendar button.
 // Uses the generic form-field-group mixin (bordered flex shell).
 
-[data-ln-date-field] {
+[data-ashlar-date-field] {
 	@include form-field-group;
 	@include w-full;
 	display: flex;
@@ -23,8 +23,8 @@
 }
 
 time,
-[data-ln-date],
-[data-ln-time] {
+[data-ashlar-date],
+[data-ashlar-time] {
 	@include font-tabular;
 }
 

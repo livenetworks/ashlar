@@ -1,9 +1,9 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
-// Regression: ln-date builds its calendar button at runtime
-// (<use href="#ln-icon-calendar">), so the icon must load when an ln-date input is
+// Regression: ashlar-date builds its calendar button at runtime
+// (<use href="#ashlar-icon-calendar">), so the icon must load when an ashlar-date input is
 // inserted after page load. Page: demo/admin/forms.html, which loads the full bundle
-// (ln-date + ln-icon) and has no static ln-date input and no static calendar icon,
+// (ashlar-date + ashlar-icon) and has no static ashlar-date input and no static calendar icon,
 // so the calendar symbol can only come from the late-inserted button.
 //
 // Network: the Tabler CDN (cdn.jsdelivr.net) is answered by Puppeteer request interception
@@ -15,9 +15,9 @@ const SYNTHETIC_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 2
 
 const HOST = '#lc-test-host';
 const INPUT = '#lc-test-date';
-const SYMBOL = '#ln-icon-sprite defs symbol[id="ln-icon-calendar"]';
+const SYMBOL = '#ashlar-icon-sprite defs symbol[id="ashlar-icon-calendar"]';
 
-run('demo/admin/forms.html (ln-date late-inserted icon)', async ({ page }) => {
+run('demo/admin/forms.html (ashlar-date late-inserted icon)', async ({ page }) => {
 
 	const cdnRequests = [];
 	await page.setRequestInterception(true);
@@ -45,31 +45,31 @@ run('demo/admin/forms.html (ln-date late-inserted icon)', async ({ page }) => {
 	try {
 		console.log('\n--- Before injection ---');
 		const before = await page.evaluate(sel => !!document.querySelector(sel), SYMBOL);
-		assert(before === false, '#ln-icon-calendar is not in the sprite before injection');
+		assert(before === false, '#ashlar-icon-calendar is not in the sprite before injection');
 
-		console.log('\n--- Inject ln-date input after load ---');
+		console.log('\n--- Inject ashlar-date input after load ---');
 		await page.evaluate(() => {
 			document.body.insertAdjacentHTML('beforeend',
-				'<section id="lc-test-host"><input type="date" id="lc-test-date" name="lc_test_date" data-ln-date></section>');
+				'<section id="lc-test-host"><input type="date" id="lc-test-date" name="lc_test_date" data-ashlar-date></section>');
 		});
 
 		await page.waitForFunction(sel => {
 			const input = document.querySelector(sel);
-			const field = input && input.closest('[data-ln-date-field]');
-			return !!(field && field.querySelector('button use[href="#ln-icon-calendar"]'));
+			const field = input && input.closest('[data-ashlar-date-field]');
+			return !!(field && field.querySelector('button use[href="#ashlar-icon-calendar"]'));
 		}, { timeout: 5000 }, INPUT).catch(() => {});
 		const buttonUse = await page.evaluate(sel => {
 			const input = document.querySelector(sel);
-			const field = input && input.closest('[data-ln-date-field]');
-			return !!(field && field.querySelector('button use[href="#ln-icon-calendar"]'));
+			const field = input && input.closest('[data-ashlar-date-field]');
+			return !!(field && field.querySelector('button use[href="#ashlar-icon-calendar"]'));
 		}, INPUT);
-		assert(buttonUse, 'ln-date created its calendar button with <use href="#ln-icon-calendar">');
+		assert(buttonUse, 'ashlar-date created its calendar button with <use href="#ashlar-icon-calendar">');
 
 		console.log('\n--- Calendar symbol loads ---');
 		let appeared = true;
 		await page.waitForFunction(sel => !!document.querySelector(sel), { timeout: 5000 }, SYMBOL)
 			.catch(() => { appeared = false; });
-		assert(appeared, '#ln-icon-calendar symbol appears in the sprite after late insertion');
+		assert(appeared, '#ashlar-icon-calendar symbol appears in the sprite after late insertion');
 		assert(cdnRequests.indexOf(CDN_PREFIX + 'calendar.svg') !== -1, 'calendar.svg was requested from the Tabler CDN');
 	} finally {
 		await page.evaluate(sel => {

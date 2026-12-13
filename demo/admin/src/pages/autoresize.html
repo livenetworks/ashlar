@@ -1,4 +1,4 @@
-<!-- ln-page: title="Autoresize (Pure CSS) — Ashlar" h1="Autoresize (Pure CSS)" -->
+<!-- ashlar-page: title="Autoresize (Pure CSS) — Ashlar" h1="Autoresize (Pure CSS)" -->
 
 <style>
 	#demo-capped-wrapper textarea {
@@ -15,13 +15,13 @@
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>data-ln-autoresize</code></strong> is applied directly to multi-line input fields via <code>&lt;textarea data-ln-autoresize rows="1"&gt;</code>. In Ashlar, this is a <strong>100% Pure CSS UX utility</strong> powered natively by the browser's <code>field-sizing: content</code> property.</p>
+							<p><strong><code>data-ashlar-autoresize</code></strong> is applied directly to multi-line input fields via <code>&lt;textarea data-ashlar-autoresize rows="1"&gt;</code>. In Ashlar, this is a <strong>100% Pure CSS UX utility</strong> powered natively by the browser's <code>field-sizing: content</code> property.</p>
 
 							<p>By leveraging the platform's native rendering engine, textareas expand and contract dynamically during typing, pasting, content deletions, and programmatic value updates with <strong>zero JavaScript, zero event listeners, and zero layout thrashing</strong>.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-check-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-check-circle"></use></svg>
 									Zero-JS Native Performance: <code>field-sizing: content</code>
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
@@ -39,7 +39,7 @@
 									<strong>The Ceiling Controller (CSS Constraints):</strong> Limits on maximum height are defined using standard <code>max-height: 6rem</code> and <code>overflow-y: auto</code>. This caps expansion and reveals scrollbars natively.
 								</li>
 								<li>
-									<strong>The Visual Utility (<code>data-ln-autoresize</code>):</strong> Packaged in Ashlar's form stylesheets (<code>_form.scss</code>), automatically resetting <code>min-height</code>, applying <code>field-sizing: content</code>, and removing conflicting drag handles (<code>resize: none</code>).
+									<strong>The Visual Utility (<code>data-ashlar-autoresize</code>):</strong> Packaged in Ashlar's form stylesheets (<code>_form.scss</code>), automatically resetting <code>min-height</code>, applying <code>field-sizing: content</code>, and removing conflicting drag handles (<code>resize: none</code>).
 								</li>
 							</ol>
 						</main>
@@ -50,11 +50,11 @@
 						<header><h3>Anatomy</h3></header>
 						<main>
 							<p>The complete invocation. There is no JavaScript initialization required:</p>
-<pre><code>&lt;textarea data-ln-autoresize rows="1" placeholder="Notes..."&gt;&lt;/textarea&gt;</code></pre>
+<pre><code>&lt;textarea data-ashlar-autoresize rows="1" placeholder="Notes..."&gt;&lt;/textarea&gt;</code></pre>
 
 							<h4>Built-in Ashlar CSS Rule</h4>
 							<p>The core theme automatically provides the necessary intrinsic layout rules:</p>
-<pre><code>textarea[data-ln-autoresize] {
+<pre><code>textarea[data-ashlar-autoresize] {
     field-sizing: content;
     min-height: unset;
     resize: none;
@@ -62,7 +62,7 @@
 
 							<h4>Pairing with CSS for capped growth</h4>
 							<p>By default, intrinsic sizing grows with content indefinitely. Cap growth with a standard stylesheet rule:</p>
-<pre><code>#my-container textarea[data-ln-autoresize] {
+<pre><code>#my-container textarea[data-ashlar-autoresize] {
     max-height: 6rem;
     overflow-y: auto;
 }</code></pre>
@@ -73,12 +73,12 @@
 					<section class="section-card">
 						<header><h3>Attributes reference</h3></header>
 						<main>
-							<p><code>data-ln-autoresize</code> operates purely on markup and stylesheet selection without synthetic attributes or coordinator glue:</p>
+							<p><code>data-ashlar-autoresize</code> operates purely on markup and stylesheet selection without synthetic attributes or coordinator glue:</p>
 							<div class="table-container">
 							<table>
 								<thead><tr><th>Attribute</th><th>On element</th><th>Layer</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td><code>data-ln-autoresize</code></td><td><code>&lt;textarea&gt;</code></td><td>CSS / Theme</td><td>Applies native <code>field-sizing: content</code>, removes drag handles, and clears min-height.</td></tr>
+									<tr><td><code>data-ashlar-autoresize</code></td><td><code>&lt;textarea&gt;</code></td><td>CSS / Theme</td><td>Applies native <code>field-sizing: content</code>, removes drag handles, and clears min-height.</td></tr>
 									<tr><td><code>rows</code></td><td><code>&lt;textarea&gt;</code></td><td>HTML / Browser</td><td>Initial visible row baseline when empty. Use <code>"1"</code> for compact inputs.</td></tr>
 								</tbody>
 							</table>
@@ -93,7 +93,7 @@
 							<p>Type into the field. The box height expands and collapses smoothly with every line break without any inline style manipulation or JavaScript listeners.</p>
 							<div class="form-element">
 								<label for="demo-basic">Notes</label>
-								<textarea id="demo-basic" data-ln-autoresize rows="1" placeholder="Type here and watch it grow natively via CSS…"></textarea>
+								<textarea id="demo-basic" data-ashlar-autoresize rows="1" placeholder="Type here and watch it grow natively via CSS…"></textarea>
 							</div>
 						</main>
 					</section>
@@ -105,7 +105,7 @@
 							<p>Server-rendered content sizes to fit on first paint. Because size calculation is intrinsic to CSS layout, there is zero initial layout flash or JavaScript execution delay.</p>
 							<div class="form-element">
 								<label for="demo-prefilled">Employee Review</label>
-								<textarea id="demo-prefilled" data-ln-autoresize>Ana Kovachevska joined the Finance department in March 2023 and has consistently exceeded her quarterly targets. Her attention to detail in budget reconciliation and her collaborative approach to cross-department projects have made her a key contributor. Recommended for the senior analyst track in Q3 2026.</textarea>
+								<textarea id="demo-prefilled" data-ashlar-autoresize>Ana Kovachevska joined the Finance department in March 2023 and has consistently exceeded her quarterly targets. Her attention to detail in budget reconciliation and her collaborative approach to cross-department projects have made her a key contributor. Recommended for the senior analyst track in Q3 2026.</textarea>
 							</div>
 						</main>
 					</section>
@@ -114,10 +114,10 @@
 					<section class="section-card" id="demo-capped-wrapper" data-demo-html>
 						<header><h3>Example — Capped at 6rem with scroll</h3></header>
 						<main>
-							<p>Pair <code>data-ln-autoresize</code> with CSS <code>max-height</code> and <code>overflow-y: auto</code> to cap growth and enable scrolling when content exceeds the ceiling limit.</p>
+							<p>Pair <code>data-ashlar-autoresize</code> with CSS <code>max-height</code> and <code>overflow-y: auto</code> to cap growth and enable scrolling when content exceeds the ceiling limit.</p>
 							<div class="form-element">
 								<label for="demo-capped">Capped textarea (max 6rem)</label>
-								<textarea id="demo-capped" data-ln-autoresize rows="1" placeholder="Keep typing — it stops growing at 6rem and scrolls instead…"></textarea>
+								<textarea id="demo-capped" data-ashlar-autoresize rows="1" placeholder="Keep typing — it stops growing at 6rem and scrolls instead…"></textarea>
 							</div>
 						</main>
 						<script type="text/plain" data-demo-scss>
@@ -136,11 +136,11 @@
 							<p>Setting <code>el.value = …</code> via JavaScript updates the native field size instantly in the browser's layout engine without needing synthetic event dispatches or manual re-measure calls.</p>
 							<div class="form-element">
 								<label for="demo-prog">Bio</label>
-								<textarea id="demo-prog" data-ln-autoresize rows="1" placeholder="Empty bio…"></textarea>
+								<textarea id="demo-prog" data-ashlar-autoresize rows="1" placeholder="Empty bio…"></textarea>
 							</div>
 							<nav class="demo-actions">
 								<button type="button" id="demo-prog-set">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-check"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-check"></use></svg>
 									Set long text (.value)
 								</button>
 								<button type="button" id="demo-prog-clear">Clear</button>
@@ -153,10 +153,10 @@
 						<header><h3>Example — Form reset collapses automatically</h3></header>
 						<main>
 							<p>Type a long reply, then click <strong>Reset</strong>. The textarea clears AND snaps back to its single-row starting height natively through standard browser form handling.</p>
-							<form id="demo-reset-form" data-ln-form action="#" method="post">
+							<form id="demo-reset-form" data-ashlar-form action="#" method="post">
 								<div class="form-element">
 									<label for="demo-reset">Reply</label>
-									<textarea id="demo-reset" data-ln-autoresize rows="1" placeholder="Type a long reply, then reset…"></textarea>
+									<textarea id="demo-reset" data-ashlar-autoresize rows="1" placeholder="Type a long reply, then reset…"></textarea>
 								</div>
 								<div class="form-actions">
 									<button type="reset" id="demo-reset-btn">Reset Form</button>
@@ -169,10 +169,10 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Dynamically inserted textareas</h3></header>
 						<main>
-							<p>Click the button to create a new <code>&lt;textarea data-ln-autoresize&gt;</code> via JavaScript. Because it is purely CSS-driven, dynamic DOM insertions auto-size immediately without MutationObservers or manual JavaScript initialization.</p>
+							<p>Click the button to create a new <code>&lt;textarea data-ashlar-autoresize&gt;</code> via JavaScript. Because it is purely CSS-driven, dynamic DOM insertions auto-size immediately without MutationObservers or manual JavaScript initialization.</p>
 							<nav class="demo-actions">
 								<button type="button" id="demo-add-textarea">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
 									Add textarea dynamically
 								</button>
 							</nav>
@@ -191,7 +191,7 @@
 							<div id="demo-hidden-container" hidden>
 								<div class="form-element">
 									<label for="demo-hidden">Pre-filled hidden textarea</label>
-									<textarea id="demo-hidden" data-ln-autoresize rows="1">This long content was rendered while the parent was hidden. When revealed, modern CSS calculates the correct layout bounds immediately without any manual JavaScript re-measure triggers.</textarea>
+									<textarea id="demo-hidden" data-ashlar-autoresize rows="1">This long content was rendered while the parent was hidden. When revealed, modern CSS calculates the correct layout bounds immediately without any manual JavaScript re-measure triggers.</textarea>
 								</div>
 							</div>
 						</main>
@@ -205,7 +205,7 @@
 		if (addBtn && dynContainer) {
 			addBtn.addEventListener('click', function () {
 				const ta = document.createElement('textarea');
-				ta.setAttribute('data-ln-autoresize', '');
+				ta.setAttribute('data-ashlar-autoresize', '');
 				ta.setAttribute('rows', '1');
 				ta.setAttribute('placeholder', 'Dynamically inserted (Pure CSS)...');
 				dynContainer.appendChild(ta);

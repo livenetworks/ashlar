@@ -17,12 +17,12 @@
 // The <li> IS the card; the type IS its class (.success/.error/.warn/.info).
 //
 // Usage:
-//   [data-ln-toast]      { @include toast-container; }
-//   [data-ln-toast] > li { @include toast-item; @include toast-card; }
+//   [data-ashlar-toast]      { @include toast-container; }
+//   [data-ashlar-toast] > li { @include toast-item; @include toast-card; }
 //
 // Tone: the type class on the <li> rebinds --color-primary/--color-accent via
 // semantic-color() — see components/_toast.scss. SSR authors the class; the
-// dynamic path fills it (data-ln-attr="class:type"). warn maps to the warning
+// dynamic path fills it (data-ashlar-attr="class:type"). warn maps to the warning
 // family in that binding.
 
 @mixin toast-container {
@@ -53,8 +53,8 @@
 }
 
 // Base = final visible resting state, so SSR-authored <li> render with
-// zero JS. .ln-enter (below) is a transient pre-mount override applied
-// only to JS-created items — see ln-toast.js _buildItem/_append.
+// zero JS. .ashlar-enter (below) is a transient pre-mount override applied
+// only to JS-created items — see ashlar-toast.js _buildItem/_append.
 @mixin toast-item {
 	list-style: none;
 	pointer-events: auto;
@@ -133,7 +133,7 @@
 	padding: var(--padding-y) var(--padding-x) var(--padding-y) var(--size-sm);  // 4th arm: icon-side gutter, component-design intrinsic.
 	@include relative;
 
-	button[data-ln-toast-close] {
+	button[data-ashlar-toast-close] {
 		--btn-padding-y: var(--size-2xs);
 		--btn-padding-x: var(--size-2xs);
 		@include absolute;

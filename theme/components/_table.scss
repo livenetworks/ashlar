@@ -9,7 +9,7 @@ table {
 
 	td.numeric,
 	td.num,
-	td:has(:is(time, [data-ln-number])) {
+	td:has(:is(time, [data-ashlar-number])) {
 		@include font-tabular;
 	}
 
@@ -25,18 +25,30 @@ table {
 
 .table-container {
 	@include container(table);
-	// Bounded scrollport: wide tables scroll horizontally while <thead> stays sticky.
-	overflow: auto;
-	overscroll-behavior-x: contain;
+	// Un-trapped page-scroll host: overflow: clip avoids creating a vertical
+	// scroll trap so <thead> stays sticky to the outer page/section scroller.
+	overflow: clip;
 	max-inline-size: 100%;
-	max-block-size: var(--table-max-block-size, min(75dvh, 48rem));
-	border-radius: var(--radius-lg);
+	max-block-size: none;
+	border-radius: var(--panel-radius, var(--radius));
 
-	// Narrow container (e.g. a side column on desktop) — card mode, no nested scroll.
+	> table {
+		margin-block: 0;
+	}
+
+	// Narrow container (e.g. a side column on desktop) — card mode.
 	@include cq-down(md, table) {
 		overflow: clip;
 		max-block-size: none;
 		table { @include table-responsive; }
+	}
+}
+
+table[data-ashlar-table-sticky="false"],
+[data-ashlar-table-sticky="false"] table {
+	thead,
+	tfoot {
+		position: static;
 	}
 }
 
@@ -46,28 +58,28 @@ table.table-fixed {
 
 // ─── Shared Column Filter Button ─────────────────────────────────
 // Binding of @mixin table-filter to the column-filter hook; the th stack keys on the same attribute.
-// Sort lives in scss/components/_sort.scss — see [data-ln-sort].
+// Sort lives in scss/components/_sort.scss — see [data-ashlar-sort].
 
-[data-ln-table-col-filter] { @include table-filter; }
+[data-ashlar-table-col-filter] { @include table-filter; }
 
 
 
 // ─── Data Table JS-State Classes ───────────────────────────────
 // JS-added state classes only. Row chrome (clickable cursor/hover, action
 // buttons) is a CONSUMER concern — applied via semantic selectors in project
-// SCSS, never keyed off the data-ln-* JS hooks. The sticky header is library
+// SCSS, never keyed off the data-ashlar-* JS hooks. The sticky header is library
 // default (table-base).
 
-.ln-row-selected {
+.ashlar-row-selected {
 	@include table-row-selected;
 }
 
-.ln-row-focused {
+.ashlar-row-focused {
 	@include table-row-focused;
 }
 
 // Virtual-scroll spacer
-.ln-table__spacer {
+.ashlar-table__spacer {
 	@include table-spacer-row;
 }
 

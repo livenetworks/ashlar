@@ -4,12 +4,12 @@
 (function () {
 	'use strict';
 
-	document.addEventListener('ln-router:navigated', function (e) {
+	document.addEventListener('ashlar-router:navigated', function (e) {
 		var pattern = e.detail && e.detail.route && e.detail.route.pattern;
 		if (pattern !== '/spa-starter/hello/:name') return;
 
 		if (e.detail.target && e.detail.params) {
-			window.lnCore.fillTemplate(e.detail.target, { name: e.detail.params.name });
+			window.Ashlar.fillTemplate(e.detail.target, { name: e.detail.params.name });
 		}
 	});
 })();

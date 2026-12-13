@@ -4,10 +4,10 @@
 @mixin stepper {
 	display: flex;
 	gap: 0;
-	counter-reset: ln-step;
+	counter-reset: ashlar-step;
 
 	> li {
-		counter-increment: ln-step;
+		counter-increment: ashlar-step;
 		flex: 1;
 		position: relative;
 		@include flex-col;
@@ -17,7 +17,7 @@
 
 		// Numbered circle bullet
 		&::before {
-			content: counter(ln-step);
+			content: counter(ashlar-step);
 			@include flex-center;
 			width: 2rem;
 			height: 2rem;
@@ -42,7 +42,7 @@
 			background: var(--color-border);
 		}
 
-		> [data-ln-step-label] {
+		> [data-ashlar-step-label] {
 			@include typography(label-md);
 			--color-fg: var(--fg-muted);
 			color: var(--color-fg);
@@ -50,7 +50,7 @@
 		}
 
 		// States
-		&[data-ln-step="complete"] {
+		&[data-ashlar-step="complete"] {
 			&::before {
 				background: var(--color-accent);
 				color: var(--color-accent-fg);
@@ -58,18 +58,18 @@
 			&::after {
 				background: var(--color-accent);
 			}
-			> [data-ln-step-label] {
+			> [data-ashlar-step-label] {
 				color: var(--color-fg);
 			}
 		}
 
-		&[data-ln-step="current"] {
+		&[data-ashlar-step="current"] {
 			&::before {
 				background: var(--color-accent);
 				color: var(--color-accent-fg);
 				box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 20%, transparent);
 			}
-			> [data-ln-step-label] {
+			> [data-ashlar-step-label] {
 				color: var(--color-fg);
 				font-weight: var(--font-semibold);
 			}

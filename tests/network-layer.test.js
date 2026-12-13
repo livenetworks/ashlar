@@ -7,7 +7,7 @@ import {
 	extractMethod,
 	buildHttpKey,
 	isIdempotentMethod
-} from '../components/ln-http/src/http-core.js';
+} from '../components/http/src/http-core.js';
 
 import {
 	buildQueryParams,
@@ -15,11 +15,11 @@ import {
 	joinUrl,
 	unwrapEnvelope,
 	DEFAULT_PARAM_KEYS
-} from '../components/ln-api-connector/src/connector-core.js';
+} from '../components/api-connector/src/connector-core.js';
 
 import {
 	QueueStorage
-} from '../components/ln-api-queue/src/queue-storage.js';
+} from '../components/api-queue/src/queue-storage.js';
 
 let dbSequence = 0;
 
@@ -27,13 +27,13 @@ function createTestStorage() {
 	return new QueueStorage({
 		indexedDB,
 		IDBKeyRange,
-		dbName: `ln-network-test-${process.pid}-${++dbSequence}`,
+		dbName: `ashlar-network-test-${process.pid}-${++dbSequence}`,
 		now: () => 1000,
 		uuid: () => 'uuid-1'
 	});
 }
 
-// ─── ln-http / http-core Tests ───────────────────────────────
+// ─── ashlar-http / http-core Tests ───────────────────────────────
 
 test('http-core: extractUrl handles strings, URL objects, and Request objects', () => {
 	assert.equal(extractUrl('/api/documents'), '/api/documents');
@@ -65,7 +65,7 @@ test('http-core: isIdempotentMethod correctly identifies GET and HEAD only', () 
 	assert.equal(isIdempotentMethod('PATCH'), false);
 });
 
-// ─── ln-api-connector / connector-core Tests ─────────────────
+// ─── ashlar-api-connector / connector-core Tests ─────────────────
 
 test('connector-core: buildQueryParams serializes full query options', () => {
 	const query = {
@@ -161,7 +161,7 @@ test('connector-core: joinUrl joins paths without duplicate slashes', () => {
 	assert.equal(joinUrl('', 'users'), 'users');
 });
 
-// ─── ln-api-queue Storage Pause & Resume Tests ───────────────
+// ─── ashlar-api-queue Storage Pause & Resume Tests ───────────────
 
 test('queue-storage: pause state can be set with reason, read, and cleared per scope', async () => {
 	const storage = createTestStorage();

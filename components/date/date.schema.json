@@ -1,0 +1,92 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "date",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-date": {
+			"direction": "author",
+			"sources": [
+				"date-dev.scss",
+				"src/date.js"
+			],
+			"type": "enum",
+			"values": [
+				"short",
+				"medium",
+				"long",
+				"full",
+				"iso"
+			],
+			"fallback": "medium",
+			"description": "Date display style preset or activator"
+		},
+		"data-ashlar-date-dict": {
+			"direction": "author",
+			"sources": [
+				"src/date.js"
+			],
+			"type": "marker",
+			"description": "Container for date translation dictionary"
+		},
+		"data-ashlar-date-dict-key": {
+			"direction": null,
+			"sources": [
+				"src/date.js"
+			],
+			"type": "string",
+			"description": "Dictionary key for relative time or custom date formatting"
+		},
+		"data-ashlar-date-field": {
+			"direction": "runtime",
+			"sources": [
+				"src/date.js"
+			],
+			"type": "string",
+			"description": "Field name mapping for date record binding"
+		},
+		"data-ashlar-date-format": {
+			"direction": "author",
+			"sources": [
+				"src/date.js"
+			],
+			"type": "string",
+			"description": "Custom Intl.DateTimeFormat pattern or options"
+		},
+		"data-ashlar-date-label": {
+			"direction": "both",
+			"sources": [
+				"src/date.js"
+			],
+			"type": "string",
+			"description": "Accessible label text for the date input"
+		},
+		"data-ashlar-date-locale": {
+			"direction": null,
+			"sources": [
+				"src/date.js"
+			],
+			"type": "string",
+			"description": "BCP 47 language tag override for date formatting"
+		},
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"date-dev.scss"
+			]
+		},
+		"data-ashlar-fill-as": {
+			"direction": "both",
+			"sources": [
+				"src/date.js"
+			]
+		},
+		"data-ashlar-value": {
+			"direction": "both",
+			"sources": [
+				"src/date.js"
+			],
+			"type": "string",
+			"description": "Raw ISO date string or timestamp for non-time elements (td, span)"
+		}
+	}
+}

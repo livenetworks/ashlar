@@ -10,9 +10,9 @@ export function setupAttrObserver({ debug = false, sink = null } = {}) {
 		observe(target, options) { if (options && options.attributes) callback = this.cb; }
 		disconnect() {}
 	};
-	globalThis.window = { lnCore: {} };
-	if (debug) globalThis.window.lnDebug = true;
-	if (sink) globalThis.window.lnCore._debugSink = sink;
+	globalThis.window = { Ashlar: {} };
+	if (debug) globalThis.window.Ashlar.debug = true;
+	if (sink) globalThis.window.Ashlar._debugSink = sink;
 	globalThis.document = {
 		body: { nodeType: 1, querySelectorAll: () => [], matches: () => false, hasAttribute: () => false, querySelector: () => null },
 		readyState: 'complete',

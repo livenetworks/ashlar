@@ -1,0 +1,83 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "tabs",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-active": {
+			"direction": "both",
+			"sources": [
+				"src/tabs.js"
+			],
+			"type": "marker",
+			"description": "Runtime marker applied to the currently active tab trigger"
+		},
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"tabs-dev.scss"
+			]
+		},
+		"data-ashlar-panel": {
+			"direction": "author",
+			"sources": [
+				"src/tabs.js",
+				"tabs.scss"
+			],
+			"type": "string",
+			"description": "Tab content panel key identifier matching corresponding tab"
+		},
+		"data-ashlar-tab": {
+			"direction": "author",
+			"sources": [
+				"src/tabs.js",
+				"tabs-dev.scss"
+			],
+			"type": "string",
+			"description": "Tab trigger key identifier"
+		},
+		"data-ashlar-tabs": {
+			"direction": null,
+			"sources": [
+				"src/tabs.js",
+				"tabs-dev.scss",
+				"tabs.scss"
+			],
+			"type": "marker",
+			"description": "Mounts ashlarTabs component instance on tabs container"
+		},
+		"data-ashlar-tabs-active": {
+			"direction": "both",
+			"sources": [
+				"src/tabs.js"
+			],
+			"type": "string",
+			"description": "Active tab key identifier"
+		},
+		"data-ashlar-tabs-default": {
+			"direction": "author",
+			"sources": [
+				"src/tabs.js"
+			],
+			"type": "string",
+			"description": "Default fallback tab key when none selected"
+		},
+		"data-ashlar-tabs-focus": {
+			"direction": null,
+			"sources": [
+				"src/tabs.js"
+			],
+			"type": "boolean",
+			"fallback": true,
+			"description": "Whether to shift focus to newly activated tab panel"
+		},
+		"data-ashlar-tabs-key": {
+			"direction": "author",
+			"sources": [
+				"src/tabs.js",
+				"tabs-dev.scss"
+			],
+			"type": "string",
+			"description": "Hash namespace key for URL hash synchronization"
+		}
+	}
+}

@@ -4,7 +4,7 @@ classification: service
 status: stable
 domain: frontend
 summary: Viewport-aware mathematical and measurement positioning utilities for floating UI components.
-source: components/ln-core/positioning.js
+source: components/core/positioning.js
 tags: [positioning, floating-ui, service]
 ---
 
@@ -16,9 +16,9 @@ tags: [positioning, floating-ui, service]
 
 ## 1. Core Behavior & Responsibility
 
-The `positioning.js` module is a core utility script that provides mathematical and DOM helpers to precisely align floating UI elements (such as `ln-popover`, `ln-tooltip`, and `ln-dropdown`) relative to their anchor controls.
+The `positioning.js` module is a core utility script that provides mathematical and DOM helpers to precisely align floating UI elements (such as `popover`, `tooltip`, and `dropdown`) relative to their anchor controls.
 
-The JavaScript source is located at [positioning.js](../../components/ln-core/positioning.js).
+The JavaScript source is located at [positioning.js](../../components/core/positioning.js).
 
 Key responsibilities include:
 - **Placement Calculation (`computePlacement`):** A pure utility that maps anchor coordinates and floating dimensions onto viewport pixels. It checks whether the floating panel fits inside the viewport and falls back to secondary and tertiary directions if boundary collisions occur.
@@ -37,7 +37,7 @@ Key responsibilities include:
 Since `positioning` is an infrastructure JS utility, it is imported and invoked directly within component and coordinator scripts:
 
 ```javascript
-import { computePlacement, measureHidden } from '../../ln-core';
+import { computePlacement, measureHidden } from '../../core';
 
 const trigger = document.getElementById('trigger-btn');
 const popup = document.getElementById('floating-panel');
@@ -79,7 +79,7 @@ The module exports the following functions:
 To position floating UI panels successfully, target elements must declare absolute or fixed positioning in their SCSS definitions so they respect coordinate writes:
 
 ```scss
-[data-ln-popover] {
+[data-ashlar-popover] {
     position: fixed; // Required to position using positioning calculations
 }
 ```
@@ -88,7 +88,7 @@ To position floating UI panels successfully, target elements must declare absolu
 
 ## 5. Accessibility (ARIA) & Common Pitfalls
 
-- **Tab Navigation Flow:** Applying coordinate offsets does not affect the tab order. Ensure your floating components implement a focus routing scheme (like `ln-popover`) so that screen readers and keyboard users can move cleanly into the panel.
+- **Tab Navigation Flow:** Applying coordinate offsets does not affect the tab order. Ensure your floating components implement a focus routing scheme (like `popover`) so that screen readers and keyboard users can move cleanly into the panel.
 - **Common Pitfall — Static Elements:** Forgetting to set `position: fixed` or `position: absolute` on the floating element. If left as `position: static`, the browser ignores the `top` and `left` inline coordinates.
 
 ---
@@ -122,6 +122,6 @@ sequenceDiagram
 ## 7. Related Guides & Components
 
 - [`guides/component-authoring`](../guides/component-authoring.md) — Guide on building custom components using ashlar core helpers.
-- [`ln-popover`](./ln-popover.md) — Utilizes `computePlacement` and `measureHidden` to align details cards.
-- [`ln-dropdown`](./ln-dropdown.md) — Utilizes positioning math to place dropdown lists.
-- [`ln-tooltip`](./ln-tooltip.md) — Uses `computePlacement` to align portaled tooltips.
+- [`popover`](./popover.md) — Utilizes `computePlacement` and `measureHidden` to align details cards.
+- [`dropdown`](./dropdown.md) — Utilizes positioning math to place dropdown lists.
+- [`tooltip`](./tooltip.md) — Uses `computePlacement` to align portaled tooltips.

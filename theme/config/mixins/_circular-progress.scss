@@ -8,11 +8,11 @@
 // Circular progress ring — SVG-based progress indicator with center label.
 //
 // Usage:
-//   [data-ln-circular-progress] { @include circular-progress; }
+//   [data-ashlar-circular-progress] { @include circular-progress; }
 //
 // Size variants: circular-progress-sm, circular-progress-lg, circular-progress-xl
 // Color variants: override --color-primary on the element or a wrapper:
-//   [data-ln-circular-progress].success { --color-primary: var(--color-success); }
+//   [data-ashlar-circular-progress].success { --color-primary: var(--color-success); }
 
 @mixin circular-progress {
 	@include relative;
@@ -24,18 +24,18 @@
 		@include size(100%);
 	}
 
-	.ln-circular-progress__track {
+	.ashlar-circular-progress__track {
 		stroke: var(--color-border);
 	}
 
-	.ln-circular-progress__fill {
+	.ashlar-circular-progress__fill {
 		stroke: var(--color-accent);
 		@include motion-safe {
 			transition: stroke-dashoffset var(--transition-base);
 		}
 	}
 
-	.ln-circular-progress__label {
+	.ashlar-circular-progress__label {
 		@include absolute;
 		@include text-xs;
 		@include font-semibold;
@@ -47,7 +47,7 @@
 @mixin circular-progress-sm {
 	@include size(2.5rem);
 
-	.ln-circular-progress__label {
+	.ashlar-circular-progress__label {
 		font-size: 0.625rem;
 		line-height: 0.75rem;
 	}
@@ -56,7 +56,7 @@
 @mixin circular-progress-lg {
 	@include size(6rem);
 
-	.ln-circular-progress__label {
+	.ashlar-circular-progress__label {
 		@include text-base;
 	}
 }
@@ -64,7 +64,7 @@
 @mixin circular-progress-xl {
 	@include size(8rem);
 
-	.ln-circular-progress__label {
+	.ashlar-circular-progress__label {
 		@include text-xl;
 	}
 }

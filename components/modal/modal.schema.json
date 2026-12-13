@@ -1,0 +1,65 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "modal",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"modal-dev.scss"
+			]
+		},
+		"data-ashlar-modal": {
+			"direction": "both",
+			"sources": [
+				"modal-dev.scss",
+				"modal.scss",
+				"src/modal.js"
+			],
+			"type": "enum",
+			"values": [
+				"open",
+				"close"
+			],
+			"fallback": "close",
+			"description": "Control state of the modal dialog"
+		},
+		"data-ashlar-modal-close": {
+			"direction": "author",
+			"sources": [
+				"src/modal.js"
+			],
+			"type": "trigger",
+			"description": "Click dismiss trigger inside the modal"
+		},
+		"data-ashlar-modal-for": {
+			"direction": "author",
+			"sources": [
+				"modal-dev.scss",
+				"src/modal.js"
+			],
+			"type": "string",
+			"description": "Target modal ID to open on trigger click"
+		},
+		"data-ashlar-modal-mode": {
+			"direction": "both",
+			"sources": [
+				"modal.scss",
+				"src/modal.js"
+			],
+			"type": "enum",
+			"values": [
+				"new",
+				"edit"
+			],
+			"fallback": "new",
+			"description": "Operational mode of the modal (new vs edit)"
+		},
+		"data-ashlar-modal-when": {
+			"direction": null,
+			"sources": [
+				"modal.scss"
+			]
+		}
+	}
+}

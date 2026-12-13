@@ -1,0 +1,8 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// Dev diagnostics for ashlar-ui-coordinator
+	[data-ashlar-ui-coordinator] {
+		// Valid anywhere (dialog, section, main, body, container)
+	}
+}

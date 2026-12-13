@@ -1,0 +1,49 @@
+// ==========================================================================
+// ashlar-marquee — functional track mechanics
+// ==========================================================================
+// The host <ul> is the track: one row, as wide as its content. Its parent
+// clips it (overflow: hidden — project CSS). The track moves by exactly half
+// its width, so item spacing must live INSIDE each item: use
+// --ashlar-marquee-gap (applied as margin-inline-end), never `gap` on the track,
+// or the loop jumps by half a gap.
+//
+//   --ashlar-marquee-duration  one full loop (default 40s)
+//   --ashlar-marquee-gap       space after every item (default 0)
+// ==========================================================================
+
+[data-ashlar-marquee] {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: 0;
+	inline-size: max-content;
+
+	> * {
+		flex-shrink: 0;
+		margin-inline-end: var(--ashlar-marquee-gap, 0px);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		&[data-ashlar-marquee="running"],
+		&[data-ashlar-marquee="paused"] {
+			animation: ashlar-marquee var(--ashlar-marquee-duration, 40s) linear infinite;
+		}
+
+		&[data-ashlar-marquee="paused"],
+		&:hover,
+		&:focus-within {
+			animation-play-state: paused;
+		}
+	}
+
+	// Reduced motion: the component stays inert — show the list as a list.
+	@media (prefers-reduced-motion: reduce) {
+		flex-wrap: wrap;
+		inline-size: auto;
+	}
+}
+
+@keyframes ashlar-marquee {
+	to {
+		transform: translate3d(-50%, 0, 0);
+	}
+}

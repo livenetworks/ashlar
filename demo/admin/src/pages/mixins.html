@@ -1,4 +1,4 @@
-<!-- ln-page: title="Mixins Reference — Ashlar" h1="Mixins Reference" -->
+<!-- ashlar-page: title="Mixins Reference — Ashlar" h1="Mixins Reference" -->
 
 				<!-- Overview / philosophy -->
 				<section class="section-card">
@@ -47,10 +47,10 @@ table {
 								<tr><th>Situation</th><th>Mixin</th><th>Component selector</th></tr>
 							</thead>
 							<tbody>
-								<tr><td data-label="Situation">Universal element (<code>label</code>, <code>table</code>, <code>input</code>)</td><td data-label="Mixin">yes</td><td data-label="Component selector"><code>table { @include table-base; }</code></td></tr>
-								<tr><td data-label="Situation">Page-level singleton</td><td data-label="Mixin">yes</td><td data-label="Component selector"><code>.breadcrumbs { @include breadcrumbs; }</code></td></tr>
-								<tr><td data-label="Situation">Component class (<code>.btn</code>, <code>.collapsible</code>)</td><td data-label="Mixin">yes</td><td data-label="Component selector"><code>.btn { @include btn; }</code></td></tr>
-								<tr><td data-label="Situation">Data-attr JS (<code>[data-ln-tabs]</code>)</td><td data-label="Mixin">not needed</td><td data-label="Component selector"><code>[data-ln-tabs] nav { ... }</code></td></tr>
+								<tr><td data-ashlar-label="Situation">Universal element (<code>label</code>, <code>table</code>, <code>input</code>)</td><td data-ashlar-label="Mixin">yes</td><td data-ashlar-label="Component selector"><code>table { @include table-base; }</code></td></tr>
+								<tr><td data-ashlar-label="Situation">Page-level singleton</td><td data-ashlar-label="Mixin">yes</td><td data-ashlar-label="Component selector"><code>.breadcrumbs { @include breadcrumbs; }</code></td></tr>
+								<tr><td data-ashlar-label="Situation">Component class (<code>.btn</code>, <code>.collapsible</code>)</td><td data-ashlar-label="Mixin">yes</td><td data-ashlar-label="Component selector"><code>.btn { @include btn; }</code></td></tr>
+								<tr><td data-ashlar-label="Situation">Data-attr JS (<code>[data-ashlar-tabs]</code>)</td><td data-ashlar-label="Mixin">not needed</td><td data-ashlar-label="Component selector"><code>[data-ashlar-tabs] nav { ... }</code></td></tr>
 							</tbody>
 						</table>
 						</div>
@@ -100,7 +100,7 @@ table {
 							<article>
 								<h4>WRONG</h4>
 								<pre><code>// Hardcoded — breaks inheritance
-.ln-modal header {
+.ashlar-modal header {
   background-color: hsl(var(--color-primary));
   border-bottom: none;
   color: #fff;
@@ -109,12 +109,12 @@ table {
 							<article>
 								<h4>CORRECT</h4>
 								<pre><code>// Mixin reads tokens, project just uses it
-.ln-modal header {
+.ashlar-modal header {
   @include panel-header;
 }
 
 // Want a different color? Override the token
-.ln-modal {
+.ashlar-modal {
   --color-primary: 280 60% 50%;
   // header automatically inherits
 }</code></pre>
@@ -131,7 +131,7 @@ table {
 								<tr>
 									<td>Different <strong>color</strong></td>
 									<td>Override CSS variable on parent element</td>
-									<td><code>.ln-modal { --color-primary: 280 60% 50%; }</code></td>
+									<td><code>.ashlar-modal { --color-primary: 280 60% 50%; }</code></td>
 								</tr>
 								<tr>
 									<td>Different <strong>structure</strong> (padding, layout, shape)</td>
@@ -764,7 +764,7 @@ label                   { @include form-label; }
 							</thead>
 							<tbody>
 								<tr><td><code>@include table-base</code></td><td>Full table styling: bg, shadow, rounded, thead, th, td, row hover, last-row border</td></tr>
-								<tr><td><code>@include table-responsive</code></td><td>Mobile stacked layout: td becomes block, uses <code>data-label</code> for column headers</td></tr>
+								<tr><td><code>@include table-responsive</code></td><td>Mobile stacked layout: td becomes block, uses <code>data-ashlar-label</code> for column headers</td></tr>
 								<tr><td><code>@include table-striped</code></td><td>Odd-row zebra striping</td></tr>
 								<tr><td><code>@include table-section-header</code></td><td>Section header row: bold, colored background</td></tr>
 								<tr><td><code>@include table-action</code></td><td>Inline action button/link in table cells</td></tr>
@@ -839,12 +839,12 @@ table { @include table-base; }
 &lt;/button&gt;
 
 // As dropdown trigger
-&lt;div data-ln-dropdown&gt;
-    &lt;button class="avatar" data-ln-toggle-for="user-menu"&gt;
+&lt;div data-ashlar-dropdown&gt;
+    &lt;button class="avatar" data-ashlar-toggle-for="user-menu"&gt;
         &lt;img src="avatar.jpg" alt=""&gt;
         &lt;span&gt;Sojic&lt;small&gt;Administrator&lt;/small&gt;&lt;/span&gt;
     &lt;/button&gt;
-    &lt;ul id="user-menu" data-ln-toggle&gt;
+    &lt;ul id="user-menu" data-ashlar-toggle&gt;
         &lt;li&gt;&lt;a href="#"&gt;Edit Profile&lt;/a&gt;&lt;/li&gt;
         &lt;li&gt;&lt;a href="#"&gt;Logout&lt;/a&gt;&lt;/li&gt;
     &lt;/ul&gt;
@@ -876,10 +876,10 @@ aside nav { @include nav; }
 #header nav { @include nav; }
 
 // In HTML:
-// &lt;nav data-ln-nav="active"&gt;
+// &lt;nav data-ashlar-nav="active"&gt;
 //   &lt;ul&gt;
 //     &lt;li&gt;&lt;a href="/"&gt;
-//       &lt;span class="nav-icon ln-icon-home"&gt;&lt;/span&gt;
+//       &lt;span class="nav-icon ashlar-icon-home"&gt;&lt;/span&gt;
 //       &lt;span class="nav-label"&gt;Dashboard&lt;/span&gt;
 //     &lt;/a&gt;&lt;/li&gt;
 //   &lt;/ul&gt;

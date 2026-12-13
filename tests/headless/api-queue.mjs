@@ -2,7 +2,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/api-queue.html (playground wiring),
 // demo/admin/src/mock-api-queue.js (mocked /queue-tasks backend: 400ms latency, ids from 1001,
-// modes success/auth/server) and components/ln-api-queue + ln-data-coordinator sources.
+// modes success/auth/server) and components/ashlar-api-queue + ashlar-data-coordinator sources.
 
 const PAGE_URL = BASE_URL + 'api-queue.html';
 
@@ -30,7 +30,7 @@ run('demo/admin/api-queue.html', async ({ page }) => {
 			const q = document.getElementById('demo-queue');
 			const s = document.getElementById('demo-queue-store');
 			const log = document.getElementById('api-event-log');
-			return !!(q && q.lnApiQueue && s && s.lnDataStore && log
+			return !!(q && q.ashlarApiQueue && s && s.ashlarDataStore && log
 				&& log.textContent.includes('Mock queue backend armed')
 				&& log.textContent.includes('Component loaded'));
 		}, { timeout: 10000 });
@@ -39,8 +39,8 @@ run('demo/admin/api-queue.html', async ({ page }) => {
 			window.__ev = [];
 			const q = document.getElementById('demo-queue');
 			const s = document.getElementById('demo-queue-store');
-			qEvents.forEach(n => q.addEventListener('ln-api-queue:' + n, e => window.__ev.push({ name: 'queue:' + n, detail: e.detail })));
-			sEvents.forEach(n => s.addEventListener('ln-data-store:' + n, e => window.__ev.push({ name: 'store:' + n, detail: e.detail })));
+			qEvents.forEach(n => q.addEventListener('ashlar-api-queue:' + n, e => window.__ev.push({ name: 'queue:' + n, detail: e.detail })));
+			sEvents.forEach(n => s.addEventListener('ashlar-data-store:' + n, e => window.__ev.push({ name: 'store:' + n, detail: e.detail })));
 		}, QUEUE_EVENTS, STORE_EVENTS);
 	}
 
@@ -76,9 +76,9 @@ run('demo/admin/api-queue.html', async ({ page }) => {
 
 	section('Initial state');
 	await load();
-	assert(await page.evaluate(() => document.getElementById('demo-queue').hasAttribute('data-ln-api-queue')),
-		'#demo-queue carries data-ln-api-queue and is mounted (lnApiQueue)');
-	assert(await page.evaluate(() => !!document.getElementById('demo-queue').closest('[data-ln-data-coordinator]')),
+	assert(await page.evaluate(() => document.getElementById('demo-queue').hasAttribute('data-ashlar-api-queue')),
+		'#demo-queue carries data-ashlar-api-queue and is mounted (ashlarApiQueue)');
+	assert(await page.evaluate(() => !!document.getElementById('demo-queue').closest('[data-ashlar-data-coordinator]')),
 		'queue is nested inside the data coordinator');
 	assert(await badge() === '0', 'pending badge starts at 0');
 	assert(await page.evaluate(() => document.getElementById('connectivity-state').textContent) === 'Online',
@@ -165,8 +165,8 @@ run('demo/admin/api-queue.html', async ({ page }) => {
 	section('Offline toggle');
 	await load();
 	await click('btn-toggle-offline');
-	assert(await page.evaluate(() => document.getElementById('demo-queue').getAttribute('data-ln-api-queue-online')) === 'false',
-		'queue gets data-ln-api-queue-online="false"');
+	assert(await page.evaluate(() => document.getElementById('demo-queue').getAttribute('data-ashlar-api-queue-online')) === 'false',
+		'queue gets data-ashlar-api-queue-online="false"');
 	assert(await page.evaluate(() => document.getElementById('connectivity-state').textContent) === 'Offline (simulated)',
 		'connectivity badge reads "Offline (simulated)"');
 	assert(await page.evaluate(() => document.getElementById('btn-toggle-offline').textContent) === 'Simulate Online',
@@ -186,8 +186,8 @@ run('demo/admin/api-queue.html', async ({ page }) => {
 
 	section('Back online: FIFO replay with id remap inside the chain');
 	await click('btn-toggle-offline');
-	assert(await page.evaluate(() => document.getElementById('demo-queue').getAttribute('data-ln-api-queue-online')) === 'true',
-		'queue gets data-ln-api-queue-online="true"');
+	assert(await page.evaluate(() => document.getElementById('demo-queue').getAttribute('data-ashlar-api-queue-online')) === 'true',
+		'queue gets data-ashlar-api-queue-online="true"');
 	assert(await page.evaluate(() => document.getElementById('connectivity-state').textContent) === 'Online',
 		'connectivity badge back to "Online"');
 	await waitEvents('queue:send', 2, 12000);

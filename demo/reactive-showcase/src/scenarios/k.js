@@ -13,17 +13,17 @@ function recordsOf(count) {
 	return Array.from({ length: count }, (_, index) => ({ id: 'b' + stamp + '-' + pad(index), name: 'Record ' + pad(index), group: 'Group ' + (index % 10) }));
 }
 
-// Resolves with the time of the first ln-list:rendered after `from` whose total matches.
+// Resolves with the time of the first ashlar-list:rendered after `from` whose total matches.
 function renderedWith(list, total, timeout = 60000) {
 	return new Promise((resolve, reject) => {
-		const timer = setTimeout(() => { list.removeEventListener('ln-list:rendered', onRendered); reject(new Error('Timed out: list never reported ' + total)); }, timeout);
+		const timer = setTimeout(() => { list.removeEventListener('ashlar-list:rendered', onRendered); reject(new Error('Timed out: list never reported ' + total)); }, timeout);
 		function onRendered(e) {
 			if (e.detail.total !== total) return;
 			clearTimeout(timer);
-			list.removeEventListener('ln-list:rendered', onRendered);
+			list.removeEventListener('ashlar-list:rendered', onRendered);
 			resolve(performance.now());
 		}
-		list.addEventListener('ln-list:rendered', onRendered);
+		list.addEventListener('ashlar-list:rendered', onRendered);
 	});
 }
 
@@ -33,11 +33,11 @@ async function mount(kind) {
 	const target = one('[data-bench-mount]', panel);
 	if (!target.firstElementChild) {
 		let served = false;
-		target.addEventListener('ln-list:rendered', () => { served = true; }, { once: true });
+		target.addEventListener('ashlar-list:rendered', () => { served = true; }, { once: true });
 		target.append(one('[data-bench-template]', panel).content.cloneNode(true));
 		await until(() => served, 'first render of the ' + kind + ' list');
 	}
-	return one('[data-ln-list]', target);
+	return one('[data-ashlar-list]', target);
 }
 
 // Scrolls the list to its end and back to the top; true when the last record came on screen.
@@ -45,7 +45,7 @@ async function reachesEnd(kind, count) {
 	const box = one('[data-bench-mount]', panelOf(kind));
 	const lastOnScreen = () => {
 		box.scrollTop = box.scrollHeight;
-		const name = all('[data-ln-item] [data-ln-field="name"]', box).pop();
+		const name = all('[data-ashlar-item] [data-ashlar-field="name"]', box).pop();
 		return name && name.textContent === 'Record ' + pad(count - 1) && name.getBoundingClientRect().bottom <= box.getBoundingClientRect().bottom;
 	};
 	const reached = await until(lastOnScreen, 'last record').catch(() => false);
@@ -68,7 +68,7 @@ export async function load(kind, count) {
 	const renderedAt = await rendered;
 	await new Promise(resolve => setTimeout(resolve, 200));
 
-	const domRows = all('[data-ln-item]', list).length;
+	const domRows = all('[data-ashlar-item]', list).length;
 	const update = renderedWith(list, count);
 	const updateStart = performance.now();
 	request(moduleOf(kind), 'update', { id: records[0].id, data: { name: 'Edited' } });
@@ -89,7 +89,7 @@ const shownRows = { normal: new Map(), windowed: new Map() };
 export function showResult(kind, row) {
 	shownRows[kind].set(row.records, row);
 	const rows = [...shownRows[kind].values()].sort((left, right) => left.records - right.records);
-	window.lnCore.renderList(one('tbody', panelOf(kind)), rows, 'bench-result-row', item => item.records, (el, item) => window.lnCore.fill(el, item), 'workspace-scenarios');
+	window.Ashlar.renderList(one('tbody', panelOf(kind)), rows, 'bench-result-row', item => item.records, (el, item) => window.Ashlar.fill(el, item), 'workspace-scenarios');
 }
 
 async function empty(kind) {

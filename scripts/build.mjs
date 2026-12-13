@@ -27,7 +27,7 @@ if (!fs.existsSync(demoDistDir)) fs.mkdirSync(demoDistDir, { recursive: true });
 
 const components = fs.readdirSync(componentsDir).filter(file => {
 	const stat = fs.statSync(join(componentsDir, file));
-	return stat.isDirectory() && file !== 'ln-core';
+	return stat.isDirectory() && file !== 'core' && file !== 'assets';
 });
 
 // Command line arguments
@@ -129,7 +129,7 @@ async function run() {
 			outDir: 'demo/dist',
 			emptyOutDir: false,
 			lib: {
-				entry: resolve(__dirname, 'components/ln-debug/src/ln-debug.js'),
+				entry: resolve(__dirname, 'components/debug/src/debug.js'),
 				name: 'AshlarDev',
 				formats: ['es', 'iife'],
 				fileName: (format) => format === 'es' ? 'ashlar-dev.js' : 'ashlar-dev.iife.js'

@@ -1,0 +1,22 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Structure Check: a picklist is meaningless without both lists
+	[data-ashlar-picklist]:not(:has([data-ashlar-picklist-list="available"])) {
+		@include dev-inline-error("data-ashlar-picklist is missing [data-ashlar-picklist-list='available']");
+	}
+
+	[data-ashlar-picklist]:not(:has([data-ashlar-picklist-list="selected"])) {
+		@include dev-inline-error("data-ashlar-picklist is missing [data-ashlar-picklist-list='selected']");
+	}
+
+	// 2. Orphan Check: a list must live inside a picklist root
+	[data-ashlar-picklist-list]:not([data-ashlar-picklist] *) {
+		@include dev-inline-error("[data-ashlar-picklist-list] is orphaned (not inside a [data-ashlar-picklist] root)");
+	}
+
+	// 3. Value Check: the list marker only accepts these two sides
+	[data-ashlar-picklist-list]:not([data-ashlar-picklist-list="available"], [data-ashlar-picklist-list="selected"]) {
+		@include dev-inline-error("[data-ashlar-picklist-list] must be \"available\" or \"selected\"");
+	}
+}

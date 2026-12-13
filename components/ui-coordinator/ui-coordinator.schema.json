@@ -1,0 +1,28 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "ui-coordinator",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"ui-coordinator-dev.scss"
+			]
+		},
+		"data-ashlar-modal": {
+			"direction": "author",
+			"sources": [
+				"src/ui-coordinator.js"
+			]
+		},
+		"data-ashlar-ui-coordinator": {
+			"direction": null,
+			"sources": [
+				"src/ui-coordinator.js",
+				"ui-coordinator-dev.scss"
+			],
+			"type": "marker",
+			"description": "Mounts UI coordinator mediating global hash-routing, modals, and toasts"
+		}
+	}
+}

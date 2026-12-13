@@ -14,10 +14,10 @@
 // formatting so authored content matches rendered output.
 //
 // Structure:
-//   [data-ln-editor]
+//   [data-ashlar-editor]
 //     > [role="toolbar"]       toolbar (authored container)
 //       > ul > li > button     formatting actions (grouped)
-//     > .ln-editor__surface    contentEditable div (JS-created)
+//     > .ashlar-editor__surface    contentEditable div (JS-created)
 //     > textarea               hidden source (form submission)
 
 @mixin editor {
@@ -77,7 +77,7 @@
 			}
 
 			// Active formatting state (JS toggles this class)
-			&.ln-editor-active {
+			&.ashlar-editor-active {
 				--color-bg: var(--bg-base);
 				background: var(--color-bg);
 				color: var(--color-accent);
@@ -86,7 +86,7 @@
 	}
 
 	// ─── Editing Surface ───────────────────────────────────────
-	> .ln-editor__surface {
+	> .ashlar-editor__surface {
 		@include prose;
 		max-width: none; // Override prose's max-width constraint
 		--padding-y: var(--size-md);
@@ -98,7 +98,7 @@
 
 		// Empty placeholder via CSS
 		&:empty::before {
-			content: attr(data-placeholder);
+			content: attr(data-ashlar-placeholder);
 			--color-fg: var(--fg-subtle);
 			color: var(--color-fg);
 			pointer-events: none;
@@ -111,7 +111,7 @@
 	}
 
 	// ─── Hidden textarea (source for form submission) ──────────
-	> textarea[data-ln-editor-source] {
+	> textarea[data-ashlar-editor-source] {
 		display: none;
 	}
 }

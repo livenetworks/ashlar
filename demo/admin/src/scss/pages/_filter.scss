@@ -80,11 +80,11 @@
 #filter-cards-pills,
 #filter-combo-pills,
 #filter-persist-pills,
-nav[data-ln-filter-col] > ul {
+nav[data-ashlar-filter-col] > ul {
 	@include pills;
 }
 
 // Multi-column inline filters (bare labels in <span>, no ul/li wrapper)
-span[data-ln-filter] label:has(> input[type="checkbox"]) {
+span[data-ashlar-filter] label:has(> input[type="checkbox"]) {
 	@include pill;
 }

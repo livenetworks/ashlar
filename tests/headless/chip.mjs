@@ -52,8 +52,8 @@ run('demo/admin/chip.html', async ({ page }) => {
 			buttons: Array.from(li.querySelectorAll(':scope > button')).map(b => ({
 				type: b.getAttribute('type'),
 				label: b.getAttribute('aria-label'),
-				iconHidden: b.querySelector('svg.ln-icon')?.getAttribute('aria-hidden'),
-				iconHref: b.querySelector('svg.ln-icon use')?.getAttribute('href')
+				iconHidden: b.querySelector('svg.ashlar-icon')?.getAttribute('aria-hidden'),
+				iconHref: b.querySelector('svg.ashlar-icon use')?.getAttribute('href')
 			}))
 		})), n);
 
@@ -83,7 +83,7 @@ run('demo/admin/chip.html', async ({ page }) => {
 	assert(same(closable.map(c => c.cls), CLOSABLE.map(c => c[2])), 'Third closable chip carries in-progress tone class');
 	assert(closable.every(c => c.buttons.length === 1 && c.buttons[0].type === 'button'), 'Each closable chip has exactly one <button type="button">');
 	assert(same(closable.map(c => c.buttons[0].label), CLOSABLE.map(c => c[1])), 'Close buttons carry the expected aria-labels');
-	assert(closable.every(c => c.buttons[0].iconHidden === 'true' && c.buttons[0].iconHref === '#ln-icon-x'), 'Close icons are aria-hidden and reference #ln-icon-x');
+	assert(closable.every(c => c.buttons[0].iconHidden === 'true' && c.buttons[0].iconHref === '#ashlar-icon-x'), 'Close icons are aria-hidden and reference #ashlar-icon-x');
 
 	section('Active filter tags context');
 	const context = await page.evaluate(() => {

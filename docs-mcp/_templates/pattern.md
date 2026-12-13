@@ -39,7 +39,7 @@ When to use this pattern, for what kind of content/interaction.
 
 | Component | Role in the Pattern |
 |---|---|
-| [`ln-table`](../components/ln-table.md) | ... |
+| [`ashlar-table`](../components/table.md) | ... |
 
 ---
 

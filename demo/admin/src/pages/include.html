@@ -1,32 +1,32 @@
-<!-- ln-page: title="Include — Ashlar" h1="Include" -->
+<!-- ashlar-page: title="Include — Ashlar" h1="Include" -->
 <script class="mock-related" src="dist/mock-store-usecase.js" defer></script>
 
 <!-- Overview -->
 <section class="section-card">
 	<header><h3>Overview &amp; How It Works</h3></header>
 	<main>
-		<p>The <code>ln-include</code> component is applied to any HTML template element via <code>&lt;template data-ln-include="/path.html"&gt;</code> to load template contents asynchronously from external files. During the initial application boot, it automatically delays page-wide component sweeps until all declared templates have finished loading, preventing empty-state and layout flicker.</p>
-		<p>Multiple templates pointing to the same external URL automatically share a single fetch promise to eliminate redundant network requests. Once retrieved, the HTML is injected into the template's <code>.content</code> document fragment and an <code>ln-include:loaded</code> event is dispatched, allowing external templates (such as table rows or empty states) to be reused across pages with zero client-side view logic.</p>
+		<p>The <code>ashlar-include</code> component is applied to any HTML template element via <code>&lt;template data-ashlar-include="/path.html"&gt;</code> to load template contents asynchronously from external files. During the initial application boot, it automatically delays page-wide component sweeps until all declared templates have finished loading, preventing empty-state and layout flicker.</p>
+		<p>Multiple templates pointing to the same external URL automatically share a single fetch promise to eliminate redundant network requests. Once retrieved, the HTML is injected into the template's <code>.content</code> document fragment and an <code>ashlar-include:loaded</code> event is dispatched, allowing external templates (such as table rows or empty states) to be reused across pages with zero client-side view logic.</p>
 	</main>
 </section>
 
 
 <!-- Declarative 3-Tier Data Layer -->
-<div data-ln-data-coordinator="documents" id="documents-coordinator" hidden>
-	<div data-ln-data-store="documents"
-	     data-ln-data-store-stale="60"
-	     data-ln-data-store-indexes="department,status,priority,updated_at"
-	     data-ln-data-store-search-fields="title,department,owner"
-	     data-ln-search=""
+<div data-ashlar-data-coordinator="documents" id="documents-coordinator" hidden>
+	<div data-ashlar-data-store="documents"
+	     data-ashlar-data-store-stale="60"
+	     data-ashlar-data-store-indexes="department,status,priority,updated_at"
+	     data-ashlar-data-store-search-fields="title,department,owner"
+	     data-ashlar-search=""
 	     id="documents"></div>
-	<div data-ln-api-connector
-	     data-ln-api-base-url=""
-	     data-ln-api-path="/api/documents"
+	<div data-ashlar-api-connector
+	     data-ashlar-api-base-url=""
+	     data-ashlar-api-path="/api/documents"
 	     id="documents-connector"></div>
 </div>
 
 <!-- Include Demo Table -->
-<section data-ln-table-coordinator>
+<section data-ashlar-table-coordinator>
 <section class="section-card" data-demo-html>
 	<header><h3>Data-driven Table with External Templates</h3></header>
 	<main>
@@ -34,14 +34,14 @@
 			The row template (<code>documents-row</code>) and the empty state (<code>documents-empty</code>) below are fetched dynamically from external files in the <code>tpl/</code> directory.
 		</p>
 
-		<section data-ln-table="documents" data-ln-table-source="documents" data-ln-table-selectable id="documents-table" class="data-table-demo">
-			<header class="ln-table__toolbar">
+		<section data-ashlar-table="documents" data-ashlar-table-source="documents" data-ashlar-table-selectable id="documents-table" class="data-table-demo">
+			<header class="ashlar-table__toolbar">
 				<h3>Documents</h3>
 				<search aria-label="Search documents">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-					<input type="search" placeholder="Search…" data-ln-search-for="documents">
-					<button type="button" data-ln-search-clear aria-label="Clear search">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+					<input type="search" placeholder="Search…" data-ashlar-search-for="documents">
+					<button type="button" data-ashlar-search-clear aria-label="Clear search">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 					</button>
 				</search>
 			</header>
@@ -49,39 +49,39 @@
 			<table>
 				<thead>
 					<tr>
-						<th data-ln-table-col-select></th>
-						<th data-ln-table-col="title">Title <ul data-ln-sort="documents" data-ln-sort-field="title">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col-select></th>
+						<th data-ashlar-table-col="title">Title <ul data-ashlar-sort="documents" data-ashlar-sort-field="title">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="department">Department <ul data-ln-sort="documents" data-ln-sort-field="department">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="department">Department <ul data-ashlar-sort="documents" data-ashlar-sort-field="department">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="status">Status</th>
-						<th data-ln-table-col="file_size">Size <ul data-ln-sort="documents" data-ln-sort-field="file_size">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="status">Status</th>
+						<th data-ashlar-table-col="file_size">Size <ul data-ashlar-sort="documents" data-ashlar-sort-field="file_size">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
 					</tr>
 				</thead>
-				<tbody data-ln-table-body></tbody>
+				<tbody data-ashlar-table-body></tbody>
 			</table>
-			<footer class="ln-table__footer">
-				<p><span class="hidden"><span data-ln-table-filtered></span> / </span><span data-ln-table-total></span> items</p>
+			<footer class="ashlar-table__footer">
+				<p><span class="hidden"><span data-ashlar-table-filtered></span> / </span><span data-ashlar-table-total></span> items</p>
 			</footer>
 
-			<!-- External Templates via data-ln-include -->
-			<template data-ln-template="documents-row" data-ln-include="tpl/documents-row.html"></template>
-			<template data-ln-template="documents-empty" data-ln-include="tpl/documents-empty.html"></template>
-			<template data-ln-template="documents-empty-filtered" data-ln-include="tpl/documents-empty.html"></template>
+			<!-- External Templates via data-ashlar-include -->
+			<template data-ashlar-template="documents-row" data-ashlar-include="tpl/documents-row.html"></template>
+			<template data-ashlar-template="documents-empty" data-ashlar-include="tpl/documents-empty.html"></template>
+			<template data-ashlar-template="documents-empty-filtered" data-ashlar-include="tpl/documents-empty.html"></template>
 		</section>
 	</main>
 	<script type="text/plain" data-demo-scss>
-	[data-ln-table] {
+	[data-ashlar-table] {
 		@include table-base;
 	}
 	</script>
@@ -92,7 +92,7 @@
 (function () {
 	function registerPresenters() {
 		const storeEl = document.getElementById('documents');
-		const s = storeEl && storeEl.lnDataStore;
+		const s = storeEl && storeEl.ashlarDataStore;
 		if (s) {
 			s.setPresenters({
 				computed: {
@@ -103,7 +103,7 @@
 			});
 		}
 	}
-	document.addEventListener('ln-data-store:initialized', function (e) {
+	document.addEventListener('ashlar-data-store:initialized', function (e) {
 		if (e.detail && e.detail.store === 'documents') {
 			registerPresenters();
 		}

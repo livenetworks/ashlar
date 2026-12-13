@@ -14,6 +14,76 @@
 
 // ─── Header ────────────────────────────────────────────────────────
 .app-header > .header-left { @include app-header-left; }
+.app-header > .header-right { @include app-header-right; }
+
+#spa-theme-trigger {
+	@include inline-flex-center;
+	gap: var(--size-xs);
+}
+
+#spa-theme-picker {
+	&[data-ashlar-popover="open"] {
+		@include flex;
+		flex-wrap: wrap;
+		gap: var(--size-md);
+	}
+
+	inline-size: 28rem;
+	max-inline-size: calc(100vw - 2rem);
+	padding: var(--size-md);
+	background: var(--bg-elevated);
+	@include border;
+	@include rounded-lg;
+	@include shadow-md;
+
+	section {
+		flex: 1 1 5.5rem;
+		min-inline-size: 0;
+	}
+
+	h4 {
+		@include text-xs;
+		@include font-semibold;
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-wider);
+		color: var(--fg-muted);
+		margin: 0 0 var(--size-xs);
+	}
+
+	ul {
+		@include flex-col;
+		gap: var(--size-2xs);
+	}
+
+	button {
+		@include w-full;
+		@include flex;
+		@include items-center;
+		gap: var(--size-xs);
+		padding: var(--size-xs) var(--size-sm);
+		border: none;
+		background: transparent;
+		@include rounded-md;
+		color: var(--color-fg);
+		text-align: start;
+		cursor: pointer;
+		white-space: nowrap;
+
+		&:hover {
+			background: var(--bg-hover);
+		}
+
+		&[aria-current="true"] {
+			color: var(--color-accent);
+			@include font-semibold;
+
+			&::after {
+				content: '✓';
+				margin-inline-start: auto;
+			}
+		}
+	}
+}
 
 // Hamburger is a mobile-drawer control only
 .menu-toggle {
@@ -31,7 +101,7 @@
 	text-decoration: none;
 	white-space: nowrap;
 
-	.ln-icon { color: var(--color-accent); }
+	.ashlar-icon { color: var(--color-accent); }
 }
 
 // ─── Sidebar nav ───────────────────────────────────────────────────
@@ -40,7 +110,7 @@
 	@include nav-links-rounded;
 }
 
-// Hand-rolled active state — aria-current, not ln-nav's .active
+// Hand-rolled active state — aria-current, not ashlar-nav's .active
 #app-sidebar nav a[aria-current="page"] {
 	color: var(--color-accent);
 	background-color: var(--color-accent-tint);
@@ -99,7 +169,7 @@
 		justify-content: center;
 	}
 
-	li button[data-ln-table-row-action="delete"] {
+	li button[data-ashlar-table-row-action="delete"] {
 		@include table-row-action-delete;
 	}
 }
@@ -167,7 +237,7 @@
 	text-align: center;
 	color: var(--fg-muted);
 
-	> .ln-icon { color: hsl(var(--color-error)); }
+	> .ashlar-icon { color: hsl(var(--color-error)); }
 
 	h3 {
 		@include text-lg;

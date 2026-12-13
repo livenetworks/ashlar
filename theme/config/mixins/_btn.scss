@@ -68,7 +68,7 @@
 		@include cursor-not-allowed;
 	}
 
-	> svg.ln-icon:where(:not(.ln-icon--sm, .ln-icon--lg, .ln-icon--xl)) {
+	> svg.ashlar-icon:where(:not(.ashlar-icon--sm, .ashlar-icon--lg, .ashlar-icon--xl)) {
 		--icon-size: var(--btn-icon-size, 1.25rem);
 	}
 }

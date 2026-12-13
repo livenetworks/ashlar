@@ -1,0 +1,8 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. AJAX Form Action Check: forms with data-ashlar-ajax must declare an action URL
+	form[data-ashlar-ajax]:not([action]) {
+		@include dev-inline-error("form[data-ashlar-ajax] is missing a required 'action' attribute");
+	}
+}

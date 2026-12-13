@@ -41,11 +41,11 @@ async function run() {
 	console.log(`Navigating to ${URL}...`);
 	await page.goto(URL, { waitUntil: 'networkidle2' });
 	try {
-		await page.waitForSelector('#hybrid-table tbody tr[data-ln-table-row]', { timeout: 4000 });
+		await page.waitForSelector('#hybrid-table tbody tr[data-ashlar-table-row]', { timeout: 4000 });
 	} catch (e) {
 		const diag = await page.evaluate(() => {
-			const t = document.getElementById('hybrid-table')?.lnTable;
-			const c = document.getElementById('hybrid-docs')?.lnDataCoordinator;
+			const t = document.getElementById('hybrid-table')?.ashlarTable;
+			const c = document.getElementById('hybrid-docs')?.ashlarDataCoordinator;
 			return {
 				tableLoaded: t?.isLoaded,
 				windowed: t?._windowed,
@@ -61,12 +61,12 @@ async function run() {
 
 	async function getTableStats() {
 		return page.evaluate(() => {
-			const rows = Array.from(document.querySelectorAll('#hybrid-table tbody tr:not(.ln-table__spacer):not(.ln-table__placeholder)'));
-			const totalEl = document.querySelector('#hybrid-table [data-ln-table-total]');
-			const filteredEl = document.querySelector('#hybrid-table [data-ln-table-filtered]');
+			const rows = Array.from(document.querySelectorAll('#hybrid-table tbody tr:not(.ashlar-table__spacer):not(.ashlar-table__placeholder)'));
+			const totalEl = document.querySelector('#hybrid-table [data-ashlar-table-total]');
+			const filteredEl = document.querySelector('#hybrid-table [data-ashlar-table-filtered]');
 			const filteredWrap = filteredEl?.closest('span.hidden') || filteredEl?.parentElement;
 			const isFilteredHidden = filteredWrap?.classList.contains('hidden') || false;
-			const loading = document.getElementById('hybrid-table').classList.contains('ln-table--loading');
+			const loading = document.getElementById('hybrid-table').classList.contains('ashlar-table--loading');
 			const rowCount = rows.length;
 			const sampleTitles = rows.slice(0, 5).map(r => r.cells[1]?.textContent?.trim() || '');
 			const sampleDepts = rows.slice(0, 5).map(r => r.cells[2]?.textContent?.trim() || '');
@@ -101,7 +101,7 @@ async function run() {
 
 	// 2. Testing Search ("Risk")
 	console.log('\n--- 2. Testing Search ("Risk") ---');
-	const searchInput = await page.$('input[data-ln-search-for="hybrid-docs"]');
+	const searchInput = await page.$('input[data-ashlar-search-for="hybrid-docs"]');
 	assert(!!searchInput, 'Search input found');
 	await searchInput.click();
 	await searchInput.type('Risk', { delay: 40 });
@@ -117,7 +117,7 @@ async function run() {
 	// 3. Clear Search via Clear Button
 	console.log('\n--- 3. Testing Clear Search via Button ---');
 	await page.evaluate(() => {
-		const btn = document.querySelector('#hybrid-table button[data-ln-search-clear]');
+		const btn = document.querySelector('#hybrid-table button[data-ashlar-search-clear]');
 		if (btn) btn.click();
 	});
 	console.log('Clicked clear search button, waiting for query to reset...');
@@ -132,7 +132,7 @@ async function run() {
 	// 4. Testing Filter (Department: HR)
 	console.log('\n--- 4. Testing Department Filter ("HR") ---');
 	await page.evaluate(() => {
-		const hr = document.querySelector('#filter-hybrid-dept-list input[data-ln-filter-value="HR"]');
+		const hr = document.querySelector('#filter-hybrid-dept-list input[data-ashlar-filter-value="HR"]');
 		if (hr) hr.click();
 	});
 	console.log('Selected HR filter, waiting for network response...');
@@ -146,7 +146,7 @@ async function run() {
 	// 5. Reset Filter (click All)
 	console.log('\n--- 5. Resetting Department Filter to "All" ---');
 	await page.evaluate(() => {
-		const all = document.querySelector('#filter-hybrid-dept-list input[data-ln-filter-reset]');
+		const all = document.querySelector('#filter-hybrid-dept-list input[data-ashlar-filter-reset]');
 		if (all) all.click();
 	});
 	console.log('Clicked All reset filter, waiting for response...');
@@ -161,7 +161,7 @@ async function run() {
 	// 6. Testing Sort (Title asc -> desc -> none)
 	console.log('\n--- 6. Testing Sort (Title ASC) ---');
 	await page.evaluate(() => {
-		const btn = document.querySelector('ul[data-ln-sort-field="title"] button[data-ln-sort-dir="asc"]');
+		const btn = document.querySelector('ul[data-ashlar-sort-field="title"] button[data-ashlar-sort-dir="asc"]');
 		if (btn) btn.click();
 	});
 	await new Promise(r => setTimeout(r, 1800));
@@ -171,7 +171,7 @@ async function run() {
 
 	console.log('\n--- 7. Testing Sort (Title DESC) ---');
 	await page.evaluate(() => {
-		const btn = document.querySelector('ul[data-ln-sort-field="title"] button[data-ln-sort-dir="desc"]');
+		const btn = document.querySelector('ul[data-ashlar-sort-field="title"] button[data-ashlar-sort-dir="desc"]');
 		if (btn) btn.click();
 	});
 	await new Promise(r => setTimeout(r, 1800));
@@ -181,7 +181,7 @@ async function run() {
 
 	console.log('\n--- 8. Testing Sort (Title NONE / Reset) ---');
 	await page.evaluate(() => {
-		const btn = document.querySelector('ul[data-ln-sort-field="title"] button[data-ln-sort-dir="none"]');
+		const btn = document.querySelector('ul[data-ashlar-sort-field="title"] button[data-ashlar-sort-dir="none"]');
 		if (btn) btn.click();
 	});
 	await new Promise(r => setTimeout(r, 1800));
@@ -192,15 +192,15 @@ async function run() {
 	// 9. Testing Combined: Search ("Audit") + Filter ("Finance") + Sort ("Title asc")
 	console.log('\n--- 9. Testing Combined: Search "Audit" + Filter "Finance" + Sort "Title asc" ---');
 	await page.evaluate(() => {
-		const input = document.querySelector('input[data-ln-search-for="hybrid-docs"]');
+		const input = document.querySelector('input[data-ashlar-search-for="hybrid-docs"]');
 		if (input) {
 			input.value = 'Audit';
 			input.dispatchEvent(new Event('input', { bubbles: true }));
 		}
-		const fin = document.querySelector('#filter-hybrid-dept-list input[data-ln-filter-value="Finance"]');
+		const fin = document.querySelector('#filter-hybrid-dept-list input[data-ashlar-filter-value="Finance"]');
 		if (fin) fin.click();
 
-		const sortAsc = document.querySelector('ul[data-ln-sort-field="title"] button[data-ln-sort-dir="asc"]');
+		const sortAsc = document.querySelector('ul[data-ashlar-sort-field="title"] button[data-ashlar-sort-dir="asc"]');
 		if (sortAsc) sortAsc.click();
 	});
 	await new Promise(r => setTimeout(r, 2200));

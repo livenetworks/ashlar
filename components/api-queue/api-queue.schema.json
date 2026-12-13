@@ -1,0 +1,34 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "api-queue",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-api-queue": {
+			"direction": null,
+			"sources": [
+				"src/api-queue.js"
+			],
+			"type": "marker",
+			"description": "Mounts offline API synchronization queue backed by IndexedDB"
+		},
+		"data-ashlar-api-queue-online": {
+			"direction": "author",
+			"sources": [
+				"src/api-queue.js"
+			],
+			"type": "enum",
+			"values": [
+				"true",
+				"false"
+			],
+			"fallback": "auto",
+			"description": "Network connectivity override (true/false, or auto-detect from navigator.onLine)"
+		},
+		"data-ashlar-data-coordinator": {
+			"direction": "author",
+			"sources": [
+				"src/api-queue.js"
+			]
+		}
+	}
+}

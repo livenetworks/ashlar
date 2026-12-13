@@ -31,13 +31,13 @@ This separation is intentional:
 
 Ashlar rejects the mainstream premise that the UI must be mirrored into a secondary tree in JavaScript memory (Virtual DOM diffing, or a component tree from which the real DOM is re-derived). Instead, it establishes **DOM-First Architecture**:
 
-1. 🔍 **Control State Lives on the DOM:** Every piece of state that drives component behavior — open/closed, active, sort direction, mode, validation status — lives openly on the element's `data-ln-*` attributes, never inside a private closure. Application *data* (records, caches, sync queues) lives where data belongs: `ln-data-store` and IndexedDB. The split is deliberate — the control plane is inspectable, the data plane is efficient.
+1. 🔍 **Control State Lives on the DOM:** Every piece of state that drives component behavior — open/closed, active, sort direction, mode, validation status — lives openly on the element's `data-ashlar-*` attributes, never inside a private closure. Application *data* (records, caches, sync queues) lives where data belongs: `data-store` and IndexedDB. The split is deliberate — the control plane is inspectable, the data plane is efficient.
 2. 🎛️ **Zero Virtual DOM Hydration Mismatch:** Because there is only one state store (the DOM) rather than two (the server's HTML output vs. the client's JS memory), the entire class of "server rendered one tree, client hydrated a mismatched tree" errors is structurally eliminated.
 3. 🎛️ **DevTools Inspector as the Control Plane:** Modifying any attribute directly in browser DevTools immediately activates the component's behavior in real-time. Native `MutationObserver` instantly synchronizes the internal engine, updates the DOM, and dispatches lifecycle events.
 4. 🤖 **AI-Native & Contract-Driven:** AI agents (via MCP, `.agents/`, and `docs-mcp/`) generate declarative, schema-validated HTML contracts rather than complex JavaScript program trees.
-5. 🔌 **The DOM Is the Bus:** Components never import one another. They communicate through bubbling `CustomEvent`s (`ln-{component}:{action}`), so a trigger neither knows nor cares what handles it — and the DOM tree, rather than a global registry, defines the scope. Any backend, template engine, or third-party script can take part by dispatching an event, with no package to install.
+5. 🔌 **The DOM Is the Bus:** Components never import one another. They communicate through bubbling `CustomEvent`s (`ashlar-{component}:{action}`), so a trigger neither knows nor cares what handles it — and the DOM tree, rather than a global registry, defines the scope. Any backend, template engine, or third-party script can take part by dispatching an event, with no package to install.
 
-### 🎛️ Beyond CRUD: The Project Coordinator Model (`data-ln-*` + `data-{project}-*`)
+### 🎛️ Beyond CRUD: The Project Coordinator Model (`data-ashlar-*` + `data-{project}-*`)
 
 A frequent misconception is that DOM-First architecture is restricted to standard form-heavy business portals or admin CRUD. In reality, Ashlar functions as an **orchestration runtime for complex, highly interactive frontend applications** through its **Three-Layer Architecture**:
 
@@ -45,14 +45,14 @@ A frequent misconception is that DOM-First architecture is restricted to standar
 ┌─────────────────────────────────────────────────────────────┐
 │  Layer 2: Coordinator / Domain Logic (data-myapp-*)         │  ← Audio Decks, Playlists, Medical EHR, POS flows
 ├─────────────────────────────────────────────────────────────┤
-│  Layer 1: Component / Ashlar Infrastructure (data-ln-*)     │  ← Modals, Accordions, Sortable, Forms, Toasts
+│  Layer 1: Component / Ashlar Infrastructure (data-ashlar-*)     │  ← Modals, Accordions, Sortable, Forms, Toasts
 ├─────────────────────────────────────────────────────────────┤
-│  Layer 3: Ashlar Core (ln-core primitives)               │  ← Registry, fill(), buildDict(), storage & DOM bus
+│  Layer 3: Ashlar Core (core primitives)               │  ← Registry, fill(), buildDict(), storage & DOM bus
 └─────────────────────────────────────────────────────────────┘
         ▲ Built directly on Native W3C DOM & Browser Standards (zero Virtual DOM)
 ```
 
-- **Ashlar Primitives Are Domain-Agnostic:** Generic components (`data-ln-modal`, `data-ln-accordion`, `data-ln-sortable`, `data-ln-form`) manage DOM state, layout mechanics, and ARIA semantics. They neither know nor care what a "DJ deck", "audio track", or "patient chart" is.
+- **Ashlar Primitives Are Domain-Agnostic:** Generic components (`data-ashlar-modal`, `data-ashlar-accordion`, `data-ashlar-sortable`, `data-ashlar-form`) manage DOM state, layout mechanics, and ARIA semantics. They neither know nor care what a "DJ deck", "audio track", or "patient chart" is.
 - **Your Project Builds Its Own Language:** Your application implements its own **Project Coordinator** and declarative domain attributes (e.g., `data-mixer-*`, `data-crm-*`, `data-pos-*`). The coordinator mediates between external engines (Web Audio API, specialized libraries, WebSockets), IndexedDB caches, and the DOM.
 - **Real-World Flagship Showcase — `ln-mixer`:**
   A production-grade, 2-deck DJ audio mixer application featuring real-time audio waveform visualization, drag-and-drop playlist reordering, loop cues, and offline PWA capability. It orchestrates the entire application with Ashlar and **only one single runtime dependency** ([wavesurfer.js](https://wavesurfer.xyz/)) — with **zero React/Vue, zero Virtual DOM, and zero state-synchronization bloat**.
@@ -63,13 +63,13 @@ A frequent misconception is that DOM-First architecture is restricted to standar
 
 | Dimension | Component-Tree Frameworks (React / Vue / Angular) | DOM-First Architecture (Ashlar) |
 | :--- | :--- | :--- |
-| **Primary State Surface** | In-memory JS component tree & reactive state. | **Direct W3C DOM** (`data-ln-*` attribute surface). |
+| **Primary State Surface** | In-memory JS component tree & reactive state. | **Direct W3C DOM** (`data-ashlar-*` attribute surface). |
 | **Primary Code Artifact** | JavaScript program (JSX, hooks, signals, state closures). | **Declarative Semantic HTML Contract**. |
 | **AI Agent Suitability** | Must generate full program logic, state handlers & reactivity trees. | Resolves intent directly to **declarative markup contracts**. |
 | **Runtime Dependencies** | Framework core + extensive npm package ecosystem. | **Zero runtime npm dependencies** (pure native Web APIs). |
-| **Observability & Inspection** | Requires specialized DevTools extensions to inspect hidden memory state. | **Control plane fully inspectable**: every behavioral state is a visible `data-ln-*` attribute in the native DOM inspector. |
+| **Observability & Inspection** | Requires specialized DevTools extensions to inspect hidden memory state. | **Control plane fully inspectable**: every behavioral state is a visible `data-ashlar-*` attribute in the native DOM inspector. |
 | **Long-Term Longevity** | Managed via framework LTS cycles and automated refactoring (`ng update`). | Built directly on **permanent W3C browser standards** (`<dialog>`, Popover API, CustomEvent). |
-| **Server & Client Harmony** | Primarily JSON/SPA focused; SSR requires complex hydration pipelines. | **Dual-Core**: Native SSR progressive enhancement (Laravel, Go, Django) & SPA (`ln-router`). |
+| **Server & Client Harmony** | Primarily JSON/SPA focused; SSR requires complex hydration pipelines. | **Dual-Core**: Native SSR progressive enhancement (Laravel, Go, Django) & SPA (`router`). |
 | **Optimal Use Cases** | High-frequency continuous client state (collaborative editors, games, canvas). | Enterprise CRUD, Admin Panels, ERPs, long-lived apps with strong backend integration, and complex interactive tools via Project Coordinators (e.g. `ln-mixer`). |
 
 *For the complete 17-category breakdown and CTO decision matrix, see our [Architecture Philosophy](docs/architecture/philosophy.md#4-comprehensive-architectural-comparison-matrix-ashlar-vs-mainstream).*
@@ -82,33 +82,33 @@ Combine autonomous components directly in semantic HTML — **zero initializatio
 
 ```html
 <!-- Trigger Button with Tooltip and Icon -->
-<button type="button" data-ln-modal-for="user-modal" data-ln-tooltip="Add new user">
-  <svg class="ln-icon" aria-hidden="true"><use href="#ln-user-plus"></use></svg> Create User
+<button type="button" data-ashlar-modal-for="user-modal" data-ashlar-tooltip="Add new user">
+  <svg class="icon" aria-hidden="true"><use href="#ashlar-user-plus"></use></svg> Create User
 </button>
 
 <!-- Native Modal Dialog with Form Validation -->
-<dialog class="ln-modal" data-ln-modal id="user-modal">
+<dialog class="modal" data-ashlar-modal id="user-modal">
   <form method="dialog">
     <header>
       <h3>Create User</h3>
-      <button type="button" data-ln-modal-close aria-label="Close">
-        <svg class="ln-icon" aria-hidden="true"><use href="#ln-x"></use></svg>
+      <button type="button" data-ashlar-modal-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#ashlar-x"></use></svg>
       </button>
     </header>
 
     <main>
       <div class="form-element">
         <label for="email">Email Address</label>
-        <input id="email" name="email" type="email" required minlength="5" data-ln-validate>
-        <ul data-ln-validate-errors>
-          <li class="hidden" data-ln-validate-error="required">Email is required</li>
-          <li class="hidden" data-ln-validate-error="typeMismatch">Invalid email format</li>
+        <input id="email" name="email" type="email" required minlength="5" data-ashlar-validate>
+        <ul data-ashlar-validate-errors>
+          <li class="hidden" data-ashlar-validate-error="required">Email is required</li>
+          <li class="hidden" data-ashlar-validate-error="typeMismatch">Invalid email format</li>
         </ul>
       </div>
     </main>
 
     <footer>
-      <button type="button" data-ln-modal-close>Cancel</button>
+      <button type="button" data-ashlar-modal-close>Cancel</button>
       <button type="submit">Submit</button>
     </footer>
   </form>
@@ -116,19 +116,19 @@ Combine autonomous components directly in semantic HTML — **zero initializatio
 ```
 
 > **What happens automatically under the hood:**
-> - `data-ln-modal-for="user-modal"` binds the trigger button to toggle the native `<dialog>` without writing JS listeners (`ln-modal`).
-> - `data-ln-tooltip` mounts an accessible top-layer tooltip on hover and focus (`ln-tooltip`).
-> - `<use href="#ln-*">` fetches SVG icons on-demand from CDN and caches them in `localStorage` (`ln-icon`).
-> - `data-ln-validate` intercepts the form submit gate, validates native browser `ValidityState`, and toggles `.hidden` on corresponding error messages without external validation libraries (`ln-validate`).
-> - `data-ln-modal-close` safely dismisses the modal and restores focus (`ln-modal`).
+> - `data-ashlar-modal-for="user-modal"` binds the trigger button to toggle the native `<dialog>` without writing JS listeners (`modal`).
+> - `data-ashlar-tooltip` mounts an accessible top-layer tooltip on hover and focus (`tooltip`).
+> - `<use href="#ln-*">` fetches SVG icons on-demand from CDN and caches them in `localStorage` (`icon`).
+> - `data-ashlar-validate` intercepts the form submit gate, validates native browser `ValidityState`, and toggles `.hidden` on corresponding error messages without external validation libraries (`validate`).
+> - `data-ashlar-modal-close` safely dismisses the modal and restores focus (`modal`).
 
 ---
 
 ## 🛡️ The Three Core Pillars
 
 ### 1. 🏛️ Dual-Core Architecture (SSR + Client-Side SPA)
-- **Backend-First Progressive HTML Enhancement (SSR):** Your backend (Laravel, Go, Django, Rails) delivers indexable, semantic HTML. Elements auto-activate via attributes (`data-ln-modal`, `data-ln-filter`, `data-ln-table`).
-- **Client-Side Single-Page Applications (SPA / JSON Mode):** Built-in client router (`ln-router`), compound hash-state codec (`hash.js`), 3-tier local storage (`ln-data-store`), and microtask-batched state rendering (`createBatcher`, `renderList`) when client JSON APIs are required.
+- **Backend-First Progressive HTML Enhancement (SSR):** Your backend (Laravel, Go, Django, Rails) delivers indexable, semantic HTML. Elements auto-activate via attributes (`data-ashlar-modal`, `data-ashlar-filter`, `data-ashlar-table`).
+- **Client-Side Single-Page Applications (SPA / JSON Mode):** Built-in client router (`router`), compound hash-state codec (`hash.js`), 3-tier local storage (`data-store`), and microtask-batched state rendering (`createBatcher`, `renderList`) when client JSON APIs are required.
 
 ### 2. 🤖 AI-Native & MCP Surface
 - **Machine-Readable Component Corpus (`docs-mcp/`):** Schema-validated documentation served directly to AI agent workflows via Model Context Protocol (MCP).
@@ -191,7 +191,7 @@ npm run dev     # Watch mode (automatic compilation on SCSS or JS changes)
 
 ## 🌐 Browser Support
 
-Ashlar targets evergreen browsers with native support for the **Popover API**, since `ln-modal`, `ln-dropdown`, `ln-tooltip`, `ln-toast`, `ln-popover`, and `ln-router` rely on it (via `dialog.showModal()` and `popover`) for top-layer rendering.
+Ashlar targets evergreen browsers with native support for the **Popover API**, since `modal`, `dropdown`, `tooltip`, `toast`, `popover`, and `router` rely on it (via `dialog.showModal()` and `popover`) for top-layer rendering.
 
 | Browser | Minimum Version |
 |---|---|
@@ -209,10 +209,10 @@ Deep architectural blueprints detailing the engine driving Ashlar.
 |:---|:---|
 | 📜 **[Ashlar Engineering Doctrines](DOCTRINE.md)** | Mandatory 3-Layer architecture, component authoring doctrines, CQS event conventions, and state observability rules. |
 | 📖 **[Architecture Philosophy](docs/architecture/philosophy.md)** | The DOM-First engineering manifesto detailing computing cycles, framework EOL risks, performance, security, **and full 17-category comparison tables**. |
-| 🔄 **[Data Flow Architecture](docs/architecture/data-flow.md)** | Rules governing how data moves. Splits responsibilities into **four isolated concerns**: Data (`ln-data-store` + `ln-data-coordinator`), Render (`ln-table`), Submit (`ln-form`), and Validate (`ln-validate`). Details the **parallel fan-out write pipeline** with Mermaid sequence diagrams. |
-| 🧭 **[3-Tier Local-First Storage Specs](docs/architecture/data-store-architecture.md)** | Technical reference for decoupling storage caches (`ln-data-store`), network gateways (`ln-*-connector`), and data transformations (`ln-mapper`). |
+| 🔄 **[Data Flow Architecture](docs/architecture/data-flow.md)** | Rules governing how data moves. Splits responsibilities into **four isolated concerns**: Data (`data-store` + `data-coordinator`), Render (`ashlar-table`), Submit (`form`), and Validate (`validate`). Details the **parallel fan-out write pipeline** with Mermaid sequence diagrams. |
+| 🧭 **[3-Tier Local-First Storage Specs](docs/architecture/data-store-architecture.md)** | Technical reference for decoupling storage caches (`data-store`), network gateways (`ln-*-connector`), and data transformations (`ln-mapper`). |
 | ⚡ **[Reactive Architecture Reference](docs/reactive.md)** | Blueprint on how components manage state using DOM-first attributes, microtask batching (`createBatcher`), keyed DOM bindings (`fill`, `renderList`), shared store delivery (`store.settled`), and post-refactor benchmarks. |
-| 🎛️ **[Building a Custom Coordinator](docs/custom-coordinator.md)** | Complete 11-step tutorial, architecture diagrams, and executable reference (`ln-task-coordinator`) connecting `ln-data-store` and five independent consumers. |
+| 🎛️ **[Building a Custom Coordinator](docs/custom-coordinator.md)** | Complete 11-step tutorial, architecture diagrams, and executable reference (`ln-task-coordinator`) connecting `data-store` and five independent consumers. |
 | 🧪 **[Reactive Workspace Showcase](docs/reactive-showcase.md)** | Guide to `demo/reactive-showcase/` — live enterprise task workspace, scenarios A–K, and the 52-check reactive audit page. |
 | 📐 **[Design System Specifications](docs/architecture/reference.md)** | Complete styling specs covering CSS Custom Properties, layout grids, buttons, responsive breakpoints, typography hierarchies, dark mode theming, and icons. |
 | 🛡️ **[Security & Threat Mitigation](docs/architecture/security.md)** | Deep architectural security analysis covering Web Crypto API encryption-at-rest, strict CSP compliance (no dynamic eval), sensitive DOM attribute protections, and the same-origin AJAX fragment trust boundary. |
@@ -245,63 +245,63 @@ For detailed manual instructions, properties, attributes, and events of individu
 
 | Component | Usage Guide (HTML Attributes / Events) | Technical Architecture (State / Render Loops) |
 |---|---|---|
-| **Core Utilities** | — | 🛠️ **[Core helpers reference](components/ln-core/README.md)** |
+| **Core Utilities** | — | 🛠️ **[Core helpers reference](components/core/README.md)** |
 | **Component Pattern** | — | 🧠 **[JS Component Design Guide](docs/architecture/component-guide.md)** |
-| **SVG Icons** | 🏷️ **[Icon SVG Sprite Reference](components/ln-icon/README.md)** | 🌐 **[On-Demand CDN routing & injection](components/ln-icon/README.md)** |
-| **Toggle** | 🎚️ **[ln-toggle docs](components/ln-toggle/README.md)** | 📄 **[toggle architecture](components/ln-toggle/README.md)** |
-| **Accordion** | 📂 **[ln-accordion docs](components/ln-accordion/README.md)** | 📄 **[accordion architecture](components/ln-accordion/README.md)** |
-| **Modal** | 🪟 **[ln-modal docs](components/ln-modal/README.md)** | 📄 **[modal architecture](components/ln-modal/README.md)** |
-| **UI Coordinator** | 🎛️ **[ln-ui-coordinator docs](components/ln-ui-coordinator/README.md)** | 📄 **[ui-coordinator architecture](components/ln-ui-coordinator/README.md)** |
-| **Tabs** | 🔖 **[ln-tabs docs](components/ln-tabs/README.md)** | 📄 **[tabs architecture](components/ln-tabs/README.md)** |
-| **Toast** | 🔔 **[ln-toast docs](components/ln-toast/README.md)** | 📄 **[toast architecture](components/ln-toast/README.md)** |
-| **Dropdown** | 🔽 **[ln-dropdown docs](components/ln-dropdown/README.md)** | 📄 **[dropdown architecture](components/ln-dropdown/README.md)** |
-| **Popover** | 💬 **[ln-popover docs](components/ln-popover/README.md)** | 📄 **[popover architecture](components/ln-popover/README.md)** |
-| **Tooltip (JS)** | 💬 **[ln-tooltip docs](components/ln-tooltip/README.md)** | 📄 **[tooltip architecture](components/ln-tooltip/README.md)** |
-| **Keyboard Shortcuts** | ⌨️ **[ln-key docs](components/ln-key/README.md)** | 📄 **[key architecture](components/ln-key/README.md)** |
-| **Navigation** | 🗺️ **[ln-nav docs](components/ln-nav/README.md)** | 📄 **[nav architecture](components/ln-nav/README.md)** |
-| **Router** | 🧭 **[ln-router docs](components/ln-router/README.md)** | 📄 **[router architecture](components/ln-router/README.md)** |
-| **Filter** | 🔍 **[ln-filter docs](components/ln-filter/README.md)** | 📄 **[filter architecture](components/ln-filter/README.md)** |
-| **Search** | 🔎 **[ln-search docs](components/ln-search/README.md)** | 📄 **[search architecture](components/ln-search/README.md)** |
-| **Table** | 📊 **[ln-table docs](components/ln-table/README.md)** | 📄 **[table architecture](components/ln-table/README.md)** |
-| **Table Coordinator** | 🎛️ **[ln-table-coordinator docs](components/ln-table-coordinator/README.md)** | 📄 **[table-coordinator architecture](components/ln-table-coordinator/README.md)** |
-| **Sort** | ⇅ **[ln-sort docs](components/ln-sort/README.md)** | 📄 **[sort architecture](components/ln-sort/README.md)** |
-| **Sortable** | 🔃 **[ln-sortable docs](components/ln-sortable/README.md)** | 📄 **[sortable architecture](components/ln-sortable/README.md)** |
-| **List** | 📋 **[ln-list docs](components/ln-list/README.md)** | 📄 **[list architecture](components/ln-list/README.md)** |
-| **Progress** | 📈 **[ln-progress docs](components/ln-progress/README.md)** | 📄 **[progress architecture](components/ln-progress/README.md)** |
-| **Circular Progress** | 📈 **[ln-circular-progress docs](components/ln-circular-progress/README.md)** | 📄 **[circular-progress architecture](components/ln-circular-progress/README.md)** |
-| **Stat** | 📈 **[ln-stat docs](components/ln-stat/README.md)** | 📄 **[stat architecture](components/ln-stat/README.md)** |
-| **Chart** | 📊 **[ln-chart docs](components/ln-chart/README.md)** | 📄 **[chart architecture](components/ln-chart/README.md)** |
-| **Link** | 🔗 **[ln-link docs](components/ln-link/README.md)** | 📄 **[link architecture](components/ln-link/README.md)** |
-| **Confirm** | ⚠️ **[ln-confirm docs](components/ln-confirm/README.md)** | 📄 **[confirm architecture](components/ln-confirm/README.md)** |
-| **Upload** | 📤 **[ln-upload docs](components/ln-upload/README.md)** | 📄 **[upload architecture](components/ln-upload/README.md)** |
-| **AJAX** | 🔄 **[ln-ajax docs](components/ln-ajax/README.md)** | 📄 **[ajax architecture](components/ln-ajax/README.md)** |
-| **Include** | 📥 **[ln-include docs](components/ln-include/README.md)** | 📄 **[include architecture](components/ln-include/README.md)** |
-| **HTTP** | — | 📄 **[http service architecture](components/ln-http/README.md)** |
-| **API Queue** | 🚦 **[ln-api-queue docs](components/ln-api-queue/README.md)** | 📄 **[api-queue architecture](components/ln-api-queue/README.md)** |
-| **Store** | 🗄️ **[ln-data-store docs](components/ln-data-store/README.md)** | 📄 **[store cache architecture](components/ln-data-store/README.md)** |
-| **Data Coordinator** | 🎛️ **[ln-data-coordinator docs](components/ln-data-coordinator/README.md)** | 📄 **[data-coordinator architecture](components/ln-data-coordinator/README.md)** |
-| **API Connector** | 🔌 **[ln-api-connector docs](components/ln-api-connector/README.md)** | — |
-| **CouchDB Connector** | 🔌 **[ln-couchdb-connector docs](components/ln-couchdb-connector/README.md)** | 📄 **[couchdb-connector architecture](components/ln-couchdb-connector/README.md)** |
-| **Form** | 📝 **[ln-form docs](components/ln-form/README.md)** | 📄 **[form lifecycle architecture](components/ln-form/README.md)** |
-| **Validate** | ⚠️ **[ln-validate docs](components/ln-validate/README.md)** | 📄 **[validate architecture](components/ln-validate/README.md)** |
-| **Fill** | 🧩 **[ln-fill docs](components/ln-fill/README.md)** | 📄 **[fill architecture](components/ln-fill/README.md)** |
-| **Options** | ⚙️ **[ln-options docs](components/ln-options/README.md)** | 📄 **[options architecture](components/ln-options/README.md)** |
-| **Slug** | 🏷️ **[ln-slug docs](components/ln-slug/README.md)** | 📄 **[slug architecture](components/ln-slug/README.md)** |
-| **Date** | 📅 **[ln-date docs](components/ln-date/README.md)** | 📄 **[date architecture](components/ln-date/README.md)** |
-| **Time** | 🕒 **[ln-time docs](components/ln-time/README.md)** | 📄 **[time architecture](components/ln-time/README.md)** |
-| **Number** | 🔢 **[ln-number docs](components/ln-number/README.md)** | 📄 **[number architecture](components/ln-number/README.md)** |
-| **Editor** | ✍️ **[ln-editor docs](components/ln-editor/README.md)** | 📄 **[editor architecture](components/ln-editor/README.md)** |
-| **Autosave** | 💾 **[ln-autosave docs](components/ln-autosave/README.md)** | 📄 **[autosave architecture](components/ln-autosave/README.md)** |
-| **Autoresize** | ↕️ **[ln-autoresize docs](docs-mcp/components/ln-autoresize.md)** *(Pure CSS)* | — |
-| **Translations** | 🗣️ **[ln-translations docs](components/ln-translations/README.md)** | 📄 **[translations architecture](components/ln-translations/README.md)** |
-| **Repeater** | 🔁 **[ln-repeater docs](components/ln-repeater/README.md)** | 📄 **[repeater architecture](components/ln-repeater/README.md)** |
-| **External Links** | 🌐 **[ln-external-links docs](components/ln-external-links/README.md)** | 📄 **[external-links architecture](components/ln-external-links/README.md)** |
-| **Count** | 🔢 **[ln-count docs](components/ln-count/README.md)** | 📄 **[count architecture](components/ln-count/README.md)** |
-| **Marquee** | 🎞️ **[ln-marquee docs](components/ln-marquee/README.md)** | 📄 **[marquee architecture](components/ln-marquee/README.md)** |
-| **Reveal** | ✨ **[ln-reveal docs](components/ln-reveal/README.md)** | 📄 **[reveal architecture](components/ln-reveal/README.md)** |
-| **Scrollspy** | 🧭 **[ln-scrollspy docs](components/ln-scrollspy/README.md)** | 📄 **[scrollspy architecture](components/ln-scrollspy/README.md)** |
-| **Typewriter** | ⌨️ **[ln-typewriter docs](components/ln-typewriter/README.md)** | 📄 **[typewriter architecture](components/ln-typewriter/README.md)** |
-| **Debug** | 🐞 **[ln-debug docs](components/ln-debug/README.md)** | 📄 **[debug architecture](components/ln-debug/README.md)** |
+| **SVG Icons** | 🏷️ **[Icon SVG Sprite Reference](components/icon/README.md)** | 🌐 **[On-Demand CDN routing & injection](components/icon/README.md)** |
+| **Toggle** | 🎚️ **[toggle docs](components/toggle/README.md)** | 📄 **[toggle architecture](components/toggle/README.md)** |
+| **Accordion** | 📂 **[accordion docs](components/accordion/README.md)** | 📄 **[accordion architecture](components/accordion/README.md)** |
+| **Modal** | 🪟 **[modal docs](components/modal/README.md)** | 📄 **[modal architecture](components/modal/README.md)** |
+| **UI Coordinator** | 🎛️ **[ui-coordinator docs](components/ui-coordinator/README.md)** | 📄 **[ui-coordinator architecture](components/ui-coordinator/README.md)** |
+| **Tabs** | 🔖 **[tabs docs](components/tabs/README.md)** | 📄 **[tabs architecture](components/tabs/README.md)** |
+| **Toast** | 🔔 **[toast docs](components/toast/README.md)** | 📄 **[toast architecture](components/toast/README.md)** |
+| **Dropdown** | 🔽 **[dropdown docs](components/dropdown/README.md)** | 📄 **[dropdown architecture](components/dropdown/README.md)** |
+| **Popover** | 💬 **[popover docs](components/popover/README.md)** | 📄 **[popover architecture](components/popover/README.md)** |
+| **Tooltip (JS)** | 💬 **[tooltip docs](components/tooltip/README.md)** | 📄 **[tooltip architecture](components/tooltip/README.md)** |
+| **Keyboard Shortcuts** | ⌨️ **[key docs](components/key/README.md)** | 📄 **[key architecture](components/key/README.md)** |
+| **Navigation** | 🗺️ **[nav docs](components/nav/README.md)** | 📄 **[nav architecture](components/nav/README.md)** |
+| **Router** | 🧭 **[router docs](components/router/README.md)** | 📄 **[router architecture](components/router/README.md)** |
+| **Filter** | 🔍 **[filter docs](components/filter/README.md)** | 📄 **[filter architecture](components/filter/README.md)** |
+| **Search** | 🔎 **[search docs](components/search/README.md)** | 📄 **[search architecture](components/search/README.md)** |
+| **Table** | 📊 **[ashlar-table docs](components/table/README.md)** | 📄 **[table architecture](components/table/README.md)** |
+| **Table Coordinator** | 🎛️ **[ashlar-table-coordinator docs](components/table-coordinator/README.md)** | 📄 **[table-coordinator architecture](components/table-coordinator/README.md)** |
+| **Sort** | ⇅ **[sort docs](components/sort/README.md)** | 📄 **[sort architecture](components/sort/README.md)** |
+| **Sortable** | 🔃 **[sortable docs](components/sortable/README.md)** | 📄 **[sortable architecture](components/sortable/README.md)** |
+| **List** | 📋 **[list docs](components/list/README.md)** | 📄 **[list architecture](components/list/README.md)** |
+| **Progress** | 📈 **[progress docs](components/progress/README.md)** | 📄 **[progress architecture](components/progress/README.md)** |
+| **Circular Progress** | 📈 **[circular-progress docs](components/circular-progress/README.md)** | 📄 **[circular-progress architecture](components/circular-progress/README.md)** |
+| **Stat** | 📈 **[stat docs](components/stat/README.md)** | 📄 **[stat architecture](components/stat/README.md)** |
+| **Chart** | 📊 **[chart docs](components/chart/README.md)** | 📄 **[chart architecture](components/chart/README.md)** |
+| **Link** | 🔗 **[link docs](components/link/README.md)** | 📄 **[link architecture](components/link/README.md)** |
+| **Confirm** | ⚠️ **[confirm docs](components/confirm/README.md)** | 📄 **[confirm architecture](components/confirm/README.md)** |
+| **Upload** | 📤 **[upload docs](components/upload/README.md)** | 📄 **[upload architecture](components/upload/README.md)** |
+| **AJAX** | 🔄 **[ajax docs](components/ajax/README.md)** | 📄 **[ajax architecture](components/ajax/README.md)** |
+| **Include** | 📥 **[include docs](components/include/README.md)** | 📄 **[include architecture](components/include/README.md)** |
+| **HTTP** | — | 📄 **[http service architecture](components/http/README.md)** |
+| **API Queue** | 🚦 **[api-queue docs](components/api-queue/README.md)** | 📄 **[api-queue architecture](components/api-queue/README.md)** |
+| **Store** | 🗄️ **[data-store docs](components/data-store/README.md)** | 📄 **[store cache architecture](components/data-store/README.md)** |
+| **Data Coordinator** | 🎛️ **[data-coordinator docs](components/data-coordinator/README.md)** | 📄 **[data-coordinator architecture](components/data-coordinator/README.md)** |
+| **API Connector** | 🔌 **[api-connector docs](components/api-connector/README.md)** | — |
+| **CouchDB Connector** | 🔌 **[couchdb-connector docs](components/couchdb-connector/README.md)** | 📄 **[couchdb-connector architecture](components/couchdb-connector/README.md)** |
+| **Form** | 📝 **[form docs](components/form/README.md)** | 📄 **[form lifecycle architecture](components/form/README.md)** |
+| **Validate** | ⚠️ **[validate docs](components/validate/README.md)** | 📄 **[validate architecture](components/validate/README.md)** |
+| **Fill** | 🧩 **[ashlar-fill docs](components/fill/README.md)** | 📄 **[fill architecture](components/fill/README.md)** |
+| **Options** | ⚙️ **[options docs](components/options/README.md)** | 📄 **[options architecture](components/options/README.md)** |
+| **Slug** | 🏷️ **[slug docs](components/slug/README.md)** | 📄 **[slug architecture](components/slug/README.md)** |
+| **Date** | 📅 **[date docs](components/date/README.md)** | 📄 **[date architecture](components/date/README.md)** |
+| **Time** | 🕒 **[time docs](components/time/README.md)** | 📄 **[time architecture](components/time/README.md)** |
+| **Number** | 🔢 **[number docs](components/number/README.md)** | 📄 **[number architecture](components/number/README.md)** |
+| **Editor** | ✍️ **[editor docs](components/editor/README.md)** | 📄 **[editor architecture](components/editor/README.md)** |
+| **Autosave** | 💾 **[autosave docs](components/autosave/README.md)** | 📄 **[autosave architecture](components/autosave/README.md)** |
+| **Autoresize** | ↕️ **[autoresize docs](docs-mcp/components/autoresize.md)** *(Pure CSS)* | — |
+| **Translations** | 🗣️ **[translations docs](components/translations/README.md)** | 📄 **[translations architecture](components/translations/README.md)** |
+| **Repeater** | 🔁 **[repeater docs](components/repeater/README.md)** | 📄 **[repeater architecture](components/repeater/README.md)** |
+| **External Links** | 🌐 **[external-links docs](components/external-links/README.md)** | 📄 **[external-links architecture](components/external-links/README.md)** |
+| **Count** | 🔢 **[count docs](components/count/README.md)** | 📄 **[count architecture](components/count/README.md)** |
+| **Marquee** | 🎞️ **[ashlar-marquee docs](components/marquee/README.md)** | 📄 **[marquee architecture](components/marquee/README.md)** |
+| **Reveal** | ✨ **[reveal docs](components/reveal/README.md)** | 📄 **[reveal architecture](components/reveal/README.md)** |
+| **Scrollspy** | 🧭 **[scrollspy docs](components/scrollspy/README.md)** | 📄 **[scrollspy architecture](components/scrollspy/README.md)** |
+| **Typewriter** | ⌨️ **[typewriter docs](components/typewriter/README.md)** | 📄 **[typewriter architecture](components/typewriter/README.md)** |
+| **Debug** | 🐞 **[debug docs](components/debug/README.md)** | 📄 **[debug architecture](components/debug/README.md)** |
 
 ---
 

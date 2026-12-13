@@ -1,0 +1,33 @@
+// ==========================================================================
+// ashlar-typewriter — caret
+// ==========================================================================
+// Shown only once the component runs (data-ashlar-typewriter="running" /
+// "paused"); a bare or inert host is a plain list. The caret is an
+// inline-block, so an erased (empty) item keeps its line box — no layout
+// shift between phrases.
+//
+//   --ashlar-typewriter-caret  caret color (default currentColor)
+// ==========================================================================
+
+[data-ashlar-typewriter="running"],
+[data-ashlar-typewriter="paused"] {
+	> li:not([hidden])::after {
+		content: '';
+		display: inline-block;
+		inline-size: 0.08em;
+		block-size: 1em;
+		margin-inline-start: 0.1em;
+		vertical-align: -0.12em;
+		background: var(--ashlar-typewriter-caret, currentColor);
+
+		@media (prefers-reduced-motion: no-preference) {
+			animation: ashlar-typewriter-caret 1s steps(1) infinite;
+		}
+	}
+}
+
+@keyframes ashlar-typewriter-caret {
+	50% {
+		opacity: 0;
+	}
+}

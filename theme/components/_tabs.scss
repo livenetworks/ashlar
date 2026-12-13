@@ -4,14 +4,14 @@
 // Tabs — underline style
 // ==========================================================================
 
-[data-ln-tabs] nav {
+[data-ashlar-tabs] nav {
 	@include tabs-nav;
 }
 
-[data-ln-tabs] [data-ln-tab] {
+[data-ashlar-tabs] [data-ashlar-tab] {
 	@include tabs-tab;
 }
 
-[data-ln-tabs] [data-ln-panel] {
+[data-ashlar-tabs] [data-ashlar-panel] {
 	@include tabs-panel;
 }

@@ -108,19 +108,19 @@ run('demo/reactive-showcase (all checks, live controls, narrow layout)', async (
 	assert(buttons.length > 0, `${buttons.length} live controls clicked`);
 
 	await page.waitForFunction(() => {
-		const text = name => document.querySelector(`#g [data-panel] [data-ln-field="${name}"]`).textContent;
+		const text = name => document.querySelector(`#g [data-panel] [data-ashlar-field="${name}"]`).textContent;
 		return text('seededStored') !== '' && text('seededStored') === text('seededShown');
 	});
 	assert(true, 'Seeded panel shows the store and the list together');
 
 	await page.type('#writer-name', 'typed by hand');
 	await page.$eval('#writer-name', el => el.form.requestSubmit());
-	await page.waitForFunction(() => document.querySelector('[data-ln-list="rx-live"]').textContent.includes('typed by hand'));
+	await page.waitForFunction(() => document.querySelector('[data-ashlar-list="rx-live"]').textContent.includes('typed by hand'));
 	assert(true, 'The writer form creates a record and the list shows it');
 
 	await page.evaluate(() => document.querySelector('[data-do="rename-live"]').click());
 	await page.waitForFunction(() => {
-		const text = name => document.querySelector(`#g [data-panel] [data-ln-field="${name}"]`).textContent;
+		const text = name => document.querySelector(`#g [data-panel] [data-ashlar-field="${name}"]`).textContent;
 		return text('liveStored') !== '' && text('liveStored') === text('liveShown');
 	});
 	assert(true, 'Empty-start panel shows the store and the list together');

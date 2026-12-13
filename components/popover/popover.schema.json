@@ -1,0 +1,82 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "popover",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"popover-dev.scss"
+			]
+		},
+		"data-ashlar-popover": {
+			"direction": "both",
+			"sources": [
+				"popover-dev.scss",
+				"popover.scss",
+				"src/popover.js"
+			],
+			"type": "enum",
+			"values": [
+				"open",
+				"close"
+			],
+			"fallback": "close",
+			"description": "Control state of the popover"
+		},
+		"data-ashlar-popover-for": {
+			"direction": "author",
+			"sources": [
+				"popover-dev.scss",
+				"src/popover.js"
+			],
+			"type": "string",
+			"description": "Target element ID that this trigger controls"
+		},
+		"data-ashlar-popover-placement": {
+			"direction": "both",
+			"sources": [
+				"src/popover.js"
+			],
+			"type": "enum",
+			"values": [
+				"top",
+				"top-start",
+				"top-end",
+				"bottom",
+				"bottom-start",
+				"bottom-end",
+				"left",
+				"left-start",
+				"left-end",
+				"right",
+				"right-start",
+				"right-end"
+			],
+			"description": "Active calculated placement applied at runtime"
+		},
+		"data-ashlar-popover-position": {
+			"direction": "author",
+			"sources": [
+				"src/popover.js"
+			],
+			"type": "enum",
+			"values": [
+				"top",
+				"top-start",
+				"top-end",
+				"bottom",
+				"bottom-start",
+				"bottom-end",
+				"left",
+				"left-start",
+				"left-end",
+				"right",
+				"right-start",
+				"right-end"
+			],
+			"fallback": "bottom",
+			"description": "Preferred positioning anchor"
+		}
+	}
+}

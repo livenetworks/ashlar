@@ -33,11 +33,11 @@ const records = raw.data.map(r => {
 // Minified JSON for compact embedding
 const jsonSeed = JSON.stringify(records);
 
-const html = `<!-- ln-page: title="Table — Injected JSON Seed — Ashlar" h1="Table — Injected JSON Seed" -->
+const html = `<!-- ashlar-page: title="Table — Injected JSON Seed — Ashlar" h1="Table — Injected JSON Seed" -->
 
 <!-- 3 Table Architectures Comparison Banner -->
 <section class="section-card">
-	<header><h3>3 Architectural Modes for ln-table</h3></header>
+	<header><h3>3 Architectural Modes for ashlar-table</h3></header>
 	<main>
 		<p>Ashlar provides three distinct architectural paradigms for data grids, allowing you to choose the exact trade-off between SEO/initial paint, client memory, and network throughput:</p>
 		<ul id="table-modes">
@@ -51,14 +51,14 @@ const html = `<!-- ln-page: title="Table — Injected JSON Seed — Ashlar" h1="
 			<li>
 				<header><h4>2. Remote API &amp; Virtual Window</h4></header>
 				<main>
-					<p><small>Paginates infinite backend data on-demand via <code>ln-api-connector</code>. Ideal for huge databases (100k+ records) with server-side SQL/querying.</small></p>
+					<p><small>Paginates infinite backend data on-demand via <code>ashlar-api-connector</code>. Ideal for huge databases (100k+ records) with server-side SQL/querying.</small></p>
 					<a href="table-api.html" class="btn btn-sm">View Remote API Demo &rarr;</a>
 				</main>
 			</li>
 			<li aria-current="page">
 				<header><h4>3. Injected JSON Seed (Active)</h4></header>
 				<main>
-					<p><small>Backend injects 10,000 JSON records directly into <code>&lt;script type="application/json"&gt;</code>. Ingested into <code>ln-data-store</code> in 0ms. Rendered via Cheetah/Glide virtual DOM row recycling pool (~35 recycled rows).</small></p>
+					<p><small>Backend injects 10,000 JSON records directly into <code>&lt;script type="application/json"&gt;</code>. Ingested into <code>ashlar-data-store</code> in 0ms. Rendered via Cheetah/Glide virtual DOM row recycling pool (~35 recycled rows).</small></p>
 					<span class="badge success">Active Demo</span>
 				</main>
 			</li>
@@ -72,9 +72,9 @@ const html = `<!-- ln-page: title="Table — Injected JSON Seed — Ashlar" h1="
 	<main>
 		<p>Unlike traditional client-side SPAs that display loading spinners while fetching remote JSON after mount, the <strong>Injected Seed pattern</strong> allows backend engines (Laravel, Symfony, Django, Rails, Go, ASP.NET) to embed datasets directly into HTML:</p>
 		<ol style="margin-bottom: var(--size-md); line-height: 1.7;">
-			<li><strong>Zero Network Roundtrip (0ms latency):</strong> 10,000 enterprise records arrive embedded inside <code>&lt;script type="application/json"&gt;</code> nested directly inside <code>&lt;li data-ln-data-store&gt;</code> (or externally referenced via <code>data-ln-data-store-seed</code>). Zero secondary fetch requests.</li>
-			<li><strong>Instant ln-data-store Ingestion:</strong> <code>ln-data-store</code> automatically parses the JSON, builds query indexes, and immediately serves read queries from memory or IndexedDB.</li>
-			<li><strong>Cheetah / Glide-Style DOM Pool:</strong> Instead of creating 10,000 <code>&lt;tr&gt;</code> elements (which consumes 150MB+ of DOM heap and causes catastrophic browser freezing), <code>ln-table</code> creates a fixed pool of ~35-60 recycled rows. As the user scrolls, cell texts and attributes update in-place with zero element allocation.</li>
+			<li><strong>Zero Network Roundtrip (0ms latency):</strong> 10,000 enterprise records arrive embedded inside <code>&lt;script type="application/json"&gt;</code> nested directly inside <code>&lt;li data-ashlar-data-store&gt;</code> (or externally referenced via <code>data-ashlar-data-store-seed</code>). Zero secondary fetch requests.</li>
+			<li><strong>Instant ashlar-data-store Ingestion:</strong> <code>ashlar-data-store</code> automatically parses the JSON, builds query indexes, and immediately serves read queries from memory or IndexedDB.</li>
+			<li><strong>Cheetah / Glide-Style DOM Pool:</strong> Instead of creating 10,000 <code>&lt;tr&gt;</code> elements (which consumes 150MB+ of DOM heap and causes catastrophic browser freezing), <code>ashlar-table</code> creates a fixed pool of ~35-60 recycled rows. As the user scrolls, cell texts and attributes update in-place with zero element allocation.</li>
 			<li><strong>Sub-Millisecond Search &amp; Sort:</strong> Search keywords and popover filters run against local indices with 0ms network latency.</li>
 		</ol>
 	</main>
@@ -106,16 +106,16 @@ const html = `<!-- ln-page: title="Table — Injected JSON Seed — Ashlar" h1="
 </section>
 
 <!-- Interactive Table Demo -->
-<section data-ln-table-coordinator>
+<section data-ashlar-table-coordinator>
 	<section class="section-card" data-demo-html>
 		<header><h3>Interactive Grid — 10,000 Records with Instant Search, Sort &amp; Filter</h3></header>
 		<main>
 			<!-- Declarative Injected Data Layer (NO API CONNECTOR) -->
-			<ul data-ln-data-coordinator="seed-docs" id="seed-table-coordinator" hidden>
-				<li data-ln-data-store="seed-docs"
-				    data-ln-data-store-indexes="department,status,priority"
-				    data-ln-data-store-search-fields="title,department,owner,status,priority"
-				    data-ln-search=""
+			<ul data-ashlar-data-coordinator="seed-docs" id="seed-table-coordinator" hidden>
+				<li data-ashlar-data-store="seed-docs"
+				    data-ashlar-data-store-indexes="department,status,priority"
+				    data-ashlar-data-store-search-fields="title,department,owner,status,priority"
+				    data-ashlar-search=""
 				    id="seed-docs">
 					<!-- Injected JSON Dataset (10,000 records) nested directly in data-store -->
 					<script type="application/json">
@@ -124,9 +124,9 @@ ${jsonSeed}
 				</li>
 			</ul>
 
-			<section data-ln-table="seed-docs"
-			         data-ln-table-source="seed-docs"
-			         data-ln-table-selectable
+			<section data-ashlar-table="seed-docs"
+			         data-ashlar-table-source="seed-docs"
+			         data-ashlar-table-selectable
 			         id="seed-table"
 			         class="data-table-demo"
 			         style="max-height: 540px; overflow-y: auto;">
@@ -134,146 +134,146 @@ ${jsonSeed}
 					<thead>
 						<tr>
 							<th colspan="8">
-								<div class="ln-table__toolbar" style="display: flex; gap: var(--size-md); align-items: center; justify-content: space-between;">
+								<div class="ashlar-table__toolbar" style="display: flex; gap: var(--size-md); align-items: center; justify-content: space-between;">
 									<div>
 										<h4 style="margin: 0;">Injected Documents Grid</h4>
 									</div>
 									<search aria-label="Search injected records">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-										<input type="search" placeholder="Search 10,000 records instantly (0ms)..." data-ln-search-for="seed-docs" data-ln-query="search">
-										<button type="button" data-ln-search-clear aria-label="Clear search">
-											<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+										<input type="search" placeholder="Search 10,000 records instantly (0ms)..." data-ashlar-search-for="seed-docs" data-ashlar-query="search">
+										<button type="button" data-ashlar-search-clear aria-label="Clear search">
+											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 										</button>
 									</search>
 								</div>
 							</th>
 						</tr>
 						<tr>
-							<th data-ln-table-col-select style="width: 40px;"></th>
-							<th data-ln-table-col="title">
+							<th data-ashlar-table-col-select style="width: 40px;"></th>
+							<th data-ashlar-table-col="title">
 								Title
-								<ul data-ln-sort="seed-docs" data-ln-sort-field="title" data-ln-sort-state="none" data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+								<ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="title" data-ashlar-sort-state="none" data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="department" data-ln-table-filter-col="department">
+							<th data-ashlar-table-col="department" data-ashlar-table-filter-col="department">
 								Department
-								<button type="button" data-ln-table-col-filter data-ln-popover-for="filter-seed-dept" aria-label="Filter department">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg>
+								<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-seed-dept" aria-label="Filter department">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 								</button>
-								<ul data-ln-sort="seed-docs" data-ln-sort-field="department" data-ln-sort-state="none" data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+								<ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="department" data-ashlar-sort-state="none" data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="status" data-ln-table-filter-col="status">
+							<th data-ashlar-table-col="status" data-ashlar-table-filter-col="status">
 								Status
-								<button type="button" data-ln-table-col-filter data-ln-popover-for="filter-seed-status" aria-label="Filter status">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg>
+								<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-seed-status" aria-label="Filter status">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 								</button>
-								<ul data-ln-sort="seed-docs" data-ln-sort-field="status" data-ln-sort-state="none" data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+								<ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="status" data-ashlar-sort-state="none" data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="priority">
+							<th data-ashlar-table-col="priority">
 								Priority
-								<ul data-ln-sort="seed-docs" data-ln-sort-field="priority" data-ln-sort-state="none" data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+								<ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="priority" data-ashlar-sort-state="none" data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="owner">
+							<th data-ashlar-table-col="owner">
 								Owner
-								<ul data-ln-sort="seed-docs" data-ln-sort-field="owner" data-ln-sort-state="none" data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+								<ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="owner" data-ashlar-sort-state="none" data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="file_size">
+							<th data-ashlar-table-col="file_size">
 								Size
-								<ul data-ln-sort="seed-docs" data-ln-sort-field="file_size" data-ln-sort-state="none" data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+								<ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="file_size" data-ashlar-sort-state="none" data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="updated_at">
+							<th data-ashlar-table-col="updated_at">
 								Updated
-								<ul data-ln-sort="seed-docs" data-ln-sort-field="updated_at" data-ln-sort-state="none" data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+								<ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="updated_at" data-ashlar-sort-state="none" data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 								</ul>
 							</th>
 						</tr>
 					</thead>
-					<tbody data-ln-table-body>
+					<tbody data-ashlar-table-body>
 					</tbody>
 				</table>
 
-				<footer class="ln-table__footer" style="display: flex; justify-content: space-between; align-items: center; padding: var(--size-sm) var(--size-md);">
+				<footer class="ashlar-table__footer" style="display: flex; justify-content: space-between; align-items: center; padding: var(--size-sm) var(--size-md);">
 					<p style="margin: 0;">
-						<span class="hidden"><span data-ln-table-filtered></span> / </span>
-						<span data-ln-table-total data-ln-number></span> items
-						<span class="hidden">(<span data-ln-table-selected></span> selected)</span>
+						<span class="hidden"><span data-ashlar-table-filtered></span> / </span>
+						<span data-ashlar-table-total data-ashlar-number></span> items
+						<span class="hidden">(<span data-ashlar-table-selected></span> selected)</span>
 					</p>
 					<span class="badge success" style="font-size: 0.8rem;">0ms In-Memory Engine</span>
 				</footer>
 
 				<!-- Row Template for Pool -->
-				<template data-ln-template="seed-docs-row" data-ln-table-row>
-					<tr data-ln-table-row data-ln-table-row-id="{{ id }}">
-						<td><input type="checkbox" data-ln-table-row-select></td>
+				<template data-ashlar-template="seed-docs-row" data-ashlar-table-row>
+					<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
+						<td><input type="checkbox" data-ashlar-table-row-select></td>
 						<td><strong>{{ title }}</strong></td>
 						<td><span>{{ department }}</span></td>
 						<td><span class="badge {{ status_badge }}">{{ status }}</span></td>
 						<td><span>{{ priority }}</span></td>
 						<td><span>{{ owner }}</span></td>
-						<td data-ln-value="{{ file_size }}"><span>{{ file_size_display }}</span></td>
-						<td data-ln-value="{{ updated_at }}"><time datetime="{{ updated_at }}">{{ updated_display }}</time></td>
+						<td data-ashlar-value="{{ file_size }}"><span>{{ file_size_display }}</span></td>
+						<td data-ashlar-value="{{ updated_at }}"><time datetime="{{ updated_at }}">{{ updated_display }}</time></td>
 					</tr>
 				</template>
 
 				<!-- Empty State template -->
-				<template data-ln-table-empty>
-					<section data-ln-empty-state="no-results" style="padding: var(--size-xl); text-align: center;">
-						<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
+				<template data-ashlar-table-empty>
+					<section data-ashlar-empty-state="no-results" style="padding: var(--size-xl); text-align: center;">
+						<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
 						<h3>No matching records found</h3>
 						<p>Try refining your search keyword or clearing active popover filters.</p>
-						<button type="button" data-ln-table-clear-all class="btn">Clear Filters</button>
+						<button type="button" data-ashlar-table-clear-all class="btn">Clear Filters</button>
 					</section>
 				</template>
 			</section>
 
 			<!-- Department filter popover -->
-			<div data-ln-popover id="filter-seed-dept">
-				<ul id="filter-seed-dept-list" data-ln-filter="seed-docs" data-ln-query="department">
-					<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-reset checked> All</label></li>
-					<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="IT"> IT</label></li>
-					<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Finance"> Finance</label></li>
-					<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Legal"> Legal</label></li>
-					<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Marketing"> Marketing</label></li>
-					<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="HR"> HR</label></li>
-					<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Sales"> Sales</label></li>
-					<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Operations"> Operations</label></li>
+			<div data-ashlar-popover id="filter-seed-dept">
+				<ul id="filter-seed-dept-list" data-ashlar-filter="seed-docs" data-ashlar-query="department">
+					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
+					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="IT"> IT</label></li>
+					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Finance"> Finance</label></li>
+					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal"> Legal</label></li>
+					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Marketing"> Marketing</label></li>
+					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="HR"> HR</label></li>
+					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Sales"> Sales</label></li>
+					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Operations"> Operations</label></li>
 				</ul>
 			</div>
 
 			<!-- Status filter popover -->
-			<div data-ln-popover id="filter-seed-status">
-				<ul id="filter-seed-status-list" data-ln-filter="seed-docs" data-ln-query="status">
-					<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-reset checked> All</label>
-					<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Approved"> Approved</label></li>
-					<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Draft"> Draft</label></li>
-					<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Pending"> Pending</label></li>
-					<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Archived"> Archived</label></li>
+			<div data-ashlar-popover id="filter-seed-status">
+				<ul id="filter-seed-status-list" data-ashlar-filter="seed-docs" data-ashlar-query="status">
+					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label>
+					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved"> Approved</label></li>
+					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label></li>
+					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending"> Pending</label></li>
+					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Archived"> Archived</label></li>
 				</ul>
 			</div>
 		</main>
@@ -288,25 +288,25 @@ ${jsonSeed}
 
 	function updateTelemetry() {
 		if (!table) return;
-		const tbody = table.querySelector('tbody[data-ln-table-body]');
+		const tbody = table.querySelector('tbody[data-ashlar-table-body]');
 		if (tbody) {
-			const rows = tbody.querySelectorAll('tr:not(.ln-table__spacer)');
+			const rows = tbody.querySelectorAll('tr:not(.ashlar-table__spacer)');
 			if (poolStat && rows.length > 0) poolStat.textContent = rows.length + ' rows';
 		}
 	}
 
-	table.addEventListener('ln-table:rendered', function(e) {
+	table.addEventListener('ashlar-table:rendered', function(e) {
 		updateTelemetry();
 	});
 
 	let queryStart = 0;
 	document.addEventListener('input', function(e) {
-		if (e.target && e.target.matches('[data-ln-search-for="seed-docs"]')) {
+		if (e.target && e.target.matches('[data-ashlar-search-for="seed-docs"]')) {
 			queryStart = performance.now();
 		}
 	});
 
-	table.addEventListener('ln-table:rendered', function() {
+	table.addEventListener('ashlar-table:rendered', function() {
 		if (queryStart > 0) {
 			const duration = (performance.now() - queryStart).toFixed(1);
 			if (queryStat) queryStat.textContent = duration + ' ms';

@@ -22,10 +22,10 @@
 	<script>
 	(function () {
 		var config = [
-			{ key: 'ln-demo-mode', attr: 'data-mode', valid: ['light', 'dark'] },
-			{ key: 'ln-demo-skin', attr: 'data-skin', valid: ['glass', 'outline', 'hairline', 'enterprise-edge'] },
-			{ key: 'ln-demo-theme', attr: 'data-theme', valid: ['ocean', 'sunset', 'midnight', 'glass'] },
-			{ key: 'ln-demo-density', attr: 'data-density', valid: ['compact', 'comfortable', 'spacious'] }
+			{ key: 'ashlar-demo-mode', attr: 'data-ashlar-mode', valid: ['light', 'dark'] },
+			{ key: 'ashlar-demo-skin', attr: 'data-ashlar-skin', valid: ['glass', 'outline', 'hairline', 'enterprise-edge'] },
+			{ key: 'ashlar-demo-theme', attr: 'data-ashlar-theme', valid: ['ocean', 'sunset', 'midnight', 'glass'] },
+			{ key: 'ashlar-demo-density', attr: 'data-ashlar-density', valid: ['compact', 'comfortable', 'spacious'] }
 		];
 		try {
 			for (var i = 0; i < config.length; i++) {
@@ -42,11 +42,11 @@
 	     it in one task, so no frame shows zero or two engine sheets. -->
 	<script>
 	(function () {
-		var KEY = 'ln-demo-engine';
+		var KEY = 'ashlar-demo-engine';
 		var HREF = {
-			ashlar: 'dist/admin.css?v=2.9.0',
-			tailwind: 'dist/admin-tailwind.css?v=2.9.0',
-			relaxed: 'dist/admin-relaxed.css?v=2.9.0'
+			ashlar: 'dist/admin.css?v=3.0.0',
+			tailwind: 'dist/admin-tailwind.css?v=3.0.0',
+			relaxed: 'dist/admin-relaxed.css?v=3.0.0'
 		};
 		var root = document.documentElement;
 		var engine = 'ashlar';
@@ -75,8 +75,8 @@
 			if (!HREF.hasOwnProperty(value)) return;
 
 			var popover = document.getElementById('demo-engine-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 			try { localStorage.setItem(KEY, value); } catch (err) { /* ignore */ }
 			if (value === root.getAttribute('data-css-engine')) return;
@@ -99,30 +99,30 @@
 		document.addEventListener('DOMContentLoaded', markActive);
 	})();
 	</script>
-	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=2.9.0">
-	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=2.9.0">
+	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.0.0">
+	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.0.0">
 		<script src="../dist/ashlar.iife.js" defer></script>
 	<script src="dist/demo.js" defer></script>
 </head>
-<body data-ln-debug>
+<body data-ashlar-debug>
 	<!-- Toast container -->
-	<ul data-ln-toast>
-		<template data-ln-template="ln-toast-item">
-		<li data-ln-toast-item data-ln-attr="class:type">
+	<ul data-ashlar-toast>
+		<template data-ashlar-template="ashlar-toast-item">
+		<li data-ashlar-toast-item data-ashlar-attr="class:type">
 			<div class="icon">
 				<ul>
-					<li data-ln-toast-when="success"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-check"></use></svg></li>
-					<li data-ln-toast-when="error"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-x"></use></svg></li>
-					<li data-ln-toast-when="warn"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg></li>
-					<li data-ln-toast-when="info"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-info-circle"></use></svg></li>
+					<li data-ashlar-toast-when="success"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg></li>
+					<li data-ashlar-toast-when="error"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg></li>
+					<li data-ashlar-toast-when="warn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg></li>
+					<li data-ashlar-toast-when="info"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg></li>
 				</ul>
 			</div>
 			<section class="content">
 				<header>
-					<strong class="title" data-ln-field="title"></strong>
-					<button type="button" data-ln-toast-close aria-label="Close"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+					<strong class="title" data-ashlar-field="title"></strong>
+					<button type="button" data-ashlar-toast-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 				</header>
-				<main class="body" data-ln-field="message"></main>
+				<main class="body" data-ashlar-field="message"></main>
 			</section>
 		</li>
 		</template>
@@ -132,17 +132,17 @@
 		<!-- Header -->
 		<header class="app-header">
 			<div class="header-left">
-				<button class="menu-toggle" data-ln-toggle-for="demo-sidebar" aria-label="Open menu">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg>
+				<button class="menu-toggle" data-ashlar-toggle-for="demo-sidebar" aria-label="Open menu">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg>
 				</button>
 				<h1>Validate</h1>
 			</div>
 			<div class="header-right">
 				<div class="header-actions">
-					<button type="button" id="demo-theme-trigger" data-ln-popover-for="demo-theme-picker" aria-label="Appearance">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-palette"></use></svg>
+					<button type="button" id="demo-theme-trigger" data-ashlar-popover-for="demo-theme-picker" aria-label="Appearance">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg>
 					</button>
-					<div class="demo-theme-picker" data-ln-popover id="demo-theme-picker">
+					<div class="demo-theme-picker" data-ashlar-popover id="demo-theme-picker">
 						<section>
 							<h4>Mode</h4>
 							<ul>
@@ -178,27 +178,27 @@
 							</ul>
 						</section>
 					</div>
-					<button type="button" id="demo-density-trigger" data-ln-popover-for="demo-density-picker" aria-label="Choose density">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-adjustments-horizontal"></use></svg>
+					<button type="button" id="demo-density-trigger" data-ashlar-popover-for="demo-density-picker" aria-label="Choose density">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-adjustments-horizontal"></use></svg>
 					</button>
-					<div class="demo-density-picker" data-ln-popover id="demo-density-picker">
+					<div class="demo-density-picker" data-ashlar-popover id="demo-density-picker">
 						<ul>
 							<li><button type="button" data-demo-density="compact">Compact</button></li>
 							<li><button type="button" data-demo-density="comfortable">Comfortable</button></li>
 							<li><button type="button" data-demo-density="spacious">Spacious</button></li>
 						</ul>
 					</div>
-					<button type="button" id="demo-engine-trigger" data-ln-popover-for="demo-engine-picker" aria-label="Choose CSS Engine" title="Choose CSS Engine">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-adjustments-alt"></use></svg>
+					<button type="button" id="demo-engine-trigger" data-ashlar-popover-for="demo-engine-picker" aria-label="Choose CSS Engine" title="Choose CSS Engine">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-adjustments-alt"></use></svg>
 					</button>
-					<div class="demo-engine-picker" data-ln-popover id="demo-engine-picker">
+					<div class="demo-engine-picker" data-ashlar-popover id="demo-engine-picker">
 						<ul>
 							<li><button type="button" data-demo-engine="ashlar">Ashlar SCSS</button></li>
 							<li><button type="button" data-demo-engine="tailwind">Tailwind v4</button></li>
 							<li><button type="button" data-demo-engine="relaxed">Relaxed</button></li>
 						</ul>
 					</div>
-					<button type="button" onclick="window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {detail:{type:'info', title:'Info', message:'This is a demo notification.'}}))">
+					<button type="button" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'info', title:'Info', message:'This is a demo notification.'}}))">
 						<span>Test Toast</span>
 					</button>
 				</div>
@@ -208,107 +208,107 @@
 		<!-- App Body -->
 		<main class="app-main">
 		<!-- Sidebar -->
-		<aside class="app-sidebar" id="demo-sidebar" data-ln-toggle="open">
+		<aside class="app-sidebar" id="demo-sidebar" data-ashlar-toggle="open">
 			<header>
-				<button data-ln-toggle-for="demo-sidebar" data-ln-toggle-action="close" aria-label="Close sidebar"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+				<button data-ashlar-toggle-for="demo-sidebar" data-ashlar-toggle-action="close" aria-label="Close sidebar"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 				<img class="logo logo-dark" src="ashlar-logo-dark.png?v=2" alt="Ashlar">
 				<img class="logo logo-light" src="ashlar-logo-light.png?v=2" alt="Ashlar">
 				<span class="app-name">ashlar-gui</span>
 				<search aria-label="Filter menu">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-					<input type="search" placeholder="Filter menu…" aria-label="Filter menu" data-ln-search-for="demo-nav">
-					<button type="button" data-ln-search-clear aria-label="Clear search"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+					<input type="search" placeholder="Filter menu…" aria-label="Filter menu" data-ashlar-search-for="demo-nav">
+					<button type="button" data-ashlar-search-clear aria-label="Clear search"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 				</search>
 			</header>
 
 			<main>
-				<nav class="nav" id="demo-nav" data-ln-nav="active" data-ln-search="" data-ln-search-items="li" data-ln-persist>
+				<nav class="nav" id="demo-nav" data-ashlar-nav="active" data-ashlar-search="" data-ashlar-search-items="li" data-ashlar-persist>
 					<ul>
-						<li><a href="index.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-home"></use></svg><span class="nav-label">Dashboard</span></a></li>
-						<li><a href="getting-started.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-rocket"></use></svg><span class="nav-label">Getting started</span></a></li>
+						<li><a href="index.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-home"></use></svg><span class="nav-label">Dashboard</span></a></li>
+						<li><a href="getting-started.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-rocket"></use></svg><span class="nav-label">Getting started</span></a></li>
 					</ul>
 
 					<h2 class="nav-section">CSS Components</h2>
 					<ul>
-						<li><a href="typography.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-typography"></use></svg><span class="nav-label">Typography</span></a></li>
-						<li><a href="cards.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-cards"></use></svg><span class="nav-label">Cards</span></a></li>
-						<li><a href="chip.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-tag"></use></svg><span class="nav-label">Chip</span></a></li>
-						<li><a href="density.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-rows"></use></svg><span class="nav-label">Density</span></a></li>
-						<li><a href="tables.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table"></use></svg><span class="nav-label">Tables</span></a></li>
-						<li><a href="forms.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-forms"></use></svg><span class="nav-label">Forms &amp; Buttons</span></a></li>
-						<li><a href="layout.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-grid"></use></svg><span class="nav-label">Layout &amp; Grid</span></a></li>
-						<li><a href="split-layout.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-grid"></use></svg><span class="nav-label">Split Layout</span></a></li>
-						<li><a href="sections.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-list"></use></svg><span class="nav-label">Sections</span></a></li>
-						<li><a href="icons.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-icons"></use></svg><span class="nav-label">Icons</span></a></li>
-						<li><a href="utilities.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-tool"></use></svg><span class="nav-label">Utilities</span></a></li>
-						<li><a href="mixins.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-code"></use></svg><span class="nav-label">Mixins Reference</span></a></li>
-						<li><a href="page-header.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-heading"></use></svg><span class="nav-label">Page Header</span></a></li>
-						<li><a href="prose.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-article"></use></svg><span class="nav-label">Prose</span></a></li>
-						<li><a href="stat-card.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-chart-bar"></use></svg><span class="nav-label">Stat Card</span></a></li>
-						<li><a href="status-badge.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-badge"></use></svg><span class="nav-label">Status Badge</span></a></li>
-						<li><a href="stepper.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-list-numbers"></use></svg><span class="nav-label">Stepper</span></a></li>
-						<li><a href="timeline.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-timeline"></use></svg><span class="nav-label">Timeline</span></a></li>
-						<li><a href="empty-state.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-mood-empty"></use></svg><span class="nav-label">Empty State</span></a></li>
+						<li><a href="typography.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-typography"></use></svg><span class="nav-label">Typography</span></a></li>
+						<li><a href="cards.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-cards"></use></svg><span class="nav-label">Cards</span></a></li>
+						<li><a href="chip.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tag"></use></svg><span class="nav-label">Chip</span></a></li>
+						<li><a href="density.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-rows"></use></svg><span class="nav-label">Density</span></a></li>
+						<li><a href="tables.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table"></use></svg><span class="nav-label">Tables</span></a></li>
+						<li><a href="forms.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-forms"></use></svg><span class="nav-label">Forms &amp; Buttons</span></a></li>
+						<li><a href="layout.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-grid"></use></svg><span class="nav-label">Layout &amp; Grid</span></a></li>
+						<li><a href="split-layout.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-grid"></use></svg><span class="nav-label">Split Layout</span></a></li>
+						<li><a href="sections.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-list"></use></svg><span class="nav-label">Sections</span></a></li>
+						<li><a href="icons.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-icons"></use></svg><span class="nav-label">Icons</span></a></li>
+						<li><a href="utilities.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tool"></use></svg><span class="nav-label">Utilities</span></a></li>
+						<li><a href="mixins.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-code"></use></svg><span class="nav-label">Mixins Reference</span></a></li>
+						<li><a href="page-header.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-heading"></use></svg><span class="nav-label">Page Header</span></a></li>
+						<li><a href="prose.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-article"></use></svg><span class="nav-label">Prose</span></a></li>
+						<li><a href="stat-card.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chart-bar"></use></svg><span class="nav-label">Stat Card</span></a></li>
+						<li><a href="status-badge.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-badge"></use></svg><span class="nav-label">Status Badge</span></a></li>
+						<li><a href="stepper.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-numbers"></use></svg><span class="nav-label">Stepper</span></a></li>
+						<li><a href="timeline.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-timeline"></use></svg><span class="nav-label">Timeline</span></a></li>
+						<li><a href="empty-state.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-mood-empty"></use></svg><span class="nav-label">Empty State</span></a></li>
 					</ul>
 
 					<h2 class="nav-section">JS Components</h2>
 					<ul>
-						<li><a href="accordion.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-bottombar-expand"></use></svg><span class="nav-label">Accordion</span></a></li>
-						<li><a href="ajax.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-bolt"></use></svg><span class="nav-label">AJAX</span></a></li>
-						<li><a href="autoresize.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-vertical"></use></svg><span class="nav-label">Autoresize</span></a></li>
-						<li><a href="autosave.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-device-floppy"></use></svg><span class="nav-label">Autosave</span></a></li>
-						<li><a href="circular-progress.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-chart-donut"></use></svg><span class="nav-label">Circular Progress</span></a></li>
-						<li><a href="confirm.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-check"></use></svg><span class="nav-label">Confirm</span></a></li>
-						<li><a href="dropdown.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-selector"></use></svg><span class="nav-label">Dropdown</span></a></li>
-						<li><a href="editor.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-pencil"></use></svg><span class="nav-label">Editor</span></a></li>
-						<li><a href="external-links.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-external-link"></use></svg><span class="nav-label">External Links</span></a></li>
-						<li><a href="filter.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg><span class="nav-label">Filter</span></a></li>
-						<li><a href="http.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-world"></use></svg><span class="nav-label">HTTP</span></a></li>
-						<li><a href="include.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-file-import"></use></svg><span class="nav-label">Include</span></a></li>
-						<li><a href="kbd.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-keyboard"></use></svg><span class="nav-label">Key (Shortcuts)</span></a></li>
-						<li><a href="link.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-link"></use></svg><span class="nav-label">Link</span></a></li>
-						<li><a href="localization.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-language"></use></svg><span class="nav-label">Localization (Date &amp; Number)</span></a></li>
-						<li><a href="modal.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-app-window"></use></svg><span class="nav-label">Modal</span></a></li>
-						<li><a href="nav.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu-2"></use></svg><span class="nav-label">Nav</span></a></li>
-						<li><a href="obfuscator.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-shield-check"></use></svg><span class="nav-label">Obfuscator</span></a></li>
-						<li><a href="persist.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database"></use></svg><span class="nav-label">Persist</span></a></li>
-						<li><a href="picklist.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-list-details"></use></svg><span class="nav-label">Picklist</span></a></li>
-						<li><a href="popover.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-message-2"></use></svg><span class="nav-label">Popover</span></a></li>
-						<li><a href="progress.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-progress"></use></svg><span class="nav-label">Progress</span></a></li>
-						<li><a href="repeater.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-stack-2"></use></svg><span class="nav-label">Repeater</span></a></li>
-						<li><a href="router.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-route"></use></svg><span class="nav-label">Router</span></a></li>
-						<li><a href="search.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg><span class="nav-label">Search</span></a></li>
-						<li><a href="slug.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-link"></use></svg><span class="nav-label">Slug</span></a></li>
-						<li><a href="sortable.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg><span class="nav-label">Sortable</span></a></li>
-						<li><a href="store.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database-cog"></use></svg><span class="nav-label">Store</span></a></li>
-						<li><a href="store-usecase.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database-share"></use></svg><span class="nav-label">Store — Usecase</span></a></li>
-						<li><a href="list.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-list-details"></use></svg><span class="nav-label">List &amp; Card Grid</span></a></li>
-						<li><a href="coordinator.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-git-merge"></use></svg><span class="nav-label">Data Coordinator</span></a></li>
-						<li><a href="api-connector.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plug"></use></svg><span class="nav-label">API Connector</span></a></li>
-						<li><a href="couchdb-connector.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plug-connected"></use></svg><span class="nav-label">CouchDB Connector</span></a></li>
-						<li><a href="websocket-connector.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plug-connected"></use></svg><span class="nav-label">WebSocket Connector</span></a></li>
-						<li><a href="api-queue.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-stack-2"></use></svg><span class="nav-label">API Queue</span></a></li>
-						<li><a href="write-workflow.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-right-bar"></use></svg><span class="nav-label">Write Workflow (Form → Data)</span></a></li>
-						<li><a href="table.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table-options"></use></svg><span class="nav-label">Table 1: SSR Pre-Rendered</span></a></li>
-						<li><a href="table-api.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database-share"></use></svg><span class="nav-label">Table 2: Remote API Sync</span></a></li>
-						<li><a href="table-seed.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database"></use></svg><span class="nav-label">Table 3: Injected JSON Seed</span></a></li>
-						<li><a href="table-filter.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
-						<li><a href="table-full.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
-						<li><a href="tabs.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
-						<li><a href="time.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-clock"></use></svg><span class="nav-label">Time</span></a></li>
-						<li><a href="toast.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-notification"></use></svg><span class="nav-label">Toast</span></a></li>
-						<li><a href="toggle.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-toggle-left"></use></svg><span class="nav-label">Toggle</span></a></li>
-						<li><a href="tooltip.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-tooltip"></use></svg><span class="nav-label">Tooltip</span></a></li>
-						<li><a href="translations.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-language"></use></svg><span class="nav-label">Translations</span></a></li>
-						<li><a href="upload.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-upload"></use></svg><span class="nav-label">Upload</span></a></li>
-						<li><a href="validate.html" aria-current="page"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-shield-check"></use></svg><span class="nav-label">Validate</span></a></li>
-						<li><a href="diagnostics.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-stethoscope"></use></svg><span class="nav-label">Diagnostics (DOM Linter)</span></a></li>
+						<li><a href="accordion.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-bottombar-expand"></use></svg><span class="nav-label">Accordion</span></a></li>
+						<li><a href="ajax.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-bolt"></use></svg><span class="nav-label">AJAX</span></a></li>
+						<li><a href="autoresize.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-vertical"></use></svg><span class="nav-label">Autoresize</span></a></li>
+						<li><a href="autosave.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-device-floppy"></use></svg><span class="nav-label">Autosave</span></a></li>
+						<li><a href="circular-progress.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chart-donut"></use></svg><span class="nav-label">Circular Progress</span></a></li>
+						<li><a href="confirm.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg><span class="nav-label">Confirm</span></a></li>
+						<li><a href="dropdown.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-selector"></use></svg><span class="nav-label">Dropdown</span></a></li>
+						<li><a href="editor.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-pencil"></use></svg><span class="nav-label">Editor</span></a></li>
+						<li><a href="external-links.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-external-link"></use></svg><span class="nav-label">External Links</span></a></li>
+						<li><a href="filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg><span class="nav-label">Filter</span></a></li>
+						<li><a href="http.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg><span class="nav-label">HTTP</span></a></li>
+						<li><a href="include.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-file-import"></use></svg><span class="nav-label">Include</span></a></li>
+						<li><a href="kbd.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-keyboard"></use></svg><span class="nav-label">Key (Shortcuts)</span></a></li>
+						<li><a href="link.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-link"></use></svg><span class="nav-label">Link</span></a></li>
+						<li><a href="localization.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-language"></use></svg><span class="nav-label">Localization (Date &amp; Number)</span></a></li>
+						<li><a href="modal.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-app-window"></use></svg><span class="nav-label">Modal</span></a></li>
+						<li><a href="nav.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg><span class="nav-label">Nav</span></a></li>
+						<li><a href="obfuscator.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-shield-check"></use></svg><span class="nav-label">Obfuscator</span></a></li>
+						<li><a href="persist.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Persist</span></a></li>
+						<li><a href="picklist.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-details"></use></svg><span class="nav-label">Picklist</span></a></li>
+						<li><a href="popover.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-message-2"></use></svg><span class="nav-label">Popover</span></a></li>
+						<li><a href="progress.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-progress"></use></svg><span class="nav-label">Progress</span></a></li>
+						<li><a href="repeater.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stack-2"></use></svg><span class="nav-label">Repeater</span></a></li>
+						<li><a href="router.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-route"></use></svg><span class="nav-label">Router</span></a></li>
+						<li><a href="search.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg><span class="nav-label">Search</span></a></li>
+						<li><a href="slug.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-link"></use></svg><span class="nav-label">Slug</span></a></li>
+						<li><a href="sortable.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg><span class="nav-label">Sortable</span></a></li>
+						<li><a href="store.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-cog"></use></svg><span class="nav-label">Store</span></a></li>
+						<li><a href="store-usecase.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-share"></use></svg><span class="nav-label">Store — Usecase</span></a></li>
+						<li><a href="list.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-details"></use></svg><span class="nav-label">List &amp; Card Grid</span></a></li>
+						<li><a href="coordinator.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-git-merge"></use></svg><span class="nav-label">Data Coordinator</span></a></li>
+						<li><a href="api-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug"></use></svg><span class="nav-label">API Connector</span></a></li>
+						<li><a href="couchdb-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug-connected"></use></svg><span class="nav-label">CouchDB Connector</span></a></li>
+						<li><a href="websocket-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug-connected"></use></svg><span class="nav-label">WebSocket Connector</span></a></li>
+						<li><a href="api-queue.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stack-2"></use></svg><span class="nav-label">API Queue</span></a></li>
+						<li><a href="write-workflow.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-right-bar"></use></svg><span class="nav-label">Write Workflow (Form → Data)</span></a></li>
+						<li><a href="table.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table 1: SSR Pre-Rendered</span></a></li>
+						<li><a href="table-api.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-share"></use></svg><span class="nav-label">Table 2: Remote API Sync</span></a></li>
+						<li><a href="table-seed.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Table 3: Injected JSON Seed</span></a></li>
+						<li><a href="table-filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
+						<li><a href="table-full.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
+						<li><a href="tabs.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
+						<li><a href="time.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-clock"></use></svg><span class="nav-label">Time</span></a></li>
+						<li><a href="toast.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-notification"></use></svg><span class="nav-label">Toast</span></a></li>
+						<li><a href="toggle.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-toggle-left"></use></svg><span class="nav-label">Toggle</span></a></li>
+						<li><a href="tooltip.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tooltip"></use></svg><span class="nav-label">Tooltip</span></a></li>
+						<li><a href="translations.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-language"></use></svg><span class="nav-label">Translations</span></a></li>
+						<li><a href="upload.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-upload"></use></svg><span class="nav-label">Upload</span></a></li>
+						<li><a href="validate.html" aria-current="page"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-shield-check"></use></svg><span class="nav-label">Validate</span></a></li>
+						<li><a href="diagnostics.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stethoscope"></use></svg><span class="nav-label">Diagnostics (DOM Linter)</span></a></li>
 					</ul>
 				</nav>
 			</main>
 
 			<footer>
-				<small>ashlar-gui v2.9.0</small>
+				<small>ashlar-gui v3.0.0</small>
 			</footer>
 		</aside>
 		<script>
@@ -316,10 +316,10 @@
 		// light sidebar; navy is a dark-polarity brand region.
 		(function () {
 			try {
-				if (localStorage.getItem('ln-demo-sidebar') === 'navy') {
+				if (localStorage.getItem('ashlar-demo-sidebar') === 'navy') {
 					var sidebar = document.getElementById('demo-sidebar');
-					sidebar.setAttribute('data-mode', 'dark');
-					sidebar.setAttribute('data-theme', 'navy');
+					sidebar.setAttribute('data-ashlar-mode', 'dark');
+					sidebar.setAttribute('data-ashlar-theme', 'navy');
 				}
 			} catch (e) { /* localStorage unavailable */ }
 		})();
@@ -333,13 +333,13 @@
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-validate</code></strong> is applied to form controls (<code>&lt;input data-ln-validate&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;textarea&gt;</code>) inside a <code>.form-element</code> wrapper. On initialization, it automatically sets <code>novalidate</code> on the host form to take control of validation messaging. On field blur or input (after touched), it evaluates the browser's native C++ <code>ValidityState</code> API, dynamically unhiding matching error messages (<code>[data-ln-validate-error="rule"]</code>) and updating <code>aria-invalid</code>. If validation errors exist on form submit, it cancels submission and automatically focuses the first invalid input.</p>
+							<p><strong><code>ashlar-validate</code></strong> is applied to form controls (<code>&lt;input data-ashlar-validate&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;textarea&gt;</code>) inside a <code>.form-element</code> wrapper. On initialization, it automatically sets <code>novalidate</code> on the host form to take control of validation messaging. On field blur or input (after touched), it evaluates the browser's native C++ <code>ValidityState</code> API, dynamically unhiding matching error messages (<code>[data-ashlar-validate-error="rule"]</code>) and updating <code>aria-invalid</code>. If validation errors exist on form submit, it cancels submission and automatically focuses the first invalid input.</p>
 
 							<p>In Ashlar, validation is handled as a pure validity primitive (~160 lines of JavaScript) that wraps native browser APIs instead of relying on heavy client-side schema engines.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Primitive Doctrine
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
@@ -354,10 +354,10 @@
 									<strong>The Browser Engine (Native Constraints):</strong> Constraints are declared directly in native HTML attributes (like <code>required</code>, <code>type="email"</code>, <code>minlength="5"</code>, or <code>pattern="..."</code>). The browser's native C++ engine handles the complex parsing and validation matching instantly.
 								</li>
 								<li>
-									<strong>The Visual Interface (CSS Classes &amp; Errors):</strong> Visual state is bound to standard CSS classes: <code>.ln-validate-valid</code> for success and <code>.ln-validate-invalid</code> for failures, while error messages start hidden (<code>.hidden</code>) in a sibling <code>&lt;ul data-ln-validate-errors&gt;</code>.
+									<strong>The Visual Interface (CSS Classes &amp; Errors):</strong> Visual state is bound to standard CSS classes: <code>.ashlar-validate-valid</code> for success and <code>.ashlar-validate-invalid</code> for failures, while error messages start hidden (<code>.hidden</code>) in a sibling <code>&lt;ul data-ashlar-validate-errors&gt;</code>.
 								</li>
 								<li>
-									<strong>The Lifecycle Manager (<code>ln-validate</code>):</strong> The JavaScript component acts purely as the lifecycle coordinator. It gates visual feedback so fields remain silent until they are touched, maps active <code>ValidityState</code> failures to their corresponding HTML error items, and exposes programmatic methods (like <code>validate()</code> and <code>reset()</code>).
+									<strong>The Lifecycle Manager (<code>ashlar-validate</code>):</strong> The JavaScript component acts purely as the lifecycle coordinator. It gates visual feedback so fields remain silent until they are touched, maps active <code>ValidityState</code> failures to their corresponding HTML error items, and exposes programmatic methods (like <code>validate()</code> and <code>reset()</code>).
 								</li>
 							</ol>
 
@@ -365,11 +365,11 @@
 							<p>When a user starts typing in a validated input:</p>
 							<ol>
 								<li>The component intercepts the <code>input</code> or <code>change</code> event and instantly flips the field's internal state to <code>_touched = true</code>.</li>
-								<li>The component queries <code>dom.checkValidity()</code>. If it fails, it adds <code>.ln-validate-invalid</code> to the input, matches the browser's active <code>ValidityState</code> key (e.g. <code>valueMissing</code>) to the target HTML element (<code>data-ln-validate-error="required"</code>), removes its <code>.hidden</code> class, and dispatches a bubbled <code>ln-validate:invalid</code> CustomEvent.</li>
-								<li>If validation passes, it cleans up all visual error classes, restores the <code>.hidden</code> state on all message elements, and dispatches a bubbled <code>ln-validate:valid</code> CustomEvent.</li>
+								<li>The component queries <code>dom.checkValidity()</code>. If it fails, it adds <code>.ashlar-validate-invalid</code> to the input, matches the browser's active <code>ValidityState</code> key (e.g. <code>valueMissing</code>) to the target HTML element (<code>data-ashlar-validate-error="required"</code>), removes its <code>.hidden</code> class, and dispatches a bubbled <code>ashlar-validate:invalid</code> CustomEvent.</li>
+								<li>If validation passes, it cleans up all visual error classes, restores the <code>.hidden</code> state on all message elements, and dispatches a bubbled <code>ashlar-validate:valid</code> CustomEvent.</li>
 							</ol>
 
-							<p>For a deeper dive into the architectural rationale, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/docs/architecture/data-flow.md">Data Flow Architecture</a>, the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-validate/README.md"><code>ln-validate</code> README</a>, and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-validate/README.md">architecture deep-dive</a>.</p>
+							<p>For a deeper dive into the architectural rationale, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/docs/architecture/data-flow.md">Data Flow Architecture</a>, the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-validate/README.md"><code>ashlar-validate</code> README</a>, and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-validate/README.md">architecture deep-dive</a>.</p>
 						</main>
 					</section>
 
@@ -377,27 +377,27 @@
 					<section class="section-card">
 						<header><h3>Anatomy</h3></header>
 						<main>
-							<p>The minimum invocation is <code>data-ln-validate</code> on a field plus a sibling <code>&lt;ul data-ln-validate-errors&gt;</code> error list inside a <code>.form-element</code> wrapper.</p>
+							<p>The minimum invocation is <code>data-ashlar-validate</code> on a field plus a sibling <code>&lt;ul data-ashlar-validate-errors&gt;</code> error list inside a <code>.form-element</code> wrapper.</p>
 <pre><code>&lt;div class="form-element"&gt;
     &lt;label for="email"&gt;Email&lt;/label&gt;
-    &lt;input id="email" name="email" type="email" required minlength="5" data-ln-validate&gt;
-    &lt;ul data-ln-validate-errors&gt;
-        &lt;li class="hidden" data-ln-validate-error="required"&gt;Email is required&lt;/li&gt;
-        &lt;li class="hidden" data-ln-validate-error="typeMismatch"&gt;Invalid email format&lt;/li&gt;
-        &lt;li class="hidden" data-ln-validate-error="tooShort"&gt;Must be at least 5 characters&lt;/li&gt;
+    &lt;input id="email" name="email" type="email" required minlength="5" data-ashlar-validate&gt;
+    &lt;ul data-ashlar-validate-errors&gt;
+        &lt;li class="hidden" data-ashlar-validate-error="required"&gt;Email is required&lt;/li&gt;
+        &lt;li class="hidden" data-ashlar-validate-error="typeMismatch"&gt;Invalid email format&lt;/li&gt;
+        &lt;li class="hidden" data-ashlar-validate-error="tooShort"&gt;Must be at least 5 characters&lt;/li&gt;
     &lt;/ul&gt;
 &lt;/div&gt;</code></pre>
-							<h4>The field — <code>[data-ln-validate]</code></h4>
-							<p>Marker on <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, or <code>&lt;textarea&gt;</code>. Presence creates the instance; the value is ignored. Validation rules come from native HTML attributes — <code>data-ln-validate</code> is a participation marker, not a rule definition.</p>
+							<h4>The field — <code>[data-ashlar-validate]</code></h4>
+							<p>Marker on <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, or <code>&lt;textarea&gt;</code>. Presence creates the instance; the value is ignored. Validation rules come from native HTML attributes — <code>data-ashlar-validate</code> is a participation marker, not a rule definition.</p>
 
-							<h4>The error list — <code>[data-ln-validate-errors]</code></h4>
-							<p>A sibling <code>&lt;ul&gt;</code> inside the same <code>.form-element</code> wrapper. The component finds it via <code>dom.closest('.form-element').querySelector('[data-ln-validate-errors]')</code>, so the wrapper class must be <code>.form-element</code> — that string is hardcoded.</p>
+							<h4>The error list — <code>[data-ashlar-validate-errors]</code></h4>
+							<p>A sibling <code>&lt;ul&gt;</code> inside the same <code>.form-element</code> wrapper. The component finds it via <code>dom.closest('.form-element').querySelector('[data-ashlar-validate-errors]')</code>, so the wrapper class must be <code>.form-element</code> — that string is hardcoded.</p>
 
-							<h4>The error message — <code>[data-ln-validate-error="key"]</code></h4>
+							<h4>The error message — <code>[data-ashlar-validate-error="key"]</code></h4>
 							<p>Each <code>&lt;li&gt;</code> carries a key matching either a <code>ValidityState</code> property (mapped) or a custom-error name (unmapped). Both flavours live in the same <code>&lt;ul&gt;</code> — the component only renders native errors via the validation loop and only renders custom errors via the <code>set-custom</code> / <code>clear-custom</code> event handlers. The split is invisible in the markup; it only matters in the code path.</p>
 
 							<h4>What state goes where</h4>
-							<p>The instance state is two fields: <code>_touched</code> (Boolean — has the user interacted yet?) and <code>_customErrors</code> (Set of active custom-error names). The DOM holds the value; the browser holds <code>validity</code>. The CSS classes (<code>ln-validate-valid</code>, <code>ln-validate-invalid</code>) on the field are the visible state for project SCSS to hook. The <code>.hidden</code> class on each <code>&lt;li&gt;</code> is the per-message visibility toggle.</p>
+							<p>The instance state is two fields: <code>_touched</code> (Boolean — has the user interacted yet?) and <code>_customErrors</code> (Set of active custom-error names). The DOM holds the value; the browser holds <code>validity</code>. The CSS classes (<code>ashlar-validate-valid</code>, <code>ashlar-validate-invalid</code>) on the field are the visible state for project SCSS to hook. The <code>.hidden</code> class on each <code>&lt;li&gt;</code> is the per-message visibility toggle.</p>
 						</main>
 					</section>
 
@@ -406,7 +406,7 @@
 						<header><h3>The <code>_touched</code> gate — silent until first interaction</h3></header>
 						<main>
 							<p>The single most consequential UX decision in the component. Validation runs silently until the field has fired its first <code>input</code> or <code>change</code> event. Without this, every page load would render a wall of "this field is required" messages on every empty form. With it, errors appear only after the user has actually engaged with the field.</p>
-							<p>The flag is forward-only during normal flow — once <code>true</code>, stays <code>true</code> until <code>reset()</code>. Note that <code>validate()</code> itself does NOT check <code>_touched</code>; force-validating an untouched field renders errors immediately. That is intentional — on form submit (for scoped mutation forms), <code>ln-form</code> dispatches the <code>ln-validate:request-validate</code> event on the form. Each field component catches it, runs <code>validate()</code> (which updates visual error states regardless of touched status), and reports back if it is invalid.</p>
+							<p>The flag is forward-only during normal flow — once <code>true</code>, stays <code>true</code> until <code>reset()</code>. Note that <code>validate()</code> itself does NOT check <code>_touched</code>; force-validating an untouched field renders errors immediately. That is intentional — on form submit (for scoped mutation forms), <code>ashlar-form</code> dispatches the <code>ashlar-validate:request-validate</code> event on the form. Each field component catches it, runs <code>validate()</code> (which updates visual error states regardless of touched status), and reports back if it is invalid.</p>
 							<p>The submit button remains enabled at all times, preventing the confusing "disabled-until-valid" anti-pattern. If validation fails, submission is blocked, inline errors are shown, and focus shifts to the first invalid field.</p>
 						</main>
 					</section>
@@ -426,7 +426,7 @@
 								</tbody>
 							</table>
 							</div>
-							<p>The fork exists because <code>input</code> does not fire on SELECT, checkbox, or radio elements — the platform's contract for those is "value commits on change." This same discriminator is mirrored exactly in <code>ln-form.fill()</code>, <code>ln-form.reset()</code>, and <code>ln-autosave</code>'s synthetic-event dispatch — programmatic value writes route through the same listener as user interaction.</p>
+							<p>The fork exists because <code>input</code> does not fire on SELECT, checkbox, or radio elements — the platform's contract for those is "value commits on change." This same discriminator is mirrored exactly in <code>ashlar-form.fill()</code>, <code>ashlar-form.reset()</code>, and <code>ashlar-autosave</code>'s synthetic-event dispatch — programmatic value writes route through the same listener as user interaction.</p>
 						</main>
 					</section>
 
@@ -436,7 +436,7 @@
 						<main>
 							<div class="table-container">
 							<table>
-								<thead><tr><th><code>data-ln-validate-error</code></th><th>HTML constraint</th><th><code>ValidityState</code> property</th></tr></thead>
+								<thead><tr><th><code>data-ashlar-validate-error</code></th><th>HTML constraint</th><th><code>ValidityState</code> property</th></tr></thead>
 								<tbody>
 									<tr><td><code>required</code></td><td><code>required</code></td><td><code>valueMissing</code></td></tr>
 									<tr><td><code>typeMismatch</code></td><td><code>type="email"</code>, <code>type="url"</code>, <code>type="number"</code>, etc.</td><td><code>typeMismatch</code></td></tr>
@@ -448,7 +448,7 @@
 								</tbody>
 							</table>
 							</div>
-							<p>Keys not in this map are treated as <strong>custom errors</strong> — managed exclusively via <code>ln-validate:set-custom</code> / <code>ln-validate:clear-custom</code>. Validation rules come from native HTML attributes, with zero JS configuration; error message text lives in HTML, rendered by the backend (multilanguage ready).</p>
+							<p>Keys not in this map are treated as <strong>custom errors</strong> — managed exclusively via <code>ashlar-validate:set-custom</code> / <code>ashlar-validate:clear-custom</code>. Validation rules come from native HTML attributes, with zero JS configuration; error message text lives in HTML, rendered by the backend (multilanguage ready).</p>
 						</main>
 					</section>
 
@@ -458,29 +458,29 @@
 						<main>
 							<div class="form-element">
 								<label for="demo-name">Full Name</label>
-								<input type="text" id="demo-name" name="name" required minlength="3" data-ln-validate placeholder="Try leaving empty, or type 1–2 chars…">
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Name is required</li>
-									<li class="hidden" data-ln-validate-error="tooShort">Must be at least 3 characters</li>
+								<input type="text" id="demo-name" name="name" required minlength="3" data-ashlar-validate placeholder="Try leaving empty, or type 1–2 chars…">
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Name is required</li>
+									<li class="hidden" data-ashlar-validate-error="tooShort">Must be at least 3 characters</li>
 								</ul>
 							</div>
 						</main>
 						<script type="text/plain" data-demo-scss>
 // Стилизирање на полињата при валидација
-input.ln-validate-invalid,
-select.ln-validate-invalid,
-textarea.ln-validate-invalid {
+input.ashlar-validate-invalid,
+select.ashlar-validate-invalid,
+textarea.ashlar-validate-invalid {
   @include form-validate-invalid;
 }
 
-input.ln-validate-valid,
-select.ln-validate-valid,
-textarea.ln-validate-valid {
+input.ashlar-validate-valid,
+select.ashlar-validate-valid,
+textarea.ashlar-validate-valid {
   @include form-validate-valid;
 }
 
 // Стилизирање на листата со грешки
-[data-ln-validate-errors] {
+[data-ashlar-validate-errors] {
   @include form-validate-errors;
 }
 						</script>
@@ -492,12 +492,12 @@ textarea.ln-validate-valid {
 						<main>
 							<div class="form-element">
 								<label for="demo-email">Email Address</label>
-								<input type="email" id="demo-email" name="email" required minlength="5" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" data-ln-validate placeholder="Try 'abc' or 'test@'…">
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Email is required</li>
-									<li class="hidden" data-ln-validate-error="typeMismatch">Invalid email format</li>
-									<li class="hidden" data-ln-validate-error="patternMismatch">Invalid email format (missing top-level domain)</li>
-									<li class="hidden" data-ln-validate-error="tooShort">Must be at least 5 characters</li>
+								<input type="email" id="demo-email" name="email" required minlength="5" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" data-ashlar-validate placeholder="Try 'abc' or 'test@'…">
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Email is required</li>
+									<li class="hidden" data-ashlar-validate-error="typeMismatch">Invalid email format</li>
+									<li class="hidden" data-ashlar-validate-error="patternMismatch">Invalid email format (missing top-level domain)</li>
+									<li class="hidden" data-ashlar-validate-error="tooShort">Must be at least 5 characters</li>
 								</ul>
 							</div>
 						</main>
@@ -509,15 +509,15 @@ textarea.ln-validate-valid {
 						<main>
 							<div class="form-element">
 								<label for="demo-dept">Department</label>
-								<select id="demo-dept" name="department" required data-ln-validate>
+								<select id="demo-dept" name="department" required data-ashlar-validate>
 									<option value="">Select department…</option>
 									<option value="it">IT</option>
 									<option value="finance">Finance</option>
 									<option value="hr">Human Resources</option>
 									<option value="legal">Legal</option>
 								</select>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Please select a department</li>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Please select a department</li>
 								</ul>
 							</div>
 						</main>
@@ -529,9 +529,9 @@ textarea.ln-validate-valid {
 						<main>
 							<div class="form-element">
 								<label for="demo-phone">Phone Number</label>
-								<input type="tel" id="demo-phone" name="phone" pattern="^\+?[\d\s\-]{7,}$" data-ln-validate placeholder="+389 70 123456">
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="patternMismatch">Invalid phone format (e.g. +389 70 123456)</li>
+								<input type="tel" id="demo-phone" name="phone" pattern="^\+?[\d\s\-]{7,}$" data-ashlar-validate placeholder="+389 70 123456">
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="patternMismatch">Invalid phone format (e.g. +389 70 123456)</li>
 								</ul>
 							</div>
 						</main>
@@ -543,10 +543,10 @@ textarea.ln-validate-valid {
 						<main>
 							<div class="form-element">
 								<label for="demo-salary">Annual Salary</label>
-								<input type="number" id="demo-salary" name="salary" min="20000" max="200000" data-ln-validate placeholder="20000 – 200000">
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="rangeUnderflow">Minimum salary is 20,000</li>
-									<li class="hidden" data-ln-validate-error="rangeOverflow">Maximum salary is 200,000</li>
+								<input type="number" id="demo-salary" name="salary" min="20000" max="200000" data-ashlar-validate placeholder="20000 – 200000">
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Minimum salary is 20,000</li>
+									<li class="hidden" data-ashlar-validate-error="rangeOverflow">Maximum salary is 200,000</li>
 								</ul>
 							</div>
 						</main>
@@ -556,22 +556,22 @@ textarea.ln-validate-valid {
 					<section class="section-card" data-demo-html>
 						<header><h3>Demo — Custom validation (password confirmation)</h3></header>
 						<main>
-							<p>Custom errors that native HTML cannot express. The coordinator compares values cross-field and dispatches <code>ln-validate:set-custom</code> when they mismatch, <code>ln-validate:clear-custom</code> when they match. The <code>passwordMismatch</code> key is NOT in <code>ERROR_MAP</code> — its <code>&lt;li&gt;</code> is invisible to the native validation loop and only toggles via the event handlers.</p>
+							<p>Custom errors that native HTML cannot express. The coordinator compares values cross-field and dispatches <code>ashlar-validate:set-custom</code> when they mismatch, <code>ashlar-validate:clear-custom</code> when they match. The <code>passwordMismatch</code> key is NOT in <code>ERROR_MAP</code> — its <code>&lt;li&gt;</code> is invisible to the native validation loop and only toggles via the event handlers.</p>
 							<form id="demo-custom-form" action="#" method="post">
 								<div class="form-element">
 									<label for="demo-pass">Password</label>
-									<input type="password" id="demo-pass" name="password" required minlength="8" data-ln-validate placeholder="Min 8 characters">
-									<ul data-ln-validate-errors>
-										<li class="hidden" data-ln-validate-error="required">Password is required</li>
-										<li class="hidden" data-ln-validate-error="tooShort">Must be at least 8 characters</li>
+									<input type="password" id="demo-pass" name="password" required minlength="8" data-ashlar-validate placeholder="Min 8 characters">
+									<ul data-ashlar-validate-errors>
+										<li class="hidden" data-ashlar-validate-error="required">Password is required</li>
+										<li class="hidden" data-ashlar-validate-error="tooShort">Must be at least 8 characters</li>
 									</ul>
 								</div>
 								<div class="form-element">
 									<label for="demo-pass-confirm">Confirm Password</label>
-									<input type="password" id="demo-pass-confirm" name="password_confirmation" required data-ln-validate placeholder="Repeat password">
-									<ul data-ln-validate-errors>
-										<li class="hidden" data-ln-validate-error="required">Confirmation is required</li>
-										<li class="hidden" data-ln-validate-error="passwordMismatch">Passwords do not match</li>
+									<input type="password" id="demo-pass-confirm" name="password_confirmation" required data-ashlar-validate placeholder="Repeat password">
+									<ul data-ashlar-validate-errors>
+										<li class="hidden" data-ashlar-validate-error="required">Confirmation is required</li>
+										<li class="hidden" data-ashlar-validate-error="passwordMismatch">Passwords do not match</li>
 									</ul>
 								</div>
 							</form>
@@ -582,7 +582,7 @@ textarea.ln-validate-valid {
 					<section class="section-card">
 						<header><h3>Programmatic API</h3></header>
 						<main>
-							<p>Force-validate every field above, reset all of them, or check current validity. Each button below operates on every <code>[data-ln-validate]</code> on this page.</p>
+							<p>Force-validate every field above, reset all of them, or check current validity. Each button below operates on every <code>[data-ashlar-validate]</code> on this page.</p>
 							<nav class="demo-actions">
 								<button type="button" class="btn" id="demo-force-validate">Force validate all</button>
 								<button type="button" id="demo-reset-validate">Reset all</button>
@@ -590,10 +590,10 @@ textarea.ln-validate-valid {
 							</nav>
 <pre><code>const input = document.getElementById('email');
 
-input.lnValidate.validate();   // Force-validate now — returns Boolean
-input.lnValidate.reset();      // Clear _touched, hide all errors, remove classes
-input.lnValidate.isValid;      // Live getter — checkValidity() && _customErrors.size === 0
-input.lnValidate.destroy();    // Detach listeners</code></pre>
+input.ashlarValidate.validate();   // Force-validate now — returns Boolean
+input.ashlarValidate.reset();      // Clear _touched, hide all errors, remove classes
+input.ashlarValidate.isValid;      // Live getter — checkValidity() && _customErrors.size === 0
+input.ashlarValidate.destroy();    // Detach listeners</code></pre>
 						</main>
 					</section>
 
@@ -605,12 +605,12 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 							<table>
 								<thead><tr><th>Attribute</th><th>On element</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td><code>data-ln-validate</code></td><td><code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;textarea&gt;</code></td><td>Marks the field as participating. Creates the instance, attaches listeners. Value ignored.</td></tr>
-									<tr><td><code>data-ln-validate-errors</code></td><td><code>&lt;ul&gt;</code></td><td>Identifies the error-message list. Must be inside the same <code>.form-element</code> wrapper as the field.</td></tr>
-									<tr><td><code>data-ln-validate-error="key"</code></td><td><code>&lt;li&gt;</code></td><td>Identifies a specific error message. Key matches a <code>ValidityState</code> property (native, mapped) or a custom-error name (unmapped).</td></tr>
+									<tr><td><code>data-ashlar-validate</code></td><td><code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;textarea&gt;</code></td><td>Marks the field as participating. Creates the instance, attaches listeners. Value ignored.</td></tr>
+									<tr><td><code>data-ashlar-validate-errors</code></td><td><code>&lt;ul&gt;</code></td><td>Identifies the error-message list. Must be inside the same <code>.form-element</code> wrapper as the field.</td></tr>
+									<tr><td><code>data-ashlar-validate-error="key"</code></td><td><code>&lt;li&gt;</code></td><td>Identifies a specific error message. Key matches a <code>ValidityState</code> property (native, mapped) or a custom-error name (unmapped).</td></tr>
 									<tr><td><code>.hidden</code> (class)</td><td><code>&lt;li&gt;</code></td><td>Toggle target. Default-applied; removed by <code>validate()</code> (or <code>set-custom</code>) when the matching error is active.</td></tr>
-									<tr><td><code>.ln-validate-valid</code> (class)</td><td>field (auto)</td><td>Written by ln-validate when <code>isValid</code> is true.</td></tr>
-									<tr><td><code>.ln-validate-invalid</code> (class)</td><td>field (auto)</td><td>Written by ln-validate when <code>isValid</code> is false.</td></tr>
+									<tr><td><code>.ashlar-validate-valid</code> (class)</td><td>field (auto)</td><td>Written by ashlar-validate when <code>isValid</code> is true.</td></tr>
+									<tr><td><code>.ashlar-validate-invalid</code> (class)</td><td>field (auto)</td><td>Written by ashlar-validate when <code>isValid</code> is false.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -625,8 +625,8 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 							<table>
 								<thead><tr><th>Event</th><th>Cancelable</th><th><code>detail</code></th><th>Dispatched when</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-validate:valid</code></td><td>no</td><td><code>{ target, field }</code></td><td>After <code>validate()</code> determines the field is valid (native + no custom errors).</td></tr>
-									<tr><td><code>ln-validate:invalid</code></td><td>no</td><td><code>{ target, field }</code></td><td>After <code>validate()</code> determines the field is invalid.</td></tr>
+									<tr><td><code>ashlar-validate:valid</code></td><td>no</td><td><code>{ target, field }</code></td><td>After <code>validate()</code> determines the field is valid (native + no custom errors).</td></tr>
+									<tr><td><code>ashlar-validate:invalid</code></td><td>no</td><td><code>{ target, field }</code></td><td>After <code>validate()</code> determines the field is invalid.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -642,8 +642,8 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 							<table>
 								<thead><tr><th>Event</th><th><code>detail</code></th><th>Behavior</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-validate:set-custom</code></td><td><code>{ error: String }</code></td><td>Adds <code>error</code> to <code>_customErrors</code>, sets <code>_touched = true</code>, unhides the matching <code>&lt;li&gt;</code>, flips CSS classes to invalid. <strong>Does NOT call <code>validate()</code> or dispatch <code>:invalid</code></strong>.</td></tr>
-									<tr><td><code>ln-validate:clear-custom</code></td><td><code>{ error: String }</code> or <code>{}</code></td><td>If <code>error</code> provided: removes from set, hides matching <code>&lt;li&gt;</code>. If empty: clears all custom errors, hides every custom <code>&lt;li&gt;</code>. Then if <code>_touched</code>, calls <code>validate()</code> to re-render native state.</td></tr>
+									<tr><td><code>ashlar-validate:set-custom</code></td><td><code>{ error: String }</code></td><td>Adds <code>error</code> to <code>_customErrors</code>, sets <code>_touched = true</code>, unhides the matching <code>&lt;li&gt;</code>, flips CSS classes to invalid. <strong>Does NOT call <code>validate()</code> or dispatch <code>:invalid</code></strong>.</td></tr>
+									<tr><td><code>ashlar-validate:clear-custom</code></td><td><code>{ error: String }</code> or <code>{}</code></td><td>If <code>error</code> provided: removes from set, hides matching <code>&lt;li&gt;</code>. If empty: clears all custom errors, hides every custom <code>&lt;li&gt;</code>. Then if <code>_touched</code>, calls <code>validate()</code> to re-render native state.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -668,15 +668,15 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 							<table>
 								<thead><tr><th>Component</th><th>Coordination</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-form</code></td><td>On submit (for scoped mutation paths), dispatches the synchronous <code>ln-validate:request-validate</code> event on the form. Field validators catch it, run <code>validate()</code>, and report back if invalid. If any are invalid, it intercepts the submit and focuses the first invalid field. On form <code>reset</code>, it resets the fields. <code>novalidate</code> is injected automatically by <code>ln-validate</code> — scoped forms never need to write it by hand.</td></tr>
-									<tr><td><code>ln-autosave</code></td><td>None directly. Restores values via <code>populateForm()</code>, dispatches synthetic <code>input</code>/<code>change</code>. ln-validate's listeners catch them and validate. Pure platform event flow.</td></tr>
-									<tr><td><code>ln-confirm</code></td><td>Independent. Confirm gates the click on a destructive button; validate operates on form fields. Different elements, different event channels.</td></tr>
-									<tr><td><code>ln-store</code></td><td>None directly. ln-store dispatches <code>ln-form:error</code> on the form for 4xx server responses. ln-validate does NOT subscribe — the application or a future form-coordinator translates server errors into <code>ln-validate:set-custom</code> dispatches. The injection point is <code>set-custom</code>; the producer is consumer code.</td></tr>
-									<tr><td><code>ln-autoresize</code></td><td>Indirectly. Both listen to <code>input</code> on textareas. They don't coordinate — they happen to react to the same trigger. A <code>&lt;textarea data-ln-validate data-ln-autoresize&gt;</code> resizes and validates simultaneously on every keystroke.</td></tr>
+									<tr><td><code>ashlar-form</code></td><td>On submit (for scoped mutation paths), dispatches the synchronous <code>ashlar-validate:request-validate</code> event on the form. Field validators catch it, run <code>validate()</code>, and report back if invalid. If any are invalid, it intercepts the submit and focuses the first invalid field. On form <code>reset</code>, it resets the fields. <code>novalidate</code> is injected automatically by <code>ashlar-validate</code> — scoped forms never need to write it by hand.</td></tr>
+									<tr><td><code>ashlar-autosave</code></td><td>None directly. Restores values via <code>populateForm()</code>, dispatches synthetic <code>input</code>/<code>change</code>. ashlar-validate's listeners catch them and validate. Pure platform event flow.</td></tr>
+									<tr><td><code>ashlar-confirm</code></td><td>Independent. Confirm gates the click on a destructive button; validate operates on form fields. Different elements, different event channels.</td></tr>
+									<tr><td><code>ln-store</code></td><td>None directly. ln-store dispatches <code>ashlar-form:error</code> on the form for 4xx server responses. ashlar-validate does NOT subscribe — the application or a future form-coordinator translates server errors into <code>ashlar-validate:set-custom</code> dispatches. The injection point is <code>set-custom</code>; the producer is consumer code.</td></tr>
+									<tr><td><code>ashlar-autoresize</code></td><td>Indirectly. Both listen to <code>input</code> on textareas. They don't coordinate — they happen to react to the same trigger. A <code>&lt;textarea data-ashlar-validate data-ashlar-autoresize&gt;</code> resizes and validates simultaneously on every keystroke.</td></tr>
 								</tbody>
 							</table>
 							</div>
-							<p>The pattern is consistent: ln-validate writes to the platform (classes, <code>.hidden</code> toggles, custom events) and reads from the platform (<code>input</code>, <code>change</code>, browser <code>validity</code>). Other components compose by doing the same. None of them import each other.</p>
+							<p>The pattern is consistent: ashlar-validate writes to the platform (classes, <code>.hidden</code> toggles, custom events) and reads from the platform (<code>input</code>, <code>change</code>, browser <code>validity</code>). Other components compose by doing the same. None of them import each other.</p>
 						</main>
 					</section>
 
@@ -688,21 +688,21 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 							<p><code>validate()</code> uses <code>dom.closest('.form-element')</code> — null returns short-circuit the error-list lookup. CSS classes on the field still toggle, but no message renders.</p>
 
 							<h4>2. Programmatic <code>el.value = '...'</code> writes don't validate</h4>
-							<p>Setting <code>.value</code> is silent — neither <code>input</code> nor <code>change</code> fires. Either dispatch the event yourself (mirror the <code>isChangeBased</code> fork) or use <code>lnForm.fill(data)</code> which does the dispatch loop.</p>
+							<p>Setting <code>.value</code> is silent — neither <code>input</code> nor <code>change</code> fires. Either dispatch the event yourself (mirror the <code>isChangeBased</code> fork) or use <code>ashlarForm.fill(data)</code> which does the dispatch loop.</p>
 
 							<h4>3. Listening for <code>:invalid</code> after <code>set-custom</code></h4>
-							<p><code>_onSetCustom</code> is intentionally silent at the event level — visible-state changes only, no <code>:invalid</code> dispatch. To make <code>ln-form</code>'s submit-button gate learn about custom errors, also call <code>instance.validate()</code> after the dispatch — that path dispatches <code>:invalid</code>, which triggers ln-form to re-evaluate.</p>
+							<p><code>_onSetCustom</code> is intentionally silent at the event level — visible-state changes only, no <code>:invalid</code> dispatch. To make <code>ashlar-form</code>'s submit-button gate learn about custom errors, also call <code>instance.validate()</code> after the dispatch — that path dispatches <code>:invalid</code>, which triggers ashlar-form to re-evaluate.</p>
 
 							<h4>4. Relying on the browser's <code>:invalid</code> pseudo-class</h4>
-							<p>CSS <code>:invalid</code> fires on every empty required field on page load — exactly what <code>_touched</code> exists to avoid. Use <code>.ln-validate-invalid</code> instead.</p>
+							<p>CSS <code>:invalid</code> fires on every empty required field on page load — exactly what <code>_touched</code> exists to avoid. Use <code>.ashlar-validate-invalid</code> instead.</p>
 
-							<h4>5. Putting <code>data-ln-validate</code> on a non-form element</h4>
-							<p><code>&lt;div data-ln-validate&gt;</code> crashes on the first event — <code>div.checkValidity()</code> is undefined. Mark only inputs, selects, and textareas.</p>
+							<h4>5. Putting <code>data-ashlar-validate</code> on a non-form element</h4>
+							<p><code>&lt;div data-ashlar-validate&gt;</code> crashes on the first event — <code>div.checkValidity()</code> is undefined. Mark only inputs, selects, and textareas.</p>
 
 							<h4>6. Multiple <code>&lt;li&gt;</code>s with the same key</h4>
 							<p>Both unhide simultaneously — the user sees duplicate messages. Pick one and use a custom-error key for the variant.</p>
 
-							<p>For the full list with code samples and explanations, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-validate/README.md#common-mistakes">README §Common mistakes</a>.</p>
+							<p>For the full list with code samples and explanations, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-validate/README.md#common-mistakes">README §Common mistakes</a>.</p>
 						</main>
 					</section>
 
@@ -729,12 +729,12 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 		const a = pass.value;
 		const b = passConfirm.value;
 		if (a !== '' && b !== '' && a !== b) {
-			passConfirm.dispatchEvent(new CustomEvent('ln-validate:set-custom', {
+			passConfirm.dispatchEvent(new CustomEvent('ashlar-validate:set-custom', {
 				bubbles: true,
 				detail: { error: 'passwordMismatch' }
 			}));
 		} else {
-			passConfirm.dispatchEvent(new CustomEvent('ln-validate:clear-custom', {
+			passConfirm.dispatchEvent(new CustomEvent('ashlar-validate:clear-custom', {
 				bubbles: true,
 				detail: { error: 'passwordMismatch' }
 			}));
@@ -746,18 +746,18 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 
 	// ─── Programmatic API buttons ─────────────────────────────
 	const allInputs = function () {
-		return document.querySelectorAll('[data-ln-validate]');
+		return document.querySelectorAll('[data-ashlar-validate]');
 	};
 
 	document.getElementById('demo-force-validate').addEventListener('click', function () {
 		allInputs().forEach(function (input) {
-			if (input.lnValidate) input.lnValidate.validate();
+			if (input.ashlarValidate) input.ashlarValidate.validate();
 		});
 	});
 
 	document.getElementById('demo-reset-validate').addEventListener('click', function () {
 		allInputs().forEach(function (input) {
-			if (input.lnValidate) input.lnValidate.reset();
+			if (input.ashlarValidate) input.ashlarValidate.reset();
 		});
 	});
 
@@ -765,11 +765,11 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 		let validCount = 0;
 		let invalidCount = 0;
 		allInputs().forEach(function (input) {
-			if (!input.lnValidate) return;
-			if (input.lnValidate.isValid === true) validCount++;
+			if (!input.ashlarValidate) return;
+			if (input.ashlarValidate.isValid === true) validCount++;
 			else invalidCount++;
 		});
-		window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+		window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 			detail: {
 				type: 'info',
 				title: 'Validity check',
@@ -788,8 +788,8 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 		appendLog(log, '[' + ts() + '] ' + e.type + '  field=' + field + '  target=' + targetLabel);
 	};
 
-	document.addEventListener('ln-validate:valid', onValidateEvent);
-	document.addEventListener('ln-validate:invalid', onValidateEvent);
+	document.addEventListener('ashlar-validate:valid', onValidateEvent);
+	document.addEventListener('ashlar-validate:invalid', onValidateEvent);
 })();
 </script>
 			</div>
@@ -798,19 +798,19 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 		<!-- Footer -->
 		<footer class="app-footer">
 			<span>ashlar-gui &copy; 2026 LiveNetworks</span>
-			<span>Ashlar v2.9.0</span>
+			<span>Ashlar v3.0.0</span>
 		</footer>
 		</main>
 	</div><!-- /.app-wrapper -->
 
 	<script>
 	(function () {
-		const KEY = 'ln-demo-mode';
+		const KEY = 'ashlar-demo-mode';
 		const VALID = ['light', 'dark'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-mode') || 'light';
+			const current = root.getAttribute('data-ashlar-mode') || 'light';
 			document.querySelectorAll('[data-demo-mode]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-mode') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -825,12 +825,12 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-mode');
 			if (VALID.indexOf(value) === -1) return;
-			root.setAttribute('data-mode', value);
+			root.setAttribute('data-ashlar-mode', value);
 			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -839,12 +839,12 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 	})();
 
 	(function () {
-		const KEY = 'ln-demo-skin';
+		const KEY = 'ashlar-demo-skin';
 		const VALID = ['glass', 'outline', 'hairline', 'enterprise-edge'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-skin') || 'default';
+			const current = root.getAttribute('data-ashlar-skin') || 'default';
 			document.querySelectorAll('[data-demo-skin]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-skin') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -859,18 +859,18 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-skin');
 			if (value === 'default') {
-				root.removeAttribute('data-skin');
+				root.removeAttribute('data-ashlar-skin');
 				try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
 			} else if (VALID.indexOf(value) !== -1) {
-				root.setAttribute('data-skin', value);
+				root.setAttribute('data-ashlar-skin', value);
 				try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			} else {
 				return;
 			}
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -879,12 +879,12 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 	})();
 
 	(function () {
-		const KEY = 'ln-demo-theme';
+		const KEY = 'ashlar-demo-theme';
 		const VALID = ['ocean', 'sunset', 'midnight', 'glass'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-theme') || 'default';
+			const current = root.getAttribute('data-ashlar-theme') || 'default';
 			document.querySelectorAll('[data-demo-theme]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-theme') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -899,18 +899,18 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-theme');
 			if (value === 'default') {
-				root.removeAttribute('data-theme');
+				root.removeAttribute('data-ashlar-theme');
 				try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
 			} else if (VALID.indexOf(value) !== -1) {
-				root.setAttribute('data-theme', value);
+				root.setAttribute('data-ashlar-theme', value);
 				try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			} else {
 				return;
 			}
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -924,9 +924,9 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 		function markActive() {
 			const btn = document.querySelector('[data-demo-preset="glass-legacy"]');
 			if (!btn) return;
-			const isActive = root.getAttribute('data-skin') === 'glass'
-				&& root.getAttribute('data-theme') === 'glass'
-				&& root.getAttribute('data-mode') === 'dark';
+			const isActive = root.getAttribute('data-ashlar-skin') === 'glass'
+				&& root.getAttribute('data-ashlar-theme') === 'glass'
+				&& root.getAttribute('data-ashlar-mode') === 'dark';
 			if (isActive) {
 				btn.setAttribute('aria-current', 'true');
 			} else {
@@ -937,13 +937,13 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 		document.addEventListener('click', function (e) {
 			const btn = e.target.closest('[data-demo-preset="glass-legacy"]');
 			if (!btn) return;
-			root.setAttribute('data-skin', 'glass');
-			root.setAttribute('data-theme', 'glass');
-			root.setAttribute('data-mode', 'dark');
+			root.setAttribute('data-ashlar-skin', 'glass');
+			root.setAttribute('data-ashlar-theme', 'glass');
+			root.setAttribute('data-ashlar-mode', 'dark');
 			try {
-				localStorage.setItem('ln-demo-skin', 'glass');
-				localStorage.setItem('ln-demo-theme', 'glass');
-				localStorage.setItem('ln-demo-mode', 'dark');
+				localStorage.setItem('ashlar-demo-skin', 'glass');
+				localStorage.setItem('ashlar-demo-theme', 'glass');
+				localStorage.setItem('ashlar-demo-mode', 'dark');
 			} catch (e) { /* ignore */ }
 			document.querySelectorAll('[data-demo-mode],[data-demo-skin],[data-demo-theme]').forEach(function (b) {
 				b.removeAttribute('aria-current');
@@ -956,8 +956,8 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 			if (themeGlass) themeGlass.setAttribute('aria-current', 'true');
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -966,12 +966,12 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 	})();
 
 	(function () {
-		const KEY = 'ln-demo-density';
+		const KEY = 'ashlar-demo-density';
 		const VALID = ['compact', 'comfortable', 'spacious'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-density') || 'comfortable';
+			const current = root.getAttribute('data-ashlar-density') || 'comfortable';
 			document.querySelectorAll('[data-demo-density]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-density') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -986,12 +986,12 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-density');
 			if (VALID.indexOf(value) === -1) return;
-			root.setAttribute('data-density', value);
+			root.setAttribute('data-ashlar-density', value);
 			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			markActive();
 			const popover = document.getElementById('demo-density-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -1001,12 +1001,12 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 
 
 	(function () {
-		const KEY = 'ln-demo-sidebar';
+		const KEY = 'ashlar-demo-sidebar';
 		const VALID = ['light', 'navy'];
 		const sidebar = document.getElementById('demo-sidebar');
 
 		function markActive() {
-			const current = sidebar && sidebar.getAttribute('data-theme') === 'navy' ? 'navy' : 'light';
+			const current = sidebar && sidebar.getAttribute('data-ashlar-theme') === 'navy' ? 'navy' : 'light';
 			document.querySelectorAll('[data-demo-sidebar]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-sidebar') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -1022,17 +1022,17 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 			const value = btn.getAttribute('data-demo-sidebar');
 			if (VALID.indexOf(value) === -1) return;
 			if (value === 'navy') {
-				sidebar.setAttribute('data-mode', 'dark');
-				sidebar.setAttribute('data-theme', 'navy');
+				sidebar.setAttribute('data-ashlar-mode', 'dark');
+				sidebar.setAttribute('data-ashlar-theme', 'navy');
 			} else {
-				sidebar.removeAttribute('data-mode');
-				sidebar.removeAttribute('data-theme');
+				sidebar.removeAttribute('data-ashlar-mode');
+				sidebar.removeAttribute('data-ashlar-theme');
 			}
 			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 

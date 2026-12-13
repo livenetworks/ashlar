@@ -1,10 +1,10 @@
-<!-- ln-page: title="Density — Ashlar" h1="Density" -->
+<!-- ashlar-page: title="Density — Ashlar" h1="Density" -->
 
 				<!-- Overview / philosophy -->
 				<section class="section-card">
 					<header><h3>Overview &amp; Philosophy</h3></header>
 					<main>
-						<p>Global spacing compression toggle. Adding the <code>data-density="compact"</code> attribute to any container element tightens the entire subtree: tables display more rows, form inputs pack denser, and cards reduce padding. The markup and selectors remain identical &mdash; only internal spacing tokens scale down.</p>
+						<p>Global spacing compression toggle. Adding the <code>data-ashlar-density="compact"</code> attribute to any container element tightens the entire subtree: tables display more rows, form inputs pack denser, and cards reduce padding. The markup and selectors remain identical &mdash; only internal spacing tokens scale down.</p>
 					</main>
 				</section>
 
@@ -43,7 +43,7 @@
 					</main>
 					<script type="text/plain" data-demo-scss>
 // Scoped density compaction:
-[data-density="compact"] {
+[data-ashlar-density="compact"] {
     // Re-tunes spacing and font tokens in this subtree
     --padding-y: var(--size-xs-up); // 4px (normally 12px)
     --font-size: var(--text-body-sm);
@@ -66,22 +66,22 @@
 							</thead>
 							<tbody>
 								<tr>
-									<td data-label="Document">Quality Manual</td>
-									<td data-label="Standard">ISO 9001</td>
-									<td data-label="Status">Approved</td>
-									<td data-label="Updated">2025-12-01</td>
+									<td data-ashlar-label="Document">Quality Manual</td>
+									<td data-ashlar-label="Standard">ISO 9001</td>
+									<td data-ashlar-label="Status">Approved</td>
+									<td data-ashlar-label="Updated">2025-12-01</td>
 								</tr>
 								<tr>
-									<td data-label="Document">Risk Register</td>
-									<td data-label="Standard">ISO 27001</td>
-									<td data-label="Status">In Review</td>
-									<td data-label="Updated">2025-11-28</td>
+									<td data-ashlar-label="Document">Risk Register</td>
+									<td data-ashlar-label="Standard">ISO 27001</td>
+									<td data-ashlar-label="Status">In Review</td>
+									<td data-ashlar-label="Updated">2025-11-28</td>
 								</tr>
 								<tr>
-									<td data-label="Document">Internal Audit Plan</td>
-									<td data-label="Standard">ISO 9001</td>
-									<td data-label="Status">Draft</td>
-									<td data-label="Updated">2025-11-22</td>
+									<td data-ashlar-label="Document">Internal Audit Plan</td>
+									<td data-ashlar-label="Standard">ISO 9001</td>
+									<td data-ashlar-label="Status">Draft</td>
+									<td data-ashlar-label="Updated">2025-11-22</td>
 								</tr>
 								<tr>
 									<td>Supplier Evaluation Procedure</td>
@@ -107,7 +107,7 @@
 					</main>
 					<script type="text/plain" data-demo-scss>
 // Tables react automatically to density:
-[data-density="compact"] table {
+[data-ashlar-density="compact"] table {
     // row height reduces:
     --density-row-h: 2.25rem; // normally 2.75rem
 }
@@ -117,18 +117,18 @@
 				<section class="section-card" data-demo-html>
 					<header><h3>Stat card — outer padding shrinks</h3></header>
 					<main>
-						<article data-ln-stat-card>
-							<p data-ln-stat-label>Total documents</p>
-							<p data-ln-stat-value>1,247</p>
-							<p data-ln-stat-trend="up">
-								<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg>
+						<article data-ashlar-stat-card>
+							<p data-ashlar-stat-label>Total documents</p>
+							<p data-ashlar-stat-value>1,247</p>
+							<p data-ashlar-stat-trend="up">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg>
 								12% from last month
 							</p>
 						</article>
 					</main>
 					<script type="text/plain" data-demo-scss>
 // Stat cards reduce padding and header/value text size:
-[data-density="compact"] [data-ln-stat-card] {
+[data-ashlar-density="compact"] [data-ashlar-stat-card] {
     --text-heading-lg: 1.75rem; // gentle reduction for stat number
 }
 					</script>
@@ -139,10 +139,10 @@
 					<main>
 						<p>Three activation paths — see <a href="https://github.com/livenetworks/ln-ashlar/blob/main/docs-mcp/css/density.md">density.md</a> for the full spec.</p>
 						<pre><code>&lt;!-- Global --&gt;
-&lt;html data-density="compact"&gt;
+&lt;html data-ashlar-density="compact"&gt;
 
 &lt;!-- Scoped --&gt;
-&lt;main data-density="compact"&gt;
+&lt;main data-ashlar-density="compact"&gt;
 
 &lt;!-- Default (no attribute / dense) --&gt;
 &lt;html&gt;</code></pre>
@@ -177,14 +177,14 @@ button {
 	const scopedCb = document.querySelector('[data-demo-density-scoped]');
 
 	function syncCheckboxes() {
-		const current = htmlEl.getAttribute('data-density') || 'compact';
+		const current = htmlEl.getAttribute('data-ashlar-density') || 'compact';
 		
 		if (globalCb) {
 			globalCb.checked = (current === 'compact');
 		}
 
 		if (scopedCb) {
-			scopedCb.checked = (scopedTarget.getAttribute('data-density') === 'compact');
+			scopedCb.checked = (scopedTarget.getAttribute('data-ashlar-density') === 'compact');
 		}
 
 		// Sync top-right buttons too
@@ -198,37 +198,37 @@ button {
 	}
 
 	// Default to comfortable on this demo page if no preference is stored
-	if (!localStorage.getItem('ln-demo-density')) {
-		htmlEl.setAttribute('data-density', 'comfortable');
+	if (!localStorage.getItem('ashlar-demo-density')) {
+		htmlEl.setAttribute('data-ashlar-density', 'comfortable');
 	}
 
 	if (globalCb) {
 		globalCb.addEventListener('change', function () {
 			const target = globalCb.checked ? 'compact' : 'comfortable';
-			htmlEl.setAttribute('data-density', target);
-			try { localStorage.setItem('ln-demo-density', target); } catch (e) { /* ignore */ }
+			htmlEl.setAttribute('data-ashlar-density', target);
+			try { localStorage.setItem('ashlar-demo-density', target); } catch (e) { /* ignore */ }
 		});
 	}
 
 	if (scopedCb && scopedTarget) {
 		scopedCb.addEventListener('change', function () {
 			if (scopedCb.checked) {
-				scopedTarget.setAttribute('data-density', 'compact');
+				scopedTarget.setAttribute('data-ashlar-density', 'compact');
 			} else {
-				scopedTarget.removeAttribute('data-density');
+				scopedTarget.removeAttribute('data-ashlar-density');
 			}
 		});
 	}
 
-	// Listen for changes to data-density on html element to keep page toggles in sync
+	// Listen for changes to data-ashlar-density on html element to keep page toggles in sync
 	const observer = new MutationObserver(function (mutations) {
 		mutations.forEach(function (mutation) {
-			if (mutation.attributeName === 'data-density') {
+			if (mutation.attributeName === 'data-ashlar-density') {
 				syncCheckboxes();
 			}
 		});
 	});
-	observer.observe(htmlEl, { attributes: true, attributeFilter: ['data-density'] });
+	observer.observe(htmlEl, { attributes: true, attributeFilter: ['data-ashlar-density'] });
 
 	// Initial sync
 	syncCheckboxes();

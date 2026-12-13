@@ -1,14 +1,14 @@
-import { attrSpec, createBatcher, defineAttrs, fill, registerComponent } from '../../../../../components/ln-core/index.js';
+import { attrSpec, createBatcher, defineAttrs, fill, registerComponent } from '../../../../../components/core/index.js';
 import { bump } from '../instruments.js';
 
-const KEY = 'lnRxCard';
+const KEY = 'ashlarRxCard';
 
 const ATTRIBUTES = {
-	'data-ln-rx-card':          { type: 'marker', description: 'Order card with both kinds of state' },
-	'data-ln-rx-card-qty':      { prop: 'qty', type: 'integer', fallback: 0, effect: onAttribute, description: 'Quantity' },
-	'data-ln-rx-card-price':    { prop: 'price', type: 'integer', fallback: 0, effect: onAttribute, description: 'Unit price' },
+	'data-ashlar-rx-card':          { type: 'marker', description: 'Order card with both kinds of state' },
+	'data-ashlar-rx-card-qty':      { prop: 'qty', type: 'integer', fallback: 0, effect: onAttribute, description: 'Quantity' },
+	'data-ashlar-rx-card-price':    { prop: 'price', type: 'integer', fallback: 0, effect: onAttribute, description: 'Unit price' },
 	// No effect on purpose: render() reads it, nothing reacts to it (check D2).
-	'data-ln-rx-card-currency': { prop: 'currency', type: 'string', fallback: '', description: 'Currency code' }
+	'data-ashlar-rx-card-currency': { prop: 'currency', type: 'string', fallback: '', description: 'Currency code' }
 };
 const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
@@ -20,7 +20,7 @@ function onAttribute(el) {
 function Card(dom) {
 	this.dom = dom;
 	defineAttrs(this, dom, ATTR_SPEC);
-	const text = field => dom.querySelector('[data-ln-field="' + field + '"]').textContent;
+	const text = field => dom.querySelector('[data-ashlar-field="' + field + '"]').textContent;
 	this.state = {
 		note: text('note'),
 		owner: { name: text('owner'), city: text('city') },
@@ -66,11 +66,11 @@ Card.prototype.render = function () {
 };
 
 Card.prototype.setQty = function (qty) {
-	this.dom.setAttribute('data-ln-rx-card-qty', qty);
+	this.dom.setAttribute('data-ashlar-rx-card-qty', qty);
 };
 
 Card.prototype.destroy = function () {
 	delete this.dom[KEY];
 };
 
-registerComponent('data-ln-rx-card', KEY, Card, 'ln-rx-card', { attributes: ATTRIBUTES });
+registerComponent('data-ashlar-rx-card', KEY, Card, 'ashlar-rx-card', { attributes: ATTRIBUTES });

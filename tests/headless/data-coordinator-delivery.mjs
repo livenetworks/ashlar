@@ -6,29 +6,29 @@ const canon = value => json(Object.fromEntries(Object.entries(value).sort()));
 const ONE = { 'v-list': 1, 'v-table': 1, 'v-options': 1, 'v-stat': 1 };
 const NONE = { 'v-list': 0, 'v-table': 0, 'v-options': 0, 'v-stat': 0 };
 
-const LATE = '<section id="v-late" data-ln-list="late" data-ln-list-source="cs"><ul data-ln-list-body></ul>'
-	+ '<template data-ln-template="late-row"><li data-ln-item><span data-ln-field="name"></span></li></template></section>';
+const LATE = '<section id="v-late" data-ashlar-list="late" data-ashlar-list-source="cs"><ul data-ashlar-list-body></ul>'
+	+ '<template data-ashlar-template="late-row"><li data-ashlar-item><span data-ashlar-field="name"></span></li></template></section>';
 
-const markup = '<ul id="cm" data-ln-data-coordinator="cs" hidden><li id="cm-store" data-ln-data-store></li></ul>'
-	+ '<section id="v-list" data-ln-list="cl" data-ln-list-source="cs"><ul data-ln-list-body></ul><template data-ln-template="cl-row"><li data-ln-item><span data-ln-field="name"></span></li></template></section>'
-	+ '<select id="v-options" data-ln-options="cs" data-ln-options-value="id" data-ln-options-label="name"><option value="">choose</option></select>'
-	+ '<strong id="v-stat" data-ln-stat="cs"></strong>'
-	+ '<section id="v-table" data-ln-table="ct" data-ln-table-source="cs"><table><thead><tr><th data-ln-table-col="name">Name</th></tr></thead><tbody data-ln-table-body></tbody></table>'
-	+ '<template data-ln-template="ct-row"><tr data-ln-table-row><td>{{ name }}</td></tr></template></section>';
+const markup = '<ul id="cm" data-ashlar-data-coordinator="cs" hidden><li id="cm-store" data-ashlar-data-store></li></ul>'
+	+ '<section id="v-list" data-ashlar-list="cl" data-ashlar-list-source="cs"><ul data-ashlar-list-body></ul><template data-ashlar-template="cl-row"><li data-ashlar-item><span data-ashlar-field="name"></span></li></template></section>'
+	+ '<select id="v-options" data-ashlar-options="cs" data-ashlar-options-value="id" data-ashlar-options-label="name"><option value="">choose</option></select>'
+	+ '<strong id="v-stat" data-ashlar-stat="cs"></strong>'
+	+ '<section id="v-table" data-ashlar-table="ct" data-ashlar-table-source="cs"><table><thead><tr><th data-ashlar-table-col="name">Name</th></tr></thead><tbody data-ashlar-table-body></tbody></table>'
+	+ '<template data-ashlar-template="ct-row"><tr data-ashlar-table-row><td>{{ name }}</td></tr></template></section>';
 
 // Page side: counts what each view receives, and measures one block of requests.
 const script = `
 window.__late = ${json(LATE)};
 window.__seen = {};
 window.__last = {};
-for (const type of ['ln-list:set-data', 'ln-table:set-data', 'ln-options:set-data', 'ln-stat:set-count']) {
+for (const type of ['ashlar-list:set-data', 'ashlar-table:set-data', 'ashlar-options:set-data', 'ashlar-stat:set-count']) {
 	document.addEventListener(type, e => {
 		const id = e.target.id;
 		window.__seen[id] = (window.__seen[id] || 0) + 1;
 		window.__last[id] = e.detail;
 	}, true);
 }
-window.ask = (action, detail) => document.getElementById('cm').dispatchEvent(new CustomEvent('ln-data-coordinator:request-' + action, { bubbles: true, detail }));
+window.ask = (action, detail) => document.getElementById('cm').dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-' + action, { bubbles: true, detail }));
 window.landed = () => ['created', 'updated', 'deleted', 'mutation-error'].reduce((total, name) => total + logged(name), 0);
 window.quiet = async () => {
 	let before;
@@ -50,7 +50,7 @@ window.measure = async (expected, act) => {
 
 const created = (name, status = 'open') => ({ data: { name, status } });
 
-run('ln-data-coordinator: a block of store writes is delivered once (real components)', async ({ page }) => {
+run('ashlar-data-coordinator: a block of store writes is delivered once (real components)', async ({ page }) => {
 	await serve(page);
 	const failures = [];
 
@@ -160,8 +160,8 @@ run('ln-data-coordinator: a block of store writes is delivered once (real compon
 	await section('A view added and a view removed while a delivery is pending', async () => {
 		await fresh(0);
 		const seen = await page.evaluate(() => {
-			document.addEventListener('ln-data-store:created', function once() {
-				document.removeEventListener('ln-data-store:created', once);
+			document.addEventListener('ashlar-data-store:created', function once() {
+				document.removeEventListener('ashlar-data-store:created', once);
 				document.getElementById('v-table').remove();
 				document.body.insertAdjacentHTML('beforeend', window.__late);
 			});
@@ -177,9 +177,9 @@ run('ln-data-coordinator: a block of store writes is delivered once (real compon
 	await section('Destroy while a delivery is pending', async () => {
 		await fresh(0);
 		const seen = await page.evaluate(() => {
-			document.addEventListener('ln-data-store:created', function once() {
-				document.removeEventListener('ln-data-store:created', once);
-				document.getElementById('cm').lnDataCoordinator.destroy();
+			document.addEventListener('ashlar-data-store:created', function once() {
+				document.removeEventListener('ashlar-data-store:created', once);
+				document.getElementById('cm').ashlarDataCoordinator.destroy();
 			});
 			return measure(5, () => { for (let i = 0; i < 5; i++) ask('create', { data: { name: 'd' + i, status: 'open' } }); });
 		});
@@ -190,9 +190,9 @@ run('ln-data-coordinator: a block of store writes is delivered once (real compon
 	await section('Receipts settle per write, before the one delivery', async () => {
 		await fresh(0);
 		const order = await page.evaluate(async () => {
-			const coordinator = document.getElementById('cm').lnDataCoordinator;
+			const coordinator = document.getElementById('cm').ashlarDataCoordinator;
 			const order = [];
-			document.getElementById('v-list').addEventListener('ln-list:set-data', () => order.push('delivery'));
+			document.getElementById('v-list').addEventListener('ashlar-list:set-data', () => order.push('delivery'));
 			// No public trigger exists for a receipt; the private method is the only way to observe the contract.
 			for (let i = 0; i < 5; i++) {
 				coordinator._requestStoreMutation(coordinator.findChildren(), 'create', { tempId: 'q' + i, data: { name: 'q' + i, status: 'open' } }).then(() => order.push('receipt'));
@@ -221,25 +221,25 @@ run('ln-data-coordinator: a block of store writes is delivered once (real compon
 	});
 
 	await section('Remote reads respect coordinator changes, window pages and teardown', async () => {
-		await open(page, { markup: '<div id="c" data-ln-data-coordinator="apps"><div id="conn" data-ln-connector="ln-test"></div></div><div id="target" data-ln-table-source="apps"></div>' });
+		await open(page, { markup: '<div id="c" data-ashlar-data-coordinator="apps"><div id="conn" data-ashlar-connector="ashlar-test"></div></div><div id="target" data-ashlar-table-source="apps"></div>' });
 		const result = await page.evaluate(async () => {
 			const c = document.getElementById('c'), conn = document.getElementById('conn'), target = document.getElementById('target');
-			conn.lnConnector = { namespace: 'ln-test' };
+			conn.ashlarConnector = { namespace: 'ashlar-test' };
 			const requests = [], events = [];
-			conn.addEventListener('ln-test:request-query', e => requests.push(e.detail.meta));
-			target.addEventListener('ln-table:set-data', e => events.push(e.detail.data[0].name));
-			target.addEventListener('ln-table:set-loading', e => events.push(e.detail.loading));
-			target.addEventListener('ln-table:page-failed', () => events.push('released'));
-			c.addEventListener('ln-data-coordinator:error', () => events.push('error'));
-			const ask = detail => lnCore.dispatch(target, 'ln-table:request-data', detail);
-			const answer = (meta, name) => lnCore.dispatch(conn, 'ln-test:fetched', { data: [{ name }], meta });
+			conn.addEventListener('ashlar-test:request-query', e => requests.push(e.detail.meta));
+			target.addEventListener('ashlar-table:set-data', e => events.push(e.detail.data[0].name));
+			target.addEventListener('ashlar-table:set-loading', e => events.push(e.detail.loading));
+			target.addEventListener('ashlar-table:page-failed', () => events.push('released'));
+			c.addEventListener('ashlar-data-coordinator:error', () => events.push('error'));
+			const ask = detail => Ashlar.dispatch(target, 'ashlar-table:request-data', detail);
+			const answer = (meta, name) => Ashlar.dispatch(conn, 'ashlar-test:fetched', { data: [{ name }], meta });
 			ask({ queryGen: 0 });
 			await until(() => requests.length === 1);
-			c.setAttribute('data-ln-data-coordinator-search', 'new');
+			c.setAttribute('data-ashlar-data-coordinator-search', 'new');
 			await until(() => requests.length === 2);
 			events.length = 0;
 			answer(requests[0], 'stale');
-			lnCore.dispatch(conn, 'ln-test:error', { meta: requests[0] });
+			Ashlar.dispatch(conn, 'ashlar-test:error', { meta: requests[0] });
 			answer(requests[1], 'new');
 			await Promise.resolve();
 			ask({ queryGen: 2, offset: 0, limit: 20 });
@@ -249,7 +249,7 @@ run('ln-data-coordinator: a block of store writes is delivered once (real compon
 			answer(requests[2], 'first page');
 			await Promise.resolve();
 			answer(requests[3], 'too late');
-			c.lnDataCoordinator.destroy();
+			c.ashlarDataCoordinator.destroy();
 			await new Promise(resolve => setTimeout(resolve, 50));
 			return [events, __unhandled];
 		});
@@ -261,10 +261,10 @@ run('ln-data-coordinator: a block of store writes is delivered once (real compon
 		const names = await page.evaluate(async () => {
 			const direct = ['list', 'table'].map(kind => {
 				const el = document.getElementById('v-' + kind);
-				const send = (name, queryGen) => lnCore.dispatch(el, 'ln-' + kind + ':set-data', { data: [{ id: 1, name }], queryGen });
+				const send = (name, queryGen) => Ashlar.dispatch(el, 'ln-' + kind + ':set-data', { data: [{ id: 1, name }], queryGen });
 				send('current', 2);
 				send('stale', 1);
-				const node = el.querySelector(kind === 'list' ? '[data-ln-item]' : 'tbody tr');
+				const node = el.querySelector(kind === 'list' ? '[data-ashlar-item]' : 'tbody tr');
 				const kept = node.textContent;
 				send('direct');
 				return [kept, node.textContent];
@@ -272,7 +272,7 @@ run('ln-data-coordinator: a block of store writes is delivered once (real compon
 			await measure(1, () => write('cm-store', 'create', { tempId: 'after-gen', data: { name: 'from-store', status: 'open' } }));
 			const refreshed = ['list', 'table'].map(kind => {
 				const el = document.getElementById('v-' + kind);
-				return el.querySelector(kind === 'list' ? '[data-ln-item]' : 'tbody tr').textContent;
+				return el.querySelector(kind === 'list' ? '[data-ashlar-item]' : 'tbody tr').textContent;
 			});
 			return [...direct, refreshed];
 		});

@@ -1,4 +1,4 @@
-<!-- ln-page: title="Table — Remote API & Virtual Window — Ashlar" h1="Table — Remote API & Virtual Window" -->
+<!-- ashlar-page: title="Table — Remote API & Virtual Window — Ashlar" h1="Table — Remote API & Virtual Window" -->
 <style>
 	#hybrid-log {
 		background: var(--bg-sunken);
@@ -16,7 +16,7 @@
 <!-- 3 Table Architectures Comparison Banner -->
 <section class="section-card">
 	<header>
-		<h3>3 Architectural Modes for ln-table</h3>
+		<h3>3 Architectural Modes for ashlar-table</h3>
 	</header>
 	<main>
 		<p>Ashlar provides three distinct architectural paradigms for data grids, allowing you to choose the exact
@@ -38,7 +38,7 @@
 					<h4>2. Remote API &amp; Virtual Window (Active)</h4>
 				</header>
 				<main>
-					<p><small>Paginates infinite backend data on-demand via <code>ln-api-connector</code>. Ideal for
+					<p><small>Paginates infinite backend data on-demand via <code>ashlar-api-connector</code>. Ideal for
 							huge databases (100k+ records) with server-side SQL/querying.</small></p>
 					<span class="badge warning">Active Demo</span>
 				</main>
@@ -50,7 +50,7 @@
 				<main>
 					<p><small>Backend injects 1,000+ JSON records directly into
 							<code>&lt;script type="application/json"&gt;</code>. Ingested into
-							<code>ln-data-store</code> in 0ms. Rendered via Cheetah/Glide virtual DOM row recycling pool
+							<code>ashlar-data-store</code> in 0ms. Rendered via Cheetah/Glide virtual DOM row recycling pool
 							(~35 recycled rows).</small></p>
 					<a href="table-seed.html" class="btn btn-sm">View Injected Seed Demo &rarr;</a>
 				</main>
@@ -65,40 +65,40 @@
 	</header>
 	<main>
 		<p>This page demonstrates a <strong>pure Client-Side Data Architecture</strong> coordinating
-			<code>ln-table</code> and <code>ln-api-connector</code> via <code>ln-data-coordinator</code>, with no
+			<code>ashlar-table</code> and <code>ashlar-api-connector</code> via <code>ashlar-data-coordinator</code>, with no
 			client-side store. There are no pre-rendered SSR rows in <code>&lt;tbody&gt;</code> — rows are fetched
 			remotely from the backend (<code>api.php</code>) on demand and rendered dynamically using
-			<code>&lt;template data-ln-template="hybrid-docs-row"&gt;</code>.
+			<code>&lt;template data-ashlar-template="hybrid-docs-row"&gt;</code>.
 		</p>
 
 		<section class="alert-box">
 			<h4>
-				<svg class="ln-icon" aria-hidden="true">
-					<use href="#ln-icon-info-circle"></use>
+				<svg class="ashlar-icon" aria-hidden="true">
+					<use href="#ashlar-icon-info-circle"></use>
 				</svg>
 				Data Flow &amp; Lifecycle
 			</h4>
 			<ol>
-				<li><strong>Mount &amp; Request Initial.</strong> On initialization, <code>ln-table</code> enters
-					sliding-window mode and emits <code>ln-table:request-data</code> for page 0.</li>
-				<li><strong>Transport.</strong> <code>ln-data-coordinator</code> forwards the request to
-					<code>ln-api-connector</code>, which fetches the page (<code>offset</code>/<code>limit</code>) from
+				<li><strong>Mount &amp; Request Initial.</strong> On initialization, <code>ashlar-table</code> enters
+					sliding-window mode and emits <code>ashlar-table:request-data</code> for page 0.</li>
+				<li><strong>Transport.</strong> <code>ashlar-data-coordinator</code> forwards the request to
+					<code>ashlar-api-connector</code>, which fetches the page (<code>offset</code>/<code>limit</code>) from
 					<code>api.php</code> and returns it to the table's window cache. There is no client-side store and
 					no IndexedDB.
 				</li>
-				<li><strong>Template Rendering.</strong> <code>ln-table</code> ingests the records and stamps them out
+				<li><strong>Template Rendering.</strong> <code>ashlar-table</code> ingests the records and stamps them out
 					via <code>hybrid-docs-row</code> template into <code>&lt;tbody&gt;</code>.</li>
-				<li><strong>Virtual Windowing.</strong> As the user scrolls, <code>ln-table</code> requests page-aligned
+				<li><strong>Virtual Windowing.</strong> As the user scrolls, <code>ashlar-table</code> requests page-aligned
 					slices and keeps at most 1,000 rows resident, while only the viewport rows are in the DOM. A new
 					search, sort or filter restarts the window at page 0.</li>
 			</ol>
 		</section>
 
 		<h4>What each control is wired to</h4>
-		<p>The toolbar search and department/status popovers dispatch to <code>ln-data-coordinator</code>
-			(<code>hybrid-docs</code>). Each sortable header carries an <code>ln-sort</code> control whose
-			<code>ln-sort:change</code> event is intercepted. The <code>ln-data-coordinator</code> coordinates fetching
-			new pages from the backend (<code>api.php</code>) via the <code>ln-api-connector</code> and delivering them
+		<p>The toolbar search and department/status popovers dispatch to <code>ashlar-data-coordinator</code>
+			(<code>hybrid-docs</code>). Each sortable header carries an <code>ashlar-sort</code> control whose
+			<code>ashlar-sort:change</code> event is intercepted. The <code>ashlar-data-coordinator</code> coordinates fetching
+			new pages from the backend (<code>api.php</code>) via the <code>ashlar-api-connector</code> and delivering them
 			to the table's window.
 		</p>
 	</main>
@@ -115,37 +115,37 @@
 </section>
 
 <!-- Active Table Component -->
-<section data-ln-table-coordinator>
+<section data-ashlar-table-coordinator>
 	<section class="section-card" data-demo-html>
 		<header>
 			<h3>Interactive Table Demo</h3>
 		</header>
 		<main>
 			<!-- Declarative Data Layer (coordinator + connector, no store) -->
-			<ul data-ln-data-coordinator="hybrid-docs" data-ln-search="" id="hybrid-docs" hidden>
-				<li data-ln-api-connector data-ln-api-base-url="data" data-ln-api-path="/api.php"
+			<ul data-ashlar-data-coordinator="hybrid-docs" data-ashlar-search="" id="hybrid-docs" hidden>
+				<li data-ashlar-api-connector data-ashlar-api-base-url="data" data-ashlar-api-path="/api.php"
 					id="hybrid-table-connector"></li>
 			</ul>
 
-			<section data-ln-table="hybrid-docs" data-ln-table-source="hybrid-docs" data-ln-table-selectable
-				data-ln-table-window="1000" data-ln-table-window-page="200" id="hybrid-table" class="data-table-demo">
+			<section data-ashlar-table="hybrid-docs" data-ashlar-table-source="hybrid-docs" data-ashlar-table-selectable
+				data-ashlar-table-window="1000" data-ashlar-table-window-page="200" id="hybrid-table" class="data-table-demo">
 				<table>
 					<thead>
 						<tr>
 							<th colspan="9">
-								<div class="ln-table__toolbar">
+								<div class="ashlar-table__toolbar">
 									<div>
 										<h3>Documents Manager</h3>
 									</div>
 									<search aria-label="Search documents">
-										<svg class="ln-icon" aria-hidden="true">
-											<use href="#ln-icon-search"></use>
+										<svg class="ashlar-icon" aria-hidden="true">
+											<use href="#ashlar-icon-search"></use>
 										</svg>
 										<input type="search" placeholder="Search documents..."
-											data-ln-search-for="hybrid-docs" data-ln-query="search">
-										<button type="button" data-ln-search-clear aria-label="Clear search">
-											<svg class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-x"></use>
+											data-ashlar-search-for="hybrid-docs" data-ashlar-query="search">
+										<button type="button" data-ashlar-search-clear aria-label="Clear search">
+											<svg class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-x"></use>
 											</svg>
 										</button>
 									</search>
@@ -153,186 +153,186 @@
 							</th>
 						</tr>
 						<tr>
-							<th data-ln-table-col-select></th>
-							<th data-ln-table-col="title">
+							<th data-ashlar-table-col-select></th>
+							<th data-ashlar-table-col="title">
 								Title
-								<ul data-ln-sort="hybrid-docs" data-ln-sort-field="title" data-ln-sort-state="none"
-									data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrows-sort"></use>
+								<ul data-ashlar-sort="hybrid-docs" data-ashlar-sort-field="title" data-ashlar-sort-state="none"
+									data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrows-sort"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-up"></use>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-up"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-down"></use>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-down"></use>
 											</svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="department" data-ln-table-filter-col="department">
+							<th data-ashlar-table-col="department" data-ashlar-table-filter-col="department">
 								Department
-								<button type="button" data-ln-table-col-filter data-ln-popover-for="filter-hybrid-dept"
+								<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-hybrid-dept"
 									aria-label="Filter department">
-									<svg class="ln-icon" aria-hidden="true">
-										<use href="#ln-icon-filter"></use>
+									<svg class="ashlar-icon" aria-hidden="true">
+										<use href="#ashlar-icon-filter"></use>
 									</svg>
 								</button>
-								<ul data-ln-sort="hybrid-docs" data-ln-sort-field="department" data-ln-sort-state="none"
-									data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrows-sort"></use>
+								<ul data-ashlar-sort="hybrid-docs" data-ashlar-sort-field="department" data-ashlar-sort-state="none"
+									data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrows-sort"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-up"></use>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-up"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-down"></use>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-down"></use>
 											</svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="status" data-ln-table-filter-col="status">
+							<th data-ashlar-table-col="status" data-ashlar-table-filter-col="status">
 								Status
-								<button type="button" data-ln-table-col-filter
-									data-ln-popover-for="filter-hybrid-status" aria-label="Filter status">
-									<svg class="ln-icon" aria-hidden="true">
-										<use href="#ln-icon-filter"></use>
+								<button type="button" data-ashlar-table-col-filter
+									data-ashlar-popover-for="filter-hybrid-status" aria-label="Filter status">
+									<svg class="ashlar-icon" aria-hidden="true">
+										<use href="#ashlar-icon-filter"></use>
 									</svg>
 								</button>
-								<ul data-ln-sort="hybrid-docs" data-ln-sort-field="status" data-ln-sort-state="none"
-									data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrows-sort"></use>
+								<ul data-ashlar-sort="hybrid-docs" data-ashlar-sort-field="status" data-ashlar-sort-state="none"
+									data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrows-sort"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-up"></use>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-up"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-down"></use>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-down"></use>
 											</svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="priority">
+							<th data-ashlar-table-col="priority">
 								Priority
-								<ul data-ln-sort="hybrid-docs" data-ln-sort-field="priority" data-ln-sort-state="none"
-									data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrows-sort"></use>
+								<ul data-ashlar-sort="hybrid-docs" data-ashlar-sort-field="priority" data-ashlar-sort-state="none"
+									data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrows-sort"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-up"></use>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-up"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-down"></use>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-down"></use>
 											</svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="owner">
+							<th data-ashlar-table-col="owner">
 								Owner
-								<ul data-ln-sort="hybrid-docs" data-ln-sort-field="owner" data-ln-sort-state="none"
-									data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrows-sort"></use>
+								<ul data-ashlar-sort="hybrid-docs" data-ashlar-sort-field="owner" data-ashlar-sort-state="none"
+									data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrows-sort"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-up"></use>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-up"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-down"></use>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-down"></use>
 											</svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="file_size">
+							<th data-ashlar-table-col="file_size">
 								Size
-								<ul data-ln-sort="hybrid-docs" data-ln-sort-field="file_size" data-ln-sort-state="none"
-									data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrows-sort"></use>
+								<ul data-ashlar-sort="hybrid-docs" data-ashlar-sort-field="file_size" data-ashlar-sort-state="none"
+									data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrows-sort"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-up"></use>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-up"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-down"></use>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-down"></use>
 											</svg></button></li>
 								</ul>
 							</th>
-							<th data-ln-table-col="updated_at">
+							<th data-ashlar-table-col="updated_at">
 								Updated
-								<ul data-ln-sort="hybrid-docs" data-ln-sort-field="updated_at" data-ln-sort-state="none"
-									data-ln-query="sort">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrows-sort"></use>
+								<ul data-ashlar-sort="hybrid-docs" data-ashlar-sort-field="updated_at" data-ashlar-sort-state="none"
+									data-ashlar-query="sort">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrows-sort"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-up"></use>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-up"></use>
 											</svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg
-												class="ln-icon" aria-hidden="true">
-												<use href="#ln-icon-arrow-down"></use>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg
+												class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-arrow-down"></use>
 											</svg></button></li>
 								</ul>
 							</th>
 						</tr>
 					</thead>
-					<tbody data-ln-table-body>
+					<tbody data-ashlar-table-body>
 					</tbody>
 				</table>
 
-				<footer class="ln-table__footer">
+				<footer class="ashlar-table__footer">
 					<p>
-						<span class="hidden"><span data-ln-table-filtered data-ln-number></span> / </span>
-						<span data-ln-table-total data-ln-number></span> items
-						<span class="hidden">(<span data-ln-table-selected data-ln-number></span> selected)</span>
+						<span class="hidden"><span data-ashlar-table-filtered data-ashlar-number></span> / </span>
+						<span data-ashlar-table-total data-ashlar-number></span> items
+						<span class="hidden">(<span data-ashlar-table-selected data-ashlar-number></span> selected)</span>
 					</p>
 				</footer>
 
 				<!-- Row Template -->
-				<template data-ln-template="hybrid-docs-row" data-ln-table-row>
-					<tr data-ln-table-row data-ln-table-row-id="{{ id }}">
-						<td><input type="checkbox" data-ln-table-row-select></td>
-						<td data-label="Title">{{ title }}</td>
-						<td data-label="Department">{{ department }}</td>
-						<td data-label="Status">{{ status }}</td>
-						<td data-label="Priority">{{ priority }}</td>
-						<td data-label="Owner">{{ owner }}</td>
-						<td data-label="Size" data-ln-value="{{ file_size }}">{{ file_size_display }}</td>
-						<td data-label="Updated" data-ln-value="{{ updated_at }}"><time datetime="{{ updated_at }}"
-								data-ln-date="short">{{ updated_display }}</time></td>
+				<template data-ashlar-template="hybrid-docs-row" data-ashlar-table-row>
+					<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
+						<td><input type="checkbox" data-ashlar-table-row-select></td>
+						<td data-ashlar-label="Title">{{ title }}</td>
+						<td data-ashlar-label="Department">{{ department }}</td>
+						<td data-ashlar-label="Status">{{ status }}</td>
+						<td data-ashlar-label="Priority">{{ priority }}</td>
+						<td data-ashlar-label="Owner">{{ owner }}</td>
+						<td data-ashlar-label="Size" data-ashlar-value="{{ file_size }}">{{ file_size_display }}</td>
+						<td data-ashlar-label="Updated" data-ashlar-value="{{ updated_at }}"><time datetime="{{ updated_at }}"
+								data-ashlar-date="short">{{ updated_display }}</time></td>
 					</tr>
 				</template>
 
 				<!-- Empty State templates -->
-				<template data-ln-table-empty>
-					<section data-ln-table-empty-when="initial" data-ln-empty-state="no-data">
+				<template data-ashlar-table-empty>
+					<section data-ashlar-table-empty-when="initial" data-ashlar-empty-state="no-data">
 						<h3>No documents found</h3>
 					</section>
-					<section data-ln-table-empty-when="search" data-ln-empty-state="no-results">
-						<svg class="ln-icon ln-icon--xl" aria-hidden="true">
-							<use href="#ln-icon-search"></use>
+					<section data-ashlar-table-empty-when="search" data-ashlar-empty-state="no-results">
+						<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true">
+							<use href="#ashlar-icon-search"></use>
 						</svg>
 						<h3>No results found</h3>
 						<p>Try refining your search terms.</p>
-						<button type="button" data-ln-table-clear-all class="btn">Clear Filters</button>
+						<button type="button" data-ashlar-table-clear-all class="btn">Clear Filters</button>
 					</section>
 				</template>
 			</section>
@@ -340,48 +340,48 @@
 	</section>
 
 	<!-- Department filter popover -->
-	<div data-ln-popover id="filter-hybrid-dept">
+	<div data-ashlar-popover id="filter-hybrid-dept">
 		<search aria-label="Filter departments">
-			<svg class="ln-icon" aria-hidden="true">
-				<use href="#ln-icon-search"></use>
+			<svg class="ashlar-icon" aria-hidden="true">
+				<use href="#ashlar-icon-search"></use>
 			</svg>
-			<input type="search" placeholder="Search..." data-ln-search-for="filter-hybrid-dept-list">
-			<button type="button" data-ln-search-clear aria-label="Clear search">
-				<svg class="ln-icon" aria-hidden="true">
-					<use href="#ln-icon-x"></use>
+			<input type="search" placeholder="Search..." data-ashlar-search-for="filter-hybrid-dept-list">
+			<button type="button" data-ashlar-search-clear aria-label="Clear search">
+				<svg class="ashlar-icon" aria-hidden="true">
+					<use href="#ashlar-icon-x"></use>
 				</svg>
 			</button>
 		</search>
-		<ul id="filter-hybrid-dept-list" data-ln-filter="hybrid-docs" data-ln-query="department" data-ln-search=""
-			data-ln-search-items="label">
-			<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-reset checked> All</label>
+		<ul id="filter-hybrid-dept-list" data-ashlar-filter="hybrid-docs" data-ashlar-query="department" data-ashlar-search=""
+			data-ashlar-search-items="label">
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label>
 			</li>
-			<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Engineering">
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering">
 					Engineering</label></li>
-			<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Finance">
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Finance">
 					Finance</label></li>
-			<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="HR"> HR</label></li>
-			<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="IT"> IT</label></li>
-			<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Legal">
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="HR"> HR</label></li>
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="IT"> IT</label></li>
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal">
 					Legal</label></li>
-			<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Marketing">
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Marketing">
 					Marketing</label></li>
-			<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Operations">
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Operations">
 					Operations</label></li>
 		</ul>
 	</div>
 
 	<!-- Status filter popover -->
-	<div data-ln-popover id="filter-hybrid-status">
-		<ul id="filter-hybrid-status-list" data-ln-filter="hybrid-docs" data-ln-query="status">
-			<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-reset checked> All</label></li>
-			<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Approved">
+	<div data-ashlar-popover id="filter-hybrid-status">
+		<ul id="filter-hybrid-status-list" data-ashlar-filter="hybrid-docs" data-ashlar-query="status">
+			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved">
 					Approved</label></li>
-			<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Draft"> Draft</label>
+			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label>
 			</li>
-			<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Pending">
+			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending">
 					Pending</label></li>
-			<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Archived">
+			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Archived">
 					Archived</label></li>
 		</ul>
 	</div>
@@ -410,39 +410,39 @@
 
 		document.addEventListener('DOMContentLoaded', function () {
 			log("Page initialized. Requesting initial records from API endpoint...", 'var(--color-primary)');
-			log("Declarative architecture active: data-ln-table-source <-> data-ln-data-coordinator <-> data-ln-api-connector (windowed table, no store).", 'var(--color-primary)');
+			log("Declarative architecture active: data-ashlar-table-source <-> data-ashlar-data-coordinator <-> data-ashlar-api-connector (windowed table, no store).", 'var(--color-primary)');
 		});
 
-		tableEl.addEventListener('ln-table:request-data', function (e) {
-			log(`[Intent] Table emitted 'ln-table:request-data' (offset: ${e.detail.offset || 0}, limit: ${e.detail.limit || 200})`, 'var(--color-warning)');
+		tableEl.addEventListener('ashlar-table:request-data', function (e) {
+			log(`[Intent] Table emitted 'ashlar-table:request-data' (offset: ${e.detail.offset || 0}, limit: ${e.detail.limit || 200})`, 'var(--color-warning)');
 		});
 
 		const connEl = document.getElementById('hybrid-table-connector');
 		if (connEl) {
-			connEl.addEventListener('ln-api-connector:fetched', function (e) {
+			connEl.addEventListener('ashlar-api-connector:fetched', function (e) {
 				const count = e.detail.data ? e.detail.data.length : 0;
 				log(`[Transport] Connector fetched ${count} records from /api.php (Grand total: ${e.detail.total || 'N/A'})`, 'var(--color-info)');
 			});
 		}
 
-		tableEl.addEventListener('ln-table:ready', function (e) {
-			log(`Component emitted 'ln-table:ready' (Total: ${e.detail.total}).`, 'var(--color-primary)');
+		tableEl.addEventListener('ashlar-table:ready', function (e) {
+			log(`Component emitted 'ashlar-table:ready' (Total: ${e.detail.total}).`, 'var(--color-primary)');
 		});
 
-		tableEl.addEventListener('ln-table:rendered', function (e) {
-			log(`Component emitted 'ln-table:rendered' (Visible: ${e.detail.visible}, Total: ${e.detail.total}).`, 'var(--color-success)');
+		tableEl.addEventListener('ashlar-table:rendered', function (e) {
+			log(`Component emitted 'ashlar-table:rendered' (Visible: ${e.detail.visible}, Total: ${e.detail.total}).`, 'var(--color-success)');
 		});
 
-		tableEl.addEventListener('ln-table:sorted', function (e) {
-			log(`ln-table:sorted -> sorted by column index ${e.detail.column} (${e.detail.direction || 'none'}), matched: ${e.detail.matched} / ${e.detail.total}`, 'var(--color-success)');
+		tableEl.addEventListener('ashlar-table:sorted', function (e) {
+			log(`ashlar-table:sorted -> sorted by column index ${e.detail.column} (${e.detail.direction || 'none'}), matched: ${e.detail.matched} / ${e.detail.total}`, 'var(--color-success)');
 		});
 
-		tableEl.addEventListener('ln-table:filter', function (e) {
-			log(`ln-table:filter -> search term: "${e.detail.term}", matched: ${e.detail.matched} / ${e.detail.total}`, 'var(--color-info)');
+		tableEl.addEventListener('ashlar-table:filter', function (e) {
+			log(`ashlar-table:filter -> search term: "${e.detail.term}", matched: ${e.detail.matched} / ${e.detail.total}`, 'var(--color-info)');
 		});
 
-		tableEl.addEventListener('ln-table:select', function (e) {
-			log(`ln-table:select -> ${e.detail.count} rows selected`, 'var(--color-warning)');
+		tableEl.addEventListener('ashlar-table:select', function (e) {
+			log(`ashlar-table:select -> ${e.detail.count} rows selected`, 'var(--color-warning)');
 		});
 	})();
 </script>

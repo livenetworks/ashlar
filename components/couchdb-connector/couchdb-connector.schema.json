@@ -1,0 +1,50 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "couchdb-connector",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-couchdb-auth": {
+			"direction": null,
+			"sources": [
+				"src/couchdb-connector.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Authentication credentials for CouchDB requests"
+		},
+		"data-ashlar-couchdb-connector": {
+			"direction": null,
+			"sources": [
+				"src/couchdb-connector.js"
+			],
+			"type": "marker",
+			"description": "Mounts CouchDB/PouchDB connector bridging database and Ashlar data coordinators"
+		},
+		"data-ashlar-couchdb-db": {
+			"direction": null,
+			"sources": [
+				"src/couchdb-connector.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Target CouchDB database name"
+		},
+		"data-ashlar-couchdb-headers": {
+			"direction": "author",
+			"sources": [
+				"src/couchdb-connector.js"
+			],
+			"type": "json",
+			"description": "Custom HTTP headers in JSON or semicolon-separated format"
+		},
+		"data-ashlar-couchdb-url": {
+			"direction": null,
+			"sources": [
+				"src/couchdb-connector.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "CouchDB server base endpoint URL"
+		}
+	}
+}

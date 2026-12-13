@@ -1,14 +1,14 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/include.html (live demo, #documents-table),
-// components/ln-include/src/ln-include.js, ln-table (data-driven mode), ln-sort, ln-search and the
+// components/ashlar-include/src/ashlar-include.js, ashlar-table (data-driven mode), ashlar-sort, ashlar-search and the
 // page's mock backend (demo/admin/dist/mock-store-usecase.js, seeded from data/documents.json).
 // Expected data is derived in-page from that same fixture, never hard-coded.
 
 const PAGE_URL = BASE_URL + 'include.html';
 const ROW_URL = 'tpl/documents-row.html';
 const EMPTY_URL = 'tpl/documents-empty.html';
-const INPUT = 'input[data-ln-search-for="documents"]';
+const INPUT = 'input[data-ashlar-search-for="documents"]';
 const TABLE = '#documents-table';
 const SORT_LISTS = 3;
 const MISSING_URL = 'tpl/__missing-template__.html';
@@ -40,10 +40,10 @@ run('demo/admin/include.html', async ({ page }) => {
 	async function ready() {
 		await page.waitForFunction((sortLists) => {
 			const table = document.getElementById('documents-table');
-			if (!table || !table.lnTable) return false;
-			const sorts = document.querySelectorAll('ul[data-ln-sort="documents"]');
-			if (sorts.length !== sortLists || !Array.from(sorts).every(el => el.lnSort)) return false;
-			return table.querySelectorAll('tbody tr[data-ln-table-row]').length > 0;
+			if (!table || !table.ashlarTable) return false;
+			const sorts = document.querySelectorAll('ul[data-ashlar-sort="documents"]');
+			if (sorts.length !== sortLists || !Array.from(sorts).every(el => el.ashlarSort)) return false;
+			return table.querySelectorAll('tbody tr[data-ashlar-table-row]').length > 0;
 		}, { timeout: 15000 }, SORT_LISTS);
 	}
 
@@ -58,17 +58,17 @@ run('demo/admin/include.html', async ({ page }) => {
 	// Fixture the mock backend serves, as records.
 	const fixture = () => page.evaluate(async () => (await (await fetch('./data/documents.json')).json()).data);
 
-	const rowIds = () => page.evaluate(() => Array.from(document.querySelectorAll('#documents-table tbody tr[data-ln-table-row]'))
-		.map(tr => Number(tr.getAttribute('data-ln-table-row-id'))));
+	const rowIds = () => page.evaluate(() => Array.from(document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]'))
+		.map(tr => Number(tr.getAttribute('data-ashlar-table-row-id'))));
 
-	const rowCells = () => page.evaluate(() => Array.from(document.querySelectorAll('#documents-table tbody tr[data-ln-table-row]'))
+	const rowCells = () => page.evaluate(() => Array.from(document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]'))
 		.map(tr => Array.from(tr.cells).map(td => td.textContent.trim())));
 
 	const footer = () => page.evaluate(() => {
 		const t = document.getElementById('documents-table');
-		const filtered = t.querySelector('[data-ln-table-filtered]');
+		const filtered = t.querySelector('[data-ashlar-table-filtered]');
 		return {
-			total: t.querySelector('[data-ln-table-total]').textContent,
+			total: t.querySelector('[data-ashlar-table-total]').textContent,
 			filtered: filtered.textContent,
 			wrapHidden: filtered.parentElement.hidden
 		};
@@ -79,26 +79,26 @@ run('demo/admin/include.html', async ({ page }) => {
 	async function waitFiltered(n) {
 		await page.waitForFunction(count => {
 			const t = document.getElementById('documents-table');
-			return Number(t.querySelector('[data-ln-table-filtered]').textContent.replace(/[^\d]/g, '') || -1) === count
-				&& t.querySelectorAll('tbody tr').length > 0 || (count === 0 && t.querySelector('[data-ln-table-filtered]').textContent === '0');
+			return Number(t.querySelector('[data-ashlar-table-filtered]').textContent.replace(/[^\d]/g, '') || -1) === count
+				&& t.querySelectorAll('tbody tr').length > 0 || (count === 0 && t.querySelector('[data-ashlar-table-filtered]').textContent === '0');
 		}, { timeout: 15000 }, n);
 	}
 
 	async function clearSearch() {
-		await page.click(`${TABLE} [data-ln-search-clear]`);
+		await page.click(`${TABLE} [data-ashlar-search-clear]`);
 		await page.waitForFunction(() => {
-			const f = document.querySelector('#documents-table [data-ln-table-filtered]');
-			return f.textContent === '' && document.querySelectorAll('#documents-table tbody tr[data-ln-table-row]').length > 0;
+			const f = document.querySelector('#documents-table [data-ashlar-table-filtered]');
+			return f.textContent === '' && document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]').length > 0;
 		}, { timeout: 15000 });
 	}
 
 	async function clickSort(field, dir) {
-		await page.click(`ul[data-ln-sort-field="${field}"] button[data-ln-sort-dir="${dir}"]`);
+		await page.click(`ul[data-ashlar-sort-field="${field}"] button[data-ashlar-sort-dir="${dir}"]`);
 	}
 
 	async function waitFirstRow(predicateSrc, arg) {
 		await page.waitForFunction((src, a) => {
-			const tr = document.querySelector('#documents-table tbody tr[data-ln-table-row]');
+			const tr = document.querySelector('#documents-table tbody tr[data-ashlar-table-row]');
 			if (!tr) return false;
 			return new Function('tr', 'a', 'return ' + src)(tr, a);
 		}, { timeout: 15000 }, predicateSrc, arg);
@@ -107,30 +107,30 @@ run('demo/admin/include.html', async ({ page }) => {
 	await load();
 	const data = await fixture();
 
-	// ─── Template loading (ln-include) ─────────────────────────
+	// ─── Template loading (ashlar-include) ─────────────────────────
 
 	await check('External templates are fetched and injected', async () => {
-		const state = await page.evaluate(() => Array.from(document.querySelectorAll('#documents-table template[data-ln-include]')).map(t => ({
-			name: t.getAttribute('data-ln-template'),
-			url: t.getAttribute('data-ln-include'),
-			instance: !!t.lnInclude,
+		const state = await page.evaluate(() => Array.from(document.querySelectorAll('#documents-table template[data-ashlar-include]')).map(t => ({
+			name: t.getAttribute('data-ashlar-template'),
+			url: t.getAttribute('data-ashlar-include'),
+			instance: !!t.ashlarInclude,
 			children: t.content.childElementCount
 		})));
 		assert(state.length === 2, 'Two include templates exist in #documents-table');
-		assert(state.every(s => s.instance), 'Each include template has an ln-include instance');
+		assert(state.every(s => s.instance), 'Each include template has an ashlar-include instance');
 		assert(state.every(s => s.children === 1), 'Each include template content holds exactly one injected root element');
 
 		const rowTpl = await page.evaluate(() => {
-			const tr = document.querySelector('#documents-table template[data-ln-template="documents-row"]').content.firstElementChild;
-			return { tag: tr.tagName, hasMarker: tr.hasAttribute('data-ln-table-row'), cells: tr.cells.length, checkbox: !!tr.querySelector('td input[type="checkbox"][data-ln-table-row-select]') };
+			const tr = document.querySelector('#documents-table template[data-ashlar-template="documents-row"]').content.firstElementChild;
+			return { tag: tr.tagName, hasMarker: tr.hasAttribute('data-ashlar-table-row'), cells: tr.cells.length, checkbox: !!tr.querySelector('td input[type="checkbox"][data-ashlar-table-row-select]') };
 		});
-		assert(rowTpl.tag === 'TR' && rowTpl.hasMarker, 'Row template injected as a <tr data-ln-table-row> (table elements survive parsing)');
+		assert(rowTpl.tag === 'TR' && rowTpl.hasMarker, 'Row template injected as a <tr data-ashlar-table-row> (table elements survive parsing)');
 		assert(rowTpl.cells === 5 && rowTpl.checkbox, 'Row template has 5 cells including the row-select checkbox');
 
 		const emptyTpl = await page.evaluate(() => {
-			const tr = document.querySelector('#documents-table template[data-ln-template="documents-empty"]').content.firstElementChild;
+			const tr = document.querySelector('#documents-table template[data-ashlar-template="documents-empty"]').content.firstElementChild;
 			const td = tr.querySelector('td');
-			return { tag: tr.tagName, colspan: td.getAttribute('colspan'), heading: td.querySelector('article.ln-table__empty-state h3').textContent.trim() };
+			return { tag: tr.tagName, colspan: td.getAttribute('colspan'), heading: td.querySelector('article.ashlar-table__empty-state h3').textContent.trim() };
 		});
 		assert(emptyTpl.tag === 'TR' && emptyTpl.colspan === '99', 'Empty template injected as <tr><td colspan="99">');
 		assert(emptyTpl.heading === 'No documents found', 'Empty template heading is "No documents found"');
@@ -162,14 +162,14 @@ run('demo/admin/include.html', async ({ page }) => {
 		const res = await page.evaluate((rowUrl, missing) => new Promise(resolve => {
 			const out = {};
 			const t1 = document.createElement('template');
-			t1.setAttribute('data-ln-include', rowUrl);
-			t1.addEventListener('ln-include:loaded', e => {
+			t1.setAttribute('data-ashlar-include', rowUrl);
+			t1.addEventListener('ashlar-include:loaded', e => {
 				out.loadedUrl = e.detail.url;
 				out.loadedTarget = e.detail.target === t1;
 				out.children = t1.content.childElementCount;
 				const t2 = document.createElement('template');
-				t2.setAttribute('data-ln-include', missing);
-				t2.addEventListener('ln-include:error', ev => {
+				t2.setAttribute('data-ashlar-include', missing);
+				t2.addEventListener('ashlar-include:error', ev => {
 					out.errorUrl = ev.detail.url;
 					out.errorTarget = ev.detail.target === t2;
 					out.hasError = ev.detail.error instanceof Error;
@@ -180,11 +180,11 @@ run('demo/admin/include.html', async ({ page }) => {
 			});
 			document.body.appendChild(t1);
 		}), ROW_URL, MISSING_URL);
-		assert(res.loadedUrl === ROW_URL && res.loadedTarget, 'ln-include:loaded dispatched on the new template with its url');
+		assert(res.loadedUrl === ROW_URL && res.loadedTarget, 'ashlar-include:loaded dispatched on the new template with its url');
 		assert(res.children === 1, 'Loaded content appended to the new template .content');
 		const after = tplRequests.filter(u => u.endsWith(ROW_URL)).length;
 		assert(after === before, 'Second template with the same URL reuses the shared fetch (no new request)');
-		assert(res.errorUrl === MISSING_URL && res.errorTarget && res.hasError, 'ln-include:error dispatched for a failing URL with an Error');
+		assert(res.errorUrl === MISSING_URL && res.errorTarget && res.hasError, 'ashlar-include:error dispatched for a failing URL with an Error');
 		assert(res.errorChildren === 0, 'Failed include leaves template content empty');
 	});
 
@@ -213,27 +213,27 @@ run('demo/admin/include.html', async ({ page }) => {
 		await load();
 		await page.evaluate(() => {
 			window.__empty = 0;
-			document.getElementById('documents-table').addEventListener('ln-table:empty', () => { window.__empty++; });
+			document.getElementById('documents-table').addEventListener('ashlar-table:empty', () => { window.__empty++; });
 		});
 		await page.type(INPUT, 'zzzzqqxx');
 		await page.waitForFunction(() => window.__empty > 0, { timeout: 15000 });
 		const f = await footer();
 		assert(f.filtered === '0', 'Footer filtered = 0');
 		assert((await rowIds()).length === 0, 'No data rows rendered');
-		// Source: ln-table _showEmptyState uses "<name>-empty-filtered" when filtered to zero with total > 0.
-		const emptyShown = await page.evaluate(() => !!document.querySelector('#documents-table tbody .ln-table__empty-state'));
+		// Source: ashlar-table _showEmptyState uses "<name>-empty-filtered" when filtered to zero with total > 0.
+		const emptyShown = await page.evaluate(() => !!document.querySelector('#documents-table tbody .ashlar-table__empty-state'));
 		assert(emptyShown, 'The fetched documents-empty template ("No documents found") is shown for a no-match search');
 	});
 
 	// ─── Sort ──────────────────────────────────────────────────
 
-	// ln-data-store sorts with this collator (ln-data-store.js _collator).
+	// ashlar-data-store sorts with this collator (ashlar-data-store.js _collator).
 	const COLLATE = "new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })";
 
 	// Waits for the first rendered row's cell `col` to equal `value`.
 	async function waitFirstCell(col, value) {
 		await page.waitForFunction((c, v) => {
-			const tr = document.querySelector('#documents-table tbody tr[data-ln-table-row]');
+			const tr = document.querySelector('#documents-table tbody tr[data-ashlar-table-row]');
 			return !!tr && tr.cells[c].textContent.trim() === v;
 		}, { timeout: 15000 }, col, value);
 	}
@@ -241,7 +241,7 @@ run('demo/admin/include.html', async ({ page }) => {
 	// True when the rendered column is ordered by the store collator in the given direction.
 	const isOrdered = (col, dir) => page.evaluate((c, d, src) => {
 		const collator = new Function('return ' + src)();
-		const v = Array.from(document.querySelectorAll('#documents-table tbody tr[data-ln-table-row]')).map(tr => tr.cells[c].textContent.trim());
+		const v = Array.from(document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]')).map(tr => tr.cells[c].textContent.trim());
 		return v.every((x, i) => i === 0 || (d === 'asc' ? collator.compare(v[i - 1], x) <= 0 : collator.compare(v[i - 1], x) >= 0));
 	}, col, dir, COLLATE);
 
@@ -254,9 +254,9 @@ run('demo/admin/include.html', async ({ page }) => {
 		});
 	}, field, dir, COLLATE);
 
-	const sortState = field => page.evaluate(f => document.querySelector(`ul[data-ln-sort-field="${f}"]`).getAttribute('data-ln-sort-state'), field);
+	const sortState = field => page.evaluate(f => document.querySelector(`ul[data-ashlar-sort-field="${f}"]`).getAttribute('data-ashlar-sort-state'), field);
 
-	// ln-sort is a 3-state cycle: only the button for the next state is visible (none -> asc -> desc -> none).
+	// ashlar-sort is a 3-state cycle: only the button for the next state is visible (none -> asc -> desc -> none).
 	await check('Sort by title: asc, desc, none', async () => {
 		await load();
 		const first = await extreme('title', 'asc');
@@ -265,7 +265,7 @@ run('demo/admin/include.html', async ({ page }) => {
 		await waitFirstCell(1, first);
 		assert((await rowCells())[0][1] === first, `Title asc first row = "${first}"`);
 		assert(await isOrdered(1, 'asc'), 'Rendered titles ascending');
-		const aria = await page.evaluate(() => document.querySelector('th[data-ln-table-col="title"]').getAttribute('aria-sort'));
+		const aria = await page.evaluate(() => document.querySelector('th[data-ashlar-table-col="title"]').getAttribute('aria-sort'));
 		assert(await sortState('title') === 'asc' && aria === 'ascending', 'Title list state=asc, th aria-sort=ascending');
 
 		await clickSort('title', 'desc');
@@ -284,7 +284,7 @@ run('demo/admin/include.html', async ({ page }) => {
 		await load();
 		const maxSize = Math.max(...data.map(r => r.file_size));
 		await clickSort('file_size', 'asc');
-		await page.waitForFunction(() => document.querySelector('ul[data-ln-sort-field="file_size"]').getAttribute('data-ln-sort-state') === 'asc', { timeout: 5000 });
+		await page.waitForFunction(() => document.querySelector('ul[data-ashlar-sort-field="file_size"]').getAttribute('data-ashlar-sort-state') === 'asc', { timeout: 5000 });
 		await clickSort('file_size', 'desc');
 		await waitFirstCell(4, sizeDisplay(maxSize));
 		const sizes = (await rowIds()).map(id => data.find(r => r.id === id).file_size);
@@ -292,7 +292,7 @@ run('demo/admin/include.html', async ({ page }) => {
 		assert(sizes.every((s, i) => i === 0 || sizes[i - 1] >= s), 'Rendered sizes non-increasing');
 
 		await clickSort('department', 'asc');
-		await page.waitForFunction(() => document.querySelector('ul[data-ln-sort-field="file_size"]').getAttribute('data-ln-sort-state') === 'none', { timeout: 5000 });
+		await page.waitForFunction(() => document.querySelector('ul[data-ashlar-sort-field="file_size"]').getAttribute('data-ashlar-sort-state') === 'none', { timeout: 5000 });
 		assert(await sortState('file_size') === 'none' && await sortState('department') === 'asc', 'Activating department sort resets size sort to none');
 		await waitFirstCell(2, await extreme('department', 'asc'));
 		assert(await isOrdered(2, 'asc'), 'Rendered departments ascending');
@@ -304,32 +304,32 @@ run('demo/admin/include.html', async ({ page }) => {
 		await load();
 		await page.evaluate(() => {
 			window.__sel = [];
-			document.getElementById('documents-table').addEventListener('ln-table:select', e => window.__sel.push(e.detail.count));
+			document.getElementById('documents-table').addEventListener('ashlar-table:select', e => window.__sel.push(e.detail.count));
 		});
-		await page.click('#documents-table tbody tr[data-ln-table-row] input[data-ln-table-row-select]');
+		await page.click('#documents-table tbody tr[data-ashlar-table-row] input[data-ashlar-table-row-select]');
 		await page.waitForFunction(() => window.__sel.length === 1, { timeout: 5000 });
 		const one = await page.evaluate(() => ({
-			count: document.getElementById('documents-table').lnTable.selectedIds.size,
-			cls: document.querySelector('#documents-table tbody tr[data-ln-table-row]').classList.contains('ln-row-selected'),
+			count: document.getElementById('documents-table').ashlarTable.selectedIds.size,
+			cls: document.querySelector('#documents-table tbody tr[data-ashlar-table-row]').classList.contains('ashlar-row-selected'),
 			evt: window.__sel[0]
 		}));
-		assert(one.count === 1 && one.evt === 1, 'One row selected; ln-table:select count = 1');
-		assert(one.cls, 'Selected row has ln-row-selected');
+		assert(one.count === 1 && one.evt === 1, 'One row selected; ashlar-table:select count = 1');
+		assert(one.cls, 'Selected row has ashlar-row-selected');
 
-		await page.click('#documents-table th[data-ln-table-col-select] input[type="checkbox"]');
+		await page.click('#documents-table th[data-ashlar-table-col-select] input[type="checkbox"]');
 		await page.waitForFunction(() => {
-			const rows = document.querySelectorAll('#documents-table tbody tr[data-ln-table-row]');
-			return rows.length > 0 && Array.from(rows).every(r => r.querySelector('input[data-ln-table-row-select]').checked);
+			const rows = document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]');
+			return rows.length > 0 && Array.from(rows).every(r => r.querySelector('input[data-ashlar-table-row-select]').checked);
 		}, { timeout: 5000 });
 		const all = await page.evaluate(() => ({
-			rows: document.querySelectorAll('#documents-table tbody tr[data-ln-table-row]').length,
-			sel: document.getElementById('documents-table').lnTable.selectedIds.size
+			rows: document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]').length,
+			sel: document.getElementById('documents-table').ashlarTable.selectedIds.size
 		}));
 		assert(all.sel === all.rows, `Select-all selects every rendered row (${all.rows})`);
 
-		await page.click('#documents-table th[data-ln-table-col-select] input[type="checkbox"]');
-		await page.waitForFunction(() => document.getElementById('documents-table').lnTable.selectedIds.size === 0, { timeout: 5000 });
-		const none = await page.evaluate(() => document.querySelectorAll('#documents-table tbody tr.ln-row-selected').length);
+		await page.click('#documents-table th[data-ashlar-table-col-select] input[type="checkbox"]');
+		await page.waitForFunction(() => document.getElementById('documents-table').ashlarTable.selectedIds.size === 0, { timeout: 5000 });
+		const none = await page.evaluate(() => document.querySelectorAll('#documents-table tbody tr.ashlar-row-selected').length);
 		assert(none === 0, 'Unchecking select-all clears selection and row classes');
 	});
 

@@ -27,10 +27,10 @@
 
 			// Pre-check: query tenants store to block deletion if tenants reference this package
 			const tenantsStoreEl = document.getElementById('tenants');
-			if (tenantsStoreEl && tenantsStoreEl.lnDataStore && typeof tenantsStoreEl.lnDataStore.count === 'function') {
-				tenantsStoreEl.lnDataStore.count({ package_id: [targetId] }).then(function (n) {
+			if (tenantsStoreEl && tenantsStoreEl.ashlarDataStore && typeof tenantsStoreEl.ashlarDataStore.count === 'function') {
+				tenantsStoreEl.ashlarDataStore.count({ package_id: [targetId] }).then(function (n) {
 					if (n > 0) {
-						window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+						window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 							detail: {
 								type: 'warning',
 								title: 'Blocked',
@@ -47,28 +47,28 @@
 			self._requestDelete(targetId);
 		};
 
-		this.dom.addEventListener('ln-table:row-action', this._onRowAction);
+		this.dom.addEventListener('ashlar-table:row-action', this._onRowAction);
 
 		// 2. React to package store mutation by closing the package modal
 		this._onStoreMutation = function (e) {
 			if (e.detail && e.detail.store && e.detail.store !== 'packages') return;
 			const packageModal = document.getElementById('package-modal');
 			if (packageModal) {
-				packageModal.setAttribute('data-ln-modal', 'close');
+				packageModal.setAttribute('data-ashlar-modal', 'close');
 			}
 		};
 
 		const packagesStore = document.getElementById('packages');
 		if (packagesStore) {
-			packagesStore.addEventListener('ln-data-store:created', this._onStoreMutation);
-			packagesStore.addEventListener('ln-data-store:updated', this._onStoreMutation);
+			packagesStore.addEventListener('ashlar-data-store:created', this._onStoreMutation);
+			packagesStore.addEventListener('ashlar-data-store:updated', this._onStoreMutation);
 		}
 	};
 
 	PackagesCoordinator.prototype._requestDelete = function (id) {
-		const packagesCoordEl = document.getElementById('packages-coordinator') || document.querySelector('[data-ln-data-coordinator="packages"]');
+		const packagesCoordEl = document.getElementById('packages-coordinator') || document.querySelector('[data-ashlar-data-coordinator="packages"]');
 		if (!packagesCoordEl) return;
-		packagesCoordEl.dispatchEvent(new CustomEvent('ln-data-coordinator:request-delete', {
+		packagesCoordEl.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-delete', {
 			detail: { id: id }
 		}));
 	};
@@ -76,14 +76,14 @@
 	// ─── Destroy (Teardown Lifecycle) ───────────────────────
 	PackagesCoordinator.prototype.destroy = function () {
 		if (this._onRowAction) {
-			this.dom.removeEventListener('ln-table:row-action', this._onRowAction);
+			this.dom.removeEventListener('ashlar-table:row-action', this._onRowAction);
 			this._onRowAction = null;
 		}
 
 		const packagesStore = document.getElementById('packages');
 		if (packagesStore && this._onStoreMutation) {
-			packagesStore.removeEventListener('ln-data-store:created', this._onStoreMutation);
-			packagesStore.removeEventListener('ln-data-store:updated', this._onStoreMutation);
+			packagesStore.removeEventListener('ashlar-data-store:created', this._onStoreMutation);
+			packagesStore.removeEventListener('ashlar-data-store:updated', this._onStoreMutation);
 			this._onStoreMutation = null;
 		}
 
@@ -92,7 +92,7 @@
 
 	window[DOM_ATTRIBUTE] = PackagesCoordinator;
 
-	if (window.lnCore && window.lnCore.registerComponent) {
-		window.lnCore.registerComponent('data-packages-coordinator', DOM_ATTRIBUTE, PackagesCoordinator, 'packages-coordinator');
+	if (window.Ashlar && window.Ashlar.registerComponent) {
+		window.Ashlar.registerComponent('data-packages-coordinator', DOM_ATTRIBUTE, PackagesCoordinator, 'packages-coordinator');
 	}
 })();

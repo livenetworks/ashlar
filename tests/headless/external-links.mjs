@@ -1,7 +1,7 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/external-links.html (live demos)
-// and components/ln-external-links/src/ln-external-links.js. The page is served from
+// and components/ashlar-external-links/src/ashlar-external-links.js. The page is served from
 // localhost, so example.com / github.com etc. are external; "/", "#...", mailto:, tel: are not.
 
 const PAGE_URL = BASE_URL + 'external-links.html';
@@ -26,7 +26,7 @@ run('demo/admin/external-links.html', async ({ page }) => {
 		await page.goto(PAGE_URL, { waitUntil: 'load' });
 		await page.waitForFunction(() => {
 			const a = document.querySelector('#external-links-demo article a');
-			return a && a.getAttribute('data-ln-external-link') === 'processed';
+			return a && a.getAttribute('data-ashlar-external-link') === 'processed';
 		}, { timeout: 10000 });
 		// Block real navigation / new tabs from click-driven tests; propagation is untouched.
 		await page.evaluate(() => {
@@ -38,15 +38,15 @@ run('demo/admin/external-links.html', async ({ page }) => {
 	const linkInfo = selector => page.evaluate(sel => {
 		const a = document.querySelector(sel);
 		if (!a) return null;
-		const hints = a.querySelectorAll(':scope > span[data-ln-external-links-hint]');
+		const hints = a.querySelectorAll(':scope > span[data-ashlar-external-links-hint]');
 		const last = a.lastElementChild;
 		return {
 			target: a.getAttribute('target'),
 			rel: a.getAttribute('rel'),
-			marker: a.getAttribute('data-ln-external-link'),
+			marker: a.getAttribute('data-ashlar-external-link'),
 			hintCount: hints.length,
 			hintText: hints.length ? hints[0].textContent : null,
-			hintIsLast: !!last && last.hasAttribute('data-ln-external-links-hint')
+			hintIsLast: !!last && last.hasAttribute('data-ashlar-external-links-hint')
 		};
 	}, selector);
 
@@ -61,22 +61,22 @@ run('demo/admin/external-links.html', async ({ page }) => {
 			href: a.getAttribute('href'),
 			target: a.getAttribute('target'),
 			rel: a.getAttribute('rel'),
-			marker: a.getAttribute('data-ln-external-link'),
-			hints: Array.from(a.querySelectorAll(':scope > span[data-ln-external-links-hint]')).map(s => s.textContent),
-			lastIsHint: !!a.lastElementChild && a.lastElementChild.hasAttribute('data-ln-external-links-hint')
+			marker: a.getAttribute('data-ashlar-external-link'),
+			hints: Array.from(a.querySelectorAll(':scope > span[data-ashlar-external-links-hint]')).map(s => s.textContent),
+			lastIsHint: !!a.lastElementChild && a.lastElementChild.hasAttribute('data-ashlar-external-links-hint')
 		}));
 	});
 	assert(external.length === EXTERNAL_HREFS.length, `${EXTERNAL_HREFS.length} external demo links`);
 	assert(external.every((l, i) => l.href === EXTERNAL_HREFS[i]), 'External hrefs match the markup');
 	assert(external.every(l => l.target === '_blank'), 'Every external link has target="_blank"');
 	assert(external.every(l => l.rel === 'noopener noreferrer'), 'Every external link has rel="noopener noreferrer"');
-	assert(external.every(l => l.marker === 'processed'), 'Every external link carries data-ln-external-link="processed"');
+	assert(external.every(l => l.marker === 'processed'), 'Every external link carries data-ashlar-external-link="processed"');
 	assert(external.every(l => l.hints.length === 1 && l.hints[0] === HINT), 'Exactly one "(opens in new tab)" hint span per external link');
 	assert(external.every(l => l.lastIsHint), 'Hint span is the last child of the link');
 
 	section('Live demo: sr-only hint is visually clipped');
 	const hintBox = await page.evaluate(() => {
-		const s = document.querySelector('#external-links-demo article a > span[data-ln-external-links-hint]');
+		const s = document.querySelector('#external-links-demo article a > span[data-ashlar-external-links-hint]');
 		const r = s.getBoundingClientRect();
 		return { w: r.width, h: r.height };
 	});
@@ -88,8 +88,8 @@ run('demo/admin/external-links.html', async ({ page }) => {
 		return Array.from(articles[1].querySelectorAll('a')).map(a => ({
 			target: a.getAttribute('target'),
 			rel: a.getAttribute('rel'),
-			marker: a.getAttribute('data-ln-external-link'),
-			hints: a.querySelectorAll('[data-ln-external-links-hint]').length
+			marker: a.getAttribute('data-ashlar-external-link'),
+			hints: a.querySelectorAll('[data-ashlar-external-links-hint]').length
 		}));
 	});
 	assert(internal.length === INTERNAL_COUNT, `${INTERNAL_COUNT} internal demo links`);
@@ -134,7 +134,7 @@ run('demo/admin/external-links.html', async ({ page }) => {
 	section('Clicked: event detail and bubbling');
 	const detail = await page.evaluate(() => new Promise(resolve => {
 		const link = document.querySelector('#external-links-demo article a[href="https://github.com"]');
-		document.addEventListener('ln-external-links:clicked', e => resolve({
+		document.addEventListener('ashlar-external-links:clicked', e => resolve({
 			target: e.target === link,
 			link: e.detail.link === link,
 			href: e.detail.href,
@@ -154,36 +154,36 @@ run('demo/admin/external-links.html', async ({ page }) => {
 
 	// ─── Translated hint ───────────────────────────────────────
 
-	section('data-ln-external-links-label: live demo');
-	const labelHints = await page.$$eval('#external-links-label-demo ul a > [data-ln-external-links-hint]', els => els.map(s => s.textContent));
+	section('data-ashlar-external-links-label: live demo');
+	const labelHints = await page.$$eval('#external-links-label-demo ul a > [data-ashlar-external-links-hint]', els => els.map(s => s.textContent));
 	assert(labelHints.length === 3, 'Each of the 3 demo links carries one hint');
 	assert(labelHints[0] === '(се отвора во нов таб)', 'Label on an ancestor sets the hint text');
 	assert(labelHints[1] === '(öffnet in neuem Tab)', 'The nearest label wins over an outer one');
 	assert(labelHints[2] === HINT, 'A blank label falls back to the default text');
 
-	section('data-ln-external-links-label: on <html>');
+	section('data-ashlar-external-links-label: on <html>');
 	const onRoot = await page.evaluate(() => {
 		const root = document.documentElement;
-		const before = document.querySelector('#external-links-demo article a [data-ln-external-links-hint]').textContent;
-		const hintOf = a => a.querySelector('[data-ln-external-links-hint]').textContent;
+		const before = document.querySelector('#external-links-demo article a [data-ashlar-external-links-hint]').textContent;
+		const hintOf = a => a.querySelector('[data-ashlar-external-links-hint]').textContent;
 		const decorate = (markup, attach) => {
 			const host = document.createElement('section');
 			host.innerHTML = markup;
 			if (attach) document.body.appendChild(host);
-			window.lnExternalLinks.process(host);
+			window.Ashlar.ashlarExternalLinks.process(host);
 			const text = hintOf(host.querySelector('a'));
 			host.remove();
 			return text;
 		};
-		root.setAttribute('data-ln-external-links-label', '  (root)  ');
+		root.setAttribute('data-ashlar-external-links-label', '  (root)  ');
 		const result = {
 			attached: decorate('<a href="https://label.example.org/1">x</a>', true),
 			detached: decorate('<a href="https://label.example.org/2">x</a>', false),
-			onLink: decorate('<a href="https://label.example.org/3" data-ln-external-links-label="(link)">x</a>', true),
-			asText: decorate('<a href="https://label.example.org/4" data-ln-external-links-label="&lt;b&gt;x&lt;/b&gt;">x</a>', true),
-			alreadyDecorated: document.querySelector('#external-links-demo article a [data-ln-external-links-hint]').textContent === before
+			onLink: decorate('<a href="https://label.example.org/3" data-ashlar-external-links-label="(link)">x</a>', true),
+			asText: decorate('<a href="https://label.example.org/4" data-ashlar-external-links-label="&lt;b&gt;x&lt;/b&gt;">x</a>', true),
+			alreadyDecorated: document.querySelector('#external-links-demo article a [data-ashlar-external-links-hint]').textContent === before
 		};
-		root.removeAttribute('data-ln-external-links-label');
+		root.removeAttribute('data-ashlar-external-links-label');
 		result.removed = decorate('<a href="https://label.example.org/5">x</a>', true);
 		return result;
 	});
@@ -201,7 +201,7 @@ run('demo/admin/external-links.html', async ({ page }) => {
 	await page.click('#demo-insert-link');
 	await page.waitForFunction(() => {
 		const a = document.querySelector('#demo-insert-target a[href="https://duckduckgo.com"]');
-		return a && a.getAttribute('data-ln-external-link') === 'processed';
+		return a && a.getAttribute('data-ashlar-external-link') === 'processed';
 	}, { timeout: 5000 });
 	const inserted = await linkInfo('#demo-insert-target a[href="https://duckduckgo.com"]');
 	assert(inserted.target === '_blank' && inserted.rel === 'noopener noreferrer', 'Inserted external link is decorated (target + rel)');
@@ -216,8 +216,8 @@ run('demo/admin/external-links.html', async ({ page }) => {
 	await page.click('#demo-insert-link');
 	await page.waitForFunction(() => document.querySelectorAll('#demo-insert-target article').length === 2, { timeout: 5000 });
 	await page.waitForFunction(() => Array.from(document.querySelectorAll('#demo-insert-target a[href="https://duckduckgo.com"]'))
-		.every(a => a.getAttribute('data-ln-external-link') === 'processed'), { timeout: 5000 });
-	assert(await page.$$eval('#demo-insert-target a[href="https://duckduckgo.com"] > span[data-ln-external-links-hint]', els => els.length) === 2,
+		.every(a => a.getAttribute('data-ashlar-external-link') === 'processed'), { timeout: 5000 });
+	assert(await page.$$eval('#demo-insert-target a[href="https://duckduckgo.com"] > span[data-ashlar-external-links-hint]', els => els.length) === 2,
 		'Second batch decorated; each link has exactly one hint (idempotent)');
 
 	await page.click('#demo-insert-clear');
@@ -236,14 +236,14 @@ run('demo/admin/external-links.html', async ({ page }) => {
 	assert(initialState.includes('sr-only: absent'), 'Initial link has no sr-only hint');
 
 	await page.click('#demo-href-flip');
-	await page.waitForFunction(() => document.getElementById('demo-mutating-state').textContent.includes('[after ln-external-links:processed]'), { timeout: 5000 });
+	await page.waitForFunction(() => document.getElementById('demo-mutating-state').textContent.includes('[after ashlar-external-links:processed]'), { timeout: 5000 });
 	const flipped = await stateText();
 	assert(flipped.includes('href:    https://example.com'), 'Flipped href is https://example.com');
 	assert(flipped.includes('target:  _blank'), 'After flip target is _blank');
 	assert(flipped.includes('rel:     noopener noreferrer'), 'After flip rel is noopener noreferrer');
 	assert(flipped.includes('marker:  processed'), 'After flip marker is processed');
 	assert(flipped.includes('sr-only: present'), 'After flip sr-only hint is present');
-	assert(await page.$$eval('#demo-mutating-link > span[data-ln-external-links-hint]', els => els.length) === 1, 'Exactly one hint span on the flipped link');
+	assert(await page.$$eval('#demo-mutating-link > span[data-ashlar-external-links-hint]', els => els.length) === 1, 'Exactly one hint span on the flipped link');
 
 	section('Reset restores internal state');
 	await page.click('#demo-href-reset');
@@ -256,25 +256,25 @@ run('demo/admin/external-links.html', async ({ page }) => {
 	await page.click('#demo-href-flip');
 	await page.waitForFunction(() => {
 		const a = document.getElementById('demo-mutating-link');
-		return a.getAttribute('data-ln-external-link') === 'processed' && a.querySelectorAll('[data-ln-external-links-hint]').length === 1;
+		return a.getAttribute('data-ashlar-external-link') === 'processed' && a.querySelectorAll('[data-ashlar-external-links-hint]').length === 1;
 	}, { timeout: 5000 });
 	assert(true, 'Second flip decorates again with a single hint');
 
 	// ─── API ───────────────────────────────────────────────────
 
-	section('window.lnExternalLinks.process');
-	assert(await page.evaluate(() => typeof window.lnExternalLinks.process === 'function'), 'window.lnExternalLinks.process is a function');
+	section('window.Ashlar.ashlarExternalLinks.process');
+	assert(await page.evaluate(() => typeof window.Ashlar.ashlarExternalLinks.process === 'function'), 'window.Ashlar.ashlarExternalLinks.process is a function');
 	const reprocessed = await page.evaluate(() => {
 		const host = document.createElement('section');
 		host.innerHTML = '<a href="https://api-test.example.org/x">x</a>';
 		const a = host.firstElementChild;
 		// Detached subtree: the observer cannot see it, so only the explicit call decorates it.
-		window.lnExternalLinks.process(host);
-		window.lnExternalLinks.process(host);
+		window.Ashlar.ashlarExternalLinks.process(host);
+		window.Ashlar.ashlarExternalLinks.process(host);
 		return {
-			marker: a.getAttribute('data-ln-external-link'),
+			marker: a.getAttribute('data-ashlar-external-link'),
 			target: a.getAttribute('target'),
-			hints: a.querySelectorAll('[data-ln-external-links-hint]').length
+			hints: a.querySelectorAll('[data-ashlar-external-links-hint]').length
 		};
 	});
 	assert(reprocessed.marker === 'processed' && reprocessed.target === '_blank', 'process(container) decorates links in a detached subtree synchronously');
@@ -283,14 +283,14 @@ run('demo/admin/external-links.html', async ({ page }) => {
 	// The component decodes every text node it is given, author .sr-only included, so the input is encoded.
 	section('Obfuscator: author .sr-only content is decoded and kept beside the hint');
 	await page.evaluate(() => {
-		document.body.insertAdjacentHTML('beforeend', '<a id="obf-sr-regression" href="uggcf://rknzcyr.bet/k" data-ln-obfuscator>Grkg<span class="sr-only">xrrc</span></a>');
+		document.body.insertAdjacentHTML('beforeend', '<a id="obf-sr-regression" href="uggcf://rknzcyr.bet/k" data-ashlar-obfuscator>Grkg<span class="sr-only">xrrc</span></a>');
 	});
 	await page.evaluate(() => new Promise(r => setTimeout(r, 300)));
 	const obfSr = await page.evaluate(() => {
 		const a = document.getElementById('obf-sr-regression');
 		const authored = a.querySelectorAll('span.sr-only');
 		return {
-			hints: a.querySelectorAll('[data-ln-external-links-hint]').length,
+			hints: a.querySelectorAll('[data-ashlar-external-links-hint]').length,
 			authored: authored.length,
 			authoredText: authored.length ? authored[0].textContent : null
 		};
@@ -313,7 +313,7 @@ run('demo/admin/external-links.html', async ({ page }) => {
 		const internal = links.map(a => a.outerHTML);
 		links.forEach(a => a.setAttribute('href', 'https://example.org/c'));
 		await settle();
-		return { decorated, internal, again: links.map(a => a.querySelectorAll('[data-ln-external-links-hint]').length) };
+		return { decorated, internal, again: links.map(a => a.querySelectorAll('[data-ashlar-external-links-hint]').length) };
 	});
 	assert(restored.decorated[0] === '_blank|noopener noreferrer' && restored.decorated[1] === '_blank|me noopener noreferrer', 'Both links are decorated while external');
 	assert(restored.internal[0] === '<a href="/internal">plain</a>', 'Plain link returns to exactly what the author wrote');
@@ -326,13 +326,13 @@ run('demo/admin/external-links.html', async ({ page }) => {
 		host.innerHTML = '<a href="https://example.org/s">s</a>';
 		document.body.appendChild(host);
 		const link = host.firstChild;
-		window.lnExternalLinks.process(host);
+		window.Ashlar.ashlarExternalLinks.process(host);
 		const inserted = link.target;
 		link.setAttribute('href', '/internal');
-		window.lnExternalLinks.process(host);
+		window.Ashlar.ashlarExternalLinks.process(host);
 		const internal = link.outerHTML;
 		link.setAttribute('href', 'https://example.org/s');
-		window.lnExternalLinks.process(host);
+		window.Ashlar.ashlarExternalLinks.process(host);
 		return { inserted, internal, external: link.target };
 	});
 	assert(sync.inserted === '_blank' && sync.external === '_blank', 'A new link and a link that became external are decorated on the same line');
@@ -342,7 +342,7 @@ run('demo/admin/external-links.html', async ({ page }) => {
 	const schemes = await page.evaluate(async () => {
 		document.body.insertAdjacentHTML('beforeend', '<p id="scheme-demo"><a href="ftp://example.org/f">f</a><a href="uggcf://rknzcyr.bet/k">encoded</a></p>');
 		await new Promise(r => setTimeout(r, 50));
-		return [...document.querySelectorAll('#scheme-demo a')].map(a => a.hasAttribute('data-ln-external-link'));
+		return [...document.querySelectorAll('#scheme-demo a')].map(a => a.hasAttribute('data-ashlar-external-link'));
 	});
 	assert(schemes.every(v => v === false), 'ftp: and an encoded scheme are left alone');
 
@@ -363,15 +363,15 @@ run('demo/admin/external-links.html', async ({ page }) => {
 	section('Language change refreshes the hint');
 	const relabelled = await page.evaluate(async () => {
 		const root = document.documentElement;
-		const read = () => document.querySelector('#external-links-demo article a [data-ln-external-links-hint]').textContent;
+		const read = () => document.querySelector('#external-links-demo article a [data-ashlar-external-links-hint]').textContent;
 		const settle = () => new Promise(r => setTimeout(r, 50));
 		const lang = root.getAttribute('lang');
 		root.setAttribute('lang', 'mk');
-		root.setAttribute('data-ln-external-links-label', '(се отвора во нов таб)');
+		root.setAttribute('data-ashlar-external-links-label', '(се отвора во нов таб)');
 		await settle();
 		const mk = read();
 		root.setAttribute('lang', lang);
-		root.removeAttribute('data-ln-external-links-label');
+		root.removeAttribute('data-ashlar-external-links-label');
 		await settle();
 		return { mk, back: read() };
 	});
@@ -387,11 +387,11 @@ run('demo/admin/external-links.html', async ({ page }) => {
 
 	await page.click('#demo-interstitial-links a[href="https://example.com"]');
 	await page.waitForFunction(() => document.getElementById('external-link-modal').open, { timeout: 5000 });
-	assert(await page.$eval('#external-link-modal', d => d.getAttribute('data-ln-modal')) === 'open', 'Modal host has data-ln-modal="open"');
+	assert(await page.$eval('#external-link-modal', d => d.getAttribute('data-ashlar-modal')) === 'open', 'Modal host has data-ashlar-modal="open"');
 	assert(await page.$eval('#external-link-url', el => el.textContent) === 'https://example.com/', 'Modal shows the clicked link URL');
 
 	section('Interstitial: Cancel closes the modal');
-	await page.click('#external-link-modal footer button[data-ln-modal-close]');
+	await page.click('#external-link-modal footer button[data-ashlar-modal-close]');
 	await page.waitForFunction(() => !document.getElementById('external-link-modal').open, { timeout: 5000 });
 	assert(await modalOpen() === false, 'Cancel closes the modal');
 

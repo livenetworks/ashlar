@@ -4,5 +4,5 @@
  */
 
 export function triggerUnlistedDynamic(el, kind) {
-	dispatch(el, 'ln-' + kind + ':unlisted-action', { test: true });
+	dispatch(el, 'ashlar-' + kind + ':unlisted-action', { test: true });
 }

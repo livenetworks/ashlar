@@ -1,9 +1,9 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // demo/admin/src/pages/ajax.html is a documentation-only page: it has no live
-// ln-ajax demo (the data-ln-ajax markup appears only inside <pre><code> samples).
+// ashlar-ajax demo (the data-ashlar-ajax markup appears only inside <pre><code> samples).
 // The first part is therefore a smoke test of the page structure, taken from that source.
-// The second part injects its own markup and checks which clicks and submits ln-ajax intercepts.
+// The second part injects its own markup and checks which clicks and submits ashlar-ajax intercepts.
 
 const PAGE_URL = BASE_URL + 'ajax.html';
 const SECTION_TITLES = [
@@ -18,12 +18,12 @@ const SECTION_TITLES = [
 	'Events'
 ];
 const LIFECYCLE_EVENTS = [
-	'ln-ajax:before-start',
-	'ln-ajax:start',
-	'ln-ajax:success',
-	'ln-ajax:error',
-	'ln-ajax:complete',
-	'ln-ajax:aborted'
+	'ashlar-ajax:before-start',
+	'ashlar-ajax:start',
+	'ashlar-ajax:success',
+	'ashlar-ajax:error',
+	'ashlar-ajax:complete',
+	'ashlar-ajax:aborted'
 ];
 const RESPONSE_FIELDS = ['title', 'content', 'message'];
 
@@ -55,7 +55,7 @@ run('demo/admin/ajax.html', async ({ page }) => {
 		return Array.from(card.querySelectorAll('tbody tr')).map(tr => tr.querySelector('code').textContent.trim());
 	});
 	assert(basics.length === 2, 'Basics table has 2 attribute rows');
-	assert(basics[0] === 'data-ln-ajax' && basics[1] === 'data-ln-ajax="false"', 'Basics rows list data-ln-ajax and data-ln-ajax="false"');
+	assert(basics[0] === 'data-ashlar-ajax' && basics[1] === 'data-ashlar-ajax="false"', 'Basics rows list data-ashlar-ajax and data-ashlar-ajax="false"');
 
 	section('JSON response protocol table');
 	const fields = await page.evaluate(() => {
@@ -73,7 +73,7 @@ run('demo/admin/ajax.html', async ({ page }) => {
 		return Array.from(card.querySelectorAll('tbody tr')).map(tr => tr.querySelector('code').textContent.trim());
 	});
 	assert(events.length === LIFECYCLE_EVENTS.length && events.every((e, i) => e === LIFECYCLE_EVENTS[i]),
-		'Events table lists the 6 ln-ajax lifecycle events in order');
+		'Events table lists the 6 ashlar-ajax lifecycle events in order');
 
 	section('Code samples');
 	const preCount = await page.evaluate(() => document.querySelectorAll('section.section-card pre > code').length);
@@ -87,7 +87,7 @@ run('demo/admin/ajax.html', async ({ page }) => {
 			window.__requests.push((opts && opts.method || 'GET') + ' ' + new URL(url, location.href).pathname);
 			return Promise.resolve(new Response('{"content":{}}', { headers: { 'Content-Type': 'application/json' } }));
 		};
-		// Whatever ln-ajax does not intercept must not navigate away from the test.
+		// Whatever ashlar-ajax does not intercept must not navigate away from the test.
 		const stop = e => e.preventDefault();
 		window.addEventListener('click', e => { if (e.target.closest('a')) stop(e); });
 		window.addEventListener('submit', stop);
@@ -105,7 +105,7 @@ run('demo/admin/ajax.html', async ({ page }) => {
 	};
 
 	section('Inserted root');
-	await insert('#ajax-probe', '<nav id="probe-root" data-ln-ajax><a id="in-new-root" href="/probe/new-root">x</a></nav>');
+	await insert('#ajax-probe', '<nav id="probe-root" data-ashlar-ajax><a id="in-new-root" href="/probe/new-root">x</a></nav>');
 	assert(await requestsAfterClick('#in-new-root') === 'GET /probe/new-root', 'Link of a root inserted after load is intercepted');
 
 	section('Markup inserted into a live root (every ajax swap does this)');
@@ -118,15 +118,15 @@ run('demo/admin/ajax.html', async ({ page }) => {
 	section('Attribute set on an existing element');
 	await insert('#ajax-probe', '<div id="late-root"><a id="late-link" href="/probe/late">x</a></div>');
 	assert(await requestsAfterClick('#late-link') === '', 'Not intercepted before the attribute is set');
-	await page.evaluate(() => document.getElementById('late-root').setAttribute('data-ln-ajax', ''));
+	await page.evaluate(() => document.getElementById('late-root').setAttribute('data-ashlar-ajax', ''));
 	await settle();
 	assert(await requestsAfterClick('#late-link') === 'GET /probe/late', 'Intercepted after the attribute is set');
 
 	section('Opt-out and public API');
-	await insert('#probe-root', '<a id="opted-out" href="/probe/off" data-ln-ajax="false">x</a>');
-	assert(await requestsAfterClick('#opted-out') === '', 'data-ln-ajax="false" inside a live root is not intercepted');
-	await page.evaluate(() => window.lnAjax.destroy(document.getElementById('probe-root')));
-	assert(await requestsAfterClick('#in-live-root') === '', 'window.lnAjax.destroy(root) releases its links');
-	await page.evaluate(() => window.lnAjax(document.getElementById('probe-root')));
-	assert(await requestsAfterClick('#in-live-root') === 'GET /probe/live-root', 'window.lnAjax(root) attaches them again');
+	await insert('#probe-root', '<a id="opted-out" href="/probe/off" data-ashlar-ajax="false">x</a>');
+	assert(await requestsAfterClick('#opted-out') === '', 'data-ashlar-ajax="false" inside a live root is not intercepted');
+	await page.evaluate(() => window.Ashlar.ashlarAjax.destroy(document.getElementById('probe-root')));
+	assert(await requestsAfterClick('#in-live-root') === '', 'window.Ashlar.ashlarAjax.destroy(root) releases its links');
+	await page.evaluate(() => window.Ashlar.ashlarAjax(document.getElementById('probe-root')));
+	assert(await requestsAfterClick('#in-live-root') === 'GET /probe/live-root', 'window.Ashlar.ashlarAjax(root) attaches them again');
 });

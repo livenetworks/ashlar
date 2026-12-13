@@ -9,7 +9,7 @@
 }
 
 // Stat-card lists flow as a wrapping row; the cards drop their elevation.
-ul:has(> li > [data-ln-stat-card]) {
+ul:has(> li > [data-ashlar-stat-card]) {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-lg);
@@ -18,7 +18,7 @@ ul:has(> li > [data-ln-stat-card]) {
 		flex: 1 1 var(--grid-item-min-width);
 	}
 
-	[data-ln-stat-card] {
+	[data-ashlar-stat-card] {
 		--shadow: none;
 	}
 }

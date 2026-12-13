@@ -1,0 +1,25 @@
+// ==========================================================================
+// ashlar-sortable — Functional State & Drag Rules
+// ==========================================================================
+
+[data-ashlar-sortable] {
+	&.ashlar-sortable--active {
+		user-select: none;
+	}
+
+	> * {
+		&.ashlar-sortable--dragging {
+			will-change: transform, opacity;
+			opacity: 0.4;
+		}
+	}
+}
+
+[data-ashlar-sortable-handle] {
+	touch-action: none;
+	cursor: grab;
+
+	&:active {
+		cursor: grabbing;
+	}
+}

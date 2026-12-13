@@ -1,10 +1,10 @@
-import { createBatcher, fill, registerComponent, renderList } from '../../../../../components/ln-core/index.js';
+import { createBatcher, fill, registerComponent, renderList } from '../../../../../components/core/index.js';
 import { bump } from '../instruments.js';
 
-const KEY = 'lnRxList';
+const KEY = 'ashlarRxList';
 
 const ATTRIBUTES = {
-	'data-ln-rx-list': { type: 'marker', description: 'Keyed list rendered with renderList()' }
+	'data-ashlar-rx-list': { type: 'marker', description: 'Keyed list rendered with renderList()' }
 };
 
 function List(dom) {
@@ -20,7 +20,7 @@ List.prototype.render = function () {
 	renderList(this.dom, this.items, 'rx-row', item => item.id, (row, item) => {
 		bump(this.dom, 'fills');
 		fill(row, { name: item.name, city: item.owner.city });
-	}, 'ln-rx-list');
+	}, 'ashlar-rx-list');
 };
 
 List.prototype.destroy = function () {
@@ -28,4 +28,4 @@ List.prototype.destroy = function () {
 	delete this.dom[KEY];
 };
 
-registerComponent('data-ln-rx-list', KEY, List, 'ln-rx-list', { attributes: ATTRIBUTES });
+registerComponent('data-ashlar-rx-list', KEY, List, 'ashlar-rx-list', { attributes: ATTRIBUTES });

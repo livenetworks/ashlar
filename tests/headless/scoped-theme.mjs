@@ -1,8 +1,8 @@
 import { run, assert } from './_harness.mjs';
 
 // demo/scoped-theme.html — CSS-ONLY page. It loads dist/ashlar.iife.js but carries no
-// data-ln-* attribute, so no component mounts; the demo is pure data-mode (polarity) and
-// data-theme (brand palette) scoping. Expected values are read from
+// data-ashlar-* attribute, so no component mounts; the demo is pure data-ashlar-mode (polarity) and
+// data-ashlar-theme (brand palette) scoping. Expected values are read from
 // theme/config/_theme.scss (named presets, activation, derivations) and
 // theme/config/_palette.scss (brand -> semantic derivation), not from page prose.
 //
@@ -15,7 +15,7 @@ const PAGE_URL = new URL('http://ln-ashlar.test/scoped-theme.html').href;
 // [source] _theme.scss named presets: --brand-primary per scope.
 const OCEAN_LIGHT = '190 80% 24%';
 const SUNSET_LIGHT = '10 80% 36%';
-const MIDNIGHT_DARK = '265 70% 75%';   // card carries data-mode="dark"
+const MIDNIGHT_DARK = '265 70% 75%';   // card carries data-ashlar-mode="dark"
 const GLASS = '218 95% 71%';           // no polarity block, one value in both
 // [source] _theme.scss root: :root{--brand-primary:221 83% 43%} in _palette.scss
 const ROOT_BRAND = '221 83% 43%';
@@ -46,16 +46,16 @@ run('demo/scoped-theme.html', async ({ page }) => {
 
 	// Each island is addressed by its own attribute pair, taken from the markup.
 	const SEL = {
-		header: 'header.app-header[data-mode="dark"]',
-		footer: 'footer.app-footer[data-mode="dark"]',
+		header: 'header.app-header[data-ashlar-mode="dark"]',
+		footer: 'footer.app-footer[data-ashlar-mode="dark"]',
 		lightRootCard: '#light-name',
-		darkSection: 'section.section-card[data-mode="dark"]',
+		darkSection: 'section.section-card[data-ashlar-mode="dark"]',
 		darkCard: '#dark-server',
-		nestedLight: 'div.card[data-mode="light"]',
-		ocean: '.card[data-theme="ocean"]',
-		sunset: '.card[data-theme="sunset"]',
-		midnight: '.card[data-theme="midnight"][data-mode="dark"]',
-		glass: '.card[data-theme="glass"]'
+		nestedLight: 'div.card[data-ashlar-mode="light"]',
+		ocean: '.card[data-ashlar-theme="ocean"]',
+		sunset: '.card[data-ashlar-theme="sunset"]',
+		midnight: '.card[data-ashlar-theme="midnight"][data-ashlar-mode="dark"]',
+		glass: '.card[data-ashlar-theme="glass"]'
 	};
 
 	// Resolves a token on the closest ancestor-or-self island of a form field.
@@ -76,30 +76,30 @@ run('demo/scoped-theme.html', async ({ page }) => {
 		const jsOk = loaded.some(r => r.url().endsWith('/dist/ashlar.iife.js') && r.status() === 200);
 		assert(cssOk, 'dist/ashlar.css loaded with 200');
 		assert(jsOk, 'dist/ashlar.iife.js loaded with 200');
-		const mode = await page.evaluate(() => document.documentElement.getAttribute('data-mode'));
-		assert(mode === 'light', 'root <html data-mode="light">');
+		const mode = await page.evaluate(() => document.documentElement.getAttribute('data-ashlar-mode'));
+		assert(mode === 'light', 'root <html data-ashlar-mode="light">');
 	});
 
 	await section('Structure: islands present as authored', async () => {
 		const counts = await page.evaluate(() => ({
-			modeDark: document.querySelectorAll('[data-mode="dark"]').length,
-			modeLight: document.querySelectorAll('[data-mode="light"]').length,
-			themes: Array.from(document.querySelectorAll('[data-theme]')).map(e => e.getAttribute('data-theme')),
-			ln: document.querySelectorAll('[data-ln-search],[data-ln-table],[data-ln-modal],[data-ln-tabs]').length
+			modeDark: document.querySelectorAll('[data-ashlar-mode="dark"]').length,
+			modeLight: document.querySelectorAll('[data-ashlar-mode="light"]').length,
+			themes: Array.from(document.querySelectorAll('[data-ashlar-theme]')).map(e => e.getAttribute('data-ashlar-theme')),
+			ln: document.querySelectorAll('[data-ashlar-search],[data-ashlar-table],[data-ashlar-modal],[data-ashlar-tabs]').length
 		}));
 		// header, dark section, midnight card, footer
-		assert(counts.modeDark === 4, `4 data-mode="dark" scopes (header, section, midnight card, footer), got ${counts.modeDark}`);
+		assert(counts.modeDark === 4, `4 data-ashlar-mode="dark" scopes (header, section, midnight card, footer), got ${counts.modeDark}`);
 		// root <html> + nested light card
-		assert(counts.modeLight === 2, `2 data-mode="light" scopes (html, nested island), got ${counts.modeLight}`);
-		assert(counts.themes.join() === 'ocean,sunset,midnight,glass', `data-theme islands ocean,sunset,midnight,glass, got ${counts.themes.join()}`);
-		assert(counts.ln === 0, 'no live data-ln-* components on the page (CSS-only)');
+		assert(counts.modeLight === 2, `2 data-ashlar-mode="light" scopes (html, nested island), got ${counts.modeLight}`);
+		assert(counts.themes.join() === 'ocean,sunset,midnight,glass', `data-ashlar-theme islands ocean,sunset,midnight,glass, got ${counts.themes.join()}`);
+		assert(counts.ln === 0, 'no live data-ashlar-* components on the page (CSS-only)');
 		for (const [name, sel] of Object.entries(SEL)) {
 			const n = await page.evaluate(s => document.querySelectorAll(s).length, sel);
 			assert(n === 1, `island selector ${name} matches exactly one element`);
 		}
 	});
 
-	await section('Polarity: data-mode islands', async () => {
+	await section('Polarity: data-ashlar-mode islands', async () => {
 		const scheme = {
 			root: await style('html', 'colorScheme'),
 			header: await style(SEL.header, 'colorScheme'),
@@ -123,7 +123,7 @@ run('demo/scoped-theme.html', async ({ page }) => {
 		assert(bg.root !== '' && bg.darkSection !== '', '--color-bg resolves on root and dark island');
 		assert(bg.darkSection !== bg.root, 'dark island rebinds --color-bg away from the root value');
 		assert(bg.header === bg.darkSection && bg.footer === bg.darkSection, 'header/footer dark islands share the dark --color-bg');
-		assert(bg.nested === bg.root, 'nested data-mode="light" island snaps back to the root light --color-bg');
+		assert(bg.nested === bg.root, 'nested data-ashlar-mode="light" island snaps back to the root light --color-bg');
 
 		// A card inside the dark island with no own scope inherits the dark island, not the root.
 		const darkCardBg = await fieldToken('dark-server', '--color-bg');
@@ -132,7 +132,7 @@ run('demo/scoped-theme.html', async ({ page }) => {
 		// the island polarity must still reach it.
 		assert(darkCardBg !== rootCardBg, `card inside dark island resolves a different --color-bg than a root-canvas card (dark=${darkCardBg} root=${rootCardBg})`);
 
-		// [source] _theme.scss: :where([data-mode]:not(html):not(body)) { background-color: var(--color-bg) }
+		// [source] _theme.scss: :where([data-ashlar-mode]:not(html):not(body)) { background-color: var(--color-bg) }
 		const paint = {
 			root: await style(SEL.lightRootCard, 'backgroundColor'),
 			darkSection: await style(SEL.darkSection, 'backgroundColor'),
@@ -143,7 +143,7 @@ run('demo/scoped-theme.html', async ({ page }) => {
 		assert(paint.darkSection !== paint.nested, 'dark island and nested light island paint different backgrounds');
 		assert(paint.root !== undefined, 'root field resolves');
 
-		// [source] _theme.scss: :where([data-mode]) { color: var(--color-fg) }
+		// [source] _theme.scss: :where([data-ashlar-mode]) { color: var(--color-fg) }
 		const fg = {
 			dark: await style(SEL.darkSection, 'color'),
 			nested: await style(SEL.nestedLight, 'color')
@@ -151,7 +151,7 @@ run('demo/scoped-theme.html', async ({ page }) => {
 		assert(fg.dark !== fg.nested, 'dark island and nested light island resolve different foreground colors');
 	});
 
-	await section('Brand palette: data-theme islands', async () => {
+	await section('Brand palette: data-ashlar-theme islands', async () => {
 		const brand = {
 			root: await token('html', '--brand-primary'),
 			ocean: await token(SEL.ocean, '--brand-primary'),
@@ -162,14 +162,14 @@ run('demo/scoped-theme.html', async ({ page }) => {
 		assert(brand.root === ROOT_BRAND, `root --brand-primary ${ROOT_BRAND} [source _palette.scss], got ${brand.root}`);
 		assert(brand.ocean === OCEAN_LIGHT, `ocean (light) --brand-primary ${OCEAN_LIGHT} [source _theme.scss], got ${brand.ocean}`);
 		assert(brand.sunset === SUNSET_LIGHT, `sunset (light) --brand-primary ${SUNSET_LIGHT} [source _theme.scss], got ${brand.sunset}`);
-		assert(brand.midnight === MIDNIGHT_DARK, `midnight (data-mode=dark) --brand-primary ${MIDNIGHT_DARK} [source _theme.scss], got ${brand.midnight}`);
+		assert(brand.midnight === MIDNIGHT_DARK, `midnight (data-ashlar-mode=dark) --brand-primary ${MIDNIGHT_DARK} [source _theme.scss], got ${brand.midnight}`);
 		assert(brand.glass === GLASS, `glass --brand-primary ${GLASS} [source _theme.scss], got ${brand.glass}`);
 
 		// Brand rebinds only inside the island: sibling content and the page header keep the root brand.
 		const rootCardBrand = await fieldToken('light-name', '--brand-primary');
 		const darkCardBrand = await fieldToken('dark-server', '--brand-primary');
 		assert(rootCardBrand === ROOT_BRAND, 'root canvas card keeps the root brand (no leak from sibling islands)');
-		assert(darkCardBrand === ROOT_BRAND, 'dark-mode island without data-theme keeps the root brand (polarity does not change brand)');
+		assert(darkCardBrand === ROOT_BRAND, 'dark-mode island without data-ashlar-theme keeps the root brand (polarity does not change brand)');
 
 		// [source] _palette.scss: --color-primary derives from --brand-primary at every scope;
 		// --color-accent = hsl(var(--color-primary)). A scope where brand moved but these did not is half-themed.

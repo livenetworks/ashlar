@@ -10,7 +10,7 @@ export async function j() {
 	const row = rowOf(focusedId);
 	const input = one('input', row);
 	const original = { third: (await taskById(thirdId)).status, focused: (await taskById(focusedId)).status };
-	const renders = watch(one('#task-list'), ['ln-list:rendered']);
+	const renders = watch(one('#task-list'), ['ashlar-list:rendered']);
 
 	try {
 		input.focus();
@@ -22,7 +22,7 @@ export async function j() {
 		await stored(otherId, { note: 'changed elsewhere' });
 		await stored(thirdId, { status: 'review' });
 		await until(() => one('input', rowOf(otherId)).value === 'changed elsewhere'
-			&& one('[data-ln-field="status"]', rowOf(thirdId)).textContent === 'review', 'the other rows show their changes');
+			&& one('[data-ashlar-field="status"]', rowOf(thirdId)).textContent === 'review', 'the other rows show their changes');
 		await settled();
 		const afterOtherRows = {
 			sameRow: rowOf(focusedId) === row,
@@ -35,17 +35,17 @@ export async function j() {
 		// The focused row's own record changes in another field: the typed text must still stay.
 		request(tasksModule(), 'update', { id: focusedId, data: { status: 'review' } });
 		await stored(focusedId, { status: 'review' });
-		await until(() => one('[data-ln-field="status"]', rowOf(focusedId)).textContent === 'review', 'the focused row shows its new status');
+		await until(() => one('[data-ashlar-field="status"]', rowOf(focusedId)).textContent === 'review', 'the focused row shows its new status');
 		await settled();
 		const afterOwnChange = { focused: document.activeElement === input, text: input.value, sameRow: rowOf(focusedId) === row };
 
 		return {
-			pass: renders.counts['ln-list:rendered'] >= 1
+			pass: renders.counts['ashlar-list:rendered'] >= 1
 				&& afterOtherRows.sameRow && afterOtherRows.focused && afterOtherRows.text === typed
 				&& afterOtherRows.selection === '2-8' && afterOtherRows.otherRowUpdated
 				&& afterOwnChange.sameRow && afterOwnChange.focused && afterOwnChange.text === typed,
 			observed: {
-				listRendersDuringTheScenario: renders.counts['ln-list:rendered'],
+				listRendersDuringTheScenario: renders.counts['ashlar-list:rendered'],
 				rowElementKept: afterOtherRows.sameRow,
 				inputStillFocused: afterOtherRows.focused,
 				typedText: afterOtherRows.text,

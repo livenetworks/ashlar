@@ -3,7 +3,7 @@ import { check, mount, rate } from '../runner.js';
 import { scenario, textOf } from '../stage.js';
 
 const SIZE = 50;
-const listIn = root => root.querySelector('[data-ln-rx-list]').lnRxList;
+const listIn = root => root.querySelector('[data-ashlar-rx-list]').ashlarRxList;
 const make = id => ({ id: String(id), name: 'row ' + id, owner: { city: 'Ohrid' } });
 const rowsOf = list => Array.from(list.dom.children);
 
@@ -53,10 +53,10 @@ nextTask().then(() => reset(stage));
 
 async function listOf(items) {
 	const el = await mount('rx-list');
-	el.lnRxList.items = items;
-	el.lnRxList.schedule();
+	el.ashlarRxList.items = items;
+	el.ashlarRxList.schedule();
 	await nextTask();
-	return el.lnRxList;
+	return el.ashlarRxList;
 }
 
 const many = () => Array.from({ length: SIZE }, (_, i) => make(i + 1));

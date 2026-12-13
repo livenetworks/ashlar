@@ -11,8 +11,8 @@
 // Translation management -- flag icons, badges, trigger button.
 //
 // Usage:
-//   [data-ln-translatable-lang] { @include translations-flag-input; }
-//   [data-ln-translations-active] { @include translations-active-list; }
+//   [data-ashlar-translatable-lang] { @include translations-flag-input; }
+//   [data-ashlar-translations-active] { @include translations-active-list; }
 
 // ─── Flag icon in input background ───────────────────────────────
 
@@ -24,7 +24,7 @@
 	background-size: var(--size-md-up) auto;
 	background-position: var(--size-sm-up) center;
 
-	& + [data-ln-translatable-lang] {
+	& + [data-ashlar-translatable-lang] {
 		--margin-block: var(--size-sm);
 		margin-block-start: var(--margin-block);
 	}
@@ -173,7 +173,7 @@
 	@include tinted-surface(0.08);
 	border: none;
 
-	svg.ln-icon {
+	svg.ashlar-icon {
 		--icon-size: 1rem; // Fits cleanly inside block-size: var(--size-lg) square.
 	}
 

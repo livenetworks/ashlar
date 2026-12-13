@@ -1,0 +1,8 @@
+// ==========================================================================
+// ashlar-tabs — Functional Panel State
+// ==========================================================================
+
+[data-ashlar-tabs] [data-ashlar-panel].hidden,
+[data-ashlar-tabs] [data-ashlar-panel][aria-hidden="true"] {
+	display: none;
+}

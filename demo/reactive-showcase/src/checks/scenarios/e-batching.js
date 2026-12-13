@@ -1,11 +1,11 @@
-import { buildDict, fill, renderList } from '../../../../../components/ln-core/index.js';
+import { buildDict, fill, renderList } from '../../../../../components/core/index.js';
 import { count, measure, nextFrame, nextTask, trace } from '../instruments.js';
 import { check, mount, rate } from '../runner.js';
 import { cardIn, scenario, textOf } from '../stage.js';
 
 const section = document.getElementById('e');
 const labels = buildDict(section, 'data-step-label');
-const write = (el, value) => el.setAttribute('data-ln-rx-card-qty', value);
+const write = (el, value) => el.setAttribute('data-ashlar-rx-card-qty', value);
 
 const hundred = card => {
 	for (let i = 1; i <= 100; i++) {
@@ -15,7 +15,7 @@ const hundred = card => {
 };
 
 const netZero = el => {
-	const { qty } = el.lnRxCard;
+	const { qty } = el.ashlarRxCard;
 	write(el, qty + 1);
 	write(el, qty);
 };
@@ -31,8 +31,8 @@ async function recordOrder(el) {
 	});
 	const task = nextTask().then(() => mark('task'));
 	const frame = nextFrame().then(() => mark('frame'));
-	el.lnRxCard.schedule();
-	write(el, el.lnRxCard.qty + 1);
+	el.ashlarRxCard.schedule();
+	write(el, el.ashlarRxCard.qty + 1);
 	mark('sync');
 	await Promise.all([task, frame]);
 	trace(null);
@@ -46,7 +46,7 @@ function showOrder(steps) {
 
 scenario('e', {
 	controls: {
-		hundred: stage => hundred(cardIn(stage).lnRxCard),
+		hundred: stage => hundred(cardIn(stage).ashlarRxCard),
 		abc: stage => {
 			write(cardIn(stage), '11');
 			write(cardIn(stage), '12');
@@ -62,7 +62,7 @@ scenario('e', {
 
 check('E1', async () => {
 	const el = await mount('rx-card');
-	const seen = await measure(el, ['renders'], () => hundred(el.lnRxCard));
+	const seen = await measure(el, ['renders'], () => hundred(el.ashlarRxCard));
 	return { changes: 100, ...seen, text: textOf(el, 'note') };
 }, o => rate(o.renders === 1 && o.text === 'change 100', o.renders < o.changes));
 
@@ -83,7 +83,7 @@ check('E3', async () => {
 
 check('E4', async () => {
 	const el = await mount('rx-card');
-	return measure(el, ['effects'], () => write(el, el.lnRxCard.qty));
+	return measure(el, ['effects'], () => write(el, el.ashlarRxCard.qty));
 }, o => rate(o.effects === 0));
 
 check('E5', async () => {
@@ -100,7 +100,7 @@ check('E6', async () => {
 		return (await measure(el, ['renders'], () => act(el))).renders;
 	};
 	return {
-		attributeFirst: await rendersOf(el => { write(el, '5'); el.lnRxCard.schedule(); }),
-		stateFirst: await rendersOf(el => { el.lnRxCard.schedule(); write(el, '5'); })
+		attributeFirst: await rendersOf(el => { write(el, '5'); el.ashlarRxCard.schedule(); }),
+		stateFirst: await rendersOf(el => { el.ashlarRxCard.schedule(); write(el, '5'); })
 	};
 }, o => rate(o.attributeFirst === 1 && o.stateFirst === 1, o.attributeFirst === 1 || o.stateFirst === 1));

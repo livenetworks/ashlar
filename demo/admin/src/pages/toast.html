@@ -1,4 +1,4 @@
-<!-- ln-page: title="Toast — Ashlar" h1="Toast" -->
+<!-- ashlar-page: title="Toast — Ashlar" h1="Toast" -->
 
 <style>
 	#demo-ssr-toast {
@@ -14,17 +14,17 @@
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-toast</code></strong> is applied to a <code>&lt;ul data-ln-toast&gt;</code> live region container. It listens globally on <code>window</code> for <code>ln-toast:enqueue</code> CustomEvents: upon receiving an event, it clones the toast template (<code>&lt;template data-ln-template="ln-toast-item"&gt;</code>), appends the notification item to the container, and initiates an automatic dismiss countdown. On timeout or dismiss button click, it animates out with <code>.closing</code> and removes the element from the DOM upon animation completion.</p>
+							<p><strong><code>ashlar-toast</code></strong> is applied to a <code>&lt;ul data-ashlar-toast&gt;</code> live region container. It listens globally on <code>window</code> for <code>ashlar-toast:enqueue</code> CustomEvents: upon receiving an event, it clones the toast template (<code>&lt;template data-ashlar-template="ashlar-toast-item"&gt;</code>), appends the notification item to the container, and initiates an automatic dismiss countdown. On timeout or dismiss button click, it animates out with <code>.closing</code> and removes the element from the DOM upon animation completion.</p>
 
 							<p>It is a service-style, zero-markup component that handles a dynamic queue of alert cards without requiring components to import or know about toast internals.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Toast Doctrine
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-									Toasts are completely decoupled from UI producers. <strong>Components never import or call toast APIs directly.</strong> To trigger a notification, any script or component anywhere in the page simply dispatches an <code>ln-toast:enqueue</code> event on the <code>window</code> object. The central toast coordinator catches the event, adds it to the rendering queue, and handles the DOM. <strong>The window event is the sole contract.</strong>
+									Toasts are completely decoupled from UI producers. <strong>Components never import or call toast APIs directly.</strong> To trigger a notification, any script or component anywhere in the page simply dispatches an <code>ashlar-toast:enqueue</code> event on the <code>window</code> object. The central toast coordinator catches the event, adds it to the rendering queue, and handles the DOM. <strong>The window event is the sole contract.</strong>
 								</p>
 							</div>
 
@@ -35,7 +35,7 @@
 								<li><strong>Categorized Types:</strong> Supports <code>success</code> (green accent), <code>error</code> (red accent), <code>warn</code> (yellow accent), and <code>info</code> (blue accent) with matching icon sprites dynamically loaded.</li>
 							</ul>
 
-							<p>For the complete developer reference, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-toast/README.md"><code>ln-toast</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-toast/README.md">architecture reference</a>.</p>
+							<p>For the complete developer reference, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-toast/README.md"><code>ashlar-toast</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-toast/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -43,32 +43,32 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Examples</h3></header>
 						<main>
-							<p>To display a notification programmatically, dispatch a custom event to the window object: <code>window.dispatchEvent(new CustomEvent('ln-toast:enqueue', { detail: { type: 'success', title: 'Title', message: 'Message' } }))</code>.</p>
+							<p>To display a notification programmatically, dispatch a custom event to the window object: <code>window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', { detail: { type: 'success', title: 'Title', message: 'Message' } }))</code>.</p>
 							<nav class="demo-actions">
-								<button type="button" onclick="window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {detail:{type:'success', title:'Success', message:'The record has been saved.'}}))" class="btn">Success</button>
-								<button type="button" onclick="window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {detail:{type:'error', title:'Error', message:'Something went wrong.'}}))" class="btn error">Error</button>
-								<button type="button" onclick="window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {detail:{type:'warn', title:'Warning', message:'Please check the data.'}}))" class="btn warning">Warning</button>
-								<button type="button" onclick="window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {detail:{type:'info', title:'Info', message:'A new version is available.'}}))" class="btn info">Info</button>
+								<button type="button" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'success', title:'Success', message:'The record has been saved.'}}))" class="btn">Success</button>
+								<button type="button" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'error', title:'Error', message:'Something went wrong.'}}))" class="btn error">Error</button>
+								<button type="button" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'warn', title:'Warning', message:'Please check the data.'}}))" class="btn warning">Warning</button>
+								<button type="button" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'info', title:'Info', message:'A new version is available.'}}))" class="btn info">Info</button>
 							</nav>
 						</main>
 						<script type="text/plain" data-demo-scss>
-[data-ln-toast] {
+[data-ashlar-toast] {
     @include toast-container;
 }
-[data-ln-toast] > li {
+[data-ashlar-toast] > li {
     @include toast-item;
     @include toast-card;
 }
-[data-ln-toast] .icon {
+[data-ashlar-toast] .icon {
     @include toast-icon;
 }
-[data-ln-toast] .content {
+[data-ashlar-toast] .content {
     @include toast-content;
 }
-[data-ln-toast] .title {
+[data-ashlar-toast] .title {
     @include toast-title;
 }
-[data-ln-toast] .body {
+[data-ashlar-toast] .body {
     @include toast-body;
 }
 						</script>
@@ -79,11 +79,11 @@
 						<header><h3>Error with a list of errors</h3></header>
 						<main>
 							<p>Toasts support an array of strings in <code>message</code> to render a bulleted list of errors: <code>message: ['Error 1', 'Error 2']</code>.</p>
-							<button type="button" onclick="window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {detail:{type:'error', title:'Validation', message:['Name is required','Email format is incorrect','Password is too short']}}))" class="btn error">Show validation errors</button>
+							<button type="button" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'error', title:'Validation', message:['Name is required','Email format is incorrect','Password is too short']}}))" class="btn error">Show validation errors</button>
 						</main>
 						<script type="text/plain" data-demo-scss>
 // The body styles automatically adjust for nested bulleted lists:
-[data-ln-toast] .body {
+[data-ashlar-toast] .body {
     @include toast-body;
 }
 						</script>
@@ -93,29 +93,29 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>SSR-authored flash messages (no JS render)</h3></header>
 						<main>
-							<p>Server-rendered flash messages are authored as complete markup — icon, title, body, and close button are all real HTML written by the backend template. <code>ln-toast</code> only binds behavior on load: it starts the auto-dismiss timer and wires the close button. This markup is fully readable even before JS executes.</p>
-							<p>An optional per-item <code>data-ln-toast-timeout</code> overrides the container default — use <code>0</code> for a persistent toast such as a blocking error.</p>
-							<ul id="demo-ssr-toast" data-ln-toast data-ln-toast-timeout="0" aria-live="polite" aria-atomic="false">
-								<li data-ln-toast-item class="success">
+							<p>Server-rendered flash messages are authored as complete markup — icon, title, body, and close button are all real HTML written by the backend template. <code>ashlar-toast</code> only binds behavior on load: it starts the auto-dismiss timer and wires the close button. This markup is fully readable even before JS executes.</p>
+							<p>An optional per-item <code>data-ashlar-toast-timeout</code> overrides the container default — use <code>0</code> for a persistent toast such as a blocking error.</p>
+							<ul id="demo-ssr-toast" data-ashlar-toast data-ashlar-toast-timeout="0" aria-live="polite" aria-atomic="false">
+								<li data-ashlar-toast-item class="success">
 									<div class="icon">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-check"></use></svg>
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg>
 									</div>
 									<section class="content">
 										<header>
 											<strong class="title">Saved</strong>
-											<button type="button" data-ln-toast-close aria-label="Close"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+											<button type="button" data-ashlar-toast-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 										</header>
 										<main class="body"><p>Changes have been saved successfully.</p></main>
 									</section>
 								</li>
-								<li data-ln-toast-item data-ln-toast-timeout="8000" class="error">
+								<li data-ashlar-toast-item data-ashlar-toast-timeout="8000" class="error">
 									<div class="icon">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-x"></use></svg>
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg>
 									</div>
 									<section class="content">
 										<header>
 											<strong class="title">Session Expired</strong>
-											<button type="button" data-ln-toast-close aria-label="Close"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+											<button type="button" data-ashlar-toast-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 										</header>
 										<main class="body"><p>This toast overrides the container default and auto-dismisses after 8 seconds.</p></main>
 									</section>

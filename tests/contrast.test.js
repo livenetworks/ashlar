@@ -87,16 +87,16 @@ test('on-color(): target 7 has no legal pole and throws', () => {
 	);
 });
 
-test('public constants: $ln-contrast-text/fill/ui are declared with expected values', () => {
+test('public constants: $ashlar-contrast-text/fill/ui are declared with expected values', () => {
 	const raw = fs.readFileSync(path.join(CONFIG_DIR, '_contrast.scss'), 'utf8');
 
-	assert.match(raw, /^\$ln-contrast-text:\s*7;/m);
-	assert.match(raw, /^\$ln-contrast-fill:\s*7;/m);
-	assert.match(raw, /^\$ln-contrast-ui:\s*3;/m);
+	assert.match(raw, /^\$ashlar-contrast-text:\s*7;/m);
+	assert.match(raw, /^\$ashlar-contrast-fill:\s*7;/m);
+	assert.match(raw, /^\$ashlar-contrast-ui:\s*3;/m);
 });
 
-test('dark-ink pole constant: $_ln-contrast-ink is pinned to hsl(222 47% 11%)', () => {
+test('dark-ink pole constant: $_ashlar-contrast-ink is pinned to hsl(222 47% 11%)', () => {
 	const raw = fs.readFileSync(path.join(CONFIG_DIR, '_contrast.scss'), 'utf8');
 
-	assert.match(raw, /^\$_ln-contrast-ink:\s*hsl\(222 47% 11%\);/m);
+	assert.match(raw, /^\$_ashlar-contrast-ink:\s*hsl\(222 47% 11%\);/m);
 });

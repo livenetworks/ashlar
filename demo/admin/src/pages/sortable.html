@@ -1,16 +1,16 @@
-<!-- ln-page: title="Sortable — Ashlar" h1="Sortable" -->
+<!-- ashlar-page: title="Sortable — Ashlar" h1="Sortable" -->
 
 				<!-- Overview / philosophy -->
 				<section class="section-card">
 					<header><h3>Overview &amp; Philosophy</h3></header>
 					<main class="prose">
-						<p><strong><code>ln-sortable</code></strong> is applied to list containers via <code>&lt;ul data-ln-sortable&gt;</code> or <code>&lt;ol data-ln-sortable&gt;</code>. Built on high-performance native Pointer Events, it listens for pointer interactions on list items or dedicated drag handles (<code>[data-ln-sortable-handle]</code>). During drag operations, it assigns <code>.ln-sortable--dragging</code>, inserts an interactive placeholder, and dynamically reorders items in the DOM via <code>insertBefore</code>. Upon release, it cleans up placeholders and dispatches an <code>ln-sortable:change</code> CustomEvent with the reordered DOM sequence.</p>
+						<p><strong><code>ashlar-sortable</code></strong> is applied to list containers via <code>&lt;ul data-ashlar-sortable&gt;</code> or <code>&lt;ol data-ashlar-sortable&gt;</code>. Built on high-performance native Pointer Events, it listens for pointer interactions on list items or dedicated drag handles (<code>[data-ashlar-sortable-handle]</code>). During drag operations, it assigns <code>.ashlar-sortable--dragging</code>, inserts an interactive placeholder, and dynamically reorders items in the DOM via <code>insertBefore</code>. Upon release, it cleans up placeholders and dispatches an <code>ashlar-sortable:change</code> CustomEvent with the reordered DOM sequence.</p>
 
 						<p>In Ashlar, this zero-dependency primitive handles drag-and-drop reordering natively across mouse and touch devices without heavy third-party libraries.</p>
 
 						<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 							<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-								<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+								<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 								The Reordering Doctrine
 							</h4>
 							<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
@@ -24,14 +24,14 @@
 								<strong>Pointer API Concurrency:</strong> Unified mouse and touch track tracking. The component locks screen scrolling on drag handles using <code>touch-action: none</code> to prevent drag delays or stuttering on mobile screens.
 							</li>
 							<li>
-								<strong>Attribute Governance:</strong> Drag status is managed entirely by the <code>data-ln-sortable</code> attribute on the parent list. Setting it to <code>"disabled"</code> deactivates sorting instantly, which is perfect during network saves or locked layouts.
+								<strong>Attribute Governance:</strong> Drag status is managed entirely by the <code>data-ashlar-sortable</code> attribute on the parent list. Setting it to <code>"disabled"</code> deactivates sorting instantly, which is perfect during network saves or locked layouts.
 							</li>
 							<li>
-								<strong>Clean Telemetry Hooks:</strong> Emits clean cancelable events (<code>ln-sortable:before-drag</code>) to prevent accidental drags, and completion notifications (<code>ln-sortable:reordered</code>) detailing the exact <code>oldIndex</code> and <code>newIndex</code> shifts for instant store updates.
+								<strong>Clean Telemetry Hooks:</strong> Emits clean cancelable events (<code>ashlar-sortable:before-drag</code>) to prevent accidental drags, and completion notifications (<code>ashlar-sortable:reordered</code>) detailing the exact <code>oldIndex</code> and <code>newIndex</code> shifts for instant store updates.
 							</li>
 						</ol>
 
-						<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-sortable/README.md"><code>ln-sortable</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-sortable/README.md">architecture reference</a>.</p>
+						<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-sortable/README.md"><code>ashlar-sortable</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-sortable/README.md">architecture reference</a>.</p>
 					</main>
 				</section>
 
@@ -43,8 +43,8 @@
 						<table>
 							<thead><tr><th>Attribute</th><th>On element</th><th>Description</th></tr></thead>
 							<tbody>
-								<tr><td data-label="Attribute"><code>data-ln-sortable</code></td><td data-label="On element">container</td><td data-label="Description">Creates an instance. Sortable items = direct children.</td></tr>
-								<tr><td data-label="Attribute"><code>data-ln-sortable-handle</code></td><td data-label="On element">element inside a child</td><td data-label="Description">Drag handle. If absent — the entire child is draggable.</td></tr>
+								<tr><td data-ashlar-label="Attribute"><code>data-ashlar-sortable</code></td><td data-ashlar-label="On element">container</td><td data-ashlar-label="Description">Creates an instance. Sortable items = direct children.</td></tr>
+								<tr><td data-ashlar-label="Attribute"><code>data-ashlar-sortable-handle</code></td><td data-ashlar-label="On element">element inside a child</td><td data-ashlar-label="Description">Drag handle. If absent — the entire child is draggable.</td></tr>
 							</tbody>
 						</table>
 						</div>
@@ -56,7 +56,7 @@
 					<header><h3>Simple List</h3></header>
 					<main>
 						<p>No handle — drag anywhere on the item.</p>
-						<ol id="sortable-simple" data-ln-sortable>
+						<ol id="sortable-simple" data-ashlar-sortable>
 							<li>First item</li>
 							<li>Second item</li>
 							<li>Third item</li>
@@ -73,7 +73,7 @@
     margin-block-end: var(--size-2xs);
     cursor: grab;
     
-    &.ln-sortable--dragging {
+    &.ashlar-sortable--dragging {
         opacity: 0.5;
     }
 }
@@ -84,26 +84,26 @@
 				<section class="section-card" data-demo-html>
 					<header><h3>List with Drag Handle</h3></header>
 					<main>
-						<p>Drag only by the <svg class="ln-icon ln-icon--sm" aria-hidden="true"><use href="#ln-icon-menu"></use></svg> handle.</p>
-						<ol id="sortable-handle" data-ln-sortable>
+						<p>Drag only by the <svg class="ashlar-icon ashlar-icon--sm" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg> handle.</p>
+						<ol id="sortable-handle" data-ashlar-sortable>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Dashboard</span>
 							</li>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Users</span>
 							</li>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Reports</span>
 							</li>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Settings</span>
 							</li>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Archive</span>
 							</li>
 						</ol>
@@ -125,21 +125,21 @@
 					<header><h3>Enable / Disable</h3></header>
 					<main>
 						<nav class="demo-actions">
-							<button class="btn btn-sm" onclick="document.getElementById('sortable-toggle').setAttribute('data-ln-sortable', '')">Enable</button>
-							<button class="btn-sm" onclick="document.getElementById('sortable-toggle').setAttribute('data-ln-sortable', 'disabled')">Disable</button>
+							<button class="btn btn-sm" onclick="document.getElementById('sortable-toggle').setAttribute('data-ashlar-sortable', '')">Enable</button>
+							<button class="btn-sm" onclick="document.getElementById('sortable-toggle').setAttribute('data-ashlar-sortable', 'disabled')">Disable</button>
 							<code id="toggle-status">Status: enabled</code>
 						</nav>
-						<ol id="sortable-toggle" data-ln-sortable>
+						<ol id="sortable-toggle" data-ashlar-sortable>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Alpha</span>
 							</li>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Beta</span>
 							</li>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Gamma</span>
 							</li>
 						</ol>
@@ -160,21 +160,21 @@
 				<section class="section-card" data-demo-html>
 					<header><h3>Events Log</h3></header>
 					<main>
-						<ol id="sortable-events" data-ln-sortable>
+						<ol id="sortable-events" data-ashlar-sortable>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Item One</span>
 							</li>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Item Two</span>
 							</li>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Item Three</span>
 							</li>
 							<li>
-								<span class="sortable-handle" data-ln-sortable-handle><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg></span>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
 								<span>Item Four</span>
 							</li>
 						</ol>
@@ -199,10 +199,10 @@
 						<table>
 							<thead><tr><th>Class</th><th>On</th><th>When</th></tr></thead>
 							<tbody>
-								<tr><td><code>.ln-sortable--active</code></td><td>container</td><td>While drag is in progress</td></tr>
-								<tr><td><code>.ln-sortable--dragging</code></td><td>dragged element</td><td>While being dragged</td></tr>
-								<tr><td><code>.ln-sortable--drop-before</code></td><td>target element</td><td>Pointer in top half</td></tr>
-								<tr><td><code>.ln-sortable--drop-after</code></td><td>target element</td><td>Pointer in bottom half</td></tr>
+								<tr><td><code>.ashlar-sortable--active</code></td><td>container</td><td>While drag is in progress</td></tr>
+								<tr><td><code>.ashlar-sortable--dragging</code></td><td>dragged element</td><td>While being dragged</td></tr>
+								<tr><td><code>.ashlar-sortable--drop-before</code></td><td>target element</td><td>Pointer in top half</td></tr>
+								<tr><td><code>.ashlar-sortable--drop-after</code></td><td>target element</td><td>Pointer in bottom half</td></tr>
 							</tbody>
 						</table>
 						</div>
@@ -217,25 +217,25 @@
 						<table>
 							<thead><tr><th>Event</th><th>Bubbles</th><th>Cancelable</th><th>detail</th></tr></thead>
 							<tbody>
-								<tr><td><code>ln-sortable:before-drag</code></td><td>yes</td><td><strong>yes</strong></td><td><code>{ item, index }</code></td></tr>
-								<tr><td><code>ln-sortable:drag-start</code></td><td>yes</td><td>no</td><td><code>{ item, index }</code></td></tr>
-								<tr><td><code>ln-sortable:reordered</code></td><td>yes</td><td>no</td><td><code>{ item, oldIndex, newIndex }</code></td></tr>
-									<tr><td><code>ln-sortable:enabled</code></td><td>yes</td><td>no</td><td><code>{ target }</code></td></tr>
-									<tr><td><code>ln-sortable:disabled</code></td><td>yes</td><td>no</td><td><code>{ target }</code></td></tr>
+								<tr><td><code>ashlar-sortable:before-drag</code></td><td>yes</td><td><strong>yes</strong></td><td><code>{ item, index }</code></td></tr>
+								<tr><td><code>ashlar-sortable:drag-start</code></td><td>yes</td><td>no</td><td><code>{ item, index }</code></td></tr>
+								<tr><td><code>ashlar-sortable:reordered</code></td><td>yes</td><td>no</td><td><code>{ item, oldIndex, newIndex }</code></td></tr>
+									<tr><td><code>ashlar-sortable:enabled</code></td><td>yes</td><td>no</td><td><code>{ target }</code></td></tr>
+									<tr><td><code>ashlar-sortable:disabled</code></td><td>yes</td><td>no</td><td><code>{ target }</code></td></tr>
 							</tbody>
 						</table>
 						</div>
-						<pre><code>document.addEventListener('ln-sortable:reordered', function (e) {
+						<pre><code>document.addEventListener('ashlar-sortable:reordered', function (e) {
     console.log('Moved from', e.detail.oldIndex, 'to', e.detail.newIndex);
 });
 
 // Cancel drag conditionally
-document.addEventListener('ln-sortable:before-drag', function (e) {
+document.addEventListener('ashlar-sortable:before-drag', function (e) {
     if (listIsLocked) e.preventDefault();
 });
 
 // Disable via attribute (single source of truth)
-list.setAttribute('data-ln-sortable', 'disabled');</code></pre>
+list.setAttribute('data-ashlar-sortable', 'disabled');</code></pre>
 					</main>
 				</section>
 
@@ -245,16 +245,16 @@ list.setAttribute('data-ln-sortable', 'disabled');</code></pre>
 				<section class="section-card">
 					<header><h3>API</h3></header>
 					<main>
-						<pre><code>var list = document.querySelector('[data-ln-sortable]');
+						<pre><code>var list = document.querySelector('[data-ashlar-sortable]');
 
 // State is written on the attribute; the observer syncs internals
-list.setAttribute('data-ln-sortable', 'disabled');   // disable
-list.setAttribute('data-ln-sortable', '');           // enable
+list.setAttribute('data-ashlar-sortable', 'disabled');   // disable
+list.setAttribute('data-ashlar-sortable', '');           // enable
 
-list.lnSortable.isEnabled;    // boolean (read-only query)
+list.ashlarSortable.isEnabled;    // boolean (read-only query)
 
 // Constructor — only for non-standard cases
-window.lnSortable(container);</code></pre>
+window.Ashlar.ashlarSortable(container);</code></pre>
 					</main>
 				</section>
 
@@ -271,13 +271,13 @@ window.lnSortable(container);</code></pre>
 		const status = document.getElementById('toggle-status');
 		if (toggle && status) {
 			function syncStatus() {
-				const value = toggle.getAttribute('data-ln-sortable');
+				const value = toggle.getAttribute('data-ashlar-sortable');
 				const state = value === 'disabled' ? 'disabled' : 'enabled';
 				status.textContent = 'Status: ' + state;
 			}
 			syncStatus();
 			const observer = new MutationObserver(syncStatus);
-			observer.observe(toggle, { attributes: true, attributeFilter: ['data-ln-sortable'] });
+			observer.observe(toggle, { attributes: true, attributeFilter: ['data-ashlar-sortable'] });
 		}
 
 		// 5b — events log
@@ -285,7 +285,7 @@ window.lnSortable(container);</code></pre>
 		const log = document.getElementById('sortable-log');
 		const MAX_ENTRIES = 10;
 		if (eventsList && log) {
-			eventsList.addEventListener('ln-sortable:reordered', function (e) {
+			eventsList.addEventListener('ashlar-sortable:reordered', function (e) {
 				const li = document.createElement('li');
 				const oldIdx = e.detail && typeof e.detail.oldIndex === 'number' ? e.detail.oldIndex : '?';
 				const newIdx = e.detail && typeof e.detail.newIndex === 'number' ? e.detail.newIndex : '?';

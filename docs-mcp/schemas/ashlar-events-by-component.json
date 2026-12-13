@@ -1,0 +1,3008 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "Ashlar Events by Component Catalog",
+	"description": "Machine-readable catalog of events emitted and listened to per component. Generated from source by scripts/sync-events.mjs — do not hand-edit. The detail field is a human-readable signature, not a machine-checkable type. The source field indicates per-entry provenance ('static' or 'dynamic-allowlist').",
+	"generator": "scripts/sync-events.mjs",
+	"components": {
+		"accordion": {
+			"emits": [
+				{
+					"name": "ashlar-accordion:change",
+					"cancelable": false,
+					"description": "Fires from the wrapper after the coordinator has closed other sibling panels.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-toggle:open",
+					"cancelable": false,
+					"description": "Bubbles up from an internal `toggle` panel when opened. Triggers the coordinator to close siblings.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				}
+			]
+		},
+		"ajax": {
+			"emits": [
+				{
+					"name": "ashlar-ajax:aborted",
+					"cancelable": false,
+					"description": "Fires when a newer GET supersedes this in-flight GET (its response writes document-wide: title, ids, history). Ends the lifecycle in place of `success`/`error`/`complete`. Non-GET requests are never aborted.",
+					"detail": "{ method: String, url: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-ajax:before-start",
+					"cancelable": true,
+					"description": "Fires before sending the request. Calling `e.preventDefault()` cancels the fetch.",
+					"detail": "{ method: String, url: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-ajax:complete",
+					"cancelable": false,
+					"description": "Fires after clean-up actions have completed.",
+					"detail": "{ method: String, url: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-ajax:error",
+					"cancelable": false,
+					"description": "Fires when the request fails (network error or HTTP error codes).",
+					"detail": "{ method: String, url: String, status: Number, data: Object|null, error: Error|null }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-ajax:start",
+					"cancelable": false,
+					"description": "Fires when the request is sent and loading spinners are attached.",
+					"detail": "{ method: String, url: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-ajax:success",
+					"cancelable": false,
+					"description": "Fires upon receiving a successful response (HTTP 2xx).",
+					"detail": "{ method: String, url: String, data: Object }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"api-connector": {
+			"emits": [
+				{
+					"name": "ashlar-api-connector:bulk-deleted",
+					"cancelable": false,
+					"description": "Dispatched upon successful bulk deletion.",
+					"detail": "{ response: Object, ids: Array, message: String, meta: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:config-changed",
+					"cancelable": false,
+					"description": "Dispatched whenever `refreshConfig()` reloads URL, path, and header configuration (including on init).",
+					"detail": "{ baseUrl: String, path: String, headers: Object, paramKeys: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:created",
+					"cancelable": false,
+					"description": "Dispatched upon successful document creation.",
+					"detail": "{ record: Object, tempId: String, message: String, meta: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:deleted",
+					"cancelable": false,
+					"description": "Dispatched upon successful document deletion.",
+					"detail": "{ response: Object, id: ID, message: String, meta: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:error",
+					"cancelable": false,
+					"description": "Dispatched upon HTTP or network errors (silent on AbortError). A failed page query carries the request's `meta` (including `kind` and `offset`).",
+					"detail": "{ action: String, error: String, status: Int, conflictData?: Object, meta: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:fetched",
+					"cancelable": false,
+					"description": "Dispatched upon delta sync or query responses.",
+					"detail": "{ data: Array, total?: Number, filtered?: Number, offset?: Number, queryGen?: Number, since?: String, meta: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:updated",
+					"cancelable": false,
+					"description": "Dispatched upon successful document edit.",
+					"detail": "{ record: Object, id: ID, message: String, meta: Object }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-api-connector:request-bulk-delete",
+					"cancelable": false,
+					"description": "Triggers bulk document deletes.",
+					"detail": "{ ids: Array, url?: String, idempotencyKey?: String, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:request-cancel",
+					"cancelable": false,
+					"description": "Aborts in-flight fetch or query for the target element/key. A paged request (`query.offset` set) is tracked per `(targetEl, offset)` and is not reached by `targetEl` alone.",
+					"detail": "{ targetEl?: Element, key?: String, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:request-create",
+					"cancelable": false,
+					"description": "Triggers document create request.",
+					"detail": "{ data: Object, tempId: String, url?: String, idempotencyKey?: String, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:request-delete",
+					"cancelable": false,
+					"description": "Triggers document DELETE.",
+					"detail": "{ id: ID, url?: String, idempotencyKey?: String, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:request-query",
+					"cancelable": false,
+					"description": "Triggers structured query/pagination fetch. Debounce and in-flight cancellation are keyed per `meta.targetEl`; a query with `query.offset` set is keyed per `(targetEl, offset)`, so distinct pages of one view never supersede each other.",
+					"detail": "{ query?: Object, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:request-sync",
+					"cancelable": false,
+					"description": "Triggers delta updates query.",
+					"detail": "{ since?: String, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-connector:request-update",
+					"cancelable": false,
+					"description": "Triggers document PUT edit.",
+					"detail": "{ id: ID, data: Object, expected_version?: Int, url?: String, idempotencyKey?: String, meta?: Object }",
+					"source": "static"
+				}
+			]
+		},
+		"api-queue": {
+			"emits": [
+				{
+					"name": "ashlar-api-queue:auth-required",
+					"cancelable": false,
+					"description": "Dispatched when auth pause occurs.",
+					"detail": "{ entryId: ID, chainKey: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:drained",
+					"cancelable": false,
+					"description": "Dispatched when the outbox becomes empty.",
+					"detail": "{ scope: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:enqueued",
+					"cancelable": false,
+					"description": "Dispatched when a task is written.",
+					"detail": "{ entryId: ID, chainKey: String, count: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:error",
+					"cancelable": false,
+					"description": "A queue storage operation failed. `operation` names it (`initialize`, `enqueue`, `ack`, `nack`, `remap`, `resolve-create`, `drain`, …).",
+					"detail": "{ operation: String, entryId?: ID, error: Error }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:failed",
+					"cancelable": false,
+					"description": "Dispatched when 8 retry attempts are exhausted.",
+					"detail": "{ entryId: ID, chainKey: String, attempts: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:paused",
+					"cancelable": false,
+					"description": "Dispatched when draining pauses for a scope (e.g. after an `auth` nack or manual request-pause).",
+					"detail": "{ reason: \"auth\" | \"manual\", restored?: Boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:pending-count",
+					"cancelable": false,
+					"description": "Emits pending count updates for UI widgets.",
+					"detail": "{ count: Number, scope: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:resumed",
+					"cancelable": false,
+					"description": "Dispatched when draining resumes for a scope.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:send",
+					"cancelable": false,
+					"description": "Dispatched to coordinator to execute request.",
+					"detail": "{ entryId: ID, chainKey: String, op: String, payload: Object }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-api-queue:ack",
+					"cancelable": false,
+					"description": "Acknowledges successful delivery; removes entry.",
+					"detail": "{ entryId: ID }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:nack",
+					"cancelable": false,
+					"description": "Rejects transmission; triggers retry, drop, or pause.",
+					"detail": "{ entryId: ID, reason: \"retry\" | \"drop\" | \"auth\" }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:request-clear",
+					"cancelable": false,
+					"description": "Empties the queue local store.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:request-drain",
+					"cancelable": false,
+					"description": "Manually triggers a drain attempt — the canonical way to retry `failed` entries (e.g. a UI \"retry failed\" action).",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:request-enqueue",
+					"cancelable": false,
+					"description": "Enqueues a transaction.",
+					"detail": "{ chainKey: String, op: String, targetId: ID, payload: Object, expectedVersion?: String, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:request-pause",
+					"cancelable": false,
+					"description": "Manually pauses queue drainage for this scope.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:request-remap",
+					"cancelable": false,
+					"description": "Triggers temporary ID remapping.",
+					"detail": "{ oldKey: String, newId: ID }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:request-resume",
+					"cancelable": false,
+					"description": "Triggers queue drainage resumption.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:resolve-create",
+					"cancelable": false,
+					"description": "A queued create was confirmed by the server: deletes the entry and remaps queued siblings from the temp key to the server ID.",
+					"detail": "{ entryId: ID, oldKey: String, newId: ID }",
+					"source": "static"
+				}
+			]
+		},
+		"autosave": {
+			"emits": [
+				{
+					"name": "ashlar-autosave:before-restore",
+					"cancelable": true,
+					"description": "Dispatched before filling the form. Prevent default to abort restoration.",
+					"detail": "{ target: HTMLFormElement, data: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-autosave:cleared",
+					"cancelable": false,
+					"description": "Dispatched after the form's draft entry is removed from localStorage.",
+					"detail": "{ target: HTMLFormElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-autosave:restored",
+					"cancelable": false,
+					"description": "Dispatched after filling the form and triggering synthetic events.",
+					"detail": "{ target: HTMLFormElement, data: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-autosave:saved",
+					"cancelable": false,
+					"description": "Dispatched after successfully writing the serialized form state to localStorage.",
+					"detail": "{ target: HTMLFormElement, data: Object }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"chart": {
+			"emits": [
+				{
+					"name": "ashlar-chart:rendered",
+					"cancelable": false,
+					"description": "Rendering notification emitted after SVG geometry updates.",
+					"detail": "{ chart, count, min, max }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-chart:request-data",
+					"cancelable": false,
+					"description": "Renderer asks data coordinator for records.",
+					"detail": "{ chart, source, sort, filters, search }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-chart:request-refresh",
+					"cancelable": false,
+					"description": "Asks the chart to issue its data query again.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-chart:set-data",
+					"cancelable": false,
+					"description": "Coordinator delivers records to chart.",
+					"detail": "{ data, total?, filtered? }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-chart:set-loading",
+					"cancelable": false,
+					"description": "Coordinator controls busy / loading state.",
+					"detail": "{ loading }",
+					"source": "static"
+				}
+			]
+		},
+		"circular-progress": {
+			"emits": [
+				{
+					"name": "ashlar-circular-progress:change",
+					"cancelable": false,
+					"description": "Fires after the progress values change and the visual SVG is updated.",
+					"detail": "{ target: HTMLElement, value: Number, max: Number, percentage: Number }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"confirm": {
+			"emits": [
+				{
+					"name": "ashlar-confirm:waiting",
+					"cancelable": false,
+					"description": "Dispatched upon the first click when confirming begins.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"core": {
+			"emits": [
+				{
+					"name": "ashlar-core:locale-change",
+					"cancelable": false,
+					"description": "Dispatched on `document` whenever a `lang` attribute changes anywhere in the page; `date`, `number` and `time` re-format on it, and `external-links` refreshes its hints. The language is switched by setting `lang` — never by dispatching this event.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-fill",
+					"cancelable": false,
+					"description": "Dispatched by `ashlarFill` to trigger data population or reset across fillable containers.",
+					"detail": "Object` (record data) | `null` (reset signal)",
+					"source": "dynamic-allowlist"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-fill",
+					"cancelable": false,
+					"description": "Dispatched by `ashlarFill` to trigger data population or reset across fillable containers.",
+					"detail": "Object` (record data) | `null` (reset signal)",
+					"source": "dynamic-allowlist"
+				}
+			]
+		},
+		"couchdb-connector": {
+			"emits": [
+				{
+					"name": "ashlar-couchdb-connector:bulk-deleted",
+					"cancelable": false,
+					"description": "Dispatched upon successful bulk deletion.",
+					"detail": "{ response: Object, ids: Array, message: String, meta: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:config-changed",
+					"cancelable": false,
+					"description": "Dispatched whenever `refreshConfig()` reloads URL, headers, and credentials (including on init).",
+					"detail": "{ url: String, db: String, auth: String, headers: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:created",
+					"cancelable": false,
+					"description": "Dispatched upon successful document creation.",
+					"detail": "{ record: Object, tempId: String, message: String, meta: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:deleted",
+					"cancelable": false,
+					"description": "Dispatched upon successful document deletion.",
+					"detail": "{ response: Object, id: ID, message: String, meta: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:error",
+					"cancelable": false,
+					"description": "Dispatched upon HTTP or network errors.",
+					"detail": "{ action: String, error: String, status: Int, conflictData?: Object, meta: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:fetched",
+					"cancelable": false,
+					"description": "Dispatched upon delta sync responses.",
+					"detail": "{ data: Array, since: String, meta: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:updated",
+					"cancelable": false,
+					"description": "Dispatched upon successful document edit.",
+					"detail": "{ record: Object, id: ID, message: String, meta: Object }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-couchdb-connector:request-bulk-delete",
+					"cancelable": false,
+					"description": "Triggers bulk document deletes.",
+					"detail": "{ ids: Array, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:request-create",
+					"cancelable": false,
+					"description": "Triggers document create request.",
+					"detail": "{ data: Object, tempId: String, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:request-delete",
+					"cancelable": false,
+					"description": "Triggers document DELETE.",
+					"detail": "{ id: ID, rev?: String, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:request-sync",
+					"cancelable": false,
+					"description": "Triggers delta changes feed updates query.",
+					"detail": "{ since?: String, meta?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:request-update",
+					"cancelable": false,
+					"description": "Triggers document PUT edit.",
+					"detail": "{ id: ID, data: Object, expected_version?: String, meta?: Object }",
+					"source": "static"
+				}
+			]
+		},
+		"count": {
+			"emits": [
+				{
+					"name": "ashlar-count:before-start",
+					"cancelable": true,
+					"description": "Host entered the viewport; about to count. `preventDefault()` shows the final value without animating.",
+					"detail": "{ value: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-count:done",
+					"cancelable": false,
+					"description": "Final value shown (after a count, a skip, or a direct `done` write).",
+					"detail": "{ value: number | null }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-count:start",
+					"cancelable": false,
+					"description": "Counting started.",
+					"detail": "{ value: number }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-core:locale-change",
+					"cancelable": false,
+					"description": "Dispatched on `document` whenever a `lang` attribute changes anywhere in the page; `date`, `number` and `time` re-format on it, and `external-links` refreshes its hints. The language is switched by setting `lang` — never by dispatching this event.",
+					"detail": "{}",
+					"source": "static"
+				}
+			]
+		},
+		"data-coordinator": {
+			"emits": [
+				{
+					"name": "ashlar-api-connector:request-bulk-delete",
+					"cancelable": false,
+					"description": "Triggers bulk document deletes.",
+					"detail": "{ ids: Array, url?: String, idempotencyKey?: String, meta?: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-connector:request-create",
+					"cancelable": false,
+					"description": "Dispatched to the connector child — direct path (no queue) or the queued-transport path via `ashlar-api-queue:send`.",
+					"detail": "{ data?, id?, ids?, url?, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-connector:request-delete",
+					"cancelable": false,
+					"description": "Triggers document DELETE.",
+					"detail": "{ id: ID, url?: String, idempotencyKey?: String, meta?: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-connector:request-query",
+					"cancelable": false,
+					"description": "Triggers structured query/pagination fetch. Debounce and in-flight cancellation are keyed per `meta.targetEl`; a query with `query.offset` set is keyed per `(targetEl, offset)`, so distinct pages of one view never supersede each other.",
+					"detail": "{ query?: Object, meta?: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-connector:request-sync",
+					"cancelable": false,
+					"description": "Dispatched to the connector on `ashlar-data-store:request-remote-sync`, to trigger the delta fetch.",
+					"detail": "{ since: String, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-connector:request-update",
+					"cancelable": false,
+					"description": "Triggers document PUT edit.",
+					"detail": "{ id: ID, data: Object, expected_version?: Int, url?: String, idempotencyKey?: String, meta?: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-queue:ack",
+					"cancelable": false,
+					"description": "Confirms or rejects a queue message.",
+					"detail": "{ entryId: ID, reason?: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:nack",
+					"cancelable": false,
+					"description": "Rejects transmission; triggers retry, drop, or pause.",
+					"detail": "{ entryId: ID, reason: \"retry\" | \"drop\" | \"auth\" }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:request-enqueue",
+					"cancelable": false,
+					"description": "Enqueues a transaction if offline.",
+					"detail": "{ chainKey: String, op: String, payload: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:resolve-create",
+					"cancelable": false,
+					"description": "A queued create was confirmed by the server — the queue deletes the entry and remaps its siblings in one transaction.",
+					"detail": "{ entryId: ID, oldKey: String, newId: ID }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-chart:set-data",
+					"cancelable": false,
+					"description": "Coordinator delivers records to chart.",
+					"detail": "{ data, total?, filtered? }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-chart:set-loading",
+					"cancelable": false,
+					"description": "Coordinator controls busy / loading state.",
+					"detail": "{ loading }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-couchdb-connector:request-bulk-delete",
+					"cancelable": false,
+					"description": "Triggers bulk document deletes.",
+					"detail": "{ ids: Array, meta?: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-couchdb-connector:request-create",
+					"cancelable": false,
+					"description": "Triggers document create request.",
+					"detail": "{ data: Object, tempId: String, meta?: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-couchdb-connector:request-delete",
+					"cancelable": false,
+					"description": "Triggers document DELETE.",
+					"detail": "{ id: ID, rev?: String, meta?: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-couchdb-connector:request-sync",
+					"cancelable": false,
+					"description": "Triggers delta changes feed updates query.",
+					"detail": "{ since?: String, meta?: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-couchdb-connector:request-update",
+					"cancelable": false,
+					"description": "Triggers document PUT edit.",
+					"detail": "{ id: ID, data: Object, expected_version?: String, meta?: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-data-coordinator:error",
+					"cancelable": false,
+					"description": "A reconciliation step or a view query failed.",
+					"detail": "{ operation: String, error, meta: Object|null }` | `{ operation: 'query', kind: String, store: String, target: HTMLElement, error }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:request-apply-query",
+					"cancelable": false,
+					"description": "Queues a fetched query page commit (`applyQuery`) in the store's serialized write chain and hands the decorated records promise to `respondWith`.",
+					"detail": "{ records: Array, meta?: Object, respondWith?: Function }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:request-apply-sync",
+					"cancelable": false,
+					"description": "Queues a remote delta sync commit (`applySync`) in the store's serialized write chain.",
+					"detail": "{ records: Array, deletedIds: Array, syncedAt: Number, meta?: Object, respondWith?: Function }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:request-bulk-delete",
+					"cancelable": false,
+					"description": "Optimistically deletes multiple records.",
+					"detail": "{ ids: Array }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:request-create",
+					"cancelable": false,
+					"description": "Dispatched to the store child as the local-write half of the parallel fan-out.",
+					"detail": "{ tempId?, id?, ids?, data? }` (shape per op)",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:request-delete",
+					"cancelable": false,
+					"description": "Optimistically deletes a record.",
+					"detail": "{ id: ID }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:request-force-sync",
+					"cancelable": false,
+					"description": "CQS commands dispatched to the store child to request a remote sync or commit fetched sync/query payloads.",
+					"detail": "{ records?, deletedIds?, syncedAt?, meta?, respondWith? }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:request-sync-failed",
+					"cancelable": false,
+					"description": "Dispatched to the store when the connector's sync fails.",
+					"detail": "{ error: String, status: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:request-update",
+					"cancelable": false,
+					"description": "Optimistically updates a record or rekeys ID.",
+					"detail": "{ id: ID, data: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:page-failed",
+					"cancelable": false,
+					"description": "Windowed mode (`data-ashlar-list-window`): the coordinator reports that the page fetch at `offset` failed. The component releases that offset from its window cache's in-flight set so a later `ensure()` pass can request it again; there is no automatic retry.",
+					"detail": "{ offset: Number }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-list:request-invalidate",
+					"cancelable": false,
+					"description": "Windowed mode (`data-ashlar-list-window`): invalidates the window cache and resets to page 0.",
+					"detail": "*(no payload)*",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-list:request-revalidate",
+					"cancelable": false,
+					"description": "Windowed mode (`data-ashlar-list-window`): the coordinator asks the component to refresh through its window cache after a local mutation. The cache refetches the page covering the current viewport rather than page 0, and the resident rows stay visible until the replacement arrives.",
+					"detail": "*(no payload)*",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-list:set-data",
+					"cancelable": false,
+					"description": "Populates the list with a dataset, removes loading overlays, and triggers render. Windowed mode (`data-ashlar-list-window`) additionally reads `offset`/`queryGen` off the payload, routing it into the internal window cache.",
+					"detail": "{ data: Array, total: Number, filtered: Number, offset?: Number, queryGen?: Number }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-list:set-loading",
+					"cancelable": false,
+					"description": "Controls the visual loading state of the list.",
+					"detail": "{ loading: Boolean }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-options:set-data",
+					"cancelable": false,
+					"description": "Delivers all records to a bound options binder.",
+					"detail": "{ data: Array }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-stat:set-count",
+					"cancelable": false,
+					"description": "Delivers the resolved count to a bound stat binder.",
+					"detail": "{ count: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:page-failed",
+					"cancelable": false,
+					"description": "Windowed mode only. Sent by [`data-coordinator`](./data-coordinator.md) when a page query failed at the connector: the table releases that offset from its window cache's in-flight set so a later scroll pass can request it again; there is no automatic retry.",
+					"detail": "{ offset: Number }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-table:request-invalidate",
+					"cancelable": false,
+					"description": "Windowed mode only. Sent by [`data-coordinator`](./data-coordinator.md) on a query change: the window restarts at page 0 under a new `queryGen`; current rows stay visible until the first accepted page.",
+					"detail": "{ query: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-table:request-revalidate",
+					"cancelable": false,
+					"description": "Windowed mode only. Sent by `data-coordinator` on a data change: re-requests the page at the current scroll position under a new `queryGen`; rows stay visible until the swap.",
+					"detail": "{ query: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-table:set-data",
+					"cancelable": false,
+					"description": "Populates the table with a raw dataset (Data-Driven mode). Triggers rendering and updates total/filtered counts. Windowed mode splices the page into the window cache at `offset`; a page whose `queryGen` is stale is dropped.",
+					"detail": "{ data: Array, total: Number, filtered: Number }`; windowed: also `{ offset: Number, queryGen: Number }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-table:set-loading",
+					"cancelable": false,
+					"description": "Updates loading state (Data-Driven mode). Prior to initial data load, renders the loading template into `<tbody>` and sets `aria-busy=\"true\"`. During subsequent queries, preserves existing rows, toggles `.ashlar-table--loading`, and reveals the `[data-ashlar-table-loading]` footer spinner. Windowed mode ignores `{ loading: true }` after the first load: a scroll page fetch is shown by placeholder rows, and a query change dims the table itself.",
+					"detail": "{ loading: Boolean }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-bulk-delete",
+					"cancelable": false,
+					"description": "Delete several records.",
+					"detail": "{ ids, idempotencyKey?, meta? }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-create",
+					"cancelable": false,
+					"description": "Create a record.",
+					"detail": "{ data, tempId?, idempotencyKey?, meta? }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-delete",
+					"cancelable": false,
+					"description": "Delete a record.",
+					"detail": "{ id, idempotencyKey?, meta? }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-query",
+					"cancelable": false,
+					"description": "One page of a query.",
+					"detail": "{ query, meta? }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-sync",
+					"cancelable": false,
+					"description": "Delta sync since a token.",
+					"detail": "{ since, meta? }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-update",
+					"cancelable": false,
+					"description": "Update a record.",
+					"detail": "{ id, data, expected_version?, idempotencyKey?, meta? }",
+					"source": "dynamic-allowlist"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-api-connector:bulk-deleted",
+					"cancelable": false,
+					"description": "Dispatched upon successful bulk deletion.",
+					"detail": "{ response: Object, ids: Array, message: String, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-connector:created",
+					"cancelable": false,
+					"description": "Dispatched upon successful document creation.",
+					"detail": "{ record: Object, tempId: String, message: String, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-connector:deleted",
+					"cancelable": false,
+					"description": "Dispatched upon successful document deletion.",
+					"detail": "{ response: Object, id: ID, message: String, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-connector:error",
+					"cancelable": false,
+					"description": "Dispatched upon HTTP or network errors (silent on AbortError). A failed page query carries the request's `meta` (including `kind` and `offset`).",
+					"detail": "{ action: String, error: String, status: Int, conflictData?: Object, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-connector:fetched",
+					"cancelable": false,
+					"description": "Connector response handling (also namespaced under `ashlar-couchdb-connector:...` and `ashlar-websocket-connector:...` — generalized across concrete connector implementations). Reconciles the store, fires toasts, and drives queue ack/nack. A socket beside a REST connector delivers its pushes here as `:fetched`. With no store child, a view query's `:fetched` answer is delivered straight to the requesting view and `:created` / `:updated` / `:deleted` / `:bulk-deleted` confirmations re-serve all bound views. An `:error` whose `meta` carries `kind` and `offset` is additionally reported to that view as `ashlar-{kind}:page-failed`.",
+					"detail": "*(shape per response — see [`api-connector.md`](./api-connector.md) Events API)*",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-connector:updated",
+					"cancelable": false,
+					"description": "Dispatched upon successful document edit.",
+					"detail": "{ record: Object, id: ID, message: String, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-api-queue:failed",
+					"cancelable": false,
+					"description": "Terminal retry-exhaustion notification from the queue — emits `ashlar-data-coordinator:error` with `operation: 'queue-failed'`.",
+					"detail": "{ entryId: ID, chainKey: String, attempts: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-api-queue:send",
+					"cancelable": false,
+					"description": "Processes outbound offline queue writes.",
+					"detail": "{ entryId: ID, op: String, payload: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-chart:request-data",
+					"cancelable": false,
+					"description": "Query from a chart to fetch an ordered dataset.",
+					"detail": "{ target: HTMLElement, sort, filters, search }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-couchdb-connector:bulk-deleted",
+					"cancelable": false,
+					"description": "Dispatched upon successful bulk deletion.",
+					"detail": "{ response: Object, ids: Array, message: String, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-couchdb-connector:created",
+					"cancelable": false,
+					"description": "Dispatched upon successful document creation.",
+					"detail": "{ record: Object, tempId: String, message: String, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-couchdb-connector:deleted",
+					"cancelable": false,
+					"description": "Dispatched upon successful document deletion.",
+					"detail": "{ response: Object, id: ID, message: String, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-couchdb-connector:error",
+					"cancelable": false,
+					"description": "Dispatched upon HTTP or network errors.",
+					"detail": "{ action: String, error: String, status: Int, conflictData?: Object, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-couchdb-connector:fetched",
+					"cancelable": false,
+					"description": "Dispatched upon delta sync responses.",
+					"detail": "{ data: Array, since: String, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-couchdb-connector:updated",
+					"cancelable": false,
+					"description": "Dispatched upon successful document edit.",
+					"detail": "{ record: Object, id: ID, message: String, meta: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-data-coordinator:request-bulk-delete",
+					"cancelable": false,
+					"description": "Intake event to delete multiple records.",
+					"detail": "{ ids: Array }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-coordinator:request-create",
+					"cancelable": false,
+					"description": "Intake event to create a record via fan-out.",
+					"detail": "{ data: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-coordinator:request-delete",
+					"cancelable": false,
+					"description": "Intake event to delete a record.",
+					"detail": "{ id: ID }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-coordinator:request-update",
+					"cancelable": false,
+					"description": "Intake event to update a record via fan-out.",
+					"detail": "{ id: ID, data: Object, expected_version?: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:created",
+					"cancelable": false,
+					"description": "Emitted after optimistic creation is done.",
+					"detail": "{ store: String, record: Object, tempId: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:deleted",
+					"cancelable": false,
+					"description": "Emitted after optimistic deletion is done.",
+					"detail": "{ store: String, id: ID }` | `{ store: String, ids: Array }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:initialized",
+					"cancelable": false,
+					"description": "Triggers sync if cache is empty or stale.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:mutation-error",
+					"cancelable": false,
+					"description": "Rejects the pending store-mutation receipt matched by `requestId`.",
+					"detail": "{ store: String, action: String, requestId: String, error: Error }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:ready",
+					"cancelable": false,
+					"description": "Store change notifications — `ready` refreshes all bound views at once, while `created` / `updated` / `deleted` are delivered once per block of writes: the first event waits for `store.settled`, then one refresh covers all writes queued up to then. Non-windowed views are re-queried and re-served using their last cached query; windowed views (carrying `data-ashlar-table-window` / `data-ashlar-list-window`) instead receive `ashlar-{kind}:request-revalidate` and refresh through their own window cache.",
+					"detail": "*(handler-internal; no detail consumed)*",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:request-remote-sync",
+					"cancelable": false,
+					"description": "Requests remote delta synchronization.",
+					"detail": "{ since: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:synced",
+					"cancelable": false,
+					"description": "Same re-serve as above, but only when `detail.changed` is true.",
+					"detail": "{ changed: Boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:updated",
+					"cancelable": false,
+					"description": "Emitted after optimistic update/rekey is done.",
+					"detail": "{ store: String, record: Object, previous: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-filter:change",
+					"cancelable": false,
+					"description": "The user changed one filter. Carries **one key** per control; merged into `data-ashlar-data-coordinator-filters`. An empty `values` array removes that key.",
+					"detail": "{ key: String, values: Array, targetId: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:request-data",
+					"cancelable": false,
+					"description": "Query from a list to fetch items (same handling as `ashlar-table:request-data`).",
+					"detail": "{ target: HTMLElement, sort, filters, search }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-options:request-data",
+					"cancelable": false,
+					"description": "Query from an `<select>`/options binder to fetch all records.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-search:change",
+					"cancelable": false,
+					"description": "The user changed the search term. The handler writes `data-ashlar-data-coordinator-search` and nothing else; the re-query is a declared reaction to that attribute.",
+					"detail": "{ term: String, tokens: Array, targetId: String, fields: Array }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-sort:change",
+					"cancelable": false,
+					"description": "The user changed the sort. Writes `-sort-field` + `-sort-direction`. `direction: 'none'`, or a `null` `field` (column-index sort), is treated as \"no sort\" and removes both.",
+					"detail": "{ field: String|null, column: Number|null, direction: 'asc'|'desc'|'none', targetId: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-stat:request-count",
+					"cancelable": false,
+					"description": "Query from a stat/counter binder to fetch a record count.",
+					"detail": "{ target: HTMLElement, filters?: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:request-data",
+					"cancelable": false,
+					"description": "Query from a table to fetch items.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:bulk-deleted",
+					"cancelable": false,
+					"description": "Bulk delete confirmed.",
+					"detail": "{ response, ids, message, meta }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:connected",
+					"cancelable": false,
+					"description": "Catch-up after a (re)opened socket: dispatches `ashlar-data-store:request-force-sync`, a delta since `lastSyncedAt` over the request connector.",
+					"detail": "{ url: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:created",
+					"cancelable": false,
+					"description": "Create confirmed.",
+					"detail": "{ record, tempId, message, meta }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:deleted",
+					"cancelable": false,
+					"description": "Delete confirmed.",
+					"detail": "{ response, id, message, meta }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:error",
+					"cancelable": false,
+					"description": "A rejected request, or one that could not be delivered (`status: 0`).",
+					"detail": "{ action, error, status, data, conflictData, meta }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:fetched",
+					"cancelable": false,
+					"description": "A sync reply, a query page, or a server push (`meta: null`).",
+					"detail": "{ data, since, meta }` / `{ data, total, filtered, offset, queryGen, meta }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-websocket-connector:updated",
+					"cancelable": false,
+					"description": "Update confirmed.",
+					"detail": "{ record, id, message, meta }",
+					"source": "dynamic-allowlist"
+				}
+			]
+		},
+		"data-store": {
+			"emits": [
+				{
+					"name": "ashlar-data-store:blocked",
+					"cancelable": false,
+					"description": "Emitted on `document` if an IndexedDB version upgrade is blocked by open connections in other tabs.",
+					"detail": "{ db: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:created",
+					"cancelable": false,
+					"description": "Emitted after optimistic creation is done.",
+					"detail": "{ store: String, record: Object, tempId: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:deleted",
+					"cancelable": false,
+					"description": "Emitted after optimistic deletion is done.",
+					"detail": "{ store: String, id: ID }` | `{ store: String, ids: Array }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:initialization-error",
+					"cancelable": false,
+					"description": "IndexedDB could not be opened. `ready` still resolves, so a coordinator routes reads to its connector.",
+					"detail": "{ store: String, error: Error }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:initialized",
+					"cancelable": false,
+					"description": "Emitted when store IndexedDB is configured.",
+					"detail": "{ store: String, hasCache: Boolean, lastSyncedAt: Number|null, count: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:loaded",
+					"cancelable": false,
+					"description": "Emitted on initial load sync completion.",
+					"detail": "{ store: String, count: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:mutation-error",
+					"cancelable": false,
+					"description": "A local mutation failed. `requestId` correlates it with the coordinator's request.",
+					"detail": "{ store: String, action: String, requestId: String, error: Error }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:quota-exceeded",
+					"cancelable": false,
+					"description": "Emitted on `document` if database storage runs out of quota.",
+					"detail": "{ error: Error }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:ready",
+					"cancelable": false,
+					"description": "Emitted when data is ready for viewing.",
+					"detail": "{ store: String, count: Number, source: 'cache'|'server' }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:request-remote-sync",
+					"cancelable": false,
+					"description": "Triggers network sync request.",
+					"detail": "{ since: Number|null }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:sync-error",
+					"cancelable": false,
+					"description": "A connector sync or local cache commit failed; `isSyncing` is cleared so a later retry can run.",
+					"detail": "{ store: String, error: String, status?: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:synced",
+					"cancelable": false,
+					"description": "Emitted after subsequent delta sync completes.",
+					"detail": "{ store: String, added: Number, deleted: Number, changed: Boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-data-store:updated",
+					"cancelable": false,
+					"description": "Emitted after optimistic update/rekey is done.",
+					"detail": "{ store: String, record: Object, previous: Object }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-data-store:request-apply-query",
+					"cancelable": false,
+					"description": "Queues a fetched query page commit (`applyQuery`) in the store's serialized write chain and hands the decorated records promise to `respondWith`.",
+					"detail": "{ records: Array, meta?: Object, respondWith?: Function }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-data-store:request-apply-sync",
+					"cancelable": false,
+					"description": "Queues a remote delta sync commit (`applySync`) in the store's serialized write chain.",
+					"detail": "{ records: Array, deletedIds: Array, syncedAt: Number, meta?: Object, respondWith?: Function }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-data-store:request-bulk-delete",
+					"cancelable": false,
+					"description": "Optimistically deletes multiple records.",
+					"detail": "{ ids: Array }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-data-store:request-create",
+					"cancelable": false,
+					"description": "Optimistically writes a new record.",
+					"detail": "{ tempId: String, data: Object }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-data-store:request-delete",
+					"cancelable": false,
+					"description": "Optimistically deletes a record.",
+					"detail": "{ id: ID }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-data-store:request-force-sync",
+					"cancelable": false,
+					"description": "Triggers `forceSync()`, emitting `ashlar-data-store:request-remote-sync` if no sync is currently in flight.",
+					"detail": "*(no payload)*",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-data-store:request-sync-failed",
+					"cancelable": false,
+					"description": "The coordinator reports a failed connector sync. Clears `isSyncing` and re-emits it as `ashlar-data-store:sync-error`.",
+					"detail": "{ error: String, status: Number }",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-data-store:request-update",
+					"cancelable": false,
+					"description": "Optimistically updates a record or rekeys ID.",
+					"detail": "{ id: ID, data: Object }",
+					"source": "dynamic-allowlist"
+				}
+			]
+		},
+		"date": {
+			"emits": [
+				{
+					"name": "ashlar-date:change",
+					"cancelable": false,
+					"description": "Dispatched on value change (via calendar selection, text blur, or programmatically).",
+					"detail": "{ value: String, formatted: String, date: Date }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-core:locale-change",
+					"cancelable": false,
+					"description": "Dispatched on `document` whenever a `lang` attribute changes anywhere in the page; `date`, `number` and `time` re-format on it, and `external-links` refreshes its hints. The language is switched by setting `lang` — never by dispatching this event.",
+					"detail": "{}",
+					"source": "static"
+				}
+			]
+		},
+		"debug": {
+			"emits": [],
+			"listens": []
+		},
+		"dropdown": {
+			"emits": [
+				{
+					"name": "ashlar-dropdown:close",
+					"cancelable": false,
+					"description": "Fires after the menu is closed, exits the top layer, and listeners cleaned.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-dropdown:open",
+					"cancelable": false,
+					"description": "Fires after the menu is promoted to the top layer, positioned, and visually opened.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-dropdown:request-close",
+					"cancelable": false,
+					"description": "Command request event sent to close the menu.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-dropdown:request-open",
+					"cancelable": false,
+					"description": "Command request event sent to open the menu (sets the inner `[data-ashlar-toggle]` to `open`).",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-dropdown:request-toggle",
+					"cancelable": false,
+					"description": "Command request event sent to flip the menu between open and closed.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toggle:close",
+					"cancelable": false,
+					"description": "Triggers listeners cleanup, positioning styles removal, and `hidePopover()`.",
+					"detail": "—",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toggle:open",
+					"cancelable": false,
+					"description": "Triggers top-layer promotion (`showPopover()`), placement calculations, ARIA updates, and window event listeners binding.",
+					"detail": "—",
+					"source": "static"
+				}
+			]
+		},
+		"editor": {
+			"emits": [
+				{
+					"name": "ashlar-editor:before-change",
+					"cancelable": true,
+					"description": "Dispatched before formatting changes. Canceling aborts format application.",
+					"detail": "{ action: String, target: Node }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-editor:blur",
+					"cancelable": false,
+					"description": "Dispatched when focus leaves the contenteditable workspace.",
+					"detail": "{ target: Node }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-editor:changed",
+					"cancelable": false,
+					"description": "Dispatched upon user keypress or markup updates.",
+					"detail": "{ html: String, target: Node }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-editor:focus",
+					"cancelable": false,
+					"description": "Dispatched when the contenteditable workspace gains focus.",
+					"detail": "{ target: Node }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-editor:set-content",
+					"cancelable": false,
+					"description": "Triggered to set content programmatically.",
+					"detail": "{ html: String }",
+					"source": "static"
+				}
+			]
+		},
+		"external-links": {
+			"emits": [
+				{
+					"name": "ashlar-external-links:clicked",
+					"cancelable": false,
+					"description": "Dispatched when a user clicks on an external link (useful for telemetry/analytics).",
+					"detail": "{ link: HTMLElement, href: String, text: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-external-links:processed",
+					"cancelable": false,
+					"description": "Dispatched after an external link is decorated. Not repeated when one external URL replaces another.",
+					"detail": "{ link: HTMLElement, href: String }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-core:locale-change",
+					"cancelable": false,
+					"description": "Dispatched on `document` whenever a `lang` attribute changes anywhere in the page; `date`, `number` and `time` re-format on it, and `external-links` refreshes its hints. The language is switched by setting `lang` — never by dispatching this event.",
+					"detail": "{}",
+					"source": "static"
+				}
+			]
+		},
+		"fill": {
+			"emits": [],
+			"listens": [
+				{
+					"name": "ashlar-fill:request",
+					"cancelable": false,
+					"description": "Dispatched by coordinators to initiate DOM population.",
+					"detail": "{ id: String|null }",
+					"source": "static"
+				}
+			]
+		},
+		"filter": {
+			"emits": [
+				{
+					"name": "ashlar-filter:change",
+					"cancelable": false,
+					"description": "Fired on both the filter root and target whenever the filter selection changes. Consumers calling `preventDefault()` claim filtration and prevent default DOM item hiding.",
+					"detail": "{ key: String, values: String[], targetId: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-filter:reset",
+					"cancelable": false,
+					"description": "Fired only when transitioning from an active filter state back to the reset sentinel (\"All\").",
+					"detail": "{ targetId: String }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"form": {
+			"emits": [],
+			"listens": [
+				{
+					"name": "ashlar-fill",
+					"cancelable": false,
+					"description": "Populates form elements with data or resets them if `null`.",
+					"detail": "Object` (record) | `null",
+					"source": "dynamic-allowlist"
+				}
+			]
+		},
+		"http": {
+			"emits": [
+				{
+					"name": "ashlar-http:error",
+					"cancelable": false,
+					"description": "Fired on the triggering element on network failure (DNS/CORS/loss); never fires on manual or automatic abort.",
+					"detail": "{ ok: false, status: 0, error: Error }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-http:response",
+					"cancelable": false,
+					"description": "Fired on the triggering element when a request completes (any HTTP status, e.g. 200/404/500).",
+					"detail": "{ ok: Boolean, status: Number, response: Response }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-http:cancel",
+					"cancelable": false,
+					"description": "Dispatched on `document` to cancel in-flight requests by key, URL, or all.",
+					"detail": "{ key?: String, url?: String, all?: Boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-http:request",
+					"cancelable": false,
+					"description": "Dispatched by a consumer (must `bubble` to `document`) to run a deduplicated request; response/error fire back on the dispatching element.",
+					"detail": "{ url, method?, body?, key?, signal? }",
+					"source": "static"
+				}
+			]
+		},
+		"icon": {
+			"emits": [],
+			"listens": []
+		},
+		"include": {
+			"emits": [
+				{
+					"name": "ashlar-include:error",
+					"cancelable": false,
+					"description": "Dispatched on the host `<template>` when the fetch fails (network error or non-2xx response).",
+					"detail": "{ target: HTMLElement, url: String, error: Error }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-include:loaded",
+					"cancelable": false,
+					"description": "Dispatched on the host `<template>` when the partial has been successfully fetched, parsed, and appended to `.content`.",
+					"detail": "{ target: HTMLElement, url: String }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"key": {
+			"emits": [
+				{
+					"name": "ashlar-key:before-trigger",
+					"cancelable": true,
+					"description": "Dispatched before trigger action executes; cancelable to abort.",
+					"detail": "{ source, target, action, key, event }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-key:trigger",
+					"cancelable": false,
+					"description": "Dispatched when shortcut trigger successfully executes.",
+					"detail": "{ source, target, action, key, event }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"link": {
+			"emits": [
+				{
+					"name": "ashlar-link:navigate",
+					"cancelable": true,
+					"description": "Fires on the host element before initiating redirection.",
+					"detail": "{ target: HTMLElement, href: String, link: HTMLAnchorElement }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"list": {
+			"emits": [
+				{
+					"name": "ashlar-list:clear-filters",
+					"cancelable": false,
+					"description": "Dispatched to instruct coordinator/store to reset active filters.",
+					"detail": "{ list: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:empty",
+					"cancelable": false,
+					"description": "Dispatched when the empty state template is drawn.",
+					"detail": "{ term: String, total: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:filter",
+					"cancelable": false,
+					"description": "Dispatched in SSR mode when search/filter narrows visible items.",
+					"detail": "{ term: String, matched: Number, total: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:item-action",
+					"cancelable": false,
+					"description": "Dispatched when clicking a button marked with `data-ashlar-item-action`.",
+					"detail": "{ list: String, id: String, action: String, record: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:item-click",
+					"cancelable": false,
+					"description": "Dispatched on item click (ignoring action button, checkbox, and link clicks).",
+					"detail": "{ list: String, id: String, record: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:ready",
+					"cancelable": false,
+					"description": "Dispatched after hydration or initial SSR item parsing completes.",
+					"detail": "{ total: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:rendered",
+					"cancelable": false,
+					"description": "Dispatched after items are appended/redrawn in the DOM.",
+					"detail": "{ list: String, total: Number, visible: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:request-data",
+					"cancelable": false,
+					"description": "Dispatched on initialization or parameter changes (sort, search, filter) to request data. Windowed mode (`data-ashlar-list-window`) additionally emits `offset`/`limit`/`queryGen`.",
+					"detail": "{ list: String, sort: Object, filters: Object, search: String, offset?: Number, limit?: Number, queryGen?: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:search",
+					"cancelable": false,
+					"description": "Emitted when receiving an `ashlar-list:set-search` command, before requesting fresh data (Data-Driven mode).",
+					"detail": "{ list: String, query: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:select",
+					"cancelable": false,
+					"description": "Dispatched when item selection changes.",
+					"detail": "{ list: String, selectedIds: Set, count: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:select-all",
+					"cancelable": false,
+					"description": "Dispatched when the global \"Select All\" checkbox status changes.",
+					"detail": "{ list: String, selected: Boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:sorted",
+					"cancelable": false,
+					"description": "Dispatched in SSR mode when items are sorted.",
+					"detail": "{ field: String, direction: String, matched: Number, total: Number }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-filter:change",
+					"cancelable": true,
+					"description": "In SSR mode, filters in-memory records by key/values and updates the virtual view. In Data-Driven mode, `filter` targets the Store directly.",
+					"detail": "{ key: String, values: Array, targetId: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:page-failed",
+					"cancelable": false,
+					"description": "Windowed mode (`data-ashlar-list-window`): the coordinator reports that the page fetch at `offset` failed. The component releases that offset from its window cache's in-flight set so a later `ensure()` pass can request it again; there is no automatic retry.",
+					"detail": "{ offset: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:request-clear-filters",
+					"cancelable": false,
+					"description": "Resets all active filters and search term. In Data-Driven mode, dispatches `ashlar-list:clear-filters` and requests fresh data; in SSR mode, re-evaluates in-memory filters.",
+					"detail": "*(no payload)*",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:request-clear-selection",
+					"cancelable": false,
+					"description": "Clears `selectedIds`, unchecks rendered item checkboxes and select-all, updates footer counters, and emits `ashlar-list:select` with `count: 0`.",
+					"detail": "*(no payload)*",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:request-invalidate",
+					"cancelable": false,
+					"description": "Windowed mode (`data-ashlar-list-window`): invalidates the window cache and resets to page 0.",
+					"detail": "*(no payload)*",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:request-revalidate",
+					"cancelable": false,
+					"description": "Windowed mode (`data-ashlar-list-window`): the coordinator asks the component to refresh through its window cache after a local mutation. The cache refetches the page covering the current viewport rather than page 0, and the resident rows stay visible until the replacement arrives.",
+					"detail": "*(no payload)*",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:set-data",
+					"cancelable": false,
+					"description": "Populates the list with a dataset, removes loading overlays, and triggers render. Windowed mode (`data-ashlar-list-window`) additionally reads `offset`/`queryGen` off the payload, routing it into the internal window cache.",
+					"detail": "{ data: Array, total: Number, filtered: Number, offset?: Number, queryGen?: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:set-loading",
+					"cancelable": false,
+					"description": "Controls the visual loading state of the list.",
+					"detail": "{ loading: Boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-list:set-search",
+					"cancelable": false,
+					"description": "Applies a search term. Data-Driven mode emits `ashlar-list:search` and requests fresh data; SSR mode filters in memory and emits `ashlar-list:filter`.",
+					"detail": "{ query: String }` (`term` is read when `query` is absent)",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-search:change",
+					"cancelable": true,
+					"description": "In SSR mode, filters in-memory records by search tokens and updates the virtual view. In Data-Driven mode, `search` targets the Store directly.",
+					"detail": "{ term: String, targetId: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-sort:change",
+					"cancelable": true,
+					"description": "In Data-Driven mode with `field !== null`, sets `currentSort`, re-sorts `_filteredData` locally (non-windowed) or calls `_requestData()` for fresh slice (windowed). In SSR mode, sorts in-memory records by field/value and updates the virtual view.",
+					"detail": "{ field: String|null, column: Number|null, direction: 'asc'|'desc'|'none', targetId: String }",
+					"source": "static"
+				}
+			]
+		},
+		"marquee": {
+			"emits": [
+				{
+					"name": "ashlar-marquee:before-pause",
+					"cancelable": true,
+					"description": "`paused` was written. `preventDefault()` keeps it running.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-marquee:before-resume",
+					"cancelable": true,
+					"description": "`running` was written. `preventDefault()` keeps it paused.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-marquee:pause",
+					"cancelable": false,
+					"description": "Track stopped.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-marquee:resume",
+					"cancelable": false,
+					"description": "Track moving again.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"modal": {
+			"emits": [
+				{
+					"name": "ashlar-modal:before-close",
+					"cancelable": true,
+					"description": "Dispatched upon request to close; calling `preventDefault()` cancels closing.",
+					"detail": "{ modalId: String, target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-modal:before-open",
+					"cancelable": true,
+					"description": "Dispatched when state changes to `\"open\"`, before styles or focus are applied.",
+					"detail": "{ modalId: String, target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-modal:close",
+					"cancelable": false,
+					"description": "Dispatched after modal closes and body scroll lock is released.",
+					"detail": "{ modalId: String, target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-modal:open",
+					"cancelable": false,
+					"description": "Dispatched once modal is natively open, body scroll locked, and initial focus set.",
+					"detail": "{ modalId: String, target: HTMLElement }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-modal:request-close",
+					"cancelable": false,
+					"description": "Command request event sent to close the modal.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-modal:request-open",
+					"cancelable": false,
+					"description": "Command request event sent to open the modal.",
+					"detail": "{}",
+					"source": "static"
+				}
+			]
+		},
+		"nav": {
+			"emits": [
+				{
+					"name": "ashlar-nav:before-update",
+					"cancelable": true,
+					"description": "Dispatched before evaluating and updating active link states. Cancelable.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-nav:update",
+					"cancelable": false,
+					"description": "Dispatched after active link states have been evaluated and CSS classes applied.",
+					"detail": "{ activeLinks: Array, target: HTMLElement }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"number": {
+			"emits": [
+				{
+					"name": "ashlar-number:input",
+					"cancelable": false,
+					"description": "Dispatched upon user input or programmatic value changes.",
+					"detail": "{ value: Number, formatted: String }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-core:locale-change",
+					"cancelable": false,
+					"description": "Dispatched on `document` whenever a `lang` attribute changes anywhere in the page; `date`, `number` and `time` re-format on it, and `external-links` refreshes its hints. The language is switched by setting `lang` — never by dispatching this event.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-count:done",
+					"cancelable": false,
+					"description": "Final value shown (after a count, a skip, or a direct `done` write).",
+					"detail": "{ value: number | null }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-count:start",
+					"cancelable": false,
+					"description": "Counting started.",
+					"detail": "{ value: number }",
+					"source": "static"
+				}
+			]
+		},
+		"obfuscator": {
+			"emits": [
+				{
+					"name": "ashlar-obfuscator:deobfuscated",
+					"cancelable": false,
+					"description": "Dispatched on the target element immediately after deobfuscation.",
+					"detail": "{ target: HTMLElement, codec: string, shift: number, key: string | null }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"options": {
+			"emits": [
+				{
+					"name": "ashlar-options:request-data",
+					"cancelable": false,
+					"description": "Dispatched on load to request option records.",
+					"detail": "{ options: String }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-options:set-data",
+					"cancelable": false,
+					"description": "Listens for the array of options to render.",
+					"detail": "{ data: Array }",
+					"source": "static"
+				}
+			]
+		},
+		"persist": {
+			"emits": [],
+			"listens": []
+		},
+		"picklist": {
+			"emits": [
+				{
+					"name": "ashlar-picklist:before-move",
+					"cancelable": true,
+					"description": "Dispatched before an item is re-parented. Calling `preventDefault()` cancels the move and reverts the checkbox.",
+					"detail": "{ item: HTMLElement, from: HTMLElement, to: HTMLElement, checkbox: HTMLInputElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-picklist:disabled",
+					"cancelable": false,
+					"description": "Dispatched when root attribute transitions to `\"disabled\"`.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-picklist:enabled",
+					"cancelable": false,
+					"description": "Dispatched when root attribute transitions away from `\"disabled\"`.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-picklist:max-reached",
+					"cancelable": false,
+					"description": "Dispatched when a move to `selected` is blocked by `data-ashlar-picklist-max`. Reverts the checkbox.",
+					"detail": "{ max: number, item: HTMLElement, checkbox: HTMLInputElement, count: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-picklist:move",
+					"cancelable": false,
+					"description": "Dispatched after an item has been re-parented into the target list.",
+					"detail": "{ item: HTMLElement, from: HTMLElement, to: HTMLElement, checkbox: HTMLInputElement }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"popover": {
+			"emits": [
+				{
+					"name": "ashlar-popover:before-close",
+					"cancelable": true,
+					"description": "Fires before close, letting the app prevent closing via `e.preventDefault()`.",
+					"detail": "{ popoverId: String, target: HTMLElement, trigger: HTMLElement? }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-popover:before-open",
+					"cancelable": true,
+					"description": "Fires after attribute changes to `\"open\"`, before top-layer promotion or placement calculations.",
+					"detail": "{ popoverId: String, target: HTMLElement, trigger: HTMLElement? }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-popover:close",
+					"cancelable": false,
+					"description": "Fires after popover is hidden, inline styles cleared, and focus restored.",
+					"detail": "{ popoverId: String, target: HTMLElement, trigger: HTMLElement? }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-popover:open",
+					"cancelable": false,
+					"description": "Fires once the popover is visible in the top layer, positioned, and focus set.",
+					"detail": "{ popoverId: String, target: HTMLElement, trigger: HTMLElement? }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-popover:request-close",
+					"cancelable": false,
+					"description": "Command request event sent to close the popover.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-popover:request-open",
+					"cancelable": false,
+					"description": "Command request event sent to open the popover, anchored to `trigger` when given.",
+					"detail": "{ trigger?: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-popover:request-toggle",
+					"cancelable": false,
+					"description": "Command request event sent to flip the popover between open and closed.",
+					"detail": "{ trigger?: HTMLElement }",
+					"source": "static"
+				}
+			]
+		},
+		"progress": {
+			"emits": [
+				{
+					"name": "ashlar-progress:change",
+					"cancelable": false,
+					"description": "Dispatched on construction and every time value or max attributes change.",
+					"detail": "{ target: HTMLElement, value: Number, max: Number, percentage: Number }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"repeater": {
+			"emits": [
+				{
+					"name": "ashlar-repeater:added",
+					"cancelable": false,
+					"description": "Fires after a row is appended and controls are synced.",
+					"detail": "{ target: HTMLElement, item: HTMLElement, index: number, count: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-repeater:before-add",
+					"cancelable": true,
+					"description": "Fires before a row is cloned and appended. `preventDefault()` aborts the addition.",
+					"detail": "{ target: HTMLElement, index: number, count: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-repeater:before-remove",
+					"cancelable": true,
+					"description": "Fires before a row is removed. `preventDefault()` aborts the removal.",
+					"detail": "{ target: HTMLElement, item: HTMLElement, index: number, count: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-repeater:max-reached",
+					"cancelable": false,
+					"description": "Fires when an add attempt is blocked by `data-ashlar-repeater-max`.",
+					"detail": "{ target: HTMLElement, max: number, count: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-repeater:min-reached",
+					"cancelable": false,
+					"description": "Fires when a remove attempt is blocked by `data-ashlar-repeater-min`.",
+					"detail": "{ target: HTMLElement, min: number, count: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-repeater:reindexed",
+					"cancelable": false,
+					"description": "Fires after sequential reindexing completes (only when `data-ashlar-repeater-reindex` is active).",
+					"detail": "{ target: HTMLElement, count: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-repeater:removed",
+					"cancelable": false,
+					"description": "Fires after a row is removed and controls are synced.",
+					"detail": "{ target: HTMLElement, item: HTMLElement, index: number, count: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-repeater:request-add",
+					"cancelable": false,
+					"description": "Requests appending a new row on the repeater root.",
+					"detail": "{ values?: Object|string|null, focus?: boolean }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-fill",
+					"cancelable": false,
+					"description": "Hydrates rows from `detail[templateName]` (array or JSON array string), or clears and re-seeds `min` rows when `detail` is `null`.",
+					"detail": "Object | null",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-repeater:request-add",
+					"cancelable": false,
+					"description": "Requests appending a new row on the repeater root.",
+					"detail": "{ values?: Object|string|null, focus?: boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-repeater:request-remove",
+					"cancelable": false,
+					"description": "Requests removing a row by element or 0-based position on the repeater root.",
+					"detail": "{ item?: HTMLElement, index?: number, focusNeighbor?: boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-sortable:reordered",
+					"cancelable": false,
+					"description": "Dispatched upon pointer release ONLY if the DOM index changed.",
+					"detail": "{ item: HTMLElement, oldIndex: number, newIndex: number }",
+					"source": "static"
+				}
+			]
+		},
+		"reveal": {
+			"emits": [
+				{
+					"name": "ashlar-reveal:before-show",
+					"cancelable": true,
+					"description": "Host is entering the viewport. `preventDefault()` keeps it `idle`. Not emitted for hosts already visible on load.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-reveal:show",
+					"cancelable": false,
+					"description": "Entrance started; host is `shown`.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"router": {
+			"emits": [
+				{
+					"name": "ashlar-router:before-navigate",
+					"cancelable": true,
+					"description": "Dispatched once per navigation in which at least one region matched, before any region swap or clear. Calling `preventDefault()` aborts the navigation.",
+					"detail": "{ from: String, to: String, params: Object, query: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-router:navigated",
+					"cancelable": false,
+					"description": "Dispatched on each region that mounted a template after DOM replacement and (for the owning region) focus setup.",
+					"detail": "{ path, params, query, route, target, region }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-router:not-found",
+					"cancelable": false,
+					"description": "Dispatched when no region matches the requested URL.",
+					"detail": "{ path: String }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"scroll": {
+			"emits": [
+				{
+					"name": "ashlar-scroll:before-scroll",
+					"cancelable": true,
+					"description": "Dispatched on link/button before scrolling begins. Calling `e.preventDefault()` halts scroll.",
+					"detail": "{ target: HTMLElement, link: HTMLElement, href: string }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-scroll:scrolled",
+					"cancelable": false,
+					"description": "Dispatched immediately after `scrollIntoView` is triggered.",
+					"detail": "{ target: HTMLElement, link: HTMLElement, href: string }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"scrollspy": {
+			"emits": [
+				{
+					"name": "ashlar-scrollspy:before-change",
+					"cancelable": true,
+					"description": "The active section is about to change. `preventDefault()` keeps the previous one.",
+					"detail": "{ from: string, to: string }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-scrollspy:change",
+					"cancelable": false,
+					"description": "`aria-current` moved to the new section's links.",
+					"detail": "{ from: string, to: string, link: HTMLAnchorElement | null }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"search": {
+			"emits": [
+				{
+					"name": "ashlar-search:change",
+					"cancelable": true,
+					"description": "Dispatched when search term updates. `preventDefault()` skips default DOM show/hide.",
+					"detail": "{ term: string, tokens: string[], targetId: string, fields: string[]|null }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"slug": {
+			"emits": [],
+			"listens": []
+		},
+		"sort": {
+			"emits": [
+				{
+					"name": "ashlar-sort:change",
+					"cancelable": true,
+					"description": "Dispatched on the **target** (never on the sort control itself) on trigger click or persisted-state restore. `preventDefault()` hands the sort intent fully to the consumer and skips the default DOM reorder.",
+					"detail": "{ field: String|null, column: Number|null, direction: 'asc'|'desc'|'none', targetId: String }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-sort:change",
+					"cancelable": false,
+					"description": "Listens on target container to enforce mutual exclusion across sibling `sort` controls and synchronize duplicate controls.",
+					"detail": "{ field: String|null, column: Number|null, direction: 'asc'|'desc'|'none', targetId: String }",
+					"source": "static"
+				}
+			]
+		},
+		"sortable": {
+			"emits": [
+				{
+					"name": "ashlar-sortable:before-drag",
+					"cancelable": true,
+					"description": "Dispatched on `pointerdown` before starting a drag. If canceled, dragging is aborted.",
+					"detail": "{ item: HTMLElement, index: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-sortable:disabled",
+					"cancelable": false,
+					"description": "Dispatched when `data-ashlar-sortable` changes to `\"disabled\"`.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-sortable:drag-start",
+					"cancelable": false,
+					"description": "Dispatched when dragging commences and pointer capture is acquired.",
+					"detail": "{ item: HTMLElement, index: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-sortable:enabled",
+					"cancelable": false,
+					"description": "Dispatched when transitioning from `\"disabled\"` to active.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-sortable:reordered",
+					"cancelable": false,
+					"description": "Dispatched upon pointer release ONLY if the DOM index changed.",
+					"detail": "{ item: HTMLElement, oldIndex: number, newIndex: number }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"stat": {
+			"emits": [
+				{
+					"name": "ashlar-stat:request-count",
+					"cancelable": false,
+					"description": "Dispatched on initialization to ask the coordinator to resolve the count.",
+					"detail": "{ stat: String, filters: Object }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-stat:set-count",
+					"cancelable": false,
+					"description": "Received from the coordinator when the count is resolved, triggers rendering.",
+					"detail": "{ count: Number }",
+					"source": "static"
+				}
+			]
+		},
+		"table": {
+			"emits": [
+				{
+					"name": "ashlar-table:clear-filters",
+					"cancelable": false,
+					"description": "Emitted on clear-all button click, before requesting fresh data (Data-Driven mode).",
+					"detail": "{ table: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:empty",
+					"cancelable": false,
+					"description": "Emitted when the empty-state template is rendered (SSR and Data-Driven modes).",
+					"detail": "{ term: String, total: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:filter",
+					"cancelable": false,
+					"description": "Emitted after applying search, column filter, or clear actions locally (SSR mode).",
+					"detail": "{ term: String, matched: Number, total: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:ready",
+					"cancelable": false,
+					"description": "Fired once after initial row hydration/parsing completes (SSR and Data-Driven modes).",
+					"detail": "{ total: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:rendered",
+					"cancelable": false,
+					"description": "Fired after `ashlar-table:set-data` finishes rendering (Data-Driven mode).",
+					"detail": "{ table: String, total: Number, visible: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:request-data",
+					"cancelable": false,
+					"description": "Requests a fresh data payload from the coordinator whenever sort/filter/search state changes, including the initial mount (Data-Driven mode). Windowed mode emits one request per page.",
+					"detail": "{ table: String, sort: Object|null, filters: Object, search: String }`; windowed: also `{ offset: Number, limit: Number, queryGen: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:row-action",
+					"cancelable": false,
+					"description": "Emitted on a row action button click (Data-Driven mode).",
+					"detail": "{ table: String, id: String, action: String, record: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:row-click",
+					"cancelable": false,
+					"description": "Emitted on row left-click or `Enter` keypress (Data-Driven mode).",
+					"detail": "{ table: String, id: String, record: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:search",
+					"cancelable": false,
+					"description": "Emitted when receiving an `ashlar-table:set-search` command (dispatched by `ashlar-table-coordinator` in response to `ashlar-search:change`), before requesting fresh data (Data-Driven mode).",
+					"detail": "{ table: String, query: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:select",
+					"cancelable": false,
+					"description": "Emitted on individual row selection toggle and after select-all (SSR and Data-Driven modes).",
+					"detail": "{ table: String, selectedIds: Set, count: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:select-all",
+					"cancelable": false,
+					"description": "Emitted when the header \"select all\" checkbox is toggled (SSR and Data-Driven modes).",
+					"detail": "{ table: String, selected: Boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:sorted",
+					"cancelable": false,
+					"description": "Emitted after applying a local sort (SSR mode).",
+					"detail": "{ column: Number, direction: String|null, matched: Number, total: Number }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-filter:change",
+					"cancelable": false,
+					"description": "Consumed directly on itself in SSR mode only (`!this.isDataDriven`), applying column filters to the in-memory `_data` cache.",
+					"detail": "{ key: String, values: Array, targetId: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-search:change",
+					"cancelable": false,
+					"description": "Consumed directly on itself in SSR mode only, triggering local in-memory search matching. In Data-Driven mode `ashlar-table-coordinator` intercepts this event on the search input's target and dispatches `ashlar-table:set-search` instead.",
+					"detail": "{ term: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-sort:change",
+					"cancelable": false,
+					"description": "Column sort intent from [`sort`](./sort.md). SSR mode re-orders in-memory rows locally and dispatches `ashlar-table:sorted`; Data-Driven mode sets `currentSort` and dispatches a fresh `ashlar-table:request-data`. `ashlar-table` always calls `preventDefault()`, superseding `sort`'s own default DOM-reorder fallback.",
+					"detail": "{ field: String|null, column: Number|null, direction: 'asc'|'desc'|'none', targetId: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:page-failed",
+					"cancelable": false,
+					"description": "Windowed mode only. Sent by [`data-coordinator`](./data-coordinator.md) when a page query failed at the connector: the table releases that offset from its window cache's in-flight set so a later scroll pass can request it again; there is no automatic retry.",
+					"detail": "{ offset: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:request-clear-filters",
+					"cancelable": false,
+					"description": "Resets active filters and search term. In Data-Driven mode, emits `ashlar-table:clear-filters` and requests fresh data; in SSR mode, clears local search and column filters.",
+					"detail": "*(no payload)*",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:request-clear-selection",
+					"cancelable": false,
+					"description": "Clears `selectedIds`, unchecks rendered row checkboxes and the header select-all control, updates footer counters, and emits `ashlar-table:select` with `count: 0`.",
+					"detail": "*(no payload)*",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:request-invalidate",
+					"cancelable": false,
+					"description": "Windowed mode only. Sent by [`data-coordinator`](./data-coordinator.md) on a query change: the window restarts at page 0 under a new `queryGen`; current rows stay visible until the first accepted page.",
+					"detail": "{ query: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:request-revalidate",
+					"cancelable": false,
+					"description": "Windowed mode only. Sent by `data-coordinator` on a data change: re-requests the page at the current scroll position under a new `queryGen`; rows stay visible until the swap.",
+					"detail": "{ query: Object }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:set-data",
+					"cancelable": false,
+					"description": "Populates the table with a raw dataset (Data-Driven mode). Triggers rendering and updates total/filtered counts. Windowed mode splices the page into the window cache at `offset`; a page whose `queryGen` is stale is dropped.",
+					"detail": "{ data: Array, total: Number, filtered: Number }`; windowed: also `{ offset: Number, queryGen: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:set-loading",
+					"cancelable": false,
+					"description": "Updates loading state (Data-Driven mode). Prior to initial data load, renders the loading template into `<tbody>` and sets `aria-busy=\"true\"`. During subsequent queries, preserves existing rows, toggles `.ashlar-table--loading`, and reveals the `[data-ashlar-table-loading]` footer spinner. Windowed mode ignores `{ loading: true }` after the first load: a scroll page fetch is shown by placeholder rows, and a query change dims the table itself.",
+					"detail": "{ loading: Boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:set-search",
+					"cancelable": false,
+					"description": "Applies a search term. Data-Driven mode emits `ashlar-table:search` and requests fresh data; SSR mode filters in memory and emits `ashlar-table:filter`.",
+					"detail": "{ query: String }` (`term` is read when `query` is absent)",
+					"source": "static"
+				}
+			]
+		},
+		"table-coordinator": {
+			"emits": [
+				{
+					"name": "ashlar-table:request-clear-filters",
+					"cancelable": false,
+					"description": "Dispatched to child SSR `[data-ashlar-table]` element on clear button click.",
+					"detail": "{ table: String }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-filter:change",
+					"cancelable": false,
+					"description": "Caught on `data-ashlar-filter` inside the wrapper container to update header indicators.",
+					"detail": "{ key: String, values: Array, targetId: String }",
+					"source": "static"
+				}
+			]
+		},
+		"tabs": {
+			"emits": [
+				{
+					"name": "ashlar-tabs:before-change",
+					"cancelable": true,
+					"description": "Dispatched before switching active tab. Calling `preventDefault()` cancels switch and reverts state.",
+					"detail": "{ key: String, previousKey: String, tab: HTMLElement, panel: HTMLElement, target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-tabs:change",
+					"cancelable": false,
+					"description": "Dispatched after panel visibility, ARIA attributes, focus, and persistence updates complete.",
+					"detail": "{ key: String, previousKey: String, tab: HTMLElement, panel: HTMLElement, target: HTMLElement }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-tabs:request-select",
+					"cancelable": false,
+					"description": "Command request event sent to switch active tab.",
+					"detail": "{ key: String }",
+					"source": "static"
+				}
+			]
+		},
+		"time": {
+			"emits": [],
+			"listens": [
+				{
+					"name": "ashlar-core:locale-change",
+					"cancelable": false,
+					"description": "Dispatched on `document` whenever a `lang` attribute changes anywhere in the page; `date`, `number` and `time` re-format on it, and `external-links` refreshes its hints. The language is switched by setting `lang` — never by dispatching this event.",
+					"detail": "{}",
+					"source": "static"
+				}
+			]
+		},
+		"toast": {
+			"emits": [],
+			"listens": [
+				{
+					"name": "ashlar-modal:open",
+					"cancelable": false,
+					"description": "Dispatched once modal is natively open, body scroll locked, and initial focus set.",
+					"detail": "{ modalId: String, target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toast:clear",
+					"cancelable": false,
+					"description": "Clears all active toast notifications (optionally filtered by container).",
+					"detail": "{ container }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toast:enqueue",
+					"cancelable": false,
+					"description": "Dispatches a request to construct and append a new toast notification.",
+					"detail": "{ type, title, message, data, timeout, container }",
+					"source": "static"
+				}
+			]
+		},
+		"toggle": {
+			"emits": [
+				{
+					"name": "ashlar-toggle:before-close",
+					"cancelable": true,
+					"description": "Fires when the state is about to switch to `\"close\"`. Prevent default to block the close sequence.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toggle:before-open",
+					"cancelable": true,
+					"description": "Fires when the state is about to switch to `\"open\"`. Prevent default to block the open sequence.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toggle:close",
+					"cancelable": false,
+					"description": "Fires after the panel has fully closed.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toggle:open",
+					"cancelable": false,
+					"description": "Fires after the panel has fully opened and classes are updated.",
+					"detail": "{ target: HTMLElement }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-toggle:request-close",
+					"cancelable": false,
+					"description": "Command request event sent to close the panel.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toggle:request-open",
+					"cancelable": false,
+					"description": "Command request event sent to open the panel.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toggle:request-toggle",
+					"cancelable": false,
+					"description": "Command request event sent to flip the panel between open and closed.",
+					"detail": "{}",
+					"source": "static"
+				}
+			]
+		},
+		"tooltip": {
+			"emits": [],
+			"listens": []
+		},
+		"translations": {
+			"emits": [
+				{
+					"name": "ashlar-translations:added",
+					"cancelable": false,
+					"description": "Fires after a language's fields are cloned and the menu/badges are updated.",
+					"detail": "{ target: HTMLElement, lang: String, langName: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-translations:before-add",
+					"cancelable": true,
+					"description": "Fires before a language's fields are cloned. `preventDefault()` aborts the activation.",
+					"detail": "{ target: HTMLElement, lang: String, langName: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-translations:before-remove",
+					"cancelable": true,
+					"description": "Fires before a language's cloned fields are removed. `preventDefault()` aborts the removal.",
+					"detail": "{ target: HTMLElement, lang: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-translations:removed",
+					"cancelable": false,
+					"description": "Fires after a language's cloned fields are removed and the menu/badges are updated.",
+					"detail": "{ target: HTMLElement, lang: String }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-fill",
+					"cancelable": false,
+					"description": "Rebuilds the translation languages from a record: every active non-default language is removed (server-rendered ones included, without `before-remove`/`removed` events), then each language in `record.trans` is activated. A `null` record removes them only. Handled only when the event target is the container itself.",
+					"detail": "Object` (record) | `null",
+					"source": "dynamic-allowlist"
+				},
+				{
+					"name": "ashlar-translations:request-add",
+					"cancelable": false,
+					"description": "Requests activation of a language programmatically. Event listener is bound to the container element (`data-ashlar-translations`), not `document`.",
+					"detail": "{ lang: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-translations:request-remove",
+					"cancelable": false,
+					"description": "Requests deactivation of a language programmatically. Event listener is bound to the container element (`data-ashlar-translations`), not `document`.",
+					"detail": "{ lang: String }",
+					"source": "static"
+				}
+			]
+		},
+		"typewriter": {
+			"emits": [
+				{
+					"name": "ashlar-typewriter:before-pause",
+					"cancelable": true,
+					"description": "`paused` was written. `preventDefault()` keeps it running.",
+					"detail": "{ index: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-typewriter:before-resume",
+					"cancelable": true,
+					"description": "`running` was written. `preventDefault()` keeps it paused.",
+					"detail": "{ index: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-typewriter:pause",
+					"cancelable": false,
+					"description": "Paused; the current phrase is shown in full.",
+					"detail": "{ index: number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-typewriter:resume",
+					"cancelable": false,
+					"description": "Rotation resumed.",
+					"detail": "{ index: number }",
+					"source": "static"
+				}
+			],
+			"listens": []
+		},
+		"ui-coordinator": {
+			"emits": [
+				{
+					"name": "ashlar-modal:request-close",
+					"cancelable": false,
+					"description": "Sent to target `modal` upon AJAX success to request panel closing.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-modal:request-open",
+					"cancelable": false,
+					"description": "Sent to target `modal` from hash routes to request panel opening.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toast:enqueue",
+					"cancelable": false,
+					"description": "Dispatched with server `{ type, title, message }` from response envelopes.",
+					"detail": "{ type, title, message }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-ajax:error",
+					"cancelable": false,
+					"description": "Relays server error `message` to toast while keeping modal open.",
+					"detail": "{ method, url, status, data, error }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-ajax:success",
+					"cancelable": false,
+					"description": "Relays server `message` as toast, cleans modal URL hash, and auto-closes parent modal.",
+					"detail": "{ method, url, data }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-modal:close",
+					"cancelable": false,
+					"description": "Cleans up modal hash segment when modal closes.",
+					"detail": "{ modalId, target }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:error",
+					"cancelable": false,
+					"description": "Relays server error `message` to toast.",
+					"detail": "{ file, message, status, error }",
+					"source": "static"
+				}
+			]
+		},
+		"upload": {
+			"emits": [
+				{
+					"name": "ashlar-upload:before-clear",
+					"cancelable": true,
+					"description": "Fires before clearing all files.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:before-remove",
+					"cancelable": true,
+					"description": "Fires before a file is deleted/removed.",
+					"detail": "{ localId: String, serverId: String|Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:before-upload",
+					"cancelable": true,
+					"description": "Fires before an upload starts.",
+					"detail": "{ file: File }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:cleared",
+					"cancelable": false,
+					"description": "Fires after `clear()` wipes all file instances.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:error",
+					"cancelable": false,
+					"description": "Fires when an upload or delete request fails.",
+					"detail": "{ file, message, status, error }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:invalid",
+					"cancelable": false,
+					"description": "Fires when a file fails extension/size/count validation.",
+					"detail": "{ file, reason }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:progress",
+					"cancelable": false,
+					"description": "Fires on XHR upload progress updates.",
+					"detail": "{ localId, file, percent, loaded, total }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:removed",
+					"cancelable": false,
+					"description": "Fires after a file is deleted from server and removed from DOM.",
+					"detail": "{ localId, serverId }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:uploaded",
+					"cancelable": false,
+					"description": "Fires after a file successfully uploads (2xx response).",
+					"detail": "{ localId, serverId, name, size, response }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-upload:request-clear",
+					"cancelable": false,
+					"description": "Inbound command to clear all files.",
+					"detail": "{}",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:request-remove",
+					"cancelable": false,
+					"description": "Inbound command to remove a file.",
+					"detail": "{ localId?: String, serverId?: String|Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-upload:request-upload",
+					"cancelable": false,
+					"description": "Inbound command to upload files.",
+					"detail": "{ files: FileList | File[] }",
+					"source": "static"
+				}
+			]
+		},
+		"validate": {
+			"emits": [
+				{
+					"name": "ashlar-validate:invalid",
+					"cancelable": false,
+					"description": "Dispatched when the field transitions to an invalid state.",
+					"detail": "{ target: HTMLElement, field: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-validate:request-validate",
+					"cancelable": false,
+					"description": "The submit gate — the first `data-ashlar-validate` field to initialize on a form injects `novalidate` and attaches a form-level `submit` listener that dispatches this event on the form to collect invalid fields before allowing submission.",
+					"detail": "{ invalidFields: Array<HTMLElement> }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-validate:valid",
+					"cancelable": false,
+					"description": "Dispatched when the field transitions to a valid state.",
+					"detail": "{ target: HTMLElement, field: String }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-validate:clear-custom",
+					"cancelable": false,
+					"description": "Clears a custom error key.",
+					"detail": "{ error?: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-validate:request-validate",
+					"cancelable": false,
+					"description": "Every `data-ashlar-validate` field instance listens for this event on its parent form; when received, it marks itself touched, runs `validate()`, and pushes itself into `invalidFields` if invalid.",
+					"detail": "{ invalidFields: Array<HTMLElement> }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-validate:set-custom",
+					"cancelable": false,
+					"description": "Sets a manual custom error key on the input.",
+					"detail": "{ error: String }",
+					"source": "static"
+				}
+			]
+		},
+		"websocket-connector": {
+			"emits": [
+				{
+					"name": "ashlar-websocket-connector:bulk-deleted",
+					"cancelable": false,
+					"description": "Bulk delete confirmed.",
+					"detail": "{ response, ids, message, meta }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:connected",
+					"cancelable": false,
+					"description": "The socket is open.",
+					"detail": "{ url: String }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:connecting",
+					"cancelable": false,
+					"description": "A connection attempt starts.",
+					"detail": "{ url: String, attempt: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:created",
+					"cancelable": false,
+					"description": "Create confirmed.",
+					"detail": "{ record, tempId, message, meta }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:deleted",
+					"cancelable": false,
+					"description": "Delete confirmed.",
+					"detail": "{ response, id, message, meta }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:disconnected",
+					"cancelable": false,
+					"description": "The socket closed, or a pending reconnect was cancelled.",
+					"detail": "{ url: String, code: Number, reason: String, willReconnect: Boolean }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:error",
+					"cancelable": false,
+					"description": "A rejected request, or one that could not be delivered (`status: 0`).",
+					"detail": "{ action, error, status, data, conflictData, meta }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:fetched",
+					"cancelable": false,
+					"description": "A sync reply, a query page, or a server push (`meta: null`).",
+					"detail": "{ data, since, meta }` / `{ data, total, filtered, offset, queryGen, meta }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:updated",
+					"cancelable": false,
+					"description": "Update confirmed.",
+					"detail": "{ record, id, message, meta }",
+					"source": "static"
+				}
+			],
+			"listens": [
+				{
+					"name": "ashlar-websocket-connector:request-bulk-delete",
+					"cancelable": false,
+					"description": "Delete several records.",
+					"detail": "{ ids, idempotencyKey?, meta? }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-create",
+					"cancelable": false,
+					"description": "Create a record.",
+					"detail": "{ data, tempId?, idempotencyKey?, meta? }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-delete",
+					"cancelable": false,
+					"description": "Delete a record.",
+					"detail": "{ id, idempotencyKey?, meta? }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-query",
+					"cancelable": false,
+					"description": "One page of a query.",
+					"detail": "{ query, meta? }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-sync",
+					"cancelable": false,
+					"description": "Delta sync since a token.",
+					"detail": "{ since, meta? }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-websocket-connector:request-update",
+					"cancelable": false,
+					"description": "Update a record.",
+					"detail": "{ id, data, expected_version?, idempotencyKey?, meta? }",
+					"source": "static"
+				}
+			]
+		}
+	}
+}

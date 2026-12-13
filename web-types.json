@@ -1,111 +1,118 @@
 {
 	"$schema": "https://json.schemastore.org/web-types",
 	"name": "@livenetworks/ashlar",
-	"version": "2.9.0",
+	"version": "3.0.0",
 	"framework": "html",
 	"contributions": {
 		"html": {
 			"attributes": [
 				{
-					"name": "data-ln-accordion",
+					"name": "data-ashlar-accordion",
 					"description": "Identifies container as an accordion that coordinates single-panel expansion",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-ajax",
+					"name": "data-ashlar-active",
+					"description": "Runtime marker applied to the currently active tab trigger",
+					"value": {
+						"type": "boolean"
+					}
+				},
+				{
+					"name": "data-ashlar-ajax",
 					"description": "Enables AJAX interception of form submissions and anchor clicks within container",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-api-base-url",
+					"name": "data-ashlar-api-base-url",
 					"description": "Base URL endpoint for API requests",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-api-connector",
+					"name": "data-ashlar-api-connector",
 					"description": "Mounts API connector bridging REST backend and Ashlar data coordinators",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-api-connector-query-debounce",
+					"name": "data-ashlar-api-connector-query-debounce",
 					"description": "Debounce delay in milliseconds before dispatching query requests",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-api-endpoint",
-					"description": "Alias for data-ln-api-path",
+					"name": "data-ashlar-api-endpoint",
+					"description": "Alias for data-ashlar-api-path",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-api-headers",
+					"name": "data-ashlar-api-headers",
 					"description": "Custom HTTP headers in JSON format or semicolon-separated pairs",
 					"value": {
 						"type": "JSON"
 					}
 				},
 				{
-					"name": "data-ln-api-param-limit",
+					"name": "data-ashlar-api-param-limit",
 					"description": "Query parameter name for pagination page size",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-api-param-offset",
+					"name": "data-ashlar-api-param-offset",
 					"description": "Query parameter name for pagination offset",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-api-param-search",
+					"name": "data-ashlar-api-param-search",
 					"description": "Query parameter name for text search filter",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-api-param-sort-dir",
+					"name": "data-ashlar-api-param-sort-dir",
 					"description": "Query parameter name for sort direction",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-api-param-sort-field",
+					"name": "data-ashlar-api-param-sort-field",
 					"description": "Query parameter name for sort field",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-api-path",
+					"name": "data-ashlar-api-path",
 					"description": "Resource path appended to base URL",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-api-queue",
+					"name": "data-ashlar-api-queue",
 					"description": "Mounts offline API synchronization queue backed by IndexedDB",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-api-queue-online",
+					"name": "data-ashlar-api-queue-online",
 					"description": "Network connectivity override (true/false, or auto-detect from navigator.onLine)",
 					"value": {
 						"type": "enum",
@@ -116,133 +123,140 @@
 					}
 				},
 				{
-					"name": "data-ln-attr",
-					"description": "data-ln-attr attribute",
+					"name": "data-ashlar-attr",
+					"description": "data-ashlar-attr attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-autoresize",
-					"description": "data-ln-autoresize attribute",
+					"name": "data-ashlar-autoresize",
+					"description": "data-ashlar-autoresize attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-autosave",
+					"name": "data-ashlar-autosave",
 					"description": "Form autosave storage key identifier",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-autosave-clear",
+					"name": "data-ashlar-autosave-clear",
 					"description": "Designates a button that clears saved form data from localStorage",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-autosave-debounce-input",
+					"name": "data-ashlar-autosave-debounce-input",
 					"description": "Debounce delay in milliseconds before saving on input events",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-autosave-exclude",
+					"name": "data-ashlar-autosave-exclude",
 					"description": "Excludes form control from autosave serialization",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-chart",
+					"name": "data-ashlar-badge",
+					"description": "Visual / CSS styling attribute (theme/presentation/_pricing.scss)",
+					"value": {
+						"type": "boolean"
+					}
+				},
+				{
+					"name": "data-ashlar-chart",
 					"description": "Chart instance name or identifier",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-area",
-					"description": "data-ln-chart-area attribute",
+					"name": "data-ashlar-chart-area",
+					"description": "data-ashlar-chart-area attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-count",
-					"description": "data-ln-chart-count attribute",
+					"name": "data-ashlar-chart-count",
+					"description": "data-ashlar-chart-count attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-empty",
-					"description": "data-ln-chart-empty attribute",
+					"name": "data-ashlar-chart-empty",
+					"description": "data-ashlar-chart-empty attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-labels",
-					"description": "data-ln-chart-labels attribute",
+					"name": "data-ashlar-chart-labels",
+					"description": "data-ashlar-chart-labels attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-line",
-					"description": "data-ln-chart-line attribute",
+					"name": "data-ashlar-chart-line",
+					"description": "data-ashlar-chart-line attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-max",
-					"description": "data-ln-chart-max attribute",
+					"name": "data-ashlar-chart-max",
+					"description": "data-ashlar-chart-max attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-min",
-					"description": "data-ln-chart-min attribute",
+					"name": "data-ashlar-chart-min",
+					"description": "data-ashlar-chart-min attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-padding",
+					"name": "data-ashlar-chart-padding",
 					"description": "Internal plot padding in pixels",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-chart-plot",
-					"description": "data-ln-chart-plot attribute",
+					"name": "data-ashlar-chart-plot",
+					"description": "data-ashlar-chart-plot attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-sort",
+					"name": "data-ashlar-chart-sort",
 					"description": "Field name to sort chart series data by",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-source",
+					"name": "data-ashlar-chart-source",
 					"description": "Source store or coordinator identifier",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-type",
+					"name": "data-ashlar-chart-type",
 					"description": "Visual chart render type",
 					"value": {
 						"type": "enum",
@@ -255,91 +269,91 @@
 					}
 				},
 				{
-					"name": "data-ln-chart-x",
+					"name": "data-ashlar-chart-x",
 					"description": "Field name mapping to X axis",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-y",
+					"name": "data-ashlar-chart-y",
 					"description": "Field name mapping to Y axis",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-chart-zero",
+					"name": "data-ashlar-chart-zero",
 					"description": "Forces Y axis scale to start at zero",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-circular-progress",
+					"name": "data-ashlar-circular-progress",
 					"description": "Current circular progress value",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-circular-progress-label",
+					"name": "data-ashlar-circular-progress-label",
 					"description": "Text label format or template inside circular progress",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-circular-progress-max",
+					"name": "data-ashlar-circular-progress-max",
 					"description": "Maximum circular progress scale value",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-class",
-					"description": "data-ln-class attribute",
+					"name": "data-ashlar-class",
+					"description": "data-ashlar-class attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-col",
-					"description": "data-ln-col attribute",
+					"name": "data-ashlar-col",
+					"description": "data-ashlar-col attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-confirm",
+					"name": "data-ashlar-confirm",
 					"description": "Prompt text or confirmation action trigger",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-confirm-active",
-					"description": "data-ln-confirm-active attribute",
+					"name": "data-ashlar-confirm-active",
+					"description": "data-ashlar-confirm-active attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-confirm-announcer",
-					"description": "data-ln-confirm-announcer attribute",
+					"name": "data-ashlar-confirm-announcer",
+					"description": "data-ashlar-confirm-announcer attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-confirm-idle",
-					"description": "data-ln-confirm-idle attribute",
+					"name": "data-ashlar-confirm-idle",
+					"description": "data-ashlar-confirm-idle attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-confirm-state",
+					"name": "data-ashlar-confirm-state",
 					"description": "Active confirmation state marker on button (",
 					"value": {
 						"type": "enum",
@@ -349,56 +363,56 @@
 					}
 				},
 				{
-					"name": "data-ln-confirm-timeout",
+					"name": "data-ashlar-confirm-timeout",
 					"description": "Confirmation timeout in seconds before reverting",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-connector",
-					"description": "data-ln-connector attribute",
+					"name": "data-ashlar-connector",
+					"description": "data-ashlar-connector attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-couchdb-auth",
+					"name": "data-ashlar-couchdb-auth",
 					"description": "Authentication credentials for CouchDB requests",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-couchdb-connector",
+					"name": "data-ashlar-couchdb-connector",
 					"description": "Mounts CouchDB/PouchDB connector bridging database and Ashlar data coordinators",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-couchdb-db",
+					"name": "data-ashlar-couchdb-db",
 					"description": "Target CouchDB database name",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-couchdb-headers",
+					"name": "data-ashlar-couchdb-headers",
 					"description": "Custom HTTP headers in JSON or semicolon-separated format",
 					"value": {
 						"type": "JSON"
 					}
 				},
 				{
-					"name": "data-ln-couchdb-url",
+					"name": "data-ashlar-couchdb-url",
 					"description": "CouchDB server base endpoint URL",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-count",
+					"name": "data-ashlar-count",
 					"description": "Control state: idle (armed, counts up when it enters the viewport) or done (final value shown). Write idle to re-arm.",
 					"value": {
 						"type": "enum",
@@ -409,63 +423,63 @@
 					}
 				},
 				{
-					"name": "data-ln-count-duration",
+					"name": "data-ashlar-count-duration",
 					"description": "Count-up duration in milliseconds",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-data-coordinator",
+					"name": "data-ashlar-data-coordinator",
 					"description": "Coordinator name or identifier for data routing",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-data-coordinator-connector",
+					"name": "data-ashlar-data-coordinator-connector",
 					"description": "Selector, identifier, or namespace of the bound connector",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-data-coordinator-filters",
+					"name": "data-ashlar-data-coordinator-filters",
 					"description": "Active encoded filter parameters",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-data-coordinator-mapper",
+					"name": "data-ashlar-data-coordinator-mapper",
 					"description": "Name of the registered data mapper transform",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-data-coordinator-no-autosync",
+					"name": "data-ashlar-data-coordinator-no-autosync",
 					"description": "Disables automatic synchronization upon state changes",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-data-coordinator-scope",
-					"description": "Excludes form from ln-ajax interception to let data coordinator handle submission Scope name addressing the bound data store and connector",
+					"name": "data-ashlar-data-coordinator-scope",
+					"description": "Excludes form from ashlar-ajax interception to let data coordinator handle submission Scope name addressing the bound data store and connector",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-data-coordinator-search",
+					"name": "data-ashlar-data-coordinator-search",
 					"description": "Active search query term",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-data-coordinator-sort-direction",
+					"name": "data-ashlar-data-coordinator-sort-direction",
 					"description": "Sort direction",
 					"value": {
 						"type": "enum",
@@ -476,77 +490,77 @@
 					}
 				},
 				{
-					"name": "data-ln-data-coordinator-sort-field",
+					"name": "data-ashlar-data-coordinator-sort-field",
 					"description": "Sort field name",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-data-coordinator-stale",
+					"name": "data-ashlar-data-coordinator-stale",
 					"description": "Staleness threshold in seconds, or never/-1",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-data-store",
+					"name": "data-ashlar-data-store",
 					"description": "Identifies the element as a data-store definition container",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-data-store-frozen",
+					"name": "data-ashlar-data-store-frozen",
 					"description": "Applied at runtime to indicate store schema is locked in IndexedDB",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-data-store-indexes",
+					"name": "data-ashlar-data-store-indexes",
 					"description": "Comma-separated index field names for the IndexedDB store",
 					"value": {
 						"type": "string[]"
 					}
 				},
 				{
-					"name": "data-ln-data-store-no-autosync",
-					"description": "data-ln-data-store-no-autosync attribute",
+					"name": "data-ashlar-data-store-no-autosync",
+					"description": "data-ashlar-data-store-no-autosync attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-data-store-no-local-query",
+					"name": "data-ashlar-data-store-no-local-query",
 					"description": "Bypasses local IndexedDB query resolution, forcing remote fetching",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-data-store-search-fields",
+					"name": "data-ashlar-data-store-search-fields",
 					"description": "Record fields to index for client-side search",
 					"value": {
 						"type": "string[]"
 					}
 				},
 				{
-					"name": "data-ln-data-store-seed",
+					"name": "data-ashlar-data-store-seed",
 					"description": "Selector or element ID of an external seed script block",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-data-store-stale",
+					"name": "data-ashlar-data-store-stale",
 					"description": "Cache staleness threshold in seconds, or -1/never",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-date",
+					"name": "data-ashlar-date",
 					"description": "Date display style preset or activator",
 					"value": {
 						"type": "enum",
@@ -560,70 +574,77 @@
 					}
 				},
 				{
-					"name": "data-ln-date-dict",
+					"name": "data-ashlar-date-dict",
 					"description": "Container for date translation dictionary",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-date-dict-key",
+					"name": "data-ashlar-date-dict-key",
 					"description": "Dictionary key for relative time or custom date formatting",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-date-field",
+					"name": "data-ashlar-date-field",
 					"description": "Field name mapping for date record binding",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-date-format",
+					"name": "data-ashlar-date-format",
 					"description": "Custom Intl.DateTimeFormat pattern or options",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-date-label",
+					"name": "data-ashlar-date-label",
 					"description": "Accessible label text for the date input",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-date-locale",
+					"name": "data-ashlar-date-locale",
 					"description": "BCP 47 language tag override for date formatting",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-debug",
+					"name": "data-ashlar-debug",
 					"description": "Enables developer diagnostics overlay, live validation badges, and inspection logging",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-dropdown",
+					"name": "data-ashlar-density",
+					"description": "Visual / CSS styling attribute (theme/config/_density.scss)",
+					"value": {
+						"type": "boolean"
+					}
+				},
+				{
+					"name": "data-ashlar-dropdown",
 					"description": "Initializes the dropdown container",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-dropdown-menu",
+					"name": "data-ashlar-dropdown-menu",
 					"description": "Dropdown menu element containing items",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-dropdown-placement",
+					"name": "data-ashlar-dropdown-placement",
 					"description": "Active calculated placement applied at runtime",
 					"value": {
 						"type": "enum",
@@ -644,7 +665,7 @@
 					}
 				},
 				{
-					"name": "data-ln-dropdown-position",
+					"name": "data-ashlar-dropdown-position",
 					"description": "Preferred positioning anchor",
 					"value": {
 						"type": "enum",
@@ -665,14 +686,14 @@
 					}
 				},
 				{
-					"name": "data-ln-editor",
+					"name": "data-ashlar-editor",
 					"description": "Mounts rich text editor instance on container",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-editor-action",
+					"name": "data-ashlar-editor-action",
 					"description": "Rich text toolbar formatting action",
 					"value": {
 						"type": "enum",
@@ -698,42 +719,42 @@
 					}
 				},
 				{
-					"name": "data-ln-editor-source",
+					"name": "data-ashlar-editor-source",
 					"description": "Selector or ID of backing textarea synchronized with editor content",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-empty",
-					"description": "data-ln-empty attribute",
+					"name": "data-ashlar-empty",
+					"description": "data-ashlar-empty attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-empty-state",
+					"name": "data-ashlar-empty-state",
 					"description": "Visual / CSS styling attribute (theme/components/_empty-state.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-empty-when",
-					"description": "data-ln-empty-when attribute",
+					"name": "data-ashlar-empty-when",
+					"description": "data-ashlar-empty-when attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-error",
-					"description": "data-ln-error attribute",
+					"name": "data-ashlar-error",
+					"description": "data-ashlar-error attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-external-link",
+					"name": "data-ashlar-external-link",
 					"description": "Marker indicating link was identified and processed as external",
 					"value": {
 						"type": "enum",
@@ -743,70 +764,70 @@
 					}
 				},
 				{
-					"name": "data-ln-external-links-hint",
+					"name": "data-ashlar-external-links-hint",
 					"description": "Marks the visually hidden hint span appended inside a processed link",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-external-links-label",
+					"name": "data-ashlar-external-links-label",
 					"description": "Text of the screen reader hint, for pages that are not in English. Set on the html element for the whole page, or on any ancestor for one part of it; the nearest one wins. Read when a link is decorated and when the page language changes.",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-field",
-					"description": "data-ln-field attribute",
+					"name": "data-ashlar-field",
+					"description": "data-ashlar-field attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-fill-as",
-					"description": "data-ln-fill-as attribute",
+					"name": "data-ashlar-fill-as",
+					"description": "data-ashlar-fill-as attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-fill-form",
+					"name": "data-ashlar-fill-form",
 					"description": "ID of target form populated with source element dataset properties",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-fill-id",
+					"name": "data-ashlar-fill-id",
 					"description": "Unique identifier of data source element providing fill attributes",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-fillable",
-					"description": "data-ln-fillable attribute",
+					"name": "data-ashlar-fillable",
+					"description": "data-ashlar-fillable attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-filter",
+					"name": "data-ashlar-filter",
 					"description": "Target table or list element ID to filter",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-filter-col",
+					"name": "data-ashlar-filter-col",
 					"description": "Column name or index filter specifier",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-filter-hide",
+					"name": "data-ashlar-filter-hide",
 					"description": "CSS hiding strategy for non-matching rows",
 					"value": {
 						"type": "enum",
@@ -817,77 +838,77 @@
 					}
 				},
 				{
-					"name": "data-ln-filter-key",
+					"name": "data-ashlar-filter-key",
 					"description": "Field key for filter matching",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-filter-options",
+					"name": "data-ashlar-filter-options",
 					"description": "Visual / CSS styling attribute (theme/config/mixins/_filter.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-filter-reset",
+					"name": "data-ashlar-filter-reset",
 					"description": "Filter reset button or option trigger",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-filter-search",
+					"name": "data-ashlar-filter-search",
 					"description": "Visual / CSS styling attribute (theme/config/mixins/_filter.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-filter-target",
-					"description": "Marker on target container or table observed by ln-filter",
+					"name": "data-ashlar-filter-target",
+					"description": "Marker on target container or table observed by ashlar-filter",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-filter-value",
+					"name": "data-ashlar-filter-value",
 					"description": "Value to match for this filter input",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-filter-values",
+					"name": "data-ashlar-filter-values",
 					"description": "Encoded active filter values",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-fluid",
+					"name": "data-ashlar-fluid",
 					"description": "Visual / CSS styling attribute (theme/config/mixins/_app-shell.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-form",
-					"description": "Identifies the form element as an enhanced ln-form",
+					"name": "data-ashlar-form",
+					"description": "Identifies the form element as an enhanced ashlar-form",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-form-action-edit",
+					"name": "data-ashlar-form-action-edit",
 					"description": "URL template or endpoint used when editing an existing record",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-form-action-method",
+					"name": "data-ashlar-form-action-method",
 					"description": "HTTP method used when submitting edit action",
 					"value": {
 						"type": "enum",
@@ -899,203 +920,210 @@
 					}
 				},
 				{
-					"name": "data-ln-hash",
+					"name": "data-ashlar-hash",
 					"description": "URL hash routing key for filter state persistence URL hash routing key for search state persistence URL hash routing key for sort state persistence",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-include",
+					"name": "data-ashlar-include",
 					"description": "URL of external HTML template to fetch and include",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-initial-value",
-					"description": "data-ln-initial-value attribute",
+					"name": "data-ashlar-initial-value",
+					"description": "data-ashlar-initial-value attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-item",
-					"description": "data-ln-item attribute",
+					"name": "data-ashlar-item",
+					"description": "data-ashlar-item attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-item-action",
-					"description": "data-ln-item-action attribute",
+					"name": "data-ashlar-item-action",
+					"description": "data-ashlar-item-action attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-item-id",
-					"description": "data-ln-item-id attribute",
+					"name": "data-ashlar-item-id",
+					"description": "data-ashlar-item-id attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-item-select",
-					"description": "data-ln-item-select attribute",
+					"name": "data-ashlar-item-select",
+					"description": "data-ashlar-item-select attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-key",
+					"name": "data-ashlar-key",
 					"description": "Keyboard shortcut combination (e.g. meta+k, ctrl+s)",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-key-allow-input",
+					"name": "data-ashlar-key-allow-input",
 					"description": "Permits shortcut execution even when focused inside an editable input",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-key-for",
+					"name": "data-ashlar-key-for",
 					"description": "Target element ID that this shortcut badge is displayed for",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-key-map",
+					"name": "data-ashlar-key-map",
 					"description": "Container modifier context alias for external shortcut badges",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-key-modifier",
+					"name": "data-ashlar-key-modifier",
 					"description": "Platform modifier text representation override",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-key-target",
+					"name": "data-ashlar-key-target",
 					"description": "Target element selector or ID to receive synthetic click or focus",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-link",
+					"name": "data-ashlar-label",
+					"description": "Visual / CSS styling attribute (theme/config/mixins/_table.scss)",
+					"value": {
+						"type": "boolean"
+					}
+				},
+				{
+					"name": "data-ashlar-link",
 					"description": "Makes entire table row or container clickable based on child anchor link",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-list",
+					"name": "data-ashlar-list",
 					"description": "List instance name or identifier",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-list-body",
-					"description": "data-ln-list-body attribute",
+					"name": "data-ashlar-list-body",
+					"description": "data-ashlar-list-body attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-list-count",
+					"name": "data-ashlar-list-count",
 					"description": "Total item count override for virtual scrollbar calculation",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-list-empty",
+					"name": "data-ashlar-list-empty",
 					"description": "Container for list empty state",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-list-field",
+					"name": "data-ashlar-list-field",
 					"description": "Field name mapping for list item binding",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-list-filtered",
-					"description": "data-ln-list-filtered attribute",
+					"name": "data-ashlar-list-filtered",
+					"description": "data-ashlar-list-filtered attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-list-select-all",
-					"description": "data-ln-list-select-all attribute",
+					"name": "data-ashlar-list-select-all",
+					"description": "data-ashlar-list-select-all attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-list-selectable",
+					"name": "data-ashlar-list-selectable",
 					"description": "Enables item selection controls",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-list-selected",
-					"description": "data-ln-list-selected attribute",
+					"name": "data-ashlar-list-selected",
+					"description": "data-ashlar-list-selected attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-list-source",
+					"name": "data-ashlar-list-source",
 					"description": "Source store or coordinator addressing",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-list-total",
-					"description": "data-ln-list-total attribute",
+					"name": "data-ashlar-list-total",
+					"description": "data-ashlar-list-total attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-list-window",
+					"name": "data-ashlar-list-window",
 					"description": "Virtual scrolling window size in items",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-list-window-page",
+					"name": "data-ashlar-list-window-page",
 					"description": "Virtual scrolling slice page size",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-list-window-threshold",
+					"name": "data-ashlar-list-window-threshold",
 					"description": "Scroll threshold margin in items to trigger page fetch",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-marquee",
+					"name": "data-ashlar-marquee",
 					"description": "Control state: running (track scrolls) or paused. A bare host becomes running once its copies are in place.",
 					"value": {
 						"type": "enum",
@@ -1106,14 +1134,14 @@
 					}
 				},
 				{
-					"name": "data-ln-marquee-clone",
-					"description": "data-ln-marquee-clone attribute",
+					"name": "data-ashlar-marquee-clone",
+					"description": "data-ashlar-marquee-clone attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-modal",
+					"name": "data-ashlar-modal",
 					"description": "Control state of the modal dialog",
 					"value": {
 						"type": "enum",
@@ -1124,21 +1152,21 @@
 					}
 				},
 				{
-					"name": "data-ln-modal-close",
+					"name": "data-ashlar-modal-close",
 					"description": "Click dismiss trigger inside the modal",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-modal-for",
+					"name": "data-ashlar-modal-for",
 					"description": "Target modal ID to open on trigger click",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-modal-mode",
+					"name": "data-ashlar-modal-mode",
 					"description": "Operational mode of the modal (new vs edit)",
 					"value": {
 						"type": "enum",
@@ -1149,56 +1177,63 @@
 					}
 				},
 				{
-					"name": "data-ln-modal-when",
-					"description": "data-ln-modal-when attribute",
+					"name": "data-ashlar-modal-when",
+					"description": "data-ashlar-modal-when attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-nav",
+					"name": "data-ashlar-mode",
+					"description": "Visual / CSS styling attribute (theme/config/_palette.scss, theme/config/_theme.scss)",
+					"value": {
+						"type": "boolean"
+					}
+				},
+				{
+					"name": "data-ashlar-nav",
 					"description": "CSS class name applied to active navigation links",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-nav-exact",
+					"name": "data-ashlar-nav-exact",
 					"description": "Match exact URL pathname instead of prefix matching",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-number",
+					"name": "data-ashlar-number",
 					"description": "Activates localized number formatting on input or text element",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-number-decimals",
+					"name": "data-ashlar-number-decimals",
 					"description": "Number of decimal fraction digits",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-number-max",
+					"name": "data-ashlar-number-max",
 					"description": "Maximum allowed numeric value",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-number-min",
+					"name": "data-ashlar-number-min",
 					"description": "Minimum allowed numeric value",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-obfuscator",
+					"name": "data-ashlar-obfuscator",
 					"description": "Codec used to deobfuscate text or links",
 					"value": {
 						"type": "enum",
@@ -1210,7 +1245,7 @@
 					}
 				},
 				{
-					"name": "data-ln-obfuscator-codec",
+					"name": "data-ashlar-obfuscator-codec",
 					"description": "Explicit codec override attribute",
 					"value": {
 						"type": "enum",
@@ -1222,56 +1257,56 @@
 					}
 				},
 				{
-					"name": "data-ln-obfuscator-key",
+					"name": "data-ashlar-obfuscator-key",
 					"description": "Encryption or masking key for XOR codec",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-options",
+					"name": "data-ashlar-options",
 					"description": "Store or coordinator addressing to populate options from",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-options-label",
+					"name": "data-ashlar-options-label",
 					"description": "Field name used for option visible label text",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-options-value",
+					"name": "data-ashlar-options-value",
 					"description": "Field name used for option value attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-outlet",
-					"description": "data-ln-outlet attribute",
+					"name": "data-ashlar-outlet",
+					"description": "data-ashlar-outlet attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-panel",
+					"name": "data-ashlar-panel",
 					"description": "Tab content panel key identifier matching corresponding tab",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-persist",
+					"name": "data-ashlar-persist",
 					"description": "Storage key identifier for persisting component state in localStorage",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-persist-scope",
+					"name": "data-ashlar-persist-scope",
 					"description": "Persistence scope namespace (global or per-page path)",
 					"value": {
 						"type": "enum",
@@ -1282,7 +1317,7 @@
 					}
 				},
 				{
-					"name": "data-ln-picklist",
+					"name": "data-ashlar-picklist",
 					"description": "Controls enabled/disabled state of the dual-list picklist",
 					"value": {
 						"type": "enum",
@@ -1293,7 +1328,7 @@
 					}
 				},
 				{
-					"name": "data-ln-picklist-list",
+					"name": "data-ashlar-picklist-list",
 					"description": "Role marker for available or selected picklist columns",
 					"value": {
 						"type": "enum",
@@ -1304,14 +1339,21 @@
 					}
 				},
 				{
-					"name": "data-ln-picklist-max",
+					"name": "data-ashlar-picklist-max",
 					"description": "Maximum selectable items in the selected list",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-popover",
+					"name": "data-ashlar-placeholder",
+					"description": "Placeholder text mirrored onto the rich-text editor surface",
+					"value": {
+						"type": "string"
+					}
+				},
+				{
+					"name": "data-ashlar-popover",
 					"description": "Control state of the popover",
 					"value": {
 						"type": "enum",
@@ -1322,14 +1364,14 @@
 					}
 				},
 				{
-					"name": "data-ln-popover-for",
+					"name": "data-ashlar-popover-for",
 					"description": "Target element ID that this trigger controls",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-popover-placement",
+					"name": "data-ashlar-popover-placement",
 					"description": "Active calculated placement applied at runtime",
 					"value": {
 						"type": "enum",
@@ -1350,7 +1392,7 @@
 					}
 				},
 				{
-					"name": "data-ln-popover-position",
+					"name": "data-ashlar-popover-position",
 					"description": "Preferred positioning anchor",
 					"value": {
 						"type": "enum",
@@ -1371,98 +1413,105 @@
 					}
 				},
 				{
-					"name": "data-ln-progress",
+					"name": "data-ashlar-popular",
+					"description": "Visual / CSS styling attribute (theme/presentation/_pricing.scss)",
+					"value": {
+						"type": "boolean"
+					}
+				},
+				{
+					"name": "data-ashlar-progress",
 					"description": "Current progress value",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-progress-max",
+					"name": "data-ashlar-progress-max",
 					"description": "Maximum progress scale value",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-query",
+					"name": "data-ashlar-query",
 					"description": "URL query parameter name for filter state synchronization URL query parameter name for search query state synchronization URL query parameter name for sort state persistence",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-render-key",
-					"description": "data-ln-render-key attribute",
+					"name": "data-ashlar-render-key",
+					"description": "data-ashlar-render-key attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-repeater",
-					"description": "Mounts dynamic row repeater on container; optional value names the template and ln-fill array field key",
+					"name": "data-ashlar-repeater",
+					"description": "Mounts dynamic row repeater on container; optional value names the template and ashlar-fill array field key",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-repeater-add",
+					"name": "data-ashlar-repeater-add",
 					"description": "Button trigger inside the repeater root that appends a new row from the template",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-repeater-add-for",
+					"name": "data-ashlar-repeater-add-for",
 					"description": "External button trigger referencing a repeater container by element ID",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-repeater-item",
+					"name": "data-ashlar-repeater-item",
 					"description": "Marks an individual repeated row element inside the repeater list",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-repeater-list",
+					"name": "data-ashlar-repeater-list",
 					"description": "List container element (e.g. <ul> or <ol>) where repeated items are appended",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-repeater-max",
+					"name": "data-ashlar-repeater-max",
 					"description": "Maximum number of rows allowed; disables add triggers once reached",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-repeater-min",
+					"name": "data-ashlar-repeater-min",
 					"description": "Minimum number of rows; blocks removal below this count and auto-seeds rows on init when empty",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-repeater-reindex",
+					"name": "data-ashlar-repeater-reindex",
 					"description": "When enabled, sequentially re-numbers indexed field attributes after remove or reorder",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-repeater-remove",
+					"name": "data-ashlar-repeater-remove",
 					"description": "Button trigger inside a repeated row that removes its owning item",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-reveal",
+					"name": "data-ashlar-reveal",
 					"description": "Control state. Bare: decided on load (visible content stays visible, content below the viewport is armed). idle: hidden, plays the entrance when it scrolls into view. shown: visible.",
 					"value": {
 						"type": "enum",
@@ -1473,56 +1522,56 @@
 					}
 				},
 				{
-					"name": "data-ln-route",
+					"name": "data-ashlar-route",
 					"description": "URL path pattern matched by this route template",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-route-keep",
+					"name": "data-ashlar-route-keep",
 					"description": "Preserve mounted DOM nodes in memory instead of rebuilding",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-route-target",
+					"name": "data-ashlar-route-target",
 					"description": "Target outlet element selector where route content is rendered",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-route-title",
+					"name": "data-ashlar-route-title",
 					"description": "Document title template set when route is activated",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-router-base",
+					"name": "data-ashlar-router-base",
 					"description": "Base URL prefix for subdirectory routing (e.g. ",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-router-hydrate",
+					"name": "data-ashlar-router-hydrate",
 					"description": "Hydrate existing DOM content on initial router boot",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-scroll",
+					"name": "data-ashlar-scroll",
 					"description": "Target element ID or CSS selector to scroll into view",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-scroll-behavior",
+					"name": "data-ashlar-scroll-behavior",
 					"description": "Scroll animation behavior transition",
 					"value": {
 						"type": "enum",
@@ -1533,7 +1582,7 @@
 					}
 				},
 				{
-					"name": "data-ln-scroll-block",
+					"name": "data-ashlar-scroll-block",
 					"description": "Vertical alignment positioning of scrolled target",
 					"value": {
 						"type": "enum",
@@ -1546,84 +1595,84 @@
 					}
 				},
 				{
-					"name": "data-ln-scroll-delay",
+					"name": "data-ashlar-scroll-delay",
 					"description": "Delay in milliseconds before shifting keyboard focus",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-scroll-focus",
+					"name": "data-ashlar-scroll-focus",
 					"description": "CSS selector of element to focus after scroll, or ",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-scroll-set",
-					"description": "Optional state attribute assignment on target after scroll (e.g. data-ln-toggle=open)",
+					"name": "data-ashlar-scroll-set",
+					"description": "Optional state attribute assignment on target after scroll (e.g. data-ashlar-toggle=open)",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-scroll-update-hash",
+					"name": "data-ashlar-scroll-update-hash",
 					"description": "Whether to update URL hash with target ID",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-scrollspy",
+					"name": "data-ashlar-scrollspy",
 					"description": "Control state: id of the active section. Written by the component as sections scroll past; write an id to activate its link, empty for none.",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-search",
+					"name": "data-ashlar-search",
 					"description": "Active search query term on target element or container",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-search-clear",
-					"description": "data-ln-search-clear attribute",
+					"name": "data-ashlar-search-clear",
+					"description": "data-ashlar-search-clear attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-search-clear-for",
+					"name": "data-ashlar-search-clear-for",
 					"description": "Click trigger to clear search input for target",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-search-exclude",
+					"name": "data-ashlar-search-exclude",
 					"description": "CSS selector matching child items to exclude from search",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-search-fields",
+					"name": "data-ashlar-search-fields",
 					"description": "Comma-separated field names to include in client search",
 					"value": {
 						"type": "string[]"
 					}
 				},
 				{
-					"name": "data-ln-search-for",
+					"name": "data-ashlar-search-for",
 					"description": "Target table or list element ID that this input controls",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-search-hide",
+					"name": "data-ashlar-search-hide",
 					"description": "CSS hiding strategy for non-matching rows",
 					"value": {
 						"type": "enum",
@@ -1634,35 +1683,42 @@
 					}
 				},
 				{
-					"name": "data-ln-search-items",
+					"name": "data-ashlar-search-items",
 					"description": "CSS selector matching searchable child items",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-show",
-					"description": "data-ln-show attribute",
+					"name": "data-ashlar-show",
+					"description": "data-ashlar-show attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-slug-from",
+					"name": "data-ashlar-skin",
+					"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/config/_palette.scss, theme/config/_theme.scss)",
+					"value": {
+						"type": "boolean"
+					}
+				},
+				{
+					"name": "data-ashlar-slug-from",
 					"description": "Name of the source input field to derive URL slug from",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-sort",
+					"name": "data-ashlar-sort",
 					"description": "Target table or list element ID to sort",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-sort-dir",
+					"name": "data-ashlar-sort-dir",
 					"description": "Default or requested sort direction",
 					"value": {
 						"type": "enum",
@@ -1673,35 +1729,35 @@
 					}
 				},
 				{
-					"name": "data-ln-sort-exclude",
-					"description": "data-ln-sort-exclude attribute",
+					"name": "data-ashlar-sort-exclude",
+					"description": "data-ashlar-sort-exclude attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-sort-field",
+					"name": "data-ashlar-sort-field",
 					"description": "Field name or column key to sort by",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-sort-icon",
-					"description": "data-ln-sort-icon attribute",
+					"name": "data-ashlar-sort-icon",
+					"description": "data-ashlar-sort-icon attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-sort-items",
+					"name": "data-ashlar-sort-items",
 					"description": "CSS selector matching sortable child items",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-sort-state",
+					"name": "data-ashlar-sort-state",
 					"description": "Active sort state applied to column or control",
 					"value": {
 						"type": "enum",
@@ -1713,7 +1769,7 @@
 					}
 				},
 				{
-					"name": "data-ln-sortable",
+					"name": "data-ashlar-sortable",
 					"description": "Enables drag-and-drop item reordering or disables when set to disabled",
 					"value": {
 						"type": "enum",
@@ -1724,343 +1780,357 @@
 					}
 				},
 				{
-					"name": "data-ln-sortable-handle",
+					"name": "data-ashlar-sortable-handle",
 					"description": "Designates an element as the drag handle for its parent sortable item",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-stat",
+					"name": "data-ashlar-stat",
 					"description": "Store or entity name to count",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-stat-card",
+					"name": "data-ashlar-stat-card",
 					"description": "Visual / CSS styling attribute (theme/components/_stat-card.scss, theme/designs/relaxed/_layout.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-stat-filter",
+					"name": "data-ashlar-stat-filter",
 					"description": "JSON or key:value filter criteria for record counting",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-stat-label",
+					"name": "data-ashlar-stat-label",
 					"description": "Visual / CSS styling attribute (theme/config/mixins/_stat-card.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-stat-trend",
+					"name": "data-ashlar-stat-trend",
 					"description": "Visual / CSS styling attribute (theme/config/mixins/_stat-card.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-stat-value",
+					"name": "data-ashlar-stat-value",
 					"description": "Visual / CSS styling attribute (theme/config/mixins/_stat-card.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-step",
+					"name": "data-ashlar-step",
 					"description": "Visual / CSS styling attribute (theme/config/mixins/_stepper.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-step-label",
+					"name": "data-ashlar-step-label",
 					"description": "Visual / CSS styling attribute (theme/config/mixins/_stepper.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-stepper",
+					"name": "data-ashlar-stepper",
 					"description": "Visual / CSS styling attribute (theme/components/_stepper.scss)",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-store",
-					"description": "data-ln-store attribute",
+					"name": "data-ashlar-store",
+					"description": "data-ashlar-store attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-tab",
+					"name": "data-ashlar-tab",
 					"description": "Tab trigger key identifier",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table",
+					"name": "data-ashlar-table",
 					"description": "Table instance name or identifier",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-body",
-					"description": "data-ln-table-body attribute",
+					"name": "data-ashlar-table-body",
+					"description": "data-ashlar-table-body attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-cell-attr",
+					"name": "data-ashlar-table-cell-attr",
 					"description": "Cell attribute template mapping",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-clear",
-					"description": "data-ln-table-clear attribute",
+					"name": "data-ashlar-table-clear",
+					"description": "data-ashlar-table-clear attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-clear-all",
-					"description": "data-ln-table-clear-all attribute",
+					"name": "data-ashlar-table-clear-all",
+					"description": "data-ashlar-table-clear-all attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-col",
+					"name": "data-ashlar-table-col",
 					"description": "Column header identifier or field mapping",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-col-filter",
-					"description": "data-ln-table-col-filter attribute",
+					"name": "data-ashlar-table-col-filter",
+					"description": "data-ashlar-table-col-filter attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-col-select",
+					"name": "data-ashlar-table-col-select",
 					"description": "Header select-all checkbox trigger",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-col-sort",
-					"description": "data-ln-table-col-sort attribute",
+					"name": "data-ashlar-table-col-sort",
+					"description": "data-ashlar-table-col-sort attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-coordinator",
+					"name": "data-ashlar-table-coordinator",
 					"description": "Mounts table coordinator mediating between table, search, filter, and pagination",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-table-count",
+					"name": "data-ashlar-table-count",
 					"description": "Declared unfiltered grand total for a windowed table",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-table-dict",
-					"description": "data-ln-table-dict attribute",
+					"name": "data-ashlar-table-dict",
+					"description": "data-ashlar-table-dict attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-empty",
-					"description": "data-ln-table-empty attribute",
+					"name": "data-ashlar-table-empty",
+					"description": "data-ashlar-table-empty attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-empty-when",
-					"description": "data-ln-table-empty-when attribute",
+					"name": "data-ashlar-table-empty-when",
+					"description": "data-ashlar-table-empty-when attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-filter-col",
-					"description": "data-ln-table-filter-col attribute",
+					"name": "data-ashlar-table-filter-col",
+					"description": "data-ashlar-table-filter-col attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-filtered",
-					"description": "data-ln-table-filtered attribute",
+					"name": "data-ashlar-table-filtered",
+					"description": "data-ashlar-table-filtered attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-loading",
-					"description": "data-ln-table-loading attribute",
+					"name": "data-ashlar-table-loading",
+					"description": "data-ashlar-table-loading attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-row",
+					"name": "data-ashlar-table-row",
 					"description": "Table row template element",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-table-row-action",
+					"name": "data-ashlar-table-row-action",
 					"description": "Action trigger inside a table row",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-row-id",
+					"name": "data-ashlar-table-row-id",
 					"description": "Record identifier on row element",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-row-select",
+					"name": "data-ashlar-table-row-select",
 					"description": "Row selection checkbox trigger",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-select-all-label",
+					"name": "data-ashlar-table-select-all-label",
 					"description": "Accessibility label for select-all header trigger",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-selectable",
+					"name": "data-ashlar-table-selectable",
 					"description": "Enables row selection check controls",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-table-selected",
-					"description": "data-ln-table-selected attribute",
+					"name": "data-ashlar-table-selected",
+					"description": "data-ashlar-table-selected attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-sort",
-					"description": "data-ln-table-sort attribute",
+					"name": "data-ashlar-table-sort",
+					"description": "data-ashlar-table-sort attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-source",
+					"name": "data-ashlar-table-source",
 					"description": "Source store or coordinator addressing",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-total",
-					"description": "data-ln-table-total attribute",
+					"name": "data-ashlar-table-sticky",
+					"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set ",
+					"value": {
+						"type": "boolean"
+					}
+				},
+				{
+					"name": "data-ashlar-table-total",
+					"description": "data-ashlar-table-total attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-table-window",
+					"name": "data-ashlar-table-window",
 					"description": "Opt-in server-side sliding window (data-driven mode); value is the resident-row cap",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-table-window-page",
+					"name": "data-ashlar-table-window-page",
 					"description": "Rows requested per page in windowed mode",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-table-window-threshold",
+					"name": "data-ashlar-table-window-threshold",
 					"description": "Prefetch margin in rows before an unloaded page boundary in windowed mode",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-tabs",
-					"description": "Mounts lnTabs component instance on tabs container",
+					"name": "data-ashlar-tabs",
+					"description": "Mounts ashlarTabs component instance on tabs container",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-tabs-active",
+					"name": "data-ashlar-tabs-active",
 					"description": "Active tab key identifier",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-tabs-default",
+					"name": "data-ashlar-tabs-default",
 					"description": "Default fallback tab key when none selected",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-tabs-focus",
+					"name": "data-ashlar-tabs-focus",
 					"description": "Whether to shift focus to newly activated tab panel",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-tabs-key",
+					"name": "data-ashlar-tabs-key",
 					"description": "Hash namespace key for URL hash synchronization",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-template",
-					"description": "data-ln-template attribute",
+					"name": "data-ashlar-template",
+					"description": "data-ashlar-template attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-time",
+					"name": "data-ashlar-theme",
+					"description": "Visual / CSS styling attribute (theme/config/_palette.scss, theme/config/_theme.scss)",
+					"value": {
+						"type": "boolean"
+					}
+				},
+				{
+					"name": "data-ashlar-time",
 					"description": "Time format style preset or activator",
 					"value": {
 						"type": "enum",
@@ -2074,56 +2144,56 @@
 					}
 				},
 				{
-					"name": "data-ln-time-locale",
+					"name": "data-ashlar-time-locale",
 					"description": "BCP 47 language tag override for time formatting",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-toast",
+					"name": "data-ashlar-toast",
 					"description": "Initializes the toast notifications container",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-toast-close",
+					"name": "data-ashlar-toast-close",
 					"description": "Click dismiss trigger inside a toast item",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-toast-item",
+					"name": "data-ashlar-toast-item",
 					"description": "Individual toast notification element",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-toast-max",
+					"name": "data-ashlar-toast-max",
 					"description": "Maximum visible concurrent toast notifications",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-toast-timeout",
+					"name": "data-ashlar-toast-timeout",
 					"description": "Default auto-dismiss timeout in ms",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-toast-when",
-					"description": "data-ln-toast-when attribute",
+					"name": "data-ashlar-toast-when",
+					"description": "data-ashlar-toast-when attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-toggle",
+					"name": "data-ashlar-toggle",
 					"description": "Visibility state of toggleable element",
 					"value": {
 						"type": "enum",
@@ -2134,7 +2204,7 @@
 					}
 				},
 				{
-					"name": "data-ln-toggle-action",
+					"name": "data-ashlar-toggle-action",
 					"description": "Action performed on target element when trigger is clicked",
 					"value": {
 						"type": "enum",
@@ -2146,35 +2216,35 @@
 					}
 				},
 				{
-					"name": "data-ln-toggle-for",
+					"name": "data-ashlar-toggle-for",
 					"description": "Target element ID to toggle on trigger click",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-tooltip",
+					"name": "data-ashlar-tooltip",
 					"description": "Tooltip text content to display",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-tooltip-enhance",
+					"name": "data-ashlar-tooltip-enhance",
 					"description": "Activates enhanced tooltip behavior on element or container",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-tooltip-enhanced",
+					"name": "data-ashlar-tooltip-enhanced",
 					"description": "Runtime marker applied to enhanced tooltip trigger",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-tooltip-placement",
+					"name": "data-ashlar-tooltip-placement",
 					"description": "Active calculated placement applied at runtime",
 					"value": {
 						"type": "enum",
@@ -2195,7 +2265,7 @@
 					}
 				},
 				{
-					"name": "data-ln-tooltip-position",
+					"name": "data-ashlar-tooltip-position",
 					"description": "Preferred positioning anchor",
 					"value": {
 						"type": "enum",
@@ -2216,98 +2286,98 @@
 					}
 				},
 				{
-					"name": "data-ln-translatable",
+					"name": "data-ashlar-translatable",
 					"description": "Marks form control container as translatable, value is field name",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-translatable-lang",
+					"name": "data-ashlar-translatable-lang",
 					"description": "Language code assigned to specific translatable input instance",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-translations",
+					"name": "data-ashlar-translations",
 					"description": "Mounts multi-language translation coordinator on form container",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-translations-active",
+					"name": "data-ashlar-translations-active",
 					"description": "Container holding active language badge tags",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-translations-add",
+					"name": "data-ashlar-translations-add",
 					"description": "Trigger button to open translation language menu",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-translations-default",
+					"name": "data-ashlar-translations-default",
 					"description": "Default primary language code (e.g. en)",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-translations-dict",
+					"name": "data-ashlar-translations-dict",
 					"description": "Dictionary key prefix mapping for translatable labels",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-translations-lang",
+					"name": "data-ashlar-translations-lang",
 					"description": "Language code associated with active language badge or menu item",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-translations-locales",
+					"name": "data-ashlar-translations-locales",
 					"description": "JSON dictionary of supported locale codes and display labels",
 					"value": {
 						"type": "JSON"
 					}
 				},
 				{
-					"name": "data-ln-translations-menu",
+					"name": "data-ashlar-translations-menu",
 					"description": "Menu container holding available language items",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-translations-placeholder",
+					"name": "data-ashlar-translations-placeholder",
 					"description": "Placeholder label pattern for cloned translation inputs",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-translations-prefix",
+					"name": "data-ashlar-translations-prefix",
 					"description": "Prefix format pattern for nested translatable field names",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-translations-remove-label",
+					"name": "data-ashlar-translations-remove-label",
 					"description": "Accessible label template for translation removal buttons",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-typewriter",
+					"name": "data-ashlar-typewriter",
 					"description": "Control state: running (phrases rotate) or paused (current phrase shown in full)",
 					"value": {
 						"type": "enum",
@@ -2318,42 +2388,42 @@
 					}
 				},
 				{
-					"name": "data-ln-typewriter-hold",
+					"name": "data-ashlar-typewriter-hold",
 					"description": "Milliseconds a complete phrase stays on screen",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-typewriter-speed",
+					"name": "data-ashlar-typewriter-speed",
 					"description": "Milliseconds per typed character; erasing runs twice as fast",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-ui-coordinator",
+					"name": "data-ashlar-ui-coordinator",
 					"description": "Mounts UI coordinator mediating global hash-routing, modals, and toasts",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-upload",
+					"name": "data-ashlar-upload",
 					"description": "Endpoint URL for file uploads",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-upload-accept",
+					"name": "data-ashlar-upload-accept",
 					"description": "Comma-separated list of allowed file extensions or MIME types",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-upload-action",
+					"name": "data-ashlar-upload-action",
 					"description": "Action button within upload item",
 					"value": {
 						"type": "enum",
@@ -2364,98 +2434,98 @@
 					}
 				},
 				{
-					"name": "data-ln-upload-delete",
+					"name": "data-ashlar-upload-delete",
 					"description": "Endpoint URL pattern for deleting uploaded files",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-upload-dict",
+					"name": "data-ashlar-upload-dict",
 					"description": "Dictionary key prefix mapping for translatable upload messages",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-upload-ext",
+					"name": "data-ashlar-upload-ext",
 					"description": "Normalized file extension",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-upload-file-field",
+					"name": "data-ashlar-upload-file-field",
 					"description": "Form data field name used for file payloads",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-upload-id",
+					"name": "data-ashlar-upload-id",
 					"description": "Server-assigned file identifier for completed upload",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-upload-ids-field",
+					"name": "data-ashlar-upload-ids-field",
 					"description": "Form field name for submitting uploaded file IDs",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-upload-item",
+					"name": "data-ashlar-upload-item",
 					"description": "Container element for an individual file upload item",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-upload-list",
+					"name": "data-ashlar-upload-list",
 					"description": "Container element holding rendered upload items",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-upload-local-id",
+					"name": "data-ashlar-upload-local-id",
 					"description": "Client-generated unique ID for tracking file item in DOM",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-upload-max-files",
+					"name": "data-ashlar-upload-max-files",
 					"description": "Maximum number of files allowed in upload queue (0 for unlimited)",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-upload-max-size",
+					"name": "data-ashlar-upload-max-size",
 					"description": "Maximum allowed file size in bytes (0 for unlimited)",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-upload-progress",
-					"description": "data-ln-upload-progress attribute",
+					"name": "data-ashlar-upload-progress",
+					"description": "data-ashlar-upload-progress attribute",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-upload-size",
+					"name": "data-ashlar-upload-size",
 					"description": "File size in bytes",
 					"value": {
 						"type": "number"
 					}
 				},
 				{
-					"name": "data-ln-upload-state",
+					"name": "data-ashlar-upload-state",
 					"description": "Runtime status of dropzone or individual upload item",
 					"value": {
 						"type": "enum",
@@ -2470,42 +2540,42 @@
 					}
 				},
 				{
-					"name": "data-ln-upload-zone",
+					"name": "data-ashlar-upload-zone",
 					"description": "Designates container as dropzone for drag-and-drop file uploads",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-validate",
+					"name": "data-ashlar-validate",
 					"description": "Activates validation on form input or field",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-validate-error",
+					"name": "data-ashlar-validate-error",
 					"description": "Identifies error message template for a specific validation rule",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-validate-errors",
+					"name": "data-ashlar-validate-errors",
 					"description": "Container element holding validation error message elements",
 					"value": {
 						"type": "boolean"
 					}
 				},
 				{
-					"name": "data-ln-value",
+					"name": "data-ashlar-value",
 					"description": "Raw ISO date string or timestamp for non-time elements (td, span) Raw unformatted numeric value",
 					"value": {
 						"type": "string"
 					}
 				},
 				{
-					"name": "data-ln-websocket-connector",
+					"name": "data-ashlar-websocket-connector",
 					"description": "Connection command set from outside: connect or disconnect",
 					"value": {
 						"type": "enum",
@@ -2516,7 +2586,7 @@
 					}
 				},
 				{
-					"name": "data-ln-websocket-connector-url",
+					"name": "data-ashlar-websocket-connector-url",
 					"description": "WebSocket endpoint URL (ws:// or wss://)",
 					"value": {
 						"type": "string"

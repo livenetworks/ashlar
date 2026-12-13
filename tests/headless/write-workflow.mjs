@@ -2,27 +2,27 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Page: demo/admin/write-workflow.html (source demo/admin/src/pages/write-workflow.html).
 //
-// The demo IS driven by real library components: ln-data-coordinator (#wwf-coordinator),
-// ln-data-store (#wwf-documents, IndexedDB), ln-api-connector (#wwf-connector),
-// ln-table (#wwf-table), ln-modal (#wwf-modal), ln-form + ln-fill (#wwf-form),
-// ln-confirm (delete buttons). The only mock is the page's own backend
+// The demo IS driven by real library components: ashlar-data-coordinator (#wwf-coordinator),
+// ashlar-data-store (#wwf-documents, IndexedDB), ashlar-api-connector (#wwf-connector),
+// ashlar-table (#wwf-table), ashlar-modal (#wwf-modal), ashlar-form + ashlar-fill (#wwf-form),
+// ashlar-confirm (delete buttons). The only mock is the page's own backend
 // (demo/admin/src/mock-write-workflow.js), a window.fetch interceptor for /documents with a
 // 400ms delay, persisting to localStorage 'ln-demo-write-workflow'. Inline page scripts only
 // wire the delete row-action -> coordinator request-delete and close the modal on store
 // created/updated.
 //
-// Facts come from: ln-data-coordinator/src (_onFormSubmit, _fanOut*, _reconcileServerMutation),
-// ln-form/src (_applyActionMode), ln-fill/src, ln-modal/src + ln-modal.scss, ln-confirm/src,
-// ln-api-connector/src (update body/url), ln-table/src (row-action, empty template).
+// Facts come from: ashlar-data-coordinator/src (_onFormSubmit, _fanOut*, _reconcileServerMutation),
+// ashlar-form/src (_applyActionMode), ashlar-fill/src, ashlar-modal/src + ashlar-modal.scss, ashlar-confirm/src,
+// ashlar-api-connector/src (update body/url), ashlar-table/src (row-action, empty template).
 //
 // KNOWN DEMO BUG (asserted in the first section, left failing on purpose): the page's
-// <div data-ln-data-coordinator id="wwf-coordinator"> has an EMPTY attribute value, but the coordinator's name is
-// that value (ln-data-coordinator.js _name / _owns). The table source and the form scope are "wwf-documents", so
+// <div data-ashlar-data-coordinator id="wwf-coordinator"> has an EMPTY attribute value, but the coordinator's name is
+// that value (ashlar-data-coordinator.js _name / _owns). The table source and the form scope are "wwf-documents", so
 // the coordinator never serves the table (0 rows) and never intercepts the form submit. The sections after it
 // therefore fail on the unpatched page; they pass when the value is set to "wwf-documents".
 //
 // Not covered: toasts (the mock returns {message} envelopes but no component on this page maps
-// api-connector results to ln-toast; ui-coordinator only listens to ln-ajax:*), and optimistic
+// api-connector results to ashlar-toast; ui-coordinator only listens to ashlar-ajax:*), and optimistic
 // ROLLBACK (the coordinator only reports 'connector-error'; it never reverts the store).
 
 const PAGE_URL = BASE_URL + 'write-workflow.html';
@@ -33,7 +33,7 @@ const SEED = [
 	{ id: 2, title: 'Q3 Compliance Report', status: 'published', expected_version: 1 }
 ];
 
-const ROWS = '#wwf-table tbody tr[data-ln-table-row]';
+const ROWS = '#wwf-table tbody tr[data-ashlar-table-row]';
 
 run('demo/admin/write-workflow.html', async ({ page }) => {
 
@@ -55,7 +55,7 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 
 	const client = await page.createCDPSession();
 
-	// Wipes IndexedDB + localStorage of the origin so ln-data-store and the mock start from the seed.
+	// Wipes IndexedDB + localStorage of the origin so ashlar-data-store and the mock start from the seed.
 	async function wipe() {
 		await page.goto('about:blank');
 		await client.send('Storage.clearDataForOrigin', {
@@ -72,14 +72,14 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 			const table = document.getElementById('wwf-table');
 			const modal = document.getElementById('wwf-modal');
 			const form = document.getElementById('wwf-form');
-			if (!coord || !coord.lnDataCoordinator || !store || !store.lnDataStore) return false;
-			if (!conn || !conn.lnApiConnector || !table || !table.lnTable) return false;
-			if (!modal || !modal.lnModal || !form || !form.lnForm) return false;
+			if (!coord || !coord.ashlarDataCoordinator || !store || !store.ashlarDataStore) return false;
+			if (!conn || !conn.ashlarApiConnector || !table || !table.ashlarTable) return false;
+			if (!modal || !modal.ashlarModal || !form || !form.ashlarForm) return false;
 			return true;
 		}, { timeout: 15000 }, rowCount);
 		// Row count is only waited for here; each section asserts it, so a demo that never renders rows fails on
 		// a clear assertion instead of a timeout that cascades through every section.
-		await page.waitForFunction(n => document.querySelectorAll('#wwf-table tbody tr[data-ln-table-row]').length === n,
+		await page.waitForFunction(n => document.querySelectorAll('#wwf-table tbody tr[data-ashlar-table-row]').length === n,
 			{ timeout: 5000 }, rowCount).catch(() => {});
 		// Observation only: log requests that reach window.fetch (the page's mock still answers) and coordinator errors.
 		await page.evaluate(() => {
@@ -94,7 +94,7 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 				});
 				return f.call(window, input, init);
 			};
-			document.addEventListener('ln-data-coordinator:error', e => {
+			document.addEventListener('ashlar-data-coordinator:error', e => {
 				window.__errs.push({ operation: e.detail.operation });
 			});
 		});
@@ -109,7 +109,7 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 	// ─── Helpers ───────────────────────────────────────────────
 
 	const rows = () => page.evaluate(sel => Array.from(document.querySelectorAll(sel)).map(tr => ({
-		id: tr.getAttribute('data-ln-table-row-id'),
+		id: tr.getAttribute('data-ashlar-table-row-id'),
 		title: tr.cells[0].textContent.trim(),
 		status: tr.cells[1].textContent.trim()
 	})), ROWS);
@@ -122,11 +122,11 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 		const m = document.getElementById('wwf-modal');
 		const vis = el => getComputedStyle(el).display !== 'none';
 		return {
-			attr: m.getAttribute('data-ln-modal'),
+			attr: m.getAttribute('data-ashlar-modal'),
 			open: m.open,
-			mode: m.getAttribute('data-ln-modal-mode'),
-			whenNew: vis(m.querySelector('[data-ln-modal-when="new"]')),
-			whenEdit: vis(m.querySelector('[data-ln-modal-when="edit"]'))
+			mode: m.getAttribute('data-ashlar-modal-mode'),
+			whenNew: vis(m.querySelector('[data-ashlar-modal-when="new"]')),
+			whenEdit: vis(m.querySelector('[data-ashlar-modal-when="edit"]'))
 		};
 	});
 
@@ -145,13 +145,13 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 
 	const waitModal = (open) => page.waitForFunction(o => {
 		const m = document.getElementById('wwf-modal');
-		return (m.getAttribute('data-ln-modal') === 'open') === o && m.open === o;
+		return (m.getAttribute('data-ashlar-modal') === 'open') === o && m.open === o;
 	}, { timeout: 5000 }, open);
 
-	const clickNew = () => page.evaluate(() => document.querySelector('#wwf-table > header button[data-ln-modal-for="wwf-modal"]').click());
-	const clickEdit = id => page.evaluate(i => document.querySelector('#wwf-table tbody tr[data-ln-table-row-id="' + i + '"] button[aria-label="Edit"]').click(), id);
+	const clickNew = () => page.evaluate(() => document.querySelector('#wwf-table > header button[data-ashlar-modal-for="wwf-modal"]').click());
+	const clickEdit = id => page.evaluate(i => document.querySelector('#wwf-table tbody tr[data-ashlar-table-row-id="' + i + '"] button[aria-label="Edit"]').click(), id);
 	const clickSave = () => page.evaluate(() => document.querySelector('#wwf-form button[type="submit"]').click());
-	const clickCancel = () => page.evaluate(() => document.querySelector('#wwf-form footer button[data-ln-modal-close]').click());
+	const clickCancel = () => page.evaluate(() => document.querySelector('#wwf-form footer button[data-ashlar-modal-close]').click());
 
 	async function setTitle(text) {
 		await page.focus('#wwf-title');
@@ -160,15 +160,15 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 	}
 
 	const waitRows = (pred, arg) => page.waitForFunction((src, a) => {
-		const list = Array.from(document.querySelectorAll('#wwf-table tbody tr[data-ln-table-row]')).map(tr => ({
-			id: tr.getAttribute('data-ln-table-row-id'),
+		const list = Array.from(document.querySelectorAll('#wwf-table tbody tr[data-ashlar-table-row]')).map(tr => ({
+			id: tr.getAttribute('data-ashlar-table-row-id'),
 			title: tr.cells[0].textContent.trim(),
 			status: tr.cells[1].textContent.trim()
 		}));
 		return (new Function('rows', 'arg', 'return (' + src + ')(rows, arg)'))(list, a);
 	}, { timeout: 8000 }, pred.toString(), arg);
 
-	const total = () => page.$eval('#wwf-table [data-ln-table-total]', el => el.textContent.trim());
+	const total = () => page.$eval('#wwf-table [data-ashlar-table-total]', el => el.textContent.trim());
 
 	let createdId = null;
 
@@ -177,15 +177,15 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 	await check('Coordinator is addressable: its name matches the table source, the form scope and the store id', async () => {
 		await load(2, true);
 		const names = await page.evaluate(() => ({
-			coord: document.getElementById('wwf-coordinator').getAttribute('data-ln-data-coordinator'),
-			source: document.getElementById('wwf-table').getAttribute('data-ln-table-source'),
-			scope: document.getElementById('wwf-form').getAttribute('data-ln-data-coordinator-scope'),
+			coord: document.getElementById('wwf-coordinator').getAttribute('data-ashlar-data-coordinator'),
+			source: document.getElementById('wwf-table').getAttribute('data-ashlar-table-source'),
+			scope: document.getElementById('wwf-form').getAttribute('data-ashlar-data-coordinator-scope'),
 			storeId: document.getElementById('wwf-documents').id
 		}));
-		// [source] ln-data-coordinator.js: _name = value of data-ln-data-coordinator; _owns(name) is `name === this._name`,
+		// [source] ashlar-data-coordinator.js: _name = value of data-ashlar-data-coordinator; _owns(name) is `name === this._name`,
 		// used by _refreshAll/_serveElement (table source) and _onFormSubmit (form scope).
 		assert(names.coord === names.source && names.coord === names.scope && names.coord === names.storeId,
-			`[source] data-ln-data-coordinator value "${names.coord}" equals table-source "${names.source}", form scope "${names.scope}" and store id "${names.storeId}"`);
+			`[source] data-ashlar-data-coordinator value "${names.coord}" equals table-source "${names.source}", form scope "${names.scope}" and store id "${names.storeId}"`);
 	});
 
 	await check('Initial sync: connector GET /documents -> store -> table rows', async () => {
@@ -195,13 +195,13 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 		const byId = Object.fromEntries(list.map(r => [r.id, r]));
 		assert(byId['1'] && byId['1'].title === SEED[0].title && byId['1'].status === 'draft', 'Row 1 is "Onboarding Checklist" / draft [source: mock seed]');
 		assert(byId['2'] && byId['2'].title === SEED[1].title && byId['2'].status === 'published', 'Row 2 is "Q3 Compliance Report" / published [source: mock seed]');
-		await page.waitForFunction(() => document.querySelector('#wwf-table [data-ln-table-total]').textContent.trim() === '2', { timeout: 5000 });
-		assert(await total() === '2', 'Footer [data-ln-table-total] shows 2');
-		const empty = await page.$('#wwf-table .ln-table__empty-state');
+		await page.waitForFunction(() => document.querySelector('#wwf-table [data-ashlar-table-total]').textContent.trim() === '2', { timeout: 5000 });
+		assert(await total() === '2', 'Footer [data-ashlar-table-total] shows 2');
+		const empty = await page.$('#wwf-table .ashlar-table__empty-state');
 		assert(empty === null, 'No empty state while rows exist');
 		const m = await modalState();
-		// [source] ln-modal.js: data-ln-modal values are open|close with fallback 'close'; the markup carries the empty marker.
-		assert(m.attr !== 'open' && m.open === false, `Modal starts closed (data-ln-modal "${m.attr}", dialog.open ${m.open})`);
+		// [source] ashlar-modal.js: data-ashlar-modal values are open|close with fallback 'close'; the markup carries the empty marker.
+		assert(m.attr !== 'open' && m.open === false, `Modal starts closed (data-ashlar-modal "${m.attr}", dialog.open ${m.open})`);
 		const gets = await page.evaluate(() => window.__reqs.filter(r => r.method === 'GET').length);
 		assert(true, `GET requests seen after observer install: ${gets} (informational)`);
 	});
@@ -264,7 +264,7 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 		assert(m.whenEdit === true && m.whenNew === false, '"Edit Document" title visible, "New Document" hidden');
 		const f = await formState();
 		assert(f.id === '1' && f.title === SEED[0].title && f.status === 'draft', 'Form filled from the row: id=1, title, status=draft');
-		assert(f.expectedVersion === '1', 'expected_version filled via data-ln-fill-as="expectedVersion"');
+		assert(f.expectedVersion === '1', 'expected_version filled via data-ashlar-fill-as="expectedVersion"');
 		assert(f.action === '/documents/1', 'Form action rewritten to /documents/1 (base + id)');
 		assert(f.method === 'PUT', 'Hidden _method input is PUT');
 
@@ -276,8 +276,8 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 		assert(true, 'Row 1 updated optimistically and modal closed');
 
 		await page.waitForFunction(() => {
-			const b = document.querySelector('#wwf-table tbody tr[data-ln-table-row-id="1"] button[aria-label="Edit"]');
-			return b && b.getAttribute('data-ln-fill-expected-version') === '2';
+			const b = document.querySelector('#wwf-table tbody tr[data-ashlar-table-row-id="1"] button[aria-label="Edit"]');
+			return b && b.getAttribute('data-ashlar-fill-expected-version') === '2';
 		}, { timeout: 8000 });
 		assert(true, 'After reconcile the row Edit button carries expected_version 2');
 
@@ -296,7 +296,7 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 		await clickNew();
 		await waitModal(true);
 		const f = await formState();
-		// [source] ln-form.js _onLnFill: null record -> form.reset(); form.reset() restores each field's default value.
+		// [source] ashlar-form.js _onLnFill: null record -> form.reset(); form.reset() restores each field's default value.
 		assert(f.id === '' && f.title === '' && f.status === 'draft' && f.expectedVersion === '',
 			`Form fields reset to defaults (id "", title "", status draft, expected_version ""), got ${JSON.stringify(f)}`);
 		assert(f.action === '/documents' && !f.method, 'Action restored to /documents, _method cleared');
@@ -313,22 +313,22 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 		assert(byId['101'] && byId['101'].title === 'Quarterly Budget', 'Created row 101 persisted');
 	});
 
-	await check('Delete: ln-confirm first click only arms, timeout reverts without DELETE', async () => {
-		const sel = '#wwf-table tbody tr[data-ln-table-row-id="2"] button[data-ln-table-row-action="delete"]';
+	await check('Delete: ashlar-confirm first click only arms, timeout reverts without DELETE', async () => {
+		const sel = '#wwf-table tbody tr[data-ashlar-table-row-id="2"] button[data-ashlar-table-row-action="delete"]';
 		await page.evaluate(s => document.querySelector(s).click(), sel);
-		const state = await page.$eval(sel, b => b.getAttribute('data-ln-confirm-state'));
-		assert(state === 'confirming', 'First click puts the button in data-ln-confirm-state="confirming"');
+		const state = await page.$eval(sel, b => b.getAttribute('data-ashlar-confirm-state'));
+		assert(state === 'confirming', 'First click puts the button in data-ashlar-confirm-state="confirming"');
 		assert((await reqs()).length === 0, 'No DELETE sent by the first click');
 		assert((await rows()).length === 3, 'Row still present');
-		await page.waitForFunction(s => !document.querySelector(s).hasAttribute('data-ln-confirm-state'), { timeout: 8000 }, sel);
+		await page.waitForFunction(s => !document.querySelector(s).hasAttribute('data-ashlar-confirm-state'), { timeout: 8000 }, sel);
 		assert(true, 'Confirm state reverts after the default 3s timeout');
 		assert((await reqs()).length === 0 && (await rows()).length === 3, 'Still no request, still 3 rows');
 	});
 
 	await check('Delete: second click removes the row optimistically and sends DELETE', async () => {
-		const sel = '#wwf-table tbody tr[data-ln-table-row-id="2"] button[data-ln-table-row-action="delete"]';
+		const sel = '#wwf-table tbody tr[data-ashlar-table-row-id="2"] button[data-ashlar-table-row-action="delete"]';
 		await page.evaluate(s => document.querySelector(s).click(), sel);
-		await page.waitForFunction(s => document.querySelector(s).getAttribute('data-ln-confirm-state') === 'confirming', { timeout: 3000 }, sel);
+		await page.waitForFunction(s => document.querySelector(s).getAttribute('data-ashlar-confirm-state') === 'confirming', { timeout: 3000 }, sel);
 		await page.evaluate(s => document.querySelector(s).click(), sel);
 		await waitRows(r => r.length === 2 && !r.some(x => x.id === '2'));
 		assert(true, 'Row 2 removed from the table');
@@ -340,27 +340,27 @@ run('demo/admin/write-workflow.html', async ({ page }) => {
 			return !r.some(x => x.id === 2);
 		}, { timeout: 5000 }, MOCK_KEY);
 		assert(true, 'Mock backend no longer contains record 2');
-		await page.waitForFunction(() => document.querySelector('#wwf-table [data-ln-table-total]').textContent.trim() === '2', { timeout: 5000 });
+		await page.waitForFunction(() => document.querySelector('#wwf-table [data-ashlar-table-total]').textContent.trim() === '2', { timeout: 5000 });
 		assert(await total() === '2', 'Footer total is 2');
 	});
 
 	await check('Delete all rows shows the empty-state template', async () => {
 		for (const id of ['1', '101']) {
-			const sel = '#wwf-table tbody tr[data-ln-table-row-id="' + id + '"] button[data-ln-table-row-action="delete"]';
+			const sel = '#wwf-table tbody tr[data-ashlar-table-row-id="' + id + '"] button[data-ashlar-table-row-action="delete"]';
 			await page.evaluate(s => document.querySelector(s).click(), sel);
-			await page.waitForFunction(s => document.querySelector(s).getAttribute('data-ln-confirm-state') === 'confirming', { timeout: 3000 }, sel);
+			await page.waitForFunction(s => document.querySelector(s).getAttribute('data-ashlar-confirm-state') === 'confirming', { timeout: 3000 }, sel);
 			await page.evaluate(s => document.querySelector(s).click(), sel);
-			await page.waitForFunction(i => !document.querySelector('#wwf-table tbody tr[data-ln-table-row-id="' + i + '"]'), { timeout: 5000 }, id);
+			await page.waitForFunction(i => !document.querySelector('#wwf-table tbody tr[data-ashlar-table-row-id="' + i + '"]'), { timeout: 5000 }, id);
 		}
-		await page.waitForFunction(() => document.querySelector('#wwf-table .ln-table__empty-state'), { timeout: 5000 });
-		const text = await page.$eval('#wwf-table .ln-table__empty-state h3', el => el.textContent.trim());
+		await page.waitForFunction(() => document.querySelector('#wwf-table .ashlar-table__empty-state'), { timeout: 5000 });
+		const text = await page.$eval('#wwf-table .ashlar-table__empty-state h3', el => el.textContent.trim());
 		assert(text === 'No documents yet', 'Empty state "No documents yet" rendered');
 		assert((await rows()).length === 0, 'No data rows');
-		await page.waitForFunction(() => document.querySelector('#wwf-table [data-ln-table-total]').textContent.trim() === '0', { timeout: 5000 });
+		await page.waitForFunction(() => document.querySelector('#wwf-table [data-ashlar-table-total]').textContent.trim() === '0', { timeout: 5000 });
 		assert(await total() === '0', 'Footer total is 0');
 	});
 
-	await check('Server error on update is reported as ln-data-coordinator:error (connector-error)', async () => {
+	await check('Server error on update is reported as ashlar-data-coordinator:error (connector-error)', async () => {
 		await load(2, true);
 		// Remove record 1 from the mock only, so PUT /documents/1 gets the mock's own 404.
 		// The mock only writes localStorage on mutations, so on a fresh page it is still absent: start from its seed.

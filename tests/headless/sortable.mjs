@@ -2,17 +2,17 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/sortable.html (live demos
 // #sortable-simple, #sortable-handle, #sortable-toggle, #sortable-events) and
-// components/ln-sortable/src/ln-sortable.js.
+// components/ashlar-sortable/src/ashlar-sortable.js.
 
 const PAGE_URL = BASE_URL + 'sortable.html';
 const LISTS = ['sortable-simple', 'sortable-handle', 'sortable-toggle', 'sortable-events'];
 const EVENT_NAMES = [
-	'ln-sortable:before-drag',
-	'ln-sortable:drag-start',
-	'ln-sortable:reordered',
-	'ln-sortable:enabled',
-	'ln-sortable:disabled',
-	'ln-sortable:change'
+	'ashlar-sortable:before-drag',
+	'ashlar-sortable:drag-start',
+	'ashlar-sortable:reordered',
+	'ashlar-sortable:enabled',
+	'ashlar-sortable:disabled',
+	'ashlar-sortable:change'
 ];
 const LOG_MAX = 10;
 
@@ -39,9 +39,9 @@ run('demo/admin/sortable.html', async ({ page }) => {
 		await page.reload({ waitUntil: 'load' });
 		await page.waitForFunction(ids => ids.every(id => {
 			const el = document.getElementById(id);
-			return el && el.lnSortable;
+			return el && el.ashlarSortable;
 		}), { timeout: 10000 }, LISTS);
-		// Record every ln-sortable event bubbling to the document.
+		// Record every ashlar-sortable event bubbling to the document.
 		await page.evaluate(names => {
 			window.__ev = [];
 			names.forEach(name => document.addEventListener(name, e => {
@@ -74,8 +74,8 @@ run('demo/admin/sortable.html', async ({ page }) => {
 			list.scrollIntoView({ block: 'center' });
 			const li = list.children[n];
 			let el = li;
-			if (m === 'handle') el = li.querySelector('[data-ln-sortable-handle]') || li;
-			if (m === 'text') el = li.querySelector('span:not([data-ln-sortable-handle])');
+			if (m === 'handle') el = li.querySelector('[data-ashlar-sortable-handle]') || li;
+			if (m === 'text') el = li.querySelector('span:not([data-ashlar-sortable-handle])');
 			const r = el.getBoundingClientRect();
 			if (m === 'target') {
 				const t = li.getBoundingClientRect();
@@ -114,7 +114,7 @@ run('demo/admin/sortable.html', async ({ page }) => {
 			const role = await page.evaluate(i => document.getElementById(i).getAttribute('aria-roledescription'), id);
 			assert(role === 'sortable list', `#${id} has aria-roledescription="sortable list"`);
 		}
-		const isEnabled = await page.evaluate(ids => ids.map(i => document.getElementById(i).lnSortable.isEnabled), LISTS);
+		const isEnabled = await page.evaluate(ids => ids.map(i => document.getElementById(i).ashlarSortable.isEnabled), LISTS);
 		assert(isEnabled.every(Boolean), 'all four demo lists start enabled');
 	});
 
@@ -130,17 +130,17 @@ run('demo/admin/sortable.html', async ({ page }) => {
 			const list = document.getElementById('sortable-simple');
 			const [first, , third] = list.children;
 			return {
-				active: list.classList.contains('ln-sortable--active'),
-				dragging: first.classList.contains('ln-sortable--dragging'),
+				active: list.classList.contains('ashlar-sortable--active'),
+				dragging: first.classList.contains('ashlar-sortable--dragging'),
 				grabbed: first.getAttribute('aria-grabbed'),
-				dropAfter: third.classList.contains('ln-sortable--drop-after'),
-				dropBefore: third.classList.contains('ln-sortable--drop-before')
+				dropAfter: third.classList.contains('ashlar-sortable--drop-after'),
+				dropBefore: third.classList.contains('ashlar-sortable--drop-before')
 			};
 		});
-		assert(mid.active, 'container gets .ln-sortable--active during drag');
-		assert(mid.dragging, 'dragged item gets .ln-sortable--dragging');
+		assert(mid.active, 'container gets .ashlar-sortable--active during drag');
+		assert(mid.dragging, 'dragged item gets .ashlar-sortable--dragging');
 		assert(mid.grabbed === 'true', 'dragged item gets aria-grabbed="true"');
-		assert(mid.dropAfter && !mid.dropBefore, 'pointer in bottom half of target gives .ln-sortable--drop-after');
+		assert(mid.dropAfter && !mid.dropBefore, 'pointer in bottom half of target gives .ashlar-sortable--drop-after');
 
 		await release();
 		await expectOrder('sortable-simple', ['Second item', 'Third item', 'First item', 'Fourth item', 'Fifth item'], 'after dropping First after Third');
@@ -148,30 +148,30 @@ run('demo/admin/sortable.html', async ({ page }) => {
 		const after = await page.evaluate(() => {
 			const list = document.getElementById('sortable-simple');
 			return {
-				active: list.classList.contains('ln-sortable--active'),
-				leftover: list.querySelectorAll('.ln-sortable--dragging, .ln-sortable--drop-before, .ln-sortable--drop-after, [aria-grabbed]').length
+				active: list.classList.contains('ashlar-sortable--active'),
+				leftover: list.querySelectorAll('.ashlar-sortable--dragging, .ashlar-sortable--drop-before, .ashlar-sortable--drop-after, [aria-grabbed]').length
 			};
 		});
 		assert(!after.active && after.leftover === 0, 'all drag classes and aria-grabbed are cleaned up after drop');
 
-		const start = await events('ln-sortable:drag-start');
+		const start = await events('ashlar-sortable:drag-start');
 		assert(start.length === 1 && start[0].list === 'sortable-simple' && start[0].detail.index === 0 && start[0].detail.item === 'First item',
-			'ln-sortable:drag-start detail { item: First item, index: 0 }, bubbles to document');
+			'ashlar-sortable:drag-start detail { item: First item, index: 0 }, bubbles to document');
 		assert(start[0].cancelable === false, 'drag-start is not cancelable');
-		const before = await events('ln-sortable:before-drag');
-		assert(before.length === 1 && before[0].cancelable === true && before[0].detail.index === 0, 'ln-sortable:before-drag fires once, cancelable, index 0');
-		const re = await events('ln-sortable:reordered');
+		const before = await events('ashlar-sortable:before-drag');
+		assert(before.length === 1 && before[0].cancelable === true && before[0].detail.index === 0, 'ashlar-sortable:before-drag fires once, cancelable, index 0');
+		const re = await events('ashlar-sortable:reordered');
 		assert(re.length === 1 && re[0].detail.oldIndex === 0 && re[0].detail.newIndex === 2 && re[0].detail.item === 'First item',
-			'ln-sortable:reordered detail { oldIndex: 0, newIndex: 2 }');
+			'ashlar-sortable:reordered detail { oldIndex: 0, newIndex: 2 }');
 		assert(re[0].cancelable === false, 'reordered is not cancelable');
 
 		// Drop in the top half of a target
 		await drag('sortable-simple', 4, 0, 'before', { hold: true });
-		const hasBefore = await page.evaluate(() => document.getElementById('sortable-simple').children[0].classList.contains('ln-sortable--drop-before'));
-		assert(hasBefore, 'pointer in top half of target gives .ln-sortable--drop-before');
+		const hasBefore = await page.evaluate(() => document.getElementById('sortable-simple').children[0].classList.contains('ashlar-sortable--drop-before'));
+		assert(hasBefore, 'pointer in top half of target gives .ashlar-sortable--drop-before');
 		await release();
 		await expectOrder('sortable-simple', ['Fifth item', 'Second item', 'Third item', 'First item', 'Fourth item'], 'after dropping Fifth before Second');
-		const re2 = await events('ln-sortable:reordered');
+		const re2 = await events('ashlar-sortable:reordered');
 		assert(re2.length === 2 && re2[1].detail.oldIndex === 4 && re2[1].detail.newIndex === 0, 'second reordered detail { oldIndex: 4, newIndex: 0 }');
 	});
 
@@ -184,24 +184,24 @@ run('demo/admin/sortable.html', async ({ page }) => {
 		await page.mouse.move(p.x + 2, p.y + 1, { steps: 2 });
 		await release();
 		await expectOrder('sortable-simple', ['First item', 'Second item', 'Third item', 'Fourth item', 'Fifth item'], 'order unchanged');
-		const re = await events('ln-sortable:reordered');
-		assert(re.length === 0, 'no ln-sortable:reordered when nothing was dropped on another item');
-		const start = await events('ln-sortable:drag-start');
+		const re = await events('ashlar-sortable:reordered');
+		assert(re.length === 0, 'no ashlar-sortable:reordered when nothing was dropped on another item');
+		const start = await events('ashlar-sortable:drag-start');
 		assert(start.length === 1, 'drag-start still fired for the press');
 	});
 
 	await section('before-drag is cancelable and blocks the drag', async () => {
 		await load();
 		await page.evaluate(() => {
-			document.getElementById('sortable-simple').addEventListener('ln-sortable:before-drag', e => e.preventDefault());
+			document.getElementById('sortable-simple').addEventListener('ashlar-sortable:before-drag', e => e.preventDefault());
 		});
 		await drag('sortable-simple', 0, 2, 'after');
 		await expectOrder('sortable-simple', ['First item', 'Second item', 'Third item', 'Fourth item', 'Fifth item'], 'order unchanged after prevented drag');
-		assert((await events('ln-sortable:before-drag')).length === 1, 'before-drag fired');
-		assert((await events('ln-sortable:drag-start')).length === 0, 'no drag-start after preventDefault');
-		assert((await events('ln-sortable:reordered')).length === 0, 'no reordered after preventDefault');
-		const active = await page.evaluate(() => document.getElementById('sortable-simple').classList.contains('ln-sortable--active'));
-		assert(!active, 'container never became .ln-sortable--active');
+		assert((await events('ashlar-sortable:before-drag')).length === 1, 'before-drag fired');
+		assert((await events('ashlar-sortable:drag-start')).length === 0, 'no drag-start after preventDefault');
+		assert((await events('ashlar-sortable:reordered')).length === 0, 'no reordered after preventDefault');
+		const active = await page.evaluate(() => document.getElementById('sortable-simple').classList.contains('ashlar-sortable--active'));
+		assert(!active, 'container never became .ashlar-sortable--active');
 	});
 
 	// ─── Handle list ───────────────────────────────────────────
@@ -214,12 +214,12 @@ run('demo/admin/sortable.html', async ({ page }) => {
 		// Grab the label text of "Users" (not the handle)
 		await drag('sortable-handle', 1, 3, 'after', { grab: 'text' });
 		await expectOrder('sortable-handle', initial, 'order unchanged when dragging by the label');
-		assert((await events('ln-sortable:before-drag')).length === 0, 'no before-drag when pointerdown is outside a handle');
+		assert((await events('ashlar-sortable:before-drag')).length === 0, 'no before-drag when pointerdown is outside a handle');
 
 		// Grab the handle
 		await drag('sortable-handle', 1, 3, 'after', { grab: 'handle' });
 		await expectOrder('sortable-handle', ['Dashboard', 'Reports', 'Settings', 'Users', 'Archive'], 'after dragging Users by its handle below Settings');
-		const re = await events('ln-sortable:reordered');
+		const re = await events('ashlar-sortable:reordered');
 		assert(re.length === 1 && re[0].list === 'sortable-handle' && re[0].detail.oldIndex === 1 && re[0].detail.newIndex === 3 && re[0].detail.item === 'Users',
 			'reordered detail { item: Users, oldIndex: 1, newIndex: 3 }');
 	});
@@ -238,29 +238,29 @@ run('demo/admin/sortable.html', async ({ page }) => {
 		await expectOrder('sortable-toggle', ['Alpha', 'Beta', 'Gamma'], 'initial order');
 
 		await clickButton('Disable');
-		await page.waitForFunction(() => window.__ev.some(e => e.type === 'ln-sortable:disabled'), { timeout: 5000 });
-		const dis = await events('ln-sortable:disabled');
-		assert(dis.length === 1 && dis[0].list === 'sortable-toggle', 'ln-sortable:disabled dispatched once on #sortable-toggle');
-		assert(await page.evaluate(() => document.getElementById('sortable-toggle').getAttribute('data-ln-sortable')) === 'disabled', 'attribute data-ln-sortable="disabled"');
-		assert(await page.evaluate(() => document.getElementById('sortable-toggle').lnSortable.isEnabled) === false, 'lnSortable.isEnabled is false');
+		await page.waitForFunction(() => window.__ev.some(e => e.type === 'ashlar-sortable:disabled'), { timeout: 5000 });
+		const dis = await events('ashlar-sortable:disabled');
+		assert(dis.length === 1 && dis[0].list === 'sortable-toggle', 'ashlar-sortable:disabled dispatched once on #sortable-toggle');
+		assert(await page.evaluate(() => document.getElementById('sortable-toggle').getAttribute('data-ashlar-sortable')) === 'disabled', 'attribute data-ashlar-sortable="disabled"');
+		assert(await page.evaluate(() => document.getElementById('sortable-toggle').ashlarSortable.isEnabled) === false, 'ashlarSortable.isEnabled is false');
 		await page.waitForFunction(() => document.getElementById('toggle-status').textContent.trim() === 'Status: disabled', { timeout: 5000 });
 		assert(await status() === 'Status: disabled', 'status indicator shows "Status: disabled"');
 
 		await drag('sortable-toggle', 0, 2, 'after');
 		await expectOrder('sortable-toggle', ['Alpha', 'Beta', 'Gamma'], 'drag ignored while disabled');
-		assert((await events('ln-sortable:before-drag')).length === 0, 'no before-drag while disabled');
+		assert((await events('ashlar-sortable:before-drag')).length === 0, 'no before-drag while disabled');
 
 		await clickButton('Enable');
-		await page.waitForFunction(() => window.__ev.some(e => e.type === 'ln-sortable:enabled'), { timeout: 5000 });
-		const en = await events('ln-sortable:enabled');
-		assert(en.length === 1 && en[0].list === 'sortable-toggle', 'ln-sortable:enabled dispatched once on #sortable-toggle');
-		assert(await page.evaluate(() => document.getElementById('sortable-toggle').lnSortable.isEnabled) === true, 'lnSortable.isEnabled is true');
+		await page.waitForFunction(() => window.__ev.some(e => e.type === 'ashlar-sortable:enabled'), { timeout: 5000 });
+		const en = await events('ashlar-sortable:enabled');
+		assert(en.length === 1 && en[0].list === 'sortable-toggle', 'ashlar-sortable:enabled dispatched once on #sortable-toggle');
+		assert(await page.evaluate(() => document.getElementById('sortable-toggle').ashlarSortable.isEnabled) === true, 'ashlarSortable.isEnabled is true');
 		await page.waitForFunction(() => document.getElementById('toggle-status').textContent.trim() === 'Status: enabled', { timeout: 5000 });
 		assert(await status() === 'Status: enabled', 'status indicator shows "Status: enabled" again');
 
 		await drag('sortable-toggle', 0, 2, 'after');
 		await expectOrder('sortable-toggle', ['Beta', 'Gamma', 'Alpha'], 'drag works again after re-enable');
-		const re = await events('ln-sortable:reordered');
+		const re = await events('ashlar-sortable:reordered');
 		assert(re.length === 1 && re[0].detail.oldIndex === 0 && re[0].detail.newIndex === 2, 'reordered detail { oldIndex: 0, newIndex: 2 }');
 	});
 
@@ -283,7 +283,7 @@ run('demo/admin/sortable.html', async ({ page }) => {
 		const full = await log();
 		assert(full.length === LOG_MAX, `log capped at ${LOG_MAX} entries, got ${full.length}`);
 		assert(full.every(t => /reordered: 0 → 3$/.test(t)), 'all remaining entries are the newest reorders (0 → 3), oldest entry dropped');
-		assert((await events('ln-sortable:reordered')).length === 12, '12 reordered events in total');
+		assert((await events('ashlar-sortable:reordered')).length === 12, '12 reordered events in total');
 	});
 
 	// ─── Result ────────────────────────────────────────────────

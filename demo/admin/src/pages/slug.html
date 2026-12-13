@@ -1,15 +1,15 @@
-<!-- ln-page: title="ln-slug — Ashlar" h1="ln-slug" -->
+<!-- ashlar-page: title="ashlar-slug — Ashlar" h1="ashlar-slug" -->
 
 				<!-- Overview -->
 				<section class="section-card">
 					<header><h3>Overview &amp; How It Works</h3></header>
 					<main>
-						<p><strong><code>ln-slug</code></strong> is applied to an <code>&lt;input name="slug" data-ln-slug-from="sourceName"&gt;</code> within a <code>&lt;form&gt;</code>. It queries the source field by name and listens for its native <code>input</code> events: while the slug input remains pristine, it computes the slugified string and sets <code>slug.value</code> in real-time. If the user types directly into the slug field, it marks it as dirty and halts mirroring until cleared.</p>
+						<p><strong><code>ashlar-slug</code></strong> is applied to an <code>&lt;input name="slug" data-ashlar-slug-from="sourceName"&gt;</code> within a <code>&lt;form&gt;</code>. It queries the source field by name and listens for its native <code>input</code> events: while the slug input remains pristine, it computes the slugified string and sets <code>slug.value</code> in real-time. If the user types directly into the slug field, it marks it as dirty and halts mirroring until cleared.</p>
 						<div class="table-container">
 						<table>
 							<thead><tr><th>Attribute</th><th>On element</th><th>Description</th></tr></thead>
 							<tbody>
-								<tr><td><code>data-ln-slug-from="name"</code></td><td><code>&lt;input&gt;</code></td><td>Activates slug mirroring from the named source field in the same form</td></tr>
+								<tr><td><code>data-ashlar-slug-from="name"</code></td><td><code>&lt;input&gt;</code></td><td>Activates slug mirroring from the named source field in the same form</td></tr>
 							</tbody>
 						</table>
 						</div>
@@ -21,14 +21,14 @@
 					<header><h3>Example — Live mirroring (empty slug = pristine)</h3></header>
 					<main>
 						<p>Type in the <strong>Name</strong> field. The <strong>Slug</strong> updates automatically. Type directly into <strong>Slug</strong> to stop mirroring; clear it to resume.</p>
-						<form id="slug-demo-form" data-ln-form action="#" method="post" onsubmit="return false;">
+						<form id="slug-demo-form" data-ashlar-form action="#" method="post" onsubmit="return false;">
 							<div class="form-element">
 								<label for="slug-name">Name</label>
 								<input type="text" id="slug-name" name="name" placeholder="e.g. My Article Title">
 							</div>
 							<div class="form-element">
 								<label for="slug-slug">Slug</label>
-								<input type="text" id="slug-slug" name="slug" data-ln-slug-from="name" placeholder="auto-generated">
+								<input type="text" id="slug-slug" name="slug" data-ashlar-slug-from="name" placeholder="auto-generated">
 							</div>
 						</form>
 					</main>
@@ -39,14 +39,14 @@
 					<header><h3>Example — Pre-filled slug is NOT overwritten</h3></header>
 					<main>
 						<p>When the slug field already has a value at page load (e.g. from a server-rendered edit form), it starts NON-pristine. Typing in the name field does NOT overwrite the existing slug.</p>
-						<form id="slug-prefill-form" data-ln-form action="#" method="post" onsubmit="return false;">
+						<form id="slug-prefill-form" data-ashlar-form action="#" method="post" onsubmit="return false;">
 							<div class="form-element">
 								<label for="slug-pf-name">Name</label>
 								<input type="text" id="slug-pf-name" name="name" value="My Article Title">
 							</div>
 							<div class="form-element">
 								<label for="slug-pf-slug">Slug (pre-filled — will NOT be overwritten)</label>
-								<input type="text" id="slug-pf-slug" name="slug" value="my-custom-slug" data-ln-slug-from="name">
+								<input type="text" id="slug-pf-slug" name="slug" value="my-custom-slug" data-ashlar-slug-from="name">
 							</div>
 						</form>
 					</main>
@@ -64,7 +64,7 @@
 								<tr><td>Slug field non-empty at init (server-rendered)</td><td>Not pristine — never overwrite</td></tr>
 								<tr><td>User types non-empty into slug</td><td>Not pristine — mirroring stops</td></tr>
 								<tr><td>User clears slug to empty</td><td>Pristine — mirroring resumes</td></tr>
-								<tr><td>lnForm.fill sets non-empty slug</td><td>Not pristine — loaded slug preserved</td></tr>
+								<tr><td>ashlarForm.fill sets non-empty slug</td><td>Not pristine — loaded slug preserved</td></tr>
 								<tr><td>Form reset clears slug to empty</td><td>Pristine — mirroring resumes</td></tr>
 							</tbody>
 						</table>

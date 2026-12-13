@@ -1,0 +1,8 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Metric Store Name Check: data-ashlar-stat cannot have an empty store name
+	[data-ashlar-stat=""] {
+		@include dev-inline-error("data-ashlar-stat store name cannot be empty");
+	}
+}

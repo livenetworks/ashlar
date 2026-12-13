@@ -38,24 +38,24 @@ export async function b() {
 	const original = await selectTask(id);
 	const edited = original.title + ' (edited)';
 	try {
-		one('[data-ln-task-details-status="done"]').click();
+		one('[data-ashlar-task-details-status="done"]').click();
 		fillForm({ title: edited });
 		submitForm();
 		await stored(id, { status: 'done', title: edited });
-		await until(() => one('[data-ln-field="status"]', rowOf(id)).textContent === 'done'
-			&& one('[data-ln-field="title"]', rowOf(id)).textContent === edited
-			&& one('#task-details [data-state="task"] [data-ln-field="title"]').textContent === edited
-			&& one('[data-ln-task-details-status="done"]').getAttribute('aria-pressed') === 'true', 'both writes shown');
+		await until(() => one('[data-ashlar-field="status"]', rowOf(id)).textContent === 'done'
+			&& one('[data-ashlar-field="title"]', rowOf(id)).textContent === edited
+			&& one('#task-details [data-state="task"] [data-ashlar-field="title"]').textContent === edited
+			&& one('[data-ashlar-task-details-status="done"]').getAttribute('aria-pressed') === 'true', 'both writes shown');
 
 		const task = await taskById(id);
 		return {
 			pass: task.status === 'done' && task.title === edited,
 			observed: {
 				storeStatus: task.status, storeTitle: task.title,
-				rowStatus: one('[data-ln-field="status"]', rowOf(id)).textContent,
-				rowTitle: one('[data-ln-field="title"]', rowOf(id)).textContent,
-				detailsTitle: one('#task-details [data-state="task"] [data-ln-field="title"]').textContent,
-				detailsDonePressed: one('[data-ln-task-details-status="done"]').getAttribute('aria-pressed')
+				rowStatus: one('[data-ashlar-field="status"]', rowOf(id)).textContent,
+				rowTitle: one('[data-ashlar-field="title"]', rowOf(id)).textContent,
+				detailsTitle: one('#task-details [data-state="task"] [data-ashlar-field="title"]').textContent,
+				detailsDonePressed: one('[data-ashlar-task-details-status="done"]').getAttribute('aria-pressed')
 			}
 		};
 	} finally {
@@ -70,8 +70,8 @@ export async function b() {
 export async function c() {
 	await clearQuery();
 	const statistics = one('#task-statistics');
-	const today = statistics.getAttribute('data-ln-task-statistics-today');
-	const overdue = () => Number(one('[data-ln-field="overdue"]', statistics).textContent);
+	const today = statistics.getAttribute('data-ashlar-task-statistics-today');
+	const overdue = () => Number(one('[data-ashlar-field="overdue"]', statistics).textContent);
 	await settled();
 	const start = { computed: computedCount(), overdue: overdue() };
 
@@ -81,11 +81,11 @@ export async function c() {
 		await settled();
 		const afterNote = { computed: computedCount() };
 
-		statistics.setAttribute('data-ln-task-statistics-today', '2026-12-31');
+		statistics.setAttribute('data-ashlar-task-statistics-today', '2026-12-31');
 		await until(() => computedCount() > afterNote.computed, 'recomputed for another date');
 		await settled();
 		const afterToday = { computed: computedCount(), overdue: overdue() };
-		statistics.setAttribute('data-ln-task-statistics-today', today);
+		statistics.setAttribute('data-ashlar-task-statistics-today', today);
 		await until(() => overdue() === start.overdue, 'date restored');
 		await settled();
 
@@ -111,7 +111,7 @@ export async function c() {
 			observed
 		};
 	} finally {
-		statistics.setAttribute('data-ln-task-statistics-today', today);
+		statistics.setAttribute('data-ashlar-task-statistics-today', today);
 		request(tasksModule(), 'update', { id: 't-05', data: { note: '' } });
 		request(tasksModule(), 'update', { id: 't-06', data: { note: '' } });
 		await stored('t-05', { note: '' });

@@ -31,7 +31,7 @@
 			margin: 0;
 		}
 
-		button[data-ln-toggle-action="close"] {
+		button[data-ashlar-toggle-action="close"] {
 			--padding-y: var(--size-2xs);
 			--padding-x: var(--size-2xs);
 			@include absolute;

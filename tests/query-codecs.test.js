@@ -10,7 +10,7 @@ import {
 	querySortDecode,
 	queryFilterEncode,
 	queryFilterDecode
-} from '../components/ln-core/query.js';
+} from '../components/core/query.js';
 
 test('queryParse parses query strings into key-value map', () => {
 	assert.deepEqual(queryParse('?search=john&status=active'), { search: 'john', status: 'active' });
@@ -21,16 +21,16 @@ test('queryParse parses query strings into key-value map', () => {
 
 test('resolveQueryParam resolves explicit and target fallback parameters', () => {
 	const elExplicit = {
-		hasAttribute: (attr) => attr === 'data-ln-query',
-		getAttribute: (attr) => (attr === 'data-ln-query' ? 'custom_q' : null)
+		hasAttribute: (attr) => attr === 'data-ashlar-query',
+		getAttribute: (attr) => (attr === 'data-ashlar-query' ? 'custom_q' : null)
 	};
 	assert.equal(resolveQueryParam(elExplicit, 'search'), 'custom_q');
 
 	const elTargetFallback = {
-		hasAttribute: (attr) => attr === 'data-ln-query',
+		hasAttribute: (attr) => attr === 'data-ashlar-query',
 		getAttribute: (attr) => {
-			if (attr === 'data-ln-query') return '';
-			if (attr === 'data-ln-sort') return 'deductions';
+			if (attr === 'data-ashlar-query') return '';
+			if (attr === 'data-ashlar-sort') return 'deductions';
 			return null;
 		}
 	};

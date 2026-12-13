@@ -1,25 +1,25 @@
-<!-- ln-page: title="Data Coordinator — Ashlar" h1="Data Coordinator" -->
+<!-- ashlar-page: title="Data Coordinator — Ashlar" h1="Data Coordinator" -->
 
 <!-- Overview / philosophy -->
 <section class="section-card">
 	<header><h3>Overview &amp; Decoupled Architecture</h3></header>
 	<main class="prose">
-		<p><strong><code>ln-data-coordinator</code></strong> is applied to a parent container (e.g. <code>&lt;ul data-ln-data-coordinator hidden&gt;</code>) enclosing an <code>ln-data-store</code> and a data transport connector (<code>ln-api-connector</code>, <code>ln-couchdb-connector</code>, or <code>ln-websocket-connector</code>). It catches store staleness and query requests to dispatch fetch events to the connector, delivering responses back to the store. On store mutations, it computes local queries and routes structured <code>set-data</code> events directly to bound presentation components (such as <code>ln-table</code>, <code>ln-list</code>, or <code>ln-stat</code>) without custom glue code.</p>
+		<p><strong><code>ashlar-data-coordinator</code></strong> is applied to a parent container (e.g. <code>&lt;ul data-ashlar-data-coordinator hidden&gt;</code>) enclosing an <code>ashlar-data-store</code> and a data transport connector (<code>ashlar-api-connector</code>, <code>ashlar-couchdb-connector</code>, or <code>ashlar-websocket-connector</code>). It catches store staleness and query requests to dispatch fetch events to the connector, delivering responses back to the store. On store mutations, it computes local queries and routes structured <code>set-data</code> events directly to bound presentation components (such as <code>ashlar-table</code>, <code>ashlar-list</code>, or <code>ashlar-stat</code>) without custom glue code.</p>
 
 		<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 			<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-				<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+				<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 				The Orchestrator Doctrine
 			</h4>
 			<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-				The Cache Store (<code>data-ln-data-store</code>) has zero network logic and only fires <code>request-remote-*</code> events. The Connector (<code>data-ln-api-connector</code>) only makes fetch requests. The parent <strong>Data Coordinator</strong> listens for the store's requests, applies bidirectional <strong>Ingress/Egress</strong> data schema restructuring, delegates requests to the connector, and confirms mutations back in the database.
+				The Cache Store (<code>data-ashlar-data-store</code>) has zero network logic and only fires <code>request-remote-*</code> events. The Connector (<code>data-ashlar-api-connector</code>) only makes fetch requests. The parent <strong>Data Coordinator</strong> listens for the store's requests, applies bidirectional <strong>Ingress/Egress</strong> data schema restructuring, delegates requests to the connector, and confirms mutations back in the database.
 			</p>
 		</div>
 
 		<h4>Decoupled Setup Advantages</h4>
 		<ul>
 			<li><strong>Zero-Coupling Code:</strong> You can completely swap the transport network layer (e.g. from REST API to CouchDB or WebSockets) without touching a single line of your database cache, forms, or data table markup.</li>
-			<li><strong>Secure JS Mappers:</strong> Register mappers securely via <code>window.lnCore.registerDataMapper()</code> to map, flatten, or transform server schemas to clean local database schemas on the fly, keeping markup 100% CSP-compliant.</li>
+			<li><strong>Secure JS Mappers:</strong> Register mappers securely via <code>window.Ashlar.registerDataMapper()</code> to map, flatten, or transform server schemas to clean local database schemas on the fly, keeping markup 100% CSP-compliant.</li>
 		</ul>
 	</main>
 </section>
@@ -29,24 +29,24 @@
 	<header><h3>Declarative 3-Tier Markup (Copy/Paste)</h3></header>
 	<main>
 		<!-- 3-Tier Data Layer: Parent Coordinator enclosing store cache, REST connector, and inline JS mapper -->
-		<div data-ln-data-coordinator="demo-docs" data-ln-data-coordinator-mapper="demo-docs" id="demo-coordinator">
+		<div data-ashlar-data-coordinator="demo-docs" data-ashlar-data-coordinator-mapper="demo-docs" id="demo-coordinator">
 			
 			<!-- Tier 1: Local Cache Store (IndexedDB backed) -->
-			<div data-ln-data-store="demo-docs"
-			     data-ln-data-store-indexes="status,department,updated_at"
-			     data-ln-data-store-search-fields="title,department,owner"
-			     data-ln-search=""
+			<div data-ashlar-data-store="demo-docs"
+			     data-ashlar-data-store-indexes="status,department,updated_at"
+			     data-ashlar-data-store-search-fields="title,department,owner"
+			     data-ashlar-search=""
 			     id="demo-docs">
 			</div>
 
 			<!-- Tier 2: Transport Gateway (REST Connector pointing to mocked server endpoints) -->
-			<div data-ln-api-connector
-			     data-ln-api-base-url="/api"
-			     data-ln-api-path="/documents">
+			<div data-ashlar-api-connector
+			     data-ashlar-api-base-url="/api"
+			     data-ashlar-api-path="/documents">
 			</div>
 
 			<!-- Tier 3: Ingress/Egress Schema Mapper (Illustrative Template) -->
-			<script type="application/javascript" data-ln-mapper-demo>
+			<script type="application/javascript" data-ashlar-mapper-demo>
 				({
 					// INGRESS: Server Raw JSON -> Clean Local DB record
 					ingress(serverRaw) {
@@ -105,25 +105,25 @@
 </section>
 
 <!-- Interactive Live Demo Grid -->
-<section data-ln-table-coordinator>
+<section data-ashlar-table-coordinator>
 <section class="section-card">
 	<header><h3>Interactive Documents Manager Usecase</h3></header>
 	<main>
 		<!-- Table Presenter reading directly from our local cache store -->
-		<section data-ln-table="demo-docs" data-ln-table-source="demo-docs" id="demo-table" class="data-table-demo">
-			<header class="ln-table__toolbar">
+		<section data-ashlar-table="demo-docs" data-ashlar-table-source="demo-docs" id="demo-table" class="data-table-demo">
+			<header class="ashlar-table__toolbar">
 				<div>
 					<h3>IndexedDB-backed Documents Table</h3>
 				</div>
 				<search aria-label="Search cache">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-					<input type="search" placeholder="Search cache…" data-ln-search-for="demo-docs">
-					<button type="button" data-ln-search-clear aria-label="Clear search">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+					<input type="search" placeholder="Search cache…" data-ashlar-search-for="demo-docs">
+					<button type="button" data-ashlar-search-clear aria-label="Clear search">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 					</button>
 				</search>
-				<button type="button" id="open-modal-btn" class="btn" data-ln-modal-for="doc-modal" data-ln-fill-form="doc-form">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+				<button type="button" id="open-modal-btn" class="btn" data-ashlar-modal-for="doc-modal" data-ashlar-fill-form="doc-form">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
 					New Document
 				</button>
 			</header>
@@ -131,64 +131,64 @@
 			<table>
 				<thead>
 					<tr>
-						<th data-ln-table-col="title">Title <ul data-ln-sort="demo-docs" data-ln-sort-field="title">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="title">Title <ul data-ashlar-sort="demo-docs" data-ashlar-sort-field="title">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
-						<th data-ln-table-col="department" data-ln-table-filter-col="department">Department <ul data-ln-sort="demo-docs" data-ln-sort-field="department">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
-						</ul> <button type="button" data-ln-table-col-filter data-ln-popover-for="filter-demo-table-dept" aria-label="Filter department"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg></button></th>
-						<th data-ln-table-col="status" data-ln-table-filter-col="status">Status <button type="button" data-ln-table-col-filter data-ln-popover-for="filter-demo-table-status" aria-label="Filter status"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg></button></th>
-						<th data-ln-table-col="file_size">Size</th>
-						<th data-ln-table-col="author_name">Author</th>
-						<th data-ln-table-col="updated_at">Last Updated <ul data-ln-sort="demo-docs" data-ln-sort-field="updated_at">
-							<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-							<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+						<th data-ashlar-table-col="department" data-ashlar-table-filter-col="department">Department <ul data-ashlar-sort="demo-docs" data-ashlar-sort-field="department">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						</ul> <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-demo-table-dept" aria-label="Filter department"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button></th>
+						<th data-ashlar-table-col="status" data-ashlar-table-filter-col="status">Status <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-demo-table-status" aria-label="Filter status"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button></th>
+						<th data-ashlar-table-col="file_size">Size</th>
+						<th data-ashlar-table-col="author_name">Author</th>
+						<th data-ashlar-table-col="updated_at">Last Updated <ul data-ashlar-sort="demo-docs" data-ashlar-sort-field="updated_at">
+							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 						</ul></th>
 						<th>Actions</th>
 					</tr>
 				</thead>
-				<tbody data-ln-table-body></tbody>
+				<tbody data-ashlar-table-body></tbody>
 			</table>
-			<footer class="ln-table__footer">
-				<p><span class="hidden"><span data-ln-table-filtered data-ln-number>0</span> / </span><span data-ln-table-total data-ln-number>0</span> items in cache</p>
+			<footer class="ashlar-table__footer">
+				<p><span class="hidden"><span data-ashlar-table-filtered data-ashlar-number>0</span> / </span><span data-ashlar-table-total data-ashlar-number>0</span> items in cache</p>
 			</footer>
 
 			<!-- Row Template -->
-			<template data-ln-template="demo-docs-row">
-				<tr data-ln-table-row>
-					<td data-label="Title">{{ title }}</td>
-					<td data-label="Department">{{ department }}</td>
-					<td data-label="Status">{{ status }}</td>
-					<td data-label="Size">{{ size_display }}</td>
-					<td data-label="Author">{{ author_name }}</td>
-					<td data-label="Last Updated">{{ updated_display }}</td>
-					<td data-label="Actions">
+			<template data-ashlar-template="demo-docs-row">
+				<tr data-ashlar-table-row>
+					<td data-ashlar-label="Title">{{ title }}</td>
+					<td data-ashlar-label="Department">{{ department }}</td>
+					<td data-ashlar-label="Status">{{ status }}</td>
+					<td data-ashlar-label="Size">{{ size_display }}</td>
+					<td data-ashlar-label="Author">{{ author_name }}</td>
+					<td data-ashlar-label="Last Updated">{{ updated_display }}</td>
+					<td data-ashlar-label="Actions">
 						<ul class="row-actions">
-							<li><button data-ln-table-row-action="edit" aria-label="Edit"
-						data-ln-modal-for="doc-modal"
-						data-ln-fill-form="doc-form"
-						data-ln-fill-id="{{ id }}"
-						data-ln-fill-title="{{ title }}"
-						data-ln-fill-department="{{ department }}"
-						data-ln-fill-status="{{ status }}"
-						data-ln-fill-author-name="{{ author_name }}"
-						data-ln-modal-mode="edit"
-					><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg></button></li>
-							<li><button data-ln-table-row-action="delete" aria-label="Delete" data-ln-confirm="Delete?"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg></button></li>
+							<li><button data-ashlar-table-row-action="edit" aria-label="Edit"
+						data-ashlar-modal-for="doc-modal"
+						data-ashlar-fill-form="doc-form"
+						data-ashlar-fill-id="{{ id }}"
+						data-ashlar-fill-title="{{ title }}"
+						data-ashlar-fill-department="{{ department }}"
+						data-ashlar-fill-status="{{ status }}"
+						data-ashlar-fill-author-name="{{ author_name }}"
+						data-ashlar-modal-mode="edit"
+					><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg></button></li>
+							<li><button data-ashlar-table-row-action="delete" aria-label="Delete" data-ashlar-confirm="Delete?"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg></button></li>
 						</ul>
 					</td>
 				</tr>
 			</template>
 
 			<!-- Empty State -->
-			<template data-ln-template="demo-docs-empty">
+			<template data-ashlar-template="demo-docs-empty">
 				<tr><td colspan="99">
-					<article class="ln-table__empty-state">
+					<article class="ashlar-table__empty-state">
 						<h3>No documents found</h3>
 						<p>Click <strong>New Document</strong> to create one.</p>
 					</article>
@@ -196,13 +196,13 @@
 			</template>
 
 			<!-- Empty State Filtered -->
-			<template data-ln-template="demo-docs-empty-filtered">
+			<template data-ashlar-template="demo-docs-empty-filtered">
 				<tr><td colspan="99">
-					<article class="ln-table__empty-state">
-						<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
+					<article class="ashlar-table__empty-state">
+						<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
 						<h3>No matching records</h3>
 						<p>Try adjusting your search query or column filters.</p>
-						<button data-ln-table-clear-all class="btn">Clear Filters</button>
+						<button data-ashlar-table-clear-all class="btn">Clear Filters</button>
 					</article>
 				</td></tr>
 			</template>
@@ -212,53 +212,53 @@
 </section>
 
 <!-- Department filter popover -->
-<div data-ln-popover id="filter-demo-table-dept">
+<div data-ashlar-popover id="filter-demo-table-dept">
 	<search aria-label="Filter departments">
-		<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-		<input type="search" placeholder="Search..." data-ln-search-for="filter-demo-table-dept-list">
-		<button type="button" data-ln-search-clear aria-label="Clear search">
-			<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+		<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+		<input type="search" placeholder="Search..." data-ashlar-search-for="filter-demo-table-dept-list">
+		<button type="button" data-ashlar-search-clear aria-label="Clear search">
+			<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 		</button>
 	</search>
-	<ul id="filter-demo-table-dept-list" data-ln-filter="demo-docs" data-ln-search="" data-ln-search-items="label">
-		<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-reset checked> All</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Engineering"> Engineering</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Finance"> Finance</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="HR"> HR</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="IT"> IT</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Legal"> Legal</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Marketing"> Marketing</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="department" data-ln-filter-value="Operations"> Operations</label></li>
+	<ul id="filter-demo-table-dept-list" data-ashlar-filter="demo-docs" data-ashlar-search="" data-ashlar-search-items="label">
+		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Finance"> Finance</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="HR"> HR</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="IT"> IT</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal"> Legal</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Marketing"> Marketing</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Operations"> Operations</label></li>
 	</ul>
 </div>
 
 <!-- Status filter popover -->
-<div data-ln-popover id="filter-demo-table-status">
-	<ul id="filter-demo-table-status-list" data-ln-filter="demo-docs">
-		<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-reset checked> All</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Draft"> Draft</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Pending"> Pending</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Approved"> Approved</label></li>
-		<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Archived"> Archived</label></li>
+<div data-ashlar-popover id="filter-demo-table-status">
+	<ul id="filter-demo-table-status-list" data-ashlar-filter="demo-docs">
+		<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending"> Pending</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved"> Approved</label></li>
+		<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Archived"> Archived</label></li>
 	</ul>
 </div>
 </section>
 
 <!-- Modal Document Form -->
-<dialog class="ln-modal" data-ln-modal data-ln-modal-mode="new" id="doc-modal">
-	<form data-ln-form="doc-form" novalidate
+<dialog class="ashlar-modal" data-ashlar-modal data-ashlar-modal-mode="new" id="doc-modal">
+	<form data-ashlar-form="doc-form" novalidate
 	      id="doc-form"
-	      data-ln-data-coordinator-scope="demo-docs"
+	      data-ashlar-data-coordinator-scope="demo-docs"
 	      method="post"
 	      action="/documents"
-	      data-ln-form-action-edit>
+	      data-ashlar-form-action-edit>
 		<header>
 			<h3 id="modal-title">
-				<span data-ln-modal-when="new">New Document</span>
-				<span data-ln-modal-when="edit">Edit Document</span>
+				<span data-ashlar-modal-when="new">New Document</span>
+				<span data-ashlar-modal-when="edit">Edit Document</span>
 			</h3>
-			<button type="button" aria-label="Close" data-ln-modal-close>
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+			<button type="button" aria-label="Close" data-ashlar-modal-close>
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 			</button>
 		</header>
 		<main>
@@ -288,11 +288,11 @@
 			</div>
 			<div class="form-element">
 				<label for="frm-author">Author</label>
-				<input id="frm-author" name="author_name" required placeholder="e.g. Dalibor Sojic" data-ln-fill-as="authorName">
+				<input id="frm-author" name="author_name" required placeholder="e.g. Dalibor Sojic" data-ashlar-fill-as="authorName">
 			</div>
 		</main>
 		<footer class="form-actions">
-			<button type="button" data-ln-modal-close>Cancel</button>
+			<button type="button" data-ashlar-modal-close>Cancel</button>
 			<button type="submit">Save Document</button>
 		</footer>
 	</form>
@@ -316,11 +316,11 @@
 
 <!-- Register Mapper securely in global registry -->
 <script class="demo-mapper">
-// The library bundle is deferred, so window.lnCore only exists once it has run.
+// The library bundle is deferred, so window.Ashlar only exists once it has run.
 // Registering on DOMContentLoaded and re-resolving lets the already-constructed
 // coordinator pick the mapper up.
 document.addEventListener('DOMContentLoaded', function () {
-	window.lnCore.registerDataMapper('demo-docs', {
+	window.Ashlar.registerDataMapper('demo-docs', {
 		// INGRESS: Server Raw JSON -> Clean Local DB record
 		ingress(serverRaw) {
 			return {
@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	});
 	const coordEl = document.getElementById('demo-coordinator');
-	if (coordEl && coordEl.lnDataCoordinator) coordEl.lnDataCoordinator.refreshMapper();
+	if (coordEl && coordEl.ashlarDataCoordinator) coordEl.ashlarDataCoordinator.refreshMapper();
 });
 </script>
 
@@ -366,7 +366,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script class="demo-coordinator">
 (function() {
 	const coordEl = document.getElementById('demo-coordinator');
-	const storeEl = coordEl.querySelector('[data-ln-data-store]');
+	const storeEl = coordEl.querySelector('[data-ashlar-data-store]');
 	const tableEl = document.getElementById('demo-table');
 	const formEl = document.getElementById('doc-form');
 	const modalEl = document.getElementById('doc-modal');
@@ -385,9 +385,9 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function refreshTable() {
-		if (!storeEl.lnDataStore) return;
-		storeEl.lnDataStore.getAll(lastQuery).then(function(res) {
-			tableEl.dispatchEvent(new CustomEvent('ln-table:set-data', {
+		if (!storeEl.ashlarDataStore) return;
+		storeEl.ashlarDataStore.getAll(lastQuery).then(function(res) {
+			tableEl.dispatchEvent(new CustomEvent('ashlar-table:set-data', {
 				bubbles: true,
 				detail: {
 					data: res.data.map(formatDisplay),
@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	// Capture table query requests
-	document.addEventListener('ln-table:request-data', function(e) {
+	document.addEventListener('ashlar-table:request-data', function(e) {
 		if (e.detail.table !== 'demo-docs') return;
 		lastQuery = {
 			sort: e.detail.sort,
@@ -414,30 +414,30 @@ document.addEventListener('DOMContentLoaded', function () {
 	});
 
 	// Dynamic store cache change listeners to refresh UI Presenter
-	storeEl.addEventListener('ln-data-store:ready', refreshTable);
-	storeEl.addEventListener('ln-data-store:loaded', refreshTable);
-	storeEl.addEventListener('ln-data-store:synced', function(e) { if (e.detail.changed) refreshTable(); });
-	storeEl.addEventListener('ln-data-store:created', refreshTable);
-	storeEl.addEventListener('ln-data-store:updated', refreshTable);
-	storeEl.addEventListener('ln-data-store:deleted', refreshTable);
+	storeEl.addEventListener('ashlar-data-store:ready', refreshTable);
+	storeEl.addEventListener('ashlar-data-store:loaded', refreshTable);
+	storeEl.addEventListener('ashlar-data-store:synced', function(e) { if (e.detail.changed) refreshTable(); });
+	storeEl.addEventListener('ashlar-data-store:created', refreshTable);
+	storeEl.addEventListener('ashlar-data-store:updated', refreshTable);
+	storeEl.addEventListener('ashlar-data-store:deleted', refreshTable);
 
 	// ─── CRUD User Interactions ──────────────────────────────
 
 	// Capture delete clicks in table
-	document.addEventListener('ln-table:row-action', function(e) {
+	document.addEventListener('ashlar-table:row-action', function(e) {
 		if (e.detail.table !== 'demo-docs') return;
 		if (e.detail.action === 'delete') {
-			coordEl.dispatchEvent(new CustomEvent('ln-data-coordinator:request-delete', {
+			coordEl.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-delete', {
 				detail: { id: Number(e.detail.id) }
 			}));
 		}
 	});
 
-	// Write path is native-first (data-ln-data-coordinator-scope on #doc-form) — react
+	// Write path is native-first (data-ashlar-data-coordinator-scope on #doc-form) — react
 	// to the store outcome instead of a form-level event.
-	['ln-data-store:created', 'ln-data-store:updated'].forEach(function (ev) {
+	['ashlar-data-store:created', 'ashlar-data-store:updated'].forEach(function (ev) {
 		storeEl.addEventListener(ev, function () {
-			modalEl.setAttribute('data-ln-modal', 'close');
+			modalEl.setAttribute('data-ashlar-modal', 'close');
 		});
 	});
 })();

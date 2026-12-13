@@ -1,20 +1,20 @@
-<!-- ln-page: title="Confirm — Ashlar" h1="Confirm" -->
+<!-- ashlar-page: title="Confirm — Ashlar" h1="Confirm" -->
 
 					<!-- Overview / philosophy -->
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-confirm</code></strong> is applied directly to action controls via <code>&lt;button data-ln-confirm&gt;</code> or <code>&lt;a data-ln-confirm&gt;</code>. On the first click, it intercepts the event via <code>e.preventDefault()</code>, transitions the control to <code>data-ln-confirm-state="confirming"</code>, reveals the armed confirmation prompt (or activates <code>[data-ln-confirm-active]</code>), and starts an auto-revert timer. If the user clicks a second time before timeout, it releases the native platform event—allowing the form to submit, link to navigate, or AJAX handler to execute naturally—while reverting to idle if the timer expires.</p>
+							<p><strong><code>ashlar-confirm</code></strong> is applied directly to action controls via <code>&lt;button data-ashlar-confirm&gt;</code> or <code>&lt;a data-ashlar-confirm&gt;</code>. On the first click, it intercepts the event via <code>e.preventDefault()</code>, transitions the control to <code>data-ashlar-confirm-state="confirming"</code>, reveals the armed confirmation prompt (or activates <code>[data-ashlar-confirm-active]</code>), and starts an auto-revert timer. If the user clicks a second time before timeout, it releases the native platform event—allowing the form to submit, link to navigate, or AJAX handler to execute naturally—while reverting to idle if the timer expires.</p>
 
 							<p>In Ashlar, this serves as an in-place interaction gate for single-element, low-impact actions, avoiding disruptive modals or blocking browser dialogue windows.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The In-Place Action Gate
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-									The confirmation action IS the platform click. The script intercepts the first click via event prevention and propagation stopping, and releases the second click's default action. If clicked within the armed timeout, the form submits, the link navigates, and existing AJAX handlers fire naturally. <strong>There is no rewrite of the default action.</strong> The confirmed click also bubbles like any other click, so handlers delegated to an ancestor, such as <code>ln-table</code> row actions, receive it.
+									The confirmation action IS the platform click. The script intercepts the first click via event prevention and propagation stopping, and releases the second click's default action. If clicked within the armed timeout, the form submits, the link navigates, and existing AJAX handlers fire naturally. <strong>There is no rewrite of the default action.</strong> The confirmed click also bubbles like any other click, so handlers delegated to an ancestor, such as <code>ashlar-table</code> row actions, receive it.
 								</p>
 							</div>
 
@@ -25,21 +25,21 @@
 									<strong>The Platform Default (Trigger Action):</strong> The core action — standard form submits (<code>type="submit"</code>) or link targets (<code>href</code>) — is declared natively on the HTML button or link, untouched by the component.
 								</li>
 								<li>
-									<strong>The Visual Morph (In-Place States):</strong> The button represents its state through HTML attributes (<code>data-ln-confirm-state="confirming"</code>). CSS reads that attribute — <code>theme/components/_confirm.scss</code> rebinds <code>--color-primary</code> to the error token while the button is armed.
+									<strong>The Visual Morph (In-Place States):</strong> The button represents its state through HTML attributes (<code>data-ashlar-confirm-state="confirming"</code>). CSS reads that attribute — <code>theme/components/_confirm.scss</code> rebinds <code>--color-primary</code> to the error token while the button is armed.
 								</li>
 								<li>
-									<strong>The State Gate (<code>ln-confirm</code>):</strong> The JavaScript component coordinates the armed state. It schedules the countdown timer, intercepts the first user interaction, and reverts labels or icon paths on expiration.
+									<strong>The State Gate (<code>ashlar-confirm</code>):</strong> The JavaScript component coordinates the armed state. It schedules the countdown timer, intercepts the first user interaction, and reverts labels or icon paths on expiration.
 								</li>
 							</ol>
 
 							<h4>How the Interaction Flows</h4>
 							<ol>
-								<li>The user clicks a destructive button. The component intercepts the event, calls <code>e.preventDefault()</code> and <code>e.stopImmediatePropagation()</code>, transitions the button to <code>data-ln-confirm-state="confirming"</code>, replaces its label/icon with the armed prompt, schedules an auto-revert timer, and dispatches <code>ln-confirm:waiting</code>.</li>
+								<li>The user clicks a destructive button. The component intercepts the event, calls <code>e.preventDefault()</code> and <code>e.stopImmediatePropagation()</code>, transitions the button to <code>data-ashlar-confirm-state="confirming"</code>, replaces its label/icon with the armed prompt, schedules an auto-revert timer, and dispatches <code>ashlar-confirm:waiting</code>.</li>
 								<li>If the user clicks the armed button again before the timer expires, the component intercepts the second click, runs cleanups synchronously, and lets both the default action and the bubbling proceed. The browser executes the natural submit, navigate, or AJAX handler.</li>
 								<li>If the timer expires before a second click arrives, the button automatically clears the armed state, restores its original text or icon, and disarms.</li>
 							</ol>
 
-							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-confirm/README.md"><code>ln-confirm</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-confirm/README.md">architecture reference</a>.</p>
+							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-confirm/README.md"><code>ashlar-confirm</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-confirm/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -47,16 +47,16 @@
 					<section class="section-card">
 						<header><h3>Anatomy &amp; Three Usage Variants</h3></header>
 						<main class="prose">
-							<p><code>ln-confirm</code> acts as an in-place micro-component gate. It supports three distinct usage modes:</p>
+							<p><code>ashlar-confirm</code> acts as an in-place micro-component gate. It supports three distinct usage modes:</p>
 							<ul>
-								<li><strong>1. Two-Element Mode (Recommended &amp; HTML-First):</strong> Separates idle and active contents using <code>[data-ln-confirm-idle]</code> and <code>[data-ln-confirm-active]</code>. Zero string replacement in JS, preserving complex child nodes (icons, badges) and ensuring 100% translatable HTML.</li>
-								<li><strong>2. Shorthand Attribute Mode:</strong> Uses <code>data-ln-confirm="Are you sure?"</code> on simple text buttons. The prompt string is read directly from the HTML attribute.</li>
-								<li><strong>3. Icon-Only Mode:</strong> Automatically detects buttons with only an SVG icon. Swaps the <code>href</code> to <code>#ln-icon-check</code> and swaps <code>aria-label</code> to the prompt. No tooltip is rendered — compose <code>ln-tooltip</code> if the button needs one.</li>
+								<li><strong>1. Two-Element Mode (Recommended &amp; HTML-First):</strong> Separates idle and active contents using <code>[data-ashlar-confirm-idle]</code> and <code>[data-ashlar-confirm-active]</code>. Zero string replacement in JS, preserving complex child nodes (icons, badges) and ensuring 100% translatable HTML.</li>
+								<li><strong>2. Shorthand Attribute Mode:</strong> Uses <code>data-ashlar-confirm="Are you sure?"</code> on simple text buttons. The prompt string is read directly from the HTML attribute.</li>
+								<li><strong>3. Icon-Only Mode:</strong> Automatically detects buttons with only an SVG icon. Swaps the <code>href</code> to <code>#ashlar-icon-check</code> and swaps <code>aria-label</code> to the prompt. No tooltip is rendered — compose <code>ashlar-tooltip</code> if the button needs one.</li>
 							</ul>
 
 							<h4>What state goes where</h4>
-							<p>"Should this button confirm before action?" lives on <code>data-ln-confirm</code> (presence). "Currently armed?" lives on <code>data-ln-confirm-state="confirming"</code> on the button — the public CSS hook. "Auto-revert timeout (seconds)" lives on <code>data-ln-confirm-timeout</code>. "Original label" / "original icon <code>href</code>" live on the JS instance, captured at construction (text) or at first arm (icon).</p>
-							<p>The underlying destructive action — <code>type="submit"</code>, <code>href</code>, an existing <code>click</code> listener — is owned by you, untouched by <code>ln-confirm</code>. The component does not run it; the second click does, by way of the platform's default action handling.</p>
+							<p>"Should this button confirm before action?" lives on <code>data-ashlar-confirm</code> (presence). "Currently armed?" lives on <code>data-ashlar-confirm-state="confirming"</code> on the button — the public CSS hook. "Auto-revert timeout (seconds)" lives on <code>data-ashlar-confirm-timeout</code>. "Original label" / "original icon <code>href</code>" live on the JS instance, captured at construction (text) or at first arm (icon).</p>
+							<p>The underlying destructive action — <code>type="submit"</code>, <code>href</code>, an existing <code>click</code> listener — is owned by you, untouched by <code>ashlar-confirm</code>. The component does not run it; the second click does, by way of the platform's default action handling.</p>
 						</main>
 					</section>
 
@@ -68,11 +68,11 @@
 							<table>
 								<thead><tr><th>Attribute</th><th>On element</th><th>Owned by</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td><code>data-ln-confirm="text"</code></td><td><code>&lt;button&gt;</code></td><td><code>ln-confirm</code></td><td>Marks the button as confirm-gated. Value is the prompt text shown on first click. If empty, defaults to <code>"Confirm?"</code>. Captured at construction; mutating later does not propagate to the live instance.</td></tr>
-									<tr><td><code>data-ln-confirm-idle</code></td><td>Child element</td><td>Markup</td><td>The content displayed while the button is in the idle state (Two-Element Mode).</td></tr>
-									<tr><td><code>data-ln-confirm-active</code></td><td>Child element</td><td>Markup</td><td>The content displayed while the button is armed in confirming state (Two-Element Mode). Should initially have <code>hidden</code>.</td></tr>
-									<tr><td><code>data-ln-confirm-timeout="3"</code></td><td><code>&lt;button&gt;</code></td><td><code>ln-confirm</code></td><td>Auto-revert delay in seconds. Default <code>3</code>. Accepts decimals (<code>"1.5"</code>). Read fresh at first-click time inside <code>_startTimer</code>; mutating mid-armed does NOT extend the running timer (NOT in the observer's <code>attributeFilter</code>).</td></tr>
-									<tr><td><code>data-ln-confirm-state="confirming"</code></td><td><code>&lt;button&gt;</code></td><td><code>ln-confirm</code> (auto)</td><td>Set by JS while the button is armed. Removed on second click, on timer fire, or on <code>destroy()</code>. Public CSS hook for the confirming state.</td></tr>
+									<tr><td><code>data-ashlar-confirm="text"</code></td><td><code>&lt;button&gt;</code></td><td><code>ashlar-confirm</code></td><td>Marks the button as confirm-gated. Value is the prompt text shown on first click. If empty, defaults to <code>"Confirm?"</code>. Captured at construction; mutating later does not propagate to the live instance.</td></tr>
+									<tr><td><code>data-ashlar-confirm-idle</code></td><td>Child element</td><td>Markup</td><td>The content displayed while the button is in the idle state (Two-Element Mode).</td></tr>
+									<tr><td><code>data-ashlar-confirm-active</code></td><td>Child element</td><td>Markup</td><td>The content displayed while the button is armed in confirming state (Two-Element Mode). Should initially have <code>hidden</code>.</td></tr>
+									<tr><td><code>data-ashlar-confirm-timeout="3"</code></td><td><code>&lt;button&gt;</code></td><td><code>ashlar-confirm</code></td><td>Auto-revert delay in seconds. Default <code>3</code>. Accepts decimals (<code>"1.5"</code>). Read fresh at first-click time inside <code>_startTimer</code>; mutating mid-armed does NOT extend the running timer (NOT in the observer's <code>attributeFilter</code>).</td></tr>
+									<tr><td><code>data-ashlar-confirm-state="confirming"</code></td><td><code>&lt;button&gt;</code></td><td><code>ashlar-confirm</code> (auto)</td><td>Set by JS while the button is armed. Removed on second click, on timer fire, or on <code>destroy()</code>. Public CSS hook for the confirming state.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -85,21 +85,21 @@
 						<main>
 							<p>Two-element mode isolates the idle content (text, icons, selection counters) from the confirm state content, ensuring no DOM elements are destroyed on first click. Defining both states in the HTML also ensures 100% translatable text with no JS hardcoding.</p>
 							<div class="demo-actions">
-								<button class="btn btn-danger" data-ln-confirm>
-									<span data-ln-confirm-idle>
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg>
+								<button class="btn btn-danger" data-ashlar-confirm>
+									<span data-ashlar-confirm-idle>
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
 										Delete selected (<span style="color: var(--color-on-error); font-weight: bold;">3</span>)
 									</span>
-									<span data-ln-confirm-active hidden>
+									<span data-ashlar-confirm-active hidden>
 										Are you sure?
 									</span>
 								</button>
-								<button class="btn btn-secondary" data-ln-confirm data-ln-confirm-timeout="5">
-									<span data-ln-confirm-idle>
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-refresh"></use></svg>
+								<button class="btn btn-secondary" data-ashlar-confirm data-ashlar-confirm-timeout="5">
+									<span data-ashlar-confirm-idle>
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-refresh"></use></svg>
 										Reset defaults
 									</span>
-									<span data-ln-confirm-active hidden>
+									<span data-ashlar-confirm-active hidden>
 										Reset settings?
 									</span>
 								</button>
@@ -107,7 +107,7 @@
 						</main>
 						<script type="text/plain" data-demo-scss>
 // Two-element mode supports complex layout:
-button[data-ln-confirm] {
+button[data-ashlar-confirm] {
     transition: all var(--transition-base);
 }
 						</script>
@@ -117,15 +117,15 @@ button[data-ln-confirm] {
 					<section class="section-card" data-demo-html>
 						<header><h3>Example 2 — Shorthand Declarative Attribute</h3></header>
 						<main>
-							<p>Click once: the button morphs into the prompt text defined in the <code>data-ln-confirm</code> attribute. Click within 3 seconds: the click passes through to the platform action. Wait 3 seconds: the button auto-reverts.</p>
+							<p>Click once: the button morphs into the prompt text defined in the <code>data-ashlar-confirm</code> attribute. Click within 3 seconds: the click passes through to the platform action. Wait 3 seconds: the button auto-reverts.</p>
 							<div class="demo-actions">
-								<button data-ln-confirm="Are you sure?">Delete record</button>
-								<button data-ln-confirm="Reset settings?">Reset defaults</button>
+								<button data-ashlar-confirm="Are you sure?">Delete record</button>
+								<button data-ashlar-confirm="Reset settings?">Reset defaults</button>
 							</div>
 						</main>
 						<script type="text/plain" data-demo-scss>
-// Gated buttons have data-ln-confirm:
-button[data-ln-confirm] {
+// Gated buttons have data-ashlar-confirm:
+button[data-ashlar-confirm] {
     transition: all var(--transition-base);
 }
 						</script>
@@ -135,28 +135,28 @@ button[data-ln-confirm] {
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Icon-only buttons</h3></header>
 						<main>
-							<p>The constructor sees empty text and a <code>svg.ln-icon use</code> child, so the icon-only branch runs on first click: the trash icon swaps to a check icon. The icon-only branch also handles screen-reader output — it captures the original <code>aria-label</code> ("Delete"), swaps it to the prompt text ("Delete?"), and appends a transient <code>&lt;span data-ln-confirm-announcer role="alert"&gt;</code> announcer inside the button. AT speaks the prompt on first click; on revert, the announcer is removed and the original <code>aria-label</code> is restored. Try it with VoiceOver / NVDA.</p>
+							<p>The constructor sees empty text and a <code>svg.ashlar-icon use</code> child, so the icon-only branch runs on first click: the trash icon swaps to a check icon. The icon-only branch also handles screen-reader output — it captures the original <code>aria-label</code> ("Delete"), swaps it to the prompt text ("Delete?"), and appends a transient <code>&lt;span data-ashlar-confirm-announcer role="alert"&gt;</code> announcer inside the button. AT speaks the prompt on first click; on revert, the announcer is removed and the original <code>aria-label</code> is restored. Try it with VoiceOver / NVDA.</p>
 							<ul class="demo-actions">
 								<li>
-									<button aria-label="Delete" data-ln-confirm="Delete?">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg>
+									<button aria-label="Delete" data-ashlar-confirm="Delete?">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
 									</button>
 								</li>
 								<li>
-									<button aria-label="Archive" data-ln-confirm="Archive?">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-archive"></use></svg>
+									<button aria-label="Archive" data-ashlar-confirm="Archive?">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-archive"></use></svg>
 									</button>
 								</li>
 								<li>
-									<button aria-label="Remove" data-ln-confirm="Remove this?">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+									<button aria-label="Remove" data-ashlar-confirm="Remove this?">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 									</button>
 								</li>
 							</ul>
 						</main>
 						<script type="text/plain" data-demo-scss>
 // Armed state rebinds the accent token:
-[data-ln-confirm-state="confirming"] {
+[data-ashlar-confirm-state="confirming"] {
     --color-primary: var(--color-error);
 }
 						</script>
@@ -166,16 +166,16 @@ button[data-ln-confirm] {
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Custom timeout</h3></header>
 						<main>
-							<p>Use <code>data-ln-confirm-timeout</code> to override the default 3-second auto-revert. Read fresh at first-click time only — mutating the attribute mid-armed does NOT extend the running timer (the attribute is not in the observer's <code>attributeFilter</code>; see "Common mistakes" item 4 in the README).</p>
+							<p>Use <code>data-ashlar-confirm-timeout</code> to override the default 3-second auto-revert. Read fresh at first-click time only — mutating the attribute mid-armed does NOT extend the running timer (the attribute is not in the observer's <code>attributeFilter</code>; see "Common mistakes" item 4 in the README).</p>
 							<div class="demo-actions">
-								<button data-ln-confirm="Confirm?" data-ln-confirm-timeout="1.5">1.5s timeout</button>
-								<button data-ln-confirm="Confirm?">3s default</button>
-								<button data-ln-confirm="Confirm?" data-ln-confirm-timeout="6">6s timeout</button>
+								<button data-ashlar-confirm="Confirm?" data-ashlar-confirm-timeout="1.5">1.5s timeout</button>
+								<button data-ashlar-confirm="Confirm?">3s default</button>
+								<button data-ashlar-confirm="Confirm?" data-ashlar-confirm-timeout="6">6s timeout</button>
 							</div>
 						</main>
 						<script type="text/plain" data-demo-scss>
 // Custom timeouts rely on the timeout attribute:
-button[data-ln-confirm-timeout] {
+button[data-ashlar-confirm-timeout] {
     transition: all var(--transition-base);
 }
 						</script>
@@ -185,12 +185,12 @@ button[data-ln-confirm-timeout] {
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Inside a form (the canonical pattern)</h3></header>
 						<main>
-							<p>The destructive flow that <code>ln-confirm</code> exists for. First click arms the button. Second click within timeout — <code>_reset</code> runs synchronously, the click continues through the platform's default action processor, the form's <code>submit</code> event fires (because nothing called <code>preventDefault</code>), and the form submits via its native <code>action</code> / <code>method</code>. No JS rewiring; <code>type="submit"</code> is the contract.</p>
+							<p>The destructive flow that <code>ashlar-confirm</code> exists for. First click arms the button. Second click within timeout — <code>_reset</code> runs synchronously, the click continues through the platform's default action processor, the form's <code>submit</code> event fires (because nothing called <code>preventDefault</code>), and the form submits via its native <code>action</code> / <code>method</code>. No JS rewiring; <code>type="submit"</code> is the contract.</p>
 							<p>This demo intercepts the <code>submit</code> event with a toast just to keep the page from navigating — production code would let the platform POST run.</p>
 							<form id="demo-form-submit" action="/api/records/1" method="post">
 								<input type="hidden" name="_method" value="DELETE">
 								<div class="form-actions">
-									<button type="submit" data-ln-confirm="Submit and Delete?">Submit destructive action</button>
+									<button type="submit" data-ashlar-confirm="Submit and Delete?">Submit destructive action</button>
 								</div>
 							</form>
 						</main>
@@ -206,14 +206,14 @@ button[data-ln-confirm-timeout] {
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Non-form button with AJAX click handler</h3></header>
 						<main>
-							<p>When the destructive action is an AJAX call that does NOT go through a form, attach the destructive code to the button's <code>click</code> listener as you normally would. <code>ln-confirm</code> gates the first click via <code>preventDefault</code> + <code>stopImmediatePropagation</code>, so this listener does NOT run on the first click. On the second click, <code>ln-confirm</code> returns silently (no <code>preventDefault</code>), so this listener runs.</p>
+							<p>When the destructive action is an AJAX call that does NOT go through a form, attach the destructive code to the button's <code>click</code> listener as you normally would. <code>ashlar-confirm</code> gates the first click via <code>preventDefault</code> + <code>stopImmediatePropagation</code>, so this listener does NOT run on the first click. On the second click, <code>ashlar-confirm</code> returns silently (no <code>preventDefault</code>), so this listener runs.</p>
 							<div class="demo-actions">
-								<button id="demo-ajax-btn" data-ln-confirm="Clear cache?">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg>
+								<button id="demo-ajax-btn" data-ashlar-confirm="Clear cache?">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
 									Clear server cache
 								</button>
 							</div>
-							<p><strong>Listener attachment order matters.</strong> <code>stopImmediatePropagation</code> only blocks listeners on the SAME element that have not yet run. <code>ln-confirm</code> attaches at construction time (typically <code>DOMContentLoaded</code> or shortly after); listeners attached BEFORE then will fire on the first click too. In normal flow this is rarely an issue because Ashlar loads early.</p>
+							<p><strong>Listener attachment order matters.</strong> <code>stopImmediatePropagation</code> only blocks listeners on the SAME element that have not yet run. <code>ashlar-confirm</code> attaches at construction time (typically <code>DOMContentLoaded</code> or shortly after); listeners attached BEFORE then will fire on the first click too. In normal flow this is rarely an issue because Ashlar loads early.</p>
 						</main>
 						<script type="text/plain" data-demo-scss>
 // Semantic AJAX destructive buttons:
@@ -227,10 +227,10 @@ button[data-ln-confirm-timeout] {
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Listening for arm events</h3></header>
 						<main>
-							<p>The one event <code>ln-confirm</code> dispatches: <code>ln-confirm:waiting</code> on the first click, AFTER the visual swap and timer schedule, with <code>{ target }</code> in the detail. Use it for analytics ("user almost-deleted"), page-level chrome ("show a Cancel All button while any confirm is armed"), or debugging.</p>
-							<p>Note that by the time the event fires, the button's <code>textContent</code> is the prompt text (<code>"Are you sure?"</code>), not the original label. Read <code>btn.lnConfirm.originalText</code> if you want the original label, or attach a more specific listener that knows the button identity.</p>
+							<p>The one event <code>ashlar-confirm</code> dispatches: <code>ashlar-confirm:waiting</code> on the first click, AFTER the visual swap and timer schedule, with <code>{ target }</code> in the detail. Use it for analytics ("user almost-deleted"), page-level chrome ("show a Cancel All button while any confirm is armed"), or debugging.</p>
+							<p>Note that by the time the event fires, the button's <code>textContent</code> is the prompt text (<code>"Are you sure?"</code>), not the original label. Read <code>btn.ashlarConfirm.originalText</code> if you want the original label, or attach a more specific listener that knows the button identity.</p>
 							<div class="demo-actions">
-								<button id="demo-arm-track" data-ln-confirm="Track this arm?">Track me</button>
+								<button id="demo-arm-track" data-ashlar-confirm="Track this arm?">Track me</button>
 							</div>
 							<p id="demo-arm-log" class="demo-log">Arm event log will appear here.</p>
 						</main>
@@ -246,7 +246,7 @@ button[data-ln-confirm-timeout] {
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Confirm inside a clickable card</h3></header>
 						<main>
-							<p>The card carries its own <code>click</code> listener (the "whole card is clickable" pattern). The delete button lives inside it. The first click stops at the button. The second, confirmed click bubbles up to the card, because delegated handlers such as <code>ln-table</code> row actions depend on it. So the card skips clicks that start on a control: <code>if (e.target.closest('a, button, input, select, textarea')) return;</code>. <code>ln-link</code> and <code>ln-table</code> do this for you.</p>
+							<p>The card carries its own <code>click</code> listener (the "whole card is clickable" pattern). The delete button lives inside it. The first click stops at the button. The second, confirmed click bubbles up to the card, because delegated handlers such as <code>ashlar-table</code> row actions depend on it. So the card skips clicks that start on a control: <code>if (e.target.closest('a, button, input, select, textarea')) return;</code>. <code>ashlar-link</code> and <code>ashlar-table</code> do this for you.</p>
 							<p>Click the card body: the surface handler fires. Click delete once: nothing logs (the arming click is swallowed — this listener is bound after the bundle, so <code>stopImmediatePropagation</code> blocks it). Click delete again within 3 seconds: the delete handler fires, and the card ignores the click.</p>
 							<article id="demo-card-surface" class="card">
 								<header><h3>Invoice #2041</h3></header>
@@ -255,13 +255,13 @@ button[data-ln-confirm-timeout] {
 									<div class="field"><span class="label">Amount</span><span class="value">12,400 MKD</span></div>
 								</main>
 								<footer>
-									<button type="button" id="demo-card-delete" class="btn btn-danger" aria-label="Delete invoice" data-ln-confirm="Delete invoice?">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg>
+									<button type="button" id="demo-card-delete" class="btn btn-danger" aria-label="Delete invoice" data-ashlar-confirm="Delete invoice?">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
 									</button>
 								</footer>
 							</article>
 							<p id="demo-card-log" class="demo-log">Click log will appear here.</p>
-							<p><strong>Limitation.</strong> This works because the card surface is a <em>listener</em>. Inside a real ancestor <code>&lt;a href&gt;</code> the confirmed click would also follow the link, and the <code>preventDefault</code> that stops the navigation would cancel the delete being confirmed. Use <code>data-ln-link</code> on the card instead of nesting the button inside an anchor.</p>
+							<p><strong>Limitation.</strong> This works because the card surface is a <em>listener</em>. Inside a real ancestor <code>&lt;a href&gt;</code> the confirmed click would also follow the link, and the <code>preventDefault</code> that stops the navigation would cancel the delete being confirmed. Use <code>data-ashlar-link</code> on the card instead of nesting the button inside an anchor.</p>
 						</main>
 						<script type="text/plain" data-demo-scss>
 // Reveal the action only on card hover/focus-within:
@@ -278,19 +278,19 @@ button[data-ln-confirm-timeout] {
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Multiple confirms in a button group</h3></header>
 						<main>
-							<p>Each <code>[data-ln-confirm]</code> button is its own instance with its own arm-state. Arming one does NOT arm the others; arming one does NOT reset already-armed siblings. Each runs its own auto-revert timer.</p>
+							<p>Each <code>[data-ashlar-confirm]</code> button is its own instance with its own arm-state. Arming one does NOT arm the others; arming one does NOT reset already-armed siblings. Each runs its own auto-revert timer.</p>
 							<ul class="demo-actions">
 								<li>
-									<button aria-label="Edit"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg></button>
+									<button aria-label="Edit"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg></button>
 								</li>
 								<li>
-									<button aria-label="Duplicate"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-copy"></use></svg></button>
+									<button aria-label="Duplicate"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-copy"></use></svg></button>
 								</li>
 								<li>
-									<button aria-label="Archive" data-ln-confirm="Archive?"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-archive"></use></svg></button>
+									<button aria-label="Archive" data-ashlar-confirm="Archive?"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-archive"></use></svg></button>
 								</li>
 								<li>
-									<button aria-label="Delete" data-ln-confirm="Delete?"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg></button>
+									<button aria-label="Delete" data-ashlar-confirm="Delete?"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg></button>
 								</li>
 							</ul>
 						</main>
@@ -305,10 +305,10 @@ button[data-ln-confirm-timeout] {
 
 					<!-- Inside a table Example -->
 					<section class="section-card" data-demo-html>
-						<header><h3>Example — Inside <code>[data-ln-table]</code></h3></header>
+						<header><h3>Example — Inside <code>[data-ashlar-table]</code></h3></header>
 						<main>
-							<p>Icon-only buttons in table rows confirm in place: the icon becomes a check and the prompt is announced to screen readers. <code>ln-confirm</code> renders no bubble, so the table needs no special <code>overflow</code> rule and its scrolling does not change while a button is armed. Add <code>data-ln-tooltip</code> to the same button when it needs a tooltip.</p>
-							<div data-ln-table>
+							<p>Icon-only buttons in table rows confirm in place: the icon becomes a check and the prompt is announced to screen readers. <code>ashlar-confirm</code> renders no bubble, so the table needs no special <code>overflow</code> rule and its scrolling does not change while a button is armed. Add <code>data-ashlar-tooltip</code> to the same button when it needs a tooltip.</p>
+							<div data-ashlar-table>
 								<table>
 									<thead><tr><th>Item</th><th>Status</th><th>Actions</th></tr></thead>
 									<tbody>
@@ -317,8 +317,8 @@ button[data-ln-confirm-timeout] {
 											<td>Active</td>
 											<td>
 												<ul>
-													<li><button aria-label="Edit"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg></button></li>
-													<li><button aria-label="Delete" data-ln-confirm="Delete?"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg></button></li>
+													<li><button aria-label="Edit"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg></button></li>
+													<li><button aria-label="Delete" data-ashlar-confirm="Delete?"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg></button></li>
 												</ul>
 											</td>
 										</tr>
@@ -327,8 +327,8 @@ button[data-ln-confirm-timeout] {
 											<td>Archived</td>
 											<td>
 												<ul>
-													<li><button aria-label="Edit"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg></button></li>
-													<li><button aria-label="Delete" data-ln-confirm="Delete?"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg></button></li>
+													<li><button aria-label="Edit"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg></button></li>
+													<li><button aria-label="Delete" data-ashlar-confirm="Delete?"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg></button></li>
 												</ul>
 											</td>
 										</tr>
@@ -338,7 +338,7 @@ button[data-ln-confirm-timeout] {
 						</main>
 						<script type="text/plain" data-demo-scss>
 // The only themed rule (theme/components/_confirm.scss):
-[data-ln-confirm-state="confirming"] {
+[data-ashlar-confirm-state="confirming"] {
     --color-primary: var(--color-error);
 }
 						</script>
@@ -348,21 +348,21 @@ button[data-ln-confirm-timeout] {
 					<section class="section-card">
 						<header><h3>API</h3></header>
 						<main>
-<pre><code>const btn = document.querySelector('[data-ln-confirm]');
+<pre><code>const btn = document.querySelector('[data-ashlar-confirm]');
 
-btn.lnConfirm.confirming;       // boolean — true while armed
-btn.lnConfirm.originalText;     // string — captured at construction
-btn.lnConfirm.confirmText;      // string — captured at construction
+btn.ashlarConfirm.confirming;       // boolean — true while armed
+btn.ashlarConfirm.originalText;     // string — captured at construction
+btn.ashlarConfirm.confirmText;      // string — captured at construction
 
-btn.lnConfirm.destroy();        // _reset() if armed, then unbind click listener,
-                                //   delete instance reference. data-ln-confirm
+btn.ashlarConfirm.destroy();        // _reset() if armed, then unbind click listener,
+                                //   delete instance reference. data-ashlar-confirm
                                 //   attribute stays in place — caller controls
                                 //   markup.
 
-window.lnConfirm(root);         // re-run init scan over `root`. Only needed for
+window.Ashlar.ashlarConfirm(root);         // re-run init scan over `root`. Only needed for
                                 //   Shadow DOM / iframe roots the global
                                 //   MutationObserver cannot see.</code></pre>
-							<p>There is no <code>arm()</code>, <code>accept()</code>, or <code>cancel()</code> method. The component shape is "click is the only input." Programmatic open/close would contradict the in-place model — the second click IS the accept, and there is nothing else for ln-confirm to do.</p>
+							<p>There is no <code>arm()</code>, <code>accept()</code>, or <code>cancel()</code> method. The component shape is "click is the only input." Programmatic open/close would contradict the in-place model — the second click IS the accept, and there is nothing else for ashlar-confirm to do.</p>
 						</main>
 					</section>
 
@@ -371,22 +371,22 @@ window.lnConfirm(root);         // re-run init scan over `root`. Only needed for
 						<header><h3>Common mistakes</h3></header>
 						<main>
 							<h4>1. Listening for an <code>:accept</code> event that does not exist</h4>
-							<p>There is no <code>ln-confirm:accept</code>. The accept semantic IS the platform <code>click</code> on the second click — attach to the form's <code>submit</code>, the button's <code>click</code>, or the link's navigation. <code>ln-confirm:waiting</code> (the only event) fires on the FIRST click, not the second.</p>
+							<p>There is no <code>ashlar-confirm:accept</code>. The accept semantic IS the platform <code>click</code> on the second click — attach to the form's <code>submit</code>, the button's <code>click</code>, or the link's navigation. <code>ashlar-confirm:waiting</code> (the only event) fires on the FIRST click, not the second.</p>
 
 							<h4>2. Both an <code>onclick</code> and a <code>&lt;form action&gt;</code></h4>
 							<p>Both run on the second click, in order — the in-place pattern doesn't change platform behavior. If only one should run, drop the other or call <code>e.preventDefault()</code> in the click handler.</p>
 
 							<h4>3. Double-click protection is the consumer's job</h4>
-							<p>Once the second click passes through, <code>ln-confirm</code> is done. If the user clicks again during the AJAX round-trip, the action runs again. Disable the button in your <code>submit</code> / <code>click</code> handler, or wire <code>data-ln-form</code> which handles <code>aria-busy</code>.</p>
+							<p>Once the second click passes through, <code>ashlar-confirm</code> is done. If the user clicks again during the AJAX round-trip, the action runs again. Disable the button in your <code>submit</code> / <code>click</code> handler, or wire <code>data-ashlar-form</code> which handles <code>aria-busy</code>.</p>
 
-							<h4>4. Expecting <code>data-ln-confirm-timeout</code> mutations to take effect mid-confirm</h4>
+							<h4>4. Expecting <code>data-ashlar-confirm-timeout</code> mutations to take effect mid-confirm</h4>
 							<p>Does NOT work. The attribute is read fresh at first-click time only, and is not in the observer's <code>attributeFilter</code>. Change the attribute BEFORE the user arms (in markup, or in coordinator code that updates the attribute when destructiveness changes). Earlier docs claimed this was reactive — that was a documentation bug.</p>
 
-							<h4>5. Using <code>&lt;a data-ln-confirm&gt;</code> for destructive actions</h4>
+							<h4>5. Using <code>&lt;a data-ashlar-confirm&gt;</code> for destructive actions</h4>
 							<p>Works (the second click navigates), but destructive actions over GET are an antipattern — pre-fetchers, link-preview crawlers, and shared-link unfurlers can fire GET requests at the URL without any user interaction. Use a form-submit button for actually-destructive actions.</p>
 
 							<h4>6. Calling <code>.click()</code> programmatically and expecting two-clicks behavior</h4>
-							<p>Two synchronous <code>.click()</code> calls pass through the gate (first arms, second clears). <code>ln-confirm</code> doesn't check <code>isTrusted</code> — it's a UX gate, not a security gate. Server-side checks (CSRF, second-factor) are the right defense against programmatic destruction.</p>
+							<p>Two synchronous <code>.click()</code> calls pass through the gate (first arms, second clears). <code>ashlar-confirm</code> doesn't check <code>isTrusted</code> — it's a UX gate, not a security gate. Server-side checks (CSRF, second-factor) are the right defense against programmatic destruction.</p>
 						</main>
 					</section>
 
@@ -400,7 +400,7 @@ window.lnConfirm(root);         // re-run init scan over `root`. Only needed for
 				const action = form.getAttribute('action');
 				const methodInput = form.querySelector('input[name="_method"]');
 				const method = methodInput ? methodInput.value : form.method;
-				window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+				window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 					detail: { type: 'success', title: 'Submitted', message: 'Form submit fired (' + method.toUpperCase() + ' ' + action + ').' }
 				}));
 			});
@@ -411,8 +411,8 @@ window.lnConfirm(root);         // re-run init scan over `root`. Only needed for
 		if (ajaxBtn) {
 			ajaxBtn.addEventListener('click', function () {
 				// Runs only on the SECOND click — first click is preventDefault'd
-				// and stopImmediatePropagation'd by ln-confirm before reaching here.
-				window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+				// and stopImmediatePropagation'd by ashlar-confirm before reaching here.
+				window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 					detail: { type: 'success', title: 'Cleared', message: 'Cache clear request fired (this listener runs only on the second click).' }
 				}));
 			});
@@ -422,12 +422,12 @@ window.lnConfirm(root);         // re-run init scan over `root`. Only needed for
 		const trackBtn = document.getElementById('demo-arm-track');
 		const trackLog = document.getElementById('demo-arm-log');
 		if (trackBtn && trackLog) {
-			trackBtn.addEventListener('ln-confirm:waiting', function (e) {
-				const original = e.detail.target.lnConfirm
-					? e.detail.target.lnConfirm.originalText
+			trackBtn.addEventListener('ashlar-confirm:waiting', function (e) {
+				const original = e.detail.target.ashlarConfirm
+					? e.detail.target.ashlarConfirm.originalText
 					: '(unknown)';
 				const ts = new Date().toLocaleTimeString();
-				trackLog.textContent = '[' + ts + '] ln-confirm:waiting fired on button "' + original + '"';
+				trackLog.textContent = '[' + ts + '] ashlar-confirm:waiting fired on button "' + original + '"';
 			});
 		}
 

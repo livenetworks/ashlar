@@ -2,35 +2,35 @@
 <div class="app-wrapper">
 	<header class="app-header">
 		<div class="header-left">
-			<button type="button" class="menu-toggle" data-ln-toggle-for="app-sidebar" aria-label="Open menu">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu-2"></use></svg>
+			<button type="button" class="menu-toggle" data-ashlar-toggle-for="app-sidebar" aria-label="Open menu">
+				<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg>
 			</button>
 			<a class="app-brand" href="/spa-starter">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-box"></use></svg>
+				<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-box"></use></svg>
 				<span>Ashlar SPA</span>
 			</a>
 		</div>
 	</header>
 	<main class="app-main">
-		<aside class="app-sidebar" id="app-sidebar" data-ln-toggle="open">
+		<aside class="app-sidebar" id="app-sidebar" data-ashlar-toggle="open">
 			<header>
 				<span class="app-name">Ashlar SPA</span>
-				<button type="button" data-ln-toggle-for="app-sidebar" data-ln-toggle-action="close" aria-label="Close sidebar">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+				<button type="button" data-ashlar-toggle-for="app-sidebar" data-ashlar-toggle-action="close" aria-label="Close sidebar">
+					<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 				</button>
 			</header>
 			<main>
-				<nav aria-label="Main navigation" data-ln-nav="active">
+				<nav aria-label="Main navigation" data-ashlar-nav="active">
 					<ul>
 						<li>
 							<a href="/spa-starter">
-								<svg class="ln-icon nav-icon" aria-hidden="true"><use href="#ln-icon-home"></use></svg>
+								<svg class="icon nav-icon" aria-hidden="true"><use href="#ashlar-icon-home"></use></svg>
 								<span class="nav-label">Home</span>
 							</a>
 						</li>
 						<li>
 							<a href="/spa-starter/about">
-								<svg class="ln-icon nav-icon" aria-hidden="true"><use href="#ln-icon-info-circle"></use></svg>
+								<svg class="icon nav-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg>
 								<span class="nav-label">About</span>
 							</a>
 						</li>
@@ -38,10 +38,10 @@
 				</nav>
 			</main>
 		</aside>
-		<section id="app-view" data-ln-outlet></section>
-		<div class="app-scrim" data-ln-toggle-for="app-sidebar" data-ln-toggle-action="close" aria-hidden="true"></div>
+		<section id="app-view" data-ashlar-outlet></section>
+		<div class="app-scrim" data-ashlar-toggle-for="app-sidebar" data-ashlar-toggle-action="close" aria-hidden="true"></div>
 	</main>
 </div>
 
 <!-- @zone persistent -->
-<ul data-ln-toast data-ln-toast-timeout="6000" data-ln-toast-max="5"></ul>
+<ul data-ashlar-toast data-ashlar-toast-timeout="6000" data-ashlar-toast-max="5"></ul>

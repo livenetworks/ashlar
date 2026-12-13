@@ -14,7 +14,7 @@ Every project using Ashlar JS components **MUST** follow three layers:
 │  State + CRUD + request listeners + notifications    │
 ├─────────────────────────────────────────────────────┤
 │  Ashlar (library)                                 │
-│  ln-toggle, ln-accordion, ln-modal, ln-toast...      │
+│  toggle, accordion, modal, toast...      │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -22,24 +22,24 @@ Every project using Ashlar JS components **MUST** follow three layers:
 
 1. **Component = data layer.** Manages state, CRUD, its own DOM. Does NOT open modals, does NOT show toast, does NOT read external forms.
 2. **Coordinator = UI wiring.** Catches buttons/forms, dispatches request events to components, reacts to notification events with UI feedback (toast, modal, highlight).
-3. **Commands → request events. Queries → direct API.** The coordinator NEVER calls prototype methods for state mutations (`el.lnProfile.create()`). ALWAYS dispatches a request event (`ln-profile:request-create`). Reading state directly is allowed (`el.lnProfile.currentId`).
+3. **Commands → request events. Queries → direct API.** The coordinator NEVER calls prototype methods for state mutations (`el.ashlarProfile.create()`). ALWAYS dispatches a request event (`ashlar-profile:request-create`). Reading state directly is allowed (`el.ashlarProfile.currentId`).
 
 ### Event flow
 
 ```
 [User clicks button]
         ↓
-[Coordinator] catches click on [data-ln-action="new-profile"]
+[Coordinator] catches click on [data-ashlar-action="new-profile"]
         ↓
 [Coordinator] reads input, dispatches request event:
-    nav.dispatchEvent('ln-profile:request-create', { detail: { name } })
+    nav.dispatchEvent('ashlar-profile:request-create', { detail: { name } })
         ↓
 [Component ln-profile] listens for request-create, calls self.create(name)
         ↓
 [Component] changes state, renders DOM, dispatches notification:
-    _dispatch(dom, 'ln-profile:created', { profileId, profile })
+    _dispatch(dom, 'ashlar-profile:created', { profileId, profile })
         ↓
-[Coordinator] listens for ln-profile:created → shows toast, closes modal
+[Coordinator] listens for ashlar-profile:created → shows toast, closes modal
 ```
 
 ### Workflow for new functionality
@@ -57,7 +57,7 @@ Every project using Ashlar JS components **MUST** follow three layers:
 | Renders its own DOM (list, buttons)? | component | coordinator |
 | Opens modal / shows toast? | coordinator | component |
 | Reads input from form? | coordinator | component |
-| Listens to `[data-ln-action="..."]` click? | coordinator | component |
+| Listens to `[data-ashlar-action="..."]` click? | coordinator | component |
 | Listens to click on **its own child** element? | component | coordinator |
 | Bridges two components (A:event → B:attribute)? | coordinator | — |
 
@@ -65,38 +65,38 @@ Every project using Ashlar JS components **MUST** follow three layers:
 
 ## IIFE Pattern (mandatory)
 
-Every component is an IIFE (Immediately Invoked Function Expression) that self-registers via `registerComponent` from `ln-core`; the IIFE body has no exports.
+Every component is an IIFE (Immediately Invoked Function Expression) that self-registers via `registerComponent` from `core`; the IIFE body has no exports. The constructor function name is PascalCase 1:1 with `DOM_ATTRIBUTE` (never generic `_component`/`_constructor` or bare JS built-ins like `Date`/`Number`).
 
 ```javascript
-import { registerComponent, dispatch, createBatcher } from '../ln-core';
+import { registerComponent, dispatch, createBatcher } from '../core';
 
 (function () {
-    const DOM_SELECTOR = 'data-ln-{name}';
-    const DOM_ATTRIBUTE = 'ln{Name}';
+    const DOM_SELECTOR = 'data-ashlar-{name}';
+    const DOM_ATTRIBUTE = 'ashlar{Name}';
 
     // Guard against double loading
     if (window[DOM_ATTRIBUTE] !== undefined) return;
 
     const ATTRIBUTES = {
-        'data-ln-{name}': { type: 'marker', description: 'Activates ln-{name}' }
+        'data-ashlar-{name}': { type: 'marker', description: 'Activates ashlar-{name}' }
     };
 
-    function _component(dom) {
+    function AshlarName(dom) {
         this.dom = dom;
         // ... init ...
     }
 
-    _component.prototype.destroy = function () {
+    AshlarName.prototype.destroy = function () {
         delete this.dom[DOM_ATTRIBUTE];
     };
 
-    registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'ln-{name}', {
+    registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarName, 'ashlar-{name}', {
         attributes: ATTRIBUTES
     });
 })();
 ```
 
-### ln-core shared helpers
+### core shared helpers
 
 | Import | Purpose |
 |--------|---------|
@@ -104,8 +104,8 @@ import { registerComponent, dispatch, createBatcher } from '../ln-core';
 | `defineAttrs(inst, dom, spec)` / `attrSpec(ATTRIBUTES)` | Live getter-only properties backed directly by DOM attributes |
 | `dispatch(el, name, detail)` | Fire non-cancelable bubbling CustomEvent |
 | `dispatchCancelable(el, name, detail)` | Fire cancelable bubbling CustomEvent, returns event |
-| `cloneTemplate(name, tag)` | Clone `<template data-ln-template="name">`, `WeakRef`-cached |
-| `fill(root, data)` | Diff-checked declarative DOM binding via `data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class` |
+| `cloneTemplate(name, tag)` | Clone `<template data-ashlar-template="name">`, `WeakRef`-cached |
+| `fill(root, data)` | Diff-checked declarative DOM binding via `data-ashlar-field`, `data-ashlar-attr`, `data-ashlar-show`, `data-ashlar-class` |
 | `fillTemplate(clone, data)` | One-shot `{{ key }}` replacement in cloned template text nodes and attributes |
 | `buildDict(root, selector)` | Read hidden i18n elements once at init, return plain object, remove from DOM |
 | `renderList(container, items, tpl, keyFn, fillFn, tag)` | Keyed in-place list reconciliation with DOM node and focus preservation |
@@ -120,32 +120,32 @@ Import only what the component needs. Vite tree-shakes unused exports.
 The component is **attached to a DOM element**. The API lives on the element, NOT on `window`.
 
 ```javascript
-import { findElements } from '../ln-core';
+import { findElements } from '../core';
 
 // window[DOM_ATTRIBUTE] is just the constructor function
 function constructor(domRoot) {
-    findElements(domRoot, DOM_SELECTOR, DOM_ATTRIBUTE, _component);
+    findElements(domRoot, DOM_SELECTOR, DOM_ATTRIBUTE, AshlarComponent);
 }
 
-function _component(dom) {
+function AshlarComponent(dom) {
     this.dom = dom;
     // ... init ...
 }
 
 // Prototype methods = public API
-_component.prototype.open = function () { ... };
-_component.prototype.close = function () { ... };
+AshlarComponent.prototype.open = function () { ... };
+AshlarComponent.prototype.close = function () { ... };
 ```
 
 **Usage:**
 ```javascript
-// Attribute is the contract — write data-ln-toggle to change state
-document.getElementById('sidebar').setAttribute('data-ln-toggle', 'open');
-document.getElementById('sidebar').setAttribute('data-ln-toggle', 'close');
+// Attribute is the contract — write data-ashlar-toggle to change state
+document.getElementById('sidebar').setAttribute('data-ashlar-toggle', 'open');
+document.getElementById('sidebar').setAttribute('data-ashlar-toggle', 'close');
 
 // Constructor — only for non-standard cases (Shadow DOM, iframe)
 // Dynamic AJAX HTML does NOT require manual init — MutationObserver handles it automatically
-window.lnToggle(container);
+window.ashlarToggle(container);
 ```
 
 ---
@@ -156,18 +156,18 @@ Instance methods that change component state **must only call `setAttribute`**. 
 
 ```javascript
 // CORRECT — method is a thin setAttribute wrapper
-_component.prototype.open = function () {
+AshlarComponent.prototype.open = function () {
     if (this.isOpen) return;
     this.dom.setAttribute(DOM_SELECTOR, 'open');
     // MutationObserver fires → _syncAttribute() applies state
 };
 
 // WRONG — method bypasses the attribute and manipulates state directly
-_component.prototype.open = function () {
+AshlarComponent.prototype.open = function () {
     this.isOpen = true;
     this.dom.classList.add('open');
     document.addEventListener('keydown', this._onEscape);
-    dispatch(this.dom, 'ln-component:open', { target: this.dom });
+    dispatch(this.dom, 'ashlar-component:open', { target: this.dom });
 };
 ```
 
@@ -187,53 +187,53 @@ While utilizing an `<input type="checkbox">` and the CSS sibling selector (`:che
 
 ## Shared Lifecycle & Attribute Observers (mandatory)
 
-`ln-core` installs **two single shared `MutationObserver`s** on `document.body`:
+`core` installs **two single shared `MutationObserver`s** on `document.body`:
 
 1. **`childList` lifecycle observer** — automatically mounts matching elements when added (`AJAX`, `innerHTML`, `appendChild`, `<template>` clone), preserves instances moved within the same synchronous task, and calls `el[DOM_ATTRIBUTE].destroy()` when removed from the document.
 2. **`attributes` observer** — dispatches host attribute mutations (after an `oldValue === currentValue` echo check) to reactions declared in `registerComponent`'s `attributes` table (`effect` / `onAttrChange`), or `extraAttributes` + `onAttributeChange` for native attributes (`datetime`, `lang`).
 
 ```javascript
 const ATTRIBUTES = {
-    'data-ln-example': {
+    'data-ashlar-example': {
         type: 'enum',
         values: ['open', 'close'],
         fallback: 'close',
         effect: function (dom) {
-            if (dom.lnExample) dom.lnExample._syncAttribute();
+            if (dom.ashlarExample) dom.ashlarExample._syncAttribute();
         },
         description: 'Open or close state'
     }
 };
 
-registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'ln-example', {
+registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarExample, 'ln-example', {
     attributes: ATTRIBUTES
 });
 ```
 
 **Rules:**
 - **Never instantiate a private `MutationObserver` for attributes on your own host element** — doing so duplicates delivery and bypasses the shared echo guard and dev-time type validator (`docs/architecture/component-guide.md`).
-- Declared `effect` handlers run for their exact `data-*` name under any prefix (`data-ln-*` in library components, `data-app-*` / `data-acme-*` in project components); undeclared `data-app-*` attributes run nothing.
+- Declared `effect` handlers run for their exact `data-*` name under any prefix (`data-ashlar-*` in library components, `data-app-*` / `data-acme-*` in project components); undeclared `data-app-*` attributes run nothing.
 - Native attributes (`datetime`, `lang`, `open`) do not start with `data-`; declare them in `extraAttributes` and handle them in `onAttributeChange`.
 
 ---
 
 ## Reactive Rendering Pattern
 
-When a component has **multiple internal state properties** or frequent updates that drive DOM updates, use `createBatcher` + `fill()` from ln-core. This eliminates manual querySelector chains and coalesces multiple synchronous state changes into a single DOM update.
+When a component has **multiple internal state properties** or frequent updates that drive DOM updates, use `createBatcher` + `fill()` from core. This eliminates manual querySelector chains and coalesces multiple synchronous state changes into a single DOM update.
 
 ### The core primitives
 
 | Helper | Role |
 |--------|------|
 | `createBatcher(renderFn, afterRender)` | Coalesces sync state changes into one `renderFn` call via `queueMicrotask` |
-| `fill(root, data)` | Writes state to DOM via `data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class` |
+| `fill(root, data)` | Writes state to DOM via `data-ashlar-field`, `data-ashlar-attr`, `data-ashlar-show`, `data-ashlar-class` |
 
 ### Pattern
 
 ```javascript
-import { createBatcher, fill, dispatch } from '../ln-core';
+import { createBatcher, fill, dispatch } from '../core';
 
-function _component(dom) {
+function AshlarExample(dom) {
     this.dom = dom;
     const self = this;
 
@@ -253,16 +253,16 @@ function _component(dom) {
     );
 }
 
-_component.prototype._render = function () {
+AshlarExample.prototype._render = function () {
     fill(this.dom, this.state);
     // additional DOM logic derived from state
 };
 
-_component.prototype._afterRender = function () {
-    dispatch(this.dom, 'ln-component:changed', { key: this.state.key });
+AshlarExample.prototype._afterRender = function () {
+    dispatch(this.dom, 'ashlar-component:changed', { key: this.state.key });
 };
 
-_component.prototype.update = function (key, value) {
+AshlarExample.prototype.update = function (key, value) {
     this.state.key = key;
     this.state.value = value;
     this.queueRender(); // Multiple sync updates trigger exactly ONE render pass
@@ -280,7 +280,7 @@ this.queueRender();
 
 ### `fill()` — limitations
 
-`data-ln-field` writes `textContent`, while `data-ln-attr="value:prop"` sets both the attribute and the control's `.value` (`null` clears it). For populating full forms, use `populateForm` or `lnFill`.
+`data-ashlar-field` writes `textContent`, while `data-ashlar-attr="value:prop"` sets both the attribute and the control's `.value` (`null` clears it). For populating full forms, use `populateForm` or `ashlarFill`.
 
 ### When to use
 
@@ -288,12 +288,12 @@ Use `createBatcher` when a component has **frequent or multiple state updates** 
 
 **Don't use it for:**
 - Single boolean state — `this.isOpen = true; dom.classList.toggle(...)` is simpler
-- Event-driven rendering — components that receive data via `set-data` events (ln-table)
+- Event-driven rendering — components that receive data via `set-data` events (ashlar-table)
 - One-shot renders — clone template + fill once, no ongoing state
 
 ### Used in
 
-Used in `ln-search`, `ln-filter`, `ln-list`, and `ln-data-coordinator` for microtask render coalescing. For the complete 13-section guide, benchmarks, and public API matrix, see [docs/reactive.md](../docs/reactive.md).
+Used in `search`, `filter`, `list`, and `data-coordinator` for microtask render coalescing. For the complete 13-section guide, benchmarks, and public API matrix, see [docs/reactive.md](../docs/reactive.md).
 
 ---
 
@@ -302,13 +302,13 @@ Used in `ln-search`, `ln-filter`, `ln-list`, and `ln-data-coordinator` for micro
 Components do NOT know about each other. Communication ONLY via CustomEvent.
 
 ```javascript
-import { dispatch } from '../ln-core';
+import { dispatch } from '../core';
 
 // Dispatch
-dispatch(this.dom, 'ln-toggle:open', { target: this.dom });
+dispatch(this.dom, 'ashlar-toggle:open', { target: this.dom });
 
 // Listen (in another component or integration code)
-document.addEventListener('ln-toggle:open', function (e) {
+document.addEventListener('ashlar-toggle:open', function (e) {
     console.log('Opened:', e.detail.target);
 });
 ```
@@ -320,33 +320,33 @@ document.addEventListener('ln-toggle:open', function (e) {
 Every component with actions must emit **paired events**: `before-{action}` (cancelable) + `{action}` (post).
 
 ```javascript
-import { dispatch, dispatchCancelable } from '../ln-core';
+import { dispatch, dispatchCancelable } from '../core';
 
-_component.prototype.open = function () {
+AshlarComponent.prototype.open = function () {
     if (this.isOpen) return;
-    const before = dispatchCancelable(this.dom, 'ln-component:before-open', { target: this.dom });
+    const before = dispatchCancelable(this.dom, 'ashlar-component:before-open', { target: this.dom });
     if (before.defaultPrevented) return;   // external code can cancel
     this.isOpen = true;
     this.dom.classList.add('open');
-    dispatch(this.dom, 'ln-component:open', { target: this.dom });
+    dispatch(this.dom, 'ashlar-component:open', { target: this.dom });
 };
 ```
 
 **Rules:**
 - `before-{action}` — `cancelable: true`, fires **before** state change
 - `{action}` — `cancelable: false`, fires **after** state change (fact, not prediction)
-- Naming: `ln-{component}:before-{action}` and `ln-{component}:{action}`
+- Naming: `ashlar-{component}:before-{action}` and `ashlar-{component}:{action}`
 - `detail` always contains `{ target: HTMLElement }` — the element where the action occurred
 
 **Usage:**
 ```javascript
 // Cancel conditionally
-element.addEventListener('ln-toggle:before-open', function (e) {
+element.addEventListener('ashlar-toggle:before-open', function (e) {
     if (!userHasPermission()) e.preventDefault();
 });
 
 // React after the fact
-document.addEventListener('ln-toggle:open', function (e) {
+document.addEventListener('ashlar-toggle:open', function (e) {
     analytics.track('panel-opened', e.detail.target.id);
 });
 ```
@@ -378,7 +378,7 @@ When a component listens for click events on trigger elements, it must set a gua
 
 ```javascript
 function _attachTriggers(root) {
-    const triggers = Array.from(root.querySelectorAll('[data-ln-{name}-for]'));
+    const triggers = Array.from(root.querySelectorAll('[data-ashlar-{name}-for]'));
     triggers.forEach(function (btn) {
         if (btn[DOM_ATTRIBUTE + 'Trigger']) return;  // already initialized
         const handler = function (e) {
@@ -395,9 +395,9 @@ function _attachTriggers(root) {
 In `destroy()`, remove the trigger listeners using the stored handler reference:
 
 ```javascript
-_component.prototype.destroy = function () {
+AshlarComponent.prototype.destroy = function () {
     // ... other cleanup ...
-    const triggers = document.querySelectorAll('[data-ln-{name}-for="' + this.dom.id + '"]');
+    const triggers = document.querySelectorAll('[data-ashlar-{name}-for="' + this.dom.id + '"]');
     for (const btn of triggers) {
         if (btn[DOM_ATTRIBUTE + 'Trigger']) {
             btn.removeEventListener('click', btn[DOM_ATTRIBUTE + 'Trigger']);
@@ -416,22 +416,22 @@ _component.prototype.destroy = function () {
 
 ## Component Dependencies
 
-When a component depends on another (e.g. ln-accordion → ln-toggle):
+When a component depends on another (e.g. accordion → toggle):
 
-1. **Listen only to post-action events** (`ln-toggle:open`) — not before-events, unless you need to cancel
-2. **Communicate only via events or attributes** — dispatch `request-*` events to the target element, or write the target's `data-ln-*` attribute. NEVER reach into another component's instance to mutate state.
-3. **Emit your own events** for your own actions (`ln-accordion:change`)
+1. **Listen only to post-action events** (`ashlar-toggle:open`) — not before-events, unless you need to cancel
+2. **Communicate only via events or attributes** — dispatch `request-*` events to the target element, or write the target's `data-ashlar-*` attribute. NEVER reach into another component's instance to mutate state.
+3. **Emit your own events** for your own actions (`ashlar-accordion:change`)
 4. **Never import** another component — CustomEvent communication only
 
 ```javascript
 // Correct — listens to post-action, sets attribute on siblings, emits own event
-dom.addEventListener('ln-toggle:open', function (e) {
-    dom.querySelectorAll('[data-ln-toggle]').forEach(function (el) {
-        if (el !== e.detail.target && el.getAttribute('data-ln-toggle') === 'open') {
-            el.setAttribute('data-ln-toggle', 'close');
+dom.addEventListener('ashlar-toggle:open', function (e) {
+    dom.querySelectorAll('[data-ashlar-toggle]').forEach(function (el) {
+        if (el !== e.detail.target && el.getAttribute('data-ashlar-toggle') === 'open') {
+            el.setAttribute('data-ashlar-toggle', 'close');
         }
     });
-    _dispatch(dom, 'ln-accordion:change', { target: e.detail.target });  // own event
+    _dispatch(dom, 'ashlar-accordion:change', { target: e.detail.target });  // own event
 });
 ```
 
@@ -441,19 +441,19 @@ dom.addEventListener('ln-toggle:open', function (e) {
 
 The architecture follows the **Mediator pattern** (GoF): components do not communicate with each other. The coordinator mediates all cross-component interactions.
 
-### Canonical Example: ln-accordion / ln-toggle
+### Canonical Example: accordion / toggle
 
 The Ashlar library already implements this:
 
-- **ln-toggle** is a component (state layer): `data-ln-toggle` attribute is the single source of truth. MutationObserver detects attribute changes → applies `.open` class, emits `ln-toggle:open` / `ln-toggle:close`. The component exposes no state-mutating method; consumers write the attribute.
-- **ln-accordion** is a coordinator (mediator): listens to `ln-toggle:open` from children, sets `data-ln-toggle="close"` on siblings. **Never** reaches into a sibling's instance — writes the attribute and lets each toggle's own observer run its own close pipeline. Emits its own `ln-accordion:change`.
+- **toggle** is a component (state layer): `data-ashlar-toggle` attribute is the single source of truth. MutationObserver detects attribute changes → applies `.open` class, emits `ashlar-toggle:open` / `ashlar-toggle:close`. The component exposes no state-mutating method; consumers write the attribute.
+- **accordion** is a coordinator (mediator): listens to `ashlar-toggle:open` from children, sets `data-ashlar-toggle="close"` on siblings. **Never** reaches into a sibling's instance — writes the attribute and lets each toggle's own observer run its own close pipeline. Emits its own `ashlar-accordion:change`.
 
 ```
 [Toggle A opens — attribute set to "open"]
         ↓
-    MutationObserver → .open class + ln-toggle:open event (bubbles up)
+    MutationObserver → .open class + ashlar-toggle:open event (bubbles up)
         ↓
-[Accordion] catches it, sets data-ln-toggle="close" on B and C
+[Accordion] catches it, sets data-ashlar-toggle="close" on B and C
         ↓
 [Toggle B] observer detects attribute change → if was open → closes
 [Toggle C] observer detects attribute change → already closed → no-op
@@ -467,17 +467,17 @@ The same pattern scales from library to application:
 
 | Ashlar (library) | Project (application) | Role |
 |---|---|---|
-| ln-toggle | ln-profile, ln-playlist, ln-deck | Component (state + events) |
-| ln-accordion | ln-mixer (coordinator) | Mediator (event wiring) |
-| `ln-toggle:open` | `ln-profile:switched` | Notification event (fact) |
-| `setAttribute('data-ln-toggle', 'close')` | `ln-deck:request-load` | Attribute change / Request event (command) |
-| `ln-accordion:change` | toast / modal close | Coordinator reaction |
+| toggle | ln-profile, ln-playlist, ln-deck | Component (state + events) |
+| accordion | ln-mixer (coordinator) | Mediator (event wiring) |
+| `ashlar-toggle:open` | `ashlar-profile:switched` | Notification event (fact) |
+| `setAttribute('data-ashlar-toggle', 'close')` | `ashlar-deck:request-load` | Attribute change / Request event (command) |
+| `ashlar-accordion:change` | toast / modal close | Coordinator reaction |
 
 ### Isolation Rules
 
-1. **Component → sibling component: FORBIDDEN.** A component NEVER queries another component (`lnSettings.getApiUrl()`, `nav.lnProfile.getProfile()`). Only the coordinator knows about all of them.
-2. **Component → storage/DB: FORBIDDEN.** A component does NOT call `lnDb.put()` or any storage backend. The coordinator decides which storage backend to call.
-3. **Coordinator → component query: ALLOWED.** The coordinator reads state directly (`el.lnProfile.currentId`).
+1. **Component → sibling component: FORBIDDEN.** A component NEVER queries another component (`ashlarSettings.getApiUrl()`, `nav.ashlarProfile.getProfile()`). Only the coordinator knows about all of them.
+2. **Component → storage/DB: FORBIDDEN.** A component does NOT call `ashlarDb.put()` or any storage backend. The coordinator decides which storage backend to call.
+3. **Coordinator → component query: ALLOWED.** The coordinator reads state directly (`el.ashlarProfile.currentId`).
 4. **Coordinator → component command: ONLY request events.** The coordinator dispatches `request-*` events, the component decides independently.
 
 **Why?** Components become storage-agnostic and sibling-agnostic. Changing the backend (IndexedDB → API → localStorage) requires changes ONLY in the coordinator. Adding a new component requires changes ONLY in the coordinator.
@@ -489,7 +489,7 @@ The same pattern scales from library to application:
 `registerComponent` handles initial DOM scanning (waiting for `document.body` and any active `holdInit()` boot gates) and continuous `MutationObserver` lifecycle mounting automatically — never write manual `DOMContentLoaded` or `_domObserver()` wrappers around registered components:
 
 ```javascript
-registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'ln-example', {
+registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarExample, 'ln-example', {
     attributes: ATTRIBUTES
 });
 ```
@@ -505,33 +505,33 @@ Components expose their API in one of three patterns, chosen based on how the co
 Most components: the constructor is registered on `window`. Instances live on DOM elements.
 
 ```javascript
-window[DOM_ATTRIBUTE] = constructor;    // window.lnToggle, window.lnModal, ...
-// Instance: el.lnToggle.destroy(), el.lnModal.destroy()
+window[DOM_ATTRIBUTE] = constructor;    // window.ashlarToggle, window.ashlarModal, ...
+// Instance: el.ashlarToggle.destroy(), el.ashlarModal.destroy()
 ```
 
 Use when: component has DOM instances, each element gets its own API.
 
 ### 2. Element API (per-instance closure)
 
-ln-upload: a plain object with methods is attached to the container element. The closure captures instance-specific state (file map, DOM references).
+ashlar-upload: a plain object with methods is attached to the container element. The closure captures instance-specific state (file map, DOM references).
 
 ```javascript
-container.lnUploadAPI = { getFileIds, getFiles, clear, destroy };
+container.ashlarUploadAPI = { getFileIds, getFiles, clear, destroy };
 ```
 
 Use when: instance state is complex (closures, Maps) and doesn't fit the prototype pattern. Multiple instances on the same page each get their own API object.
 
 ### 3. Global event listener (singleton)
 
-ln-toast: no window registration. Pure event listener — the contract is two window events (`ln-toast:enqueue`, `ln-toast:clear`). Project code dispatches; ln-toast listens.
+ashlar-toast: no window registration. Pure event listener — the contract is two window events (`ashlar-toast:enqueue`, `ashlar-toast:clear`). Project code dispatches; toast listens.
 
 ```javascript
-// In ln-toast.js — no window[DOM_ATTRIBUTE] = api anywhere
-window.addEventListener('ln-toast:enqueue', _onEnqueue);
-window.addEventListener('ln-toast:clear',   _onClear);
+// In toast.js — no window[DOM_ATTRIBUTE] = api anywhere
+window.addEventListener('ashlar-toast:enqueue', _onEnqueue);
+window.addEventListener('ashlar-toast:clear',   _onClear);
 
 // Usage from any component
-window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
     detail: { type: 'success', message: 'Saved' }
 }));
 ```
@@ -554,19 +554,19 @@ Do NOT standardize to one pattern — each exists for architectural reasons.
 
 | Element | Convention | Example |
 |---------|-----------|--------|
-| Data attribute | `data-ln-{name}` | `data-ln-toggle` |
-| Window constructor | `window.ln{Name}` | `window.lnToggle` |
-| DOM instance | `element.ln{Name}` | `el.lnToggle` |
-| Custom event | `ln-{name}:{action}` | `ln-toggle:open` |
-| CSS class | `.ln-{name}__{element}` | `.ln-toggle__backdrop` |
-| Initialized flag | `element.ln{Name}` | `el.lnToggle` |
+| Data attribute | `data-ashlar-{name}` | `data-ashlar-toggle` |
+| Window constructor | `window.Ashlar.{Name}` | `window.Ashlar.ashlarToggle` |
+| DOM instance | `element.ashlar{Name}` | `el.ashlarToggle` |
+| Custom event | `ashlar-{name}:{action}` | `ashlar-toggle:open` |
+| CSS class | `.ashlar-{name}__{element}` | `.ashlar-toggle__backdrop` |
+| Initialized flag | `element.ashlar{Name}` | `el.ashlarToggle` |
 | Private function | `_functionName` | `_render`, `_attachTriggers` |
 
 ---
 
 ## Co-located SCSS
 
-If a component needs CSS, create `components/ln-{name}/ln-{name}.scss`:
+If a component needs CSS, create `components/{name}/{name}.scss`:
 
 ```scss
 @use '../../theme/config/mixins' as *;
@@ -596,10 +596,10 @@ import './ln-{name}/ln-{name}.scss';
 
 ```javascript
 // In _bindEvents — listen for request events on self
-this.dom.addEventListener('ln-profile:request-create', function (e) {
+this.dom.addEventListener('ashlar-profile:request-create', function (e) {
     self.create(e.detail.name);  // calls the same prototype method
 });
-this.dom.addEventListener('ln-profile:request-remove', function (e) {
+this.dom.addEventListener('ashlar-profile:request-remove', function (e) {
     self.remove(e.detail.id);
 });
 ```
@@ -608,7 +608,7 @@ this.dom.addEventListener('ln-profile:request-remove', function (e) {
 
 ```javascript
 // Coordinator — dispatches request event (NOT direct API call)
-nav.dispatchEvent(new CustomEvent('ln-profile:request-create', {
+nav.dispatchEvent(new CustomEvent('ashlar-profile:request-create', {
     detail: { name: 'My Profile' }
 }));
 ```
@@ -617,28 +617,28 @@ nav.dispatchEvent(new CustomEvent('ln-profile:request-create', {
 
 | Type | Format | Example | Bubbles |
 |-----|--------|--------|---------|
-| Request (incoming) | `ln-{name}:request-{action}` | `ln-profile:request-create` | `false` |
-| Notification (outgoing) | `ln-{name}:{past-tense}` | `ln-profile:created` | `true` |
-| Lifecycle before | `ln-{name}:before-{action}` | `ln-toggle:before-open` | `true`, cancelable |
-| Lifecycle after | `ln-{name}:{action}` | `ln-toggle:open` | `true` |
+| Request (incoming) | `ashlar-{name}:request-{action}` | `ashlar-profile:request-create` | `false` |
+| Notification (outgoing) | `ashlar-{name}:{past-tense}` | `ashlar-profile:created` | `true` |
+| Lifecycle before | `ashlar-{name}:before-{action}` | `ashlar-toggle:before-open` | `true`, cancelable |
+| Lifecycle after | `ashlar-{name}:{action}` | `ashlar-toggle:open` | `true` |
 
 ### Commands vs Queries
 
 | Type | Mechanism | Example |
 |-----|-----------|--------|
-| **Command** (changes state) | request event | `nav.dispatchEvent(new CustomEvent('ln-profile:request-remove', { detail: { id } }))` |
-| **Query** (reads state) | direct access | `nav.lnProfile.currentId`, `sidebar.lnPlaylist.getTrack(idx)` |
+| **Command** (changes state) | request event | `nav.dispatchEvent(new CustomEvent('ashlar-profile:request-remove', { detail: { id } }))` |
+| **Query** (reads state) | direct access | `nav.ashlarProfile.currentId`, `sidebar.ashlarPlaylist.getTrack(idx)` |
 
 ### Request-Reply / Collector Pattern (Sync Gathering)
 
 For commands that require synchronous feedback or list gathering (such as batch validation before submit):
-- **Format:** `ln-{name}:request-{action}` with `e.detail` containing a mutable data structure (like an array).
-- **Example:** `ln-validate:request-validate` with `detail: { invalidFields: [] }`.
+- **Format:** `ashlar-{name}:request-{action}` with `e.detail` containing a mutable data structure (like an array).
+- **Example:** `ashlar-validate:request-validate` with `detail: { invalidFields: [] }`.
 - **Mechanism:** The caller dispatches the event on a common ancestor (like `<form>`). Listeners catch it synchronously, evaluate their state, and push results/references directly to the mutable array in `e.detail`.
 - **Bubbling:** `true` (to allow components/listeners attached to form or ancestor nodes to catch it).
 
 ### Form Scoping and Validation Rules
-- **Novalidate:** `ln-validate` injects `novalidate` on its host `<form>` automatically — the moment a form contains at least one `data-ln-validate` field, native browser bubbles are silenced in favor of inline error lists. Authors never write `novalidate` by hand; a form with zero `data-ln-validate` fields keeps native browser validation as the default.
+- **Novalidate:** `validate` injects `novalidate` on its host `<form>` automatically — the moment a form contains at least one `data-ashlar-validate` field, native browser bubbles are silenced in favor of inline error lists. Authors never write `novalidate` by hand; a form with zero `data-ashlar-validate` fields keeps native browser validation as the default.
 
 ---
 
@@ -652,42 +652,42 @@ For commands that require synchronous feedback or list gathering (such as batch 
     if (window.myCoordinator !== undefined) return;
     window.myCoordinator = true;
 
-    function _getNav() { return document.querySelector('[data-ln-profile]'); }
-    function _getSidebar() { return document.querySelector('[data-ln-playlist]'); }
+    function _getNav() { return document.querySelector('[data-ashlar-profile]'); }
+    function _getSidebar() { return document.querySelector('[data-ashlar-playlist]'); }
 
     function _init() {
         // 1. UI trigger → request event
         document.addEventListener('click', function (e) {
-            if (e.target.closest('[data-ln-action="delete-profile"]')) {
+            if (e.target.closest('[data-ashlar-action="delete-profile"]')) {
                 const nav = _getNav();
-                if (nav && nav.lnProfile) {
-                    nav.dispatchEvent(new CustomEvent('ln-profile:request-remove', {
-                        detail: { id: nav.lnProfile.currentId }  // query is OK
+                if (nav && nav.ashlarProfile) {
+                    nav.dispatchEvent(new CustomEvent('ashlar-profile:request-remove', {
+                        detail: { id: nav.ashlarProfile.currentId }  // query is OK
                     }));
                 }
             }
         });
 
-        // 2. Local-first write form → ln-data-coordinator claims the native
+        // 2. Local-first write form → data-coordinator claims the native
         // submit (preventDefault); react to the store outcome instead.
-        // <form data-ln-form data-ln-data-coordinator-scope="profiles" method="post" action="/api/profiles">
-        document.addEventListener('ln-data-store:created', function (e) {
+        // <form data-ashlar-form data-ashlar-data-coordinator-scope="profiles" method="post" action="/api/profiles">
+        document.addEventListener('ashlar-data-store:created', function (e) {
             if (e.detail.store !== 'profiles') return;
-            document.getElementById('modal-new-profile').setAttribute('data-ln-modal', 'close');
+            document.getElementById('modal-new-profile').setAttribute('data-ashlar-modal', 'close');
         });
 
         // 3. Notification → UI feedback
-        document.addEventListener('ln-profile:created', function () {
-            window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+        document.addEventListener('ashlar-profile:created', function () {
+            window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
                 detail: { type: 'success', message: 'Profile created' }
             }));
         });
 
         // 4. Bridge: component A event → component B attribute
-        document.addEventListener('ln-profile:switched', function (e) {
+        document.addEventListener('ashlar-profile:switched', function (e) {
             const sidebar = _getSidebar();
             if (sidebar) {
-                sidebar.setAttribute('data-ln-playlist-profile', e.detail.profileId);
+                sidebar.setAttribute('data-ashlar-playlist-profile', e.detail.profileId);
             }
         });
     }
@@ -729,7 +729,7 @@ WRONG:  const label = count === 1 ? 'item' : 'items';
 
 RIGHT:  text comes from <template> → cloneTemplate → fill
 RIGHT:  text comes from hidden dict elements → buildDict (error messages, labels)
-RIGHT:  text comes from data-ln-* attribute set by server
+RIGHT:  text comes from data-ashlar-* attribute set by server
 RIGHT:  text comes from Intl API (dates, numbers — browser-native i18n)
 ```
 
@@ -740,89 +740,89 @@ If a component needs display text that Intl or universal unit symbols cannot pro
 
 ```
 HTML:  <template> defines structures (inert, not rendered)
-HTML:  <ul hidden> with <li data-{component}-dict="key"> defines translatable strings
+HTML:  <ul hidden> with <li data-ashlar-{component}-dict="key"> defines translatable strings
 JS:    clone → fill (structures) / buildDict (strings)
 ```
 
 ### Dictionary pattern (i18n strings)
 
-For error messages, labels, and other translatable strings that aren't part of a template structure, use `buildDict` from ln-core:
+For error messages, labels, and other translatable strings that aren't part of a template structure, use `buildDict` from ashlar-core:
 
 ```html
 <!-- Hidden dict elements — server translates, JS reads once at init -->
 <ul hidden>
-    <li data-ln-upload-dict="remove">{{ __('Remove') }}</li>
-    <li data-ln-upload-dict="error">{{ __('Error') }}</li>
-    <li data-ln-upload-dict="invalid-type">{{ __('This file type is not allowed') }}</li>
+    <li data-ashlar-upload-dict="remove">{{ __('Remove') }}</li>
+    <li data-ashlar-upload-dict="error">{{ __('Error') }}</li>
+    <li data-ashlar-upload-dict="invalid-type">{{ __('This file type is not allowed') }}</li>
 </ul>
 ```
 
 ```js
-import { buildDict } from '../ln-core';
+import { buildDict } from '../core';
 
 // Init — reads all elements, builds object, removes from DOM
-const dict = buildDict(container, 'data-ln-upload-dict');
+const dict = buildDict(container, 'data-ashlar-upload-dict');
 
 // Usage — O(1) property access
 dict['remove']        // 'Remove'
 dict['invalid-type']  // 'This file type is not allowed'
 ```
 
-**Convention:** `data-{component}-dict="key"` on `<li>` elements inside a single `<ul hidden>` in the component root. The `hidden` attribute on the `<ul>` hides the entire group. `buildDict` removes the elements after reading. Attribute name matches the component's naming pattern.
+**Convention:** `data-ashlar-{component}-dict="key"` on `<li>` elements inside a single `<ul hidden>` in the component root. The `hidden` attribute on the `<ul>` hides the entire group. `buildDict` removes the elements after reading. Attribute name matches the component's naming pattern.
 
 ### HTML — define templates at the end of `<body>`, before `<script>` tags
 
 ```html
 <!-- Templates -->
-<template data-ln-template="track-item">
-    <li data-ln-track>
-        <span class="track-number" data-ln-drag-handle></span>
+<template data-ashlar-template="track-item">
+    <li data-ashlar-track>
+        <span class="track-number" data-ashlar-drag-handle></span>
         <article class="track-info">
             <p class="track-name"></p>
             <p class="track-artist"></p>
         </article>
         <nav class="track-actions">
-            <button type="button" data-ln-load-to="a">A</button>
-            <button type="button" data-ln-load-to="b">B</button>
+            <button type="button" data-ashlar-load-to="a">A</button>
+            <button type="button" data-ashlar-load-to="b">B</button>
         </nav>
     </li>
 </template>
 
-<template data-ln-template="profile-btn">
-    <button type="button" class="profile-btn" data-ln-profile-id></button>
+<template data-ashlar-template="profile-btn">
+    <button type="button" class="profile-btn" data-ashlar-profile-id></button>
 </template>
 
 <script src="..."></script>
 ```
 
-### JS — `cloneTemplate` + `fill` / `fillTemplate` from ln-core
+### JS — `cloneTemplate` + `fill` / `fillTemplate` from core
 
 ```javascript
-import { cloneTemplate, fill, fillTemplate } from '../ln-core';
+import { cloneTemplate, fill, fillTemplate } from '../core';
 ```
 
 `cloneTemplate(name, componentTag)` caches the lookup and returns `tmpl.content.cloneNode(true)`.
 
 ### Usage — clone + fill (declarative)
 
-Use `data-ln-field` for text, `data-ln-attr` for attributes:
+Use `data-ashlar-field` for text, `data-ashlar-attr` for attributes:
 
 ```html
-<template data-ln-template="track-item">
-    <li data-ln-track>
-        <span class="track-number" data-ln-field="number"></span>
+<template data-ashlar-template="track-item">
+    <li data-ashlar-track>
+        <span class="track-number" data-ashlar-field="number"></span>
         <article class="track-info">
-            <p data-ln-field="title"></p>
-            <p data-ln-field="artist"></p>
+            <p data-ashlar-field="title"></p>
+            <p data-ashlar-field="artist"></p>
         </article>
     </li>
 </template>
 ```
 
 ```javascript
-_component.prototype._buildTrackItem = function (track, idx) {
+AshlarPlaylist.prototype._buildTrackItem = function (track, idx) {
     const frag = cloneTemplate('track-item', 'ln-playlist');
-    const li = frag.querySelector('[data-ln-track]');
+    const li = frag.querySelector('[data-ashlar-track]');
     fill(li, { number: idx + 1, title: track.title, artist: track.artist });
     return li;
 };
@@ -830,39 +830,39 @@ _component.prototype._buildTrackItem = function (track, idx) {
 
 ### Advanced `fill()` — attributes and state classes
 
-Beyond text, `fill()` binds attributes (`data-ln-attr`) and toggles classes (`data-ln-class`). ln-upload exercises all three in a single call:
+Beyond text, `fill()` binds attributes (`data-ashlar-attr`) and toggles classes (`data-ashlar-class`). upload exercises all three in a single call:
 
 ```html
-<template data-ln-template="ln-upload-item">
-    <li class="ln-upload__item"
-        data-ln-class="ln-upload__item--uploading:uploading, ln-upload__item--error:error, ln-upload__item--deleting:deleting">
-        <svg class="ln-icon" aria-hidden="true">
-            <use data-ln-attr="href:iconHref" href="#ln-icon-file"></use>
+<template data-ashlar-template="ln-upload-item">
+    <li class="ashlar-upload__item"
+        data-ashlar-class="ashlar-upload__item--uploading:uploading, ashlar-upload__item--error:error, ashlar-upload__item--deleting:deleting">
+        <svg class="icon" aria-hidden="true">
+            <use data-ashlar-attr="href:iconHref" href="#ashlar-icon-file"></use>
         </svg>
-        <span class="ln-upload__name" data-ln-field="name"></span>
-        <span class="ln-upload__size" data-ln-field="sizeText"></span>
-        <button type="button" class="ln-upload__remove"
-                data-ln-upload-action="remove"
-                data-ln-attr="aria-label:removeLabel, title:removeLabel">
-            <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+        <span class="ashlar-upload__name" data-ashlar-field="name"></span>
+        <span class="ashlar-upload__size" data-ashlar-field="sizeText"></span>
+        <button type="button" class="ashlar-upload__remove"
+                data-ashlar-upload-action="remove"
+                data-ashlar-attr="aria-label:removeLabel, title:removeLabel">
+            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
         </button>
-        <div class="ln-upload__progress">
-            <div class="ln-upload__progress-bar"></div>
+        <div class="ashlar-upload__progress">
+            <div class="ashlar-upload__progress-bar"></div>
         </div>
     </li>
 </template>
 ```
 
 ```javascript
-const fragment = cloneTemplateScoped(container, 'ln-upload-item', 'ln-upload');
+const fragment = cloneTemplateScoped(container, 'ln-upload-item', 'upload');
 const li = fragment.firstElementChild;
 li.setAttribute('data-file-id', localId);
 fill(li, {
     name: file.name,
     sizeText: '0%',
-    iconHref: '#' + iconId,    // → <use href="#ln-icon-custom-file-pdf">
+    iconHref: '#' + iconId,    // → <use href="#ashlar-icon-custom-file-pdf">
     removeLabel: dict.remove,  // → aria-label + title on button
-    uploading: true,           // → adds ln-upload__item--uploading
+    uploading: true,           // → adds ashlar-upload__item--uploading
     error: false,
     deleting: false
 });
@@ -880,18 +880,18 @@ fill(li, { sizeText: dict.error, uploading: false, error: true });
 
 One `fill()` call handles all three binding types at once:
 
-- **`data-ln-field="name"`** → `textContent` assignment
-- **`data-ln-attr="href:iconHref"`** → one or more attributes per element (`href` on `<use>`, `aria-label` + `title` on the button)
-- **`data-ln-class="ln-upload__item--uploading:uploading, ..."`** → conditional class toggles driven by booleans
+- **`data-ashlar-field="name"`** → `textContent` assignment
+- **`data-ashlar-attr="href:iconHref"`** → one or more attributes per element (`href` on `<use>`, `aria-label` + `title` on the button)
+- **`data-ashlar-class="ashlar-upload__item--uploading:uploading, ..."`** → conditional class toggles driven by booleans
 
-State transitions are just successive `fill()` calls with different values — no imperative `classList.add/remove`, no manual `setAttribute`. The icon swap via `data-ln-attr="href:iconHref"` on a `<use>` element works because `ln-icon` runs a MutationObserver on `<use href>` changes and auto-fetches the new sprite — the component never touches the icon loader directly.
+State transitions are just successive `fill()` calls with different values — no imperative `classList.add/remove`, no manual `setAttribute`. The icon swap via `data-ashlar-attr="href:iconHref"` on a `<use>` element works because `icon` runs a MutationObserver on `<use href>` changes and auto-fetches the new sprite — the component never touches the icon loader directly.
 
-**Behavioral hooks live on attributes, not classes** — `data-ln-upload-action="remove"` is a JS query hook, not a fill slot. Delegated click handlers on `.ln-upload__list` use `e.target.closest('[data-ln-upload-action="remove"]')` to locate the button, which also matches when the click lands on a nested `<svg>` / `<use>`. Keeping behavioral hooks off CSS class names means a project can rename or restyle classes without breaking JS.
+**Behavioral hooks live on attributes, not classes** — `data-ashlar-upload-action="remove"` is a JS query hook, not a fill slot. Delegated click handlers on `.ashlar-upload__list` use `e.target.closest('[data-ashlar-upload-action="remove"]')` to locate the button, which also matches when the click lands on a nested `<svg>` / `<use>`. Keeping behavioral hooks off CSS class names means a project can rename or restyle classes without breaking JS.
 
 **Imperative escape hatches** — two things `fill()` can't express cleanly:
 
-1. `removeBtn.disabled = !uploaded` — the `disabled` boolean attribute doesn't round-trip through `data-ln-attr` (setting vs. removing).
-2. `progressBar.style.width = percent + '%'` — a continuous animation value, not discrete state. Same precedent as `ln-table` virtual-scroll spacer heights.
+1. `removeBtn.disabled = !uploaded` — the `disabled` boolean attribute doesn't round-trip through `data-ashlar-attr` (setting vs. removing).
+2. `progressBar.style.width = percent + '%'` — a continuous animation value, not discrete state. Same precedent as `ashlar-table` virtual-scroll spacer heights.
 
 Both are one-line assignments right after the `fill()` call and are the only non-declarative touches in the render path.
 
@@ -901,30 +901,30 @@ Both are one-line assignments right after the `fill()` call and are the only non
 
 ```html
 <!-- Default instance — uses the global or auto-injected template -->
-<div data-ln-upload="/files/upload"></div>
+<div data-ashlar-upload="/files/upload"></div>
 
 <!-- Customized instance — scoped <template> inside the container -->
-<div data-ln-upload="/files/upload">
-    <template data-ln-template="ln-upload-item">
-        <li class="ln-upload__item"
-            data-ln-class="ln-upload__item--uploading:uploading, ln-upload__item--error:error, ln-upload__item--deleting:deleting">
-            <svg class="ln-icon ln-icon--lg" aria-hidden="true">
-                <use data-ln-attr="href:iconHref" href="#ln-icon-file"></use>
+<div data-ashlar-upload="/files/upload">
+    <template data-ashlar-template="ln-upload-item">
+        <li class="ashlar-upload__item"
+            data-ashlar-class="ashlar-upload__item--uploading:uploading, ashlar-upload__item--error:error, ashlar-upload__item--deleting:deleting">
+            <svg class="icon ashlar-icon--lg" aria-hidden="true">
+                <use data-ashlar-attr="href:iconHref" href="#ashlar-icon-file"></use>
             </svg>
             <article>
-                <p class="ln-upload__name" data-ln-field="name"></p>
-                <small class="ln-upload__size" data-ln-field="sizeText"></small>
+                <p class="ashlar-upload__name" data-ashlar-field="name"></p>
+                <small class="ashlar-upload__size" data-ashlar-field="sizeText"></small>
             </article>
-            <button type="button" class="ln-upload__remove"
-                    data-ln-upload-action="remove"
-                    data-ln-attr="aria-label:removeLabel, title:removeLabel">
-                <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+            <button type="button" class="ashlar-upload__remove"
+                    data-ashlar-upload-action="remove"
+                    data-ashlar-attr="aria-label:removeLabel, title:removeLabel">
+                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
-            <div class="ln-upload__progress"><div class="ln-upload__progress-bar"></div></div>
+            <div class="ashlar-upload__progress"><div class="ashlar-upload__progress-bar"></div></div>
         </li>
     </template>
-    <div class="ln-upload__zone"><p>Drop files</p></div>
-    <ul class="ln-upload__list"></ul>
+    <div class="ashlar-upload__zone"><p>Drop files</p></div>
+    <ul class="ashlar-upload__list"></ul>
 </div>
 ```
 
@@ -934,16 +934,16 @@ Lookup order for `cloneTemplateScoped`:
 2. **Global** — `<template>` anywhere at document root (shared default)
 3. **Auto-injected default** *(optional)* — if the component ships a built-in default, inject it into `<body>` on first init when neither scoped nor global is present. This keeps zero-config usage working without forcing every project to copy-paste markup.
 
-ln-upload implements all three tiers. The auto-inject runs once per init via a helper:
+upload implements all three tiers. The auto-inject runs once per init via a helper:
 
 ```javascript
 const DEFAULT_ITEM_TEMPLATE_HTML =
-    '<template data-ln-template="ln-upload-item">' +
+    '<template data-ashlar-template="ln-upload-item">' +
         /* ...default <li> markup... */
     '</template>';
 
 function _ensureDefaultItemTemplate() {
-    if (document.querySelector('[data-ln-template="ln-upload-item"]')) return;
+    if (document.querySelector('[data-ashlar-template="ln-upload-item"]')) return;
     const wrapper = document.createElement('div');
     wrapper.innerHTML = DEFAULT_ITEM_TEMPLATE_HTML;
     document.body.appendChild(wrapper.firstElementChild);
@@ -964,13 +964,13 @@ The component calls `_ensureDefaultItemTemplate()` at the top of `_initUpload()`
 
 | Component | Template(s) | Lookup | Notes |
 |---|---|---|---|
-| **ln-upload** | `ln-upload-item` | `cloneTemplateScoped` | Scoped → global → auto-injected default on first init |
-| **ln-table** | `{name}-row`, `{name}-empty`, `{name}-empty-filtered`, `column-filter` (also falls back to `{name}-column-filter`) | `cloneTemplateScoped` | Scoped-first per table instance |
-| **ln-translations** | `ln-translations-menu-item`, `ln-translations-badge` | `cloneTemplate` | Single global template, no per-instance override |
+| **upload** | `ln-upload-item` | `cloneTemplateScoped` | Scoped → global → auto-injected default on first init |
+| **ashlar-table** | `{name}-row`, `{name}-empty`, `{name}-empty-filtered`, `column-filter` (also falls back to `{name}-column-filter`) | `cloneTemplateScoped` | Scoped-first per table instance |
+| **translations** | `ln-translations-menu-item`, `ln-translations-badge` | `cloneTemplate` | Single global template, no per-instance override |
 
 ### Rules
 
-1. **`<template data-ln-template="name">`** — naming convention
+1. **`<template data-ashlar-template="name">`** — naming convention
 2. **Placement:** at the end of `<body>`, before `<script>` tags, in a `TEMPLATES` comment block
 3. **`content.cloneNode(true)`** returns a DocumentFragment — query the root element with `querySelector`
 4. **JS only fills:** `textContent`, `setAttribute`, `classList` — does NOT create structure
@@ -992,38 +992,38 @@ The component calls `_ensureDefaultItemTemplate()` at the top of `_initUpload()`
 
 | Component | Pattern | Data Attr | Description |
 |-----------|---------|-----------|------|
-| ln-core | Shared module | — | cloneTemplate, cloneTemplateScoped, dispatch, dispatchCancelable, fill, fillTemplate, renderList, buildDict, guardBody, findElements, createBatcher, createWindowCache |
-| ln-toggle | Instance | `data-ln-toggle` | Generic toggle (sidebar, collapse) |
-| ln-accordion | Instance | `data-ln-accordion` | Wrapper — only one toggle open at a time |
-| ln-tabs | Instance | `data-ln-tabs` | Tab navigation — URL hash (anchor triggers) or localStorage persist (button triggers) |
-| ln-nav | Instance | `data-ln-nav` | Active link highlighter |
-| ln-modal | Instance | `data-ln-modal` | Modal dialog |
-| ln-ui-coordinator | Coordinator | `data-ln-ui-coordinator` | UI mediator — modals, AJAX, forms, triggers, and toast notifications |
-| ln-toast | Functional | `data-ln-toast` | Toast notifications |
-| ln-upload | Functional | `data-ln-upload` | File upload |
-| ln-ajax | Functional | `data-ln-ajax` | AJAX navigation |
-| ln-progress | Functional | `data-ln-progress` | Progress bar |
-| ln-circular-progress | Instance | `data-ln-circular-progress` | Circular (ring) progress indicator |
-| ln-search | Instance | `data-ln-search` | Generic search (textContent filter) |
-| ln-filter | Instance | `data-ln-filter` | Generic filter (data attribute filter) |
-| ln-sort | Instance | `data-ln-sort` | Sort control primitive — 3-trigger cycle (none→asc→desc→none), search-precedent cancelable event; targets ln-table, ln-list, or plain lists |
-| ln-table | Instance | `data-ln-table` | Data table (search, filter, sort, and viewport row virtualization) |
-| ln-chart | Instance | `data-ln-chart` | SVG line/area dataset renderer with `ln-data-coordinator` binding |
-| ln-sortable | Instance | `data-ln-sortable` | Drag & drop reorder |
-| ln-picklist | Instance | `data-ln-picklist` | Two-list checkbox selection |
-| ln-dropdown | Instance | `data-ln-dropdown` | Positioned dropdown menu (wraps ln-toggle) |
-| ln-popover | Instance | `data-ln-popover` | Rich popover with viewport-aware positioning and ESC-stack management |
-| ln-key | Instance | `data-ln-key` | Keyboard shortcut primitive that triggers native click or focus behavior |
-| ln-link | Instance | `data-ln-link` | Clickable rows/containers |
-| ln-confirm | Instance | `data-ln-confirm` | Two-click confirmation for destructive actions |
-| ln-autosave | Instance | `data-ln-autosave` | Auto-save form to localStorage on blur/change |
-| ln-autoresize | CSS utility | `data-ln-autoresize` | Pure CSS textarea auto-resize (`field-sizing: content`, zero JS) |
-| ln-date | Instance | `data-ln-date` | Locale-aware date formatter with native picker and typing support |
-| ln-number | Instance | `data-ln-number` | Locale-aware number formatter (decimal, currency, percent) |
-| ln-time | Instance | `data-ln-time` | Relative and absolute time formatter, auto-updates on shared 60s tick |
-| ln-translations | Instance | `data-ln-translations` | Multi-language form field management |
-| ln-external-links | Utility | — | External links handler |
-| ln-http | Global service | — | Event-driven JSON fetch with abort support |
+| core | Shared module | — | cloneTemplate, cloneTemplateScoped, dispatch, dispatchCancelable, fill, fillTemplate, renderList, buildDict, guardBody, findElements, createBatcher, createWindowCache |
+| toggle | Instance | `data-ashlar-toggle` | Generic toggle (sidebar, collapse) |
+| accordion | Instance | `data-ashlar-accordion` | Wrapper — only one toggle open at a time |
+| tabs | Instance | `data-ashlar-tabs` | Tab navigation — URL hash (anchor triggers) or localStorage persist (button triggers) |
+| nav | Instance | `data-ashlar-nav` | Active link highlighter |
+| modal | Instance | `data-ashlar-modal` | Modal dialog |
+| ui-coordinator | Coordinator | `data-ashlar-ui-coordinator` | UI mediator — modals, AJAX, forms, triggers, and toast notifications |
+| toast | Functional | `data-ashlar-toast` | Toast notifications |
+| upload | Functional | `data-ashlar-upload` | File upload |
+| ajax | Functional | `data-ashlar-ajax` | AJAX navigation |
+| progress | Functional | `data-ashlar-progress` | Progress bar |
+| circular-progress | Instance | `data-ashlar-circular-progress` | Circular (ring) progress indicator |
+| search | Instance | `data-ashlar-search` | Generic search (textContent filter) |
+| filter | Instance | `data-ashlar-filter` | Generic filter (data attribute filter) |
+| sort | Instance | `data-ashlar-sort` | Sort control primitive — 3-trigger cycle (none→asc→desc→none), search-precedent cancelable event; targets ashlar-table, list, or plain lists |
+| ashlar-table | Instance | `data-ashlar-table` | Data table (search, filter, sort, and viewport row virtualization) |
+| chart | Instance | `data-ashlar-chart` | SVG line/area dataset renderer with `data-coordinator` binding |
+| sortable | Instance | `data-ashlar-sortable` | Drag & drop reorder |
+| picklist | Instance | `data-ashlar-picklist` | Two-list checkbox selection |
+| dropdown | Instance | `data-ashlar-dropdown` | Positioned dropdown menu (wraps toggle) |
+| popover | Instance | `data-ashlar-popover` | Rich popover with viewport-aware positioning and ESC-stack management |
+| key | Instance | `data-ashlar-key` | Keyboard shortcut primitive that triggers native click or focus behavior |
+| link | Instance | `data-ashlar-link` | Clickable rows/containers |
+| confirm | Instance | `data-ashlar-confirm` | Two-click confirmation for destructive actions |
+| autosave | Instance | `data-ashlar-autosave` | Auto-save form to localStorage on blur/change |
+| autoresize | CSS utility | `data-ashlar-autoresize` | Pure CSS textarea auto-resize (`field-sizing: content`, zero JS) |
+| date | Instance | `data-ashlar-date` | Locale-aware date formatter with native picker and typing support |
+| number | Instance | `data-ashlar-number` | Locale-aware number formatter (decimal, currency, percent) |
+| time | Instance | `data-ashlar-time` | Relative and absolute time formatter, auto-updates on shared 60s tick |
+| translations | Instance | `data-ashlar-translations` | Multi-language form field management |
+| external-links | Utility | — | External links handler |
+| http | Global service | — | Event-driven JSON fetch with abort support |
 
 ---
 
@@ -1032,81 +1032,81 @@ The component calls `_ensureDefaultItemTemplate()` at the top of `_initUpload()`
 Components do not import each other. Every relationship below is
 through one of two channels:
 
-- **Events** — one component dispatches `ln-{a}:{action}`, another
-  listens for it (`ln-accordion` listens to `ln-toggle:open`).
-- **Shared DOM state** — one component sets a `data-ln-*` attribute,
-  another's MutationObserver reacts (ln-accordion setting
-  `data-ln-toggle="close"` on sibling toggles).
+- **Events** — one component dispatches `ashlar-{a}:{action}`, another
+  listens for it (`accordion` listens to `ashlar-toggle:open`).
+- **Shared DOM state** — one component sets a `data-ashlar-*` attribute,
+  another's MutationObserver reacts (accordion setting
+  `data-ashlar-toggle="close"` on sibling toggles).
 
-No component ever does `import '../ln-toggle'` or reaches into
-`otherEl.lnToggle` to mutate its state. If you catch yourself reaching
+No component ever does `import '../toggle'` or reaches into
+`otherEl.ashlarToggle` to mutate its state. If you catch yourself reaching
 for an import or for a sibling's instance, re-read the Mediator section
 above — write the attribute instead.
 
-### ln-toggle — the state primitive
+### toggle — the state primitive
 
-`ln-toggle` is the only open/close state primitive. Components that
+`toggle` is the only open/close state primitive. Components that
 need the "coordinator collapses siblings" pattern build on it:
 
 ```
-ln-toggle  (state: data-ln-toggle attribute, ln-toggle:open/close events)
-  ├── ln-accordion   coordinator — listens to ln-toggle:open on children,
-  │                  sets data-ln-toggle="close" on siblings
-  └── ln-dropdown    wraps a child [data-ln-toggle] and adds viewport-aware
-                     positioning on ln-toggle:open
+toggle  (state: data-ashlar-toggle attribute, ashlar-toggle:open/close events)
+  ├── accordion   coordinator — listens to ashlar-toggle:open on children,
+  │                  sets data-ashlar-toggle="close" on siblings
+  └── dropdown    wraps a child [data-ashlar-toggle] and adds viewport-aware
+                     positioning on ashlar-toggle:open
 ```
 
-`ln-modal`, `ln-popover`, and `ln-tabs` are **not** built on `ln-toggle`.
+`modal`, `popover`, and `tabs` are **not** built on `toggle`.
 They each own an independent open/close state machine backed by their
-own attribute (`data-ln-modal`, `data-ln-popover`, `data-ln-tabs-active`).
+own attribute (`data-ashlar-modal`, `data-ashlar-popover`, `data-ashlar-tabs-active`).
 The "attribute is the single source of truth" pattern is shared; the
 specific attribute is not.
 
-### Form family — ln-validate owns the submit gate
+### Form family — validate owns the submit gate
 
 ```
-ln-validate  (first field per form attaches the submit gate;
+validate  (first field per form attaches the submit gate;
               every field self-registers its own request-validate
               listener)
 
-ln-form      (populate + RESTful action routing only — no submit
+form      (populate + RESTful action routing only — no submit
               listener, no validation awareness)
 
-ln-autosave  stores form state in localStorage; writes on blur/change,
-             independently of both ln-form and ln-validate
+autosave  stores form state in localStorage; writes on blur/change,
+             independently of both form and validate
 ```
 
 None of the three import each other or call cross-instance methods.
-`ln-form.fill()` dispatches synthetic `input`/`change` on populated
-fields; `ln-validate`'s own field listeners react to those exactly as
-they would to real user input. `ln-autosave` does the same on restore.
+`form.fill()` dispatches synthetic `input`/`change` on populated
+fields; `validate`'s own field listeners react to those exactly as
+they would to real user input. `autosave` does the same on restore.
 
-### Data family — ln-table ↔ ln-store through the coordinator
+### Data family — ashlar-table ↔ ln-store through the coordinator
 
 ```
-ln-table                                   ln-store
+ashlar-table                                   ln-store
       │                                        │
-      │  ln-table:request-data  ──────────────▶│
+      │  ashlar-table:request-data  ──────────────▶│
       │  (sort, filters, search)               │  (reads IndexedDB)
       │                                        │
-      │◀───────  ln-table:set-data             │
+      │◀───────  ashlar-table:set-data             │
       │          (rows + totals)               │
       │                                        │
-      │◀───────  ln-data-store:synced          │
+      │◀───────  ashlar-data-store:synced          │
       │          (coordinator re-queries)      │
                        ▲
                        │
                 project coordinator
 ```
 
-`ln-table` never imports or queries `ln-store`. It emits a request
-event; the project coordinator catches it, calls `storeEl.lnStore.getAll(...)`,
-and dispatches `ln-table:set-data` back. See
+`ashlar-table` never imports or queries `ln-store`. It emits a request
+event; the project coordinator catches it, calls `storeEl.ashlarStore.getAll(...)`,
+and dispatches `ashlar-table:set-data` back. See
 [docs/architecture/component-guide.md](../docs/architecture/component-guide.md#data-flow-with-ln-store)
 for the full handshake.
 
-`ln-list` and `ln-chart` use the same request/set-data handshake. None of
-the renderers import or query the store directly; `ln-data-coordinator` owns source selection and refresh.
+`list` and `chart` use the same request/set-data handshake. None of
+the renderers import or query the store directly; `data-coordinator` owns source selection and refresh.
 
 ### Rule
 

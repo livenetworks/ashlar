@@ -1,0 +1,18 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Upload File Input: [data-ashlar-upload] must contain an <input type="file">
+	[data-ashlar-upload]:not(:has(input[type="file"])) {
+		@include dev-dom-error("[data-ashlar-upload] is missing a required <input type=\"file\"> element.");
+	}
+
+	// 2. Upload Zone: [data-ashlar-upload] must contain a [data-ashlar-upload-zone] drop area
+	[data-ashlar-upload]:not(:has([data-ashlar-upload-zone])) {
+		@include dev-dom-error("[data-ashlar-upload] is missing a required [data-ashlar-upload-zone] element.");
+	}
+
+	// 3. Upload List: [data-ashlar-upload] must contain a [data-ashlar-upload-list] list container
+	[data-ashlar-upload]:not(:has([data-ashlar-upload-list])) {
+		@include dev-dom-error("[data-ashlar-upload] is missing a required [data-ashlar-upload-list] container.");
+	}
+}

@@ -1,0 +1,36 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "count",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-count": {
+			"direction": "both",
+			"sources": [
+				"src/count.js"
+			],
+			"type": "enum",
+			"values": [
+				"idle",
+				"done"
+			],
+			"fallback": "idle",
+			"description": "Control state: idle (armed, counts up when it enters the viewport) or done (final value shown). Write idle to re-arm."
+		},
+		"data-ashlar-count-duration": {
+			"direction": null,
+			"sources": [
+				"src/count.js"
+			],
+			"type": "integer",
+			"fallback": 1600,
+			"min": 0,
+			"description": "Count-up duration in milliseconds"
+		},
+		"data-ashlar-value": {
+			"direction": "author",
+			"sources": [
+				"src/count.js"
+			]
+		}
+	}
+}

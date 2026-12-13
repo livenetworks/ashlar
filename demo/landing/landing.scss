@@ -1,22 +1,208 @@
 // ==========================================================================
-// Landing Demo Project SCSS — Ashlar
+// Unified Presentation, Corporate & Motion Demo SCSS — Ashlar v3.0.0
 // ==========================================================================
-// Demonstrates semantic ID selector composition with Ashlar presentation mixins:
-// Pure semantic HTML in #bento-id-showcase without any component or utility classes!
+// Composes semantic IDs with Ashlar presentation mixins (bento, effects,
+// scroll-progress, timeline-progress, scroll-lit) and design tokens.
+// Zero raw hex colors; zero one-off utility clutter in markup.
 // ==========================================================================
 
 @use '../../theme/config/mixins' as *;
 @use '../../theme/presentation/bento' as *;
 @use '../../theme/presentation/effects' as *;
+@use '../../theme/presentation/scroll' as *;
 
-// ─── Collapsed header: keep the action row inside a phone viewport ────────
-// Below the `nav` breakpoint the links move into #site-menu; the text CTA
-// and the Theme label give way so .menu-toggle stays on screen.
-.site-header .nav-actions {
-	@include mq-down(nav) {
-		> a.btn,
-		#landing-theme-trigger span {
-			display: none;
+html {
+	scroll-behavior: smooth;
+}
+
+// ─── Sticky header reading-progress bar & responsive actions ──────────────
+.site-header {
+	&::after {
+		@include scroll-progress(
+			linear-gradient(90deg, hsl(var(--color-primary)), hsl(var(--color-secondary, var(--color-primary)))),
+			3px
+		);
+	}
+
+	.nav-actions {
+		@include mq-down(nav) {
+			> button[data-ashlar-modal-for],
+			#landing-theme-trigger span {
+				display: none;
+			}
+		}
+	}
+}
+
+main > section[id] {
+	scroll-margin-top: 5.5rem;
+}
+
+// ─── Brand Logo Polarity Swap ─────────────────────────────────────────────
+.brand-logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+
+	img {
+		border-radius: var(--radius-sm, 4px);
+		display: block;
+	}
+
+	.brand-logo-dark { display: block; }
+	.brand-logo-light { display: none; }
+}
+
+:root[data-ashlar-mode="light"] .brand-logo {
+	.brand-logo-dark { display: none; }
+	.brand-logo-light { display: block; }
+}
+
+@media (prefers-color-scheme: light) {
+	:root:not([data-ashlar-mode="dark"]) .brand-logo {
+		.brand-logo-dark { display: none; }
+		.brand-logo-light { display: block; }
+	}
+}
+
+// ─── Hero Typewriter, Media & Marquee Band ────────────────────────────────
+#hero-typewriter {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	min-block-size: 2.25rem;
+	margin-block: var(--size-sm) var(--size-lg);
+	font-family: var(--font-mono, monospace);
+	font-size: clamp(1.05rem, 2vw, 1.35rem);
+	font-weight: 600;
+	color: hsl(var(--color-primary));
+	--ashlar-typewriter-caret: hsl(var(--color-primary));
+
+	&:not([data-ashlar-typewriter="running"], [data-ashlar-typewriter="paused"]) > li + li::before {
+		content: " · ";
+		color: var(--fg-muted);
+	}
+}
+
+#hero-photo-frame {
+	position: relative;
+	border-radius: var(--radius-xl);
+	overflow: hidden;
+	border: var(--border-width) solid var(--color-border);
+	box-shadow: var(--shadow-lg);
+	background: var(--bg-elevated);
+
+	img {
+		width: 100%;
+		aspect-ratio: 16 / 7;
+		object-fit: cover;
+		display: block;
+	}
+
+	figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--size-sm);
+		padding: var(--size-md) var(--size-lg);
+		background: var(--bg-elevated);
+		border-block-start: var(--border-width) solid var(--color-border);
+		font-size: var(--text-sm);
+		color: var(--fg-muted);
+	}
+}
+
+#marquee-band {
+	overflow: hidden;
+	padding-block: var(--size-md);
+	margin-block-start: clamp(2rem, 4vw, 3.5rem);
+	mask-image: linear-gradient(90deg, transparent, hsl(var(--color-black)) 8%, hsl(var(--color-black)) 92%, transparent);
+}
+
+#marquee-track {
+	--ashlar-marquee-duration: 32s;
+	--ashlar-marquee-gap: var(--size-md);
+
+	> li {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--size-xs);
+		padding: var(--size-xs-up) var(--size-lg);
+		border: var(--border-width) solid var(--color-border);
+		border-radius: var(--radius-full, 999px);
+		background: var(--bg-elevated);
+		color: var(--color-fg);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		white-space: nowrap;
+
+		.ashlar-icon {
+			color: hsl(var(--color-primary));
+		}
+	}
+}
+
+#marquee-controls,
+#reveal-controls,
+#count-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--size-sm);
+	margin-block-start: var(--size-md);
+}
+
+// ─── Editorial Corporate Heritage Split (#about) ──────────────────────────
+#about-media {
+	margin: 0;
+	border-radius: var(--radius-xl);
+	overflow: hidden;
+	border: var(--border-width) solid var(--color-border);
+	box-shadow: var(--shadow-md);
+	background: var(--bg-elevated);
+
+	img {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		display: block;
+	}
+}
+
+#about-tenets {
+	list-style: none;
+	margin: var(--size-lg) 0 0;
+	padding: 0;
+	display: grid;
+	gap: var(--size-md);
+
+	> li {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--size-sm);
+		padding: var(--size-md);
+		border: var(--border-width) solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--bg-elevated);
+
+		.ashlar-icon {
+			flex-shrink: 0;
+			color: hsl(var(--color-primary));
+			margin-block-start: 0.15rem;
+		}
+
+		strong {
+			display: block;
+			color: var(--color-fg);
+			margin-block-end: 0.25rem;
+		}
+
+		p {
+			margin: 0;
+			font-size: var(--text-sm);
+			color: var(--fg-muted);
 		}
 	}
 }
@@ -30,86 +216,295 @@
 		@include glow-hover;
 	}
 
-	#bento-card-performance {
-		@include bento-span(7);
-	}
+	#bento-card-performance { @include bento-span(7); }
+	#bento-card-theming     { @include bento-span(5); }
+	#bento-card-motion      { @include bento-span(5); }
+	#bento-card-semantics   { @include bento-span(7); }
+}
 
-	#bento-card-theming {
-		@include bento-span(5);
-	}
+// ─── CSS Scroll-Driven Timeline (#scroll-timeline-list) ──────────────────
+#scroll-timeline-list {
+	@include timeline-progress($inset-inline-start: 0.75rem);
+	list-style: none;
+	max-inline-size: 46rem;
+	margin-inline: auto;
+	margin-block: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-xl);
+	padding-inline-start: 2.5rem;
 
-	#bento-card-motion {
-		@include bento-span(5);
-	}
+	> li {
+		@include scroll-lit;
+		position: relative;
+		padding: var(--size-lg);
+		border: var(--border-width) solid color-mix(in srgb, hsl(var(--color-primary)) calc(var(--ashlar-lit) * 55%), var(--color-border));
+		border-radius: var(--radius-lg);
+		background: var(--bg-elevated);
 
-	#bento-card-semantics {
-		@include bento-span(7);
+		&::before {
+			content: '';
+			position: absolute;
+			inset-inline-start: -2.18rem;
+			inset-block-start: 1.5rem;
+			inline-size: 0.9rem;
+			block-size: 0.9rem;
+			border-radius: var(--radius-full);
+			border: 2px solid var(--bg-base);
+			background: color-mix(in srgb, hsl(var(--color-primary)) calc(var(--ashlar-lit) * 100%), var(--color-border));
+			transform: scale(calc(0.85 + var(--ashlar-lit) * 0.25));
+		}
+
+		h3 {
+			margin: 0 0 var(--size-xs);
+			color: var(--color-fg);
+		}
+
+		p {
+			margin: 0;
+			color: var(--fg-muted);
+		}
 	}
 }
 
-// ─── Semantic Testimonials Selector Composition ───────────────────────────
+// ─── Featured Insights & Blog (#insights) ─────────────────────────────────
+#insights-filters {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--size-xs);
+	margin-block-end: var(--size-xl);
+
+	button[aria-pressed="true"] {
+		background: hsl(var(--color-primary));
+		color: hsl(var(--color-ink));
+		border-color: hsl(var(--color-primary));
+	}
+}
+
+#insights-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+	gap: var(--size-lg);
+
+	article[hidden] {
+		display: none;
+	}
+
+	article {
+		@include glow-hover;
+		display: flex;
+		flex-direction: column;
+		border: var(--border-width) solid var(--color-border);
+		border-radius: var(--radius-xl);
+		background: var(--bg-elevated);
+		overflow: hidden;
+
+		figure {
+			margin: 0;
+
+			img {
+				width: 100%;
+				aspect-ratio: 16 / 10;
+				object-fit: cover;
+				display: block;
+			}
+		}
+
+		section {
+			padding: var(--size-lg);
+			display: flex;
+			flex-direction: column;
+			gap: var(--size-xs);
+			flex: 1;
+
+			header {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: var(--size-xs);
+				font-size: var(--text-xs);
+				color: var(--fg-muted);
+			}
+
+			h3 {
+				margin: 0;
+				font-size: var(--text-lg);
+				color: var(--color-fg);
+			}
+
+			p {
+				margin: 0;
+				font-size: var(--text-sm);
+				color: var(--fg-muted);
+			}
+		}
+	}
+}
+
+// ─── Executive Leadership Grid (#leadership-grid) ─────────────────────────
+#leadership-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+	gap: var(--size-lg);
+	margin-block-end: clamp(2.5rem, 5vw, 4rem);
+
+	article {
+		display: grid;
+		grid-template-columns: 7rem 1fr;
+		gap: var(--size-md);
+		align-items: center;
+		padding: var(--size-lg);
+		border: var(--border-width) solid var(--color-border);
+		border-radius: var(--radius-xl);
+		background: var(--bg-elevated);
+
+		@media (max-width: 520px) {
+			grid-template-columns: 1fr;
+		}
+
+		img {
+			width: 7rem;
+			height: 7rem;
+			object-fit: cover;
+			border-radius: var(--radius-lg);
+			display: block;
+		}
+
+		h3 {
+			margin: 0 0 0.25rem;
+			color: var(--color-fg);
+		}
+
+		small {
+			display: block;
+			color: hsl(var(--color-primary));
+			font-weight: 600;
+			margin-block-end: var(--size-xs);
+		}
+
+		p {
+			margin: 0;
+			font-size: var(--text-sm);
+			color: var(--fg-muted);
+		}
+	}
+}
+
 #testimonials {
 	blockquote {
 		font-size: var(--text-body-md);
 		line-height: 1.6;
 		color: var(--color-fg);
 		font-style: normal;
-		margin: 0;
-		margin-block-end: var(--size-xl);
+		margin: 0 0 var(--size-xl);
 
-		p {
-			margin: 0;
-		}
+		p { margin: 0; }
 	}
 }
 
-// ─── Semantic FAQ Accordion Composition ──────────────────────────────────
+// ─── FAQ & Live Event Monitor ─────────────────────────────────────────────
 #faq-accordion {
-	max-width: 800px;
+	max-inline-size: 50rem;
 	margin-inline: auto;
 }
 
-// ─── Brand Logo Adaptation ────────────────────────────────────────────────
-.brand-logo {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
+#event-monitor {
+	max-inline-size: 50rem;
+	margin-inline: auto;
+	margin-block-start: var(--size-2xl);
+	padding: var(--size-xl);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-xl);
+	background: var(--bg-elevated);
 
-	img {
-		border-radius: var(--radius-sm, 4px);
-		display: block;
-	}
+	> header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--size-sm);
+		margin-block-end: var(--size-md);
 
-	.brand-logo-dark {
-		display: block;
-	}
-
-	.brand-logo-light {
-		display: none;
-	}
-}
-
-:root[data-mode="light"] .brand-logo {
-	.brand-logo-dark {
-		display: none;
-	}
-
-	.brand-logo-light {
-		display: block;
-	}
-}
-
-@media (prefers-color-scheme: light) {
-	:root:not([data-mode="dark"]) .brand-logo {
-		.brand-logo-dark {
-			display: none;
-		}
-
-		.brand-logo-light {
-			display: block;
+		h3 {
+			margin: 0;
+			font-size: var(--text-base);
+			color: var(--color-fg);
 		}
 	}
 }
 
+#event-log {
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2xs);
+	max-block-size: 12rem;
+	overflow-y: auto;
+	margin: 0;
+	padding: var(--size-md);
+	border-radius: var(--radius-md);
+	background: var(--bg-base);
+	border: var(--border-width) solid var(--color-border);
+	font-family: var(--font-mono, monospace);
+	font-size: var(--text-xs);
+	color: var(--fg-muted);
 
+	> li {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--size-md);
 
+		code {
+			color: hsl(var(--color-primary));
+		}
+	}
+}
+
+#advisory-feedback {
+	margin-block-start: var(--size-md);
+	padding: var(--size-md);
+	border-radius: var(--radius-md);
+	border: var(--border-width) solid hsl(var(--color-primary));
+	background: color-mix(in srgb, hsl(var(--color-primary)) 10%, var(--bg-elevated));
+	color: var(--color-fg);
+	font-size: var(--text-sm);
+}
+
+#modal-advisory {
+	form {
+		background: var(--bg-elevated);
+		border: var(--border-width) solid var(--color-border);
+		border-radius: var(--radius-xl);
+		max-inline-size: 32rem;
+		inline-size: 100%;
+		padding: var(--size-xl);
+		box-shadow: var(--shadow-xl);
+
+		> header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--size-md);
+			margin-block-end: var(--size-md);
+
+			h3 {
+				margin: 0;
+				color: var(--color-fg);
+			}
+		}
+
+		> main {
+			display: flex;
+			flex-direction: column;
+			gap: var(--size-md);
+			margin-block-end: var(--size-lg);
+		}
+
+		> footer {
+			display: flex;
+			justify-content: flex-end;
+			gap: var(--size-sm);
+		}
+	}
+}

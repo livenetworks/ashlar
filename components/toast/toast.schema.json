@@ -1,0 +1,71 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "toast",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"toast-dev.scss"
+			]
+		},
+		"data-ashlar-field": {
+			"direction": "author",
+			"sources": [
+				"src/toast.js"
+			]
+		},
+		"data-ashlar-toast": {
+			"direction": "author",
+			"sources": [
+				"src/toast.js",
+				"toast-dev.scss",
+				"toast.scss"
+			],
+			"type": "marker",
+			"description": "Initializes the toast notifications container"
+		},
+		"data-ashlar-toast-close": {
+			"direction": "author",
+			"sources": [
+				"src/toast.js"
+			],
+			"type": "trigger",
+			"description": "Click dismiss trigger inside a toast item"
+		},
+		"data-ashlar-toast-item": {
+			"direction": "both",
+			"sources": [
+				"src/toast.js"
+			],
+			"type": "marker",
+			"description": "Individual toast notification element"
+		},
+		"data-ashlar-toast-max": {
+			"direction": null,
+			"sources": [
+				"src/toast.js"
+			],
+			"type": "integer",
+			"fallback": 5,
+			"min": 1,
+			"description": "Maximum visible concurrent toast notifications"
+		},
+		"data-ashlar-toast-timeout": {
+			"direction": "author",
+			"sources": [
+				"src/toast.js"
+			],
+			"type": "integer",
+			"fallback": 6000,
+			"min": 500,
+			"description": "Default auto-dismiss timeout in ms"
+		},
+		"data-ashlar-toast-when": {
+			"direction": null,
+			"sources": [
+				"toast.scss"
+			]
+		}
+	}
+}

@@ -1,8 +1,8 @@
 import { run, assert } from './_harness.mjs';
 
-// Driven by the REAL components (ln-router, ln-nav, ln-data-store, ln-data-coordinator,
-// ln-api-connector, ln-table, ln-table-coordinator, ln-search, ln-sort, ln-filter, ln-popover,
-// ln-modal, ln-form, ln-fill, ln-validate, ln-options, ln-stat, ln-confirm, ln-toast, ln-slug)
+// Driven by the REAL components (ashlar-router, ashlar-nav, ashlar-data-store, ashlar-data-coordinator,
+// ashlar-api-connector, ashlar-table, ashlar-table-coordinator, ashlar-search, ashlar-sort, ashlar-filter, ashlar-popover,
+// ashlar-modal, ashlar-form, ashlar-fill, ashlar-validate, ln-options, ashlar-stat, ashlar-confirm, ashlar-toast, ashlar-slug)
 // against the REAL mock backend demo/docuflow/api.php. Nothing is mocked or stubbed.
 //
 // Every fact below is read from demo/spa/src/** (index.template.html, shell/, dashboard/,
@@ -28,7 +28,7 @@ const TENANTS = ['Acme Corp', 'Globex', 'Initech', 'Umbrella', 'Wayne Enterprise
 
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
-run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
+run('demo/spa (ashlar-router + DocuFlow views)', async ({ page }) => {
 
 	let SPA_URL = null;
 	let ORIGIN = null;
@@ -75,10 +75,10 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 	}
 
 	const waitBoot = () => page.waitForFunction(() => {
-		if (!window.lnRouter || !window.lnRouter.current()) return false;
+		if (!window.Ashlar.router || !window.Ashlar.router.current()) return false;
 		const p = document.getElementById('packages');
 		const t = document.getElementById('tenants');
-		return !!(p && p.lnDataStore && p.lnDataStore.isLoaded && t && t.lnDataStore && t.lnDataStore.isLoaded);
+		return !!(p && p.ashlarDataStore && p.ashlarDataStore.isLoaded && t && t.ashlarDataStore && t.ashlarDataStore.isLoaded);
 	}, { timeout: 15000 });
 
 	// Fresh backend + fresh client state, then open `path` (relative to the SPA root).
@@ -91,14 +91,14 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 	}
 
 	const current = () => page.evaluate(() => ({
-		path: window.lnRouter.current().path,
-		pattern: window.lnRouter.current().route.pattern,
+		path: window.Ashlar.router.current().path,
+		pattern: window.Ashlar.router.current().route.pattern,
 		loc: location.pathname,
 		title: document.title
 	}));
 
 	const waitPath = (path, timeout = 8000) => page.waitForFunction(
-		p => window.lnRouter.current() && window.lnRouter.current().path === p, { timeout }, path);
+		p => window.Ashlar.router.current() && window.Ashlar.router.current().path === p, { timeout }, path);
 
 	const navLink = href => 'nav[aria-label="Main navigation"] a[href="' + href + '"]';
 
@@ -110,8 +110,8 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 	// Waits for a table's first-cell-column names to equal `expected`, then asserts.
 	async function expectNames(tableId, col, expected, label) {
 		await page.waitForFunction((id, c, exp) => {
-			const rows = Array.from(document.querySelectorAll('#' + id + ' tbody tr[data-ln-table-row], #' + id + ' tbody tr'))
-				.filter(tr => tr.cells && tr.cells.length > c && !tr.classList.contains('ln-table__spacer'));
+			const rows = Array.from(document.querySelectorAll('#' + id + ' tbody tr[data-ashlar-table-row], #' + id + ' tbody tr'))
+				.filter(tr => tr.cells && tr.cells.length > c && !tr.classList.contains('ashlar-table__spacer'));
 			const names = rows.map(tr => tr.cells[c].textContent.trim());
 			return names.length === exp.length && names.every((n, i) => n === exp[i]);
 		}, { timeout: 6000 }, tableId, col, expected).catch(() => {});
@@ -120,60 +120,60 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 	}
 
 	const names = (tableId, col) => page.evaluate((id, c) => Array.from(document.querySelectorAll('#' + id + ' tbody tr'))
-		.filter(tr => tr.cells && tr.cells.length > c && !tr.classList.contains('ln-table__spacer'))
+		.filter(tr => tr.cells && tr.cells.length > c && !tr.classList.contains('ashlar-table__spacer'))
 		.map(tr => tr.cells[c].textContent.trim()), tableId, col);
 
 	const footer = tableId => page.evaluate(id => {
 		const t = document.getElementById(id);
-		const filteredSpan = t.querySelector('[data-ln-table-filtered]');
+		const filteredSpan = t.querySelector('[data-ashlar-table-filtered]');
 		return {
-			total: t.querySelector('[data-ln-table-total]').textContent.trim(),
+			total: t.querySelector('[data-ashlar-table-total]').textContent.trim(),
 			filtered: filteredSpan.textContent.trim(),
 			filteredHidden: filteredSpan.parentElement.hidden
 		};
 	}, tableId);
 
 	const emptyState = tableId => page.evaluate(id => {
-		const el = document.querySelector('#' + id + ' .ln-table__empty-state');
+		const el = document.querySelector('#' + id + ' .ashlar-table__empty-state');
 		return el ? el.querySelector('h3').textContent.trim() : null;
 	}, tableId);
 
 	const sortState = (tableId, field) => page.evaluate((id, f) => {
-		const ul = document.querySelector('#' + id + ' ul[data-ln-sort-field="' + f + '"]');
-		return { state: ul.getAttribute('data-ln-sort-state'), aria: ul.closest('th').getAttribute('aria-sort') };
+		const ul = document.querySelector('#' + id + ' ul[data-ashlar-sort-field="' + f + '"]');
+		return { state: ul.getAttribute('data-ashlar-sort-state'), aria: ul.closest('th').getAttribute('aria-sort') };
 	}, tableId, field);
 
 	const clickSort = (tableId, field, dir) => page.evaluate((id, f, d) => {
-		document.querySelector('#' + id + ' ul[data-ln-sort-field="' + f + '"] button[data-ln-sort-dir="' + d + '"]').click();
+		document.querySelector('#' + id + ' ul[data-ashlar-sort-field="' + f + '"] button[data-ashlar-sort-dir="' + d + '"]').click();
 	}, tableId, field, dir);
 
 	async function typeSearch(storeName, term) {
-		const sel = 'input[data-ln-search-for="' + storeName + '"]';
+		const sel = 'input[data-ashlar-search-for="' + storeName + '"]';
 		await page.focus(sel);
 		await page.keyboard.type(term);
 	}
 
 	const clearSearch = storeName => page.evaluate(n => {
-		document.querySelector('input[data-ln-search-for="' + n + '"]').closest('search')
-			.querySelector('button[data-ln-search-clear]').click();
+		document.querySelector('input[data-ashlar-search-for="' + n + '"]').closest('search')
+			.querySelector('button[data-ashlar-search-clear]').click();
 	}, storeName);
 
 	const clickFilter = (popoverId, key, value) => page.evaluate((pid, k, v) => {
 		const sel = v === null
-			? 'input[data-ln-filter-key="' + k + '"][data-ln-filter-reset]'
-			: 'input[data-ln-filter-key="' + k + '"][data-ln-filter-value="' + v + '"]';
+			? 'input[data-ashlar-filter-key="' + k + '"][data-ashlar-filter-reset]'
+			: 'input[data-ashlar-filter-key="' + k + '"][data-ashlar-filter-value="' + v + '"]';
 		document.querySelector('#' + pid + ' ' + sel).click();
 	}, popoverId, key, value);
 
 	const checkedFilter = popoverId => page.evaluate(pid => Array.from(document.querySelectorAll('#' + pid + ' input:checked'))
-		.map(i => i.hasAttribute('data-ln-filter-reset') ? '*' : i.getAttribute('data-ln-filter-value')), popoverId);
+		.map(i => i.hasAttribute('data-ashlar-filter-reset') ? '*' : i.getAttribute('data-ashlar-filter-value')), popoverId);
 
-	const toasts = () => page.evaluate(() => Array.from(document.querySelectorAll('[data-ln-toast-item]'))
+	const toasts = () => page.evaluate(() => Array.from(document.querySelectorAll('[data-ashlar-toast-item]'))
 		.map(t => t.textContent.replace(/\s+/g, ' ').trim()));
 
 	const modalState = id => page.evaluate(i => {
 		const d = document.getElementById(i);
-		return { open: d.open, attr: d.getAttribute('data-ln-modal'), mode: d.getAttribute('data-ln-modal-mode') };
+		return { open: d.open, attr: d.getAttribute('data-ashlar-modal'), mode: d.getAttribute('data-ashlar-modal-mode') };
 	}, id);
 
 	const waitModal = (id, open) => page.waitForFunction((i, o) => document.getElementById(i).open === o,
@@ -202,10 +202,10 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		if (text !== '') await page.keyboard.type(text);
 	}
 
-	// Two-click ln-confirm button: first click arms, second click performs.
+	// Two-click ashlar-confirm button: first click arms, second click performs.
 	async function confirmClick(selector) {
 		await page.evaluate(s => document.querySelector(s).click(), selector);
-		await page.waitForFunction(s => document.querySelector(s).getAttribute('data-ln-confirm-state') === 'confirming',
+		await page.waitForFunction(s => document.querySelector(s).getAttribute('data-ashlar-confirm-state') === 'confirming',
 			{ timeout: 3000 }, selector);
 		await page.evaluate(s => document.querySelector(s).click(), selector);
 	}
@@ -232,8 +232,8 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 			page.on('response', onResp);
 			try {
 				await page.goto(url, { waitUntil: 'load' });
-				const ok = await page.waitForFunction(() => !!(window.lnRouter && window.lnRouter.current()
-					&& document.getElementById('packages') && document.getElementById('packages').lnDataStore), { timeout: 8000 })
+				const ok = await page.waitForFunction(() => !!(window.Ashlar.router && window.Ashlar.router.current()
+					&& document.getElementById('packages') && document.getElementById('packages').ashlarDataStore), { timeout: 8000 })
 					.then(() => true, () => false);
 				if (ok) {
 					SPA_URL = url;
@@ -244,26 +244,26 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 				page.off('response', onResp);
 			}
 		}
-		assert(SPA_URL !== null, 'a SPA URL mounts ln-router and the data stores. Evidence: ' + evidence.join(' || '));
+		assert(SPA_URL !== null, 'a SPA URL mounts ashlar-router and the data stores. Evidence: ' + evidence.join(' || '));
 		ORIGIN = new URL(SPA_URL).origin + '/';
 		RESET_URL = new URL('../docuflow/api/reset', SPA_URL).href;
 		console.log(`  using ${SPA_URL}`);
 		await waitBoot();
 
 		const info = await page.evaluate(() => ({
-			base: window.lnRouter.base(),
+			base: window.Ashlar.router.base(),
 			baseHref: document.querySelector('base').getAttribute('href'),
-			outlet: document.querySelectorAll('[data-ln-outlet]').length,
-			routes: Array.from(document.querySelectorAll('template[data-ln-route]')).map(t => t.getAttribute('data-ln-route')).sort(),
-			pkgConn: document.querySelector('#packages-coordinator [data-ln-api-connector]').getAttribute('data-ln-api-base-url')
+			outlet: document.querySelectorAll('[data-ashlar-outlet]').length,
+			routes: Array.from(document.querySelectorAll('template[data-ashlar-route]')).map(t => t.getAttribute('data-ashlar-route')).sort(),
+			pkgConn: document.querySelector('#packages-coordinator [data-ashlar-api-connector]').getAttribute('data-ashlar-api-base-url')
 		}));
 		assert(info.baseHref === '/spa/' && info.base === '/spa', `<base> switched to "/spa/", router base() is "/spa" (got ${info.baseHref}, ${info.base})`);
-		assert(info.outlet === 1, 'exactly one [data-ln-outlet] (section#app-view)');
+		assert(info.outlet === 1, 'exactly one [data-ashlar-outlet] (section#app-view)');
 		assert(same(info.routes, ['*', '/', '/packages', '/tenants', '/tenants/:id']),
 			`route templates are *, /, /packages, /tenants, /tenants/:id (got ${info.routes.join(',')})`);
 		const c = await current();
 		assert(c.path === '/' && c.pattern === '/', 'initial route is "/"');
-		assert(c.title === 'Dashboard — DocuFlow', 'document title comes from data-ln-route-title');
+		assert(c.title === 'Dashboard — DocuFlow', 'document title comes from data-ashlar-route-title');
 	});
 
 	if (SPA_URL === null) {
@@ -281,8 +281,8 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 			brand: document.querySelector('.app-brand span').textContent.trim(),
 			resetBtn: !!document.getElementById('reset-demo'),
 			outletIsSection: document.getElementById('app-view').tagName === 'SECTION',
-			pkgCoord: !!document.getElementById('packages-coordinator').lnDataCoordinator,
-			tenCoord: !!document.getElementById('tenants-coordinator').lnDataCoordinator,
+			pkgCoord: !!document.getElementById('packages-coordinator').ashlarDataCoordinator,
+			tenCoord: !!document.getElementById('tenants-coordinator').ashlarDataCoordinator,
 			offlineHidden: document.getElementById('offline-banner').classList.contains('hidden')
 		}));
 		assert(same(shell.links.map(l => l[0]), ['./', 'packages', 'tenants']), 'sidebar links: ./, packages, tenants');
@@ -292,8 +292,8 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		assert(shell.offlineHidden, 'offline banner is hidden while online');
 
 		const syncs = await page.evaluate(async () => {
-			const p = await document.getElementById('packages').lnDataStore.getAll({});
-			const t = await document.getElementById('tenants').lnDataStore.getAll({});
+			const p = await document.getElementById('packages').ashlarDataStore.getAll({});
+			const t = await document.getElementById('tenants').ashlarDataStore.getAll({});
 			return { p: p.data.map(r => r.name), t: t.data.map(r => r.name) };
 		});
 		assert(same(syncs.p, PACKAGES), 'packages store holds the 4 seed packages (api.php seed_data)');
@@ -302,12 +302,12 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 
 	await check('Shell: stores persist across route changes (no re-init)', async () => {
 		await fresh();
-		await page.evaluate(() => { window.__storeRef = document.getElementById('packages').lnDataStore; window.__marker = 'alive'; });
+		await page.evaluate(() => { window.__storeRef = document.getElementById('packages').ashlarDataStore; window.__marker = 'alive'; });
 		await clickNav('packages', '/packages');
 		await clickNav('tenants', '/tenants');
 		await clickNav('./', '/');
 		const r = await page.evaluate(() => ({
-			sameStore: document.getElementById('packages').lnDataStore === window.__storeRef,
+			sameStore: document.getElementById('packages').ashlarDataStore === window.__storeRef,
 			marker: window.__marker
 		}));
 		assert(r.sameStore, 'packages store instance is the same object after navigating around');
@@ -319,13 +319,13 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 	await check('Dashboard: stats and tenants-per-package usage', async () => {
 		await fresh();
 		await page.waitForFunction(() => !document.getElementById('dashboard').classList.contains('is-loading')
-			&& Array.from(document.querySelectorAll('[data-ln-stat-value]')).every(e => !e.classList.contains('is-loading')),
+			&& Array.from(document.querySelectorAll('[data-ashlar-stat-value]')).every(e => !e.classList.contains('is-loading')),
 			{ timeout: 8000 });
 		const d = await page.evaluate(() => ({
 			mounted: !!document.getElementById('dashboard').docuflowDashboard,
 			h1: document.querySelector('#dashboard h1').textContent.trim(),
-			labels: Array.from(document.querySelectorAll('[data-ln-stat-label]')).map(e => e.textContent.trim()),
-			values: Array.from(document.querySelectorAll('[data-ln-stat-value]')).map(e => e.textContent.trim())
+			labels: Array.from(document.querySelectorAll('[data-ashlar-stat-label]')).map(e => e.textContent.trim()),
+			values: Array.from(document.querySelectorAll('[data-ashlar-stat-value]')).map(e => e.textContent.trim())
 		}));
 		assert(d.mounted && d.h1 === 'Dashboard', 'dashboard coordinator mounted, h1 "Dashboard"');
 		assert(same(d.labels, ['Packages', 'Tenants', 'Active tenants', 'Active packages']), 'four stat labels in markup order');
@@ -338,7 +338,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		const usage = await page.evaluate(() => Array.from(document.querySelectorAll('[data-pkg-usage] li')).map(li => ({
 			name: li.querySelector('[data-pkg-usage-name]').textContent.trim(),
 			count: li.querySelector('[data-pkg-usage-count]').textContent.trim(),
-			pct: li.querySelector('[data-ln-progress]').getAttribute('data-ln-progress')
+			pct: li.querySelector('[data-ashlar-progress]').getAttribute('data-ashlar-progress')
 		})));
 		const expected = [['Starter', '2', '40'], ['Professional', '2', '40'], ['Enterprise', '1', '20'], ['Legacy', '0', '0']];
 		assert(same(usage.map(u => [u.name, u.count, u.pct].join('|')), expected.map(e => e.join('|'))),
@@ -384,11 +384,11 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		assert(c.loc === '/spa/' && c.title === 'Dashboard — DocuFlow', 'Dashboard: /spa/ and title');
 	});
 
-	await check('Router: ln-router:navigated fires with region, path and pattern', async () => {
+	await check('Router: ashlar-router:navigated fires with region, path and pattern', async () => {
 		await fresh();
 		await page.evaluate(() => {
 			window.__nav = [];
-			document.addEventListener('ln-router:navigated', e => window.__nav.push(e.detail.path + '|' + e.detail.route.pattern));
+			document.addEventListener('ashlar-router:navigated', e => window.__nav.push(e.detail.path + '|' + e.detail.route.pattern));
 		});
 		await clickNav('packages', '/packages');
 		await page.waitForFunction(() => window.__nav.length >= 1, { timeout: 3000 });
@@ -447,7 +447,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await waitPath('/');
 		assert(await page.evaluate(() => !!document.getElementById('dashboard') && !document.getElementById('not-found')), 'link "Back to dashboard" renders the dashboard');
 
-		await page.evaluate(() => window.lnRouter.navigate('/spa/also/missing'));
+		await page.evaluate(() => window.Ashlar.router.navigate('/spa/also/missing'));
 		await page.waitForFunction(() => !!document.getElementById('not-found'), { timeout: 5000 });
 		c = await current();
 		assert(c.pattern === '*', 'programmatic navigate to an unknown path also lands on "*"');
@@ -461,20 +461,20 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await expectNames('packages-table', 0, PACKAGES, 'packages in server order');
 		const v = await page.evaluate(() => ({
 			coord: !!document.getElementById('packages-view').packagesCoordinator,
-			table: !!document.getElementById('packages-table').lnTable,
+			table: !!document.getElementById('packages-table').ashlarTable,
 			heading: document.querySelector('#packages-view .page-title p').textContent.replace(/\s+/g, ' ').trim(),
 			rows: Array.from(document.querySelectorAll('#packages-table tbody tr')).map(tr => Array.from(tr.cells).slice(0, 5).map(c => c.textContent.replace(/\s+/g, ' ').trim()).join('|')),
-			values: Array.from(document.querySelectorAll('#packages-table tbody tr')).map(tr => tr.cells[1].getAttribute('data-ln-value'))
+			values: Array.from(document.querySelectorAll('#packages-table tbody tr')).map(tr => tr.cells[1].getAttribute('data-ashlar-value'))
 		}));
-		assert(v.coord && v.table, 'packagesCoordinator and ln-table mounted on the route view');
-		assert(v.heading === '4 packages defined', 'ln-stat in the page header reads "4 packages defined"');
+		assert(v.coord && v.table, 'packagesCoordinator and ashlar-table mounted on the route view');
+		assert(v.heading === '4 packages defined', 'ashlar-stat in the page header reads "4 packages defined"');
 		assert(same(v.rows, [
 			'Starter|5|100|5 GB|Active',
 			'Professional|25|1000|50 GB|Active',
 			'Enterprise|Unlimited|100000|500 GB|Active',
 			'Legacy|10|250|10 GB|Inactive'
 		]), 'rows: name | max_users_display | documents | storage | status_display');
-		assert(same(v.values, ['5', '25', '0', '10']), 'Max users cells carry the raw data-ln-value (0 shown as "Unlimited")');
+		assert(same(v.values, ['5', '25', '0', '10']), 'Max users cells carry the raw data-ashlar-value (0 shown as "Unlimited")');
 		const f = await footer('packages-table');
 		assert(f.total === '4' && f.filteredHidden, 'footer total 4, filtered note hidden');
 	});
@@ -489,11 +489,11 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await clearSearch('packages');
 		await expectNames('packages-table', 0, PACKAGES, 'clear button restores all');
 		await typeSearch('packages', 'zzzz');
-		await page.waitForFunction(() => !!document.querySelector('#packages-table .ln-table__empty-state'), { timeout: 5000 });
+		await page.waitForFunction(() => !!document.querySelector('#packages-table .ashlar-table__empty-state'), { timeout: 5000 });
 		assert(await emptyState('packages-table') === 'No results', 'no match shows the "No results" empty-filtered template');
-		await click('#packages-table [data-ln-table-clear-all]');
+		await click('#packages-table [data-ashlar-table-clear-all]');
 		await expectNames('packages-table', 0, PACKAGES, 'Clear all filters restores every row');
-		const input = await page.evaluate(() => document.querySelector('input[data-ln-search-for="packages"]').value);
+		const input = await page.evaluate(() => document.querySelector('input[data-ashlar-search-for="packages"]').value);
 		assert(input === '', 'Clear all filters also empties the search input');
 	});
 
@@ -503,7 +503,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await clickSort('packages-table', 'name', 'asc');
 		await expectNames('packages-table', 0, ['Enterprise', 'Legacy', 'Professional', 'Starter'], 'name asc');
 		let s = await sortState('packages-table', 'name');
-		assert(s.state === 'asc' && s.aria === 'ascending', 'name list data-ln-sort-state="asc", th aria-sort="ascending"');
+		assert(s.state === 'asc' && s.aria === 'ascending', 'name list data-ashlar-sort-state="asc", th aria-sort="ascending"');
 		await clickSort('packages-table', 'name', 'desc');
 		await expectNames('packages-table', 0, ['Starter', 'Professional', 'Legacy', 'Enterprise'], 'name desc');
 		await clickSort('packages-table', 'max_users', 'asc');
@@ -521,15 +521,15 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 	await check('Packages: status filter popover, filter + search combined', async () => {
 		await fresh('packages');
 		await expectNames('packages-table', 0, PACKAGES, 'before filter');
-		await click('button[data-ln-popover-for="filter-packages-active"]');
-		await page.waitForFunction(() => document.getElementById('filter-packages-active').getAttribute('data-ln-popover') === 'open', { timeout: 5000 });
+		await click('button[data-ashlar-popover-for="filter-packages-active"]');
+		await page.waitForFunction(() => document.getElementById('filter-packages-active').getAttribute('data-ashlar-popover') === 'open', { timeout: 5000 });
 		assert(await page.evaluate(() => document.getElementById('filter-packages-active').matches(':popover-open')), 'popover opens (:popover-open)');
-		await page.evaluate(() => document.querySelector('#filter-packages-active input[data-ln-filter-value="false"]').closest('label').click());
+		await page.evaluate(() => document.querySelector('#filter-packages-active input[data-ashlar-filter-value="false"]').closest('label').click());
 		await expectNames('packages-table', 0, ['Legacy'], 'status Inactive');
 		assert(same(await checkedFilter('filter-packages-active'), ['false']), 'only "Inactive" checked, "All" unchecked');
-		assert(await page.evaluate(() => document.querySelector('button[data-ln-popover-for="filter-packages-active"]').classList.contains('ln-filter-active')), 'header filter button marked ln-filter-active');
+		assert(await page.evaluate(() => document.querySelector('button[data-ashlar-popover-for="filter-packages-active"]').classList.contains('ashlar-filter-active')), 'header filter button marked ashlar-filter-active');
 		await page.keyboard.press('Escape');
-		await page.waitForFunction(() => document.querySelector('button[data-ln-popover-for="filter-packages-active"]').getAttribute('aria-expanded') === 'false', { timeout: 5000 });
+		await page.waitForFunction(() => document.querySelector('button[data-ashlar-popover-for="filter-packages-active"]').getAttribute('aria-expanded') === 'false', { timeout: 5000 });
 		await clickFilter('filter-packages-active', 'active', 'false');
 		await clickFilter('filter-packages-active', 'active', 'true');
 		await expectNames('packages-table', 0, ['Starter', 'Professional', 'Enterprise'], 'status Active');
@@ -540,7 +540,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await expectNames('packages-table', 0, ['Starter'], 'Active AND search "st"');
 		await clickFilter('filter-packages-active', 'active', null);
 		await expectNames('packages-table', 0, ['Starter'], 'resetting the filter leaves only the search');
-		assert(await page.evaluate(() => !document.querySelector('button[data-ln-popover-for="filter-packages-active"]').classList.contains('ln-filter-active')), 'indicator cleared after reset');
+		assert(await page.evaluate(() => !document.querySelector('button[data-ashlar-popover-for="filter-packages-active"]').classList.contains('ashlar-filter-active')), 'indicator cleared after reset');
 	});
 
 	await check('Packages modal: new mode, validation, create, row appears, modal closes', async () => {
@@ -549,19 +549,19 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await click('#new-package');
 		await waitModal('package-modal', true);
 		let m = await modalState('package-modal');
-		assert(m.mode === 'new' && m.attr === 'open', 'New package opens the modal with data-ln-modal-mode="new"');
-		const title = await page.evaluate(() => Array.from(document.querySelectorAll('#package-modal [data-ln-modal-when]'))
+		assert(m.mode === 'new' && m.attr === 'open', 'New package opens the modal with data-ashlar-modal-mode="new"');
+		const title = await page.evaluate(() => Array.from(document.querySelectorAll('#package-modal [data-ashlar-modal-when]'))
 			.filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.trim()));
 		assert(same(title, ['New package']), 'only the "new" title variant is visible');
 		const form = await page.evaluate(() => ({ action: document.getElementById('package-form').getAttribute('action'), active: document.getElementById('pkg-active').checked, mu: document.getElementById('pkg-max-users').value }));
 		assert(form.action === '/packages' && form.active && form.mu === '0', 'defaults: action "/packages", Active checked, max users 0');
 
 		await click('#package-form button[type=submit]');
-		await page.waitForFunction(() => document.getElementById('pkg-name').classList.contains('ln-validate-invalid'), { timeout: 3000 });
+		await page.waitForFunction(() => document.getElementById('pkg-name').classList.contains('ashlar-validate-invalid'), { timeout: 3000 });
 		assert((await modalState('package-modal')).open, 'empty submit keeps the modal open (required name)');
 		assert(requests.filter(r => r.method === 'POST').length === 0, 'empty submit sends no request');
-		assert(await page.evaluate(() => !document.querySelector('#package-form [data-ln-validate-error="required"]').hidden
-			&& getComputedStyle(document.querySelector('#package-form [data-ln-validate-error="required"]')).display !== 'none'), '"Name is required." message shown');
+		assert(await page.evaluate(() => !document.querySelector('#package-form [data-ashlar-validate-error="required"]').hidden
+			&& getComputedStyle(document.querySelector('#package-form [data-ashlar-validate-error="required"]')).display !== 'none'), '"Name is required." message shown');
 
 		await page.type('#pkg-name', 'Zeta Test');
 		await setInput('#pkg-max-users', '7');
@@ -586,12 +586,12 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await expectNames('packages-table', 0, PACKAGES, 'before');
 		await page.evaluate(() => {
 			const tr = Array.from(document.querySelectorAll('#packages-table tbody tr')).find(t => t.cells[0].textContent.trim() === 'Legacy');
-			tr.querySelector('a[data-ln-modal-mode="edit"]').click();
+			tr.querySelector('a[data-ashlar-modal-mode="edit"]').click();
 		});
 		await waitModal('package-modal', true);
 		const m = await modalState('package-modal');
-		assert(m.mode === 'edit', 'edit link sets data-ln-modal-mode="edit"');
-		const title = await page.evaluate(() => Array.from(document.querySelectorAll('#package-modal [data-ln-modal-when]'))
+		assert(m.mode === 'edit', 'edit link sets data-ashlar-modal-mode="edit"');
+		const title = await page.evaluate(() => Array.from(document.querySelectorAll('#package-modal [data-ashlar-modal-when]'))
 			.filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.trim()));
 		assert(same(title, ['Edit package — Legacy']), `edit title is "Edit package — Legacy" (got ${title.join('|')})`);
 		await page.waitForFunction(() => document.getElementById('pkg-name').value === 'Legacy', { timeout: 3000 });
@@ -599,7 +599,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		assert(f.id === '4' && f.name === 'Legacy' && f.max_users === '10' && f.max_guests === '0' && f.max_standards === '2'
 			&& f.max_documents === '250' && f.max_storage === '10' && !('active' in f),
 			'form filled from the Legacy record (id 4, 10/0/2/250/10, active unchecked)');
-		assert(await page.evaluate(() => document.getElementById('package-form').getAttribute('action')) === '/packages/4', 'form action becomes "/packages/4" (data-ln-form-action-edit)');
+		assert(await page.evaluate(() => document.getElementById('package-form').getAttribute('action')) === '/packages/4', 'form action becomes "/packages/4" (data-ashlar-form-action-edit)');
 
 		await setInput('#pkg-name', 'Legacy Plus');
 		await click('#package-form button[type=submit]');
@@ -616,7 +616,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await click('#new-package');
 		await waitModal('package-modal', true);
 		await page.type('#pkg-name', 'Should not persist');
-		await click('#package-modal footer [data-ln-modal-close]');
+		await click('#package-modal footer [data-ashlar-modal-close]');
 		await waitModal('package-modal', false);
 		await click('#new-package');
 		await waitModal('package-modal', true);
@@ -631,7 +631,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await expectNames('packages-table', 0, PACKAGES, 'before');
 		await page.evaluate(() => {
 			const tr = Array.from(document.querySelectorAll('#packages-table tbody tr')).find(t => t.cells[0].textContent.trim() === 'Legacy');
-			tr.querySelector('a[data-ln-modal-mode="edit"]').click();
+			tr.querySelector('a[data-ashlar-modal-mode="edit"]').click();
 		});
 		await waitModal('package-modal', true);
 		await page.waitForFunction(() => document.getElementById('pkg-name').value === 'Legacy', { timeout: 3000 });
@@ -654,10 +654,10 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await fresh('packages');
 		await expectNames('packages-table', 0, PACKAGES, 'before');
 
-		let sel = await rowSel('packages-table', 'Legacy', 0, '[data-ln-table-row-action="delete"]');
+		let sel = await rowSel('packages-table', 'Legacy', 0, '[data-ashlar-table-row-action="delete"]');
 		assert(sel !== null, 'Legacy row has a delete button');
 		await page.evaluate(s => document.querySelector(s).click(), sel);
-		await page.waitForFunction(s => document.querySelector(s).getAttribute('data-ln-confirm-state') === 'confirming', { timeout: 3000 }, sel);
+		await page.waitForFunction(s => document.querySelector(s).getAttribute('data-ashlar-confirm-state') === 'confirming', { timeout: 3000 }, sel);
 		assert(requests.filter(r => r.method === 'DELETE').length === 0, 'first click only arms the confirm (no request)');
 		await page.evaluate(s => document.querySelector(s).click(), sel);
 		await expectNames('packages-table', 0, ['Starter', 'Professional', 'Enterprise'], 'Legacy removed (0 tenants reference it)');
@@ -665,9 +665,9 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		assert(del.length === 1 && del[0].url.endsWith('/docuflow/api/packages/4'), 'one DELETE to api/packages/4');
 		assert((await footer('packages-table')).total === '3', 'footer total is 3');
 
-		sel = await rowSel('packages-table', 'Starter', 0, '[data-ln-table-row-action="delete"]');
+		sel = await rowSel('packages-table', 'Starter', 0, '[data-ashlar-table-row-action="delete"]');
 		await confirmClick(sel);
-		await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-ln-toast-item]')).some(t => t.textContent.includes('2 tenants use this package')), { timeout: 5000 });
+		await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-ashlar-toast-item]')).some(t => t.textContent.includes('2 tenants use this package')), { timeout: 5000 });
 		assert((await toasts()).some(t => t.includes('Blocked') && t.includes('2 tenants use this package')), 'toast "Blocked — 2 tenants use this package"');
 		assert(requests.filter(r => r.method === 'DELETE').length === 1, 'no second DELETE was sent for the referenced package');
 		await expectNames('packages-table', 0, ['Starter', 'Professional', 'Enterprise'], 'Starter is still listed');
@@ -680,12 +680,12 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await clickNav('tenants', '/tenants');
 		await expectNames('tenants-table', 1, TENANTS, 'tenants in server order');
 		const v = await page.evaluate(() => ({
-			table: !!document.getElementById('tenants-table').lnTable,
+			table: !!document.getElementById('tenants-table').ashlarTable,
 			heading: document.querySelector('#tenants-view .page-title p').textContent.replace(/\s+/g, ' ').trim(),
 			rows: Array.from(document.querySelectorAll('#tenants-table tbody tr')).map(tr => Array.from(tr.cells).slice(1, 7).map(c => c.textContent.replace(/\s+/g, ' ').trim()).join('|'))
 		}));
-		assert(v.table, 'ln-table mounted');
-		assert(v.heading === '5 tenants registered', 'ln-stat in the page header reads "5 tenants registered"');
+		assert(v.table, 'ashlar-table mounted');
+		assert(v.heading === '5 tenants registered', 'ashlar-stat in the page header reads "5 tenants registered"');
 		assert(same(v.rows, [
 			'Acme Corp|acme||Starter|Local|Active',
 			'Globex|globex|globex.example.com|Starter|LDAP|Active',
@@ -710,7 +710,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		assert(f.total === '5' && f.filtered === '1', 'footer total 5, filtered 1');
 		await clearSearch('tenants');
 		await typeSearch('tenants', 'nomatch');
-		await page.waitForFunction(() => !!document.querySelector('#tenants-table .ln-table__empty-state'), { timeout: 5000 });
+		await page.waitForFunction(() => !!document.querySelector('#tenants-table .ashlar-table__empty-state'), { timeout: 5000 });
 		assert(await emptyState('tenants-table') === 'No results', 'no match shows "No results"');
 	});
 
@@ -732,7 +732,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await expectNames('tenants-table', 1, TENANTS, 'before filter');
 		await clickFilter('filter-tenants-auth', 'auth_method', 'LDAP');
 		await expectNames('tenants-table', 1, ['Globex', 'Umbrella'], 'auth LDAP');
-		assert(await page.evaluate(() => document.querySelector('button[data-ln-popover-for="filter-tenants-auth"]').classList.contains('ln-filter-active')), 'auth header button marked ln-filter-active');
+		assert(await page.evaluate(() => document.querySelector('button[data-ashlar-popover-for="filter-tenants-auth"]').classList.contains('ashlar-filter-active')), 'auth header button marked ashlar-filter-active');
 		await clickFilter('filter-tenants-auth', 'auth_method', 'LDAP');
 		await clickFilter('filter-tenants-auth', 'auth_method', 'Local');
 		await expectNames('tenants-table', 1, ['Acme Corp', 'Initech', 'Wayne Enterprises'], 'auth Local');
@@ -741,7 +741,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await clearSearch('tenants');
 		await clickFilter('filter-tenants-auth', 'auth_method', null);
 		await clickFilter('filter-tenants-active', 'active', 'false');
-		await page.waitForFunction(() => !!document.querySelector('#tenants-table .ln-table__empty-state'), { timeout: 5000 });
+		await page.waitForFunction(() => !!document.querySelector('#tenants-table .ashlar-table__empty-state'), { timeout: 5000 });
 		assert(await emptyState('tenants-table') === 'No results', 'status Inactive: no tenant is inactive, "No results" shown');
 		await clickFilter('filter-tenants-active', 'active', null);
 		await expectNames('tenants-table', 1, TENANTS, 'status "All" restores every row');
@@ -754,15 +754,15 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		assert(await hidden(), 'bulk delete button is hidden with no selection');
 		await page.evaluate(() => {
 			const rows = document.querySelectorAll('#tenants-table tbody tr');
-			rows[1].querySelector('input[data-ln-table-row-select]').click();
-			rows[3].querySelector('input[data-ln-table-row-select]').click();
+			rows[1].querySelector('input[data-ashlar-table-row-select]').click();
+			rows[3].querySelector('input[data-ashlar-table-row-select]').click();
 		});
-		await page.waitForFunction(() => document.querySelector('#tenants-table [data-ln-table-selected]').textContent.trim() === '2', { timeout: 3000 });
+		await page.waitForFunction(() => document.querySelector('#tenants-table [data-ashlar-table-selected]').textContent.trim() === '2', { timeout: 3000 });
 		assert(!(await hidden()), 'bulk delete button shown with 2 selected, "Delete selected (2)"');
-		await page.evaluate(() => document.querySelectorAll('#tenants-table tbody tr')[1].querySelector('input[data-ln-table-row-select]').click());
-		await page.waitForFunction(() => document.querySelector('#tenants-table [data-ln-table-selected]').textContent.trim() === '1', { timeout: 3000 });
-		await page.evaluate(() => document.querySelectorAll('#tenants-table tbody tr')[1].querySelector('input[data-ln-table-row-select]').click());
-		await page.waitForFunction(() => document.querySelector('#tenants-table [data-ln-table-selected]').textContent.trim() === '2', { timeout: 3000 });
+		await page.evaluate(() => document.querySelectorAll('#tenants-table tbody tr')[1].querySelector('input[data-ashlar-table-row-select]').click());
+		await page.waitForFunction(() => document.querySelector('#tenants-table [data-ashlar-table-selected]').textContent.trim() === '1', { timeout: 3000 });
+		await page.evaluate(() => document.querySelectorAll('#tenants-table tbody tr')[1].querySelector('input[data-ashlar-table-row-select]').click());
+		await page.waitForFunction(() => document.querySelector('#tenants-table [data-ashlar-table-selected]').textContent.trim() === '2', { timeout: 3000 });
 		await confirmClick('#bulk-delete-tenants');
 		await expectNames('tenants-table', 1, ['Acme Corp', 'Initech', 'Wayne Enterprises'], 'Globex and Umbrella removed');
 		const del = requests.filter(r => r.method === 'DELETE');
@@ -774,7 +774,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 	await check('Tenants: single-row delete (two-click confirm)', async () => {
 		await fresh('tenants');
 		await expectNames('tenants-table', 1, TENANTS, 'before');
-		const sel = await rowSel('tenants-table', 'Wayne Enterprises', 1, '[data-ln-table-row-action="delete"]');
+		const sel = await rowSel('tenants-table', 'Wayne Enterprises', 1, '[data-ashlar-table-row-action="delete"]');
 		await confirmClick(sel);
 		await expectNames('tenants-table', 1, ['Acme Corp', 'Globex', 'Initech', 'Umbrella'], 'Wayne Enterprises removed');
 		const del = requests.filter(r => r.method === 'DELETE');
@@ -789,12 +789,12 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		const opts = await page.evaluate(() => Array.from(document.querySelectorAll('#tc-tenant-package-id option')).map(o => o.value + ':' + o.textContent.trim()));
 		assert(same(opts, [':Select a package…', '1:Starter', '2:Professional', '3:Enterprise', '4:Legacy']), 'package <select> is filled by ln-options from the packages store');
 		await click('#tenant-create-form button[type=submit]');
-		await page.waitForFunction(() => document.getElementById('tc-tenant-name').classList.contains('ln-validate-invalid'), { timeout: 3000 });
+		await page.waitForFunction(() => document.getElementById('tc-tenant-name').classList.contains('ashlar-validate-invalid'), { timeout: 3000 });
 		assert((await modalState('tenant-modal')).open && requests.filter(r => r.method === 'POST').length === 0, 'empty submit keeps the modal open and sends nothing');
 
 		await page.type('#tc-tenant-name', 'Test Co');
 		await page.waitForFunction(() => document.getElementById('tc-tenant-slug').value === 'test-co', { timeout: 3000 });
-		assert(true, 'slug is derived from the name ("test-co") by ln-slug');
+		assert(true, 'slug is derived from the name ("test-co") by ashlar-slug');
 		await page.select('#tc-tenant-package-id', '2');
 		await page.select('#tc-tenant-auth-method', 'LDAP');
 		await click('#tenant-create-form button[type=submit]');
@@ -832,14 +832,14 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 			rc: document.getElementById('tenant-read-confirmation').checked
 		}));
 		assert(v.mounted, 'docuflowTenantEditor mounted on #tenant-editor');
-		assert(v.h1 === 'Edit tenant — Acme Corp' && v.crumb === 'Acme Corp', 'h1 and breadcrumb filled with "Acme Corp" (data-ln-field="name")');
+		assert(v.h1 === 'Edit tenant — Acme Corp' && v.crumb === 'Acme Corp', 'h1 and breadcrumb filled with "Acme Corp" (data-ashlar-field="name")');
 		assert(same(v.opts, [':Select a package…', '1:Starter', '2:Professional', '3:Enterprise', '4:Legacy']), 'package options loaded');
 		const f = await formValues('tenant-form');
 		assert(f.id === '1' && f.name === 'Acme Corp' && f.custom_domain === '' && f.package_id === '1' && f.auth_method === 'Local'
 			&& f.doc_numbering_scheme === '{TYPE}-{SEQ:4}' && f.review_interval === '365'
 			&& f.brand_primary === '#2563eb' && f.brand_secondary === '#1e40af', 'form values equal the Acme Corp seed record');
 		assert(v.active && v.rc, 'Active and Read confirmation checkboxes checked (seed: both true)');
-		assert(v.action === '/tenants/1', `form action is "/tenants/1" via data-ln-form-action-edit (got ${v.action})`);
+		assert(v.action === '/tenants/1', `form action is "/tenants/1" via data-ashlar-form-action-edit (got ${v.action})`);
 		assert(f.slug === 'acme', `slug field equals the record slug "acme" and is not overwritten from the name (got "${f.slug}")`);
 	});
 
@@ -858,13 +858,13 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await page.waitForFunction(() => document.getElementById('tenant-name').value === 'Acme Corp', { timeout: 5000 });
 		await setInput('#tenant-name', '');
 		await click('#tenant-form button[type=submit]');
-		await page.waitForFunction(() => document.getElementById('tenant-name').classList.contains('ln-validate-invalid'), { timeout: 3000 });
+		await page.waitForFunction(() => document.getElementById('tenant-name').classList.contains('ashlar-validate-invalid'), { timeout: 3000 });
 		assert(requests.filter(r => r.method !== 'GET').length === 0, 'empty required name blocks the submit (no request)');
 
 		await setInput('#tenant-name', 'Acme Renamed');
 		await setInput('#tenant-custom-domain', 'acme.example.com');
 		await click('#tenant-form button[type=submit]');
-		await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-ln-toast-item]')).some(t => t.textContent.includes('Tenant saved successfully')), { timeout: 6000 });
+		await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-ashlar-toast-item]')).some(t => t.textContent.includes('Tenant saved successfully')), { timeout: 6000 });
 		assert((await toasts()).some(t => t.includes('Tenant updated')), 'toast "Tenant updated — Tenant saved successfully"');
 		const put = requests.filter(r => r.method === 'PUT');
 		assert(put.length === 1 && put[0].url.endsWith('/docuflow/api/tenants/1'), 'one PUT to api/tenants/1');
@@ -884,7 +884,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		assert(requests.filter(r => r.method !== 'GET').length === 0, 'Cancel sends no request');
 	});
 
-	await check('Tenant editor: sidebar nav state (source: ln-nav resolves relative hrefs against location)', async () => {
+	await check('Tenant editor: sidebar nav state (source: ashlar-nav resolves relative hrefs against location)', async () => {
 		await fresh('tenants/1');
 		await page.waitForFunction(() => document.getElementById('tenant-name').value !== '', { timeout: 5000 });
 		const links = await page.evaluate(() => ({
@@ -892,8 +892,8 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 			pk: document.querySelector('nav[aria-label="Main navigation"] a[href="packages"]').getAttribute('aria-current'),
 			tn: document.querySelector('nav[aria-label="Main navigation"] a[href="tenants"]').getAttribute('aria-current')
 		}));
-		// [source] ln-nav.js update(): new URL('tenants', location.href) resolves to /spa/tenants/tenants on
-		// /spa/tenants/1, so the Tenants link is NOT marked there although ln-nav README documents parent-prefix matching.
+		// [source] ashlar-nav.js update(): new URL('tenants', location.href) resolves to /spa/tenants/tenants on
+		// /spa/tenants/1, so the Tenants link is NOT marked there although ashlar-nav README documents parent-prefix matching.
 		assert(links.pk === null, 'Packages link is not marked on /tenants/1');
 		assert(links.tn === null, '[source] Tenants link is not marked on /tenants/1 (documented parent-prefix match does not apply to relative hrefs)');
 	});
@@ -910,7 +910,7 @@ run('demo/spa (ln-router + DocuFlow views)', async ({ page }) => {
 		await waitModal('package-modal', false);
 		await expectNames('packages-table', 0, [...PACKAGES, 'Injected'], 'package created through the modal');
 		await click('#reset-demo');
-		await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-ln-toast-item]')).some(t => t.textContent.includes('Demo data has been reset')), { timeout: 6000 });
+		await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-ashlar-toast-item]')).some(t => t.textContent.includes('Demo data has been reset')), { timeout: 6000 });
 		assert(true, 'toast "Demo data has been reset" shown');
 		await expectNames('packages-table', 0, PACKAGES, 'after reset the table is back to the 4 seed packages');
 	});

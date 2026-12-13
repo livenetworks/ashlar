@@ -1,23 +1,23 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/forms.html (live demos) and the
-// components it mounts: ln-form, ln-validate, ln-fill, ln-autoresize, ln-modal, ln-ajax
-// (components/ln-*/src/*.js) plus the ln-core populateForm / lnFill helpers.
+// components it mounts: ashlar-form, ashlar-validate, ashlar-fill, ashlar-autoresize, ashlar-modal, ashlar-ajax
+// (components/ln-*/src/*.js) plus the ashlar-core populateForm / ashlarFill helpers.
 
 const PAGE_URL = BASE_URL + 'forms.html';
 
 const FORM = '#demo-form-grid';
 const REST_FORM = '#demo-rest-form';
 const REST_MODAL = '#demo-rest-modal';
-const GRID_MODAL_TRIGGER = 'button[data-ln-modal-for="demo-grid-modal"]';
+const GRID_MODAL_TRIGGER = 'button[data-ashlar-modal-for="demo-grid-modal"]';
 const GRID_MODAL_MAIN = '#demo-grid-modal > form > main';
 const DESKTOP = { width: 1280, height: 900 };
 const NARROW = { width: 400, height: 900 };
 
-// Declarative record on the "Fill (Declarative ln-fill)" button.
+// Declarative record on the "Fill (Declarative ashlar-fill)" button.
 const DECLARATIVE = {
 	fname: 'Dalibor', lname: 'Sojic', email: 'dalibor@example.com', phone: '+389 70 123 456',
-	city: 'Skopje', zip: '1000', country: 'Germany', message: 'Filled declaratively via ln-fill!'
+	city: 'Skopje', zip: '1000', country: 'Germany', message: 'Filled declaratively via ashlar-fill!'
 };
 // sampleData from the page script (Fill API / Fill Coordinator); `confirmed` is checked separately.
 const SAMPLE = {
@@ -54,22 +54,22 @@ run('demo/admin/forms.html', async ({ page }) => {
 		await page.reload({ waitUntil: 'load' });
 		await page.waitForFunction(() => {
 			const form = document.getElementById('demo-form-grid');
-			if (!form || !form.lnForm) return false;
+			if (!form || !form.ashlarForm) return false;
 			const validated = ['demo-fname', 'demo-email', 'demo-phone', 'rest-name', 'rest-max-users'];
-			if (!validated.every(id => document.getElementById(id) && document.getElementById(id).lnValidate)) return false;
+			if (!validated.every(id => document.getElementById(id) && document.getElementById(id).ashlarValidate)) return false;
 			const rest = document.getElementById('demo-rest-form');
-			if (!rest || !rest.lnForm || !rest.lnAjax) return false;
+			if (!rest || !rest.ashlarForm || !rest.ashlarAjax) return false;
 			const modal = document.getElementById('demo-rest-modal');
-			if (!modal || !modal.lnModal) return false;
+			if (!modal || !modal.ashlarModal) return false;
 			const ta = document.getElementById('demo-ta-auto');
 			if (!ta) return false;
-			return !!(window.lnFill && window.lnCore && window.lnCore.lnFill);
+			return !!(window.Ashlar._fillDeclarativeBound && window.Ashlar && window.Ashlar.ashlarFill);
 		}, { timeout: 10000 });
 		// Record validity events bubbling to the live form.
 		await page.evaluate(() => {
 			window.__ev = [];
 			const form = document.getElementById('demo-form-grid');
-			['ln-validate:valid', 'ln-validate:invalid'].forEach(name => {
+			['ashlar-validate:valid', 'ashlar-validate:invalid'].forEach(name => {
 				form.addEventListener(name, e => window.__ev.push({ name, field: e.detail.field, errors: e.detail.errors }));
 			});
 		});
@@ -87,12 +87,12 @@ run('demo/admin/forms.html', async ({ page }) => {
 	const attr = (sel, name) => page.evaluate((s, n) => document.querySelector(s).getAttribute(n), sel, name);
 	const val = sel => page.evaluate(s => document.querySelector(s).value, sel);
 
-	// Which of a field's error <li> are visible, by data-ln-validate-error key.
+	// Which of a field's error <li> are visible, by data-ashlar-validate-error key.
 	const visibleErrors = id => page.evaluate(fieldId => {
 		const parent = document.getElementById(fieldId).closest('.form-element');
-		return Array.from(parent.querySelectorAll('[data-ln-validate-error]'))
+		return Array.from(parent.querySelectorAll('[data-ashlar-validate-error]'))
 			.filter(li => getComputedStyle(li).display !== 'none')
-			.map(li => li.getAttribute('data-ln-validate-error'));
+			.map(li => li.getAttribute('data-ashlar-validate-error'));
 	}, id);
 
 	async function setValue(sel, value) {
@@ -105,9 +105,9 @@ run('demo/admin/forms.html', async ({ page }) => {
 	async function expectErrors(id, expected, label) {
 		await waitFor(([fieldId, exp]) => {
 			const parent = document.getElementById(fieldId).closest('.form-element');
-			const got = Array.from(parent.querySelectorAll('[data-ln-validate-error]'))
+			const got = Array.from(parent.querySelectorAll('[data-ashlar-validate-error]'))
 				.filter(li => getComputedStyle(li).display !== 'none')
-				.map(li => li.getAttribute('data-ln-validate-error'));
+				.map(li => li.getAttribute('data-ashlar-validate-error'));
 			return got.length === exp.length && exp.every(k => got.includes(k));
 		}, [id, expected], 2000).catch(() => {});
 		const got = await visibleErrors(id);
@@ -119,9 +119,9 @@ run('demo/admin/forms.html', async ({ page }) => {
 	async function expectIncludes(id, expected, label) {
 		await waitFor(([fieldId, exp]) => {
 			const parent = document.getElementById(fieldId).closest('.form-element');
-			const got = Array.from(parent.querySelectorAll('[data-ln-validate-error]'))
+			const got = Array.from(parent.querySelectorAll('[data-ashlar-validate-error]'))
 				.filter(li => getComputedStyle(li).display !== 'none')
-				.map(li => li.getAttribute('data-ln-validate-error'));
+				.map(li => li.getAttribute('data-ashlar-validate-error'));
 			return exp.every(k => got.includes(k));
 		}, [id, expected], 2000).catch(() => {});
 		const got = await visibleErrors(id);
@@ -133,7 +133,7 @@ run('demo/admin/forms.html', async ({ page }) => {
 
 	async function openRest(buttonText) {
 		await page.evaluate(text => {
-			const btn = Array.from(document.querySelectorAll('button[data-ln-modal-for="demo-rest-modal"]'))
+			const btn = Array.from(document.querySelectorAll('button[data-ashlar-modal-for="demo-rest-modal"]'))
 				.find(b => b.textContent.trim() === text);
 			btn.click();
 		}, buttonText);
@@ -147,7 +147,7 @@ run('demo/admin/forms.html', async ({ page }) => {
 	async function openGridModal() {
 		await waitFor(() => {
 			const m = document.getElementById('demo-grid-modal');
-			return !!m && !!m.lnModal;
+			return !!m && !!m.ashlarModal;
 		});
 		await page.click(GRID_MODAL_TRIGGER);
 		await waitFor(() => document.getElementById('demo-grid-modal').open === true);
@@ -194,29 +194,29 @@ run('demo/admin/forms.html', async ({ page }) => {
 
 	await part('Structure', async () => {
 		await load();
-		assert(await page.evaluate(() => document.querySelectorAll('[data-ln-form]').length) === 2,
-			'Two ln-form hosts (live form + REST modal form)');
-		assert(await attr(FORM, 'novalidate') !== null, 'ln-validate injected novalidate on the live form');
-		assert(await attr(REST_FORM, 'novalidate') !== null, 'ln-validate injected novalidate on the REST form');
+		assert(await page.evaluate(() => document.querySelectorAll('[data-ashlar-form]').length) === 2,
+			'Two ashlar-form hosts (live form + REST modal form)');
+		assert(await attr(FORM, 'novalidate') !== null, 'ashlar-validate injected novalidate on the live form');
+		assert(await attr(REST_FORM, 'novalidate') !== null, 'ashlar-validate injected novalidate on the REST form');
 		assert(await page.evaluate(() => !document.getElementById('demo-focus-ring').hasAttribute('novalidate')),
-			'Focus-preset forms (no data-ln-validate field) keep native validation (no novalidate)');
-		assert(await page.evaluate(() => !document.getElementById('demo-lname').lnValidate),
-			'Last Name has no data-ln-validate, so no ln-validate instance');
+			'Focus-preset forms (no data-ashlar-validate field) keep native validation (no novalidate)');
+		assert(await page.evaluate(() => !document.getElementById('demo-lname').ashlarValidate),
+			'Last Name has no data-ashlar-validate, so no ashlar-validate instance');
 		assert(await page.evaluate(() => document.querySelectorAll('form[id^="demo-focus-"]').length) === 6,
 			'Six focus-preset forms are present');
 		assert(await page.evaluate(() => !document.querySelector('#demo-form-grid input[name="_method"]')),
-			'Live form has no _method input (no data-ln-form-action-edit)');
+			'Live form has no _method input (no data-ashlar-form-action-edit)');
 		assert(await val('#demo-disabled') === 'Cannot be changed'
 			&& await page.evaluate(() => document.getElementById('demo-disabled').disabled),
 			'Disabled field keeps its value and is disabled');
 	});
 
-	// ─── 2. ln-validate: initial state ────────────────────────
+	// ─── 2. ashlar-validate: initial state ────────────────────────
 
-	await part('ln-validate initial state', async () => {
+	await part('ashlar-validate initial state', async () => {
 		for (const id of ['demo-fname', 'demo-email', 'demo-phone']) {
 			const c = await classes('#' + id);
-			assert(!c.includes('ln-validate-valid') && !c.includes('ln-validate-invalid'), `#${id}: pristine, no valid/invalid class`);
+			assert(!c.includes('ashlar-validate-valid') && !c.includes('ashlar-validate-invalid'), `#${id}: pristine, no valid/invalid class`);
 		}
 		assert((await visibleErrors('demo-fname')).length === 0 && (await visibleErrors('demo-email')).length === 0,
 			'No error message visible before interaction');
@@ -226,11 +226,11 @@ run('demo/admin/forms.html', async ({ page }) => {
 
 	await part('Submit gate (empty required fields)', async () => {
 		await page.click(`${FORM} button[type="submit"]`);
-		await waitFor(() => document.getElementById('demo-fname').classList.contains('ln-validate-invalid'));
-		assert((await classes('#demo-fname')).includes('ln-validate-invalid'), 'First Name marked invalid after blocked submit');
-		assert((await classes('#demo-email')).includes('ln-validate-invalid'), 'Email marked invalid after blocked submit');
+		await waitFor(() => document.getElementById('demo-fname').classList.contains('ashlar-validate-invalid'));
+		assert((await classes('#demo-fname')).includes('ashlar-validate-invalid'), 'First Name marked invalid after blocked submit');
+		assert((await classes('#demo-email')).includes('ashlar-validate-invalid'), 'Email marked invalid after blocked submit');
 		assert(await attr('#demo-fname', 'aria-invalid') === 'true', 'First Name aria-invalid=true');
-		assert(!(await classes('#demo-phone')).includes('ln-validate-invalid'),
+		assert(!(await classes('#demo-phone')).includes('ashlar-validate-invalid'),
 			'Phone (not required, empty) is not flagged by the gate');
 		await expectErrors('demo-fname', ['required'], 'First Name');
 		await expectErrors('demo-email', ['required'], 'Email');
@@ -238,13 +238,13 @@ run('demo/admin/forms.html', async ({ page }) => {
 			'Gate focuses the first invalid field in document order');
 	});
 
-	// ─── 4. ln-validate: live typing ──────────────────────────
+	// ─── 4. ashlar-validate: live typing ──────────────────────────
 
 	await part('Live validation while typing', async () => {
 		await page.click('#demo-fname');
 		await page.type('#demo-fname', 'Ann');
-		await waitFor(() => document.getElementById('demo-fname').classList.contains('ln-validate-valid'));
-		assert((await classes('#demo-fname')).includes('ln-validate-valid') && !(await classes('#demo-fname')).includes('ln-validate-invalid'),
+		await waitFor(() => document.getElementById('demo-fname').classList.contains('ashlar-validate-valid'));
+		assert((await classes('#demo-fname')).includes('ashlar-validate-valid') && !(await classes('#demo-fname')).includes('ashlar-validate-invalid'),
 			'First Name becomes valid once filled');
 		assert(await attr('#demo-fname', 'aria-invalid') === 'false', 'First Name aria-invalid=false');
 		await expectErrors('demo-fname', [], 'First Name valid');
@@ -252,19 +252,19 @@ run('demo/admin/forms.html', async ({ page }) => {
 		await page.evaluate(() => { window.__ev.length = 0; });
 		await setValue('#demo-email', 'abc');
 		await expectIncludes('demo-email', ['typeMismatch', 'tooShort'], 'Email "abc"');
-		assert((await classes('#demo-email')).includes('ln-validate-invalid'), 'Email "abc" is invalid');
+		assert((await classes('#demo-email')).includes('ashlar-validate-invalid'), 'Email "abc" is invalid');
 		const lastInvalid = await page.evaluate(() => window.__ev.filter(e => e.field === 'email').pop());
-		assert(lastInvalid && lastInvalid.name === 'ln-validate:invalid'
+		assert(lastInvalid && lastInvalid.name === 'ashlar-validate:invalid'
 			&& lastInvalid.errors.indexOf('typeMismatch') !== -1 && lastInvalid.errors.indexOf('tooShort') !== -1
 			&& lastInvalid.errors.indexOf('typeMismatch') < lastInvalid.errors.indexOf('tooShort'),
-			'ln-validate:invalid bubbles to the form with the active errors in ERROR_MAP order');
+			'ashlar-validate:invalid bubbles to the form with the active errors in ERROR_MAP order');
 
 		await setValue('#demo-email', 'user@example.com');
 		await expectErrors('demo-email', [], 'Email "user@example.com"');
-		assert((await classes('#demo-email')).includes('ln-validate-valid'), 'Email "user@example.com" is valid');
+		assert((await classes('#demo-email')).includes('ashlar-validate-valid'), 'Email "user@example.com" is valid');
 		const lastValid = await page.evaluate(() => window.__ev.filter(e => e.field === 'email').pop());
-		assert(lastValid && lastValid.name === 'ln-validate:valid' && lastValid.errors.length === 0,
-			'ln-validate:valid bubbles to the form with no errors');
+		assert(lastValid && lastValid.name === 'ashlar-validate:valid' && lastValid.errors.length === 0,
+			'ashlar-validate:valid bubbles to the form with no errors');
 
 		await setValue('#demo-email', '');
 		await expectErrors('demo-email', ['required'], 'Email cleared');
@@ -273,7 +273,7 @@ run('demo/admin/forms.html', async ({ page }) => {
 		await expectErrors('demo-phone', ['patternMismatch'], 'Phone "abc"');
 		await setValue('#demo-phone', '+389 70 123 456');
 		await expectErrors('demo-phone', [], 'Phone "+389 70 123 456"');
-		assert((await classes('#demo-phone')).includes('ln-validate-valid'), 'Phone valid format accepted');
+		assert((await classes('#demo-phone')).includes('ashlar-validate-valid'), 'Phone valid format accepted');
 	});
 
 	await part('Email pattern error (patternMismatch)', async () => {
@@ -283,7 +283,7 @@ run('demo/admin/forms.html', async ({ page }) => {
 		await expectErrors('demo-email', ['typeMismatch', 'tooShort', 'patternMismatch'], 'Email "abc"');
 		const ev = await page.evaluate(() => window.__ev.filter(e => e.field === 'email').pop());
 		assert(ev && same(ev.errors, ['typeMismatch', 'tooShort', 'patternMismatch']),
-			'ln-validate:invalid errors are [typeMismatch, tooShort, patternMismatch] in ERROR_MAP order');
+			'ashlar-validate:invalid errors are [typeMismatch, tooShort, patternMismatch] in ERROR_MAP order');
 		await setValue('#demo-email', 'a@bcd');
 		await expectErrors('demo-email', ['patternMismatch'], 'Email "a@bcd" (type ok, length ok, no TLD)');
 	});
@@ -311,17 +311,17 @@ run('demo/admin/forms.html', async ({ page }) => {
 
 	// ─── 6-8. Fill patterns ───────────────────────────────────
 
-	await part('Fill (Declarative ln-fill)', async () => {
+	await part('Fill (Declarative ashlar-fill)', async () => {
 		await load();
-		await page.click('button[data-ln-fill-form="demo-form-grid"]');
+		await page.click('button[data-ashlar-fill-form="demo-form-grid"]');
 		await waitFor(() => document.getElementById('demo-fname').value === 'Dalibor');
 		for (const [name, expected] of Object.entries(DECLARATIVE)) {
 			assert(await val(`${FORM} [name="${name}"]`) === expected, `Declarative fill: ${name} = "${expected}"`);
 		}
-		assert((await classes('#demo-fname')).includes('ln-validate-valid'),
-			'ln-form.fill dispatches input, so ln-validate marks First Name valid');
-		assert((await classes('#demo-email')).includes('ln-validate-valid'), 'Filled Email is validated as valid');
-		assert((await classes('#demo-phone')).includes('ln-validate-valid'), 'Filled Phone is validated as valid');
+		assert((await classes('#demo-fname')).includes('ashlar-validate-valid'),
+			'ashlar-form.fill dispatches input, so ashlar-validate marks First Name valid');
+		assert((await classes('#demo-email')).includes('ashlar-validate-valid'), 'Filled Email is validated as valid');
+		assert((await classes('#demo-phone')).includes('ashlar-validate-valid'), 'Filled Phone is validated as valid');
 	});
 
 	await part('Fill (API)', async () => {
@@ -340,7 +340,7 @@ run('demo/admin/forms.html', async ({ page }) => {
 		await load();
 		await page.click('#demo-fill-coordinator-btn');
 		await waitFor(() => document.getElementById('demo-fname').value === 'Marko');
-		assert(await val('#demo-email') === 'marko@example.com', 'ln-table:row-click record routed into the form (email)');
+		assert(await val('#demo-email') === 'marko@example.com', 'ashlar-table:row-click record routed into the form (email)');
 		assert(await val('#demo-city') === 'Skopje' && await val('#demo-country') === 'Germany', 'Coordinator fill: city + select');
 		assert(await page.evaluate(() => document.querySelector('#demo-form-grid input[name="confirmed"]').checked),
 			'Coordinator fill: checkbox checked');
@@ -348,24 +348,24 @@ run('demo/admin/forms.html', async ({ page }) => {
 
 	// ─── 9. Reset ─────────────────────────────────────────────
 
-	await part('Reset via ln-fill null (native form reset)', async () => {
+	await part('Reset via ashlar-fill null (native form reset)', async () => {
 		await load();
 		await page.click('#demo-fill-api-btn');
 		await waitFor(() => document.getElementById('demo-fname').value === 'Marko');
-		await page.evaluate(() => window.lnCore.lnFill(document.getElementById('demo-form-grid'), null));
+		await page.evaluate(() => window.Ashlar.ashlarFill(document.getElementById('demo-form-grid'), null));
 		await waitFor(() => document.getElementById('demo-fname').value === '');
-		assert(await val('#demo-fname') === '' && await val('#demo-email') === '', 'ln-fill null clears filled fields');
+		assert(await val('#demo-fname') === '' && await val('#demo-email') === '', 'ashlar-fill null clears filled fields');
 		assert(await val('#demo-country') === 'United States', 'Select returns to its default option');
 		assert(!(await page.evaluate(() => document.querySelector('#demo-form-grid input[name="confirmed"]').checked)),
 			'Checkbox returns to unchecked');
 		const afterReset = await classes('#demo-fname');
-		assert(!afterReset.includes('ln-validate-valid') && !afterReset.includes('ln-validate-invalid'),
-			'ln-validate clears valid/invalid classes on form reset');
-		assert(await attr('#demo-fname', 'aria-invalid') === null, 'ln-validate removes aria-invalid on form reset');
+		assert(!afterReset.includes('ashlar-validate-valid') && !afterReset.includes('ashlar-validate-invalid'),
+			'ashlar-validate clears valid/invalid classes on form reset');
+		assert(await attr('#demo-fname', 'aria-invalid') === null, 'ashlar-validate removes aria-invalid on form reset');
 		await expectErrors('demo-email', [], 'After reset');
 	});
 
-	await part('Reset button (page script calls form.lnForm.reset())', async () => {
+	await part('Reset button (page script calls form.ashlarForm.reset())', async () => {
 		await load();
 		await page.click('#demo-fill-api-btn');
 		await waitFor(() => document.getElementById('demo-fname').value === 'Marko');
@@ -376,7 +376,7 @@ run('demo/admin/forms.html', async ({ page }) => {
 
 	// ─── 10. Autoresize (Native CSS field-sizing) ─────────────
 
-	await part('ln-autoresize (CSS field-sizing)', async () => {
+	await part('ashlar-autoresize (CSS field-sizing)', async () => {
 		await load();
 		const h0 = await taHeight();
 		await page.click('#demo-ta-auto');
@@ -421,10 +421,10 @@ run('demo/admin/forms.html', async ({ page }) => {
 		}), 'Disabled switches keep state (off stays off, on stays on)');
 		assert(await page.evaluate(() => document.getElementById('state-readonly').readOnly && document.getElementById('state-disabled').disabled),
 			'Readonly / disabled input states are applied');
-		assert((await classes('#state-invalid')).includes('ln-validate-invalid')
-			&& await isShown('#state-invalid ~ ul [data-ln-validate-error="typeMismatch"]'),
+		assert((await classes('#state-invalid')).includes('ashlar-validate-invalid')
+			&& await isShown('#state-invalid ~ ul [data-ashlar-validate-error="typeMismatch"]'),
 			'Static invalid sample shows its error message');
-		assert((await classes('#state-valid')).includes('ln-validate-valid'), 'Static valid sample carries ln-validate-valid');
+		assert((await classes('#state-valid')).includes('ashlar-validate-valid'), 'Static valid sample carries ashlar-validate-valid');
 		await page.select('#demo-sel1', 'Option B');
 		assert(await val('#demo-sel1') === 'Option B', 'Select accepts an option');
 		assert(await page.evaluate(() => document.getElementById('demo-sel-dis').disabled && document.getElementById('demo-ta-dis').disabled),
@@ -433,12 +433,12 @@ run('demo/admin/forms.html', async ({ page }) => {
 			'Radio group has exactly one checked option');
 	});
 
-	// ─── 12. RESTful action routing (ln-form + ln-fill + ln-modal) ──
+	// ─── 12. RESTful action routing (ashlar-form + ashlar-fill + ashlar-modal) ──
 
 	await part('RESTful action routing', async () => {
 		await load();
 		assert(await page.evaluate(() => document.getElementById('demo-rest-modal').open) === false, 'REST modal starts closed');
-		assert(await attr(REST_MODAL, 'data-ln-modal-mode') === 'new', 'REST modal starts in mode "new"');
+		assert(await attr(REST_MODAL, 'data-ashlar-modal-mode') === 'new', 'REST modal starts in mode "new"');
 
 		await openRest('Edit #7');
 		await waitFor(() => document.getElementById('demo-rest-form').getAttribute('action') === '/api/packages/7');
@@ -447,20 +447,20 @@ run('demo/admin/forms.html', async ({ page }) => {
 		assert(await page.evaluate(() => document.querySelector('#demo-rest-form input[name="_method"]').type) === 'hidden',
 			'_method input is type hidden');
 		assert(await val('#rest-name') === 'Starter', 'Edit #7 fills name');
-		assert(await val('#rest-max-users') === '5', 'Edit #7 fills max_users via data-ln-fill-as="maxUsers"');
-		assert(await page.evaluate(() => document.querySelector('#demo-rest-form h3 [data-ln-field="id"]').textContent) === '7',
-			'Edit #7 fills the data-ln-field="id" title slot');
+		assert(await val('#rest-max-users') === '5', 'Edit #7 fills max_users via data-ashlar-fill-as="maxUsers"');
+		assert(await page.evaluate(() => document.querySelector('#demo-rest-form h3 [data-ashlar-field="id"]').textContent) === '7',
+			'Edit #7 fills the data-ashlar-field="id" title slot');
 
-		await page.click(`${REST_FORM} footer button[data-ln-modal-close]`);
+		await page.click(`${REST_FORM} footer button[data-ashlar-modal-close]`);
 		await waitFor(() => document.getElementById('demo-rest-modal').open === false);
-		assert(await attr(REST_MODAL, 'data-ln-modal-mode') === 'new', 'Closing the modal keeps/resets mode "new"');
+		assert(await attr(REST_MODAL, 'data-ashlar-modal-mode') === 'new', 'Closing the modal keeps/resets mode "new"');
 
 		await openRest('Edit #42');
 		await waitFor(() => document.getElementById('demo-rest-form').getAttribute('action') === '/api/packages/42');
 		assert(await attr(REST_FORM, 'action') === '/api/packages/42', 'Edit #42 rewrites action to the new id');
 		assert(await val('#rest-name') === 'Enterprise' && await val('#rest-max-users') === '500', 'Edit #42 fills Enterprise / 500');
 		assert(await val(`${REST_FORM} input[name="_method"]`) === 'PUT', '_method stays PUT for Edit #42');
-		await page.click(`${REST_FORM} footer button[data-ln-modal-close]`);
+		await page.click(`${REST_FORM} footer button[data-ashlar-modal-close]`);
 		await waitFor(() => document.getElementById('demo-rest-modal').open === false);
 
 		await openRest('New package');
@@ -470,24 +470,24 @@ run('demo/admin/forms.html', async ({ page }) => {
 		assert(await val('#rest-name') === '' && await val('#rest-max-users') === '', 'New package resets the fields');
 	});
 
-	await part('REST form: submit gate + ln-ajax interception', async () => {
+	await part('REST form: submit gate + ashlar-ajax interception', async () => {
 		await load();
 		await openRest('New package');
-		// Count ln-ajax:before-start and cancel it so no real request is made.
+		// Count ashlar-ajax:before-start and cancel it so no real request is made.
 		await page.evaluate(() => {
 			window.__ajax = [];
-			document.getElementById('demo-rest-form').addEventListener('ln-ajax:before-start', e => {
+			document.getElementById('demo-rest-form').addEventListener('ashlar-ajax:before-start', e => {
 				e.preventDefault();
 				window.__ajax.push({ method: e.detail.method, url: e.detail.url });
 			});
 		});
 		await page.click(`${REST_FORM} footer button[type="submit"]`);
-		await waitFor(() => document.getElementById('rest-name').classList.contains('ln-validate-invalid'));
-		assert((await classes('#rest-name')).includes('ln-validate-invalid'), 'Empty required Package name is flagged');
-		assert((await classes('#rest-max-users')).includes('ln-validate-invalid'), 'Empty required Max users is flagged');
+		await waitFor(() => document.getElementById('rest-name').classList.contains('ashlar-validate-invalid'));
+		assert((await classes('#rest-name')).includes('ashlar-validate-invalid'), 'Empty required Package name is flagged');
+		assert((await classes('#rest-max-users')).includes('ashlar-validate-invalid'), 'Empty required Max users is flagged');
 		await expectErrors('rest-name', ['required'], 'Package name');
 		await expectErrors('rest-max-users', ['required'], 'Max users');
-		assert(await page.evaluate(() => window.__ajax.length) === 0, 'Blocked submit never reaches ln-ajax');
+		assert(await page.evaluate(() => window.__ajax.length) === 0, 'Blocked submit never reaches ashlar-ajax');
 		assert(await page.evaluate(() => document.getElementById('demo-rest-modal').open), 'Modal stays open after a blocked submit');
 
 		await page.type('#rest-name', 'Pro');
@@ -499,7 +499,7 @@ run('demo/admin/forms.html', async ({ page }) => {
 		await page.click(`${REST_FORM} footer button[type="submit"]`);
 		await waitFor(() => window.__ajax.length === 1);
 		const req = await page.evaluate(() => window.__ajax[0]);
-		assert(req.method === 'POST' && req.url.endsWith('/api/packages'), 'Valid submit reaches ln-ajax once (POST /api/packages)');
+		assert(req.method === 'POST' && req.url.endsWith('/api/packages'), 'Valid submit reaches ashlar-ajax once (POST /api/packages)');
 	});
 
 	// ─── 13. REST demo page script (readout + event log) ──────
@@ -520,7 +520,7 @@ run('demo/admin/forms.html', async ({ page }) => {
 			'Valid edit submit logs "would PUT /api/packages/7"');
 		await waitFor(() => document.getElementById('demo-rest-modal').open === false, undefined, 2000).catch(() => {});
 		assert(await page.evaluate(() => document.getElementById('demo-rest-modal').open) === false,
-			'Page closes the modal from ln-ajax:before-start');
+			'Page closes the modal from ashlar-ajax:before-start');
 	});
 
 	// ─── 14. form-grid layout (modal alignment + collapse below md) ──

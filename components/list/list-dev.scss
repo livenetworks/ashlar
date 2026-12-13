@@ -1,0 +1,8 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. List Integration: missing ID warning for sort/search mapping
+	[data-ashlar-list]:not([id]) {
+		@include dev-dom-error("[data-ashlar-list] is missing a required 'id' attribute for sort/search mapping.");
+	}
+}

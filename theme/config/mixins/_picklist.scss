@@ -7,13 +7,13 @@
 
 // ─── Picklist ──────────────────────────────────────────────────
 // Two lists side by side: available on the left, selected on the
-// right. Checking an item moves it across (ln-picklist), so both
+// right. Checking an item moves it across (ashlar-picklist), so both
 // lists look the same — a vertical stack of checkbox pills.
 //
 // Structure:
-//   [data-ln-picklist]
+//   [data-ashlar-picklist]
 //     > *                              a pane (author's own markup)
-//       > ul[data-ln-picklist-list]    the items
+//       > ul[data-ashlar-picklist-list]    the items
 //         > li > label > input         one checkbox pill
 //
 // Deliberately `check-list-outline`, NOT `check-list`: @mixin pill
@@ -21,13 +21,13 @@
 // a decorative marker. `pill-outline` keeps it visible.
 //
 // Usage:
-//   [data-ln-picklist] { @include picklist; }
+//   [data-ashlar-picklist] { @include picklist; }
 
 @mixin picklist {
 	@include grid-2;
 	--gap: var(--size-md);
 
-	[data-ln-picklist-list] {
+	[data-ashlar-picklist-list] {
 		@include check-list-outline;
 		@include flex-col;
 		@include border;
@@ -50,12 +50,12 @@
 
 	// The input stays visible (pill-outline undoes pill's hiding),
 	// so the ring belongs on the pill that surrounds it.
-	[data-ln-picklist-list] li label:has(> input:focus-visible) {
+	[data-ashlar-picklist-list] li label:has(> input:focus-visible) {
 		@include focus-ring;
 	}
 
 	// The component's own state, expressed as the attribute value it writes.
-	&[data-ln-picklist="disabled"] [data-ln-picklist-list] {
+	&[data-ashlar-picklist="disabled"] [data-ashlar-picklist-list] {
 		--color-fg: var(--fg-muted);
 		color: var(--color-fg);
 

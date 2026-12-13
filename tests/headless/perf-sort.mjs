@@ -1,6 +1,6 @@
 import { run, BASE_URL } from './_harness.mjs';
 
-run('Performance Benchmark: 6 Columns with Strings, ln-date, ln-number (Before vs After)', async ({ page }) => {
+run('Performance Benchmark: 6 Columns with Strings, ashlar-date, ashlar-number (Before vs After)', async ({ page }) => {
 	console.log('\n========================================================================');
 	console.log('   BENCHMARK: 6-COLUMN TABLE (STRINGS, LN-DATE, LN-NUMBER)');
 	console.log('========================================================================\n');
@@ -32,54 +32,54 @@ run('Performance Benchmark: 6 Columns with Strings, ln-date, ln-number (Before v
 				// 1. String Column (Code)
 				const tdCode = document.createElement('td');
 				const codeSpan = document.createElement('span');
-				codeSpan.setAttribute('data-ln-field', 'code');
+				codeSpan.setAttribute('data-ashlar-field', 'code');
 				codeSpan.textContent = codes[(i * 3 + 1) % codes.length] + '-' + (1000 + ((i * 37) % 9000));
 				tdCode.appendChild(codeSpan);
 
 				// 2. String Column (Full Name)
 				const tdName = document.createElement('td');
 				const nameSpan = document.createElement('span');
-				nameSpan.setAttribute('data-ln-field', 'name');
+				nameSpan.setAttribute('data-ashlar-field', 'name');
 				nameSpan.textContent = names[(i * 7 + 5) % names.length] + ' ' + (i % 20);
 				tdName.appendChild(nameSpan);
 
-				// 3. Date Column (ln-date: Created Date with timestamp in seconds)
+				// 3. Date Column (ashlar-date: Created Date with timestamp in seconds)
 				const tdCreated = document.createElement('td');
 				const timeCreated = document.createElement('time');
-				timeCreated.setAttribute('data-ln-field', 'created');
-				timeCreated.setAttribute('data-ln-date', 'short');
+				timeCreated.setAttribute('data-ashlar-field', 'created');
+				timeCreated.setAttribute('data-ashlar-date', 'short');
 				const createdTimestamp = 1740000000 + ((i * 86400 * 3) % 31536000);
-				timeCreated.setAttribute('data-ln-value', String(createdTimestamp));
+				timeCreated.setAttribute('data-ashlar-value', String(createdTimestamp));
 				timeCreated.setAttribute('datetime', '2025-06-14');
 				timeCreated.textContent = '14 Окт 2025'; // Localized display string is decoupled from sort
 				tdCreated.appendChild(timeCreated);
 
-				// 4. Date Column (ln-date: Due Date with timestamp in seconds)
+				// 4. Date Column (ashlar-date: Due Date with timestamp in seconds)
 				const tdDue = document.createElement('td');
 				const timeDue = document.createElement('time');
-				timeDue.setAttribute('data-ln-field', 'due');
-				timeDue.setAttribute('data-ln-date', 'medium');
+				timeDue.setAttribute('data-ashlar-field', 'due');
+				timeDue.setAttribute('data-ashlar-date', 'medium');
 				const dueTimestamp = 1770000000 + ((i * 86400 * 5) % 31536000);
-				timeDue.setAttribute('data-ln-value', String(dueTimestamp));
+				timeDue.setAttribute('data-ashlar-value', String(dueTimestamp));
 				timeDue.setAttribute('datetime', '2026-09-22');
 				timeDue.textContent = '22 Сеп 2026';
 				tdDue.appendChild(timeDue);
 
-				// 5. Number Column (ln-number: Amount with currency formatting)
+				// 5. Number Column (ashlar-number: Amount with currency formatting)
 				const tdAmount = document.createElement('td');
 				const strongAmount = document.createElement('strong');
-				strongAmount.setAttribute('data-ln-field', 'amount');
-				strongAmount.setAttribute('data-ln-number', '');
+				strongAmount.setAttribute('data-ashlar-field', 'amount');
+				strongAmount.setAttribute('data-ashlar-number', '');
 				const rawAmount = ((i * 1234.56) % 85000 + 100).toFixed(2);
-				strongAmount.setAttribute('data-ln-value', rawAmount);
+				strongAmount.setAttribute('data-ashlar-value', rawAmount);
 				strongAmount.textContent = '$' + Number(rawAmount).toLocaleString('en-US');
 				tdAmount.appendChild(strongAmount);
 
-				// 6. Number Column (ln-number: Points with <data value="...">)
+				// 6. Number Column (ashlar-number: Points with <data value="...">)
 				const tdPoints = document.createElement('td');
 				const dataPoints = document.createElement('data');
-				dataPoints.setAttribute('data-ln-field', 'points');
-				dataPoints.setAttribute('data-ln-number', '');
+				dataPoints.setAttribute('data-ashlar-field', 'points');
+				dataPoints.setAttribute('data-ashlar-number', '');
 				const rawPoints = String((i * 47) % 5000);
 				dataPoints.setAttribute('value', rawPoints);
 				dataPoints.textContent = rawPoints + ' pts';
@@ -102,18 +102,18 @@ run('Performance Benchmark: 6 Columns with Strings, ln-date, ln-number (Before v
 			return { container, tbody };
 		}
 
-		// Core readValue function matching ln-core
+		// Core readValue function matching ashlar-core
 		function readValue(el) {
 			if (!el) return '';
 			if (typeof el.getAttribute === 'function') {
 				if (el.hasAttribute('value')) return el.getAttribute('value') || '';
-				if (el.hasAttribute('data-ln-value')) return el.getAttribute('data-ln-value') || '';
+				if (el.hasAttribute('data-ashlar-value')) return el.getAttribute('data-ashlar-value') || '';
 				if (el.tagName === 'TIME' && el.hasAttribute('datetime')) return el.getAttribute('datetime') || '';
 			}
 			return (el.textContent || '').trim();
 		}
 
-		// Detect and compare matching ln-core
+		// Detect and compare matching ashlar-core
 		function detectType(sampleVal) {
 			if (!isNaN(Number(sampleVal)) && sampleVal.trim() !== '') return 'number';
 			if (/^\d{4}-\d{2}-\d{2}/.test(sampleVal)) return 'date';
@@ -140,14 +140,14 @@ run('Performance Benchmark: 6 Columns with Strings, ln-date, ln-number (Before v
 			const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 
 			// Read once to determine type
-			const sampleEl = tbody.querySelector('[data-ln-field="' + fieldName + '"]');
+			const sampleEl = tbody.querySelector('[data-ashlar-field="' + fieldName + '"]');
 			const type = detectType(readValue(sampleEl));
 
 			// ─── BEFORE ALGORITHM (Legacy: reads DOM inside comparator) ───
 			let beforeReads = 0;
 			function readItemValueBefore(item) {
 				beforeReads++;
-				const el = item.querySelector('[data-ln-field="' + fieldName + '"]');
+				const el = item.querySelector('[data-ashlar-field="' + fieldName + '"]');
 				return el ? readValue(el) : '';
 			}
 
@@ -176,7 +176,7 @@ run('Performance Benchmark: 6 Columns with Strings, ln-date, ln-number (Before v
 			let afterReads = 0;
 			function readItemValueAfter(item) {
 				afterReads++;
-				const el = item.querySelector('[data-ln-field="' + fieldName + '"]');
+				const el = item.querySelector('[data-ashlar-field="' + fieldName + '"]');
 				return el ? readValue(el) : '';
 			}
 

@@ -1,8 +1,8 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/table.html (live demo, #demo-table)
-// and the components it mounts (ln-search, ln-sort, ln-filter, ln-table-coordinator,
-// ln-popover, ln-persist). See the row table in .claude/plans/headless-table.md.
+// and the components it mounts (ashlar-search, ashlar-sort, ashlar-filter, ashlar-table-coordinator,
+// ashlar-popover, ashlar-persist). See the row table in .claude/plans/headless-table.md.
 
 const PAGE_URL = BASE_URL + 'table.html';
 const ROW_COUNT = 20;
@@ -11,12 +11,12 @@ const FILTER_LISTS = 2;
 const COL = { id: 0, product: 1, category: 2, price: 3, stock: 4, status: 5 };
 
 const ALL_IDS = Array.from({ length: ROW_COUNT }, (_, i) => i + 1);
-// Row ids ordered by price ascending (prices are unique: data-ln-value on column 3).
+// Row ids ordered by price ascending (prices are unique: data-ashlar-value on column 3).
 const PRICE_ASC_IDS = [15, 16, 2, 14, 3, 6, 18, 9, 4, 13, 19, 10, 7, 17, 8, 12, 20, 5, 11, 1];
 const CATEGORIES_ASC = ['Accessories', 'Components', 'Electronics', 'Networking', 'Peripherals', 'Storage'];
 const STATUSES_ASC = ['In Stock', 'Low Stock', 'Out of Stock'];
 
-const INPUT = 'input[data-ln-search-for="demo-table"]';
+const INPUT = 'input[data-ashlar-search-for="demo-table"]';
 
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 const reversed = list => list.slice().reverse();
@@ -36,20 +36,20 @@ run('demo/admin/table.html', async ({ page }) => {
 	async function ready() {
 		await page.waitForFunction((sortLists, filterLists) => {
 			const table = document.getElementById('demo-table');
-			if (!table || !table.lnSearch) return false;
-			const input = document.querySelector('input[data-ln-search-for="demo-table"]');
-			if (!input || !input.lnSearchControl) return false;
-			const host = table.closest('[data-ln-table-coordinator]');
-			if (!host || !host.lnTableCoordinator) return false;
-			const sorts = document.querySelectorAll('ul[data-ln-sort="demo-table"]');
-			if (sorts.length !== sortLists || !Array.from(sorts).every(el => el.lnSort)) return false;
-			const filters = document.querySelectorAll('ul[data-ln-filter="demo-table"]');
-			if (filters.length !== filterLists || !Array.from(filters).every(el => el.lnFilter)) return false;
+			if (!table || !table.ashlarSearch) return false;
+			const input = document.querySelector('input[data-ashlar-search-for="demo-table"]');
+			if (!input || !input.ashlarSearchControl) return false;
+			const host = table.closest('[data-ashlar-table-coordinator]');
+			if (!host || !host.ashlarTableCoordinator) return false;
+			const sorts = document.querySelectorAll('ul[data-ashlar-sort="demo-table"]');
+			if (sorts.length !== sortLists || !Array.from(sorts).every(el => el.ashlarSort)) return false;
+			const filters = document.querySelectorAll('ul[data-ashlar-filter="demo-table"]');
+			if (filters.length !== filterLists || !Array.from(filters).every(el => el.ashlarFilter)) return false;
 			return true;
 		}, { timeout: 10000 }, SORT_LISTS, FILTER_LISTS);
 	}
 
-	// Fresh, state-free page: ln-persist would otherwise restore a previous test's search term.
+	// Fresh, state-free page: ashlar-persist would otherwise restore a previous test's search term.
 	async function load() {
 		await page.goto(PAGE_URL, { waitUntil: 'load' });
 		await page.evaluate(() => localStorage.clear());
@@ -68,7 +68,7 @@ run('demo/admin/table.html', async ({ page }) => {
 		.map(tr => tr.cells[c].textContent.trim()), col);
 
 	const columnValues = col => page.evaluate(c => Array.from(document.querySelectorAll('#demo-table tbody tr'))
-		.map(tr => Number(tr.cells[c].getAttribute('data-ln-value'))), col);
+		.map(tr => Number(tr.cells[c].getAttribute('data-ashlar-value'))), col);
 
 	// Waits for the visible row ids (in DOM order) to equal `expected`, then asserts.
 	async function expectVisible(expected, label) {
@@ -90,48 +90,48 @@ run('demo/admin/table.html', async ({ page }) => {
 	}
 
 	const searchState = () => page.evaluate(() => ({
-		input: document.querySelector('input[data-ln-search-for="demo-table"]').value,
-		attr: document.getElementById('demo-table').getAttribute('data-ln-search')
+		input: document.querySelector('input[data-ashlar-search-for="demo-table"]').value,
+		attr: document.getElementById('demo-table').getAttribute('data-ashlar-search')
 	}));
 
 	const clickClear = () => page.evaluate(() => {
-		const input = document.querySelector('input[data-ln-search-for="demo-table"]');
-		input.closest('search').querySelector('button[data-ln-search-clear]').click();
+		const input = document.querySelector('input[data-ashlar-search-for="demo-table"]');
+		input.closest('search').querySelector('button[data-ashlar-search-clear]').click();
 	});
 
 	// ─── Sort helpers ──────────────────────────────────────────
 
 	const clickSort = (col, dir) => page.evaluate((c, d) => {
 		const th = document.getElementById('demo-table').tHead.rows[0].cells[c];
-		th.querySelector('ul[data-ln-sort="demo-table"] button[data-ln-sort-dir="' + d + '"]').click();
+		th.querySelector('ul[data-ashlar-sort="demo-table"] button[data-ashlar-sort-dir="' + d + '"]').click();
 	}, col, dir);
 
 	const sortState = col => page.evaluate(c => {
 		const th = document.getElementById('demo-table').tHead.rows[0].cells[c];
 		return {
-			state: th.querySelector('ul[data-ln-sort="demo-table"]').getAttribute('data-ln-sort-state'),
+			state: th.querySelector('ul[data-ashlar-sort="demo-table"]').getAttribute('data-ashlar-sort-state'),
 			aria: th.getAttribute('aria-sort')
 		};
 	}, col);
 
 	// ─── Filter helpers ────────────────────────────────────────
 
-	// value === null clicks the "All" (data-ln-filter-reset) checkbox of that key.
+	// value === null clicks the "All" (data-ashlar-filter-reset) checkbox of that key.
 	const clickFilter = (key, value) => page.evaluate((k, v) => {
 		const sel = v === null
-			? 'input[data-ln-filter-key="' + k + '"][data-ln-filter-reset]'
-			: 'input[data-ln-filter-key="' + k + '"][data-ln-filter-value="' + v + '"]';
-		document.querySelector('ul[data-ln-filter="demo-table"] ' + sel).click();
+			? 'input[data-ashlar-filter-key="' + k + '"][data-ashlar-filter-reset]'
+			: 'input[data-ashlar-filter-key="' + k + '"][data-ashlar-filter-value="' + v + '"]';
+		document.querySelector('ul[data-ashlar-filter="demo-table"] ' + sel).click();
 	}, key, value);
 
 	// Reset checkbox is reported as '*'.
 	const checkedValues = key => page.evaluate(k => Array.from(document.querySelectorAll(
-		'ul[data-ln-filter="demo-table"] input[data-ln-filter-key="' + k + '"]:checked'))
-		.map(i => i.hasAttribute('data-ln-filter-reset') ? '*' : i.getAttribute('data-ln-filter-value')), key);
+		'ul[data-ashlar-filter="demo-table"] input[data-ashlar-filter-key="' + k + '"]:checked'))
+		.map(i => i.hasAttribute('data-ashlar-filter-reset') ? '*' : i.getAttribute('data-ashlar-filter-value')), key);
 
 	const filterIndicator = key => page.evaluate(k => document
-		.querySelector('#demo-table thead th[data-ln-table-filter-col="' + k + '"] button[data-ln-popover-for]')
-		.classList.contains('ln-filter-active'), key);
+		.querySelector('#demo-table thead th[data-ashlar-table-filter-col="' + k + '"] button[data-ashlar-popover-for]')
+		.classList.contains('ashlar-filter-active'), key);
 
 	// ═══ 0. Initial state ═════════════════════════════════════
 
@@ -141,7 +141,7 @@ run('demo/admin/table.html', async ({ page }) => {
 	assert(same(await domIds(), ALL_IDS), 'DOM order is the server order (1..20)');
 	for (let c = 0; c < SORT_LISTS; c++) {
 		const s = await sortState(c);
-		assert(s.state === 'none', `sort list ${c} starts at data-ln-sort-state="none"`);
+		assert(s.state === 'none', `sort list ${c} starts at data-ashlar-sort-state="none"`);
 	}
 	assert(same(await checkedValues('category'), ['*']), 'category filter starts on "All"');
 	assert(same(await checkedValues('status'), ['*']), 'status filter starts on "All"');
@@ -163,15 +163,15 @@ run('demo/admin/table.html', async ({ page }) => {
 		await expectVisible(expected, `search "${term}"`);
 	}
 
-	section('Search writes data-ln-search and data-ln-search-hide');
+	section('Search writes data-ashlar-search and data-ashlar-search-hide');
 	await load();
 	await typeSearch('usb');
 	await expectVisible([3, 18, 19], 'search "usb"');
-	assert((await searchState()).attr === 'usb', 'table data-ln-search holds the typed term');
+	assert((await searchState()).attr === 'usb', 'table data-ashlar-search holds the typed term');
 	const searchHide = await page.evaluate(() => Array.from(document.querySelectorAll('#demo-table tbody tr'))
-		.map(tr => tr.getAttribute('data-ln-search-hide')));
+		.map(tr => tr.getAttribute('data-ashlar-search-hide')));
 	assert(searchHide.every((v, i) => (v === 'true') === ![3, 18, 19].includes(i + 1)),
-		'non-matching rows carry data-ln-search-hide="true", matching rows do not');
+		'non-matching rows carry data-ashlar-search-hide="true", matching rows do not');
 
 	section('Search clear button');
 	await load();
@@ -180,13 +180,13 @@ run('demo/admin/table.html', async ({ page }) => {
 	await clickClear();
 	await expectVisible(ALL_IDS, 'clear button restores every row');
 	const cleared = await searchState();
-	assert(cleared.input === '' && cleared.attr === '', 'input value and table data-ln-search are both empty');
+	assert(cleared.input === '' && cleared.attr === '', 'input value and table data-ashlar-search are both empty');
 
-	section('"/" shortcut focuses the search input (ln-table-coordinator)');
+	section('"/" shortcut focuses the search input (ashlar-table-coordinator)');
 	await load();
 	await page.keyboard.press('/');
 	const focused = await page.evaluate(() => {
-		const input = document.querySelector('input[data-ln-search-for="demo-table"]');
+		const input = document.querySelector('input[data-ashlar-search-for="demo-table"]');
 		return document.activeElement === input && input.value === '';
 	});
 	assert(focused, 'search input is focused and the "/" character was not typed into it');
@@ -198,13 +198,13 @@ run('demo/admin/table.html', async ({ page }) => {
 	await clickSort(COL.id, 'desc');
 	await expectVisible(reversed(ALL_IDS), '# desc gives 20..1 (a string sort would give 9..1 first)');
 	let s = await sortState(COL.id);
-	assert(s.state === 'desc' && s.aria === 'descending', 'ul data-ln-sort-state="desc" and th aria-sort="descending"');
+	assert(s.state === 'desc' && s.aria === 'descending', 'ul data-ashlar-sort-state="desc" and th aria-sort="descending"');
 	await clickSort(COL.id, 'none');
 	await expectVisible(ALL_IDS, '# none restores the original order');
 	s = await sortState(COL.id);
-	assert(s.state === 'none' && s.aria === 'none', 'ul data-ln-sort-state="none" and th aria-sort="none"');
+	assert(s.state === 'none' && s.aria === 'none', 'ul data-ashlar-sort-state="none" and th aria-sort="none"');
 
-	section('Sort Price uses data-ln-value (numeric)');
+	section('Sort Price uses data-ashlar-value (numeric)');
 	await load();
 	await clickSort(COL.price, 'asc');
 	await expectVisible(PRICE_ASC_IDS, 'price asc: 19 first, 1499 last');
@@ -213,7 +213,7 @@ run('demo/admin/table.html', async ({ page }) => {
 	await clickSort(COL.price, 'none');
 	await expectVisible(ALL_IDS, 'price none restores the original order');
 
-	section('Sort Stock uses data-ln-value (numeric, ties allowed)');
+	section('Sort Stock uses data-ashlar-value (numeric, ties allowed)');
 	await load();
 	await clickSort(COL.stock, 'asc');
 	let values = await columnValues(COL.stock);
@@ -261,10 +261,10 @@ run('demo/admin/table.html', async ({ page }) => {
 	await expectVisible([1, 5], 'category Electronics');
 	assert(same(await checkedValues('category'), ['Electronics']), '"All" is unchecked, only Electronics is checked');
 	const filterHide = await page.evaluate(() => Array.from(document.querySelectorAll('#demo-table tbody tr'))
-		.map(tr => tr.getAttribute('data-ln-filter-hide')));
+		.map(tr => tr.getAttribute('data-ashlar-filter-hide')));
 	assert(filterHide.every((v, i) => (v === 'true') === ![1, 5].includes(i + 1)),
-		'non-matching rows carry data-ln-filter-hide="true", matching rows do not');
-	assert(await filterIndicator('category') === true, 'ln-table-coordinator marks the category header button ln-filter-active');
+		'non-matching rows carry data-ashlar-filter-hide="true", matching rows do not');
+	assert(await filterIndicator('category') === true, 'ashlar-table-coordinator marks the category header button ashlar-filter-active');
 	assert(await filterIndicator('status') === false, 'status header button is not marked');
 
 	section('Filter values OR within a column, "All" resets');
@@ -305,20 +305,20 @@ run('demo/admin/table.html', async ({ page }) => {
 
 	section('Category popover: open, pick a value by clicking its label, close with Escape');
 	await load();
-	await page.click('button[data-ln-popover-for="filter-category"]');
-	await page.waitForFunction(() => document.getElementById('filter-category').getAttribute('data-ln-popover') === 'open', { timeout: 5000 });
+	await page.click('button[data-ashlar-popover-for="filter-category"]');
+	await page.waitForFunction(() => document.getElementById('filter-category').getAttribute('data-ashlar-popover') === 'open', { timeout: 5000 });
 	const opened = await page.evaluate(() => ({
 		topLayer: document.getElementById('filter-category').matches(':popover-open'),
-		expanded: document.querySelector('button[data-ln-popover-for="filter-category"]').getAttribute('aria-expanded')
+		expanded: document.querySelector('button[data-ashlar-popover-for="filter-category"]').getAttribute('aria-expanded')
 	}));
 	assert(opened.topLayer && opened.expanded === 'true', 'popover is open (:popover-open) and trigger aria-expanded="true"');
 	const label = await page.evaluateHandle(() => document
-		.querySelector('#filter-category input[data-ln-filter-value="Storage"]').closest('label'));
+		.querySelector('#filter-category input[data-ashlar-filter-value="Storage"]').closest('label'));
 	await label.asElement().click();
 	await expectVisible([9, 18], 'clicking the "Storage" label filters the table');
-	assert(await filterIndicator('category') === true, 'header button marked ln-filter-active');
+	assert(await filterIndicator('category') === true, 'header button marked ashlar-filter-active');
 	await page.keyboard.press('Escape');
-	await page.waitForFunction(() => document.querySelector('button[data-ln-popover-for="filter-category"]')
+	await page.waitForFunction(() => document.querySelector('button[data-ashlar-popover-for="filter-category"]')
 		.getAttribute('aria-expanded') === 'false', { timeout: 5000 });
 	const closedTopLayer = await page.evaluate(() => document.getElementById('filter-category').matches(':popover-open'));
 	assert(closedTopLayer === false, 'Escape closes the popover (no longer :popover-open, aria-expanded="false")');
@@ -350,16 +350,16 @@ run('demo/admin/table.html', async ({ page }) => {
 
 	// ═══ 6. Persist ═══════════════════════════════════════════
 
-	section('Persist: search term survives a reload (data-ln-persist on the table)');
+	section('Persist: search term survives a reload (data-ashlar-persist on the table)');
 	await load();
 	await typeSearch('usb');
 	await expectVisible([3, 18, 19], 'search "usb"');
-	const stored = await page.waitForFunction(() => localStorage.getItem('ln:demo-table:data-ln-search') === 'usb', { timeout: 5000 })
+	const stored = await page.waitForFunction(() => localStorage.getItem('ln:demo-table:data-ashlar-search') === 'usb', { timeout: 5000 })
 		.then(() => true, () => false);
-	assert(stored, 'localStorage "ln:demo-table:data-ln-search" holds "usb"');
+	assert(stored, 'localStorage "ln:demo-table:data-ashlar-search" holds "usb"');
 	await page.reload({ waitUntil: 'load' });
 	await ready();
 	await expectVisible([3, 18, 19], 'after reload the search is re-applied');
 	const restored = await searchState();
-	assert(restored.input === 'usb' && restored.attr === 'usb', 'input value and table data-ln-search are restored');
+	assert(restored.input === 'usb' && restored.attr === 'usb', 'input value and table data-ashlar-search are restored');
 });

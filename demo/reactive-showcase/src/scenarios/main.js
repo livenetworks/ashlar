@@ -7,7 +7,7 @@ import { bindInspectors } from './inspector.js';
 import { j } from './j.js';
 import { bindBench, k } from './k.js';
 
-const { fill } = window.lnCore;
+const { fill } = window.Ashlar;
 
 const SCENARIOS = { a, b, c, d, e, f, g, h, i, j, k };
 const results = {};

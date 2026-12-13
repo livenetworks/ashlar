@@ -36,8 +36,8 @@
 	}
 }
 
-:root[data-mode="dark"] .app-sidebar header,
-html[data-mode="dark"] .app-sidebar header {
+:root[data-ashlar-mode="dark"] .app-sidebar header,
+html[data-ashlar-mode="dark"] .app-sidebar header {
 	.logo-dark {
 		display: inline-block;
 	}
@@ -48,7 +48,7 @@ html[data-mode="dark"] .app-sidebar header {
 }
 
 @media (prefers-color-scheme: dark) {
-	:root:not([data-mode="light"]) .app-sidebar header {
+	:root:not([data-ashlar-mode="light"]) .app-sidebar header {
 		.logo-dark {
 			display: inline-block;
 		}

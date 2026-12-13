@@ -1,13 +1,13 @@
 @use '../config/mixins' as *;
 
-[data-ln-dropdown] {
+[data-ashlar-dropdown] {
 	@include dropdown;
 }
 
-// The ln-dropdown coordinator marks its menu [data-ln-dropdown-menu] at
+// The ashlar-dropdown coordinator marks its menu [data-ashlar-dropdown-menu] at
 // init; .dropdown is the same panel + items as a class (visual hook in
 // markup, or a menu the coordinator doesn't own).
-[data-ln-dropdown-menu],
+[data-ashlar-dropdown-menu],
 .dropdown {
 	@include dropdown-menu;
 }
@@ -16,7 +16,7 @@
 	@include menu-items;
 }
 
-@keyframes ln-dropdown-in {
+@keyframes ashlar-dropdown-in {
 	from {
 		opacity: 0;
 		transform: translateY(-4px) scale(0.98);

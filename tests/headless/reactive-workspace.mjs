@@ -6,13 +6,13 @@ const SCENARIOS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k'];
 const REPEATED = ['a', 'b', 'c', 'd', 'h', 'j'];
 
 const waitFor = (page, fn, ...args) => page.waitForFunction(fn, { timeout: 15000 }, ...args);
-const rowCount = page => page.evaluate(() => document.querySelectorAll('#task-list [data-ln-item]').length);
+const rowCount = page => page.evaluate(() => document.querySelectorAll('#task-list [data-ashlar-item]').length);
 const text = (page, selector) => page.evaluate(sel => document.querySelector(sel)?.textContent.trim() ?? null, selector);
 const clickLabel = (page, list, name) => page.evaluate((selector, label) => {
 	[...document.querySelectorAll(selector + ' label')].find(el => el.textContent.trim() === label).click();
 }, list, name);
 const clickRowTitle = (page, title) => page.evaluate(value => {
-	[...document.querySelectorAll('#task-list [data-ln-field="title"]')].find(el => el.textContent === value).click();
+	[...document.querySelectorAll('#task-list [data-ashlar-field="title"]')].find(el => el.textContent === value).click();
 }, title);
 
 const BENCHES = ['normal', 'windowed'];
@@ -31,10 +31,10 @@ async function loadBench(page, kind) {
 const benchView = (page, kind) => page.evaluate(name => {
 	const box = document.querySelector('[data-bench="' + name + '"] [data-bench-mount]');
 	const area = box.getBoundingClientRect();
-	const rows = [...box.querySelectorAll('[data-ln-item]')].map(el => el.getBoundingClientRect()).filter(row => row.bottom > area.top && row.top < area.bottom);
+	const rows = [...box.querySelectorAll('[data-ashlar-item]')].map(el => el.getBoundingClientRect()).filter(row => row.bottom > area.top && row.top < area.bottom);
 	let hole = 0;
 	for (let y = area.top + 4; y < area.bottom - 4; y += 4) if (!rows.some(row => row.top <= y && row.bottom >= y - 2)) hole += 4;
-	return { at: box.scrollTop, page: scrollY, rows: rows.length, hole, inner: getComputedStyle(box.querySelector('[data-ln-list-body]')).overflowY };
+	return { at: box.scrollTop, page: scrollY, rows: rows.length, hole, inner: getComputedStyle(box.querySelector('[data-ashlar-list-body]')).overflowY };
 }, kind);
 
 const newestActivity = page => page.evaluate(() => document.querySelector('#task-activity ol > li h4')?.textContent.replace(/\s+/g, ' ').trim() ?? '');
@@ -46,95 +46,95 @@ await run('reactive-workspace', async ({ page, baseUrl }) => {
 	});
 
 	await page.goto(new URL('../reactive-showcase/index.html', baseUrl).href, { waitUntil: 'load' });
-	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 24);
+	await waitFor(page, () => document.querySelectorAll('#task-list [data-ashlar-item]').length === 24);
 
 	console.log('\n--- application at start ---');
 	assert(await rowCount(page) === 24, 'the list shows the 24 seeded tasks');
-	assert(await text(page, '#task-statistics [data-ln-field="shown"]') === '24', 'statistics show 24 of 24');
-	assert(await text(page, '#task-statistics [data-ln-field="overdue"]') === '4', 'statistics count 4 overdue tasks against the fixed date');
-	assert(await text(page, '#task-statistics [data-ln-field="active"]') === '7', 'statistics count 7 active tasks');
-	assert(await page.evaluate(() => ['lnTaskCoordinator', 'lnTaskList', 'lnTaskDetails', 'lnTaskForm', 'lnTaskStatistics', 'lnTaskActivity']
+	assert(await text(page, '#task-statistics [data-ashlar-field="shown"]') === '24', 'statistics show 24 of 24');
+	assert(await text(page, '#task-statistics [data-ashlar-field="overdue"]') === '4', 'statistics count 4 overdue tasks against the fixed date');
+	assert(await text(page, '#task-statistics [data-ashlar-field="active"]') === '7', 'statistics count 7 active tasks');
+	assert(await page.evaluate(() => ['ashlarTaskCoordinator', 'ashlarTaskList', 'ashlarTaskDetails', 'ashlarTaskForm', 'ashlarTaskStatistics', 'ashlarTaskActivity']
 		.every(key => [...document.querySelectorAll('#workspace-app, #workspace-app *')].some(el => el[key]))), 'all six components are initialised');
 	assert(await page.evaluate(() => !!document.querySelector('a[href="checks.html"]')), 'the page links to the reactive checks');
 	assert(await page.evaluate(() => [...document.querySelectorAll('#workspace button')].every(button => button.textContent.trim() || button.getAttribute('aria-label'))), 'every button has a text or an aria-label');
 
 	console.log('\n--- selecting ---');
 	await clickRowTitle(page, 'Write onboarding guide');
-	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]')?.textContent === 'Write onboarding guide');
+	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ashlar-field="title"]')?.textContent === 'Write onboarding guide');
 	assert(await page.evaluate(() => document.querySelector('#task-form [name="title"]').value) === 'Write onboarding guide', 'the form was told to edit the same task');
 	assert(await page.evaluate(() => document.querySelectorAll('#task-list [aria-current="true"]').length) === 1, 'exactly one row is marked current');
-	assert(await page.evaluate(() => document.querySelector('#workspace-app').getAttribute('data-ln-task-coordinator-selected')) === 't-03', 'the coordinator holds the selection as an attribute');
+	assert(await page.evaluate(() => document.querySelector('#workspace-app').getAttribute('data-ashlar-task-coordinator-selected')) === 't-03', 'the coordinator holds the selection as an attribute');
 
 	console.log('\n--- search and filters ---');
 	await page.type('#task-board input[type="search"]', 'api');
-	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 4 && document.querySelector('#task-statistics [data-ln-field="shown"]').textContent === '4');
+	await waitFor(page, () => document.querySelectorAll('#task-list [data-ashlar-item]').length === 4 && document.querySelector('#task-statistics [data-ashlar-field="shown"]').textContent === '4');
 	assert(true, 'typing "api" narrows the list and the statistics to 4 tasks together');
 	await clickLabel(page, '#filter-status', 'Active');
-	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 3 && document.querySelector('#task-statistics [data-ln-field="shown"]').textContent === '3');
-	assert(await page.evaluate(() => document.querySelector('#tasks-module').getAttribute('data-ln-data-coordinator-filters')) === 'status=active', 'the data coordinator holds the filter as an attribute');
-	await page.click('#task-board [data-ln-search-clear]');
+	await waitFor(page, () => document.querySelectorAll('#task-list [data-ashlar-item]').length === 3 && document.querySelector('#task-statistics [data-ashlar-field="shown"]').textContent === '3');
+	assert(await page.evaluate(() => document.querySelector('#tasks-module').getAttribute('data-ashlar-data-coordinator-filters')) === 'status=active', 'the data coordinator holds the filter as an attribute');
+	await page.click('#task-board [data-ashlar-search-clear]');
 	await clickLabel(page, '#filter-status', 'All');
-	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 24 && document.querySelector('#task-statistics [data-ln-field="shown"]').textContent === '24');
+	await waitFor(page, () => document.querySelectorAll('#task-list [data-ashlar-item]').length === 24 && document.querySelector('#task-statistics [data-ashlar-field="shown"]').textContent === '24');
 	assert(true, 'clearing the search and the filter brings back all 24 tasks');
 
 	console.log('\n--- creating, editing, changing status, deleting ---');
-	await page.click('[data-ln-task-form-new]');
+	await page.click('[data-ashlar-task-form-new]');
 	await page.type('#task-title', 'Headless task');
 	await page.$eval('#task-due', el => {
 		el.value = '2026-12-30';
 		el.dispatchEvent(new Event('input', { bubbles: true }));
 	});
 	await page.click('#task-form button[type="submit"]');
-	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 25 && document.querySelector('#task-statistics [data-ln-field="total"]').textContent === '25');
+	await waitFor(page, () => document.querySelectorAll('#task-list [data-ashlar-item]').length === 25 && document.querySelector('#task-statistics [data-ashlar-field="total"]').textContent === '25');
 	assert(true, 'the form created a task: the list and the statistics both show 25');
 	await waitFor(page, () => /created/.test(document.querySelector('#task-activity ol > li h4')?.textContent ?? ''));
 	assert((await newestActivity(page)).includes('Headless task'), 'the activity timeline recorded the creation');
 	assert(await page.evaluate(() => document.querySelector('#task-form [name="title"]').value) === '', 'the form was cleared after creating');
 
 	await clickRowTitle(page, 'Headless task');
-	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]')?.textContent === 'Headless task');
+	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ashlar-field="title"]')?.textContent === 'Headless task');
 	await page.$eval('#task-title', el => { el.focus(); el.select(); });
 	await page.type('#task-title', 'Headless task v2');
 	await page.click('#task-form button[type="submit"]');
-	await waitFor(page, () => [...document.querySelectorAll('#task-list [data-ln-field="title"]')].some(el => el.textContent === 'Headless task v2'));
-	assert(await page.evaluate(() => document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]').textContent) === 'Headless task v2', 'the details show the edited title');
+	await waitFor(page, () => [...document.querySelectorAll('#task-list [data-ashlar-field="title"]')].some(el => el.textContent === 'Headless task v2'));
+	assert(await page.evaluate(() => document.querySelector('#task-details [data-state="task"] [data-ashlar-field="title"]').textContent) === 'Headless task v2', 'the details show the edited title');
 
-	await page.click('[data-ln-task-details-status="review"]');
-	await waitFor(page, () => document.querySelector('#task-list [aria-current="true"] [data-ln-field="status"]')?.textContent === 'review');
+	await page.click('[data-ashlar-task-details-status="review"]');
+	await waitFor(page, () => document.querySelector('#task-list [aria-current="true"] [data-ashlar-field="status"]')?.textContent === 'review');
 	assert(await page.evaluate(() => document.querySelector('#task-form [name="title"]').value) === 'Headless task v2', 'a status change from the details left the typed form untouched');
 
-	await page.click('[data-ln-task-details-delete]');
-	await page.click('[data-ln-task-details-delete]');
-	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 24 && document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]').textContent === '');
-	assert(await page.evaluate(() => !document.querySelector('#workspace-app').hasAttribute('data-ln-task-coordinator-selected')), 'deleting the selected task cleared the selection');
+	await page.click('[data-ashlar-task-details-delete]');
+	await page.click('[data-ashlar-task-details-delete]');
+	await waitFor(page, () => document.querySelectorAll('#task-list [data-ashlar-item]').length === 24 && document.querySelector('#task-details [data-state="task"] [data-ashlar-field="title"]').textContent === '');
+	assert(await page.evaluate(() => !document.querySelector('#workspace-app').hasAttribute('data-ashlar-task-coordinator-selected')), 'deleting the selected task cleared the selection');
 	assert(await page.evaluate(() => {
 		const details = document.querySelector('#task-details');
-		const fieldsEmpty = [...details.querySelectorAll('[data-state="task"] [data-ln-field]')].every(el => el.textContent === '');
+		const fieldsEmpty = [...details.querySelectorAll('[data-state="task"] [data-ashlar-field]')].every(el => el.textContent === '');
 		const attrsCleared = !details.querySelector('[data-status]') && !details.querySelector('[data-priority]') && !details.querySelector('time[datetime]');
-		const pressedCleared = !details.querySelector('[data-ln-task-details-status][aria-pressed="true"]');
-		return !details.hasAttribute('data-ln-task-details-task') && fieldsEmpty && attrsCleared && pressedCleared;
+		const pressedCleared = !details.querySelector('[data-ashlar-task-details-status][aria-pressed="true"]');
+		return !details.hasAttribute('data-ashlar-task-details-task') && fieldsEmpty && attrsCleared && pressedCleared;
 	}), 'the details went back to the empty state and cleared all rendered fields and attributes');
 	assert(/deleted/.test(await newestActivity(page)) && (await newestActivity(page)).includes('Headless task v2'), 'the activity timeline recorded the deletion with the title');
 
 	console.log('\n--- inspector ---');
 	await page.type('#inspect-selected', 't-02');
 	await page.click('form[data-inspector="workspace-app"] button[type="submit"]');
-	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]')?.textContent === 'Fix API rate limiter bug');
+	await waitFor(page, () => document.querySelector('#task-details [data-state="task"] [data-ashlar-field="title"]')?.textContent === 'Fix API rate limiter bug');
 	assert(true, 'editing the attribute in the inspector selected the task');
 	await page.$eval('#inspect-selected', el => { el.focus(); el.select(); });
 	await page.keyboard.press('Backspace');
 	await page.click('form[data-inspector="workspace-app"] button[type="submit"]');
-	await waitFor(page, () => !document.querySelector('#workspace-app').hasAttribute('data-ln-task-coordinator-selected') && document.querySelector('#task-details [data-state="task"] [data-ln-field="title"]').textContent === '');
-	assert(await page.evaluate(() => [...document.querySelectorAll('#task-details [data-state="task"] [data-ln-field]')].every(el => el.textContent === '')), 'emptying the value in the inspector removed the attribute and cleared rendered detail fields');
+	await waitFor(page, () => !document.querySelector('#workspace-app').hasAttribute('data-ashlar-task-coordinator-selected') && document.querySelector('#task-details [data-state="task"] [data-ashlar-field="title"]').textContent === '');
+	assert(await page.evaluate(() => [...document.querySelectorAll('#task-details [data-state="task"] [data-ashlar-field]')].every(el => el.textContent === '')), 'emptying the value in the inspector removed the attribute and cleared rendered detail fields');
 
 	console.log('\n--- error state ---');
-	await page.evaluate(() => window.lnCore.dispatch(document.getElementById('tasks-module'), 'ln-data-coordinator:error', { operation: 'test', error: new Error('test'), meta: null }));
-	await waitFor(page, () => document.querySelector('#workspace-app').hasAttribute('data-ln-task-coordinator-error'));
+	await page.evaluate(() => window.Ashlar.dispatch(document.getElementById('tasks-module'), 'ashlar-data-coordinator:error', { operation: 'test', error: new Error('test'), meta: null }));
+	await waitFor(page, () => document.querySelector('#workspace-app').hasAttribute('data-ashlar-task-coordinator-error'));
 	assert(await page.evaluate(() => getComputedStyle(document.querySelector('#task-error')).display !== 'none'), 'a failed write shows the alert');
-	await page.evaluate(() => window.lnCore.dispatch(document.getElementById('tasks-module'), 'ln-data-coordinator:request-update', { id: 't-05', data: { note: 'error test' } }));
-	await waitFor(page, () => !document.querySelector('#workspace-app').hasAttribute('data-ln-task-coordinator-error'));
+	await page.evaluate(() => window.Ashlar.dispatch(document.getElementById('tasks-module'), 'ashlar-data-coordinator:request-update', { id: 't-05', data: { note: 'error test' } }));
+	await waitFor(page, () => !document.querySelector('#workspace-app').hasAttribute('data-ashlar-task-coordinator-error'));
 	assert(await page.evaluate(() => getComputedStyle(document.querySelector('#task-error')).display === 'none'), 'the next successful write hides the alert');
-	await page.evaluate(() => window.lnCore.dispatch(document.getElementById('tasks-module'), 'ln-data-coordinator:request-update', { id: 't-05', data: { note: '' } }));
+	await page.evaluate(() => window.Ashlar.dispatch(document.getElementById('tasks-module'), 'ashlar-data-coordinator:request-update', { id: 't-05', data: { note: '' } }));
 
 	for (const id of SCENARIOS) {
 		console.log(`\n--- scenario ${id.toUpperCase()} ---`);
@@ -193,18 +193,18 @@ await run('reactive-workspace', async ({ page, baseUrl }) => {
 	}
 
 	await page.reload({ waitUntil: 'load' });
-	await waitFor(page, () => document.querySelectorAll('#task-list [data-ln-item]').length === 24);
+	await waitFor(page, () => document.querySelectorAll('#task-list [data-ashlar-item]').length === 24);
 	for (const kind of BENCHES) {
 		await loadBench(page, kind);
 		const view = await benchView(page, kind);
-		const stored = await page.evaluate(async name => (await document.getElementById('bench-' + name + '-store').lnDataStore.getAll({})).data.length, kind);
+		const stored = await page.evaluate(async name => (await document.getElementById('bench-' + name + '-store').ashlarDataStore.getAll({})).data.length, kind);
 		assert(stored === 1000 && view.rows > 3, `${kind}: after a reload, loading again gives 1,000 records (${stored}) and rows on screen (${view.rows})`);
 	}
 
 	const left = await page.evaluate(async kinds => {
 		let count = 0;
 		for (const name of kinds) {
-			const store = document.getElementById('bench-' + name + '-store').lnDataStore;
+			const store = document.getElementById('bench-' + name + '-store').ashlarDataStore;
 			const ids = (await store.getAll({})).data.map(record => record.id);
 			await store.applySync([], ids, Math.floor(Date.now() / 1000), {});
 			count += (await store.getAll({})).data.length;

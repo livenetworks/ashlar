@@ -1,26 +1,26 @@
 <!-- @zone persistent -->
 <!-- Packages data layer -->
-<div data-ln-data-coordinator="packages" data-ln-data-coordinator-mapper="packages" id="packages-coordinator" hidden>
-	<div data-ln-data-store
-	     data-ln-data-store-stale="-1"
-	     data-ln-data-store-indexes="active"
-	     data-ln-data-store-search-fields="name"
-	     data-ln-search=""
+<div data-ashlar-data-coordinator="packages" data-ashlar-data-coordinator-mapper="packages" id="packages-coordinator" hidden>
+	<div data-ashlar-data-store
+	     data-ashlar-data-store-stale="-1"
+	     data-ashlar-data-store-indexes="active"
+	     data-ashlar-data-store-search-fields="name"
+	     data-ashlar-search=""
 	     id="packages"></div>
-	<div data-ln-api-connector
-	     data-ln-api-base-url="../docuflow/api"
-	     data-ln-api-path="/packages"></div>
+	<div data-ashlar-api-connector
+	     data-ashlar-api-base-url="../docuflow/api"
+	     data-ashlar-api-path="/packages"></div>
 </div>
 
 <!-- Tenants data layer -->
-<div data-ln-data-coordinator="tenants" data-ln-data-coordinator-mapper="tenants" id="tenants-coordinator" hidden>
-	<div data-ln-data-store
-	     data-ln-data-store-stale="-1"
-	     data-ln-data-store-indexes="package_id,auth_method,active"
-	     data-ln-data-store-search-fields="name,slug,custom_domain"
-	     data-ln-search=""
+<div data-ashlar-data-coordinator="tenants" data-ashlar-data-coordinator-mapper="tenants" id="tenants-coordinator" hidden>
+	<div data-ashlar-data-store
+	     data-ashlar-data-store-stale="-1"
+	     data-ashlar-data-store-indexes="package_id,auth_method,active"
+	     data-ashlar-data-store-search-fields="name,slug,custom_domain"
+	     data-ashlar-search=""
 	     id="tenants"></div>
-	<div data-ln-api-connector
-	     data-ln-api-base-url="../docuflow/api"
-	     data-ln-api-path="/tenants"></div>
+	<div data-ashlar-api-connector
+	     data-ashlar-api-base-url="../docuflow/api"
+	     data-ashlar-api-path="/tenants"></div>
 </div>

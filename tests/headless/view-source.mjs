@@ -5,22 +5,22 @@ run('list and table switch sources and reject old deliveries', async ({ page }) 
 	await serve(page);
 	for (const kind of ['list', 'table']) {
 		const markup = kind === 'list'
-			? `<ul id="view" data-ln-list="probe" data-ln-list-selectable>
-				<li data-ln-item data-ln-item-id="42">authored</li>
-				<template data-ln-item><li data-ln-item data-ln-item-id="template"><span data-ln-field="name"></span><button data-ln-item-action="inspect"></button><input type="checkbox" data-ln-item-select></li></template>
+			? `<ul id="view" data-ashlar-list="probe" data-ashlar-list-selectable>
+				<li data-ashlar-item data-ashlar-item-id="42">authored</li>
+				<template data-ashlar-item><li data-ashlar-item data-ashlar-item-id="template"><span data-ashlar-field="name"></span><button data-ashlar-item-action="inspect"></button><input type="checkbox" data-ashlar-item-select></li></template>
 			</ul>`
-			: `<div id="view" data-ln-table="probe" data-ln-table-selectable>
-				<table><thead><tr><th data-ln-table-col="name">Name</th><th data-ln-table-col-select><input type="checkbox" class="hidden" hidden="until-found" checked></th></tr></thead>
-				<tbody><tr data-ln-table-row data-ln-table-row-id="42"><td>authored</td></tr></tbody></table>
-				<template data-ln-table-row><tr data-ln-table-row data-ln-table-row-id="template"><td>fallback</td><td><button data-ln-table-row-action="inspect"></button><input type="checkbox" data-ln-table-row-select></td></tr></template>
+			: `<div id="view" data-ashlar-table="probe" data-ashlar-table-selectable>
+				<table><thead><tr><th data-ashlar-table-col="name">Name</th><th data-ashlar-table-col-select><input type="checkbox" class="hidden" hidden="until-found" checked></th></tr></thead>
+				<tbody><tr data-ashlar-table-row data-ashlar-table-row-id="42"><td>authored</td></tr></tbody></table>
+				<template data-ashlar-table-row><tr data-ashlar-table-row data-ashlar-table-row-id="template"><td>fallback</td><td><button data-ashlar-table-row-action="inspect"></button><input type="checkbox" data-ashlar-table-row-select></td></tr></template>
 			</div>`;
 		await open(page, { markup });
 		const result = await page.evaluate(async kind => {
 			const view = document.querySelector('#view');
 			const namespace = 'ln-' + kind;
-			const name = kind === 'list' ? 'lnList' : 'lnTable';
-			const prefix = kind === 'list' ? 'data-ln-item' : 'data-ln-table-row';
-			const sourceAttr = 'data-ln-' + kind + '-source';
+			const name = kind === 'list' ? 'ashlarList' : 'ashlarTable';
+			const prefix = kind === 'list' ? 'data-ashlar-item' : 'data-ashlar-table-row';
+			const sourceAttr = 'data-ashlar-' + kind + '-source';
 			const requests = [];
 			const actions = [];
 			const clicks = [];
@@ -98,32 +98,32 @@ run('list and table switch sources and reject old deliveries', async ({ page }) 
 
 	await open(page, { markup: `
 		<style>#scroll { height: 240px; overflow: auto } tbody td { height: 50px }</style>
-		<div id="scroll"><div id="view" data-ln-table="probe" data-ln-table-source="source" data-ln-table-selectable>
-			<table><thead><tr><th data-ln-table-col="name">Name</th><th>Actions</th></tr></thead><tbody></tbody></table>
-			<template data-ln-table-row><tr data-ln-table-row><td><em>fallback</em></td><td><button data-ln-table-row-action="inspect"></button><input type="checkbox" data-ln-table-row-select></td></tr></template>
+		<div id="scroll"><div id="view" data-ashlar-table="probe" data-ashlar-table-source="source" data-ashlar-table-selectable>
+			<table><thead><tr><th data-ashlar-table-col="name">Name</th><th>Actions</th></tr></thead><tbody></tbody></table>
+			<template data-ashlar-table-row><tr data-ashlar-table-row><td><em>fallback</em></td><td><button data-ashlar-table-row-action="inspect"></button><input type="checkbox" data-ashlar-table-row-select></td></tr></template>
 		</div></div>` });
 	const recycled = await page.evaluate(async () => {
 		const view = document.querySelector('#view');
-		const send = data => view.dispatchEvent(new CustomEvent('ln-table:set-data', { detail: { data } }));
-		const find = () => view.querySelector('tbody tr[data-ln-table-row]');
-		await until(() => view.lnTable);
+		const send = data => view.dispatchEvent(new CustomEvent('ashlar-table:set-data', { detail: { data } }));
+		const find = () => view.querySelector('tbody tr[data-ashlar-table-row]');
+		await until(() => view.ashlarTable);
 		send(Array.from({ length: 300 }, (_, id) => ({ id, name: 'old ' + id })));
 		const original = find();
 		let action;
-		view.addEventListener('ln-table:row-action', e => { action = e.detail; });
+		view.addEventListener('ashlar-table:row-action', e => { action = e.detail; });
 		original.querySelector('input').click();
 		send(Array.from({ length: 300 }, (_, i) => (i === 0 ? { name: 'fallback' } : {})));
 		const literalFallback = find().querySelector('td em') === null && find().firstElementChild.textContent === 'fallback';
 		send(Array.from({ length: 300 }, () => ({})));
 		const current = find();
 		current.querySelector('button').click();
-		view.removeAttribute('data-ln-table-selectable');
-		await until(() => !view.lnTable._selectableActive);
-		view.setAttribute('data-ln-table-selectable', '');
-		await until(() => view.lnTable._selectableActive);
-		return view.lnTable._virtual && current === original && literalFallback && current.querySelector('td em')?.textContent === 'fallback'
-			&& !current.hasAttribute('data-ln-table-row-id') && !current.querySelector('input').checked
-			&& !current.classList.contains('ln-row-selected') && action?.id === null && action.record.id === undefined;
+		view.removeAttribute('data-ashlar-table-selectable');
+		await until(() => !view.ashlarTable._selectableActive);
+		view.setAttribute('data-ashlar-table-selectable', '');
+		await until(() => view.ashlarTable._selectableActive);
+		return view.ashlarTable._virtual && current === original && literalFallback && current.querySelector('td em')?.textContent === 'fallback'
+			&& !current.hasAttribute('data-ashlar-table-row-id') && !current.querySelector('input').checked
+			&& !current.classList.contains('ashlar-row-selected') && action?.id === null && action.record.id === undefined;
 	});
 	assert(recycled, 'virtual table reuses the node and resets its ID, text, checkbox, and action');
 });

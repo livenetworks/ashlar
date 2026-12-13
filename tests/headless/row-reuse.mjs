@@ -5,9 +5,9 @@ import { serve, open } from './_store_fixture.mjs';
 function pageDriver(cfg) {
 	const kind = cfg.kind;
 	const EVT = 'ln-' + kind;
-	const NAME = kind === 'list' ? 'lnList' : 'lnTable';
-	const ROW = kind === 'list' ? '[data-ln-item]' : 'tbody tr[data-ln-table-row]';
-	const ID = kind === 'list' ? 'data-ln-item-id' : 'data-ln-table-row-id';
+	const NAME = kind === 'list' ? 'ashlarList' : 'ashlarTable';
+	const ROW = kind === 'list' ? '[data-ashlar-item]' : 'tbody tr[data-ashlar-table-row]';
+	const ID = kind === 'list' ? 'data-ashlar-item-id' : 'data-ashlar-table-row-id';
 	const SETTLE = cfg.mode === 'windowed' ? 600 : cfg.mode === 'coord' ? 400 : 80;
 	const view = document.getElementById('v');
 	const pristine = view.cloneNode(true);
@@ -116,8 +116,8 @@ function pageDriver(cfg) {
 	rr.compare = async records => {
 		const host = pristine.cloneNode(true);
 		host.id = 'v2';
-		host.removeAttribute('data-ln-' + kind + '-window');
-		host.removeAttribute('data-ln-' + kind + '-window-page');
+		host.removeAttribute('data-ashlar-' + kind + '-window');
+		host.removeAttribute('data-ashlar-' + kind + '-window-page');
 		const box = document.createElement('div');
 		box.id = 'scroll2';
 		box.appendChild(host);
@@ -141,47 +141,47 @@ function pageDriver(cfg) {
 const driver = cfg => '(' + pageDriver.toString() + ')(' + JSON.stringify(cfg) + ');';
 
 // Fixed row height: the window and the scroll cases need rows tall enough that a viewport plus the render buffer fits inside one window and a 1500px jump still overlaps the old range.
-const CSS = '<style>#v [data-ln-item], #v tbody tr { height: 70px; box-sizing: border-box; } #scroll, #scroll2, #scroll3 { height: 320px; overflow: auto; }</style>';
+const CSS = '<style>#v [data-ashlar-item], #v tbody tr { height: 70px; box-sizing: border-box; } #scroll, #scroll2, #scroll3 { height: 320px; overflow: auto; }</style>';
 
-const LIST_ROW = '<li data-ln-item>'
-	+ '<input class="sel" type="checkbox" data-ln-item-select aria-label="select">'
-	+ '<input class="nm" type="text" data-ln-attr="value:name" aria-label="name">'
+const LIST_ROW = '<li data-ashlar-item>'
+	+ '<input class="sel" type="checkbox" data-ashlar-item-select aria-label="select">'
+	+ '<input class="nm" type="text" data-ashlar-attr="value:name" aria-label="name">'
 	+ '<input class="nt" type="text" value="{{ note }}" aria-label="note">'
 	+ '<span class="idx">{{ id }}</span>'
-	+ '<span class="qty"><data class="n" value="{{ qty }}" data-ln-value="{{ qty }}" data-ln-number>{{ qty }}</data></span>'
-	+ '<time class="due" datetime="{{ due }}" data-ln-date="short">{{ due_label }}</time>'
-	+ '<b class="hot" data-ln-show="hot">hot</b>'
-	+ '<i class="warm" data-ln-class="warm:hot"></i>'
-	+ '<i class="fl" data-ln-attr="data-flag:flag, data-tag:tag" data-flag="none"></i>'
-	+ '<span class="bar" data-ln-progress="{{ qty }}"></span>'
+	+ '<span class="qty"><data class="n" value="{{ qty }}" data-ashlar-value="{{ qty }}" data-ashlar-number>{{ qty }}</data></span>'
+	+ '<time class="due" datetime="{{ due }}" data-ashlar-date="short">{{ due_label }}</time>'
+	+ '<b class="hot" data-ashlar-show="hot">hot</b>'
+	+ '<i class="warm" data-ashlar-class="warm:hot"></i>'
+	+ '<i class="fl" data-ashlar-attr="data-flag:flag, data-tag:tag" data-flag="none"></i>'
+	+ '<span class="bar" data-ashlar-progress="{{ qty }}"></span>'
 	+ '</li>';
 
-const TABLE_ROW = '<tr data-ln-table-row data-ln-table-row-id="{{ id }}" data-ln-table-cell-attr="tag:data-tag">'
-	+ '<td><input class="sel" type="checkbox" data-ln-table-row-select aria-label="select"></td>'
+const TABLE_ROW = '<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}" data-ashlar-table-cell-attr="tag:data-tag">'
+	+ '<td><input class="sel" type="checkbox" data-ashlar-table-row-select aria-label="select"></td>'
 	+ '<td><input class="nm" type="text" value="{{ name }}" aria-label="name"></td>'
 	+ '<td><input class="nt" type="text" value="{{ note }}" aria-label="note"></td>'
 	+ '<td class="idx">{{ id }}</td>'
-	+ '<td class="qty"><data class="n" value="{{ qty }}" data-ln-value="{{ qty }}" data-ln-number>{{ qty }}</data></td>'
-	+ '<td><time class="due" datetime="{{ due }}" data-ln-date="short">{{ due_label }}</time></td>'
-	+ '<td class="fl" data-ln-table-cell-attr="flag:data-flag" data-flag="none"><span class="bar" data-ln-progress="{{ qty }}"></span></td>'
+	+ '<td class="qty"><data class="n" value="{{ qty }}" data-ashlar-value="{{ qty }}" data-ashlar-number>{{ qty }}</data></td>'
+	+ '<td><time class="due" datetime="{{ due }}" data-ashlar-date="short">{{ due_label }}</time></td>'
+	+ '<td class="fl" data-ashlar-table-cell-attr="flag:data-flag" data-flag="none"><span class="bar" data-ashlar-progress="{{ qty }}"></span></td>'
 	+ '</tr>';
 
 function listMarkup(mode) {
-	const win = mode === 'windowed' ? ' data-ln-list-window="120" data-ln-list-window-page="60"' : '';
-	return CSS + '<div id="scroll"><section id="v" data-ln-list="rr" data-ln-list-source="rr" data-ln-list-selectable' + win + '>'
-		+ '<ul data-ln-list-body></ul>'
-		+ '<template data-ln-template="rr-row">' + LIST_ROW + '</template>'
-		+ '<template data-ln-template="rr-empty"><li>nothing</li></template>'
+	const win = mode === 'windowed' ? ' data-ashlar-list-window="120" data-ashlar-list-window-page="60"' : '';
+	return CSS + '<div id="scroll"><section id="v" data-ashlar-list="rr" data-ashlar-list-source="rr" data-ashlar-list-selectable' + win + '>'
+		+ '<ul data-ashlar-list-body></ul>'
+		+ '<template data-ashlar-template="rr-row">' + LIST_ROW + '</template>'
+		+ '<template data-ashlar-template="rr-empty"><li>nothing</li></template>'
 		+ '</section></div>';
 }
 
 function tableMarkup(mode) {
-	const win = mode === 'windowed' ? ' data-ln-table-window="120" data-ln-table-window-page="60"' : '';
-	return CSS + '<div id="scroll"><section id="v" data-ln-table="rr" data-ln-table-source="rr" data-ln-table-selectable' + win + '>'
-		+ '<table><thead><tr><th data-ln-table-col-select></th><th data-ln-table-col="name">name</th><th data-ln-table-col="note">note</th>'
-		+ '<th data-ln-table-col="id">id</th><th data-ln-table-col="qty">qty</th><th data-ln-table-col="due">due</th><th data-ln-table-col="flag">flag</th></tr></thead><tbody></tbody></table>'
-		+ '<template data-ln-template="rr-row">' + TABLE_ROW + '</template>'
-		+ '<template data-ln-template="rr-empty"><tr><td colspan="7">nothing</td></tr></template>'
+	const win = mode === 'windowed' ? ' data-ashlar-table-window="120" data-ashlar-table-window-page="60"' : '';
+	return CSS + '<div id="scroll"><section id="v" data-ashlar-table="rr" data-ashlar-table-source="rr" data-ashlar-table-selectable' + win + '>'
+		+ '<table><thead><tr><th data-ashlar-table-col-select></th><th data-ashlar-table-col="name">name</th><th data-ashlar-table-col="note">note</th>'
+		+ '<th data-ashlar-table-col="id">id</th><th data-ashlar-table-col="qty">qty</th><th data-ashlar-table-col="due">due</th><th data-ashlar-table-col="flag">flag</th></tr></thead><tbody></tbody></table>'
+		+ '<template data-ashlar-template="rr-row">' + TABLE_ROW + '</template>'
+		+ '<template data-ashlar-template="rr-empty"><tr><td colspan="7">nothing</td></tr></template>'
 		+ '</section></div>';
 }
 
@@ -196,13 +196,13 @@ async function section(title, fn) {
 // Everything one kind in one mode must do. Each case ends with the page in a state the next one can start from.
 async function matrix(page, kind, mode) {
 	const N = mode === 'plain' ? 50 : 10000;
-	const SEL = kind === 'list' ? 'ln-item-selected' : 'ln-row-selected';
+	const SEL = kind === 'list' ? 'ashlar-item-selected' : 'ashlar-row-selected';
 	await open(page, { markup: markupOf(kind, mode), script: driver({ kind, mode, n: N }) });
 	await page.evaluate(() => rr.ready());
 
-	const start = await page.evaluate(() => ({ ids: rr.ids(), bars: rr.rows().every(r => !!r.querySelector('.bar').lnProgress) }));
+	const start = await page.evaluate(() => ({ ids: rr.ids(), bars: rr.rows().every(r => !!r.querySelector('.bar').ashlarProgress) }));
 	assert(mode === 'plain' ? start.ids.length === 50 : start.ids.length >= 8 && start.ids.length < 120, 'rendered ' + start.ids.length + ' rows of ' + N);
-	assert(start.ids[0] === '1' && start.bars, 'first row is record 1 and the nested ln-progress instances exist');
+	assert(start.ids[0] === '1' && start.bars, 'first row is record 1 and the nested ashlar-progress instances exist');
 
 	// 1. update one record: the other rows keep their element and get no mutation; nested instances & listeners survive
 	const one = await page.evaluate(async () => {
@@ -210,7 +210,7 @@ async function matrix(page, kind, mode) {
 		const target = rows[3].getAttribute(rr.ID);
 		let clicksOnRow1 = 0;
 		rows[1].addEventListener('click', () => { clicksOnRow1++; });
-		const bars = rows.map(r => r.querySelector('.bar').lnProgress);
+		const bars = rows.map(r => r.querySelector('.bar').ashlarProgress);
 		const watch = rr.watch(rows.filter((r, i) => i !== 3));
 		await rr.edit(target, { name: 'renamed' });
 		const after = rr.rows();
@@ -220,7 +220,7 @@ async function matrix(page, kind, mode) {
 			same: after.length === rows.length && after.every((r, i) => r === rows[i]),
 			count: stopped.count, first: stopped.first,
 			name: rr.val(target, '.nm'),
-			bars: after.every((r, i) => r.querySelector('.bar').lnProgress === bars[i]),
+			bars: after.every((r, i) => r.querySelector('.bar').ashlarProgress === bars[i]),
 			clicksOnRow1
 		};
 	});
@@ -313,7 +313,7 @@ async function matrix(page, kind, mode) {
 			noteValue: rr.val(ids[0], '.nt'), noteAttr: rr.row(ids[0]).querySelector('.nt').getAttribute('value'),
 			lostFlag: lost.querySelector('.fl').getAttribute('data-flag'), lostTag: rr.tagEl(lost).hasAttribute('data-tag'),
 			newFlag: set.querySelector('.fl').getAttribute('data-flag'), newTag: rr.tagEl(set).getAttribute('data-tag'),
-			qtyBefore, qtyAfter: rr.row(ids[2]).querySelector('.qty').textContent, qtyAttr: rr.row(ids[2]).querySelector('.n').getAttribute('data-ln-value')
+			qtyBefore, qtyAfter: rr.row(ids[2]).querySelector('.qty').textContent, qtyAttr: rr.row(ids[2]).querySelector('.n').getAttribute('data-ashlar-value')
 		};
 		out.compared = await rr.compare(rr.data());
 		return out;
@@ -368,14 +368,14 @@ async function matrix(page, kind, mode) {
 		const withDup = rr.data();
 		const at = withDup.findIndex(r => String(r.id) === d);
 		withDup.splice(at + 1, 0, Object.assign({}, withDup[at]));
-		window.lnDebug = true;
+		window.Ashlar.debug = true;
 		const base = rr.warns().length;
 		await rr.push(withDup);
 		const first = rr.rows().filter(r => r.getAttribute(rr.ID) === d);
 		const warned = rr.warns().slice(base).filter(m => m.indexOf('duplicate keys') !== -1 && m.indexOf('"' + d + '"') !== -1);
 		await rr.push(withDup);
 		const second = rr.rows().filter(r => r.getAttribute(rr.ID) === d);
-		window.lnDebug = false;
+		window.Ashlar.debug = false;
 		const mark = rr.warns().length;
 		await rr.push(withDup);
 		const quiet = rr.warns().length === mark;
@@ -445,7 +445,7 @@ async function matrix(page, kind, mode) {
 		assert(sw.loading.n === 50 && sw.loading.cls, 'loading keeps the rows and sets the loading class');
 		assert(sw.done.n === 50 && !sw.done.cls, 'the next delivery clears the loading class');
 	} else {
-		const attr = 'data-ln-' + kind + '-window';
+		const attr = 'data-ashlar-' + kind + '-window';
 		const wt = await page.evaluate(async (attr) => {
 			const out = {};
 			const declared = rr.view.getAttribute(attr);
@@ -499,7 +499,7 @@ const names = (records, search, tag, dir) => records
 	.map(r => r.name);
 
 async function coordinator(page, kind) {
-	const markup = '<ul id="co" data-ln-data-coordinator="rr" hidden><li id="st" data-ln-data-store data-ln-data-store-search-fields="name">'
+	const markup = '<ul id="co" data-ashlar-data-coordinator="rr" hidden><li id="st" data-ashlar-data-store data-ashlar-data-store-search-fields="name">'
 		+ '<script type="application/json">' + JSON.stringify(SEED) + '</script></li></ul>' + markupOf(kind, 'plain');
 	await open(page, { markup, script: driver({ kind, mode: 'coord', n: 0 }) });
 	await page.evaluate(() => until(() => window.rr && rr.rows().length === 12));
@@ -511,10 +511,10 @@ async function coordinator(page, kind) {
 	const shown = () => page.evaluate(() => rr.rows().map(r => r.querySelector('.nm').value));
 
 	assert((await shown()).join() === NAMES.join(), 'initial rows follow the store');
-	await send('ln-sort:change', { field: 'name', direction: 'desc' });
+	await send('ashlar-sort:change', { field: 'name', direction: 'desc' });
 	assert((await shown()).join() === names(SEED, '', '', 'desc').join(), 'sort through the coordinator');
 	await page.evaluate(() => { window.__before = new Map(rr.rows().map(r => [r.getAttribute(rr.ID), r])); });
-	await send('ln-search:change', { term: 'o' });
+	await send('ashlar-search:change', { term: 'o' });
 	assert((await shown()).join() === names(SEED, 'o', '', 'desc').join(), 'search through the coordinator keeps the sort');
 
 	const kept = await page.evaluate(() => {
@@ -524,22 +524,22 @@ async function coordinator(page, kind) {
 	assert(kept.n === 6 && kept.same, 'the rows that stay after a query change are the same elements');
 
 	await page.evaluate(() => { rr.type(rr.row(1), '.nt', 'typed X', 2, 4); window.__x = rr.row(1); window.__y = rr.row(6); });
-	await send('ln-data-coordinator:request-update', { id: 6, data: { name: 'zulu-o' } });
+	await send('ashlar-data-coordinator:request-update', { id: 6, data: { name: 'zulu-o' } });
 	const written = await page.evaluate(() => ({ order: rr.rows().map(r => r.querySelector('.nm').value), typed: rr.val(1, '.nt'), sameX: rr.row(1) === __x, sameY: rr.row(6) === __y, active: rr.active() }));
 	const afterWrite = SEED.map(r => r.id === 6 ? Object.assign({}, r, { name: 'zulu-o' }) : r);
 	assert(written.order.join() === names(afterWrite, 'o', '', 'desc').join(), 'a store write reaches the view in the right place');
 	assert(written.sameX && written.sameY, 'a store write keeps the elements of the unaffected row and of the written row');
 	assert(written.typed === 'typed X' && written.active && written.active.row === '1' && written.active.start === 2 && written.active.end === 4, 'typed text, focus and caret in an unaffected row survive a store write');
 
-	await send('ln-filter:change', { key: 'tag', values: ['t1'] });
+	await send('ashlar-filter:change', { key: 'tag', values: ['t1'] });
 	assert((await shown()).join() === names(afterWrite, 'o', 't1', 'desc').join(), 'filter through the coordinator');
-	await send('ln-search:change', { term: '' });
-	await send('ln-filter:change', { key: 'tag', values: [] });
-	await send('ln-sort:change', { field: 'name', direction: 'none' });
+	await send('ashlar-search:change', { term: '' });
+	await send('ashlar-filter:change', { key: 'tag', values: [] });
+	await send('ashlar-sort:change', { field: 'name', direction: 'none' });
 	assert((await shown()).join() === afterWrite.map(r => r.name).join(), 'clearing search, filter and sort shows the store order again');
 }
 
-run('ln-list and ln-table update rows in place (real components, real bundle)', async ({ page }) => {
+run('ashlar-list and ashlar-table update rows in place (real components, real bundle)', async ({ page }) => {
 	await serve(page);
 
 	for (const kind of ['list', 'table']) {
@@ -556,19 +556,19 @@ run('ln-list and ln-table update rows in place (real components, real bundle)', 
 			const host = rr.pristine.cloneNode(true);
 			host.id = 'v3';
 			let requests = 0;
-			host.addEventListener('ln-table:request-data', () => requests++);
+			host.addEventListener('ashlar-table:request-data', () => requests++);
 			const box = document.createElement('div');
 			box.id = 'scroll3';
 			box.appendChild(host);
 			document.body.appendChild(box);
-			for (let i = 0; i < 200 && !host.lnTable; i++) await Promise.resolve();
-			const built = !!host.lnTable;
-			if (built) host.lnTable.destroy();
+			for (let i = 0; i < 200 && !host.ashlarTable; i++) await Promise.resolve();
+			const built = !!host.ashlarTable;
+			if (built) host.ashlarTable.destroy();
 			await rr.wait(150);
 			return { built, requests };
 		});
 		assert(timer.built, 'the table was constructed within the microtask queue');
-		assert(timer.requests === 0, 'a destroyed table does not dispatch ln-table:request-data from its start-up timer (' + timer.requests + ')');
+		assert(timer.requests === 0, 'a destroyed table does not dispatch ashlar-table:request-data from its start-up timer (' + timer.requests + ')');
 	});
 
 	// Data-driven HTML-based rendering (`data[i].html`, no <template>) across plain, virtual, and windowed modes
@@ -576,28 +576,28 @@ run('ln-list and ln-table update rows in place (real components, real bundle)', 
 		for (const mode of ['plain', 'virtual', 'windowed']) {
 			await section(kind + ' data[i].html (' + mode + ')', async () => {
 				const N = mode === 'plain' ? 30 : 300;
-				const win = mode === 'windowed' ? ' data-ln-' + kind + '-window="120" data-ln-' + kind + '-window-page="60"' : '';
+				const win = mode === 'windowed' ? ' data-ashlar-' + kind + '-window="120" data-ashlar-' + kind + '-window-page="60"' : '';
 				const markup = kind === 'list'
-					? CSS + '<div id="scroll"><section id="v" data-ln-list="hr" data-ln-list-source="hr" data-ln-list-selectable' + win + '><ul data-ln-list-body></ul></section></div>'
-					: CSS + '<div id="scroll"><section id="v" data-ln-table="hr" data-ln-table-source="hr" data-ln-table-selectable' + win + '><table><thead><tr><th data-ln-table-col-select></th><th data-ln-table-col="name">Name</th></tr></thead><tbody></tbody></table></section></div>';
+					? CSS + '<div id="scroll"><section id="v" data-ashlar-list="hr" data-ashlar-list-source="hr" data-ashlar-list-selectable' + win + '><ul data-ashlar-list-body></ul></section></div>'
+					: CSS + '<div id="scroll"><section id="v" data-ashlar-table="hr" data-ashlar-table-source="hr" data-ashlar-table-selectable' + win + '><table><thead><tr><th data-ashlar-table-col-select></th><th data-ashlar-table-col="name">Name</th></tr></thead><tbody></tbody></table></section></div>';
 				await open(page, { markup });
 				const res = await page.evaluate(async ({ kind, mode, N }) => {
 					const EVT = 'ln-' + kind;
-					const NAME = kind === 'list' ? 'lnList' : 'lnTable';
-					const ROW = kind === 'list' ? '[data-ln-item]' : 'tbody tr[data-ln-table-row]';
-					const ID = kind === 'list' ? 'data-ln-item-id' : 'data-ln-table-row-id';
-					const SEL = kind === 'list' ? 'ln-item-selected' : 'ln-row-selected';
+					const NAME = kind === 'list' ? 'ashlarList' : 'ashlarTable';
+					const ROW = kind === 'list' ? '[data-ashlar-item]' : 'tbody tr[data-ashlar-table-row]';
+					const ID = kind === 'list' ? 'data-ashlar-item-id' : 'data-ashlar-table-row-id';
+					const SEL = kind === 'list' ? 'ashlar-item-selected' : 'ashlar-row-selected';
 					const view = document.getElementById('v');
 					const wait = ms => new Promise(r => setTimeout(r, ms));
 					const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 					const settle = async () => { await wait(mode === 'windowed' ? 450 : 80); await frame(); await wait(30); };
 					const rowHtml = (id, label, embeddedOnly) => {
 						const attr = embeddedOnly ? ' ' + ID + '="' + id + '"' : '';
-						const inner = '<input class="sel" type="checkbox" ' + (kind === 'list' ? 'data-ln-item-select' : 'data-ln-table-row-select') + ' aria-label="sel">'
+						const inner = '<input class="sel" type="checkbox" ' + (kind === 'list' ? 'data-ashlar-item-select' : 'data-ashlar-table-row-select') + ' aria-label="sel">'
 							+ '<span class="lbl">' + label + '</span>'
 							+ '<input class="nt" type="text" value="init ' + id + '" aria-label="note">'
-							+ '<span class="bar" data-ln-progress="' + (Number(id) * 10) + '"></span>';
-						const rec = { html: kind === 'list' ? '<li data-ln-item' + attr + '>' + inner + '</li>' : '<tr data-ln-table-row' + attr + '><td>' + inner + '</td><td>' + label + '</td></tr>' };
+							+ '<span class="bar" data-ashlar-progress="' + (Number(id) * 10) + '"></span>';
+						const rec = { html: kind === 'list' ? '<li data-ashlar-item' + attr + '>' + inner + '</li>' : '<tr data-ashlar-table-row' + attr + '><td>' + inner + '</td><td>' + label + '</td></tr>' };
 						if (!embeddedOnly) rec.id = id;
 						return rec;
 					};
@@ -626,7 +626,7 @@ run('ln-list and ln-table update rows in place (real components, real bundle)', 
 
 					// Arm focus, typed text, caret, selection, nested component check, and custom listener on row 2
 					const r2 = rowOf(2);
-					const bar2 = r2.querySelector('.bar').lnProgress;
+					const bar2 = r2.querySelector('.bar').ashlarProgress;
 					r2.querySelector('.sel').click();
 					let r2Clicks = 0;
 					r2.addEventListener('click', () => { r2Clicks++; });
@@ -643,7 +643,7 @@ run('ln-list and ln-table update rows in place (real components, real bundle)', 
 					const updatedText = rowOf(4).querySelector('.lbl').textContent === 'Item 4 EDITED';
 					const focusKept = document.activeElement === nt2 && nt2.value === 'draft 2' && nt2.selectionStart === 1 && nt2.selectionEnd === 5;
 					const selKept = rowOf(2).classList.contains(SEL) && rowOf(2).querySelector('.sel').checked;
-					const barKept = rowOf(2).querySelector('.bar').lnProgress === bar2;
+					const barKept = rowOf(2).querySelector('.bar').ashlarProgress === bar2;
 
 					// 2. Reorder rows 1..6: all visible rows keep their exact DOM element
 					const beforeReorder = new Map(rows().map(r => [r.getAttribute(ID), r]));
@@ -702,7 +702,7 @@ run('ln-list and ln-table update rows in place (real components, real bundle)', 
 				}, { kind, mode, N });
 				assert(mode === 'plain' ? res.count === 30 : res.count >= 8 && res.count < 120, 'initial HTML mode rendered bounded rows (' + res.count + ')');
 				assert(res.unaffectedSame && res.updatedText, 'HTML mode update: updated changed row and preserved DOM identity of all unaffected rows');
-				assert(res.focusKept && res.selKept && res.barKept, 'HTML mode update: preserved focus, typed text, caret, selection, and nested ln-progress instance');
+				assert(res.focusKept && res.selKept && res.barKept, 'HTML mode update: preserved focus, typed text, caret, selection, and nested ashlar-progress instance');
 				assert(res.reorderOrder === '5,1,2,3,4' && res.reorderSame, 'HTML mode reorder: reordered and reused every existing element (' + res.reorderOrder + ')');
 				assert(res.delGone && res.delSame, 'HTML mode delete: removed deleted row without recreating remaining rows');
 				assert(res.insAt && res.insSame, 'HTML mode insert: inserted new row without recreating existing rows');
@@ -717,23 +717,23 @@ run('ln-list and ln-table update rows in place (real components, real bundle)', 
 	for (const kind of ['list', 'table']) {
 		await section(kind + ' SSR mode preserves authored DOM identity across boot, search, filter, and sort', async () => {
 			const markup = kind === 'list'
-				? CSS + '<section id="v" data-ln-list="ssr" data-ln-list-selectable><ul data-ln-list-body>'
-					+ '<li data-ln-item data-ln-item-id="1" data-group="a"><input type="checkbox" data-ln-item-select><span data-ln-list-field="name">Charlie</span><input class="nt" value="n1"><span class="bar" data-ln-progress="20"></span></li>'
-					+ '<li data-ln-item data-ln-item-id="2" data-group="b"><input type="checkbox" data-ln-item-select><span data-ln-list-field="name">Alpha</span><input class="nt" value="n2"><span class="bar" data-ln-progress="40"></span></li>'
-					+ '<li data-ln-item data-ln-item-id="3" data-group="a"><input type="checkbox" data-ln-item-select><span data-ln-list-field="name">Bravo</span><input class="nt" value="n3"><span class="bar" data-ln-progress="60"></span></li>'
+				? CSS + '<section id="v" data-ashlar-list="ssr" data-ashlar-list-selectable><ul data-ashlar-list-body>'
+					+ '<li data-ashlar-item data-ashlar-item-id="1" data-group="a"><input type="checkbox" data-ashlar-item-select><span data-ashlar-list-field="name">Charlie</span><input class="nt" value="n1"><span class="bar" data-ashlar-progress="20"></span></li>'
+					+ '<li data-ashlar-item data-ashlar-item-id="2" data-group="b"><input type="checkbox" data-ashlar-item-select><span data-ashlar-list-field="name">Alpha</span><input class="nt" value="n2"><span class="bar" data-ashlar-progress="40"></span></li>'
+					+ '<li data-ashlar-item data-ashlar-item-id="3" data-group="a"><input type="checkbox" data-ashlar-item-select><span data-ashlar-list-field="name">Bravo</span><input class="nt" value="n3"><span class="bar" data-ashlar-progress="60"></span></li>'
 					+ '</ul></section>'
-				: CSS + '<section id="v" data-ln-table="ssr" data-ln-table-selectable><table><thead><tr><th data-ln-table-col-select></th><th data-ln-table-col="name">Name</th></tr></thead><tbody>'
-					+ '<tr data-ln-table-row data-ln-table-row-id="1" data-group="a"><td><input type="checkbox" data-ln-table-row-select></td><td>Charlie <input class="nt" value="n1"><span class="bar" data-ln-progress="20"></span></td></tr>'
-					+ '<tr data-ln-table-row data-ln-table-row-id="2" data-group="b"><td><input type="checkbox" data-ln-table-row-select></td><td>Alpha <input class="nt" value="n2"><span class="bar" data-ln-progress="40"></span></td></tr>'
-					+ '<tr data-ln-table-row data-ln-table-row-id="3" data-group="a"><td><input type="checkbox" data-ln-table-row-select></td><td>Bravo <input class="nt" value="n3"><span class="bar" data-ln-progress="60"></span></td></tr>'
+				: CSS + '<section id="v" data-ashlar-table="ssr" data-ashlar-table-selectable><table><thead><tr><th data-ashlar-table-col-select></th><th data-ashlar-table-col="name">Name</th></tr></thead><tbody>'
+					+ '<tr data-ashlar-table-row data-ashlar-table-row-id="1" data-group="a"><td><input type="checkbox" data-ashlar-table-row-select></td><td>Charlie <input class="nt" value="n1"><span class="bar" data-ashlar-progress="20"></span></td></tr>'
+					+ '<tr data-ashlar-table-row data-ashlar-table-row-id="2" data-group="b"><td><input type="checkbox" data-ashlar-table-row-select></td><td>Alpha <input class="nt" value="n2"><span class="bar" data-ashlar-progress="40"></span></td></tr>'
+					+ '<tr data-ashlar-table-row data-ashlar-table-row-id="3" data-group="a"><td><input type="checkbox" data-ashlar-table-row-select></td><td>Bravo <input class="nt" value="n3"><span class="bar" data-ashlar-progress="60"></span></td></tr>'
 					+ '</tbody></table></section>';
 			// Capture exact pre-init DOM references in `before` script before Ashlar boots
-			const before = `document.addEventListener('readystatechange', () => {}); window.__preBoot = Array.from(document.querySelectorAll('${kind === 'list' ? '[data-ln-item]' : 'tbody tr'}'));`;
+			const before = `document.addEventListener('readystatechange', () => {}); window.__preBoot = Array.from(document.querySelectorAll('${kind === 'list' ? '[data-ashlar-item]' : 'tbody tr'}'));`;
 			await open(page, { markup, script: before });
 			const ssr = await page.evaluate(async kind => {
-				const NAME = kind === 'list' ? 'lnList' : 'lnTable';
-				const ROW = kind === 'list' ? '[data-ln-item]' : 'tbody tr[data-ln-table-row]';
-				const ID = kind === 'list' ? 'data-ln-item-id' : 'data-ln-table-row-id';
+				const NAME = kind === 'list' ? 'ashlarList' : 'ashlarTable';
+				const ROW = kind === 'list' ? '[data-ashlar-item]' : 'tbody tr[data-ashlar-table-row]';
+				const ID = kind === 'list' ? 'data-ashlar-item-id' : 'data-ashlar-table-row-id';
 				const view = document.getElementById('v');
 				while (!view[NAME]) await new Promise(r => setTimeout(r, 10));
 				const rows = () => Array.from(view.querySelectorAll(ROW));
@@ -741,7 +741,7 @@ run('ln-list and ln-table update rows in place (real components, real bundle)', 
 				const bootKept = rows().length === 3 && rows().every((r, i) => r === window.__preBoot[i]);
 
 				const r3 = rows()[2];
-				const bar3 = r3.querySelector('.bar').lnProgress;
+				const bar3 = r3.querySelector('.bar').ashlarProgress;
 				let clicks = 0;
 				r3.addEventListener('click', () => { clicks++; });
 				const nt3 = r3.querySelector('.nt');
@@ -750,17 +750,17 @@ run('ln-list and ln-table update rows in place (real components, real bundle)', 
 				nt3.setSelectionRange(0, 3);
 
 				// Sort ascending by name -> Alpha (2), Bravo (3), Charlie (1)
-				view.dispatchEvent(new CustomEvent('ln-sort:change', { bubbles: true, cancelable: true, detail: kind === 'list' ? { field: 'name', direction: 'asc' } : { column: 1, direction: 'asc' } }));
+				view.dispatchEvent(new CustomEvent('ashlar-sort:change', { bubbles: true, cancelable: true, detail: kind === 'list' ? { field: 'name', direction: 'asc' } : { column: 1, direction: 'asc' } }));
 				const sortedOrder = ids();
 				const sortKept = rows().every(r => window.__preBoot.includes(r)) && document.activeElement === nt3 && nt3.value === 'ssr typed';
 
 				// Filter group=a -> Bravo (3), Charlie (1)
-				view.dispatchEvent(new CustomEvent('ln-filter:change', { bubbles: true, cancelable: true, detail: { key: 'group', values: ['a'] } }));
+				view.dispatchEvent(new CustomEvent('ashlar-filter:change', { bubbles: true, cancelable: true, detail: { key: 'group', values: ['a'] } }));
 				const filteredOrder = ids();
-				const filterKept = rows()[0] === r3 && document.activeElement === nt3 && nt3.value === 'ssr typed' && r3.querySelector('.bar').lnProgress === bar3;
+				const filterKept = rows()[0] === r3 && document.activeElement === nt3 && nt3.value === 'ssr typed' && r3.querySelector('.bar').ashlarProgress === bar3;
 
 				// Clear filter -> Alpha (2), Bravo (3), Charlie (1)
-				view.dispatchEvent(new CustomEvent('ln-filter:change', { bubbles: true, cancelable: true, detail: { key: 'group', values: [] } }));
+				view.dispatchEvent(new CustomEvent('ashlar-filter:change', { bubbles: true, cancelable: true, detail: { key: 'group', values: [] } }));
 				const restoredOrder = ids();
 				const allOriginal = rows().every(r => window.__preBoot.includes(r));
 				r3.click();
@@ -769,66 +769,66 @@ run('ln-list and ln-table update rows in place (real components, real bundle)', 
 			}, kind);
 			assert(ssr.bootKept, 'SSR boot kept all 3 pre-rendered DOM elements without innerHTML replacement');
 			assert(ssr.sortedOrder === '2,3,1' && ssr.sortKept, 'SSR sort reordered authored elements in place and preserved focus/typed input (' + ssr.sortedOrder + ')');
-			assert(ssr.filteredOrder === '3,1' && ssr.filterKept, 'SSR filter preserved surviving authored elements, focus, and nested ln-progress (' + ssr.filteredOrder + ')');
+			assert(ssr.filteredOrder === '3,1' && ssr.filterKept, 'SSR filter preserved surviving authored elements, focus, and nested ashlar-progress (' + ssr.filteredOrder + ')');
 			assert(ssr.restoredOrder === '2,3,1' && ssr.allOriginal && ssr.clicks === 1, 'SSR clearing filter restored the exact original elements and single listener');
 		});
 	}
 
-	// Token-less ln-table template (column-mapped data-ln-table-col) and ln-list generated-span fallback
-	await section('token-less ln-table template and generated-span ln-list preserve keyed DOM identity', async () => {
+	// Token-less ashlar-table template (column-mapped data-ashlar-table-col) and ashlar-list generated-span fallback
+	await section('token-less ashlar-table template and generated-span ashlar-list preserve keyed DOM identity', async () => {
 		const markup = CSS
-			+ '<section id="vl" data-ln-list="gen" data-ln-list-source="gen"><ul data-ln-list-body></ul></section>'
-			+ '<section id="vt" data-ln-table="col" data-ln-table-source="col"><table><thead><tr><th data-ln-table-col="name">Name</th><th data-ln-table-col="role">Role</th></tr></thead><tbody></tbody></table>'
-			+ '<template data-ln-template="col-row"><tr data-ln-table-row data-ln-table-cell-attr="role:data-role"><td>—</td><td>—</td></tr></template></section>';
+			+ '<section id="vl" data-ashlar-list="gen" data-ashlar-list-source="gen"><ul data-ashlar-list-body></ul></section>'
+			+ '<section id="vt" data-ashlar-table="col" data-ashlar-table-source="col"><table><thead><tr><th data-ashlar-table-col="name">Name</th><th data-ashlar-table-col="role">Role</th></tr></thead><tbody></tbody></table>'
+			+ '<template data-ashlar-template="col-row"><tr data-ashlar-table-row data-ashlar-table-cell-attr="role:data-role"><td>—</td><td>—</td></tr></template></section>';
 		await open(page, { markup });
 		const out = await page.evaluate(async () => {
 			const vl = document.getElementById('vl');
 			const vt = document.getElementById('vt');
-			while (!vl.lnList || !vt.lnTable) await new Promise(r => setTimeout(r, 10));
+			while (!vl.ashlarList || !vt.ashlarTable) await new Promise(r => setTimeout(r, 10));
 			const initial = [{ id: 'a', name: 'Ana', role: 'dev' }, { id: 'b', name: 'Bojan', role: 'ops' }, { id: 'c', name: 'Cvetan', role: 'qa' }];
-			vl.dispatchEvent(new CustomEvent('ln-list:set-data', { detail: { data: initial } }));
-			vt.dispatchEvent(new CustomEvent('ln-table:set-data', { detail: { data: initial } }));
+			vl.dispatchEvent(new CustomEvent('ashlar-list:set-data', { detail: { data: initial } }));
+			vt.dispatchEvent(new CustomEvent('ashlar-table:set-data', { detail: { data: initial } }));
 
-			const lBefore = Array.from(vl.querySelectorAll('[data-ln-item]'));
-			const tBefore = Array.from(vt.querySelectorAll('tbody tr[data-ln-table-row]'));
+			const lBefore = Array.from(vl.querySelectorAll('[data-ashlar-item]'));
+			const tBefore = Array.from(vt.querySelectorAll('tbody tr[data-ashlar-table-row]'));
 
 			const updated = [{ id: 'c', name: 'Cvetan', role: 'qa' }, { id: 'a', name: 'Ana Edited', role: 'lead' }];
-			vl.dispatchEvent(new CustomEvent('ln-list:set-data', { detail: { data: updated } }));
-			vt.dispatchEvent(new CustomEvent('ln-table:set-data', { detail: { data: updated } }));
+			vl.dispatchEvent(new CustomEvent('ashlar-list:set-data', { detail: { data: updated } }));
+			vt.dispatchEvent(new CustomEvent('ashlar-table:set-data', { detail: { data: updated } }));
 
-			const lAfter = Array.from(vl.querySelectorAll('[data-ln-item]'));
-			const tAfter = Array.from(vt.querySelectorAll('tbody tr[data-ln-table-row]'));
+			const lAfter = Array.from(vl.querySelectorAll('[data-ashlar-item]'));
+			const tAfter = Array.from(vt.querySelectorAll('tbody tr[data-ashlar-table-row]'));
 
 			return {
 				listSameC: lAfter[0] === lBefore[2],
 				listSameA: lAfter[1] === lBefore[0],
-				listTextA: lAfter[1].querySelector('[data-ln-field="name"]').textContent,
+				listTextA: lAfter[1].querySelector('[data-ashlar-field="name"]').textContent,
 				tableSameC: tAfter[0] === tBefore[2],
 				tableSameA: tAfter[1] === tBefore[0],
 				tableTextA: tAfter[1].cells[0].textContent,
 				tableAttrA: tAfter[1].getAttribute('data-role')
 			};
 		});
-		assert(out.listSameC && out.listSameA && out.listTextA === 'Ana Edited', 'generated-span ln-list reused keyed elements across reorder, delete, and field edit');
-		assert(out.tableSameC && out.tableSameA && out.tableTextA === 'Ana Edited' && out.tableAttrA === 'lead', 'token-less column-mapped ln-table reused keyed elements across reorder, delete, and cell edit');
+		assert(out.listSameC && out.listSameA && out.listTextA === 'Ana Edited', 'generated-span ashlar-list reused keyed elements across reorder, delete, and field edit');
+		assert(out.tableSameC && out.tableSameA && out.tableTextA === 'Ana Edited' && out.tableAttrA === 'lead', 'token-less column-mapped ashlar-table reused keyed elements across reorder, delete, and cell edit');
 	});
 
-	// Unkeyed `data[i].html` (no `id`, no `data-ln-*-id`): distinct payloads replace safely without misattributing state, while virtual scrolling preserves visible elements
+	// Unkeyed `data[i].html` (no `id`, no `data-ashlar-*-id`): distinct payloads replace safely without misattributing state, while virtual scrolling preserves visible elements
 	for (const kind of ['list', 'table']) {
 		await section(kind + ' unkeyed data[i].html replaces across distinct payloads and reuses across scroll', async () => {
 			const markup = kind === 'list'
-				? CSS + '<div id="scroll"><section id="v" data-ln-list="uk" data-ln-list-source="uk"><ul data-ln-list-body></ul></section></div>'
-				: CSS + '<div id="scroll"><section id="v" data-ln-table="uk" data-ln-table-source="uk"><table><thead><tr><th>Name</th></tr></thead><tbody></tbody></table></section></div>';
+				? CSS + '<div id="scroll"><section id="v" data-ashlar-list="uk" data-ashlar-list-source="uk"><ul data-ashlar-list-body></ul></section></div>'
+				: CSS + '<div id="scroll"><section id="v" data-ashlar-table="uk" data-ashlar-table-source="uk"><table><thead><tr><th>Name</th></tr></thead><tbody></tbody></table></section></div>';
 			await open(page, { markup });
 			const uk = await page.evaluate(async kind => {
 				const EVT = 'ln-' + kind;
-				const ROW = kind === 'list' ? '[data-ln-item]' : 'tbody tr[data-ln-table-row]';
+				const ROW = kind === 'list' ? '[data-ashlar-item]' : 'tbody tr[data-ashlar-table-row]';
 				const view = document.getElementById('v');
 				const wait = ms => new Promise(r => setTimeout(r, ms));
 				const frame = () => new Promise(r => requestAnimationFrame(() => r()));
-				while (!view[kind === 'list' ? 'lnList' : 'lnTable']) await wait(10);
+				while (!view[kind === 'list' ? 'ashlarList' : 'ashlarTable']) await wait(10);
 				const make = n => Array.from({ length: n }, (_, i) => ({
-					html: kind === 'list' ? '<li data-ln-item><input class="nt" value="">Item ' + i + '</li>' : '<tr data-ln-table-row><td><input class="nt" value="">Item ' + i + '</td></tr>'
+					html: kind === 'list' ? '<li data-ashlar-item><input class="nt" value="">Item ' + i + '</li>' : '<tr data-ashlar-table-row><td><input class="nt" value="">Item ' + i + '</td></tr>'
 				}));
 				view.dispatchEvent(new CustomEvent(EVT + ':set-data', { detail: { data: make(250), total: 250, filtered: 250 } }));
 				await wait(80); await frame();

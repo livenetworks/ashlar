@@ -1,0 +1,8 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Child Participant Check: data-ashlar-data-coordinator must contain at least a store or a connector
+	[data-ashlar-data-coordinator]:not(:has([data-ashlar-data-store], [data-ashlar-connector], [data-ashlar-api-connector], [data-ashlar-couchdb-connector], [data-ashlar-websocket-connector])) {
+		@include dev-dom-error("[data-ashlar-data-coordinator] must contain a child [data-ashlar-data-store] or [data-ashlar-*-connector].");
+	}
+}

@@ -1,7 +1,7 @@
 import { all, newestEntryKey, one, request, sleep, tasksModule, until } from './lib.js';
 
-const instances = () => all('[data-ln-task-activity]').filter(el => el.lnTaskActivity).length;
-const extras = () => all('#task-extras > [data-ln-task-activity]');
+const instances = () => all('[data-ashlar-task-activity]').filter(el => el.ashlarTaskActivity).length;
+const extras = () => all('#task-extras > [data-ashlar-task-activity]');
 
 function addConsumer() {
 	one('#task-extras').append(document.getElementById('task-extra-consumer').content.cloneNode(true));
@@ -14,7 +14,7 @@ function removeConsumer() {
 // Keeps the live instance count in the panel and wires its two buttons.
 export function bindConsumerControls() {
 	const panel = document.getElementById('s-h');
-	const show = () => { one('[data-ln-field="instancesNow"]', panel).textContent = String(instances()); };
+	const show = () => { one('[data-ashlar-field="instancesNow"]', panel).textContent = String(instances()); };
 	new MutationObserver(show).observe(document.getElementById('task-extras'), { childList: true });
 	show();
 	panel.addEventListener('click', e => {
@@ -31,15 +31,15 @@ export async function h() {
 
 	try {
 		addConsumer();
-		const extra = await until(() => extras().find(el => el.lnTaskActivity), 'the added consumer initialised');
+		const extra = await until(() => extras().find(el => el.ashlarTaskActivity), 'the added consumer initialised');
 		const instancesAfterAdd = instances();
 		write('scenario H add');
 		await until(() => newestEntryKey(extra) !== null && newestEntryKey(extra) === newestEntryKey(main), 'the added consumer caught up');
 
 		let receivedAfterRemoval = 0;
-		extra.addEventListener('ln-task-activity:set-entries', () => { receivedAfterRemoval++; });
+		extra.addEventListener('ashlar-task-activity:set-entries', () => { receivedAfterRemoval++; });
 		extra.remove();
-		await until(() => !extra.lnTaskActivity, 'the removed consumer destroyed');
+		await until(() => !extra.ashlarTaskActivity, 'the removed consumer destroyed');
 		const instancesAfterRemove = instances();
 
 		const keyBefore = newestEntryKey(main);

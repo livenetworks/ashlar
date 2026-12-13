@@ -4,7 +4,7 @@ classification: doctrine
 status: stable
 domain: frontend
 summary: Accessibility position statement, WCAG 2.2 Level AA design target with 1.4.6 Contrast (Enhanced) met on all shipped color pairs, project responsibilities, and verification workflows.
-source: docs-mcp/doctrine/html-markup-rules.md, theme/config/mixins/_focus.scss, theme/config/mixins/_motion.scss, theme/config/mixins/_form.scss, theme/config/_density.scss, theme/config/_theme.scss, theme/base/_reset.scss, components/ln-modal/src/ln-modal.js, components/ln-nav/src/ln-nav.js
+source: docs-mcp/doctrine/html-markup-rules.md, theme/config/mixins/_focus.scss, theme/config/mixins/_motion.scss, theme/config/mixins/_form.scss, theme/config/_density.scss, theme/config/_theme.scss, theme/base/_reset.scss, components/modal/src/modal.js, components/nav/src/nav.js
 tags: [doctrine, accessibility, wcag, aria, keyboard]
 ---
 
@@ -28,9 +28,9 @@ Three targets, one per surface class, applied as build-time constants in [`theme
 
 | Constant | Ratio | Applies to |
 |---|---|---|
-| `$ln-contrast-text` | 7:1 | Text on neutral surfaces — the `--fg-*` ladder against every `--bg-*` it can land on |
-| `$ln-contrast-fill` | 7:1 | Text on solid brand fills — `--color-accent-fg` against `--color-accent` |
-| `$ln-contrast-ui` | 3:1 | Interactive boundaries — `--border-ui` on inputs, selects and checkboxes, per 1.4.11 |
+| `$ashlar-contrast-text` | 7:1 | Text on neutral surfaces — the `--fg-*` ladder against every `--bg-*` it can land on |
+| `$ashlar-contrast-fill` | 7:1 | Text on solid brand fills — `--color-accent-fg` against `--color-accent` |
+| `$ashlar-contrast-ui` | 3:1 | Interactive boundaries — `--border-ui` on inputs, selects and checkboxes, per 1.4.11 |
 
 Lightness is solved against these targets, not authored. A fill too light to carry white at 7:1 pairs itself with `--color-ink` instead, which is why the dark brand presets ship dark text on a light fill rather than the reverse.
 
@@ -58,14 +58,14 @@ The library provides baseline accessibility mechanisms embedded across its HTML 
 | **Interactive Elements** | Strict tag separation: `<button type="button">`/`<button type="submit">` for page-local mutations; `<a href="...">` for navigation; zero click handlers on static `<div>`/`<span>` | [`docs-mcp/doctrine/html-markup-rules.md`](./html-markup-rules.md) |
 | **Form Label Association** | Standardized label typography and explicit `<label for="...">` / `<input id="...">` association; unwrapped labels receive block formatting | [`theme/components/_form.scss`](../../theme/components/_form.scss), [`theme/config/mixins/_form.scss`](../../theme/config/mixins/_form.scss) |
 | **CSS Required Indicators** | Automated red asterisk (`*`) injected via `:has([required])` selectors on parent groups and preceding labels without DOM manipulation | [`theme/config/mixins/_form.scss`](../../theme/config/mixins/_form.scss) |
-| **Icon-Only Control Labels** | Mandatory `aria-label` on text-free action triggers, icon buttons, modal close triggers, and dynamic language/toast dismiss buttons | [`docs-mcp/doctrine/html-markup-rules.md`](./html-markup-rules.md), [`components/ln-toast/template.html`](../../components/ln-toast/template.html), [`components/ln-translations/src/ln-translations.js`](../../components/ln-translations/src/ln-translations.js) |
-| **Decorative Icon Hiding** | Decorative SVG glyphs explicitly hidden from assistive technology via `aria-hidden="true"` by markup convention and component templates | [`docs-mcp/doctrine/html-markup-rules.md`](./html-markup-rules.md), [`components/ln-toast/template.html`](../../components/ln-toast/template.html) |
-| **Navigation & Breadcrumb State** | Dynamic route matching sets `aria-current="page"` on active links in `ln-nav` and cleans inactive links; breadcrumbs style `[aria-current="page"]` | [`components/ln-nav/src/ln-nav.js`](../../components/ln-nav/src/ln-nav.js), [`theme/components/_breadcrumbs.scss`](../../theme/components/_breadcrumbs.scss), [`theme/config/mixins/_breadcrumbs.scss`](../../theme/config/mixins/_breadcrumbs.scss) |
-| **Modal Focus Containment & Esc** | Native `<dialog>` element opened via `.showModal()` providing top-layer isolation, browser focus trapping, and synchronized `Escape` key cancellation via `cancel` event listener | [`components/ln-modal/src/ln-modal.js`](../../components/ln-modal/src/ln-modal.js) |
+| **Icon-Only Control Labels** | Mandatory `aria-label` on text-free action triggers, icon buttons, modal close triggers, and dynamic language/toast dismiss buttons | [`docs-mcp/doctrine/html-markup-rules.md`](./html-markup-rules.md), [`components/toast/template.html`](../../components/toast/template.html), [`components/translations/src/translations.js`](../../components/translations/src/translations.js) |
+| **Decorative Icon Hiding** | Decorative SVG glyphs explicitly hidden from assistive technology via `aria-hidden="true"` by markup convention and component templates | [`docs-mcp/doctrine/html-markup-rules.md`](./html-markup-rules.md), [`components/toast/template.html`](../../components/toast/template.html) |
+| **Navigation & Breadcrumb State** | Dynamic route matching sets `aria-current="page"` on active links in `nav` and cleans inactive links; breadcrumbs style `[aria-current="page"]` | [`components/nav/src/nav.js`](../../components/nav/src/nav.js), [`theme/components/_breadcrumbs.scss`](../../theme/components/_breadcrumbs.scss), [`theme/config/mixins/_breadcrumbs.scss`](../../theme/config/mixins/_breadcrumbs.scss) |
+| **Modal Focus Containment & Esc** | Native `<dialog>` element opened via `.showModal()` providing top-layer isolation, browser focus trapping, and synchronized `Escape` key cancellation via `cancel` event listener | [`components/modal/src/modal.js`](../../components/modal/src/modal.js) |
 | **High-Visibility Focus Rings** | 3-layer `box-shadow` focus ring (`var(--color-bg)` boundary, 60% accent signal, 15% outer halo) preserving visibility against light and dark surfaces | [`theme/config/mixins/_focus.scss`](../../theme/config/mixins/_focus.scss) |
 | **Vestibular Motion Safety** | `@mixin motion-safe` gates transform, scale, slide, and keyframe animations behind `@media (prefers-reduced-motion: no-preference)` | [`theme/config/mixins/_motion.scss`](../../theme/config/mixins/_motion.scss) |
 | **Contrast-Solved Theme Vocabularies** | Every `--fg-*` tier clears 7:1 against every `--bg-*` surface it can land on, in both polarities — verified by assertion, not by design intent | [`theme/config/_palette.scss`](../../theme/config/_palette.scss), [`tests/brand-theme-cascade.test.js`](../../tests/brand-theme-cascade.test.js) |
-| **Contrast-Solved Brand Fills** | Each `[data-theme]` preset solves its lightness to 7:1 against the nearer foreground pole and declares the matching `--color-accent-fg`, so a fill never inherits text colour it cannot support | [`theme/config/_theme.scss`](../../theme/config/_theme.scss), [`docs-mcp/css/theming.md`](../css/theming.md) |
+| **Contrast-Solved Brand Fills** | Each `[data-ashlar-theme]` preset solves its lightness to 7:1 against the nearer foreground pole and declares the matching `--color-accent-fg`, so a fill never inherits text colour it cannot support | [`theme/config/_theme.scss`](../../theme/config/_theme.scss), [`docs-mcp/css/theming.md`](../css/theming.md) |
 | **Interactive Boundary Contrast** | `--border-ui` carries input, select and checkbox boundaries at 3:1 against `--bg-base` (1.4.11); `--border-subtle` / `--border-strong` stay decorative and exempt | [`theme/config/mixins/_form.scss`](../../theme/config/mixins/_form.scss) |
 | **Target Sizing via Density Tiers** | Explicit `--density-row-h` baseline (`2.25rem` compact base, `2.75rem` comfortable, `3rem` spacious) supporting touch and pointer target requirements | [`theme/config/_density.scss`](../../theme/config/_density.scss), [`docs-mcp/css/density.md`](../css/density.md) |
 | **Defensive Hidden State** | CSS reset enforces `[hidden] { display: none !important; }` preventing author styling overrides from exposing hidden translation lists or panels | [`theme/base/_reset.scss`](../../theme/base/_reset.scss) |

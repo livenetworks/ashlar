@@ -1,10 +1,10 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/obfuscator.html and
-// components/ln-obfuscator/src/{ln-obfuscator,obfuscator-model}.js.
+// components/ashlar-obfuscator/src/{ashlar-obfuscator,obfuscator-model}.js.
 
 const PAGE_URL = BASE_URL + 'obfuscator.html';
-const STATIC_COUNT = 5; // 2 links + 2 <p> + 1 <div> carrying data-ln-obfuscator in the static showcase
+const STATIC_COUNT = 5; // 2 links + 2 <p> + 1 <div> carrying data-ashlar-obfuscator in the static showcase
 const DEFAULT_INPUT = 'Contact: contact@example.com (tel: 070 123 456)';
 const DEFAULT_KEY = 'secret';
 
@@ -31,10 +31,10 @@ run('demo/admin/obfuscator.html', async ({ page }) => {
 		await page.evaluate(() => localStorage.clear());
 		await page.reload({ waitUntil: 'load' });
 		await page.waitForFunction(count => {
-			if (!window.lnObfuscator || !window.lnObfuscator.obfuscate) return false;
-			const els = document.querySelectorAll('[data-ln-obfuscator]');
+			if (!window.Ashlar.ashlarObfuscator || !window.Ashlar.ashlarObfuscator.obfuscate) return false;
+			const els = document.querySelectorAll('[data-ashlar-obfuscator]');
 			const statics = Array.from(els).filter(el => !el.closest('#obf-sandbox'));
-			return statics.length === count && statics.every(el => el.lnObfuscator);
+			return statics.length === count && statics.every(el => el.ashlarObfuscator);
 		}, { timeout: 10000 }, STATIC_COUNT);
 	}
 
@@ -42,11 +42,11 @@ run('demo/admin/obfuscator.html', async ({ page }) => {
 	const attr = (sel, name) => page.$eval(sel, (el, n) => el.getAttribute(n), name);
 
 	// The static showcase cards, addressed by their authored attributes.
-	const EMAIL = 'a[data-ln-obfuscator][href^="mailto:"]';
-	const PHONE = 'a[data-ln-obfuscator][href^="tel:"]';
-	const BASE64 = 'p[data-ln-obfuscator][data-ln-obfuscator-codec="base64"]';
-	const XOR = 'p[data-ln-obfuscator][data-ln-obfuscator-codec="xor"]';
-	const NESTED = 'div[data-ln-obfuscator]';
+	const EMAIL = 'a[data-ashlar-obfuscator][href^="mailto:"]';
+	const PHONE = 'a[data-ashlar-obfuscator][href^="tel:"]';
+	const BASE64 = 'p[data-ashlar-obfuscator][data-ashlar-obfuscator-codec="base64"]';
+	const XOR = 'p[data-ashlar-obfuscator][data-ashlar-obfuscator-codec="xor"]';
+	const NESTED = 'div[data-ashlar-obfuscator]';
 
 	async function setPlayground({ input, codec, key, shift, type }) {
 		if (input !== undefined) await page.$eval('#obf-input-text', (el, v) => { el.value = v; }, input);
@@ -67,7 +67,7 @@ run('demo/admin/obfuscator.html', async ({ page }) => {
 		await page.click('#obf-btn-inject');
 		await page.waitForFunction(n => {
 			const kids = document.getElementById('obf-sandbox').children;
-			return kids.length === n + 1 && kids[n].lnObfuscator;
+			return kids.length === n + 1 && kids[n].ashlarObfuscator;
 		}, { timeout: 5000 }, before);
 		return before;
 	}
@@ -112,23 +112,23 @@ run('demo/admin/obfuscator.html', async ({ page }) => {
 
 	await guarded('Idempotency: repeated deobfuscate() keeps text', async () => {
 		const before = await text(EMAIL);
-		await page.$eval(EMAIL, el => { el.lnObfuscator.deobfuscate(); el.lnObfuscator.deobfuscate(); });
+		await page.$eval(EMAIL, el => { el.ashlarObfuscator.deobfuscate(); el.ashlarObfuscator.deobfuscate(); });
 		assert(await text(EMAIL) === before, 'Email text unchanged after repeated deobfuscate()');
 		assert(await attr(EMAIL, 'href') === 'mailto:contact@example.com', 'Email href unchanged after repeated deobfuscate()');
 	});
 
 	// ─── Event telemetry ───────────────────────────────────────
 
-	await guarded('Event: ln-obfuscator:deobfuscated detail and bubbling', async () => {
+	await guarded('Event: ashlar-obfuscator:deobfuscated detail and bubbling', async () => {
 		const detail = await page.evaluate(() => new Promise(resolve => {
-			const el = document.querySelector('p[data-ln-obfuscator][data-ln-obfuscator-codec="xor"]');
-			document.addEventListener('ln-obfuscator:deobfuscated', e => resolve({
+			const el = document.querySelector('p[data-ashlar-obfuscator][data-ashlar-obfuscator-codec="xor"]');
+			document.addEventListener('ashlar-obfuscator:deobfuscated', e => resolve({
 				target: e.target === el,
 				codec: e.detail.codec,
 				key: e.detail.key,
 				shift: e.detail.shift
 			}), { once: true });
-			el.lnObfuscator.deobfuscate();
+			el.ashlarObfuscator.deobfuscate();
 		}));
 		assert(detail.target, 'Event bubbles to document with the element as target');
 		assert(detail.codec === 'xor', 'detail.codec is xor');
@@ -160,7 +160,7 @@ run('demo/admin/obfuscator.html', async ({ page }) => {
 		assert(xorOut === await attrRaw(), 'XOR output equals the authored XOR payload');
 
 		const b64 = await encode({ codec: 'base64' });
-		const b64Round = await page.evaluate(v => window.lnObfuscator.deobfuscate(v, { codec: 'base64' }), b64);
+		const b64Round = await page.evaluate(v => window.Ashlar.ashlarObfuscator.deobfuscate(v, { codec: 'base64' }), b64);
 		assert(b64Round === DEFAULT_INPUT, 'Base64 output decodes back to input');
 
 		const rot = await encode({ codec: 'rot', shift: '7' });
@@ -178,8 +178,8 @@ run('demo/admin/obfuscator.html', async ({ page }) => {
 		await inject();
 		const info = await page.$eval('#obf-sandbox > p', el => ({
 			text: el.textContent.trim(),
-			codec: el.getAttribute('data-ln-obfuscator-codec'),
-			key: el.getAttribute('data-ln-obfuscator-key')
+			codec: el.getAttribute('data-ashlar-obfuscator-codec'),
+			key: el.getAttribute('data-ashlar-obfuscator-key')
 		}));
 		assert(info.text === DEFAULT_INPUT, 'Injected XOR <p> deobfuscated to the input text');
 		assert(info.codec === 'xor' && info.key === DEFAULT_KEY, 'Injected element carries codec=xor and the key');
@@ -198,14 +198,14 @@ run('demo/admin/obfuscator.html', async ({ page }) => {
 		await inject();
 		assert(await text('#obf-sandbox > a') === 'contact@example.com', 'Injected email <a> text deobfuscated');
 		assert(await attr('#obf-sandbox > a', 'href') === 'mailto:contact@example.com', 'Injected email <a> href deobfuscated to mailto:');
-		assert(await attr('#obf-sandbox > a', 'data-ln-obfuscator') === '', 'ROT13 injected element has empty data-ln-obfuscator');
+		assert(await attr('#obf-sandbox > a', 'data-ashlar-obfuscator') === '', 'ROT13 injected element has empty data-ashlar-obfuscator');
 	});
 
 	await guarded('Injection: ROT 7 phone link', async () => {
 		await clearSandbox();
 		await setPlayground({ input: '070 123 456', codec: 'rot', shift: '7', type: 'phone' });
 		await inject();
-		assert(await attr('#obf-sandbox > a', 'data-ln-obfuscator') === '7', 'ROT 7 injected element carries data-ln-obfuscator="7"');
+		assert(await attr('#obf-sandbox > a', 'data-ashlar-obfuscator') === '7', 'ROT 7 injected element carries data-ashlar-obfuscator="7"');
 		assert(await text('#obf-sandbox > a') === '070 123 456', 'Injected phone <a> text deobfuscated with shift 7');
 		assert(await attr('#obf-sandbox > a', 'href') === 'tel:070 123 456', 'Injected phone <a> href deobfuscated to tel:');
 	});
@@ -214,9 +214,9 @@ run('demo/admin/obfuscator.html', async ({ page }) => {
 		const lines = await page.$$eval('#obf-event-log li', els => els.map(li => li.textContent));
 		assert(lines.some(l => l.includes('Injected <p> with obfuscated payload')), 'Log records the injected <p>');
 		assert(lines.some(l => l.includes('Injected <a> with obfuscated payload')), 'Log records the injected <a>');
-		assert(lines.some(l => l.includes('ln-obfuscator:deobfuscated on <p> (codec: xor key="secret")')), 'Log records deobfuscated event for xor <p> with key');
-		assert(lines.some(l => l.includes('ln-obfuscator:deobfuscated on <span> (codec: base64)')), 'Log records deobfuscated event for base64 <span>');
-		assert(lines.some(l => l.includes('ln-obfuscator:deobfuscated on <a> (codec: rot, shift: 7)')), 'Log records deobfuscated event for rot shift 7 <a>');
+		assert(lines.some(l => l.includes('ashlar-obfuscator:deobfuscated on <p> (codec: xor key="secret")')), 'Log records deobfuscated event for xor <p> with key');
+		assert(lines.some(l => l.includes('ashlar-obfuscator:deobfuscated on <span> (codec: base64)')), 'Log records deobfuscated event for base64 <span>');
+		assert(lines.some(l => l.includes('ashlar-obfuscator:deobfuscated on <a> (codec: rot, shift: 7)')), 'Log records deobfuscated event for rot shift 7 <a>');
 	});
 
 	await guarded('Clear Sandbox button', async () => {
@@ -227,7 +227,7 @@ run('demo/admin/obfuscator.html', async ({ page }) => {
 	// Authored XOR payload read from the live markup is no longer available after hydration,
 	// so it is taken from the component's stored raw text.
 	async function attrRaw() {
-		return page.$eval(XOR, el => el.lnObfuscator._originalTextNodes[0].raw);
+		return page.$eval(XOR, el => el.ashlarObfuscator._originalTextNodes[0].raw);
 	}
 
 	if (failures.length) {

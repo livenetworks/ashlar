@@ -1,4 +1,4 @@
-import { cloneTemplate, fill, renderList } from '../../../../components/ln-core/index.js';
+import { cloneTemplate, fill, renderList } from '../../../../components/core/index.js';
 import { hold, nextTask } from './instruments.js';
 
 const registry = new Map();
@@ -45,7 +45,7 @@ async function runOne(id) {
 
 function show(item, result) {
 	// fill() leaves keys that are missing from the result alone, so old values are cleared by hand.
-	item.querySelectorAll('dd [data-ln-field]').forEach(el => { el.textContent = ''; });
+	item.querySelectorAll('dd [data-ashlar-field]').forEach(el => { el.textContent = ''; });
 	const word = result.verdict || result.state;
 	item.setAttribute('data-verdict', word);
 	fill(item, { ...result.observed, verdict: word });

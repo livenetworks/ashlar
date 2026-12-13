@@ -49,10 +49,10 @@ run('demo/admin/autoresize.html', async ({ page }) => {
 	// ─── Mount ─────────────────────────────────────────────────
 	section('Mount');
 
-	const mounted = await page.evaluate(() => Array.from(document.querySelectorAll('textarea[data-ln-autoresize]'))
-		.map(el => ({ id: el.id, hasAttr: el.hasAttribute('data-ln-autoresize') })));
-	assert(mounted.length === 6, '6 static textareas carry data-ln-autoresize');
-	assert(mounted.every(m => m.hasAttr), 'Every static textarea carries the data-ln-autoresize attribute');
+	const mounted = await page.evaluate(() => Array.from(document.querySelectorAll('textarea[data-ashlar-autoresize]'))
+		.map(el => ({ id: el.id, hasAttr: el.hasAttribute('data-ashlar-autoresize') })));
+	assert(mounted.length === 6, '6 static textareas carry data-ashlar-autoresize');
+	assert(mounted.every(m => m.hasAttr), 'Every static textarea carries the data-ashlar-autoresize attribute');
 
 	// ─── Basic auto-grow ───────────────────────────────────────
 	section('Basic auto-grow');
@@ -119,7 +119,7 @@ run('demo/admin/autoresize.html', async ({ page }) => {
 	await waitBoxHeight('demo-prog', { eq: progEmpty }, 'Clearing sample value snaps back to baseline height');
 
 	// ─── Reset ─────────────────────────────────────────────────
-	section('Reset inside [data-ln-form]');
+	section('Reset inside [data-ashlar-form]');
 
 	const resetEmpty = await boxHeight('demo-reset');
 	await page.click('#demo-reset');

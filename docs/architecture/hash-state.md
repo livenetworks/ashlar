@@ -25,7 +25,7 @@ of state:
 | Which modal is open (and with what record) | **Hash** — deep-linkable open, Back-dismissable |
 | Whether a disclosure panel is open | Toggle attribute / `localStorage` — not shareable per se |
 | Current sort column, active filter | Query string (belongs with the page's data request) |
-| True navigation state — which page/view is shown | **`ln-router` path** (never the fragment) |
+| True navigation state — which page/view is shown | **`router` path** (never the fragment) |
 | Durable user preference — sidebar collapsed, theme | **`localStorage`** (persist) |
 
 The fragment is also the natural choice on SSR pages because the browser
@@ -34,7 +34,7 @@ static Blade page without a server route to handle it.
 
 ---
 
-## 2. The grammar and codec (`ln-core/hash.js`)
+## 2. The grammar and codec (`core/hash.js`)
 
 ### 2.1 Grammar
 
@@ -49,8 +49,8 @@ static Blade page without a server route to handle it.
 
 ### 2.2 Functions
 
-All four functions live in `components/ln-core/hash.js` and are exposed at
-`window.lnCore.{hashParse, hashGet, hashSet, hashLinkClick}`.
+All four functions live in `components/core/hash.js` and are exposed at
+`window.Ashlar.{hashParse, hashGet, hashSet, hashLinkClick}`.
 
 | Function | Signature | Purpose |
 |---|---|---|
@@ -99,7 +99,7 @@ of them will corrupt the fragment for every other component on the page.
 
 A component that stores state in the URL **owns exactly one namespace**: its
 element's `id` attribute, or an explicit key declared via a data attribute
-(e.g. `ln-tabs` uses `data-ln-tabs-key`). A component reads and writes ONLY
+(e.g. `tabs` uses `data-ashlar-tabs-key`). A component reads and writes ONLY
 its own segment. It has no awareness of other namespaces.
 
 ```js
@@ -141,7 +141,7 @@ click** and write through `hashSet` instead:
 trigger.addEventListener('click', function (e) {
     // hashLinkClick applies the modifier/middle/shift guard.
     // If it returns false, the browser handles it (open in new tab) — do nothing.
-    if (!window.lnCore.hashLinkClick(e)) return;
+    if (!window.Ashlar.hashLinkClick(e)) return;
     // Safe to write — foreign segments are preserved.
     hashSet(ns, value);
 });
@@ -150,10 +150,10 @@ trigger.addEventListener('click', function (e) {
 Interception is **per-component**, not global. Each component recognises only
 its own anchors:
 
-- `ln-tabs` intercepts clicks on its own `[data-ln-tab]` anchor triggers
+- `tabs` intercepts clicks on its own `[data-ashlar-tab]` anchor triggers
   (scoped to the wrapper element).
-- `ln-modal` intercepts clicks on `<a href="#id">` and `<a href="#id:param">`
-  anchors whose fragment namespace resolves to a `[data-ln-modal]` id
+- `modal` intercepts clicks on `<a href="#id">` and `<a href="#id:param">`
+  anchors whose fragment namespace resolves to a `[data-ashlar-modal]` id
   (checked via `document.getElementById`).
 
 This scoping is load-bearing — see Rule 3's anti-pattern below.
@@ -164,7 +164,7 @@ A hash-state component's responsibility is narrow:
 
 1. Read `hashGet(ns)` on init and on every `hashchange`.
 2. Apply the resulting state to its own DOM.
-3. Emit a generic event describing what happened (e.g. `ln-modal:open`
+3. Emit a generic event describing what happened (e.g. `ashlar-modal:open`
    with `{ hashNs, param }` in `detail`).
 
 It does **not** know about other components, does not perform data fetches,
@@ -173,23 +173,23 @@ and does not fill forms. That cross-component behaviour lives in a
 contract AND the fill attribute contract, but imports neither component's
 source.
 
-`ln-ui-coordinator` is the canonical example: it listens for `ln-modal:open`,
-reads `detail.param`, finds the matching `[data-ln-fill-id]` source, and
-calls `window.lnCore.lnFill(modal, record)`. The modal knows nothing about
+`ui-coordinator` is the canonical example: it listens for `ashlar-modal:open`,
+reads `detail.param`, finds the matching `[data-ashlar-fill-id]` source, and
+calls `window.Ashlar.ashlarFill(modal, record)`. The modal knows nothing about
 fill; the fill helper knows nothing about hash state. The coordinator bridges
 them. See [Coordinator Doctrine](coordinator.md).
 
 ### Rule 5 — Router fragment guard
 
-`ln-router`'s `popstate` handler compares the incoming URL's path + query
+`router`'s `popstate` handler compares the incoming URL's path + query
 against the current SPA state. When **only the fragment changed** (path and
 query are identical), the router skips navigation entirely — no outlet
-teardown, no template swap, no `ln-router:navigated`.
+teardown, no template swap, no `ashlar-router:navigated`.
 
 This is what makes "Back to dismiss a modal" work in an SPA. The user opened
 a hash-bound modal (`#modal-id:42`), the router pushed no new path. Pressing
 Back fires `popstate` to the previous URL (same path, no fragment). The
-router skips the swap; `hashchange` fires independently; `ln-modal`'s
+router skips the swap; `hashchange` fires independently; `modal`'s
 `_onHashChange` closes the modal. The table under the modal, the scroll
 position, and all filter state are completely preserved.
 
@@ -244,7 +244,7 @@ then `hashSet`:
 
 ```js
 anchor.addEventListener('click', function (e) {
-    if (!window.lnCore.hashLinkClick(e)) return;
+    if (!window.Ashlar.hashLinkClick(e)) return;
     hashSet(ns, key);
 });
 ```
@@ -261,7 +261,7 @@ dispatch(this.dom, 'my-component:open', { hashNs: this._hashNs, param: val });
 listener to prevent stale handlers after the component is torn down.
 
 ```js
-_component.prototype.destroy = function () {
+AshlarModal.prototype.destroy = function () {
     if (this._hashHandler) {
         window.removeEventListener('hashchange', this._hashHandler);
         this._hashHandler = null;
@@ -286,19 +286,19 @@ hash*. With no interceptor, a `<a href="#modal-id:42">` click sets
 and wiping every other segment (`#user-tabs:…`, etc.).
 
 The fix is **not** different markup — it is that the owning component
-intercepts the click. The same anchor is correct precisely because `ln-modal`
+intercepts the click. The same anchor is correct precisely because `modal`
 recognises and intercepts it:
 
 ```html
-<!-- CORRECT — same markup; ln-modal intercepts it because the namespace
-     "modal-id" resolves to a [data-ln-modal] element. The component's
+<!-- CORRECT — same markup; modal intercepts it because the namespace
+     "modal-id" resolves to a [data-ashlar-modal] element. The component's
      listener calls hashLinkClick(e) then hashSet, so foreign segments
      survive. No extra attribute is needed — the modal's id IS the namespace. -->
 <a href="#modal-id:42">Edit</a>
 ```
 
 A plain `#section` scroll anchor (whose namespace does not resolve to a
-`[data-ln-modal]` id) is deliberately left to native behaviour — that is why
+`[data-ashlar-modal]` id) is deliberately left to native behaviour — that is why
 interception is per-component and scoped, never global (see §5.2).
 
 ### 5.2 A global hash-link interceptor (violates Rule 3's scoping)
@@ -318,8 +318,8 @@ document.addEventListener('click', function (e) {
 ```
 
 Use per-component interceptors scoped to the component's own anchors.
-Each component knows which anchors are its own — `ln-modal` checks whether
-the fragment resolves to its own id; `ln-tabs` scopes to its own wrapper.
+Each component knows which anchors are its own — `modal` checks whether
+the fragment resolves to its own id; `tabs` scopes to its own wrapper.
 
 ### 5.3 A component reading or writing another component's namespace
 
@@ -336,19 +336,19 @@ connects them — without either component importing the other.
 ### 5.4 Baking fill / data logic into the component (violates Rule 4)
 
 ```js
-// WRONG — ln-modal filling a form when it opens
-_component.prototype._open = function () {
+// WRONG — modal filling a form when it opens
+AshlarModal.prototype._open = function () {
     const param = hashGet(this._hashNs);
     if (param) {
-        const source = document.querySelector('[data-ln-fill-id="' + param + '"]');
-        window.lnCore.lnFill(this.dom, buildRecord(source));
+        const source = document.querySelector('[data-ashlar-fill-id="' + param + '"]');
+        window.Ashlar.ashlarFill(this.dom, buildRecord(source));
     }
     // …
 };
 ```
 
-`ln-modal` emits `ln-modal:open` with `{ param }` in `detail`. The
-`ln-ui-coordinator` does the record lookup and `lnFill` call.
+`modal` emits `ashlar-modal:open` with `{ param }` in `detail`. The
+`ui-coordinator` does the record lookup and `ashlarFill` call.
 The modal remains a generic primitive; the coordinator knows the fill
 contract.
 
@@ -356,13 +356,13 @@ contract.
 
 ```js
 // WRONG — the route is navigation state, not UI state
-hashSet('page', 'users');        // use ln-router path instead
+hashSet('page', 'users');        // use router path instead
 hashSet('theme', 'dark');        // use localStorage / persist instead
 ```
 
 Hash state is for **component state** that maps cleanly to a UI element
 being open or active. Page-level navigation belongs in the path (managed
-by `ln-router`). User preferences that survive across sessions belong in
+by `router`). User preferences that survive across sessions belong in
 `localStorage` (managed by `persist.js`).
 
 ---
@@ -371,11 +371,11 @@ by `ln-router`). User preferences that survive across sessions belong in
 
 | Component | Namespace source | Trigger type | Hash value meaning |
 |---|---|---|---|
-| `ln-modal` | `dom.id` | `<a href="#id">` or `<a href="#id:param">` | `''` = open (new mode); `'42'` = open with param (edit mode) |
-| `ln-tabs` | `data-ln-tabs-key` or `dom.id` | `<a href="#ns:key">` | Tab key (e.g. `'members'`, `'settings'`) |
+| `modal` | `dom.id` | `<a href="#id">` or `<a href="#id:param">` | `''` = open (new mode); `'42'` = open with param (edit mode) |
+| `tabs` | `data-ashlar-tabs-key` or `dom.id` | `<a href="#ns:key">` | Tab key (e.g. `'members'`, `'settings'`) |
 
-Both components delegate fill/data logic to coordinators. `ln-ui-coordinator`
-fills the form when `ln-modal:open` carries a `param`. There is no
+Both components delegate fill/data logic to coordinators. `ui-coordinator`
+fills the form when `ashlar-modal:open` carries a `param`. There is no
 equivalent coordinator for tabs (tabs have no record-fill concept).
 
 ---
@@ -385,7 +385,7 @@ equivalent coordinator for tabs (tabs have no record-fill concept).
 ```
 ┌──────────────────────────────────────────────────────────────────┐
 │  URL                                                             │
-│  path + query ──→  ln-router (page/view navigation)            │
+│  path + query ──→  router (page/view navigation)            │
 │  fragment     ──→  hash-state doctrine (component UI state)     │
 │  (never sent to server)                                         │
 └──────────────────────────────────────────────────────────────────┘
@@ -394,19 +394,19 @@ equivalent coordinator for tabs (tabs have no record-fill concept).
                                 │
               ┌─────────────────┼─────────────────┐
               ▼                                   ▼
-          ln-modal                             ln-tabs
+          modal                             tabs
      reads hashGet(id)                  reads hashGet(nsKey)
      applies open/close                 applies active tab
-     emits ln-modal:open                emits ln-tabs:change
+     emits ashlar-modal:open                emits ashlar-tabs:change
               │
               ▼
-       ln-ui-coordinator
+       ui-coordinator
        reads detail.param
-       calls lnFill(modal, record)
+       calls ashlarFill(modal, record)
 ```
 
 The router's **fragment-only popstate guard** (Rule 5) is the load-bearing
-connection between `ln-router` and this layer: it ensures that Back/Forward
+connection between `router` and this layer: it ensures that Back/Forward
 navigation over a hash-state change never tears down the SPA view.
 
 The **Coordinator Doctrine** ([coordinator.md](coordinator.md)) is the

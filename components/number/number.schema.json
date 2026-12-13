@@ -1,0 +1,63 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "number",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"number-dev.scss"
+			]
+		},
+		"data-ashlar-fill-as": {
+			"direction": "both",
+			"sources": [
+				"src/number.js"
+			]
+		},
+		"data-ashlar-number": {
+			"direction": "author",
+			"sources": [
+				"number-dev.scss",
+				"src/number.js"
+			],
+			"type": "marker",
+			"description": "Activates localized number formatting on input or text element"
+		},
+		"data-ashlar-number-decimals": {
+			"direction": "author",
+			"sources": [
+				"src/number.js"
+			],
+			"type": "integer",
+			"fallback": 0,
+			"min": 0,
+			"max": 20,
+			"description": "Number of decimal fraction digits"
+		},
+		"data-ashlar-number-max": {
+			"direction": "author",
+			"sources": [
+				"src/number.js"
+			],
+			"type": "float",
+			"description": "Maximum allowed numeric value"
+		},
+		"data-ashlar-number-min": {
+			"direction": null,
+			"sources": [
+				"src/number.js"
+			],
+			"type": "float",
+			"description": "Minimum allowed numeric value"
+		},
+		"data-ashlar-value": {
+			"direction": "both",
+			"sources": [
+				"src/number.js"
+			],
+			"type": "float",
+			"description": "Raw unformatted numeric value"
+		}
+	}
+}

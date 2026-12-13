@@ -1,14 +1,14 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/time.html (live demos) and the
-// components it mounts: components/ln-time/src/ln-time.js, time-model.js and
-// ln-core date.js / locale.js.
+// components it mounts: components/ashlar-time/src/ashlar-time.js, time-model.js and
+// ashlar-core date.js / locale.js.
 //
-// Determinism: the page computes NOW = Date.now() and ln-time reads Date.now() for relative
+// Determinism: the page computes NOW = Date.now() and ashlar-time reads Date.now() for relative
 // output. A document-start shim freezes Date.now()/new Date() at FIXED_MS, so every offset in
 // the demo (30 sec, 3 hr, 5 days ...) is exact. The shim also records 60000ms setInterval
-// callbacks so the single ln-time ticker can be fired by hand after the frozen clock moves.
-// Expected strings come from the native Intl APIs (the contract ln-time delegates to), fed
+// callbacks so the single ashlar-time ticker can be fired by hand after the frozen clock moves.
+// Expected strings come from the native Intl APIs (the contract ashlar-time delegates to), fed
 // with value/unit pairs derived from the thresholds in time-model.js.
 
 const PAGE_URL = BASE_URL + 'time.html';
@@ -80,12 +80,12 @@ run('demo/admin/time.html', async ({ page }) => {
 				'demo-locale-table': counts.locale
 			};
 			for (const id in tables) {
-				const times = document.querySelectorAll('#' + id + ' time[data-ln-time]');
+				const times = document.querySelectorAll('#' + id + ' time[data-ashlar-time]');
 				if (times.length !== tables[id]) return false;
-				if (!Array.from(times).every(t => t.lnTime && t.textContent !== 'loading…')) return false;
+				if (!Array.from(times).every(t => t.ashlarTime && t.textContent !== 'loading…')) return false;
 			}
 			const reactive = document.getElementById('demo-reactive');
-			return !!(reactive && reactive.lnTime && reactive.textContent !== 'loading...');
+			return !!(reactive && reactive.ashlarTime && reactive.textContent !== 'loading...');
 		}, { timeout: 10000 }, COUNTS);
 	}
 
@@ -95,8 +95,8 @@ run('demo/admin/time.html', async ({ page }) => {
 		title: t.title,
 		hasTitle: t.hasAttribute('title'),
 		datetime: t.getAttribute('datetime'),
-		mode: t.getAttribute('data-ln-time'),
-		locale: t.getAttribute('data-ln-time-locale')
+		mode: t.getAttribute('data-ashlar-time'),
+		locale: t.getAttribute('data-ashlar-time-locale')
 	})), selector);
 
 	const exp = (fn, ...args) => page.evaluate((f, a) => window.__exp[f](...a), fn, args);
@@ -195,7 +195,7 @@ run('demo/admin/time.html', async ({ page }) => {
 			const loc = locales[i];
 			const full = times[i * 2];
 			const rel = times[i * 2 + 1];
-			assert(full.locale === loc && rel.locale === loc, `${loc}: both cells carry data-ln-time-locale="${loc}"`);
+			assert(full.locale === loc && rel.locale === loc, `${loc}: both cells carry data-ashlar-time-locale="${loc}"`);
 			const wantFull = await exp('full', loc, ms);
 			const wantRel = await exp('rel', loc, -2, 'day');
 			assert(full.text === wantFull, `${loc} full: "${full.text}" === "${wantFull}"`);
@@ -217,9 +217,9 @@ run('demo/admin/time.html', async ({ page }) => {
 		assert(text === want, `inserted <time> re-rendered from its "just now" placeholder to "${text}" (expected "${want}")`);
 		const state = await page.evaluate(() => {
 			const t = document.querySelector('#demo-dynamic-target time');
-			return { init: !!t.lnTime, title: t.title };
+			return { init: !!t.ashlarTime, title: t.title };
 		});
-		assert(state.init, 'inserted element got an lnTime instance');
+		assert(state.init, 'inserted element got an ashlarTime instance');
 		assert(state.title === await exp('full', 'en', FIXED_MS), 'inserted element has the full-format title tooltip');
 		await page.click('#demo-dynamic-btn');
 		await page.waitForFunction(() => document.querySelectorAll('#demo-dynamic-target time').length === 2, { timeout: 5000 });
@@ -234,7 +234,7 @@ run('demo/admin/time.html', async ({ page }) => {
 		const initialMs = 1736952600 * 1000;
 		const initial = await page.evaluate(sel => ({
 			text: document.querySelector(sel).textContent,
-			mode: document.querySelector(sel).getAttribute('data-ln-time')
+			mode: document.querySelector(sel).getAttribute('data-ashlar-time')
 		}), SEL);
 		assert(initial.mode === 'full', 'starts in full mode');
 		assert(initial.text === await exp('full', 'en', initialMs), `initial render: "${initial.text}" is the full format of 1736952600`);
@@ -263,13 +263,13 @@ run('demo/admin/time.html', async ({ page }) => {
 			await page.click('#demo-reactive-mode');
 			await page.waitForFunction((sel, m, w) => {
 				const el = document.querySelector(sel);
-				return el.getAttribute('data-ln-time') === m && el.textContent === w;
+				return el.getAttribute('data-ashlar-time') === m && el.textContent === w;
 			}, { timeout: 5000 }, SEL, mode, want).catch(() => {});
 			const got = await page.evaluate(sel => ({
-				mode: document.querySelector(sel).getAttribute('data-ln-time'),
+				mode: document.querySelector(sel).getAttribute('data-ashlar-time'),
 				text: document.querySelector(sel).textContent
 			}), SEL);
-			assert(got.mode === mode, `cycle button set data-ln-time="${mode}"`);
+			assert(got.mode === mode, `cycle button set data-ashlar-time="${mode}"`);
 			assert(got.text === want, `mode ${mode}: "${got.text}" === "${want}"`);
 		}
 	});
@@ -303,13 +303,13 @@ run('demo/admin/time.html', async ({ page }) => {
 		const want = await textOf(sel);
 		await page.evaluate(s => { document.querySelector(s).textContent = 'overwritten'; }, sel);
 		assert(await textOf(sel) === 'overwritten', 'text overwritten by hand');
-		await page.evaluate(s => document.querySelector(s).lnTime.render(), sel);
-		assert(await textOf(sel) === want, `el.lnTime.render() restores "${want}"`);
+		await page.evaluate(s => document.querySelector(s).ashlarTime.render(), sel);
+		assert(await textOf(sel) === want, `el.ashlarTime.render() restores "${want}"`);
 	});
 
 	// ─── Locale change broadcast ───────────────────────────────
 
-	await check('Document lang change re-renders (ln-core:locale-change)', async () => {
+	await check('Document lang change re-renders (ashlar-core:locale-change)', async () => {
 		const origLang = await page.evaluate(() => document.documentElement.getAttribute('lang'));
 		assert(origLang === 'en', `<html lang> is "en" (got "${origLang}")`);
 		const sel = '#demo-modes-table tbody tr:first-child time';
@@ -319,7 +319,7 @@ run('demo/admin/time.html', async ({ page }) => {
 		assert(text === wantDe, `lang=de: relative cell becomes "${text}" (expected "${wantDe}")`);
 		const overridden = await page.evaluate(() => document.querySelector('#demo-locale-table tbody tr:first-child time').textContent);
 		assert(overridden === await exp('full', 'en', (FIXED_S - 2 * 86400) * 1000),
-			'cell with data-ln-time-locale="en" ignores the document lang change');
+			'cell with data-ashlar-time-locale="en" ignores the document lang change');
 		await page.evaluate(() => document.documentElement.setAttribute('lang', 'en'));
 		const wantEn = await exp('rel', 'en', -3, 'hour');
 		assert(await waitText(sel, wantEn) === wantEn, 'lang restored to en re-renders back');
@@ -330,20 +330,20 @@ run('demo/admin/time.html', async ({ page }) => {
 	await check('Edge Cases', async () => {
 		const read = sel => page.evaluate(s => {
 			const t = document.querySelector(s);
-			return { text: t.textContent, hasTitle: t.hasAttribute('title'), inited: !!t.lnTime };
+			return { text: t.textContent, hasTitle: t.hasAttribute('title'), inited: !!t.ashlarTime };
 		}, sel);
 
-		const empty = await read('time[data-ln-time="short"][datetime=""]');
+		const empty = await read('time[data-ashlar-time="short"][datetime=""]');
 		assert(empty.text === 'fallback text', `empty datetime: text preserved ("${empty.text}")`);
 		assert(!empty.hasTitle, 'empty datetime: no title set');
 
-		const missing = await read('time[data-ln-time="short"]:not([datetime])');
+		const missing = await read('time[data-ashlar-time="short"]:not([datetime])');
 		assert(missing.text === 'no datetime attr', `missing datetime: text preserved ("${missing.text}")`);
 		assert(!missing.hasTitle, 'missing datetime: no title set');
 	});
 
 	// Page prose says an ISO string is "Skipped - not a Unix timestamp". Source: parseDateInput
-	// (ln-core/date.js) falls through Number() to new Date(str), so an ISO string IS rendered.
+	// (ashlar-core/date.js) falls through Number() to new Date(str), so an ISO string IS rendered.
 	await check('Edge Case: ISO datetime [source]', async () => {
 		const sel = 'time[datetime="2025-01-15T14:30:00Z"]';
 		const ms = Date.UTC(2025, 0, 15, 14, 30);
@@ -356,7 +356,7 @@ run('demo/admin/time.html', async ({ page }) => {
 	// Page prose says datetime="0" renders Jan 1, 1970. Source: parseDateInput requires num > 0,
 	// so "0" falls to new Date("0"), which V8 reads as year 2000.
 	await check('Edge Case: epoch zero [source]', async () => {
-		const sel = 'time[data-ln-time="full"][datetime="0"]';
+		const sel = 'time[data-ashlar-time="full"][datetime="0"]';
 		const wantMs = await page.evaluate(() => new Date('0').getTime());
 		const want = await exp('full', 'en', wantMs);
 		await page.waitForFunction((s, w) => document.querySelector(s).textContent === w, { timeout: 3000 }, sel, want).catch(() => {});

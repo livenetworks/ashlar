@@ -31,7 +31,7 @@ The `chip` module (`theme/config/mixins/_chip.scss` and `theme/components/_chip.
 <span class="chip">
     Category: Electronics
     <button type="button" aria-label="Remove filter: Category Electronics">
-        <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </span>
 ```
@@ -68,4 +68,4 @@ The `chip` module (`theme/config/mixins/_chip.scss` and `theme/components/_chip.
 
 - [`toggles-and-pills`](./toggles-and-pills.md) — Interactive selection pills and switches.
 - [`status-badge`](./status-badge.md) — Table status badges.
-- [`ln-filter`](../components/ln-filter.md) — Interactive filter coordinator.
+- [`filter`](../components/filter.md) — Interactive filter coordinator.

@@ -1,0 +1,111 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "search",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"search-dev.scss"
+			]
+		},
+		"data-ashlar-hash": {
+			"direction": null,
+			"sources": [
+				"src/search.js"
+			],
+			"type": "string",
+			"description": "URL hash routing key for search state persistence"
+		},
+		"data-ashlar-list-source": {
+			"direction": "author",
+			"sources": [
+				"src/search.js"
+			]
+		},
+		"data-ashlar-query": {
+			"direction": null,
+			"sources": [
+				"src/search.js"
+			],
+			"type": "string",
+			"description": "URL query parameter name for search query state synchronization"
+		},
+		"data-ashlar-search": {
+			"direction": "both",
+			"sources": [
+				"search-dev.scss",
+				"src/search.js"
+			],
+			"type": "string",
+			"description": "Active search query term on target element or container"
+		},
+		"data-ashlar-search-clear": {
+			"direction": "author",
+			"sources": [
+				"src/search.js"
+			]
+		},
+		"data-ashlar-search-clear-for": {
+			"direction": "author",
+			"sources": [
+				"src/search.js"
+			],
+			"type": "trigger",
+			"description": "Click trigger to clear search input for target"
+		},
+		"data-ashlar-search-exclude": {
+			"direction": "author",
+			"sources": [
+				"src/search.js"
+			],
+			"type": "string",
+			"description": "CSS selector matching child items to exclude from search"
+		},
+		"data-ashlar-search-fields": {
+			"direction": "author",
+			"sources": [
+				"src/search.js"
+			],
+			"type": "list",
+			"description": "Comma-separated field names to include in client search"
+		},
+		"data-ashlar-search-for": {
+			"direction": "author",
+			"sources": [
+				"search-dev.scss",
+				"src/search.js"
+			],
+			"type": "string",
+			"description": "Target table or list element ID that this input controls"
+		},
+		"data-ashlar-search-hide": {
+			"direction": "both",
+			"sources": [
+				"search.scss",
+				"src/search.js"
+			],
+			"type": "enum",
+			"values": [
+				"collapse",
+				"none"
+			],
+			"fallback": "collapse",
+			"description": "CSS hiding strategy for non-matching rows"
+		},
+		"data-ashlar-search-items": {
+			"direction": "author",
+			"sources": [
+				"src/search.js"
+			],
+			"type": "string",
+			"description": "CSS selector matching searchable child items"
+		},
+		"data-ashlar-table-source": {
+			"direction": "author",
+			"sources": [
+				"src/search.js"
+			]
+		}
+	}
+}

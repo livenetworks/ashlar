@@ -34,7 +34,7 @@ try {
 	const entries = await readdir(pagesDir);
 	const pages = entries.filter(f => f.endsWith('.html'));
 
-	const metaPattern = /^<!--\s*ln-page:\s*title="([^"]+)"\s*h1="([^"]+)"\s*-->/;
+	const metaPattern = /^<!--\s*ashlar-page:\s*title="([^"]+)"\s*h1="([^"]+)"\s*-->/;
 
 	for (const file of pages) {
 		const src = await readFile(join(pagesDir, file), 'utf8');
@@ -72,12 +72,9 @@ try {
 		'\t<url>\n\t\t<loc></loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>1.0</priority>\n\t</url>',
 		'\t<url>\n\t\t<loc>reactive-showcase/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
 		'\t<url>\n\t\t<loc>reactive-showcase/checks.html</loc>\n\t\t<changefreq>monthly</changefreq>\n\t\t<priority>0.7</priority>\n\t</url>',
-		'\t<url>\n\t\t<loc>workspace/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
-		'\t<url>\n\t\t<loc>corporate/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
-		'\t<url>\n\t\t<loc>landing/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
 		'\t<url>\n\t\t<loc>admin/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
-		'\t<url>\n\t\t<loc>spa/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.8</priority>\n\t</url>',
-		'\t<url>\n\t\t<loc>docuflow/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.7</priority>\n\t</url>',
+		'\t<url>\n\t\t<loc>spa/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
+		'\t<url>\n\t\t<loc>landing/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
 		'\t<url>\n\t\t<loc>scoped-theme.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.7</priority>\n\t</url>',
 		'',
 		'\t<!-- Admin Demo Pages -->'

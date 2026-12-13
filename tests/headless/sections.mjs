@@ -1,8 +1,8 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/sections.html and the components it
-// mounts (ln-toggle, ln-persist). The only live-behavior demos on the page are the banners
-// (data-ln-toggle + data-ln-toggle-for/-action="close"; the last one has data-ln-persist).
+// mounts (ashlar-toggle, ashlar-persist). The only live-behavior demos on the page are the banners
+// (data-ashlar-toggle + data-ashlar-toggle-for/-action="close"; the last one has data-ashlar-persist).
 // The other cards (breadcrumbs, section, section-card, inline alert, flat-stack) are static
 // markup samples -> structural smoke only.
 
@@ -11,8 +11,8 @@ const DISMISSIBLE = ['demo-banner-info', 'demo-banner-success', 'demo-banner-war
 const NO_DISMISS = 'demo-banner-error';
 const ALL_BANNERS = [...DISMISSIBLE, NO_DISMISS];
 const PERSISTED = 'demo-banner-persisted';
-// ln-persist key: data-ln-persist is empty -> el.id; global scope -> ln:{id}:{attr}
-const PERSIST_KEY = 'ln:' + PERSISTED + ':data-ln-toggle';
+// ashlar-persist key: data-ashlar-persist is empty -> el.id; global scope -> ln:{id}:{attr}
+const PERSIST_KEY = 'ln:' + PERSISTED + ':data-ashlar-toggle';
 
 run('demo/admin/sections.html', async ({ page }) => {
 
@@ -35,7 +35,7 @@ run('demo/admin/sections.html', async ({ page }) => {
 	async function ready() {
 		await page.waitForFunction(ids => ids.every(id => {
 			const el = document.getElementById(id);
-			return el && el.lnToggle;
+			return el && el.ashlarToggle;
 		}), { timeout: 10000 }, ALL_BANNERS);
 	}
 
@@ -48,25 +48,25 @@ run('demo/admin/sections.html', async ({ page }) => {
 
 	const bannerState = id => page.evaluate(i => {
 		const el = document.getElementById(i);
-		const btn = document.querySelector('button[data-ln-toggle-for="' + i + '"]');
+		const btn = document.querySelector('button[data-ashlar-toggle-for="' + i + '"]');
 		return {
-			attr: el.getAttribute('data-ln-toggle'),
+			attr: el.getAttribute('data-ashlar-toggle'),
 			open: el.classList.contains('open'),
-			isOpen: el.lnToggle.isOpen,
+			isOpen: el.ashlarToggle.isOpen,
 			aria: btn ? btn.getAttribute('aria-expanded') : null
 		};
 	}, id);
 
 	const clickDismiss = id => page.evaluate(i => {
-		document.querySelector('button[data-ln-toggle-for="' + i + '"][data-ln-toggle-action="close"]').click();
+		document.querySelector('button[data-ashlar-toggle-for="' + i + '"][data-ashlar-toggle-action="close"]').click();
 	}, id);
 
-	// Records ln-toggle events on every banner into window.__toggleEvents.
+	// Records ashlar-toggle events on every banner into window.__toggleEvents.
 	const recordEvents = () => page.evaluate(ids => {
 		window.__toggleEvents = [];
 		ids.forEach(id => {
 			['before-close', 'close', 'before-open', 'open'].forEach(name => {
-				document.getElementById(id).addEventListener('ln-toggle:' + name, () => {
+				document.getElementById(id).addEventListener('ashlar-toggle:' + name, () => {
 					window.__toggleEvents.push(id + ':' + name);
 				});
 			});
@@ -88,7 +88,7 @@ run('demo/admin/sections.html', async ({ page }) => {
 			alerts: document.querySelectorAll('div.alert[role="alert"]').length,
 			alertVariants: ['success', 'warning', 'error'].map(v => document.querySelectorAll('div.alert.' + v + '[role="alert"]').length),
 			flatStack: document.querySelectorAll('.flat-stack > section.section-card').length,
-			banners: document.querySelectorAll('div.alert.banner[data-ln-toggle]').length
+			banners: document.querySelectorAll('div.alert.banner[data-ashlar-toggle]').length
 		}));
 		assert(s.title === 'Sections — Ashlar', 'page title is "Sections — Ashlar"');
 		assert(s.breadcrumbItems === 3, 'breadcrumbs: 3 list items');
@@ -98,7 +98,7 @@ run('demo/admin/sections.html', async ({ page }) => {
 		assert(s.alerts === 4, '4 inline alerts (default, success, warning, error)');
 		assert(s.alertVariants.every(n => n === 1), 'one inline alert per success/warning/error variant');
 		assert(s.flatStack === 3, 'flat-stack holds 3 section-cards');
-		assert(s.banners === 5, '5 banners carry data-ln-toggle');
+		assert(s.banners === 5, '5 banners carry data-ashlar-toggle');
 	});
 
 	// ═══ Initial banner state ═════════════════════════════════
@@ -107,7 +107,7 @@ run('demo/admin/sections.html', async ({ page }) => {
 		await load();
 		for (const id of ALL_BANNERS) {
 			const s = await bannerState(id);
-			assert(s.attr === 'open' && s.open && s.isOpen, `${id} starts open (attr, .open class, lnToggle.isOpen)`);
+			assert(s.attr === 'open' && s.open && s.isOpen, `${id} starts open (attr, .open class, ashlarToggle.isOpen)`);
 			if (id !== NO_DISMISS) assert(s.aria === 'true', `${id} dismiss button aria-expanded="true"`);
 		}
 		const visible = await page.evaluate(ids => ids.map(id => {
@@ -123,13 +123,13 @@ run('demo/admin/sections.html', async ({ page }) => {
 		await load();
 		await recordEvents();
 		await clickDismiss('demo-banner-info');
-		await page.waitForFunction(() => document.getElementById('demo-banner-info').getAttribute('data-ln-toggle') === 'close', { timeout: 5000 });
+		await page.waitForFunction(() => document.getElementById('demo-banner-info').getAttribute('data-ashlar-toggle') === 'close', { timeout: 5000 });
 		const s = await bannerState('demo-banner-info');
 		assert(s.attr === 'close' && !s.open && !s.isOpen, 'info banner: attr "close", .open removed, isOpen false');
 		assert(s.aria === 'false', 'info banner dismiss button aria-expanded="false"');
 		const events = await page.evaluate(() => window.__toggleEvents);
 		assert(events.join(',') === 'demo-banner-info:before-close,demo-banner-info:close',
-			'info banner fired ln-toggle:before-close then ln-toggle:close (got ' + events.join(',') + ')');
+			'info banner fired ashlar-toggle:before-close then ashlar-toggle:close (got ' + events.join(',') + ')');
 		const hidden = await page.evaluate(() => {
 			const r = document.getElementById('demo-banner-info').getBoundingClientRect();
 			return r.height === 0 || getComputedStyle(document.getElementById('demo-banner-info')).display === 'none'
@@ -145,7 +145,7 @@ run('demo/admin/sections.html', async ({ page }) => {
 		await load();
 		for (const id of DISMISSIBLE) {
 			await clickDismiss(id);
-			await page.waitForFunction(i => document.getElementById(i).getAttribute('data-ln-toggle') === 'close', { timeout: 5000 }, id);
+			await page.waitForFunction(i => document.getElementById(i).getAttribute('data-ashlar-toggle') === 'close', { timeout: 5000 }, id);
 			assert((await bannerState(id)).attr === 'close', `${id} closed by its dismiss button`);
 		}
 		assert((await bannerState(NO_DISMISS)).attr === 'open', 'error banner (no dismiss button) is still open');
@@ -155,22 +155,22 @@ run('demo/admin/sections.html', async ({ page }) => {
 
 	await check('Programmatic request-close / request-open events', async () => {
 		await load();
-		await page.evaluate(() => document.getElementById('demo-banner-success').dispatchEvent(new CustomEvent('ln-toggle:request-close')));
-		await page.waitForFunction(() => document.getElementById('demo-banner-success').getAttribute('data-ln-toggle') === 'close', { timeout: 5000 });
-		assert((await bannerState('demo-banner-success')).isOpen === false, 'ln-toggle:request-close closes the banner');
-		await page.evaluate(() => document.getElementById('demo-banner-success').dispatchEvent(new CustomEvent('ln-toggle:request-open')));
-		await page.waitForFunction(() => document.getElementById('demo-banner-success').getAttribute('data-ln-toggle') === 'open', { timeout: 5000 });
+		await page.evaluate(() => document.getElementById('demo-banner-success').dispatchEvent(new CustomEvent('ashlar-toggle:request-close')));
+		await page.waitForFunction(() => document.getElementById('demo-banner-success').getAttribute('data-ashlar-toggle') === 'close', { timeout: 5000 });
+		assert((await bannerState('demo-banner-success')).isOpen === false, 'ashlar-toggle:request-close closes the banner');
+		await page.evaluate(() => document.getElementById('demo-banner-success').dispatchEvent(new CustomEvent('ashlar-toggle:request-open')));
+		await page.waitForFunction(() => document.getElementById('demo-banner-success').getAttribute('data-ashlar-toggle') === 'open', { timeout: 5000 });
 		const s = await bannerState('demo-banner-success');
-		assert(s.isOpen && s.open && s.aria === 'true', 'ln-toggle:request-open re-opens it (isOpen, .open, aria-expanded)');
+		assert(s.isOpen && s.open && s.aria === 'true', 'ashlar-toggle:request-open re-opens it (isOpen, .open, aria-expanded)');
 	});
 
 	await check('Cancelable before-close keeps banner open', async () => {
 		await load();
 		await page.evaluate(() => {
-			document.getElementById('demo-banner-warning').addEventListener('ln-toggle:before-close', e => e.preventDefault());
+			document.getElementById('demo-banner-warning').addEventListener('ashlar-toggle:before-close', e => e.preventDefault());
 		});
 		await clickDismiss('demo-banner-warning');
-		await page.waitForFunction(() => document.getElementById('demo-banner-warning').getAttribute('data-ln-toggle') === 'open', { timeout: 5000 });
+		await page.waitForFunction(() => document.getElementById('demo-banner-warning').getAttribute('data-ashlar-toggle') === 'open', { timeout: 5000 });
 		const s = await bannerState('demo-banner-warning');
 		assert(s.attr === 'open' && s.open && s.isOpen, 'preventDefault on before-close leaves the banner open');
 	});
@@ -195,7 +195,7 @@ run('demo/admin/sections.html', async ({ page }) => {
 	await check('Non-persisted banner dismissal is not stored', async () => {
 		await load();
 		await clickDismiss('demo-banner-info');
-		await page.waitForFunction(() => document.getElementById('demo-banner-info').getAttribute('data-ln-toggle') === 'close', { timeout: 5000 });
+		await page.waitForFunction(() => document.getElementById('demo-banner-info').getAttribute('data-ashlar-toggle') === 'close', { timeout: 5000 });
 		const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('ln:demo-banner-')));
 		assert(keys.length === 0, 'no ln:demo-banner-* key written for non-persisted banner (got ' + keys.join(',') + ')');
 		await page.reload({ waitUntil: 'load' });
@@ -207,7 +207,7 @@ run('demo/admin/sections.html', async ({ page }) => {
 		await load();
 		await clickDismiss(PERSISTED);
 		await page.waitForFunction(k => localStorage.getItem(k) === 'close', { timeout: 5000 }, PERSIST_KEY);
-		await page.evaluate(id => document.getElementById(id).dispatchEvent(new CustomEvent('ln-toggle:request-open')), PERSISTED);
+		await page.evaluate(id => document.getElementById(id).dispatchEvent(new CustomEvent('ashlar-toggle:request-open')), PERSISTED);
 		await page.waitForFunction(k => localStorage.getItem(k) === 'open', { timeout: 5000 }, PERSIST_KEY);
 		await page.reload({ waitUntil: 'load' });
 		await ready();

@@ -8,9 +8,9 @@
 
 		// On mobile the sidebar is a drawer over a scrim; close it after the
 		// user navigates. On desktop the scrim is display:none, so this no-ops.
-		document.addEventListener('ln-router:navigated', function () {
+		document.addEventListener('ashlar-router:navigated', function () {
 			if (sidebar && scrim && getComputedStyle(scrim).display !== 'none') {
-				sidebar.setAttribute('data-ln-toggle', 'close');
+				sidebar.setAttribute('data-ashlar-toggle', 'close');
 			}
 		});
 	}

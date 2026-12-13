@@ -1,4 +1,4 @@
-// Helpers shared by the scenarios. Everything here is public: the DOM, window.lnCore, documented events.
+// Helpers shared by the scenarios. Everything here is public: the DOM, window.Ashlar, documented events.
 
 export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -17,17 +17,17 @@ export const all = (selector, root = document) => [...root.querySelectorAll(sele
 
 export const app = () => one('#workspace-app');
 export const tasksModule = () => one('#tasks-module');
-export const storeOf = id => document.getElementById(id).lnDataStore;
+export const storeOf = id => document.getElementById(id).ashlarDataStore;
 export const tasksStore = () => storeOf('tasks-store');
 export const taskById = id => tasksStore().getById(id);
 
-export const request = (module, action, detail) => window.lnCore.dispatch(module, 'ln-data-coordinator:request-' + action, detail);
+export const request = (module, action, detail) => window.Ashlar.dispatch(module, 'ashlar-data-coordinator:request-' + action, detail);
 
-export const rowOf = id => one('#task-list [data-ln-item][data-ln-item-id="' + id + '"]');
-export const rowCount = () => all('#task-list [data-ln-item]').length;
-export const shown = () => Number(one('#task-statistics [data-ln-field="shown"]').textContent);
-export const computedCount = () => Number(one('#task-statistics').getAttribute('data-ln-task-statistics-computed') || 0);
-export const newestEntryKey = root => one('ol > li', root)?.getAttribute('data-ln-render-key') ?? null;
+export const rowOf = id => one('#task-list [data-ashlar-item][data-ashlar-item-id="' + id + '"]');
+export const rowCount = () => all('#task-list [data-ashlar-item]').length;
+export const shown = () => Number(one('#task-statistics [data-ashlar-field="shown"]').textContent);
+export const computedCount = () => Number(one('#task-statistics').getAttribute('data-ashlar-task-statistics-computed') || 0);
+export const newestEntryKey = root => one('ol > li', root)?.getAttribute('data-ashlar-render-key') ?? null;
 
 // Resolves when `target` has stayed silent for `ms` after the last `eventName`.
 export function quiet(target, eventName, ms = 120) {
@@ -45,7 +45,7 @@ export function quiet(target, eventName, ms = 120) {
 	});
 }
 
-export const settled = () => quiet(one('#task-list'), 'ln-list:rendered');
+export const settled = () => quiet(one('#task-list'), 'ashlar-list:rendered');
 
 // Counts events on a target; stop() detaches the listeners.
 export function watch(target, names) {
@@ -66,15 +66,15 @@ export function watch(target, names) {
 
 // The same inputs a person uses.
 export function typeSearch(term) {
-	const input = one('input[data-ln-search-for="tasks-module"]');
+	const input = one('input[data-ashlar-search-for="tasks-module"]');
 	input.value = term;
 	input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 export function chooseFilter(key, value) {
-	const list = one('[data-ln-filter="tasks-module"]:has(input[data-ln-filter-key="' + key + '"])');
-	for (const box of all('[data-ln-filter-value]', list)) box.checked = false;
-	const input = value === null ? one('[data-ln-filter-reset]', list) : one('[data-ln-filter-value="' + value + '"]', list);
+	const list = one('[data-ashlar-filter="tasks-module"]:has(input[data-ashlar-filter-key="' + key + '"])');
+	for (const box of all('[data-ashlar-filter-value]', list)) box.checked = false;
+	const input = value === null ? one('[data-ashlar-filter-reset]', list) : one('[data-ashlar-filter-value="' + value + '"]', list);
 	input.checked = true;
 	input.dispatchEvent(new Event('change', { bubbles: true }));
 }
@@ -83,7 +83,7 @@ export async function clearQuery() {
 	chooseFilter('status', null);
 	chooseFilter('priority', null);
 	typeSearch('');
-	await until(() => !tasksModule().getAttribute('data-ln-data-coordinator-filters') && !tasksModule().getAttribute('data-ln-data-coordinator-search'), 'query cleared');
+	await until(() => !tasksModule().getAttribute('data-ashlar-data-coordinator-filters') && !tasksModule().getAttribute('data-ashlar-data-coordinator-search'), 'query cleared');
 	await settled();
 }
 
@@ -104,15 +104,15 @@ export function fillForm(values) {
 export const submitForm = () => one('#task-form').requestSubmit();
 
 export async function startNewTask() {
-	one('[data-ln-task-form-new]').click();
-	await until(() => !app().hasAttribute('data-ln-task-coordinator-selected'), 'selection cleared');
+	one('[data-ashlar-task-form-new]').click();
+	await until(() => !app().hasAttribute('data-ashlar-task-coordinator-selected'), 'selection cleared');
 }
 
 export async function selectTask(id) {
 	const row = await until(() => rowOf(id), 'row ' + id);
-	one('[data-ln-field="title"]', row).click();
+	one('[data-ashlar-field="title"]', row).click();
 	const task = await taskById(id);
-	await until(() => one('#task-details [data-state="task"] [data-ln-field="title"]').textContent === task.title
+	await until(() => one('#task-details [data-state="task"] [data-ashlar-field="title"]').textContent === task.title
 		&& one('#task-form [name="title"]').value === task.title, 'selection shown');
 	return task;
 }

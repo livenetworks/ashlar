@@ -27,7 +27,7 @@ The `avatar` module (`theme/config/mixins/_avatar.scss` and `theme/components/_a
 ### Base HTML Markup (Compound Profile Button)
 
 ```html
-<button type="button" class="avatar" data-ln-popover-for="account-menu" aria-label="User Account">
+<button type="button" class="avatar" data-ashlar-popover-for="account-menu" aria-label="User Account">
     <img src="/assets/avatar.jpg" alt="">
     <span>Jane Doe<small>Administrator</small></span>
 </button>
@@ -73,4 +73,4 @@ The `avatar` module (`theme/config/mixins/_avatar.scss` and `theme/components/_a
 ## 5. Related Documents
 
 - [`app-shell`](./app-shell.md) — Header avatar trigger and top navigation bar.
-- [`ln-popover`](../components/ln-popover.md) — User account dropdown popovers.
+- [`popover`](../components/popover.md) — User account dropdown popovers.

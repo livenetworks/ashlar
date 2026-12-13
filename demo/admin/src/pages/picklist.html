@@ -1,18 +1,18 @@
-<!-- ln-page: title="Picklist — Ashlar" h1="Picklist" -->
+<!-- ashlar-page: title="Picklist — Ashlar" h1="Picklist" -->
 
 				<!-- Overview / philosophy -->
 				<section class="section-card">
 					<header><h3>Overview &amp; Philosophy</h3></header>
 					<main>
-						<p><strong><code>ln-picklist</code></strong> is applied to a dual-pane container via <code>data-ln-picklist</code> wrapping an available list (<code>data-ln-picklist-list="available"</code>) and a selected list (<code>data-ln-picklist-list="selected"</code>). It listens for native <code>change</code> events on child checkboxes: checking an item moves its <code>&lt;li&gt;</code> into the selected list, while unchecking returns it to available. The native checkboxes directly govern DOM position and standard form submission (<code>name</code>/<code>value</code>) with zero hidden inputs, synthetic arrays, or state mirroring.</p>
+						<p><strong><code>ashlar-picklist</code></strong> is applied to a dual-pane container via <code>data-ashlar-picklist</code> wrapping an available list (<code>data-ashlar-picklist-list="available"</code>) and a selected list (<code>data-ashlar-picklist-list="selected"</code>). It listens for native <code>change</code> events on child checkboxes: checking an item moves its <code>&lt;li&gt;</code> into the selected list, while unchecking returns it to available. The native checkboxes directly govern DOM position and standard form submission (<code>name</code>/<code>value</code>) with zero hidden inputs, synthetic arrays, or state mirroring.</p>
 
 						<p>Why it is worth having at all: <code>&lt;select multiple&gt;</code> is hostile — it demands ctrl-clicking, gives no room to see what you picked, and loses the selection the moment the scroll position surprises you. A picklist puts the pool on the left and the choices on the right, both fully visible.</p>
 
 						<p>The component is deliberately tiny. <strong>The checkbox is the state.</strong> Its <code>checked</code> property and the list the <code>&lt;li&gt;</code> currently sits in are the same fact, and <code>name</code>/<code>value</code> carry the selection to the server natively — unchecked boxes are simply not submitted. There are no hidden inputs, no state attribute, and no JS mirror to keep in sync.</p>
 
-						<p>Everything else composes. Filtering is <code>ln-search</code> pointed at each list. Counts, empty states and bulk actions belong to the page or a coordinator. Ordering is <code>ln-sortable</code>. The component does one thing: it listens for <code>change</code> and moves the item.</p>
+						<p>Everything else composes. Filtering is <code>ashlar-search</code> pointed at each list. Counts, empty states and bulk actions belong to the page or a coordinator. Ordering is <code>ashlar-sortable</code>. The component does one thing: it listens for <code>change</code> and moves the item.</p>
 
-						<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/components/ln-picklist/README.md"><code>ln-picklist</code> README</a>.</p>
+						<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/components/ashlar-picklist/README.md"><code>ashlar-picklist</code> README</a>.</p>
 					</main>
 				</section>
 
@@ -20,10 +20,10 @@
 				<section class="section-card">
 					<header><h3>Live — with search on both lists</h3></header>
 					<main>
-						<p>Check an item and it moves right; uncheck it and it comes back. Type in either search box to narrow a long list — that is <code>ln-search</code> composed on top, not part of the component.</p>
+						<p>Check an item and it moves right; uncheck it and it comes back. Type in either search box to narrow a long list — that is <code>ashlar-search</code> composed on top, not part of the component.</p>
 
 						<form id="picklist-form" action="#" method="post">
-							<section data-ln-picklist id="countries">
+							<section data-ashlar-picklist id="countries">
 
 								<section>
 									<header>
@@ -31,14 +31,14 @@
 									</header>
 
 									<search aria-label="Search available">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-										<input type="search" data-ln-search-for="pool" placeholder="Search available…">
-										<button type="button" data-ln-search-clear aria-label="Clear search">
-											<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+										<input type="search" data-ashlar-search-for="pool" placeholder="Search available…">
+										<button type="button" data-ashlar-search-clear aria-label="Clear search">
+											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 										</button>
 									</search>
 
-									<ul data-ln-picklist-list="available" id="pool" data-ln-search="" aria-labelledby="pool-heading">
+									<ul data-ashlar-picklist-list="available" id="pool" data-ashlar-search="" aria-labelledby="pool-heading">
 										<li><label><input type="checkbox" name="countries[]" value="ar"> Argentina</label></li>
 										<li><label><input type="checkbox" name="countries[]" value="au"> Australia</label></li>
 										<li><label><input type="checkbox" name="countries[]" value="at"> Austria</label></li>
@@ -69,14 +69,14 @@
 									</header>
 
 									<search aria-label="Search selected">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-										<input type="search" data-ln-search-for="picked" placeholder="Search selected…">
-										<button type="button" data-ln-search-clear aria-label="Clear search">
-											<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+										<input type="search" data-ashlar-search-for="picked" placeholder="Search selected…">
+										<button type="button" data-ashlar-search-clear aria-label="Clear search">
+											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 										</button>
 									</search>
 
-									<ul data-ln-picklist-list="selected" id="picked" data-ln-search="" aria-labelledby="picked-heading"></ul>
+									<ul data-ashlar-picklist-list="selected" id="picked" data-ashlar-search="" aria-labelledby="picked-heading"></ul>
 								</section>
 
 							</section>

@@ -1,7 +1,7 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
-// Smoke test. data-ln-empty-state is a CSS-only attribute (no component in components/ln-*
-// mounts it; ln-filter/ln-sort only skip it as a non-data row). All facts below are read from
+// Smoke test. data-ashlar-empty-state is a CSS-only attribute (no component in components/ln-*
+// mounts it; ashlar-filter/ashlar-sort only skip it as a non-data row). All facts below are read from
 // demo/admin/src/pages/empty-state.html.
 
 const PAGE_URL = BASE_URL + 'empty-state.html';
@@ -13,17 +13,17 @@ run('demo/admin/empty-state.html', async ({ page }) => {
 	}
 
 	await page.goto(PAGE_URL, { waitUntil: 'load' });
-	await page.waitForSelector('#demo-empty-variants [data-ln-empty-state]', { timeout: 10000 });
+	await page.waitForSelector('#demo-empty-variants [data-ashlar-empty-state]', { timeout: 10000 });
 
 	section('Both Variants');
 	const variants = await page.evaluate(() => Array.from(
-		document.querySelectorAll('#demo-empty-variants [data-ln-empty-state]')
+		document.querySelectorAll('#demo-empty-variants [data-ashlar-empty-state]')
 	).map(el => ({
-		value: el.getAttribute('data-ln-empty-state'),
+		value: el.getAttribute('data-ashlar-empty-state'),
 		title: el.querySelector('h3')?.textContent.trim(),
 		desc: el.querySelector('p')?.textContent.trim(),
 		button: el.querySelector('button[type="button"]')?.textContent.trim(),
-		icon: el.querySelector('svg.ln-icon use')?.getAttribute('href'),
+		icon: el.querySelector('svg.ashlar-icon use')?.getAttribute('href'),
 		visible: getComputedStyle(el).display !== 'none'
 	})));
 	assert(variants.length === 2, 'Two variants in #demo-empty-variants');
@@ -31,21 +31,21 @@ run('demo/admin/empty-state.html', async ({ page }) => {
 	assert(variants[0].title === 'No documents yet', 'no-data title text');
 	assert(variants[0].desc === 'Upload your first document to get started.', 'no-data description text');
 	assert(variants[0].button === 'Upload document', 'no-data action button text');
-	assert(variants[0].icon === '#ln-icon-folder', 'no-data icon is folder');
+	assert(variants[0].icon === '#ashlar-icon-folder', 'no-data icon is folder');
 	assert(variants[1].value === 'no-results', 'Second variant is no-results');
 	assert(variants[1].title === 'No matches', 'no-results title text');
 	assert(variants[1].desc === 'Try a different search or clear your filters.', 'no-results description text');
 	assert(variants[1].button === 'Clear filters', 'no-results action button text');
-	assert(variants[1].icon === '#ln-icon-search', 'no-results icon is search');
+	assert(variants[1].icon === '#ashlar-icon-search', 'no-results icon is search');
 	assert(variants.every(v => v.visible), 'Both variants are rendered (not display:none)');
 
 	section('Table contexts');
 	const tables = await page.evaluate(() => Array.from(document.querySelectorAll('.table-container table')).map(t => {
-		const el = t.querySelector('tbody td[colspan="4"] > [data-ln-empty-state]');
+		const el = t.querySelector('tbody td[colspan="4"] > [data-ashlar-empty-state]');
 		return {
 			heads: Array.from(t.querySelectorAll('thead th')).map(th => th.textContent.trim()),
 			rows: t.querySelectorAll('tbody tr').length,
-			value: el?.getAttribute('data-ln-empty-state'),
+			value: el?.getAttribute('data-ashlar-empty-state'),
 			title: el?.querySelector('h3')?.textContent.trim(),
 			button: el?.querySelector('button')?.textContent.trim(),
 			visible: el ? getComputedStyle(el).display !== 'none' : false
@@ -62,10 +62,10 @@ run('demo/admin/empty-state.html', async ({ page }) => {
 
 	section('Minimal');
 	const minimal = await page.evaluate(() => {
-		const el = Array.from(document.querySelectorAll('[data-ln-empty-state]'))
-			.find(e => e.getAttribute('data-ln-empty-state') === '' && e.querySelector('h3')?.textContent.trim() === 'Nothing here yet');
+		const el = Array.from(document.querySelectorAll('[data-ashlar-empty-state]'))
+			.find(e => e.getAttribute('data-ashlar-empty-state') === '' && e.querySelector('h3')?.textContent.trim() === 'Nothing here yet');
 		return el ? {
-			hasIcon: !!el.querySelector('svg.ln-icon'),
+			hasIcon: !!el.querySelector('svg.ashlar-icon'),
 			hasP: !!el.querySelector('p'),
 			hasButton: !!el.querySelector('button'),
 			visible: getComputedStyle(el).display !== 'none'

@@ -1,0 +1,466 @@
+@use 'display' as *;
+@use 'spacing' as *;
+@use 'sizing' as *;
+@use 'typography' as *;
+@use 'colors' as *;
+@use 'borders' as *;
+@use 'shadows' as *;
+@use 'position' as *;
+@use 'breakpoints' as *;
+@use 'transitions' as *;
+@use 'interaction' as *;
+@use 'motion' as *;
+@use 'layout' as *;
+@use 'card' as *;
+
+// ashlar-table -- Enhanced data table wrapper component.
+//
+// Provides toolbar, sticky headers, column filter dropdowns, sort
+// indicators, footer, filter chips, empty state, timing badge.
+//
+// Usage:
+//   [data-ashlar-table] { @include ashlar-table; }
+//   .ashlar-table__toolbar { @include ashlar-table-toolbar; }
+//
+// Sort/filter button styling is SHARED via scss/components/_table.scss
+// (.table-sort helper class, [data-ashlar-table-col-filter] binding + the :has() stack
+// in @mixin table-base). No ashlar-table-specific sort/filter button mixins here.
+// Under D1 (Option A) the <th> is no longer the sort click target, so no
+// ashlar-table-specific cursor:pointer / select-none on the <th> is needed.
+//
+// State-driven CSS (spacer rows, content overflow fix) stays in
+// the co-located JS SCSS file.
+
+@mixin ashlar-table {
+	@include border;
+	border-radius: var(--panel-radius, var(--radius));
+	background: var(--color-bg);
+	// Bounded scrollport + container query host: grid track `minmax(100%, max-content)`
+	// lets wide tables scroll horizontally while sticky <thead>, toolbar and footer
+	// stay pinned inside the frame. Reset page-level sticky offsets because this
+	// container owns its own vertical scrollport.
+	--sticky-offset: 0px;
+	--_sticky-section-header-h: 0px;
+	@include container(ashlar-table);
+	display: grid;
+	grid-template-columns: minmax(100%, max-content);
+	overflow: auto;
+	overscroll-behavior-x: contain;
+	overflow-anchor: none;
+	max-inline-size: 100%;
+	max-block-size: var(--table-max-block-size, min(calc(100dvh - var(--app-header-height, 3.5rem) - 5rem), 44rem));
+
+	// Keep chrome children (toolbar, filters, chips, footer) pinned to the visible
+	// scrollport width during horizontal scroll.
+	> :not(table, template, script, [hidden]) {
+		inline-size: 100cqi;
+		min-inline-size: 0;
+		position: sticky;
+		inset-inline-start: 0;
+	}
+
+	// Keep footer pinned at the bottom of the bounded [data-ashlar-table] viewport.
+	> :is(footer, .ashlar-table__footer),
+	tfoot {
+		position: sticky;
+		inset-block-end: 0;
+		z-index: calc(var(--z-sticky) + 1);
+	}
+
+	// Table overrides inside component
+	table {
+		--_table-radius: 0px;
+		overflow: visible;
+		margin: 0;
+		border-collapse: separate;
+		border-spacing: 0;
+		border-radius: 0;
+		box-shadow: none;
+		table-layout: var(--table-layout, auto);
+		min-width: var(--table-min-width, 0);
+	}
+
+	// Pinned under the sibling toolbar when one exists (ashlar-table-toolbar-stack).
+	// Opaque so scrolled rows never bleed through.
+	thead {
+		@include sticky-top(var(--table-toolbar-block-size, 0));
+		background: var(--color-bg);
+		isolation: isolate;
+	}
+
+	thead th {
+		background: var(--bg-sunken);
+	}
+
+	// Prevent height fluctuation on recycled virtual table rows and cap
+	// wide single-line cells so normal tables fit without overflowing.
+	tbody tr[data-ashlar-table-row] td {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-inline-size: var(--table-cell-max-width, 20rem);
+	}
+
+	// First td override -- remove global bold/bg
+	table td:first-child {
+		background: transparent;
+		font-weight: normal;
+		--color-fg: var(--fg-muted);
+		color: var(--color-fg);
+	}
+
+	// Mobile card mode: drop nested scrollport so stacked cards scroll with the page.
+	@include mq-down(md) {
+		display: block;
+		overflow: clip;
+		max-block-size: none;
+
+		> :not(table, template, script, [hidden]) {
+			inline-size: auto;
+		}
+	}
+}
+
+// ─── Toolbar ──────────────────────────────────────────────
+
+@mixin ashlar-table-toolbar {
+	@include panel-header;
+	justify-content: flex-start;
+	gap: var(--size-md);
+	position: sticky;
+	inset-block-start: var(--sticky-offset, 0px);
+	// One step above the thead: at the table's end the thead slides under it.
+	z-index: calc(var(--z-sticky) + 1);
+	border-radius: 0;
+	background: var(--color-bg);
+	border-bottom: var(--border-width) solid var(--border-subtle);
+
+	h3 {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 600;
+		color: var(--color-fg);
+		// Single line keeps the toolbar at its token block-size.
+		@include truncate;
+		min-inline-size: 0;
+	}
+}
+
+// ─── Toolbar + sticky thead stack ─────────────────────────
+// Applied to the toolbar's parent. Locking the toolbar block-size to
+// --table-toolbar-block-size keeps the sibling <thead> sticky offset exact
+// across every density and skin.
+
+@mixin ashlar-table-toolbar-stack {
+	--table-toolbar-block-size: calc(var(--control-line-height) + 2 * var(--card-padding-y));
+
+	> :is(header, .ashlar-table__toolbar) {
+		block-size: var(--table-toolbar-block-size);
+		min-block-size: var(--table-toolbar-block-size);
+		box-sizing: border-box;
+	}
+}
+
+// ─── In-thead toolbar (first thead row, single colspan th) ───────
+//
+// Applied to the <th colspan="N"> in the first thead row of an
+// ashlar-table. Expected HTML:
+//
+//   <tr><th colspan="N"><div> ...toolbar content... </div></th></tr>
+//
+// The <th> stays display:table-cell so colspan participates in
+// table layout normally. The wrapper <div> carries the panel-header
+// chrome (flex layout, padding, border-bottom, sunken bg). The
+// <th> itself gets padding:0 plus explicit resets to break the
+// @mixin table-base cascade (uppercase / text-label-sm /
+// letter-spacing / semibold) so the toolbar's <h3>, <span>, <label>
+// children render with normal text styling, not column-header
+// styling.
+
+@mixin ashlar-table-thead-toolbar {
+	// <th> resets — chrome lives on the inner <div>.
+	padding: 0;
+	overflow: visible;
+	text-align: left;
+	text-transform: none;
+	letter-spacing: normal;
+	font-size: var(--font-size);
+	font-weight: normal;
+	color: var(--color-fg);
+	background: var(--color-bg);
+	border-block-end: var(--border-width) solid var(--border-subtle);
+
+	> div {
+		@include panel-header;
+		justify-content: flex-start;
+		gap: var(--size-md);
+		border-radius: 0;
+		background: var(--color-bg);
+		border-bottom: none;
+		inline-size: 100cqi;
+		position: sticky;
+		inset-block-start: auto;
+		inset-inline-start: 0;
+
+		h3 {
+			margin: 0;
+			font-size: 1rem;
+			font-weight: 600;
+			color: var(--color-fg);
+		}
+	}
+}
+
+// ─── Count badge ──────────────────────────────────────────
+
+@mixin ashlar-table-count {
+	font-size: var(--text-xs);
+	font-weight: 500;
+	--color-fg: var(--fg-muted);
+	color: var(--color-fg);
+
+	strong {
+		color: var(--color-fg);
+		@include font-semibold;
+	}
+}
+
+// ─── Footer ───────────────────────────────────────────────
+
+@mixin ashlar-table-footer {
+	@include flex;
+	@include items-center;
+	@include justify-between;
+	--padding-y: var(--size-sm);
+	--padding-x: var(--table-cell-padding-x, var(--card-padding-x));
+	padding: var(--padding-y) var(--padding-x);
+	border-top: var(--border-width) solid var(--border-subtle);
+	--color-bg: var(--bg-sunken);
+	background: var(--color-bg);
+	border-radius: 0;
+	font-size: var(--text-xs);
+	font-weight: 500;
+	--color-fg: var(--fg-muted);
+	color: var(--color-fg);
+	position: static;
+	isolation: isolate;
+
+	p {
+		margin: 0;
+		font-size: inherit;
+		line-height: inherit;
+		color: inherit;
+	}
+
+	strong {
+		color: var(--color-fg);
+		@include font-semibold;
+	}
+}
+
+// ─── Timing badge ─────────────────────────────────────────
+
+@mixin ashlar-table-timing {
+	@include text-xs;
+	--color-fg: var(--fg-subtle);
+	color: var(--color-fg);
+	font-family: var(--font-mono);
+}
+
+// ─── Quick filter bar ─────────────────────────────────────
+
+@mixin ashlar-table-filters {
+	@include flex;
+	@include flex-wrap;
+	@include items-center;
+	--gap: var(--size-lg);
+	gap: var(--gap);
+	--padding-y: var(--size-sm);
+	--padding-x: var(--size-md);
+	padding: var(--padding-y) var(--padding-x);
+	@include border-b;
+
+	fieldset {
+		border: none;
+		padding: 0;
+		margin: 0;
+		@include flex;
+		@include items-center;
+		--gap: var(--size-xs-up);
+		gap: var(--gap);
+
+		legend {
+			@include text-xs;
+			@include font-medium;
+			--color-fg: var(--fg-subtle);
+			color: var(--color-fg);
+			float: left;
+			--margin-inline: var(--size-sm);
+			margin-right: var(--margin-inline);
+			// reset the global legend gap (flex item, centred)
+			margin-bottom: 0;
+			line-height: 1.75rem;
+		}
+
+		ul {
+			@include inline-flex;
+		}
+
+		li button {
+			--btn-padding-y: var(--size-2xs);
+			--btn-padding-x: var(--size-sm);
+			@include text-xs;
+			@include font-medium;
+			@include rounded-full;
+			@include transition-fast;
+			background: transparent;
+			--color-fg: var(--fg-muted);
+			color: var(--color-fg);
+			border: none;
+
+			&:hover {
+				--color-bg: var(--bg-hover);
+				background-color: var(--color-bg);
+				color: var(--color-fg);
+			}
+
+			&[data-ashlar-active] {
+				background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), transparent);
+				color: var(--color-accent);
+			}
+		}
+	}
+}
+
+// ─── Active filter chips ──────────────────────────────────
+
+@mixin ashlar-table-chips {
+	@include flex;
+	@include items-center;
+	@include flex-wrap;
+	--gap: var(--size-xs-up);
+	gap: var(--gap);
+	--padding-y: var(--size-xs-up);
+	--padding-x: var(--size-md);
+	padding: var(--padding-y) var(--padding-x);
+	@include border-b;
+	background-color: color-mix(in srgb, var(--color-accent) 3%, transparent);
+}
+
+@mixin ashlar-table-chip {
+	@include inline-flex;
+	@include items-center;
+	--gap: var(--size-xs);
+	gap: var(--gap);
+	--padding-y: var(--size-2xs);
+	--padding-x: var(--size-sm);
+	padding: var(--padding-y) var(--padding-x);
+	@include rounded-full;
+	@include text-xs;
+	@include tinted-surface(0.1);
+
+	strong {
+		@include font-semibold;
+	}
+
+	button {
+		background: none;
+		border: none;
+		color: var(--color-accent);
+		@include cursor-pointer;
+		@include text-sm;
+		@include font-bold;
+		line-height: 1;
+		--btn-padding-y: 0;
+		--btn-padding-x: 0;
+		--margin-inline: var(--size-2xs);
+		margin-left: var(--margin-inline);
+
+		&:hover {
+			color: hsl(var(--color-error));
+		}
+	}
+}
+
+@mixin ashlar-table-clear-all {
+	@include text-xs;
+	@include font-medium;
+	--color-fg: var(--fg-subtle);
+	color: var(--color-fg);
+	background: none;
+	border: none;
+	@include cursor-pointer;
+	--margin-inline: var(--size-xs);
+	margin-left: var(--margin-inline);
+
+	&:hover {
+		color: hsl(var(--color-error));
+	}
+}
+
+// ─── Empty state ──────────────────────────────────────────
+
+@mixin ashlar-table-empty-state {
+	--padding-y: var(--size-2xl);
+	padding-block: var(--padding-y);
+	@include text-center;
+
+	svg.ashlar-icon {
+		@include block;
+		@include mx(auto);
+		--margin-block: var(--size-md);
+		margin-bottom: var(--margin-block);
+		opacity: 0.3;
+	}
+
+	h3 {
+		@include text-lg;
+		@include font-semibold;
+		color: var(--color-fg);
+		--margin-block: var(--size-sm);
+		margin: 0 0 var(--margin-block);
+	}
+
+	p {
+		@include text-sm;
+		--color-fg: var(--fg-muted);
+		color: var(--color-fg);
+		--margin-block: var(--size-lg);
+		margin: 0 0 var(--margin-block);
+	}
+
+	button,
+	a {
+		--margin-block: var(--size-sm);
+		margin-top: var(--margin-block);
+	}
+}
+
+// Virtual-scroll spacer rows (JS-injected) — neutralize cell chrome including bg.
+
+@mixin ashlar-table-spacer-row {
+	overflow-anchor: none;
+
+	td {
+		padding: 0 !important;
+		border: none !important;
+		background: transparent !important;
+		overflow-anchor: none;
+	}
+}
+
+// Windowed-virtualization placeholder row — static fill, row-height chrome
+// only. No shimmer (window-cache.md §4); height stays JS-owned via inline
+// px, spacer geometry depends on the exact value so nothing here may touch it.
+@mixin ashlar-table-placeholder-row {
+	overflow-anchor: none;
+
+	td {
+		padding: 0 !important;
+		border: none !important;
+		background: var(--bg-sunken);
+		overflow-anchor: none;
+	}
+}
+
+

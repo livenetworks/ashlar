@@ -1,8 +1,8 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/store.html. The live demo is a
-// self-contained in-memory MOCK (no real ln-data-store element is mounted on the page):
-// its inline script dispatches ln-data-store:* CustomEvents on document and renders
+// self-contained in-memory MOCK (no real ashlar-data-store element is mounted on the page):
+// its inline script dispatches ashlar-data-store:* CustomEvents on document and renders
 // state / records / an event log. The test drives the demo's buttons and the
 // online/offline indicator listeners. The real component is NOT exercised here.
 
@@ -66,20 +66,20 @@ run('demo/admin/store.html', async ({ page }) => {
 			'state table after load: isLoaded true, totalCount 3, isSyncing false');
 		assert(same(await records(), SEED), 'records list shows the three seed records with status and version');
 		const lines = await logLines();
-		const order = ['ln-data-store:syncing', 'ln-data-store:loaded', 'ln-data-store:ready']
+		const order = ['ashlar-data-store:syncing', 'ashlar-data-store:loaded', 'ashlar-data-store:ready']
 			.map(n => lines.findIndex(l => l.includes(n)));
 		assert(order.every(i => i >= 0) && order[0] < order[1] && order[1] < order[2],
 			'log has syncing, loaded, ready in that order');
-		assert(lines.some(l => /\] ln-data-store:syncing {2}\{"store":"demo"\}$/.test(l)), 'syncing line carries {"store":"demo"}');
-		assert(lines.some(l => /\] ln-data-store:loaded {2}\{"count":3\}$/.test(l)), 'loaded line carries {"count":3}');
-		assert(lines.some(l => /\] ln-data-store:ready {2}\{"count":3,"source":"server"\}$/.test(l)), 'ready line carries {"count":3,"source":"server"}');
+		assert(lines.some(l => /\] ashlar-data-store:syncing {2}\{"store":"demo"\}$/.test(l)), 'syncing line carries {"store":"demo"}');
+		assert(lines.some(l => /\] ashlar-data-store:loaded {2}\{"count":3\}$/.test(l)), 'loaded line carries {"count":3}');
+		assert(lines.some(l => /\] ashlar-data-store:ready {2}\{"count":3,"source":"server"\}$/.test(l)), 'ready line carries {"count":3,"source":"server"}');
 	});
 
 	await section('Create record', async () => {
 		await load();
 		await page.evaluate(() => {
 			window.__events = [];
-			['created', 'confirmed'].forEach(n => document.addEventListener('ln-data-store:' + n, e => {
+			['created', 'confirmed'].forEach(n => document.addEventListener('ashlar-data-store:' + n, e => {
 				window.__events.push({ name: n, detail: JSON.parse(JSON.stringify(e.detail)) });
 			}));
 		});
@@ -87,10 +87,10 @@ run('demo/admin/store.html', async ({ page }) => {
 		assert((await state()).totalCount === '4', 'totalCount becomes 4');
 		const list = await records();
 		assert(same(list, SEED.concat(['#4 — New record #4 (Draft, v1)'])), 'new record #4 "New record #4" (Draft, v1) appended');
-		await waitLog('ln-data-store:confirmed', 1);
+		await waitLog('ashlar-data-store:confirmed', 1);
 		const lines = await logLines();
-		const created = lines.findIndex(l => l.includes('ln-data-store:created'));
-		const confirmed = lines.findIndex(l => l.includes('ln-data-store:confirmed'));
+		const created = lines.findIndex(l => l.includes('ashlar-data-store:created'));
+		const confirmed = lines.findIndex(l => l.includes('ashlar-data-store:confirmed'));
 		assert(created >= 0 && created < confirmed, 'log has created before confirmed');
 		assert(lines[confirmed].includes('"action":"create"'), 'confirmed line carries action "create"');
 		const ev = await page.evaluate(() => window.__events);
@@ -111,10 +111,10 @@ run('demo/admin/store.html', async ({ page }) => {
 		assert(list[0] === '#1 — ISO 27001 Policy (edited) (Approved, v2)', 'first record title gets " (edited)" and version 2');
 		assert(same(list.slice(1), SEED.slice(1)), 'other records unchanged');
 		assert((await state()).totalCount === '3', 'totalCount unchanged (3)');
-		await waitLog('ln-data-store:confirmed', 1);
+		await waitLog('ashlar-data-store:confirmed', 1);
 		const lines = await logLines();
-		const updated = lines.findIndex(l => l.includes('ln-data-store:updated'));
-		const confirmed = lines.findIndex(l => l.includes('ln-data-store:confirmed'));
+		const updated = lines.findIndex(l => l.includes('ashlar-data-store:updated'));
+		const confirmed = lines.findIndex(l => l.includes('ashlar-data-store:confirmed'));
 		assert(updated >= 0 && updated < confirmed, 'log has updated before confirmed');
 		await click('demo-update');
 		assert((await records())[0] === '#1 — ISO 27001 Policy (edited) (edited) (Approved, v3)', 'second update stacks: version 3, title edited twice');
@@ -125,12 +125,12 @@ run('demo/admin/store.html', async ({ page }) => {
 		await click('demo-delete');
 		assert(same(await records(), SEED.slice(1)), 'record #1 removed, #2 and #3 remain');
 		assert((await state()).totalCount === '2', 'totalCount becomes 2');
-		await waitLog('ln-data-store:confirmed', 1);
+		await waitLog('ashlar-data-store:confirmed', 1);
 		const lines = await logLines();
-		const deleted = lines.findIndex(l => l.includes('ln-data-store:deleted'));
-		const confirmed = lines.findIndex(l => l.includes('ln-data-store:confirmed'));
+		const deleted = lines.findIndex(l => l.includes('ashlar-data-store:deleted'));
+		const confirmed = lines.findIndex(l => l.includes('ashlar-data-store:confirmed'));
 		assert(deleted >= 0 && deleted < confirmed, 'log has deleted before confirmed');
-		assert(/ln-data-store:deleted {2}\{"id":1\}$/.test(lines[deleted]), 'deleted line carries {"id":1}');
+		assert(/ashlar-data-store:deleted {2}\{"id":1\}$/.test(lines[deleted]), 'deleted line carries {"id":1}');
 		assert(lines[confirmed].includes('"id":1') && lines[confirmed].includes('"action":"delete"'), 'confirmed line carries id 1 and action "delete"');
 	});
 
@@ -156,7 +156,7 @@ run('demo/admin/store.html', async ({ page }) => {
 		assert((await logLines()).length === 0, 'clear log empties the event log');
 		assert(same(await records(), SEED), 'records are untouched by clearing the log');
 		await click('demo-create');
-		assert(await countLog('ln-data-store:created') === 1, 'log accepts new lines after clearing');
+		assert(await countLog('ashlar-data-store:created') === 1, 'log accepts new lines after clearing');
 	});
 
 	await section('Online / offline indicators', async () => {
@@ -167,12 +167,12 @@ run('demo/admin/store.html', async ({ page }) => {
 		}));
 		let f = await flags();
 		assert(f.online && f.offline, 'both indicators start with class "hidden"');
-		await page.evaluate(() => document.dispatchEvent(new CustomEvent('ln-data-store:offline')));
+		await page.evaluate(() => document.dispatchEvent(new CustomEvent('ashlar-data-store:offline')));
 		f = await flags();
-		assert(f.offline === false && f.online === true, 'ln-data-store:offline reveals the offline indicator, hides the online one');
-		await page.evaluate(() => document.dispatchEvent(new CustomEvent('ln-data-store:online')));
+		assert(f.offline === false && f.online === true, 'ashlar-data-store:offline reveals the offline indicator, hides the online one');
+		await page.evaluate(() => document.dispatchEvent(new CustomEvent('ashlar-data-store:online')));
 		f = await flags();
-		assert(f.online === false && f.offline === true, 'ln-data-store:online reveals the online indicator, hides the offline one');
+		assert(f.online === false && f.offline === true, 'ashlar-data-store:online reveals the online indicator, hides the offline one');
 	});
 
 	if (failures.length) {

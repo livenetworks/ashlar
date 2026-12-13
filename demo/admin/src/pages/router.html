@@ -1,27 +1,27 @@
-<!-- ln-page: title="Router — Ashlar" h1="Router" -->
+<!-- ashlar-page: title="Router — Ashlar" h1="Router" -->
 
 <section class="section-card">
 	<header><h3>Overview &amp; Philosophy</h3></header>
 	<main>
-		<p><strong><code>ln-router</code></strong> is declared globally with route definitions in <code>&lt;template data-ln-route="..."&gt;</code> elements rendering into <code>&lt;main data-ln-outlet&gt;</code> or auxiliary targets. It intercepts clicks on same-origin <code>&lt;a&gt;</code> tags and listens for <code>popstate</code>, matches the URL against specificity-ranked route patterns, and clones templates into designated outlets with View Transitions support. It unmounts old views by calling <code>.destroy()</code> on child components, leaving data fetching and view filling to route coordinators.</p>
+		<p><strong><code>ashlar-router</code></strong> is declared globally with route definitions in <code>&lt;template data-ashlar-route="..."&gt;</code> elements rendering into <code>&lt;main data-ashlar-outlet&gt;</code> or auxiliary targets. It intercepts clicks on same-origin <code>&lt;a&gt;</code> tags and listens for <code>popstate</code>, matches the URL against specificity-ranked route patterns, and clones templates into designated outlets with View Transitions support. It unmounts old views by calling <code>.destroy()</code> on child components, leaving data fetching and view filling to route coordinators.</p>
 
 		<p>In accordance with project doctrine, the router does **not** fetch data, sanitise templates, or run data-binding logic. Instead, the router mounts the view, and the **page coordinator** listens for navigation events to populate the templates using the static text interpolation helper <code>fillTemplate</code>.</p>
 
-		<p>The <code>/profile</code> route below loads its markup from an external file via <code>ln-include</code> (<code>data-ln-include="tpl/router-profile.html"</code>). <code>ln-router</code> itself needs no changes — it still finds the <code>&lt;template data-ln-route&gt;</code> and clones its <code>.content</code> exactly as before, only now that content is populated asynchronously before the first clone.</p>
+		<p>The <code>/profile</code> route below loads its markup from an external file via <code>ashlar-include</code> (<code>data-ashlar-include="tpl/router-profile.html"</code>). <code>ashlar-router</code> itself needs no changes — it still finds the <code>&lt;template data-ashlar-route&gt;</code> and clones its <code>.content</code> exactly as before, only now that content is populated asynchronously before the first clone.</p>
 	</main>
 </section>
 
 <!-- Route Templates -->
-<template data-ln-route="/">
+<template data-ashlar-route="/">
 	<div class="card" style="padding: var(--size-md); border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface);">
 		<h4>🏠 Dashboard View</h4>
 		<p>Welcome to the Router Home Page! This is a static route mapped to <code>/</code>.</p>
 	</div>
 </template>
 
-<template data-ln-route="/profile" data-ln-route-title="Profile — ln-router" data-ln-include="tpl/router-profile.html"></template>
+<template data-ashlar-route="/profile" data-ashlar-route-title="Profile — ashlar-router" data-ashlar-include="tpl/router-profile.html"></template>
 
-<template data-ln-route="/users/:id" data-ln-route-title="User Details">
+<template data-ashlar-route="/users/:id" data-ashlar-route-title="User Details">
 	<div class="card" style="padding: var(--size-md); border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface);">
 		<h4>👤 User Details View (Route: /users/:id)</h4>
 		<p>Displaying user with ID: <strong>{{id}}</strong></p>
@@ -32,14 +32,14 @@
 <!-- Primary template for /users/:id/logs — gives the primary outlet meaningful
      content when the logs auxiliary region also renders. Not required: without
      it the primary would simply fall through to its own catch-all. -->
-<template data-ln-route="/users/:id/logs" data-ln-route-title="User Logs">
+<template data-ashlar-route="/users/:id/logs" data-ashlar-route-title="User Logs">
 	<div class="card" style="padding: var(--size-md); border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface);">
 		<h4>📑 User #{{id}} — Log View (Primary)</h4>
 		<p>The primary outlet shows the log context. The <code>detail-pane</code> auxiliary region renders the actual log entries below.</p>
 	</div>
 </template>
 
-<template data-ln-route="/users/:id/logs" data-ln-route-target="detail-pane" data-ln-route-title="User Logs">
+<template data-ashlar-route="/users/:id/logs" data-ashlar-route-target="detail-pane" data-ashlar-route-title="User Logs">
 	<div class="card" style="padding: var(--size-md); border: 1px solid var(--color-warning-muted); border-radius: var(--radius-md); background: var(--bg-surface);">
 		<h5>📑 Logs for User #{{id}}</h5>
 		<ul style="margin: var(--size-xs) 0; padding-left: var(--size-md);">
@@ -50,7 +50,7 @@
 	</div>
 </template>
 
-<template data-ln-route="*">
+<template data-ashlar-route="*">
 	<div class="card" style="padding: var(--size-md); border: 1px solid var(--color-danger-muted); border-radius: var(--radius-md); background: var(--bg-surface);">
 		<h4>⚠️ 404 - Page Not Found</h4>
 		<p>The path you navigated to does not exist. Handled by the catch-all wildcard route <code>*</code>.</p>
@@ -58,7 +58,7 @@
 </template>
 
 <!-- Sidebar templates — target: router-sidebar -->
-<template data-ln-route="/users/:id" data-ln-route-target="router-sidebar">
+<template data-ashlar-route="/users/:id" data-ashlar-route-target="router-sidebar">
 	<section>
 		<h5>Sidebar — User <strong>{{id}}</strong></h5>
 		<p style="font-size: var(--font-size-sm); color: var(--text-color-muted);">Type something — this input survives param-only changes:</p>
@@ -67,14 +67,14 @@
 	</section>
 </template>
 
-<template data-ln-route="/profile" data-ln-route-target="router-sidebar">
+<template data-ashlar-route="/profile" data-ashlar-route-target="router-sidebar">
 	<section>
 		<h5>Sidebar — Profile Mode</h5>
 		<p style="font-size: var(--font-size-sm); color: var(--text-color-muted);">This is a DIFFERENT sidebar template. The sidebar was swapped (keep-region template-change).</p>
 	</section>
 </template>
 
-<template data-ln-route="*" data-ln-route-target="router-sidebar">
+<template data-ashlar-route="*" data-ashlar-route-target="router-sidebar">
 	<section>
 		<h5>Sidebar — Default</h5>
 		<p style="font-size: var(--font-size-sm); color: var(--text-color-muted);">No user selected. Navigate to /users/:id to see the persistent sidebar.</p>
@@ -122,16 +122,16 @@
 
 				<div style="margin-top: var(--size-md); display: flex; align-items: center; gap: var(--size-xs);">
 					<input type="checkbox" id="block-navigation">
-					<label for="block-navigation" style="font-weight: bold; color: var(--color-danger);">Block next navigation (ln-router:before-navigate preventDefault)</label>
+					<label for="block-navigation" style="font-weight: bold; color: var(--color-danger);">Block next navigation (ashlar-router:before-navigate preventDefault)</label>
 				</div>
 			</div>
 
 			<!-- Routing Outlets and Logs -->
 			<div>
 				<h4>Default Outlet</h4>
-				<div data-ln-outlet style="padding: var(--size-sm); border: 2px dashed var(--border-color); border-radius: var(--radius-sm); min-height: 120px; background: var(--bg-sunken); margin-bottom: var(--size-md);">
+				<div data-ashlar-outlet style="padding: var(--size-sm); border: 2px dashed var(--border-color); border-radius: var(--radius-sm); min-height: 120px; background: var(--bg-sunken); margin-bottom: var(--size-md);">
 					<!-- SSR Hydration Test placeholder -->
-					<div data-ln-router-hydrate="true">
+					<div data-ashlar-router-hydrate="true">
 						<div class="card" style="padding: var(--size-md); border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface);">
 							<h4>🏠 SSR Server-Rendered View</h4>
 							<p>This is pre-rendered SSR content. Click a link above to test routing.</p>
@@ -144,8 +144,8 @@
 					<p style="color: var(--text-color-muted); text-align: center; line-height: 100px; margin: 0;">Logs will render here...</p>
 				</div>
 
-				<h4>Persistent Sidebar Region (<code>data-ln-route-keep</code>)</h4>
-				<aside id="router-sidebar" data-ln-route-keep style="padding: var(--size-sm); border: 2px dashed var(--color-primary); border-radius: var(--radius-sm); min-height: 100px; background: var(--bg-sunken); margin-bottom: var(--size-md);">
+				<h4>Persistent Sidebar Region (<code>data-ashlar-route-keep</code>)</h4>
+				<aside id="router-sidebar" data-ashlar-route-keep style="padding: var(--size-sm); border: 2px dashed var(--color-primary); border-radius: var(--radius-sm); min-height: 100px; background: var(--bg-sunken); margin-bottom: var(--size-md);">
 					<p style="color: var(--text-color-muted); text-align: center; margin: 0;">Sidebar region — will render on first navigation.</p>
 				</aside>
 
@@ -173,28 +173,28 @@
 		// ─── Programmatic Buttons ──────────────────────────────
 
 		document.getElementById('btn-nav-dashboard').addEventListener('click', () => {
-			window.lnRouter.navigate('/');
+			window.Ashlar.router.navigate('/');
 		});
 
 		document.getElementById('btn-nav-user').addEventListener('click', () => {
-			window.lnRouter.navigate('/users/88?src=api');
+			window.Ashlar.router.navigate('/users/88?src=api');
 		});
 
 		document.getElementById('btn-replace').addEventListener('click', () => {
-			window.lnRouter.replace('/profile');
+			window.Ashlar.router.replace('/profile');
 		});
 
 		// ─── Router Events ─────────────────────────────────────
 
 		// PreventDefault cancellation test
-		document.addEventListener('ln-router:before-navigate', function(e) {
-			log(`ln-router:before-navigate from "${e.detail.from}" to "${e.detail.to}"`);
+		document.addEventListener('ashlar-router:before-navigate', function(e) {
+			log(`ashlar-router:before-navigate from "${e.detail.from}" to "${e.detail.to}"`);
 			if (blockNavCheckbox.checked) {
 				e.preventDefault();
 				log(`🔴 Navigation BLOCKED via preventDefault()`);
 
 				// Optional: push notification
-				window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+				window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 					detail: {
 						type: 'error',
 						title: 'Blocked!',
@@ -208,15 +208,15 @@
 		// Each navigated event carries a `region` key identifying which region swapped.
 		// Primary outlet binding is guarded by `detail.region === '__primary__'`.
 		// Auxiliary region binding is guarded by the region id string.
-		document.addEventListener('ln-router:navigated', function(e) {
+		document.addEventListener('ashlar-router:navigated', function(e) {
 			const detail = e.detail;
-			log(`ln-router:navigated — region: "${detail.region}", path: "${detail.path}"`);
+			log(`ashlar-router:navigated — region: "${detail.region}", path: "${detail.path}"`);
 
 			// Primary outlet data binding
 			if (detail.region === '__primary__') {
 				if (detail.route.pattern === '/users/:id') {
 					// fillTemplate will substitute {{id}} in the target outlet clone
-					window.lnCore.fillTemplate(detail.target, { id: detail.params.id });
+					window.Ashlar.fillTemplate(detail.target, { id: detail.params.id });
 
 					// Log query parameters
 					const queryLog = detail.target.querySelector('#user-query-log');
@@ -224,10 +224,10 @@
 						queryLog.textContent = JSON.stringify(detail.query);
 					}
 				} else if (detail.route.pattern === '/users/:id/logs') {
-					window.lnCore.fillTemplate(detail.target, { id: detail.params.id });
+					window.Ashlar.fillTemplate(detail.target, { id: detail.params.id });
 				}
 
-				window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+				window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 					detail: {
 						type: 'success',
 						title: 'Navigated',
@@ -238,14 +238,14 @@
 
 			// Sidebar region data binding — runs only when the sidebar actually swapped
 			if (detail.region === 'router-sidebar' && detail.params.id) {
-				window.lnCore.fillTemplate(detail.target, { id: detail.params.id });
+				window.Ashlar.fillTemplate(detail.target, { id: detail.params.id });
 			}
 		});
 
 		// Not Found
-		document.addEventListener('ln-router:not-found', function(e) {
-			log(`⚠️ ln-router:not-found path: "${e.detail.path}"`);
-			window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+		document.addEventListener('ashlar-router:not-found', function(e) {
+			log(`⚠️ ashlar-router:not-found path: "${e.detail.path}"`);
+			window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 				detail: {
 					type: 'warn',
 					title: 'Not Found',

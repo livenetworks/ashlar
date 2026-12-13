@@ -1,8 +1,8 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/list.html (the #hybrid-list demo)
-// and the components it mounts: ln-list (windowed data-driven mode), ln-search,
-// ln-data-coordinator / ln-data-store / ln-api-connector, ln-core window-cache.
+// and the components it mounts: ashlar-list (windowed data-driven mode), ashlar-search,
+// ashlar-data-coordinator / ashlar-data-store / ashlar-api-connector, ashlar-core window-cache.
 // The backend (demo/admin/data/api.php) is the real served PHP endpoint; no request
 // interception is used.
 
@@ -10,9 +10,9 @@ const PAGE_URL = BASE_URL + 'list.html';
 const API_URL = BASE_URL + 'data/api.php';
 
 const LIST = '#hybrid-list';
-const INPUT = 'input[data-ln-search-for="hybrid-docs"]';
-const WINDOW_PAGE = 200; // data-ln-list-window-page
-const GRAND_TOTAL = 10000; // data-ln-list-count
+const INPUT = 'input[data-ashlar-search-for="hybrid-docs"]';
+const WINDOW_PAGE = 200; // data-ashlar-list-window-page
+const GRAND_TOTAL = 10000; // data-ashlar-list-count
 const SEARCH_TERM = 'security policy';
 
 run('demo/admin/list.html', async ({ page }) => {
@@ -50,7 +50,7 @@ run('demo/admin/list.html', async ({ page }) => {
 	const wait = (fn, arg) => page.waitForFunction(fn, { timeout: 10000 }, arg).then(() => true, () => false);
 
 	const renderedCount = () => page.evaluate(() =>
-		(document.getElementById('hybrid-log').textContent.match(/'ln-list:rendered'/g) || []).length);
+		(document.getElementById('hybrid-log').textContent.match(/'ashlar-list:rendered'/g) || []).length);
 
 	// Fresh page; waits for the SSR seed to hydrate and the initial window fetch to land.
 	async function load() {
@@ -60,7 +60,7 @@ run('demo/admin/list.html', async ({ page }) => {
 		await page.waitForFunction(() => {
 			const ul = document.getElementById('hybrid-list');
 			const log = document.getElementById('hybrid-log').textContent;
-			return ul && ul.lnList && log.includes("'ln-list:ready'") && log.includes("'ln-list:rendered'");
+			return ul && ul.ashlarList && log.includes("'ashlar-list:ready'") && log.includes("'ashlar-list:rendered'");
 		}, { timeout: 10000 });
 		await wait(() => true);
 		const deadline = Date.now() + 8000;
@@ -100,11 +100,11 @@ run('demo/admin/list.html', async ({ page }) => {
 		selectedHidden: document.getElementById('lbl-selected-wrap').classList.contains('hidden')
 	}));
 
-	const itemTitles = () => page.evaluate(() => Array.from(document.querySelectorAll('#hybrid-list > li[data-ln-item]'))
+	const itemTitles = () => page.evaluate(() => Array.from(document.querySelectorAll('#hybrid-list > li[data-ashlar-item]'))
 		.map(li => li.querySelector('strong').textContent.trim()));
 
-	const itemIds = () => page.evaluate(() => Array.from(document.querySelectorAll('#hybrid-list > li[data-ln-item]'))
-		.map(li => Number(li.getAttribute('data-ln-item-id'))));
+	const itemIds = () => page.evaluate(() => Array.from(document.querySelectorAll('#hybrid-list > li[data-ashlar-item]'))
+		.map(li => Number(li.getAttribute('data-ashlar-item-id'))));
 
 	const typeSearch = async term => {
 		await page.focus(INPUT);
@@ -113,7 +113,7 @@ run('demo/admin/list.html', async ({ page }) => {
 
 	// The page header has its own <search>; scope to the one holding the list input.
 	const clickClear = async () => {
-		const btn = await page.evaluateHandle(sel => document.querySelector(sel).closest('search').querySelector('button[data-ln-search-clear]'), INPUT);
+		const btn = await page.evaluateHandle(sel => document.querySelector(sel).closest('search').querySelector('button[data-ashlar-search-clear]'), INPUT);
 		await btn.asElement().click();
 	};
 
@@ -121,16 +121,16 @@ run('demo/admin/list.html', async ({ page }) => {
 
 	// Waits for an item's checkbox to exist (real, rendered item), then clicks it.
 	async function clickSelect(id) {
-		const sel = `${LIST} > li[data-ln-item][data-ln-item-id="${id}"] [data-ln-item-select]`;
+		const sel = `${LIST} > li[data-ashlar-item][data-ashlar-item-id="${id}"] [data-ashlar-item-select]`;
 		await page.waitForSelector(sel, { timeout: 5000 });
 		await page.click(sel);
 	}
 
 	const isSelected = id => page.evaluate(i => {
-		const li = document.querySelector(`#hybrid-list > li[data-ln-item][data-ln-item-id="${i}"]`);
+		const li = document.querySelector(`#hybrid-list > li[data-ashlar-item][data-ashlar-item-id="${i}"]`);
 		return li ? {
-			checked: li.querySelector('[data-ln-item-select]').checked,
-			cls: li.classList.contains('ln-item-selected')
+			checked: li.querySelector('[data-ashlar-item-select]').checked,
+			cls: li.classList.contains('ashlar-item-selected')
 		} : null;
 	}, id);
 
@@ -140,10 +140,10 @@ run('demo/admin/list.html', async ({ page }) => {
 		return (await res.json()).filtered;
 	}
 
-	// Number of server-printed items in the page markup (data-ln-item-id on <li>).
+	// Number of server-printed items in the page markup (data-ashlar-item-id on <li>).
 	async function seededCount() {
 		const html = await (await fetch(PAGE_URL)).text();
-		return (html.match(/data-ln-item-id="/g) || []).length;
+		return (html.match(/data-ashlar-item-id="/g) || []).length;
 	}
 
 	// ═══ 1. SSR seed hydration ════════════════════════════════
@@ -153,14 +153,14 @@ run('demo/admin/list.html', async ({ page }) => {
 		const seeded = await seededCount();
 		assert(seeded > 0, `page markup contains ${seeded} server-printed items`);
 		const log = await logText();
-		assert(log.includes(`'ln-list:ready' (Total parsed: ${seeded})`), `ln-list:ready reports all ${seeded} SSR items parsed`);
+		assert(log.includes(`'ashlar-list:ready' (Total parsed: ${seeded})`), `ashlar-list:ready reports all ${seeded} SSR items parsed`);
 		assert(log.includes('Page loaded. 100 SSR pre-rendered items visible in list.'), 'page log line "Page loaded" is present');
 
 		const first = await page.evaluate(() => {
-			const li = document.querySelector('#hybrid-list > li[data-ln-item]');
+			const li = document.querySelector('#hybrid-list > li[data-ashlar-item]');
 			const badge = li.querySelector('.badge');
 			return {
-				id: li.getAttribute('data-ln-item-id'),
+				id: li.getAttribute('data-ashlar-item-id'),
 				title: li.querySelector('strong').textContent.trim(),
 				author: li.querySelector('.card-tile-author').textContent.trim(),
 				badge: badge.textContent.trim(),
@@ -169,22 +169,22 @@ run('demo/admin/list.html', async ({ page }) => {
 		});
 		assert(first.id === '1' && first.title === 'Security Policy #1', 'first rendered item is id 1 "Security Policy #1"');
 		assert(first.author === 'By Sofia Risteska', 'row template filled owner ("By Sofia Risteska")');
-		assert(first.badge === 'Operations' && first.dept === 'Operations', 'row template filled department text and data-dept via data-ln-attr');
+		assert(first.badge === 'Operations' && first.dept === 'Operations', 'row template filled department text and data-dept via data-ashlar-attr');
 
 		const l = await labels();
-		assert(l.total === String(GRAND_TOTAL), `Total label shows the declared data-ln-list-count (${GRAND_TOTAL})`);
+		assert(l.total === String(GRAND_TOTAL), `Total label shows the declared data-ashlar-list-count (${GRAND_TOTAL})`);
 		assert(l.filteredHidden === true, 'Filtered wrap is hidden while visible === total');
 		assert(l.selectedHidden === true, 'Selected wrap is hidden while nothing is selected');
 
 		const geo = await page.evaluate(() => {
 			const ul = document.getElementById('hybrid-list');
 			return {
-				spacer: ul.querySelectorAll(':scope > li.ln-list__spacer').length,
+				spacer: ul.querySelectorAll(':scope > li.ashlar-list__spacer').length,
 				scroll: ul.scrollHeight,
 				client: ul.clientHeight
 			};
 		});
-		assert(geo.spacer >= 1, 'windowed virtualization renders a bottom spacer li.ln-list__spacer');
+		assert(geo.spacer >= 1, 'windowed virtualization renders a bottom spacer li.ashlar-list__spacer');
 		assert(geo.scroll > geo.client * 10, 'list scroll height is far larger than its viewport (virtual height for 10000 items)');
 	});
 
@@ -194,13 +194,13 @@ run('demo/admin/list.html', async ({ page }) => {
 		await load();
 		assert(requests.length >= 1, 'a page request reached api.php');
 		const u = requests[0];
-		assert(u.pathname.endsWith('/data/api.php'), 'request targets data/api.php (data-ln-api-base-url + data-ln-api-path)');
+		assert(u.pathname.endsWith('/data/api.php'), 'request targets data/api.php (data-ashlar-api-base-url + data-ashlar-api-path)');
 		assert(u.searchParams.get('offset') === '0' && u.searchParams.get('limit') === String(WINDOW_PAGE),
-			`first request is page-aligned: offset=0, limit=${WINDOW_PAGE} (data-ln-list-window-page)`);
+			`first request is page-aligned: offset=0, limit=${WINDOW_PAGE} (data-ashlar-list-window-page)`);
 		assert(!u.searchParams.has('search'), 'no search param without a search term');
-		assert((await logText()).includes(`'ln-list:request-data' (offset: 0, limit: ${WINDOW_PAGE})`), 'ln-list:request-data was emitted for it');
+		assert((await logText()).includes(`'ashlar-list:request-data' (offset: 0, limit: ${WINDOW_PAGE})`), 'ashlar-list:request-data was emitted for it');
 		// Page prose: "No fetch fires on load". Source: window-cache.ensure() pads the visible
-		// range by data-ln-list-window-threshold (25) and the seed ends at 100, so one fetch fires.
+		// range by data-ashlar-list-window-threshold (25) and the seed ends at 100, so one fetch fires.
 	});
 
 	// ═══ 3. Remote full-text search ═══════════════════════════
@@ -219,11 +219,11 @@ run('demo/admin/list.html', async ({ page }) => {
 		const l = await labels();
 		assert(l.total === String(GRAND_TOTAL), 'Total label is unchanged');
 		assert(l.filteredHidden === false, 'Filtered wrap is shown while narrowed');
-		assert((await logText()).includes(`'ln-list:rendered' (Visible: ${expected}, Total: ${GRAND_TOTAL})`), 'ln-list:rendered logged Visible/Total');
+		assert((await logText()).includes(`'ashlar-list:rendered' (Visible: ${expected}, Total: ${GRAND_TOTAL})`), 'ashlar-list:rendered logged Visible/Total');
 		const titles = await itemTitles();
 		assert(titles.length > 0 && titles.every(t => t.toLowerCase().includes(SEARCH_TERM)), 'every rendered item matches the search term');
 		assert(titles[0] === 'Security Policy #1', 'results keep server order (Security Policy #1 first)');
-		const loading = await page.evaluate(() => document.getElementById('hybrid-list').classList.contains('ln-list--loading'));
+		const loading = await page.evaluate(() => document.getElementById('hybrid-list').classList.contains('ashlar-list--loading'));
 		assert(loading === false, 'loading class is removed once the answer is rendered');
 	});
 
@@ -233,7 +233,7 @@ run('demo/admin/list.html', async ({ page }) => {
 		assert(await wait(() => !document.getElementById('lbl-filtered-wrap').classList.contains('hidden')), 'list is narrowed');
 		await clickClear();
 		const restored = await wait(() => document.getElementById('lbl-filtered-wrap').classList.contains('hidden')
-			&& Array.from(document.querySelectorAll('#hybrid-list > li[data-ln-item] strong'))
+			&& Array.from(document.querySelectorAll('#hybrid-list > li[data-ashlar-item] strong'))
 				.some(s => s.textContent.trim() === 'Privacy Plan #2'));
 		assert(restored, 'full list is back (Privacy Plan #2 visible again, Filtered wrap hidden)');
 		assert((await inputValue()) === '', 'search input is empty');
@@ -246,58 +246,58 @@ run('demo/admin/list.html', async ({ page }) => {
 		await load();
 		await page.evaluate(() => {
 			window.__empty = [];
-			document.getElementById('hybrid-list').addEventListener('ln-list:empty', e => window.__empty.push(e.detail));
+			document.getElementById('hybrid-list').addEventListener('ashlar-list:empty', e => window.__empty.push(e.detail));
 		});
 		await typeSearch('zzzzqqq');
-		const shown = await wait(() => !!document.querySelector('#hybrid-list [data-ln-empty-state="no-results"]'));
-		assert(shown, 'hybrid-docs-empty-filtered template is rendered ([data-ln-empty-state="no-results"])');
+		const shown = await wait(() => !!document.querySelector('#hybrid-list [data-ashlar-empty-state="no-results"]'));
+		assert(shown, 'hybrid-docs-empty-filtered template is rendered ([data-ashlar-empty-state="no-results"])');
 		const state = await page.evaluate(() => {
 			const ul = document.getElementById('hybrid-list');
 			return {
-				heading: ul.querySelector('[data-ln-empty-state] h3').textContent.trim(),
-				items: ul.querySelectorAll('[data-ln-item]').length,
+				heading: ul.querySelector('[data-ashlar-empty-state] h3').textContent.trim(),
+				items: ul.querySelectorAll('[data-ashlar-item]').length,
 				events: window.__empty.slice()
 			};
 		});
 		assert(state.heading === 'No matches found', 'empty state heading is "No matches found"');
 		assert(state.items === 0, 'no items are rendered');
-		assert(state.events.length >= 1, 'ln-list:empty was dispatched');
-		assert(await wait(n => window.__empty.some(d => d.total === n), GRAND_TOTAL), `ln-list:empty detail.total reaches ${GRAND_TOTAL}`);
+		assert(state.events.length >= 1, 'ashlar-list:empty was dispatched');
+		assert(await wait(n => window.__empty.some(d => d.total === n), GRAND_TOTAL), `ashlar-list:empty detail.total reaches ${GRAND_TOTAL}`);
 		assert(await wait(() => document.getElementById('lbl-filtered').textContent === '0'
 			&& !document.getElementById('lbl-filtered-wrap').classList.contains('hidden')), 'Filtered label shows 0 and its wrap is visible');
 
-		await page.click('button[data-ln-search-clear-for="hybrid-docs"]');
-		const back = await wait(() => !document.querySelector('#hybrid-list [data-ln-empty-state]')
-			&& document.querySelectorAll('#hybrid-list > li[data-ln-item]').length > 0);
+		await page.click('button[data-ashlar-search-clear-for="hybrid-docs"]');
+		const back = await wait(() => !document.querySelector('#hybrid-list [data-ashlar-empty-state]')
+			&& document.querySelectorAll('#hybrid-list > li[data-ashlar-item]').length > 0);
 		assert(back, 'empty state replaced by items after the in-state Clear Search button');
 		assert((await inputValue()) === '', 'search input is cleared');
 		assert(await wait(() => document.getElementById('lbl-filtered-wrap').classList.contains('hidden')), 'Filtered wrap hidden again');
 	});
 
-	await section('ln-list:empty detail.term carries the search term (README: { term, total })', async () => {
+	await section('ashlar-list:empty detail.term carries the search term (README: { term, total })', async () => {
 		await load();
 		await page.evaluate(() => {
 			window.__empty = [];
-			document.getElementById('hybrid-list').addEventListener('ln-list:empty', e => window.__empty.push(e.detail));
+			document.getElementById('hybrid-list').addEventListener('ashlar-list:empty', e => window.__empty.push(e.detail));
 		});
 		await typeSearch('zzzzqqq');
-		assert(await wait(n => window.__empty.some(d => d.total === n), GRAND_TOTAL), 'ln-list:empty settled with the grand total');
+		assert(await wait(n => window.__empty.some(d => d.total === n), GRAND_TOTAL), 'ashlar-list:empty settled with the grand total');
 		const last = await page.evaluate(() => window.__empty[window.__empty.length - 1]);
-		assert(last.term === 'zzzzqqq', `last ln-list:empty detail.term is "zzzzqqq" (got "${last.term}")`);
+		assert(last.term === 'zzzzqqq', `last ashlar-list:empty detail.term is "zzzzqqq" (got "${last.term}")`);
 	});
 
 	// ═══ 5. Selection ═════════════════════════════════════════
 
-	await section('Selection: checkboxes, count label, ln-list:select', async () => {
+	await section('Selection: checkboxes, count label, ashlar-list:select', async () => {
 		await load();
 		await page.evaluate(() => {
 			window.__sel = [];
-			document.getElementById('hybrid-list').addEventListener('ln-list:select', e => window.__sel.push(e.detail.count));
+			document.getElementById('hybrid-list').addEventListener('ashlar-list:select', e => window.__sel.push(e.detail.count));
 		});
 		await clickSelect(1);
 		assert(await wait(() => document.getElementById('lbl-selected').textContent === '1'), 'Selected label shows 1');
 		let s = await isSelected(1);
-		assert(s.checked && s.cls, 'item 1 is checked and carries ln-item-selected');
+		assert(s.checked && s.cls, 'item 1 is checked and carries ashlar-item-selected');
 		assert((await labels()).selectedHidden === false, 'Selected wrap is visible');
 		assert((await logText()).includes('Selection updated. Count: 1'), 'log: "Selection updated. Count: 1"');
 
@@ -307,10 +307,10 @@ run('demo/admin/list.html', async ({ page }) => {
 		await clickSelect(1);
 		assert(await wait(() => document.getElementById('lbl-selected').textContent === '1'), 'unchecking item 1 drops the count to 1');
 		s = await isSelected(1);
-		assert(!s.checked && !s.cls, 'item 1 is unchecked and ln-item-selected is removed');
+		assert(!s.checked && !s.cls, 'item 1 is unchecked and ashlar-item-selected is removed');
 		const counts = await page.evaluate(() => window.__sel);
-		assert(counts.join(',') === '1,2,1', `ln-list:select detail.count sequence is 1,2,1 (got ${counts.join(',')})`);
-		assert(!(await logText()).includes('Item clicked'), 'clicking a checkbox does not emit ln-list:item-click');
+		assert(counts.join(',') === '1,2,1', `ashlar-list:select detail.count sequence is 1,2,1 (got ${counts.join(',')})`);
+		assert(!(await logText()).includes('Item clicked'), 'clicking a checkbox does not emit ashlar-list:item-click');
 	});
 
 	await section('Selection survives a re-render (search narrows the list)', async () => {
@@ -321,8 +321,8 @@ run('demo/admin/list.html', async ({ page }) => {
 		await typeSearch(SEARCH_TERM);
 		assert(await wait(n => document.getElementById('lbl-filtered').textContent === String(n), expected), 'list narrowed');
 		const restored = await wait(() => {
-			const li = document.querySelector('#hybrid-list > li[data-ln-item][data-ln-item-id="1"]');
-			return !!li && li.querySelector('[data-ln-item-select]').checked;
+			const li = document.querySelector('#hybrid-list > li[data-ashlar-item][data-ashlar-item-id="1"]');
+			return !!li && li.querySelector('[data-ashlar-item-select]').checked;
 		});
 		assert(restored, 'item 1 is re-rendered already checked');
 		assert((await labels()).selected === '1', 'Selected label still shows 1');
@@ -344,14 +344,14 @@ run('demo/admin/list.html', async ({ page }) => {
 
 	await section('Item action and item click events', async () => {
 		await load();
-		await page.click(`${LIST} > li[data-ln-item][data-ln-item-id="3"] [data-ln-item-action="delete"]`);
-		assert((await logText()).includes('Item action: [delete] clicked for ID: 3'), 'Delete button emits ln-list:item-action (action=delete, id=3)');
-		assert(!(await logText()).includes('Item clicked'), 'the action button does not also emit ln-list:item-click');
-		const stillThere = await page.evaluate(() => !!document.querySelector('#hybrid-list > li[data-ln-item][data-ln-item-id="3"]'));
+		await page.click(`${LIST} > li[data-ashlar-item][data-ashlar-item-id="3"] [data-ashlar-item-action="delete"]`);
+		assert((await logText()).includes('Item action: [delete] clicked for ID: 3'), 'Delete button emits ashlar-list:item-action (action=delete, id=3)');
+		assert(!(await logText()).includes('Item clicked'), 'the action button does not also emit ashlar-list:item-click');
+		const stillThere = await page.evaluate(() => !!document.querySelector('#hybrid-list > li[data-ashlar-item][data-ashlar-item-id="3"]'));
 		assert(stillThere, 'the list itself does not remove the item (the page only logs the action)');
 
-		await page.click(`${LIST} > li[data-ln-item][data-ln-item-id="2"] strong`);
-		assert((await logText()).includes('Item clicked: "Privacy Plan #2" (ID: 2)'), 'clicking item body emits ln-list:item-click with the record');
+		await page.click(`${LIST} > li[data-ashlar-item][data-ashlar-item-id="2"] strong`);
+		assert((await logText()).includes('Item clicked: "Privacy Plan #2" (ID: 2)'), 'clicking item body emits ashlar-list:item-click with the record');
 	});
 
 	// ═══ 7. Clear Log ═════════════════════════════════════════
@@ -384,22 +384,22 @@ run('demo/admin/list.html', async ({ page }) => {
 		`requests are page-aligned (offset a positive multiple of ${WINDOW_PAGE}, limit ${WINDOW_PAGE}) with no search`);
 		const arrived = await wait(() => {
 			const ul = document.getElementById('hybrid-list');
-			const ids = Array.from(ul.querySelectorAll(':scope > li[data-ln-item]')).map(li => Number(li.getAttribute('data-ln-item-id')));
-			return ids.length > 0 && ul.querySelectorAll(':scope > li.ln-list__placeholder').length === 0 && ids[0] > 1000;
+			const ids = Array.from(ul.querySelectorAll(':scope > li[data-ashlar-item]')).map(li => Number(li.getAttribute('data-ashlar-item-id')));
+			return ids.length > 0 && ul.querySelectorAll(':scope > li.ashlar-list__placeholder').length === 0 && ids[0] > 1000;
 		});
 		assert(arrived, 'real items (id > 1000) replace the placeholders');
 		const ids = await itemIds();
 		assert(ids.every((id, i) => i === 0 || id === ids[i - 1] + 1), 'rendered ids are consecutive in server order');
-		const topSpacer = await page.evaluate(() => document.getElementById('hybrid-list').firstElementChild.classList.contains('ln-list__spacer'));
-		assert(topSpacer, 'a top spacer li.ln-list__spacer holds the skipped rows');
+		const topSpacer = await page.evaluate(() => document.getElementById('hybrid-list').firstElementChild.classList.contains('ashlar-list__spacer'));
+		assert(topSpacer, 'a top spacer li.ashlar-list__spacer holds the skipped rows');
 		assert((await labels()).total === String(GRAND_TOTAL), 'Total label is unchanged while scrolling');
 
 		await page.evaluate(() => { document.getElementById('hybrid-list').scrollTop = 0; });
 		const back = await wait(() => {
 			const ul = document.getElementById('hybrid-list');
-			const first = ul.querySelector(':scope > li[data-ln-item]');
-			return !!first && first.getAttribute('data-ln-item-id') === '1'
-				&& ul.querySelectorAll(':scope > li.ln-list__placeholder').length === 0;
+			const first = ul.querySelector(':scope > li[data-ashlar-item]');
+			return !!first && first.getAttribute('data-ashlar-item-id') === '1'
+				&& ul.querySelectorAll(':scope > li.ashlar-list__placeholder').length === 0;
 		});
 		assert(back, 'scrolling back to the top renders item 1 again');
 	});

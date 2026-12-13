@@ -1,21 +1,21 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // demo/admin/upload.html (source: demo/admin/src/pages/upload.html).
-// Driven by a REAL library component: ln-upload (components/ln-upload/src/ln-upload.js),
-// with ln-core fill()/cloneTemplateScoped(). The page ships an inline mock script that
+// Driven by a REAL library component: ashlar-upload (components/ashlar-upload/src/ashlar-upload.js),
+// with ashlar-core fill()/cloneTemplateScoped(). The page ships an inline mock script that
 // replaces XMLHttpRequest.send for POST /api/files* (animated progress 25/50/75/100 at 120ms,
-// then a JSON response {id, name, size}). It does NOT mock DELETE: ln-upload removes via
+// then a JSON response {id, name, size}). It does NOT mock DELETE: ashlar-upload removes via
 // fetch(DELETE), so this test uses Puppeteer request interception with synthetic responses
 // for DELETE /api/files/{id} (200 or 500). Nothing else is intercepted.
-// Not testable: a failing upload (the page mock always succeeds, so ln-upload:error from the
-// XHR path, retry action and data-ln-upload-state="error" on an item cannot be reached).
+// Not testable: a failing upload (the page mock always succeeds, so ashlar-upload:error from the
+// XHR path, retry action and data-ashlar-upload-state="error" on an item cannot be reached).
 //
 // Contradiction (page prose vs source): the Overview says files are uploaded via
-// "fetch(FormData)"; ln-upload.js uploads with XMLHttpRequest. Asserted as [source].
+// "fetch(FormData)"; ashlar-upload.js uploads with XMLHttpRequest. Asserted as [source].
 
 const PAGE_URL = BASE_URL + 'upload.html';
 const SSR = 2; // third uploader: SSR-hydrated edit form
-const CONTAINER = '[data-ln-upload]';
+const CONTAINER = '[data-ashlar-upload]';
 
 run('demo/admin/upload.html', async ({ page }) => {
 
@@ -79,17 +79,17 @@ run('demo/admin/upload.html', async ({ page }) => {
 		await page.goto(PAGE_URL, { waitUntil: 'load' });
 		await page.waitForFunction(sel => {
 			const els = document.querySelectorAll(sel);
-			return els.length === 3 && Array.from(els).every(el => el.lnUpload);
+			return els.length === 3 && Array.from(els).every(el => el.ashlarUpload);
 		}, { timeout: 10000 }, CONTAINER);
 		deletes.length = 0;
 		deleteStatus = 200;
-		// Record every ln-upload:* notification/lifecycle event, sanitised for serialisation.
+		// Record every ashlar-upload:* notification/lifecycle event, sanitised for serialisation.
 		await page.evaluate(sel => {
 			window.__ev = [];
 			const types = ['request-upload', 'request-remove', 'request-clear', 'before-upload', 'before-remove',
 				'before-clear', 'uploaded', 'progress', 'removed', 'error', 'invalid', 'cleared'];
 			document.querySelectorAll(sel).forEach((el, i) => {
-				types.forEach(t => el.addEventListener('ln-upload:' + t, e => {
+				types.forEach(t => el.addEventListener('ashlar-upload:' + t, e => {
 					const d = Object.assign({}, e.detail);
 					if (d.file) d.file = { name: d.file.name, size: d.file.size };
 					if (d.error) d.error = String(d.error);
@@ -106,31 +106,31 @@ run('demo/admin/upload.html', async ({ page }) => {
 	const waitEvents = (i, type, count) => page.waitForFunction((idx, t, n) =>
 		window.__ev.filter(e => e.i === idx && e.type === t).length >= n, { timeout: 8000 }, i, type, count);
 
-	const fileIds = i => page.evaluate(idx => document.querySelectorAll('[data-ln-upload]')[idx].lnUpload.getFileIds().map(String), i);
+	const fileIds = i => page.evaluate(idx => document.querySelectorAll('[data-ashlar-upload]')[idx].ashlarUpload.getFileIds().map(String), i);
 
-	const hiddenIds = i => page.evaluate(idx => Array.from(document.querySelectorAll('[data-ln-upload]')[idx]
+	const hiddenIds = i => page.evaluate(idx => Array.from(document.querySelectorAll('[data-ashlar-upload]')[idx]
 		.querySelectorAll('input[type="hidden"][name="file_ids[]"]')).map(el => el.value), i);
 
-	const itemCount = i => page.evaluate(idx => document.querySelectorAll('[data-ln-upload]')[idx]
-		.querySelectorAll('[data-ln-upload-list] > [data-ln-upload-item]').length, i);
+	const itemCount = i => page.evaluate(idx => document.querySelectorAll('[data-ashlar-upload]')[idx]
+		.querySelectorAll('[data-ashlar-upload-list] > [data-ashlar-upload-item]').length, i);
 
 	// Builds File objects in the page and dispatches a drop on the uploader's zone.
 	// Returns a snapshot of the list taken synchronously right after the drop.
 	const dropFiles = (i, specs) => page.evaluate((idx, list) => {
-		const root = document.querySelectorAll('[data-ln-upload]')[idx];
+		const root = document.querySelectorAll('[data-ashlar-upload]')[idx];
 		const dt = new DataTransfer();
 		list.forEach(s => dt.items.add(new File([new Uint8Array(s.size)], s.name, { type: s.type || '' })));
-		root.querySelector('[data-ln-upload-zone]').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-		return Array.from(root.querySelectorAll('[data-ln-upload-list] > [data-ln-upload-item]')).map(li => ({
-			state: li.getAttribute('data-ln-upload-state'),
-			removeDisabled: li.querySelector('[data-ln-upload-action="remove"]').disabled,
-			size: li.querySelector('[data-ln-field="sizeText"]').textContent
+		root.querySelector('[data-ashlar-upload-zone]').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+		return Array.from(root.querySelectorAll('[data-ashlar-upload-list] > [data-ashlar-upload-item]')).map(li => ({
+			state: li.getAttribute('data-ashlar-upload-state'),
+			removeDisabled: li.querySelector('[data-ashlar-upload-action="remove"]').disabled,
+			size: li.querySelector('[data-ashlar-field="sizeText"]').textContent
 		}));
 	}, i, specs);
 
-	// Expected sizeText derived from the component's own locale + native Intl (ln-upload formatFileSize).
+	// Expected sizeText derived from the component's own locale + native Intl (ashlar-upload formatFileSize).
 	const sizeText = (i, bytes) => page.evaluate((idx, b) => {
-		const locale = document.querySelectorAll('[data-ln-upload]')[idx].lnUpload.locale;
+		const locale = document.querySelectorAll('[data-ashlar-upload]')[idx].ashlarUpload.locale;
 		const k = 1024;
 		const units = ['B', 'KB', 'MB', 'GB'];
 		const u = Math.min(Math.floor(Math.log(b) / Math.log(k)), 3);
@@ -140,29 +140,29 @@ run('demo/admin/upload.html', async ({ page }) => {
 	const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 	const itemInfo = (i, n) => page.evaluate((idx, pos) => {
-		const li = document.querySelectorAll('[data-ln-upload]')[idx]
-			.querySelectorAll('[data-ln-upload-list] > [data-ln-upload-item]')[pos];
+		const li = document.querySelectorAll('[data-ashlar-upload]')[idx]
+			.querySelectorAll('[data-ashlar-upload-list] > [data-ashlar-upload-item]')[pos];
 		if (!li) return null;
-		const btn = li.querySelector('[data-ln-upload-action="remove"]');
+		const btn = li.querySelector('[data-ashlar-upload-action="remove"]');
 		return {
-			state: li.getAttribute('data-ln-upload-state'),
-			id: li.getAttribute('data-ln-upload-id'),
-			localId: li.getAttribute('data-ln-upload-local-id'),
-			ext: li.getAttribute('data-ln-upload-ext'),
-			name: li.querySelector('[data-ln-field="name"]').textContent,
-			size: li.querySelector('[data-ln-field="sizeText"]').textContent,
-			progress: li.querySelector('[data-ln-progress]').getAttribute('data-ln-progress'),
+			state: li.getAttribute('data-ashlar-upload-state'),
+			id: li.getAttribute('data-ashlar-upload-id'),
+			localId: li.getAttribute('data-ashlar-upload-local-id'),
+			ext: li.getAttribute('data-ashlar-upload-ext'),
+			name: li.querySelector('[data-ashlar-field="name"]').textContent,
+			size: li.querySelector('[data-ashlar-field="sizeText"]').textContent,
+			progress: li.querySelector('[data-ashlar-progress]').getAttribute('data-ashlar-progress'),
 			ariaLabel: btn.getAttribute('aria-label'),
 			title: btn.getAttribute('title'),
 			removeDisabled: btn.disabled,
-			nameTag: li.querySelector('[data-ln-field="name"]').tagName
+			nameTag: li.querySelector('[data-ashlar-field="name"]').tagName
 		};
 	}, i, n);
 
 	const clickRemove = (i, n) => page.evaluate((idx, pos) => {
-		document.querySelectorAll('[data-ln-upload]')[idx]
-			.querySelectorAll('[data-ln-upload-list] > [data-ln-upload-item]')[pos]
-			.querySelector('[data-ln-upload-action="remove"]').click();
+		document.querySelectorAll('[data-ashlar-upload]')[idx]
+			.querySelectorAll('[data-ashlar-upload-list] > [data-ashlar-upload-item]')[pos]
+			.querySelector('[data-ashlar-upload-action="remove"]').click();
 	}, i, n);
 
 	// ─── Sections ──────────────────────────────────────────────
@@ -173,28 +173,28 @@ run('demo/admin/upload.html', async ({ page }) => {
 		assert(same(await fileIds(0), []) && same(await fileIds(1), []), 'Uploaders 1 and 2 start with no file ids');
 		assert(same(await fileIds(SSR), ['101', '102']), 'SSR uploader getFileIds() === ["101","102"] [hidden inputs/items]');
 		assert(same(await hiddenIds(SSR), ['101', '102']), 'SSR hidden inputs file_ids[] keep values 101,102');
-		const files = await page.evaluate(idx => document.querySelectorAll('[data-ln-upload]')[idx].lnUpload.getFiles(), SSR);
+		const files = await page.evaluate(idx => document.querySelectorAll('[data-ashlar-upload]')[idx].ashlarUpload.getFiles(), SSR);
 		assert(same(files, [
 			{ serverId: '101', name: 'financial_report_2025.pdf', size: 1258291 },
 			{ serverId: '102', name: 'project_specifications.docx', size: 450560 }
-		]), 'getFiles() hydrates name and size (from data-ln-upload-size) of SSR items');
-		const locals = await page.evaluate(idx => Array.from(document.querySelectorAll('[data-ln-upload]')[idx]
-			.querySelectorAll('[data-ln-upload-item]')).map(li => li.getAttribute('data-ln-upload-local-id')), SSR);
-		assert(same(locals, ['file-1', 'file-2']), 'SSR items get data-ln-upload-local-id file-1, file-2');
-		assert(await page.evaluate(() => !document.querySelector('[data-ln-upload-zone]').hasAttribute('data-ln-upload-state')),
-			'Zone has no data-ln-upload-state at rest');
+		]), 'getFiles() hydrates name and size (from data-ashlar-upload-size) of SSR items');
+		const locals = await page.evaluate(idx => Array.from(document.querySelectorAll('[data-ashlar-upload]')[idx]
+			.querySelectorAll('[data-ashlar-upload-item]')).map(li => li.getAttribute('data-ashlar-upload-local-id')), SSR);
+		assert(same(locals, ['file-1', 'file-2']), 'SSR items get data-ashlar-upload-local-id file-1, file-2');
+		assert(await page.evaluate(() => !document.querySelector('[data-ashlar-upload-zone]').hasAttribute('data-ashlar-upload-state')),
+			'Zone has no data-ashlar-upload-state at rest');
 	});
 
 	await section('Drag-and-drop zone states', async () => {
 		await load();
 		const states = await page.evaluate(() => {
-			const zone = document.querySelector('[data-ln-upload-zone]');
+			const zone = document.querySelector('[data-ashlar-upload-zone]');
 			const fire = t => zone.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }));
 			const out = [];
-			fire('dragenter'); out.push(zone.getAttribute('data-ln-upload-state'));
-			fire('dragover'); out.push(zone.getAttribute('data-ln-upload-state'));
-			fire('dragenter'); fire('dragleave'); out.push(zone.getAttribute('data-ln-upload-state'));
-			fire('dragleave'); out.push(zone.getAttribute('data-ln-upload-state'));
+			fire('dragenter'); out.push(zone.getAttribute('data-ashlar-upload-state'));
+			fire('dragover'); out.push(zone.getAttribute('data-ashlar-upload-state'));
+			fire('dragenter'); fire('dragleave'); out.push(zone.getAttribute('data-ashlar-upload-state'));
+			fire('dragleave'); out.push(zone.getAttribute('data-ashlar-upload-state'));
 			return out;
 		});
 		assert(same(states, ['dragover', 'dragover', 'dragover', null]),
@@ -213,13 +213,13 @@ run('demo/admin/upload.html', async ({ page }) => {
 		assert(up.name === 'Report.PDF' && up.size === 1536 && up.localId === 'file-1', 'uploaded detail has name, size, localId file-1');
 		assert(String(up.serverId) === String(up.response.id) && up.response.size === 1536, 'uploaded detail serverId equals mock response id');
 		const info = await itemInfo(0, 0);
-		assert(info.state === null && info.id === String(up.serverId), 'Item loses state and gets data-ln-upload-id = serverId');
+		assert(info.state === null && info.id === String(up.serverId), 'Item loses state and gets data-ashlar-upload-id = serverId');
 		assert(info.localId === 'file-1' && info.ext === 'pdf', 'Item local id file-1, ext normalised to "pdf"');
 		assert(info.name === 'Report.PDF', 'Name field filled');
 		assert(info.size === await sizeText(0, 1536), 'sizeText is locale-formatted size: ' + info.size);
-		assert(info.progress === '100', 'data-ln-progress reaches 100');
+		assert(info.progress === '100', 'data-ashlar-progress reaches 100');
 		assert(info.removeDisabled === false, 'Remove enabled after success');
-		assert(info.ariaLabel === 'Remove' && info.title === 'Remove', 'data-ln-attr sets aria-label/title from dict "Remove"');
+		assert(info.ariaLabel === 'Remove' && info.title === 'Remove', 'data-ashlar-attr sets aria-label/title from dict "Remove"');
 		assert(same(await fileIds(0), [String(up.serverId)]) && same(await hiddenIds(0), [String(up.serverId)]),
 			'getFileIds() and hidden input file_ids[] carry the server id');
 		const net = await page.evaluate(() => window.__net);
@@ -230,16 +230,16 @@ run('demo/admin/upload.html', async ({ page }) => {
 	await section('File picker change and zone click (custom template)', async () => {
 		await load();
 		const clicked = await page.evaluate(() => {
-			const root = document.querySelectorAll('[data-ln-upload]')[1];
+			const root = document.querySelectorAll('[data-ashlar-upload]')[1];
 			const input = root.querySelector('input[type="file"]');
 			let n = 0;
 			input.addEventListener('click', e => { n++; e.preventDefault(); });
-			root.querySelector('[data-ln-upload-zone]').click();
+			root.querySelector('[data-ashlar-upload-zone]').click();
 			return n;
 		});
 		assert(clicked === 1, 'Clicking the zone triggers the hidden file input click');
 		await page.evaluate(() => {
-			const root = document.querySelectorAll('[data-ln-upload]')[1];
+			const root = document.querySelectorAll('[data-ashlar-upload]')[1];
 			const input = root.querySelector('input[type="file"]');
 			const dt = new DataTransfer();
 			dt.items.add(new File([new Uint8Array(2048)], 'pic.png', { type: 'image/png' }));
@@ -251,7 +251,7 @@ run('demo/admin/upload.html', async ({ page }) => {
 		assert(info.name === 'pic.png' && info.ext === 'png' && info.state === null, 'Picked file uploaded into second uploader');
 		assert(info.nameTag === 'P', 'Custom template used (name rendered in <p> inside the scoped template)');
 		assert(info.size === await sizeText(1, 2048), 'sizeText locale-formatted: ' + info.size);
-		assert(await page.evaluate(() => document.querySelectorAll('[data-ln-upload]')[1].querySelector('input[type="file"]').files.length) === 0,
+		assert(await page.evaluate(() => document.querySelectorAll('[data-ashlar-upload]')[1].querySelector('input[type="file"]').files.length) === 0,
 			'Input value is reset after change');
 		assert(await itemCount(0) === 0, 'First uploader is unaffected');
 	});
@@ -262,12 +262,12 @@ run('demo/admin/upload.html', async ({ page }) => {
 		let inv = await events(0, 'invalid');
 		assert(inv.length === 1 && inv[0].reason === 'accept' && inv[0].file.name === 'run.exe', 'Disallowed extension -> invalid reason "accept"');
 		assert(await itemCount(0) === 0, 'No item created for rejected file');
-		await page.evaluate(() => document.querySelectorAll('[data-ln-upload]')[0].setAttribute('data-ln-upload-max-size', '1000'));
+		await page.evaluate(() => document.querySelectorAll('[data-ashlar-upload]')[0].setAttribute('data-ashlar-upload-max-size', '1000'));
 		await dropFiles(0, [{ name: 'big.pdf', size: 1500 }]);
 		inv = await events(0, 'invalid');
-		assert(inv.length === 2 && inv[1].reason === 'max-size', 'File over data-ln-upload-max-size -> invalid reason "max-size"');
-		await page.evaluate(() => document.querySelectorAll('[data-ln-upload]')[0].removeAttribute('data-ln-upload-max-size'));
-		await page.evaluate(idx => document.querySelectorAll('[data-ln-upload]')[idx].setAttribute('data-ln-upload-max-files', '2'), SSR);
+		assert(inv.length === 2 && inv[1].reason === 'max-size', 'File over data-ashlar-upload-max-size -> invalid reason "max-size"');
+		await page.evaluate(() => document.querySelectorAll('[data-ashlar-upload]')[0].removeAttribute('data-ashlar-upload-max-size'));
+		await page.evaluate(idx => document.querySelectorAll('[data-ashlar-upload]')[idx].setAttribute('data-ashlar-upload-max-files', '2'), SSR);
 		await dropFiles(SSR, [{ name: 'more.pdf', size: 10 }]);
 		inv = await events(SSR, 'invalid');
 		assert(inv.length === 1 && inv[0].reason === 'max-files', 'Third file with max-files=2 -> invalid reason "max-files"');
@@ -276,8 +276,8 @@ run('demo/admin/upload.html', async ({ page }) => {
 
 	await section('Cancelable before-upload', async () => {
 		await load();
-		await page.evaluate(() => document.querySelectorAll('[data-ln-upload]')[1]
-			.addEventListener('ln-upload:before-upload', e => e.preventDefault()));
+		await page.evaluate(() => document.querySelectorAll('[data-ashlar-upload]')[1]
+			.addEventListener('ashlar-upload:before-upload', e => e.preventDefault()));
 		await dropFiles(1, [{ name: 'a.pdf', size: 10 }]);
 		assert(await itemCount(1) === 0, 'preventDefault on before-upload creates no item');
 		assert((await events(1, 'before-upload')).length === 1 && (await events(1, 'uploaded')).length === 0, 'before-upload fired once, no upload');
@@ -286,8 +286,8 @@ run('demo/admin/upload.html', async ({ page }) => {
 	await section('Inbound request-upload command', async () => {
 		await load();
 		await page.evaluate(() => {
-			const root = document.querySelectorAll('[data-ln-upload]')[0];
-			root.dispatchEvent(new CustomEvent('ln-upload:request-upload', {
+			const root = document.querySelectorAll('[data-ashlar-upload]')[0];
+			root.dispatchEvent(new CustomEvent('ashlar-upload:request-upload', {
 				detail: { files: [new File([new Uint8Array(100)], 'cmd.docx')] }
 			}));
 		});
@@ -303,7 +303,7 @@ run('demo/admin/upload.html', async ({ page }) => {
 		const id = String((await events(0, 'uploaded'))[0].serverId);
 		await clickRemove(0, 0);
 		await waitEvents(0, 'removed', 1);
-		assert(same(deletes, [{ method: 'DELETE', path: '/api/files/' + id }]), 'DELETE sent to data-ln-upload-delete pattern with {id} substituted: ' + JSON.stringify(deletes));
+		assert(same(deletes, [{ method: 'DELETE', path: '/api/files/' + id }]), 'DELETE sent to data-ashlar-upload-delete pattern with {id} substituted: ' + JSON.stringify(deletes));
 		assert(await itemCount(0) === 0, 'Item removed from list');
 		assert(same(await fileIds(0), []) && same(await hiddenIds(0), []), 'File id and hidden input removed');
 		const rem = (await events(0, 'removed'))[0];
@@ -344,30 +344,30 @@ run('demo/admin/upload.html', async ({ page }) => {
 	await section('Inbound request-remove, cancelable before-remove, request-clear', async () => {
 		await load();
 		await page.evaluate(idx => {
-			const root = document.querySelectorAll('[data-ln-upload]')[idx];
-			root.addEventListener('ln-upload:before-remove', e => { if (window.__blockRemove) e.preventDefault(); });
-			root.addEventListener('ln-upload:before-clear', e => { if (window.__blockClear) e.preventDefault(); });
+			const root = document.querySelectorAll('[data-ashlar-upload]')[idx];
+			root.addEventListener('ashlar-upload:before-remove', e => { if (window.__blockRemove) e.preventDefault(); });
+			root.addEventListener('ashlar-upload:before-clear', e => { if (window.__blockClear) e.preventDefault(); });
 			window.__blockRemove = true;
-			root.dispatchEvent(new CustomEvent('ln-upload:request-remove', { detail: { serverId: '102' } }));
+			root.dispatchEvent(new CustomEvent('ashlar-upload:request-remove', { detail: { serverId: '102' } }));
 		}, SSR);
 		assert((await events(SSR, 'before-remove')).length === 1 && (await itemCount(SSR)) === 2 && deletes.length === 0,
 			'preventDefault on before-remove keeps item and sends no DELETE');
 		await page.evaluate(idx => {
 			window.__blockRemove = false;
-			document.querySelectorAll('[data-ln-upload]')[idx]
-				.dispatchEvent(new CustomEvent('ln-upload:request-remove', { detail: { serverId: '102' } }));
+			document.querySelectorAll('[data-ashlar-upload]')[idx]
+				.dispatchEvent(new CustomEvent('ashlar-upload:request-remove', { detail: { serverId: '102' } }));
 		}, SSR);
 		await waitEvents(SSR, 'removed', 1);
 		assert(same(deletes, [{ method: 'DELETE', path: '/api/files/102' }]) && same(await fileIds(SSR), ['101']),
 			'request-remove by serverId removes 102 (DELETE /api/files/102)');
 		await page.evaluate(idx => {
 			window.__blockClear = true;
-			document.querySelectorAll('[data-ln-upload]')[idx].dispatchEvent(new CustomEvent('ln-upload:request-clear', { detail: {} }));
+			document.querySelectorAll('[data-ashlar-upload]')[idx].dispatchEvent(new CustomEvent('ashlar-upload:request-clear', { detail: {} }));
 		}, SSR);
 		assert((await events(SSR, 'cleared')).length === 0 && await itemCount(SSR) === 1, 'preventDefault on before-clear keeps files');
 		await page.evaluate(idx => {
 			window.__blockClear = false;
-			document.querySelectorAll('[data-ln-upload]')[idx].dispatchEvent(new CustomEvent('ln-upload:request-clear', { detail: {} }));
+			document.querySelectorAll('[data-ashlar-upload]')[idx].dispatchEvent(new CustomEvent('ashlar-upload:request-clear', { detail: {} }));
 		}, SSR);
 		await waitEvents(SSR, 'cleared', 1);
 		assert(await itemCount(SSR) === 0 && same(await fileIds(SSR), []) && same(await hiddenIds(SSR), []),

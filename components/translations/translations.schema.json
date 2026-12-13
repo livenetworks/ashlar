@@ -1,0 +1,135 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "translations",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"translations-dev.scss"
+			]
+		},
+		"data-ashlar-dropdown": {
+			"direction": "author",
+			"sources": [
+				"src/translations.js"
+			]
+		},
+		"data-ashlar-toggle": {
+			"direction": "both",
+			"sources": [
+				"src/translations.js"
+			]
+		},
+		"data-ashlar-translatable": {
+			"direction": "author",
+			"sources": [
+				"src/translations.js",
+				"translations-dev.scss"
+			],
+			"type": "string",
+			"description": "Marks form control container as translatable, value is field name"
+		},
+		"data-ashlar-translatable-lang": {
+			"direction": "both",
+			"sources": [
+				"src/translations.js"
+			],
+			"type": "string",
+			"description": "Language code assigned to specific translatable input instance"
+		},
+		"data-ashlar-translations": {
+			"direction": null,
+			"sources": [
+				"src/translations.js",
+				"translations-dev.scss"
+			],
+			"type": "marker",
+			"description": "Mounts multi-language translation coordinator on form container"
+		},
+		"data-ashlar-translations-active": {
+			"direction": "author",
+			"sources": [
+				"src/translations.js",
+				"translations-dev.scss"
+			],
+			"type": "marker",
+			"description": "Container holding active language badge tags"
+		},
+		"data-ashlar-translations-add": {
+			"direction": "author",
+			"sources": [
+				"src/translations.js"
+			],
+			"type": "trigger",
+			"description": "Trigger button to open translation language menu"
+		},
+		"data-ashlar-translations-default": {
+			"direction": null,
+			"sources": [
+				"src/translations.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Default primary language code (e.g. en)"
+		},
+		"data-ashlar-translations-dict": {
+			"direction": null,
+			"sources": [
+				"src/translations.js"
+			],
+			"type": "string",
+			"description": "Dictionary key prefix mapping for translatable labels"
+		},
+		"data-ashlar-translations-lang": {
+			"direction": "both",
+			"sources": [
+				"src/translations.js"
+			],
+			"type": "string",
+			"description": "Language code associated with active language badge or menu item"
+		},
+		"data-ashlar-translations-locales": {
+			"direction": null,
+			"sources": [
+				"src/translations.js"
+			],
+			"type": "json",
+			"description": "JSON dictionary of supported locale codes and display labels"
+		},
+		"data-ashlar-translations-menu": {
+			"direction": "author",
+			"sources": [
+				"src/translations.js"
+			],
+			"type": "marker",
+			"description": "Menu container holding available language items"
+		},
+		"data-ashlar-translations-placeholder": {
+			"direction": null,
+			"sources": [
+				"src/translations.js"
+			],
+			"type": "string",
+			"fallback": "{lang} translation",
+			"description": "Placeholder label pattern for cloned translation inputs"
+		},
+		"data-ashlar-translations-prefix": {
+			"direction": "author",
+			"sources": [
+				"src/translations.js"
+			],
+			"type": "string",
+			"description": "Prefix format pattern for nested translatable field names"
+		},
+		"data-ashlar-translations-remove-label": {
+			"direction": null,
+			"sources": [
+				"src/translations.js"
+			],
+			"type": "string",
+			"fallback": "Remove {lang}",
+			"description": "Accessible label template for translation removal buttons"
+		}
+	}
+}

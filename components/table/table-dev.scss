@@ -1,0 +1,17 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// Table Integration: missing ID warning
+	// Warns if a table wrapper [data-ashlar-table] is missing an ID, which breaks search/filter integration
+	[data-ashlar-table]:not([id]) {
+		@include dev-dom-error("[data-ashlar-table] is missing a required 'id' attribute for filter mapping.");
+	}
+
+	// Legacy sort markup warning
+	// These hooks are read only by the retired ashlar-table-sort.js — ashlar-table.js ignores them
+	th[data-ashlar-table-sort],
+	th:has([data-ashlar-table-col-sort]),
+	th:has(.table-sort) {
+		@include dev-inline-error("LEGACY SORT MARKUP — use [data-ashlar-sort]");
+	}
+}

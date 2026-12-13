@@ -19,15 +19,13 @@
 	@include w-full;
 	table-layout: var(--table-layout, auto);
 	background: var(--color-bg);
-	--radius: var(--radius-lg);
-	border-radius: var(--radius);
-	// `overflow: clip` not `overflow: hidden` — clips at rounded corners
-	// without establishing a scroll container, so sticky descendants
-	// bind to the outer scroll surface instead of being trapped inside.
-	overflow: clip;
+	--_table-radius: var(--panel-radius, var(--radius));
+	border-radius: var(--_table-radius);
+	// Leave overflow visible on <table> so position: sticky on <thead> is never
+	// disabled by an overflow clip box; clip outer corners on corner cells instead.
 	--shadow: var(--shadow-resting);
 	box-shadow: var(--shadow);
-	
+
 	// Scoped logical rhythm primitives for table cells
 	--padding-y: var(--size-xs-up);
 	--padding-x: var(--size-sm-up);
@@ -44,12 +42,20 @@
 	// Row hover transition color. Default to a discrete tint of the primary color
 	--bg-row-hover: var(--color-row-hover, color-mix(in srgb, var(--color-accent) var(--tint-hover), var(--bg-sunken)));
 
+	// Round corner cells to match --_table-radius without trapping sticky <thead>
+	> thead:first-child > tr:first-child > th:first-child { border-start-start-radius: var(--_table-radius); }
+	> thead:first-child > tr:first-child > th:last-child { border-start-end-radius: var(--_table-radius); }
+	&:not(:has(> tfoot)) > tbody:last-of-type > tr:last-child > td:first-child,
+	> tfoot:last-child > tr:last-child > :is(td, th):first-child { border-end-start-radius: var(--_table-radius); }
+	&:not(:has(> tfoot)) > tbody:last-of-type > tr:last-child > td:last-child,
+	> tfoot:last-child > tr:last-child > :is(td, th):last-child { border-end-end-radius: var(--_table-radius); }
+
 	thead {
 		--color-bg: var(--bg-sunken);
 		background: var(--color-bg);
 
 		@if $sticky {
-			@include sticky-top(var(--table-toolbar-block-size, 0));
+			@include sticky-top(calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px)));
 		}
 
 		// Opaque, so scrolled rows never show through the pinned header.
@@ -61,6 +67,19 @@
 		}
 	}
 
+	tfoot {
+		--color-bg: var(--bg-sunken);
+		background: var(--color-bg);
+
+		> tr > :is(td, th) {
+			background: var(--color-bg);
+			border-block-start: var(--border-width) solid var(--border-subtle);
+			border-block-end: none;
+			font-weight: var(--font-medium);
+			color: var(--fg-muted);
+		}
+	}
+
 	th {
 		@include text-left;
 		padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
@@ -68,8 +87,7 @@
 		font-size: var(--text-xs);
 		letter-spacing: 0.05em;
 		@include uppercase;
-		--color-fg: var(--fg-muted);
-		color: var(--color-fg);
+		color: var(--fg-muted);
 		position: relative;
 		top: auto;
 		z-index: auto;
@@ -82,12 +100,12 @@
 		overflow-wrap: break-word;
 
 		// Shared header-button stack — cascading single vs double action
-		&:has(:is([data-ln-sort], [data-ln-table-col-filter])) {
+		&:has(:is([data-ashlar-sort], [data-ashlar-table-col-filter])) {
 			min-width: var(--th-single-action-min-width, 6rem);
 			padding-inline-end: calc(var(--padding-x, var(--size-md)) + 2rem);
 
-			[data-ln-table-col-filter],
-			[data-ln-sort] {
+			[data-ashlar-table-col-filter],
+			[data-ashlar-sort] {
 				position: absolute;
 				top: 50%;
 				transform: translateY(-50%);
@@ -96,21 +114,21 @@
 			}
 		}
 
-		&:hover [data-ln-table-col-filter] {
+		&:hover [data-ashlar-table-col-filter] {
 			opacity: 0.7;
 		}
 
-		&:has([data-ln-sort]):has([data-ln-table-col-filter]) {
+		&:has([data-ashlar-sort]):has([data-ashlar-table-col-filter]) {
 			min-width: var(--th-double-action-min-width, 8.5rem);
 			padding-inline-end: calc(var(--padding-x, var(--size-md)) + 3.75rem);
 
-			[data-ln-sort] {
+			[data-ashlar-sort] {
 				right: calc(var(--padding-x, var(--size-md)) + 1.75rem);
 			}
 		}
 	}
 
-	th[data-ln-table-col-select] {
+	th[data-ashlar-table-col-select] {
 		inline-size: 3rem;
 	}
 
@@ -172,6 +190,7 @@
 			color: var(--color-fg);
 			@include typography(body-sm);
 			position: sticky;
+			inset-block-end: 0;
 			z-index: var(--z-sticky);
 		}
 	}
@@ -186,12 +205,12 @@
 }
 
 // ─── Responsive (stacked record cards) ──────────────────────────
-// Applied ON the table. Label column comes from td[data-label]; cells
+// Applied ON the table. Label column comes from td[data-ashlar-label]; cells
 // without it span the card (section headers, empty state, checkboxes).
 
 @mixin table-responsive {
 	// Drop column geometry: wrapper min-widths, row-height clamp, and
-	// ln-table's inline fixed layout + locked colgroup.
+	// ashlar-table's inline fixed layout + locked colgroup.
 	--table-min-width: 0px;
 	--density-row-h: auto;
 	table-layout: auto !important;
@@ -202,7 +221,7 @@
 		@include hidden;
 	}
 
-	// Flush records: separation lives inside offsetHeight, so ln-table's
+	// Flush records: separation lives inside offsetHeight, so ashlar-table's
 	// virtual row-height maths stays exact.
 	> tbody > tr {
 		@include block;
@@ -229,12 +248,12 @@
 		@include border-b;
 	}
 
-	td[data-label] {
+	td[data-ashlar-label] {
 		text-align: end;
 		padding-inline-start: 50%;
 
 		&::before {
-			content: attr(data-label);
+			content: attr(data-ashlar-label);
 			@include absolute;
 			inset-block: 0;
 			inset-inline-start: var(--padding-x);
@@ -343,7 +362,7 @@
 	opacity: 0.45;
 	transition: all 0.15s ease-in-out;
 
-	.ln-icon {
+	.ashlar-icon {
 		--icon-size: var(--table-header-icon-size, 1.125rem);
 	}
 
@@ -359,7 +378,7 @@
 	vertical-align: middle;
 	position: relative;
 
-	&.ln-filter-active { @include table-filter-active; }
+	&.ashlar-filter-active { @include table-filter-active; }
 }
 
 @mixin table-filter-active {

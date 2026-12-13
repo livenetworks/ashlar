@@ -1,4 +1,4 @@
-<!-- ln-page: title="Empty State — Ashlar" h1="Empty State" -->
+<!-- ashlar-page: title="Empty State — Ashlar" h1="Empty State" -->
 
 <!-- Overview / philosophy -->
 <section class="section-card">
@@ -20,9 +20,9 @@
 	<main>
 		<div id="demo-empty-variants">
 			<div>
-				<div data-ln-empty-state="no-data">
-					<svg class="ln-icon ln-icon--xl" aria-hidden="true">
-						<use href="#ln-icon-folder"></use>
+				<div data-ashlar-empty-state="no-data">
+					<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true">
+						<use href="#ashlar-icon-folder"></use>
 					</svg>
 					<h3>No documents yet</h3>
 					<p>Upload your first document to get started.</p>
@@ -32,9 +32,9 @@
 					guide the user toward the first entry.</small>
 			</div>
 			<div>
-				<div data-ln-empty-state="no-results">
-					<svg class="ln-icon ln-icon--xl" aria-hidden="true">
-						<use href="#ln-icon-search"></use>
+				<div data-ashlar-empty-state="no-results">
+					<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true">
+						<use href="#ashlar-icon-search"></use>
 					</svg>
 					<h3>No matches</h3>
 					<p>Try a different search or clear your filters.</p>
@@ -47,8 +47,8 @@
 	</main>
 	<script type="text/plain" data-demo-scss>
 // Default attribute — zero SCSS needed
-// <div data-ln-empty-state="no-data">...</div>
-// <div data-ln-empty-state="no-results">...</div>
+// <div data-ashlar-empty-state="no-data">...</div>
+// <div data-ashlar-empty-state="no-results">...</div>
 
 // Or custom styling via mixin:
 .my-empty-state {
@@ -75,10 +75,10 @@
 				</thead>
 				<tbody>
 					<tr>
-						<td data-label="Attribute" colspan="4">
-							<div data-ln-empty-state="no-data">
-								<svg class="ln-icon ln-icon--xl" aria-hidden="true">
-									<use href="#ln-icon-inbox"></use>
+						<td data-ashlar-label="Attribute" colspan="4">
+							<div data-ashlar-empty-state="no-data">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true">
+									<use href="#ashlar-icon-inbox"></use>
 								</svg>
 								<h3>No files uploaded</h3>
 								<p>Drag and drop files here or click Upload to add your first file.</p>
@@ -117,9 +117,9 @@
 				<tbody>
 					<tr>
 						<td colspan="4">
-							<div data-ln-empty-state="no-results">
-								<svg class="ln-icon ln-icon--xl" aria-hidden="true">
-									<use href="#ln-icon-search"></use>
+							<div data-ashlar-empty-state="no-results">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true">
+									<use href="#ashlar-icon-search"></use>
 								</svg>
 								<h3>No matches for "contract"</h3>
 								<p>Try broadening your search or removing active filters.</p>
@@ -133,7 +133,7 @@
 	</main>
 	<script type="text/plain" data-demo-scss>
 // Sub-type styling custom override example:
-[data-ln-empty-state="no-results"] {
+[data-ashlar-empty-state="no-results"] {
     @include empty-state;
 
     button {
@@ -149,9 +149,9 @@
 		<h3>Minimal — Icon + Title Only</h3>
 	</header>
 	<main>
-		<div data-ln-empty-state>
-			<svg class="ln-icon ln-icon--xl" aria-hidden="true">
-				<use href="#ln-icon-folder"></use>
+		<div data-ashlar-empty-state>
+			<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true">
+				<use href="#ashlar-icon-folder"></use>
 			</svg>
 			<h3>Nothing here yet</h3>
 		</div>

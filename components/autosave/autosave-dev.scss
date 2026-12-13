@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Host Element Check: data-ashlar-autosave belongs only on <form>
+	[data-ashlar-autosave]:not(form) {
+		@include dev-inline-error("data-ashlar-autosave belongs only on <form> elements");
+	}
+
+	// 2. Storage Key Check: form must have an id or explicit data-ashlar-autosave key
+	form[data-ashlar-autosave=""]:not([id]) {
+		@include dev-dom-error("form[data-ashlar-autosave] requires an 'id' or explicit storage key value.");
+	}
+}

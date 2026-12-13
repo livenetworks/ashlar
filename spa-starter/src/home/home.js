@@ -11,7 +11,7 @@
 		}
 	}
 
-	document.addEventListener('ln-router:navigated', function (e) {
+	document.addEventListener('ashlar-router:navigated', function (e) {
 		stopTimer();
 
 		var pattern = e.detail && e.detail.route && e.detail.route.pattern;
@@ -29,7 +29,7 @@
 		var ping = target.querySelector('[data-ping]');
 		if (ping) {
 			ping.addEventListener('click', function () {
-				window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+				window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 					detail: { type: 'success', title: 'Hello', message: 'Toast dispatched from the home module.' }
 				}));
 			});

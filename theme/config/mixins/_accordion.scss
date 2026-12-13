@@ -1,14 +1,14 @@
 // Accordion — styled list with chevron rotation on open
 //
 // Usage:
-//   [data-ln-accordion] { @include accordion; }   // library default
+//   [data-ashlar-accordion] { @include accordion; }   // library default
 //   #my-list             { @include accordion; }   // custom selector
 //
 // Expected DOM (see docs-mcp/css/mixins.md §accordion):
-//   <ul data-ln-accordion>
+//   <ul data-ashlar-accordion>
 //     <li>
-//       <header data-ln-toggle-for="p1">Title</header>
-//       <main id="p1" data-ln-toggle class="collapsible">
+//       <header data-ashlar-toggle-for="p1">Title</header>
+//       <main id="p1" data-ashlar-toggle class="collapsible">
 //         <div class="collapsible-body"><p>...</p></div>
 //       </main>
 //     </li>
@@ -21,8 +21,7 @@
 
 @mixin accordion {
 	@include border;
-	--radius: var(--radius-lg);
-	border-radius: var(--radius);
+	border-radius: var(--panel-radius, var(--radius));
 	overflow: hidden;
 
 	> li {
@@ -31,7 +30,7 @@
 		&:last-child { border-block-end: none; }
 
 		// Trigger
-		> [data-ln-toggle-for] {
+		> [data-ashlar-toggle-for] {
 			@include flex;
 			@include justify-between;
 			@include items-center;

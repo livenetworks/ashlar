@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="light">
+<html lang="en" data-ashlar-mode="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,7 +23,7 @@
 <body>
     <div class="app-wrapper">
         <!-- 1. Scoped Dark Header Island inside Light Page -->
-        <header class="app-header" data-mode="dark">
+        <header class="app-header" data-ashlar-mode="dark">
             <div class="header-left">
                 <a href="index.html" class="row" style="font-weight: var(--font-bold); color: var(--color-fg); text-decoration: none; align-items: center; gap: 0.5rem;">
                     <img src="assets/ashlar-emblem-dark-64.png" alt="Ashlar" width="24" height="24" style="border-radius: 4px;">
@@ -35,11 +35,11 @@
             <div class="header-right">
                 <div class="header-actions">
                     <a href="index.html" class="btn-ghost">
-                        <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-left"></use></svg>
+                        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-left"></use></svg>
                         <span>Demos Hub</span>
                     </a>
                     <button type="button" class="btn">
-                        <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+                        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
                         <span>New Project</span>
                     </button>
                 </div>
@@ -54,7 +54,7 @@
                     <div class="page-header">
                         <div>
                             <h1>Scoped Theme Islands</h1>
-                            <p>Demonstrating nested and independent <code>data-mode</code> (polarity) and <code>data-theme</code> (palette) scopes at arbitrary DOM depths.</p>
+                            <p>Demonstrating nested and independent <code>data-ashlar-mode</code> (polarity) and <code>data-ashlar-theme</code> (palette) scopes at arbitrary DOM depths.</p>
                         </div>
                         <div class="row">
                             <a href="index.html" class="btn-outline">All Demos</a>
@@ -114,9 +114,9 @@
                     </section>
 
                     <!-- 2. Scoped Dark Island Container -->
-                    <section class="section-card" data-mode="dark">
+                    <section class="section-card" data-ashlar-mode="dark">
                         <header>
-                            <h3>2. Scoped Dark Island Container (<code>data-mode="dark"</code>)</h3>
+                            <h3>2. Scoped Dark Island Container (<code>data-ashlar-mode="dark"</code>)</h3>
                             <span class="badge info">Dark Island Scope</span>
                         </header>
                         <main class="stack">
@@ -147,10 +147,10 @@
                                 </div>
 
                                 <!-- Inverse Light Island nested inside Dark Container -->
-                                <div class="card" data-mode="light">
+                                <div class="card" data-ashlar-mode="light">
                                     <header>
                                         <h4>3. Inverse Light Island (Nested in Dark)</h4>
-                                        <span class="badge info">data-mode="light"</span>
+                                        <span class="badge info">data-ashlar-mode="light"</span>
                                     </header>
                                     <main class="stack">
                                         <p>This nested card flips cleanly back to the light palette within its dark parent container.</p>
@@ -171,13 +171,13 @@
                     <!-- 3. Scoped Brand Palette Islands -->
                     <section class="section-card">
                         <header>
-                            <h3>3. Scoped Brand Palette Islands (<code>data-theme</code>)</h3>
+                            <h3>3. Scoped Brand Palette Islands (<code>data-ashlar-theme</code>)</h3>
                             <span class="badge">Brand Palettes</span>
                         </header>
                         <main class="stack">
                             <p>Brand themes rebind <code>--brand-primary</code> and derivative accent tokens on isolated subtrees without affecting parent polarity:</p>
                             <div class="grid-4">
-                                <div class="card" data-theme="ocean">
+                                <div class="card" data-ashlar-theme="ocean">
                                     <header>
                                         <h4>Ocean</h4>
                                         <span class="badge">Teal</span>
@@ -190,7 +190,7 @@
                                     </footer>
                                 </div>
 
-                                <div class="card" data-theme="sunset">
+                                <div class="card" data-ashlar-theme="sunset">
                                     <header>
                                         <h4>Sunset</h4>
                                         <span class="badge">Coral</span>
@@ -203,7 +203,7 @@
                                     </footer>
                                 </div>
 
-                                <div class="card" data-theme="midnight" data-mode="dark">
+                                <div class="card" data-ashlar-theme="midnight" data-ashlar-mode="dark">
                                     <header>
                                         <h4>Midnight</h4>
                                         <span class="badge">Violet Dark</span>
@@ -216,7 +216,7 @@
                                     </footer>
                                 </div>
 
-                                <div class="card" data-theme="glass">
+                                <div class="card" data-ashlar-theme="glass">
                                     <header>
                                         <h4>Glass</h4>
                                         <span class="badge">Electric</span>
@@ -235,7 +235,7 @@
             </section>
 
             <!-- Scoped Dark Footer Island -->
-            <footer class="app-footer" data-mode="dark">
+            <footer class="app-footer" data-ashlar-mode="dark">
                 <span>Ashlar &bull; Scoped Theme Verification Demo &copy; 2026</span>
                 <small><a href="index.html" style="color: var(--color-accent);">Home</a> &bull; <a href="sitemap.xml" style="color: var(--color-accent);">Sitemap</a></small>
             </footer>

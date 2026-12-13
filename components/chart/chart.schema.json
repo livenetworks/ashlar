@@ -1,0 +1,146 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "chart",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-chart": {
+			"direction": null,
+			"sources": [
+				"chart-dev.scss",
+				"src/chart.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Chart instance name or identifier"
+		},
+		"data-ashlar-chart-area": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			]
+		},
+		"data-ashlar-chart-count": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			]
+		},
+		"data-ashlar-chart-empty": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			]
+		},
+		"data-ashlar-chart-labels": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			]
+		},
+		"data-ashlar-chart-line": {
+			"direction": "author",
+			"sources": [
+				"chart-dev.scss",
+				"src/chart.js"
+			]
+		},
+		"data-ashlar-chart-max": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			]
+		},
+		"data-ashlar-chart-min": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			]
+		},
+		"data-ashlar-chart-padding": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			],
+			"type": "integer",
+			"fallback": 20,
+			"min": 0,
+			"description": "Internal plot padding in pixels"
+		},
+		"data-ashlar-chart-plot": {
+			"direction": "author",
+			"sources": [
+				"chart-dev.scss",
+				"src/chart.js"
+			]
+		},
+		"data-ashlar-chart-sort": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			],
+			"type": "string",
+			"description": "Field name to sort chart series data by"
+		},
+		"data-ashlar-chart-source": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			],
+			"type": "string",
+			"description": "Source store or coordinator identifier"
+		},
+		"data-ashlar-chart-type": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			],
+			"type": "enum",
+			"values": [
+				"line",
+				"bar",
+				"area",
+				"scatter"
+			],
+			"fallback": "line",
+			"description": "Visual chart render type"
+		},
+		"data-ashlar-chart-x": {
+			"direction": "author",
+			"sources": [
+				"chart-dev.scss",
+				"src/chart.js"
+			],
+			"type": "string",
+			"description": "Field name mapping to X axis"
+		},
+		"data-ashlar-chart-y": {
+			"direction": "author",
+			"sources": [
+				"chart-dev.scss",
+				"src/chart.js"
+			],
+			"type": "string",
+			"description": "Field name mapping to Y axis"
+		},
+		"data-ashlar-chart-zero": {
+			"direction": "author",
+			"sources": [
+				"src/chart.js"
+			],
+			"type": "boolean",
+			"description": "Forces Y axis scale to start at zero"
+		},
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"chart-dev.scss"
+			]
+		},
+		"data-ashlar-template": {
+			"direction": null,
+			"sources": [
+				"src/chart.js"
+			]
+		}
+	}
+}

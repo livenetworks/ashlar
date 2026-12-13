@@ -1,0 +1,16 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	[data-ashlar-chart]:not([data-ashlar-chart-x]),
+	[data-ashlar-chart]:not([data-ashlar-chart-y]) {
+		@include dev-dom-error("[data-ashlar-chart] requires data-ashlar-chart-x and data-ashlar-chart-y.");
+	}
+
+	[data-ashlar-chart]:not(:has([data-ashlar-chart-plot][viewBox])) {
+		@include dev-dom-error("[data-ashlar-chart] requires [data-ashlar-chart-plot] with an SVG viewBox.");
+	}
+
+	[data-ashlar-chart]:not(:has([data-ashlar-chart-line])) {
+		@include dev-dom-error("[data-ashlar-chart] requires an authored [data-ashlar-chart-line] polyline.");
+	}
+}

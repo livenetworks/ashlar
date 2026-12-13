@@ -11,7 +11,7 @@ tags: [skill, data-table, list, search, filter, ln-specific]
 
 ## Summary
 
-Users work with data, not "pages". The data lives in a client-side cache (store), and search/sort/filter run synchronously against it; the render layer (`ln-table`, `ln-list`) is separate from the data layer (`ln-data-store` + `ln-data-coordinator`). Contracts: `../../components/ln-table.md`, `../../components/ln-data-store.md`, `../../components/ln-filter.md`, `../../components/ln-search.md`.
+Users work with data, not "pages". The data lives in a client-side cache (store), and search/sort/filter run synchronously against it; the render layer (`ashlar-table`, `list`) is separate from the data layer (`data-store` + `data-coordinator`). Contracts: `../../components/table.md`, `../../components/data-store.md`, `../../components/filter.md`, `../../components/search.md`.
 
 ---
 
@@ -26,7 +26,7 @@ Name ⇅ │ Status ▾ ⇅ │ Date ↑              ← sticky header: sort + 
 
 - Filters live in column headers, never in a sidebar.
 - Virtual scroll, never pagination — sort/filter/search operate on the full dataset.
-- **Windowed exception** — for datasets too large to cache entirely client-side, a bounded sliding-window cache (`ln-core.createWindowCache`, opt-in via `data-ln-table-window` / `data-ln-list-window`) replaces the full client-side cache. Scrolling stays continuous (no pagination buttons) and sort/filter/search still resolve against the full dataset — computed server-side instead of in the client cache. Default remains the full client-side cache; windowed mode is opt-in for very large datasets.
+- **Windowed exception** — for datasets too large to cache entirely client-side, a bounded sliding-window cache (`core.createWindowCache`, opt-in via `data-ashlar-table-window` / `data-ashlar-list-window`) replaces the full client-side cache. Scrolling stays continuous (no pagination buttons) and sort/filter/search still resolve against the full dataset — computed server-side instead of in the client cache. Default remains the full client-side cache; windowed mode is opt-in for very large datasets.
 - Shimmer on first load; consistent row heights; scroll position preserved on back-navigation.
 
 ## Table vs cards
@@ -42,17 +42,17 @@ Default to **table** for business data: 4+ comparable attributes, sort/filter/co
 ## Sort
 
 - Three-state cycle per column: unsorted ⇅ → ascending ↑ → descending ↓ → unsorted. Single-column only; indicator always visible; sortable columns are declared.
-- Sorting/filtering read the raw value from the universal `data-ln-value` attribute — formatted display text is never sorted; behavior config stays scoped to the component.
+- Sorting/filtering read the raw value from the universal `data-ashlar-value` attribute — formatted display text is never sorted; behavior config stays scoped to the component.
 
 ## Filter
 
-Anatomy: filter icon button in the column header → `ln-popover` containing an optional `ln-search` + a `ul` checkbox list bound to `ln-filter`.
+Anatomy: filter icon button in the column header → `popover` containing an optional `search` + a `ul` checkbox list bound to `filter`.
 
 - Options come from the **domain source** (enum) as authored markup — never derived from the data. Same markup serves SSR and SPA.
 - State model is native checkboxes with an "All" reset sentinel (check sentinel → clear values; uncheck last value → sentinel returns; never-empty).
 - Filters intersect (AND), and combine with search.
 - Active-filter visibility is mandatory: ● dot on the column's filter icon + count in the footer ("45 of 1,247") + "Clear all" whenever any filter is active.
-- Filter state survives back-navigation; `data-ln-persist` for reload persistence.
+- Filter state survives back-navigation; `data-ashlar-persist` for reload persistence.
 
 This is the **filter context** of the popover pattern — inputs carry filter attributes, not `name`. The form context is `./forms.md`.
 

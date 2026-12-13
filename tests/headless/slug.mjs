@@ -1,8 +1,8 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/slug.html (#slug-demo-form,
-// #slug-prefill-form) and components/ln-slug/src/{ln-slug,slug-model}.js, plus
-// components/ln-form/src/ln-form.js and ln-core/form.js (populateForm) for fill/reset.
+// #slug-prefill-form) and components/ashlar-slug/src/{ashlar-slug,slug-model}.js, plus
+// components/ashlar-form/src/ashlar-form.js and ashlar-core/form.js (populateForm) for fill/reset.
 
 const PAGE_URL = BASE_URL + 'slug.html';
 
@@ -34,7 +34,7 @@ run('demo/admin/slug.html', async ({ page }) => {
 		await page.waitForFunction(() => {
 			const a = document.getElementById('slug-slug');
 			const b = document.getElementById('slug-pf-slug');
-			return a && a.lnSlug && b && b.lnSlug;
+			return a && a.ashlarSlug && b && b.ashlarSlug;
 		}, { timeout: 10000 });
 	}
 
@@ -117,7 +117,7 @@ run('demo/admin/slug.html', async ({ page }) => {
 		await expectValue(SLUG, 'after', 'Mirroring still active after reset');
 	});
 
-	// Source (ln-slug.js) has no 'reset' listener: _pristine is only updated by slug 'input'
+	// Source (ashlar-slug.js) has no 'reset' listener: _pristine is only updated by slug 'input'
 	// events, and a native reset fires none. The page prose says "Form reset clears slug to
 	// empty -> Pristine, mirroring resumes". Asserting the SOURCE behaviour here.
 	await check('Form reset after manual slug (source behaviour)', async () => {
@@ -129,12 +129,12 @@ run('demo/admin/slug.html', async ({ page }) => {
 		await expectValue(SLUG, '', 'Slug stays empty: no reset handler re-arms pristine (source)');
 	});
 
-	// lnForm.fill sets name then slug (form.elements order), dispatching 'input' on each.
+	// ashlarForm.fill sets name then slug (form.elements order), dispatching 'input' on each.
 	// Name's input event reaches the still-pristine slug first and mirrors over the loaded
 	// slug; the slug's own input then marks it non-pristine. Asserting the SOURCE behaviour.
-	await check('lnForm.fill (source behaviour)', async () => {
+	await check('ashlarForm.fill (source behaviour)', async () => {
 		await load();
-		await page.evaluate(() => document.getElementById('slug-demo-form').lnForm.fill({ name: 'Loaded Title', slug: 'custom-loaded' }));
+		await page.evaluate(() => document.getElementById('slug-demo-form').ashlarForm.fill({ name: 'Loaded Title', slug: 'custom-loaded' }));
 		await expectValue(NAME, 'Loaded Title', 'fill sets name');
 		await expectValue(SLUG, 'loaded-title', 'fill: name input mirrors over loaded slug before slug input arrives (source)');
 		await type(NAME, ' More');
@@ -143,7 +143,7 @@ run('demo/admin/slug.html', async ({ page }) => {
 
 	await check('Fill with slug matching generated value is preserved', async () => {
 		await load();
-		await page.evaluate(() => document.getElementById('slug-demo-form').lnForm.fill({ name: 'Same Thing', slug: 'same-thing' }));
+		await page.evaluate(() => document.getElementById('slug-demo-form').ashlarForm.fill({ name: 'Same Thing', slug: 'same-thing' }));
 		await expectValue(SLUG, 'same-thing', 'Slug value after fill');
 		await type(NAME, ' Again');
 		await expectValue(SLUG, 'same-thing', 'Non-pristine after fill: not overwritten');

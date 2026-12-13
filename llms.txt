@@ -2,7 +2,7 @@
 
 > Ashlar is a zero-dependency, DOM-first frontend library engineered for building maintainable, scalable, and long-lived enterprise web applications. Built directly on permanent W3C web standards rather than transient framework abstractions, Ashlar keeps semantic HTML at the foundation of the interface, CSS responsible for presentation, and JavaScript focused on behavior and application logic.
 
-Instead of duplicating UI state in a virtual DOM or making JavaScript the author of the interface, Ashlar treats the native DOM as an authoritative, inspectable runtime surface — combining autonomous components, explicit `data-ln-*` attribute contracts, event-driven coordination, and local-first data infrastructure across both server-rendered (SSR: Laravel, Go, Rails, Django) and single-page applications (SPAs consuming REST/JSON APIs).
+Instead of duplicating UI state in a virtual DOM or making JavaScript the author of the interface, Ashlar treats the native DOM as an authoritative, inspectable runtime surface — combining autonomous components, explicit `data-ashlar-*` attribute contracts, event-driven coordination, and local-first data infrastructure across both server-rendered (SSR: Laravel, Go, Rails, Django) and single-page applications (SPAs consuming REST/JSON APIs).
 
 The result is a predictable, standards-aligned frontend architecture immune to framework churn — designed to remain understandable, auditable, and maintainable by human teams and AI agents alike as enterprise systems evolve over years. **HTML defines the interface. CSS shapes its presentation. JavaScript brings it to life.**
 
@@ -14,14 +14,14 @@ The result is a predictable, standards-aligned frontend architecture immune to f
 
 ### Core Architectural Invariants:
 - **Rule Zero**: Read the source before you write. Never invent component names, attributes, mixins, or tokens. Query the live documentation first.
-- **Three-Layer Architecture**: Layer 1 (Autonomous Components managing own DOM), Layer 2 (Coordinators orchestrating cross-component state and UI triggers), Layer 3 (ln-core primitives, storage, and helpers).
-- **Command & Query Separation (CQS)**: Coordinators NEVER call prototype mutation methods directly. They ALWAYS dispatch request events (`ln-{name}:request-{action}`) or write `setAttribute()`. State properties are read directly.
-- **DOM as Public Control Plane**: State lives strictly in observable `data-ln-*` attributes. Private runtime status is communicated through CustomEvents. Zero state mirrors in JS memory.
-- **Zero Virtual DOM & Zero Initialization**: The platform handles lifecycles. Components self-mount via a single shared `MutationObserver` on `document.body`. Never instantiate via `new LnComponent()`.
-- **HTML-First Templates & Zero JS Display Text**: Template DOM lives in `<template data-ln-template="...">` in HTML. Display text belongs in HTML `<ul hidden><li data-{component}-dict="key">...</li></ul>` or browser `Intl`. Zero hardcoded UI strings in JS.
+- **Three-Layer Architecture**: Layer 1 (Autonomous Components managing own DOM), Layer 2 (Coordinators orchestrating cross-component state and UI triggers), Layer 3 (core primitives, storage, and helpers).
+- **Command & Query Separation (CQS)**: Coordinators NEVER call prototype mutation methods directly. They ALWAYS dispatch request events (`ashlar-{name}:request-{action}`) or write `setAttribute()`. State properties are read directly.
+- **DOM as Public Control Plane**: State lives strictly in observable `data-ashlar-*` attributes. Private runtime status is communicated through CustomEvents. Zero state mirrors in JS memory.
+- **Zero Virtual DOM & Zero Initialization**: The platform handles lifecycles. Components self-mount via a single shared `MutationObserver` on `document.body`. Never instantiate via `new AshlarComponent()`.
+- **HTML-First Templates & Zero JS Display Text**: Template DOM lives in `<template data-ashlar-template="...">` in HTML. Display text belongs in HTML `<ul hidden><li data-ashlar-{component}-dict="key">...</li></ul>` or browser `Intl`. Zero hardcoded UI strings in JS.
 - **Semantic HTML5 & Accessibility**: Lists/groups MUST use `<ul>/<li>`. Semantic elements (`<dialog>`, `<nav>`, `<form>`, `<section>`, `<article>`, `<time>`) are mandatory.
-- **Confirmation Gating**: Two-click in-place `ln-confirm` is strictly for single-element, low-impact actions. Multi-item, bulk, or destructive actions MUST use an `ln-modal`.
-- **Anti-Harvesting Protection**: Contact emails (`mailto:`) and phones (`tel:`) in HTML shells MUST be protected via `ln-obfuscator` (`data-ln-obfuscator`).
+- **Confirmation Gating**: Two-click in-place `confirm` is strictly for single-element, low-impact actions. Multi-item, bulk, or destructive actions MUST use a `modal`.
+- **Anti-Harvesting Protection**: Contact emails (`mailto:`) and phones (`tel:`) in HTML shells MUST be protected via `obfuscator` (`data-ashlar-obfuscator`).
 - **Async Invariants & Destroyed Protocol**: Async components maintain an `AbortController`. Teardown via `destroy()` aborts in-flight network requests, clears timers, drops stale responses (`queryGen`), and cleans all DOM traces.
 
 ## Complete Reference
@@ -43,86 +43,86 @@ The result is a predictable, standards-aligned frontend architecture immune to f
 
 ## Overlays & Dialogs
 
-- [ln-modal](docs-mcp/components/ln-modal.md): A native dialog modal component that manages overlay panels, native focus trapping, scroll locking, and cancel event synchronization.
-- [ln-popover](docs-mcp/components/ln-popover.md): A lightweight popover overlay component that leverages the native Popover API for top-layer promotion and placement positioning.
-- [ln-tooltip](docs-mcp/components/ln-tooltip.md): A progressive enhancement tooltip component that utilizes CSS for local elements and JavaScript with popover="manual" portals for clipping-free top-layer tooltips.
-- [ln-confirm](docs-mcp/components/ln-confirm.md): A two-click interaction gate primitive for protecting destructive actions in-place.
+- [modal](docs-mcp/components/modal.md): A native dialog modal component that manages overlay panels, native focus trapping, scroll locking, and cancel event synchronization.
+- [popover](docs-mcp/components/popover.md): A lightweight popover overlay component that leverages the native Popover API for top-layer promotion and placement positioning.
+- [tooltip](docs-mcp/components/tooltip.md): A progressive enhancement tooltip component that utilizes CSS for local elements and JavaScript with popover="manual" portals for clipping-free top-layer tooltips.
+- [confirm](docs-mcp/components/confirm.md): A two-click interaction gate primitive for protecting destructive actions in-place.
 
 ## Data Display & Tables
 
-- [ln-table](docs-mcp/components/ln-table.md): A high-performance table component supporting server-side rendering (SSR), data-driven templates, virtual scrolling, sorting, and row selection.
-- [ln-list](docs-mcp/components/ln-list.md): A high-performance presenter component for rendering lists, cards, or grids with virtual scrolling, client-side sorting, filtering, searching, and selection.
-- [ln-chart](docs-mcp/components/ln-chart.md): Zero-dependency SVG line/area renderer bound to ln-data-coordinator datasets.
-- [ln-progress](docs-mcp/components/ln-progress.md): A passive linear progress bar component that reactively updates width percentage and native ARIA progressbar state via MutationObserver.
-- [ln-circular-progress](docs-mcp/components/ln-circular-progress.md): A visual component that displays progress or statistical percentages as a dynamic SVG circle.
-- [ln-stat](docs-mcp/components/ln-stat.md): A metric display element that resolves record counts from data coordinators using custom events.
+- [table](docs-mcp/components/table.md): A high-performance table component supporting server-side rendering (SSR), data-driven templates, virtual scrolling, sorting, and row selection.
+- [list](docs-mcp/components/list.md): A high-performance presenter component for rendering lists, cards, or grids with virtual scrolling, client-side sorting, filtering, searching, and selection.
+- [chart](docs-mcp/components/chart.md): Zero-dependency SVG line/area renderer bound to data-coordinator datasets.
+- [progress](docs-mcp/components/progress.md): A passive linear progress bar component that reactively updates width percentage and native ARIA progressbar state via MutationObserver.
+- [circular-progress](docs-mcp/components/circular-progress.md): A visual component that displays progress or statistical percentages as a dynamic SVG circle.
+- [stat](docs-mcp/components/stat.md): A metric display element that resolves record counts from data coordinators using custom events.
 
 ## Forms, Inputs & Validation
 
-- [ln-form](docs-mcp/components/ln-form.md): Automates form data population and handles RESTful method spoofing.
-- [ln-validate](docs-mcp/components/ln-validate.md): A validation wrapper that adapts browser ValidityState and gates form submission.
-- [ln-upload](docs-mcp/components/ln-upload.md): A file upload component featuring drag-and-drop zones, progress tracking via ln-progress, file extension and size validation, SSR hydration, and automatic hidden input generation for form submits.
-- [ln-autosave](docs-mcp/components/ln-autosave.md): Saves draft form states in localStorage on field boundaries, restoring them on load and clearing them on submit or reset.
-- [ln-picklist](docs-mcp/components/ln-picklist.md): A dual-list selection primitive where checking a checkbox transfers the <li> into the selected list, and unchecking returns it to available. Supports declarative selection capping via data-ln-picklist-max.
-- [ln-options](docs-mcp/components/ln-options.md): Dynamically populates HTML select controls with option elements from data stores while preserving state.
-- [ln-date](docs-mcp/components/ln-date.md): Locale-aware date formatter with native calendar picker and manual input parsing support.
-- [ln-number](docs-mcp/components/ln-number.md): Formats number inputs in real time based on active locales, syncing clean numeric data using hidden fields.
-- [ln-editor](docs-mcp/components/ln-editor.md): A visual rich text editor component that progressively enhances standard textareas.
-- [ln-slug](docs-mcp/components/ln-slug.md): Automatically generates URL-friendly slugs from source fields in real time until manual override.
+- [form](docs-mcp/components/form.md): Automates form data population and handles RESTful method spoofing.
+- [validate](docs-mcp/components/validate.md): A validation wrapper that adapts browser ValidityState and gates form submission.
+- [upload](docs-mcp/components/upload.md): A file upload component featuring drag-and-drop zones, progress tracking via progress, file extension and size validation, SSR hydration, and automatic hidden input generation for form submits.
+- [autosave](docs-mcp/components/autosave.md): Saves draft form states in localStorage on field boundaries, restoring them on load and clearing them on submit or reset.
+- [picklist](docs-mcp/components/picklist.md): A dual-list selection primitive where checking a checkbox transfers the <li> into the selected list, and unchecking returns it to available. Supports declarative selection capping via data-ashlar-picklist-max.
+- [options](docs-mcp/components/options.md): Dynamically populates HTML select controls with option elements from data stores while preserving state.
+- [date](docs-mcp/components/date.md): Locale-aware date formatter with native calendar picker and manual input parsing support.
+- [number](docs-mcp/components/number.md): Formats number inputs in real time based on active locales, syncing clean numeric data using hidden fields.
+- [editor](docs-mcp/components/editor.md): A visual rich text editor component that progressively enhances standard textareas.
+- [slug](docs-mcp/components/slug.md): Automatically generates URL-friendly slugs from source fields in real time until manual override.
 
 ## Navigation & State
 
-- [ln-nav](docs-mcp/components/ln-nav.md): Dynamically highlights active navigation links matching current URL location pathname with SPA history patch and ARIA aria-current attributes.
-- [ln-tabs](docs-mcp/components/ln-tabs.md): A declarative tab manager supporting N-way exclusive panel selection, URL hash deep-linking, localStorage persistence, and reactive ARIA attributes.
-- [ln-router](docs-mcp/components/ln-router.md): SPA router engine managing declarative template routes, path specificity ranking, multi-region outlets, View Transitions, and teardown lifecycles.
-- [ln-scroll](docs-mcp/components/ln-scroll.md): Smooth anchor scrolling component applied to links and buttons, navigating to the target specified by data-ln-scroll or href with optional form presets and focus management.
-- [ln-link](docs-mcp/components/ln-link.md): A navigation helper component that turns entire DOM blocks into clickable areas while preserving HTML link semantics and accessibility.
-- [ln-external-links](docs-mcp/components/ln-external-links.md): Automatically detects outbound links to apply security attributes (target="_blank", rel="noopener noreferrer"), accessibility hints, and telemetry events.
+- [nav](docs-mcp/components/nav.md): Dynamically highlights active navigation links matching current URL location pathname with SPA history patch and ARIA aria-current attributes.
+- [tabs](docs-mcp/components/tabs.md): A declarative tab manager supporting N-way exclusive panel selection, URL hash deep-linking, localStorage persistence, and reactive ARIA attributes.
+- [router](docs-mcp/components/router.md): SPA router engine managing declarative template routes, path specificity ranking, multi-region outlets, View Transitions, and teardown lifecycles.
+- [scroll](docs-mcp/components/scroll.md): Smooth anchor scrolling component applied to links and buttons, navigating to the target specified by data-ashlar-scroll or href with optional form presets and focus management.
+- [link](docs-mcp/components/link.md): A navigation helper component that turns entire DOM blocks into clickable areas while preserving HTML link semantics and accessibility.
+- [external-links](docs-mcp/components/external-links.md): Automatically detects outbound links to apply security attributes (target="_blank", rel="noopener noreferrer"), accessibility hints, and telemetry events.
 
 ## Feedback & Notifications
 
-- [ln-toast](docs-mcp/components/ln-toast.md): A viewport notification service that renders non-blocking status toasts via global CustomEvent bus and HTML template hydration.
+- [toast](docs-mcp/components/toast.md): A viewport notification service that renders non-blocking status toasts via global CustomEvent bus and HTML template hydration.
 
 ## State & UI Primitives
 
-- [ln-toggle](docs-mcp/components/ln-toggle.md): A lightweight binary state toggler for collapsibles, drawers, and banners in the DOM.
-- [ln-accordion](docs-mcp/components/ln-accordion.md): A DOM coordinator that enforces mutual exclusivity (single-open behavior) among a group of ln-toggle panels.
-- [ln-dropdown](docs-mcp/components/ln-dropdown.md): A DOM coordinator that manages positioning, top-layer promotion, accessibility, and dismissal of dropdown overlay menus.
-- [ln-sortable](docs-mcp/components/ln-sortable.md): A touch-friendly drag-and-drop reordering primitive using Pointer Events.
-- [ln-key](docs-mcp/components/ln-key.md): Declaratively binds keyboard shortcuts to native click or focus behavior on an existing DOM target.
+- [toggle](docs-mcp/components/toggle.md): A lightweight binary state toggler for collapsibles, drawers, and banners in the DOM.
+- [accordion](docs-mcp/components/accordion.md): A DOM coordinator that enforces mutual exclusivity (single-open behavior) among a group of toggle panels.
+- [dropdown](docs-mcp/components/dropdown.md): A DOM coordinator that manages positioning, top-layer promotion, accessibility, and dismissal of dropdown overlay menus.
+- [sortable](docs-mcp/components/sortable.md): A touch-friendly drag-and-drop reordering primitive using Pointer Events.
+- [key](docs-mcp/components/key.md): Declaratively binds keyboard shortcuts to native click or focus behavior on an existing DOM target.
 
 ## Data Flow, Storage & Connectors
 
-- [ln-data-coordinator](docs-mcp/components/ln-data-coordinator.md): Orchestrates local IndexedDB cache sync with remote database drivers and queues.
-- [ln-data-store](docs-mcp/components/ln-data-store.md): Zero-dependency local-first database cache store backed by browser IndexedDB.
-- [ln-table-coordinator](docs-mcp/components/ln-table-coordinator.md): A wrapper coordinator component that encapsulates and coordinates child search, filter popovers, and table primitives on the page without requiring named scopes or explicit target IDs.
-- [ln-ui-coordinator](docs-mcp/components/ln-ui-coordinator.md): A Layer 2 Coordinator that mediates URL hash navigation, modal lifecycle, and server toast notifications.
-- [ln-ajax](docs-mcp/components/ln-ajax.md): An HTML-over-the-wire network orchestration component that converts navigation links and form submissions into AJAX calls.
-- [ln-include](docs-mcp/components/ln-include.md): External partial loader for `<template>` elements, with built-in boot gating to avoid race conditions.
-- [ln-api-connector](docs-mcp/components/ln-api-connector.md): A stateless RESTful API network connection driver.
-- [ln-api-queue](docs-mcp/components/ln-api-queue.md): A FIFO transactional outbox queue in IndexedDB for reliable offline-first writes.
-- [ln-couchdb-connector](docs-mcp/components/ln-couchdb-connector.md): A network client connector adapting CouchDB revision protocols and changes feeds.
-- [ln-websocket-connector](docs-mcp/components/ln-websocket-connector.md): A WebSocket push transport — delivers live server changes beside a REST connector, or carries reads, writes and pushes on its own.
-- [ln-filter](docs-mcp/components/ln-filter.md): A zero-dependency, event-driven generic list and table filter primitive that manages item visibility states through checkbox controls.
-- [ln-search](docs-mcp/components/ln-search.md): Two-host search primitive that drives target state attributes and coordinates list filtering and remote queries.
-- [ln-sort](docs-mcp/components/ln-sort.md): A view-agnostic sort control primitive that dispatches a cancelable sort intent on a target element, letting tables, lists, or custom integrations intercept it or fall back to a built-in DOM-reorder default.
+- [data-coordinator](docs-mcp/components/data-coordinator.md): Orchestrates local IndexedDB cache sync with remote database drivers and queues.
+- [data-store](docs-mcp/components/data-store.md): Zero-dependency local-first database cache store backed by browser IndexedDB.
+- [table-coordinator](docs-mcp/components/table-coordinator.md): A wrapper coordinator component that encapsulates and coordinates child search, filter popovers, and table primitives on the page without requiring named scopes or explicit target IDs.
+- [ui-coordinator](docs-mcp/components/ui-coordinator.md): A Layer 2 Coordinator that mediates URL hash navigation, modal lifecycle, and server toast notifications.
+- [ajax](docs-mcp/components/ajax.md): An HTML-over-the-wire network orchestration component that converts navigation links and form submissions into AJAX calls.
+- [include](docs-mcp/components/include.md): External partial loader for `<template>` elements, with built-in boot gating to avoid race conditions.
+- [api-connector](docs-mcp/components/api-connector.md): A stateless RESTful API network connection driver.
+- [api-queue](docs-mcp/components/api-queue.md): A FIFO transactional outbox queue in IndexedDB for reliable offline-first writes.
+- [couchdb-connector](docs-mcp/components/couchdb-connector.md): A network client connector adapting CouchDB revision protocols and changes feeds.
+- [websocket-connector](docs-mcp/components/websocket-connector.md): A WebSocket push transport — delivers live server changes beside a REST connector, or carries reads, writes and pushes on its own.
+- [filter](docs-mcp/components/filter.md): A zero-dependency, event-driven generic list and table filter primitive that manages item visibility states through checkbox controls.
+- [search](docs-mcp/components/search.md): Two-host search primitive that drives target state attributes and coordinates list filtering and remote queries.
+- [sort](docs-mcp/components/sort.md): A view-agnostic sort control primitive that dispatches a cancelable sort intent on a target element, letting tables, lists, or custom integrations intercept it or fall back to a built-in DOM-reorder default.
 
 ## Utilities & Core Services
 
-- [ln-core](docs-mcp/components/ln-core.md): Shared utility primitives, DOM binding engines, template cloning, and component initialization helpers for Ashlar.
-- [ln-helpers](docs-mcp/components/ln-helpers.md): Direct DOM manipulation, declarative attribute binding, template interpolation, form serialization, link interception, and component registration helpers.
-- [ln-http](docs-mcp/components/ln-http.md): A transparent fetch wrapper and explicit-key network request deduplicator.
-- [ln-icon](docs-mcp/components/ln-icon.md): An on-demand SVG sprite loader and localStorage caching service.
-- [ln-time](docs-mcp/components/ln-time.md): Formats Unix timestamps on native time elements into localized dates or auto-refreshing relative time strings.
-- [ln-obfuscator](docs-mcp/components/ln-obfuscator.md): Autonomous component for anti-crawler obfuscation and deobfuscation of plain text, emails, telephone numbers, and links using reversible ROT, Base64, and XOR ciphers.
-- [ln-crypto](docs-mcp/components/ln-crypto.md): A client-side encryption and decryption utility wrapper around the Web Crypto API.
-- [ln-hash](docs-mcp/components/ln-hash.md): A namespaced URL fragment state serialization codec.
-- [ln-reactive](docs-mcp/components/ln-reactive.md): Microtask-based render batcher primitive for coalescing high-frequency state updates.
-- [ln-translations](docs-mcp/components/ln-translations.md): A zero-dependency form translation coordinator that clones translatable fields per language, synchronizing a locale-picker dropdown and active-language badges.
-- [ln-persist](docs-mcp/components/ln-persist.md): Registry-driven, no-instance component that restores and saves an owning component's state attribute to localStorage.
-- [ln-debug](docs-mcp/components/ln-debug.md): Development diagnostics and contract verifier providing console log suppression, generic cross-reference validation (*-for, *-source), typo detection, and CSS visual linter integration.
+- [core](docs-mcp/components/core.md): Shared utility primitives, DOM binding engines, template cloning, and component initialization helpers for Ashlar.
+- [helpers](docs-mcp/components/helpers.md): Direct DOM manipulation, declarative attribute binding, template interpolation, form serialization, link interception, and component registration helpers.
+- [http](docs-mcp/components/http.md): A transparent fetch wrapper and explicit-key network request deduplicator.
+- [icon](docs-mcp/components/icon.md): An on-demand SVG sprite loader and localStorage caching service.
+- [time](docs-mcp/components/time.md): Formats Unix timestamps on native time elements into localized dates or auto-refreshing relative time strings.
+- [obfuscator](docs-mcp/components/obfuscator.md): Autonomous component for anti-crawler obfuscation and deobfuscation of plain text, emails, telephone numbers, and links using reversible ROT, Base64, and XOR ciphers.
+- [crypto](docs-mcp/components/crypto.md): A client-side encryption and decryption utility wrapper around the Web Crypto API.
+- [hash](docs-mcp/components/hash.md): A namespaced URL fragment state serialization codec.
+- [reactive](docs-mcp/components/reactive.md): Microtask-based render batcher primitive for coalescing high-frequency state updates.
+- [translations](docs-mcp/components/translations.md): A zero-dependency form translation coordinator that clones translatable fields per language, synchronizing a locale-picker dropdown and active-language badges.
+- [persist](docs-mcp/components/persist.md): Registry-driven, no-instance component that restores and saves an owning component's state attribute to localStorage.
+- [debug](docs-mcp/components/debug.md): Development diagnostics and contract verifier providing console log suppression, generic cross-reference validation (*-for, *-source), typo detection, and CSS visual linter integration.
 - [positioning](docs-mcp/components/positioning.md): Viewport-aware mathematical and measurement positioning utilities for floating UI components.
-- [window-cache](docs-mcp/components/window-cache.md): DOM-agnostic sliding-window data engine for server-side virtualization — sparse cache, LRU eviction, and stale-response guarding shared by ln-table and ln-list windowed modes.
+- [window-cache](docs-mcp/components/window-cache.md): DOM-agnostic sliding-window data engine for server-side virtualization — sparse cache, LRU eviction, and stale-response guarding shared by ashlar-table and list windowed modes.
 
 ## CSS Architecture & Design Tokens
 
@@ -131,13 +131,13 @@ The result is a predictable, standards-aligned frontend architecture immune to f
 - [Theming & Modes](docs-mcp/css/theming.md): Dark mode, light mode, brand colors, presets, and scoped theme islands.
 - [Layout Primitives](docs-mcp/css/layout.md): Grid, stack, row, and responsive layout primitives in SCSS.
 - [Responsive Breakpoints](docs-mcp/css/breakpoints.md): Breakpoint tokens and responsive media query mixins.
-- [Density Modes](docs-mcp/css/density.md): Compact vs. spacious density scaling through `[data-density]`.
+- [Density Modes](docs-mcp/css/density.md): Compact vs. spacious density scaling through `[data-ashlar-density]`.
 - [App Shell](docs-mcp/css/app-shell.md): Responsive multi-pane application layout structure with sidebar.
 
 ## Application Patterns & Workflows
 
 - [Reactive Architecture Guide](docs-mcp/guides/reactive-architecture.md): DOM-first reactive model — attribute observation, explicit JS scheduling (`createBatcher`), shared data (`store.settled`), keyed list reuse, benchmarks, and limitations.
-- [Custom Coordinator Tutorial](docs-mcp/guides/custom-coordinator.md): Complete 11-step developer tutorial and executable implementation (`ln-task-coordinator`) connecting `ln-data-store` and independent consumers.
+- [Custom Coordinator Tutorial](docs-mcp/guides/custom-coordinator.md): Complete 11-step developer tutorial and executable implementation (`task-coordinator`) connecting `data-store` and independent consumers.
 - [Reactive Workspace Pattern](docs-mcp/patterns/reactive-workspace.md): Multi-panel enterprise task workspace with one custom coordinator, five independent consumers, and multi-writer field ownership.
 - [Modal CRUD Pattern](docs-mcp/patterns/modal-crud.md): Complete create, edit, prefill, and delete workflow connecting tables, modals, and coordinators.
 - [Data Table Sync Pattern](docs-mcp/patterns/data-table-sync.md): Synchronizing search filters, sorting, column popovers, and sliding-window tables.

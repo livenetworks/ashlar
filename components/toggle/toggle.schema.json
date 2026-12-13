@@ -1,0 +1,52 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "toggle",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"toggle-dev.scss"
+			]
+		},
+		"data-ashlar-toggle": {
+			"direction": "both",
+			"sources": [
+				"src/toggle.js",
+				"toggle-dev.scss",
+				"toggle.scss"
+			],
+			"type": "enum",
+			"values": [
+				"open",
+				"close"
+			],
+			"fallback": "close",
+			"description": "Visibility state of toggleable element"
+		},
+		"data-ashlar-toggle-action": {
+			"direction": "author",
+			"sources": [
+				"src/toggle.js"
+			],
+			"type": "enum",
+			"values": [
+				"open",
+				"close",
+				"toggle"
+			],
+			"fallback": "toggle",
+			"description": "Action performed on target element when trigger is clicked"
+		},
+		"data-ashlar-toggle-for": {
+			"direction": "author",
+			"sources": [
+				"src/toggle.js",
+				"toggle-dev.scss",
+				"toggle.scss"
+			],
+			"type": "string",
+			"description": "Target element ID to toggle on trigger click"
+		}
+	}
+}

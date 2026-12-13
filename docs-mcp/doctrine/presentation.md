@@ -32,30 +32,30 @@ Ashlar powers two distinct architectural experiences on a single unified, zero-d
 Both experiences share **100% of the underlying core architecture**:
 - Zero runtime dependencies.
 - Identical CSS token cascade and derivation engine.
-- Full compatibility with Ashlar's vanilla JS components (`ln-accordion`, `ln-modal`, `ln-tabs`, `ln-popover`, `ln-toggle`).
+- Full compatibility with Ashlar's vanilla JS components (`accordion`, `modal`, `tabs`, `popover`, `toggle`).
 
 ---
 
 ## 2. Orthogonal 3-Axis Theming in Presentation Contexts
 
 Presentation sites in Ashlar strictly preserve the **3-Axis Orthogonal Theming Engine**:
-- **Axis 1: Mode (`data-mode`):** `light` | `dark` (controls luminance ladder, surface polarity, and text contrasts).
-- **Axis 2: Brand Theme (`data-theme`):** Controls primary HSL color ramps. In addition to application palettes (`ocean`, `sunset`, `midnight`, `glass`), presentation pages introduce high-vibrancy presets engineered for marketing conversion while guaranteeing WCAG AAA contrast:
+- **Axis 1: Mode (`data-ashlar-mode`):** `light` | `dark` (controls luminance ladder, surface polarity, and text contrasts).
+- **Axis 2: Brand Theme (`data-ashlar-theme`):** Controls primary HSL color ramps. In addition to application palettes (`ocean`, `sunset`, `midnight`, `glass`), presentation pages introduce high-vibrancy presets engineered for marketing conversion while guaranteeing WCAG AAA contrast:
   - `aurora`: Vivid emerald teal.
   - `violet`: Electric violet and deep indigo.
   - `cyber`: High-contrast cyber cyan.
-- **Axis 3: Structural Skin (`data-skin`):** `default` | `glass` | `outline` | `hairline` | `enterprise-edge` (controls border-radii, elevation shadows, motion, and backdrop filters).
+- **Axis 3: Structural Skin (`data-ashlar-skin`):** `default` | `glass` | `outline` | `hairline` | `enterprise-edge` (controls border-radii, elevation shadows, motion, and backdrop filters).
 
 ### Scoped Theme Islands
 Presentation pages frequently require localized theme contrasts (e.g. an illuminated dark CTA card or a vibrant violet testimonial strip embedded inside a light page).
 
-Any arbitrary container in the DOM can declare `data-mode` or `data-theme`:
+Any arbitrary container in the DOM can declare `data-ashlar-mode` or `data-ashlar-theme`:
 ```html
 <!-- Light Page Context -->
-<main data-mode="light" data-theme="ocean">
+<main data-ashlar-mode="light" data-ashlar-theme="ocean">
     ...
     <!-- Local Scoped Island -->
-    <div class="cta-box" data-mode="dark" data-theme="violet">
+    <div class="cta-box" data-ashlar-mode="dark" data-ashlar-theme="violet">
         <h2>Independent Color Scope</h2>
         <p>All child buttons, text colors, and borders rebind automatically.</p>
         <button type="button" class="btn btn-hero btn-glow">Get Started</button>
@@ -85,9 +85,9 @@ The presentation layer strictly enforces semantic HTML5 landmarks and structural
 3. **Native Semantic Child Elements:**  
    Child elements are selected and styled via their native HTML5 semantics:
    - **Quotes & Reviews:** MUST use `<blockquote>`, `<p>`, `<footer>`, `<cite>`, `<span>`.
-   - **Metrics & Numbers:** MUST use `<strong data-ln-number="...">` or `<data value="...">`, `<span>` (label), `<p>` (description).
+   - **Metrics & Numbers:** MUST use `<strong data-ashlar-number="...">` or `<data value="...">`, `<span>` (label), `<p>` (description).
    - **Feature Items:** MUST use `<li>`, `<div>` or `<figure>` (icon), `<h3>` (title), `<p>` (body).
-   - **Pricing Tiers:** MUST use `<li>` (with `data-popular` for highlighted plans), `<span data-badge>` (badge), `<h3>`, `<p>`, `<data value="..." class="pricing-amount">`, nested `<ul>` (features), `<footer>` (action).
+   - **Pricing Tiers:** MUST use `<li>` (with `data-ashlar-popular` for highlighted plans), `<span data-ashlar-badge>` (badge), `<h3>`, `<p>`, `<data value="..." class="pricing-amount">`, nested `<ul>` (features), `<footer>` (action).
    - **Actions & Navigation:** MUST use `<nav>`, `<footer>`, `<button>`, `<a>`.
 
 4. **Inline Links vs. Title Links:**  
@@ -101,7 +101,7 @@ The presentation layer strictly enforces semantic HTML5 landmarks and structural
     <ul class="cards-grid">
         <li>
             <div class="testimonial-rating" aria-label="5 out of 5 stars">
-                <svg class="ln-icon"><use href="#ln-icon-star-filled"></use></svg>
+                <svg class="icon"><use href="#ashlar-icon-star-filled"></use></svg>
             </div>
             <blockquote>
                 <p>"Ashlar revolutionized our marketing site performance."</p>
@@ -123,12 +123,12 @@ The presentation layer strictly enforces semantic HTML5 landmarks and structural
 <section id="stats" class="landing-section-sm">
     <ul id="stats-list">
         <li>
-            <strong class="text-gradient" data-ln-number="99.9%">99.9%</strong>
+            <strong class="text-gradient" data-ashlar-number="99.9%">99.9%</strong>
             <span>Infrastructure Uptime</span>
             <p>Reliable global edge delivery</p>
         </li>
         <li>
-            <strong class="text-gradient" data-ln-number="50ms">&lt; 50ms</strong>
+            <strong class="text-gradient" data-ashlar-number="50ms">&lt; 50ms</strong>
             <span>Interaction Latency</span>
             <p>Near-instantaneous UI response</p>
         </li>
@@ -180,10 +180,10 @@ When classes are used for layouts in HTML, they must be **generic and reusable p
 Creating single-use classes like `.testimonial-grid`, `.stat-grid`, or `.feature-grid` is forbidden.
 
 ### C. Photo Backdrops (Full-Bleed Photography Behind Content)
-A region whose **first child** is `<figure><img></figure>` gets the photograph stretched behind all following content with `@include photo-backdrop` (prototype class: `.photo-backdrop`). The scrim is mixed from the region's own `--bg-base`, so declare the polarity on the region (`data-mode`, `data-theme`) and the text tokens follow — never hardcode a text color over a photo.
+A region whose **first child** is `<figure><img></figure>` gets the photograph stretched behind all following content with `@include photo-backdrop` (prototype class: `.photo-backdrop`). The scrim is mixed from the region's own `--bg-base`, so declare the polarity on the region (`data-ashlar-mode`, `data-ashlar-theme`) and the text tokens follow — never hardcode a text color over a photo.
 
 ```html
-<section id="hero" class="hero-section" data-mode="dark">
+<section id="hero" class="hero-section" data-ashlar-mode="dark">
     <figure><img src="hero.jpg" alt="Transmission towers at dusk"></figure>
     <div class="landing-container">
         <h1 class="hero-title">…</h1>
@@ -222,12 +222,12 @@ Presentation pages must achieve perfect **100/100 Core Web Vitals** with zero Cu
 
 Presentation marketing pages in Ashlar use the exact same Layer 1 components as application panels, maintaining zero external dependencies:
 
-- **Interactive FAQs:** Use Ashlar's native [`ln-accordion`](../components/ln-accordion.md) (`<ul data-ln-accordion="single" class="accordion">`) for accessible keyboard-navigable FAQ sections.
-- **Lead Capture & Inquiries:** Use [`ln-modal`](../components/ln-modal.md) (`<dialog data-ln-modal>`) for high-converting contact and demo modals.
-- **Billing Period Switches:** Use [`ln-tabs`](../components/ln-tabs.md) or accessible button groups for monthly / annual pricing toggles.
-- **Live Theme & Appearance Pickers:** Use [`ln-popover`](../components/ln-popover.md) (`popover` API with graceful polyfill) for non-modal floating control panels.
-- **Presentation Motion & Navigation Decorators:** Use [`ln-typewriter`](../components/ln-typewriter.md) for rotating hero phrases, [`ln-marquee`](../components/ln-marquee.md) for seamless logo/capability tickers, [`ln-reveal`](../components/ln-reveal.md) for staggered below-the-fold entrances, [`ln-count`](../components/ln-count.md) for viewport-triggered metric count-ups, and [`ln-scrollspy`](../components/ln-scrollspy.md) (paired with [`ln-scroll`](../components/ln-scroll.md)) for active section highlighting (`aria-current="location"`).
-- **Collapsed Header Menu:** Below the `nav` breakpoint (`$bp-nav`, 820px) `.site-header` hides `.nav-menu` and shows `.menu-toggle`. The toggle opens a `<nav>` that is a **direct child** of `.site-header`, driven by [`ln-toggle`](../components/ln-toggle.md) + `.collapsible`. Above the breakpoint, both the toggle and the panel are hidden.
+- **Interactive FAQs:** Use Ashlar's native [`accordion`](../components/accordion.md) (`<ul data-ashlar-accordion="single" class="accordion">`) for accessible keyboard-navigable FAQ sections.
+- **Lead Capture & Inquiries:** Use [`modal`](../components/modal.md) (`<dialog data-ashlar-modal>`) for high-converting contact and demo modals.
+- **Billing Period Switches:** Use [`tabs`](../components/tabs.md) or accessible button groups for monthly / annual pricing toggles.
+- **Live Theme & Appearance Pickers:** Use [`popover`](../components/popover.md) (`popover` API with graceful polyfill) for non-modal floating control panels.
+- **Presentation Motion & Navigation Decorators:** Use [`typewriter`](../components/typewriter.md) for rotating hero phrases, [`ashlar-marquee`](../components/marquee.md) for seamless logo/capability tickers, [`reveal`](../components/reveal.md) for staggered below-the-fold entrances, [`count`](../components/count.md) for viewport-triggered metric count-ups, and [`scrollspy`](../components/scrollspy.md) (paired with [`scroll`](../components/scroll.md)) for active section highlighting (`aria-current="location"`).
+- **Collapsed Header Menu:** Below the `nav` breakpoint (`$bp-nav`, 820px) `.site-header` hides `.nav-menu` and shows `.menu-toggle`. The toggle opens a `<nav>` that is a **direct child** of `.site-header`, driven by [`toggle`](../components/toggle.md) + `.collapsible`. Above the breakpoint, both the toggle and the panel are hidden.
 
 ```html
 <header class="site-header">
@@ -238,13 +238,13 @@ Presentation marketing pages in Ashlar use the exact same Layer 1 components as 
                 <li><a href="#features" class="nav-link">Features</a></li>
             </ul>
             <div class="nav-actions">
-                <button type="button" class="btn btn-ghost btn-sm menu-toggle" data-ln-toggle-for="site-menu" aria-label="Menu">
-                    <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu-2"></use></svg>
+                <button type="button" class="btn btn-ghost btn-sm menu-toggle" data-ashlar-toggle-for="site-menu" aria-label="Menu">
+                    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg>
                 </button>
             </div>
         </nav>
     </div>
-    <nav id="site-menu" data-ln-toggle class="collapsible" aria-label="Menu">
+    <nav id="site-menu" data-ashlar-toggle class="collapsible" aria-label="Menu">
         <div class="collapsible-body">
             <ul>
                 <li><a href="#features">Features</a></li>

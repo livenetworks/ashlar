@@ -13,10 +13,10 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 	console.log('\n--- 1. Initial Ingestion & Pool Verification ---');
 	const initial = await page.evaluate(() => {
 		const table = document.getElementById('seed-table');
-		const totalEl = table.querySelector('[data-ln-table-total]');
-		const poolRows = table.querySelectorAll('tbody tr:not(.ln-table__spacer)');
-		const topSpacer = table.querySelector('tr.ln-table__spacer:first-child td');
-		const bottomSpacer = table.querySelector('tr.ln-table__spacer:last-child td');
+		const totalEl = table.querySelector('[data-ashlar-table-total]');
+		const poolRows = table.querySelectorAll('tbody tr:not(.ashlar-table__spacer)');
+		const topSpacer = table.querySelector('tr.ashlar-table__spacer:first-child td');
+		const bottomSpacer = table.querySelector('tr.ashlar-table__spacer:last-child td');
 		const firstRowTitle = poolRows[0]?.querySelector('strong')?.textContent;
 
 		return {
@@ -37,14 +37,14 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 	// 2. Fast In-Memory Search
 	console.log('\n--- 2. In-Memory Search ---');
 	const searchResult = await page.evaluate(async () => {
-		const searchInput = document.querySelector('input[data-ln-search-for="seed-docs"]');
+		const searchInput = document.querySelector('input[data-ashlar-search-for="seed-docs"]');
 		searchInput.value = 'Vendor Analysis';
 		searchInput.dispatchEvent(new Event('input', { bubbles: true }));
 		await new Promise(r => setTimeout(r, 200));
 
 		const table = document.getElementById('seed-table');
-		const filteredEl = table.querySelector('[data-ln-table-filtered]');
-		const poolRows = table.querySelectorAll('tbody tr:not(.ln-table__spacer)');
+		const filteredEl = table.querySelector('[data-ashlar-table-filtered]');
+		const poolRows = table.querySelectorAll('tbody tr:not(.ashlar-table__spacer)');
 		const titles = Array.from(poolRows).slice(0, 5).map(r => r.querySelector('strong')?.textContent);
 
 		return {
@@ -59,7 +59,7 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 
 	// 3. Reset Search
 	await page.evaluate(async () => {
-		const searchInput = document.querySelector('input[data-ln-search-for="seed-docs"]');
+		const searchInput = document.querySelector('input[data-ashlar-search-for="seed-docs"]');
 		searchInput.value = '';
 		searchInput.dispatchEvent(new Event('input', { bubbles: true }));
 		await new Promise(r => setTimeout(r, 200));
@@ -68,12 +68,12 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 	// 4. Column Sorting
 	console.log('\n--- 3. Column Sorting ---');
 	const sortResult = await page.evaluate(async () => {
-		const btnAsc = document.querySelector('ul[data-ln-sort-field="title"] button[data-ln-sort-dir="asc"]');
+		const btnAsc = document.querySelector('ul[data-ashlar-sort-field="title"] button[data-ashlar-sort-dir="asc"]');
 		btnAsc.click();
 		await new Promise(r => setTimeout(r, 200));
 
 		const table = document.getElementById('seed-table');
-		const poolRows = table.querySelectorAll('tbody tr:not(.ln-table__spacer)');
+		const poolRows = table.querySelectorAll('tbody tr:not(.ashlar-table__spacer)');
 		const firstTitles = Array.from(poolRows).slice(0, 3).map(r => r.querySelector('strong')?.textContent);
 
 		return { firstTitles };
@@ -84,29 +84,29 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 	// 5. Column Filter Popover
 	console.log('\n--- 4. Column Filter Popover ---');
 	const filterResult = await page.evaluate(async () => {
-		const deptCb = document.querySelector('#filter-seed-dept-list input[data-ln-filter-value="Legal"]');
+		const deptCb = document.querySelector('#filter-seed-dept-list input[data-ashlar-filter-value="Legal"]');
 		deptCb.click();
 		await new Promise(r => setTimeout(r, 200));
 
 		const table = document.getElementById('seed-table');
-		const filteredEl = table.querySelector('[data-ln-table-filtered]');
-		const poolRows = table.querySelectorAll('tbody tr:not(.ln-table__spacer)');
+		const filteredEl = table.querySelector('[data-ashlar-table-filtered]');
+		const poolRows = table.querySelectorAll('tbody tr:not(.ashlar-table__spacer)');
 		const depts = Array.from(poolRows).slice(0, 5).map(r => r.cells[2]?.textContent);
-		const filterBtn = table.querySelector('th[data-ln-table-col="department"] [data-ln-table-col-filter]');
+		const filterBtn = table.querySelector('th[data-ashlar-table-col="department"] [data-ashlar-table-col-filter]');
 
 		return {
 			filtered: filteredEl?.textContent?.replace(/\D/g, ''),
-			hasActiveIndicator: filterBtn?.classList.contains('ln-filter-active'),
+			hasActiveIndicator: filterBtn?.classList.contains('ashlar-filter-active'),
 			depts
 		};
 	});
 
-	assert(filterResult.hasActiveIndicator, 'Department filter funnel button toggles .ln-filter-active');
+	assert(filterResult.hasActiveIndicator, 'Department filter funnel button toggles .ashlar-filter-active');
 	assert(filterResult.depts.every(d => d === 'Legal'), `All filtered rows belong to Legal department (sample: ${filterResult.depts.join(', ')})`);
 
 	// Reset Department filter
 	await page.evaluate(async () => {
-		const resetCb = document.querySelector('#filter-seed-dept-list input[data-ln-filter-reset]');
+		const resetCb = document.querySelector('#filter-seed-dept-list input[data-ashlar-filter-reset]');
 		resetCb.click();
 		await new Promise(r => setTimeout(r, 200));
 	});
@@ -120,9 +120,9 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 		await new Promise(r => requestAnimationFrame(r));
 		await new Promise(r => setTimeout(r, 100));
 
-		const poolRows = table.querySelectorAll('tbody tr:not(.ln-table__spacer)');
-		const topSpacer = table.querySelector('tr.ln-table__spacer:first-child td');
-		const middleIds = Array.from(poolRows).slice(0, 5).map(r => parseInt(r.getAttribute('data-ln-table-row-id'), 10));
+		const poolRows = table.querySelectorAll('tbody tr:not(.ashlar-table__spacer)');
+		const topSpacer = table.querySelector('tr.ashlar-table__spacer:first-child td');
+		const middleIds = Array.from(poolRows).slice(0, 5).map(r => parseInt(r.getAttribute('data-ashlar-table-row-id'), 10));
 
 		return {
 			poolCount: poolRows.length,
@@ -143,9 +143,9 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 		await new Promise(r => requestAnimationFrame(r));
 		await new Promise(r => setTimeout(r, 100));
 
-		const poolRows = table.querySelectorAll('tbody tr:not(.ln-table__spacer)');
-		const topSpacer = table.querySelector('tr.ln-table__spacer:first-child td');
-		const firstId = poolRows[0]?.getAttribute('data-ln-table-row-id');
+		const poolRows = table.querySelectorAll('tbody tr:not(.ashlar-table__spacer)');
+		const topSpacer = table.querySelector('tr.ashlar-table__spacer:first-child td');
+		const firstId = poolRows[0]?.getAttribute('data-ashlar-table-row-id');
 
 		return {
 			topSpacerHeight: parseInt(topSpacer?.style.height || '0', 10),
@@ -160,13 +160,13 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 	console.log('\n--- 6. Row Selection ---');
 	const selection = await page.evaluate(async () => {
 		const table = document.getElementById('seed-table');
-		const firstCb = table.querySelector('tbody tr:not(.ln-table__spacer) input[data-ln-table-row-select]');
+		const firstCb = table.querySelector('tbody tr:not(.ashlar-table__spacer) input[data-ashlar-table-row-select]');
 		firstCb.click();
 		await new Promise(r => setTimeout(r, 100));
 
-		const selectedSpan = table.querySelector('[data-ln-table-selected]');
+		const selectedSpan = table.querySelector('[data-ashlar-table-selected]');
 		const selectedCount = selectedSpan?.textContent;
-		const isRowSelected = firstCb.closest('tr')?.classList.contains('ln-row-selected');
+		const isRowSelected = firstCb.closest('tr')?.classList.contains('ashlar-row-selected');
 
 		return {
 			selectedCount,
@@ -175,7 +175,7 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 	});
 
 	assert(selection.selectedCount === '1', `Selection count updated to 1 (got ${selection.selectedCount})`);
-	assert(selection.isRowSelected, 'Selected row receives .ln-row-selected class');
+	assert(selection.isRowSelected, 'Selected row receives .ashlar-row-selected class');
 
 	console.log('\n✓ ALL TABLE SEED FUNCTIONAL TESTS PASSED!');
 });

@@ -1,0 +1,41 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "typewriter",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-typewriter": {
+			"direction": "both",
+			"sources": [
+				"src/typewriter.js",
+				"typewriter.scss"
+			],
+			"type": "enum",
+			"values": [
+				"running",
+				"paused"
+			],
+			"fallback": "running",
+			"description": "Control state: running (phrases rotate) or paused (current phrase shown in full)"
+		},
+		"data-ashlar-typewriter-hold": {
+			"direction": null,
+			"sources": [
+				"src/typewriter.js"
+			],
+			"type": "integer",
+			"fallback": 1800,
+			"min": 0,
+			"description": "Milliseconds a complete phrase stays on screen"
+		},
+		"data-ashlar-typewriter-speed": {
+			"direction": null,
+			"sources": [
+				"src/typewriter.js"
+			],
+			"type": "integer",
+			"fallback": 70,
+			"min": 10,
+			"description": "Milliseconds per typed character; erasing runs twice as fast"
+		}
+	}
+}

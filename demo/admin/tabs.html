@@ -22,10 +22,10 @@
 	<script>
 	(function () {
 		var config = [
-			{ key: 'ln-demo-mode', attr: 'data-mode', valid: ['light', 'dark'] },
-			{ key: 'ln-demo-skin', attr: 'data-skin', valid: ['glass', 'outline', 'hairline', 'enterprise-edge'] },
-			{ key: 'ln-demo-theme', attr: 'data-theme', valid: ['ocean', 'sunset', 'midnight', 'glass'] },
-			{ key: 'ln-demo-density', attr: 'data-density', valid: ['compact', 'comfortable', 'spacious'] }
+			{ key: 'ashlar-demo-mode', attr: 'data-ashlar-mode', valid: ['light', 'dark'] },
+			{ key: 'ashlar-demo-skin', attr: 'data-ashlar-skin', valid: ['glass', 'outline', 'hairline', 'enterprise-edge'] },
+			{ key: 'ashlar-demo-theme', attr: 'data-ashlar-theme', valid: ['ocean', 'sunset', 'midnight', 'glass'] },
+			{ key: 'ashlar-demo-density', attr: 'data-ashlar-density', valid: ['compact', 'comfortable', 'spacious'] }
 		];
 		try {
 			for (var i = 0; i < config.length; i++) {
@@ -42,11 +42,11 @@
 	     it in one task, so no frame shows zero or two engine sheets. -->
 	<script>
 	(function () {
-		var KEY = 'ln-demo-engine';
+		var KEY = 'ashlar-demo-engine';
 		var HREF = {
-			ashlar: 'dist/admin.css?v=2.9.0',
-			tailwind: 'dist/admin-tailwind.css?v=2.9.0',
-			relaxed: 'dist/admin-relaxed.css?v=2.9.0'
+			ashlar: 'dist/admin.css?v=3.0.0',
+			tailwind: 'dist/admin-tailwind.css?v=3.0.0',
+			relaxed: 'dist/admin-relaxed.css?v=3.0.0'
 		};
 		var root = document.documentElement;
 		var engine = 'ashlar';
@@ -75,8 +75,8 @@
 			if (!HREF.hasOwnProperty(value)) return;
 
 			var popover = document.getElementById('demo-engine-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 			try { localStorage.setItem(KEY, value); } catch (err) { /* ignore */ }
 			if (value === root.getAttribute('data-css-engine')) return;
@@ -99,30 +99,30 @@
 		document.addEventListener('DOMContentLoaded', markActive);
 	})();
 	</script>
-	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=2.9.0">
-	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=2.9.0">
+	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.0.0">
+	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.0.0">
 		<script src="../dist/ashlar.iife.js" defer></script>
 	<script src="dist/demo.js" defer></script>
 </head>
-<body data-ln-debug>
+<body data-ashlar-debug>
 	<!-- Toast container -->
-	<ul data-ln-toast>
-		<template data-ln-template="ln-toast-item">
-		<li data-ln-toast-item data-ln-attr="class:type">
+	<ul data-ashlar-toast>
+		<template data-ashlar-template="ashlar-toast-item">
+		<li data-ashlar-toast-item data-ashlar-attr="class:type">
 			<div class="icon">
 				<ul>
-					<li data-ln-toast-when="success"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-check"></use></svg></li>
-					<li data-ln-toast-when="error"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-x"></use></svg></li>
-					<li data-ln-toast-when="warn"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg></li>
-					<li data-ln-toast-when="info"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-info-circle"></use></svg></li>
+					<li data-ashlar-toast-when="success"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg></li>
+					<li data-ashlar-toast-when="error"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg></li>
+					<li data-ashlar-toast-when="warn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg></li>
+					<li data-ashlar-toast-when="info"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg></li>
 				</ul>
 			</div>
 			<section class="content">
 				<header>
-					<strong class="title" data-ln-field="title"></strong>
-					<button type="button" data-ln-toast-close aria-label="Close"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+					<strong class="title" data-ashlar-field="title"></strong>
+					<button type="button" data-ashlar-toast-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 				</header>
-				<main class="body" data-ln-field="message"></main>
+				<main class="body" data-ashlar-field="message"></main>
 			</section>
 		</li>
 		</template>
@@ -132,17 +132,17 @@
 		<!-- Header -->
 		<header class="app-header">
 			<div class="header-left">
-				<button class="menu-toggle" data-ln-toggle-for="demo-sidebar" aria-label="Open menu">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg>
+				<button class="menu-toggle" data-ashlar-toggle-for="demo-sidebar" aria-label="Open menu">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg>
 				</button>
 				<h1>Tabs</h1>
 			</div>
 			<div class="header-right">
 				<div class="header-actions">
-					<button type="button" id="demo-theme-trigger" data-ln-popover-for="demo-theme-picker" aria-label="Appearance">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-palette"></use></svg>
+					<button type="button" id="demo-theme-trigger" data-ashlar-popover-for="demo-theme-picker" aria-label="Appearance">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg>
 					</button>
-					<div class="demo-theme-picker" data-ln-popover id="demo-theme-picker">
+					<div class="demo-theme-picker" data-ashlar-popover id="demo-theme-picker">
 						<section>
 							<h4>Mode</h4>
 							<ul>
@@ -178,27 +178,27 @@
 							</ul>
 						</section>
 					</div>
-					<button type="button" id="demo-density-trigger" data-ln-popover-for="demo-density-picker" aria-label="Choose density">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-adjustments-horizontal"></use></svg>
+					<button type="button" id="demo-density-trigger" data-ashlar-popover-for="demo-density-picker" aria-label="Choose density">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-adjustments-horizontal"></use></svg>
 					</button>
-					<div class="demo-density-picker" data-ln-popover id="demo-density-picker">
+					<div class="demo-density-picker" data-ashlar-popover id="demo-density-picker">
 						<ul>
 							<li><button type="button" data-demo-density="compact">Compact</button></li>
 							<li><button type="button" data-demo-density="comfortable">Comfortable</button></li>
 							<li><button type="button" data-demo-density="spacious">Spacious</button></li>
 						</ul>
 					</div>
-					<button type="button" id="demo-engine-trigger" data-ln-popover-for="demo-engine-picker" aria-label="Choose CSS Engine" title="Choose CSS Engine">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-adjustments-alt"></use></svg>
+					<button type="button" id="demo-engine-trigger" data-ashlar-popover-for="demo-engine-picker" aria-label="Choose CSS Engine" title="Choose CSS Engine">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-adjustments-alt"></use></svg>
 					</button>
-					<div class="demo-engine-picker" data-ln-popover id="demo-engine-picker">
+					<div class="demo-engine-picker" data-ashlar-popover id="demo-engine-picker">
 						<ul>
 							<li><button type="button" data-demo-engine="ashlar">Ashlar SCSS</button></li>
 							<li><button type="button" data-demo-engine="tailwind">Tailwind v4</button></li>
 							<li><button type="button" data-demo-engine="relaxed">Relaxed</button></li>
 						</ul>
 					</div>
-					<button type="button" onclick="window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {detail:{type:'info', title:'Info', message:'This is a demo notification.'}}))">
+					<button type="button" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'info', title:'Info', message:'This is a demo notification.'}}))">
 						<span>Test Toast</span>
 					</button>
 				</div>
@@ -208,107 +208,107 @@
 		<!-- App Body -->
 		<main class="app-main">
 		<!-- Sidebar -->
-		<aside class="app-sidebar" id="demo-sidebar" data-ln-toggle="open">
+		<aside class="app-sidebar" id="demo-sidebar" data-ashlar-toggle="open">
 			<header>
-				<button data-ln-toggle-for="demo-sidebar" data-ln-toggle-action="close" aria-label="Close sidebar"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+				<button data-ashlar-toggle-for="demo-sidebar" data-ashlar-toggle-action="close" aria-label="Close sidebar"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 				<img class="logo logo-dark" src="ashlar-logo-dark.png?v=2" alt="Ashlar">
 				<img class="logo logo-light" src="ashlar-logo-light.png?v=2" alt="Ashlar">
 				<span class="app-name">ashlar-gui</span>
 				<search aria-label="Filter menu">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-					<input type="search" placeholder="Filter menu…" aria-label="Filter menu" data-ln-search-for="demo-nav">
-					<button type="button" data-ln-search-clear aria-label="Clear search"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+					<input type="search" placeholder="Filter menu…" aria-label="Filter menu" data-ashlar-search-for="demo-nav">
+					<button type="button" data-ashlar-search-clear aria-label="Clear search"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 				</search>
 			</header>
 
 			<main>
-				<nav class="nav" id="demo-nav" data-ln-nav="active" data-ln-search="" data-ln-search-items="li" data-ln-persist>
+				<nav class="nav" id="demo-nav" data-ashlar-nav="active" data-ashlar-search="" data-ashlar-search-items="li" data-ashlar-persist>
 					<ul>
-						<li><a href="index.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-home"></use></svg><span class="nav-label">Dashboard</span></a></li>
-						<li><a href="getting-started.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-rocket"></use></svg><span class="nav-label">Getting started</span></a></li>
+						<li><a href="index.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-home"></use></svg><span class="nav-label">Dashboard</span></a></li>
+						<li><a href="getting-started.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-rocket"></use></svg><span class="nav-label">Getting started</span></a></li>
 					</ul>
 
 					<h2 class="nav-section">CSS Components</h2>
 					<ul>
-						<li><a href="typography.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-typography"></use></svg><span class="nav-label">Typography</span></a></li>
-						<li><a href="cards.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-cards"></use></svg><span class="nav-label">Cards</span></a></li>
-						<li><a href="chip.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-tag"></use></svg><span class="nav-label">Chip</span></a></li>
-						<li><a href="density.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-rows"></use></svg><span class="nav-label">Density</span></a></li>
-						<li><a href="tables.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table"></use></svg><span class="nav-label">Tables</span></a></li>
-						<li><a href="forms.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-forms"></use></svg><span class="nav-label">Forms &amp; Buttons</span></a></li>
-						<li><a href="layout.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-grid"></use></svg><span class="nav-label">Layout &amp; Grid</span></a></li>
-						<li><a href="split-layout.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-grid"></use></svg><span class="nav-label">Split Layout</span></a></li>
-						<li><a href="sections.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-list"></use></svg><span class="nav-label">Sections</span></a></li>
-						<li><a href="icons.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-icons"></use></svg><span class="nav-label">Icons</span></a></li>
-						<li><a href="utilities.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-tool"></use></svg><span class="nav-label">Utilities</span></a></li>
-						<li><a href="mixins.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-code"></use></svg><span class="nav-label">Mixins Reference</span></a></li>
-						<li><a href="page-header.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-heading"></use></svg><span class="nav-label">Page Header</span></a></li>
-						<li><a href="prose.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-article"></use></svg><span class="nav-label">Prose</span></a></li>
-						<li><a href="stat-card.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-chart-bar"></use></svg><span class="nav-label">Stat Card</span></a></li>
-						<li><a href="status-badge.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-badge"></use></svg><span class="nav-label">Status Badge</span></a></li>
-						<li><a href="stepper.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-list-numbers"></use></svg><span class="nav-label">Stepper</span></a></li>
-						<li><a href="timeline.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-timeline"></use></svg><span class="nav-label">Timeline</span></a></li>
-						<li><a href="empty-state.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-mood-empty"></use></svg><span class="nav-label">Empty State</span></a></li>
+						<li><a href="typography.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-typography"></use></svg><span class="nav-label">Typography</span></a></li>
+						<li><a href="cards.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-cards"></use></svg><span class="nav-label">Cards</span></a></li>
+						<li><a href="chip.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tag"></use></svg><span class="nav-label">Chip</span></a></li>
+						<li><a href="density.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-rows"></use></svg><span class="nav-label">Density</span></a></li>
+						<li><a href="tables.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table"></use></svg><span class="nav-label">Tables</span></a></li>
+						<li><a href="forms.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-forms"></use></svg><span class="nav-label">Forms &amp; Buttons</span></a></li>
+						<li><a href="layout.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-grid"></use></svg><span class="nav-label">Layout &amp; Grid</span></a></li>
+						<li><a href="split-layout.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-grid"></use></svg><span class="nav-label">Split Layout</span></a></li>
+						<li><a href="sections.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-list"></use></svg><span class="nav-label">Sections</span></a></li>
+						<li><a href="icons.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-icons"></use></svg><span class="nav-label">Icons</span></a></li>
+						<li><a href="utilities.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tool"></use></svg><span class="nav-label">Utilities</span></a></li>
+						<li><a href="mixins.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-code"></use></svg><span class="nav-label">Mixins Reference</span></a></li>
+						<li><a href="page-header.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-heading"></use></svg><span class="nav-label">Page Header</span></a></li>
+						<li><a href="prose.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-article"></use></svg><span class="nav-label">Prose</span></a></li>
+						<li><a href="stat-card.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chart-bar"></use></svg><span class="nav-label">Stat Card</span></a></li>
+						<li><a href="status-badge.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-badge"></use></svg><span class="nav-label">Status Badge</span></a></li>
+						<li><a href="stepper.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-numbers"></use></svg><span class="nav-label">Stepper</span></a></li>
+						<li><a href="timeline.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-timeline"></use></svg><span class="nav-label">Timeline</span></a></li>
+						<li><a href="empty-state.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-mood-empty"></use></svg><span class="nav-label">Empty State</span></a></li>
 					</ul>
 
 					<h2 class="nav-section">JS Components</h2>
 					<ul>
-						<li><a href="accordion.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-bottombar-expand"></use></svg><span class="nav-label">Accordion</span></a></li>
-						<li><a href="ajax.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-bolt"></use></svg><span class="nav-label">AJAX</span></a></li>
-						<li><a href="autoresize.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-vertical"></use></svg><span class="nav-label">Autoresize</span></a></li>
-						<li><a href="autosave.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-device-floppy"></use></svg><span class="nav-label">Autosave</span></a></li>
-						<li><a href="circular-progress.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-chart-donut"></use></svg><span class="nav-label">Circular Progress</span></a></li>
-						<li><a href="confirm.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-check"></use></svg><span class="nav-label">Confirm</span></a></li>
-						<li><a href="dropdown.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-selector"></use></svg><span class="nav-label">Dropdown</span></a></li>
-						<li><a href="editor.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-pencil"></use></svg><span class="nav-label">Editor</span></a></li>
-						<li><a href="external-links.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-external-link"></use></svg><span class="nav-label">External Links</span></a></li>
-						<li><a href="filter.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg><span class="nav-label">Filter</span></a></li>
-						<li><a href="http.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-world"></use></svg><span class="nav-label">HTTP</span></a></li>
-						<li><a href="include.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-file-import"></use></svg><span class="nav-label">Include</span></a></li>
-						<li><a href="kbd.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-keyboard"></use></svg><span class="nav-label">Key (Shortcuts)</span></a></li>
-						<li><a href="link.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-link"></use></svg><span class="nav-label">Link</span></a></li>
-						<li><a href="localization.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-language"></use></svg><span class="nav-label">Localization (Date &amp; Number)</span></a></li>
-						<li><a href="modal.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-app-window"></use></svg><span class="nav-label">Modal</span></a></li>
-						<li><a href="nav.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu-2"></use></svg><span class="nav-label">Nav</span></a></li>
-						<li><a href="obfuscator.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-shield-check"></use></svg><span class="nav-label">Obfuscator</span></a></li>
-						<li><a href="persist.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database"></use></svg><span class="nav-label">Persist</span></a></li>
-						<li><a href="picklist.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-list-details"></use></svg><span class="nav-label">Picklist</span></a></li>
-						<li><a href="popover.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-message-2"></use></svg><span class="nav-label">Popover</span></a></li>
-						<li><a href="progress.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-progress"></use></svg><span class="nav-label">Progress</span></a></li>
-						<li><a href="repeater.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-stack-2"></use></svg><span class="nav-label">Repeater</span></a></li>
-						<li><a href="router.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-route"></use></svg><span class="nav-label">Router</span></a></li>
-						<li><a href="search.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg><span class="nav-label">Search</span></a></li>
-						<li><a href="slug.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-link"></use></svg><span class="nav-label">Slug</span></a></li>
-						<li><a href="sortable.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg><span class="nav-label">Sortable</span></a></li>
-						<li><a href="store.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database-cog"></use></svg><span class="nav-label">Store</span></a></li>
-						<li><a href="store-usecase.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database-share"></use></svg><span class="nav-label">Store — Usecase</span></a></li>
-						<li><a href="list.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-list-details"></use></svg><span class="nav-label">List &amp; Card Grid</span></a></li>
-						<li><a href="coordinator.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-git-merge"></use></svg><span class="nav-label">Data Coordinator</span></a></li>
-						<li><a href="api-connector.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plug"></use></svg><span class="nav-label">API Connector</span></a></li>
-						<li><a href="couchdb-connector.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plug-connected"></use></svg><span class="nav-label">CouchDB Connector</span></a></li>
-						<li><a href="websocket-connector.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plug-connected"></use></svg><span class="nav-label">WebSocket Connector</span></a></li>
-						<li><a href="api-queue.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-stack-2"></use></svg><span class="nav-label">API Queue</span></a></li>
-						<li><a href="write-workflow.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-right-bar"></use></svg><span class="nav-label">Write Workflow (Form → Data)</span></a></li>
-						<li><a href="table.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table-options"></use></svg><span class="nav-label">Table 1: SSR Pre-Rendered</span></a></li>
-						<li><a href="table-api.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database-share"></use></svg><span class="nav-label">Table 2: Remote API Sync</span></a></li>
-						<li><a href="table-seed.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database"></use></svg><span class="nav-label">Table 3: Injected JSON Seed</span></a></li>
-						<li><a href="table-filter.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
-						<li><a href="table-full.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
-						<li><a href="tabs.html" aria-current="page"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
-						<li><a href="time.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-clock"></use></svg><span class="nav-label">Time</span></a></li>
-						<li><a href="toast.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-notification"></use></svg><span class="nav-label">Toast</span></a></li>
-						<li><a href="toggle.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-toggle-left"></use></svg><span class="nav-label">Toggle</span></a></li>
-						<li><a href="tooltip.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-tooltip"></use></svg><span class="nav-label">Tooltip</span></a></li>
-						<li><a href="translations.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-language"></use></svg><span class="nav-label">Translations</span></a></li>
-						<li><a href="upload.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-upload"></use></svg><span class="nav-label">Upload</span></a></li>
-						<li><a href="validate.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-shield-check"></use></svg><span class="nav-label">Validate</span></a></li>
-						<li><a href="diagnostics.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-stethoscope"></use></svg><span class="nav-label">Diagnostics (DOM Linter)</span></a></li>
+						<li><a href="accordion.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-bottombar-expand"></use></svg><span class="nav-label">Accordion</span></a></li>
+						<li><a href="ajax.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-bolt"></use></svg><span class="nav-label">AJAX</span></a></li>
+						<li><a href="autoresize.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-vertical"></use></svg><span class="nav-label">Autoresize</span></a></li>
+						<li><a href="autosave.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-device-floppy"></use></svg><span class="nav-label">Autosave</span></a></li>
+						<li><a href="circular-progress.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chart-donut"></use></svg><span class="nav-label">Circular Progress</span></a></li>
+						<li><a href="confirm.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg><span class="nav-label">Confirm</span></a></li>
+						<li><a href="dropdown.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-selector"></use></svg><span class="nav-label">Dropdown</span></a></li>
+						<li><a href="editor.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-pencil"></use></svg><span class="nav-label">Editor</span></a></li>
+						<li><a href="external-links.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-external-link"></use></svg><span class="nav-label">External Links</span></a></li>
+						<li><a href="filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg><span class="nav-label">Filter</span></a></li>
+						<li><a href="http.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg><span class="nav-label">HTTP</span></a></li>
+						<li><a href="include.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-file-import"></use></svg><span class="nav-label">Include</span></a></li>
+						<li><a href="kbd.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-keyboard"></use></svg><span class="nav-label">Key (Shortcuts)</span></a></li>
+						<li><a href="link.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-link"></use></svg><span class="nav-label">Link</span></a></li>
+						<li><a href="localization.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-language"></use></svg><span class="nav-label">Localization (Date &amp; Number)</span></a></li>
+						<li><a href="modal.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-app-window"></use></svg><span class="nav-label">Modal</span></a></li>
+						<li><a href="nav.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg><span class="nav-label">Nav</span></a></li>
+						<li><a href="obfuscator.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-shield-check"></use></svg><span class="nav-label">Obfuscator</span></a></li>
+						<li><a href="persist.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Persist</span></a></li>
+						<li><a href="picklist.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-details"></use></svg><span class="nav-label">Picklist</span></a></li>
+						<li><a href="popover.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-message-2"></use></svg><span class="nav-label">Popover</span></a></li>
+						<li><a href="progress.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-progress"></use></svg><span class="nav-label">Progress</span></a></li>
+						<li><a href="repeater.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stack-2"></use></svg><span class="nav-label">Repeater</span></a></li>
+						<li><a href="router.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-route"></use></svg><span class="nav-label">Router</span></a></li>
+						<li><a href="search.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg><span class="nav-label">Search</span></a></li>
+						<li><a href="slug.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-link"></use></svg><span class="nav-label">Slug</span></a></li>
+						<li><a href="sortable.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg><span class="nav-label">Sortable</span></a></li>
+						<li><a href="store.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-cog"></use></svg><span class="nav-label">Store</span></a></li>
+						<li><a href="store-usecase.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-share"></use></svg><span class="nav-label">Store — Usecase</span></a></li>
+						<li><a href="list.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-details"></use></svg><span class="nav-label">List &amp; Card Grid</span></a></li>
+						<li><a href="coordinator.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-git-merge"></use></svg><span class="nav-label">Data Coordinator</span></a></li>
+						<li><a href="api-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug"></use></svg><span class="nav-label">API Connector</span></a></li>
+						<li><a href="couchdb-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug-connected"></use></svg><span class="nav-label">CouchDB Connector</span></a></li>
+						<li><a href="websocket-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug-connected"></use></svg><span class="nav-label">WebSocket Connector</span></a></li>
+						<li><a href="api-queue.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stack-2"></use></svg><span class="nav-label">API Queue</span></a></li>
+						<li><a href="write-workflow.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-right-bar"></use></svg><span class="nav-label">Write Workflow (Form → Data)</span></a></li>
+						<li><a href="table.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table 1: SSR Pre-Rendered</span></a></li>
+						<li><a href="table-api.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-share"></use></svg><span class="nav-label">Table 2: Remote API Sync</span></a></li>
+						<li><a href="table-seed.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Table 3: Injected JSON Seed</span></a></li>
+						<li><a href="table-filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
+						<li><a href="table-full.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
+						<li><a href="tabs.html" aria-current="page"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
+						<li><a href="time.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-clock"></use></svg><span class="nav-label">Time</span></a></li>
+						<li><a href="toast.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-notification"></use></svg><span class="nav-label">Toast</span></a></li>
+						<li><a href="toggle.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-toggle-left"></use></svg><span class="nav-label">Toggle</span></a></li>
+						<li><a href="tooltip.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tooltip"></use></svg><span class="nav-label">Tooltip</span></a></li>
+						<li><a href="translations.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-language"></use></svg><span class="nav-label">Translations</span></a></li>
+						<li><a href="upload.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-upload"></use></svg><span class="nav-label">Upload</span></a></li>
+						<li><a href="validate.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-shield-check"></use></svg><span class="nav-label">Validate</span></a></li>
+						<li><a href="diagnostics.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stethoscope"></use></svg><span class="nav-label">Diagnostics (DOM Linter)</span></a></li>
 					</ul>
 				</nav>
 			</main>
 
 			<footer>
-				<small>ashlar-gui v2.9.0</small>
+				<small>ashlar-gui v3.0.0</small>
 			</footer>
 		</aside>
 		<script>
@@ -316,10 +316,10 @@
 		// light sidebar; navy is a dark-polarity brand region.
 		(function () {
 			try {
-				if (localStorage.getItem('ln-demo-sidebar') === 'navy') {
+				if (localStorage.getItem('ashlar-demo-sidebar') === 'navy') {
 					var sidebar = document.getElementById('demo-sidebar');
-					sidebar.setAttribute('data-mode', 'dark');
-					sidebar.setAttribute('data-theme', 'navy');
+					sidebar.setAttribute('data-ashlar-mode', 'dark');
+					sidebar.setAttribute('data-ashlar-theme', 'navy');
 				}
 			} catch (e) { /* localStorage unavailable */ }
 		})();
@@ -333,35 +333,35 @@
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-tabs</code></strong> is applied to a wrapper element via <code>&lt;section data-ln-tabs&gt;</code> enclosing trigger buttons (<code>data-ln-tab="key"</code>) and content panels (<code>data-ln-panel="key"</code>). When a user clicks a tab, it sets <code>data-ln-tabs-active="key"</code> on the wrapper. A <code>MutationObserver</code> instantly synchronizes the DOM: toggling <code>.hidden</code> and <code>aria-hidden</code> on panels and updating <code>aria-selected</code> on tab controls. When configured with an <code>id</code> and anchor triggers (<code>&lt;a href="#id:key"&gt;</code>), it synchronizes tab state with the URL hash for effortless deep-linking and browser back/forward history navigation.</p>
+							<p><strong><code>ashlar-tabs</code></strong> is applied to a wrapper element via <code>&lt;section data-ashlar-tabs&gt;</code> enclosing trigger buttons (<code>data-ashlar-tab="key"</code>) and content panels (<code>data-ashlar-panel="key"</code>). When a user clicks a tab, it sets <code>data-ashlar-tabs-active="key"</code> on the wrapper. A <code>MutationObserver</code> instantly synchronizes the DOM: toggling <code>.hidden</code> and <code>aria-hidden</code> on panels and updating <code>aria-selected</code> on tab controls. When configured with an <code>id</code> and anchor triggers (<code>&lt;a href="#id:key"&gt;</code>), it synchronizes tab state with the URL hash for effortless deep-linking and browser back/forward history navigation.</p>
 
 							<p>In Ashlar, this paradigm provides an N-way exclusive view without cluttering the screen or loading separate pages, keeping state, ARIA, and visual styles strictly orthogonal.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Tabs Doctrine
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-									The contract is simple and absolute: <strong>the active tab key lives in <code>data-ln-tabs-active</code> on the wrapper element, and the wrapper is the sole source of truth.</strong> Click events, URL hashchanges, localStorage restorations, and external programmatic writes all funnel into a single <code>setAttribute</code> call on the wrapper. <strong>A single MutationObserver callback runs the entire update pipeline. There is no second path.</strong>
+									The contract is simple and absolute: <strong>the active tab key lives in <code>data-ashlar-tabs-active</code> on the wrapper element, and the wrapper is the sole source of truth.</strong> Click events, URL hashchanges, localStorage restorations, and external programmatic writes all funnel into a single <code>setAttribute</code> call on the wrapper. <strong>A single MutationObserver callback runs the entire update pipeline. There is no second path.</strong>
 								</p>
 							</div>
 
-							<h4>Why ln-tabs is NOT built on ln-toggle</h4>
+							<h4>Why ashlar-tabs is NOT built on ashlar-toggle</h4>
 							<p>It is common in frontend frameworks to squeeze tabs into N coordinated toggles. In Ashlar, we intentionally avoid this due to three major architectural differences:</p>
 							<ol>
 								<li>
-									<strong>Exclusive by Design:</strong> <code>ln-toggle</code> is a binary open/closed primitive. Squeezing tabs into it would require a complex coordinator layer to handle mutual exclusivity. <code>ln-tabs</code> enforces N-way exclusive selection by construction at the root wrapper level.
+									<strong>Exclusive by Design:</strong> <code>ashlar-toggle</code> is a binary open/closed primitive. Squeezing tabs into it would require a complex coordinator layer to handle mutual exclusivity. <code>ashlar-tabs</code> enforces N-way exclusive selection by construction at the root wrapper level.
 								</li>
 								<li>
-									<strong>Accessibility (ARIA):</strong> <code>ln-toggle</code> operates as a disclosure widget using <code>aria-expanded</code>. Tabs represent a standard tablist using <code>aria-selected="true/false"</code> on buttons and <code>aria-hidden="true/false"</code> on panels.
+									<strong>Accessibility (ARIA):</strong> <code>ashlar-toggle</code> operates as a disclosure widget using <code>aria-expanded</code>. Tabs represent a standard tablist using <code>aria-selected="true/false"</code> on buttons and <code>aria-hidden="true/false"</code> on panels.
 								</li>
 								<li>
-									<strong>Persistence Scopes:</strong> While <code>ln-toggle</code> panels persist individually, tabs use namespace-scoped URL hashes (e.g. <code>#user-tabs:settings&amp;project-tabs:members</code>) or page-level <code>localStorage</code> namespaces to allow multiple independent tabsets to coexist cleanly on a single page.
+									<strong>Persistence Scopes:</strong> While <code>ashlar-toggle</code> panels persist individually, tabs use namespace-scoped URL hashes (e.g. <code>#user-tabs:settings&amp;project-tabs:members</code>) or page-level <code>localStorage</code> namespaces to allow multiple independent tabsets to coexist cleanly on a single page.
 								</li>
 							</ol>
 
-							<p>For the complete developer reference, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-tabs/README.md"><code>ln-tabs</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-tabs/README.md">architecture reference</a>.</p>
+							<p>For the complete developer reference, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-tabs/README.md"><code>ashlar-tabs</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-tabs/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -370,29 +370,29 @@
 						<header><h3>Anatomy</h3></header>
 						<main>
 							<p>A tabs section has three structural pieces — a wrapper, a list of tab buttons, and a list of matching panels. The pairing is by key, not by DOM position.</p>
-<pre><code>&lt;section id="user-tabs" data-ln-tabs data-ln-tabs-default="info"&gt;
+<pre><code>&lt;section id="user-tabs" data-ashlar-tabs data-ashlar-tabs-default="info"&gt;
     &lt;nav&gt;
-        &lt;button data-ln-tab="info"&gt;Information&lt;/button&gt;
-        &lt;button data-ln-tab="settings"&gt;Settings&lt;/button&gt;
+        &lt;button data-ashlar-tab="info"&gt;Information&lt;/button&gt;
+        &lt;button data-ashlar-tab="settings"&gt;Settings&lt;/button&gt;
     &lt;/nav&gt;
 
-    &lt;section data-ln-panel="info"&gt;…&lt;/section&gt;
-    &lt;section data-ln-panel="settings" class="hidden"&gt;…&lt;/section&gt;
+    &lt;section data-ashlar-panel="info"&gt;…&lt;/section&gt;
+    &lt;section data-ashlar-panel="settings" class="hidden"&gt;…&lt;/section&gt;
 &lt;/section&gt;</code></pre>
 
-							<h4>The wrapper — <code>[data-ln-tabs]</code></h4>
-							<p>The element with <code>data-ln-tabs</code> is the tabs root. Presence of the attribute creates the instance; the value is unused. The wrapper hosts the active-key attribute (<code>data-ln-tabs-active</code>, written by the component), the default-key attribute (<code>data-ln-tabs-default</code>), and the namespace (<code>id</code> or <code>data-ln-tabs-key</code>). Use <code>&lt;section&gt;</code>, <code>&lt;div&gt;</code>, <code>&lt;article&gt;</code>; do NOT use <code>&lt;main&gt;</code>.</p>
+							<h4>The wrapper — <code>[data-ashlar-tabs]</code></h4>
+							<p>The element with <code>data-ashlar-tabs</code> is the tabs root. Presence of the attribute creates the instance; the value is unused. The wrapper hosts the active-key attribute (<code>data-ashlar-tabs-active</code>, written by the component), the default-key attribute (<code>data-ashlar-tabs-default</code>), and the namespace (<code>id</code> or <code>data-ashlar-tabs-key</code>). Use <code>&lt;section&gt;</code>, <code>&lt;div&gt;</code>, <code>&lt;article&gt;</code>; do NOT use <code>&lt;main&gt;</code>.</p>
 
-							<h4>The tab buttons — <code>[data-ln-tab="key"]</code></h4>
+							<h4>The tab buttons — <code>[data-ashlar-tab="key"]</code></h4>
 							<p>Each tab button is queried by a deep selector inside the wrapper. The buttons are typically inside a <code>&lt;nav&gt;</code> for grouping, but the position is not enforced. Each button SHOULD be a <code>&lt;button&gt;</code> — the global library style and the <code>tabs-tab</code> mixin assume it. <strong>Inside a form, every tab button needs <code>type="button"</code></strong> to avoid submitting the form on click.</p>
 
-							<h4>The panels — <code>[data-ln-panel="key"]</code></h4>
+							<h4>The panels — <code>[data-ashlar-panel="key"]</code></h4>
 							<p>Each panel matches a tab by key. Inactive panels MUST be shipped with <code>class="hidden"</code> so they start hidden — without it, the user sees a flash of all-panels-stacked before the component initializes and collapses to one.</p>
 
-							<p><strong>The trigger type selects the mode.</strong> <code>&lt;a href="#nsKey:key"&gt;</code> triggers run the group in <strong>URL hash</strong> mode (shareable, back/forward aware); <code>&lt;button&gt;</code> triggers run it in <strong>localStorage persist</strong> mode (opt-in via <code>data-ln-persist</code>, URL untouched). Don't mix the two in one group — that falls back to persist with a console warning. Anchor triggers produce shareable URLs (right-click → copy link, middle-click → open in new tab) — the click handler calls <code>event.preventDefault()</code> so the browser's default navigation does not race with the JS state write. Use the boolean form (<code>data-ln-tab</code> with no value) on anchors so the key only appears in <code>href</code>; explicit <code>data-ln-tab="key"</code> works too if you prefer the redundancy. See the live demos below.</p>
+							<p><strong>The trigger type selects the mode.</strong> <code>&lt;a href="#nsKey:key"&gt;</code> triggers run the group in <strong>URL hash</strong> mode (shareable, back/forward aware); <code>&lt;button&gt;</code> triggers run it in <strong>localStorage persist</strong> mode (opt-in via <code>data-ashlar-persist</code>, URL untouched). Don't mix the two in one group — that falls back to persist with a console warning. Anchor triggers produce shareable URLs (right-click → copy link, middle-click → open in new tab) — the click handler calls <code>event.preventDefault()</code> so the browser's default navigation does not race with the JS state write. Use the boolean form (<code>data-ashlar-tab</code> with no value) on anchors so the key only appears in <code>href</code>; explicit <code>data-ashlar-tab="key"</code> works too if you prefer the redundancy. See the live demos below.</p>
 
 							<h4>What state goes where</h4>
-							<p>"Which tab is active?" lives in <code>data-ln-tabs-active</code> on the wrapper. "Is this tab visually selected?" lives in <code>data-active</code> + <code>aria-selected</code> on the button (synced from the wrapper's attribute). "Is this panel visible?" lives in the <code>.hidden</code> class + <code>aria-hidden</code> on the panel (also synced). The component instance carries caches (<code>mapTabs</code>, <code>mapPanels</code>) and configuration (<code>defaultKey</code>, <code>nsKey</code>, <code>autoFocus</code>), but every observable piece of state is on the DOM.</p>
+							<p>"Which tab is active?" lives in <code>data-ashlar-tabs-active</code> on the wrapper. "Is this tab visually selected?" lives in <code>data-ashlar-active</code> + <code>aria-selected</code> on the button (synced from the wrapper's attribute). "Is this panel visible?" lives in the <code>.hidden</code> class + <code>aria-hidden</code> on the panel (also synced). The component instance carries caches (<code>mapTabs</code>, <code>mapPanels</code>) and configuration (<code>defaultKey</code>, <code>nsKey</code>, <code>autoFocus</code>), but every observable piece of state is on the DOM.</p>
 						</main>
 					</section>
 
@@ -400,16 +400,16 @@
 					<section class="section-card">
 						<header><h3>Single source of truth</h3></header>
 						<main>
-							<p>Every consumer that wants to change the active tab writes <code>data-ln-tabs-active</code> on the wrapper. There is no second path — click handlers and the <code>hashchange</code> listener both end at <code>setAttribute</code>.</p>
+							<p>Every consumer that wants to change the active tab writes <code>data-ashlar-tabs-active</code> on the wrapper. There is no second path — click handlers and the <code>hashchange</code> listener both end at <code>setAttribute</code>.</p>
 <pre><code>const tabs = document.getElementById('user-tabs');
 
 // Canonical write — switches the active tab
-tabs.setAttribute('data-ln-tabs-active', 'settings');
+tabs.setAttribute('data-ashlar-tabs-active', 'settings');
 
 // Via hash (when hash sync is enabled)
 location.hash = 'user-tabs:settings';
 location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
-							<p>All paths produce the same <code>data-active</code> / <code>aria-selected</code> flips on tab buttons, the same <code>.hidden</code> / <code>aria-hidden</code> toggles on panels, the same <code>ln-tabs:change</code> event, the same <code>localStorage</code> write (if persistence is opted in and hash sync is off).</p>
+							<p>All paths produce the same <code>data-ashlar-active</code> / <code>aria-selected</code> flips on tab buttons, the same <code>.hidden</code> / <code>aria-hidden</code> toggles on panels, the same <code>ashlar-tabs:change</code> event, the same <code>localStorage</code> write (if persistence is opted in and hash sync is off).</p>
 						</main>
 					</section>
 
@@ -420,15 +420,15 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 							<table>
 								<thead><tr><th>Attribute</th><th>On</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td><code>data-ln-tabs</code></td><td>wrapper</td><td>Creates the instance. Value unused.</td></tr>
-									<tr><td><code>data-ln-tabs-active</code></td><td>wrapper</td><td>Currently active key. <strong>Written by the component</strong>; watched by the observer.</td></tr>
-									<tr><td><code>data-ln-tabs-default="key"</code></td><td>wrapper</td><td>Default key. Falls back to first <code>[data-ln-tab]</code> if absent.</td></tr>
-									<tr><td><code>data-ln-tabs-focus="false"</code></td><td>wrapper</td><td>Opt out of auto-focus on the panel's first focusable element. Default: enabled.</td></tr>
-									<tr><td><code>data-ln-tabs-key="name"</code></td><td>wrapper</td><td>Hash namespace for <strong>anchor-trigger</strong> groups, when <code>id</code> is unsuitable. Falls back to <code>id</code>.</td></tr>
-									<tr><td><code>id="name"</code></td><td>wrapper</td><td>Doubles as the hash namespace for <strong>anchor-trigger</strong> groups if <code>data-ln-tabs-key</code> is absent. Does <strong>not</strong> select the mode — the trigger type does.</td></tr>
-									<tr><td><code>data-ln-tab="key"</code></td><td>tab button</td><td>Marks the button as a tab. Key is normalized lowercase.</td></tr>
-									<tr><td><code>data-ln-panel="key"</code></td><td>panel</td><td>Matches against <code>data-ln-tab</code> by key.</td></tr>
-									<tr><td><code>data-ln-persist</code></td><td>wrapper</td><td>Opt in to <code>localStorage</code> for <strong>button-trigger</strong> groups. Boolean form keys off <code>id</code>; explicit form is <code>data-ln-persist="custom-key"</code>. No effect on anchor-trigger (hash) groups.</td></tr>
+									<tr><td><code>data-ashlar-tabs</code></td><td>wrapper</td><td>Creates the instance. Value unused.</td></tr>
+									<tr><td><code>data-ashlar-tabs-active</code></td><td>wrapper</td><td>Currently active key. <strong>Written by the component</strong>; watched by the observer.</td></tr>
+									<tr><td><code>data-ashlar-tabs-default="key"</code></td><td>wrapper</td><td>Default key. Falls back to first <code>[data-ashlar-tab]</code> if absent.</td></tr>
+									<tr><td><code>data-ashlar-tabs-focus="false"</code></td><td>wrapper</td><td>Opt out of auto-focus on the panel's first focusable element. Default: enabled.</td></tr>
+									<tr><td><code>data-ashlar-tabs-key="name"</code></td><td>wrapper</td><td>Hash namespace for <strong>anchor-trigger</strong> groups, when <code>id</code> is unsuitable. Falls back to <code>id</code>.</td></tr>
+									<tr><td><code>id="name"</code></td><td>wrapper</td><td>Doubles as the hash namespace for <strong>anchor-trigger</strong> groups if <code>data-ashlar-tabs-key</code> is absent. Does <strong>not</strong> select the mode — the trigger type does.</td></tr>
+									<tr><td><code>data-ashlar-tab="key"</code></td><td>tab button</td><td>Marks the button as a tab. Key is normalized lowercase.</td></tr>
+									<tr><td><code>data-ashlar-panel="key"</code></td><td>panel</td><td>Matches against <code>data-ashlar-tab</code> by key.</td></tr>
+									<tr><td><code>data-ashlar-persist</code></td><td>wrapper</td><td>Opt in to <code>localStorage</code> for <strong>button-trigger</strong> groups. Boolean form keys off <code>id</code>; explicit form is <code>data-ashlar-persist="custom-key"</code>. No effect on anchor-trigger (hash) groups.</td></tr>
 								</tbody>
 							</table>
 						</main>
@@ -438,42 +438,42 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 					<section class="section-card" data-demo-html>
 						<header><h3>Live demo — plain tabs (no hash, no persistence)</h3></header>
 						<main>
-							<p>No <code>id</code>, no <code>data-ln-tabs-key</code>, no <code>data-ln-persist</code>. Active key lives only in <code>data-ln-tabs-active</code> on the wrapper. Reload the page and the default tab is selected.</p>
+							<p>No <code>id</code>, no <code>data-ashlar-tabs-key</code>, no <code>data-ashlar-persist</code>. Active key lives only in <code>data-ashlar-tabs-active</code> on the wrapper. Reload the page and the default tab is selected.</p>
 
-							<section data-ln-tabs data-ln-tabs-default="overview">
+							<section data-ashlar-tabs data-ashlar-tabs-default="overview">
 								<nav>
-									<button type="button" data-ln-tab="overview">Overview</button>
-									<button type="button" data-ln-tab="details">Details</button>
-									<button type="button" data-ln-tab="settings">Settings</button>
+									<button type="button" data-ashlar-tab="overview">Overview</button>
+									<button type="button" data-ashlar-tab="details">Details</button>
+									<button type="button" data-ashlar-tab="settings">Settings</button>
 								</nav>
 
-								<section data-ln-panel="overview">
+								<section data-ashlar-panel="overview">
 									<h4>Overview</h4>
-									<p>This is the default panel. The wrapper has <code>data-ln-tabs-default="overview"</code>.</p>
+									<p>This is the default panel. The wrapper has <code>data-ashlar-tabs-default="overview"</code>.</p>
 								</section>
 
-								<section data-ln-panel="details" class="hidden">
+								<section data-ashlar-panel="details" class="hidden">
 									<h4>Details</h4>
-									<p>Open DevTools and inspect the wrapper element — you'll see <code>data-ln-tabs-active</code> change to <code>"details"</code>.</p>
+									<p>Open DevTools and inspect the wrapper element — you'll see <code>data-ashlar-tabs-active</code> change to <code>"details"</code>.</p>
 								</section>
 
-								<section data-ln-panel="settings" class="hidden">
+								<section data-ashlar-panel="settings" class="hidden">
 									<h4>Settings</h4>
-									<p>The URL hash does not change — there is no <code>id</code> or <code>data-ln-tabs-key</code> on the wrapper.</p>
+									<p>The URL hash does not change — there is no <code>id</code> or <code>data-ashlar-tabs-key</code> on the wrapper.</p>
 								</section>
 							</section>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-tabs] {
+						[data-ashlar-tabs] {
 							nav {
 								@include tabs-nav;
 
-								[data-ln-tab] {
+								[data-ashlar-tab] {
 									@include tabs-tab;
 								}
 							}
 
-							[data-ln-panel] {
+							[data-ashlar-panel] {
 								@include tabs-panel;
 							}
 						}
@@ -486,19 +486,19 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 						<main>
 							<p>Hash sync is driven by <strong>anchor triggers</strong>. The wrapper's <code>id="user-tabs"</code> is the hash namespace; each <code>&lt;a href="#user-tabs:key"&gt;</code> writes the URL on click: <code>#user-tabs:settings</code>. Bookmark, share, hit the back button — all the URL-as-state benefits. (Plain <code>&lt;button&gt;</code> triggers never touch the URL — they use localStorage persist instead.)</p>
 
-							<section id="user-tabs" data-ln-tabs data-ln-tabs-default="info">
+							<section id="user-tabs" data-ashlar-tabs data-ashlar-tabs-default="info">
 								<nav>
-									<a href="#user-tabs:info" data-ln-tab>Information</a>
-									<a href="#user-tabs:settings" data-ln-tab>Settings</a>
-									<a href="#user-tabs:history" data-ln-tab>History</a>
+									<a href="#user-tabs:info" data-ashlar-tab>Information</a>
+									<a href="#user-tabs:settings" data-ashlar-tab>Settings</a>
+									<a href="#user-tabs:history" data-ashlar-tab>History</a>
 								</nav>
 
-								<section data-ln-panel="info">
+								<section data-ashlar-panel="info">
 									<h4>Information</h4>
 									<p>Hash format: <code>#user-tabs:info</code></p>
 								</section>
 
-								<section data-ln-panel="settings" class="hidden">
+								<section data-ashlar-panel="settings" class="hidden">
 									<h4>Settings</h4>
 									<label>
 										Language
@@ -510,14 +510,14 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 									</label>
 								</section>
 
-								<section data-ln-panel="history" class="hidden">
+								<section data-ashlar-panel="history" class="hidden">
 									<h4>History</h4>
 									<div class="table-container">
 									<table>
 										<thead><tr><th>Date</th><th>Action</th><th>User</th></tr></thead>
 										<tbody>
-											<tr><td data-label="Date">19.02.2026</td><td data-label="Action">Created</td><td data-label="User">John</td></tr>
-											<tr><td data-label="Date">18.02.2026</td><td data-label="Action">Updated</td><td data-label="User">Jane</td></tr>
+											<tr><td data-ashlar-label="Date">19.02.2026</td><td data-ashlar-label="Action">Created</td><td data-ashlar-label="User">John</td></tr>
+											<tr><td data-ashlar-label="Date">18.02.2026</td><td data-ashlar-label="Action">Updated</td><td data-ashlar-label="User">Jane</td></tr>
 										</tbody>
 									</table>
 									</div>
@@ -525,16 +525,16 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 							</section>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-tabs] {
+						[data-ashlar-tabs] {
 							nav {
 								@include tabs-nav;
 
-								[data-ln-tab] {
+								[data-ashlar-tab] {
 									@include tabs-tab;
 								}
 							}
 
-							[data-ln-panel] {
+							[data-ashlar-panel] {
 								@include tabs-panel;
 							}
 						}
@@ -545,27 +545,27 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 					<section class="section-card" data-demo-html>
 						<header><h3>Live demo — anchor triggers (shareable URLs)</h3></header>
 						<main>
-							<p>Triggers are <code>&lt;a href="#nsKey:key"&gt;</code> instead of <code>&lt;button&gt;</code>. Right-click any tab → copy link → paste into a new browser → the right tab activates on first paint. Middle-click opens the link in a new browser tab. <code>data-ln-tab</code> is boolean here; the key derives from <code>href</code>.</p>
+							<p>Triggers are <code>&lt;a href="#nsKey:key"&gt;</code> instead of <code>&lt;button&gt;</code>. Right-click any tab → copy link → paste into a new browser → the right tab activates on first paint. Middle-click opens the link in a new browser tab. <code>data-ashlar-tab</code> is boolean here; the key derives from <code>href</code>.</p>
 
-							<section id="docs-tabs" data-ln-tabs data-ln-tabs-default="install">
+							<section id="docs-tabs" data-ashlar-tabs data-ashlar-tabs-default="install">
 								<nav>
-									<a href="#docs-tabs:install" data-ln-tab>Install</a>
-									<a href="#docs-tabs:usage" data-ln-tab>Usage</a>
-									<a href="#docs-tabs:api" data-ln-tab>API</a>
+									<a href="#docs-tabs:install" data-ashlar-tab>Install</a>
+									<a href="#docs-tabs:usage" data-ashlar-tab>Usage</a>
+									<a href="#docs-tabs:api" data-ashlar-tab>API</a>
 								</nav>
 
-								<section data-ln-panel="install">
+								<section data-ashlar-panel="install">
 									<h4>Install</h4>
 									<p>Right-click this tab and copy the link — you'll see <code>#docs-tabs:install</code> in the URL.</p>
 									<pre><code>npm install @livenetworks/ashlar</code></pre>
 								</section>
 
-								<section data-ln-panel="usage" class="hidden">
+								<section data-ashlar-panel="usage" class="hidden">
 									<h4>Usage</h4>
 									<p>Hash format: <code>#docs-tabs:usage</code>. Bookmark this URL — reload, the Usage tab is active.</p>
 								</section>
 
-								<section data-ln-panel="api" class="hidden">
+								<section data-ashlar-panel="api" class="hidden">
 									<h4>API</h4>
 									<p>The component does not generate the <code>href</code> for you — the markup author writes it. The format mirrors the click-driven hash exactly.</p>
 								</section>
@@ -574,17 +574,17 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 							<p>The click handler calls <code>event.preventDefault()</code> so the browser's default navigation does not race with the JS state write. Ctrl/Meta-click and middle-click skip <code>preventDefault</code> and bubble to the browser as expected — the standard "open in new tab" affordance.</p>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-tabs] {
+						[data-ashlar-tabs] {
 							nav {
 								@include tabs-nav;
 
 								// Tab anchors match tab button mixin styling
-								[data-ln-tab] {
+								[data-ashlar-tab] {
 									@include tabs-tab;
 								}
 							}
 
-							[data-ln-panel] {
+							[data-ashlar-panel] {
 								@include tabs-panel;
 							}
 						}
@@ -597,20 +597,20 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 						<main>
 							<p>Each instance reads only its own namespace from the hash. Hash format <code>#user-tabs:settings&amp;project-tabs:members</code> activates Settings in the first section AND Members in the second. Both sections have a tab named <code>info</code> — they live in separate namespaces, no collision.</p>
 
-							<section id="project-tabs" data-ln-tabs data-ln-tabs-default="overview">
+							<section id="project-tabs" data-ashlar-tabs data-ashlar-tabs-default="overview">
 								<nav>
-									<button type="button" data-ln-tab="overview">Overview</button>
-									<button type="button" data-ln-tab="members">Members</button>
-									<button type="button" data-ln-tab="info">Info</button>
+									<button type="button" data-ashlar-tab="overview">Overview</button>
+									<button type="button" data-ashlar-tab="members">Members</button>
+									<button type="button" data-ashlar-tab="info">Info</button>
 								</nav>
 
-								<section data-ln-panel="overview">
+								<section data-ashlar-panel="overview">
 									<h4>Project Overview</h4>
 									<p>This section is completely independent from the one above. Hash format: <code>#project-tabs:overview</code></p>
 									<p>Both sections have a tab key <code>info</code> — no collision because they live in different namespaces.</p>
 								</section>
 
-								<section data-ln-panel="members" class="hidden">
+								<section data-ashlar-panel="members" class="hidden">
 									<h4>Members</h4>
 									<div class="table-container">
 									<table>
@@ -623,23 +623,23 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 									</div>
 								</section>
 
-								<section data-ln-panel="info" class="hidden">
+								<section data-ashlar-panel="info" class="hidden">
 									<h4>Project Information</h4>
 									<p>The same key <code>info</code> exists in the user-tabs section above — works independently.</p>
 								</section>
 							</section>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-tabs] {
+						[data-ashlar-tabs] {
 							nav {
 								@include tabs-nav;
 
-								[data-ln-tab] {
+								[data-ashlar-tab] {
 									@include tabs-tab;
 								}
 							}
 
-							[data-ln-panel] {
+							[data-ashlar-panel] {
 								@include tabs-panel;
 							}
 						}
@@ -650,42 +650,42 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 					<section class="section-card" data-demo-html>
 						<header><h3>Live demo — persistent tabs without hash sync</h3></header>
 						<main>
-							<p>No <code>id</code> (so no hash sync), explicit <code>data-ln-persist="settings-tabs"</code> (so the storage key doesn't depend on a generated <code>id</code>). The active tab is remembered across page loads via <code>localStorage</code> under key <code>ln:settings-tabs:data-ln-tabs-active</code> — global by default, so the same key restores this tab set anywhere it appears. Add <code>data-ln-persist-scope="page"</code> to scope it to the current URL instead. Useful for "settings page" tabs where the user expects "the last tab I had open is the one I'll see when I come back."</p>
+							<p>No <code>id</code> (so no hash sync), explicit <code>data-ashlar-persist="settings-tabs"</code> (so the storage key doesn't depend on a generated <code>id</code>). The active tab is remembered across page loads via <code>localStorage</code> under key <code>ln:settings-tabs:data-ashlar-tabs-active</code> — global by default, so the same key restores this tab set anywhere it appears. Add <code>data-ashlar-persist-scope="page"</code> to scope it to the current URL instead. Useful for "settings page" tabs where the user expects "the last tab I had open is the one I'll see when I come back."</p>
 
-							<section data-ln-tabs data-ln-persist="settings-tabs" data-ln-tabs-default="general">
+							<section data-ashlar-tabs data-ashlar-persist="settings-tabs" data-ashlar-tabs-default="general">
 								<nav>
-									<button type="button" data-ln-tab="general">General</button>
-									<button type="button" data-ln-tab="security">Security</button>
-									<button type="button" data-ln-tab="notifications">Notifications</button>
+									<button type="button" data-ashlar-tab="general">General</button>
+									<button type="button" data-ashlar-tab="security">Security</button>
+									<button type="button" data-ashlar-tab="notifications">Notifications</button>
 								</nav>
 
-								<section data-ln-panel="general">
+								<section data-ashlar-panel="general">
 									<h4>General</h4>
 									<p>Switch to another tab, reload the page — that tab is restored.</p>
 								</section>
 
-								<section data-ln-panel="security" class="hidden">
+								<section data-ashlar-panel="security" class="hidden">
 									<h4>Security</h4>
-									<p>Inspect <code>localStorage</code> in DevTools — you'll see the key <code>ln:settings-tabs:data-ln-tabs-active</code> with the active key value.</p>
+									<p>Inspect <code>localStorage</code> in DevTools — you'll see the key <code>ln:settings-tabs:data-ashlar-tabs-active</code> with the active key value.</p>
 								</section>
 
-								<section data-ln-panel="notifications" class="hidden">
+								<section data-ashlar-panel="notifications" class="hidden">
 									<h4>Notifications</h4>
-									<p>To clear: <code>localStorage.removeItem('ln:settings-tabs:data-ln-tabs-active')</code>.</p>
+									<p>To clear: <code>localStorage.removeItem('ln:settings-tabs:data-ashlar-tabs-active')</code>.</p>
 								</section>
 							</section>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-tabs] {
+						[data-ashlar-tabs] {
 							nav {
 								@include tabs-nav;
 
-								[data-ln-tab] {
+								[data-ashlar-tab] {
 									@include tabs-tab;
 								}
 							}
 
-							[data-ln-panel] {
+							[data-ashlar-panel] {
 								@include tabs-panel;
 							}
 						}
@@ -699,22 +699,22 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 							<table>
 								<thead><tr><th>Event</th><th>Cancelable</th><th><code>detail</code></th><th>Dispatched when</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-tabs:change</code></td><td>no</td><td><code>{ key, tab, panel }</code></td><td>After the active panel is swapped, ARIA synced, focus moved, and <code>localStorage</code> written.</td></tr>
+									<tr><td><code>ashlar-tabs:change</code></td><td>no</td><td><code>{ key, tab, panel }</code></td><td>After the active panel is swapped, ARIA synced, focus moved, and <code>localStorage</code> written.</td></tr>
 								</tbody>
 							</table>
-							<p>There is no <code>:before-change</code> — the activation pipeline has no cancelable side-effects worth gating. If you need a "block this navigation" hook (unsaved form changes), wire it on the click side: listen on <code>[data-ln-tab]</code> clicks, check whether the current panel is dirty, and call <code>event.preventDefault()</code> before the click bubbles.</p>
+							<p>There is no <code>:before-change</code> — the activation pipeline has no cancelable side-effects worth gating. If you need a "block this navigation" hook (unsaved form changes), wire it on the click side: listen on <code>[data-ashlar-tab]</code> clicks, check whether the current panel is dirty, and call <code>event.preventDefault()</code> before the click bubbles.</p>
 
 							<h4>Live event log</h4>
 							<output id="tabs-event-log">No events yet — click a tab in either of the live demos above.</output>
 <pre><code>// Per-section listener
-document.getElementById('user-tabs').addEventListener('ln-tabs:change', e =&gt; {
+document.getElementById('user-tabs').addEventListener('ashlar-tabs:change', e =&gt; {
     console.log('Active key:', e.detail.key);
     console.log('Tab button:', e.detail.tab);   // DOM element
     console.log('Panel:',      e.detail.panel); // DOM element
 });
 
 // Document-level — every tabs instance on the page
-document.addEventListener('ln-tabs:change', e =&gt; {
+document.addEventListener('ashlar-tabs:change', e =&gt; {
     analytics.track('tab_change', {
         section: e.target.id,
         tab:     e.detail.key,
@@ -733,16 +733,16 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 							<h4>2. Forgetting <code>class="hidden"</code> on inactive panels</h4>
 							<p>Until the component initializes, all panels are visible. The user sees a flash of all-panels-stacked before they collapse to one. Ship inactive panels with <code>class="hidden"</code>.</p>
 
-							<h4>3. Mixing hash sync and <code>data-ln-persist</code></h4>
-							<p>The two persistence mechanisms are mutually exclusive. <code>id</code> (or <code>data-ln-tabs-key</code>) enables hash sync, which silently disables <code>data-ln-persist</code>. Pick one.</p>
+							<h4>3. Mixing hash sync and <code>data-ashlar-persist</code></h4>
+							<p>The two persistence mechanisms are mutually exclusive. <code>id</code> (or <code>data-ashlar-tabs-key</code>) enables hash sync, which silently disables <code>data-ashlar-persist</code>. Pick one.</p>
 
 							<h4>4. Programmatically adding tabs after init</h4>
-							<p>The instance's <code>mapTabs</code> / <code>mapPanels</code> are populated at <code>_init</code> — adding new <code>[data-ln-tab]</code> / <code>[data-ln-panel]</code> children later does NOT register them. To add tabs dynamically: <code>el.lnTabs.destroy()</code> + modify DOM + <code>window.lnTabs(parent)</code>, or replace the entire wrapper subtree (the document-level observer auto-inits a new wrapper).</p>
+							<p>The instance's <code>mapTabs</code> / <code>mapPanels</code> are populated at <code>_init</code> — adding new <code>[data-ashlar-tab]</code> / <code>[data-ashlar-panel]</code> children later does NOT register them. To add tabs dynamically: <code>el.ashlarTabs.destroy()</code> + modify DOM + <code>window.Ashlar.ashlarTabs(parent)</code>, or replace the entire wrapper subtree (the document-level observer auto-inits a new wrapper).</p>
 
 							<h4>5. Expecting keyboard arrow nav</h4>
-							<p>ln-tabs does not implement Arrow Left/Right or Home/End. Tab key cycles through tab buttons via the browser default; Enter/Space activates. Arrow nav is a WAI-ARIA enhancement, not baseline. Wire it on the consumer side if your audit requires it.</p>
+							<p>ashlar-tabs does not implement Arrow Left/Right or Home/End. Tab key cycles through tab buttons via the browser default; Enter/Space activates. Arrow nav is a WAI-ARIA enhancement, not baseline. Wire it on the consumer side if your audit requires it.</p>
 
-							<h4>6. Putting <code>data-ln-tabs</code> on <code>&lt;main&gt;</code></h4>
+							<h4>6. Putting <code>data-ashlar-tabs</code> on <code>&lt;main&gt;</code></h4>
 							<p>HTML spec allows only one <code>&lt;main&gt;</code> per page. Use <code>&lt;section&gt;</code>, <code>&lt;aside&gt;</code>, <code>&lt;article&gt;</code>, or <code>&lt;div&gt;</code>.</p>
 						</main>
 					</section>
@@ -757,7 +757,7 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 			const d = new Date();
 			return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
 		}
-		document.addEventListener('ln-tabs:change', function (e) {
+		document.addEventListener('ashlar-tabs:change', function (e) {
 			const sectionId = e.target && e.target.id ? e.target.id : '(no id)';
 			const key = e.detail && e.detail.key ? e.detail.key : '?';
 			events.push('[' + stamp() + '] ' + sectionId + ' → ' + key);
@@ -772,19 +772,19 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 		<!-- Footer -->
 		<footer class="app-footer">
 			<span>ashlar-gui &copy; 2026 LiveNetworks</span>
-			<span>Ashlar v2.9.0</span>
+			<span>Ashlar v3.0.0</span>
 		</footer>
 		</main>
 	</div><!-- /.app-wrapper -->
 
 	<script>
 	(function () {
-		const KEY = 'ln-demo-mode';
+		const KEY = 'ashlar-demo-mode';
 		const VALID = ['light', 'dark'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-mode') || 'light';
+			const current = root.getAttribute('data-ashlar-mode') || 'light';
 			document.querySelectorAll('[data-demo-mode]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-mode') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -799,12 +799,12 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-mode');
 			if (VALID.indexOf(value) === -1) return;
-			root.setAttribute('data-mode', value);
+			root.setAttribute('data-ashlar-mode', value);
 			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -813,12 +813,12 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 	})();
 
 	(function () {
-		const KEY = 'ln-demo-skin';
+		const KEY = 'ashlar-demo-skin';
 		const VALID = ['glass', 'outline', 'hairline', 'enterprise-edge'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-skin') || 'default';
+			const current = root.getAttribute('data-ashlar-skin') || 'default';
 			document.querySelectorAll('[data-demo-skin]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-skin') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -833,18 +833,18 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-skin');
 			if (value === 'default') {
-				root.removeAttribute('data-skin');
+				root.removeAttribute('data-ashlar-skin');
 				try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
 			} else if (VALID.indexOf(value) !== -1) {
-				root.setAttribute('data-skin', value);
+				root.setAttribute('data-ashlar-skin', value);
 				try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			} else {
 				return;
 			}
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -853,12 +853,12 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 	})();
 
 	(function () {
-		const KEY = 'ln-demo-theme';
+		const KEY = 'ashlar-demo-theme';
 		const VALID = ['ocean', 'sunset', 'midnight', 'glass'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-theme') || 'default';
+			const current = root.getAttribute('data-ashlar-theme') || 'default';
 			document.querySelectorAll('[data-demo-theme]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-theme') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -873,18 +873,18 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-theme');
 			if (value === 'default') {
-				root.removeAttribute('data-theme');
+				root.removeAttribute('data-ashlar-theme');
 				try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
 			} else if (VALID.indexOf(value) !== -1) {
-				root.setAttribute('data-theme', value);
+				root.setAttribute('data-ashlar-theme', value);
 				try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			} else {
 				return;
 			}
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -898,9 +898,9 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 		function markActive() {
 			const btn = document.querySelector('[data-demo-preset="glass-legacy"]');
 			if (!btn) return;
-			const isActive = root.getAttribute('data-skin') === 'glass'
-				&& root.getAttribute('data-theme') === 'glass'
-				&& root.getAttribute('data-mode') === 'dark';
+			const isActive = root.getAttribute('data-ashlar-skin') === 'glass'
+				&& root.getAttribute('data-ashlar-theme') === 'glass'
+				&& root.getAttribute('data-ashlar-mode') === 'dark';
 			if (isActive) {
 				btn.setAttribute('aria-current', 'true');
 			} else {
@@ -911,13 +911,13 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 		document.addEventListener('click', function (e) {
 			const btn = e.target.closest('[data-demo-preset="glass-legacy"]');
 			if (!btn) return;
-			root.setAttribute('data-skin', 'glass');
-			root.setAttribute('data-theme', 'glass');
-			root.setAttribute('data-mode', 'dark');
+			root.setAttribute('data-ashlar-skin', 'glass');
+			root.setAttribute('data-ashlar-theme', 'glass');
+			root.setAttribute('data-ashlar-mode', 'dark');
 			try {
-				localStorage.setItem('ln-demo-skin', 'glass');
-				localStorage.setItem('ln-demo-theme', 'glass');
-				localStorage.setItem('ln-demo-mode', 'dark');
+				localStorage.setItem('ashlar-demo-skin', 'glass');
+				localStorage.setItem('ashlar-demo-theme', 'glass');
+				localStorage.setItem('ashlar-demo-mode', 'dark');
 			} catch (e) { /* ignore */ }
 			document.querySelectorAll('[data-demo-mode],[data-demo-skin],[data-demo-theme]').forEach(function (b) {
 				b.removeAttribute('aria-current');
@@ -930,8 +930,8 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 			if (themeGlass) themeGlass.setAttribute('aria-current', 'true');
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -940,12 +940,12 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 	})();
 
 	(function () {
-		const KEY = 'ln-demo-density';
+		const KEY = 'ashlar-demo-density';
 		const VALID = ['compact', 'comfortable', 'spacious'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-density') || 'comfortable';
+			const current = root.getAttribute('data-ashlar-density') || 'comfortable';
 			document.querySelectorAll('[data-demo-density]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-density') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -960,12 +960,12 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-density');
 			if (VALID.indexOf(value) === -1) return;
-			root.setAttribute('data-density', value);
+			root.setAttribute('data-ashlar-density', value);
 			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			markActive();
 			const popover = document.getElementById('demo-density-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -975,12 +975,12 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 
 
 	(function () {
-		const KEY = 'ln-demo-sidebar';
+		const KEY = 'ashlar-demo-sidebar';
 		const VALID = ['light', 'navy'];
 		const sidebar = document.getElementById('demo-sidebar');
 
 		function markActive() {
-			const current = sidebar && sidebar.getAttribute('data-theme') === 'navy' ? 'navy' : 'light';
+			const current = sidebar && sidebar.getAttribute('data-ashlar-theme') === 'navy' ? 'navy' : 'light';
 			document.querySelectorAll('[data-demo-sidebar]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-sidebar') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -996,17 +996,17 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 			const value = btn.getAttribute('data-demo-sidebar');
 			if (VALID.indexOf(value) === -1) return;
 			if (value === 'navy') {
-				sidebar.setAttribute('data-mode', 'dark');
-				sidebar.setAttribute('data-theme', 'navy');
+				sidebar.setAttribute('data-ashlar-mode', 'dark');
+				sidebar.setAttribute('data-ashlar-theme', 'navy');
 			} else {
-				sidebar.removeAttribute('data-mode');
-				sidebar.removeAttribute('data-theme');
+				sidebar.removeAttribute('data-ashlar-mode');
+				sidebar.removeAttribute('data-ashlar-theme');
 			}
 			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 

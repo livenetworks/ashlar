@@ -28,7 +28,6 @@ const MOCK_ENV = createMockEnv({
 	'/admin/index.html': '<h1>Admin Dashboard</h1>',
 	'/admin/accordion.html': '<h1>Accordion Demo</h1>',
 	'/spa/index.html': '<h1>DocuFlow SPA</h1>',
-	'/docuflow/index.html': '<h1>DocuFlow Admin</h1>',
 	'/admin/data/documents.json': JSON.stringify({
 		data: [
 			{

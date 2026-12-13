@@ -153,16 +153,16 @@ Add the following markup inside the `<body>` of your shell:
 
 ```html
 <!-- Trigger Button: declares it controls "my-sidebar" -->
-<button type="button" data-ln-toggle-for="my-sidebar">
+<button type="button" data-ashlar-toggle-for="my-sidebar">
     Toggle Menu
 </button>
 
 <!-- Target Panel: starts closed ("close") and owns the ID -->
-<aside id="my-sidebar" data-ln-toggle="close" class="sidebar-panel">
+<aside id="my-sidebar" data-ashlar-toggle="close" class="sidebar-panel">
     <header>
         <h3>Navigation</h3>
         <!-- Close button: tells the sidebar to close -->
-        <button type="button" data-ln-toggle-for="my-sidebar">
+        <button type="button" data-ashlar-toggle-for="my-sidebar">
             &times; Close
         </button>
     </header>
@@ -176,8 +176,8 @@ Add the following markup inside the `<body>` of your shell:
 ```
 
 ### How it behaves:
-1. On page load, the Ashlar global `MutationObserver` scans the DOM, discovers the `data-ln-toggle` attribute on `aside#my-sidebar`, and automatically instantiates the `lnToggle` component on it.
-2. Clicking the trigger button writes `data-ln-toggle="open"` to the sidebar element.
+1. On page load, the Ashlar global `MutationObserver` scans the DOM, discovers the `data-ashlar-toggle` attribute on `aside#my-sidebar`, and automatically instantiates the `ashlarToggle` component on it.
+2. Clicking the trigger button writes `data-ashlar-toggle="open"` to the sidebar element.
 3. The sidebar's local `MutationObserver` detects this attribute change, slides the menu into view, updates screen reader attributes (`aria-expanded="true"`), and dispatches lifecycle events.
 4. Clicking the trigger again toggles the state back to `"close"`.
 
@@ -188,11 +188,11 @@ Add the following markup inside the `<body>` of your shell:
 To verify that your installation is working correctly:
 1. Open your page in a web browser.
 2. Open **Developer Tools** (F12) and inspect the target element (`aside#my-sidebar`).
-3. Click the "Toggle Menu" button. You should see the `data-ln-toggle` attribute value synchronously swap from `"close"` to `"open"` in the element tree.
+3. Click the "Toggle Menu" button. You should see the `data-ashlar-toggle` attribute value synchronously swap from `"close"` to `"open"` in the element tree.
 4. Verify that no console errors or warnings are shown.
 
 > [!TIP]
-> **Try Inspector Initialization:** Because of Ashlar's reactive `MutationObserver` architecture, you can dynamically add `data-ln-toggle="close"` directly to *any* HTML element in the browser's developer console or elements inspector, and it will immediately start working as a toggle component without requiring a page reload or manual initialization scripts!
+> **Try Inspector Initialization:** Because of Ashlar's reactive `MutationObserver` architecture, you can dynamically add `data-ashlar-toggle="close"` directly to *any* HTML element in the browser's developer console or elements inspector, and it will immediately start working as a toggle component without requiring a page reload or manual initialization scripts!
 
 ---
 

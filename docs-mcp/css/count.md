@@ -31,11 +31,11 @@ The `count` module (`theme/config/mixins/_count.scss`) styles a numeric counter 
 ### Base HTML Markup (Nav Link Counter)
 
 ```html
-<nav data-ln-nav="active">
+<nav data-ashlar-nav="active">
     <ul>
         <li>
             <a href="/orders">
-                <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-clipboard-list"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-clipboard-list"></use></svg>
                 <span class="nav-label">Orders</span>
                 <data value="37">37</data>
             </a>
@@ -49,8 +49,8 @@ The `count` module (`theme/config/mixins/_count.scss`) styles a numeric counter 
 ```html
 <ul class="header-actions">
     <li>
-        <button type="button" data-ln-popover-for="notifications" aria-label="Notifications (3 unread)">
-            <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-bell"></use></svg>
+        <button type="button" data-ashlar-popover-for="notifications" aria-label="Notifications (3 unread)">
+            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-bell"></use></svg>
             <data value="3" class="error">3</data>
         </button>
     </li>

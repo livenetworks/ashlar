@@ -1,0 +1,111 @@
+import { dispatch, registerComponent, holdInit, releaseInit, defineAttrs, attrSpec, attrStr } from '../../core';
+
+(function () {
+	const DOM_SELECTOR = 'template[data-ashlar-include]';
+	const DOM_ATTRIBUTE = 'ashlarInclude';
+
+	if (typeof window !== 'undefined' && window.Ashlar && window.Ashlar[DOM_ATTRIBUTE] !== undefined) return;
+
+	// ─── Attribute Contract (SSOT) ──────────────────────────
+	const ATTRIBUTES = {
+		'data-ashlar-include': { prop: 'url', read: attrStr, type: 'string', fallback: '', description: 'URL of external HTML template to fetch and include' }
+	};
+	const ATTR_SPEC = attrSpec(ATTRIBUTES);
+
+	// Module-level deduplication Map for shared fetch requests
+	const _fetchCache = new Map();
+
+	// ─── Component ─────────────────────────────────────────────
+
+	function AshlarInclude(dom) {
+		this.dom = dom;
+		defineAttrs(this, dom, ATTR_SPEC);
+		this._held = false;
+		this._destroyed = false;
+
+		// 1. Bail if empty URL
+		if (!this.url) {
+			return this;
+		}
+
+		// 2. Take hold ONLY after validation checks pass
+		holdInit();
+		this._held = true;
+
+		const self = this;
+
+		// Deduplicate: check cache for existing promise
+		const url = this.url;
+		let promise = _fetchCache.get(url);
+		if (!promise) {
+			promise = fetch(url)
+				.then(function (res) {
+					if (!res.ok) {
+						throw new Error('HTTP error! status: ' + res.status);
+					}
+					return res.text();
+				})
+				.catch(function (err) {
+					_fetchCache.delete(url);   // allow a later host to retry
+					throw err;
+				});
+			_fetchCache.set(url, promise);
+		}
+
+		promise.then(function (html) {
+			if (self._destroyed) return;
+
+			// Parse content using a throwaway <template> to retain table elements (tr/td/option)
+			const parser = document.createElement('template');
+			parser.innerHTML = html;
+
+			// Append DocumentFragment directly to dom.content
+			self.dom.content.appendChild(parser.content);
+
+			// Dispatch success event
+			dispatch(self.dom, 'ashlar-include:loaded', { target: self.dom, url: self.url });
+
+			// Release gate
+			if (self._held) {
+				self._held = false;
+				releaseInit();
+			}
+		}).catch(function (err) {
+			if (self._destroyed) return;
+
+			console.error('[ashlar-include] Failed to fetch template from ' + self.url + ':', err);
+
+			// Dispatch error event
+			dispatch(self.dom, 'ashlar-include:error', { target: self.dom, url: self.url, error: err });
+
+			// Always release gate on error
+			if (self._held) {
+				self._held = false;
+				releaseInit();
+			}
+		});
+
+		return this;
+	}
+
+	// ─── Destroy ───────────────────────────────────────────────
+
+	AshlarInclude.prototype.destroy = function () {
+		if (!this.dom[DOM_ATTRIBUTE]) return;
+
+		this._destroyed = true;
+
+		if (this._held) {
+			this._held = false;
+			releaseInit();
+		}
+
+		delete this.dom[DOM_ATTRIBUTE];
+	};
+
+	// ─── Init ──────────────────────────────────────────────────
+
+	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarInclude, 'ashlar-include', {
+		attributes: ATTRIBUTES
+	});
+})();

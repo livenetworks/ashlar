@@ -1,5 +1,5 @@
 @use '../config/mixins' as *;
 
-[data-ln-editor] {
+[data-ashlar-editor] {
 	@include editor;
 }

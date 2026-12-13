@@ -145,18 +145,18 @@
 		overflow: auto;
 	}
 
-	[data-ln-rx-list] input { flex: 1 1 8rem; inline-size: 8rem; }
+	[data-ashlar-rx-list] input { flex: 1 1 8rem; inline-size: 8rem; }
 
 	p, h4 { margin: 0; }
 }
 
 // Probes are only marks, so they flow in a row.
-[data-stage]:has(> [data-ln-rx-probe]) {
+[data-stage]:has(> [data-ashlar-rx-probe]) {
 	flex-direction: row;
 	flex-wrap: wrap;
 	gap: var(--size-xs);
 
-	[data-ln-rx-probe] {
+	[data-ashlar-rx-probe] {
 		inline-size: var(--size-md);
 		block-size: var(--size-md);
 		border-radius: var(--radius-xs);

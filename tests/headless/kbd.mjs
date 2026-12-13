@@ -1,8 +1,8 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/kbd.html and
-// components/ln-key/src/{ln-key,key-model}.js (global keydown listener, shortcut
-// normalisation, ln-key:trigger event detail, duplicate-shortcut warning, editable guard).
+// components/ashlar-key/src/{ashlar-key,key-model}.js (global keydown listener, shortcut
+// normalisation, ashlar-key:trigger event detail, duplicate-shortcut warning, editable guard).
 
 const PAGE_URL = BASE_URL + 'kbd.html';
 
@@ -31,20 +31,20 @@ run('demo/admin/kbd.html', async ({ page }) => {
 
 	async function ready() {
 		await page.waitForFunction(() => {
-			const direct = document.querySelectorAll('[data-ln-key]');
-			const external = document.querySelectorAll('[data-ln-key-for]');
+			const direct = document.querySelectorAll('[data-ashlar-key]');
+			const external = document.querySelectorAll('[data-ashlar-key-for]');
 			if (direct.length === 0 || external.length === 0) return false;
-			return Array.from(direct).every(el => el.lnKey)
-				&& Array.from(external).every(el => el.lnKeyFor);
+			return Array.from(direct).every(el => el.ashlarKey)
+				&& Array.from(external).every(el => el.ashlarKeyFor);
 		}, { timeout: 10000 });
 	}
 
-	// Records every ln-key:trigger and every click on the demo's action buttons.
+	// Records every ashlar-key:trigger and every click on the demo's action buttons.
 	async function instrument() {
 		await page.evaluate(() => {
 			window.__triggers = [];
 			window.__clicks = [];
-			document.addEventListener('ln-key:trigger', e => {
+			document.addEventListener('ashlar-key:trigger', e => {
 				const d = e.detail;
 				window.__triggers.push({
 					key: d.key,
@@ -88,13 +88,13 @@ run('demo/admin/kbd.html', async ({ page }) => {
 			status: document.getElementById('key-log-status').textContent,
 			rows: document.querySelectorAll('#key-log-tbody tr').length,
 			cells: document.querySelector('#key-log-tbody tr').cells.length,
-			direct: document.querySelectorAll('[data-ln-key]').length,
-			external: document.querySelectorAll('[data-ln-key-for]').length
+			direct: document.querySelectorAll('[data-ashlar-key]').length,
+			external: document.querySelectorAll('[data-ashlar-key-for]').length
 		}));
 		assert(state.status === 'Waiting for keyboard interaction...', 'Status shows waiting text');
 		assert(state.rows === 1 && state.cells === 1, 'Log holds only the placeholder row');
-		assert(state.direct === 8, 'Eight [data-ln-key] hosts are mounted (4 + 3 + 1 buttons/select)');
-		assert(state.external === 3, 'Three [data-ln-key-for] badges are mounted');
+		assert(state.direct === 8, 'Eight [data-ashlar-key] hosts are mounted (4 + 3 + 1 buttons/select)');
+		assert(state.external === 3, 'Three [data-ashlar-key-for] badges are mounted');
 	});
 
 	await section('1. Direct action hotkeys', async () => {
@@ -105,7 +105,7 @@ run('demo/admin/kbd.html', async ({ page }) => {
 		let t = await triggers();
 		assert(t.length === 1 && t[0].key === 'Ctrl+S' && t[0].action === 'click'
 			&& t[0].source === 'btn-save-draft' && t[0].target === 'btn-save-draft',
-			'ln-key:trigger detail is {key: Ctrl+S, action: click, source/target: btn-save-draft}');
+			'ashlar-key:trigger detail is {key: Ctrl+S, action: click, source/target: btn-save-draft}');
 
 		await chord(['Meta'], 'KeyS');
 		t = await triggers();
@@ -176,7 +176,7 @@ run('demo/admin/kbd.html', async ({ page }) => {
 		assert(same(await logRows(), [5]), 'After clearing, the next event replaces the "Log cleared" row');
 	});
 
-	await section('2. Target focus redirection (data-ln-key-target)', async () => {
+	await section('2. Target focus redirection (data-ashlar-key-target)', async () => {
 		await load();
 
 		await chord(['Control'], 'KeyK');
@@ -198,7 +198,7 @@ run('demo/admin/kbd.html', async ({ page }) => {
 		const last = t[t.length - 1];
 		assert(last.key === 'Alt+F' && last.action === 'focus' && last.source === 'demo-filter-select',
 			'Duplicate Alt+F: first DOM match (the select itself) is the trigger source');
-		assert(warnings.some(w => w.includes('[ln-key] Duplicate active shortcut "Alt+F"')),
+		assert(warnings.some(w => w.includes('[ashlar-key] Duplicate active shortcut "Alt+F"')),
 			'Duplicate Alt+F logs the "first DOM match wins" console warning');
 	});
 
@@ -221,7 +221,7 @@ run('demo/admin/kbd.html', async ({ page }) => {
 		let t = await triggers();
 		const last = t[t.length - 1];
 		assert(last.key === 'Ctrl+Enter' && last.action === 'click' && last.target === 'btn-submit-comment',
-			'Ctrl+Enter inside the textarea fires (data-ln-key-allow-input) and clicks #btn-submit-comment');
+			'Ctrl+Enter inside the textarea fires (data-ashlar-key-allow-input) and clicks #btn-submit-comment');
 		assert((await clicks()).pop() === 'btn-submit-comment', 'The submit button received the click');
 		await page.waitForFunction(() => document.getElementById('demo-comment-box').value === '', { timeout: 5000 });
 		assert(true, 'Page click handler consumed the comment (textarea cleared)');
@@ -232,7 +232,7 @@ run('demo/admin/kbd.html', async ({ page }) => {
 		assert(t[t.length - 1].key === 'Meta+Enter', 'Meta+Enter (second shortcut) also fires inside the textarea');
 	});
 
-	await section('3. Declarative shortcut map (data-ln-key-map / data-ln-key-for)', async () => {
+	await section('3. Declarative shortcut map (data-ashlar-key-map / data-ashlar-key-for)', async () => {
 		await load();
 
 		// The page states Alt+Shift+C / P / J trigger the export buttons.

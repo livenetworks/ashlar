@@ -4,14 +4,14 @@
 	@include progress;
 }
 
-[data-ln-progress].success {
+[data-ashlar-progress].success {
 	@include progress-success;
 }
 
-[data-ln-progress].error {
+[data-ashlar-progress].error {
 	@include progress-error;
 }
 
-[data-ln-progress].warning {
+[data-ashlar-progress].warning {
 	@include progress-warning;
 }

@@ -2,26 +2,26 @@
 // counts what the coordinator delivers to each view.
 import { bump, count, pause } from './instruments.js';
 
-const DELIVERIES = ['ln-list:set-data', 'ln-options:set-data', 'ln-stat:set-count'];
-const WRITTEN = ['ln-data-store:created', 'ln-data-store:updated', 'ln-data-store:deleted'];
+const DELIVERIES = ['ashlar-list:set-data', 'ashlar-options:set-data', 'ashlar-stat:set-count'];
+const WRITTEN = ['ashlar-data-store:created', 'ashlar-data-store:updated', 'ashlar-data-store:deleted'];
 const TIMEOUT = 5000;
 
 function pair(name) {
 	const module = document.getElementById(name + '-module');
 	const views = Array.from(document.querySelectorAll(
-		'[data-ln-list-source="' + name + '"], [data-ln-options="' + name + '"], [data-ln-stat="' + name + '"]'
+		'[data-ashlar-list-source="' + name + '"], [data-ashlar-options="' + name + '"], [data-ashlar-stat="' + name + '"]'
 	));
 	views.forEach(view => DELIVERIES.forEach(type => {
 		view.addEventListener(type, () => bump(view, 'deliveries'));
 	}));
-	return { name, module, views, list: views.find(view => view.matches('[data-ln-list-source]')) };
+	return { name, module, views, list: views.find(view => view.matches('[data-ashlar-list-source]')) };
 }
 
 export const live = pair('rx-live');
 export const seeded = pair('rx-seeded');
 
-export const storeOf = target => document.getElementById(target.name + '-store').lnDataStore;
-export const writersOf = target => Array.from(document.querySelectorAll('[data-ln-rx-writer="' + target.module.id + '"]'), el => el.lnRxWriter);
+export const storeOf = target => document.getElementById(target.name + '-store').ashlarDataStore;
+export const writersOf = target => Array.from(document.querySelectorAll('[data-ashlar-rx-writer="' + target.module.id + '"]'), el => el.ashlarRxWriter);
 export const deliveriesTo = view => count(view, 'deliveries');
 
 const sum = target => target.views.reduce((all, view) => all + deliveriesTo(view), 0);
@@ -33,14 +33,14 @@ export async function writes(target, expected, act) {
 		const stop = settle => {
 			clearTimeout(timer);
 			WRITTEN.forEach(type => target.module.removeEventListener(type, onWritten));
-			target.module.removeEventListener('ln-data-store:mutation-error', onError);
+			target.module.removeEventListener('ashlar-data-store:mutation-error', onError);
 			settle();
 		};
 		const onWritten = () => { if (--left === 0) stop(resolve); };
 		const onError = e => stop(() => reject(e.detail.error));
 		const timer = setTimeout(() => stop(() => reject(new Error('store did not answer'))), TIMEOUT);
 		WRITTEN.forEach(type => target.module.addEventListener(type, onWritten));
-		target.module.addEventListener('ln-data-store:mutation-error', onError);
+		target.module.addEventListener('ashlar-data-store:mutation-error', onError);
 		act();
 	});
 	let seen;

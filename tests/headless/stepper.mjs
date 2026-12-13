@@ -1,7 +1,7 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
-// Smoke test. The stepper is CSS-only: no JS component binds [data-ln-stepper]
-// (only ln-debug's generated attribute list mentions it). Every fact below is read from
+// Smoke test. The stepper is CSS-only: no JS component binds [data-ashlar-stepper]
+// (only ashlar-debug's generated attribute list mentions it). Every fact below is read from
 // demo/admin/src/pages/stepper.html and theme/config/mixins/_stepper.scss.
 
 const PAGE_URL = BASE_URL + 'stepper.html';
@@ -39,20 +39,20 @@ run('demo/admin/stepper.html', async ({ page }) => {
 	}
 
 	await page.goto(PAGE_URL, { waitUntil: 'load' });
-	await page.waitForFunction(n => document.querySelectorAll('ol[data-ln-stepper]').length === n,
+	await page.waitForFunction(n => document.querySelectorAll('ol[data-ashlar-stepper]').length === n,
 		{ timeout: 10000 }, STEPPERS.length);
 
 	// Reads, per stepper, per step: markup attributes + computed pseudo-element styles.
-	const data = await page.evaluate(() => Array.from(document.querySelectorAll('ol[data-ln-stepper]')).map(ol => ({
+	const data = await page.evaluate(() => Array.from(document.querySelectorAll('ol[data-ashlar-stepper]')).map(ol => ({
 		display: getComputedStyle(ol).display,
 		counterReset: getComputedStyle(ol).counterReset,
 		steps: Array.from(ol.children).map(li => {
 			const before = getComputedStyle(li, '::before');
 			const after = getComputedStyle(li, '::after');
-			const label = li.querySelector(':scope > [data-ln-step-label]');
+			const label = li.querySelector(':scope > [data-ashlar-step-label]');
 			return {
 				tag: li.tagName,
-				state: li.getAttribute('data-ln-step'),
+				state: li.getAttribute('data-ashlar-step'),
 				ariaCurrent: li.getAttribute('aria-current'),
 				label: label ? label.textContent.trim() : null,
 				beforeContent: before.content,

@@ -1,18 +1,18 @@
-<!-- ln-page: title="API Connector — Ashlar" h1="API Connector" -->
+<!-- ashlar-page: title="API Connector — Ashlar" h1="API Connector" -->
 
 <section class="section-card">
 	<header><h3>Overview &amp; Architecture</h3></header>
 	<main>
-		<p>Applied to a gateway element via <code>data-ln-api-connector</code> inside a coordinator tree, <code>ln-api-connector</code> encapsulates all connection parameters (base URLs, auth tokens, headers, and paths). It listens for request CustomEvents (<code>ln-api-connector:request-query</code>, <code>create</code>, <code>update</code>, <code>delete</code>), attaches a forced <code>X-LN-Response: data</code> header, and issues RESTful <code>fetch()</code> calls. Upon resolution, it parses JSON payloads and emits <code>ln-api-connector:data</code> or mutation response events to the parent coordinator.</p>
+		<p>Applied to a gateway element via <code>data-ashlar-api-connector</code> inside a coordinator tree, <code>ashlar-api-connector</code> encapsulates all connection parameters (base URLs, auth tokens, headers, and paths). It listens for request CustomEvents (<code>ashlar-api-connector:request-query</code>, <code>create</code>, <code>update</code>, <code>delete</code>), attaches a forced <code>X-LN-Response: data</code> header, and issues RESTful <code>fetch()</code> calls. Upon resolution, it parses JSON payloads and emits <code>ashlar-api-connector:data</code> or mutation response events to the parent coordinator.</p>
 		<p>In the decoupled 3-tier data lifecycle of Ashlar, the <strong>Transport Gateway</strong> owns all networking credentials and endpoints, remaining completely blind to database caches and schemas while keeping cache stores and UI presenters strictly network-agnostic.</p>
 
 		<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 			<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-				<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+				<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 				Dynamic Configuration Synchronization
 			</h4>
 			<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-				Mutating <code>data-ln-api-base-url</code>, <code>data-ln-api-path</code>, or <code>data-ln-api-headers</code> directly on the DOM element at runtime will instantly re-evaluate the instance configuration and dispatch <code>ln-api-connector:config-changed</code>.
+				Mutating <code>data-ashlar-api-base-url</code>, <code>data-ashlar-api-path</code>, or <code>data-ashlar-api-headers</code> directly on the DOM element at runtime will instantly re-evaluate the instance configuration and dispatch <code>ashlar-api-connector:config-changed</code>.
 			</p>
 		</div>
 	</main>
@@ -23,10 +23,10 @@
 	<header><h3>Declarative Markup (Copy/Paste)</h3></header>
 	<main>
 		<!-- Active Component Element pointing to real JSONPlaceholder sandbox API -->
-		<div data-ln-api-connector
-		     data-ln-api-base-url="https://jsonplaceholder.typicode.com"
-		     data-ln-api-path="/posts"
-		     data-ln-api-headers='{"X-Test-Header": "ashlar-telemetry"}'
+		<div data-ashlar-api-connector
+		     data-ashlar-api-base-url="https://jsonplaceholder.typicode.com"
+		     data-ashlar-api-path="/posts"
+		     data-ashlar-api-headers='{"X-Test-Header": "ashlar-telemetry"}'
 		     id="demo-api-connector"></div>
 	</main>
 </section>
@@ -151,8 +151,8 @@
 	const connectorEl = document.getElementById('demo-api-connector');
 
 	// Log configuration mutations
-	connectorEl.addEventListener('ln-api-connector:config-changed', function(e) {
-		writeTelemetry('OUT', 'ln-api-connector:config-changed', e.detail);
+	connectorEl.addEventListener('ashlar-api-connector:config-changed', function(e) {
+		writeTelemetry('OUT', 'ashlar-api-connector:config-changed', e.detail);
 	});
 
 	// Log incoming requests and outgoing confirmations/errors
@@ -160,8 +160,8 @@
 		'fetched', 'created', 'updated', 'deleted', 'bulk-deleted', 'error'
 	];
 	eventsToLog.forEach(function(evName) {
-		connectorEl.addEventListener('ln-api-connector:' + evName, function(e) {
-			writeTelemetry('OUT', 'ln-api-connector:' + evName, e.detail);
+		connectorEl.addEventListener('ashlar-api-connector:' + evName, function(e) {
+			writeTelemetry('OUT', 'ashlar-api-connector:' + evName, e.detail);
 		});
 	});
 
@@ -174,47 +174,47 @@
 		const headers = document.getElementById('cfg-headers').value;
 
 		writeTelemetry('IN', 'Mutating DOM attributes recursively to trigger MutationObserver');
-		connectorEl.setAttribute('data-ln-api-base-url', baseUrl);
-		connectorEl.setAttribute('data-ln-api-path', path);
-		connectorEl.setAttribute('data-ln-api-headers', headers);
+		connectorEl.setAttribute('data-ashlar-api-base-url', baseUrl);
+		connectorEl.setAttribute('data-ashlar-api-path', path);
+		connectorEl.setAttribute('data-ashlar-api-headers', headers);
 	});
 
 	// Interactive triggers dispatching CustomEvents to connector element
 	document.getElementById('btn-fetch').addEventListener('click', function() {
 		const since = document.getElementById('trig-since').value;
 		const detail = since ? { since: Number(since) } : {};
-		writeTelemetry('IN', 'ln-api-connector:request-sync', detail);
-		connectorEl.dispatchEvent(new CustomEvent('ln-api-connector:request-sync', { detail: detail }));
+		writeTelemetry('IN', 'ashlar-api-connector:request-sync', detail);
+		connectorEl.dispatchEvent(new CustomEvent('ashlar-api-connector:request-sync', { detail: detail }));
 	});
 
 	document.getElementById('btn-create').addEventListener('click', function() {
 		const title = document.getElementById('trig-create-title').value;
 		const detail = { data: { title: title, body: 'Ashlar local-first payload', userId: 1 }, tempId: 'temp_12345' };
-		writeTelemetry('IN', 'ln-api-connector:request-create', detail);
-		connectorEl.dispatchEvent(new CustomEvent('ln-api-connector:request-create', { detail: detail }));
+		writeTelemetry('IN', 'ashlar-api-connector:request-create', detail);
+		connectorEl.dispatchEvent(new CustomEvent('ashlar-api-connector:request-create', { detail: detail }));
 	});
 
 	document.getElementById('btn-update').addEventListener('click', function() {
 		const id = document.getElementById('trig-update-id').value;
 		const title = document.getElementById('trig-update-title').value;
 		const detail = { id: Number(id), data: { title: title, body: 'updated body content' }, expected_version: 1 };
-		writeTelemetry('IN', 'ln-api-connector:request-update', detail);
-		connectorEl.dispatchEvent(new CustomEvent('ln-api-connector:request-update', { detail: detail }));
+		writeTelemetry('IN', 'ashlar-api-connector:request-update', detail);
+		connectorEl.dispatchEvent(new CustomEvent('ashlar-api-connector:request-update', { detail: detail }));
 	});
 
 	document.getElementById('btn-delete').addEventListener('click', function() {
 		const id = document.getElementById('trig-delete-id').value;
 		const detail = { id: Number(id) };
-		writeTelemetry('IN', 'ln-api-connector:request-delete', detail);
-		connectorEl.dispatchEvent(new CustomEvent('ln-api-connector:request-delete', { detail: detail }));
+		writeTelemetry('IN', 'ashlar-api-connector:request-delete', detail);
+		connectorEl.dispatchEvent(new CustomEvent('ashlar-api-connector:request-delete', { detail: detail }));
 	});
 
 	document.getElementById('btn-bulk').addEventListener('click', function() {
 		const idsStr = document.getElementById('trig-bulk-ids').value;
 		const ids = idsStr.split(',').map(s => Number(s.trim())).filter(Boolean);
 		const detail = { ids: ids };
-		writeTelemetry('IN', 'ln-api-connector:request-bulk-delete', detail);
-		connectorEl.dispatchEvent(new CustomEvent('ln-api-connector:request-bulk-delete', { detail: detail }));
+		writeTelemetry('IN', 'ashlar-api-connector:request-bulk-delete', detail);
+		connectorEl.dispatchEvent(new CustomEvent('ashlar-api-connector:request-bulk-delete', { detail: detail }));
 	});
 
 	// Log initial load

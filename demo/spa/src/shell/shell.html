@@ -2,8 +2,8 @@
 <div class="app-wrapper">
 	<header class="app-header">
 		<div class="header-left">
-			<button type="button" class="menu-toggle" data-ln-toggle-for="app-sidebar" aria-label="Open menu">
-				<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg>
+			<button type="button" class="menu-toggle" data-ashlar-toggle-for="app-sidebar" aria-label="Open menu">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg>
 			</button>
 			<a class="app-brand" href="./">
 				<picture>
@@ -14,9 +14,54 @@
 				<span>DocuFlow</span>
 			</a>
 		</div>
+		<div class="header-right">
+			<div class="header-actions">
+				<button type="button" id="spa-theme-trigger" class="btn btn-ghost btn-sm" data-ashlar-popover-for="spa-theme-picker" aria-label="Appearance">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg>
+					<span>Appearance</span>
+				</button>
+				<div id="spa-theme-picker" data-ashlar-popover>
+					<section>
+						<h4>Mode</h4>
+						<ul>
+							<li><button type="button" data-spa-mode="light">Light</button></li>
+							<li><button type="button" data-spa-mode="dark">Dark</button></li>
+						</ul>
+					</section>
+					<section>
+						<h4>Skin</h4>
+						<ul>
+							<li><button type="button" data-spa-skin="enterprise-edge">Enterprise Edge</button></li>
+							<li><button type="button" data-spa-skin="default">Solid</button></li>
+							<li><button type="button" data-spa-skin="outline">Outline</button></li>
+							<li><button type="button" data-spa-skin="hairline">Hairline</button></li>
+							<li><button type="button" data-spa-skin="glass">Glass</button></li>
+						</ul>
+					</section>
+					<section>
+						<h4>Theme</h4>
+						<ul>
+							<li><button type="button" data-spa-theme="default">Default</button></li>
+							<li><button type="button" data-spa-theme="ocean">Ocean</button></li>
+							<li><button type="button" data-spa-theme="sunset">Sunset</button></li>
+							<li><button type="button" data-spa-theme="midnight">Midnight</button></li>
+							<li><button type="button" data-spa-theme="glass">Glass</button></li>
+						</ul>
+					</section>
+					<section>
+						<h4>Density</h4>
+						<ul>
+							<li><button type="button" data-spa-density="compact">Compact</button></li>
+							<li><button type="button" data-spa-density="comfortable">Comfortable</button></li>
+							<li><button type="button" data-spa-density="spacious">Spacious</button></li>
+						</ul>
+					</section>
+				</div>
+			</div>
+		</div>
 	</header>
 	<main class="app-main">
-		<aside class="app-sidebar" id="app-sidebar" data-ln-toggle="open">
+		<aside class="app-sidebar" id="app-sidebar" data-ashlar-toggle="open">
 			<header>
 				<picture>
 					<source srcset="../assets/ashlar-emblem-dark-64.png" media="(prefers-color-scheme: dark)">
@@ -24,28 +69,28 @@
 					<img src="../assets/ashlar-emblem-dark-64.png" alt="DocuFlow" width="24" height="24" style="border-radius: var(--radius-sm, 4px);">
 				</picture>
 				<span class="app-name">DocuFlow</span>
-				<button type="button" data-ln-toggle-for="app-sidebar" data-ln-toggle-action="close" aria-label="Close sidebar">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+				<button type="button" data-ashlar-toggle-for="app-sidebar" data-ashlar-toggle-action="close" aria-label="Close sidebar">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 				</button>
 			</header>
 			<main>
-				<nav aria-label="Main navigation" data-ln-nav="active">
+				<nav aria-label="Main navigation" data-ashlar-nav="active">
 					<ul>
 						<li>
 							<a href="./">
-								<svg class="ln-icon nav-icon" aria-hidden="true"><use href="#ln-icon-layout-dashboard"></use></svg>
+								<svg class="ashlar-icon nav-icon" aria-hidden="true"><use href="#ashlar-icon-layout-dashboard"></use></svg>
 								<span class="nav-label">Dashboard</span>
 							</a>
 						</li>
 						<li>
 							<a href="packages">
-								<svg class="ln-icon nav-icon" aria-hidden="true"><use href="#ln-icon-package"></use></svg>
+								<svg class="ashlar-icon nav-icon" aria-hidden="true"><use href="#ashlar-icon-package"></use></svg>
 								<span class="nav-label">Packages</span>
 							</a>
 						</li>
 						<li>
 							<a href="tenants">
-								<svg class="ln-icon nav-icon" aria-hidden="true"><use href="#ln-icon-building"></use></svg>
+								<svg class="ashlar-icon nav-icon" aria-hidden="true"><use href="#ashlar-icon-building"></use></svg>
 								<span class="nav-label">Tenants</span>
 							</a>
 						</li>
@@ -54,44 +99,44 @@
 			</main>
 			<footer>
 				<button type="button" id="reset-demo" class="btn">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-refresh"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-refresh"></use></svg>
 					Reset demo data
 				</button>
 				<p class="sidebar-caption">Demo data — resets on demand</p>
 			</footer>
 		</aside>
-		<section id="app-view" data-ln-outlet></section>
-		<div class="app-scrim" data-ln-toggle-for="app-sidebar" data-ln-toggle-action="close" aria-hidden="true"></div>
+		<section id="app-view" data-ashlar-outlet></section>
+		<div class="app-scrim" data-ashlar-toggle-for="app-sidebar" data-ashlar-toggle-action="close" aria-hidden="true"></div>
 	</main>
 </div>
 
 <!-- @zone persistent -->
 <!-- Offline banner (persistent, hidden until window offline) -->
 <aside id="offline-banner" class="hidden" role="alert">
-	<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-wifi-off"></use></svg>
+	<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-wifi-off"></use></svg>
 	<p>Server unreachable — changes are not saved.</p>
 </aside>
 
 <!-- Toasts -->
-<ul data-ln-toast data-ln-toast-timeout="6000" data-ln-toast-max="5">
-	<template data-ln-template="ln-toast-item">
-		<li data-ln-toast-item data-ln-attr="class:type">
+<ul data-ashlar-toast data-ashlar-toast-timeout="6000" data-ashlar-toast-max="5">
+	<template data-ashlar-template="ashlar-toast-item">
+		<li data-ashlar-toast-item data-ashlar-attr="class:type">
 			<div class="icon">
 				<ul>
-					<li data-ln-toast-when="success"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-check"></use></svg></li>
-					<li data-ln-toast-when="error"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-x"></use></svg></li>
-					<li data-ln-toast-when="warn"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg></li>
-					<li data-ln-toast-when="info"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-info-circle"></use></svg></li>
+					<li data-ashlar-toast-when="success"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg></li>
+					<li data-ashlar-toast-when="error"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg></li>
+					<li data-ashlar-toast-when="warn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg></li>
+					<li data-ashlar-toast-when="info"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg></li>
 				</ul>
 			</div>
 			<section class="content">
 				<header>
-					<strong class="title" data-ln-field="title"></strong>
-					<button type="button" data-ln-toast-close aria-label="Close">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+					<strong class="title" data-ashlar-field="title"></strong>
+					<button type="button" data-ashlar-toast-close aria-label="Close">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 					</button>
 				</header>
-				<main class="body" data-ln-field="message"></main>
+				<main class="body" data-ashlar-field="message"></main>
 			</section>
 		</li>
 	</template>

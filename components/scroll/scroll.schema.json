@@ -1,0 +1,84 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "scroll",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-scroll": {
+			"direction": "author",
+			"sources": [
+				"src/scroll.js"
+			],
+			"type": "string",
+			"description": "Target element ID or CSS selector to scroll into view"
+		},
+		"data-ashlar-scroll-behavior": {
+			"direction": "author",
+			"sources": [
+				"src/scroll.js"
+			],
+			"type": "enum",
+			"values": [
+				"smooth",
+				"auto"
+			],
+			"fallback": "smooth",
+			"description": "Scroll animation behavior transition"
+		},
+		"data-ashlar-scroll-block": {
+			"direction": "author",
+			"sources": [
+				"src/scroll.js"
+			],
+			"type": "enum",
+			"values": [
+				"start",
+				"center",
+				"end",
+				"nearest"
+			],
+			"fallback": "start",
+			"description": "Vertical alignment positioning of scrolled target"
+		},
+		"data-ashlar-scroll-delay": {
+			"direction": "author",
+			"sources": [
+				"src/scroll.js"
+			],
+			"type": "integer",
+			"fallback": 450,
+			"min": 0,
+			"description": "Delay in milliseconds before shifting keyboard focus"
+		},
+		"data-ashlar-scroll-focus": {
+			"direction": "author",
+			"sources": [
+				"src/scroll.js"
+			],
+			"type": "string",
+			"description": "CSS selector of element to focus after scroll, or "
+		},
+		"data-ashlar-scroll-set": {
+			"direction": "author",
+			"sources": [
+				"src/scroll.js"
+			],
+			"type": "string",
+			"description": "Optional state attribute assignment on target after scroll (e.g. data-ashlar-toggle=open)"
+		},
+		"data-ashlar-scroll-update-hash": {
+			"direction": null,
+			"sources": [
+				"src/scroll.js"
+			],
+			"type": "boolean",
+			"fallback": false,
+			"description": "Whether to update URL hash with target ID"
+		},
+		"data-ashlar-toggle": {
+			"direction": null,
+			"sources": [
+				"src/scroll.js"
+			]
+		}
+	}
+}

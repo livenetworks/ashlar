@@ -1,14 +1,14 @@
 // ==========================================================================
 // Icons — SVG sprite system
 // ==========================================================================
-// Icons are rendered via an SVG sprite injected by ln-icon.js.
+// Icons are rendered via an SVG sprite injected by ashlar-icon.js.
 // Color is inherited from the parent's `color` property (currentColor).
 //
 // Usage:
-//   <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-home"></use></svg>
-//   <svg class="ln-icon ln-icon--sm" aria-hidden="true"><use href="#ln-icon-close"></use></svg>
+//   <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-home"></use></svg>
+//   <svg class="ashlar-icon ashlar-icon--sm" aria-hidden="true"><use href="#ashlar-icon-close"></use></svg>
 //
-// Available IDs: #ln-{name} where name = filename in js/ln-icon/icons/
+// Available IDs: #ln-{name} where name = filename in js/ashlar-icon/icons/
 //   home, close, menu, users, settings, logout, books, lodges
 //   plus, edit, delete, view, save, search, check, copy, link
 //   upload, download, refresh, print, lock, star, filter, calendar
@@ -22,7 +22,7 @@
 //   button { color: hsl(var(--color-error)); }         /* icon follows */
 // ==========================================================================
 
-svg.ln-icon {
+svg.ashlar-icon {
 	display: inline-block;
 	--icon-size: 1.25rem;   // intrinsic icon dimension (component primitive — rebind to resize)
 	width: var(--icon-size);
@@ -33,6 +33,6 @@ svg.ln-icon {
 	// currentColor is applied directly in each <symbol>
 }
 
-svg.ln-icon.ln-icon--sm { --icon-size: 1rem; }
-svg.ln-icon.ln-icon--lg { --icon-size: 1.5rem; }
-svg.ln-icon.ln-icon--xl { --icon-size: 4rem; }
+svg.ashlar-icon.ashlar-icon--sm { --icon-size: 1rem; }
+svg.ashlar-icon.ashlar-icon--lg { --icon-size: 1.5rem; }
+svg.ashlar-icon.ashlar-icon--xl { --icon-size: 4rem; }

@@ -1,5 +1,5 @@
 @use '../config/mixins' as *;
 
-[data-ln-repeater] {
+[data-ashlar-repeater] {
 	@include repeater;
 }

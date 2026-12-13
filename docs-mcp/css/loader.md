@@ -61,7 +61,7 @@ The `loader` module (`theme/config/mixins/_loader.scss` and `theme/components/_l
 > [!CAUTION]
 > 1. **Screen Reader Announcement:** Always add `role="status"` and `aria-label="Loading..."` on loader elements so screen readers announce the in-progress activity.
 > 2. **Avoid Inner Text:** The CSS spinner uses pseudo-elements; do not place visible inner text inside the loader container.
-> 3. **Indeterminate vs. Determinate:** For operations with a known completion percentage, use `ln-progress` instead of an indeterminate loader.
+> 3. **Indeterminate vs. Determinate:** For operations with a known completion percentage, use `progress` instead of an indeterminate loader.
 
 ---
 
@@ -69,4 +69,4 @@ The `loader` module (`theme/config/mixins/_loader.scss` and `theme/components/_l
 
 - [`tokens`](./tokens.md) — Primary brand colors and transition durations.
 - [`motion`](./motion.md) — Motion gating and keyframe standards.
-- [`ln-progress`](../components/ln-progress.md) — Determinate progress bars.
+- [`progress`](../components/progress.md) — Determinate progress bars.

@@ -1,15 +1,15 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/picklist.html (live demo, #countries)
-// and the components it mounts (ln-picklist, ln-search).
+// and the components it mounts (ashlar-picklist, ashlar-search).
 
 const PAGE_URL = BASE_URL + 'picklist.html';
 const TOTAL = 21;
 const INITIAL_SELECTED = ['nl'];
 const INITIAL_AVAILABLE_COUNT = 20;
 
-const POOL_INPUT = 'input[data-ln-search-for="pool"]';
-const PICKED_INPUT = 'input[data-ln-search-for="picked"]';
+const POOL_INPUT = 'input[data-ashlar-search-for="pool"]';
+const PICKED_INPUT = 'input[data-ashlar-search-for="picked"]';
 
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -39,9 +39,9 @@ run('demo/admin/picklist.html', async ({ page }) => {
 			const host = document.getElementById('countries');
 			const pool = document.getElementById('pool');
 			const picked = document.getElementById('picked');
-			return !!(host && host.lnPicklist && pool && pool.lnSearch && picked && picked.lnSearch
-				&& document.querySelector('input[data-ln-search-for="pool"]').lnSearchControl
-				&& document.querySelector('input[data-ln-search-for="picked"]').lnSearchControl
+			return !!(host && host.ashlarPicklist && pool && pool.ashlarSearch && picked && picked.ashlarSearch
+				&& document.querySelector('input[data-ashlar-search-for="pool"]').ashlarSearchControl
+				&& document.querySelector('input[data-ashlar-search-for="picked"]').ashlarSearchControl
 				&& picked.children.length === 1);
 		}, { timeout: 10000 });
 	}
@@ -70,9 +70,9 @@ run('demo/admin/picklist.html', async ({ page }) => {
 		assert(pool.length + picked.length === TOTAL, `${label}: total stays ${TOTAL}`);
 	}
 
-	// Items whose data-ln-search-hide is set, and whether CSS actually hides them.
+	// Items whose data-ashlar-search-hide is set, and whether CSS actually hides them.
 	const hiddenIn = id => page.evaluate(i => Array.from(document.querySelectorAll('#' + i + ' > li'))
-		.filter(li => li.getAttribute('data-ln-search-hide') === 'true')
+		.filter(li => li.getAttribute('data-ashlar-search-hide') === 'true')
 		.map(li => ({
 			value: li.querySelector('input').value,
 			display: getComputedStyle(li).display
@@ -86,7 +86,7 @@ run('demo/admin/picklist.html', async ({ page }) => {
 	const recordEvents = () => page.evaluate(() => {
 		window.__events = [];
 		const host = document.getElementById('countries');
-		for (const name of ['ln-picklist:before-move', 'ln-picklist:move']) {
+		for (const name of ['ashlar-picklist:before-move', 'ashlar-picklist:move']) {
 			host.addEventListener(name, e => {
 				window.__events.push({
 					name,
@@ -132,7 +132,7 @@ run('demo/admin/picklist.html', async ({ page }) => {
 		await toggle('ca');
 		const ev = await events();
 		assert(ev.length === 2, `two events fired for one move (got ${ev.length})`);
-		assert(ev[0].name === 'ln-picklist:before-move' && ev[1].name === 'ln-picklist:move',
+		assert(ev[0].name === 'ashlar-picklist:before-move' && ev[1].name === 'ashlar-picklist:move',
 			'order is before-move then move');
 		assert(ev.every(e => e.value === 'ca' && e.from === 'pool' && e.to === 'picked' && e.item),
 			'detail: checkbox=ca, from=pool, to=picked, item=its <li>');
@@ -148,16 +148,16 @@ run('demo/admin/picklist.html', async ({ page }) => {
 			window.__cancel = e => e.preventDefault();
 			window.__moves = 0;
 			const host = document.getElementById('countries');
-			host.addEventListener('ln-picklist:before-move', window.__cancel);
-			host.addEventListener('ln-picklist:move', () => { window.__moves++; });
+			host.addEventListener('ashlar-picklist:before-move', window.__cancel);
+			host.addEventListener('ashlar-picklist:move', () => { window.__moves++; });
 		});
 		await toggle('fr');
 		await expectLists(20, ['nl'], 'cancelled move');
 		assert(!(await checkedState('fr')), 'cancelled move reverts the checkbox');
 		const moves = await page.evaluate(() => window.__moves);
-		assert(moves === 0, 'no ln-picklist:move fired for a cancelled move');
+		assert(moves === 0, 'no ashlar-picklist:move fired for a cancelled move');
 		await page.evaluate(() => document.getElementById('countries')
-			.removeEventListener('ln-picklist:before-move', window.__cancel));
+			.removeEventListener('ashlar-picklist:before-move', window.__cancel));
 		await toggle('fr');
 		await expectLists(19, ['nl', 'fr'], 'move after un-cancelling');
 	});
@@ -185,9 +185,9 @@ run('demo/admin/picklist.html', async ({ page }) => {
 		await load();
 		await page.focus(POOL_INPUT);
 		await page.keyboard.type('bel');
-		await page.waitForFunction(() => document.getElementById('pool').getAttribute('data-ln-search') === 'bel');
+		await page.waitForFunction(() => document.getElementById('pool').getAttribute('data-ashlar-search') === 'bel');
 		await page.waitForFunction(() =>
-			document.querySelectorAll('#pool > li[data-ln-search-hide="true"]').length === 19);
+			document.querySelectorAll('#pool > li[data-ashlar-search-hide="true"]').length === 19);
 		const visible = await visibleIn('pool');
 		assert(same(visible, ['be']), `only Belgium visible (got [${visible.join(',')}])`);
 		const hidden = await hiddenIn('pool');
@@ -205,7 +205,7 @@ run('demo/admin/picklist.html', async ({ page }) => {
 		await page.focus(PICKED_INPUT);
 		await page.keyboard.type('neth');
 		await page.waitForFunction(() =>
-			document.querySelectorAll('#picked > li[data-ln-search-hide="true"]').length === 2);
+			document.querySelectorAll('#picked > li[data-ashlar-search-hide="true"]').length === 2);
 		const visible = await visibleIn('picked');
 		assert(same(visible, ['nl']), `only Netherlands visible in selected (got [${visible.join(',')}])`);
 		const poolVisible = await visibleIn('pool');
@@ -217,18 +217,18 @@ run('demo/admin/picklist.html', async ({ page }) => {
 		await page.focus(POOL_INPUT);
 		await page.keyboard.type('bel');
 		await page.waitForFunction(() =>
-			document.querySelectorAll('#pool > li[data-ln-search-hide="true"]').length === 19);
+			document.querySelectorAll('#pool > li[data-ashlar-search-hide="true"]').length === 19);
 		await page.evaluate(() => {
-			document.querySelector('input[data-ln-search-for="pool"]')
-				.closest('search').querySelector('button[data-ln-search-clear]').click();
+			document.querySelector('input[data-ashlar-search-for="pool"]')
+				.closest('search').querySelector('button[data-ashlar-search-clear]').click();
 		});
 		await page.waitForFunction(() =>
-			document.querySelectorAll('#pool > li[data-ln-search-hide]').length === 0);
+			document.querySelectorAll('#pool > li[data-ashlar-search-hide]').length === 0);
 		const state = await page.evaluate(() => ({
-			input: document.querySelector('input[data-ln-search-for="pool"]').value,
-			attr: document.getElementById('pool').getAttribute('data-ln-search')
+			input: document.querySelector('input[data-ashlar-search-for="pool"]').value,
+			attr: document.getElementById('pool').getAttribute('data-ashlar-search')
 		}));
-		assert(state.input === '' && state.attr === '', 'input and data-ln-search are empty');
+		assert(state.input === '' && state.attr === '', 'input and data-ashlar-search are empty');
 		const visible = await visibleIn('pool');
 		assert(visible.length === INITIAL_AVAILABLE_COUNT, 'all 20 pool items visible again');
 	});
@@ -269,15 +269,15 @@ run('demo/admin/picklist.html', async ({ page }) => {
 			'pool restored to authored order (ar first, jp last)');
 	});
 
-	await guarded('Disabled state reverts clicks (data-ln-picklist="disabled")', async () => {
+	await guarded('Disabled state reverts clicks (data-ashlar-picklist="disabled")', async () => {
 		await load();
-		await page.evaluate(() => document.getElementById('countries').setAttribute('data-ln-picklist', 'disabled'));
-		await page.waitForFunction(() => document.getElementById('countries').lnPicklist.isEnabled === false);
+		await page.evaluate(() => document.getElementById('countries').setAttribute('data-ashlar-picklist', 'disabled'));
+		await page.waitForFunction(() => document.getElementById('countries').ashlarPicklist.isEnabled === false);
 		await toggle('be');
 		await expectLists(INITIAL_AVAILABLE_COUNT, INITIAL_SELECTED, 'disabled click');
 		assert(!(await checkedState('be')), 'checkbox reverted while disabled');
-		await page.evaluate(() => document.getElementById('countries').setAttribute('data-ln-picklist', 'enabled'));
-		await page.waitForFunction(() => document.getElementById('countries').lnPicklist.isEnabled === true);
+		await page.evaluate(() => document.getElementById('countries').setAttribute('data-ashlar-picklist', 'enabled'));
+		await page.waitForFunction(() => document.getElementById('countries').ashlarPicklist.isEnabled === true);
 		await toggle('be');
 		await expectLists(19, ['nl', 'be'], 'after re-enable');
 	});

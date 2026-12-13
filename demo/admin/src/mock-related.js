@@ -234,7 +234,7 @@
 
 		const coordEl = document.getElementById('demo-coordinator');
 		if (!coordEl) return;
-		const storeEl = coordEl.querySelector('[data-ln-data-store]');
+		const storeEl = coordEl.querySelector('[data-ashlar-data-store]');
 		if (!storeEl) return;
 
 		// ─── Telemetry Console Logging ───────────────────────────
@@ -293,27 +293,27 @@
 		// Store Event Telemetry
 		const storeEvents = ['ready', 'loaded', 'synced', 'created', 'updated', 'deleted', 'confirmed', 'reverted', 'conflict'];
 		storeEvents.forEach(ev => {
-			storeEl.addEventListener('ln-data-store:' + ev, function(e) {
-				logTelemetry('store-in', `ln-data-store:${ev} was captured by UI Presenter`, e.detail);
+			storeEl.addEventListener('ashlar-data-store:' + ev, function(e) {
+				logTelemetry('store-in', `ashlar-data-store:${ev} was captured by UI Presenter`, e.detail);
 			});
 		});
 
 		// Store request events caught by parent coordinator
 		const coordinatorIntercepts = ['request-remote-sync', 'request-remote-create', 'request-remote-update', 'request-remote-delete', 'request-remote-bulk-delete'];
 		coordinatorIntercepts.forEach(ev => {
-			storeEl.addEventListener('ln-data-store:' + ev, function(e) {
-				logTelemetry('store-out', `ln-data-store:${ev} bubbled UP to Parent Coordinator`, e.detail);
+			storeEl.addEventListener('ashlar-data-store:' + ev, function(e) {
+				logTelemetry('store-out', `ashlar-data-store:${ev} bubbled UP to Parent Coordinator`, e.detail);
 				
 				// Show mapping telemetry in action!
-				const mapper = coordEl.lnDataCoordinator ? coordEl.lnDataCoordinator.mapper : null;
+				const mapper = coordEl.ashlarDataCoordinator ? coordEl.ashlarDataCoordinator.mapper : null;
 				if (mapper) {
 					if (ev === 'request-remote-create') {
 						const serverPayload = mapper.egress(e.detail.data);
 						logTelemetry('mapper', `egress() mapped Local Form -> Raw Server JSON payload`, { local: e.detail.data, serverRaw: serverPayload });
 					} else if (ev === 'request-remote-update') {
 						// Full updated record pulled by coordinator
-						if (storeEl.lnDataStore) {
-							storeEl.lnDataStore.getById(e.detail.id).then(function(localRecord) {
+						if (storeEl.ashlarDataStore) {
+							storeEl.ashlarDataStore.getById(e.detail.id).then(function(localRecord) {
 								const clean = Object.assign({}, localRecord);
 								const serverPayload = mapper.egress(clean);
 								logTelemetry('mapper', `egress() mapped Flat Local Cache Record -> Nested Server JSON PUT payload`, { local: clean, serverRaw: serverPayload });
@@ -326,14 +326,14 @@
 
 		// Connector response event telemetry
 		const connectorEvents = ['fetched', 'created', 'updated', 'deleted', 'bulk-deleted', 'error'];
-		const connectorEl = coordEl.querySelector('[data-ln-api-connector]');
+		const connectorEl = coordEl.querySelector('[data-ashlar-api-connector]');
 		if (connectorEl) {
 			connectorEvents.forEach(ev => {
-				connectorEl.addEventListener('ln-api-connector:' + ev, function(e) {
-					logTelemetry('connector-event', `ln-api-connector:${ev} bubbled UP to Parent Coordinator`, e.detail);
+				connectorEl.addEventListener('ashlar-api-connector:' + ev, function(e) {
+					logTelemetry('connector-event', `ashlar-api-connector:${ev} bubbled UP to Parent Coordinator`, e.detail);
 					
 					// Show mapping telemetry in action!
-					const mapper = coordEl.lnDataCoordinator ? coordEl.lnDataCoordinator.mapper : null;
+					const mapper = coordEl.ashlarDataCoordinator ? coordEl.ashlarDataCoordinator.mapper : null;
 					if (mapper && (ev === 'created' || ev === 'updated')) {
 						const localRecord = mapper.ingress(e.detail.record);
 						logTelemetry('mapper', `ingress() mapped Raw Server JSON -> Normalized Flat Local Cache Record`, { serverRaw: e.detail.record, local: localRecord });
@@ -347,8 +347,8 @@
 		if (resetBtn) {
 			resetBtn.addEventListener('click', function() {
 				localStorage.removeItem(STORAGE_KEY);
-				if (window.lnDataStore) {
-					window.lnDataStore.clearAll().then(function() {
+				if (window.Ashlar.ashlarDataStore) {
+					window.Ashlar.ashlarDataStore.clearAll().then(function() {
 						location.reload();
 					});
 				} else {

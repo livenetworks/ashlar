@@ -1,16 +1,16 @@
-<!-- ln-page: title="Accordion — Ashlar" h1="Accordion" -->
+<!-- ashlar-page: title="Accordion — Ashlar" h1="Accordion" -->
 
 					<!-- Overview / philosophy -->
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-accordion</code></strong> is applied to a parent container via <code>data-ln-accordion</code> wrapping multiple independent <code>ln-toggle</code> panels. It carries zero internal state and listens solely for bubbling <code>ln-toggle:open</code> events from its children. When one panel opens, it enforces mutual exclusivity by setting <code>data-ln-toggle="close"</code> on all open siblings—leaving all ARIA management, click handling, and smooth CSS transitions entirely to <code>ln-toggle</code>.</p>
+							<p><strong><code>ashlar-accordion</code></strong> is applied to a parent container via <code>data-ashlar-accordion</code> wrapping multiple independent <code>ashlar-toggle</code> panels. It carries zero internal state and listens solely for bubbling <code>ashlar-toggle:open</code> events from its children. When one panel opens, it enforces mutual exclusivity by setting <code>data-ashlar-toggle="close"</code> on all open siblings—leaving all ARIA management, click handling, and smooth CSS transitions entirely to <code>ashlar-toggle</code>.</p>
 
 							<p>In Ashlar, an accordion is a pure <strong>Coordinator</strong>: a lightweight, stateless ruleset (only 38 lines of JavaScript) that sits back, listens to the DOM, and mediates between independent, highly-specialized primitives.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Coordinator Doctrine
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
@@ -22,32 +22,32 @@
 							<p>Every accordion you see on this page is a perfect synchronization of three isolated concerns, layered gracefully on top of each other:</p>
 							<ol>
 								<li>
-									<strong>The State Primitive (<code>ln-toggle</code>):</strong> Each accordion panel is an independent <code>ln-toggle</code> instance. It owns the binary <code>open</code> / <code>close</code> state, coordinates trigger buttons, synchronizes <code>aria-expanded</code> and <code>aria-controls</code>, and handles per-panel localStorage persistence (<code>data-ln-persist</code>). It knows absolutely nothing about other panels or the fact that it is inside an accordion.
+									<strong>The State Primitive (<code>ashlar-toggle</code>):</strong> Each accordion panel is an independent <code>ashlar-toggle</code> instance. It owns the binary <code>open</code> / <code>close</code> state, coordinates trigger buttons, synchronizes <code>aria-expanded</code> and <code>aria-controls</code>, and handles per-panel localStorage persistence (<code>data-ashlar-persist</code>). It knows absolutely nothing about other panels or the fact that it is inside an accordion.
 								</li>
 								<li>
 									<strong>The Animation Engine (CSS <code>.collapsible</code>):</strong> The height transition is handled entirely in Vanilla CSS via the <code>@mixin collapsible</code>. It transitions <code>grid-template-rows</code> from <code>0fr</code> to <code>1fr</code>. No JavaScript timers, no inline element style hacks, and no framerate stuttering.
 								</li>
 								<li>
-									<strong>The Coordinator (<code>ln-accordion</code>):</strong> This is the glue. It lives on the wrapper element and enforces a single, exclusive rule: <em>"When one panel opens, all other open panels in this group must close."</em>
+									<strong>The Coordinator (<code>ashlar-accordion</code>):</strong> This is the glue. It lives on the wrapper element and enforces a single, exclusive rule: <em>"When one panel opens, all other open panels in this group must close."</em>
 								</li>
 							</ol>
 
 							<h4>How the Coordination Flows</h4>
 							<p>When a user clicks a trigger to open a panel:</p>
 							<ol>
-								<li><code>ln-toggle</code> intercepts the click, opens the target panel by setting its attribute to <code>data-ln-toggle="open"</code>, and dispatches a bubbled <code>ln-toggle:open</code> CustomEvent.</li>
-								<li>The event bubbles up to the <code>[data-ln-accordion]</code> wrapper. The coordinator intercepts it, queries the immediate subtree for other elements carrying <code>[data-ln-toggle]</code>, and sets <code>data-ln-toggle="close"</code> on them.</li>
-								<li>Each closed panel's own <code>ln-toggle</code> MutationObserver reacts to its attribute change, fires its standard <code>before-close</code> hooks, handles persistence updates, and collapses its content using CSS.</li>
+								<li><code>ashlar-toggle</code> intercepts the click, opens the target panel by setting its attribute to <code>data-ashlar-toggle="open"</code>, and dispatches a bubbled <code>ashlar-toggle:open</code> CustomEvent.</li>
+								<li>The event bubbles up to the <code>[data-ashlar-accordion]</code> wrapper. The coordinator intercepts it, queries the immediate subtree for other elements carrying <code>[data-ashlar-toggle]</code>, and sets <code>data-ashlar-toggle="close"</code> on them.</li>
+								<li>Each closed panel's own <code>ashlar-toggle</code> MutationObserver reacts to its attribute change, fires its standard <code>before-close</code> hooks, handles persistence updates, and collapses its content using CSS.</li>
 							</ol>
 
 							<h4>Why This Mindset is Superior</h4>
 							<ul>
-								<li><strong>Zero-configuration Multi-open:</strong> If you want multiple panels to be open at the same time, you do not need to configure an options object or change JavaScript properties. You simply <em>remove the coordinator wrapper</em> (<code>data-ln-accordion</code>), and the individual <code>ln-toggle</code> panels work perfectly on their own.</li>
+								<li><strong>Zero-configuration Multi-open:</strong> If you want multiple panels to be open at the same time, you do not need to configure an options object or change JavaScript properties. You simply <em>remove the coordinator wrapper</em> (<code>data-ashlar-accordion</code>), and the individual <code>ashlar-toggle</code> panels work perfectly on their own.</li>
 								<li><strong>Unified Execution:</strong> Because the coordinator triggers a close by writing to the attribute, the closing panel runs through the exact same state machine as a direct user click. Cancelable events (<code>before-close</code>) are respected, chevrons rotate back smoothly, and localStorage persistence is automatically updated.</li>
-								<li><strong>Nestable by Nature:</strong> Since ownership is determined purely by DOM ancestry (using <code>.closest('[data-ln-accordion]')</code>), accordions can be nested inside accordions infinitely. The inner coordinator handles its group, the outer coordinator handles its group, and they remain completely oblivious to each other.</li>
+								<li><strong>Nestable by Nature:</strong> Since ownership is determined purely by DOM ancestry (using <code>.closest('[data-ashlar-accordion]')</code>), accordions can be nested inside accordions infinitely. The inner coordinator handles its group, the outer coordinator handles its group, and they remain completely oblivious to each other.</li>
 							</ul>
 
-							<p>For a deeper dive into the architectural rationale, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/docs/architecture/data-flow.md">Data Flow Architecture</a>, the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-accordion/README.md"><code>ln-accordion</code> README</a>, and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-accordion/README.md">architecture deep-dive</a>.</p>
+							<p>For a deeper dive into the architectural rationale, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/docs/architecture/data-flow.md">Data Flow Architecture</a>, the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-accordion/README.md"><code>ashlar-accordion</code> README</a>, and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-accordion/README.md">architecture deep-dive</a>.</p>
 						</main>
 					</section>
 
@@ -56,43 +56,43 @@
 						<header><h3>Anatomy</h3></header>
 						<main>
 							<p>The minimal shape. Every working accordion is a variation on this skeleton.</p>
-<pre><code>&lt;ul data-ln-accordion&gt;
+<pre><code>&lt;ul data-ashlar-accordion&gt;
     &lt;li&gt;
-        &lt;header data-ln-toggle-for="p1"&gt;
+        &lt;header data-ashlar-toggle-for="p1"&gt;
             Section 1
-            &lt;svg class="ln-icon ln-chevron"&gt;&lt;use href="#ln-icon-arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;
+            &lt;svg class="ashlar-icon ashlar-chevron"&gt;&lt;use href="#ashlar-icon-arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;
         &lt;/header&gt;
-        &lt;section id="p1" data-ln-toggle="open" class="collapsible"&gt;
+        &lt;section id="p1" data-ashlar-toggle="open" class="collapsible"&gt;
             &lt;article class="collapsible-body"&gt;&lt;p&gt;Content 1.&lt;/p&gt;&lt;/article&gt;
         &lt;/section&gt;
     &lt;/li&gt;
 
     &lt;li&gt;
-        &lt;header data-ln-toggle-for="p2"&gt;
+        &lt;header data-ashlar-toggle-for="p2"&gt;
             Section 2
-            &lt;svg class="ln-icon ln-chevron"&gt;&lt;use href="#ln-icon-arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;
+            &lt;svg class="ashlar-icon ashlar-chevron"&gt;&lt;use href="#ashlar-icon-arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;
         &lt;/header&gt;
-        &lt;section id="p2" data-ln-toggle class="collapsible"&gt;
+        &lt;section id="p2" data-ashlar-toggle class="collapsible"&gt;
             &lt;article class="collapsible-body"&gt;&lt;p&gt;Content 2.&lt;/p&gt;&lt;/article&gt;
         &lt;/section&gt;
     &lt;/li&gt;
 &lt;/ul&gt;</code></pre>
 
-							<h4>The wrapper — <code>&lt;ul data-ln-accordion&gt;</code></h4>
-							<p>The wrapper is a plain marker — the attribute takes no value. <code>&lt;ul&gt;</code> because an accordion is, semantically, an unordered list of collapsible items. The wrapper is the listener for the bubbled <code>ln-toggle:open</code> event and the dispatch element for <code>ln-accordion:change</code>.</p>
+							<h4>The wrapper — <code>&lt;ul data-ashlar-accordion&gt;</code></h4>
+							<p>The wrapper is a plain marker — the attribute takes no value. <code>&lt;ul&gt;</code> because an accordion is, semantically, an unordered list of collapsible items. The wrapper is the listener for the bubbled <code>ashlar-toggle:open</code> event and the dispatch element for <code>ashlar-accordion:change</code>.</p>
 
 							<h4>Each item — <code>&lt;li&gt;</code> with a trigger header and a panel</h4>
-							<p>The trigger declares which panel it controls via <code>data-ln-toggle-for="p1"</code>; the panel declares its own <code>id="p1"</code>. The pairing is by ID, not by DOM proximity — the <code>&lt;li&gt;</code> just keeps them visually grouped. The chevron icon inside the header is plain decoration; <code>ln-toggle</code>'s default CSS rotates any <code>.ln-chevron</code> 180° when the controlled panel is open, driven by <code>aria-expanded</code> on the trigger.</p>
+							<p>The trigger declares which panel it controls via <code>data-ashlar-toggle-for="p1"</code>; the panel declares its own <code>id="p1"</code>. The pairing is by ID, not by DOM proximity — the <code>&lt;li&gt;</code> just keeps them visually grouped. The chevron icon inside the header is plain decoration; <code>ashlar-toggle</code>'s default CSS rotates any <code>.ashlar-chevron</code> 180° when the controlled panel is open, driven by <code>aria-expanded</code> on the trigger.</p>
 
-							<h4>The panel — <code>&lt;section data-ln-toggle class="collapsible"&gt;</code></h4>
-							<p>Three concerns layered on one element. <code>id="p1"</code> is the lookup target for the trigger. <code>data-ln-toggle</code> creates an <code>ln-toggle</code> instance — its value (<code>"open"</code> or anything else) is the open/closed state. <code>class="collapsible"</code> is the CSS animation: <code>grid-template-rows: 0fr</code> by default, <code>1fr</code> when the element carries <code>.open</code> (added by <code>ln-toggle</code> from its attribute).</p>
+							<h4>The panel — <code>&lt;section data-ashlar-toggle class="collapsible"&gt;</code></h4>
+							<p>Three concerns layered on one element. <code>id="p1"</code> is the lookup target for the trigger. <code>data-ashlar-toggle</code> creates an <code>ashlar-toggle</code> instance — its value (<code>"open"</code> or anything else) is the open/closed state. <code>class="collapsible"</code> is the CSS animation: <code>grid-template-rows: 0fr</code> by default, <code>1fr</code> when the element carries <code>.open</code> (added by <code>ashlar-toggle</code> from its attribute).</p>
 							<p>Element type is <code>&lt;section&gt;</code>. It cannot be <code>&lt;main&gt;</code> — the HTML spec allows only one <code>&lt;main&gt;</code> per page.</p>
 
 							<h4>The body — <code>&lt;article class="collapsible-body"&gt;</code></h4>
 							<p>The collapse animation requires the parent (<code>.collapsible</code>) to have zero padding so it can animate to zero height cleanly. Padding and margins live one level deeper, on the body child. Putting padding on <code>.collapsible</code> directly leaves a thin always-visible strip when collapsed.</p>
 
 							<h4>What state goes where</h4>
-							<p>"Is this panel open?" lives on the panel's <code>data-ln-toggle</code> attribute (owned by <code>ln-toggle</code>). "Is the chevron rotated?" lives on the trigger's <code>aria-expanded</code> (owned by <code>ln-toggle</code>). "Did opening this panel close the others?" is transient — handled by <code>ln-accordion</code> reactively, with no stored state. The accordion's instance has two fields: <code>dom</code> and <code>_onToggleOpen</code>. Nothing else.</p>
+							<p>"Is this panel open?" lives on the panel's <code>data-ashlar-toggle</code> attribute (owned by <code>ashlar-toggle</code>). "Is the chevron rotated?" lives on the trigger's <code>aria-expanded</code> (owned by <code>ashlar-toggle</code>). "Did opening this panel close the others?" is transient — handled by <code>ashlar-accordion</code> reactively, with no stored state. The accordion's instance has two fields: <code>dom</code> and <code>_onToggleOpen</code>. Nothing else.</p>
 						</main>
 					</section>
 
@@ -100,16 +100,16 @@
 					<section class="section-card">
 						<header><h3>Attributes reference</h3></header>
 						<main>
-							<p><code>ln-accordion</code>'s entire attribute surface is one marker. Every other attribute in the markup is owned by <code>ln-toggle</code> or by the CSS mixin.</p>
+							<p><code>ashlar-accordion</code>'s entire attribute surface is one marker. Every other attribute in the markup is owned by <code>ashlar-toggle</code> or by the CSS mixin.</p>
 							<div class="table-container">
 							<table>
 								<thead><tr><th>Attribute</th><th>On element</th><th>Owned by</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td><code>data-ln-accordion</code></td><td>wrapper</td><td><code>ln-accordion</code></td><td>Marks the wrapper. Creates the coordinator instance.</td></tr>
-									<tr><td><code>data-ln-toggle</code></td><td>panel</td><td><code>ln-toggle</code></td><td>Creates an <code>ln-toggle</code> instance. Value <code>"open"</code> = open; anything else = closed.</td></tr>
-									<tr><td><code>data-ln-toggle-for="id"</code></td><td>trigger</td><td><code>ln-toggle</code></td><td>References the panel by ID. Click toggles it.</td></tr>
-									<tr><td><code>data-ln-persist</code></td><td>panel</td><td><code>ln-toggle</code></td><td>Persist this panel's state in <code>localStorage</code>. Per-panel.</td></tr>
-									<tr><td><code>id</code></td><td>panel</td><td>HTML</td><td>Required so the trigger's <code>data-ln-toggle-for</code> can resolve it.</td></tr>
+									<tr><td><code>data-ashlar-accordion</code></td><td>wrapper</td><td><code>ashlar-accordion</code></td><td>Marks the wrapper. Creates the coordinator instance.</td></tr>
+									<tr><td><code>data-ashlar-toggle</code></td><td>panel</td><td><code>ashlar-toggle</code></td><td>Creates an <code>ashlar-toggle</code> instance. Value <code>"open"</code> = open; anything else = closed.</td></tr>
+									<tr><td><code>data-ashlar-toggle-for="id"</code></td><td>trigger</td><td><code>ashlar-toggle</code></td><td>References the panel by ID. Click toggles it.</td></tr>
+									<tr><td><code>data-ashlar-persist</code></td><td>panel</td><td><code>ashlar-toggle</code></td><td>Persist this panel's state in <code>localStorage</code>. Per-panel.</td></tr>
+									<tr><td><code>id</code></td><td>panel</td><td>HTML</td><td>Required so the trigger's <code>data-ashlar-toggle-for</code> can resolve it.</td></tr>
 									<tr><td><code>class="collapsible"</code></td><td>panel</td><td>CSS mixin</td><td>Grid-rows collapse animation.</td></tr>
 									<tr><td><code>class="collapsible-body"</code></td><td>body</td><td>CSS mixin</td><td>Holds padding/margins so the parent can collapse to zero.</td></tr>
 								</tbody>
@@ -122,25 +122,25 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Basic accordion</h3></header>
 						<main>
-							<p>Three panels, one open by default. Try clicking each header — opening one closes the previously-open one. Open DevTools and watch <code>data-ln-toggle</code> flip on each <code>&lt;section&gt;</code>; that single attribute is the source of truth.</p>
-							<ul data-ln-accordion>
+							<p>Three panels, one open by default. Try clicking each header — opening one closes the previously-open one. Open DevTools and watch <code>data-ashlar-toggle</code> flip on each <code>&lt;section&gt;</code>; that single attribute is the source of truth.</p>
+							<ul data-ashlar-accordion>
 								<li>
-									<header data-ln-toggle-for="panel1">
+									<header data-ashlar-toggle-for="panel1">
 										<strong>What is Ashlar?</strong>
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 					</header>
-									<section id="panel1" data-ln-toggle="open" class="collapsible">
+									<section id="panel1" data-ashlar-toggle="open" class="collapsible">
 										<article class="collapsible-body">
 											<p>Ashlar is a zero-dependency frontend architecture for long-lived web applications. It pairs a modular SCSS design system with a standards-based vanilla JS component runtime.</p>
 										</article>
 									</section>
 								</li>
 								<li>
-									<header data-ln-toggle-for="panel2">
+									<header data-ashlar-toggle-for="panel2">
 										<strong>How to use it?</strong>
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 					</header>
-									<section id="panel2" data-ln-toggle class="collapsible">
+									<section id="panel2" data-ashlar-toggle class="collapsible">
 										<article class="collapsible-body">
 											<p>You can use it as an npm package, via git submodule, or directly with <code>&lt;link&gt;</code> and <code>&lt;script&gt;</code> tags.</p>
 											<pre><code>import '@livenetworks/ashlar';
@@ -149,11 +149,11 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 									</section>
 								</li>
 								<li>
-									<header data-ln-toggle-for="panel3">
+									<header data-ashlar-toggle-for="panel3">
 										<strong>Does it have dependencies?</strong>
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 					</header>
-									<section id="panel3" data-ln-toggle class="collapsible">
+									<section id="panel3" data-ashlar-toggle class="collapsible">
 										<article class="collapsible-body">
 											<p>Ashlar is fully independent. All JS components are written in vanilla JavaScript using the IIFE pattern.</p>
 										</article>
@@ -162,7 +162,7 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 							</ul>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-accordion] {
+						[data-ashlar-accordion] {
 							@include accordion;
 						}
 
@@ -181,13 +181,13 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 						<header><h3>Example — Headers with rich content</h3></header>
 						<main>
 							<p>Triggers are full <code>&lt;header&gt;</code> elements. They can hold any markup — headings, badges, multi-line content. The whole header is the click target. Below: each panel uses <code>&lt;h4&gt;</code> in the trigger and <code>&lt;ul&gt;</code> with the <code>prose</code> class for the body content.</p>
-							<ul data-ln-accordion>
+							<ul data-ashlar-accordion>
 								<li>
-									<header data-ln-toggle-for="sec1">
+									<header data-ashlar-toggle-for="sec1">
 										<h4>User Documentation</h4>
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 					</header>
-									<section id="sec1" data-ln-toggle="open" class="collapsible">
+									<section id="sec1" data-ashlar-toggle="open" class="collapsible">
 										<article class="collapsible-body prose">
 											<ul>
 												<li><a href="#">Getting Started</a></li>
@@ -199,11 +199,11 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 									</section>
 								</li>
 								<li>
-									<header data-ln-toggle-for="sec2">
+									<header data-ashlar-toggle-for="sec2">
 										<h4>CSS Components</h4>
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 					</header>
-									<section id="sec2" data-ln-toggle class="collapsible">
+									<section id="sec2" data-ashlar-toggle class="collapsible">
 										<article class="collapsible-body prose">
 											<ul>
 												<li><a href="#">Cards</a></li>
@@ -216,11 +216,11 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 									</section>
 								</li>
 								<li>
-									<header data-ln-toggle-for="sec3">
+									<header data-ashlar-toggle-for="sec3">
 										<h4>JS Components</h4>
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 					</header>
-									<section id="sec3" data-ln-toggle class="collapsible">
+									<section id="sec3" data-ashlar-toggle class="collapsible">
 										<article class="collapsible-body prose">
 											<ul>
 												<li><a href="#">Modal</a></li>
@@ -235,7 +235,7 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 							</ul>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-accordion] {
+						[data-ashlar-accordion] {
 							@include accordion;
 						}
 
@@ -253,34 +253,34 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Nested accordions</h3></header>
 						<main>
-							<p>Nested accordions are supported. Each accordion only manages toggles whose nearest <code>[data-ln-accordion]</code> ancestor is itself — opening an inner panel does not affect the outer panel, and opening an outer panel does not touch the inner accordion's open/closed state. Try it: open Inner 2 and watch Outer 1 stay open; close Outer 1 and re-open it to see the inner accordion's previous state preserved.</p>
-							<ul data-ln-accordion>
+							<p>Nested accordions are supported. Each accordion only manages toggles whose nearest <code>[data-ashlar-accordion]</code> ancestor is itself — opening an inner panel does not affect the outer panel, and opening an outer panel does not touch the inner accordion's open/closed state. Try it: open Inner 2 and watch Outer 1 stay open; close Outer 1 and re-open it to see the inner accordion's previous state preserved.</p>
+							<ul data-ashlar-accordion>
 								<li>
-									<header data-ln-toggle-for="nest-outer1">
+									<header data-ashlar-toggle-for="nest-outer1">
 										<strong>Outer 1 — contains a nested accordion</strong>
-										<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+										<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 									</header>
-									<section id="nest-outer1" data-ln-toggle="open" class="collapsible">
+									<section id="nest-outer1" data-ashlar-toggle="open" class="collapsible">
 										<article class="collapsible-body">
 											<p>Inner accordion below — opening Inner 1 / Inner 2 does not affect Outer 1.</p>
-											<ul data-ln-accordion>
+											<ul data-ashlar-accordion>
 												<li>
-													<header data-ln-toggle-for="nest-inner1">
+													<header data-ashlar-toggle-for="nest-inner1">
 														<strong>Inner 1</strong>
-														<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+														<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 													</header>
-													<section id="nest-inner1" data-ln-toggle="open" class="collapsible">
+													<section id="nest-inner1" data-ashlar-toggle="open" class="collapsible">
 														<article class="collapsible-body">
 															<p>Inner 1 starts open. Opening Inner 2 closes this. Opening Outer 2 leaves this state alone.</p>
 														</article>
 													</section>
 												</li>
 												<li>
-													<header data-ln-toggle-for="nest-inner2">
+													<header data-ashlar-toggle-for="nest-inner2">
 														<strong>Inner 2</strong>
-														<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+														<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 													</header>
-													<section id="nest-inner2" data-ln-toggle class="collapsible">
+													<section id="nest-inner2" data-ashlar-toggle class="collapsible">
 														<article class="collapsible-body">
 															<p>Inner 2 starts closed.</p>
 														</article>
@@ -291,11 +291,11 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 									</section>
 								</li>
 								<li>
-									<header data-ln-toggle-for="nest-outer2">
+									<header data-ashlar-toggle-for="nest-outer2">
 										<strong>Outer 2</strong>
-										<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+										<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 									</header>
-									<section id="nest-outer2" data-ln-toggle class="collapsible">
+									<section id="nest-outer2" data-ashlar-toggle class="collapsible">
 										<article class="collapsible-body">
 											<p>Opening Outer 2 closes Outer 1 (which collapses the inner accordion with it) but does not change the inner accordion's open/closed state — re-opening Outer 1 restores the inner accordion's previous state.</p>
 										</article>
@@ -304,10 +304,10 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 							</ul>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-accordion] {
+						[data-ashlar-accordion] {
 							@include accordion;
 
-							[data-ln-accordion] {
+							[data-ashlar-accordion] {
 								margin-top: var(--size-sm);
 							}
 						}
@@ -327,14 +327,14 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 							<table>
 								<thead><tr><th>Event</th><th>Bubbles</th><th>Cancelable</th><th>Detail</th><th>Dispatched when</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-accordion:change</code></td><td>yes</td><td>no</td><td><code>{ target: HTMLElement }</code></td><td>After every <code>ln-toggle:open</code> is processed (siblings closed; <code>:change</code> dispatched even when nothing needed closing)</td></tr>
+									<tr><td><code>ashlar-accordion:change</code></td><td>yes</td><td>no</td><td><code>{ target: HTMLElement }</code></td><td>After every <code>ashlar-toggle:open</code> is processed (siblings closed; <code>:change</code> dispatched even when nothing needed closing)</td></tr>
 								</tbody>
 							</table>
 							</div>
-							<pre><code>document.addEventListener('ln-accordion:change', function (e) {
+							<pre><code>document.addEventListener('ashlar-accordion:change', function (e) {
     console.log('Active panel:', e.detail.target.id);
 });</code></pre>
-							<p>The accordion does <strong>not</strong> listen to <code>ln-toggle:close</code>. Closing the only-open panel just leaves the accordion fully collapsed — that's intentional.</p>
+							<p>The accordion does <strong>not</strong> listen to <code>ashlar-toggle:close</code>. Closing the only-open panel just leaves the accordion fully collapsed — that's intentional.</p>
 						</main>
 					</section>
 
@@ -342,13 +342,13 @@ import '@livenetworks/ashlar/full.css';</code></pre>
 					<section class="section-card">
 						<header><h3>API</h3></header>
 						<main>
-							<p>There is no <code>open(panelId)</code> or <code>close(panelId)</code> method. To programmatically change the active panel, set <code>data-ln-toggle="open"</code> directly on the target panel — <code>ln-toggle</code>'s observer will apply the open state, the event will bubble up, and <code>ln-accordion</code> will close the previously-open siblings.</p>
-							<pre><code>// Open panel2 — accordion sees the bubbled ln-toggle:open and closes panel1
-document.getElementById('panel2').setAttribute('data-ln-toggle', 'open');
+							<p>There is no <code>open(panelId)</code> or <code>close(panelId)</code> method. To programmatically change the active panel, set <code>data-ashlar-toggle="open"</code> directly on the target panel — <code>ashlar-toggle</code>'s observer will apply the open state, the event will bubble up, and <code>ashlar-accordion</code> will close the previously-open siblings.</p>
+							<pre><code>// Open panel2 — accordion sees the bubbled ashlar-toggle:open and closes panel1
+document.getElementById('panel2').setAttribute('data-ashlar-toggle', 'open');
 
 // Tear down the coordinator (children remain intact)
-const acc = document.querySelector('[data-ln-accordion]');
-acc.lnAccordion.destroy();</code></pre>
+const acc = document.querySelector('[data-ashlar-accordion]');
+acc.ashlarAccordion.destroy();</code></pre>
 						</main>
 					</section>
 
@@ -360,32 +360,32 @@ acc.lnAccordion.destroy();</code></pre>
 								<h4>1. Padding on <code>.collapsible</code> directly</h4>
 								<p>The collapse animation works by transitioning <code>grid-template-rows</code> from <code>0fr</code> to <code>1fr</code>. Padding on the parent leaves a visible strip when collapsed. Padding always goes on <code>.collapsible-body</code>.</p>
 <pre><code>&lt;!-- WRONG --&gt;
-&lt;section data-ln-toggle class="collapsible" style="padding: 1rem;"&gt;…&lt;/section&gt;
+&lt;section data-ashlar-toggle class="collapsible" style="padding: 1rem;"&gt;…&lt;/section&gt;
 
 &lt;!-- RIGHT --&gt;
-&lt;section data-ln-toggle class="collapsible"&gt;
+&lt;section data-ashlar-toggle class="collapsible"&gt;
     &lt;article class="collapsible-body"&gt;…&lt;/article&gt;
 &lt;/section&gt;</code></pre>
 							</article>
 
 							<article>
-								<h4>3. Putting <code>data-ln-toggle</code> on the trigger header</h4>
-								<p><code>data-ln-toggle</code> creates a panel; <code>data-ln-toggle-for</code> creates a trigger. They are mutually exclusive — one element is one or the other. Putting both on the header turns the header into a panel that controls itself.</p>
+								<h4>3. Putting <code>data-ashlar-toggle</code> on the trigger header</h4>
+								<p><code>data-ashlar-toggle</code> creates a panel; <code>data-ashlar-toggle-for</code> creates a trigger. They are mutually exclusive — one element is one or the other. Putting both on the header turns the header into a panel that controls itself.</p>
 <pre><code>&lt;!-- WRONG --&gt;
 &lt;li&gt;
-    &lt;header data-ln-toggle data-ln-toggle-for="p1"&gt;Section 1&lt;/header&gt;
+    &lt;header data-ashlar-toggle data-ashlar-toggle-for="p1"&gt;Section 1&lt;/header&gt;
     &lt;section id="p1" class="collapsible"&gt;…&lt;/section&gt;
 &lt;/li&gt;</code></pre>
 							</article>
 
 							<article>
 								<h4>4. Panels living outside the accordion subtree</h4>
-								<p>The pairing between trigger and panel is by ID, so <code>ln-toggle</code> works fine across the wrapper boundary. But the accordion's listener is scoped to its own subtree — bubbled <code>ln-toggle:open</code> events from outside don't reach it, so the single-open rule won't fire. Keep panels inside the accordion's DOM.</p>
+								<p>The pairing between trigger and panel is by ID, so <code>ashlar-toggle</code> works fine across the wrapper boundary. But the accordion's listener is scoped to its own subtree — bubbled <code>ashlar-toggle:open</code> events from outside don't reach it, so the single-open rule won't fire. Keep panels inside the accordion's DOM.</p>
 <pre><code>&lt;!-- WRONG — panels outside the accordion --&gt;
-&lt;ul data-ln-accordion&gt;
-    &lt;li&gt;&lt;header data-ln-toggle-for="p1"&gt;Section 1&lt;/header&gt;&lt;/li&gt;
+&lt;ul data-ashlar-accordion&gt;
+    &lt;li&gt;&lt;header data-ashlar-toggle-for="p1"&gt;Section 1&lt;/header&gt;&lt;/li&gt;
 &lt;/ul&gt;
-&lt;section id="p1" data-ln-toggle class="collapsible"&gt;…&lt;/section&gt;</code></pre>
+&lt;section id="p1" data-ashlar-toggle class="collapsible"&gt;…&lt;/section&gt;</code></pre>
 							</article>
 						</main>
 					</section>
@@ -395,10 +395,10 @@ acc.lnAccordion.destroy();</code></pre>
 						<header><h3>Related</h3></header>
 						<main class="prose">
 							<ul>
-								<li><strong><a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-toggle/README.md"><code>ln-toggle</code></a></strong> — every panel in the accordion is an <code>ln-toggle</code> instance. Open/close API, persistence, cancelable events and aria sync all come from there.</li>
+								<li><strong><a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-toggle/README.md"><code>ashlar-toggle</code></a></strong> — every panel in the accordion is an <code>ashlar-toggle</code> instance. Open/close API, persistence, cancelable events and aria sync all come from there.</li>
 								<li><strong><code>@mixin collapsible</code></strong> — the <code>grid-template-rows</code> animation. <code>.collapsible</code> is the parent (zero padding); <code>.collapsible-body</code> is the padded child.</li>
-								<li><strong><code>@mixin accordion</code></strong> — bordered-card chrome and chevron rotation. Already applied to <code>[data-ln-accordion]</code> by default; re-apply on a custom selector for the look without single-open coordination.</li>
-								<li><strong>Architecture deep-dive:</strong> <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-accordion/README.md"><code>js/ln-accordion/README.md</code></a> — internals, lifecycle, design rationale.</li>
+								<li><strong><code>@mixin accordion</code></strong> — bordered-card chrome and chevron rotation. Already applied to <code>[data-ashlar-accordion]</code> by default; re-apply on a custom selector for the look without single-open coordination.</li>
+								<li><strong>Architecture deep-dive:</strong> <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-accordion/README.md"><code>js/ashlar-accordion/README.md</code></a> — internals, lifecycle, design rationale.</li>
 								<li><strong>Cross-component principles:</strong> <a href="https://github.com/livenetworks/ln-ashlar/blob/main/docs/architecture/data-flow.md"><code>docs/architecture/data-flow.md</code></a> — attributes-as-contract, event-driven coordination, MutationObserver discipline.</li>
 							</ul>
 						</main>

@@ -4,21 +4,21 @@
 // Theme — Ashlar
 // ==========================================================================
 // Three orthogonal activation axes:
-//   data-skin   — structure/physics (radius, shadow, button chrome, nav/menu
+//   data-ashlar-skin   — structure/physics (radius, shadow, button chrome, nav/menu
 //                 rebinds). Polarity-agnostic.
-//   data-mode   — polarity only (bg/fg base values + native color-scheme).
-//   data-theme  — brand palette only (color values).
+//   data-ashlar-mode   — polarity only (bg/fg base values + native color-scheme).
+//   data-ashlar-theme  — brand palette only (color values).
 //
 // Activation paths:
-//   <html data-mode="dark">                 ← explicit dark polarity
-//   <element data-mode="dark">              ← scoped dark polarity island
+//   <html data-ashlar-mode="dark">                 ← explicit dark polarity
+//   <element data-ashlar-mode="dark">              ← scoped dark polarity island
 //   @media (prefers-color-scheme: dark)     ← system preference (auto)
-//   :root:not([data-mode="light"])          ← opt-out of auto
-//   <html data-skin="glass">                ← structural preset (flat, borderless)
-//   <html data-skin="hairline">             ← structural preset (flat, quiet borders, fast motion)
-//   <html data-skin="enterprise-edge">      ← structural preset (full-bleed, flat resting, crisp radii)
-//   <html data-theme="ocean">               ← brand palette preset
-//   <aside data-mode="dark" data-theme="navy"> ← dark navy brand region
+//   :root:not([data-ashlar-mode="light"])          ← opt-out of auto
+//   <html data-ashlar-skin="glass">                ← structural preset (flat, borderless)
+//   <html data-ashlar-skin="hairline">             ← structural preset (flat, quiet borders, fast motion)
+//   <html data-ashlar-skin="enterprise-edge">      ← structural preset (full-bleed, flat resting, crisp radii)
+//   <html data-ashlar-theme="ocean">               ← brand palette preset
+//   <aside data-ashlar-mode="dark" data-ashlar-theme="navy"> ← dark navy brand region
 //
 // See docs-mcp/css/theming.md for the full guide.
 // ==========================================================================
@@ -29,87 +29,87 @@
 
 // Ashlar values — zero specificity, a client file always outranks them
 :where(:root),
-:where([data-mode="light"]) {
-	@include ln-values-light;
+:where([data-ashlar-mode="light"]) {
+	@include ashlar-values-light;
 	color-scheme: light;
 }
 
-:where([data-mode="dark"]) {
-	@include ln-values-dark;
+:where([data-ashlar-mode="dark"]) {
+	@include ashlar-values-dark;
 	color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
-	:where(:root:not([data-mode="light"])) {
-		@include ln-values-dark;
+	:where(:root:not([data-ashlar-mode="light"])) {
+		@include ashlar-values-dark;
 		color-scheme: dark;
 	}
 }
 
 // Derivations — library-owned, normal specificity, every colour-bearing scope.
-// data-skin is deliberately absent: it declares no colour values, so the chain
+// data-ashlar-skin is deliberately absent: it declares no colour values, so the chain
 // there could only reproduce the inherited result — while clobbering the
 // preset --btn-* / tint overrides of any ancestor theme.
 :root,
-[data-theme],
-[data-mode] {
-	@include ln-color-chain;
+[data-ashlar-theme],
+[data-ashlar-mode] {
+	@include ashlar-color-chain;
 }
 
-:where([data-mode]) {
+:where([data-ashlar-mode]) {
 	color: var(--color-fg);
 }
 
-:where([data-mode]:not(html):not(body)) {
+:where([data-ashlar-mode]:not(html):not(body)) {
 	background-color: var(--color-bg);
 }
 
 // ---------------------------------------------------------------------------
 // Named presets — demo theme picker. Brand palette only. Activation:
-//   <html data-theme="ocean">   <html data-theme="sunset">   etc.
+//   <html data-ashlar-theme="ocean">   <html data-ashlar-theme="sunset">   etc.
 // ---------------------------------------------------------------------------
 
 // Lightness is solved, not authored: each fill sits at the AAA (7:1) limit
 // for its hue against whichever foreground pole is nearer. Dark lifts cross
 // the white/ink boundary, so they pair themselves — see --color-ink.
-[data-theme="ocean"] {
+[data-ashlar-theme="ocean"] {
 	--brand-primary: 190 80% 24%;   // 7.40 on white
 
-	&[data-mode="dark"],
-	:where([data-mode="dark"]) & {
+	&[data-ashlar-mode="dark"],
+	:where([data-ashlar-mode="dark"]) & {
 		--brand-primary: 190 80% 46%;   // 7.24 on ink
 		--color-accent-fg: hsl(var(--color-ink));
 		--check-mark: var(--check-mark-on-dark);
 	}
 }
 
-[data-theme="sunset"] {
+[data-ashlar-theme="sunset"] {
 	--brand-primary: 10 80% 36%;   // 7.10 on white
 
-	&[data-mode="dark"],
-	:where([data-mode="dark"]) & {
+	&[data-ashlar-mode="dark"],
+	:where([data-ashlar-mode="dark"]) & {
 		--brand-primary: 10 80% 69%;   // 7.09 on ink
 		--color-accent-fg: hsl(var(--color-ink));
 		--check-mark: var(--check-mark-on-dark);
 	}
 }
 
-[data-theme="midnight"] {
+[data-ashlar-theme="midnight"] {
 	// Pure palette — no polarity opinion, but both lightnesses are now solved,
 	// so the unpaired light case reads at AAA instead of being "accepted".
 	--brand-primary: 265 70% 50%;   // 7.05 on white
 
-	&[data-mode="dark"],
-	:where([data-mode="dark"]) & {
+	&[data-ashlar-mode="dark"],
+	:where([data-ashlar-mode="dark"]) & {
 		--brand-primary: 265 70% 75%;   // 7.15 on ink
 		--color-accent-fg: hsl(var(--color-ink));
 		--check-mark: var(--check-mark-on-dark);
 	}
 }
 
-[data-theme="glass"] {
+[data-ashlar-theme="glass"] {
 	// Electric blue accent — luminescent on dark navy glass
-	// No &[data-mode="dark"] lift block (unlike ocean/sunset/midnight): glass
+	// No &[data-ashlar-mode="dark"] lift block (unlike ocean/sunset/midnight): glass
 	// was authored dark-first, so it solves straight to the ink pole in both
 	// polarities — a lift here would blow out on dark.
 	--brand-primary: 218 95% 71%;   // 7.04 on ink
@@ -123,33 +123,33 @@
 	--color-accent-tint: color-mix(in srgb, hsl(var(--color-primary)) 24%, var(--bg-base));
 }
 
-[data-theme="aurora"] {
+[data-ashlar-theme="aurora"] {
 	--brand-primary: 158 80% 30%;
 
-	&[data-mode="dark"],
-	:where([data-mode="dark"]) & {
+	&[data-ashlar-mode="dark"],
+	:where([data-ashlar-mode="dark"]) & {
 		--brand-primary: 158 80% 55%;
 		--color-accent-fg: hsl(var(--color-ink));
 		--check-mark: var(--check-mark-on-dark);
 	}
 }
 
-[data-theme="violet"] {
+[data-ashlar-theme="violet"] {
 	--brand-primary: 255 75% 48%;
 
-	&[data-mode="dark"],
-	:where([data-mode="dark"]) & {
+	&[data-ashlar-mode="dark"],
+	:where([data-ashlar-mode="dark"]) & {
 		--brand-primary: 255 85% 72%;
 		--color-accent-fg: hsl(var(--color-ink));
 		--check-mark: var(--check-mark-on-dark);
 	}
 }
 
-[data-theme="cyber"] {
+[data-ashlar-theme="cyber"] {
 	--brand-primary: 198 95% 38%;
 
-	&[data-mode="dark"],
-	:where([data-mode="dark"]) & {
+	&[data-ashlar-mode="dark"],
+	:where([data-ashlar-mode="dark"]) & {
 		--brand-primary: 198 95% 58%;
 		--color-accent-fg: hsl(var(--color-ink));
 		--check-mark: var(--check-mark-on-dark);
@@ -157,11 +157,11 @@
 }
 
 // Brand region — a dark-navy surface island, e.g. a sidebar. Always paired
-// with data-mode="dark": the ramp re-seats the dark vocabulary on navy.
-//   <aside data-mode="dark" data-theme="navy">
-[data-theme="navy"] {
-	&[data-mode="dark"],
-	:where([data-mode="dark"]) & {
+// with data-ashlar-mode="dark": the ramp re-seats the dark vocabulary on navy.
+//   <aside data-ashlar-mode="dark" data-ashlar-theme="navy">
+[data-ashlar-theme="navy"] {
+	&[data-ashlar-mode="dark"],
+	:where([data-ashlar-mode="dark"]) & {
 		--color-neutral-50:  213 74% 8%;
 		--color-neutral-100: 213 74% 11%;
 		--color-neutral-150: 213 55% 15%;
@@ -180,10 +180,10 @@
 
 // ---------------------------------------------------------------------------
 // Named skins — structural/physics presets. Polarity-agnostic. Activation:
-//   <html data-skin="glass">
+//   <html data-ashlar-skin="glass">
 // ---------------------------------------------------------------------------
 
-[data-skin="glass"] {
+[data-ashlar-skin="glass"] {
 	// Flat — zero radius everywhere
 	--radius-xs: 0;
 	--radius-sm: 0;
@@ -248,14 +248,14 @@
 	// so the divider appears for both. Scoped (not skin :root)
 	// because --border-block-start is read by ~10 other mixins
 	// (cards, tables, accordions) where the divider should NOT appear.
-	[data-ln-dropdown-menu],
+	[data-ashlar-dropdown-menu],
 	.dropdown,
 	.menu-items {
 		--border-block-start: var(--border-width) solid var(--color-border);
 	}
 }
 
-[data-skin="outline"] {
+[data-ashlar-skin="outline"] {
 	// Outline — no elevation shadows, structural borders only.
 	--shadow-xs: none;
 	--shadow-sm: none;
@@ -270,7 +270,7 @@
 
 	// Make the borders stand out more since there are no shadows
 	// Resolves once at <html> against whichever polarity is active there —
-	// a nested [data-mode] island under this skin inherits root neutral-300.
+	// a nested [data-ashlar-mode] island under this skin inherits root neutral-300.
 	--border-subtle: hsl(var(--color-neutral-300));
 
 	// ── Buttons — neutral chrome
@@ -291,7 +291,7 @@
 	}
 }
 
-[data-skin="hairline"] {
+[data-ashlar-skin="hairline"] {
 	// Hairline — no elevation shadows, default borders kept. --shadow-inner
 	// stays for recessed tracks.
 	--shadow-xs: none;
@@ -312,7 +312,7 @@
 	--easing-spring: var(--easing-standard);
 }
 
-[data-skin="enterprise-edge"] {
+[data-ashlar-skin="enterprise-edge"] {
 	// Enterprise Edge — full-bleed geometry, crisp radii, flat resting
 	// surfaces & inputs, preserved floating/overlay shadows, subtle buttons,
 	// and fast motion. Polarity- and palette-agnostic.

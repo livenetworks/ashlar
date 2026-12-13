@@ -1,0 +1,157 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "filter",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-col": {
+			"direction": "author",
+			"sources": [
+				"src/filter-model.js"
+			]
+		},
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"filter-dev.scss"
+			]
+		},
+		"data-ashlar-field": {
+			"direction": "author",
+			"sources": [
+				"src/filter-model.js"
+			]
+		},
+		"data-ashlar-filter": {
+			"direction": "author",
+			"sources": [
+				"filter-dev.scss",
+				"src/filter.js"
+			],
+			"type": "string",
+			"description": "Target table or list element ID to filter"
+		},
+		"data-ashlar-filter-col": {
+			"direction": "author",
+			"sources": [
+				"src/filter-model.js",
+				"src/filter.js"
+			],
+			"type": "string",
+			"description": "Column name or index filter specifier"
+		},
+		"data-ashlar-filter-hide": {
+			"direction": "both",
+			"sources": [
+				"filter.scss",
+				"src/filter.js"
+			],
+			"type": "enum",
+			"values": [
+				"collapse",
+				"none"
+			],
+			"fallback": "collapse",
+			"description": "CSS hiding strategy for non-matching rows"
+		},
+		"data-ashlar-filter-key": {
+			"direction": "author",
+			"sources": [
+				"filter-dev.scss",
+				"src/filter-model.js",
+				"src/filter.js"
+			],
+			"type": "string",
+			"description": "Field key for filter matching"
+		},
+		"data-ashlar-filter-reset": {
+			"direction": "author",
+			"sources": [
+				"src/filter.js"
+			],
+			"type": "trigger",
+			"description": "Filter reset button or option trigger"
+		},
+		"data-ashlar-filter-target": {
+			"direction": "both",
+			"sources": [
+				"src/filter.js"
+			],
+			"type": "marker",
+			"description": "Marker on target container or table observed by ashlar-filter"
+		},
+		"data-ashlar-filter-value": {
+			"direction": "author",
+			"sources": [
+				"src/filter.js"
+			],
+			"type": "string",
+			"description": "Value to match for this filter input"
+		},
+		"data-ashlar-filter-values": {
+			"direction": "both",
+			"sources": [
+				"src/filter.js"
+			],
+			"type": "string",
+			"description": "Encoded active filter values"
+		},
+		"data-ashlar-hash": {
+			"direction": null,
+			"sources": [
+				"src/filter.js"
+			],
+			"type": "string",
+			"description": "URL hash routing key for filter state persistence"
+		},
+		"data-ashlar-popover": {
+			"direction": "author",
+			"sources": [
+				"src/filter-model.js"
+			]
+		},
+		"data-ashlar-popover-for": {
+			"direction": "author",
+			"sources": [
+				"src/filter-model.js"
+			]
+		},
+		"data-ashlar-query": {
+			"direction": "author",
+			"sources": [
+				"src/filter.js"
+			],
+			"type": "string",
+			"description": "URL query parameter name for filter state synchronization"
+		},
+		"data-ashlar-sort-exclude": {
+			"direction": "author",
+			"sources": [
+				"src/filter.js"
+			]
+		},
+		"data-ashlar-table-col": {
+			"direction": "author",
+			"sources": [
+				"src/filter-model.js"
+			]
+		},
+		"data-ashlar-table-empty": {
+			"direction": "author",
+			"sources": [
+				"src/filter.js"
+			]
+		},
+		"data-ashlar-table-filter-col": {
+			"direction": "author",
+			"sources": [
+				"src/filter-model.js"
+			]
+		},
+		"data-ashlar-value": {
+			"direction": "author",
+			"sources": [
+				"src/filter.js"
+			]
+		}
+	}
+}

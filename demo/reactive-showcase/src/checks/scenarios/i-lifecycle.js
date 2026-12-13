@@ -4,8 +4,8 @@ import { check, mount, rate } from '../runner.js';
 import { scenario } from '../stage.js';
 
 const SIZE = 20;
-const probesIn = root => Array.from(root.querySelectorAll('[data-ln-rx-probe]'));
-const ping = () => document.dispatchEvent(new CustomEvent('ln-rx-probe:ping'));
+const probesIn = root => Array.from(root.querySelectorAll('[data-ashlar-rx-probe]'));
+const ping = () => document.dispatchEvent(new CustomEvent('ashlar-rx-probe:ping'));
 
 const mountMany = async () => {
 	const probes = [];
@@ -18,7 +18,7 @@ let answers = 0;
 scenario('i', {
 	controls: {
 		mount: stage => {
-			const { content } = document.querySelector('[data-ln-template="rx-probe"]');
+			const { content } = document.querySelector('[data-ashlar-template="rx-probe"]');
 			for (let i = 0; i < SIZE; i++) stage.append(content.cloneNode(true));
 		},
 		remove: stage => probesIn(stage).forEach(el => el.remove()),
@@ -59,7 +59,7 @@ check('I2', async () => {
 	await nextTask();
 	const removed = await measure(PROBES, ['pings', 'effects'], () => {
 		ping();
-		probes.forEach(el => el.setAttribute('data-ln-rx-probe-tick', '1'));
+		probes.forEach(el => el.setAttribute('data-ashlar-rx-probe-tick', '1'));
 	});
 	// Probes a person left on the live stage answer too; they are not counted.
 	return { mounted: mounted.pings - idle.pings, removed: removed.pings - idle.pings, effects: removed.effects };
@@ -67,32 +67,32 @@ check('I2', async () => {
 
 check('I3', async () => {
 	const el = await mount('rx-probe');
-	const instance = el.lnRxProbe;
+	const instance = el.ashlarRxProbe;
 	const { destroyed } = await measure(PROBES, ['destroyed'], () => {
 		const parent = el.parentElement;
 		el.remove();
 		parent.append(el);
 	});
-	return { same: el.lnRxProbe === instance, destroyed };
+	return { same: el.ashlarRxProbe === instance, destroyed };
 }, o => rate(o.same && o.destroyed === 0));
 
 check('I4', async () => {
 	const el = await mount('rx-probe');
 	const parent = el.parentElement;
-	const instance = el.lnRxProbe;
+	const instance = el.ashlarRxProbe;
 	instance.memory = 5;
-	el.setAttribute('data-ln-rx-probe-tick', '5');
+	el.setAttribute('data-ashlar-rx-probe-tick', '5');
 	await nextTask();
 	el.remove();
 	await nextTask();
 	parent.append(el);
 	await nextTask();
-	return { same: el.lnRxProbe === instance, attribute: el.lnRxProbe.tick, memory: el.lnRxProbe.memory };
+	return { same: el.ashlarRxProbe === instance, attribute: el.ashlarRxProbe.tick, memory: el.ashlarRxProbe.memory };
 }, o => rate(o.attribute === 5 && o.memory === 5, o.attribute === 5));
 
 // Returns weak references only, so no local variable keeps a probe alive.
 async function weakProbes() {
-	return (await mountMany()).flatMap(el => [new WeakRef(el), new WeakRef(el.lnRxProbe)]);
+	return (await mountMany()).flatMap(el => [new WeakRef(el), new WeakRef(el.ashlarRxProbe)]);
 }
 
 check('I5', async () => {
@@ -111,11 +111,11 @@ check('I5', async () => {
 
 check('I6', async () => {
 	const host = await mount('editable');
-	const inside = document.querySelector('[data-ln-template="rx-probe"]').content.firstElementChild.cloneNode(true);
+	const inside = document.querySelector('[data-ashlar-template="rx-probe"]').content.firstElementChild.cloneNode(true);
 	const { created } = await measure(PROBES, ['created'], () => host.append(inside));
 	// Initialised by hand, to see whether its removal is noticed.
-	window.lnRxProbe(host);
+	window.Ashlar.ashlarRxProbe(host);
 	const { destroyed } = await measure(PROBES, ['destroyed'], () => inside.remove());
-	if (inside.lnRxProbe) inside.lnRxProbe.destroy();
+	if (inside.ashlarRxProbe) inside.ashlarRxProbe.destroy();
 	return { created, destroyed };
 }, o => rate(o.created === 1 && o.destroyed === 1, o.created + o.destroyed > 0));

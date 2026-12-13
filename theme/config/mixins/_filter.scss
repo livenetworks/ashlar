@@ -7,15 +7,15 @@
 // ─── Filter dropdown — content chrome only ─────────────────────────
 // The floating shell (chrome, fixed positioning, min-width, show/hide)
 // comes from `@mixin popover` on the popover-driven path, OR from
-// `@mixin floating-panel` + scroll box on the ln-data-table dynamic
+// `@mixin floating-panel` + scroll box on the ashlar-data-table dynamic
 // path (see components/_filter.scss). This mixin styles ONLY the inner
 // content: scrollable options box, search input, and the options list
 // (pills via check-list).
 //
 // NOTE: there is intentionally NO clear-button block. The redundant
-// "Clear Filter" button was removed library-wide — the `data-ln-filter-reset`
+// "Clear Filter" button was removed library-wide — the `data-ashlar-filter-reset`
 // "All" sentinel checkbox already performs the reset. Do not re-introduce a
-// `[data-ln-filter-clear]` selector here.
+// `[data-ashlar-filter-clear]` selector here.
 //
 // Tunables (consumer-overridable via --var with sane defaults):
 //   --filter-dropdown-max-height  (default 20rem)
@@ -30,7 +30,7 @@
 	overflow-y: var(--filter-dropdown-overflow-y, auto);
 	text-transform: none; // reset inherited header uppercase
 
-	[data-ln-filter-search] {
+	[data-ashlar-filter-search] {
 		@include form-input;
 		font-size: var(--filter-dropdown-text, var(--text-xs));
 		--padding-y: var(--size-2xs);
@@ -39,7 +39,7 @@
 		margin-bottom: var(--size-xs);
 	}
 
-	[data-ln-filter-options] {
+	[data-ashlar-filter-options] {
 		@include check-list-nav;
 
 		li { padding: var(--filter-dropdown-item-pad-y, var(--size-3xs)) 0; }

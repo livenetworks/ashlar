@@ -1,0 +1,76 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "router",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"router-dev.scss"
+			]
+		},
+		"data-ashlar-outlet": {
+			"direction": "author",
+			"sources": [
+				"src/router.js"
+			]
+		},
+		"data-ashlar-popover": {
+			"direction": "author",
+			"sources": [
+				"src/router.js"
+			]
+		},
+		"data-ashlar-route": {
+			"direction": "author",
+			"sources": [
+				"router-dev.scss",
+				"src/router.js"
+			],
+			"type": "string",
+			"description": "URL path pattern matched by this route template"
+		},
+		"data-ashlar-route-keep": {
+			"direction": "author",
+			"sources": [
+				"src/router.js"
+			],
+			"type": "boolean",
+			"fallback": false,
+			"description": "Preserve mounted DOM nodes in memory instead of rebuilding"
+		},
+		"data-ashlar-route-target": {
+			"direction": "author",
+			"sources": [
+				"src/router.js"
+			],
+			"type": "string",
+			"description": "Target outlet element selector where route content is rendered"
+		},
+		"data-ashlar-route-title": {
+			"direction": "author",
+			"sources": [
+				"src/router.js"
+			],
+			"type": "string",
+			"description": "Document title template set when route is activated"
+		},
+		"data-ashlar-router-base": {
+			"direction": "author",
+			"sources": [
+				"src/router.js"
+			],
+			"type": "string",
+			"description": "Base URL prefix for subdirectory routing (e.g. "
+		},
+		"data-ashlar-router-hydrate": {
+			"direction": "author",
+			"sources": [
+				"src/router.js"
+			],
+			"type": "boolean",
+			"fallback": false,
+			"description": "Hydrate existing DOM content on initial router boot"
+		}
+	}
+}

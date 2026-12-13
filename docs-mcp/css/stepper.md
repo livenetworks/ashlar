@@ -29,15 +29,15 @@ The `stepper` module (`theme/config/mixins/_stepper.scss` and `theme/components/
 ### Base HTML Markup
 
 ```html
-<ol data-ln-stepper>
-    <li data-ln-step="complete">
-        <span data-ln-step-label>Account Info</span>
+<ol data-ashlar-stepper>
+    <li data-ashlar-step="complete">
+        <span data-ashlar-step-label>Account Info</span>
     </li>
-    <li data-ln-step="current" aria-current="step">
-        <span data-ln-step-label>Verification</span>
+    <li data-ashlar-step="current" aria-current="step">
+        <span data-ashlar-step-label>Verification</span>
     </li>
-    <li data-ln-step="upcoming">
-        <span data-ln-step-label>Confirmation</span>
+    <li data-ashlar-step="upcoming">
+        <span data-ashlar-step-label>Confirmation</span>
     </li>
 </ol>
 ```
@@ -49,9 +49,9 @@ The `stepper` module (`theme/config/mixins/_stepper.scss` and `theme/components/
 | Name | Kind | Parameters / Values | Description |
 |---|---|---|---|
 | `stepper` | mixin | — | Linear horizontal stepper with CSS counter numbers and connectors |
-| `data-ln-stepper` | attribute | — | Binds the `stepper` mixin to the list |
-| `data-ln-step-label` | attribute | — | Step caption element; direct child of `<li>` |
-| `data-ln-step` | attribute | `complete` \| `current` \| `upcoming` | Step completion state |
+| `data-ashlar-stepper` | attribute | — | Binds the `stepper` mixin to the list |
+| `data-ashlar-step-label` | attribute | — | Step caption element; direct child of `<li>` |
+| `data-ashlar-step` | attribute | `complete` \| `current` \| `upcoming` | Step completion state |
 
 ---
 
@@ -66,4 +66,4 @@ The `stepper` module (`theme/config/mixins/_stepper.scss` and `theme/components/
 ## 5. Related Documents
 
 - [`timeline`](./timeline.md) — Vertical chronological timeline events.
-- [`ln-progress`](../components/ln-progress.md) — Determinate percentage progress bars.
+- [`progress`](../components/progress.md) — Determinate percentage progress bars.

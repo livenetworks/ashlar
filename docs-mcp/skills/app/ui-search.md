@@ -25,19 +25,19 @@ Search MUST be classified into one of two modes — mixing rules between them is
 | Search Mode | Data Source | Execution Behavior | Rate Limiting |
 |---|---|---|---|
 | **Client-Side Search** | Data cached in local memory / DOM | Filters instantly on every `input` | **None.** Nothing leaves the page, so there is nothing to rate-limit |
-| **Server-Side Search** | Backend API endpoint | Emits a query event; the connector fetches | **Owned by `ln-api-connector`** — never by the search input |
+| **Server-Side Search** | Backend API endpoint | Emits a query event; the connector fetches | **Owned by `api-connector`** — never by the search input |
 
 ### Debounce belongs to the API layer
 
-`ln-search` never debounces. In both modes it writes the term to the target's state
-attribute on every `input` event and dispatches `ln-search:change` immediately. That
+`search` never debounces. In both modes it writes the term to the target's state
+attribute on every `input` event and dispatches `ashlar-search:change` immediately. That
 is its whole job.
 
-Rate limiting lives one layer down, on `ln-api-connector`:
+Rate limiting lives one layer down, on `api-connector`:
 
 | Attribute | Default | Behavior |
 |---|---|---|
-| `data-ln-api-connector-query-debounce="<ms>"` | `300` | Debounces `ln-api-connector:request-query` per key. `0` disables it. |
+| `data-ashlar-api-connector-query-debounce="<ms>"` | `300` | Debounces `ashlar-api-connector:request-query` per key. `0` disables it. |
 
 The strategy is leading-edge-then-coalesce: the first query in a window fires
 immediately, and rapid follow-ups for the same key are coalesced so only the latest
@@ -61,6 +61,6 @@ every keystroke — and duplicate work the connector already does for the remote
 
 ## 3. Anti-Patterns — NEVER Do These
 
-- Debouncing the search input itself, in either mode. Rate limiting belongs to `ln-api-connector`.
+- Debouncing the search input itself, in either mode. Rate limiting belongs to `api-connector`.
 - Omitting the `✕` clear button when text is present.
 - Showing a blank empty screen without guidance or a "Clear Search" CTA when zero items match a search query.

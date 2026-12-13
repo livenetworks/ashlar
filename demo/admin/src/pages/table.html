@@ -1,8 +1,8 @@
-<!-- ln-page: title="Table — SSR Pre-Rendered — Ashlar" h1="Table — SSR Pre-Rendered" -->
+<!-- ashlar-page: title="Table — SSR Pre-Rendered — Ashlar" h1="Table — SSR Pre-Rendered" -->
 
 <!-- 3 Table Architectures Comparison Banner -->
 <section class="section-card">
-	<header><h3>3 Architectural Modes for ln-table</h3></header>
+	<header><h3>3 Architectural Modes for ashlar-table</h3></header>
 	<main>
 		<p>Ashlar provides three distinct architectural paradigms for data grids, allowing you to choose the exact trade-off between SEO/initial paint, client memory, and network throughput:</p>
 		<ul id="table-modes">
@@ -16,14 +16,14 @@
 			<li>
 				<header><h4>2. Remote API &amp; Virtual Window</h4></header>
 				<main>
-					<p><small>Paginates infinite backend data on-demand via <code>ln-api-connector</code>. Ideal for huge databases (100k+ records) with server-side SQL/querying.</small></p>
+					<p><small>Paginates infinite backend data on-demand via <code>ashlar-api-connector</code>. Ideal for huge databases (100k+ records) with server-side SQL/querying.</small></p>
 					<a href="table-api.html" class="btn btn-sm">View Remote API Demo &rarr;</a>
 				</main>
 			</li>
 			<li>
 				<header><h4>3. Injected JSON Seed</h4></header>
 				<main>
-					<p><small>Backend injects 1,000+ JSON records directly into <code>&lt;script type="application/json"&gt;</code>. Ingested into <code>ln-data-store</code> in 0ms. Rendered via Cheetah/Glide virtual DOM row recycling pool (~35 recycled rows).</small></p>
+					<p><small>Backend injects 1,000+ JSON records directly into <code>&lt;script type="application/json"&gt;</code>. Ingested into <code>ashlar-data-store</code> in 0ms. Rendered via Cheetah/Glide virtual DOM row recycling pool (~35 recycled rows).</small></p>
 					<a href="table-seed.html" class="btn btn-sm">View Injected Seed Demo &rarr;</a>
 				</main>
 			</li>
@@ -35,17 +35,17 @@
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p>Applied to a table container via <code>&lt;div data-ln-table id="..."&gt;</code> or <code>&lt;table&gt;</code>, <code>ln-table</code> operates in two distinct modes. In SSR mode, it indexes server-rendered <code>&lt;tbody&gt;</code> rows, intercepting <code>ln-search</code>, <code>ln-filter</code>, and <code>ln-sort</code> CustomEvents to toggle <code>.hidden</code> on <code>&lt;tr&gt;</code> elements or reorder rows in the DOM. In data-driven mode (<code>data-ln-table-source="store"</code>), it listens for <code>ln-data-store:data</code> events, clones <code>&lt;template data-ln-table-row&gt;</code>, populates cells via <code>fill()</code>, and mounts rendered rows into <code>&lt;tbody&gt;</code> with sliding-window virtual scrolling.</p>
+							<p>Applied to a table container via <code>&lt;div data-ashlar-table id="..."&gt;</code> or <code>&lt;table&gt;</code>, <code>ashlar-table</code> operates in two distinct modes. In SSR mode, it indexes server-rendered <code>&lt;tbody&gt;</code> rows, intercepting <code>ashlar-search</code>, <code>ashlar-filter</code>, and <code>ashlar-sort</code> CustomEvents to toggle <code>.hidden</code> on <code>&lt;tr&gt;</code> elements or reorder rows in the DOM. In data-driven mode (<code>data-ashlar-table-source="store"</code>), it listens for <code>ashlar-data-store:data</code> events, clones <code>&lt;template data-ashlar-table-row&gt;</code>, populates cells via <code>fill()</code>, and mounts rendered rows into <code>&lt;tbody&gt;</code> with sliding-window virtual scrolling.</p>
 							<p>In web application design, data grids can often be pre-rendered completely on the server. In these scenarios, introducing a heavy client-side JSON-to-HTML template rendering pipeline is unnecessary overhead. The DOM already contains the correct HTML rows on initial load.</p>
-							<p>Instead of generating rows dynamically, <code>ln-table</code> parses existing DOM rows directly on paint. It layers ultra-fast, in-memory client-side sorting, column filtering, text searches, and virtual scroll on top of standard pre-rendered HTML, providing a fluid desktop-grid experience with zero database fetching overhead.</p>
+							<p>Instead of generating rows dynamically, <code>ashlar-table</code> parses existing DOM rows directly on paint. It layers ultra-fast, in-memory client-side sorting, column filtering, text searches, and virtual scroll on top of standard pre-rendered HTML, providing a fluid desktop-grid experience with zero database fetching overhead.</p>
 
 							<section class="alert-box">
 								<h4>
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Server-Rendered Integration
 								</h4>
 								<p>
-									Unlike data tables (which consume raw JSON via event streams), <code>ln-table</code> expects standard rows (<code>&lt;tr&gt;</code>) already printed in <code>&lt;tbody&gt;</code> on page load. It acts as an upgrade node: parsing cell texts dynamically and hiding or sorting DOM elements in-place. <strong>The HTML DOM is the single source of truth.</strong>
+									Unlike data tables (which consume raw JSON via event streams), <code>ashlar-table</code> expects standard rows (<code>&lt;tr&gt;</code>) already printed in <code>&lt;tbody&gt;</code> on page load. It acts as an upgrade node: parsing cell texts dynamically and hiding or sorting DOM elements in-place. <strong>The HTML DOM is the single source of truth.</strong>
 								</p>
 							</section>
 
@@ -58,18 +58,18 @@
 									<strong>The Visual Class Hooks (CSS State):</strong> Visual indicators (such as sort states or popover filters) are managed by standard CSS classes. The button markup contains static icons; CSS manages what is shown.
 								</li>
 								<li>
-									<strong>The Parsing Shell (<code>ln-table</code>):</strong> The script acts as an enhancement node. It scans cells, parses raw values (using optional <code>data-ln-value</code> attributes), manages in-memory sort orders, and hides rows dynamically using filter criteria.
+									<strong>The Parsing Shell (<code>ashlar-table</code>):</strong> The script acts as an enhancement node. It scans cells, parses raw values (using optional <code>data-ashlar-value</code> attributes), manages in-memory sort orders, and hides rows dynamically using filter criteria.
 								</li>
 							</ol>
 
 							<h4>How the Local Search and Sort Coherence Works</h4>
 							<ol>
-								<li>On load, the script parses every row, mapping text strings or custom <code>data-ln-value</code> targets into highly-optimized search and sort indexes in memory.</li>
-								<li>When a user types in a connected search bar (<code>data-ln-search-for</code>) or clicks a sort header (<code>data-ln-sort</code>), the component executes in-memory, local array filters instantly.</li>
+								<li>On load, the script parses every row, mapping text strings or custom <code>data-ashlar-value</code> targets into highly-optimized search and sort indexes in memory.</li>
+								<li>When a user types in a connected search bar (<code>data-ashlar-search-for</code>) or clicks a sort header (<code>data-ashlar-sort</code>), the component executes in-memory, local array filters instantly.</li>
 								<li>The component updates table rows in-place (toggling visibility or re-ordering nodes in the DOM). If the visible row count exceeds 200, it automatically activates virtual scrolling.</li>
 							</ol>
 
-							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-table/README.md"><code>ln-table</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-table/README.md">architecture reference</a>.</p>
+							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-table/README.md"><code>ashlar-table</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-table/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -81,14 +81,14 @@
 							<table>
 								<thead><tr><th>Attribute</th><th>On element</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td data-label="Attribute"><code>data-ln-table</code></td><td data-label="On element">wrapper (needs <code>id</code>)</td><td data-label="Description">Component root. Parses rows, listens for events.</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-search-for="tableId"</code></td><td data-label="On element"><code>&lt;input&gt;</code> or wrapper</td><td data-label="Description">Control pointer to table ID. <code>ln-table</code> intercepts the event for in-memory filtering.</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-table-clear</code></td><td data-label="On element"><code>&lt;button&gt;</code></td><td data-label="Description">Clears search input.</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-sort="tableId"</code></td><td data-label="On element"><code>&lt;ul&gt;</code> inside <code>&lt;th&gt;</code></td><td data-label="Description">Sort control. Type is auto-detected at sort time — no type attribute needed.</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-query</code></td><td data-label="On element"><code>&lt;input&gt;</code>, filter, or sort <code>&lt;ul&gt;</code></td><td data-label="Description">Opt-in URL query string synchronization (e.g. <code>?q=...&amp;category=...&amp;sort=price.asc</code>). Preserves browser history without colliding with hash overlays.</td></tr>
-									<tr><td data-label="Attribute"><code>td[data-ln-value]</code></td><td data-label="On element"><code>&lt;td&gt;</code></td><td data-label="Description">Raw sort value when display text differs.</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-table-filter-col="key"</code></td><td data-label="On element"><code>&lt;th&gt;</code></td><td data-label="Description">Maps column to a filter key (used by <code>ln-filter</code>).</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-table-empty</code></td><td data-label="On element"><code>&lt;template&gt;</code></td><td data-label="Description">Content shown when filter returns 0 results.</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-table</code></td><td data-ashlar-label="On element">wrapper (needs <code>id</code>)</td><td data-ashlar-label="Description">Component root. Parses rows, listens for events.</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-search-for="tableId"</code></td><td data-ashlar-label="On element"><code>&lt;input&gt;</code> or wrapper</td><td data-ashlar-label="Description">Control pointer to table ID. <code>ashlar-table</code> intercepts the event for in-memory filtering.</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-table-clear</code></td><td data-ashlar-label="On element"><code>&lt;button&gt;</code></td><td data-ashlar-label="Description">Clears search input.</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-sort="tableId"</code></td><td data-ashlar-label="On element"><code>&lt;ul&gt;</code> inside <code>&lt;th&gt;</code></td><td data-ashlar-label="Description">Sort control. Type is auto-detected at sort time — no type attribute needed.</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-query</code></td><td data-ashlar-label="On element"><code>&lt;input&gt;</code>, filter, or sort <code>&lt;ul&gt;</code></td><td data-ashlar-label="Description">Opt-in URL query string synchronization (e.g. <code>?q=...&amp;category=...&amp;sort=price.asc</code>). Preserves browser history without colliding with hash overlays.</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>td[data-ashlar-value]</code></td><td data-ashlar-label="On element"><code>&lt;td&gt;</code></td><td data-ashlar-label="Description">Raw sort value when display text differs.</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-table-filter-col="key"</code></td><td data-ashlar-label="On element"><code>&lt;th&gt;</code></td><td data-ashlar-label="Description">Maps column to a filter key (used by <code>ashlar-filter</code>).</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-table-empty</code></td><td data-ashlar-label="On element"><code>&lt;template&gt;</code></td><td data-ashlar-label="Description">Content shown when filter returns 0 results.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -96,139 +96,139 @@
 					</section>
 
 					<!-- Live Demo — 20 rows -->
-					<section class="section-card" data-demo-html data-ln-table-coordinator>
+					<section class="section-card" data-demo-html data-ashlar-table-coordinator>
 						<header><h3>Live Demo — 20 rows with search, sort and filter</h3></header>
 						<main>
-							<template data-ln-table-empty>
-								<article class="ln-table__empty-state">
-									<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
+							<template data-ashlar-table-empty>
+								<article class="ashlar-table__empty-state">
+									<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
 									<h3>No results</h3>
 									<p>Try different search terms.</p>
-									<button type="button" data-ln-table-clear>Clear search</button>
+									<button type="button" data-ashlar-table-clear>Clear search</button>
 								</article>
 							</template>
 
-							<header class="ln-table__toolbar">
+							<header class="ashlar-table__toolbar">
 								<h3>Products</h3>
 								<search aria-label="Product search">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-									<input type="search" placeholder="Search products..." data-ln-search-for="demo-table" data-ln-query="q" aria-label="Search products">
-									<button type="button" data-ln-search-clear aria-label="Clear search">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+									<input type="search" placeholder="Search products..." data-ashlar-search-for="demo-table" data-ashlar-query="q" aria-label="Search products">
+									<button type="button" data-ashlar-search-clear aria-label="Clear search">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 									</button>
 								</search>
-								<span class="ln-table__count" id="demo-count"></span>
+								<span class="ashlar-table__count" id="demo-count"></span>
 							</header>
 
-							<table data-ln-search="" data-ln-search-items="tbody tr" data-ln-persist id="demo-table">
+							<table data-ashlar-search="" data-ashlar-search-items="tbody tr" data-ashlar-persist id="demo-table">
 								<thead>
 									<tr>
 										<th>
 											#
-											<ul data-ln-sort="demo-table" data-ln-sort-state="none" data-ln-query="sort">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="demo-table" data-ashlar-sort-state="none" data-ashlar-query="sort">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
 										<th>
 											Product
-											<ul data-ln-sort="demo-table" data-ln-sort-state="none" data-ln-query="sort">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="demo-table" data-ashlar-sort-state="none" data-ashlar-query="sort">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
-										<th data-ln-table-filter-col="category">
+										<th data-ashlar-table-filter-col="category">
 											Category
-											<button type="button" data-ln-table-col-filter data-ln-popover-for="filter-category" aria-label="Filter category">
-												<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg>
+											<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-category" aria-label="Filter category">
+												<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 											</button>
-											<div id="filter-category" data-ln-popover>
-												<ul data-ln-filter="demo-table" data-ln-query="category">
-													<li><label><input type="checkbox" data-ln-filter-key="category" data-ln-filter-reset checked> All</label></li>
-													<li><label><input type="checkbox" data-ln-filter-key="category" data-ln-filter-value="Electronics"> Electronics</label></li>
-													<li><label><input type="checkbox" data-ln-filter-key="category" data-ln-filter-value="Peripherals"> Peripherals</label></li>
-													<li><label><input type="checkbox" data-ln-filter-key="category" data-ln-filter-value="Storage"> Storage</label></li>
-													<li><label><input type="checkbox" data-ln-filter-key="category" data-ln-filter-value="Networking"> Networking</label></li>
-													<li><label><input type="checkbox" data-ln-filter-key="category" data-ln-filter-value="Accessories"> Accessories</label></li>
-													<li><label><input type="checkbox" data-ln-filter-key="category" data-ln-filter-value="Components"> Components</label></li>
+											<div id="filter-category" data-ashlar-popover>
+												<ul data-ashlar-filter="demo-table" data-ashlar-query="category">
+													<li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-reset checked> All</label></li>
+													<li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-value="Electronics"> Electronics</label></li>
+													<li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-value="Peripherals"> Peripherals</label></li>
+													<li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-value="Storage"> Storage</label></li>
+													<li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-value="Networking"> Networking</label></li>
+													<li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-value="Accessories"> Accessories</label></li>
+													<li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-value="Components"> Components</label></li>
 												</ul>
 											</div>
-											<ul data-ln-sort="demo-table" data-ln-sort-state="none" data-ln-query="sort">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="demo-table" data-ashlar-sort-state="none" data-ashlar-query="sort">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
 										<th class="numeric">
 											Price
-											<ul data-ln-sort="demo-table" data-ln-sort-state="none" data-ln-query="sort">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="demo-table" data-ashlar-sort-state="none" data-ashlar-query="sort">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
 										<th class="numeric">
 											Stock
-											<ul data-ln-sort="demo-table" data-ln-sort-state="none" data-ln-query="sort">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="demo-table" data-ashlar-sort-state="none" data-ashlar-query="sort">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
-										<th data-ln-table-filter-col="status">
+										<th data-ashlar-table-filter-col="status">
 											Status
-											<button type="button" data-ln-table-col-filter data-ln-popover-for="filter-status" aria-label="Filter status">
-												<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg>
+											<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-status" aria-label="Filter status">
+												<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 											</button>
-											<div id="filter-status" data-ln-popover>
-												<ul data-ln-filter="demo-table">
-													<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-reset checked> All</label></li>
-													<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="In Stock"> In Stock</label></li>
-													<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Low Stock"> Low Stock</label></li>
-													<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Out of Stock"> Out of Stock</label></li>
+											<div id="filter-status" data-ashlar-popover>
+												<ul data-ashlar-filter="demo-table">
+													<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+													<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="In Stock"> In Stock</label></li>
+													<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Low Stock"> Low Stock</label></li>
+													<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Out of Stock"> Out of Stock</label></li>
 												</ul>
 											</div>
-											<ul data-ln-sort="demo-table" data-ln-sort-state="none">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="demo-table" data-ashlar-sort-state="none">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
 									</tr>
 								</thead>
 								<tbody id="demo-tbody">
-									<tr><td data-label="#">1</td><td data-label="Product">Laptop Pro 15</td><td data-label="Category">Electronics</td><td data-label="Price" data-ln-value="1499" data-ln-number class="numeric">1499</td><td data-label="Stock" data-ln-value="120" data-ln-number class="numeric">120</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">2</td><td data-label="Product">Wireless Mouse M1</td><td data-label="Category">Peripherals</td><td data-label="Price" data-ln-value="29" data-ln-number class="numeric">29</td><td data-label="Stock" data-ln-value="450" data-ln-number class="numeric">450</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">3</td><td data-label="Product">USB-C Hub Multiport</td><td data-label="Category">Peripherals</td><td data-label="Price" data-ln-value="59" data-ln-number class="numeric">59</td><td data-label="Stock" data-ln-value="85" data-ln-number class="numeric">85</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">4</td><td data-label="Product">Mechanical Keyboard RGB</td><td data-label="Category">Peripherals</td><td data-label="Price" data-ln-value="129" data-ln-number class="numeric">129</td><td data-label="Stock" data-ln-value="40" data-ln-number class="numeric">40</td><td data-label="Status">Low Stock</td></tr>
-									<tr><td data-label="#">5</td><td data-label="Product">Monitor 27" 4K UHD</td><td data-label="Category">Electronics</td><td data-label="Price" data-ln-value="499" data-ln-number class="numeric">499</td><td data-label="Stock" data-ln-value="15" data-ln-number class="numeric">15</td><td data-label="Status">Low Stock</td></tr>
-									<tr><td data-label="#">6</td><td data-label="Product">Webcam HD 1080p</td><td data-label="Category">Peripherals</td><td data-label="Price" data-ln-value="79" data-ln-number class="numeric">79</td><td data-label="Stock" data-ln-value="0" data-ln-number class="numeric">0</td><td data-label="Status">Out of Stock</td></tr>
-									<tr><td data-label="#">7</td><td data-label="Product">Headset Pro Wireless</td><td data-label="Category">Accessories</td><td data-label="Price" data-ln-value="199" data-ln-number class="numeric">199</td><td data-label="Stock" data-ln-value="210" data-ln-number class="numeric">210</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">8</td><td data-label="Product">Docking Station Dual 4K</td><td data-label="Category">Accessories</td><td data-label="Price" data-ln-value="249" data-ln-number class="numeric">249</td><td data-label="Stock" data-ln-value="60" data-ln-number class="numeric">60</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">9</td><td data-label="Product">SSD 1TB NVMe PCIe4</td><td data-label="Category">Storage</td><td data-label="Price" data-ln-value="119" data-ln-number class="numeric">119</td><td data-label="Stock" data-ln-value="310" data-ln-number class="numeric">310</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">10</td><td data-label="Product">RAM 32GB DDR5 Kit</td><td data-label="Category">Components</td><td data-label="Price" data-ln-value="159" data-ln-number class="numeric">159</td><td data-label="Stock" data-ln-value="95" data-ln-number class="numeric">95</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">11</td><td data-label="Product">GPU Card RTX 4070</td><td data-label="Category">Components</td><td data-label="Price" data-ln-value="699" data-ln-number class="numeric">699</td><td data-label="Stock" data-ln-value="8" data-ln-number class="numeric">8</td><td data-label="Status">Low Stock</td></tr>
-									<tr><td data-label="#">12</td><td data-label="Product">Network Switch 24-Port</td><td data-label="Category">Networking</td><td data-label="Price" data-ln-value="299" data-ln-number class="numeric">299</td><td data-label="Stock" data-ln-value="22" data-ln-number class="numeric">22</td><td data-label="Status">Low Stock</td></tr>
-									<tr><td data-label="#">13</td><td data-label="Product">Power Supply 850W Gold</td><td data-label="Category">Components</td><td data-label="Price" data-ln-value="139" data-ln-number class="numeric">139</td><td data-label="Stock" data-ln-value="140" data-ln-number class="numeric">140</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">14</td><td data-label="Product">Cable Kit Modular sleeve</td><td data-label="Category">Accessories</td><td data-label="Price" data-ln-value="39" data-ln-number class="numeric">39</td><td data-label="Stock" data-ln-value="500" data-ln-number class="numeric">500</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">15</td><td data-label="Product">Mouse Pad XL Desk Mat</td><td data-label="Category">Accessories</td><td data-label="Price" data-ln-value="19" data-ln-number class="numeric">19</td><td data-label="Stock" data-ln-value="0" data-ln-number class="numeric">0</td><td data-label="Status">Out of Stock</td></tr>
-									<tr><td data-label="#">16</td><td data-label="Product">Screen Protector 27"</td><td data-label="Category">Accessories</td><td data-label="Price" data-ln-value="25" data-ln-number class="numeric">25</td><td data-label="Stock" data-ln-value="180" data-ln-number class="numeric">180</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">17</td><td data-label="Product">Router Wi-Fi 6E Pro</td><td data-label="Category">Networking</td><td data-label="Price" data-ln-value="229" data-ln-number class="numeric">229</td><td data-label="Stock" data-ln-value="45" data-ln-number class="numeric">45</td><td data-label="Status">Low Stock</td></tr>
-									<tr><td data-label="#">18</td><td data-label="Product">External HDD 4TB USB3</td><td data-label="Category">Storage</td><td data-label="Price" data-ln-value="99" data-ln-number class="numeric">99</td><td data-label="Stock" data-ln-value="120" data-ln-number class="numeric">120</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">19</td><td data-label="Product">Microphone USB Studio</td><td data-label="Category">Accessories</td><td data-label="Price" data-ln-value="149" data-ln-number class="numeric">149</td><td data-label="Stock" data-ln-value="75" data-ln-number class="numeric">75</td><td data-label="Status">In Stock</td></tr>
-									<tr><td data-label="#">20</td><td data-label="Product">Ergonomic Office Chair</td><td data-label="Category">Accessories</td><td data-label="Price" data-ln-value="349" data-ln-number class="numeric">349</td><td data-label="Stock" data-ln-value="12" data-ln-number class="numeric">12</td><td data-label="Status">Low Stock</td></tr>
+									<tr><td data-ashlar-label="#">1</td><td data-ashlar-label="Product">Laptop Pro 15</td><td data-ashlar-label="Category">Electronics</td><td data-ashlar-label="Price" data-ashlar-value="1499" data-ashlar-number class="numeric">1499</td><td data-ashlar-label="Stock" data-ashlar-value="120" data-ashlar-number class="numeric">120</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">2</td><td data-ashlar-label="Product">Wireless Mouse M1</td><td data-ashlar-label="Category">Peripherals</td><td data-ashlar-label="Price" data-ashlar-value="29" data-ashlar-number class="numeric">29</td><td data-ashlar-label="Stock" data-ashlar-value="450" data-ashlar-number class="numeric">450</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">3</td><td data-ashlar-label="Product">USB-C Hub Multiport</td><td data-ashlar-label="Category">Peripherals</td><td data-ashlar-label="Price" data-ashlar-value="59" data-ashlar-number class="numeric">59</td><td data-ashlar-label="Stock" data-ashlar-value="85" data-ashlar-number class="numeric">85</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">4</td><td data-ashlar-label="Product">Mechanical Keyboard RGB</td><td data-ashlar-label="Category">Peripherals</td><td data-ashlar-label="Price" data-ashlar-value="129" data-ashlar-number class="numeric">129</td><td data-ashlar-label="Stock" data-ashlar-value="40" data-ashlar-number class="numeric">40</td><td data-ashlar-label="Status">Low Stock</td></tr>
+									<tr><td data-ashlar-label="#">5</td><td data-ashlar-label="Product">Monitor 27" 4K UHD</td><td data-ashlar-label="Category">Electronics</td><td data-ashlar-label="Price" data-ashlar-value="499" data-ashlar-number class="numeric">499</td><td data-ashlar-label="Stock" data-ashlar-value="15" data-ashlar-number class="numeric">15</td><td data-ashlar-label="Status">Low Stock</td></tr>
+									<tr><td data-ashlar-label="#">6</td><td data-ashlar-label="Product">Webcam HD 1080p</td><td data-ashlar-label="Category">Peripherals</td><td data-ashlar-label="Price" data-ashlar-value="79" data-ashlar-number class="numeric">79</td><td data-ashlar-label="Stock" data-ashlar-value="0" data-ashlar-number class="numeric">0</td><td data-ashlar-label="Status">Out of Stock</td></tr>
+									<tr><td data-ashlar-label="#">7</td><td data-ashlar-label="Product">Headset Pro Wireless</td><td data-ashlar-label="Category">Accessories</td><td data-ashlar-label="Price" data-ashlar-value="199" data-ashlar-number class="numeric">199</td><td data-ashlar-label="Stock" data-ashlar-value="210" data-ashlar-number class="numeric">210</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">8</td><td data-ashlar-label="Product">Docking Station Dual 4K</td><td data-ashlar-label="Category">Accessories</td><td data-ashlar-label="Price" data-ashlar-value="249" data-ashlar-number class="numeric">249</td><td data-ashlar-label="Stock" data-ashlar-value="60" data-ashlar-number class="numeric">60</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">9</td><td data-ashlar-label="Product">SSD 1TB NVMe PCIe4</td><td data-ashlar-label="Category">Storage</td><td data-ashlar-label="Price" data-ashlar-value="119" data-ashlar-number class="numeric">119</td><td data-ashlar-label="Stock" data-ashlar-value="310" data-ashlar-number class="numeric">310</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">10</td><td data-ashlar-label="Product">RAM 32GB DDR5 Kit</td><td data-ashlar-label="Category">Components</td><td data-ashlar-label="Price" data-ashlar-value="159" data-ashlar-number class="numeric">159</td><td data-ashlar-label="Stock" data-ashlar-value="95" data-ashlar-number class="numeric">95</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">11</td><td data-ashlar-label="Product">GPU Card RTX 4070</td><td data-ashlar-label="Category">Components</td><td data-ashlar-label="Price" data-ashlar-value="699" data-ashlar-number class="numeric">699</td><td data-ashlar-label="Stock" data-ashlar-value="8" data-ashlar-number class="numeric">8</td><td data-ashlar-label="Status">Low Stock</td></tr>
+									<tr><td data-ashlar-label="#">12</td><td data-ashlar-label="Product">Network Switch 24-Port</td><td data-ashlar-label="Category">Networking</td><td data-ashlar-label="Price" data-ashlar-value="299" data-ashlar-number class="numeric">299</td><td data-ashlar-label="Stock" data-ashlar-value="22" data-ashlar-number class="numeric">22</td><td data-ashlar-label="Status">Low Stock</td></tr>
+									<tr><td data-ashlar-label="#">13</td><td data-ashlar-label="Product">Power Supply 850W Gold</td><td data-ashlar-label="Category">Components</td><td data-ashlar-label="Price" data-ashlar-value="139" data-ashlar-number class="numeric">139</td><td data-ashlar-label="Stock" data-ashlar-value="140" data-ashlar-number class="numeric">140</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">14</td><td data-ashlar-label="Product">Cable Kit Modular sleeve</td><td data-ashlar-label="Category">Accessories</td><td data-ashlar-label="Price" data-ashlar-value="39" data-ashlar-number class="numeric">39</td><td data-ashlar-label="Stock" data-ashlar-value="500" data-ashlar-number class="numeric">500</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">15</td><td data-ashlar-label="Product">Mouse Pad XL Desk Mat</td><td data-ashlar-label="Category">Accessories</td><td data-ashlar-label="Price" data-ashlar-value="19" data-ashlar-number class="numeric">19</td><td data-ashlar-label="Stock" data-ashlar-value="0" data-ashlar-number class="numeric">0</td><td data-ashlar-label="Status">Out of Stock</td></tr>
+									<tr><td data-ashlar-label="#">16</td><td data-ashlar-label="Product">Screen Protector 27"</td><td data-ashlar-label="Category">Accessories</td><td data-ashlar-label="Price" data-ashlar-value="25" data-ashlar-number class="numeric">25</td><td data-ashlar-label="Stock" data-ashlar-value="180" data-ashlar-number class="numeric">180</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">17</td><td data-ashlar-label="Product">Router Wi-Fi 6E Pro</td><td data-ashlar-label="Category">Networking</td><td data-ashlar-label="Price" data-ashlar-value="229" data-ashlar-number class="numeric">229</td><td data-ashlar-label="Stock" data-ashlar-value="45" data-ashlar-number class="numeric">45</td><td data-ashlar-label="Status">Low Stock</td></tr>
+									<tr><td data-ashlar-label="#">18</td><td data-ashlar-label="Product">External HDD 4TB USB3</td><td data-ashlar-label="Category">Storage</td><td data-ashlar-label="Price" data-ashlar-value="99" data-ashlar-number class="numeric">99</td><td data-ashlar-label="Stock" data-ashlar-value="120" data-ashlar-number class="numeric">120</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">19</td><td data-ashlar-label="Product">Microphone USB Studio</td><td data-ashlar-label="Category">Accessories</td><td data-ashlar-label="Price" data-ashlar-value="149" data-ashlar-number class="numeric">149</td><td data-ashlar-label="Stock" data-ashlar-value="75" data-ashlar-number class="numeric">75</td><td data-ashlar-label="Status">In Stock</td></tr>
+									<tr><td data-ashlar-label="#">20</td><td data-ashlar-label="Product">Ergonomic Office Chair</td><td data-ashlar-label="Category">Accessories</td><td data-ashlar-label="Price" data-ashlar-value="349" data-ashlar-number class="numeric">349</td><td data-ashlar-label="Stock" data-ashlar-value="12" data-ashlar-number class="numeric">12</td><td data-ashlar-label="Status">Low Stock</td></tr>
 								</tbody>
 							</table>
 
-							<footer class="ln-table__footer">
-								<span>Total Products: <strong data-ln-number>20</strong></span>
+							<footer class="ashlar-table__footer">
+								<span>Total Products: <strong data-ashlar-number>20</strong></span>
 							</footer>
 						</main>
 						<script type="text/plain" data-demo-scss>
 // Table component base styling:
-[data-ln-table] {
+[data-ashlar-table] {
     @include table-base;
 }
 						</script>
@@ -242,29 +242,29 @@
 							<table>
 								<thead><tr><th>Event</th><th>Dispatched by</th><th><code>detail</code></th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-table:ready</code></td><td><code>ln-table</code> — after row parse</td><td><code>{ total }</code></td></tr>
-									<tr><td><code>ln-table:filter</code></td><td><code>ln-table</code> — after filter render</td><td><code>{ term, matched, total }</code></td></tr>
-									<tr><td><code>ln-table:sorted</code></td><td><code>ln-table</code> — after sort render</td><td><code>{ column, direction, matched, total }</code></td></tr>
-									<tr><td><code>ln-table:empty</code></td><td><code>ln-table</code> — filter returns 0</td><td><code>{ term, total }</code></td></tr>
+									<tr><td><code>ashlar-table:ready</code></td><td><code>ashlar-table</code> — after row parse</td><td><code>{ total }</code></td></tr>
+									<tr><td><code>ashlar-table:filter</code></td><td><code>ashlar-table</code> — after filter render</td><td><code>{ term, matched, total }</code></td></tr>
+									<tr><td><code>ashlar-table:sorted</code></td><td><code>ashlar-table</code> — after sort render</td><td><code>{ column, direction, matched, total }</code></td></tr>
+									<tr><td><code>ashlar-table:empty</code></td><td><code>ashlar-table</code> — filter returns 0</td><td><code>{ term, total }</code></td></tr>
 								</tbody>
 							</table>
 							</div>
 						</main>
 					</section>
 
-					<!-- data-ln-value -->
+					<!-- data-ashlar-value -->
 					<section class="section-card">
-						<header><h3>data-ln-value — sort raw value</h3></header>
+						<header><h3>data-ashlar-value — sort raw value</h3></header>
 						<main>
 							<p>When display text differs from the sort key:</p>
 							<pre><code>&lt;!-- Without: sorts by "1.250" (string) --&gt;
 &lt;td&gt;1.250&lt;/td&gt;
  
 &lt;!-- With: sorts by 1250 (number) --&gt;
-&lt;td data-ln-value="1250"&gt;1.250&lt;/td&gt;
+&lt;td data-ashlar-value="1250"&gt;1.250&lt;/td&gt;
  
 &lt;!-- Date: sorts by Unix timestamp --&gt;
-&lt;td data-ln-value="1700000000"&gt;15.11.2023&lt;/td&gt;</code></pre>
+&lt;td data-ashlar-value="1700000000"&gt;15.11.2023&lt;/td&gt;</code></pre>
 						</main>
 					</section>
 
@@ -289,10 +289,10 @@
 						<header><h3>API</h3></header>
 						<main>
 							<pre><code>// Manual init
-window.lnTable(document.body);
+window.Ashlar.ashlarTable(document.body);
 
 // Instance
-var el = document.querySelector('[data-ln-table]');
-el.lnTable.destroy();   // remove listeners, virtual scroll, column locks</code></pre>
+var el = document.querySelector('[data-ashlar-table]');
+el.ashlarTable.destroy();   // remove listeners, virtual scroll, column locks</code></pre>
 						</main>
 					</section>

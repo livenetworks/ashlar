@@ -1,0 +1,18 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Host Element Check: data-ashlar-slug-from belongs only on <input>
+	[data-ashlar-slug-from]:not(input) {
+		@include dev-inline-error("data-ashlar-slug-from belongs only on <input> elements");
+	}
+
+	// 2. Source Key Check: source field name cannot be empty
+	[data-ashlar-slug-from=""] {
+		@include dev-inline-error("data-ashlar-slug-from source field name cannot be empty");
+	}
+
+	// 3. Form Nesting Check: slug input must be inside a <form>
+	[data-ashlar-slug-from]:not(form [data-ashlar-slug-from]) {
+		@include dev-inline-error("data-ashlar-slug-from must be nested inside a <form> element");
+	}
+}

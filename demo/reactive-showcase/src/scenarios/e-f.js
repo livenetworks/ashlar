@@ -4,7 +4,7 @@ const START = ['Alpha', 'Beta', 'Gamma'];
 const FINAL = ['Alpha', 'Beta (edited)', 'Burst 1', 'Burst 2', 'Burst 3', 'Burst 4', 'Burst 5', 'Delta'];
 
 const namesOf = async store => (await store.getAll({})).data.map(record => record.name).sort();
-const listNames = prefix => all('[data-ln-list="' + prefix + '"] [data-ln-item] [data-ln-field="name"]').map(el => el.textContent).sort();
+const listNames = prefix => all('[data-ashlar-list="' + prefix + '"] [data-ashlar-item] [data-ashlar-field="name"]').map(el => el.textContent).sort();
 
 // The same script runs against a store that started from an inline seed and one that started empty.
 async function crud(prefix) {
@@ -30,13 +30,13 @@ async function crud(prefix) {
 	request(module, 'update', { id: (await find('Alpha')).id, data: { status: 'done' } });
 
 	await until(async () => sameList(await namesOf(store), FINAL), prefix + ' final names');
-	await until(() => sameList(listNames(prefix), FINAL) && one('[data-ln-stat="' + prefix + '"]').textContent === String(FINAL.length), prefix + ' list and counter');
+	await until(() => sameList(listNames(prefix), FINAL) && one('[data-ashlar-stat="' + prefix + '"]').textContent === String(FINAL.length), prefix + ' list and counter');
 
 	return {
 		started,
 		finalNames: (await namesOf(store)).join(', '),
 		listNames: listNames(prefix).join(', '),
-		counter: one('[data-ln-stat="' + prefix + '"]').textContent,
+		counter: one('[data-ashlar-stat="' + prefix + '"]').textContent,
 		alphaStatus: (await find('Alpha')).status
 	};
 }

@@ -3,15 +3,15 @@
 // Configurable base path for flags (resolves relative to compiled CSS)
 $flag-base-path: '../../assets/flags' !default;
 
-[data-ln-translatable-lang] {
+[data-ashlar-translatable-lang] {
 	@include translations-flag-input;
 }
 
-textarea[data-ln-translatable-lang] {
+textarea[data-ashlar-translatable-lang] {
 	background-position: var(--size-sm-up) calc(var(--size-sm) + (var(--size-lg) - var(--size-md-up) * 3 / 4) / 2);
 }
 
-button[data-ln-translations-lang] {
+button[data-ashlar-translations-lang] {
 	@include translations-dropdown-flag;
 }
 
@@ -71,61 +71,61 @@ $lang-flag-overrides: (
 $lang-auto: mk, de, fr, it, bg, pt, ro, nl, pl, fi, hu, lt, lv, tr, az, is, mt, lb, no, ru, th, id;
 
 @each $lang, $country in $lang-flag-overrides {
-	[data-ln-translatable-lang="#{$lang}"],
-	[data-ln-translations-active] [data-ln-translations-lang="#{$lang}"],
-	button[data-ln-translations-lang="#{$lang}"]::before {
-		background-image: var(--ln-flag-#{$lang}, url('#{$flag-base-path}/#{$country}.svg'));
+	[data-ashlar-translatable-lang="#{$lang}"],
+	[data-ashlar-translations-active] [data-ashlar-translations-lang="#{$lang}"],
+	button[data-ashlar-translations-lang="#{$lang}"]::before {
+		background-image: var(--ashlar-flag-#{$lang}, url('#{$flag-base-path}/#{$country}.svg'));
 	}
 }
 
 @each $lang in $lang-auto {
-	[data-ln-translatable-lang="#{$lang}"],
-	[data-ln-translations-active] [data-ln-translations-lang="#{$lang}"],
-	button[data-ln-translations-lang="#{$lang}"]::before {
-		background-image: var(--ln-flag-#{$lang}, url('#{$flag-base-path}/#{$lang}.svg'));
+	[data-ashlar-translatable-lang="#{$lang}"],
+	[data-ashlar-translations-active] [data-ashlar-translations-lang="#{$lang}"],
+	button[data-ashlar-translations-lang="#{$lang}"]::before {
+		background-image: var(--ashlar-flag-#{$lang}, url('#{$flag-base-path}/#{$lang}.svg'));
 	}
 }
 
 // ─── Header actions ──────────────────────────────────────────────
 
-:where([data-ln-translations] > header) {
+:where([data-ashlar-translations] > header) {
 	@include translations-header;
 }
 
-[data-ln-translations] .actions {
+[data-ashlar-translations] .actions {
 	@include translations-actions;
 }
 
-[data-ln-translations] .actions [data-ln-dropdown] {
+[data-ashlar-translations] .actions [data-ashlar-dropdown] {
 	@include translations-dropdown;
 }
 
-// Scoped under the host so these stay at (0,3,0) above generic trigger/button rules (e.g. button[data-ln-toggle-for] in _toggle.scss).
-[data-ln-translations] .actions [data-ln-translations-active] {
+// Scoped under the host so these stay at (0,3,0) above generic trigger/button rules (e.g. button[data-ashlar-toggle-for] in _toggle.scss).
+[data-ashlar-translations] .actions [data-ashlar-translations-active] {
 	@include translations-active-list;
 }
 
-[data-ln-translations] .actions [data-ln-translations-active] > li {
+[data-ashlar-translations] .actions [data-ashlar-translations-active] > li {
 	@include translations-active-item;
 }
 
-[data-ln-translations-active] p {
+[data-ashlar-translations-active] p {
 	@include translations-badge;
 }
 
-[data-ln-translations] .actions [data-ln-translations-active] button {
+[data-ashlar-translations] .actions [data-ashlar-translations-active] button {
 	@include translations-badge-remove;
 }
 
-[data-ln-translations] .actions [data-ln-translations-add] {
+[data-ashlar-translations] .actions [data-ashlar-translations-add] {
 	@include translations-add-button;
 }
 
 // ─── Reduced motion ─────────────────────────────────────────────
 
 @media (prefers-reduced-motion: reduce) {
-	[data-ln-translations] .actions [data-ln-translations-add],
-	[data-ln-translations] .actions [data-ln-translations-active] button {
+	[data-ashlar-translations] .actions [data-ashlar-translations-add],
+	[data-ashlar-translations] .actions [data-ashlar-translations-active] button {
 		transition: none;
 	}
 }

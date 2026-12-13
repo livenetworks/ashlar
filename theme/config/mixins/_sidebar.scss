@@ -51,7 +51,7 @@
 
 		// Brand row: logo + name, with optional drawer close button
 		// absolutely positioned top-right. Library owns the
-		// data-ln-toggle-action and data-ln-search attributes.
+		// data-ashlar-toggle-action and data-ashlar-search attributes.
 		> img {
 			@include flex-shrink-0;
 			@include size(2rem);
@@ -65,7 +65,7 @@
 			@include truncate;
 		}
 
-		> [data-ln-toggle-action="close"] {
+		> [data-ashlar-toggle-action="close"] {
 			--padding-y: var(--size-2xs);
 			--padding-x: var(--size-2xs);
 			@include absolute;

@@ -11,7 +11,7 @@ tags: [skill, form, selection-controls, validation, ln-specific]
 
 ## Summary
 
-A form is a form — no scoped/unscoped variants, no per-method conditionals. Division of labor: `ln-validate` owns ALL validation (gate + `novalidate`, every method); `ln-form` owns fill and action; the write pipeline (coordinator claim) owns transport. The form's `action` URL is the single truth for the mutation target. Contracts: `../../components/ln-validate.md`, `../../components/ln-form.md`, `../../guides/write-workflow.md`.
+A form is a form — no scoped/unscoped variants, no per-method conditionals. Division of labor: `validate` owns ALL validation (gate + `novalidate`, every method); `form` owns fill and action; the write pipeline (coordinator claim) owns transport. The form's `action` URL is the single truth for the mutation target. Contracts: `../../components/validate.md`, `../../components/form.md`, `../../guides/write-workflow.md`.
 
 ---
 
@@ -25,7 +25,7 @@ A form is a form — no scoped/unscoped variants, no per-method conditionals. Di
 
 ## Selection controls — enumerated choice
 
-No custom select component exists, by design. Enum fields compose native inputs + `ln-popover` + `ln-search`; the value travels natively via `name`.
+No custom select component exists, by design. Enum fields compose native inputs + `popover` + `search`; the value travels natively via `name`.
 
 ### The ladder — domain option count picks the control
 
@@ -33,7 +33,7 @@ No custom select component exists, by design. Enum fields compose native inputs 
 |---|---|
 | ≤ 5 | inline pill group |
 | 6 – 10 | popover select, no search |
-| ≥ 11 | popover select + `ln-search` |
+| ≥ 11 | popover select + `search` |
 
 Count the **domain enum**, never the rows currently in the data.
 
@@ -53,10 +53,10 @@ Count the **domain enum**, never the rows currently in the data.
 ```html
 <fieldset>
 	<legend>Department</legend>
-	<button type="button" data-ln-popover-for="dept-select">Choose department…</button>
-	<div data-ln-popover id="dept-select">
-		<!-- ≥11 options: <search> + input data-ln-search-for="dept-list"; the target carries data-ln-search and data-ln-search-items -->
-		<ul id="dept-list" data-ln-search="" data-ln-search-items="li">
+	<button type="button" data-ashlar-popover-for="dept-select">Choose department…</button>
+	<div data-ashlar-popover id="dept-select">
+		<!-- ≥11 options: <search> + input data-ashlar-search-for="dept-list"; the target carries data-ashlar-search and data-ashlar-search-items -->
+		<ul id="dept-list" data-ashlar-search="" data-ashlar-search-items="li">
 			<li><label><input type="radio" name="department" value="engineering"> Engineering</label></li>
 		</ul>
 	</div>
@@ -67,8 +67,8 @@ Pill styling via `check-list` mixins; inline-tier markup is the same `fieldset >
 
 ### Scope boundaries
 
-- **Record-backed** pickers (foreign keys from a data store) → native `<select>` + `ln-options`.
-- **Filter context** (list/table filtering) shares the popover anatomy but belongs to `ln-filter`: `data-ln-filter-key/value` instead of `name`, an "All" reset sentinel, selection announced via events. See `./data-views.md`.
+- **Record-backed** pickers (foreign keys from a data store) → native `<select>` + `options`.
+- **Filter context** (list/table filtering) shares the popover anatomy but belongs to `filter`: `data-ashlar-filter-key/value` instead of `name`, an "All" reset sentinel, selection announced via events. See `./data-views.md`.
 
 ## Validation behavior
 

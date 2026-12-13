@@ -1,18 +1,18 @@
 @use '../config/mixins' as *;
 
-[data-ln-tooltip] {
+[data-ashlar-tooltip] {
 	@include tooltip;
 }
 
-#ln-tooltip-portal {
+#ashlar-tooltip-portal {
 	@include tooltip-portal;
 }
 
-.ln-tooltip {
+.ashlar-tooltip {
 	@include tooltip-element;
 }
 
-@keyframes ln-tooltip-fade {
+@keyframes ashlar-tooltip-fade {
 	from { opacity: 0; transform: translateY(2px); }
 	to   { opacity: 1; transform: translateY(0); }
 }

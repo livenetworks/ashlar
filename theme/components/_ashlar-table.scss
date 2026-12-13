@@ -1,0 +1,83 @@
+@use '../config/mixins' as *;
+
+[data-ashlar-table] {
+	@include ashlar-table;
+}
+
+// In-thead toolbar — first thead row's colspan th.
+[data-ashlar-table] thead > tr:first-child:has(> th[colspan]) > th {
+	@include ashlar-table-thead-toolbar;
+}
+[data-ashlar-table] > header,
+.ashlar-table__toolbar {
+	@include ashlar-table-toolbar;
+}
+
+// Toolbar sibling of the table: pin the thead under the toolbar.
+:is(main, section, article):has(> .ashlar-table__toolbar ~ :is(table, [data-ashlar-table])),
+[data-ashlar-table]:has(> header ~ table) {
+	@include ashlar-table-toolbar-stack;
+}
+
+.ashlar-table__count {
+	@include ashlar-table-count;
+}
+
+[data-ashlar-table] > footer,
+.ashlar-table__footer {
+	@include ashlar-table-footer;
+}
+
+.ashlar-table__timing {
+	@include ashlar-table-timing;
+}
+
+.ashlar-table__filters {
+	@include ashlar-table-filters;
+}
+
+.ashlar-table__chips {
+	@include ashlar-table-chips;
+}
+
+.ashlar-table__chip {
+	@include ashlar-table-chip;
+}
+
+.ashlar-table__clear-all {
+	@include ashlar-table-clear-all;
+}
+
+.ashlar-table__empty-state {
+	@include ashlar-table-empty-state;
+}
+
+.ashlar-table__spacer {
+	@include ashlar-table-spacer-row;
+}
+
+.ashlar-table__placeholder {
+	@include ashlar-table-placeholder-row;
+}
+
+[data-ashlar-table-loading],
+.table-loading {
+	margin-left: auto;
+	display: inline-flex;
+	align-items: center;
+	color: var(--fg-muted);
+}
+
+[data-ashlar-table-sticky="false"] {
+	> header,
+	.ashlar-table__toolbar,
+	thead,
+	tfoot,
+	> footer,
+	.ashlar-table__footer {
+		position: static;
+	}
+}
+
+
+

@@ -2,4 +2,4 @@
 
 .alert        { @include alert; }
 .alert.banner { @include alert-banner; }
-.alert[data-ln-toggle="close"] { display: none; }
+.alert[data-ashlar-toggle="close"] { display: none; }

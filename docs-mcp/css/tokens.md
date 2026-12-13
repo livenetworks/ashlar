@@ -27,25 +27,25 @@ Within the theme system, design values flow through four strictly defined layers
             ↓
 2. Scale Tokens          ->  --size-md: 1rem; --color-neutral-100: 210 40% 96%; --color-success: 142 72% 29%;
                              (Back-end scale plumbing; NEVER read directly inside mixin bodies)
-            ↓ wired at theme scope (ln-values-light / ln-values-dark)
+            ↓ wired at theme scope (ashlar-values-light / ashlar-values-dark)
 3. Vocabulary Tokens     ->  --bg-base, --bg-elevated, --bg-sunken, --bg-recessed,
                              --fg-default, --fg-muted, --border-subtle, --shadow-resting,
                              --text-title-md, --lh-title-md
-                             (Named semantic design intent; rebound at theme :root, [data-skin], [data-mode], or [data-theme])
+                             (Named semantic design intent; rebound at theme :root, [data-ashlar-skin], [data-ashlar-mode], or [data-ashlar-theme])
             ↓ primitives declared in the base-defaults block at
-            ↓ :root, [data-mode], [data-theme], [data-skin]
-            ↓ (ln-color-chain separately derives --color-primary/-secondary
-            ↓  and the colour-aware shadows at :root, [data-mode], [data-theme])
+            ↓ :root, [data-ashlar-mode], [data-ashlar-theme], [data-ashlar-skin]
+            ↓ (ashlar-color-chain separately derives --color-primary/-secondary
+            ↓  and the colour-aware shadows at :root, [data-ashlar-mode], [data-ashlar-theme])
 4. Primitive Tokens      ->  re-derived at every axis (base-defaults block, _palette.scss):
                                --color-bg, --color-fg, --color-border, --shadow, --radius
                              root-only, substituted once at <html> (_tokens.scss :root):
                                --padding-x, --padding-y, --gap, --font-size, --line-height
-                               (also rebound by [data-density] scopes and :root media queries)
+                               (also rebound by [data-ashlar-density] scopes and :root media queries)
                              (The ONLY tokens mixin bodies read and consume)
 ```
 
 ### Architectural Contract:
-- **Values vs. Derivation Split:** Theme-specific values (`ln-values-light`, `ln-values-dark`) are shipped at zero specificity via `:where()`. `ln-color-chain` re-evaluates the semantic colours and colour-aware shadows at `:root`, `[data-mode]`, and `[data-theme]`; the primitives are re-derived by the base-defaults block, which adds `[data-skin]` as a fourth axis.
+- **Values vs. Derivation Split:** Theme-specific values (`ashlar-values-light`, `ashlar-values-dark`) are shipped at zero specificity via `:where()`. `ashlar-color-chain` re-evaluates the semantic colours and colour-aware shadows at `:root`, `[data-ashlar-mode]`, and `[data-ashlar-theme]`; the primitives are re-derived by the base-defaults block, which adds `[data-ashlar-skin]` as a fourth axis.
 - **Mixins Read Primitives Only:** Mixin bodies reference `--color-bg`, `--color-fg`, `--color-border`, `--shadow`, `--padding-x`, `--padding-y`, and `--gap`. They never reference `--bg-*` or `--size-*` directly.
 - **Components Rebind Primitives:** Custom components rebind the primitive on their local scope to select a vocabulary role (e.g. `.card-sunken { --color-bg: var(--bg-sunken); }`).
 - **Relational Roles vs. Elevation Ladder:** `--bg-*` tokens represent **relational roles whose tonal direction is theme-defined**, not a static monotonic elevation ladder:

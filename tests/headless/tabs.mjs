@@ -1,20 +1,20 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/tabs.html (live demos) and the
-// components it mounts: components/ln-tabs/src/ln-tabs.js, tabs-model.js,
-// components/ln-core/hash.js (hash codec) and components/ln-persist/src/ln-persist.js.
+// components it mounts: components/ashlar-tabs/src/ashlar-tabs.js, tabs-model.js,
+// components/ashlar-core/hash.js (hash codec) and components/ashlar-persist/src/ashlar-persist.js.
 // Driven by the REAL components (no mock, no interception): the page needs no backend.
 // Where page prose contradicts source (it says there is no :before-change), source is asserted and labelled [source].
 
 const PAGE_URL = BASE_URL + 'tabs.html';
 
-const PLAIN = 'section[data-ln-tabs]:not([id]):not([data-ln-persist])';
+const PLAIN = 'section[data-ashlar-tabs]:not([id]):not([data-ashlar-persist])';
 const USER = '#user-tabs';
 const DOCS = '#docs-tabs';
 const PROJECT = '#project-tabs';
-const PERSIST = 'section[data-ln-persist="settings-tabs"]';
+const PERSIST = 'section[data-ashlar-persist="settings-tabs"]';
 const ALL = [PLAIN, USER, DOCS, PROJECT, PERSIST];
-const STORAGE_KEY = 'ln:settings-tabs:data-ln-tabs-active';
+const STORAGE_KEY = 'ln:settings-tabs:data-ashlar-tabs-active';
 const LOG = '#tabs-event-log';
 
 const PANELS = {
@@ -50,11 +50,11 @@ run('demo/admin/tabs.html', async ({ page }) => {
 	async function ready() {
 		await page.waitForFunction(selectors => selectors.every(sel => {
 			const el = document.querySelector(sel);
-			return el && el.lnTabs && el.getAttribute('data-ln-tabs-active');
+			return el && el.ashlarTabs && el.getAttribute('data-ashlar-tabs-active');
 		}), { timeout: 10000 }, ALL);
 	}
 
-	// Fresh, state-free page: ln-persist would otherwise restore a previous test's tab.
+	// Fresh, state-free page: ashlar-persist would otherwise restore a previous test's tab.
 	// A unique query string forces a full navigation even when only the hash would differ
 	// (a hash-only goto is a same-document navigation); going via about:blank stalls intermittently.
 	let nonce = 0;
@@ -74,20 +74,20 @@ run('demo/admin/tabs.html', async ({ page }) => {
 	const snap = sel => page.evaluate(s => {
 		const el = document.querySelector(s);
 		const keyOf = t => {
-			const explicit = (t.getAttribute('data-ln-tab') || '').toLowerCase().trim();
+			const explicit = (t.getAttribute('data-ashlar-tab') || '').toLowerCase().trim();
 			if (explicit) return explicit;
 			const href = t.getAttribute('href') || '';
 			return href.slice(href.indexOf(':') + 1).toLowerCase();
 		};
 		return {
-			active: el.getAttribute('data-ln-tabs-active'),
-			tabs: Array.from(el.querySelectorAll('[data-ln-tab]')).map(t => ({
+			active: el.getAttribute('data-ashlar-tabs-active'),
+			tabs: Array.from(el.querySelectorAll('[data-ashlar-tab]')).map(t => ({
 				key: keyOf(t),
 				selected: t.getAttribute('aria-selected'),
-				marked: t.hasAttribute('data-active')
+				marked: t.hasAttribute('data-ashlar-active')
 			})),
-			panels: Array.from(el.querySelectorAll('[data-ln-panel]')).map(p => ({
-				key: p.getAttribute('data-ln-panel'),
+			panels: Array.from(el.querySelectorAll('[data-ashlar-panel]')).map(p => ({
+				key: p.getAttribute('data-ashlar-panel'),
 				hidden: p.hidden,
 				cls: p.classList.contains('hidden'),
 				aria: p.getAttribute('aria-hidden'),
@@ -100,36 +100,36 @@ run('demo/admin/tabs.html', async ({ page }) => {
 	// `attr` is the raw wrapper attribute value when it differs from the resolved key
 	// (an unknown key written from outside is kept verbatim; the DOM resolves to the default).
 	async function expectActive(sel, key, label, attr = key) {
-		await page.waitForFunction((s, k, a) => document.querySelector(s).getAttribute('data-ln-tabs-active') === a
-			&& document.querySelector(s).lnTabs.activeKey === k,
+		await page.waitForFunction((s, k, a) => document.querySelector(s).getAttribute('data-ashlar-tabs-active') === a
+			&& document.querySelector(s).ashlarTabs.activeKey === k,
 			{ timeout: 5000 }, sel, key, attr).catch(() => {});
 		const s = await snap(sel);
-		assert(s.active === attr, `${label}: wrapper data-ln-tabs-active is "${attr}" (got "${s.active}")`);
+		assert(s.active === attr, `${label}: wrapper data-ashlar-tabs-active is "${attr}" (got "${s.active}")`);
 		const shown = s.panels.filter(p => p.shown).map(p => p.key);
 		assert(same(shown, [key]), `${label}: only panel "${key}" is visible (got [${shown.join(',')}])`);
 		assert(s.panels.every(p => p.hidden === (p.key !== key) && p.cls === (p.key !== key)
 			&& p.aria === (p.key === key ? 'false' : 'true')),
 			`${label}: panels carry hidden + .hidden + aria-hidden consistently`);
 		const marked = s.tabs.filter(t => t.marked).map(t => t.key);
-		assert(same(marked, [key]), `${label}: only tab "${key}" has data-active (got [${marked.join(',')}])`);
+		assert(same(marked, [key]), `${label}: only tab "${key}" has data-ashlar-active (got [${marked.join(',')}])`);
 		assert(s.tabs.every(t => t.selected === (t.key === key ? 'true' : 'false')),
 			`${label}: aria-selected is true only on tab "${key}"`);
 	}
 
-	const tabSel = (sel, key) => `${sel} [data-ln-tab="${key}"], ${sel} a[data-ln-tab][href$=":${key}"]`;
+	const tabSel = (sel, key) => `${sel} [data-ashlar-tab="${key}"], ${sel} a[data-ashlar-tab][href$=":${key}"]`;
 	const clickTab = (sel, key) => page.click(tabSel(sel, key));
 	const hash = () => page.evaluate(() => location.hash);
 	const stored = () => page.evaluate(k => localStorage.getItem(k), STORAGE_KEY);
 
-	// Records every ln-tabs:change on one wrapper into window.__changes.
+	// Records every ashlar-tabs:change on one wrapper into window.__changes.
 	const recordChanges = sel => page.evaluate(s => {
 		window.__changes = [];
-		document.querySelector(s).addEventListener('ln-tabs:change', e => {
+		document.querySelector(s).addEventListener('ashlar-tabs:change', e => {
 			window.__changes.push({
 				key: e.detail.key,
 				previousKey: e.detail.previousKey,
-				tabKey: e.detail.tab && e.detail.tab.getAttribute('data-ln-tab'),
-				panelKey: e.detail.panel && e.detail.panel.getAttribute('data-ln-panel'),
+				tabKey: e.detail.tab && e.detail.tab.getAttribute('data-ashlar-tab'),
+				panelKey: e.detail.panel && e.detail.panel.getAttribute('data-ashlar-panel'),
 				targetIsWrapper: e.detail.target === e.currentTarget,
 				bubbles: e.bubbles
 			});
@@ -148,7 +148,7 @@ run('demo/admin/tabs.html', async ({ page }) => {
 			assert(s.tabs.length === 3, `${sel}: 3 tab triggers`);
 		}
 		const kinds = await page.evaluate(sels => sels.map(s =>
-			Array.from(document.querySelector(s).querySelectorAll('[data-ln-tab]')).map(t => t.tagName).join(',')), ALL);
+			Array.from(document.querySelector(s).querySelectorAll('[data-ashlar-tab]')).map(t => t.tagName).join(',')), ALL);
 		assert(same(kinds, ['BUTTON,BUTTON,BUTTON', 'A,A,A', 'A,A,A', 'BUTTON,BUTTON,BUTTON', 'BUTTON,BUTTON,BUTTON']),
 			'plain/project/persist use <button> triggers; user/docs use <a> triggers');
 	});
@@ -176,10 +176,10 @@ run('demo/admin/tabs.html', async ({ page }) => {
 		const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => /^ln:(?!settings-tabs:)/.test(k)));
 		assert(keys.length === 0, `Nothing written to ln: localStorage keys for plain tabs (got [${keys.join(',')}])`);
 		const ch = await changes();
-		assert(same(ch.map(c => c.key), ['details', 'settings', 'overview']), 'ln-tabs:change fired once per switch in order');
-		assert(same(ch.map(c => c.previousKey), ['overview', 'details', 'settings']), 'ln-tabs:change detail.previousKey tracks the prior key');
+		assert(same(ch.map(c => c.key), ['details', 'settings', 'overview']), 'ashlar-tabs:change fired once per switch in order');
+		assert(same(ch.map(c => c.previousKey), ['overview', 'details', 'settings']), 'ashlar-tabs:change detail.previousKey tracks the prior key');
 		assert(ch.every(c => c.tabKey === c.key && c.panelKey === c.key && c.targetIsWrapper && c.bubbles),
-			'ln-tabs:change detail carries key, tab, panel and target (wrapper); event bubbles');
+			'ashlar-tabs:change detail carries key, tab, panel and target (wrapper); event bubbles');
 		await clickTab(PLAIN, 'overview');
 		assert((await changes()).length === 3, 'Clicking the already-active tab dispatches no further change event');
 	});
@@ -242,7 +242,7 @@ run('demo/admin/tabs.html', async ({ page }) => {
 		await expectActive(USER, 'history', 'after click History');
 		assert((await hash()) === '#user-tabs:history', `Hash is #user-tabs:history (got "${await hash()}")`);
 		const ch = await changes();
-		assert(same(ch.map(c => c.key), ['settings', 'history']), 'One ln-tabs:change per hash-driven switch');
+		assert(same(ch.map(c => c.key), ['settings', 'history']), 'One ashlar-tabs:change per hash-driven switch');
 	});
 
 	await section('Hash tabs: clicking the default tab with no hash writes the hash', async () => {
@@ -315,14 +315,14 @@ run('demo/admin/tabs.html', async ({ page }) => {
 		await expectActive(PROJECT, 'members', 'project Members');
 		assert(!(await hash()).includes('project-tabs'), 'Button-trigger group never touches the URL hash');
 		const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => /^ln:(?!settings-tabs:)/.test(k)));
-		assert(keys.length === 0, `Button group without data-ln-persist writes no ln: localStorage key (got [${keys.join(',')}])`);
+		assert(keys.length === 0, `Button group without data-ashlar-persist writes no ln: localStorage key (got [${keys.join(',')}])`);
 	});
 
 	await section('Auto-focus: first focusable element of the activated panel', async () => {
 		await load();
 		await clickTab(USER, 'settings');
 		await expectActive(USER, 'settings', 'user Settings');
-		await page.waitForFunction(s => document.activeElement === document.querySelector(s + ' [data-ln-panel="settings"] select'),
+		await page.waitForFunction(s => document.activeElement === document.querySelector(s + ' [data-ashlar-panel="settings"] select'),
 			{ timeout: 5000 }, USER);
 		assert(true, 'Focus moved to the <select> inside the Settings panel');
 	});
@@ -355,26 +355,26 @@ run('demo/admin/tabs.html', async ({ page }) => {
 
 	await section('Programmatic API: attribute write, select(), request-select', async () => {
 		await load();
-		await page.evaluate(s => document.querySelector(s).setAttribute('data-ln-tabs-active', 'details'), PLAIN);
-		await expectActive(PLAIN, 'details', 'setAttribute data-ln-tabs-active');
-		await page.evaluate(s => document.querySelector(s).lnTabs.select('settings'), PLAIN);
-		await expectActive(PLAIN, 'settings', 'lnTabs.select("settings")');
+		await page.evaluate(s => document.querySelector(s).setAttribute('data-ashlar-tabs-active', 'details'), PLAIN);
+		await expectActive(PLAIN, 'details', 'setAttribute data-ashlar-tabs-active');
+		await page.evaluate(s => document.querySelector(s).ashlarTabs.select('settings'), PLAIN);
+		await expectActive(PLAIN, 'settings', 'ashlarTabs.select("settings")');
 		await page.evaluate(s => document.querySelector(s).dispatchEvent(
-			new CustomEvent('ln-tabs:request-select', { detail: { key: 'overview' } })), PLAIN);
-		await expectActive(PLAIN, 'overview', 'ln-tabs:request-select {key}');
-		await page.evaluate(s => document.querySelector(s).setAttribute('data-ln-tabs-active', 'nope'), PLAIN);
+			new CustomEvent('ashlar-tabs:request-select', { detail: { key: 'overview' } })), PLAIN);
+		await expectActive(PLAIN, 'overview', 'ashlar-tabs:request-select {key}');
+		await page.evaluate(s => document.querySelector(s).setAttribute('data-ashlar-tabs-active', 'nope'), PLAIN);
 		await expectActive(PLAIN, 'overview', '[source] unknown key keeps the current/default tab (wrapper keeps the raw "nope")', 'nope');
-		await page.evaluate(s => document.querySelector(s).lnTabs.select('history'), USER);
+		await page.evaluate(s => document.querySelector(s).ashlarTabs.select('history'), USER);
 		await page.waitForFunction(() => location.hash === '#user-tabs:history', { timeout: 5000 });
-		await expectActive(USER, 'history', 'lnTabs.select on hash group goes through the hash');
+		await expectActive(USER, 'history', 'ashlarTabs.select on hash group goes through the hash');
 	});
 
-	await section('[source] ln-tabs:before-change is cancelable (page prose says there is none)', async () => {
+	await section('[source] ashlar-tabs:before-change is cancelable (page prose says there is none)', async () => {
 		await load();
 		await page.evaluate(s => {
 			window.__cancel = true;
 			window.__before = [];
-			document.querySelector(s).addEventListener('ln-tabs:before-change', e => {
+			document.querySelector(s).addEventListener('ashlar-tabs:before-change', e => {
 				window.__before.push({ key: e.detail.key, previousKey: e.detail.previousKey });
 				if (window.__cancel) e.preventDefault();
 			});

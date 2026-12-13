@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Dropdown Menu Check: dropdown coordinator must wrap a menu [data-ashlar-toggle]
+	[data-ashlar-dropdown]:not(:has([data-ashlar-toggle])) {
+		@include dev-dom-error("[data-ashlar-dropdown] is missing a required child menu [data-ashlar-toggle].");
+	}
+
+	// 2. Dropdown Trigger Check: dropdown coordinator must wrap a trigger [data-ashlar-toggle-for]
+	[data-ashlar-dropdown]:not(:has([data-ashlar-toggle-for])) {
+		@include dev-dom-error("[data-ashlar-dropdown] is missing a required child trigger [data-ashlar-toggle-for].");
+	}
+}

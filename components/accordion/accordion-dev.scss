@@ -1,0 +1,8 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Accordion Content Check: [data-ashlar-accordion] must wrap child collapsible panels
+	[data-ashlar-accordion]:not(:has([data-ashlar-toggle])) {
+		@include dev-dom-error("[data-ashlar-accordion] contains no [data-ashlar-toggle] collapsible panels.");
+	}
+}

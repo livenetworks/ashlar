@@ -1,14 +1,14 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/stat-card.html and the only
-// component it mounts, ln-number (components/ln-number/src/ln-number.js, text-element
-// mode). [data-ln-stat-card] / -label / -value / -trend are pure SCSS hooks (no JS binds
-// them); the data-ln-stat store binding described in the Overview prose has no live demo
+// component it mounts, ashlar-number (components/ashlar-number/src/ashlar-number.js, text-element
+// mode). [data-ashlar-stat-card] / -label / -value / -trend are pure SCSS hooks (no JS binds
+// them); the data-ashlar-stat store binding described in the Overview prose has no live demo
 // on the page, so it is not tested.
 
 const PAGE_URL = BASE_URL + 'stat-card.html';
 
-const CARD = 'article[data-ln-stat-card]';
+const CARD = 'article[data-ashlar-stat-card]';
 const CARD_COUNT = 8;      // 4 in [data-demo-kpi-grid] + 4 in [data-demo-stat-flex]
 const GRID_CARDS = 4;
 const FLEX_CARDS = 4;
@@ -45,7 +45,7 @@ run('demo/admin/stat-card.html', async ({ page }) => {
 	}
 
 	// Expected formatted text, produced the way formatNumber() does it:
-	// Intl.NumberFormat(locale, { useGrouping, min 0, max = data-ln-number-decimals }).
+	// Intl.NumberFormat(locale, { useGrouping, min 0, max = data-ashlar-number-decimals }).
 	const expectedText = (num, locale, maxDecimals) => page.evaluate((n, loc, max) => {
 		const opts = { useGrouping: true, minimumFractionDigits: 0 };
 		if (max !== null) opts.maximumFractionDigits = max;
@@ -54,8 +54,8 @@ run('demo/admin/stat-card.html', async ({ page }) => {
 
 	await page.goto(PAGE_URL, { waitUntil: 'load' });
 	await page.waitForFunction((count) => {
-		const els = document.querySelectorAll('[data-ln-stat-card] [data-ln-number], [data-ln-stat-card] [data-ln-number]');
-		return els.length === count && Array.from(els).every(el => el.lnNumber);
+		const els = document.querySelectorAll('[data-ashlar-stat-card] [data-ashlar-number], [data-ashlar-stat-card] [data-ashlar-number]');
+		return els.length === count && Array.from(els).every(el => el.ashlarNumber);
 	}, { timeout: 10000 }, NUMBER_ELEMENTS);
 
 	await guarded('Structure: cards, labels, values, trends', async () => {
@@ -66,14 +66,14 @@ run('demo/admin/stat-card.html', async ({ page }) => {
 				grid: document.querySelectorAll('[data-demo-kpi-grid] > ' + sel).length,
 				flex: document.querySelectorAll('[data-demo-stat-flex] > ' + sel).length,
 				cards: cards.map(card => {
-					const trend = card.querySelector('[data-ln-stat-trend]');
+					const trend = card.querySelector('[data-ashlar-stat-trend]');
 					const norm = s => s.replace(/\s+/g, ' ').trim();
 					return {
-						label: norm(card.querySelector('[data-ln-stat-label]').textContent),
-						hasValue: !!card.querySelector('[data-ln-stat-value]'),
-						trend: trend ? trend.getAttribute('data-ln-stat-trend') : null,
+						label: norm(card.querySelector('[data-ashlar-stat-label]').textContent),
+						hasValue: !!card.querySelector('[data-ashlar-stat-value]'),
+						trend: trend ? trend.getAttribute('data-ashlar-stat-trend') : null,
 						trendText: trend ? norm(trend.textContent) : null,
-						trendIcon: trend ? !!trend.querySelector('svg.ln-icon[aria-hidden="true"]') : false
+						trendIcon: trend ? !!trend.querySelector('svg.ashlar-icon[aria-hidden="true"]') : false
 					};
 				})
 			};
@@ -85,7 +85,7 @@ run('demo/admin/stat-card.html', async ({ page }) => {
 		CARDS.forEach((exp, i) => {
 			const got = info.cards[i];
 			assert(got.label === exp.label, `card ${i + 1} label "${exp.label}" (got "${got.label}")`);
-			assert(got.hasValue, `card ${i + 1} "${exp.label}" has [data-ln-stat-value]`);
+			assert(got.hasValue, `card ${i + 1} "${exp.label}" has [data-ashlar-stat-value]`);
 			assert(got.trend === exp.trend, `card ${i + 1} "${exp.label}" trend ${exp.trend} (got ${got.trend})`);
 			assert(got.trendText === exp.trendText, `card ${i + 1} "${exp.label}" trend text "${exp.trendText}" (got "${got.trendText}")`);
 			const directional = exp.trend === 'up' || exp.trend === 'down';
@@ -96,8 +96,8 @@ run('demo/admin/stat-card.html', async ({ page }) => {
 	await guarded('Trend variants: up / down / neutral counts', async () => {
 		const counts = await page.evaluate(() => {
 			const c = {};
-			document.querySelectorAll('[data-ln-stat-card] [data-ln-stat-trend]').forEach(el => {
-				const v = el.getAttribute('data-ln-stat-trend');
+			document.querySelectorAll('[data-ashlar-stat-card] [data-ashlar-stat-trend]').forEach(el => {
+				const v = el.getAttribute('data-ashlar-stat-trend');
 				c[v] = (c[v] || 0) + 1;
 			});
 			return c;
@@ -107,25 +107,25 @@ run('demo/admin/stat-card.html', async ({ page }) => {
 		assert(counts.neutral === 2, `2 neutral trends (got ${counts.neutral})`);
 	});
 
-	await guarded('ln-number formats stat values (locale en)', async () => {
+	await guarded('ashlar-number formats stat values (locale en)', async () => {
 		const values = await page.evaluate((sel) => Array.from(document.querySelectorAll(sel)).map(card => {
-			const v = card.querySelector('[data-ln-stat-value]');
-			const num = v.matches('[data-ln-number]') ? v : v.querySelector('[data-ln-number]');
+			const v = card.querySelector('[data-ashlar-stat-value]');
+			const num = v.matches('[data-ashlar-number]') ? v : v.querySelector('[data-ashlar-number]');
 			return {
 				text: v.textContent.trim(),
 				numText: num ? num.textContent.trim() : null,
-				raw: num ? num.getAttribute('data-ln-value') : null,
-				mounted: num ? !!num.lnNumber : false
+				raw: num ? num.getAttribute('data-ashlar-value') : null,
+				mounted: num ? !!num.ashlarNumber : false
 			};
 		}), CARD);
 
 		CARDS.forEach((exp, i) => {
 			const got = values[i];
 			if (exp.formatted) {
-				assert(got.mounted, `"${exp.label}" value element has an ln-number instance`);
-				assert(got.raw === String(exp.value), `"${exp.label}" data-ln-value = ${exp.value} (got ${got.raw})`);
+				assert(got.mounted, `"${exp.label}" value element has an ashlar-number instance`);
+				assert(got.raw === String(exp.value), `"${exp.label}" data-ashlar-value = ${exp.value} (got ${got.raw})`);
 			} else {
-				assert(!got.mounted && got.numText === null, `"${exp.label}" value is plain text, no ln-number`);
+				assert(!got.mounted && got.numText === null, `"${exp.label}" value is plain text, no ashlar-number`);
 			}
 		});
 
@@ -136,7 +136,7 @@ run('demo/admin/stat-card.html', async ({ page }) => {
 		assert(values[2].text === '34', `Pending Reviews shows "34" (got "${values[2].text}")`);
 		assert(values[3].text === '91', `Approved This Month shows "91" (got "${values[3].text}")`);
 		assert(values[4].text === '3,581', `Total Users shows "3,581" (got "${values[4].text}")`);
-		// [source] ln-number formats with minimumFractionDigits 0 and max = decimals attr,
+		// [source] ashlar-number formats with minimumFractionDigits 0 and max = decimals attr,
 		// so 42600 with decimals=2 renders "42,600", not "42,600.00".
 		assert(values[5].numText === '42,600', `Revenue number span shows "42,600" [source] (got "${values[5].numText}")`);
 		assert(values[5].text === '€42,600', `Revenue value shows "€42,600" [source] (got "${values[5].text}")`);
@@ -144,26 +144,26 @@ run('demo/admin/stat-card.html', async ({ page }) => {
 		assert(values[7].text === '97%', `Compliance Score stays "97%" (got "${values[7].text}")`);
 	});
 
-	await guarded('Locale change re-formats ln-number values', async () => {
+	await guarded('Locale change re-formats ashlar-number values', async () => {
 		await page.evaluate(() => document.documentElement.setAttribute('lang', 'de'));
 		const deTotal = await expectedText(1247, 'de', null);
 		const deRevenue = await expectedText(42600, 'de', '2');
 		assert(deTotal !== '1,247', `sanity: de grouping differs from en ("${deTotal}")`);
 		await page.waitForFunction((t) => {
-			const el = document.querySelector('[data-ln-stat-card] [data-ln-stat-value][data-ln-number]');
+			const el = document.querySelector('[data-ashlar-stat-card] [data-ashlar-stat-value][data-ashlar-number]');
 			return el && el.textContent.trim() === t;
 		}, { timeout: 5000 }, deTotal).catch(() => {});
 		const after = await page.evaluate(() => ({
-			total: document.querySelector('[data-ln-stat-card] [data-ln-stat-value][data-ln-number]').textContent.trim(),
-			revenue: document.querySelector('[data-ln-stat-card] span[data-ln-number="42600"]').textContent.trim(),
-			raw: document.querySelector('[data-ln-stat-card] [data-ln-stat-value][data-ln-number]').getAttribute('data-ln-value')
+			total: document.querySelector('[data-ashlar-stat-card] [data-ashlar-stat-value][data-ashlar-number]').textContent.trim(),
+			revenue: document.querySelector('[data-ashlar-stat-card] span[data-ashlar-number="42600"]').textContent.trim(),
+			raw: document.querySelector('[data-ashlar-stat-card] [data-ashlar-stat-value][data-ashlar-number]').getAttribute('data-ashlar-value')
 		}));
 		assert(after.total === deTotal, `Total Documents re-formatted to "${deTotal}" after lang=de (got "${after.total}")`);
 		assert(after.revenue === deRevenue, `Revenue re-formatted to "${deRevenue}" after lang=de (got "${after.revenue}")`);
-		assert(after.raw === '1247', `data-ln-value stays raw "1247" after locale change (got "${after.raw}")`);
+		assert(after.raw === '1247', `data-ashlar-value stays raw "1247" after locale change (got "${after.raw}")`);
 		await page.evaluate(() => document.documentElement.setAttribute('lang', 'en'));
-		await page.waitForFunction(() => document.querySelector('[data-ln-stat-card] [data-ln-stat-value][data-ln-number]').textContent.trim() === '1,247', { timeout: 5000 }).catch(() => {});
-		const back = await page.evaluate(() => document.querySelector('[data-ln-stat-card] [data-ln-stat-value][data-ln-number]').textContent.trim());
+		await page.waitForFunction(() => document.querySelector('[data-ashlar-stat-card] [data-ashlar-stat-value][data-ashlar-number]').textContent.trim() === '1,247', { timeout: 5000 }).catch(() => {});
+		const back = await page.evaluate(() => document.querySelector('[data-ashlar-stat-card] [data-ashlar-stat-value][data-ashlar-number]').textContent.trim());
 		assert(back === '1,247', `Total Documents back to "1,247" after lang=en (got "${back}")`);
 	});
 

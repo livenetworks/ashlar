@@ -1,0 +1,24 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Anchor Tabs Namespace Check: URL hash mode (<a> triggers) requires an id or data-ashlar-tabs-key namespace
+	[data-ashlar-tabs]:has(a[data-ashlar-tab]):not([id]):not([data-ashlar-tabs-key]),
+	[data-ashlar-tabs]:has(a[href^="#"]):not([id]):not([data-ashlar-tabs-key]) {
+		@include dev-dom-error("Anchor tabs (URL hash mode) require an 'id' or 'data-ashlar-tabs-key' namespace on [data-ashlar-tabs].");
+	}
+
+	// 2. Tab Trigger Empty Key: button triggers must have a non-empty key
+	button[data-ashlar-tab=""] {
+		@include dev-inline-error("data-ashlar-tab key cannot be empty");
+	}
+
+	// 3. Tab Trigger Type: button triggers inside forms must be explicitly type="button" to prevent submit events
+	form button[data-ashlar-tab]:not([type="button"]) {
+		@include dev-inline-error("tab trigger within form must have type='button'");
+	}
+
+	// 4. Tab Trigger Nesting Check: [data-ashlar-tab] must be nested inside a [data-ashlar-tabs] parent container
+	[data-ashlar-tab]:not([data-ashlar-tabs] *) {
+		@include dev-inline-error("[data-ashlar-tab] is orphaned (not inside a [data-ashlar-tabs] container)");
+	}
+}

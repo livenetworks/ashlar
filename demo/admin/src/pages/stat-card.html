@@ -1,11 +1,11 @@
-<!-- ln-page: title="Stat Card — Ashlar" h1="Stat Card / KPI Card" -->
+<!-- ashlar-page: title="Stat Card — Ashlar" h1="Stat Card / KPI Card" -->
 
 <!-- Overview -->
 <section class="section-card">
 	<header><h3>Overview &amp; How It Works</h3></header>
 	<main>
-		<p>Stat and KPI cards display high-impact metrics, indicators, and trends across dashboards using <code>[data-ln-stat-card]</code>. When connected to reactive data, inline numbers carry <code>data-ln-stat="storeName"</code> (with optional criteria such as <code>data-ln-stat-filter="status:active"</code>). On boot, the element dispatches an <code>ln-stat:request-count</code> event that bubbles to the nearest <code>ln-data-coordinator</code>.</p>
-		<p>When the coordinator resolves or updates the record count in the bound store, it emits <code>ln-stat:set-count</code>, updating the card's <code>textContent</code> and clearing any loading states. The stat element holds zero internal cache, staying perfectly in sync with the underlying data store through standard DOM events.</p>
+		<p>Stat and KPI cards display high-impact metrics, indicators, and trends across dashboards using <code>[data-ashlar-stat-card]</code>. When connected to reactive data, inline numbers carry <code>data-ashlar-stat="storeName"</code> (with optional criteria such as <code>data-ashlar-stat-filter="status:active"</code>). On boot, the element dispatches an <code>ashlar-stat:request-count</code> event that bubbles to the nearest <code>ashlar-data-coordinator</code>.</p>
+		<p>When the coordinator resolves or updates the record count in the bound store, it emits <code>ashlar-stat:set-count</code>, updating the card's <code>textContent</code> and clearing any loading states. The stat element holds zero internal cache, staying perfectly in sync with the underlying data store through standard DOM events.</p>
 	</main>
 </section>
 
@@ -15,44 +15,44 @@
 					<header><h3>KPI Grid — 4 cards, all trend variants</h3></header>
 					<main>
 						<div data-demo-kpi-grid>
-							<article data-ln-stat-card>
-								<p data-ln-stat-label>Total Documents</p>
-								<p data-ln-stat-value data-ln-number>1247</p>
-								<p data-ln-stat-trend="up">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg>
+							<article data-ashlar-stat-card>
+								<p data-ashlar-stat-label>Total Documents</p>
+								<p data-ashlar-stat-value data-ashlar-number>1247</p>
+								<p data-ashlar-stat-trend="up">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg>
 									12% from last month
 								</p>
 							</article>
 
-							<article data-ln-stat-card>
-								<p data-ln-stat-label>Active Standards</p>
-								<p data-ln-stat-value data-ln-number>8</p>
-								<p data-ln-stat-trend="neutral">
+							<article data-ashlar-stat-card>
+								<p data-ashlar-stat-label>Active Standards</p>
+								<p data-ashlar-stat-value data-ashlar-number>8</p>
+								<p data-ashlar-stat-trend="neutral">
 									No change
 								</p>
 							</article>
 
-							<article data-ln-stat-card>
-								<p data-ln-stat-label>Pending Reviews</p>
-								<p data-ln-stat-value data-ln-number>34</p>
-								<p data-ln-stat-trend="down">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+							<article data-ashlar-stat-card>
+								<p data-ashlar-stat-label>Pending Reviews</p>
+								<p data-ashlar-stat-value data-ashlar-number>34</p>
+								<p data-ashlar-stat-trend="down">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 									5% from last week
 								</p>
 							</article>
 
-							<article data-ln-stat-card>
-								<p data-ln-stat-label>Approved This Month</p>
-								<p data-ln-stat-value data-ln-number>91</p>
-								<p data-ln-stat-trend="up">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg>
+							<article data-ashlar-stat-card>
+								<p data-ashlar-stat-label>Approved This Month</p>
+								<p data-ashlar-stat-value data-ashlar-number>91</p>
+								<p data-ashlar-stat-trend="up">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg>
 									22% from last month
 								</p>
 							</article>
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
-					[data-ln-stat-card] {
+					[data-ashlar-stat-card] {
 						@include stat-card;
 					}
 
@@ -70,40 +70,40 @@
 					<header><h3>Stat Card Variants</h3></header>
 					<main>
 						<div data-demo-stat-flex>
-							<article data-ln-stat-card>
-								<p data-ln-stat-label>Total Users</p>
-								<p data-ln-stat-value data-ln-number>3581</p>
+							<article data-ashlar-stat-card>
+								<p data-ashlar-stat-label>Total Users</p>
+								<p data-ashlar-stat-value data-ashlar-number>3581</p>
 							</article>
 
-							<article data-ln-stat-card>
-								<p data-ln-stat-label>Revenue</p>
-								<p data-ln-stat-value>€<span data-ln-number="42600" data-ln-number-decimals="2">42600</span></p>
-								<p data-ln-stat-trend="up">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg>
+							<article data-ashlar-stat-card>
+								<p data-ashlar-stat-label>Revenue</p>
+								<p data-ashlar-stat-value>€<span data-ashlar-number="42600" data-ashlar-number-decimals="2">42600</span></p>
+								<p data-ashlar-stat-trend="up">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg>
 									18.4% from last quarter
 								</p>
 							</article>
 
-							<article data-ln-stat-card>
-								<p data-ln-stat-label>Overdue Items</p>
-								<p data-ln-stat-value>7</p>
-								<p data-ln-stat-trend="down">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+							<article data-ashlar-stat-card>
+								<p data-ashlar-stat-label>Overdue Items</p>
+								<p data-ashlar-stat-value>7</p>
+								<p data-ashlar-stat-trend="down">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 									3 more than last week
 								</p>
 							</article>
 
-							<article data-ln-stat-card>
-								<p data-ln-stat-label>Compliance Score</p>
-								<p data-ln-stat-value>97%</p>
-								<p data-ln-stat-trend="neutral">
+							<article data-ashlar-stat-card>
+								<p data-ashlar-stat-label>Compliance Score</p>
+								<p data-ashlar-stat-value>97%</p>
+								<p data-ashlar-stat-trend="neutral">
 									No change from last audit
 								</p>
 							</article>
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
-					[data-ln-stat-card] {
+					[data-ashlar-stat-card] {
 						@include stat-card;
 						flex: 1 1 240px;
 					}
@@ -123,28 +123,28 @@
 							<p>An icon on a tinted square. The tone follows <code>--color-accent</code>, so a <code>.success</code>, <code>.warning</code> or <code>.error</code> ancestor re-tones it.</p>
 							<ul id="demo-icon-tiles">
 								<li>
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-file"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-file"></use></svg>
 									<hgroup>
 										<h4>Quarterly report</h4>
 										<p>Draft saved 2 hours ago</p>
 									</hgroup>
 								</li>
 								<li class="success">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-check"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg>
 									<hgroup>
 										<h4>Backup completed</h4>
 										<p>All 48 documents archived</p>
 									</hgroup>
 								</li>
 								<li class="warning">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg>
 									<hgroup>
 										<h4>Storage almost full</h4>
 										<p>92% of the quota is used</p>
 									</hgroup>
 								</li>
 								<li class="error">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-x"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg>
 									<hgroup>
 										<h4>Sync failed</h4>
 										<p>Check the connection and retry</p>
@@ -153,7 +153,7 @@
 							</ul>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						// Tile on any svg.ln-icon; tone comes from an ancestor:
+						// Tile on any svg.ashlar-icon; tone comes from an ancestor:
 						#demo-icon-tiles > li > svg {
 							@include icon-tile;
 						}

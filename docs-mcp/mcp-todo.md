@@ -5,12 +5,12 @@
 
 ## Правила на работа (за секој документ)
 
-1. **Извори:** draft фајл (`architecture_docs_draft/`) + `components/ln-icon-x/README.md` + изворниот код. Draft-от е суровина, НЕ вистина — секој атрибут/настан/вредност се проверува наспроти кодот пред да влезе.
+1. **Извори:** draft фајл (`architecture_docs_draft/`) + `components/icon-x/README.md` + изворниот код. Draft-от е суровина, НЕ вистина — секој атрибут/настан/вредност се проверува наспроти кодот пред да влезе.
 2. **Калап:** точниот темплејт од `docs-mcp/_templates/` — насловите се parsing contract, не се менуваат.
 3. **Frontmatter:** `name` == име на фајлот, `classification` според фолдерот, се раѓа со `status: draft`.
 4. **Валидација:** `validate_docs` на MCP серверот пред commit.
 5. **Stable:** `status: stable` дури откако атрибути, вредности, настани и markup се спроверени наспроти изворниот код.
-6. По v2 write-pipeline (2026-07-09): секој документ што допира форми/податочен слој се проверува за `{message,content}` envelope, `data-ln-data-coordinator-scope`, native-submit intake (no custom event) — draft-овите се постари од овие одлуки.
+6. По v2 write-pipeline (2026-07-09): секој документ што допира форми/податочен слој се проверува за `{message,content}` envelope, `data-ashlar-data-coordinator-scope`, native-submit intake (no custom event) — draft-овите се постари од овие одлуки.
 7. **Јазик:** содржината на документот е на АНГЛИСКИ (проза, наслови, табели) — насловите се англиски и се parsing contract. Meta/работните фајлови остануваат на македонски.
 
 ---
@@ -20,8 +20,8 @@
 - [x] **mindset** — извори: `docs/architecture/mindset.md`, `docs/architecture/philosophy.md`
 - [x] **html-markup-rules** — семантички HTML, ul/li правило, без гол `<div>`, кликабилни = `<button>`/`<a>` — извори: `docs/architecture/reference.md`, skills
 - [x] **scss-architecture** — двослојна архитектура (mixin layer / binding), override & theming, токени — извори: `docs/architecture/reference.md`, `docs/css/theming.md`, `docs/css/tokens.md`
-- [x] **js-component-model** — `data-ln-*` binding, настани како јазик, ортогоналност, без стилови во JS — извори: `docs/js/component-guide.md`, `docs/js/core.md`, `components/COMPONENTS.md`
-- [x] **data-flow** — `{{ }}` vs `data-ln-field` матрица на одлука — извор: `docs/architecture/data-flow.md`
+- [x] **js-component-model** — `data-ashlar-*` binding, настани како јазик, ортогоналност, без стилови во JS — извори: `docs/js/component-guide.md`, `docs/js/core.md`, `components/COMPONENTS.md`
+- [x] **data-flow** — `{{ }}` vs `data-ashlar-field` матрица на одлука — извор: `docs/architecture/data-flow.md`
 - [x] **data-layer** — store / coordinator / конектори, паралелен fan-out (v2) — извори: `docs/architecture/data-store-architecture.md`, `docs/architecture/coordinator.md`
 - [x] **accessibility** — WCAG 2.2 AA design target, гаранции наспроти проектни одговорности, 3-чекорен verification тек — извори: doctrine, tokens, mixins, components
 
@@ -31,84 +31,84 @@
 - [x] **write-workflow** — форма → scope → coordinator → конектор → toast — извори: `architecture_docs_draft/write-workflow-guide.md`, `architecture_docs_draft/form-write-workflow.md` ⚠ двата draft-а се пред v2 rulings — задолжителна проверка наспроти кодот — ⚠ критични наоди (pre-v2 `_pending`/reverts/`field_diffs`) → `refactor-todo.md` §4.1
 - [x] **spa-routing** — hash state + router — извори: `docs/architecture/hash-state.md`, `docs/js/router.md`
 - [x] **component-authoring** — како се прави СВОЈА компонента: IIFE, attribute bridge (setAttribute = single source of truth), MutationObserver (childList + attributes), lifecycle events (`before-*` cancelable + post), template систем (`cloneTemplate`/`cloneTemplateScoped` + `fill`), dict pattern (i18n), co-located SCSS, API export патерни — извори: `components/COMPONENTS.md` (главна библија, интерна, англиски), `docs/js/component-guide.md`, `docs/architecture/reference.md#adding-a-new-js-component`
-- [x] **coordinator-authoring** — како се пишува проект-координатор (Mediator): четирите работи (UI trigger → request event, обработка на форми, notification → UI feedback, мост A→B), commands = request events / queries = директен API, изолациски правила — извори: `components/COMPONENTS.md` (§Coordinator — Full Example, §Mediator pattern), `docs/architecture/coordinator.md` ⚠ v2 проверка — ⚠ критичен наод (`ln-toggle:request-open` не постои) → `refactor-todo.md` §4.3
+- [x] **coordinator-authoring** — како се пишува проект-координатор (Mediator): четирите работи (UI trigger → request event, обработка на форми, notification → UI feedback, мост A→B), commands = request events / queries = директен API, изолациски правила — извори: `components/COMPONENTS.md` (§Coordinator — Full Example, §Mediator pattern), `docs/architecture/coordinator.md` ⚠ v2 проверка — ⚠ критичен наод (`ashlar-toggle:request-open` не постои) → `refactor-todo.md` §4.3
 
 > Двата authoring водичи се раскажувачкиот слој над 3Б — секој линка кон
-> позадинските API документи (`ln-core`, `ln-http`, `positioning`...).
+> позадинските API документи (`core`, `http`, `positioning`...).
 > Доктрината „зошто" останува во `doctrine/js-component-model`; овде е „како".
 
 ---
 
 ## Фаза 3 — components/ (53)
 
-### 3А. Употребливи компоненти — декларативен `data-ln-*` API (44)
+### 3А. Употребливи компоненти — декларативен `data-ashlar-*` API (44)
 
 Публика: секој што гради страници со библиотеката. `classification: simple | coordinator`.
 
 #### Калибрација (прв документ — го тестира темплејтот и MCP парсерот)
 
-- [x] **ln-toggle** — најзрел draft; со него се калибрира целиот pipeline
+- [x] **toggle** — најзрел draft; со него се калибрира целиот pipeline
 
 #### Табели и листи
 
-- [x] **ln-table**
-- [x] **ln-table-coordinator**
-- [x] **ln-sortable**
-- [x] **ln-filter**
-- [x] **ln-search**
-- [x] **ln-sort** — sort intent primitive, host `<ul data-ln-sort>` со три trigger копчиња, циклусот asc→desc→none е CSS-driven
-- [x] **ln-list**
-- [x] **ln-stat**
+- [x] **ashlar-table**
+- [x] **ashlar-table-coordinator**
+- [x] **sortable**
+- [x] **filter**
+- [x] **search**
+- [x] **sort** — sort intent primitive, host `<ul data-ashlar-sort>` со три trigger копчиња, циклусот asc→desc→none е CSS-driven
+- [x] **list**
+- [x] **stat**
 
 #### Форми и внес
 
-- [x] **ln-form** — ⚠ v2 проверка (scope, native-submit intake)
-- [x] **ln-validate**
-- [x] **ln-options**
-- [x] **ln-date**
-- [x] **ln-time**
-- [x] **ln-number**
-- [x] **ln-upload**
-- [x] **ln-editor**
-- [x] **ln-slug**
-- [x] **ln-autoresize**
-- [x] **ln-autosave**
-- [x] **ln-fill**
-- [x] **ln-confirm**
+- [x] **form** — ⚠ v2 проверка (scope, native-submit intake)
+- [x] **validate**
+- [x] **options**
+- [x] **date**
+- [x] **time**
+- [x] **number**
+- [x] **upload**
+- [x] **editor**
+- [x] **slug**
+- [x] **autoresize**
+- [x] **autosave**
+- [x] **ashlar-fill**
+- [x] **confirm**
 
 #### Overlay и интеракција
 
-- [x] **ln-modal**
-- [x] **ln-ui-coordinator**
-- [x] **ln-popover**
-- [x] **ln-dropdown**
-- [x] **ln-tooltip**
-- [x] **ln-accordion**
-- [x] **ln-tabs**
-- [x] **ln-toast**
+- [x] **modal**
+- [x] **ui-coordinator**
+- [x] **popover**
+- [x] **dropdown**
+- [x] **tooltip**
+- [x] **accordion**
+- [x] **tabs**
+- [x] **toast**
 
 #### Податочен слој (декларативно wiring — store/coordinator/конектори)
 
-- [x] **ln-data-store**
-- [x] **ln-data-coordinator** — ⚠ v2 проверка (паралелен fan-out, без pending)
-- [x] **ln-couchdb-connector** — ⚠ draft-от е ДОКАЖАНО застарен (нема `{message,content}` envelope, уште `{record, tempId}`) — `docs/js/couchdb-connector.md` е поточен
-- [x] **ln-api-connector**
-- [x] **ln-api-queue**
+- [x] **data-store**
+- [x] **data-coordinator** — ⚠ v2 проверка (паралелен fan-out, без pending)
+- [x] **couchdb-connector** — ⚠ draft-от е ДОКАЖАНО застарен (нема `{message,content}` envelope, уште `{record, tempId}`) — `docs/js/couchdb-connector.md` е поточен
+- [x] **api-connector**
+- [x] **api-queue**
 
 #### Навигација
 
-- [x] **ln-nav**
-- [x] **ln-router**
-- [x] **ln-link**
-- [x] **ln-external-links**
-- [x] **ln-ajax** — AJAX навигација (`data-ln-ajax`)
+- [x] **nav**
+- [x] **router**
+- [x] **link**
+- [x] **external-links**
+- [x] **ajax** — AJAX навигација (`data-ashlar-ajax`)
 
 #### Сервиси со markup контакт
 
-- [x] **ln-icon** — се врзува за `<use href>`, не за `data-ln-*` — API-то е markup конвенција
-- [x] **ln-translations**
-- [x] **ln-progress**
-- [x] **ln-circular-progress**
+- [x] **icon** — се врзува за `<use href>`, не за `data-ashlar-*` — API-то е markup конвенција
+- [x] **translations**
+- [x] **progress**
+- [x] **circular-progress**
 
 ### 3Б. Позадински API — за развивачи на свои компоненти/координатори (9)
 
@@ -116,15 +116,15 @@
 `classification: service`. Овие немаат markup темплејти — §2 покажува JS употреба
 (import + повик), §3 е API табела. Сите линкаат назад кон `guides/component-authoring`.
 
-- [x] **ln-core** — прегледен документ на споделениот модул: `findElements`, `dispatch`/`dispatchCancelable`, `cloneTemplate`/`cloneTemplateScoped`, `fill`/`fillTemplate`, `buildDict`, `renderList`, `createBatcher` + мапа кон модулските документи подолу — извори: `components/ln-core/index.js`, `components/ln-core/helpers.js`, `components/COMPONENTS.md`
-- [x] **ln-helpers** — извор: `components/ln-core/helpers.js`
-- [x] **ln-reactive** — `createBatcher` — извори: `components/ln-core/reactive.js`, `docs/js/core.md`
-- [x] **positioning** — споделено viewport-aware позиционирање (dropdown/popover/tooltip) — извор: `components/ln-core/positioning.js`
-- [x] **ln-hash** — hash state примитив — извор: `components/ln-core/hash.js` (го користат ln-router, ln-tabs)
-- [x] **ln-persist** — localStorage persistence примитив — извор: `components/ln-core/persist.js` (го користат ln-tabs, ln-filter, ln-toggle, ln-sort)
-- [x] **ln-crypto** — извор: `components/ln-core/crypto.js`
-- [x] **ln-http** — event-driven JSON fetch со abort — извори: `components/ln-http/`, `docs/js/http.md`
-- [x] **ln-debug** — dev дијагностика (не е за production употреба) — извор: `components/ln-debug/`
+- [x] **core** — прегледен документ на споделениот модул: `findElements`, `dispatch`/`dispatchCancelable`, `cloneTemplate`/`cloneTemplateScoped`, `fill`/`fillTemplate`, `buildDict`, `renderList`, `createBatcher` + мапа кон модулските документи подолу — извори: `components/core/index.js`, `components/core/helpers.js`, `components/COMPONENTS.md`
+- [x] **helpers** — извор: `components/core/helpers.js`
+- [x] **reactive** — `createBatcher` — извори: `components/core/reactive.js`, `docs/js/core.md`
+- [x] **positioning** — споделено viewport-aware позиционирање (dropdown/popover/tooltip) — извор: `components/core/positioning.js`
+- [x] **hash** — hash state примитив — извор: `components/core/hash.js` (го користат router, tabs)
+- [x] **persist** — localStorage persistence примитив — извор: `components/core/persist.js` (го користат tabs, filter, toggle, sort)
+- [x] **crypto** — извор: `components/core/crypto.js`
+- [x] **http** — event-driven JSON fetch со abort — извори: `components/http/`, `docs/js/http.md`
+- [x] **debug** — dev дијагностика (не е за production употреба) — извор: `components/debug/`
 
 ---
 
@@ -166,7 +166,7 @@
 - [x] **status-badge**
 - [x] **stepper**
 - [x] **timeline**
-- [x] **tooltip** (css слојот; JS-делот е во components/ln-tooltip)
+- [x] **tooltip** (css слојот; JS-делот е во components/tooltip)
 
 ---
 
@@ -201,14 +201,14 @@
 
 9-те completeness skills се пишуваат standalone во `skills/app/`, без спарување/верификација со компонентните докови (изворите од `.claude/skills/ui/components/` остануваат каменолом).
 
-- [x] **ui-data-table** — извор: `ui/components/data-table.md` — со **ln-table** (3А)
-- [x] **ui-form** — извор: `ui/components/form.md` — со **ln-form** (3А)
-- [x] **ui-modal** — извор: `ui/components/modal.md` — со **ln-modal** (3А)
-- [x] **ui-search** — извор: `ui/components/search.md` — со **ln-search** (3А)
-- [x] **ui-tabs** — извор: `ui/components/tabs.md` — со **ln-tabs** (3А)
+- [x] **ui-data-table** — извор: `ui/components/data-table.md` — со **ashlar-table** (3А)
+- [x] **ui-form** — извор: `ui/components/form.md` — со **form** (3А)
+- [x] **ui-modal** — извор: `ui/components/modal.md` — со **modal** (3А)
+- [x] **ui-search** — извор: `ui/components/search.md` — со **search** (3А)
+- [x] **ui-tabs** — извор: `ui/components/tabs.md` — со **tabs** (3А)
 - [x] **ui-empty-state** — извор: `ui/components/empty-state.md` — со **empty-state** (Фаза 4)
 - [x] **ui-loading-state** — извор: `ui/components/loading-state.md` — со **loader** (Фаза 4)
-- [x] **ui-kpi-card** — извор: `ui/components/kpi-card.md` — со **ln-stat** (3А) / **stat-card** (Фаза 4)
+- [x] **ui-kpi-card** — извор: `ui/components/kpi-card.md` — со **stat** (3А) / **stat-card** (Фаза 4)
 - [x] **ui-status-badge** — извор: `ui/components/status-badge.md` — со **status-badge** (Фаза 4)
 
 ### НЕ се портира (одлука 2026-07-11)

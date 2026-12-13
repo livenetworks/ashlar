@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Host Container Check: data-ashlar-sortable belongs on list or grid containers
+	[data-ashlar-sortable]:not(ul, ol, div, tbody) {
+		@include dev-inline-error("data-ashlar-sortable belongs on <ul>, <ol>, <tbody>, or <div> containers");
+	}
+
+	// 2. Handle Nesting Check: sortable handles must be inside a sortable container
+	[data-ashlar-sortable-handle]:not([data-ashlar-sortable] *) {
+		@include dev-inline-error("[data-ashlar-sortable-handle] is orphaned (not inside a [data-ashlar-sortable] container)");
+	}
+}

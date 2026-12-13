@@ -68,7 +68,7 @@ export async function benchmarkComponent(spec, options = {}) {
 		// 1. ASHLAR SCSS BENCHMARK
 		// ─────────────────────────────────────────────────────────────
 		await page.evaluateOnNewDocument(() => {
-			localStorage.setItem('ln-demo-engine', 'ashlar');
+			localStorage.setItem('ashlar-demo-engine', 'ashlar');
 		});
 		await page.goto(url, { waitUntil: 'load', timeout: 35000 });
 		await sleep(250);
@@ -86,7 +86,7 @@ export async function benchmarkComponent(spec, options = {}) {
 		// 2. TAILWIND V4 BENCHMARK
 		// ─────────────────────────────────────────────────────────────
 		await page.evaluateOnNewDocument(() => {
-			localStorage.setItem('ln-demo-engine', 'tailwind');
+			localStorage.setItem('ashlar-demo-engine', 'tailwind');
 		});
 		await page.goto(url, { waitUntil: 'load', timeout: 35000 });
 		await setCssEngine(page, 'tailwind');

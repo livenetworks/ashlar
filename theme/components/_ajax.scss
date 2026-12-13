@@ -1,14 +1,14 @@
 @use '../config/mixins' as *;
 
-.ln-ajax--loading {
+.ashlar-ajax--loading {
 	@include ajax-loading;
 }
 
-.ln-ajax-spinner {
+.ashlar-ajax-spinner {
 	@include ajax-spinner;
 }
 
-@keyframes ln-ajax-spin {
+@keyframes ashlar-ajax-spin {
 	to {
 		transform: translate(-50%, -50%) rotate(360deg);
 	}

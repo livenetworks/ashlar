@@ -1,9 +1,9 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/table-filter.html (live demo,
-// table#employee-table inside [data-ln-table-coordinator]) and the components it mounts:
-// ln-search, ln-sort, ln-filter, ln-table-coordinator, ln-popover, ln-persist.
-// The table is a plain <table> (no data-ln-table): ln-search / ln-sort / ln-filter act on the rows directly.
+// table#employee-table inside [data-ashlar-table-coordinator]) and the components it mounts:
+// ashlar-search, ashlar-sort, ashlar-filter, ashlar-table-coordinator, ashlar-popover, ashlar-persist.
+// The table is a plain <table> (no data-ashlar-table): ashlar-search / ashlar-sort / ashlar-filter act on the rows directly.
 
 const PAGE_URL = BASE_URL + 'table-filter.html';
 const TABLE = 'employee-table';
@@ -32,7 +32,7 @@ const ENGINEERING = ['Ana Petrova', 'Ivan Stojanovski', 'Boris Ilievski', 'Petar
 const SKOPJE = ['Ana Petrova', 'Marko Nikolov', 'Sara Dimitrova', 'Toni Angelov', 'Boris Ilievski', 'Darko Mitevski',
 	'Maja Kostadinova', 'Aleksandar Naumov', 'Lidija Petrovska', 'Jovana Milosevska', 'Stefan Georgiev'];
 
-const INPUT = 'input[data-ln-search-for="' + TABLE + '"]';
+const INPUT = 'input[data-ashlar-search-for="' + TABLE + '"]';
 
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 const reversed = list => list.slice().reverse();
@@ -58,20 +58,20 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 	async function ready() {
 		await page.waitForFunction((sortLists, filterLists, id) => {
 			const table = document.getElementById(id);
-			if (!table || !table.lnSearch) return false;
-			const input = document.querySelector('input[data-ln-search-for="' + id + '"]');
-			if (!input || !input.lnSearchControl) return false;
-			const host = table.closest('[data-ln-table-coordinator]');
-			if (!host || !host.lnTableCoordinator) return false;
-			const sorts = document.querySelectorAll('ul[data-ln-sort="' + id + '"]');
-			if (sorts.length !== sortLists || !Array.from(sorts).every(el => el.lnSort)) return false;
-			const filters = document.querySelectorAll('ul[data-ln-filter="' + id + '"]');
-			if (filters.length !== filterLists || !Array.from(filters).every(el => el.lnFilter)) return false;
+			if (!table || !table.ashlarSearch) return false;
+			const input = document.querySelector('input[data-ashlar-search-for="' + id + '"]');
+			if (!input || !input.ashlarSearchControl) return false;
+			const host = table.closest('[data-ashlar-table-coordinator]');
+			if (!host || !host.ashlarTableCoordinator) return false;
+			const sorts = document.querySelectorAll('ul[data-ashlar-sort="' + id + '"]');
+			if (sorts.length !== sortLists || !Array.from(sorts).every(el => el.ashlarSort)) return false;
+			const filters = document.querySelectorAll('ul[data-ashlar-filter="' + id + '"]');
+			if (filters.length !== filterLists || !Array.from(filters).every(el => el.ashlarFilter)) return false;
 			return true;
 		}, { timeout: 10000 }, SORT_LISTS, FILTER_LISTS, TABLE);
 	}
 
-	// Fresh, state-free page: ln-persist would otherwise restore a previous section's search term.
+	// Fresh, state-free page: ashlar-persist would otherwise restore a previous section's search term.
 	async function load() {
 		await page.goto(PAGE_URL, { waitUntil: 'load' });
 		await page.evaluate(() => localStorage.clear());
@@ -110,55 +110,55 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 
 	const searchState = () => page.evaluate((id, sel) => ({
 		input: document.querySelector(sel).value,
-		attr: document.getElementById(id).getAttribute('data-ln-search')
+		attr: document.getElementById(id).getAttribute('data-ashlar-search')
 	}), TABLE, INPUT);
 
 	const clickClear = () => page.evaluate(sel => {
-		document.querySelector(sel).closest('search').querySelector('button[data-ln-search-clear]').click();
+		document.querySelector(sel).closest('search').querySelector('button[data-ashlar-search-clear]').click();
 	}, INPUT);
 
 	// ─── Sort helpers ──────────────────────────────────────────
 
 	const clickSort = (col, dir) => page.evaluate((id, c, d) => {
 		const th = document.getElementById(id).tHead.rows[0].cells[c];
-		th.querySelector('ul[data-ln-sort="' + id + '"] button[data-ln-sort-dir="' + d + '"]').click();
+		th.querySelector('ul[data-ashlar-sort="' + id + '"] button[data-ashlar-sort-dir="' + d + '"]').click();
 	}, TABLE, col, dir);
 
 	const sortState = col => page.evaluate((id, c) => {
 		const th = document.getElementById(id).tHead.rows[0].cells[c];
 		return {
-			state: th.querySelector('ul[data-ln-sort="' + id + '"]').getAttribute('data-ln-sort-state'),
+			state: th.querySelector('ul[data-ashlar-sort="' + id + '"]').getAttribute('data-ashlar-sort-state'),
 			aria: th.getAttribute('aria-sort')
 		};
 	}, TABLE, col);
 
 	// ─── Filter helpers ────────────────────────────────────────
 
-	// value === null clicks the "All" (data-ln-filter-reset) checkbox of that key.
+	// value === null clicks the "All" (data-ashlar-filter-reset) checkbox of that key.
 	const clickFilter = (key, value) => page.evaluate((id, k, v) => {
 		const sel = v === null
-			? 'input[data-ln-filter-key="' + k + '"][data-ln-filter-reset]'
-			: 'input[data-ln-filter-key="' + k + '"][data-ln-filter-value="' + v + '"]';
-		document.querySelector('ul[data-ln-filter="' + id + '"] ' + sel).click();
+			? 'input[data-ashlar-filter-key="' + k + '"][data-ashlar-filter-reset]'
+			: 'input[data-ashlar-filter-key="' + k + '"][data-ashlar-filter-value="' + v + '"]';
+		document.querySelector('ul[data-ashlar-filter="' + id + '"] ' + sel).click();
 	}, TABLE, key, value);
 
 	// Reset checkbox is reported as '*'.
 	const checkedValues = key => page.evaluate((id, k) => Array.from(document.querySelectorAll(
-		'ul[data-ln-filter="' + id + '"] input[data-ln-filter-key="' + k + '"]:checked'))
-		.map(i => i.hasAttribute('data-ln-filter-reset') ? '*' : i.getAttribute('data-ln-filter-value')), TABLE, key);
+		'ul[data-ashlar-filter="' + id + '"] input[data-ashlar-filter-key="' + k + '"]:checked'))
+		.map(i => i.hasAttribute('data-ashlar-filter-reset') ? '*' : i.getAttribute('data-ashlar-filter-value')), TABLE, key);
 
 	const filterIndicator = key => page.evaluate((id, k) => document
-		.querySelector('#' + id + ' thead th[data-ln-table-filter-col="' + k + '"] button[data-ln-table-col-filter]')
-		.classList.contains('ln-filter-active'), TABLE, key);
+		.querySelector('#' + id + ' thead th[data-ashlar-table-filter-col="' + k + '"] button[data-ashlar-table-col-filter]')
+		.classList.contains('ashlar-filter-active'), TABLE, key);
 
 	async function openPopover(id) {
-		await page.click('button[data-ln-popover-for="' + id + '"]');
-		await page.waitForFunction(pid => document.getElementById(pid).getAttribute('data-ln-popover') === 'open', { timeout: 5000 }, id);
+		await page.click('button[data-ashlar-popover-for="' + id + '"]');
+		await page.waitForFunction(pid => document.getElementById(pid).getAttribute('data-ashlar-popover') === 'open', { timeout: 5000 }, id);
 	}
 
 	async function closePopover(id) {
 		await page.keyboard.press('Escape');
-		await page.waitForFunction(pid => document.querySelector('button[data-ln-popover-for="' + pid + '"]')
+		await page.waitForFunction(pid => document.querySelector('button[data-ashlar-popover-for="' + pid + '"]')
 			.getAttribute('aria-expanded') === 'false', { timeout: 5000 }, id);
 	}
 
@@ -170,11 +170,11 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		assert(same(await domNames(), ALL), 'DOM order is the server order');
 		for (let c = 0; c < SORT_LISTS; c++) {
 			const s = await sortState(c);
-			assert(s.state === 'none', `sort list ${c} starts at data-ln-sort-state="none"`);
+			assert(s.state === 'none', `sort list ${c} starts at data-ashlar-sort-state="none"`);
 		}
 		for (const key of ['dept', 'role', 'status']) {
 			assert(same(await checkedValues(key), ['*']), `${key} filter starts on "All"`);
-			assert(await filterIndicator(key) === false, `${key} header button is not marked ln-filter-active`);
+			assert(await filterIndicator(key) === false, `${key} header button is not marked ashlar-filter-active`);
 		}
 		assert((await searchState()).input === '', 'search input starts empty');
 	});
@@ -196,16 +196,16 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		});
 	}
 
-	await section('Search writes data-ln-search and data-ln-search-hide', async () => {
+	await section('Search writes data-ashlar-search and data-ashlar-search-hide', async () => {
 		await load();
 		await typeSearch('inactive');
 		const expected = ['Ivan Stojanovski', 'Darko Mitevski', 'Stefan Georgiev'];
 		await expectVisible(expected, 'search "inactive"');
-		assert((await searchState()).attr === 'inactive', 'table data-ln-search holds the typed term');
+		assert((await searchState()).attr === 'inactive', 'table data-ashlar-search holds the typed term');
 		const hide = await page.evaluate(id => Array.from(document.querySelectorAll('#' + id + ' tbody tr'))
-			.map(tr => [tr.cells[0].textContent.trim(), tr.getAttribute('data-ln-search-hide')]), TABLE);
+			.map(tr => [tr.cells[0].textContent.trim(), tr.getAttribute('data-ashlar-search-hide')]), TABLE);
 		assert(hide.every(([n, v]) => (v === 'true') === !expected.includes(n)),
-			'non-matching rows carry data-ln-search-hide="true", matching rows do not');
+			'non-matching rows carry data-ashlar-search-hide="true", matching rows do not');
 	});
 
 	await section('Search clear button', async () => {
@@ -215,10 +215,10 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		await clickClear();
 		await expectVisible(ALL, 'clear button restores every row');
 		const cleared = await searchState();
-		assert(cleared.input === '' && cleared.attr === '', 'input value and table data-ln-search are both empty');
+		assert(cleared.input === '' && cleared.attr === '', 'input value and table data-ashlar-search are both empty');
 	});
 
-	await section('"/" shortcut focuses the search input (ln-table-coordinator)', async () => {
+	await section('"/" shortcut focuses the search input (ashlar-table-coordinator)', async () => {
 		await load();
 		await page.keyboard.press('/');
 		const focused = await page.evaluate(sel => {
@@ -235,15 +235,15 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		await clickSort(COL.name, 'asc');
 		await expectVisible(NAME_ASC, 'name asc');
 		let s = await sortState(COL.name);
-		assert(s.state === 'asc' && s.aria === 'ascending', 'ul data-ln-sort-state="asc" and th aria-sort="ascending"');
+		assert(s.state === 'asc' && s.aria === 'ascending', 'ul data-ashlar-sort-state="asc" and th aria-sort="ascending"');
 		await clickSort(COL.name, 'desc');
 		await expectVisible(reversed(NAME_ASC), 'name desc');
 		s = await sortState(COL.name);
-		assert(s.state === 'desc' && s.aria === 'descending', 'ul data-ln-sort-state="desc" and th aria-sort="descending"');
+		assert(s.state === 'desc' && s.aria === 'descending', 'ul data-ashlar-sort-state="desc" and th aria-sort="descending"');
 		await clickSort(COL.name, 'none');
 		await expectVisible(ALL, 'name none restores the original order');
 		s = await sortState(COL.name);
-		assert(s.state === 'none' && s.aria === 'none', 'ul data-ln-sort-state="none" and th aria-sort="none"');
+		assert(s.state === 'none' && s.aria === 'none', 'ul data-ashlar-sort-state="none" and th aria-sort="none"');
 	});
 
 	await section('Sort Department, Status, Location (grouped)', async () => {
@@ -292,10 +292,10 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		await expectVisible(inDomOrder(ENGINEERING), 'dept Engineering');
 		assert(same(await checkedValues('dept'), ['Engineering']), '"All" is unchecked, only Engineering is checked');
 		const hide = await page.evaluate(id => Array.from(document.querySelectorAll('#' + id + ' tbody tr'))
-			.map(tr => [tr.cells[0].textContent.trim(), tr.getAttribute('data-ln-filter-hide')]), TABLE);
+			.map(tr => [tr.cells[0].textContent.trim(), tr.getAttribute('data-ashlar-filter-hide')]), TABLE);
 		assert(hide.every(([n, v]) => (v === 'true') === !ENGINEERING.includes(n)),
-			'non-matching rows carry data-ln-filter-hide="true", matching rows do not');
-		assert(await filterIndicator('dept') === true, 'ln-table-coordinator marks the dept header button ln-filter-active');
+			'non-matching rows carry data-ashlar-filter-hide="true", matching rows do not');
+		assert(await filterIndicator('dept') === true, 'ashlar-table-coordinator marks the dept header button ashlar-filter-active');
 		assert(await filterIndicator('status') === false, 'status header button is not marked');
 	});
 
@@ -332,11 +332,11 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		await clickFilter('status', 'Inactive');
 		await clickFilter('status', 'On Leave');
 		await expectVisible(['Elena Ristova', 'Aleksandar Naumov'], 'status On Leave');
-		assert(await filterIndicator('status') === true, 'status header button marked ln-filter-active');
+		assert(await filterIndicator('status') === true, 'status header button marked ashlar-filter-active');
 		await clickFilter('status', null);
 		await clickFilter('role', 'QA Lead');
 		await expectVisible(['Jovana Milosevska'], 'role QA Lead');
-		assert(await filterIndicator('role') === true, 'role header button marked ln-filter-active');
+		assert(await filterIndicator('role') === true, 'role header button marked ashlar-filter-active');
 	});
 
 	await section('Filters AND across columns', async () => {
@@ -355,14 +355,14 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		await openPopover('filter-dept');
 		const opened = await page.evaluate(() => ({
 			topLayer: document.getElementById('filter-dept').matches(':popover-open'),
-			expanded: document.querySelector('button[data-ln-popover-for="filter-dept"]').getAttribute('aria-expanded')
+			expanded: document.querySelector('button[data-ashlar-popover-for="filter-dept"]').getAttribute('aria-expanded')
 		}));
 		assert(opened.topLayer && opened.expanded === 'true', 'popover is open (:popover-open) and trigger aria-expanded="true"');
 		const label = await page.evaluateHandle(() => document
-			.querySelector('#filter-dept input[data-ln-filter-value="Finance"]').closest('label'));
+			.querySelector('#filter-dept input[data-ashlar-filter-value="Finance"]').closest('label'));
 		await label.asElement().click();
 		await expectVisible(['Kristina Gjorgjevska', 'Darko Mitevski', 'Teodora Angelova'], 'clicking the "Finance" label filters the table');
-		assert(await filterIndicator('dept') === true, 'header button marked ln-filter-active');
+		assert(await filterIndicator('dept') === true, 'header button marked ashlar-filter-active');
 		await closePopover('filter-dept');
 		const closed = await page.evaluate(() => document.getElementById('filter-dept').matches(':popover-open'));
 		assert(closed === false, 'Escape closes the popover (no longer :popover-open, aria-expanded="false")');
@@ -372,7 +372,7 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		await load();
 		await openPopover('filter-status');
 		const label = await page.evaluateHandle(() => document
-			.querySelector('#filter-status input[data-ln-filter-value="Inactive"]').closest('label'));
+			.querySelector('#filter-status input[data-ashlar-filter-value="Inactive"]').closest('label'));
 		await label.asElement().click();
 		await expectVisible(['Ivan Stojanovski', 'Darko Mitevski', 'Stefan Georgiev'], 'clicking the "Inactive" label filters the table');
 		await closePopover('filter-status');
@@ -381,24 +381,24 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 	await section('Department popover search narrows the option list; its clear button restores it', async () => {
 		await load();
 		await openPopover('filter-dept');
-		await page.click('#filter-dept input[data-ln-search-for="filter-dept-list"]');
+		await page.click('#filter-dept input[data-ashlar-search-for="filter-dept-list"]');
 		await page.keyboard.type('eng');
-		await page.waitForFunction(() => document.getElementById('filter-dept-list').getAttribute('data-ln-search') === 'eng', { timeout: 5000 });
+		await page.waitForFunction(() => document.getElementById('filter-dept-list').getAttribute('data-ashlar-search') === 'eng', { timeout: 5000 });
 		const options = () => page.evaluate(() => Array.from(document.querySelectorAll('#filter-dept-list li label'))
-			.filter(l => l.getAttribute('data-ln-search-hide') !== 'true')
+			.filter(l => l.getAttribute('data-ashlar-search-hide') !== 'true')
 			.map(l => l.textContent.trim()));
 		await page.waitForFunction(() => Array.from(document.querySelectorAll('#filter-dept-list li label'))
-			.filter(l => l.getAttribute('data-ln-search-hide') !== 'true').length === 1, { timeout: 5000 });
+			.filter(l => l.getAttribute('data-ashlar-search-hide') !== 'true').length === 1, { timeout: 5000 });
 		assert(same(await options(), ['Engineering']), 'typing "eng" leaves only the Engineering option un-hidden');
 		await expectVisible(ALL, 'option search does not filter the table rows');
-		await page.click('#filter-dept button[data-ln-search-clear]');
+		await page.click('#filter-dept button[data-ashlar-search-clear]');
 		await page.waitForFunction(() => Array.from(document.querySelectorAll('#filter-dept-list li label'))
-			.every(l => l.getAttribute('data-ln-search-hide') !== 'true'), { timeout: 5000 });
+			.every(l => l.getAttribute('data-ashlar-search-hide') !== 'true'), { timeout: 5000 });
 		const cleared = await page.evaluate(() => ({
-			input: document.querySelector('#filter-dept input[data-ln-search-for="filter-dept-list"]').value,
-			attr: document.getElementById('filter-dept-list').getAttribute('data-ln-search')
+			input: document.querySelector('#filter-dept input[data-ashlar-search-for="filter-dept-list"]').value,
+			attr: document.getElementById('filter-dept-list').getAttribute('data-ashlar-search')
 		}));
-		assert(cleared.input === '' && cleared.attr === '', 'clear empties the option search input and data-ln-search');
+		assert(cleared.input === '' && cleared.attr === '', 'clear empties the option search input and data-ashlar-search');
 		assert((await options()).length === 8, 'all 8 options (All + 7 departments) are un-hidden again');
 	});
 
@@ -430,19 +430,19 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 
 	// ═══ 6. Persist ═══════════════════════════════════════════
 
-	await section('Persist: search term survives a reload (data-ln-persist on the table)', async () => {
+	await section('Persist: search term survives a reload (data-ashlar-persist on the table)', async () => {
 		await load();
 		await typeSearch('inactive');
 		const expected = ['Ivan Stojanovski', 'Darko Mitevski', 'Stefan Georgiev'];
 		await expectVisible(expected, 'search "inactive"');
-		const stored = await page.waitForFunction(id => localStorage.getItem('ln:' + id + ':data-ln-search') === 'inactive', { timeout: 5000 }, TABLE)
+		const stored = await page.waitForFunction(id => localStorage.getItem('ln:' + id + ':data-ashlar-search') === 'inactive', { timeout: 5000 }, TABLE)
 			.then(() => true, () => false);
-		assert(stored, 'localStorage "ln:employee-table:data-ln-search" holds "inactive"');
+		assert(stored, 'localStorage "ln:employee-table:data-ashlar-search" holds "inactive"');
 		await page.reload({ waitUntil: 'load' });
 		await ready();
 		await expectVisible(expected, 'after reload the search is re-applied');
 		const restored = await searchState();
-		assert(restored.input === 'inactive' && restored.attr === 'inactive', 'input value and table data-ln-search are restored');
+		assert(restored.input === 'inactive' && restored.attr === 'inactive', 'input value and table data-ashlar-search are restored');
 	});
 
 	if (failures.length > 0) {

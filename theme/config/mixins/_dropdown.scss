@@ -12,8 +12,8 @@
 // Dropdown menu — floating panel with menu items.
 //
 // Usage:
-//   [data-ln-dropdown] { @include dropdown; }
-//   [data-ln-dropdown-menu], .dropdown { @include dropdown-menu; }
+//   [data-ashlar-dropdown] { @include dropdown; }
+//   [data-ashlar-dropdown-menu], .dropdown { @include dropdown-menu; }
 //   (both global bindings in components/_dropdown.scss)
 //
 // Open/close state (display:none ↔ display:block + .open) is JS-driven
@@ -167,7 +167,7 @@
 
 	@include panel-search;
 
-	ul[data-ln-search] {
+	ul[data-ashlar-search] {
 		max-height: 15rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;

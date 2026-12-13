@@ -1,0 +1,18 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Modal Missing ID: dialogs controlled by data-ashlar-modal must have an id for trigger linking
+	dialog[data-ashlar-modal]:not([id]) {
+		@include dev-dom-error("[data-ashlar-modal] is missing a required 'id' attribute for trigger linking.");
+	}
+
+	// 2. Modal Trigger Check: [data-ashlar-modal-for] cannot have an empty target ID
+	[data-ashlar-modal-for=""] {
+		@include dev-inline-error("data-ashlar-modal-for is missing a target modal id");
+	}
+
+	// 3. Non-dialog modal: data-ashlar-modal must be on a <dialog> element (native showModal/close)
+	[data-ashlar-modal]:not(dialog) {
+		@include dev-inline-error("data-ashlar-modal must be on a <dialog> element");
+	}
+}

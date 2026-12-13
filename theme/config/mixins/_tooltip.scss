@@ -36,7 +36,7 @@
 
 	&::after {
 		@include tooltip-bubble;
-		content: attr(data-ln-tooltip);
+		content: attr(data-ashlar-tooltip);
 		position: absolute;
 		opacity: 0;
 
@@ -53,10 +53,10 @@
 		}
 	}
 
-	// Fallback: when data-ln-tooltip has no value, pull text from `title`.
-	// Enables the semantic `<abbr data-ln-tooltip title="full form">short</abbr>`
+	// Fallback: when data-ashlar-tooltip has no value, pull text from `title`.
+	// Enables the semantic `<abbr data-ashlar-tooltip title="full form">short</abbr>`
 	// pattern. Same specificity as the base rule — wins by source order.
-	&[data-ln-tooltip=""]::after {
+	&[data-ashlar-tooltip=""]::after {
 		content: attr(title);
 	}
 
@@ -67,7 +67,7 @@
 
 	// Bottom — push below the trigger. Must reset `bottom` from the default
 	// top placement or the pseudo-element stretches vertically.
-	&[data-ln-tooltip-position="bottom"]::after {
+	&[data-ashlar-tooltip-position="bottom"]::after {
 		--gap: var(--size-xs-up);
 		bottom: auto;
 		top: calc(100% + var(--gap));
@@ -75,7 +75,7 @@
 
 	// Left — reset `bottom` + `left` from the default, position to the left
 	// of the trigger, vertical-center via top + translateY.
-	&[data-ln-tooltip-position="left"]::after {
+	&[data-ashlar-tooltip-position="left"]::after {
 		--gap: var(--size-xs-up);
 		bottom: auto;
 		left: auto;
@@ -86,7 +86,7 @@
 
 	// Right — reset `bottom` from the default, override `left` to the right
 	// edge, vertical-center via top + translateY.
-	&[data-ln-tooltip-position="right"]::after {
+	&[data-ashlar-tooltip-position="right"]::after {
 		--gap: var(--size-xs-up);
 		bottom: auto;
 		left: calc(100% + var(--gap));
@@ -97,8 +97,8 @@
 
 // ─── JS Portal (real DOM tooltip) ──────────────────────
 // When JS enhance is active, tooltips render as positioned DOM elements
-// inside #ln-tooltip-portal, a shared popover="manual" container promoted
-// to the browser's top layer (showPopover()/hidePopover() in ln-tooltip.js)
+// inside #ashlar-tooltip-portal, a shared popover="manual" container promoted
+// to the browser's top layer (showPopover()/hidePopover() in ashlar-tooltip.js)
 // instead of ::after.
 
 @mixin tooltip-portal {
@@ -116,6 +116,6 @@
 	max-width: 20rem;
 
 	@include motion-safe {
-		animation: ln-tooltip-fade var(--transition-fast);
+		animation: ashlar-tooltip-fade var(--transition-fast);
 	}
 }

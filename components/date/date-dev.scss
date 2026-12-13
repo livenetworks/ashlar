@@ -1,0 +1,14 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Date element misuse: data-ashlar-date belongs on <input>, <span>, <time>, or <td>
+	[data-ashlar-date]:not(input, span, time, td, p, div, b, strong, data) {
+		@include dev-inline-error("data-ashlar-date belongs on <input>, <span>, <time>, or <td>");
+	}
+
+	// 2. Date input missing ID: input[data-ashlar-date] must have an id for proper labeling/association
+	input[data-ashlar-date]:not([id]) {
+		@include dev-inline-error("data-ashlar-date is missing required 'id' attribute");
+	}
+}
+

@@ -29,8 +29,8 @@ The `empty-state` component (`theme/config/mixins/_empty-state.scss` and `theme/
 ### Base HTML Markup (Zero-Data Onboarding State)
 
 ```html
-<div data-ln-empty-state="no-data">
-    <svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-folder"></use></svg>
+<div data-ashlar-empty-state="no-data">
+    <svg class="icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-folder"></use></svg>
     <h3>No documents yet</h3>
     <p>Upload your first file or import an existing archive to get started.</p>
     <button type="button" class="btn">Upload Document</button>
@@ -40,8 +40,8 @@ The `empty-state` component (`theme/config/mixins/_empty-state.scss` and `theme/
 ### Variant 1: Filter / Search No-Results State
 
 ```html
-<div data-ln-empty-state="no-results">
-    <svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
+<div data-ashlar-empty-state="no-results">
+    <svg class="icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
     <h3>No matching records</h3>
     <p>Try adjusting your search keywords or clearing active filters.</p>
     <button type="button" class="btn btn-ghost">Reset Filters</button>
@@ -51,8 +51,8 @@ The `empty-state` component (`theme/config/mixins/_empty-state.scss` and `theme/
 ### Variant 2: Initial Loading State
 
 ```html
-<article data-ln-empty-state="loading">
-    <svg class="ln-icon ln-ajax-spinner" aria-hidden="true"><use href="#ln-icon-loader-2"></use></svg>
+<article data-ashlar-empty-state="loading">
+    <svg class="icon ashlar-ajax-spinner" aria-hidden="true"><use href="#ashlar-icon-loader-2"></use></svg>
     <p>Loading records...</p>
 </article>
 ```
@@ -64,7 +64,7 @@ The `empty-state` component (`theme/config/mixins/_empty-state.scss` and `theme/
 | Name | Kind | Parameters / Values | Description |
 |---|---|---|---|
 | `empty-state` | mixin | — | Centered flex column layout with muted icon and title rhythm |
-| `data-ln-empty-state` | attribute | `no-data` \| `no-results` \| `loading` | Declarative attribute selector for empty and loading states |
+| `data-ashlar-empty-state` | attribute | `no-data` \| `no-results` \| `loading` | Declarative attribute selector for empty and loading states |
 
 ---
 
@@ -78,5 +78,5 @@ The `empty-state` component (`theme/config/mixins/_empty-state.scss` and `theme/
 
 ## 5. Related Documents
 
-- [`ln-search`](../components/ln-search.md) — Real-time search filtering.
+- [`search`](../components/search.md) — Real-time search filtering.
 - [`cards`](./cards.md) — Card wrappers containing empty states.

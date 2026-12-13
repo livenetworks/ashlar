@@ -1,0 +1,13 @@
+// ==========================================================================
+// ashlar-editor — Functional Link Popover Mechanics
+// ==========================================================================
+
+.ashlar-editor__link-popover {
+	display: flex;
+	align-items: center;
+
+	> input {
+		flex: 1;
+		min-width: 0;
+	}
+}

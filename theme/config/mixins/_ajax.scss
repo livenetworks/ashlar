@@ -9,8 +9,8 @@
 // Ajax loading overlay + spinner — visual treatment for JS-driven loading state.
 //
 // Usage:
-//   .ln-ajax--loading { @include ajax-loading; }
-//   .ln-ajax-spinner  { @include ajax-spinner; }
+//   .ashlar-ajax--loading { @include ajax-loading; }
+//   .ashlar-ajax-spinner  { @include ajax-spinner; }
 
 @mixin ajax-loading {
 	@include relative;
@@ -33,7 +33,7 @@
 	@include rounded-full;
 	border-top-color: transparent;
 	@include motion-safe {
-		animation: ln-ajax-spin 0.6s linear infinite;
+		animation: ashlar-ajax-spin 0.6s linear infinite;
 	}
 	@include z(2);
 }

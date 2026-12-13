@@ -10,14 +10,14 @@
 /* --------------------------------------------------------------------------
    Custom Variants for Ashlar Data Attributes
    -------------------------------------------------------------------------- */
-@custom-variant ln-open (&[data-ln-toggle="open"]);
-@custom-variant ln-modal-open (&[data-ln-modal="open"]);
-@custom-variant ln-active (&[data-ln-active]);
-@custom-variant ln-selected (&[aria-selected="true"]);
-@custom-variant ln-expanded (&[aria-expanded="true"]);
-@custom-variant ln-loading (&[data-ln-loading]);
-@custom-variant ln-valid (&[data-ln-valid="true"]);
-@custom-variant ln-invalid (&[data-ln-valid="false"]);
+@custom-variant ashlar-open (&[data-ashlar-toggle="open"]);
+@custom-variant ashlar-modal-open (&[data-ashlar-modal="open"]);
+@custom-variant ashlar-active (&[data-ashlar-active]);
+@custom-variant ashlar-selected (&[aria-selected="true"]);
+@custom-variant ashlar-expanded (&[aria-expanded="true"]);
+@custom-variant ashlar-loading (&[data-ashlar-loading]);
+@custom-variant ashlar-valid (&[data-ashlar-valid="true"]);
+@custom-variant ashlar-invalid (&[data-ashlar-valid="false"]);
 
-/* Dark Mode support via [data-mode="dark"] or [data-theme="dark"] or .dark */
-@custom-variant dark (&:where([data-mode="dark"], [data-theme="dark"], .dark, [data-mode="dark"] *, [data-theme="dark"] *, .dark *));
+/* Dark Mode support via [data-ashlar-mode="dark"] or [data-ashlar-theme="dark"] or .dark */
+@custom-variant dark (&:where([data-ashlar-mode="dark"], [data-ashlar-theme="dark"], .dark, [data-ashlar-mode="dark"] *, [data-ashlar-theme="dark"] *, .dark *));

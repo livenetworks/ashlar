@@ -51,7 +51,7 @@
 	}
 
 	// Trailing feedback after the control gets slot treatment.
-	:where(& > :is(input, select, textarea, [data-ln-date-field], search) ~ :not(input, select, textarea)) {
+	:where(& > :is(input, select, textarea, [data-ashlar-date-field], search) ~ :not(input, select, textarea)) {
 		@include form-slot;
 		color: var(--fg-muted);
 	}
@@ -170,7 +170,7 @@
 	min-height: 6rem;
 	resize: vertical;
 
-	&[data-ln-autoresize] {
+	&[data-ashlar-autoresize] {
 		field-sizing: content;
 		min-height: unset;
 		resize: none;
@@ -195,8 +195,8 @@
 // children: a leading/trailing icon, the input (or select), and/or an
 // interactive button (search submit, date-picker trigger).
 //
-//   <label>                    <span data-ln-date-field>
-//     <svg class="ln-icon"/>     <input type="text" …>
+//   <label>                    <span data-ashlar-date-field>
+//     <svg class="ashlar-icon"/>     <input type="text" …>
 //     <input …>                  <button>…</button>
 //   </label>                   </span>
 //
@@ -207,8 +207,8 @@
 // shell via :focus-within; children suppress their own focus ring.
 //
 // Applied via semantic selectors (no class on the wrapper):
-//   - components/_form.scss → :is(label, div, span, search):has(.ln-icon):has(text input)
-//   - components/_date.scss → [data-ln-date-field]
+//   - components/_form.scss → :is(label, div, span, search):has(.ashlar-icon):has(text input)
+//   - components/_date.scss → [data-ashlar-date-field]
 
 // Split shell/parts so the binding can emit the wrapper's own chrome at base
 // weight while the child resets and state chrome keep full weight.
@@ -234,10 +234,10 @@
 	}
 
 	// Propagate validation states to the parent visual shell
-	&:has(> .ln-validate-invalid) {
+	&:has(> .ashlar-validate-invalid) {
 		@include form-validate-invalid;
 	}
-	&:has(> .ln-validate-valid) {
+	&:has(> .ashlar-validate-valid) {
 		@include form-validate-valid;
 	}
 
@@ -253,7 +253,7 @@
 		}
 	}
 
-	> .ln-icon {
+	> .ashlar-icon {
 		@include flex-shrink-0;
 		padding: var(--size-xs) var(--size-sm);   // icon provides its own row spacing
 		--color-fg: var(--fg-subtle);
@@ -297,7 +297,7 @@
 		padding-right: var(--size-sm);
 		border-radius: 0; // Square the button to sit flush with the input border
 
-		> .ln-icon {
+		> .ashlar-icon {
 			--color-fg: var(--fg-subtle);
 			color: var(--color-fg);
 		}
@@ -335,7 +335,7 @@
 		background: transparent;               // transparent idle
 		@include transition-colors;
 
-		> .ln-icon {
+		> .ashlar-icon {
 			--color-fg: var(--fg-subtle);      // idle icon color
 			color: var(--color-fg);
 			@include transition-colors;        // icon recolor must animate (parent transition won't drive child color)
@@ -343,7 +343,7 @@
 
 		&:hover {
 			background: var(--btn-bg-hover);   // circle highlight appears
-			> .ln-icon {
+			> .ashlar-icon {
 				--color-fg: var(--fg-default);
 			}
 		}
@@ -369,7 +369,7 @@
 	//    close to the text. KEEP the left padding (inherited --size-sm outer breathing
 	//    room) and KEEP vertical padding. Set padding-right ONLY — never the `padding`
 	//    shorthand (it would clobber left + vertical).
-	> .ln-icon {
+	> .ashlar-icon {
 		padding-right: var(--size-xs);   // 8px → 4px; left + vertical inherited from form-field-group
 	}
 }
@@ -383,7 +383,7 @@
 //
 // Opt-in refinements layered on top of the icon-group chrome that the
 // global auto-bind (components/_form.scss: :is(label, div, span, search):has(>
-// .ln-icon):has(> search/text input)) already supplies. PREREQUISITE: the
+// .ashlar-icon):has(> search/text input)) already supplies. PREREQUISITE: the
 // consumer is an icon + search-input <search> (or <label>) so the auto-bind
 // provides the base shell; on a plain wrapper this emits only the tweaks
 // below, no chrome.
@@ -397,7 +397,7 @@
 	--btn-bg-hover: var(--bg-base);   // clear button highlights white on hover (token rebind, no specificity override)
 
 	// Density-immune: pin to the dense base scale so the field is one size
-	// everywhere, regardless of ambient [data-density]. Mirror the values
+	// everywhere, regardless of ambient [data-ashlar-density]. Mirror the values
 	// in config/_density.scss — keep in sync.
 	--size-sm: 0.375rem;
 	--font-size: 0.875rem;
@@ -412,8 +412,8 @@
 		line-height: normal;
 	}
 
-	// Compact icons via the --icon-size primitive (no ln-icon--sm class in markup).
-	.ln-icon { --icon-size: 1rem; }
+	// Compact icons via the --icon-size primitive (no ashlar-icon--sm class in markup).
+	.ashlar-icon { --icon-size: 1rem; }
 }
 
 // ─── Checkbox & Radio ───────────────────────────────────────────
@@ -850,7 +850,7 @@
 // Same checkbox-filter list as check-list, but the selected item uses the
 // sidebar nav-link active treatment (accent-tint wash + accent text +
 // semibold) instead of the solid-accent pill fill. Shared by the filter
-// popover (@mixin popover) and the ln-table column-filter dropdown
+// popover (@mixin popover) and the ashlar-table column-filter dropdown
 // (@mixin filter-dropdown) so every filter list matches the sidebar nav
 // (nav-links-rounded). Extends check-list to keep the visually-hidden-input
 // filled structure; overrides only color, weight and size.

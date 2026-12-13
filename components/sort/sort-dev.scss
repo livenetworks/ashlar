@@ -1,0 +1,8 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Sort Target Check: an empty target id resolves to getElementById('') → null, so the control is silently inert
+	[data-ashlar-sort=""] {
+		@include dev-inline-error("data-ashlar-sort target is empty");
+	}
+}

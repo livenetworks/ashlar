@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Popover Missing ID: popovers controlled by data-ashlar-popover must have an id for trigger linking
+	[data-ashlar-popover]:not([id]) {
+		@include dev-dom-error("[data-ashlar-popover] is missing a required 'id' attribute for trigger linking.");
+	}
+
+	// 2. Popover Trigger Empty ID: trigger elements must point to a target popover ID
+	[data-ashlar-popover-for=""] {
+		@include dev-inline-error("data-ashlar-popover-for target ID cannot be empty");
+	}
+}

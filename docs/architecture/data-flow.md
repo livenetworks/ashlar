@@ -13,25 +13,25 @@ Components separate by concern:
 
 | # | Concern  | Component(s)                                                                        | Owns                                                                                                             |
 |---|----------|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
-| 1 | Data     | `ln-data-store`, `ln-data-coordinator`, `ln-*-connector`, `ln-api-queue` (optional)   | Local cache, query engine, remote sync, and the write fan-out that dispatches to cache + transport in parallel   |
-| 2 | Render   | `ln-table`, `ln-list`, other renderers                                               | Visual presentation of records, bound to a store via the coordinator's view-binder attributes                    |
-| 3 | Submit   | `ln-form`, `ln-confirm`, `ln-http`                                                    | Form population, RESTful action rewriting, native serialization contract, HTTP transport service, two-click confirm |
-| 4 | Validate | `ln-validate`                                                                         | Field-level validity + error display + submit gate                                                                |
+| 1 | Data     | `data-store`, `data-coordinator`, `ln-*-connector`, `api-queue` (optional)   | Local cache, query engine, remote sync, and the write fan-out that dispatches to cache + transport in parallel   |
+| 2 | Render   | `ashlar-table`, `list`, other renderers                                               | Visual presentation of records, bound to a store via the coordinator's view-binder attributes                    |
+| 3 | Submit   | `form`, `confirm`, `http`                                                    | Form population, RESTful action rewriting, native serialization contract, HTTP transport service, two-click confirm |
+| 4 | Validate | `validate`                                                                         | Field-level validity + error display + submit gate                                                                |
 
 **The rule.** Each concern owns its scope. Other concerns ask via events,
 never reach in.
 
 Two flows cross the concerns:
 
-- **Read.** A renderer binds to a coordinator by name (`data-ln-table-source`,
-  `data-ln-list-source`, `data-ln-chart-source`, `data-ln-options`,
-  `data-ln-stat`) and dispatches its
+- **Read.** A renderer binds to a coordinator by name (`data-ashlar-table-source`,
+  `data-ashlar-list-source`, `data-ashlar-chart-source`, `data-ashlar-options`,
+  `data-ashlar-stat`) and dispatches its
   own `request-data` intent. The coordinator that owns the matching name
   resolves it against its store's query engine, or against its connector when it has no store, and delivers
-  `ln-{kind}:set-data`. The renderer draws.
-- **Write.** A scoped form (`data-ln-data-coordinator-scope`) — or a coordinator-
+  `ashlar-{kind}:set-data`. The renderer draws.
+- **Write.** A scoped form (`data-ashlar-data-coordinator-scope`) — or a coordinator-
   namespaced `request-create`/`-update`/`-delete`/`-bulk-delete` event for
-  non-form writes — reaches `ln-data-coordinator`, which claims it,
+  non-form writes — reaches `data-coordinator`, which claims it,
   serializes it, and fans out in parallel: an optimistic write to the store,
   and, independently, a transport call to the connector or the offline
   queue. The server's response reconciles the cache with an ordinary update
@@ -42,7 +42,7 @@ What this rules out:
 - A renderer talking to `fetch` directly (transport is the coordinator/
   connector's job).
 - A form serializing itself or writing to the cache (claiming and
-  dispatching the write is `ln-data-coordinator`'s job — see §4.5).
+  dispatching the write is `data-coordinator`'s job — see §4.5).
 - Application code running `Array.prototype.sort` over records fetched from
   a store (the query engine is the data concern — see §2.1).
 - The store scanning the DOM at runtime to find its renderers (it only fans
@@ -53,25 +53,25 @@ What this rules out:
 
 ## 2. Concern responsibilities
 
-### 2.1 Data — `ln-data-store` + `ln-data-coordinator`
+### 2.1 Data — `data-store` + `data-coordinator`
 
-**Owns.** `ln-data-store`: an IndexedDB-backed local cache per resource,
-declared with the marker attribute `data-ln-data-store` and identified by its
+**Owns.** `data-store`: an IndexedDB-backed local cache per resource,
+declared with the marker attribute `data-ashlar-data-store` and identified by its
 `id`. Query engine — `getAll(options)`,
 `getById`, `count`, `aggregate` — with sort / filter / search / limit applied
 **client-side over the cache**. Optimistic writes on
-`ln-data-store:request-create` / `-update` / `-delete` / `-bulk-delete` — the
+`ashlar-data-store:request-create` / `-update` / `-delete` / `-bulk-delete` — the
 record lands in IndexedDB immediately and the store fans out
-`ln-data-store:created` / `-updated` / `-deleted` on its own element (no DOM scan
+`ashlar-data-store:created` / `-updated` / `-deleted` on its own element (no DOM scan
 — see §4.3). A pending create carries only a `_temp_<uuid>` id; there is no
 `_pending` flag.
 
-`ln-data-coordinator`: the mediator. Claims scoped form submits
-(`data-ln-data-coordinator-scope`) or coordinator-namespaced request events, serializes
+`data-coordinator`: the mediator. Claims scoped form submits
+(`data-ashlar-data-coordinator-scope`) or coordinator-namespaced request events, serializes
 and maps the payload, and fans out from one synchronous handler to the store
 (local write, when a store child exists) and, independently, to the transport layer (`ln-*-connector`
-directly, or `ln-api-queue`'s outbox when present). Reconciles server
-responses with an ordinary `ln-data-store:request-update` (id-swap on create — no
+directly, or `api-queue`'s outbox when present). Reconciles server
+responses with an ordinary `ashlar-data-store:request-update` (id-swap on create — no
 separate confirm/revert method). Delivers live data to bound view components
 — see §2.2.
 
@@ -79,75 +79,75 @@ separate confirm/revert method). Delivers live data to bound view components
 beyond the native `action`/`method` contract. The UI controls that produce
 sort/filter/search input (intent).
 
-**Intent vs execution.** UI components like `ln-sort`, `ln-filter`,
-and `ln-search` produce **intent** — which column to sort by, which filter
-to apply, what to search for — via `ln-table:request-data` /
-`ln-list:request-data`. The coordinator resolves the request against its
+**Intent vs execution.** UI components like `sort`, `filter`,
+and `search` produce **intent** — which column to sort by, which filter
+to apply, what to search for — via `ashlar-table:request-data` /
+`ashlar-list:request-data`. The coordinator resolves the request against its
 store's `getAll()`, or its connector when it has no store, and delivers the result; the store runs the actual
 query against the cache. The split is general: intent is a UI concern,
 execution is a data concern.
 
-### 2.2 Render — `ln-table`, `ln-list`, and other renderers
+### 2.2 Render — `ashlar-table`, `list`, and other renderers
 
 **Owns.** Cloning a `<template>` per record and filling it via
-`data-ln-table-cell-attr` and `{{ field }}` text-node substitution — see §5.
+`data-ashlar-table-cell-attr` and `{{ field }}` text-node substitution — see §5.
 Virtual scrolling for large sets. Empty, loading, and error templates.
 Translation of UI events (column click → sort intent, search input → search
-intent) into an `ln-table:request-data` / `ln-list:request-data` payload.
+intent) into an `ashlar-table:request-data` / `ashlar-list:request-data` payload.
 
 **Does NOT own.** The data itself — the renderer is stateless about records
-and receives a fresh array on every `ln-{kind}:set-data`. The query engine.
+and receives a fresh array on every `ashlar-{kind}:set-data`. The query engine.
 Network calls.
 
-> **Windowed views.** A windowed view (`data-ln-table-window`, `data-ln-list-window`)
+> **Windowed views.** A windowed view (`data-ashlar-table-window`, `data-ashlar-list-window`)
 > holds a bounded sparse row cache (`createWindowCache`) keyed by logical index and
 > draws placeholders (empty items/rows) for indices not yet loaded. When scrolling
 > reaches an unloaded page, the view dispatches `request-data` with
 > `offset`/`limit`/`queryGen` and the coordinator resolves the page.
 
 A renderer binds to a coordinator by attribute —
-`data-ln-table-source="<name>"` on `[data-ln-table]`, or
-`data-ln-list-source="<name>"` on `[data-ln-list]`. On mount, and on
+`data-ashlar-table-source="<name>"` on `[data-ashlar-table]`, or
+`data-ashlar-list-source="<name>"` on `[data-ashlar-list]`. On mount, and on
 every sort/filter/search change, the renderer dispatches
-`ln-table:request-data` / `ln-list:request-data` at itself; the coordinator
+`ashlar-table:request-data` / `ashlar-list:request-data` at itself; the coordinator
 whose name matches `<name>` (guarded by an ownership check, so
 multiple coordinators on one page never cross-serve) resolves the query and
-dispatches `ln-{kind}:set-data` — or `ln-{kind}:set-loading` while the store
+dispatches `ashlar-{kind}:set-data` — or `ashlar-{kind}:set-loading` while the store
 hasn't finished loading yet. The same binder vocabulary covers
-`data-ln-options="<name>"` on a `<select>` (served via
-`ln-options:set-data`) and `data-ln-stat="<name>"` on any inline
-element (served via `ln-stat:set-count`). **The renderer is reactive to a
+`data-ashlar-options="<name>"` on a `<select>` (served via
+`ashlar-options:set-data`) and `data-ashlar-stat="<name>"` on any inline
+element (served via `ashlar-stat:set-count`). **The renderer is reactive to a
 stream, not a puller of state.**
 
-### 2.3 Submit — `ln-form`, `ln-confirm`, `ln-http`
+### 2.3 Submit — `form`, `confirm`, `http`
 
-**Owns.** Form population (`ln-form.fill` / `.reset`, triggered by `ln-fill`
+**Owns.** Form population (`form.fill` / `.reset`, triggered by `ashlar-fill`
 — see §5.7). RESTful action rewriting for edit mode
-(`data-ln-form-action-edit`, `_method` spoofing). Native form attributes
+(`data-ashlar-form-action-edit`, `_method` spoofing). Native form attributes
 (`action`, `method`) are the request contract — no JS configuration.
-Two-click confirm UX for destructive actions (`ln-confirm` arms on first
+Two-click confirm UX for destructive actions (`confirm` arms on first
 click, executes on second). HTTP transport as a standalone service
-(`ln-http` consumes `ln-http:request` events and dispatches
-`ln-http:success` / `ln-http:error` — independent of the data-layer
+(`http` consumes `ashlar-http:request` events and dispatches
+`ashlar-http:success` / `ashlar-http:error` — independent of the data-layer
 connectors in §2.1).
 
 **Does NOT own.** Local cache state. Serialization or dispatch of the write
-— `ln-form` never intercepts submit and never calls `serializeForm`; that is
-`ln-data-coordinator`'s job once a valid submit bubbles to it (`ln-validate`
+— `form` never intercepts submit and never calls `serializeForm`; that is
+`data-coordinator`'s job once a valid submit bubbles to it (`validate`
 owns blocking the invalid case — see §2.4). Sort / filter / search input
 interpretation.
 
-### 2.4 Validate — `ln-validate`
+### 2.4 Validate — `validate`
 
 **Owns.** Field-level validity tracking via the native Constraint Validation
 API (`required`, `pattern`, `minlength`, etc.) plus custom server-error
-injection via `ln-validate:set-custom`. The submit gate: the first
-`data-ln-validate` field on a form injects `novalidate` and attaches the
+injection via `ashlar-validate:set-custom`. The submit gate: the first
+`data-ashlar-validate` field on a form injects `novalidate` and attaches the
 form's own `submit` listener — on every method, GET included — which
-dispatches `ln-validate:request-validate` to collect invalid fields; if any
+dispatches `ashlar-validate:request-validate` to collect invalid fields; if any
 exist it blocks submission and focuses the first one. A valid submit is left
-native for `ln-data-coordinator` (or plain HTML) to claim next. Field-level
-error message display (`data-ln-validate-errors` / `data-ln-validate-error`).
+native for `data-coordinator` (or plain HTML) to claim next. Field-level
+error message display (`data-ashlar-validate-errors` / `data-ashlar-validate-error`).
 
 **Does NOT own.** Form submission claiming, serialization, transport.
 Knowledge of records or stores.
@@ -156,33 +156,33 @@ Knowledge of records or stores.
 
 ## 3. The write pipeline
 
-Every write reaches `ln-data-coordinator`, which fans it out to the local
+Every write reaches `data-coordinator`, which fans it out to the local
 cache and the transport layer **in parallel from one synchronous handler** —
 neither branch is gated on the other. This is the heart of the data layer:
 it is what makes Ashlar local-first.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Submit: user submits (data-ln-data-coordinator-scope)
-    Submit --> ValidateGate: ln-validate's own submit listener
+    [*] --> Submit: user submits (data-ashlar-data-coordinator-scope)
+    Submit --> ValidateGate: validate's own submit listener
     ValidateGate --> [*]: invalid (block, focus first field)
     ValidateGate --> Claim: valid, submit left native
 
-    Claim --> FanOut: ln-data-coordinator preventDefault()<br/>+ serializeForm()
-    FanOut --> StoreWrite: ln-data-store:request-create/-update/-delete/-bulk-delete
-    StoreWrite --> ViewRefresh: store fans out ln-data-store:created/-updated/-deleted<br/>coordinator re-serves bound views
+    Claim --> FanOut: data-coordinator preventDefault()<br/>+ serializeForm()
+    FanOut --> StoreWrite: ashlar-data-store:request-create/-update/-delete/-bulk-delete
+    StoreWrite --> ViewRefresh: store fans out ashlar-data-store:created/-updated/-deleted<br/>coordinator re-serves bound views
 
-    FanOut --> QueueAbsent: no ln-api-queue child
-    FanOut --> QueueEnqueue: ln-api-queue child present
+    FanOut --> QueueAbsent: no api-queue child
+    FanOut --> QueueEnqueue: api-queue child present
 
-    QueueAbsent --> Connector: ln-api-connector:request-create/-update/-delete
+    QueueAbsent --> Connector: ashlar-api-connector:request-create/-update/-delete
     Connector --> Success2xx: 2xx
     Connector --> ErrorAuth: 401 / 419
     Connector --> ErrorTransient: 0 (network) / 5xx
     Connector --> ErrorDeterministic: 409 (update) / other 4xx / 3xx
 
-    Success2xx --> Reconcile: ln-data-store:request-update<br/>(id-swap on create: tempId → server id)
-    Reconcile --> Toast: message present → ln-toast:enqueue
+    Success2xx --> Reconcile: ashlar-data-store:request-update<br/>(id-swap on create: tempId → server id)
+    Reconcile --> Toast: message present → ashlar-toast:enqueue
     Toast --> [*]
 
     ErrorAuth --> AuthKept: optimistic write stays<br/>dict 'auth' toast
@@ -191,8 +191,8 @@ stateDiagram-v2
     ErrorTransient --> TransientKept: optimistic write stays, never deleted<br/>dict 'network' toast (immediate, non-queued path)
     TransientKept --> [*]
 
-    ErrorDeterministic --> DetCreate: create → ln-data-store:request-delete (tempId)
-    ErrorDeterministic --> DetUpdate409: 409 update → ln-data-store:request-update<br/>(server's remote record wins)
+    ErrorDeterministic --> DetCreate: create → ashlar-data-store:request-delete (tempId)
+    ErrorDeterministic --> DetUpdate409: 409 update → ashlar-data-store:request-update<br/>(server's remote record wins)
     ErrorDeterministic --> DetOther: other update/delete/bulk → left as-is,<br/>next sync reconciles
     DetCreate --> DetToast: dict 'rejected' toast
     DetUpdate409 --> DetToast2: dict 'conflict' toast
@@ -200,10 +200,10 @@ stateDiagram-v2
     DetToast --> [*]
     DetToast2 --> [*]
 
-    QueueEnqueue --> Persisted: ln-api-queue:request-enqueue<br/>(entryId+seq, FIFO per chainKey)
+    QueueEnqueue --> Persisted: ashlar-api-queue:request-enqueue<br/>(entryId+seq, FIFO per chainKey)
     Persisted --> [*]: wait for drain
 
-    [*] --> Drain: ln-api-queue:send (head of chain)
+    [*] --> Drain: ashlar-api-queue:send (head of chain)
     Drain --> CoordExec: coordinator executes transport via connector
     CoordExec --> DrainAuth: 401/419 → nack(auth), pause scope, auth-required
     CoordExec --> DrainRetry: 0/5xx → nack(retry)
@@ -217,32 +217,32 @@ stateDiagram-v2
     DrainRetry --> Backoff: 2s, 5s, 15s, 60s, 5min
     Backoff --> Drain
     Backoff --> Exhausted: attempts >= 8
-    Exhausted --> Failed: ln-api-queue:failed<br/>(entry retained, manual request-drain)
+    Exhausted --> Failed: ashlar-api-queue:failed<br/>(entry retained, manual request-drain)
     Failed --> [*]
 
     DrainDrop --> [*]
 ```
 
-**Happy path.** A scoped form submits (`data-ln-data-coordinator-scope`, method `POST` /
-`PUT` / `PATCH`). `ln-validate`'s own submit listener runs first and blocks
+**Happy path.** A scoped form submits (`data-ashlar-data-coordinator-scope`, method `POST` /
+`PUT` / `PATCH`). `validate`'s own submit listener runs first and blocks
 only if a field is invalid; a valid submit is left native and bubbles to
-`document`, where `ln-data-coordinator` claims it with `preventDefault()`,
+`document`, where `data-coordinator` claims it with `preventDefault()`,
 resolves the effective method, and serializes the form itself. The
 coordinator fans out from one synchronous handler: it dispatches
-`ln-data-store:request-create` (or `-update` / `-delete` / `-bulk-delete`) to its
+`ashlar-data-store:request-create` (or `-update` / `-delete` / `-bulk-delete`) to its
 child store — the record is written to IndexedDB immediately and the store
-fans out `ln-data-store:created` on its own element, refreshing every bound view
+fans out `ashlar-data-store:created` on its own element, refreshing every bound view
 — and, independently, routes the payload to the transport layer: directly
-to the connector (`ln-api-connector:request-create`) if no `ln-api-queue`
-child exists, or into the queue's outbox (`ln-api-queue:request-enqueue`) if
+to the connector (`ashlar-api-connector:request-create`) if no `api-queue`
+child exists, or into the queue's outbox (`ashlar-api-queue:request-enqueue`) if
 one does.
 
 On a 2xx response the coordinator reconciles with an **ordinary**
-`ln-data-store:request-update` — for a create, the target `id` is the `tempId`
+`ashlar-data-store:request-update` — for a create, the target `id` is the `tempId`
 and the incoming `data.id` is the real server id, which the store detects as
 an id-swap and rekeys automatically. There is no separate confirm/reconcile
 method. If the server's response envelope carries a `message`, the
-coordinator enqueues it verbatim via `ln-toast:enqueue`; no `message` means
+coordinator enqueues it verbatim via `ashlar-toast:enqueue`; no `message` means
 no toast.
 
 **A store-only coordinator** (no connector, no queue child) is a first-class
@@ -260,40 +260,40 @@ bucket:
 |---|---|---|---|
 | Auth | 401 / 419 | none — optimistic write stays | dictionary `auth` key |
 | Transient | 0 (network) / 5xx | none — optimistic write stays, never deleted | dictionary `network` key (queued: only after retries exhaust; non-queued: immediately) |
-| Deterministic | 409 (update) / other 4xx / 3xx | 409 update: ordinary `ln-data-store:request-update` with the server's `remote` record (server wins). Create: `ln-data-store:request-delete` for the temp id. Other update/delete/bulk: left as-is, next sync reconciles. | dictionary `conflict` (409 update) or `rejected` (everything else) key |
+| Deterministic | 409 (update) / other 4xx / 3xx | 409 update: ordinary `ashlar-data-store:request-update` with the server's `remote` record (server wins). Create: `ashlar-data-store:request-delete` for the temp id. Other update/delete/bulk: left as-is, next sync reconciles. | dictionary `conflict` (409 update) or `rejected` (everything else) key |
 
 An optimistic write is only ever removed by an explicit server rejection
-(create 4xx) or a genuine `ln-data-store:request-delete` — never by a
-retry-exhausted network error. There is no `ln-data-store:sync-conflict` event
+(create 4xx) or a genuine `ashlar-data-store:request-delete` — never by a
+retry-exhausted network error. There is no `ashlar-data-store:sync-conflict` event
 and no `forceSync()` error backstop.
 
-**Offline / queued path.** When a `[data-ln-api-queue]` child is present,
+**Offline / queued path.** When a `[data-ashlar-api-queue]` child is present,
 every fan-out write routes through it instead of calling the connector
 directly. Entries drain FIFO per `(scope, chainKey)`, one leased inflight
-entry per chain. The queue emits `ln-api-queue:send` for the transactionally
+entry per chain. The queue emits `ashlar-api-queue:send` for the transactionally
 claimed head entry; the
 coordinator executes the transport and reports the outcome back via
 `ack` / `nack`. On a create success the coordinator dispatches
-one `ln-api-queue:resolve-create` after the store confirms its correlated
+one `ashlar-api-queue:resolve-create` after the store confirms its correlated
 id-swap. The queue removes the create and remaps every sibling in one
 transaction before the chain advances. Every queued request carries its
 stable `entryId` as an idempotency key. A `401` / `419` persists a scope
 pause (`nack {reason:'auth'}`,
 `auth-required`) without touching the optimistic write, resuming only on an
-explicit `ln-api-queue:request-resume`. Transient errors retry with backoff
+explicit `ashlar-api-queue:request-resume`. Transient errors retry with backoff
 `2s, 5s, 15s, 60s, 5min`; after 8 attempts the entry is marked `failed` and
-retained for a manual `ln-api-queue:request-drain`. Deterministic errors
+retained for a manual `ashlar-api-queue:request-drain`. Deterministic errors
 always `nack {reason:'drop'}` — never retried.
 
 The user-facing UI never blocks waiting for the network. Every error toast
 is authored once per coordinator instance as a markup dictionary
-(`data-ln-data-coordinator-dict`) — text is never hardcoded in JS; a missing
+(`data-ashlar-data-coordinator-dict`) — text is never hardcoded in JS; a missing
 key is silent.
 
 For exact event names, payload shapes, and timing, see the
-[ln-data-store README](../../components/ln-data-store/README.md),
-[ln-data-coordinator README](../../components/ln-data-coordinator/README.md), and
-[ln-api-queue README](../../components/ln-api-queue/README.md).
+[data-store README](../../components/data-store/README.md),
+[data-coordinator README](../../components/data-coordinator/README.md), and
+[api-queue README](../../components/api-queue/README.md).
 
 ---
 
@@ -306,14 +306,14 @@ already lived with the alternative.
 
 ```js
 // REJECTED
-const records  = await storeEl.lnDataStore.getAll();
+const records  = await storeEl.ashlarDataStore.getAll();
 const sorted   = records.data.sort((a, b) => a.created_at < b.created_at ? 1 : -1);
 const filtered = sorted.filter(r => r.status === 'published');
-tableEl.dispatchEvent(new CustomEvent('ln-table:set-data',
+tableEl.dispatchEvent(new CustomEvent('ashlar-table:set-data',
     { detail: { data: filtered } }));
 ```
 
-The query engine in `ln-data-store` runs sort / filter / search efficiently
+The query engine in `data-store` runs sort / filter / search efficiently
 over the cache. UI components produce **intent** (which column, what
 filter); the store does the **execution**. Anyone running
 `Array.prototype.sort` or `.filter` over records is reaching across
@@ -321,11 +321,11 @@ the boundary.
 
 ```html
 <!-- ACCEPTED -->
-<section data-ln-table="documents" data-ln-table-source="documents">
-	<!-- data-ln-sort / data-ln-filter / data-ln-search on the
-	     toolbar controls produce the intent; ln-table dispatches
-	     ln-table:request-data with { sort, filters, search } and the
-	     owning ln-data-coordinator resolves it via store.getAll(options). -->
+<section data-ashlar-table="documents" data-ashlar-table-source="documents">
+	<!-- data-ashlar-sort / data-ashlar-filter / data-ashlar-search on the
+	     toolbar controls produce the intent; ashlar-table dispatches
+	     ashlar-table:request-data with { sort, filters, search } and the
+	     owning data-coordinator resolves it via store.getAll(options). -->
 </section>
 ```
 
@@ -333,25 +333,25 @@ the boundary.
 
 ```js
 // REJECTED — global capture-phase or document-level command bus
-self.dom.addEventListener('ln-data-store:request-create', self._handlers.create);
+self.dom.addEventListener('ashlar-data-store:request-create', self._handlers.create);
 document.addEventListener('submit', e => { /* match by attribute, capture phase */ }, true);
 ```
 
 Two shapes of the same problem. The store accepting `request-*` events
 from anywhere, or a capture-phase submit listener that runs before
-`ln-validate`'s own gate, both create unbounded coupling: any consumer
+`validate`'s own gate, both create unbounded coupling: any consumer
 dispatching from anywhere, no validation context, no form to surface errors
 back to. Debugging a missed event becomes "search the entire codebase for
 global listeners on this event."
 
-The scoped form is the canonical write trigger — `ln-data-coordinator`
-listens on `document` at the **bubble** phase only, so `ln-validate`'s own
-submit gate always runs first (see §2.4). `data-ln-data-coordinator-scope` matches a
+The scoped form is the canonical write trigger — `data-coordinator`
+listens on `document` at the **bubble** phase only, so `validate`'s own
+submit gate always runs first (see §2.4). `data-ashlar-data-coordinator-scope` matches a
 form to its coordinator by name (or by DOM containment when the scope is
 empty); an unmatched scope falls through as an ordinary native submit, no
 console warning. For programmatic writes (imports, scripts), dispatch the
 coordinator-namespaced events directly:
-`ln-data-coordinator:request-create` / `-update` / `-delete` /
+`ashlar-data-coordinator:request-create` / `-update` / `-delete` /
 `-bulk-delete`.
 
 ### 4.3 Runtime `document.querySelectorAll` outside one-time init
@@ -360,16 +360,16 @@ coordinator-namespaced events directly:
 // REJECTED — the store itself scanning the DOM for its subscribers
 // inside its own mutation handler
 function _dispatchChange(storeName, records) {
-    const renderers = document.querySelectorAll('[data-ln-store-target="' + storeName + '"]');
+    const renderers = document.querySelectorAll('[data-ashlar-store-target="' + storeName + '"]');
     renderers.forEach(el => el.dispatchEvent(new CustomEvent('change', { detail: { records } })));
 }
 ```
 
-`ln-data-store` never does this — it fans out `ln-data-store:created` /
+`data-store` never does this — it fans out `ashlar-data-store:created` /
 `-updated` / `-deleted` on its own element only, and knows nothing about
-renderers. Re-serving bound views is `ln-data-coordinator`'s job: on those
+renderers. Re-serving bound views is `data-coordinator`'s job: on those
 same store-level notifications (or, with no store child, the connector's confirmations) it queries
-`[data-ln-table-source],[data-ln-list-source],[data-ln-chart-source],[data-ln-options],[data-ln-stat]`
+`[data-ashlar-table-source],[data-ashlar-list-source],[data-ashlar-chart-source],[data-ashlar-options],[data-ashlar-stat]`
 once, filters to the elements whose name matches its own
 (`_owns()`), and re-runs each one's last query. This still avoids the
 O(n)-per-record cost the rejected pattern above has — the scan runs once
@@ -381,9 +381,9 @@ owns the mutated store.
 
 ```js
 // REJECTED
-storeEl.addEventListener('ln-data-store:ready', () => {
-    storeEl.lnDataStore.getAll({ sort: 'created_at' }).then(records => {
-        tableEl.dispatchEvent(new CustomEvent('ln-table:set-data',
+storeEl.addEventListener('ashlar-data-store:ready', () => {
+    storeEl.ashlarDataStore.getAll({ sort: 'created_at' }).then(records => {
+        tableEl.dispatchEvent(new CustomEvent('ashlar-table:set-data',
             { detail: { data: records.data } }));
     });
 });
@@ -391,7 +391,7 @@ storeEl.addEventListener('ln-data-store:ready', () => {
 
 Two problems stack:
 
-1. **Race condition.** If the renderer mounts after `ln-data-store:ready`
+1. **Race condition.** If the renderer mounts after `ashlar-data-store:ready`
    has already fired, the listener never runs and the renderer stays
    empty.
 2. **Inverted ownership.** The renderer is now responsible for
@@ -399,9 +399,9 @@ Two problems stack:
    translating sync into a draw call. The data layer is reaching into
    the render layer through the consumer.
 
-The renderer binds by attribute (`data-ln-table-source`, `data-ln-list-source`)
+The renderer binds by attribute (`data-ashlar-table-source`, `data-ashlar-list-source`)
 and dispatches its own `request-data` on mount; the owning coordinator
-answers with `ln-{kind}:set-data` on subscription, on every mutation, and
+answers with `ashlar-{kind}:set-data` on subscription, on every mutation, and
 on every sync. **Reactive to a stream, not a puller of state.**
 
 ### 4.5 Forms touching IndexedDB or knowing about the cache
@@ -414,9 +414,9 @@ form.addEventListener('submit', e => {
 });
 ```
 
-`ln-form` never listens for `submit` and never calls `serializeForm`. A
-scoped form (`data-ln-data-coordinator-scope`) leaves its own submit native;
-`ln-data-coordinator` claims it at the `document` bubble phase, serializes
+`form` never listens for `submit` and never calls `serializeForm`. A
+scoped form (`data-ashlar-data-coordinator-scope`) leaves its own submit native;
+`data-coordinator` claims it at the `document` bubble phase, serializes
 it, and decides whether to write optimistically, queue, or retry. The form
 has no concept of temp ids or IndexedDB — crossing this boundary would make
 it impossible to swap the data layer (e.g. for a websocket-pushed stream)
@@ -434,18 +434,18 @@ form.addEventListener('submit', e => {
 });
 ```
 
-`ln-validate` already owns this via the native Constraint Validation API
-(`required`, `pattern`, `minlength`, etc.) plus the `data-ln-validate` flag
+`validate` already owns this via the native Constraint Validation API
+(`required`, `pattern`, `minlength`, etc.) plus the `data-ashlar-validate` flag
 that registers a field into the submit gate. Hand-rolled JS checks produce
 inconsistent UX (different error styling, different focus behaviour) and
-bypass the gate `ln-validate` installs automatically (`novalidate`
-injection + `ln-validate:request-validate` collection) —
-`ln-data-coordinator` never runs its own validation; it only ever sees a
+bypass the gate `validate` installs automatically (`novalidate`
+injection + `ashlar-validate:request-validate` collection) —
+`data-coordinator` never runs its own validation; it only ever sees a
 submit that already passed the gate.
 
 ---
 
-## 5. Template syntax — `{{ }}` vs `data-ln-table-cell-attr` vs `data-ln-field`
+## 5. Template syntax — `{{ }}` vs `data-ashlar-table-cell-attr` vs `data-ashlar-field`
 
 Ashlar has three data-to-DOM mechanisms. They look similar in markup but
 belong to **two different systems with different owners and lifecycles** —
@@ -454,197 +454,197 @@ never *"text or element?"* — it is:
 
 > **Who fills this element, and when?**
 
-- **A renderer fills it, and keeps it filled** (`ln-table` rows, `ln-list` rows,
+- **A renderer fills it, and keeps it filled** (`ashlar-table` rows, `list` rows,
   `renderList`'s clone pass) → `{{ field }}` for text and attribute values,
-  `data-ln-table-cell-attr` for attributes. `ln-table` and `ln-list` rows
+  `data-ashlar-table-cell-attr` for attributes. `ashlar-table` and `list` rows
   rewrite a binding when the record changes; `renderList` stamps it once.
 - **Your component code fills it, on every update** (an explicit
-  `fill(root, data)` call) → `data-ln-field` / `data-ln-attr` /
-  `data-ln-show` / `data-ln-class`.
+  `fill(root, data)` call) → `data-ashlar-field` / `data-ashlar-attr` /
+  `data-ashlar-show` / `data-ashlar-class`.
 
 ### 5.1 `{{ field }}` — text and attribute stamp
 
 Two processors read the same syntax. `fillTemplate(clone, data)`
-(`ln-core/template.js`) walks text nodes and attribute values, replaces
+(`core/template.js`) walks text nodes and attribute values, replaces
 `{{ field }}` with `record[field]` and **consumes the placeholder**; it runs once,
-at clone time, in `renderList`'s clone pass (and in `ln-chart` and `router`).
-`ln-table` and `ln-list` rows use `compileTokens` / `applyTokens` instead: the
+at clone time, in `renderList`'s clone pass (and in `chart` and `router`).
+`ashlar-table` and `list` rows use `compileTokens` / `applyTokens` instead: the
 placeholders are kept, and `applyTokens` rewrites a binding on every data change,
 only when its value differs from the last one written (`null` and missing print
 as an empty string).
 
 Use for all text content inside cloned templates.
 
-### 5.2 `data-ln-table-cell-attr="field:attr"` — attribute binding
+### 5.2 `data-ashlar-table-cell-attr="field:attr"` — attribute binding
 
-Processed by the renderer (`ln-table` `_bindRow`) for every record a row shows.
+Processed by the renderer (`ashlar-table` `_bindRow`) for every record a row shows.
 Sets the attribute to `String(record[field])` when it changed; a `null` or
 missing value puts back the attribute the template carried (or removes it). The
 attribute-mapping twin of `{{ }}` — same owner, same lifecycle.
 
-### 5.3 `data-ln-field` — re-runnable binding, requires an explicit `fill()` caller
+### 5.3 `data-ashlar-field` — re-runnable binding, requires an explicit `fill()` caller
 
-**Not a standalone template syntax.** `data-ln-field` (with `data-ln-attr`,
-`data-ln-show`, `data-ln-class`) is processed only by `fill(root, data)` —
+**Not a standalone template syntax.** `data-ashlar-field` (with `data-ashlar-attr`,
+`data-ashlar-show`, `data-ashlar-class`) is processed only by `fill(root, data)` —
 and nothing calls `fill()` automatically unless the component or callback
-invokes it (e.g. `ln-list` templated items, `ln-filter`, `ln-options`, a
+invokes it (e.g. `list` templated items, `filter`, `options`, a
 `renderList` `fillFn`, modal prefill).
 
-`ln-table` **never calls `fill()`** on its rows: a `data-ln-field` inside an
-`ln-table` row template is inert — present in the DOM, read by nobody,
-silently ignored. `ln-list`, by contrast, runs **both** `applyTokens()` and
+`ashlar-table` **never calls `fill()`** on its rows: a `data-ashlar-field` inside an
+`ashlar-table` row template is inert — present in the DOM, read by nobody,
+silently ignored. `list`, by contrast, runs **both** `applyTokens()` and
 `fill()` on templated items.
 
 ### 5.4 Decision matrix
 
-| Context | `{{ field }}` | `data-ln-field` and sibling `fill()` bindings |
+| Context | `{{ field }}` | `data-ashlar-field` and sibling `fill()` bindings |
 | --- | --- | --- |
 | `renderList` | Once at clone time (`fillTemplate`) | On every render where your `fillFn` calls `fill()` |
-| `ln-list` with template | On creation and when the value changes (`applyTokens`) | Yes — full record on creation, changed keys on row reuse |
-| `ln-table` with template | On creation and when the value changes (`applyTokens`) | No automatic `fill()` on row cells; use `data-ln-table-cell-attr="field:attr"` for attributes |
+| `list` with template | On creation and when the value changes (`applyTokens`) | Yes — full record on creation, changed keys on row reuse |
+| `ashlar-table` with template | On creation and when the value changes (`applyTokens`) | No automatic `fill()` on row cells; use `data-ashlar-table-cell-attr="field:attr"` for attributes |
 
-### 5.5 The trap — `data-ln-field` inside a row template
+### 5.5 The trap — `data-ashlar-field` inside a row template
 
 ```html
-<!-- ❌ WRONG — inert. ln-table runs fillTemplate() + cell-attr only;
-     fill() never runs here, so data-ln-field is read by nobody. -->
-<template data-ln-template="products-row">
-	<tr data-ln-table-row>
-		<td data-ln-field="title"></td>   <!-- stays empty, no error -->
+<!-- ❌ WRONG — inert. ashlar-table runs fillTemplate() + cell-attr only;
+     fill() never runs here, so data-ashlar-field is read by nobody. -->
+<template data-ashlar-template="products-row">
+	<tr data-ashlar-table-row>
+		<td data-ashlar-field="title"></td>   <!-- stays empty, no error -->
 	</tr>
 </template>
 
 <!-- ✅ RIGHT -->
-<template data-ln-template="products-row">
-	<tr data-ln-table-row>
+<template data-ashlar-template="products-row">
+	<tr data-ashlar-table-row>
 		<td>{{ title }}</td>
-		<td><a data-ln-table-cell-attr="url:href">{{ name }}</a></td>
+		<td><a data-ashlar-table-cell-attr="url:href">{{ name }}</a></td>
 	</tr>
 </template>
 ```
 
 Litmus test: *is this element born from a `<template>` clone filled by a
-renderer?* → `{{ }}` / `data-ln-table-cell-attr`. *Does my own code call
-`fill()` on it?* → `data-ln-field`.
+renderer?* → `{{ }}` / `data-ashlar-table-cell-attr`. *Does my own code call
+`fill()` on it?* → `data-ashlar-field`.
 
 ### 5.6 The `name` attribute — bidirectional form-binding key
 
-For form data the `name` attribute binds both directions: `serializeForm` reads **out**, `populateForm`/`lnForm.fill` write **in**. Matching is strictly flat — `el.name === top-level record key`, no nested paths. Extra record keys are ignored; missing keys are NOT cleared (hence reset-before-fill — see [coordinator doctrine](coordinator.md)).
+For form data the `name` attribute binds both directions: `serializeForm` reads **out**, `populateForm`/`ashlarForm.fill` write **in**. Matching is strictly flat — `el.name === top-level record key`, no nested paths. Extra record keys are ignored; missing keys are NOT cleared (hence reset-before-fill — see [coordinator doctrine](coordinator.md)).
 
-Shape adaptation (nested server responses, renamed fields, ISO dates) happens **once at the store boundary** via `registerDataMapper(name, { ingress, egress })` on `ln-data-coordinator` — never at the fill call-site.
+Shape adaptation (nested server responses, renamed fields, ISO dates) happens **once at the store boundary** via `registerDataMapper(name, { ingress, egress })` on `data-coordinator` — never at the fill call-site.
 
-Custom controls participate transparently: `ln-number` and `ln-date` move `name` to a hidden input and intercept its `.value`.
+Custom controls participate transparently: `number` and `date` move `name` to a hidden input and intercept its `.value`.
 
 **Exceptions:**
 
-- **`ln-editor`** (contenteditable) — `lnForm.fill` sets the backing textarea, not the surface. Dispatch `ln-editor:set-content` after fill to sync the visual editor.
-- **`ln-options`** (async select) — value is lost if options arrive after fill. Restore on `ln-options:set-data`.
+- **`editor`** (contenteditable) — `ashlarForm.fill` sets the backing textarea, not the surface. Dispatch `ashlar-editor:set-content` after fill to sync the visual editor.
+- **`options`** (async select) — value is lost if options arrive after fill. Restore on `ashlar-options:set-data`.
 
-### 5.7 `lnFill` — event-driven region fill
+### 5.7 `ashlarFill` — event-driven region fill
 
-**When to use.** A modal (or any reused surface) contains both a `[data-ln-form]`
-and display-only elements with `[data-ln-fillable]` (e.g. a title heading). The
-default is the **declarative trigger** (`data-ln-fill-form` + `data-ln-fill-*`)
-for click-driven fills. Use `window.lnCore.lnFill(container, record)` directly
+**When to use.** A modal (or any reused surface) contains both a `[data-ashlar-form]`
+and display-only elements with `[data-ashlar-fillable]` (e.g. a title heading). The
+default is the **declarative trigger** (`data-ashlar-fill-form` + `data-ashlar-fill-*`)
+for click-driven fills. Use `window.Ashlar.ashlarFill(container, record)` directly
 only for programmatic / store-driven fills that are not click-triggered.
 
 #### Helper
 
 ```js
-window.lnCore.lnFill(container, record)
-// Dispatches `ln-fill` at the container itself when it matches
-// [data-ln-form] or [data-ln-fillable], then at every such descendant.
+window.Ashlar.ashlarFill(container, record)
+// Dispatches `ashlar-fill` at the container itself when it matches
+// [data-ashlar-form] or [data-ashlar-fillable], then at every such descendant.
 // record = null → fillables reset/clear themselves.
 ```
 
-Source: `components/ln-core/template.js` (`lnFill`).
+Source: `components/core/template.js` (`ashlarFill`).
 
 #### Event
 
-`ln-fill` — `CustomEvent`, `detail = record | null`, `bubbles: true`. Fillables
+`ashlar-fill` — `CustomEvent`, `detail = record | null`, `bubbles: true`. Fillables
 self-handle; nothing else needs to listen.
 
 #### Two fillable kinds (this release)
 
-| Element | Attribute | On `ln-fill` | Guarded? |
+| Element | Attribute | On `ashlar-fill` | Guarded? |
 |---|---|---|---|
-| `<form>` | `data-ln-form` | `detail ? this.fill(detail) : this.reset()` | Yes — `if (e.target !== self.dom) return` |
-| Any display element | `data-ln-fillable` | `detail ? fill(el, detail) : clear [data-ln-field] textContent` | Delegated document listener — matches by `e.target` |
+| `<form>` | `data-ashlar-form` | `detail ? this.fill(detail) : this.reset()` | Yes — `if (e.target !== self.dom) return` |
+| Any display element | `data-ashlar-fillable` | `detail ? fill(el, detail) : clear [data-ashlar-field] textContent` | Delegated document listener — matches by `e.target` |
 
 #### Container-self inclusion
 
-`lnFill(formEl, record)` also dispatches `ln-fill` at `formEl` itself when it
-matches `[data-ln-form]` or `[data-ln-fillable]`. This means passing the form
-element directly (as `ln-fill` declarative trigger does) works correctly — the
-form's own `ln-fill` handler fires. Source: `components/ln-core/template.js` (`lnFill`).
+`ashlarFill(formEl, record)` also dispatches `ashlar-fill` at `formEl` itself when it
+matches `[data-ashlar-form]` or `[data-ashlar-fillable]`. This means passing the form
+element directly (as `ashlar-fill` declarative trigger does) works correctly — the
+form's own `ashlar-fill` handler fires. Source: `components/core/template.js` (`ashlarFill`).
 
 #### Guard rule (important for future fillable authors)
 
-A fillable that listens for `ln-fill` on its **own** element AND can contain
+A fillable that listens for `ashlar-fill` on its **own** element AND can contain
 nested fillables MUST guard `if (e.target !== self) return;` — otherwise a
-bubbled `ln-fill` from a descendant fillable double-triggers it. This is why
-`ln-form` has the guard when `[data-ln-fillable]` lives inside `<form data-ln-form>`.
+bubbled `ashlar-fill` from a descendant fillable double-triggers it. This is why
+`form` has the guard when `[data-ashlar-fillable]` lives inside `<form data-ashlar-form>`.
 
 #### Field ownership
 
-`fill(el, record)` in the `ln-fill` handler writes only the bindings that belong to `el`: those below it up to the next `[data-ln-fillable]`.
-A nested fillable is filled by its own `ln-fill`, and a `null` record clears only the owned `[data-ln-field]` elements. Other components between the
+`fill(el, record)` in the `ashlar-fill` handler writes only the bindings that belong to `el`: those below it up to the next `[data-ashlar-fillable]`.
+A nested fillable is filled by its own `ashlar-fill`, and a `null` record clears only the owned `[data-ashlar-field]` elements. Other components between the
 fillable and the field do not matter. A row rendered by `renderList` belongs to its list, so a `fill()` on an ancestor leaves it alone.
-How `null`, `undefined` and `''` are written: `components/ln-core/README.md` (`fill`).
+How `null`, `undefined` and `''` are written: `components/core/README.md` (`fill`).
 
-#### Declarative trigger layer (`ln-fill` module)
+#### Declarative trigger layer (`ashlar-fill` module)
 
-The `ln-fill` module (`components/ln-fill/`) adds a document-level click listener. On
-click of `[data-ln-fill-form="<id>"]`, it:
+The `ashlar-fill` module (`components/fill/`) adds a document-level click listener. On
+click of `[data-ashlar-fill-form="<id>"]`, it:
 
-1. Reads all `data-ln-fill-<key>` attributes from the trigger's `dataset`.
-   The browser camelCases them: `data-ln-fill-event-id` → key `eventId`.
+1. Reads all `data-ashlar-fill-<key>` attributes from the trigger's `dataset`.
+   The browser camelCases them: `data-ashlar-fill-event-id` → key `eventId`.
 2. Strips the reserved suffixes `form` and `store`.
-3. Calls `window.lnCore.lnFill(form, record)` — or `lnFill(form, null)` when
+3. Calls `window.Ashlar.ashlarFill(form, record)` — or `ashlarFill(form, null)` when
    no payload keys are present.
-4. Does NOT call `e.preventDefault()` — coexists with `data-ln-modal-for` on
+4. Does NOT call `e.preventDefault()` — coexists with `data-ashlar-modal-for` on
    the same button.
 
-Source: `components/ln-fill/src/ln-fill.js`.
+Source: `components/fill/src/fill.js`.
 
 Declarative trigger is the **default** for click-triggered fills, including
-ln-table row templates — `{{ key }}` in attribute values is interpolated
-(`applyTokens`), so `data-ln-fill-event-id="{{ id }}"` is stamped when the row is
+ashlar-table row templates — `{{ key }}` in attribute values is interpolated
+(`applyTokens`), so `data-ashlar-fill-event-id="{{ id }}"` is stamped when the row is
 built and follows the record afterwards.
 
 #### When to use which layer
 
 | Situation | Use |
 |---|---|
-| Click-triggered fill (table row, inline button) | `data-ln-fill-form` + `data-ln-fill-*` |
-| Programmatic / store-event-driven fill | `window.lnCore.lnFill(container, record)` in coordinator |
-| Fill a form + display regions in one call | `lnFill(container, record)` (either layer) |
-| Fill only a form programmatically | `form.lnForm.fill(record)` / `form.lnForm.reset()` |
+| Click-triggered fill (table row, inline button) | `data-ashlar-fill-form` + `data-ashlar-fill-*` |
+| Programmatic / store-event-driven fill | `window.Ashlar.ashlarFill(container, record)` in coordinator |
+| Fill a form + display regions in one call | `ashlarFill(container, record)` (either layer) |
+| Fill only a form programmatically | `form.ashlarForm.fill(record)` / `form.ashlarForm.reset()` |
 | Fill only a display region | `fill(el, record)` (§5.3) |
 | Table row | `{{ field }}` (§5.1) |
 
 #### Back-compat
 
-`ln-form:fill` and `ln-form:reset` events still work (aliases). `ln-fill` is
+`ashlar-form:fill` and `ashlar-form:reset` events still work (aliases). `ashlar-fill` is
 the canonical convention for new code.
 
-#### Canonical example — declarative trigger (ln-table row)
+#### Canonical example — declarative trigger (ashlar-table row)
 
 ```html
-<template data-ln-template="events-row">
-    <tr data-ln-table-row>
+<template data-ashlar-template="events-row">
+    <tr data-ashlar-table-row>
         <td>{{ title }}</td>
         <td>
             <ul>
                 <li>
                     <button
-                        data-ln-modal-for="event-modal"
-                        data-ln-fill-form="event-form"
-                        data-ln-fill-event-id="{{ id }}"
-                        data-ln-fill-title="{{ title }}"
+                        data-ashlar-modal-for="event-modal"
+                        data-ashlar-fill-form="event-form"
+                        data-ashlar-fill-event-id="{{ id }}"
+                        data-ashlar-fill-title="{{ title }}"
                         aria-label="Edit"
                     >
-                        <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg>
                     </button>
                 </li>
             </ul>
@@ -652,16 +652,16 @@ the canonical convention for new code.
     </tr>
 </template>
 
-<dialog class="ln-modal" data-ln-modal data-ln-modal-mode="new"
+<dialog class="modal" data-ashlar-modal data-ashlar-modal-mode="new"
      id="event-modal" aria-labelledby="event-modal-title">
-    <form id="event-form" data-ln-form>
+    <form id="event-form" data-ashlar-form>
         <header>
-            <h3 id="event-modal-title" data-ln-fillable>
-                <span data-ln-modal-when="new">New event</span>
-                <span data-ln-modal-when="edit">Edit — <span data-ln-field="title"></span></span>
+            <h3 id="event-modal-title" data-ashlar-fillable>
+                <span data-ashlar-modal-when="new">New event</span>
+                <span data-ashlar-modal-when="edit">Edit — <span data-ashlar-field="title"></span></span>
             </h3>
-            <button type="button" data-ln-modal-close aria-label="Close">
-                <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+            <button type="button" data-ashlar-modal-close aria-label="Close">
+                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </header>
         <main>
@@ -672,7 +672,7 @@ the canonical convention for new code.
             </div>
         </main>
         <footer>
-            <button type="button" data-ln-modal-close>Cancel</button>
+            <button type="button" data-ashlar-modal-close>Cancel</button>
             <button type="submit">Save</button>
         </footer>
     </form>
@@ -680,8 +680,8 @@ the canonical convention for new code.
 ```
 
 No coordinator JS needed. The button click is handled by two independent
-document listeners: `ln-modal` opens the modal and sets `data-ln-modal-mode`;
-`ln-fill` fills the form.
+document listeners: `modal` opens the modal and sets `data-ashlar-modal-mode`;
+`ashlar-fill` fills the form.
 
 #### Canonical example — coordinator (programmatic / store-driven)
 
@@ -690,19 +690,19 @@ document listeners: `ln-modal` opens the modal and sets `data-ln-modal-mode`;
 // import workflow, deep-link pre-fill). Source pattern: demo/admin/.../store-usecase.html
 let pendingRecord = null;
 
-document.addEventListener('ln-table:row-action', function (e) {
+document.addEventListener('ashlar-table:row-action', function (e) {
     if (e.detail.table !== 'events' || e.detail.action !== 'edit') return;
     pendingRecord = e.detail.record;
-    modalEl.setAttribute('data-ln-modal', 'open');
+    modalEl.setAttribute('data-ashlar-modal', 'open');
 });
 
-modalEl.addEventListener('ln-modal:before-open', function () {
+modalEl.addEventListener('ashlar-modal:before-open', function () {
     const record = pendingRecord;
     pendingRecord = null; // consume-once
 
-    // lnFill fans out: null → form resets + fillables clear; record → fill all.
-    window.lnCore.lnFill(modalEl, record);
-    modalEl.dataset.lnModalMode = record ? 'edit' : 'new';
+    // ashlarFill fans out: null → form resets + fillables clear; record → fill all.
+    window.Ashlar.ashlarFill(modalEl, record);
+    modalEl.dataset.ashlarModalMode = record ? 'edit' : 'new';
 });
 ```
 
@@ -711,14 +711,14 @@ modalEl.addEventListener('ln-modal:before-open', function () {
 ## 6. The MutationObserver discipline
 
 Cross-component **wiring** attributes that a project coordinator owns
-(control pointers like `data-ln-modal-for`, `data-ln-popover-for`) are
+(control pointers like `data-ashlar-modal-for`, `data-ashlar-popover-for`) are
 commonly mediated by **one** MutationObserver-maintained registry, so
 components find each other without repeated runtime DOM scans.
 
 The pattern:
 
 1. **Init scan.** On script load (after `<body>` exists), walk the
-   document once with `querySelectorAll('[data-ln-foo]')`. Add each
+   document once with `querySelectorAll('[data-ashlar-foo]')`. Add each
    match to an in-memory Set, Map, or WeakMap.
 2. **Observer maintains the registry.** A single `MutationObserver`
    watches `documentElement` for `childList` changes and the relevant
@@ -728,9 +728,9 @@ The pattern:
 3. **Runtime work iterates the registry.** No `querySelectorAll`
    after the init scan.
 
-This is a project/coordinator-level pattern for wiring `ln-core` doesn't
+This is a project/coordinator-level pattern for wiring `core` doesn't
 already cover. `registerComponent` itself does not use it: every
-`data-ln-*` mutation under `<body>` goes through one always-on shared
+`data-ashlar-*` mutation under `<body>` goes through one always-on shared
 attribute observer with no per-name filter, dispatched by a registry keyed
 on attribute name (see the JS Component Model doctrine, §4). A component
 reacting to its own host's attributes declares `effects` / `onAttrChange`
@@ -752,12 +752,12 @@ new MutationObserver(mutations => {
             for (const node of m.removedNodes) if (node.nodeType === 1) _detach(node);
         } else if (m.type === 'attributes') {
             _detach(m.target);
-            if (m.target.hasAttribute('data-ln-foo')) _attach(m.target);
+            if (m.target.hasAttribute('data-ashlar-foo')) _attach(m.target);
         }
     }
 }).observe(document.documentElement, {
     childList: true, subtree: true,
-    attributes: true, attributeFilter: ['data-ln-foo']
+    attributes: true, attributeFilter: ['data-ashlar-foo']
 });
 
 _scan(document.body);  // init
@@ -769,17 +769,17 @@ _scan(document.body);  // init
 
 | Term | Definition |
 |------|------------|
-| **Coordinator** | A component or script that listens for events on one element and writes attributes (or dispatches events) on another, never calling instance methods directly. Two flavours — page-level (consumer-written shim that bridges data-flow components) and library-shipped (encapsulates a reusable cross-component rule, e.g. `ln-accordion`, or the data layer's own `ln-data-coordinator`). For details, see the [Coordinator Doctrine](coordinator.md). |
-| **Store** | An `ln-data-store` instance (marker attribute `data-ln-data-store`, identified by its `id`) bound to a single resource. One element, one cache. It is a pure cache — it holds no write queue of its own; the optional offline outbox lives in `ln-api-queue`. |
-| **Renderer** | Any element with `data-ln-table-source`, `data-ln-list-source`, `data-ln-chart-source`, `data-ln-options`, or `data-ln-stat`. Receives `ln-{kind}:set-data` / `:set-loading` (or `:set-count` for stats) from the coordinator that owns the matching name. |
-| **Scoped form** | `data-ln-data-coordinator-scope="<name>"` on a `<form>` matches it to the `data-ln-data-coordinator` of the same name (or, when empty, to the nearest containing coordinator). The coordinator claims its native submit at the `document` bubble phase, after `ln-validate`'s own gate has already run. |
-| **Intent** | A UI component's output describing what the user wants — sort by column X descending, filter by status, search for "foo". Produced by `ln-sort`, `ln-filter`, `ln-search`; delivered via `request-data`, consumed by the coordinator through the owning store's `getAll()` options. |
+| **Coordinator** | A component or script that listens for events on one element and writes attributes (or dispatches events) on another, never calling instance methods directly. Two flavours — page-level (consumer-written shim that bridges data-flow components) and library-shipped (encapsulates a reusable cross-component rule, e.g. `accordion`, or the data layer's own `data-coordinator`). For details, see the [Coordinator Doctrine](coordinator.md). |
+| **Store** | An `data-store` instance (marker attribute `data-ashlar-data-store`, identified by its `id`) bound to a single resource. One element, one cache. It is a pure cache — it holds no write queue of its own; the optional offline outbox lives in `api-queue`. |
+| **Renderer** | Any element with `data-ashlar-table-source`, `data-ashlar-list-source`, `data-ashlar-chart-source`, `data-ashlar-options`, or `data-ashlar-stat`. Receives `ashlar-{kind}:set-data` / `:set-loading` (or `:set-count` for stats) from the coordinator that owns the matching name. |
+| **Scoped form** | `data-ashlar-data-coordinator-scope="<name>"` on a `<form>` matches it to the `data-ashlar-data-coordinator` of the same name (or, when empty, to the nearest containing coordinator). The coordinator claims its native submit at the `document` bubble phase, after `validate`'s own gate has already run. |
+| **Intent** | A UI component's output describing what the user wants — sort by column X descending, filter by status, search for "foo". Produced by `sort`, `filter`, `search`; delivered via `request-data`, consumed by the coordinator through the owning store's `getAll()` options. |
 | **Optimistic write** | Writing to the local cache before the server confirms. There is no `_pending` flag — a create's only marker is its `_temp_<uuid>` id, held until the server response arrives. |
-| **Reconcile** | Replacing a `_temp_<uuid>` with the server's authoritative id via an **ordinary** `ln-data-store:request-update` (the store detects the id mismatch and rekeys). There is no separate `confirmMutation` — reconciliation reuses the same update event a normal edit would dispatch. |
+| **Reconcile** | Replacing a `_temp_<uuid>` with the server's authoritative id via an **ordinary** `ashlar-data-store:request-update` (the store detects the id mismatch and rekeys). There is no separate `confirmMutation` — reconciliation reuses the same update event a normal edit would dispatch. |
 | **Error bucket** | The three-way classification of a non-2xx connector response: **auth** (401/419 — pauses the queue scope, optimistic write stays), **transient** (status `0` / 5xx — optimistic write stays, retried with backoff on the queued path), **deterministic** (409 on update, or any other 4xx/3xx — create is deleted, 409 update takes the server's `remote` record, everything else is left for the next sync). Drives both the store action and the queue's ack/nack identically on the queued and non-queued paths. |
-| **Queue** | The standalone `ln-api-queue` component — its own IndexedDB database (`ln_api_queue`), separate from the store's cache. Holds entries that couldn't reach the server (offline / 5xx), FIFO per `(scope, chainKey)`, one inflight per chain. The coordinator executes transport on its `ln-api-queue:send` command and drives ack/nack. |
-| **Drain** | The queue replaying its head entry per chain (`ln-api-queue:send`) when idle and not paused; the coordinator executes the actual transport call. |
-| **Auth pause** | A 401/419 response during queue drain pauses that scope (`ln-api-queue:paused` + `auth-required`) without touching the optimistic write. Resumes only on an explicit `ln-api-queue:request-resume` dispatch after the consumer re-authenticates. |
-| **Conflict** | A 409 response on an update (initial submit or queue drain). The coordinator forces the server's `remote` record into the cache via an ordinary `ln-data-store:request-update` (server wins); on the queued path the entry is `nack`'d with reason `'drop'`. |
+| **Queue** | The standalone `api-queue` component — its own IndexedDB database (`ln_api_queue`), separate from the store's cache. Holds entries that couldn't reach the server (offline / 5xx), FIFO per `(scope, chainKey)`, one inflight per chain. The coordinator executes transport on its `ashlar-api-queue:send` command and drives ack/nack. |
+| **Drain** | The queue replaying its head entry per chain (`ashlar-api-queue:send`) when idle and not paused; the coordinator executes the actual transport call. |
+| **Auth pause** | A 401/419 response during queue drain pauses that scope (`ashlar-api-queue:paused` + `auth-required`) without touching the optimistic write. Resumes only on an explicit `ashlar-api-queue:request-resume` dispatch after the consumer re-authenticates. |
+| **Conflict** | A 409 response on an update (initial submit or queue drain). The coordinator forces the server's `remote` record into the cache via an ordinary `ashlar-data-store:request-update` (server wins); on the queued path the entry is `nack`'d with reason `'drop'`. |
 | **Primitive cell** | A record field whose value is a string, number, or date (rendered as-is). |
 | **Labelled cell** | A record field with shape `{ value, label }`. Renderer displays `.label`; submit serializes `.value`. |

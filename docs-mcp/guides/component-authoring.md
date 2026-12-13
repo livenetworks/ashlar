@@ -18,18 +18,19 @@ This guide provides a step-by-step tutorial on how to author custom, reusable Ja
 
 ## 1. Component Skeleton and Encapsulation
 
-Every component in Ashlar is structured as a self-initializing Immediately Invoked Function Expression (IIFE). This encapsulates private helpers, prevents global scope pollution, and allows tree-shaking of imports from [`ln-core`](../components/ln-core.md).
+Every component in Ashlar is structured as a self-initializing Immediately Invoked Function Expression (IIFE). This encapsulates private helpers, prevents global scope pollution, and allows tree-shaking of imports from [`core`](../components/core.md).
 
 > [!IMPORTANT]
-> **Custom Namespace Recommendation:** When authoring custom, project-specific components, it is highly recommended to use your own namespace prefix (e.g. `data-acme-*` and JavaScript `acmeName`) instead of the default core library prefix (`data-ln-*`). This prevents future naming collisions with core library updates and keeps the architecture clean. A declared effect runs for its exact `data-acme-*` name, while a name no component declares runs nothing; see [Project prefixes](../../components/ln-core/README.md#project-prefixes).
+> **Custom Namespace Recommendation:** When authoring custom, project-specific components, it is highly recommended to use your own namespace prefix (e.g. `data-acme-*` and JavaScript `acmeName`) instead of the default core library prefix (`data-ashlar-*`). This prevents future naming collisions with core library updates and keeps the architecture clean. A declared effect runs for its exact `data-acme-*` name, while a name no component declares runs nothing; see [Project prefixes](../../components/core/README.md#project-prefixes).
 
 ### Non-Negotiable Naming Rules:
 - **`DOM_SELECTOR`:** The functional data-attribute name, e.g., `'data-acme-awesome'`.
 - **`DOM_ATTRIBUTE`:** The camelCased JavaScript key used as both the window constructor and the element's instance property, e.g., `'acmeAwesome'`.
+- **`Constructor`:** PascalCase 1:1 with `DOM_ATTRIBUTE` (e.g., `AshlarAccordion` for `ashlarAccordion`, `AcmeAwesome` for `acmeAwesome`). Never use generic `_component` or bare built-in names like `Date`/`Number`.
 
 ### The Core Component Blueprint:
 ```javascript
-import { registerComponent, dispatch, dispatchCancelable } from '../ln-core';
+import { registerComponent, dispatch, dispatchCancelable } from '../core';
 
 (function () {
     const DOM_SELECTOR = 'data-acme-awesome';
@@ -42,7 +43,7 @@ import { registerComponent, dispatch, dispatchCancelable } from '../ln-core';
     const _instances = new Set();
 
     // 3. Constructor
-    function _component(dom) {
+    function AcmeAwesome(dom) {
         this.dom = dom;
         this.isOpen = false;
         
@@ -51,12 +52,12 @@ import { registerComponent, dispatch, dispatchCancelable } from '../ln-core';
     }
 
     // 4. Initialization
-    _component.prototype._init = function () {
+    AcmeAwesome.prototype._init = function () {
         // Setup initial attributes and DOM bindings
     };
 
     // 5. Prototype Action (The Attribute Bridge Wrapper)
-    _component.prototype.toggle = function () {
+    AcmeAwesome.prototype.toggle = function () {
         const nextState = !this.isOpen ? 'open' : 'close';
         
         // Dispatches cancelable 'before' event
@@ -68,7 +69,7 @@ import { registerComponent, dispatch, dispatchCancelable } from '../ln-core';
     };
 
     // 6. State Sync (called by the shared attribute observer's dispatch)
-    _component.prototype.sync = function () {
+    AcmeAwesome.prototype.sync = function () {
         const val = this.dom.getAttribute(DOM_SELECTOR);
         this.isOpen = (val === 'open');
         
@@ -79,17 +80,17 @@ import { registerComponent, dispatch, dispatchCancelable } from '../ln-core';
     };
 
     // 7. Teardown Contract
-    _component.prototype.destroy = function () {
+    AcmeAwesome.prototype.destroy = function () {
         _instances.delete(this);
         // Remove event listeners, disconnect observers, etc.
         delete this.dom[DOM_ATTRIBUTE];
     };
 
-    // 8. Register component with ln-core.
+    // 8. Register component with core.
     // effects maps one attribute name to its own reaction. The shared
-    // attribute observer already watches every data-*/data-ln-* mutation,
+    // attribute observer already watches every data-*/data-ashlar-* mutation,
     // so there is no attribute list to maintain here.
-    registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'acme-awesome', {
+    registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AcmeAwesome, 'acme-awesome', {
         effects: {
             [DOM_SELECTOR]: function (target) {
                 target[DOM_ATTRIBUTE].sync();
@@ -107,7 +108,7 @@ In Ashlar, the DOM is the single source of truth. Direct, in-memory state manipu
 
 ### The Rule:
 - **Write to the DOM:** Prototype methods that mutate state must **only** modify HTML attributes (e.g. calling `setAttribute`).
-- **Read from the DOM:** The shared core attribute observer intercepts the modification and dispatches it to the component's declared reaction — an `effects[attributeName]` handler or a catch-all `onAttrChange` (without an `attributes` table it receives `data-ln-*` names only) passed to `registerComponent` — which in turn calls the component's own `sync()` method to update internal properties (`this.isOpen`) and classes.
+- **Read from the DOM:** The shared core attribute observer intercepts the modification and dispatches it to the component's declared reaction — an `effects[attributeName]` handler or a catch-all `onAttrChange` (without an `attributes` table it receives `data-ashlar-*` names only) passed to `registerComponent` — which in turn calls the component's own `sync()` method to update internal properties (`this.isOpen`) and classes.
 
 This ensures that mutating state programmatically via JS behaves identically to modifying elements directly in the browser's developer console.
 
@@ -120,7 +121,7 @@ constructor and cached on the instance; that copy can drift from the DOM.
 Read them live instead with `defineAttrs`:
 
 ```javascript
-import { defineAttrs, attrInt, attrBool, attrList } from '../ln-core';
+import { defineAttrs, attrInt, attrBool, attrList } from '../core';
 
 defineAttrs(this, dom, {
     _windowSize: [attrInt,  'data-acme-awesome-window', 1000],
@@ -135,13 +136,13 @@ getter-only — assignment throws in strict mode — because nothing is copied
 into instance state; there is no cached value to invalidate.
 
 A component for native elements is an ordinary registration with an element
-selector: `registerComponent('a[href], area[href]', …)` in `ln-external-links`.
+selector: `registerComponent('a[href], area[href]', …)` in `external-links`.
 Attributes named in brackets are observed and reach `onAttributeChange`.
 
-The rare component that cannot have an instance on its host (`ln-icon`,
-`ln-link`) uses `observeAttributes(names, handler)` and
+The rare component that cannot have an instance on its host (`icon`,
+`link`) uses `observeAttributes(names, handler)` and
 `observeLifecycle({ query, onInit })` instead; `query` is required. See
-`components/ln-core/README.md` for the full contract.
+`components/core/README.md` for the full contract.
 
 ---
 
@@ -149,12 +150,12 @@ The rare component that cannot have an instance on its host (`ln-icon`,
 
 To allow page coordinators and parent applications to intercept and react to component state changes, components must dispatch paired bubbling custom events:
 
-1. **Before Events (Cancelable):** Emitted *before* a state transition occurs. Structured as `ln-{name}:before-{action}`. The event detail must contain the target state, and it must be cancelable:
+1. **Before Events (Cancelable):** Emitted *before* a state transition occurs. Structured as `ashlar-{name}:before-{action}`. The event detail must contain the target state, and it must be cancelable:
    ```javascript
-   const ev = dispatchCancelable(this.dom, 'ln-toggle:before-open');
+   const ev = dispatchCancelable(this.dom, 'ashlar-toggle:before-open');
    if (ev.defaultPrevented) return; // Abort transition
    ```
-2. **After Events (Notification):** Emitted *after* the state transition has completed and classes have updated. Structured as `ln-{name}:{action}` (e.g., `ln-toggle:open`). These bubble but are not cancelable.
+2. **After Events (Notification):** Emitted *after* the state transition has completed and classes have updated. Structured as `ashlar-{name}:{action}` (e.g., `ashlar-toggle:open`). These bubble but are not cancelable.
 
 ---
 
@@ -163,11 +164,11 @@ To allow page coordinators and parent applications to intercept and react to com
 Components must never construct UI structures dynamically using strings (e.g. `innerHTML`) or `createElement` chains. All DOM configurations must be defined as authored `<template>` markup.
 
 ### Cloning Templates:
-- Use `cloneTemplateScoped(root, name, tag)` to find a `<template data-ln-template="name">` element. This searches inside the local component element subtree first, before falling back to the global document scope, allowing developers to override layouts on specific instances.
+- Use `cloneTemplateScoped(root, name, tag)` to find a `<template data-ashlar-template="name">` element. This searches inside the local component element subtree first, before falling back to the global document scope, allowing developers to override layouts on specific instances.
 
 ### Filling Data:
 - **`fillTemplate(fragment, data)`:** Replaces flat `{{ key }}` tokens inside text nodes and element attributes at clone time. Placeholders are consumed and will not update dynamically afterwards.
-- **`fill(element, data)`:** Dynamically writes data values to elements containing reactive binding attributes (`data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class`) at runtime. Use this inside list update functions.
+- **`fill(element, data)`:** Dynamically writes data values to elements containing reactive binding attributes (`data-ashlar-field`, `data-ashlar-attr`, `data-ashlar-show`, `data-ashlar-class`) at runtime. Use this inside list update functions.
 
 ---
 

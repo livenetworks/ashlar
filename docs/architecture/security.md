@@ -32,12 +32,12 @@ Ashlar is designed around a **secure-by-default** doctrine. Because it is a hybr
 
 ---
 
-## 1. Cryptographic Utility Layer (`ln-core/crypto.js`)
+## 1. Cryptographic Utility Layer (`core/crypto.js`)
 
 Ashlar provides a robust, built-in cryptographic utility module under its core barrel. This module leverages the native high-performance browser **Web Crypto API** to perform secure, asynchronous cryptographic operations without requiring bulky external libraries.
 
 ### Core Cryptographic Helpers
-These functions are defined in `components/ln-core/crypto.js` and re-exported under `window.lnCore`:
+These functions are defined in `components/core/crypto.js` and re-exported under `window.Ashlar`:
 
 * **`setCryptoKey(secretString, options = {})`**:
   Derives a 256-bit AES-GCM key from a passphrase or session token using `SHA-256` (default, backward-compatible) or `PBKDF2` (`options.method: 'pbkdf2'`, 100,000 iterations, with deterministic salt). Passing a falsy value clears the key.
@@ -67,7 +67,7 @@ These functions are defined in `components/ln-core/crypto.js` and re-exported un
 
 ## 2. IndexedDB Encryption at Rest
 
-Local-first caches inside `data-ln-data-store` can store sensitive corporate, financial, or personal data. To protect this data against physical device theft, unauthorized device access, or browser profile snooping, `ln-data-store` features transparent **Encryption at Rest**.
+Local-first caches inside `data-ashlar-data-store` can store sensitive corporate, financial, or personal data. To protect this data against physical device theft, unauthorized device access, or browser profile snooping, `data-store` features transparent **Encryption at Rest**.
 
 ### Transparent Encryption Pipeline
 When a storage key is active, database writes (`_putRecord` / `_putBulk`) and reads (`_getAllRecords` / `_getRecord`) are automatically intercepted:
@@ -92,7 +92,7 @@ To activate encryption, call `setStorageKey` (typically after user authenticatio
 
 ```javascript
 // Set the secret key globally. All subsequent store writes will be encrypted.
-window.lnCore.setStorageKey("your-secure-session-or-user-derived-secret");
+window.Ashlar.setStorageKey("your-secure-session-or-user-derived-secret");
 ```
 
 > [!IMPORTANT]
@@ -105,19 +105,19 @@ window.lnCore.setStorageKey("your-secure-session-or-user-derived-secret");
 Older versions of DOM frameworks evaluated dynamic code snippets or templates using dangerous Javascript parsing (e.g., `new Function()` or `eval`). In Ashlar, **all dynamic eval vectors have been entirely removed**, enabling developers to deploy highly secure, strict Content Security Policies (CSP) without specifying `'unsafe-eval'`.
 
 ### Registry-Based Mapper Resolution
-Rather than parsing raw string expressions out of inline `<script data-ln-mapper>` tags, the `data-ln-data-coordinator` leverages a safe, compiled **Mapper Registry Pattern**:
+Rather than parsing raw string expressions out of inline `<script data-ashlar-mapper>` tags, the `data-ashlar-data-coordinator` leverages a safe, compiled **Mapper Registry Pattern**:
 
 * **Unsafe Pattern (Deprecated)**:
   ```html
   <!-- DANGEROUS: Requires 'unsafe-eval' CSP directive to run -->
-  <script type="application/javascript" data-ln-mapper>
+  <script type="application/javascript" data-ashlar-mapper>
     ({ ingress(raw) { return raw; } })
   </script>
   ```
 * **Secure Pattern**:
   Define and register mappers inside compiled module code, then bind them declaratively via key references:
   ```javascript
-  import { registerDataMapper } from '../../ln-core';
+  import { registerDataMapper } from '../../core';
 
   registerDataMapper('documents-mapper', {
       ingress(serverRaw) {
@@ -137,8 +137,8 @@ Rather than parsing raw string expressions out of inline `<script data-ln-mapper
   ```
   ```html
   <!-- CSP Compliant: No inline evaluation occurs -->
-  <ul id="documents-module" data-ln-data-coordinator data-ln-data-mapper="documents-mapper" hidden>
-       <li id="documents" data-ln-data-store></li>
+  <ul id="documents-module" data-ashlar-data-coordinator data-ashlar-data-mapper="documents-mapper" hidden>
+       <li id="documents" data-ashlar-data-store></li>
   </ul>
   ```
 
@@ -148,22 +148,22 @@ Rather than parsing raw string expressions out of inline `<script data-ln-mapper
 
 Exposing API tokens, basic auth passphrases, or custom header credentials inside HTML markup invites data extraction via client-side XSS attacks or malicious browser extensions. Ashlar strictly enforces credential safety:
 
-* **No DOM-Exposed Secrets**: Custom credential attributes (such as `data-ln-api-credentials`) are deprecated and removed. 
-* **Implicit Same-Origin Credentials**: Connectors (`data-ln-api-connector` and `data-ln-couchdb-connector`) default to safe credential transmission (`credentials: 'same-origin'`). This relies on secure, HttpOnly session cookies managed by the browser, which are invisible to client-side scripts.
+* **No DOM-Exposed Secrets**: Custom credential attributes (such as `data-ashlar-api-credentials`) are deprecated and removed. 
+* **Implicit Same-Origin Credentials**: Connectors (`data-ashlar-api-connector` and `data-ashlar-couchdb-connector`) default to safe credential transmission (`credentials: 'same-origin'`). This relies on secure, HttpOnly session cookies managed by the browser, which are invisible to client-side scripts.
 * **API Gateway Proxy (Recommended)**: For third-party authentication, avoid putting bearer tokens in attributes. Instead, direct requests to a same-origin backend proxy gateway that appends credentials server-side.
-* **Developer Diagnostics**: The framework actively inspects `data-ln-api-headers` and prints loud security console warnings if it detects authorization headers or bearer tokens embedded inside DOM nodes.
+* **Developer Diagnostics**: The framework actively inspects `data-ashlar-api-headers` and prints loud security console warnings if it detects authorization headers or bearer tokens embedded inside DOM nodes.
 
 ---
 
 ## 5. AJAX Fragment Trust Boundary
 
-`ln-ajax` swaps server-returned HTML fragments into the DOM via `innerHTML`. It performs **no client-side sanitization** — no DOMPurify pass, no regex script/attribute stripping — and that is deliberate.
+`ajax` swaps server-returned HTML fragments into the DOM via `innerHTML`. It performs **no client-side sanitization** — no DOMPurify pass, no regex script/attribute stripping — and that is deliberate.
 
-The trust model is same-origin and first-party: `ln-ajax` only routes requests to **our own** backend, and every fragment in the JSON response is markup our server chose to emit. Sanitizing untrusted *user* input is the server's job, done before the fragment is rendered and returned — the boundary where the full request context actually lives.
+The trust model is same-origin and first-party: `ajax` only routes requests to **our own** backend, and every fragment in the JSON response is markup our server chose to emit. Sanitizing untrusted *user* input is the server's job, done before the fragment is rendered and returned — the boundary where the full request context actually lives.
 
 Running a client-side sanitizer here would be actively harmful, not defensive:
 
-* **It would break returned components.** A fragment may legitimately carry `data-ln-*` hooks or whole `ln-*` components meant to hydrate on insertion. A generic stripper corrupts exactly these — e.g. an attribute like `data-ln-confirm` holds event-like substrings that a naive filter mistakes for an inline handler and removes, silently breaking the component.
+* **It would break returned components.** A fragment may legitimately carry `data-ashlar-*` hooks or whole `ln-*` components meant to hydrate on insertion. A generic stripper corrupts exactly these — e.g. an attribute like `data-ashlar-confirm` holds event-like substrings that a naive filter mistakes for an inline handler and removes, silently breaking the component.
 * **It offers no real protection.** Regex HTML parsing on the client is fragile and bypassable; it cannot outperform the server, which already owns the output and has the context to encode it correctly.
 
 Push HTML encoding and sanitization to the server. The client trusts what its own origin returns.
@@ -185,9 +185,9 @@ Because it modifies `node.textContent` directly, any HTML injected into the `dat
 
 ```javascript
 // SECURE: fillTemplate safely writes to textContent
-import { fillTemplate } from '../ln-core';
+import { fillTemplate } from '../core';
 
-document.addEventListener('ln-router:navigated', (e) => {
+document.addEventListener('ashlar-router:navigated', (e) => {
     // E.g., URL = /profile/%3Cimg%20onerror%3Dalert(1)%3E
     const username = e.detail.params.username;
     fillTemplate(e.detail.target, { username: username });
@@ -195,9 +195,9 @@ document.addEventListener('ln-router:navigated', (e) => {
 ```
 
 #### 2. `fill(root, data)` (Attribute-Driven Binding)
-`fill` populates the DOM by scanning elements for specific `data-ln-*` attributes. 
-- For `data-ln-field="prop"`, it updates the element using `el.textContent = data[prop]`.
-- For `data-ln-attr="attr:prop"`, it uses `el.setAttribute(attr, data[prop])`.
+`fill` populates the DOM by scanning elements for specific `data-ashlar-*` attributes. 
+- For `data-ashlar-field="prop"`, it updates the element using `el.textContent = data[prop]`.
+- For `data-ashlar-attr="attr:prop"`, it uses `el.setAttribute(attr, data[prop])`.
 
 Both operations are immune to markup injection XSS because they do not invoke the browser's HTML parser.
 
@@ -205,18 +205,18 @@ Both operations are immune to markup injection XSS because they do not invoke th
 
 Route coordinators should never write untrusted input (query strings, path params, user-submitted values) directly using `innerHTML` or `outerHTML`. Instead:
 1. Bind it through `fill` / `fillTemplate`, which write via `textContent` / `setAttribute` and never invoke the browser's HTML parser (see above).
-2. If it genuinely must become markup, encode and sanitize it **on the server** and deliver it as a trusted `ln-ajax` fragment (see the [AJAX Fragment Trust Boundary](#5-ajax-fragment-trust-boundary)). The client does not sanitize.
+2. If it genuinely must become markup, encode and sanitize it **on the server** and deliver it as a trusted `ajax` fragment (see the [AJAX Fragment Trust Boundary](#5-ajax-fragment-trust-boundary)). The client does not sanitize.
 
 ```javascript
 // DANGEROUS: Reflected XSS Vulnerability
-document.addEventListener('ln-router:navigated', (e) => {
+document.addEventListener('ashlar-router:navigated', (e) => {
     const search = e.detail.query.q;
     // If query.q contains a script tag, it will execute in the browser!
     e.detail.target.querySelector('#search-query').innerHTML = `Results for: ${search}`; 
 });
 
 // SECURE: Use textContent or fillTemplate
-document.addEventListener('ln-router:navigated', (e) => {
+document.addEventListener('ashlar-router:navigated', (e) => {
     const search = e.detail.query.q;
     e.detail.target.querySelector('#search-query').textContent = `Results for: ${search}`;
 });
@@ -256,7 +256,7 @@ Content-Security-Policy: default-src 'self'; connect-src 'self' https://cdn.jsde
 ### Fully Offline Alternative (Zero Network Fetch)
 If dynamic runtime fetching is forbidden entirely, compile an SVG sprite sheet and reference symbols directly via native SVG markup:
 ```html
-<svg class="ln-icon" aria-hidden="true">
+<svg class="icon" aria-hidden="true">
     <use href="/assets/icons.svg#icon-name"></use>
 </svg>
 ```

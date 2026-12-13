@@ -1,0 +1,8 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Identification Check: circular progress should have an id for identification/linking
+	[data-ashlar-circular-progress]:not([id]) {
+		@include dev-dom-error("[data-ashlar-circular-progress] is missing an 'id' attribute.");
+	}
+}

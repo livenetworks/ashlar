@@ -1,0 +1,47 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "options",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"options-dev.scss"
+			]
+		},
+		"data-ashlar-options": {
+			"direction": null,
+			"sources": [
+				"options-dev.scss",
+				"src/options.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Store or coordinator addressing to populate options from"
+		},
+		"data-ashlar-options-label": {
+			"direction": null,
+			"sources": [
+				"src/options.js"
+			],
+			"type": "string",
+			"fallback": "name",
+			"description": "Field name used for option visible label text"
+		},
+		"data-ashlar-options-value": {
+			"direction": null,
+			"sources": [
+				"src/options.js"
+			],
+			"type": "string",
+			"fallback": "id",
+			"description": "Field name used for option value attribute"
+		},
+		"data-ashlar-value": {
+			"direction": "author",
+			"sources": [
+				"src/options.js"
+			]
+		}
+	}
+}

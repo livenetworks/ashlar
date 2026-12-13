@@ -15,10 +15,10 @@
 //
 // HTML:
 //   <div class="alert" role="alert">
-//       <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-info-circle"></use></svg>
+//       <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg>
 //       <p>Message text.</p>
 //       <button type="button" aria-label="Dismiss">
-//           <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+//           <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 //       </button>
 //   </div>
 
@@ -36,7 +36,7 @@
 	@include tinted-surface(0.08);
 	color: var(--color-fg);
 
-	.ln-icon {
+	.ashlar-icon {
 		color: var(--color-accent);
 		@include flex-shrink-0;
 	}
@@ -61,15 +61,15 @@
 // Usage:
 //   .alert.banner { @include alert-banner; }
 //
-// HTML (dismissible via ln-toggle, dismissed state persists across reloads):
+// HTML (dismissible via ashlar-toggle, dismissed state persists across reloads):
 //   <div class="alert banner" role="status" aria-live="polite"
-//        data-ln-toggle="open" data-ln-persist id="trial-notice">
-//       <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-info-circle"></use></svg>
+//        data-ashlar-toggle="open" data-ashlar-persist id="trial-notice">
+//       <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg>
 //       <p>Trial expires in 3 days.</p>
 //       <button type="button" aria-label="Dismiss"
-//               data-ln-toggle-for="trial-notice"
-//               data-ln-toggle-action="close">
-//           <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+//               data-ashlar-toggle-for="trial-notice"
+//               data-ashlar-toggle-action="close">
+//           <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 //       </button>
 //   </div>
 

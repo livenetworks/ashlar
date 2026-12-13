@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Filter Trigger Check: data-ashlar-filter must target a component ID and cannot be empty
+	[data-ashlar-filter=""] {
+		@include dev-inline-error("data-ashlar-filter target is empty");
+	}
+
+	// 2. Filter Key Check: filter input must have a non-empty key name
+	[data-ashlar-filter-key=""] {
+		@include dev-inline-error("data-ashlar-filter-key cannot be empty");
+	}
+}

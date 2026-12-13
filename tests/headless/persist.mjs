@@ -1,8 +1,8 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/persist.html and the components it
-// mounts: ln-persist (key = ln:{data-ln-persist || id}:{attr}, page scope inserts the
-// lowercased pathname), ln-toggle, ln-accordion, ln-tabs, ln-sort, ln-filter.
+// mounts: ashlar-persist (key = ln:{data-ashlar-persist || id}:{attr}, page scope inserts the
+// lowercased pathname), ashlar-toggle, ashlar-accordion, ashlar-tabs, ashlar-sort, ashlar-filter.
 
 const PAGE_URL = BASE_URL + 'persist.html';
 const SORT_KEYS = ['name-sort', 'department-sort', 'role-sort', 'salary-sort', 'start-date-sort'];
@@ -38,17 +38,17 @@ run('demo/admin/persist.html', async ({ page }) => {
 
 	async function ready() {
 		await page.waitForFunction((toggleIds, sortCount) => {
-			if (!toggleIds.every(id => { const el = document.getElementById(id); return el && el.lnToggle; })) return false;
-			const acc = document.querySelector('[data-ln-accordion]');
-			if (!acc || !acc.lnAccordion) return false;
-			const tabs = document.querySelector('[data-ln-persist="persist-settings-tabs"]');
-			if (!tabs || !tabs.lnTabs) return false;
+			if (!toggleIds.every(id => { const el = document.getElementById(id); return el && el.ashlarToggle; })) return false;
+			const acc = document.querySelector('[data-ashlar-accordion]');
+			if (!acc || !acc.ashlarAccordion) return false;
+			const tabs = document.querySelector('[data-ashlar-persist="persist-settings-tabs"]');
+			if (!tabs || !tabs.ashlarTabs) return false;
 			const hashTabs = document.getElementById('hash-tabs-demo');
-			if (!hashTabs || !hashTabs.lnTabs) return false;
-			const sorts = document.querySelectorAll('ul[data-ln-sort="persist-table"]');
-			if (sorts.length !== sortCount || !Array.from(sorts).every(el => el.lnSort)) return false;
+			if (!hashTabs || !hashTabs.ashlarTabs) return false;
+			const sorts = document.querySelectorAll('ul[data-ashlar-sort="persist-table"]');
+			if (sorts.length !== sortCount || !Array.from(sorts).every(el => el.ashlarSort)) return false;
 			const filter = document.getElementById('persist-filter');
-			if (!filter || !filter.lnFilter) return false;
+			if (!filter || !filter.ashlarFilter) return false;
 			return true;
 		}, { timeout: 10000 }, TOGGLE_IDS, SORT_KEYS.length);
 	}
@@ -85,16 +85,16 @@ run('demo/admin/persist.html', async ({ page }) => {
 	const toggleState = id => page.evaluate(i => {
 		const el = document.getElementById(i);
 		return {
-			attr: el.getAttribute('data-ln-toggle'),
+			attr: el.getAttribute('data-ashlar-toggle'),
 			open: el.classList.contains('open'),
-			isOpen: el.lnToggle.isOpen
+			isOpen: el.ashlarToggle.isOpen
 		};
 	}, id);
 
-	const toggleKey = id => `ln:${id}:data-ln-toggle`;
+	const toggleKey = id => `ln:${id}:data-ashlar-toggle`;
 
 	async function expectToggle(id, state) {
-		await waitAttr('#' + id, 'data-ln-toggle', state);
+		await waitAttr('#' + id, 'data-ashlar-toggle', state);
 		const s = await toggleState(id);
 		assert(s.attr === state && s.isOpen === (state === 'open') && s.open === (state === 'open'),
 			`#${id} is ${state} (attr=${s.attr}, isOpen=${s.isOpen}, .open=${s.open})`);
@@ -104,7 +104,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 
 	await guarded('1 — Toggle persistence', async () => {
 		await load();
-		const trigger = id => `[data-ln-toggle-for="${id}"]`;
+		const trigger = id => `[data-ashlar-toggle-for="${id}"]`;
 
 		await expectToggle('persist-toggle-a', 'close');
 		await expectToggle('persist-toggle-b', 'close');
@@ -114,7 +114,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 		await expectToggle('persist-toggle-a', 'open');
 		assert(await attr(trigger('persist-toggle-a'), 'aria-expanded') === 'true', 'Trigger A aria-expanded="true"');
 		await waitStored(toggleKey('persist-toggle-a'), 'open');
-		assert(await ls(toggleKey('persist-toggle-a')) === 'open', 'Toggle A stored under ln:persist-toggle-a:data-ln-toggle = "open"');
+		assert(await ls(toggleKey('persist-toggle-a')) === 'open', 'Toggle A stored under ln:persist-toggle-a:data-ashlar-toggle = "open"');
 
 		await click(trigger('no-persist-toggle'));
 		await expectToggle('no-persist-toggle', 'open');
@@ -141,7 +141,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 
 	await guarded('2 — Accordion persistence', async () => {
 		await load();
-		const header = n => `[data-ln-toggle-for="acc-panel-${n}"]`;
+		const header = n => `[data-ashlar-toggle-for="acc-panel-${n}"]`;
 		const id = n => `acc-panel-${n}`;
 
 		await click(header(1));
@@ -175,24 +175,24 @@ run('demo/admin/persist.html', async ({ page }) => {
 
 	// ─── Section 3a: Tabs (localStorage) ───────────────────────
 
-	const TABS = '[data-ln-persist="persist-settings-tabs"]';
-	const TABS_KEY = 'ln:persist-settings-tabs:data-ln-tabs-active';
+	const TABS = '[data-ashlar-persist="persist-settings-tabs"]';
+	const TABS_KEY = 'ln:persist-settings-tabs:data-ashlar-tabs-active';
 
 	const tabsView = () => page.evaluate(sel => {
 		const host = document.querySelector(sel);
 		const shown = el => !el.hidden && getComputedStyle(el).display !== 'none';
 		return {
-			active: host.getAttribute('data-ln-tabs-active'),
-			selected: Array.from(host.querySelectorAll('[data-ln-tab]'))
+			active: host.getAttribute('data-ashlar-tabs-active'),
+			selected: Array.from(host.querySelectorAll('[data-ashlar-tab]'))
 				.filter(t => t.getAttribute('aria-selected') === 'true')
-				.map(t => t.getAttribute('data-ln-tab')),
-			visible: Array.from(host.querySelectorAll('[data-ln-panel]'))
-				.filter(shown).map(p => p.getAttribute('data-ln-panel'))
+				.map(t => t.getAttribute('data-ashlar-tab')),
+			visible: Array.from(host.querySelectorAll('[data-ashlar-panel]'))
+				.filter(shown).map(p => p.getAttribute('data-ashlar-panel'))
 		};
 	}, TABS);
 
 	async function expectTab(key) {
-		await waitAttr(TABS, 'data-ln-tabs-active', key);
+		await waitAttr(TABS, 'data-ashlar-tabs-active', key);
 		const v = await tabsView();
 		assert(v.active === key && same(v.selected, [key]) && same(v.visible, [key]),
 			`Non-hash tabs: only "${key}" active/selected/visible (active=${v.active}, selected=[${v.selected}], visible=[${v.visible}])`);
@@ -203,16 +203,16 @@ run('demo/admin/persist.html', async ({ page }) => {
 		await expectTab('general');
 		assert(!(await page.evaluate(() => location.hash)), 'Button tabs do not touch the URL hash at start');
 
-		await click(`${TABS} [data-ln-tab="security"]`);
+		await click(`${TABS} [data-ashlar-tab="security"]`);
 		await expectTab('security');
 		await waitStored(TABS_KEY, 'security');
-		assert(await ls(TABS_KEY) === 'security', 'Stored ln:persist-settings-tabs:data-ln-tabs-active = "security"');
+		assert(await ls(TABS_KEY) === 'security', 'Stored ln:persist-settings-tabs:data-ashlar-tabs-active = "security"');
 		assert(!(await page.evaluate(() => location.hash)), 'Button tab click does not write the URL hash');
 
 		await reload();
 		await expectTab('security');
 
-		await click(`${TABS} [data-ln-tab="notifications"]`);
+		await click(`${TABS} [data-ashlar-tab="notifications"]`);
 		await expectTab('notifications');
 		await waitStored(TABS_KEY, 'notifications');
 		await reload();
@@ -225,15 +225,15 @@ run('demo/admin/persist.html', async ({ page }) => {
 		const host = document.getElementById('hash-tabs-demo');
 		const shown = el => !el.hidden && getComputedStyle(el).display !== 'none';
 		return {
-			active: host.getAttribute('data-ln-tabs-active'),
-			visible: Array.from(host.querySelectorAll('[data-ln-panel]'))
-				.filter(shown).map(p => p.getAttribute('data-ln-panel')),
+			active: host.getAttribute('data-ashlar-tabs-active'),
+			visible: Array.from(host.querySelectorAll('[data-ashlar-panel]'))
+				.filter(shown).map(p => p.getAttribute('data-ashlar-panel')),
 			hash: location.hash
 		};
 	});
 
 	async function expectHashTab(key) {
-		await waitAttr('#hash-tabs-demo', 'data-ln-tabs-active', key);
+		await waitAttr('#hash-tabs-demo', 'data-ashlar-tabs-active', key);
 		const v = await hashTabsView();
 		assert(v.active === key && same(v.visible, [key]),
 			`Hash tabs: only "${key}" active/visible (active=${v.active}, visible=[${v.visible}])`);
@@ -258,18 +258,18 @@ run('demo/admin/persist.html', async ({ page }) => {
 
 	// ─── Section 4: Table sort ─────────────────────────────────
 
-	const sortUl = key => `ul[data-ln-persist="${key}"]`;
+	const sortUl = key => `ul[data-ashlar-persist="${key}"]`;
 	const sortKey = name => page.evaluate(n => {
 		const path = location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
-		return 'ln:' + n + ':' + path + ':data-ln-sort-state';
+		return 'ln:' + n + ':' + path + ':data-ashlar-sort-state';
 	}, name);
-	const clickSort = (key, dir) => click(`${sortUl(key)} button[data-ln-sort-dir="${dir}"]`);
+	const clickSort = (key, dir) => click(`${sortUl(key)} button[data-ashlar-sort-dir="${dir}"]`);
 	const colTexts = col => page.evaluate(c => Array.from(document.querySelectorAll('#persist-table tbody tr'))
 		.map(tr => tr.cells[c].textContent.trim()), col);
 
 	async function expectSortState(key, state) {
-		await waitAttr(sortUl(key), 'data-ln-sort-state', state);
-		assert(await attr(sortUl(key), 'data-ln-sort-state') === state, `${key} state is "${state}"`);
+		await waitAttr(sortUl(key), 'data-ashlar-sort-state', state);
+		assert(await attr(sortUl(key), 'data-ashlar-sort-state') === state, `${key} state is "${state}"`);
 	}
 
 	async function expectColumn(col, expected, label) {
@@ -303,7 +303,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 		await waitStored(salaryKey, 'none');
 		assert(await ls(deptKey) === 'asc', `Stored ${deptKey} = "asc"`);
 		// The page prose says sorting another column "clears" the previous key; the source
-		// (mutual exclusion sets state="none", ln-persist stores any non-null attribute value) stores "none".
+		// (mutual exclusion sets state="none", ashlar-persist stores any non-null attribute value) stores "none".
 		assert(await ls(salaryKey) === 'none', `Previous column key ${salaryKey} is stored as "none" (not removed)`);
 
 		await reload();
@@ -337,19 +337,19 @@ run('demo/admin/persist.html', async ({ page }) => {
 
 	// ─── Section 5: Filter ─────────────────────────────────────
 
-	const FILTER_KEY = 'ln:persist-filter:data-ln-filter-values';
+	const FILTER_KEY = 'ln:persist-filter:data-ashlar-filter-values';
 	const checkbox = v => v === null
-		? '#persist-filter input[data-ln-filter-reset]'
-		: `#persist-filter input[data-ln-filter-value="${v}"]`;
+		? '#persist-filter input[data-ashlar-filter-reset]'
+		: `#persist-filter input[data-ashlar-filter-value="${v}"]`;
 
 	const filterView = () => page.evaluate(() => ({
-		checked: Array.from(document.querySelectorAll('#persist-filter input[data-ln-filter-key]'))
+		checked: Array.from(document.querySelectorAll('#persist-filter input[data-ashlar-filter-key]'))
 			.filter(i => i.checked)
-			.map(i => i.getAttribute('data-ln-filter-value') || 'ALL'),
+			.map(i => i.getAttribute('data-ashlar-filter-value') || 'ALL'),
 		visible: Array.from(document.querySelectorAll('#persist-items > li'))
 			.filter(li => getComputedStyle(li).display !== 'none')
 			.map(li => li.textContent.trim().split(' — ')[0]),
-		values: document.getElementById('persist-filter').getAttribute('data-ln-filter-values')
+		values: document.getElementById('persist-filter').getAttribute('data-ashlar-filter-values')
 	}));
 
 	async function expectFilter(checked, visibleNames, label) {
@@ -372,7 +372,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 		await click(checkbox('active'));
 		await expectFilter(['active'], ACTIVE, 'Active only');
 		await waitStored(FILTER_KEY, 'active');
-		assert(await ls(FILTER_KEY) === 'active', 'Stored ln:persist-filter:data-ln-filter-values = "active"');
+		assert(await ls(FILTER_KEY) === 'active', 'Stored ln:persist-filter:data-ashlar-filter-values = "active"');
 
 		await click(checkbox('pending'));
 		await expectFilter(['active', 'pending'], ACTIVE_PENDING, 'Active + Pending');
@@ -381,7 +381,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 
 		await reload();
 		await expectFilter(['active', 'pending'], ACTIVE_PENDING, 'Restored after reload (list filtered, boxes checked)');
-		assert((await filterView()).values === 'active,pending', 'data-ln-filter-values restored as "active,pending"');
+		assert((await filterView()).values === 'active,pending', 'data-ashlar-filter-values restored as "active,pending"');
 
 		await click(checkbox(null));
 		await expectFilter(['ALL'], ALL, 'All resets the filter');
@@ -398,20 +398,20 @@ run('demo/admin/persist.html', async ({ page }) => {
 		const OUT = '#persist-debug-output';
 		const out = () => page.evaluate(s => document.querySelector(s).textContent, OUT);
 
-		// ln-sort/ln-tabs write their initial state on boot, so empty the storage first.
+		// ashlar-sort/ashlar-tabs write their initial state on boot, so empty the storage first.
 		await page.evaluate(() => localStorage.clear());
 		await click('#show-persist-keys-btn');
 		assert((await out()).startsWith('(no ln:* keys yet'), 'Show with empty storage reports "(no ln:* keys yet ..."');
 
-		await click('[data-ln-toggle-for="persist-toggle-a"]');
+		await click('[data-ashlar-toggle-for="persist-toggle-a"]');
 		await waitStored(toggleKey('persist-toggle-a'), 'open');
 		await click(checkbox('archived'));
 		await waitStored(FILTER_KEY, 'archived');
 
 		await click('#show-persist-keys-btn');
 		const shown = await out();
-		assert(shown.includes('ln:persist-toggle-a:data-ln-toggle: open'), 'Show lists "ln:persist-toggle-a:data-ln-toggle: open"');
-		assert(shown.includes('ln:persist-filter:data-ln-filter-values: archived'), 'Show lists the filter key and value');
+		assert(shown.includes('ln:persist-toggle-a:data-ashlar-toggle: open'), 'Show lists "ln:persist-toggle-a:data-ashlar-toggle: open"');
+		assert(shown.includes('ln:persist-filter:data-ashlar-filter-values: archived'), 'Show lists the filter key and value');
 
 		const before = (await lsKeys()).length;
 		await click('#clear-persist-keys-btn');

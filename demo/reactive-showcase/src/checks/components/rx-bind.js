@@ -1,11 +1,11 @@
-import { attrSpec, defineAttrs, fill, registerComponent } from '../../../../../components/ln-core/index.js';
+import { attrSpec, defineAttrs, fill, registerComponent } from '../../../../../components/core/index.js';
 import { bump } from '../instruments.js';
 
-const KEY = 'lnRxBind';
+const KEY = 'ashlarRxBind';
 
 const ATTRIBUTES = {
-	'data-ln-rx-bind':       { type: 'marker', description: 'Input bound to an attribute in both directions, by hand' },
-	'data-ln-rx-bind-value': { prop: 'value', type: 'string', fallback: '', effect: onValue, description: 'The shared value' }
+	'data-ashlar-rx-bind':       { type: 'marker', description: 'Input bound to an attribute in both directions, by hand' },
+	'data-ashlar-rx-bind-value': { prop: 'value', type: 'string', fallback: '', effect: onValue, description: 'The shared value' }
 };
 const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
@@ -22,7 +22,7 @@ function Bind(dom) {
 	defineAttrs(this, dom, ATTR_SPEC);
 	this.input = dom.querySelector('input');
 	// Input â†’ state.
-	this._onInput = () => dom.setAttribute('data-ln-rx-bind-value', this.input.value);
+	this._onInput = () => dom.setAttribute('data-ashlar-rx-bind-value', this.input.value);
 	this.input.addEventListener('input', this._onInput);
 }
 
@@ -31,4 +31,4 @@ Bind.prototype.destroy = function () {
 	delete this.dom[KEY];
 };
 
-registerComponent('data-ln-rx-bind', KEY, Bind, 'ln-rx-bind', { attributes: ATTRIBUTES });
+registerComponent('data-ashlar-rx-bind', KEY, Bind, 'ashlar-rx-bind', { attributes: ATTRIBUTES });

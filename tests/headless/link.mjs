@@ -1,8 +1,8 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/link.html (three live demos:
-// two [data-ln-link] tables and one <article data-ln-link>) and
-// components/ln-link/src/ln-link.js (click/hover/destroy/observer contract).
+// two [data-ashlar-link] tables and one <article data-ashlar-link>) and
+// components/ashlar-link/src/ashlar-link.js (click/hover/destroy/observer contract).
 
 const PAGE_URL = BASE_URL + 'link.html';
 
@@ -10,7 +10,7 @@ const PAGE_URL = BASE_URL + 'link.html';
 const T1_HREFS = ['tables.html', 'forms.html', 'cards.html', 'icons.html'];
 // Table 2 (Rows with interactive elements).
 const T2_HREFS = ['typography.html', 'layout.html'];
-const ARTICLE = 'article[data-ln-link]';
+const ARTICLE = 'article[data-ashlar-link]';
 const ARTICLE_HREF = 'index.html';
 
 run('demo/admin/link.html', async ({ page }) => {
@@ -32,17 +32,17 @@ run('demo/admin/link.html', async ({ page }) => {
 		}
 	}
 
-	// Waits until ln-link has initialised every demo container and its rows.
+	// Waits until ashlar-link has initialised every demo container and its rows.
 	async function ready() {
 		await page.waitForFunction((t1, t2, art) => {
-			const tables = document.querySelectorAll('table[data-ln-link]');
+			const tables = document.querySelectorAll('table[data-ashlar-link]');
 			if (tables.length !== 2) return false;
-			if (!Array.from(tables).every(t => t.lnLinkInit === true)) return false;
-			const rows = document.querySelectorAll('table[data-ln-link] tbody tr');
+			if (!Array.from(tables).every(t => t.ashlarLinkInit === true)) return false;
+			const rows = document.querySelectorAll('table[data-ashlar-link] tbody tr');
 			if (rows.length !== t1 + t2) return false;
-			if (!Array.from(rows).every(r => r.lnLinkRow === true)) return false;
+			if (!Array.from(rows).every(r => r.ashlarLinkRow === true)) return false;
 			const article = document.querySelector(art);
-			return !!article && article.lnLinkInit === true && article.lnLinkRow === true;
+			return !!article && article.ashlarLinkInit === true && article.ashlarLinkRow === true;
 		}, { timeout: 10000 }, T1_HREFS.length, T2_HREFS.length, ARTICLE);
 	}
 
@@ -55,7 +55,7 @@ run('demo/admin/link.html', async ({ page }) => {
 	async function clickCell(n, i, cellIndex, opts) {
 		await page.evaluate((tn, ri, ci) => {
 			document.querySelectorAll('[data-test-mark]').forEach(el => el.removeAttribute('data-test-mark'));
-			const row = document.querySelectorAll('table[data-ln-link]')[tn - 1].tBodies[0].rows[ri - 1];
+			const row = document.querySelectorAll('table[data-ashlar-link]')[tn - 1].tBodies[0].rows[ri - 1];
 			row.cells[ci].setAttribute('data-test-mark', 'cell');
 		}, n, i, cellIndex);
 		await page.click('[data-test-mark="cell"]', opts);
@@ -63,11 +63,11 @@ run('demo/admin/link.html', async ({ page }) => {
 
 	const currentFile = () => page.evaluate(() => location.pathname.split('/').pop());
 
-	// Records ln-link:navigate events and (optionally) cancels them.
+	// Records ashlar-link:navigate events and (optionally) cancels them.
 	function spyNavigate(cancel) {
 		return page.evaluate(c => {
 			window.__nav = [];
-			document.addEventListener('ln-link:navigate', e => {
+			document.addEventListener('ashlar-link:navigate', e => {
 				window.__nav.push({
 					href: e.detail.href,
 					targetIsRow: e.detail.target === e.target,
@@ -94,28 +94,28 @@ run('demo/admin/link.html', async ({ page }) => {
 	await check('Structure and initialisation', async () => {
 		await load();
 		const info = await page.evaluate(() => ({
-			tables: document.querySelectorAll('table[data-ln-link]').length,
-			rows: Array.from(document.querySelectorAll('table[data-ln-link]'))
+			tables: document.querySelectorAll('table[data-ashlar-link]').length,
+			rows: Array.from(document.querySelectorAll('table[data-ashlar-link]'))
 				.map(t => Array.from(t.tBodies[0].rows).map(r => r.querySelector('a').getAttribute('href'))),
-			articles: document.querySelectorAll('article[data-ln-link]').length,
-			articleHref: document.querySelector('article[data-ln-link] a').getAttribute('href'),
-			apiInit: typeof window.lnLink.init,
-			apiDestroy: typeof window.lnLink.destroy,
-			statusEls: document.querySelectorAll('body > .ln-link-status').length,
-			statusVisible: document.querySelector('.ln-link-status').classList.contains('ln-link-status--visible'),
-			plainBehaviourTable: document.querySelectorAll('table:not([data-ln-link]) tbody tr').length
+			articles: document.querySelectorAll('article[data-ashlar-link]').length,
+			articleHref: document.querySelector('article[data-ashlar-link] a').getAttribute('href'),
+			apiInit: typeof window.Ashlar.ashlarLink.init,
+			apiDestroy: typeof window.Ashlar.ashlarLink.destroy,
+			statusEls: document.querySelectorAll('body > .ashlar-link-status').length,
+			statusVisible: document.querySelector('.ashlar-link-status').classList.contains('ashlar-link-status--visible'),
+			plainBehaviourTable: document.querySelectorAll('table:not([data-ashlar-link]) tbody tr').length
 		}));
-		assert(info.tables === 2, 'Two [data-ln-link] tables are mounted');
+		assert(info.tables === 2, 'Two [data-ashlar-link] tables are mounted');
 		assert(JSON.stringify(info.rows[0]) === JSON.stringify(T1_HREFS), `Table 1 rows link to ${T1_HREFS.join(', ')}`);
 		assert(JSON.stringify(info.rows[1]) === JSON.stringify(T2_HREFS), `Table 2 rows link to ${T2_HREFS.join(', ')}`);
 		assert(info.articles === 1 && info.articleHref === ARTICLE_HREF, 'Generic container article links to index.html');
-		assert(info.apiInit === 'function' && info.apiDestroy === 'function', 'window.lnLink exposes init and destroy');
-		assert(info.statusEls === 1, 'Exactly one .ln-link-status element is appended to body');
+		assert(info.apiInit === 'function' && info.apiDestroy === 'function', 'window.Ashlar.ashlarLink exposes init and destroy');
+		assert(info.statusEls === 1, 'Exactly one .ashlar-link-status element is appended to body');
 		assert(info.statusVisible === false, 'Status bar is hidden before any hover');
-		assert(info.plainBehaviourTable === 5, 'Behavior table (no data-ln-link) is untouched (5 rows, not initialised)');
-		const behaviourInit = await page.evaluate(() => document.querySelector('table:not([data-ln-link])')
-			&& Array.from(document.querySelectorAll('table:not([data-ln-link]) tbody tr')).some(r => r.lnLinkRow));
-		assert(!behaviourInit, 'Rows of tables without data-ln-link are not initialised');
+		assert(info.plainBehaviourTable === 5, 'Behavior table (no data-ashlar-link) is untouched (5 rows, not initialised)');
+		const behaviourInit = await page.evaluate(() => document.querySelector('table:not([data-ashlar-link])')
+			&& Array.from(document.querySelectorAll('table:not([data-ashlar-link]) tbody tr')).some(r => r.ashlarLinkRow));
+		assert(!behaviourInit, 'Rows of tables without data-ashlar-link are not initialised');
 	});
 
 	// ─── Row click navigates ───────────────────────────────────
@@ -148,7 +148,7 @@ run('demo/admin/link.html', async ({ page }) => {
 
 	// ─── Event contract ────────────────────────────────────────
 
-	await check('ln-link:navigate is cancelable and carries target/href/link', async () => {
+	await check('ashlar-link:navigate is cancelable and carries target/href/link', async () => {
 		await load();
 		await spyNavigate(true);
 		await clickCell(1, 3, 1);
@@ -166,7 +166,7 @@ run('demo/admin/link.html', async ({ page }) => {
 		await spyNavigate(true);
 		await page.evaluate(() => {
 			window.__anchorClicks = 0;
-			document.querySelector('table[data-ln-link] tbody tr a').addEventListener('click', e => {
+			document.querySelector('table[data-ashlar-link] tbody tr a').addEventListener('click', e => {
 				window.__anchorClicks++;
 				e.preventDefault();
 			});
@@ -181,7 +181,7 @@ run('demo/admin/link.html', async ({ page }) => {
 		await spyNavigate(false);
 		await page.evaluate(() => {
 			window.__anchorClicks = 0;
-			document.querySelector('table[data-ln-link] tbody tr a').addEventListener('click', e => {
+			document.querySelector('table[data-ashlar-link] tbody tr a').addEventListener('click', e => {
 				window.__anchorClicks++;
 				e.preventDefault();
 			});
@@ -198,10 +198,10 @@ run('demo/admin/link.html', async ({ page }) => {
 		await load();
 		await spyNavigate(false);
 		await page.evaluate(() => {
-			document.querySelector('table[data-ln-link] tbody tr a').addEventListener('click', e => e.preventDefault());
+			document.querySelector('table[data-ashlar-link] tbody tr a').addEventListener('click', e => e.preventDefault());
 		});
-		await page.click('table[data-ln-link] tbody tr a');
-		assert((await navEvents()).length === 0, 'No ln-link:navigate event for a click on the anchor itself');
+		await page.click('table[data-ashlar-link] tbody tr a');
+		assert((await navEvents()).length === 0, 'No ashlar-link:navigate event for a click on the anchor itself');
 	});
 
 	await check('Delete button click does not navigate', async () => {
@@ -209,15 +209,15 @@ run('demo/admin/link.html', async ({ page }) => {
 		await spyNavigate(false);
 		await page.evaluate(() => {
 			window.__toasts = [];
-			window.addEventListener('ln-toast:enqueue', e => window.__toasts.push(e.detail.message));
+			window.addEventListener('ashlar-toast:enqueue', e => window.__toasts.push(e.detail.message));
 		});
 		await page.evaluate(() => {
-			document.querySelectorAll('table[data-ln-link]')[1].tBodies[0].rows[0].querySelector('button').setAttribute('data-test-mark', 'btn');
+			document.querySelectorAll('table[data-ashlar-link]')[1].tBodies[0].rows[0].querySelector('button').setAttribute('data-test-mark', 'btn');
 		});
 		await page.click('[data-test-mark="btn"]');
 		await page.waitForFunction(() => window.__toasts.length === 1, { timeout: 5000 });
-		assert((await page.evaluate(() => window.__toasts[0])) === 'Delete clicked! (demo)', 'Button handler ran (ln-toast:enqueue dispatched)');
-		assert((await navEvents()).length === 0, 'No ln-link:navigate event for a click on the button');
+		assert((await page.evaluate(() => window.__toasts[0])) === 'Delete clicked! (demo)', 'Button handler ran (ashlar-toast:enqueue dispatched)');
+		assert((await navEvents()).length === 0, 'No ashlar-link:navigate event for a click on the button');
 		assert((await currentFile()) === 'link.html', 'Page did not navigate');
 	});
 
@@ -256,16 +256,16 @@ run('demo/admin/link.html', async ({ page }) => {
 	await check('Hover shows the target URL in the status bar, leaving hides it', async () => {
 		await load();
 		await page.evaluate(() => {
-			document.querySelectorAll('table[data-ln-link]')[0].tBodies[0].rows[2].cells[1].setAttribute('data-test-mark', 'cell');
+			document.querySelectorAll('table[data-ashlar-link]')[0].tBodies[0].rows[2].cells[1].setAttribute('data-test-mark', 'cell');
 		});
 		await page.hover('[data-test-mark="cell"]');
 		await page.waitForFunction(() => {
-			const el = document.querySelector('.ln-link-status');
-			return el.classList.contains('ln-link-status--visible') && el.textContent === 'cards.html';
+			const el = document.querySelector('.ashlar-link-status');
+			return el.classList.contains('ashlar-link-status--visible') && el.textContent === 'cards.html';
 		}, { timeout: 5000 });
 		assert(true, 'Status bar visible with text "cards.html" on row hover');
 		await page.mouse.move(2, 2);
-		await page.waitForFunction(() => !document.querySelector('.ln-link-status').classList.contains('ln-link-status--visible'), { timeout: 5000 });
+		await page.waitForFunction(() => !document.querySelector('.ashlar-link-status').classList.contains('ashlar-link-status--visible'), { timeout: 5000 });
 		assert(true, 'Status bar hidden after mouse leaves the row');
 	});
 
@@ -273,8 +273,8 @@ run('demo/admin/link.html', async ({ page }) => {
 		await load();
 		await page.hover(`${ARTICLE} p`);
 		await page.waitForFunction(() => {
-			const el = document.querySelector('.ln-link-status');
-			return el.classList.contains('ln-link-status--visible') && el.textContent === 'index.html';
+			const el = document.querySelector('.ashlar-link-status');
+			return el.classList.contains('ashlar-link-status--visible') && el.textContent === 'index.html';
 		}, { timeout: 5000 });
 		assert(true, 'Status bar shows "index.html" on article hover');
 	});
@@ -284,7 +284,7 @@ run('demo/admin/link.html', async ({ page }) => {
 	await check('Rows added later are initialised by the observer; rows without an anchor are not', async () => {
 		await load();
 		await page.evaluate(() => {
-			const tbody = document.querySelectorAll('table[data-ln-link]')[0].tBodies[0];
+			const tbody = document.querySelectorAll('table[data-ashlar-link]')[0].tBodies[0];
 			const withLink = document.createElement('tr');
 			withLink.id = 'dyn-link';
 			withLink.innerHTML = '<td>Dyn</td><td><a href="typography.html">Dyn link</a></td>';
@@ -294,9 +294,9 @@ run('demo/admin/link.html', async ({ page }) => {
 			tbody.appendChild(withLink);
 			tbody.appendChild(noLink);
 		});
-		await page.waitForFunction(() => document.getElementById('dyn-link').lnLinkRow === true, { timeout: 5000 });
+		await page.waitForFunction(() => document.getElementById('dyn-link').ashlarLinkRow === true, { timeout: 5000 });
 		assert(true, 'Dynamically appended row with an anchor is initialised');
-		assert((await page.evaluate(() => document.getElementById('dyn-nolink').lnLinkRow)) === undefined,
+		assert((await page.evaluate(() => document.getElementById('dyn-nolink').ashlarLinkRow)) === undefined,
 			'Dynamically appended row without an anchor is not initialised');
 		await Promise.all([
 			page.waitForNavigation({ waitUntil: 'load', timeout: 10000 }),
@@ -306,29 +306,29 @@ run('demo/admin/link.html', async ({ page }) => {
 		assert((await currentFile()) === 'typography.html', 'Click on the dynamic row navigates to its anchor');
 	});
 
-	await check('lnLink.destroy removes row behaviour; lnLink.init restores it', async () => {
+	await check('ashlarLink.destroy removes row behaviour; ashlarLink.init restores it', async () => {
 		await load();
 		await spyNavigate(false);
-		await page.evaluate(() => window.lnLink.destroy(document.querySelectorAll('table[data-ln-link]')[1]));
+		await page.evaluate(() => window.Ashlar.ashlarLink.destroy(document.querySelectorAll('table[data-ashlar-link]')[1]));
 		const state = await page.evaluate(() => ({
-			init: document.querySelectorAll('table[data-ln-link]')[1].lnLinkInit,
-			rows: Array.from(document.querySelectorAll('table[data-ln-link]')[1].tBodies[0].rows).map(r => r.lnLinkRow)
+			init: document.querySelectorAll('table[data-ashlar-link]')[1].ashlarLinkInit,
+			rows: Array.from(document.querySelectorAll('table[data-ashlar-link]')[1].tBodies[0].rows).map(r => r.ashlarLinkRow)
 		}));
 		// evaluate() serialises undefined array items to null, so test falsiness.
 		assert(!state.init && state.rows.length === 2 && state.rows.every(v => !v), `destroy clears container and row flags (got ${JSON.stringify(state)})`);
-		await page.evaluate(() => document.querySelectorAll('table[data-ln-link]')[1].tBodies[0].rows[0].cells[1].setAttribute('data-test-mark', 'cell'));
+		await page.evaluate(() => document.querySelectorAll('table[data-ashlar-link]')[1].tBodies[0].rows[0].cells[1].setAttribute('data-test-mark', 'cell'));
 		await page.click('[data-test-mark="cell"]');
 		assert((await navEvents()).length === 0, 'Click on a destroyed row fires no navigate event');
 		assert((await currentFile()) === 'link.html', 'Click on a destroyed row does not navigate');
-		await page.evaluate(() => window.lnLink.init(document.body));
-		await page.waitForFunction(() => document.querySelectorAll('table[data-ln-link]')[1].tBodies[0].rows[0].lnLinkRow === true, { timeout: 5000 });
+		await page.evaluate(() => window.Ashlar.ashlarLink.init(document.body));
+		await page.waitForFunction(() => document.querySelectorAll('table[data-ashlar-link]')[1].tBodies[0].rows[0].ashlarLinkRow === true, { timeout: 5000 });
 		assert(true, 'init(document.body) re-initialises the rows');
 	});
 
-	await check('Removing data-ln-link from a container destroys its behaviour', async () => {
+	await check('Removing data-ashlar-link from a container destroys its behaviour', async () => {
 		await load();
-		await page.evaluate(() => document.querySelector('article[data-ln-link]').removeAttribute('data-ln-link'));
-		await page.waitForFunction(() => document.querySelector('.demo-link-article').lnLinkRow === undefined, { timeout: 5000 });
+		await page.evaluate(() => document.querySelector('article[data-ashlar-link]').removeAttribute('data-ashlar-link'));
+		await page.waitForFunction(() => document.querySelector('.demo-link-article').ashlarLinkRow === undefined, { timeout: 5000 });
 		assert(true, 'Article row flag cleared after attribute removal');
 	});
 

@@ -18,7 +18,7 @@ This guide explains how to write custom project-level coordinators (Mediators) i
 
 ## 1. What is a Coordinator?
 
-In Ashlar, **simple components** (like `ln-toggle`, `ln-modal`, and `ln-validate`) are intentionally dumb and isolated. They manage only their own DOM state and accessibility properties and are completely unaware of other components on the page.
+In Ashlar, **simple components** (like `toggle`, `modal`, and `validate`) are intentionally dumb and isolated. They manage only their own DOM state and accessibility properties and are completely unaware of other components on the page.
 
 A **Coordinator** is a component or script that acts as the decoupled "brain" (the Mediator pattern). It coordinates layouts and data flow by bridging these simple components together. 
 
@@ -28,9 +28,9 @@ A **Coordinator** is a component or script that acts as the decoupled "brain" (t
 
 A coordinator manages exactly four types of operations:
 
-1. **UI Trigger ──> Request Event:** Captures user actions (e.g., clicking a button or submitting a custom control) and dispatches a request event targeting the appropriate component (e.g., `ln-data-store:request-create`).
+1. **UI Trigger ──> Request Event:** Captures user actions (e.g., clicking a button or submitting a custom control) and dispatches a request event targeting the appropriate component (e.g., `ashlar-data-store:request-create`).
 2. **Form Handling:** Intercepts form submissions, serializes inputs using core helpers, handles optimistic state submissions, and manages server replies.
-3. **Notification ──> UI Feedback:** Listens for component status changes (e.g. `ln-data-store:created`) and provides UI feedback (e.g. displaying success toast messages or closing modals).
+3. **Notification ──> UI Feedback:** Listens for component status changes (e.g. `ashlar-data-store:created`) and provides UI feedback (e.g. displaying success toast messages or closing modals).
 4. **Bridge Component A ──> Component B:** Bridges states across different components (e.g. listening to a record selection event in a table and updating attributes to fill and open an edit form).
 
 ---
@@ -39,19 +39,19 @@ A coordinator manages exactly four types of operations:
 
 To prevent tight coupling between coordinators and components, coordinators must adhere to CQS rules:
 
-- **Commands (Mutations):** A coordinator must **never** call state-mutation prototype methods directly (e.g. executing `sidebarEl.lnToggle.open()` is forbidden). It must instead dispatch custom request events (e.g., `ln-profile:request-create`) or write attributes directly (`sidebarEl.setAttribute('data-ln-toggle', 'open')`).
-- **Queries (Reading):** A coordinator is permitted to read public instance properties directly to inspect state (e.g. checking `if (sidebarEl.lnToggle.isOpen)`).
+- **Commands (Mutations):** A coordinator must **never** call state-mutation prototype methods directly (e.g. executing `sidebarEl.ashlarToggle.open()` is forbidden). It must instead dispatch custom request events (e.g., `ashlar-profile:request-create`) or write attributes directly (`sidebarEl.setAttribute('data-ashlar-toggle', 'open')`).
+- **Queries (Reading):** A coordinator is permitted to read public instance properties directly to inspect state (e.g. checking `if (sidebarEl.ashlarToggle.isOpen)`).
 
 ---
 
 ## 4. Component Isolation & Wrapper-Level Scoping Rules
 
 When writing a coordinator, follow these strict architectural guidelines:
-- **Wrapper-Level Encapsulation & Role Definition:** A coordinator operates on a parent wrapper container (e.g. `data-ln-table-coordinator`, `data-ln-accordion`, `data-acme-wizard`). A component is a coordinator based on its **role** (mediating child elements), not by a mandatory `-coordinator` suffix. Complex system mediators use explicit `-coordinator` suffixes, whereas structural UI coordinators use natural component names. It encapsulates child primitives (`ln-search`, `ln-filter`, `ln-table`, `ln-toggle`) within its DOM subtree, orchestrating them without requiring named scopes or explicit target ID linkages.
+- **Wrapper-Level Encapsulation & Role Definition:** A coordinator operates on a parent wrapper container (e.g. `data-ashlar-table-coordinator`, `data-ashlar-accordion`, `data-acme-wizard`). A component is a coordinator based on its **role** (mediating child elements), not by a mandatory `-coordinator` suffix. Complex system mediators use explicit `-coordinator` suffixes, whereas structural UI coordinators use natural component names. It encapsulates child primitives (`search`, `filter`, `ashlar-table`, `toggle`) within its DOM subtree, orchestrating them without requiring named scopes or explicit target ID linkages.
 - **Child Component Orchestration:** The coordinator listens to CustomEvents emitted by child components inside its wrapper and dispatches command events or updates attributes on sibling child elements inside that same wrapper.
 - **No Imports:** A coordinator must never import or require the JavaScript files of the components it coordinates. Communication is 100% event-driven.
 - **Local DOM Scoping:** Never query the global document (e.g. `document.querySelectorAll` is forbidden). Always scope selectors to the coordinator's local DOM subtree (e.g. `this.dom.querySelectorAll`) so multiple instances of the coordinator can run concurrently on a single page without resource or ID collisions.
-- **Local Multi-Instance Isolation vs. Window Scope:** Components that can be multi-instantiated (`<form>`, `ln-validate`, `ln-accordion`, `ln-tabs`) are strictly self-contained. For example, `ln-validate` operates as an encapsulated child of its parent `<form>`. Window-level coordinators (`ln-ui-coordinator`) must never inspect or manage the internal validation/submission state of local multi-instance components.
+- **Local Multi-Instance Isolation vs. Window Scope:** Components that can be multi-instantiated (`<form>`, `validate`, `accordion`, `tabs`) are strictly self-contained. For example, `validate` operates as an encapsulated child of its parent `<form>`. Window-level coordinators (`ui-coordinator`) must never inspect or manage the internal validation/submission state of local multi-instance components.
 - **Teardown Cleanup:** The `destroy()` method must cleanly remove all event listeners added to global surfaces (such as `window` or `document`) and delete the instance DOM references.
 
 ---
@@ -61,19 +61,19 @@ When writing a coordinator, follow these strict architectural guidelines:
 Because panels, drawers, and modals persist in the DOM and are reused across different records, they accumulate residual states. 
 
 Coordinators must reset and normalize reusable surfaces at the **open boundary** (before opening) rather than on close:
-- **Clear lingering values:** Execute a null-fill `window.lnCore.lnFill(modal, null)` to clear lingering inputs from prior records.
-- **Mode Tracking:** Write the current mode directly to a DOM attribute (e.g. `modal.setAttribute('data-ln-modal-mode', 'edit')`).
+- **Clear lingering values:** Execute a null-fill `window.Ashlar.ashlarFill(modal, null)` to clear lingering inputs from prior records.
+- **Mode Tracking:** Write the current mode directly to a DOM attribute (e.g. `modal.setAttribute('data-ashlar-modal-mode', 'edit')`).
 - **Single Use:** Keep records inside JavaScript in a temporary variable and nullify them immediately after filling.
 
 ```javascript
 // Inside the coordinator open handler
-modalEl.addEventListener('ln-modal:before-open', function () {
+modalEl.addEventListener('ashlar-modal:before-open', function () {
     const record = pendingRecord;
     pendingRecord = null; // Consume once
 
     // Fans out: null -> resets forms and clears fields; record -> fills fields
-    window.lnCore.lnFill(modalEl, record);
-    modalEl.dataset.lnModalMode = record ? 'edit' : 'new';
+    window.Ashlar.ashlarFill(modalEl, record);
+    modalEl.dataset.ashlarModalMode = record ? 'edit' : 'new';
 });
 ```
 
@@ -81,12 +81,12 @@ modalEl.addEventListener('ln-modal:before-open', function () {
 
 ## 6. Implementation Example: Multi-Step Wizard Coordinator
 
-Coordinators are almost always project-specific mediators. Therefore, developers should use their own namespace or prefix (e.g. `data-acme-wizard` and `acmeWizard`) instead of the core library prefix `data-ln-wizard`. A declared effect runs for its exact `data-acme-*` name, while an undeclared name runs nothing; see [Project prefixes](../../components/ln-core/README.md#project-prefixes).
+Coordinators are almost always project-specific mediators. Therefore, developers should use their own namespace or prefix (e.g. `data-acme-wizard` and `acmeWizard`) instead of the core library prefix `data-ashlar-wizard`. A declared effect runs for its exact `data-acme-*` name, while an undeclared name runs nothing; see [Project prefixes](../../components/core/README.md#project-prefixes).
 
 Below is a complete, progressive ES component implementing a custom multi-step form wizard coordinator using a project-specific namespace:
 
 ```javascript
-import { registerComponent, dispatch } from '../ln-core';
+import { registerComponent, dispatch } from '../core';
 
 (function () {
     const DOM_SELECTOR = 'data-acme-wizard';
@@ -138,7 +138,7 @@ import { registerComponent, dispatch } from '../ln-core';
         // 2. Drive child primitives via attributes (open active, close others)
         this.steps.forEach((stepEl, idx) => {
             const shouldOpen = idx === targetIndex;
-            stepEl.setAttribute('data-ln-toggle', shouldOpen ? 'open' : 'close');
+            stepEl.setAttribute('data-ashlar-toggle', shouldOpen ? 'open' : 'close');
         });
 
         this.syncControls();
@@ -184,4 +184,4 @@ import { registerComponent, dispatch } from '../ln-core';
 - [JS Component Model doctrine](../doctrine/js-component-model.md)
 - [Data Layer doctrine](../doctrine/data-layer.md)
 - [Component Authoring Guide](./component-authoring.md)
-- [`ln-data-coordinator`](../components/ln-data-coordinator.md)
+- [`data-coordinator`](../components/data-coordinator.md)

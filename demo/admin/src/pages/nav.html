@@ -1,10 +1,10 @@
-<!-- ln-page: title="Nav — Ashlar" h1="Nav" -->
+<!-- ashlar-page: title="Nav — Ashlar" h1="Nav" -->
 
 <!-- Overview -->
 <section class="section-card">
 	<header><h3>Overview &amp; How It Works</h3></header>
 	<main>
-		<p>The <code>ln-nav</code> component is applied to navigation containers via <code>&lt;nav data-ln-nav="active"&gt;</code> to manage active link highlighting automatically. On initialization and whenever browser navigation occurs (via <code>popstate</code> or <code>pushState</code> AJAX requests), it scans all child <code>&lt;a&gt;</code> tags and compares their <code>href</code> attributes with the current <code>window.location.pathname</code>.</p>
+		<p>The <code>ashlar-nav</code> component is applied to navigation containers via <code>&lt;nav data-ashlar-nav="active"&gt;</code> to manage active link highlighting automatically. On initialization and whenever browser navigation occurs (via <code>popstate</code> or <code>pushState</code> AJAX requests), it scans all child <code>&lt;a&gt;</code> tags and compares their <code>href</code> attributes with the current <code>window.location.pathname</code>.</p>
 		<p>The link matching the active route automatically receives the specified CSS class (e.g. <code>.active</code>) and the accessibility attribute <code>aria-current="page"</code>, while inactive sibling links are cleaned up. It operates completely autonomously with zero configuration or manual route-highlighting code.</p>
 	</main>
 </section>
@@ -18,11 +18,11 @@
 							<table>
 								<thead><tr><th>Attribute</th><th>On element</th><th>Value</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td data-label="Attribute"><code>data-ln-nav</code></td><td data-label="On element">&lt;nav&gt;</td><td data-label="Description">CSS class</td><td>Activates nav highlighter</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-nav</code></td><td data-ashlar-label="On element">&lt;nav&gt;</td><td data-ashlar-label="Description">CSS class</td><td>Activates nav highlighter</td></tr>
 								</tbody>
 							</table>
 							</div>
-							<p><strong>Example:</strong> <code>data-ln-nav="active"</code> — the link receives class <code>.active</code> when it is active.</p>
+							<p><strong>Example:</strong> <code>data-ashlar-nav="active"</code> — the link receives class <code>.active</code> when it is active.</p>
 						</main>
 					</section>
 
@@ -62,7 +62,7 @@
 						<main>
 							<article class="demo-nav-example">
 								<h5>Top Navigation</h5>
-								<nav data-ln-nav="active">
+								<nav data-ashlar-nav="active">
 									<a href="nav.html">Nav (current)</a>
 									<a href="/users">Users</a>
 									<a href="/reports">Reports</a>
@@ -70,7 +70,7 @@
 							</article>
 							<article class="demo-nav-example">
 								<h5>Side Navigation</h5>
-								<nav data-ln-nav="active">
+								<nav data-ashlar-nav="active">
 									<a href="nav.html">Nav (current)</a>
 									<a href="/settings/profile">Profile</a>
 									<a href="/settings/security">Security</a>
@@ -100,11 +100,11 @@ nav a {
 						<main>
 							<article>
 								<h4>pushState (AJAX navigation)</h4>
-								<p>When ln-ajax changes the URL via <code>pushState</code>, ln-nav automatically updates the active classes.</p>
+								<p>When ashlar-ajax changes the URL via <code>pushState</code>, ashlar-nav automatically updates the active classes.</p>
 							</article>
 							<article>
 								<h4>popstate (browser back/forward)</h4>
-								<p>On browser back/forward, ln-nav listens to the <code>popstate</code> event and updates the active classes.</p>
+								<p>On browser back/forward, ashlar-nav listens to the <code>popstate</code> event and updates the active classes.</p>
 							</article>
 							<article>
 								<h4>Dynamically added links</h4>
@@ -115,21 +115,21 @@ nav a {
 
 					<!-- Exact matching -->
 					<section class="section-card">
-						<header><h3>Exact matching — <code>data-ln-nav-exact</code></h3></header>
+						<header><h3>Exact matching — <code>data-ashlar-nav-exact</code></h3></header>
 						<main>
-							<p>By default, <code>ln-nav</code> uses prefix matching: <code>/users</code> activates on <code>/users/42</code>. Add <code>data-ln-nav-exact</code> to require a strict URL match only.</p>
+							<p>By default, <code>ashlar-nav</code> uses prefix matching: <code>/users</code> activates on <code>/users/42</code>. Add <code>data-ashlar-nav-exact</code> to require a strict URL match only.</p>
 							<p>Active links also receive <code>aria-current="page"</code> automatically (removed from inactive links).</p>
 							<article class="demo-nav-example">
 								<h5>Default (prefix matching) — <code>/users</code> activates on <code>/users/42</code></h5>
-								<nav data-ln-nav="active">
+								<nav data-ashlar-nav="active">
 									<a href="nav.html">Nav (current)</a>
 									<a href="/users">Users</a>
 									<a href="/settings">Settings</a>
 								</nav>
 							</article>
 							<article class="demo-nav-example">
-								<h5>Exact only — <code>data-ln-nav-exact</code> — <code>/users</code> does NOT activate on <code>/users/42</code></h5>
-								<nav data-ln-nav="active" data-ln-nav-exact>
+								<h5>Exact only — <code>data-ashlar-nav-exact</code> — <code>/users</code> does NOT activate on <code>/users/42</code></h5>
+								<nav data-ashlar-nav="active" data-ashlar-nav-exact>
 									<a href="nav.html">Nav (current)</a>
 									<a href="/users">Users</a>
 									<a href="/settings">Settings</a>

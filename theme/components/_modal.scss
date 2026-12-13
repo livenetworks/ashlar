@@ -1,14 +1,14 @@
 @use '../config/mixins' as *;
 
-.ln-modal {
+.ashlar-modal {
 	@include modal-overlay;
 }
 
-.ln-modal > form {
+.ashlar-modal > form {
 	@include modal-panel;
 }
 
-@keyframes ln-modal-slideIn {
+@keyframes ashlar-modal-slideIn {
 	from {
 		transform: translateY(-50px);
 		opacity: 0;

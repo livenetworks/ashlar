@@ -1,7 +1,7 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/progress.html (live demos) and
-// components/ln-progress/src/ln-progress.js, progress-model.js and ln-core/progress.js.
+// components/ashlar-progress/src/ashlar-progress.js, progress-model.js and ashlar-core/progress.js.
 // Page prose that contradicts the source is NOT asserted as written; see the notes inline.
 
 const PAGE_URL = BASE_URL + 'progress.html';
@@ -27,8 +27,8 @@ run('demo/admin/progress.html', async ({ page }) => {
 		await page.evaluate(() => localStorage.clear());
 		await page.reload({ waitUntil: 'load' });
 		await page.waitForFunction(() => {
-			const bars = document.querySelectorAll('[data-ln-progress]');
-			return bars.length > 0 && Array.from(bars).every(el => el.lnProgress);
+			const bars = document.querySelectorAll('[data-ashlar-progress]');
+			return bars.length > 0 && Array.from(bars).every(el => el.ashlarProgress);
 		}, { timeout: 10000 });
 	}
 
@@ -46,7 +46,7 @@ run('demo/admin/progress.html', async ({ page }) => {
 		const li = Array.from(document.querySelectorAll('.demo-progress-row > li'))
 			.find(item => item.querySelector('.label').textContent.trim().startsWith(start));
 		if (!li) return null;
-		return Array.from(li.querySelectorAll('[data-ln-progress]')).map(el => ({
+		return Array.from(li.querySelectorAll('[data-ashlar-progress]')).map(el => ({
 			width: el.style.width,
 			pct: parseFloat(el.style.width),
 			role: el.getAttribute('role'),
@@ -70,7 +70,7 @@ run('demo/admin/progress.html', async ({ page }) => {
 		await rowExpect('Success (80%)', [80], 'success 80');
 		await rowExpect('Warning (50%)', [50], 'warning 50');
 		await rowExpect('Error (25%)', [25], 'error 25');
-		const classes = await page.evaluate(() => ['80', '50', '25'].map(v => document.querySelector('[data-ln-progress="' + v + '"]').className));
+		const classes = await page.evaluate(() => ['80', '50', '25'].map(v => document.querySelector('[data-ashlar-progress="' + v + '"]').className));
 		assert(classes.join(',') === 'success,warning,error', `bars keep their variant classes (got ${classes.join(',')})`);
 	});
 
@@ -82,9 +82,9 @@ run('demo/admin/progress.html', async ({ page }) => {
 		assert(bars[0].min === '0', 'aria-valuemin="0"');
 		assert(bars[0].max === '100', 'aria-valuemax="100"');
 		assert(bars[0].now === '80', 'aria-valuenow="80"');
-		const all = await page.evaluate(() => Array.from(document.querySelectorAll('[data-ln-progress]'))
+		const all = await page.evaluate(() => Array.from(document.querySelectorAll('[data-ashlar-progress]'))
 			.every(el => el.getAttribute('role') === 'progressbar' && el.hasAttribute('aria-valuenow')));
-		assert(all, 'every [data-ln-progress] bar on the page has role=progressbar and aria-valuenow');
+		assert(all, 'every [data-ashlar-progress] bar on the page has role=progressbar and aria-valuenow');
 	});
 
 	// ═══ 3. Custom per-bar max ═════════════════════════════════
@@ -96,11 +96,11 @@ run('demo/admin/progress.html', async ({ page }) => {
 		assert(backup[0].max === '50' && backup[0].now === '45', 'aria-valuemax="50", aria-valuenow="45"');
 	});
 
-	await section('Changing a bar\'s own data-ln-progress-max re-renders it', async () => {
+	await section('Changing a bar\'s own data-ashlar-progress-max re-renders it', async () => {
 		await page.evaluate(() => {
-			document.querySelector('[data-ln-progress="7.5"]').setAttribute('data-ln-progress-max', '20');
+			document.querySelector('[data-ashlar-progress="7.5"]').setAttribute('data-ashlar-progress-max', '20');
 		});
-		await page.waitForFunction(() => parseFloat(document.querySelector('[data-ln-progress="7.5"]').style.width) === 37.5, { timeout: 5000 });
+		await page.waitForFunction(() => parseFloat(document.querySelector('[data-ashlar-progress="7.5"]').style.width) === 37.5, { timeout: 5000 });
 		const bars = await rowBars('Storage: 7.5 GB');
 		assert(near(bars[0].pct, 37.5), '7.5 of 20 renders 37.5%');
 		assert(bars[0].max === '20', 'aria-valuemax follows the new max');
@@ -127,21 +127,21 @@ run('demo/admin/progress.html', async ({ page }) => {
 
 	await section('Parent max wins over the bar\'s own max', async () => {
 		await page.evaluate(() => {
-			const track = document.querySelector('.progress[data-ln-progress-max="7"]');
-			track.firstElementChild.setAttribute('data-ln-progress-max', '3');
+			const track = document.querySelector('.progress[data-ashlar-progress-max="7"]');
+			track.firstElementChild.setAttribute('data-ashlar-progress-max', '3');
 		});
 		// Re-render happens synchronously-ish via the attribute observer; resolved max must stay 7.
-		await page.waitForFunction(() => document.querySelector('.progress[data-ln-progress-max="7"]').firstElementChild.getAttribute('data-ln-progress-max') === '3');
+		await page.waitForFunction(() => document.querySelector('.progress[data-ashlar-progress-max="7"]').firstElementChild.getAttribute('data-ashlar-progress-max') === '3');
 		const bars = await rowBars('Tasks');
 		assert(near(bars[0].pct, (4 / 7) * 100) && bars[0].max === '7', 'bar max=3 under parent max=7 still resolves to 7');
 	});
 
-	await section('Changing the track\'s data-ln-progress-max re-renders its bars', async () => {
+	await section('Changing the track\'s data-ashlar-progress-max re-renders its bars', async () => {
 		await page.evaluate(() => {
-			document.querySelector('.progress[data-ln-progress-max="15"]').setAttribute('data-ln-progress-max', '30');
+			document.querySelector('.progress[data-ashlar-progress-max="15"]').setAttribute('data-ashlar-progress-max', '30');
 		});
 		await page.waitForFunction(() => {
-			const track = document.querySelector('.progress[data-ln-progress-max="30"]');
+			const track = document.querySelector('.progress[data-ashlar-progress-max="30"]');
 			return track && near2(parseFloat(track.firstElementChild.style.width), (4 / 30) * 100);
 			function near2(a, b) { return Math.abs(a - b) < 0.01; }
 		}, { timeout: 5000 });
@@ -152,16 +152,16 @@ run('demo/admin/progress.html', async ({ page }) => {
 
 	// Prose (Common mistakes 4 / Anatomy) says the parent is only observed if it had the attribute
 	// at construction. The source (_listenParent) observes the parent unconditionally; asserting the source.
-	await section('A track that gains data-ln-progress-max later re-renders its bars (source: _listenParent is unconditional)', async () => {
+	await section('A track that gains data-ashlar-progress-max later re-renders its bars (source: _listenParent is unconditional)', async () => {
 		const before = await page.evaluate(() => {
 			const track = Array.from(document.querySelectorAll('.demo-progress-row > li'))
 				.find(li => li.querySelector('.label').textContent.trim().startsWith('Three small values without parent max'))
 				.querySelector('.progress');
 			track.id = 'late-max-track';
-			return track.hasAttribute('data-ln-progress-max');
+			return track.hasAttribute('data-ashlar-progress-max');
 		});
-		assert(before === false, 'precondition: the track had no data-ln-progress-max');
-		await page.evaluate(() => document.getElementById('late-max-track').setAttribute('data-ln-progress-max', '7'));
+		assert(before === false, 'precondition: the track had no data-ashlar-progress-max');
+		await page.evaluate(() => document.getElementById('late-max-track').setAttribute('data-ashlar-progress-max', '7'));
 		await page.waitForFunction(() => {
 			const first = document.getElementById('late-max-track').firstElementChild;
 			return Math.abs(parseFloat(first.style.width) - (4 / 7) * 100) < 0.01;
@@ -175,7 +175,7 @@ run('demo/admin/progress.html', async ({ page }) => {
 	const reactState = () => page.evaluate(() => {
 		const bar = document.getElementById('demo-react-bar');
 		return {
-			attr: bar.getAttribute('data-ln-progress'),
+			attr: bar.getAttribute('data-ashlar-progress'),
 			width: bar.style.width,
 			pct: parseFloat(bar.style.width),
 			now: bar.getAttribute('aria-valuenow'),
@@ -188,14 +188,14 @@ run('demo/admin/progress.html', async ({ page }) => {
 	});
 
 	const clickSet = value => page.evaluate(v => {
-		document.querySelector('[data-ln-set-progress="' + v + '"]').click();
+		document.querySelector('[data-ashlar-set-progress="' + v + '"]').click();
 	}, String(value));
 
 	async function setAndWait(value, expectedPct) {
 		await clickSet(value);
 		await page.waitForFunction((v, p) => {
 			const bar = document.getElementById('demo-react-bar');
-			return bar.getAttribute('data-ln-progress') === v && parseFloat(bar.style.width) === p;
+			return bar.getAttribute('data-ashlar-progress') === v && parseFloat(bar.style.width) === p;
 		}, { timeout: 5000 }, String(value), expectedPct);
 		return reactState();
 	}
@@ -203,12 +203,12 @@ run('demo/admin/progress.html', async ({ page }) => {
 	await section('Reactive demo: initial state', async () => {
 		await load();
 		const s = await reactState();
-		assert(s.attr === '0' && s.pct === 0, 'bar starts at data-ln-progress="0", width 0%');
+		assert(s.attr === '0' && s.pct === 0, 'bar starts at data-ashlar-progress="0", width 0%');
 		assert(s.role === 'progressbar' && s.min === '0' && s.max === '100' && s.now === '0', 'ARIA initial: progressbar 0 / 0..100');
 		assert(s.label === 'Reactive progress demo', 'consumer aria-label is untouched');
-		const buttons = await page.evaluate(() => Array.from(document.querySelectorAll('[data-ln-set-progress]')).map(b => b.getAttribute('data-ln-set-progress')));
+		const buttons = await page.evaluate(() => Array.from(document.querySelectorAll('[data-ashlar-set-progress]')).map(b => b.getAttribute('data-ashlar-set-progress')));
 		assert(buttons.join(',') === '0,25,50,75,100,150,-30', `7 value buttons (got ${buttons.join(',')})`);
-		// Source: the constructor's first _render dispatches ln-progress:change, which the page's inline listener (attached before init) logs.
+		// Source: the constructor's first _render dispatches ashlar-progress:change, which the page's inline listener (attached before init) logs.
 		// The page prose placeholder 'No events yet' is therefore replaced at load.
 		assert(/^\[[^\]]+\] {2}value=0 {2}max=100 {2}percentage=0\.0%$/.test(s.log), 'event log holds exactly the initial-render entry (got ' + JSON.stringify(s.log) + ')');
 	});
@@ -235,7 +235,7 @@ run('demo/admin/progress.html', async ({ page }) => {
 		assert(s.now === '0', 'aria-valuenow clamped to min (0)');
 	});
 
-	await section('Event log: ln-progress:change detail (value, max, percentage)', async () => {
+	await section('Event log: ashlar-progress:change detail (value, max, percentage)', async () => {
 		await load();
 		await setAndWait(150, 100);
 		const log = await page.evaluate(() => document.getElementById('demo-event-log').textContent);
@@ -251,7 +251,7 @@ run('demo/admin/progress.html', async ({ page }) => {
 		await load();
 		const values = [10, 20, 30, 40, 50, 60, 70, 80, 90, 95];
 		for (const v of values) {
-			await page.evaluate(x => document.getElementById('demo-react-bar').setAttribute('data-ln-progress', x), String(v));
+			await page.evaluate(x => document.getElementById('demo-react-bar').setAttribute('data-ashlar-progress', x), String(v));
 			await page.waitForFunction(x => document.getElementById('demo-event-log').textContent.split('\n')[0].includes('value=' + x + ' '), { timeout: 5000 }, String(v));
 		}
 		const lines = (await reactState()).log.split('\n');
@@ -259,13 +259,13 @@ run('demo/admin/progress.html', async ({ page }) => {
 		assert(lines[0].includes('value=95 ') && lines[7].includes('value=30 '), 'first line is the newest (95), last is value=30');
 	});
 
-	await section('ln-progress:change bubbles with detail {target, value, max, percentage}', async () => {
+	await section('ashlar-progress:change bubbles with detail {target, value, max, percentage}', async () => {
 		await load();
 		const detail = await page.evaluate(() => new Promise(resolve => {
 			const bar = document.getElementById('demo-react-bar');
-			document.addEventListener('ln-progress:change', function handler(e) {
+			document.addEventListener('ashlar-progress:change', function handler(e) {
 				if (e.target !== bar) return;
-				document.removeEventListener('ln-progress:change', handler);
+				document.removeEventListener('ashlar-progress:change', handler);
 				resolve({
 					sameTarget: e.detail.target === bar,
 					value: e.detail.value,
@@ -275,7 +275,7 @@ run('demo/admin/progress.html', async ({ page }) => {
 					cancelable: e.cancelable
 				});
 			});
-			bar.setAttribute('data-ln-progress', '42');
+			bar.setAttribute('data-ashlar-progress', '42');
 		}));
 		assert(detail.bubbles === true && detail.cancelable === false, 'bubbles, not cancelable');
 		assert(detail.sameTarget && detail.value === 42 && detail.max === 100 && detail.percentage === 42, 'detail = {target: bar, value: 42, max: 100, percentage: 42}');
@@ -297,11 +297,11 @@ run('demo/admin/progress.html', async ({ page }) => {
 		await load();
 		// 3 (colour) + 2 (custom max) + 3+3 (stacked default) + 3+3 (shared max) + 1 (reactive) + 1 (invalid)
 		const mounted = await page.evaluate(() => ({
-			total: document.querySelectorAll('[data-ln-progress]').length,
-			live: Array.from(document.querySelectorAll('[data-ln-progress]')).filter(el => el.lnProgress).length
+			total: document.querySelectorAll('[data-ashlar-progress]').length,
+			live: Array.from(document.querySelectorAll('[data-ashlar-progress]')).filter(el => el.ashlarProgress).length
 		}));
 		assert(mounted.total === 19, `19 bars in the page markup (got ${mounted.total})`);
-		assert(mounted.live === mounted.total, 'every bar has an lnProgress instance');
+		assert(mounted.live === mounted.total, 'every bar has an ashlarProgress instance');
 	});
 
 	if (failures.length) {

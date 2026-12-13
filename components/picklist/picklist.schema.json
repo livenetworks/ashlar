@@ -1,0 +1,49 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "picklist",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"picklist-dev.scss"
+			]
+		},
+		"data-ashlar-picklist": {
+			"direction": "both",
+			"sources": [
+				"picklist-dev.scss",
+				"src/picklist.js"
+			],
+			"type": "enum",
+			"values": [
+				"enabled",
+				"disabled"
+			],
+			"fallback": "enabled",
+			"description": "Controls enabled/disabled state of the dual-list picklist"
+		},
+		"data-ashlar-picklist-list": {
+			"direction": "author",
+			"sources": [
+				"picklist-dev.scss",
+				"src/picklist.js"
+			],
+			"type": "enum",
+			"values": [
+				"available",
+				"selected"
+			],
+			"description": "Role marker for available or selected picklist columns"
+		},
+		"data-ashlar-picklist-max": {
+			"direction": "author",
+			"sources": [
+				"src/picklist.js"
+			],
+			"type": "integer",
+			"min": 1,
+			"description": "Maximum selectable items in the selected list"
+		}
+	}
+}

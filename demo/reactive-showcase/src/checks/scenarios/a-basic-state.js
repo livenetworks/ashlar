@@ -6,12 +6,12 @@ scenario('a', {
 	controls: {
 		qty: stage => {
 			const el = cardIn(stage);
-			el.setAttribute('data-ln-rx-card-qty', el.lnRxCard.qty + 1);
+			el.setAttribute('data-ashlar-rx-card-qty', el.ashlarRxCard.qty + 1);
 		},
-		note: (stage, value) => { cardIn(stage).lnRxCard.state.note = value; },
-		owner: (stage, value) => { cardIn(stage).lnRxCard.state.owner.name = value; },
-		tag: (stage, value) => { cardIn(stage).lnRxCard.state.tags.push(value); },
-		schedule: stage => cardIn(stage).lnRxCard.schedule()
+		note: (stage, value) => { cardIn(stage).ashlarRxCard.state.note = value; },
+		owner: (stage, value) => { cardIn(stage).ashlarRxCard.state.owner.name = value; },
+		tag: (stage, value) => { cardIn(stage).ashlarRxCard.state.tags.push(value); },
+		schedule: stage => cardIn(stage).ashlarRxCard.schedule()
 	},
 	read: stage => ({
 		effects: count(cardIn(stage), 'effects'),
@@ -37,20 +37,20 @@ const some = o => o.primitive || o.nested || o.array;
 
 check('A1', async () => {
 	const el = await mount('rx-card');
-	const seen = await measure(el, ['effects', 'renders'], () => el.setAttribute('data-ln-rx-card-qty', '7'));
+	const seen = await measure(el, ['effects', 'renders'], () => el.setAttribute('data-ashlar-rx-card-qty', '7'));
 	return { text: textOf(el, 'qty'), ...seen };
 }, o => rate(o.text === '7'));
 
 check('A2', async () => {
 	const el = await mount('rx-card');
-	const seen = await measure(el, ['renders'], () => changeState(el.lnRxCard));
+	const seen = await measure(el, ['renders'], () => changeState(el.ashlarRxCard));
 	return { ...shown(el), ...seen };
 }, o => rate(all(o), some(o)));
 
 check('A3', async () => {
 	const el = await mount('rx-card');
-	changeState(el.lnRxCard);
+	changeState(el.ashlarRxCard);
 	await nextTask();
-	const seen = await measure(el, ['renders'], () => el.lnRxCard.schedule());
+	const seen = await measure(el, ['renders'], () => el.ashlarRxCard.schedule());
 	return { ...shown(el), ...seen };
 }, o => rate(all(o), some(o)));

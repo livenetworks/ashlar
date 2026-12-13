@@ -1,12 +1,12 @@
 # Component Refactoring Blueprint: Isolated Model & Lazy Lifecycle Pattern
 
-> 📌 **Internal Architecture Note:** This guide documents the engineering blueprint derived from `ln-key` to be used for future component refactoring across Ashlar.
+> 📌 **Internal Architecture Note:** This guide documents the engineering blueprint derived from `key` to be used for future component refactoring across Ashlar.
 
 ---
 
 ## 1. Executive Summary & Core Objective
 
-The `ln-key` component introduces a refined, high-performance component architecture for Ashlar. By decoupling pure business/domain logic from DOM lifecycle management, we achieve:
+The `key` component introduces a refined, high-performance component architecture for Ashlar. By decoupling pure business/domain logic from DOM lifecycle management, we achieve:
 1. **100% Isolated Unit Testing** in Node.js without DOM mock overhead (`jsdom`).
 2. **Zero Idle Resource Consumption** via lazy, reference-counted event listeners.
 3. **Strict Adherence to Ashlar Doctrines** (Zero JS display text, Attribute Single Source of Truth, Paired Cancelable Events).
@@ -21,7 +21,7 @@ graph TD
     A --> C["src/component.js (DOM Binding)"]
     B --> D["Node.js Unit Tests (Fast & Isolated)"]
     C --> E["Lazy Event Listener (RefCounted Set)"]
-    C --> F["ln-core registerComponent"]
+    C --> F["core registerComponent"]
 ```
 
 ### Pillar 1: Pure Functional Domain Model (`src/{component}-model.js`)
@@ -55,9 +55,9 @@ function _maybeRemoveListener() {
 - Respect native browser behavior (e.g. don't fire duplicate clicks when Enter is pressed on an already focused button).
 
 ### Pillar 4: Standard Event Lifecycle & Attribute Observer
-- **Pre-fact Event:** `dispatchCancelable(el, 'ln-{component}:before-{action}', detail)`
+- **Pre-fact Event:** `dispatchCancelable(el, 'ashlar-{component}:before-{action}', detail)`
 - **Native Action Execution:** Call target method or update DOM attribute.
-- **Post-fact Event:** `dispatch(el, 'ln-{component}:{action}', detail)`
+- **Post-fact Event:** `dispatch(el, 'ashlar-{component}:{action}', detail)`
 - **Destruction Cleanup:** Remove from `instances Set` and attempt listener teardown.
 
 ---
@@ -66,13 +66,13 @@ function _maybeRemoveListener() {
 
 | Component | Architecture Category | Solution & Implementation |
 |---|---|---|
-| [`ln-key`](../../components/ln-key/src/ln-key.js) | Category A: Domain Model | `key-model.js` (pure shortcut parsing, key matching, action inference) |
-| [`ln-date`](../../components/ln-date/src/ln-date.js) | Category A: Domain Model | `date-model.js` (custom token parsing) + `ln-core/date.js` |
-| [`ln-number`](../../components/ln-number/src/ln-number.js) | Category A: Domain Model | `number-model.js` (cursor mapping) + `ln-core/number.js` |
-| [`ln-tabs`](../../components/ln-tabs/src/ln-tabs.js) | Category A: Domain Model | `tabs-model.js` (hash fragment & trigger/panel mapping) |
-| [`ln-search`](../../components/ln-search/src/ln-search.js) | Category B: Single-File | Consumes pure primitives from `ln-core/matching.js` |
-| [`ln-filter`](../../components/ln-filter/src/ln-filter.js) | Category B: Single-File | Consumes pure primitives from `ln-core/matching.js` |
-| [`ln-toggle`](../../components/ln-toggle/src/ln-toggle.js) | Category B: Behavioral Decorator | Direct DOM trigger consuming `ln-core` helpers (`shouldIgnoreClick`) |
+| [`key`](../../components/key/src/key.js) | Category A: Domain Model | `key-model.js` (pure shortcut parsing, key matching, action inference) |
+| [`date`](../../components/date/src/date.js) | Category A: Domain Model | `date-model.js` (custom token parsing) + `core/date.js` |
+| [`number`](../../components/number/src/number.js) | Category A: Domain Model | `number-model.js` (cursor mapping) + `core/number.js` |
+| [`tabs`](../../components/tabs/src/tabs.js) | Category A: Domain Model | `tabs-model.js` (hash fragment & trigger/panel mapping) |
+| [`search`](../../components/search/src/search.js) | Category B: Single-File | Consumes pure primitives from `core/matching.js` |
+| [`filter`](../../components/filter/src/filter.js) | Category B: Single-File | Consumes pure primitives from `core/matching.js` |
+| [`toggle`](../../components/toggle/src/toggle.js) | Category B: Behavioral Decorator | Direct DOM trigger consuming `core` helpers (`shouldIgnoreClick`) |
 
 ---
 
@@ -80,8 +80,8 @@ function _maybeRemoveListener() {
 
 When authoring or refactoring components:
 
-- [x] **Step 1:** Assess algorithmic complexity: if domain-heavy, create `src/{component}-model.js`; if shared by 2+ components, lift to `ln-core/{submodule}.js`.
+- [x] **Step 1:** Assess algorithmic complexity: if domain-heavy, create `src/{component}-model.js`; if shared by 2+ components, lift to `core/{submodule}.js`.
 - [x] **Step 2:** Write isolated Node test suite `tests/ln-{component}.test.js` targeting pure logic.
 - [x] **Step 3:** Update `src/ln-{component}.js` to delegate domain logic to pure imports.
 - [x] **Step 4:** For global keyboard/click interceptors, implement lazy listener registration/teardown.
-- [x] **Step 5:** Ensure full compatibility with `ln-core` `registerComponent`'s attribute reactions (`effects` / `onAttrChange`).
+- [x] **Step 5:** Ensure full compatibility with `core` `registerComponent`'s attribute reactions (`effects` / `onAttrChange`).

@@ -20,18 +20,18 @@ In Ashlar, the decision to extract a standalone `src/{component}-model.js` is go
                   /                     \
        ┌──────────────────────┐      ┌─────────────────────────────┐
        │ Extract *-model.js   │      │ Single File Component       │
-       │ + 100% Unit Tests    │      │ Consumes ln-core helpers    │
+       │ + 100% Unit Tests    │      │ Consumes core helpers    │
        │                      │      │ (shouldIgnoreClick,         │
-       │ (ln-key, ln-number,  │      │  isTargetDisabled,          │
-       │  ln-chart, ln-tabs,  │      │  isUsableTarget,            │
-       │  ln-sortable,        │      │  isEditableTarget,          │
-       │  ln-validate,        │      │  matching, progress, date,  │
-       │  ln-date, ln-slug,   │      │  number...)                 │
-       │  ln-upload,          │      │                             │
-       │  ln-autosave,        │      │ (ln-search, ln-filter,      │
-       │  ln-data-store)      │      │  ln-confirm, ln-toggle,     │
-       │                      │      │  ln-accordion, ln-dropdown, │
-       │                      │      │  ln-tooltip, ln-popover)    │
+       │ (key, number,  │      │  isTargetDisabled,          │
+       │  chart, tabs,  │      │  isUsableTarget,            │
+       │  sortable,        │      │  isEditableTarget,          │
+       │  validate,        │      │  matching, progress, date,  │
+       │  date, slug,   │      │  number...)                 │
+       │  upload,          │      │                             │
+       │  autosave,        │      │ (search, filter,      │
+       │  data-store)      │      │  confirm, toggle,     │
+       │                      │      │  accordion, dropdown, │
+       │                      │      │  tooltip, popover)    │
        └──────────────────────┘      └─────────────────────────────┘
 ```
 
@@ -39,14 +39,14 @@ In Ashlar, the decision to extract a standalone `src/{component}-model.js` is go
 * A **Model (`*-model.js`)** must be **deterministic, pure, and free of global dependencies**.
 * **Zero Globals & Zero Side-Effects:** No access to `window`, `document`, or `localStorage`. Functions take inputs and return outputs.
 * **No Speculative Code:** A function enters a model **only if the DOM shell or system already actively calls it** — never for hypothetical "might be needed" utilities.
-* **The 2-Consumer Lifting Rule:** If a pure helper is consumed by 2 or more distinct components (e.g. `calculateProgress`, `parseDateInput`, `formatNumber`, `matchesSearchTokens`, `matchesFilterValues`), it is lifted to `ln-core` sub-modules (`progress.js`, `date.js`, `number.js`, `matching.js`, `compare.js`) to guarantee **0 sibling cross-component imports**.
+* **The 2-Consumer Lifting Rule:** If a pure helper is consumed by 2 or more distinct components (e.g. `calculateProgress`, `parseDateInput`, `formatNumber`, `matchesSearchTokens`, `matchesFilterValues`), it is lifted to `core` sub-modules (`progress.js`, `date.js`, `number.js`, `matching.js`, `compare.js`) to guarantee **0 sibling cross-component imports**.
 * **Testing Value:** If a function merely wraps `a || b` or `Boolean(x)`, it does **not** belong in a separate model file. Model files exist to protect complex business and algorithmic logic against regressions.
 
 ---
 
-## 2. Core Shared Primitives in `ln-core`
+## 2. Core Shared Primitives in `core`
 
-General browser event predicates, DOM guards, and domain primitives belong centrally in **`ln-core`** to eliminate duplication across components:
+General browser event predicates, DOM guards, and domain primitives belong centrally in **`core`** to eliminate duplication across components:
 
 * **`shouldIgnoreClick(event)`**: Detects modifier keys (`Ctrl`, `Meta`, `Shift`, `Alt`) or non-primary mouse buttons (`button !== 0`).
 * **`isTargetDisabled(element)`**: Checks `.disabled`, `aria-disabled="true"`, or `[inert]` ancestors.
@@ -57,7 +57,7 @@ General browser event predicates, DOM guards, and domain primitives belong centr
 
 ## 3. Two-Tier Component Structure (For Domain-Heavy Components)
 
-When a component meets the Pragmatic Model Principle (e.g. `ln-key`, `ln-validate`, `ln-date`, `ln-number`, `ln-chart`, `ln-tabs`, `ln-slug`), it is structured into two tiers:
+When a component meets the Pragmatic Model Principle (e.g. `key`, `validate`, `date`, `number`, `chart`, `tabs`, `slug`), it is structured into two tiers:
 
 ```
 components/ln-{name}/
@@ -106,14 +106,17 @@ export function eventToShortcut(event) {
 ## 4. Lifecycle & Event Contract Rules
 
 1. **Cancelable `before-*` Events:**
-   * Dispatch `dispatchCancelable(el, 'ln-{name}:before-{action}', detail)` **only when the state transition is logically cancelable** by an application coordinator.
+   * Dispatch `dispatchCancelable(el, 'ashlar-{name}:before-{action}', detail)` **only when the state transition is logically cancelable** by an application coordinator.
    * Do not invent cancelable pre-events for actions where the browser must unconditionally proceed with a native default (e.g. final button clicks).
 
 2. **Attribute as Single Source of Truth:**
    * Component state is written to DOM attributes (`setAttribute`); the shared core attribute observer dispatches the change to the component's declared reaction (`effects` / `onAttrChange` in `registerComponent`, or an `observeAttributes` handler), which updates visual/ARIA state and emits post-fact events.
 
 3. **Zero Hardcoded Display Text in JS:**
-   * User-facing text must come from `<template>` clones, `data-ln-*-dict` dictionaries via `buildDict()`, or browser `Intl` APIs. Never hardcode English labels into JS models or components.
+   * User-facing text must come from `<template>` clones, `data-ashlar-*-dict` dictionaries via `buildDict()`, or browser `Intl` APIs. Never hardcode English labels into JS models or components.
 
 4. **Clean, Leak-Proof `destroy()`:**
    * Teardown must remove any event listeners, clear instance references, and delete `el[DOM_ATTRIBUTE]`.
+
+5. **Named Constructors (PascalCase 1:1 with `DOM_ATTRIBUTE`):**
+   * Name every component constructor in PascalCase matching `DOM_ATTRIBUTE` 1:1 (e.g., `AshlarDate`, `AshlarSearchControl`, `TaskActivity`). Never use generic `_component`/`_constructor` or bare JS globals like `Date`/`Number`.

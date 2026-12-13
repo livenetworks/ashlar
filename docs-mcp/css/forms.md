@@ -37,7 +37,7 @@ The `forms` styling system (`theme/config/mixins/_form.scss` and `theme/componen
     <div class="form-element">
         <label for="user-email">Email Address</label>
         <input type="email" id="user-email" name="email" required>
-        <ul data-ln-validate-errors></ul>
+        <ul data-ashlar-validate-errors></ul>
     </div>
     <div class="form-element">
         <label for="user-role">Account Role</label>
@@ -68,10 +68,10 @@ Below the `md` breakpoint (768px) the mixin lays the children out as one flex co
 
 ```html
 <search aria-label="Filter records">
-    <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
+    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
     <input type="search" placeholder="Filter records…">
-    <button type="button" data-ln-search-clear aria-label="Clear search">
-        <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+    <button type="button" data-ashlar-search-clear aria-label="Clear search">
+        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </search>
 ```
@@ -79,12 +79,12 @@ Below the `md` breakpoint (768px) the mixin lays the children out as one flex co
 ### Variant 2: Two-Column Modal Form
 
 ```html
-<dialog class="ln-modal" data-ln-modal id="user-modal">
+<dialog class="modal" data-ashlar-modal id="user-modal">
     <form action="#">
         <header>
             <h3>Edit user</h3>
-            <button type="button" data-ln-modal-close aria-label="Close">
-                <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+            <button type="button" data-ashlar-modal-close aria-label="Close">
+                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </header>
         <main>
@@ -107,7 +107,7 @@ Below the `md` breakpoint (768px) the mixin lays the children out as one flex co
             </div>
         </main>
         <footer>
-            <button type="button" data-ln-modal-close>Cancel</button>
+            <button type="button" data-ashlar-modal-close>Cancel</button>
             <button type="submit">Save</button>
         </footer>
     </form>
@@ -161,5 +161,5 @@ The hidden input generates no box and takes no grid cell; every `.form-element` 
 
 - [`density`](./density.md) — Sizing and height scaling of buttons and inputs across density modes.
 - [`tokens`](./tokens.md) — Focus tokens, border widths, and semantic status colors.
-- [`ln-validate`](../components/ln-validate.md) — Client-side form constraint validation.
-- [`ln-form`](../components/ln-form.md) — RESTful form prefill and submission handling.
+- [`validate`](../components/validate.md) — Client-side form constraint validation.
+- [`form`](../components/form.md) — RESTful form prefill and submission handling.

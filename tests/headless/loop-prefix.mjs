@@ -1,8 +1,8 @@
 import { run, assert, sleep } from './_harness.mjs';
 
-// Runaway-loop diagnostics (ln-core loop-watch.js) and project attribute prefixes.
-// Host page getting-started.html: <body data-ln-debug> and the IIFE bundle (which includes ln-debug),
-// so a debug sink exists while the attribute is on the body. One native ES-module copy of ln-core is
+// Runaway-loop diagnostics (ashlar-core loop-watch.js) and project attribute prefixes.
+// Host page getting-started.html: <body data-ashlar-debug> and the IIFE bundle (which includes ashlar-debug),
+// so a debug sink exists while the attribute is on the body. One native ES-module copy of ashlar-core is
 // loaded next to the bundle; the bundle's observer runs the effects, the second copy only registers.
 
 const failures = [];
@@ -26,26 +26,26 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 	page.on('console', msg => {
 		if (msg.type() === 'warning' || msg.type() === 'warn') {
 			const text = msg.text();
-			if (text.startsWith('[ln-core]')) warnings.push(text);
+			if (text.startsWith('[ashlar-core]')) warnings.push(text);
 		}
 	});
 
 	await page.goto(new URL('getting-started.html', baseUrl).href, { waitUntil: 'load' });
-	await page.waitForFunction(() => Boolean(window.lnCore && window.lnCore.registerComponent && window.lnCore._debugSink));
+	await page.waitForFunction(() => Boolean(window.Ashlar && window.Ashlar.registerComponent && window.Ashlar._debugSink));
 
 	const count = needle => warnings.filter(w => w.includes(needle)).length;
 
 	// ─── Bundle facts (before the second copy loads) ──────────
 
-	await guarded('window.lnCore carries createBatcher and dispatch', async () => {
+	await guarded('window.Ashlar carries createBatcher and dispatch', async () => {
 		const bundle = await page.evaluate(async () => {
 			const out = {
-				createBatcher: typeof window.lnCore.createBatcher,
-				dispatch: typeof window.lnCore.dispatch,
-				observeAttributes: typeof window.lnCore.observeAttributes
+				createBatcher: typeof window.Ashlar.createBatcher,
+				dispatch: typeof window.Ashlar.dispatch,
+				observeAttributes: typeof window.Ashlar.observeAttributes
 			};
 			let renders = 0;
-			const schedule = window.lnCore.createBatcher(() => { renders++; });
+			const schedule = window.Ashlar.createBatcher(() => { renders++; });
 			schedule(); schedule(); schedule();
 			await Promise.resolve();
 			await Promise.resolve();
@@ -55,30 +55,30 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 			document.body.appendChild(el);
 			let got = null;
 			document.body.addEventListener('x-test', e => { got = { bubbles: e.bubbles, a: e.detail && e.detail.a }; }, { once: true });
-			window.lnCore.dispatch(el, 'x-test', { a: 1 });
+			window.Ashlar.dispatch(el, 'x-test', { a: 1 });
 			out.event = got;
 			el.remove();
 			return out;
 		});
-		assert(bundle.createBatcher === 'function', 'window.lnCore.createBatcher is a function');
-		assert(bundle.dispatch === 'function', 'window.lnCore.dispatch is a function');
+		assert(bundle.createBatcher === 'function', 'window.Ashlar.createBatcher is a function');
+		assert(bundle.dispatch === 'function', 'window.Ashlar.dispatch is a function');
 		assert(bundle.renders === 1, 'three schedule() calls coalesce into one render');
 		assert(bundle.event && bundle.event.bubbles === true && bundle.event.a === 1, 'dispatch delivers a bubbling CustomEvent with its detail');
-		assert(bundle.observeAttributes === 'undefined', 'observeAttributes is not on window.lnCore');
+		assert(bundle.observeAttributes === 'undefined', 'observeAttributes is not on window.Ashlar');
 	});
 
 	let nativeOk = false;
-	await guarded('native import of ln-core', async () => {
+	await guarded('native import of ashlar-core', async () => {
 		const facts = await page.evaluate(async () => {
-			const core = await import(new URL('../../components/ln-core/index.js', location.href).href);
+			const core = await import(new URL('../../components/core/index.js', location.href).href);
 			window.__core = core;
 			return {
 				nativeImport: typeof core.createBatcher === 'function',
-				onWindow: { createBatcher: typeof window.lnCore.createBatcher, dispatch: typeof window.lnCore.dispatch, observeAttributes: typeof window.lnCore.observeAttributes, fill: typeof window.lnCore.fill }
+				onWindow: { createBatcher: typeof window.Ashlar.createBatcher, dispatch: typeof window.Ashlar.dispatch, observeAttributes: typeof window.Ashlar.observeAttributes, fill: typeof window.Ashlar.fill }
 			};
 		});
 		console.log('  facts', JSON.stringify(facts));
-		assert(facts.nativeImport, 'native ES-module import of ln-core works');
+		assert(facts.nativeImport, 'native ES-module import of ashlar-core works');
 		nativeOk = true;
 	});
 	if (!nativeOk) throw new Error('the native import failed, the remaining cases cannot run');
@@ -87,13 +87,13 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 	await page.evaluate(() => {
 		const core = window.__core;
 		window.__lp = { runs: 0, limit: 300 };
-		core.registerComponent('data-ln-lp', 'lnLp', function (dom) { this.dom = dom; }, 'ln-lp', {
+		core.registerComponent('data-ashlar-lp', 'ashlarLp', function (dom) { this.dom = dom; }, 'ashlar-lp', {
 			attributes: {
-				'data-ln-lp': { type: 'marker' },
-				'data-ln-lp-n': { type: 'integer', fallback: 0, effect: el => {
+				'data-ashlar-lp': { type: 'marker' },
+				'data-ashlar-lp-n': { type: 'integer', fallback: 0, effect: el => {
 					const s = window.__lp;
 					s.runs++;
-					if (s.runs < s.limit) el.setAttribute('data-ln-lp-n', String(s.runs + 1));
+					if (s.runs < s.limit) el.setAttribute('data-ashlar-lp-n', String(s.runs + 1));
 				} }
 			}
 		});
@@ -120,11 +120,11 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 	const effectLoop = () => page.evaluate(() => new Promise(resolve => {
 		window.__lp.runs = 0;
 		const el = document.createElement('i');
-		el.setAttribute('data-ln-lp', '');
+		el.setAttribute('data-ashlar-lp', '');
 		document.body.appendChild(el);
 		const start = () => {
-			if (!el.lnLp) { setTimeout(start, 5); return; }
-			el.setAttribute('data-ln-lp-n', '1');
+			if (!el.ashlarLp) { setTimeout(start, 5); return; }
+			el.setAttribute('data-ashlar-lp-n', '1');
 			const wait = () => { if (window.__lp.runs >= window.__lp.limit) { el.remove(); resolve(window.__lp.runs); } else setTimeout(wait, 5); };
 			wait();
 		};
@@ -142,11 +142,11 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 	});
 
 	await guarded('case 3: effect loop warns once and keeps running', async () => {
-		const before = count('ln-lp: the effect for "data-ln-lp-n" ran 100 rounds');
+		const before = count('ashlar-lp: the effect for "data-ashlar-lp-n" ran 100 rounds');
 		const runs = await effectLoop();
 		await sleep(100);
 		assert(runs === 300, 'the effect ran 300 times');
-		assert(count('ln-lp: the effect for "data-ln-lp-n" ran 100 rounds') - before === 1, 'exactly one effect-loop warning');
+		assert(count('ashlar-lp: the effect for "data-ashlar-lp-n" ran 100 rounds') - before === 1, 'exactly one effect-loop warning');
 	});
 
 	await guarded('case 4: separate tasks never accumulate', async () => {
@@ -164,22 +164,22 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 
 	// ─── Cases 5 and 6: debug host off ────────────────────────
 
-	await page.evaluate(() => { window.__debugAttr = document.body.getAttribute('data-ln-debug'); document.body.removeAttribute('data-ln-debug'); });
-	await page.waitForFunction(() => !window.lnCore._debugSink, { timeout: 5000 });
+	await page.evaluate(() => { window.__debugAttr = document.body.getAttribute('data-ashlar-debug'); document.body.removeAttribute('data-ashlar-debug'); });
+	await page.waitForFunction(() => !window.Ashlar._debugSink, { timeout: 5000 });
 
 	await guarded('case 5: prefixes without any debug host', async () => {
 		const out = await page.evaluate(async () => {
 			const mk = attr => { const el = document.createElement('i'); el.setAttribute(attr, ''); document.body.appendChild(el); return el; };
 			const app = mk('data-app-box');
 			const crm = mk('data-crm-box');
-			const lp = mk('data-ln-lp');
+			const lp = mk('data-ashlar-lp');
 			await new Promise(resolve => setTimeout(resolve, 100));
 			app.setAttribute('data-app-qty', '1');
 			crm.setAttribute('data-crm-qty', '1');
 			app.setAttribute('data-app-other', '1');
 			window.__lp.runs = 0;
 			window.__lp.limit = 1;
-			lp.setAttribute('data-ln-lp-n', '1');
+			lp.setAttribute('data-ashlar-lp-n', '1');
 			await new Promise(resolve => setTimeout(resolve, 100));
 			const result = { app: window.__prefix.app, crm: window.__prefix.crm, lp: window.__lp.runs };
 			app.remove(); crm.remove(); lp.remove();
@@ -188,7 +188,7 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 		});
 		assert(out.app === 1, 'the data-app- effect ran once');
 		assert(out.crm === 1, 'the data-crm- effect ran once');
-		assert(out.lp === 1, 'the data-ln- effect ran once');
+		assert(out.lp === 1, 'the data-ashlar- effect ran once');
 	});
 
 	await guarded('case 6: production runs to 300 with no warning', async () => {
@@ -227,8 +227,8 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 		const runs = async () => { const r = []; for (let i = 0; i < 3; i++) r.push(await measure()); return r; };
 
 		const off = await runs();
-		await page.evaluate(() => document.body.setAttribute('data-ln-debug', ''));
-		await page.waitForFunction(() => Boolean(window.lnCore._debugSink), { timeout: 5000 });
+		await page.evaluate(() => document.body.setAttribute('data-ashlar-debug', ''));
+		await page.waitForFunction(() => Boolean(window.Ashlar._debugSink), { timeout: 5000 });
 		const on = await runs();
 
 		const report = (label, r) => {
@@ -241,7 +241,7 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 		assert(warnings.length === before, 'no warning appeared during the six cost runs');
 	});
 
-	await page.evaluate(() => { if (window.__debugAttr !== null) document.body.setAttribute('data-ln-debug', window.__debugAttr); });
+	await page.evaluate(() => { if (window.__debugAttr !== null) document.body.setAttribute('data-ashlar-debug', window.__debugAttr); });
 
 	if (failures.length) {
 		console.error('\nFailed sections:');

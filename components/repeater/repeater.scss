@@ -1,0 +1,20 @@
+// ==========================================================================
+// ashlar-repeater — Functional Layout & State Rules
+// ==========================================================================
+
+[data-ashlar-repeater-list] {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+[data-ashlar-repeater-item] {
+	display: flex;
+	align-items: flex-start;
+}
+
+[data-ashlar-repeater-add]:disabled,
+[data-ashlar-repeater-add-for]:disabled,
+[data-ashlar-repeater-remove]:disabled {
+	pointer-events: none;
+}

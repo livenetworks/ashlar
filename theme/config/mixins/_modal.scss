@@ -16,7 +16,7 @@
 // ─── Modal layout ──────────────────────────────────────
 
 // Overlay backdrop — covers viewport, darkened + blurred.
-// Default: hidden (display:none). JS sets [data-ln-modal="open"]
+// Default: hidden (display:none). JS sets [data-ashlar-modal="open"]
 // to show — that state rule lives in the co-located JS SCSS.
 @mixin modal-overlay {
 	display: none;
@@ -52,13 +52,13 @@
 	--color-bg: var(--bg-base);
 	gap: var(--size-sm-up);
 
-	button[data-ln-modal-close] {
+	button[data-ashlar-modal-close] {
 		--btn-bg: transparent;
 		--btn-border: transparent;
 	}
 
 	// Optional icon square — tinted rounded square with primary-colored icon.
-	// Usage: <span class="icon"><svg class="ln-icon" aria-hidden="true">…</svg></span>
+	// Usage: <span class="icon"><svg class="ashlar-icon" aria-hidden="true">…</svg></span>
 	.icon {
 		flex-shrink: 0;
 		display: inline-flex;
@@ -69,7 +69,7 @@
 		border-radius: var(--radius);
 		background: var(--color-accent-tint);
 
-		.ln-icon {
+		.ashlar-icon {
 			color: var(--color-accent);
 		}
 	}
@@ -91,7 +91,7 @@
 	}
 }
 
-// Content panel — the <form> inside .ln-modal.
+// Content panel — the <form> inside .ashlar-modal.
 // Structurally IS a section-card: reuse its chrome and its nested
 // > header / > main / > footer recipes. Add only the modal-specific
 // behaviour on top: fixed size envelope, scrollable body, sticky
@@ -111,7 +111,7 @@
 	width: 90%;
 	max-height: 90vh;
 	@include motion-safe {
-		animation: ln-modal-slideIn var(--transition-slow);
+		animation: ashlar-modal-slideIn var(--transition-slow);
 	}
 
 	> header {

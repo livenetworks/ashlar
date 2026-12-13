@@ -9,12 +9,12 @@
 	<link rel="stylesheet" href="../dist/ashlar.css">
 	<link rel="stylesheet" href="dist/workspace.css">
 	<script src="../dist/ashlar.iife.js" defer></script>
-	<script type="module" src="src/app/ln-task-coordinator.js"></script>
-	<script type="module" src="src/app/ln-task-list.js"></script>
-	<script type="module" src="src/app/ln-task-details.js"></script>
-	<script type="module" src="src/app/ln-task-form.js"></script>
-	<script type="module" src="src/app/ln-task-statistics.js"></script>
-	<script type="module" src="src/app/ln-task-activity.js"></script>
+	<script type="module" src="src/app/task-coordinator.js"></script>
+	<script type="module" src="src/app/task-list.js"></script>
+	<script type="module" src="src/app/task-details.js"></script>
+	<script type="module" src="src/app/task-form.js"></script>
+	<script type="module" src="src/app/task-statistics.js"></script>
+	<script type="module" src="src/app/task-activity.js"></script>
 	<script type="module" src="src/scenarios/main.js"></script>
 </head>
 <body>
@@ -33,14 +33,14 @@
 </header>
 
 <main id="workspace">
-	<section id="workspace-app" data-ln-task-coordinator aria-labelledby="workspace-title">
+	<section id="workspace-app" data-ashlar-task-coordinator aria-labelledby="workspace-title">
 		<header>
 			<h2 id="workspace-title">Product team tasks</h2>
 			<p>The list, the details, the form, the statistics and the activity never talk to each other. They tell the coordinator what the user asked for and show what it tells them.</p>
 		</header>
 
-		<ul id="tasks-module" data-ln-data-coordinator="tasks" data-ln-search="" hidden>
-			<li id="tasks-store" data-ln-data-store data-ln-data-store-indexes="status,priority,assignee" data-ln-data-store-search-fields="title,description,assignee">
+		<ul id="tasks-module" data-ashlar-data-coordinator="tasks" data-ashlar-search="" hidden>
+			<li id="tasks-store" data-ashlar-data-store data-ashlar-data-store-indexes="status,priority,assignee" data-ashlar-data-store-search-fields="title,description,assignee">
 				<script type="application/json">[
 	{"id":"t-01","title":"Design REST API for task export","description":"Define endpoints, payloads and error codes for exporting tasks.","status":"active","priority":"high","assignee":"Ana Petrova","due":"2026-12-18","note":""},
 	{"id":"t-02","title":"Fix API rate limiter bug","description":"Requests are rejected after the first burst; limits are not reset.","status":"active","priority":"urgent","assignee":"Marko Nikolov","due":"2026-12-10","note":""},
@@ -74,25 +74,25 @@
 			<p>A change could not be saved. The list shows what the store holds.</p>
 		</section>
 
-		<section id="task-statistics" data-ln-task-statistics data-ln-task-statistics-today="2026-12-14" aria-labelledby="statistics-title">
+		<section id="task-statistics" data-ashlar-task-statistics data-ashlar-task-statistics-today="2026-12-14" aria-labelledby="statistics-title">
 			<header>
 				<h3 id="statistics-title">Statistics</h3>
-				<p>Showing <strong data-ln-field="shown">0</strong> of <strong data-ln-field="total">0</strong> tasks. Computed <output data-ln-field="computed">0</output> times.</p>
+				<p>Showing <strong data-ashlar-field="shown">0</strong> of <strong data-ashlar-field="total">0</strong> tasks. Computed <output data-ashlar-field="computed">0</output> times.</p>
 			</header>
 			<section>
 				<ul aria-label="Tasks by status">
-					<li><article data-ln-stat-card><span data-ln-stat-label>Todo</span><strong data-ln-stat-value data-ln-field="todo">0</strong></article></li>
-					<li><article data-ln-stat-card><span data-ln-stat-label>Active</span><strong data-ln-stat-value data-ln-field="active">0</strong></article></li>
-					<li><article data-ln-stat-card><span data-ln-stat-label>Review</span><strong data-ln-stat-value data-ln-field="review">0</strong></article></li>
-					<li><article data-ln-stat-card><span data-ln-stat-label>Done</span><strong data-ln-stat-value data-ln-field="done">0</strong></article></li>
-					<li><article data-ln-stat-card data-tone="overdue"><span data-ln-stat-label>Overdue</span><strong data-ln-stat-value data-ln-field="overdue">0</strong></article></li>
+					<li><article data-ashlar-stat-card><span data-ashlar-stat-label>Todo</span><strong data-ashlar-stat-value data-ashlar-field="todo">0</strong></article></li>
+					<li><article data-ashlar-stat-card><span data-ashlar-stat-label>Active</span><strong data-ashlar-stat-value data-ashlar-field="active">0</strong></article></li>
+					<li><article data-ashlar-stat-card><span data-ashlar-stat-label>Review</span><strong data-ashlar-stat-value data-ashlar-field="review">0</strong></article></li>
+					<li><article data-ashlar-stat-card><span data-ashlar-stat-label>Done</span><strong data-ashlar-stat-value data-ashlar-field="done">0</strong></article></li>
+					<li><article data-ashlar-stat-card data-tone="overdue"><span data-ashlar-stat-label>Overdue</span><strong data-ashlar-stat-value data-ashlar-field="overdue">0</strong></article></li>
 				</ul>
-				<p><progress max="100" value="0" data-ln-attr="value:percent" aria-label="Completion of the tasks shown"></progress> <output data-ln-field="percent">0</output>% complete</p>
+				<p><progress max="100" value="0" data-ashlar-attr="value:percent" aria-label="Completion of the tasks shown"></progress> <output data-ashlar-field="percent">0</output>% complete</p>
 				<h4 id="workload-title">Open tasks per person</h4>
-				<ul data-ln-task-statistics-workload aria-labelledby="workload-title"></ul>
+				<ul data-ashlar-task-statistics-workload aria-labelledby="workload-title"></ul>
 			</section>
-			<template data-ln-template="task-workload-row">
-				<li><span data-ln-field="name"></span> <strong data-ln-field="open"></strong></li>
+			<template data-ashlar-template="task-workload-row">
+				<li><span data-ashlar-field="name"></span> <strong data-ashlar-field="open"></strong></li>
 			</template>
 		</section>
 
@@ -100,50 +100,50 @@
 			<header>
 				<h3 id="board-title">Tasks</h3>
 				<search aria-label="Search tasks">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-					<input type="search" placeholder="Search title, description, person" data-ln-search-for="tasks-module">
-					<button type="button" data-ln-search-clear aria-label="Clear search">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+					<input type="search" placeholder="Search title, description, person" data-ashlar-search-for="tasks-module">
+					<button type="button" data-ashlar-search-clear aria-label="Clear search">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 					</button>
 				</search>
 			</header>
 			<section>
 				<section id="task-filters" aria-label="Filters">
-					<ul id="filter-status" data-ln-filter="tasks-module" aria-label="Filter by status">
-						<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-reset checked> All</label></li>
-						<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="todo"> Todo</label></li>
-						<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="active"> Active</label></li>
-						<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="review"> Review</label></li>
-						<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="done"> Done</label></li>
+					<ul id="filter-status" data-ashlar-filter="tasks-module" aria-label="Filter by status">
+						<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+						<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="todo"> Todo</label></li>
+						<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="active"> Active</label></li>
+						<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="review"> Review</label></li>
+						<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="done"> Done</label></li>
 					</ul>
-					<ul id="filter-priority" data-ln-filter="tasks-module" aria-label="Filter by priority">
-						<li><label><input type="checkbox" data-ln-filter-key="priority" data-ln-filter-reset checked> Any priority</label></li>
-						<li><label><input type="checkbox" data-ln-filter-key="priority" data-ln-filter-value="low"> Low</label></li>
-						<li><label><input type="checkbox" data-ln-filter-key="priority" data-ln-filter-value="medium"> Medium</label></li>
-						<li><label><input type="checkbox" data-ln-filter-key="priority" data-ln-filter-value="high"> High</label></li>
-						<li><label><input type="checkbox" data-ln-filter-key="priority" data-ln-filter-value="urgent"> Urgent</label></li>
+					<ul id="filter-priority" data-ashlar-filter="tasks-module" aria-label="Filter by priority">
+						<li><label><input type="checkbox" data-ashlar-filter-key="priority" data-ashlar-filter-reset checked> Any priority</label></li>
+						<li><label><input type="checkbox" data-ashlar-filter-key="priority" data-ashlar-filter-value="low"> Low</label></li>
+						<li><label><input type="checkbox" data-ashlar-filter-key="priority" data-ashlar-filter-value="medium"> Medium</label></li>
+						<li><label><input type="checkbox" data-ashlar-filter-key="priority" data-ashlar-filter-value="high"> High</label></li>
+						<li><label><input type="checkbox" data-ashlar-filter-key="priority" data-ashlar-filter-value="urgent"> Urgent</label></li>
 					</ul>
 				</section>
-				<section id="task-list" data-ln-list="tasks" data-ln-list-source="tasks" data-ln-task-list aria-label="Task list">
-					<ul data-ln-list-body></ul>
-					<template data-ln-template="tasks-row">
-						<li data-ln-item>
-							<strong data-ln-field="title"></strong>
-							<span data-ln-field="status" data-ln-attr="data-status:status"></span>
-							<span data-ln-field="priority" data-ln-attr="data-priority:priority"></span>
-							<span data-ln-field="assignee"></span>
-							<time data-ln-field="due" data-ln-attr="datetime:due"></time>
-							<input type="text" placeholder="Next step" aria-label="Next step" data-ln-task-list-note data-ln-attr="value:note">
+				<section id="task-list" data-ashlar-list="tasks" data-ashlar-list-source="tasks" data-ashlar-task-list aria-label="Task list">
+					<ul data-ashlar-list-body></ul>
+					<template data-ashlar-template="tasks-row">
+						<li data-ashlar-item>
+							<strong data-ashlar-field="title"></strong>
+							<span data-ashlar-field="status" data-ashlar-attr="data-status:status"></span>
+							<span data-ashlar-field="priority" data-ashlar-attr="data-priority:priority"></span>
+							<span data-ashlar-field="assignee"></span>
+							<time data-ashlar-field="due" data-ashlar-attr="datetime:due"></time>
+							<input type="text" placeholder="Next step" aria-label="Next step" data-ashlar-task-list-note data-ashlar-attr="value:note">
 						</li>
 					</template>
-					<template data-ln-template="tasks-empty">
-						<li data-ln-empty-state="no-data">
+					<template data-ashlar-template="tasks-empty">
+						<li data-ashlar-empty-state="no-data">
 							<h3>No tasks yet</h3>
 							<p>Create the first one with the form.</p>
 						</li>
 					</template>
-					<template data-ln-template="tasks-empty-filtered">
-						<li data-ln-empty-state="no-results">
+					<template data-ashlar-template="tasks-empty-filtered">
+						<li data-ashlar-empty-state="no-results">
 							<h3>No matching tasks</h3>
 							<p>Change the search or the filters.</p>
 						</li>
@@ -153,49 +153,49 @@
 		</section>
 
 		<section id="task-side" aria-label="Selected task">
-			<article id="task-details" data-ln-task-details aria-labelledby="details-title">
+			<article id="task-details" data-ashlar-task-details aria-labelledby="details-title">
 				<header>
 					<h3 id="details-title">Task details</h3>
 				</header>
-				<section data-state="empty" data-ln-empty-state="no-data">
+				<section data-state="empty" data-ashlar-empty-state="no-data">
 					<h4>No task selected</h4>
 					<p>Select a row to see it here.</p>
 				</section>
 				<section data-state="task">
-					<h4 data-ln-field="title"></h4>
-					<p data-ln-field="description"></p>
+					<h4 data-ashlar-field="title"></h4>
+					<p data-ashlar-field="description"></p>
 					<dl>
 						<dt>Status</dt>
-						<dd data-ln-field="status" data-ln-attr="data-status:status"></dd>
+						<dd data-ashlar-field="status" data-ashlar-attr="data-status:status"></dd>
 						<dt>Priority</dt>
-						<dd data-ln-field="priority" data-ln-attr="data-priority:priority"></dd>
+						<dd data-ashlar-field="priority" data-ashlar-attr="data-priority:priority"></dd>
 						<dt>Assigned to</dt>
-						<dd data-ln-field="assignee"></dd>
+						<dd data-ashlar-field="assignee"></dd>
 						<dt>Due</dt>
-						<dd><time data-ln-field="due" data-ln-attr="datetime:due"></time></dd>
+						<dd><time data-ashlar-field="due" data-ashlar-attr="datetime:due"></time></dd>
 						<dt>Next step</dt>
-						<dd data-ln-field="note"></dd>
+						<dd data-ashlar-field="note"></dd>
 					</dl>
 					<ul id="task-details-statuses" aria-label="Set status">
-						<li><button type="button" data-ln-task-details-status="todo" aria-pressed="false">Todo</button></li>
-						<li><button type="button" data-ln-task-details-status="active" aria-pressed="false">Active</button></li>
-						<li><button type="button" data-ln-task-details-status="review" aria-pressed="false">Review</button></li>
-						<li><button type="button" data-ln-task-details-status="done" aria-pressed="false">Done</button></li>
+						<li><button type="button" data-ashlar-task-details-status="todo" aria-pressed="false">Todo</button></li>
+						<li><button type="button" data-ashlar-task-details-status="active" aria-pressed="false">Active</button></li>
+						<li><button type="button" data-ashlar-task-details-status="review" aria-pressed="false">Review</button></li>
+						<li><button type="button" data-ashlar-task-details-status="done" aria-pressed="false">Done</button></li>
 					</ul>
-					<button type="button" data-ln-confirm="Click again to delete" data-ln-task-details-delete>Delete task</button>
+					<button type="button" data-ashlar-confirm="Click again to delete" data-ashlar-task-details-delete>Delete task</button>
 				</section>
 			</article>
 
-			<form id="task-form" data-ln-form data-ln-task-form action="tasks" method="post" aria-labelledby="form-title">
+			<form id="task-form" data-ashlar-form data-ashlar-task-form action="tasks" method="post" aria-labelledby="form-title">
 				<header>
-					<h3 id="form-title"><span data-mode="new">New task</span><span data-mode="edit">Edit task</span></h3>
+					<h3 id="form-title"><span data-ashlar-mode="new">New task</span><span data-ashlar-mode="edit">Edit task</span></h3>
 				</header>
 				<section>
 					<div class="form-element">
 						<label for="task-title">Title</label>
-						<input id="task-title" name="title" required data-ln-validate>
-						<ul data-ln-validate-errors>
-							<li hidden data-ln-validate-error="required">A title is required</li>
+						<input id="task-title" name="title" required data-ashlar-validate>
+						<ul data-ashlar-validate-errors>
+							<li hidden data-ashlar-validate-error="required">A title is required</li>
 						</ul>
 					</div>
 					<div class="form-element">
@@ -224,22 +224,22 @@
 					</fieldset>
 					<div class="form-element">
 						<label for="task-due">Due date</label>
-						<input id="task-due" name="due" type="date" required data-ln-validate>
-						<ul data-ln-validate-errors>
-							<li hidden data-ln-validate-error="required">A due date is required</li>
+						<input id="task-due" name="due" type="date" required data-ashlar-validate>
+						<ul data-ashlar-validate-errors>
+							<li hidden data-ashlar-validate-error="required">A due date is required</li>
 						</ul>
 					</div>
 				</section>
 				<footer>
 					<ul class="form-actions">
-						<li><button type="button" data-ln-task-form-new>New task</button></li>
+						<li><button type="button" data-ashlar-task-form-new>New task</button></li>
 						<li><button type="submit">Save task</button></li>
 					</ul>
 				</footer>
 			</form>
 		</section>
 
-		<section id="task-activity" data-ln-task-activity aria-labelledby="activity-title">
+		<section id="task-activity" data-ashlar-task-activity aria-labelledby="activity-title">
 			<header>
 				<h3 id="activity-title">Activity</h3>
 			</header>
@@ -247,11 +247,11 @@
 				<ol></ol>
 				<p>Nothing has happened yet. Changes appear here.</p>
 			</section>
-			<template data-ln-template="task-activity-row">
+			<template data-ashlar-template="task-activity-row">
 				<li>
-					<time data-ln-field="clock" data-ln-attr="datetime:at"></time>
-					<h4><span data-ln-field="kind"></span> <span data-ln-field="title"></span></h4>
-					<p data-ln-field="fields"></p>
+					<time data-ashlar-field="clock" data-ashlar-attr="datetime:at"></time>
+					<h4><span data-ashlar-field="kind"></span> <span data-ashlar-field="title"></span></h4>
+					<p data-ashlar-field="fields"></p>
 				</li>
 			</template>
 		</section>
@@ -274,14 +274,14 @@
 			</header>
 			<section>
 				<ul data-result>
-					<li><span>Rows before</span> <output data-ln-field="rowsBefore"></output></li>
-					<li><span>Rows after</span> <output data-ln-field="rowsAfter"></output></li>
-					<li><span>Statistics before</span> <output data-ln-field="shownBefore"></output></li>
-					<li><span>Statistics after</span> <output data-ln-field="shownAfter"></output></li>
-					<li><span>Records in the store before</span> <output data-ln-field="storeBefore"></output></li>
-					<li><span>Records in the store after</span> <output data-ln-field="storeAfter"></output></li>
-					<li><span>Newest activity entry</span> <output data-ln-field="latestActivity"></output></li>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>Rows before</span> <output data-ashlar-field="rowsBefore"></output></li>
+					<li><span>Rows after</span> <output data-ashlar-field="rowsAfter"></output></li>
+					<li><span>Statistics before</span> <output data-ashlar-field="shownBefore"></output></li>
+					<li><span>Statistics after</span> <output data-ashlar-field="shownAfter"></output></li>
+					<li><span>Records in the store before</span> <output data-ashlar-field="storeBefore"></output></li>
+					<li><span>Records in the store after</span> <output data-ashlar-field="storeAfter"></output></li>
+					<li><span>Newest activity entry</span> <output data-ashlar-field="latestActivity"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>
@@ -295,13 +295,13 @@
 			</header>
 			<section>
 				<ul data-result>
-					<li><span>Status in the store</span> <output data-ln-field="storeStatus"></output></li>
-					<li><span>Title in the store</span> <output data-ln-field="storeTitle"></output></li>
-					<li><span>Status in the list row</span> <output data-ln-field="rowStatus"></output></li>
-					<li><span>Title in the list row</span> <output data-ln-field="rowTitle"></output></li>
-					<li><span>Title in the details</span> <output data-ln-field="detailsTitle"></output></li>
-					<li><span>Done button pressed in the details</span> <output data-ln-field="detailsDonePressed"></output></li>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>Status in the store</span> <output data-ashlar-field="storeStatus"></output></li>
+					<li><span>Title in the store</span> <output data-ashlar-field="storeTitle"></output></li>
+					<li><span>Status in the list row</span> <output data-ashlar-field="rowStatus"></output></li>
+					<li><span>Title in the list row</span> <output data-ashlar-field="rowTitle"></output></li>
+					<li><span>Title in the details</span> <output data-ashlar-field="detailsTitle"></output></li>
+					<li><span>Done button pressed in the details</span> <output data-ashlar-field="detailsDonePressed"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>
@@ -315,15 +315,15 @@
 			</header>
 			<section>
 				<ul data-result>
-					<li><span>Computed so far, at the start</span> <output data-ln-field="computedAtStart"></output></li>
-					<li><span>Computed after one note write</span> <output data-ln-field="computedAfterNoteWrite"></output></li>
-					<li><span>Runs caused by one note write</span> <output data-ln-field="recomputesForOneNoteWrite"></output></li>
-					<li><span>Overdue at the fixed date</span> <output data-ln-field="overdueAtFixedDate"></output></li>
-					<li><span>Overdue at a later date</span> <output data-ln-field="overdueAtLaterDate"></output></li>
-					<li><span>Runs caused by changing the date attribute</span> <output data-ln-field="recomputesForDateChange"></output></li>
-					<li><span>Writes in one block</span> <output data-ln-field="writesInBlock"></output></li>
-					<li><span>Runs caused by that block</span> <output data-ln-field="recomputesForBlock"></output></li>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>Computed so far, at the start</span> <output data-ashlar-field="computedAtStart"></output></li>
+					<li><span>Computed after one note write</span> <output data-ashlar-field="computedAfterNoteWrite"></output></li>
+					<li><span>Runs caused by one note write</span> <output data-ashlar-field="recomputesForOneNoteWrite"></output></li>
+					<li><span>Overdue at the fixed date</span> <output data-ashlar-field="overdueAtFixedDate"></output></li>
+					<li><span>Overdue at a later date</span> <output data-ashlar-field="overdueAtLaterDate"></output></li>
+					<li><span>Runs caused by changing the date attribute</span> <output data-ashlar-field="recomputesForDateChange"></output></li>
+					<li><span>Writes in one block</span> <output data-ashlar-field="writesInBlock"></output></li>
+					<li><span>Runs caused by that block</span> <output data-ashlar-field="recomputesForBlock"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>
@@ -337,12 +337,12 @@
 			</header>
 			<section>
 				<ul data-result>
-					<li><span>Tasks in the store</span> <output data-ln-field="total"></output></li>
-					<li><span>Status active</span> <output data-ln-field="combination1"></output></li>
-					<li><span>Status active, search "api"</span> <output data-ln-field="combination2"></output></li>
-					<li><span>Status active, priority high, search "api"</span> <output data-ln-field="combination3"></output></li>
-					<li><span>Priority urgent</span> <output data-ln-field="combination4"></output></li>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>Tasks in the store</span> <output data-ashlar-field="total"></output></li>
+					<li><span>Status active</span> <output data-ashlar-field="combination1"></output></li>
+					<li><span>Status active, search "api"</span> <output data-ashlar-field="combination2"></output></li>
+					<li><span>Status active, priority high, search "api"</span> <output data-ashlar-field="combination3"></output></li>
+					<li><span>Priority urgent</span> <output data-ashlar-field="combination4"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>
@@ -355,25 +355,25 @@
 				<strong data-verdict-badge aria-live="polite"><span data-when="idle">Not run</span><span data-when="running">Running</span><span data-when="pass">Passed</span><span data-when="fail">Failed</span></strong>
 			</header>
 			<section>
-				<ul id="compare-seeded-module" data-ln-data-coordinator="compare-seeded" hidden>
-					<li id="compare-seeded-store" data-ln-data-store>
+				<ul id="compare-seeded-module" data-ashlar-data-coordinator="compare-seeded" hidden>
+					<li id="compare-seeded-store" data-ashlar-data-store>
 						<script type="application/json">[{"id":"c-1","name":"Alpha","status":"open"},{"id":"c-2","name":"Beta","status":"open"},{"id":"c-3","name":"Gamma","status":"open"}]</script>
 					</li>
 				</ul>
-				<p>Records in the store: <strong data-ln-stat="compare-seeded"></strong></p>
-				<section data-ln-list="compare-seeded" data-ln-list-source="compare-seeded" aria-label="Records of the seeded store">
-					<ul data-ln-list-body></ul>
-					<template data-ln-template="compare-seeded-row">
-						<li data-ln-item><span data-ln-field="name"></span> <span data-ln-field="status"></span></li>
+				<p>Records in the store: <strong data-ashlar-stat="compare-seeded"></strong></p>
+				<section data-ashlar-list="compare-seeded" data-ashlar-list-source="compare-seeded" aria-label="Records of the seeded store">
+					<ul data-ashlar-list-body></ul>
+					<template data-ashlar-template="compare-seeded-row">
+						<li data-ashlar-item><span data-ashlar-field="name"></span> <span data-ashlar-field="status"></span></li>
 					</template>
 				</section>
 				<ul data-result>
-					<li><span>The store started from</span> <output data-ln-field="started"></output></li>
-					<li><span>Names in the store at the end</span> <output data-ln-field="finalNames"></output></li>
-					<li><span>Names in the list at the end</span> <output data-ln-field="listNames"></output></li>
-					<li><span>Counter</span> <output data-ln-field="counter"></output></li>
-					<li><span>Alpha status</span> <output data-ln-field="alphaStatus"></output></li>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>The store started from</span> <output data-ashlar-field="started"></output></li>
+					<li><span>Names in the store at the end</span> <output data-ashlar-field="finalNames"></output></li>
+					<li><span>Names in the list at the end</span> <output data-ashlar-field="listNames"></output></li>
+					<li><span>Counter</span> <output data-ashlar-field="counter"></output></li>
+					<li><span>Alpha status</span> <output data-ashlar-field="alphaStatus"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>
@@ -386,23 +386,23 @@
 				<strong data-verdict-badge aria-live="polite"><span data-when="idle">Not run</span><span data-when="running">Running</span><span data-when="pass">Passed</span><span data-when="fail">Failed</span></strong>
 			</header>
 			<section>
-				<ul id="compare-empty-module" data-ln-data-coordinator="compare-empty" hidden>
-					<li id="compare-empty-store" data-ln-data-store></li>
+				<ul id="compare-empty-module" data-ashlar-data-coordinator="compare-empty" hidden>
+					<li id="compare-empty-store" data-ashlar-data-store></li>
 				</ul>
-				<p>Records in the store: <strong data-ln-stat="compare-empty"></strong></p>
-				<section data-ln-list="compare-empty" data-ln-list-source="compare-empty" aria-label="Records of the store that started empty">
-					<ul data-ln-list-body></ul>
-					<template data-ln-template="compare-empty-row">
-						<li data-ln-item><span data-ln-field="name"></span> <span data-ln-field="status"></span></li>
+				<p>Records in the store: <strong data-ashlar-stat="compare-empty"></strong></p>
+				<section data-ashlar-list="compare-empty" data-ashlar-list-source="compare-empty" aria-label="Records of the store that started empty">
+					<ul data-ashlar-list-body></ul>
+					<template data-ashlar-template="compare-empty-row">
+						<li data-ashlar-item><span data-ashlar-field="name"></span> <span data-ashlar-field="status"></span></li>
 					</template>
 				</section>
 				<ul data-result>
-					<li><span>The store started from</span> <output data-ln-field="started"></output></li>
-					<li><span>Names in the store at the end</span> <output data-ln-field="finalNames"></output></li>
-					<li><span>Names in the list at the end</span> <output data-ln-field="listNames"></output></li>
-					<li><span>Counter</span> <output data-ln-field="counter"></output></li>
-					<li><span>Alpha status</span> <output data-ln-field="alphaStatus"></output></li>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>The store started from</span> <output data-ashlar-field="started"></output></li>
+					<li><span>Names in the store at the end</span> <output data-ashlar-field="finalNames"></output></li>
+					<li><span>Names in the list at the end</span> <output data-ashlar-field="listNames"></output></li>
+					<li><span>Counter</span> <output data-ashlar-field="counter"></output></li>
+					<li><span>Alpha status</span> <output data-ashlar-field="alphaStatus"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>
@@ -418,32 +418,32 @@
 				<form data-inspector="tasks-module" aria-label="Attributes of the data coordinator">
 					<h4>Data coordinator</h4>
 					<div class="form-element">
-						<label for="inspect-search">data-ln-data-coordinator-search</label>
-						<input id="inspect-search" name="data-ln-data-coordinator-search">
+						<label for="inspect-search">data-ashlar-data-coordinator-search</label>
+						<input id="inspect-search" name="data-ashlar-data-coordinator-search">
 					</div>
 					<div class="form-element">
-						<label for="inspect-filters">data-ln-data-coordinator-filters</label>
-						<input id="inspect-filters" name="data-ln-data-coordinator-filters">
+						<label for="inspect-filters">data-ashlar-data-coordinator-filters</label>
+						<input id="inspect-filters" name="data-ashlar-data-coordinator-filters">
 					</div>
 					<button type="submit">Apply</button>
 				</form>
 				<form data-inspector="workspace-app" aria-label="Attributes of the task coordinator">
 					<h4>Task coordinator</h4>
 					<div class="form-element">
-						<label for="inspect-selected">data-ln-task-coordinator-selected</label>
-						<input id="inspect-selected" name="data-ln-task-coordinator-selected">
+						<label for="inspect-selected">data-ashlar-task-coordinator-selected</label>
+						<input id="inspect-selected" name="data-ashlar-task-coordinator-selected">
 					</div>
 					<button type="submit">Apply</button>
 				</form>
 				<ul data-result>
-					<li><span>Filter shown in the inspector after a click</span> <output data-ln-field="filterShownInInspector"></output></li>
-					<li><span>List rows after the inspector search</span> <output data-ln-field="listRowsFromInspectorSearch"></output></li>
-					<li><span>Statistics after the inspector search</span> <output data-ln-field="statisticsFromInspectorSearch"></output></li>
-					<li><span>Store after the inspector search</span> <output data-ln-field="storeFromInspectorSearch"></output></li>
-					<li><span>Rows marked current after the inspector selection</span> <output data-ln-field="rowsMarkedCurrentAfterInspectorSelection"></output></li>
-					<li><span>Inspector after a row click</span> <output data-ln-field="inspectorAfterRowClick"></output></li>
-					<li><span>Selection attribute removed by the inspector</span> <output data-ln-field="selectionAttributeRemovedByInspector"></output></li>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>Filter shown in the inspector after a click</span> <output data-ashlar-field="filterShownInInspector"></output></li>
+					<li><span>List rows after the inspector search</span> <output data-ashlar-field="listRowsFromInspectorSearch"></output></li>
+					<li><span>Statistics after the inspector search</span> <output data-ashlar-field="statisticsFromInspectorSearch"></output></li>
+					<li><span>Store after the inspector search</span> <output data-ashlar-field="storeFromInspectorSearch"></output></li>
+					<li><span>Rows marked current after the inspector selection</span> <output data-ashlar-field="rowsMarkedCurrentAfterInspectorSelection"></output></li>
+					<li><span>Inspector after a row click</span> <output data-ashlar-field="inspectorAfterRowClick"></output></li>
+					<li><span>Selection attribute removed by the inspector</span> <output data-ashlar-field="selectionAttributeRemovedByInspector"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>
@@ -460,9 +460,9 @@
 					<li><button type="button" data-add-consumer>Add a consumer</button></li>
 					<li><button type="button" data-remove-consumer>Remove a consumer</button></li>
 				</ul>
-				<p>Activity consumers alive now: <output data-ln-field="instancesNow"></output></p>
+				<p>Activity consumers alive now: <output data-ashlar-field="instancesNow"></output></p>
 				<template id="task-extra-consumer">
-					<article data-ln-task-activity aria-label="Additional activity consumer">
+					<article data-ashlar-task-activity aria-label="Additional activity consumer">
 						<header>
 							<h3>Additional activity consumer</h3>
 						</header>
@@ -473,12 +473,12 @@
 					</article>
 				</template>
 				<ul data-result>
-					<li><span>Consumers at the start</span> <output data-ln-field="instancesAtStart"></output></li>
-					<li><span>Consumers after adding one</span> <output data-ln-field="instancesAfterAdd"></output></li>
-					<li><span>Consumers after removing it</span> <output data-ln-field="instancesAfterRemove"></output></li>
-					<li><span>Deliveries to the removed consumer</span> <output data-ln-field="removedConsumerReceived"></output></li>
-					<li><span>The remaining consumer received the next write</span> <output data-ln-field="remainingConsumerReceivedNextWrite"></output></li>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>Consumers at the start</span> <output data-ashlar-field="instancesAtStart"></output></li>
+					<li><span>Consumers after adding one</span> <output data-ashlar-field="instancesAfterAdd"></output></li>
+					<li><span>Consumers after removing it</span> <output data-ashlar-field="instancesAfterRemove"></output></li>
+					<li><span>Deliveries to the removed consumer</span> <output data-ashlar-field="removedConsumerReceived"></output></li>
+					<li><span>The remaining consumer received the next write</span> <output data-ashlar-field="remainingConsumerReceivedNextWrite"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>
@@ -497,21 +497,21 @@
 						<tr><th scope="col">Counter</th><th scope="col">1 write</th><th scope="col">10 writes</th><th scope="col">100 writes</th></tr>
 					</thead>
 					<tbody>
-						<tr><th scope="row">Write requests sent to the data coordinator</th><td><output data-ln-field="b1Requests"></output></td><td><output data-ln-field="b10Requests"></output></td><td><output data-ln-field="b100Requests"></output></td></tr>
-						<tr><th scope="row">Writes applied by the store (store updated events)</th><td><output data-ln-field="b1StoreWrites"></output></td><td><output data-ln-field="b10StoreWrites"></output></td><td><output data-ln-field="b100StoreWrites"></output></td></tr>
-						<tr><th scope="row">Deliveries to the list (set-data events)</th><td><output data-ln-field="b1ListDeliveries"></output></td><td><output data-ln-field="b10ListDeliveries"></output></td><td><output data-ln-field="b100ListDeliveries"></output></td></tr>
-						<tr><th scope="row">List renders finished (rendered events)</th><td><output data-ln-field="b1Rendered"></output></td><td><output data-ln-field="b10Rendered"></output></td><td><output data-ln-field="b100Rendered"></output></td></tr>
-						<tr><th scope="row">Deliveries to the statistics consumer</th><td><output data-ln-field="b1StatisticsDeliveries"></output></td><td><output data-ln-field="b10StatisticsDeliveries"></output></td><td><output data-ln-field="b100StatisticsDeliveries"></output></td></tr>
-						<tr><th scope="row">Times the statistics were computed</th><td><output data-ln-field="b1StatisticsRuns"></output></td><td><output data-ln-field="b10StatisticsRuns"></output></td><td><output data-ln-field="b100StatisticsRuns"></output></td></tr>
-						<tr><th scope="row">Deliveries to the activity consumer</th><td><output data-ln-field="b1ActivityDeliveries"></output></td><td><output data-ln-field="b10ActivityDeliveries"></output></td><td><output data-ln-field="b100ActivityDeliveries"></output></td></tr>
-						<tr><th scope="row">Row elements created in the list</th><td><output data-ln-field="b1RowsCreated"></output></td><td><output data-ln-field="b10RowsCreated"></output></td><td><output data-ln-field="b100RowsCreated"></output></td></tr>
-						<tr><th scope="row">Row elements removed from the list</th><td><output data-ln-field="b1RowsRemoved"></output></td><td><output data-ln-field="b10RowsRemoved"></output></td><td><output data-ln-field="b100RowsRemoved"></output></td></tr>
-						<tr><th scope="row">DOM mutation records inside rows that were kept</th><td><output data-ln-field="b1RowMutations"></output></td><td><output data-ln-field="b10RowMutations"></output></td><td><output data-ln-field="b100RowMutations"></output></td></tr>
-						<tr><th scope="row">Every task holds the last value written to it, in the store and in the row</th><td><output data-ln-field="b1Correct"></output></td><td><output data-ln-field="b10Correct"></output></td><td><output data-ln-field="b100Correct"></output></td></tr>
+						<tr><th scope="row">Write requests sent to the data coordinator</th><td><output data-ashlar-field="b1Requests"></output></td><td><output data-ashlar-field="b10Requests"></output></td><td><output data-ashlar-field="b100Requests"></output></td></tr>
+						<tr><th scope="row">Writes applied by the store (store updated events)</th><td><output data-ashlar-field="b1StoreWrites"></output></td><td><output data-ashlar-field="b10StoreWrites"></output></td><td><output data-ashlar-field="b100StoreWrites"></output></td></tr>
+						<tr><th scope="row">Deliveries to the list (set-data events)</th><td><output data-ashlar-field="b1ListDeliveries"></output></td><td><output data-ashlar-field="b10ListDeliveries"></output></td><td><output data-ashlar-field="b100ListDeliveries"></output></td></tr>
+						<tr><th scope="row">List renders finished (rendered events)</th><td><output data-ashlar-field="b1Rendered"></output></td><td><output data-ashlar-field="b10Rendered"></output></td><td><output data-ashlar-field="b100Rendered"></output></td></tr>
+						<tr><th scope="row">Deliveries to the statistics consumer</th><td><output data-ashlar-field="b1StatisticsDeliveries"></output></td><td><output data-ashlar-field="b10StatisticsDeliveries"></output></td><td><output data-ashlar-field="b100StatisticsDeliveries"></output></td></tr>
+						<tr><th scope="row">Times the statistics were computed</th><td><output data-ashlar-field="b1StatisticsRuns"></output></td><td><output data-ashlar-field="b10StatisticsRuns"></output></td><td><output data-ashlar-field="b100StatisticsRuns"></output></td></tr>
+						<tr><th scope="row">Deliveries to the activity consumer</th><td><output data-ashlar-field="b1ActivityDeliveries"></output></td><td><output data-ashlar-field="b10ActivityDeliveries"></output></td><td><output data-ashlar-field="b100ActivityDeliveries"></output></td></tr>
+						<tr><th scope="row">Row elements created in the list</th><td><output data-ashlar-field="b1RowsCreated"></output></td><td><output data-ashlar-field="b10RowsCreated"></output></td><td><output data-ashlar-field="b100RowsCreated"></output></td></tr>
+						<tr><th scope="row">Row elements removed from the list</th><td><output data-ashlar-field="b1RowsRemoved"></output></td><td><output data-ashlar-field="b10RowsRemoved"></output></td><td><output data-ashlar-field="b100RowsRemoved"></output></td></tr>
+						<tr><th scope="row">DOM mutation records inside rows that were kept</th><td><output data-ashlar-field="b1RowMutations"></output></td><td><output data-ashlar-field="b10RowMutations"></output></td><td><output data-ashlar-field="b100RowMutations"></output></td></tr>
+						<tr><th scope="row">Every task holds the last value written to it, in the store and in the row</th><td><output data-ashlar-field="b1Correct"></output></td><td><output data-ashlar-field="b10Correct"></output></td><td><output data-ashlar-field="b100Correct"></output></td></tr>
 					</tbody>
 				</table>
 				<ul data-result>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>
@@ -525,15 +525,15 @@
 			</header>
 			<section>
 				<ul data-result>
-					<li><span>List renders during the scenario</span> <output data-ln-field="listRendersDuringTheScenario"></output></li>
-					<li><span>Same row element after the renders</span> <output data-ln-field="rowElementKept"></output></li>
-					<li><span>Input still focused</span> <output data-ln-field="inputStillFocused"></output></li>
-					<li><span>Typed text</span> <output data-ln-field="typedText"></output></li>
-					<li><span>Selected range</span> <output data-ln-field="selectedRange"></output></li>
-					<li><span>Another row shows its change</span> <output data-ln-field="otherRowShowsItsChange"></output></li>
-					<li><span>Typed text after its own record changed</span> <output data-ln-field="typedTextAfterOwnRecordChanged"></output></li>
-					<li><span>Focus after its own record changed</span> <output data-ln-field="focusAfterOwnRecordChanged"></output></li>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>List renders during the scenario</span> <output data-ashlar-field="listRendersDuringTheScenario"></output></li>
+					<li><span>Same row element after the renders</span> <output data-ashlar-field="rowElementKept"></output></li>
+					<li><span>Input still focused</span> <output data-ashlar-field="inputStillFocused"></output></li>
+					<li><span>Typed text</span> <output data-ashlar-field="typedText"></output></li>
+					<li><span>Selected range</span> <output data-ashlar-field="selectedRange"></output></li>
+					<li><span>Another row shows its change</span> <output data-ashlar-field="otherRowShowsItsChange"></output></li>
+					<li><span>Typed text after its own record changed</span> <output data-ashlar-field="typedTextAfterOwnRecordChanged"></output></li>
+					<li><span>Focus after its own record changed</span> <output data-ashlar-field="focusAfterOwnRecordChanged"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>
@@ -546,11 +546,11 @@
 				<strong data-verdict-badge aria-live="polite"><span data-when="idle">Not run</span><span data-when="running">Running</span><span data-when="pass">Passed</span><span data-when="fail">Failed</span></strong>
 			</header>
 			<section>
-				<ul id="bench-normal-module" data-ln-data-coordinator="bench-normal" hidden>
-					<li id="bench-normal-store" data-ln-data-store></li>
+				<ul id="bench-normal-module" data-ashlar-data-coordinator="bench-normal" hidden>
+					<li id="bench-normal-store" data-ashlar-data-store></li>
 				</ul>
-				<ul id="bench-windowed-module" data-ln-data-coordinator="bench-windowed" hidden>
-					<li id="bench-windowed-store" data-ln-data-store></li>
+				<ul id="bench-windowed-module" data-ashlar-data-coordinator="bench-windowed" hidden>
+					<li id="bench-windowed-store" data-ashlar-data-store></li>
 				</ul>
 
 				<section data-bench="normal" aria-labelledby="bench-normal-title">
@@ -566,10 +566,10 @@
 					<button type="button" data-bench-load>Load into the normal list</button>
 					<section data-bench-mount aria-label="Normal list"></section>
 					<template data-bench-template>
-						<section data-ln-list="bench-normal" data-ln-list-source="bench-normal" aria-label="Records of the normal list">
-							<ul data-ln-list-body></ul>
-							<template data-ln-template="bench-normal-row">
-								<li data-ln-item><span data-ln-field="name"></span> <span data-ln-field="group"></span></li>
+						<section data-ashlar-list="bench-normal" data-ashlar-list-source="bench-normal" aria-label="Records of the normal list">
+							<ul data-ashlar-list-body></ul>
+							<template data-ashlar-template="bench-normal-row">
+								<li data-ashlar-item><span data-ashlar-field="name"></span> <span data-ashlar-field="group"></span></li>
 							</template>
 						</section>
 					</template>
@@ -594,10 +594,10 @@
 					<button type="button" data-bench-load>Load into the windowed list</button>
 					<section data-bench-mount aria-label="Windowed list"></section>
 					<template data-bench-template>
-						<section data-ln-list="bench-windowed" data-ln-list-source="bench-windowed" data-ln-list-window="600" data-ln-list-window-page="200" aria-label="Records of the windowed list">
-							<ul data-ln-list-body></ul>
-							<template data-ln-template="bench-windowed-row">
-								<li data-ln-item><span data-ln-field="name"></span> <span data-ln-field="group"></span></li>
+						<section data-ashlar-list="bench-windowed" data-ashlar-list-source="bench-windowed" data-ashlar-list-window="600" data-ashlar-list-window-page="200" aria-label="Records of the windowed list">
+							<ul data-ashlar-list-body></ul>
+							<template data-ashlar-template="bench-windowed-row">
+								<li data-ashlar-item><span data-ashlar-field="name"></span> <span data-ashlar-field="group"></span></li>
 							</template>
 						</section>
 					</template>
@@ -609,22 +609,22 @@
 					</table>
 				</section>
 
-				<template data-ln-template="bench-result-row">
+				<template data-ashlar-template="bench-result-row">
 					<tr>
-						<th scope="row" data-ln-field="records"></th>
-						<td data-ln-field="storeMs"></td>
-						<td data-ln-field="renderMs"></td>
-						<td data-ln-field="domRows"></td>
-						<td data-ln-field="updateMs"></td>
+						<th scope="row" data-ashlar-field="records"></th>
+						<td data-ashlar-field="storeMs"></td>
+						<td data-ashlar-field="renderMs"></td>
+						<td data-ashlar-field="domRows"></td>
+						<td data-ashlar-field="updateMs"></td>
 					</tr>
 				</template>
 
 				<ul data-result>
-					<li><span>Rows in the DOM of the normal list at 10,000 records</span> <output data-ln-field="normalRowsInDomAt10000"></output></li>
-					<li><span>Rows in the DOM of the windowed list at 10,000 records</span> <output data-ln-field="windowedRowsInDomAt10000"></output></li>
-					<li><span>Normal list scrolled to its end: record 10,000 on screen</span> <output data-ln-field="normalLastRecordOnScreen"></output></li>
-					<li><span>Windowed list scrolled to its end: record 10,000 on screen</span> <output data-ln-field="windowedLastRecordOnScreen"></output></li>
-					<li><span>Error</span> <output data-ln-field="error"></output></li>
+					<li><span>Rows in the DOM of the normal list at 10,000 records</span> <output data-ashlar-field="normalRowsInDomAt10000"></output></li>
+					<li><span>Rows in the DOM of the windowed list at 10,000 records</span> <output data-ashlar-field="windowedRowsInDomAt10000"></output></li>
+					<li><span>Normal list scrolled to its end: record 10,000 on screen</span> <output data-ashlar-field="normalLastRecordOnScreen"></output></li>
+					<li><span>Windowed list scrolled to its end: record 10,000 on screen</span> <output data-ashlar-field="windowedLastRecordOnScreen"></output></li>
+					<li><span>Error</span> <output data-ashlar-field="error"></output></li>
 				</ul>
 			</section>
 		</article>

@@ -90,38 +90,38 @@ Here is the inventory of our zero-dependency vanilla JS components:
 
 | Component | Selector Attribute | Purpose & When to Use |
 | :--- | :--- | :--- |
-| **ln-toggle** | `data-ln-toggle` | Simple show/hide toggler for collapsibles, sidebars, or dropdowns. |
-| **ln-accordion** | `data-ln-accordion` | Multi-panel accordion. Manages exclusive single-panel opening. |
-| **ln-modal** | `data-ln-modal` | Accessible dialog backdrop and panel overlay. Auto-manages ESC keys and focus. |
-| **ln-tabs** | `data-ln-tabs` | Swappable tab interfaces. Handles aria attributes and active states. |
-| **ln-toast** | `data-ln-toast` | Ephemeral notification banners. Supports timer auto-dismiss. |
-| **ln-dropdown** | `data-ln-dropdown` | Context menus and action dropdown lists. Handles click-outside closing. |
-| **ln-popover** | `data-ln-popover` | Rich hover/click cards positioned next to an anchor element. |
-| **ln-tooltip** | `data-ln-tooltip-enhance` | Lightweight mouse-over context tooltips. |
-| **ln-nav** | `data-ln-nav` | Collapsible mobile-navigation menus and drawer systems. |
-| **ln-filter** | `data-ln-filter` | Binds UI filters (like checkbox list dropdowns) to data streams. |
-| **ln-search** | `data-ln-search` | Captures input keystrokes and dispatches search queries. |
-| **ln-table** | `data-ln-table` | Base table features (sticky headers, simple client-side cell sorting). Supports data-driven virtual-scroll mode: clones rows from a template dynamically. |
-| **ln-sort** | `data-ln-sort` | Generic sort trigger (click cycles asc/desc/null, dispatches intent to a `ln-data-store`; not to be confused with `ln-sortable`'s drag & drop reorder). |
-| **ln-sortable** | `data-ln-sortable` | Drag-and-drop ordering for lists and table rows. |
-| **ln-progress** | `data-ln-progress` | Responsive progress bar indicator. |
-| **ln-circular-progress**| `data-ln-circular-progress`| SVG circular progress spinner. |
-| **ln-link** | `data-ln-link` | Dynamic navigation links that intercept routing for single-page style feel. |
-| **ln-confirm** | `data-ln-confirm` | Gated confirmation triggers (two-click arm/execute for dangerous acts). |
-| **ln-upload** | `data-ln-upload` | File dropzones and uploader widgets with progress telemetry. |
-| **ln-ajax** | `data-ln-ajax` | Fragment injection. Fetches and renders trusted same-origin HTML snippets. |
-| **ln-http** | *(Service-style)* | CustomEvent-driven gateway for standard fetch requests. |
-| **ln-data-coordinator**| `data-ln-data-coordinator`| Decouples storage (`ln-data-store`) and gateways (`ln-*-connector`). |
-| **ln-data-store** | `data-ln-data-store` | IndexedDB database cache. Pure, blind local query and write pipeline. |
-| **ln-api-connector** | `data-ln-api-connector` | Decoupled transport gateway for REST APIs. Manages base URLs, paths, credentials, and headers; isolates cache stores from networking. |
-| **ln-couchdb-connector**| `data-ln-couchdb-connector`| Decoupled transport gateway for CouchDB / Sync Gateway. Implements delta synchronization protocols over the Changes Feed. |
-| **ln-form** | `data-ln-form` | Form life-cycle wrapper. Serializes and blocks submit on invalid inputs. |
-| **ln-validate** | `data-ln-validate` | Standard field validation. Interfaces with the browser Validation API. |
-| **ln-time** | `data-ln-time` | Dynamic relative time text elements (e.g. "3 minutes ago"). |
-| **ln-autosave** | `data-ln-autosave` | Auto-posts form inputs on change, caching drafts locally. |
-| **ln-autoresize** | `data-ln-autoresize` | Dynamically resizes textareas to fit user content typing. |
-| **ln-translations** | `data-ln-translations` | Front-end locale switching and reactive key translations. |
-| **ln-external-links** | *(Automatic)* | Automatically flags non-project links with `target="_blank"` and safety headers. |
+| **toggle** | `data-ashlar-toggle` | Simple show/hide toggler for collapsibles, sidebars, or dropdowns. |
+| **accordion** | `data-ashlar-accordion` | Multi-panel accordion. Manages exclusive single-panel opening. |
+| **modal** | `data-ashlar-modal` | Accessible dialog backdrop and panel overlay. Auto-manages ESC keys and focus. |
+| **tabs** | `data-ashlar-tabs` | Swappable tab interfaces. Handles aria attributes and active states. |
+| **toast** | `data-ashlar-toast` | Ephemeral notification banners. Supports timer auto-dismiss. |
+| **dropdown** | `data-ashlar-dropdown` | Context menus and action dropdown lists. Handles click-outside closing. |
+| **popover** | `data-ashlar-popover` | Rich hover/click cards positioned next to an anchor element. |
+| **tooltip** | `data-ashlar-tooltip-enhance` | Lightweight mouse-over context tooltips. |
+| **nav** | `data-ashlar-nav` | Collapsible mobile-navigation menus and drawer systems. |
+| **filter** | `data-ashlar-filter` | Binds UI filters (like checkbox list dropdowns) to data streams. |
+| **search** | `data-ashlar-search` | Captures input keystrokes and dispatches search queries. |
+| **ashlar-table** | `data-ashlar-table` | Base table features (sticky headers, simple client-side cell sorting). Supports data-driven virtual-scroll mode: clones rows from a template dynamically. |
+| **sort** | `data-ashlar-sort` | Generic sort trigger (click cycles asc/desc/null, dispatches intent to a `data-store`; not to be confused with `sortable`'s drag & drop reorder). |
+| **sortable** | `data-ashlar-sortable` | Drag-and-drop ordering for lists and table rows. |
+| **progress** | `data-ashlar-progress` | Responsive progress bar indicator. |
+| **circular-progress**| `data-ashlar-circular-progress`| SVG circular progress spinner. |
+| **link** | `data-ashlar-link` | Dynamic navigation links that intercept routing for single-page style feel. |
+| **confirm** | `data-ashlar-confirm` | Gated confirmation triggers (two-click arm/execute for dangerous acts). |
+| **upload** | `data-ashlar-upload` | File dropzones and uploader widgets with progress telemetry. |
+| **ajax** | `data-ashlar-ajax` | Fragment injection. Fetches and renders trusted same-origin HTML snippets. |
+| **http** | *(Service-style)* | CustomEvent-driven gateway for standard fetch requests. |
+| **data-coordinator**| `data-ashlar-data-coordinator`| Decouples storage (`data-store`) and gateways (`ln-*-connector`). |
+| **data-store** | `data-ashlar-data-store` | IndexedDB database cache. Pure, blind local query and write pipeline. |
+| **api-connector** | `data-ashlar-api-connector` | Decoupled transport gateway for REST APIs. Manages base URLs, paths, credentials, and headers; isolates cache stores from networking. |
+| **couchdb-connector**| `data-ashlar-couchdb-connector`| Decoupled transport gateway for CouchDB / Sync Gateway. Implements delta synchronization protocols over the Changes Feed. |
+| **form** | `data-ashlar-form` | Form life-cycle wrapper. Serializes and blocks submit on invalid inputs. |
+| **validate** | `data-ashlar-validate` | Standard field validation. Interfaces with the browser Validation API. |
+| **time** | `data-ashlar-time` | Dynamic relative time text elements (e.g. "3 minutes ago"). |
+| **autosave** | `data-ashlar-autosave` | Auto-posts form inputs on change, caching drafts locally. |
+| **autoresize** | `data-ashlar-autoresize` | Dynamically resizes textareas to fit user content typing. |
+| **translations** | `data-ashlar-translations` | Front-end locale switching and reactive key translations. |
+| **external-links** | *(Automatic)* | Automatically flags non-project links with `target="_blank"` and safety headers. |
 
 ---
 
@@ -214,7 +214,7 @@ Import the library bundle and configure your data layer:
 import '@livenetworks/ashlar';
 
 // 2. Register a Domain Data Mapper
-import { registerDataMapper, setStorageKey } from '@livenetworks/ashlar/components/ln-core/index.js';
+import { registerDataMapper, setStorageKey } from '@livenetworks/ashlar/components/core/index.js';
 
 registerDataMapper('tasks', {
   ingress(serverRaw) {

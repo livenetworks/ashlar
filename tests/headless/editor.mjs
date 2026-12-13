@@ -1,14 +1,14 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/editor.html (live demos) and
-// components/ln-editor/src/ln-editor.js (+ ln-form.js for the form demo).
+// components/ashlar-editor/src/ashlar-editor.js (+ ashlar-form.js for the form demo).
 
 const PAGE_URL = BASE_URL + 'editor.html';
 const EDITOR_COUNT = 5; // full, minimal, prefilled, form, programmatic
 const EDITORS = ['demo-full', 'demo-minimal', 'demo-prefilled', 'demo-form-editor', 'demo-prog'];
 
 const surfaceSel = id => `#${id}-surface`;
-const btnSel = (id, action) => `[data-ln-editor]:has(#${id}) [data-ln-editor-action="${action}"]`;
+const btnSel = (id, action) => `[data-ashlar-editor]:has(#${id}) [data-ashlar-editor-action="${action}"]`;
 
 run('demo/admin/editor.html', async ({ page }) => {
 
@@ -18,8 +18,8 @@ run('demo/admin/editor.html', async ({ page }) => {
 
 	async function ready() {
 		await page.waitForFunction((count) => {
-			const els = document.querySelectorAll('[data-ln-editor]');
-			return els.length === count && Array.from(els).every(el => el.lnEditor && el.lnEditor._surface);
+			const els = document.querySelectorAll('[data-ashlar-editor]');
+			return els.length === count && Array.from(els).every(el => el.ashlarEditor && el.ashlarEditor._surface);
 		}, { timeout: 10000 }, EDITOR_COUNT);
 	}
 
@@ -33,15 +33,15 @@ run('demo/admin/editor.html', async ({ page }) => {
 	const textareaValue = id => page.$eval('#' + id, el => el.value);
 	const surfaceHtml = id => page.$eval(surfaceSel(id), el => el.innerHTML);
 
-	// Records every ln-editor:* notification on the editor that owns textarea `id` into window.__ev[id].
+	// Records every ashlar-editor:* notification on the editor that owns textarea `id` into window.__ev[id].
 	async function record(id) {
 		await page.evaluate(taId => {
 			window.__ev = window.__ev || {};
 			if (window.__ev[taId]) { window.__ev[taId].length = 0; return; }
 			window.__ev[taId] = [];
-			const dom = document.getElementById(taId).closest('[data-ln-editor]');
+			const dom = document.getElementById(taId).closest('[data-ashlar-editor]');
 			['changed', 'focus', 'blur', 'before-change'].forEach(name => {
-				dom.addEventListener('ln-editor:' + name, e => {
+				dom.addEventListener('ashlar-editor:' + name, e => {
 					window.__ev[taId].push({ name, detail: { html: e.detail.html, action: e.detail.action, targetIsHost: e.detail.target === dom } });
 				});
 			});
@@ -61,7 +61,7 @@ run('demo/admin/editor.html', async ({ page }) => {
 	}
 
 	async function typeInto(id, text) {
-		await page.evaluate(taId => document.getElementById(taId).closest('[data-ln-editor]').lnEditor.setHTML(''), id);
+		await page.evaluate(taId => document.getElementById(taId).closest('[data-ashlar-editor]').ashlarEditor.setHTML(''), id);
 		await focusSurface(id);
 		await page.keyboard.type(text);
 	}
@@ -76,16 +76,16 @@ run('demo/admin/editor.html', async ({ page }) => {
 		const info = await page.evaluate((taId, sSel) => {
 			const ta = document.getElementById(taId);
 			const surface = document.querySelector(sSel);
-			const dom = ta.closest('[data-ln-editor]');
+			const dom = ta.closest('[data-ashlar-editor]');
 			const toolbar = dom.querySelector('[role="toolbar"]');
 			return {
-				hasSource: ta.hasAttribute('data-ln-editor-source'),
+				hasSource: ta.hasAttribute('data-ashlar-editor-source'),
 				taDisplay: getComputedStyle(ta).display,
 				surfaceExists: !!surface,
 				editable: surface && surface.getAttribute('contenteditable'),
 				role: surface && surface.getAttribute('role'),
 				multiline: surface && surface.getAttribute('aria-multiline'),
-				placeholder: surface && surface.getAttribute('data-placeholder'),
+				placeholder: surface && surface.getAttribute('data-ashlar-placeholder'),
 				placeholderSrc: ta.getAttribute('placeholder'),
 				controls: toolbar.getAttribute('aria-controls'),
 				afterToolbar: toolbar.nextElementSibling === surface
@@ -93,11 +93,11 @@ run('demo/admin/editor.html', async ({ page }) => {
 		}, id, surfaceSel(id));
 		assert(info.surfaceExists, `${id}: surface #${id}-surface injected`);
 		assert(info.editable === 'true' && info.role === 'textbox' && info.multiline === 'true', `${id}: surface is contenteditable role=textbox aria-multiline`);
-		assert(info.hasSource && info.taDisplay === 'none', `${id}: textarea has data-ln-editor-source and is display:none`);
+		assert(info.hasSource && info.taDisplay === 'none', `${id}: textarea has data-ashlar-editor-source and is display:none`);
 		assert(info.controls === `${id}-surface`, `${id}: toolbar aria-controls points at the surface`);
 		assert(info.afterToolbar, `${id}: surface inserted right after the toolbar`);
 		if (info.placeholderSrc) {
-			assert(info.placeholder === info.placeholderSrc, `${id}: textarea placeholder copied to surface data-placeholder`);
+			assert(info.placeholder === info.placeholderSrc, `${id}: textarea placeholder copied to surface data-ashlar-placeholder`);
 		}
 	}
 
@@ -146,24 +146,24 @@ run('demo/admin/editor.html', async ({ page }) => {
 	assert(typed.includes('!') && typed.includes('<a href="https://linkedin.com">LinkedIn</a>'), 'Typing saves the external link exactly as authored');
 	await page.$eval(surfaceSel('demo-prefilled') + ' a', a => a.setAttribute('href', 'https://example.org/changed'));
 	const relinked = await typeAtEnd('?');
-	assert(relinked.includes('https://example.org/changed') && !relinked.includes('data-ln-external'), 'Changing the URL of a link and typing saves no hint and no marker');
+	assert(relinked.includes('https://example.org/changed') && !relinked.includes('data-ashlar-external'), 'Changing the URL of a link and typing saves no hint and no marker');
 
 	section('Full toolbar: bold via toolbar click syncs textarea + fires changed');
 	await record('demo-full');
 	await typeInto('demo-full', 'hello');
 	assert(await textareaValue('demo-full') === 'hello', 'typing syncs plain text to textarea');
-	assert((await events('demo-full', 'changed')).length > 0, 'ln-editor:changed fired while typing');
+	assert((await events('demo-full', 'changed')).length > 0, 'ashlar-editor:changed fired while typing');
 	await selectAll();
 	await page.click(btnSel('demo-full', 'bold'));
 	assert(/<(b|strong)>hello<\/(b|strong)>/.test(await textareaValue('demo-full')), 'bold wraps selection in textarea value');
 	assert(await pressed('demo-full', 'bold') === 'true', 'bold button aria-pressed="true"');
-	assert(await page.$eval(btnSel('demo-full', 'bold'), el => el.classList.contains('ln-editor-active')), 'bold button has ln-editor-active');
+	assert(await page.$eval(btnSel('demo-full', 'bold'), el => el.classList.contains('ashlar-editor-active')), 'bold button has ashlar-editor-active');
 	const changed = await events('demo-full', 'changed');
 	const last = changed[changed.length - 1];
 	assert(/<(b|strong)>/.test(last.detail.html), 'last changed event detail.html carries the bold markup');
 	assert(await page.evaluate(() => {
-		const dom = document.getElementById('demo-full').closest('[data-ln-editor]');
-		return document.getElementById('demo-full').value === dom.lnEditor.getHTML();
+		const dom = document.getElementById('demo-full').closest('[data-ashlar-editor]');
+		return document.getElementById('demo-full').value === dom.ashlarEditor.getHTML();
 	}), 'getHTML() equals textarea value');
 
 	await page.click(btnSel('demo-full', 'bold'));
@@ -193,9 +193,9 @@ run('demo/admin/editor.html', async ({ page }) => {
 
 	section('Full toolbar: before-change is cancelable and carries the action');
 	await page.evaluate(() => {
-		const dom = document.getElementById('demo-full').closest('[data-ln-editor]');
+		const dom = document.getElementById('demo-full').closest('[data-ashlar-editor]');
 		window.__before = [];
-		dom.addEventListener('ln-editor:before-change', e => {
+		dom.addEventListener('ashlar-editor:before-change', e => {
 			window.__before.push(e.detail.action);
 			if (e.detail.action === 'underline') e.preventDefault();
 		});
@@ -242,49 +242,49 @@ run('demo/admin/editor.html', async ({ page }) => {
 	await record('demo-minimal');
 	await focusSurface('demo-minimal');
 	await page.waitForFunction(() => window.__ev['demo-minimal'].some(e => e.name === 'focus'), { timeout: 3000 });
-	assert((await events('demo-minimal', 'focus')).length >= 1, 'ln-editor:focus fired on surface focus');
+	assert((await events('demo-minimal', 'focus')).length >= 1, 'ashlar-editor:focus fired on surface focus');
 	await page.evaluate(sel => document.querySelector(sel).blur(), surfaceSel('demo-minimal'));
 	await page.waitForFunction(() => window.__ev['demo-minimal'].some(e => e.name === 'blur'), { timeout: 3000 });
-	assert((await events('demo-minimal', 'blur')).length >= 1, 'ln-editor:blur fired on surface blur');
+	assert((await events('demo-minimal', 'blur')).length >= 1, 'ashlar-editor:blur fired on surface blur');
 
 	// ─── Link popover ──────────────────────────────────────────
 	section('Minimal toolbar: link popover insert');
 	await typeInto('demo-minimal', 'site');
 	await selectAll();
 	await page.click(btnSel('demo-minimal', 'link'));
-	await page.waitForSelector('[data-ln-editor]:has(#demo-minimal) .ln-editor__link-popover', { timeout: 3000 });
+	await page.waitForSelector('[data-ashlar-editor]:has(#demo-minimal) .ashlar-editor__link-popover', { timeout: 3000 });
 	assert(await page.evaluate(() => {
-		const dom = document.getElementById('demo-minimal').closest('[data-ln-editor]');
-		return dom.querySelector('[role="toolbar"]').nextElementSibling.classList.contains('ln-editor__link-popover');
+		const dom = document.getElementById('demo-minimal').closest('[data-ashlar-editor]');
+		return dom.querySelector('[role="toolbar"]').nextElementSibling.classList.contains('ashlar-editor__link-popover');
 	}), 'link popover inserted right after the toolbar');
-	await page.type('[data-ln-editor]:has(#demo-minimal) .ln-editor__link-popover input[type="url"]', 'https://example.com');
+	await page.type('[data-ashlar-editor]:has(#demo-minimal) .ashlar-editor__link-popover input[type="url"]', 'https://example.com');
 	await page.click(btnSel('demo-minimal', 'confirm-link'));
 	const linked = await textareaValue('demo-minimal');
 	assert(/<a href="https:\/\/example\.com\/?"[^>]*>site<\/a>/.test(linked), 'confirm-link wraps selection in <a href>');
 	assert(/rel="noopener noreferrer"/.test(linked), 'created link gets rel="noopener noreferrer"');
-	assert(await page.$('[data-ln-editor]:has(#demo-minimal) .ln-editor__link-popover') === null, 'popover removed after confirm');
+	assert(await page.$('[data-ashlar-editor]:has(#demo-minimal) .ashlar-editor__link-popover') === null, 'popover removed after confirm');
 
 	section('Minimal toolbar: link popover cancel via Escape');
 	await typeInto('demo-minimal', 'plain');
 	await selectAll();
 	await page.click(btnSel('demo-minimal', 'link'));
-	await page.waitForSelector('[data-ln-editor]:has(#demo-minimal) .ln-editor__link-popover', { timeout: 3000 });
-	await page.type('[data-ln-editor]:has(#demo-minimal) .ln-editor__link-popover input[type="url"]', 'https://nope.example');
+	await page.waitForSelector('[data-ashlar-editor]:has(#demo-minimal) .ashlar-editor__link-popover', { timeout: 3000 });
+	await page.type('[data-ashlar-editor]:has(#demo-minimal) .ashlar-editor__link-popover input[type="url"]', 'https://nope.example');
 	await page.keyboard.press('Escape');
-	assert(await page.$('[data-ln-editor]:has(#demo-minimal) .ln-editor__link-popover') === null, 'Escape closes popover');
+	assert(await page.$('[data-ashlar-editor]:has(#demo-minimal) .ashlar-editor__link-popover') === null, 'Escape closes popover');
 	assert(!/<a /.test(await textareaValue('demo-minimal')), 'Escape inserts no link');
 
 	section('Minimal toolbar: link popover Enter applies');
 	await selectAll();
 	await page.click(btnSel('demo-minimal', 'link'));
-	await page.waitForSelector('[data-ln-editor]:has(#demo-minimal) .ln-editor__link-popover', { timeout: 3000 });
-	await page.type('[data-ln-editor]:has(#demo-minimal) .ln-editor__link-popover input[type="url"]', 'https://enter.example');
+	await page.waitForSelector('[data-ashlar-editor]:has(#demo-minimal) .ashlar-editor__link-popover', { timeout: 3000 });
+	await page.type('[data-ashlar-editor]:has(#demo-minimal) .ashlar-editor__link-popover input[type="url"]', 'https://enter.example');
 	await page.keyboard.press('Enter');
 	assert(/<a href="https:\/\/enter\.example\/?"/.test(await textareaValue('demo-minimal')), 'Enter in URL input applies the link');
 
 	section('Full toolbar: unlink');
 	await page.evaluate(() => {
-		document.getElementById('demo-full').closest('[data-ln-editor]').lnEditor.setHTML('<p><a href="https://a.example">x</a></p>');
+		document.getElementById('demo-full').closest('[data-ashlar-editor]').ashlarEditor.setHTML('<p><a href="https://a.example">x</a></p>');
 	});
 	await page.evaluate(sel => {
 		const a = document.querySelector(sel + ' a');
@@ -319,15 +319,15 @@ run('demo/admin/editor.html', async ({ page }) => {
 		ta.dispatchEvent(new Event('input', { bubbles: true }));
 	});
 	assert(await surfaceHtml('demo-minimal') === '<p>from textarea</p>', 'surface innerHTML follows textarea value');
-	assert((await events('demo-minimal', 'changed')).length === 1, 'ln-editor:changed fired once for textarea-driven update');
+	assert((await events('demo-minimal', 'changed')).length === 1, 'ashlar-editor:changed fired once for textarea-driven update');
 
 	// ─── Programmatic control ──────────────────────────────────
-	section('Programmatic: Set content (ln-editor:set-content request event)');
+	section('Programmatic: Set content (ashlar-editor:set-content request event)');
 	await record('demo-prog');
 	await page.click('#demo-prog-set');
 	assert(await page.$eval(surfaceSel('demo-prog'), el => el.querySelector('h2') && el.querySelector('h2').textContent === 'Programmatic Content' && el.querySelectorAll('ul li').length === 3 && el.querySelector('strong').textContent === 'textarea value'), 'surface shows h2, 3 list items and <strong>');
 	assert(await textareaValue('demo-prog') === await surfaceHtml('demo-prog'), 'textarea value synced to surface HTML');
-	assert((await events('demo-prog', 'changed')).length === 1, 'ln-editor:changed fired once');
+	assert((await events('demo-prog', 'changed')).length === 1, 'ashlar-editor:changed fired once');
 
 	section('Programmatic: Read HTML');
 	assert(await page.$eval('#demo-prog-output', el => el.hidden), 'output <pre> hidden before Read');
@@ -335,7 +335,7 @@ run('demo/admin/editor.html', async ({ page }) => {
 	assert(await page.evaluate(() => {
 		const out = document.getElementById('demo-prog-output');
 		const dom = document.getElementById('demo-prog-editor');
-		return !out.hidden && out.textContent === dom.lnEditor.getHTML() && out.textContent.includes('Programmatic Content');
+		return !out.hidden && out.textContent === dom.ashlarEditor.getHTML() && out.textContent.includes('Programmatic Content');
 	}), 'output shown and equals getHTML()');
 
 	section('Programmatic: Destroy');
@@ -343,23 +343,23 @@ run('demo/admin/editor.html', async ({ page }) => {
 	const destroyed = await page.evaluate(() => {
 		const ta = document.getElementById('demo-prog');
 		return {
-			instance: document.getElementById('demo-prog-editor').lnEditor === undefined,
+			instance: document.getElementById('demo-prog-editor').ashlarEditor === undefined,
 			surface: document.getElementById('demo-prog-surface') === null,
-			source: ta.hasAttribute('data-ln-editor-source'),
+			source: ta.hasAttribute('data-ashlar-editor-source'),
 			display: getComputedStyle(ta).display,
 			value: ta.value.includes('Programmatic Content')
 		};
 	});
-	assert(destroyed.instance, 'lnEditor instance removed');
+	assert(destroyed.instance, 'ashlarEditor instance removed');
 	assert(destroyed.surface, 'surface removed from DOM');
-	assert(!destroyed.source && destroyed.display !== 'none', 'textarea visible again, data-ln-editor-source removed');
+	assert(!destroyed.source && destroyed.display !== 'none', 'textarea visible again, data-ashlar-editor-source removed');
 	assert(destroyed.value, 'textarea keeps the synced HTML');
 
 	section('Programmatic: Re-init');
 	await page.click('#demo-prog-reinit');
 	await page.waitForFunction(() => {
 		const dom = document.getElementById('demo-prog-editor');
-		return dom.lnEditor && document.getElementById('demo-prog-surface');
+		return dom.ashlarEditor && document.getElementById('demo-prog-surface');
 	}, { timeout: 3000 });
 	const reinit = await page.evaluate(() => {
 		const ta = document.getElementById('demo-prog');
@@ -371,7 +371,7 @@ run('demo/admin/editor.html', async ({ page }) => {
 	assert(reinit.display === 'none', 'textarea hidden again after re-init');
 	assert(reinit.seeded, 'new surface seeded from textarea value');
 
-	// ─── Form integration (last: demo handlers call lnForm.fill / lnForm.reset) ───
+	// ─── Form integration (last: demo handlers call ashlarForm.fill / ashlarForm.reset) ───
 	section('Form integration: Save submits current HTML');
 	assert(await page.$eval('#demo-form-output', el => el.hidden), 'output <pre> hidden before Save');
 	await typeInto('demo-form-editor', 'Draft');

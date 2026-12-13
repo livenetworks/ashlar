@@ -26,9 +26,9 @@ This document is the operational doctrine of Ashlar for contributors and automat
 
 Ashlar makes deliberate trade-offs, and its wins and costs are not the ones a React or Vue background predicts. Judge it against its own contract — **markup owns structure, CSS owns presentation, events own communication** — not against a framework's. It is not a "simpler React"; it is a different contract with a different failure surface.
 
-**Where it genuinely wins.** The interface is authored, semantic HTML that is server-renderable, inspectable, and accessible with zero hydration cost — the whole UI is readable from source without running JS. There are zero runtime dependencies, so the library is immune to npm supply-chain churn and is built on stable W3C primitives (`<dialog>`, the Popover API, `CustomEvent`, `MutationObserver`) that outlive framework cycles. The data layer is local-first with a **closed** error taxonomy — every write failure is classified as auth, transient, or deterministic, never a fourth "unknown" bucket — plus an offline queue with per-chain FIFO ordering and id-remap before acknowledgement; this is *more* rigorous failure handling than the average client stack, not less. Components are teleport-safe: they bind by `data-ln-*` attribute, address each other by element `id` over events, and carry no parent-child coupling, props, or imports. Because coordinators are pure event mediators reacting strictly to events bubbling from physically mounted, initialized DOM elements, "unmounted component race conditions" and Virtual-DOM reconciliation gaps are physically impossible — speculative defensive guards for impossible states are an anti-pattern.
+**Where it genuinely wins.** The interface is authored, semantic HTML that is server-renderable, inspectable, and accessible with zero hydration cost — the whole UI is readable from source without running JS. There are zero runtime dependencies, so the library is immune to npm supply-chain churn and is built on stable W3C primitives (`<dialog>`, the Popover API, `CustomEvent`, `MutationObserver`) that outlive framework cycles. The data layer is local-first with a **closed** error taxonomy — every write failure is classified as auth, transient, or deterministic, never a fourth "unknown" bucket — plus an offline queue with per-chain FIFO ordering and id-remap before acknowledgement; this is *more* rigorous failure handling than the average client stack, not less. Components are teleport-safe: they bind by `data-ashlar-*` attribute, address each other by element `id` over events, and carry no parent-child coupling, props, or imports. Because coordinators are pure event mediators reacting strictly to events bubbling from physically mounted, initialized DOM elements, "unmounted component race conditions" and Virtual-DOM reconciliation gaps are physically impossible — speculative defensive guards for impossible states are an anti-pattern.
 
-**What it genuinely costs.** There is no compile-time type safety — nothing stops a malformed payload or a wrong field name at author time, and this is the single largest cost of the zero-dependency stance. Observability is runtime-only through `ln-debug`: there is no time-travel or action log like Redux DevTools, and because communication is via `CustomEvent`, there is no static "who-listens-to-what" graph — tracing a flow means reading the components, not reading an import tree. Derived and computed state is hand-wired through store presenters, not an auto-tracked dependency graph (no signals/memo), so a large web of derived values is manual bookkeeping. And the attribute-plus-event model has a real learning curve precisely because the wiring is implicit in markup rather than explicit in code. Additionally, **client-side composition is limited**: in SPA mode, component composition is prototype-based (cloning templates) rather than functional, meaning complex structural variations rely on CSS/attribute branching instead of parameterized rendering (unlike SSR where template engines handle this natively). Finally, **cross-component invariants** (e.g., ensuring Component A and Component B cannot be active simultaneously) have no natural home by design, requiring explicit event coordination to prevent global coordinator sprawl.
+**What it genuinely costs.** There is no compile-time type safety — nothing stops a malformed payload or a wrong field name at author time, and this is the single largest cost of the zero-dependency stance. Observability is runtime-only through `debug`: there is no time-travel or action log like Redux DevTools, and because communication is via `CustomEvent`, there is no static "who-listens-to-what" graph — tracing a flow means reading the components, not reading an import tree. Derived and computed state is hand-wired through store presenters, not an auto-tracked dependency graph (no signals/memo), so a large web of derived values is manual bookkeeping. And the attribute-plus-event model has a real learning curve precisely because the wiring is implicit in markup rather than explicit in code. Additionally, **client-side composition is limited**: in SPA mode, component composition is prototype-based (cloning templates) rather than functional, meaning complex structural variations rely on CSS/attribute branching instead of parameterized rendering (unlike SSR where template engines handle this natively). Finally, **cross-component invariants** (e.g., ensuring Component A and Component B cannot be active simultaneously) have no natural home by design, requiring explicit event coordination to prevent global coordinator sprawl.
 
 **Where the shape pays off — and where it fights you.** It pays off for administrative panels and CRUD, content-heavy sites with a strong backend, projects that must live for a decade, and teams that own the whole stack. It fights you when the core of the product is continuous high-frequency client state — real-time collaborative cursors, canvas or graphics engines, or deeply nested composition that genuinely needs reconciliation and diffing. For that class of problem, reach for a framework built for it; do not force this contract onto it.
 
@@ -44,7 +44,7 @@ Ashlar makes deliberate trade-offs, and its wins and costs are not the ones a Re
 
 **Concrete example:**
 - `demo/admin/src/pages/table-filter.html` — filter popovers are complete HTML, authored once, no JS generation.
-- `<template data-ln-template="documents-row">` in `demo/admin/src/pages/table-api.html` — row templates are the *sole* `<template>` use case.
+- `<template data-ashlar-template="documents-row">` in `demo/admin/src/pages/table-api.html` — row templates are the *sole* `<template>` use case.
 
 ---
 
@@ -57,7 +57,7 @@ Ashlar makes deliberate trade-offs, and its wins and costs are not the ones a Re
 **Why:** No hydration cost, no structure mismatch, progressive enhancement is free.
 
 **Concrete example:**
-`demo/admin/src/pages/table-filter.html` (SSR pattern) and `demo/admin/src/pages/table-api.html` (data-driven) share the same `<th>`, `[data-ln-popover]`, `[data-ln-filter]` markup. The table body is the only difference.
+`demo/admin/src/pages/table-filter.html` (SSR pattern) and `demo/admin/src/pages/table-api.html` (data-driven) share the same `<th>`, `[data-ashlar-popover]`, `[data-ashlar-filter]` markup. The table body is the only difference.
 
 ---
 
@@ -65,13 +65,13 @@ Ashlar makes deliberate trade-offs, and its wins and costs are not the ones a Re
 
 **Mainstream way:** Components own their behavior — a `<Modal>` renders its own close button, manages its own state, knows its own children. Components import each other.
 
-**Ashlar way:** Autonomous IIFE components bind via `data-ln-*` attributes, auto-init via MutationObserver, communicate via CustomEvents addressed by element `id`. No parent-child coupling, no props, no imports between components. DOM position is irrelevant to wiring — teleport-safe by design.
+**Ashlar way:** Autonomous IIFE components bind via `data-ashlar-*` attributes, auto-init via MutationObserver, communicate via CustomEvents addressed by element `id`. No parent-child coupling, no props, no imports between components. DOM position is irrelevant to wiring — teleport-safe by design.
 
-**Why:** A filter inside a popover teleported to `<body>` still dispatches `ln-filter:change` on `getElementById(tableId)`. The components have no idea they were moved.
+**Why:** A filter inside a popover teleported to `<body>` still dispatches `ashlar-filter:change` on `getElementById(tableId)`. The components have no idea they were moved.
 
 **Concrete example:**
-- `components/ln-popover/src/ln-popover.js:91` — teleports the entire popover block to `<body>` on open.
-- `components/ln-filter/src/ln-filter.js` — dispatches cancelable `ln-filter:change` on `getElementById(this.targetId)`. Works regardless of DOM position.
+- `components/popover/src/popover.js:91` — teleports the entire popover block to `<body>` on open.
+- `components/filter/src/filter.js` — dispatches cancelable `ashlar-filter:change` on `getElementById(this.targetId)`. Works regardless of DOM position.
 
 ---
 
@@ -79,12 +79,12 @@ Ashlar makes deliberate trade-offs, and its wins and costs are not the ones a Re
 
 **Mainstream way:** JS toggles `style=""` for show/hide, inline transforms for animation, class names encode visual variants (`.btn--danger`, `.modal--large`).
 
-**Ashlar way:** JS only writes state to `data-ln-*` or native attributes (`hidden`, `aria-*`) — never a class, never `style=""`. CSS translates those attributes to visual output through tokens.
+**Ashlar way:** JS only writes state to `data-ashlar-*` or native attributes (`hidden`, `aria-*`) — never a class, never `style=""`. CSS translates those attributes to visual output through tokens.
 
 **Why:** Single source of truth for appearance. Design token changes propagate automatically. Inspector shows clean semantic markup. Changing a color means editing one token, not hunting JS files.
 
 **Concrete example:**
-`ln-sort` keeps the active direction in `data-ln-sort-state="asc|desc|none"` — authored in markup, settable from outside, updated on click. `theme/components/_sort.scss` styles `[data-ln-sort][data-ln-sort-state="asc"]` via `@mixin sort-active` in `theme/config/mixins/_sort.scss`. JS decides the state; SCSS owns what that looks like.
+`sort` keeps the active direction in `data-ashlar-sort-state="asc|desc|none"` — authored in markup, settable from outside, updated on click. `theme/components/_sort.scss` styles `[data-ashlar-sort][data-ashlar-sort-state="asc"]` via `@mixin sort-active` in `theme/config/mixins/_sort.scss`. JS decides the state; SCSS owns what that looks like.
 
 ---
 
@@ -92,12 +92,12 @@ Ashlar makes deliberate trade-offs, and its wins and costs are not the ones a Re
 
 **Mainstream way:** A "filterable table" is a monolithic table component with built-in filter UI — dropdowns, chips, clear button, all owned by one component.
 
-**Ashlar way:** A "table filter" is `ln-popover` + `ln-search` + `ln-filter` composing together, with `ln-table` merely consuming one event (`ln-filter:change`). Big components do not grow features; they expose events.
+**Ashlar way:** A "table filter" is `popover` + `search` + `filter` composing together, with `ashlar-table` merely consuming one event (`ashlar-filter:change`). Big components do not grow features; they expose events.
 
-**Why:** Each component is independently testable and reusable. `ln-filter` works for card grids. `ln-popover` works for any overlay. Neither knows about the other.
+**Why:** Each component is independently testable and reusable. `filter` works for card grids. `popover` works for any overlay. Neither knows about the other.
 
 **Concrete example:**
-The column filter unification deleted ~145 lines from `ln-table` — the feature still exists via composition. Zero new code in `ln-table`.
+The column filter unification deleted ~145 lines from `ashlar-table` — the feature still exists via composition. Zero new code in `ashlar-table`.
 
 ---
 
@@ -118,12 +118,12 @@ The column filter unification deleted ~145 lines from `ln-table` — the feature
 
 **Mainstream way:** Filter and sort read `td.textContent` — whatever the display layer rendered.
 
-**Ashlar way:** `data-ln-value` on cells and `data-ln-filter-value` on checkboxes carry machine values. `td.textContent` is presentation only. Sorting and filtering never read formatted text.
+**Ashlar way:** `data-ashlar-value` on cells and `data-ashlar-filter-value` on checkboxes carry machine values. `td.textContent` is presentation only. Sorting and filtering never read formatted text.
 
 **Why:** Formatted numbers (`"$1,234.56"`), dates (`"Apr 12, 2026"`), and status badges (`"● Active"`) are not correctly sortable or matchable as text. The raw value is the truth.
 
 **Concrete example:**
-A salary cell carries `data-ln-value="120000"` while displaying `"$120,000"`. A filter checkbox carries `data-ln-filter-value="active"` while the badge displays `"● Active"`.
+A salary cell carries `data-ashlar-value="120000"` while displaying `"$120,000"`. A filter checkbox carries `data-ashlar-filter-value="active"` while the badge displays `"● Active"`.
 
 ---
 
@@ -153,9 +153,9 @@ A component that requires an `id` on its target and does not find one:
 
 ```scss
 /* In component stylesheet — dev-only affordance */
-[data-ln-filter]:not([data-ln-filter=""]):not([id]) {
+[data-ashlar-filter]:not([data-ashlar-filter=""]):not([id]) {
 	&::after {
-		content: "⚠ data-ln-filter target id missing";
+		content: "⚠ data-ashlar-filter target id missing";
 		color: red;
 		display: block;
 	}
@@ -170,7 +170,7 @@ No `console.warn`. No thrown error. The developer sees the warning on the page.
 
 **Mainstream way:** "Edit this row → open a modal → fill the form" is hand-wired in JS — a click handler stashes the record in a variable, opens the modal, a second handler copies fields into inputs. What a button does is invisible in the markup; you must read the JS to know.
 
-**Ashlar way:** The trigger *declares* the whole flow in attributes — `data-ln-modal-for` opens, `data-ln-fill-form` + `data-ln-fill-*` fill the form, `data-ln-modal-*` set the title. No coordinator. The record rides in the DOM, visible in DevTools. JS is reserved for what the platform genuinely cannot express — submit-to-store, conflict resolution, programmatic fills.
+**Ashlar way:** The trigger *declares* the whole flow in attributes — `data-ashlar-modal-for` opens, `data-ashlar-fill-form` + `data-ashlar-fill-*` fill the form, `data-ashlar-modal-*` set the title. No coordinator. The record rides in the DOM, visible in DevTools. JS is reserved for what the platform genuinely cannot express — submit-to-store, conflict resolution, programmatic fills.
 
 **Why:** Declared behavior has nothing to maintain, is inspectable, and is teleport-safe. A coordinator for the common case is code you read, test, and keep in sync. Deleting it is not losing a feature — it is the feature done right.
 
@@ -179,28 +179,28 @@ No `console.warn`. No thrown error. The developer sees the warning on the page.
 ```js
 // BEFORE — coordinator JS, re-written on every CRUD page
 let pendingRecord = null;
-table.addEventListener('ln-table:row-action', e => {
+table.addEventListener('ashlar-table:row-action', e => {
 	if (e.detail.action !== 'edit') return;
 	pendingRecord = e.detail.record;
-	modal.setAttribute('data-ln-modal', 'open');
+	modal.setAttribute('data-ashlar-modal', 'open');
 });
-modal.addEventListener('ln-modal:before-open', () => {
-	window.lnCore.lnFill(modal, pendingRecord);
-	modal.dataset.lnModalMode = pendingRecord ? 'edit' : 'new';
+modal.addEventListener('ashlar-modal:before-open', () => {
+	window.Ashlar.ashlarFill(modal, pendingRecord);
+	modal.dataset.ashlarModalMode = pendingRecord ? 'edit' : 'new';
 	pendingRecord = null;
 });
 ```
 ```html
 <!-- AFTER — zero coordinator JS. The row template stamps per-row values. -->
-<button data-ln-table-row-action="edit"
-		data-ln-modal-for="pkg-modal" data-ln-modal-name="{{ name }}"
-		data-ln-fill-form="pkg-form"
-		data-ln-fill-id="{{ id }}" data-ln-fill-name="{{ name }}">Edit</button>
+<button data-ashlar-table-row-action="edit"
+		data-ashlar-modal-for="pkg-modal" data-ashlar-modal-name="{{ name }}"
+		data-ashlar-fill-form="pkg-form"
+		data-ashlar-fill-id="{{ id }}" data-ashlar-fill-name="{{ name }}">Edit</button>
 ```
 
-The four CRUD demos shed ~60 lines of identical coordinator JS this way (see `components/ln-fill/README.md`). A field whose `name` is the backend column (`max_users`) carries `data-ln-fill-as="maxUsers"` to match the camelCased trigger key — `name` stays the wire, the fill key is decoupled.
+The four CRUD demos shed ~60 lines of identical coordinator JS this way (see `components/fill/README.md`). A field whose `name` is the backend column (`max_users`) carries `data-ashlar-fill-as="maxUsers"` to match the camelCased trigger key — `name` stays the wire, the fill key is decoupled.
 
-**Where the coordinator still earns its place:** when the fill is *not* a user click — store conflict resolution, an import workflow, a deep-link pre-fill. Then `window.lnCore.lnFill(el, record)` dispatched from an event handler is correct. The rule: **click-triggered → declarative; programmatic → coordinator.**
+**Where the coordinator still earns its place:** when the fill is *not* a user click — store conflict resolution, an import workflow, a deep-link pre-fill. Then `window.Ashlar.ashlarFill(el, record)` dispatched from an event handler is correct. The rule: **click-triggered → declarative; programmatic → coordinator.**
 
 **Corollary — reach for the platform first.** This layer invents nothing: `data-*` read via `dataset` (camelCased for free), attribute writes via `setAttribute`, native `form.reset()`. Before building a bespoke mechanism, check whether the browser already is one. "Don't reinvent hot water."
 
@@ -210,7 +210,7 @@ The four CRUD demos shed ~60 lines of identical coordinator JS this way (see `co
 
 ### Symptom
 
-Per-column filter dropdowns clipped by `overflow: clip` in the `table-base` mixin (`theme/config/mixins/_table.scss`) and `overflow-x: auto` on `[data-ln-table]` (`theme/config/mixins/_ln-table.scss`).
+Per-column filter dropdowns clipped by `overflow: clip` in the `table-base` mixin (`theme/config/mixins/_table.scss`) and `overflow-x: auto` on `[data-ashlar-table]` (`theme/config/mixins/_ashlar-table.scss`).
 
 ### Disease
 
@@ -218,9 +218,9 @@ Three divergent implementations existed (SSR popover, data-driven dropdown build
 
 ### Cure
 
-Static authored popover markup (`ln-popover`) placed outside the clipping container and teleported to `<body>` on open. `ln-filter` handles mutual exclusion and dispatches to the table by `id`. `ln-table` consumes one event. The table has no filter UI code.
+Static authored popover markup (`popover`) placed outside the clipping container and teleported to `<body>` on open. `filter` handles mutual exclusion and dispatches to the table by `id`. `ashlar-table` consumes one event. The table has no filter UI code.
 
-The three divergent code paths collapsed into one authored HTML pattern. ~145 lines removed from `ln-table`. The feature became more capable (no clipping, teleport-safe, domain-driven options) by having *less* code.
+The three divergent code paths collapsed into one authored HTML pattern. ~145 lines removed from `ashlar-table`. The feature became more capable (no clipping, teleport-safe, domain-driven options) by having *less* code.
 
 ### Lesson
 
@@ -237,4 +237,4 @@ When a feature requires fighting the DOM (overflow hacks, `z-index` wars, `posit
 **Why:** A `?raw` import injected via `innerHTML` is JS-generated markup in disguise — it violates Principle 1 (Markup Is the Application) exactly like server-side hydration replacement violates Principle 2. The page markup is the single source of truth; developers customize by editing their authored template, not by overriding a buried library default.
 
 **Concrete example:**
-`components/ln-toast/src/ln-toast.js` clones `<template data-ln-template="ln-toast-item">` via `cloneTemplateScoped` — the page authors this template nested inside `[data-ln-toast]` (see `demo/admin/src/shell.html`). `components/ln-toast/template.html` is the copyable starting point; nothing imports it. If no matching `<template>` exists anywhere, the clone fails loudly with `console.warn('[ln-toast] Template "ln-toast-item" not found')`.
+`components/toast/src/toast.js` clones `<template data-ashlar-template="ashlar-toast-item">` via `cloneTemplateScoped` — the page authors this template nested inside `[data-ashlar-toast]` (see `demo/admin/src/shell.html`). `components/toast/template.html` is the copyable starting point; nothing imports it. If no matching `<template>` exists anywhere, the clone fails loudly with `console.warn('[toast] Template "ashlar-toast-item" not found')`.

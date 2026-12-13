@@ -1,45 +1,45 @@
 @use '../config/mixins' as *;
 
-[data-ln-upload] {
+[data-ashlar-upload] {
 	@include upload;
 }
 
-[data-ln-upload-zone] {
+[data-ashlar-upload-zone] {
 	@include upload-zone;
 }
 
-[data-ln-upload-zone][data-ln-upload-state="dragover"] {
+[data-ashlar-upload-zone][data-ashlar-upload-state="dragover"] {
 	@include upload-zone-dragover;
 }
 
-[data-ln-upload-list] {
+[data-ashlar-upload-list] {
 	@include upload-list;
 }
 
-[data-ln-upload-item] {
+[data-ashlar-upload-item] {
 	@include upload-item;
 }
 
-[data-ln-upload-item] [data-ln-field="name"] {
+[data-ashlar-upload-item] [data-ashlar-field="name"] {
 	@include upload-name;
 }
 
-[data-ln-upload-item] [data-ln-field="sizeText"] {
+[data-ashlar-upload-item] [data-ashlar-field="sizeText"] {
 	@include upload-size;
 }
 
-[data-ln-upload-item] [data-ln-upload-progress] {
+[data-ashlar-upload-item] [data-ashlar-upload-progress] {
 	@include upload-progress;
 
-	[data-ln-progress] {
+	[data-ashlar-progress] {
 		@include upload-progress-bar;
 	}
 }
 
-[data-ln-upload-item][data-ln-upload-state="error"] {
+[data-ashlar-upload-item][data-ashlar-upload-state="error"] {
 	@include upload-item-error;
 }
 
-[data-ln-upload-item][data-ln-upload-state="deleting"]::before {
+[data-ashlar-upload-item][data-ashlar-upload-state="deleting"]::before {
 	@include upload-item-deleting-spinner;
 }

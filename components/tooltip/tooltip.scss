@@ -1,0 +1,9 @@
+// ==========================================================================
+// ashlar-tooltip — Functional State
+// ==========================================================================
+
+[data-ashlar-tooltip][data-ashlar-tooltip-enhance]::after,
+[data-ashlar-tooltip][data-ashlar-tooltip-enhanced]::after,
+[data-ashlar-tooltip][title]::after {
+	content: none;
+}

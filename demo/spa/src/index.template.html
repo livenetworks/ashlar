@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ashlar-mode="light" data-ashlar-skin="enterprise-edge" data-ashlar-density="compact">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,22 @@
 		if (window.location.pathname.startsWith('/spa')) {
 			document.querySelector('base').setAttribute('href', '/spa/');
 		}
+		(function () {
+			var map = [
+				{ key: 'ashlar-spa-mode', attr: 'data-ashlar-mode', valid: ['light', 'dark'] },
+				{ key: 'ashlar-spa-skin', attr: 'data-ashlar-skin', valid: ['default', 'enterprise-edge', 'outline', 'hairline', 'glass'] },
+				{ key: 'ashlar-spa-theme', attr: 'data-ashlar-theme', valid: ['default', 'ocean', 'sunset', 'midnight', 'glass'] },
+				{ key: 'ashlar-spa-density', attr: 'data-ashlar-density', valid: ['compact', 'comfortable', 'spacious'] }
+			];
+			try {
+				for (var i = 0; i < map.length; i++) {
+					var v = localStorage.getItem(map[i].key);
+					if (!v || map[i].valid.indexOf(v) === -1) continue;
+					if (v === 'default') document.documentElement.removeAttribute(map[i].attr);
+					else document.documentElement.setAttribute(map[i].attr, v);
+				}
+			} catch (e) { /* storage unavailable */ }
+		})();
 	</script>
 	<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 	<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-dark-32x32.png" media="(prefers-color-scheme: dark)">
@@ -21,8 +37,9 @@
 	<link rel="manifest" href="../site.webmanifest">
 	<link rel="shortcut icon" href="../favicon.ico">
 
-	<!-- App styles: compiled framework + modules SCSS -->
+	<!-- App styles: compiled framework + modules SCSS + enterprise-edge skin -->
 	<link rel="stylesheet" href="dist/app.css">
+	<link rel="stylesheet" href="../themes/enterprise-edge.css">
 
 	<!-- Ashlar components bundle -->
 	<script src="../dist/ashlar.iife.js" defer></script>
@@ -37,7 +54,7 @@
 	<!-- Persistent, out-of-outlet infrastructure: modals, stores, toasts, banners. -->
 	<!-- @inject persistent -->
 
-	<!-- Route templates, swapped into the outlet by ln-router. -->
+	<!-- Route templates, swapped into the outlet by ashlar-router. -->
 	<!-- @inject routes -->
 </body>
 </html>

@@ -2,31 +2,10 @@
 
 // ─── Table filter demo ─────────────────────────────────────────
 
-// Toolbar above table
-#employee-toolbar {
-	@include flex;
-	@include items-center;
-	@include justify-between;
-	@include mb(var(--size-md));
-
-	// Label picks up form-input-icon-group from global binding.
-	// Only delta: constrain input width for toolbar context.
-	> label input {
-		width: 16rem;
-	}
-}
-
 // Filter popover content layout
 #filter-dept,
 #filter-role {
 	@include popover;
-
-	// Search uses the full chrome (global auto-bind + the <search> binding
-	// in theme/components/_form.scss). Only delta: separate it from the
-	// list below.
-	> search {
-		@include mb(var(--size-sm));
-	}
 
 	nav {
 		@include stack(var(--size-xs));

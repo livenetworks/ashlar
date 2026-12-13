@@ -1,0 +1,66 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "confirm",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-confirm": {
+			"direction": null,
+			"sources": [
+				"confirm-dev.scss",
+				"confirm.scss",
+				"src/confirm.js"
+			],
+			"type": "string",
+			"fallback": "Confirm?",
+			"description": "Prompt text or confirmation action trigger"
+		},
+		"data-ashlar-confirm-active": {
+			"direction": "author",
+			"sources": [
+				"confirm-dev.scss",
+				"src/confirm.js"
+			]
+		},
+		"data-ashlar-confirm-announcer": {
+			"direction": "both",
+			"sources": [
+				"confirm.scss",
+				"src/confirm.js"
+			]
+		},
+		"data-ashlar-confirm-idle": {
+			"direction": "author",
+			"sources": [
+				"confirm-dev.scss",
+				"src/confirm.js"
+			]
+		},
+		"data-ashlar-confirm-state": {
+			"direction": "runtime",
+			"sources": [
+				"confirm-dev.scss",
+				"src/confirm.js"
+			],
+			"type": "enum",
+			"values": [
+				"confirming"
+			],
+			"description": "Active confirmation state marker on button ("
+		},
+		"data-ashlar-confirm-timeout": {
+			"direction": null,
+			"sources": [
+				"src/confirm.js"
+			],
+			"type": "float",
+			"min": 0.1,
+			"description": "Confirmation timeout in seconds before reverting"
+		},
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"confirm-dev.scss"
+			]
+		}
+	}
+}

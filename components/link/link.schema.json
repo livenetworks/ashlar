@@ -1,0 +1,22 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "link",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"link-dev.scss"
+			]
+		},
+		"data-ashlar-link": {
+			"direction": "author",
+			"sources": [
+				"link-dev.scss",
+				"src/link.js"
+			],
+			"type": "marker",
+			"description": "Makes entire table row or container clickable based on child anchor link"
+		}
+	}
+}

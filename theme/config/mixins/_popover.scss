@@ -17,11 +17,11 @@
 	max-width: 24rem;
 	padding: var(--padding-y);
 
-	&[data-ln-popover="open"] {
+	&[data-ashlar-popover="open"] {
 		display: block;
 
 		@include motion-safe {
-			animation: ln-popover-fade var(--transition-fast);
+			animation: ashlar-popover-fade var(--transition-fast);
 		}
 	}
 
@@ -52,7 +52,7 @@
 		@include typography(body-sm);
 	}
 
-	// `nav > ul` is the canonical profile-menu shape (see ln-popover markup).
+	// `nav > ul` is the canonical profile-menu shape (see ashlar-popover markup).
 	> ul,
 	> nav > ul {
 		list-style: none;

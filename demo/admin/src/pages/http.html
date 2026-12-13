@@ -1,8 +1,8 @@
-<!-- ln-page: title="HTTP — Ashlar" h1="HTTP" -->
+<!-- ashlar-page: title="HTTP — Ashlar" h1="HTTP" -->
 
 <!--
 	The mock fetch interceptor MUST be installed before the deferred
-	ashlar.iife.js loads, so ln-http captures the mock as its
+	ashlar.iife.js loads, so ashlar-http captures the mock as its
 	_origFetch. Inline scripts in the page body run during parsing,
 	before defer scripts execute — this snippet runs first.
 -->
@@ -12,13 +12,13 @@
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-http</code></strong> is a window-level HTTP concurrency supervisor (<code>window.lnHttp</code>). It transparently intercepts browser <code>fetch()</code> requests to automatically abort superseded in-flight GET/HEAD queries targeting the exact same URL via <code>AbortController.abort()</code>. It also provides an event-driven channel listening for <code>ln-http:request</code> CustomEvents with unique keys, instantly canceling stale requests with matching keys before executing the network call and broadcasting <code>ln-http:response</code> or <code>ln-http:error</code>.</p>
+							<p><strong><code>ashlar-http</code></strong> is a window-level HTTP concurrency supervisor (<code>window.Ashlar.http</code>). It transparently intercepts browser <code>fetch()</code> requests to automatically abort superseded in-flight GET/HEAD queries targeting the exact same URL via <code>AbortController.abort()</code>. It also provides an event-driven channel listening for <code>ashlar-http:request</code> CustomEvents with unique keys, instantly canceling stale requests with matching keys before executing the network call and broadcasting <code>ashlar-http:response</code> or <code>ashlar-http:error</code>.</p>
 
 							<p>In Ashlar, this coordinator prevents race conditions and stale UI states by handling socket cancellations automatically on two parallel channels.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Concurrency Doctrine
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
@@ -32,7 +32,7 @@
 									<strong>Path A (Transparent URL-Keyed GET de-duplication):</strong> Wraps the global <code>window.fetch</code> natively. Whenever a GET or HEAD request is fired, it scans in-flight records. If it finds a matching URL (e.g. during fast keystroke searches), it automatically aborts the previous request. POST, PUT, and DELETE methods are **never** auto-canceled here to prevent dropping user intent.
 								</li>
 								<li>
-									<strong>Path B (Explicit Key-Based Event Cancellation):</strong> Listens for <code>ln-http:request</code> events bubbling from descendants. If the request carries an explicit string `key` (e.g. `reorder-list-1`), any matching in-flight request—regardless of HTTP method—is instantly aborted. This prevents double-click issues on destructive actions and lists reordering.
+									<strong>Path B (Explicit Key-Based Event Cancellation):</strong> Listens for <code>ashlar-http:request</code> events bubbling from descendants. If the request carries an explicit string `key` (e.g. `reorder-list-1`), any matching in-flight request—regardless of HTTP method—is instantly aborted. This prevents double-click issues on destructive actions and lists reordering.
 								</li>
 							</ol>
 
@@ -44,7 +44,7 @@
 								<li>The browser terminates the older network socket immediately. The initial fetch promise rejects with an <code>AbortError</code>, which is safely captured and ignored by presenters, while the new request runs cleanly.</li>
 							</ol>
 
-							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-http/README.md"><code>ln-http</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-http/README.md">architecture reference</a>.</p>
+							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-http/README.md"><code>ashlar-http</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-http/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -70,7 +70,7 @@
 <section class="section-card" data-demo-html>
 	<header><h3>Demo 2 — Drag-reorder POST with explicit key (Path B)</h3></header>
 	<main>
-		<p>Click <strong>Move up</strong> / <strong>Move down</strong> rapidly. Each click dispatches a POST <code>ln-http:request</code> with <code>key: 'reorder-list-1'</code>. Path A would NOT cancel POSTs by URL; Path B aborts the previous in-flight one because the keys match. The log shows that fast clicks produce only one <code>ln-http:response</code> at the end.</p>
+		<p>Click <strong>Move up</strong> / <strong>Move down</strong> rapidly. Each click dispatches a POST <code>ashlar-http:request</code> with <code>key: 'reorder-list-1'</code>. Path A would NOT cancel POSTs by URL; Path B aborts the previous in-flight one because the keys match. The log shows that fast clicks produce only one <code>ashlar-http:response</code> at the end.</p>
 		<section id="demo2">
 			<ul id="demo2-list" class="demo-reorder">
 				<!-- Filled at init -->
@@ -85,7 +85,7 @@
 <section class="section-card" data-demo-html>
 	<header><h3>Demo 3 — Independent POSTs (no dedup)</h3></header>
 	<main>
-		<p>Click <strong>Create both</strong> to fire two POSTs to <code>/api/users</code> with different bodies. Path A does not auto-cancel non-idempotent methods; both succeed independently. Each call is a raw <code>fetch()</code> — no <code>ln-http:request</code> dispatch needed.</p>
+		<p>Click <strong>Create both</strong> to fire two POSTs to <code>/api/users</code> with different bodies. Path A does not auto-cancel non-idempotent methods; both succeed independently. Each call is a raw <code>fetch()</code> — no <code>ashlar-http:request</code> dispatch needed.</p>
 		<section id="demo3">
 			<nav class="demo-actions">
 				<button type="button" id="demo3-btn">Create both</button>
@@ -100,7 +100,7 @@
 <section class="section-card" data-demo-html>
 	<header><h3>Demo 4 — Cancel a slow GET by URL (Path A)</h3></header>
 	<main>
-		<p>Click <strong>Start slow GET</strong> to fire a <code>fetch('/api/slow')</code> that takes 4s. Click <strong>Cancel /api/slow</strong> to call <code>lnHttp.cancel('/api/slow')</code>. The original fetch promise rejects with <code>AbortError</code>; the result panel shows that.</p>
+		<p>Click <strong>Start slow GET</strong> to fire a <code>fetch('/api/slow')</code> that takes 4s. Click <strong>Cancel /api/slow</strong> to call <code>Ashlar.http.cancel('/api/slow')</code>. The original fetch promise rejects with <code>AbortError</code>; the result panel shows that.</p>
 		<section id="demo4">
 			<nav class="demo-actions">
 				<button type="button" id="demo4-start">Start slow GET</button>
@@ -116,7 +116,7 @@
 <section class="section-card" data-demo-html>
 	<header><h3>Demo 5 — Cancel a Path B request by key</h3></header>
 	<main>
-		<p>Click <strong>Start reorder POST</strong> to dispatch a Path B request with <code>key: 'demo5-key'</code>. Click <strong>Cancel demo5-key</strong> to call <code>lnHttp.cancelByKey('demo5-key')</code>. Aborted Path B requests fire NO event (silent abort); the log records the cancel call and the absence of any <code>ln-http:response</code>.</p>
+		<p>Click <strong>Start reorder POST</strong> to dispatch a Path B request with <code>key: 'demo5-key'</code>. Click <strong>Cancel demo5-key</strong> to call <code>Ashlar.http.cancelByKey('demo5-key')</code>. Aborted Path B requests fire NO event (silent abort); the log records the cancel call and the absence of any <code>ashlar-http:response</code>.</p>
 		<section id="demo5">
 			<nav class="demo-actions">
 				<button type="button" id="demo5-start">Start reorder POST</button>
@@ -132,7 +132,7 @@
 <section class="section-card" data-demo-html>
 	<header><h3>Demo 6 — Inflight inspector</h3></header>
 	<main>
-		<p>Live readout of <code>lnHttp.inflight</code>. Path A entries appear as <code>{ method, url }</code>; Path B entries appear as <code>{ key }</code>. A Path B GET with a <code>key</code> appears in BOTH (one entry per map). Polled every 200&nbsp;ms.</p>
+		<p>Live readout of <code>Ashlar.http.inflight</code>. Path A entries appear as <code>{ method, url }</code>; Path B entries appear as <code>{ key }</code>. A Path B GET with a <code>key</code> appears in BOTH (one entry per map). Polled every 200&nbsp;ms.</p>
 		<section id="demo6">
 			<nav class="demo-actions">
 				<button type="button" id="demo6-trigger-a">Fire two slow GETs (Path A)</button>
@@ -145,28 +145,28 @@
 	</main>
 </section>
 
-<!-- ln-http vs ln-ajax -->
+<!-- ashlar-http vs ashlar-ajax -->
 <section class="section-card">
-	<header><h3>ln-http vs ln-ajax</h3></header>
+	<header><h3>ashlar-http vs ashlar-ajax</h3></header>
 	<main>
 		<div class="table-container">
 		<table>
-			<thead><tr><th></th><th>ln-http</th><th>ln-ajax</th></tr></thead>
+			<thead><tr><th></th><th>ashlar-http</th><th>ashlar-ajax</th></tr></thead>
 			<tbody>
 				<tr><td>Purpose</td><td>Transport coordination (dedup, cancel)</td><td>HTML page navigation</td></tr>
 				<tr><td>Wraps <code>window.fetch</code>?</td><td>Yes (Path A) — transparent</td><td>No — calls native <code>fetch</code></td></tr>
-				<tr><td>Event API</td><td><code>ln-http:request</code> → <code>ln-http:response</code> / <code>ln-http:error</code> (Path B)</td><td><code>ln-ajax:before-start</code> / <code>:start</code> / <code>:complete</code> / <code>:error</code></td></tr>
-				<tr><td>Per-element attribute</td><td>None (global service)</td><td><code>data-ln-ajax</code> on element / link / form</td></tr>
+				<tr><td>Event API</td><td><code>ashlar-http:request</code> → <code>ashlar-http:response</code> / <code>ashlar-http:error</code> (Path B)</td><td><code>ashlar-ajax:before-start</code> / <code>:start</code> / <code>:complete</code> / <code>:error</code></td></tr>
+				<tr><td>Per-element attribute</td><td>None (global service)</td><td><code>data-ashlar-ajax</code> on element / link / form</td></tr>
 				<tr><td>Auto-cancel</td><td>GET/HEAD on same URL (Path A); any method by <code>key</code> (Path B)</td><td>None</td></tr>
 				<tr><td>Header injection</td><td>None</td><td>Adds <code>X-Requested-With</code> + <code>X-CSRF-TOKEN</code> from meta</td></tr>
 				<tr><td>Body handling</td><td>Forwarded raw — consumer composes</td><td>Builds <code>FormData</code> from form, appends <code>_token</code></td></tr>
 				<tr><td>Response parsing</td><td>None — forwards raw <code>Response</code></td><td><code>.json()</code> on the response</td></tr>
-				<tr><td>Visual feedback</td><td>None</td><td>Spinner + <code>ln-ajax--loading</code> class on element</td></tr>
+				<tr><td>Visual feedback</td><td>None</td><td>Spinner + <code>ashlar-ajax--loading</code> class on element</td></tr>
 				<tr><td>Use when</td><td>You want dedup / cancel coordination across raw <code>fetch</code> calls</td><td>You want links / forms to swap server-rendered HTML without a full page load</td></tr>
 			</tbody>
 		</table>
 		</div>
-		<p>The two coexist. <code>ln-ajax</code>'s internal <code>fetch</code> calls go through <code>ln-http</code>'s wrapper transparently — its GET path inherits Path A dedup. Their concerns don't overlap.</p>
+		<p>The two coexist. <code>ashlar-ajax</code>'s internal <code>fetch</code> calls go through <code>ashlar-http</code>'s wrapper transparently — its GET path inherits Path A dedup. Their concerns don't overlap.</p>
 	</main>
 </section>
 
@@ -258,7 +258,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			render();
 			const ids = items.map(function (i) { return i.id; });
 			writeLog(log, 'dispatch  POST /api/lists/1/reorder  ids=[' + ids.join(',') + ']  key=reorder-list-1');
-			list.dispatchEvent(new CustomEvent('ln-http:request', {
+			list.dispatchEvent(new CustomEvent('ashlar-http:request', {
 				bubbles: true,
 				detail: {
 					url:    '/api/lists/1/reorder',
@@ -269,7 +269,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			}));
 		};
 
-		list.addEventListener('ln-http:response', async function (e) {
+		list.addEventListener('ashlar-http:response', async function (e) {
 			if (!e.detail.ok) {
 				writeLog(log, 'response  status=' + e.detail.status + ' (non-2xx)');
 				return;
@@ -277,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			const json = await e.detail.response.json();
 			writeLog(log, 'response  status=' + e.detail.status + '  savedAt=' + json.savedAt + '  order=[' + json.order.join(',') + ']');
 		});
-		list.addEventListener('ln-http:error', function (e) {
+		list.addEventListener('ashlar-http:error', function (e) {
 			writeLog(log, 'error  ' + (e.detail.error && e.detail.error.message ? e.detail.error.message : 'network error'));
 		});
 
@@ -333,8 +333,8 @@ document.addEventListener('DOMContentLoaded', function () {
 			}
 		});
 		cancelBtn.addEventListener('click', function () {
-			const aborted = window.lnHttp ? window.lnHttp.cancel('/api/slow') : false;
-			writeLog(log, 'lnHttp.cancel("/api/slow") → ' + aborted);
+			const aborted = window.Ashlar.http ? window.Ashlar.http.cancel('/api/slow') : false;
+			writeLog(log, 'Ashlar.http.cancel("/api/slow") → ' + aborted);
 		});
 	})();
 
@@ -346,17 +346,17 @@ document.addEventListener('DOMContentLoaded', function () {
 		const log       = document.getElementById('demo5-log');
 		if (!root) return;
 
-		root.addEventListener('ln-http:response', async function (e) {
+		root.addEventListener('ashlar-http:response', async function (e) {
 			const json = await e.detail.response.json();
-			writeLog(log, 'ln-http:response  status=' + e.detail.status + '  savedAt=' + json.savedAt);
+			writeLog(log, 'ashlar-http:response  status=' + e.detail.status + '  savedAt=' + json.savedAt);
 		});
-		root.addEventListener('ln-http:error', function (e) {
-			writeLog(log, 'ln-http:error  ' + (e.detail.error && e.detail.error.message ? e.detail.error.message : 'network error'));
+		root.addEventListener('ashlar-http:error', function (e) {
+			writeLog(log, 'ashlar-http:error  ' + (e.detail.error && e.detail.error.message ? e.detail.error.message : 'network error'));
 		});
 
 		startBtn.addEventListener('click', function () {
 			writeLog(log, 'dispatch  POST /api/lists/2/reorder  key=demo5-key');
-			root.dispatchEvent(new CustomEvent('ln-http:request', {
+			root.dispatchEvent(new CustomEvent('ashlar-http:request', {
 				bubbles: true,
 				detail: {
 					url:    '/api/lists/2/reorder',
@@ -367,8 +367,8 @@ document.addEventListener('DOMContentLoaded', function () {
 			}));
 		});
 		cancelBtn.addEventListener('click', function () {
-			const aborted = window.lnHttp ? window.lnHttp.cancelByKey('demo5-key') : false;
-			writeLog(log, 'lnHttp.cancelByKey("demo5-key") → ' + aborted + '  (no event will fire — silent abort)');
+			const aborted = window.Ashlar.http ? window.Ashlar.http.cancelByKey('demo5-key') : false;
+			writeLog(log, 'Ashlar.http.cancelByKey("demo5-key") → ' + aborted + '  (no event will fire — silent abort)');
 		});
 	})();
 
@@ -382,8 +382,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		if (!out) return;
 
 		setInterval(function () {
-			if (!window.lnHttp) { out.textContent = 'lnHttp not loaded'; return; }
-			out.textContent = JSON.stringify(window.lnHttp.inflight, null, 2) || '[]';
+			if (!window.Ashlar.http) { out.textContent = 'Ashlar.http not loaded'; return; }
+			out.textContent = JSON.stringify(window.Ashlar.http.inflight, null, 2) || '[]';
 		}, 200);
 
 		triggerA.addEventListener('click', function () {
@@ -393,13 +393,13 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 		triggerB.addEventListener('click', function () {
 			// A keyed Path B GET — appears in both _keyed (key) and _inflight (method+url).
-			root.dispatchEvent(new CustomEvent('ln-http:request', {
+			root.dispatchEvent(new CustomEvent('ashlar-http:request', {
 				bubbles: true,
 				detail: { url: '/api/slow', method: 'GET', key: 'demo6-poll' }
 			}));
 		});
 		cancelAll.addEventListener('click', function () {
-			if (window.lnHttp) window.lnHttp.cancelAll();
+			if (window.Ashlar.http) window.Ashlar.http.cancelAll();
 		});
 	})();
 });

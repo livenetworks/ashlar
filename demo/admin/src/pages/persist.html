@@ -1,11 +1,11 @@
-<!-- ln-page: title="Persist — Ashlar" h1="Persist" -->
+<!-- ashlar-page: title="Persist — Ashlar" h1="Persist" -->
 
 <!-- Overview -->
 <section class="section-card">
 	<header><h3>Overview &amp; How It Works</h3></header>
 	<main>
-		<p>The <code>ln-persist</code> component is a declarative state persistence decorator applied to elements via <code>data-ln-persist</code>. On page boot, it automatically reads the persisted state from <code>localStorage</code> and applies it directly to the host element's state attribute via <code>setAttribute</code>, immediately restoring user preferences (such as open accordions, active tabs, sort orders, or search queries).</p>
-		<p>An internal <code>MutationObserver</code> observes the component's state attribute in the DOM: whenever user interaction or code changes that attribute, <code>ln-persist</code> synchronizes the updated value back to <code>localStorage</code> in real-time. By default, keys are global by element ID; adding <code>data-ln-persist-scope="page"</code> automatically scopes persistence to the current URL pathname.</p>
+		<p>The <code>ashlar-persist</code> component is a declarative state persistence decorator applied to elements via <code>data-ashlar-persist</code>. On page boot, it automatically reads the persisted state from <code>localStorage</code> and applies it directly to the host element's state attribute via <code>setAttribute</code>, immediately restoring user preferences (such as open accordions, active tabs, sort orders, or search queries).</p>
+		<p>An internal <code>MutationObserver</code> observes the component's state attribute in the DOM: whenever user interaction or code changes that attribute, <code>ashlar-persist</code> synchronizes the updated value back to <code>localStorage</code> in real-time. By default, keys are global by element ID; adding <code>data-ashlar-persist-scope="page"</code> automatically scopes persistence to the current URL pathname.</p>
 	</main>
 </section>
 
@@ -19,15 +19,15 @@
 						<article>
 							<header>
 								<strong>Persisted toggle A</strong>
-								<small><code>id="persist-toggle-a" data-ln-persist</code></small>
-								<button type="button" data-ln-toggle-for="persist-toggle-a" aria-label="Toggle A">
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+								<small><code>id="persist-toggle-a" data-ashlar-persist</code></small>
+								<button type="button" data-ashlar-toggle-for="persist-toggle-a" aria-label="Toggle A">
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 								</button>
 							</header>
-							<section id="persist-toggle-a" data-ln-toggle="close" data-ln-persist class="collapsible">
+							<section id="persist-toggle-a" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 								<article class="collapsible-body">
 									<p>This section remembers whether it was open or closed. Open it and refresh the page — it will still be open.</p>
-									<p>Storage key: <code>ln:persist-toggle-a:data-ln-toggle</code></p>
+									<p>Storage key: <code>ln:persist-toggle-a:data-ashlar-toggle</code></p>
 								</article>
 							</section>
 						</article>
@@ -35,15 +35,15 @@
 						<article>
 							<header>
 								<strong>Persisted toggle B</strong>
-								<small><code>id="persist-toggle-b" data-ln-persist</code></small>
-								<button type="button" data-ln-toggle-for="persist-toggle-b" aria-label="Toggle B">
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+								<small><code>id="persist-toggle-b" data-ashlar-persist</code></small>
+								<button type="button" data-ashlar-toggle-for="persist-toggle-b" aria-label="Toggle B">
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 								</button>
 							</header>
-							<section id="persist-toggle-b" data-ln-toggle="close" data-ln-persist class="collapsible">
+							<section id="persist-toggle-b" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 								<article class="collapsible-body">
 									<p>Independent from Toggle A. Both persist their own state separately.</p>
-									<p>Storage key: <code>ln:persist-toggle-b:data-ln-toggle</code></p>
+									<p>Storage key: <code>ln:persist-toggle-b:data-ashlar-toggle</code></p>
 								</article>
 							</section>
 						</article>
@@ -51,14 +51,14 @@
 						<article>
 							<header>
 								<strong>Control — no persistence</strong>
-								<small><code>id="no-persist-toggle"</code> — no <code>data-ln-persist</code></small>
-								<button type="button" data-ln-toggle-for="no-persist-toggle" aria-label="Toggle control">
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+								<small><code>id="no-persist-toggle"</code> — no <code>data-ashlar-persist</code></small>
+								<button type="button" data-ashlar-toggle-for="no-persist-toggle" aria-label="Toggle control">
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 								</button>
 							</header>
-							<section id="no-persist-toggle" data-ln-toggle="close" class="collapsible">
+							<section id="no-persist-toggle" data-ashlar-toggle="close" class="collapsible">
 								<article class="collapsible-body">
-									<p>This toggle has no <code>data-ln-persist</code> — it always resets to closed on page refresh. Nothing is written to localStorage.</p>
+									<p>This toggle has no <code>data-ashlar-persist</code> — it always resets to closed on page refresh. Nothing is written to localStorage.</p>
 								</article>
 							</section>
 						</article>
@@ -71,40 +71,40 @@
 					<main>
 						<p>Open one panel and refresh. The same panel reopens — single-open constraint still works after restore.</p>
 
-						<ul data-ln-accordion>
+						<ul data-ashlar-accordion>
 							<li>
-								<header data-ln-toggle-for="acc-panel-1">
+								<header data-ashlar-toggle-for="acc-panel-1">
 									Panel 1 — General settings
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 								</header>
-								<section id="acc-panel-1" data-ln-toggle="close" data-ln-persist class="collapsible">
+								<section id="acc-panel-1" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 									<article class="collapsible-body">
 										<p>Content of panel 1. Opening this closes panels 2 and 3.</p>
-										<p>Storage key: <code>ln:acc-panel-1:data-ln-toggle</code></p>
+										<p>Storage key: <code>ln:acc-panel-1:data-ashlar-toggle</code></p>
 									</article>
 								</section>
 							</li>
 							<li>
-								<header data-ln-toggle-for="acc-panel-2">
+								<header data-ashlar-toggle-for="acc-panel-2">
 									Panel 2 — Security
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 								</header>
-								<section id="acc-panel-2" data-ln-toggle="close" data-ln-persist class="collapsible">
+								<section id="acc-panel-2" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 									<article class="collapsible-body">
 										<p>Content of panel 2. Opening this closes panels 1 and 3.</p>
-										<p>Storage key: <code>ln:acc-panel-2:data-ln-toggle</code></p>
+										<p>Storage key: <code>ln:acc-panel-2:data-ashlar-toggle</code></p>
 									</article>
 								</section>
 							</li>
 							<li>
-								<header data-ln-toggle-for="acc-panel-3">
+								<header data-ashlar-toggle-for="acc-panel-3">
 									Panel 3 — Notifications
-									<svg class="ln-icon ln-chevron" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg>
+									<svg class="ashlar-icon ashlar-chevron" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
 								</header>
-								<section id="acc-panel-3" data-ln-toggle="close" data-ln-persist class="collapsible">
+								<section id="acc-panel-3" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 									<article class="collapsible-body">
 										<p>Content of panel 3. Opening this closes panels 1 and 2.</p>
-										<p>Storage key: <code>ln:acc-panel-3:data-ln-toggle</code></p>
+										<p>Storage key: <code>ln:acc-panel-3:data-ashlar-toggle</code></p>
 									</article>
 								</section>
 							</li>
@@ -120,23 +120,23 @@
 
 						<article>
 							<h4>Non-hash tabs — persists via localStorage</h4>
-							<p><code>data-ln-persist="persist-settings-tabs"</code> — no <code>id</code>, no hash sync.</p>
-							<div data-ln-tabs data-ln-tabs-default="general" data-ln-persist="persist-settings-tabs">
+							<p><code>data-ashlar-persist="persist-settings-tabs"</code> — no <code>id</code>, no hash sync.</p>
+							<div data-ashlar-tabs data-ashlar-tabs-default="general" data-ashlar-persist="persist-settings-tabs">
 								<nav>
-									<button data-ln-tab="general">General</button>
-									<button data-ln-tab="security">Security</button>
-									<button data-ln-tab="notifications">Notifications</button>
+									<button data-ashlar-tab="general">General</button>
+									<button data-ashlar-tab="security">Security</button>
+									<button data-ashlar-tab="notifications">Notifications</button>
 								</nav>
-								<section data-ln-panel="general">
+								<section data-ashlar-panel="general">
 									<h4>General</h4>
 									<p>Switch to Security or Notifications, then refresh — that tab will be restored from localStorage.</p>
-									<p>Storage key: <code>ln:persist-settings-tabs:data-ln-tabs-active</code></p>
+									<p>Storage key: <code>ln:persist-settings-tabs:data-ashlar-tabs-active</code></p>
 								</section>
-								<section data-ln-panel="security" class="hidden">
+								<section data-ashlar-panel="security" class="hidden">
 									<h4>Security</h4>
 									<p>This tab is active. Refresh the page — Security will still be active.</p>
 								</section>
-								<section data-ln-panel="notifications" class="hidden">
+								<section data-ashlar-panel="notifications" class="hidden">
 									<h4>Notifications</h4>
 									<p>This tab is active. Refresh the page — Notifications will still be active.</p>
 								</section>
@@ -146,21 +146,21 @@
 						<article>
 							<h4>Hash tabs — anchor triggers sync to the URL</h4>
 							<p><strong>Anchor triggers</strong> (<code>&lt;a href="#…"&gt;</code>) switch the group to hash mode. <code>id="hash-tabs-demo"</code> is the URL namespace; no localStorage is written. (Button triggers, by contrast, would persist — see above.)</p>
-							<section id="hash-tabs-demo" data-ln-tabs data-ln-tabs-default="alpha">
+							<section id="hash-tabs-demo" data-ashlar-tabs data-ashlar-tabs-default="alpha">
 								<nav>
-									<a href="#hash-tabs-demo:alpha" data-ln-tab>Alpha</a>
-									<a href="#hash-tabs-demo:beta" data-ln-tab>Beta</a>
-									<a href="#hash-tabs-demo:gamma" data-ln-tab>Gamma</a>
+									<a href="#hash-tabs-demo:alpha" data-ashlar-tab>Alpha</a>
+									<a href="#hash-tabs-demo:beta" data-ashlar-tab>Beta</a>
+									<a href="#hash-tabs-demo:gamma" data-ashlar-tab>Gamma</a>
 								</nav>
-								<section data-ln-panel="alpha">
+								<section data-ashlar-panel="alpha">
 									<h4>Alpha</h4>
 									<p>This tab set uses URL hash for state: <code>#hash-tabs-demo:beta</code>. No localStorage is written.</p>
 								</section>
-								<section data-ln-panel="beta" class="hidden">
+								<section data-ashlar-panel="beta" class="hidden">
 									<h4>Beta</h4>
 									<p>Active tab is visible in the URL bar. Refresh — hash restores it, not localStorage.</p>
 								</section>
-								<section data-ln-panel="gamma" class="hidden">
+								<section data-ashlar-panel="gamma" class="hidden">
 									<h4>Gamma</h4>
 									<p>Hash format: <code>#hash-tabs-demo:gamma</code></p>
 								</section>
@@ -174,108 +174,108 @@
 					<header><h3>4 — Table sort persistence</h3></header>
 					<main>
 						<p>Click a column header to sort, then refresh. The sort column and direction are restored.</p>
-						<p><code>data-ln-persist</code> goes on each <code>[data-ln-sort]</code> element individually — persistence is per sort instance, not per table. Give each one a distinct key. These use the independent <code>data-ln-persist-scope="page"</code> attribute so the sorted column is remembered per page rather than globally. Sorting is single-column, so at most one stored key is ever active per instance at a time — sorting a different column clears the previous column's stored key.</p>
+						<p><code>data-ashlar-persist</code> goes on each <code>[data-ashlar-sort]</code> element individually — persistence is per sort instance, not per table. Give each one a distinct key. These use the independent <code>data-ashlar-persist-scope="page"</code> attribute so the sorted column is remembered per page rather than globally. Sorting is single-column, so at most one stored key is ever active per instance at a time — sorting a different column clears the previous column's stored key.</p>
 
-						<div id="persist-table" data-ln-table>
+						<div id="persist-table" data-ashlar-table>
 							<table>
 								<thead>
 									<tr>
 										<th>
 											Name
-											<ul data-ln-sort="persist-table" data-ln-persist="name-sort" data-ln-persist-scope="page">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="persist-table" data-ashlar-persist="name-sort" data-ashlar-persist-scope="page">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
 										<th>
 											Department
-											<ul data-ln-sort="persist-table" data-ln-persist="department-sort" data-ln-persist-scope="page">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="persist-table" data-ashlar-persist="department-sort" data-ashlar-persist-scope="page">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
 										<th>
 											Role
-											<ul data-ln-sort="persist-table" data-ln-persist="role-sort" data-ln-persist-scope="page">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="persist-table" data-ashlar-persist="role-sort" data-ashlar-persist-scope="page">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
 										<th class="numeric">
 											Salary
-											<ul data-ln-sort="persist-table" data-ln-persist="salary-sort" data-ln-persist-scope="page">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="persist-table" data-ashlar-persist="salary-sort" data-ashlar-persist-scope="page">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
 										<th>
 											Start date
-											<ul data-ln-sort="persist-table" data-ln-persist="start-date-sort" data-ln-persist-scope="page">
-												<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-												<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+											<ul data-ashlar-sort="persist-table" data-ashlar-persist="start-date-sort" data-ashlar-persist-scope="page">
+												<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+												<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 											</ul>
 										</th>
 									</tr>
 								</thead>
 								<tbody>
 									<tr>
-										<td data-label="Name">Alice Johnson</td>
-										<td data-label="Department">Engineering</td>
-										<td data-label="Role">Lead</td>
-										<td data-label="Salary" data-ln-value="95000">95,000</td>
-										<td data-label="Start date" data-ln-value="1609459200">01.01.2021</td>
+										<td data-ashlar-label="Name">Alice Johnson</td>
+										<td data-ashlar-label="Department">Engineering</td>
+										<td data-ashlar-label="Role">Lead</td>
+										<td data-ashlar-label="Salary" data-ashlar-value="95000">95,000</td>
+										<td data-ashlar-label="Start date" data-ashlar-value="1609459200">01.01.2021</td>
 									</tr>
 									<tr>
-										<td data-label="Name">Bob Martinez</td>
-										<td data-label="Department">Design</td>
-										<td data-label="Role">Senior</td>
-										<td data-label="Salary" data-ln-value="82000">82,000</td>
-										<td data-label="Start date" data-ln-value="1625097600">01.07.2021</td>
+										<td data-ashlar-label="Name">Bob Martinez</td>
+										<td data-ashlar-label="Department">Design</td>
+										<td data-ashlar-label="Role">Senior</td>
+										<td data-ashlar-label="Salary" data-ashlar-value="82000">82,000</td>
+										<td data-ashlar-label="Start date" data-ashlar-value="1625097600">01.07.2021</td>
 									</tr>
 									<tr>
-										<td data-label="Name">Carol White</td>
-										<td data-label="Department">Engineering</td>
-										<td data-label="Role">Mid</td>
-										<td data-label="Salary" data-ln-value="74000">74,000</td>
-										<td data-label="Start date" data-ln-value="1640995200">01.01.2022</td>
+										<td data-ashlar-label="Name">Carol White</td>
+										<td data-ashlar-label="Department">Engineering</td>
+										<td data-ashlar-label="Role">Mid</td>
+										<td data-ashlar-label="Salary" data-ashlar-value="74000">74,000</td>
+										<td data-ashlar-label="Start date" data-ashlar-value="1640995200">01.01.2022</td>
 									</tr>
 									<tr>
-										<td data-label="Name">David Lee</td>
-										<td data-label="Department">Marketing</td>
-										<td data-label="Role">Senior</td>
-										<td data-label="Salary" data-ln-value="78000">78,000</td>
-										<td data-label="Start date" data-ln-value="1656633600">01.07.2022</td>
+										<td data-ashlar-label="Name">David Lee</td>
+										<td data-ashlar-label="Department">Marketing</td>
+										<td data-ashlar-label="Role">Senior</td>
+										<td data-ashlar-label="Salary" data-ashlar-value="78000">78,000</td>
+										<td data-ashlar-label="Start date" data-ashlar-value="1656633600">01.07.2022</td>
 									</tr>
 									<tr>
-										<td data-label="Name">Eva Novak</td>
-										<td data-label="Department">Design</td>
-										<td data-label="Role">Lead</td>
-										<td data-label="Salary" data-ln-value="90000">90,000</td>
-										<td data-label="Start date" data-ln-value="1672531200">01.01.2023</td>
+										<td data-ashlar-label="Name">Eva Novak</td>
+										<td data-ashlar-label="Department">Design</td>
+										<td data-ashlar-label="Role">Lead</td>
+										<td data-ashlar-label="Salary" data-ashlar-value="90000">90,000</td>
+										<td data-ashlar-label="Start date" data-ashlar-value="1672531200">01.01.2023</td>
 									</tr>
 									<tr>
-										<td data-label="Name">Frank Okafor</td>
-										<td data-label="Department">Engineering</td>
-										<td data-label="Role">Senior</td>
-										<td data-label="Salary" data-ln-value="88000">88,000</td>
-										<td data-label="Start date" data-ln-value="1688169600">01.07.2023</td>
+										<td data-ashlar-label="Name">Frank Okafor</td>
+										<td data-ashlar-label="Department">Engineering</td>
+										<td data-ashlar-label="Role">Senior</td>
+										<td data-ashlar-label="Salary" data-ashlar-value="88000">88,000</td>
+										<td data-ashlar-label="Start date" data-ashlar-value="1688169600">01.07.2023</td>
 									</tr>
 									<tr>
-										<td data-label="Name">Grace Park</td>
-										<td data-label="Department">Marketing</td>
-										<td data-label="Role">Mid</td>
-										<td data-label="Salary" data-ln-value="69000">69,000</td>
-										<td data-label="Start date" data-ln-value="1704067200">01.01.2024</td>
+										<td data-ashlar-label="Name">Grace Park</td>
+										<td data-ashlar-label="Department">Marketing</td>
+										<td data-ashlar-label="Role">Mid</td>
+										<td data-ashlar-label="Salary" data-ashlar-value="69000">69,000</td>
+										<td data-ashlar-label="Start date" data-ashlar-value="1704067200">01.01.2024</td>
 									</tr>
 								</tbody>
 							</table>
 						</div>
-						<p><small>Storage key: <code>ln:name-sort:{path}:data-ln-sort-state</code> — value: <code>"asc"</code> (plain string, not a JSON object)</small></p>
+						<p><small>Storage key: <code>ln:name-sort:{path}:data-ashlar-sort-state</code> — value: <code>"asc"</code> (plain string, not a JSON object)</small></p>
 					</main>
 				</section>
 
@@ -285,12 +285,12 @@
 					<main>
 						<p>Check one or more filters, then refresh. The selected values are restored and the list is filtered.</p>
 
-						<nav id="persist-filter" data-ln-filter="persist-items" data-ln-persist>
+						<nav id="persist-filter" data-ashlar-filter="persist-items" data-ashlar-persist>
 							<ul id="filter-persist-pills">
-								<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-reset checked> All</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="active"> Active</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="pending"> Pending</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="archived"> Archived</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="active"> Active</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="pending"> Pending</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="archived"> Archived</label></li>
 							</ul>
 						</nav>
 
@@ -303,7 +303,7 @@
 							<li data-status="active">Frank Okafor — <strong>Active</strong></li>
 							<li data-status="archived">Grace Park — <strong>Archived</strong></li>
 						</ul>
-						<p><small>Storage key: <code>ln:persist-filter:data-ln-filter-values</code> — value: <code>"active"</code> (or <code>"active,pending"</code>)</small></p>
+						<p><small>Storage key: <code>ln:persist-filter:data-ashlar-filter-values</code> — value: <code>"active"</code> (or <code>"active,pending"</code>)</small></p>
 					</main>
 				</section>
 
@@ -328,10 +328,10 @@
 									<tr><th>Component</th><th>Key pattern</th><th>Example value</th></tr>
 								</thead>
 								<tbody>
-									<tr><td>ln-toggle</td><td><code>ln:{id}:data-ln-toggle</code></td><td><code>"open"</code> or <code>"close"</code></td></tr>
-									<tr><td>ln-tabs</td><td><code>ln:{id}:data-ln-tabs-active</code></td><td><code>"security"</code></td></tr>
-									<tr><td>ln-sort</td><td><code>ln:{id}:{path}:data-ln-sort-state</code> (via <code>data-ln-persist-scope="page"</code>)</td><td><code>"desc"</code></td></tr>
-									<tr><td>ln-filter</td><td><code>ln:{id}:data-ln-filter-values</code></td><td><code>"active"</code></td></tr>
+									<tr><td>ashlar-toggle</td><td><code>ln:{id}:data-ashlar-toggle</code></td><td><code>"open"</code> or <code>"close"</code></td></tr>
+									<tr><td>ashlar-tabs</td><td><code>ln:{id}:data-ashlar-tabs-active</code></td><td><code>"security"</code></td></tr>
+									<tr><td>ashlar-sort</td><td><code>ln:{id}:{path}:data-ashlar-sort-state</code> (via <code>data-ashlar-persist-scope="page"</code>)</td><td><code>"desc"</code></td></tr>
+									<tr><td>ashlar-filter</td><td><code>ln:{id}:data-ashlar-filter-values</code></td><td><code>"active"</code></td></tr>
 								</tbody>
 							</table>
 							</div>

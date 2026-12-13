@@ -1,9 +1,9 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // demo/admin/src/pages/websocket-connector.html — what drives the page:
-//   * REAL library components: ln-websocket-connector, ln-api-connector, ln-data-coordinator,
-//     ln-data-store, ln-table (data-driven). Page wiring: demo/admin/src/websocket-demo.js
-//     (status chip listener + connect/disconnect buttons writing data-ln-websocket-connector).
+//   * REAL library components: ashlar-websocket-connector, ashlar-api-connector, ashlar-data-coordinator,
+//     ashlar-data-store, ashlar-table (data-driven). Page wiring: demo/admin/src/websocket-demo.js
+//     (status chip listener + connect/disconnect buttons writing data-ashlar-websocket-connector).
 //   * The page ships NO mock WebSocket. The real mock is a separate PHP process
 //     (demo/websocket/ws-mock.php, port 8090) that is not available here.
 //   * So this test replaces window.WebSocket and window.fetch (only for http://localhost:8090)
@@ -63,7 +63,7 @@ run('demo/admin/websocket-connector.html', async ({ page }) => {
 
 		// Event log (document-level, bubbling) — read by the test.
 		['connecting', 'connected', 'disconnected', 'fetched', 'created', 'error'].forEach(name => {
-			document.addEventListener('ln-websocket-connector:' + name, e => {
+			document.addEventListener('ashlar-websocket-connector:' + name, e => {
 				const d = e.detail || {};
 				const entry = { type: name, target: e.target.id };
 				if (name === 'connecting') Object.assign(entry, { url: d.url, attempt: d.attempt });
@@ -187,8 +187,8 @@ run('demo/admin/websocket-connector.html', async ({ page }) => {
 		await page.waitForFunction((rest, sock) => {
 			const f = window.__fake;
 			return f && f.sockets.length >= 2
-				&& document.getElementById(rest) && document.getElementById(rest).lnWebsocketConnector
-				&& document.getElementById(sock) && document.getElementById(sock).lnWebsocketConnector;
+				&& document.getElementById(rest) && document.getElementById(rest).ashlarWebsocketConnector
+				&& document.getElementById(sock) && document.getElementById(sock).ashlarWebsocketConnector;
 		}, { timeout: 10000 }, REST, SOCK);
 	}
 
@@ -222,7 +222,7 @@ run('demo/admin/websocket-connector.html', async ({ page }) => {
 
 	// ═══ 1. Boot ═══════════════════════════════════════════════
 
-	section('Boot: both connectors open a socket to their data-ln-websocket-connector-url');
+	section('Boot: both connectors open a socket to their data-ashlar-websocket-connector-url');
 	await load();
 
 	await check('boot sockets', async () => {
@@ -254,7 +254,7 @@ run('demo/admin/websocket-connector.html', async ({ page }) => {
 
 	await check('status is not an attribute', async () => {
 		const attrs = await page.evaluate(id => Array.from(document.getElementById(id).attributes).map(a => a.name).sort(), SOCK);
-		assert(JSON.stringify(attrs) === JSON.stringify(['data-ln-websocket-connector', 'data-ln-websocket-connector-url', 'id']),
+		assert(JSON.stringify(attrs) === JSON.stringify(['data-ashlar-websocket-connector', 'data-ashlar-websocket-connector-url', 'id']),
 			`socket element carries no status attribute (got ${attrs.join(',')})`);
 	});
 
@@ -287,8 +287,8 @@ run('demo/admin/websocket-connector.html', async ({ page }) => {
 	await check('disconnect', async () => {
 		await click('button[data-ws-command="disconnect"][data-ws-for="' + SOCK + '"]');
 		await waitChip(SOCK, 'disconnected');
-		const cmd = await page.evaluate(id => document.getElementById(id).getAttribute('data-ln-websocket-connector'), SOCK);
-		assert(cmd === 'disconnect', 'button wrote data-ln-websocket-connector="disconnect"');
+		const cmd = await page.evaluate(id => document.getElementById(id).getAttribute('data-ashlar-websocket-connector'), SOCK);
+		assert(cmd === 'disconnect', 'button wrote data-ashlar-websocket-connector="disconnect"');
 		const text = await chipVisibleText(SOCK);
 		assert(text.length === 1 && text[0] === 'Disconnected', 'only the "Disconnected" label is visible');
 		const idx = (await socketsOf(SOCK))[0];
@@ -306,7 +306,7 @@ run('demo/admin/websocket-connector.html', async ({ page }) => {
 		const before = (await sentOf(idx)).length;
 		await page.focus('#ws-socket-title');
 		await page.keyboard.type('Offline task');
-		await click('form[data-ln-data-coordinator-scope="ws-socket"] button[type="submit"]');
+		await click('form[data-ashlar-data-coordinator-scope="ws-socket"] button[type="submit"]');
 		await page.waitForFunction(() => window.__fake.events.some(e => e.type === 'error' && e.target === 'ws-socket-socket'), { timeout: 5000 });
 		const err = (await events('error', SOCK)).pop();
 		assert(err.action === 'create' && err.status === 0 && err.error === 'disconnected', ':error {action:"create", status:0, error:"disconnected"}');
@@ -323,8 +323,8 @@ run('demo/admin/websocket-connector.html', async ({ page }) => {
 		await waitChip(SOCK, 'connecting');
 		const text = await chipVisibleText(SOCK);
 		assert(text.length === 1 && text[0] === 'Connecting…', 'only the "Connecting…" label is visible');
-		const cmd = await page.evaluate(id => document.getElementById(id).getAttribute('data-ln-websocket-connector'), SOCK);
-		assert(cmd === 'connect', 'button wrote data-ln-websocket-connector="connect"');
+		const cmd = await page.evaluate(id => document.getElementById(id).getAttribute('data-ashlar-websocket-connector'), SOCK);
+		assert(cmd === 'connect', 'button wrote data-ashlar-websocket-connector="connect"');
 		const socks = await socketsOf(SOCK);
 		assert(socks.length === 2, 'a second WebSocket was constructed for the example');
 		const ev = (await events('connecting', SOCK)).pop();
@@ -378,7 +378,7 @@ run('demo/admin/websocket-connector.html', async ({ page }) => {
 		await page.$eval('#ws-socket-title', el => { el.value = ''; });
 		await page.focus('#ws-socket-title');
 		await page.keyboard.type('Socket task');
-		await click('form[data-ln-data-coordinator-scope="ws-socket"] button[type="submit"]');
+		await click('form[data-ashlar-data-coordinator-scope="ws-socket"] button[type="submit"]');
 		await page.waitForFunction(i => window.__fake.sockets[i].sent.some(m => m.type === 'create'), { timeout: 5000 }, cur);
 		const frame = (await sentOf(cur)).find(m => m.type === 'create');
 		assert(typeof frame.ref === 'string' && frame.data.title === 'Socket task', 'a "create" frame {ref, type, data:{title}} was sent on the socket');
@@ -404,11 +404,11 @@ run('demo/admin/websocket-connector.html', async ({ page }) => {
 	await check('REST create URL', async () => {
 		await page.focus('#ws-rest-title');
 		await page.keyboard.type('Rest task');
-		await click('form[data-ln-data-coordinator-scope="ws-rest"] button[type="submit"]');
+		await click('form[data-ashlar-data-coordinator-scope="ws-rest"] button[type="submit"]');
 		await page.waitForFunction(() => window.__fake.fetches.some(f => f.method === 'POST'), { timeout: 5000 });
 		const posts = await page.evaluate(() => window.__fake.fetches.filter(f => f.method === 'POST'));
 		assert(posts.length === 1 && posts[0].body.title === 'Rest task', 'exactly one POST carrying {title}');
-		// [source] ln-api-connector.create joins baseUrl with the form action via joinUrl(); the form action
+		// [source] ashlar-api-connector.create joins baseUrl with the form action via joinUrl(); the form action
 		// here is already absolute. The demo intends the POST to hit the mock's /tasks route.
 		assert(posts[0].url === REST_TASKS_URL, `POST url is ${REST_TASKS_URL} (got ${posts[0].url})`);
 	});

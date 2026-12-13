@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Host Element Check: data-ashlar-form belongs only on <form> elements
+	[data-ashlar-form]:not(form) {
+		@include dev-inline-error("data-ashlar-form belongs only on <form> elements");
+	}
+
+	// 2. Host Element Check: data-ashlar-autoresize belongs only on <textarea>
+	[data-ashlar-autoresize]:not(textarea) {
+		@include dev-inline-error("data-ashlar-autoresize belongs only on <textarea> elements");
+	}
+}

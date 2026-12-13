@@ -1,4 +1,4 @@
-<!-- ln-page: title="ln-obfuscator — Ashlar" h1="ln-obfuscator" -->
+<!-- ashlar-page: title="ashlar-obfuscator — Ashlar" h1="ashlar-obfuscator" -->
 
 <style>
 	#obf-event-log {
@@ -43,26 +43,26 @@
 <section class="section-card">
 	<header><h3>Overview</h3></header>
 	<main>
-		<p><strong><code>ln-obfuscator</code></strong> binds to any DOM element carrying <code>data-ln-obfuscator</code> (<code>&lt;span&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;a&gt;</code>, table cells) and automatically deobfuscates its text nodes and <code>href</code> attributes at runtime. It operates with zero configuration using ROT13 as default, and supports universal Base64 and XOR ciphers via optional attributes for international scripts while maintaining an internal idempotency guard without DOM pollution.</p>
+		<p><strong><code>ashlar-obfuscator</code></strong> binds to any DOM element carrying <code>data-ashlar-obfuscator</code> (<code>&lt;span&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;a&gt;</code>, table cells) and automatically deobfuscates its text nodes and <code>href</code> attributes at runtime. It operates with zero configuration using ROT13 as default, and supports universal Base64 and XOR ciphers via optional attributes for international scripts while maintaining an internal idempotency guard without DOM pollution.</p>
 		<p>It prevents automated email harvesters, telephone scrapers, and bot crawlers from extracting raw contact info and proprietary text from static HTML responses.</p>
 		<div class="table-container">
 			<table>
 				<thead><tr><th>Attribute</th><th>Element</th><th>Default</th><th>Description</th></tr></thead>
 				<tbody>
 					<tr>
-						<td><code>data-ln-obfuscator</code></td>
+						<td><code>data-ashlar-obfuscator</code></td>
 						<td>Any element</td>
 						<td><code>13</code></td>
 						<td>Triggers deobfuscation. Optional integer sets ROT shift (1–25). If empty, defaults to ROT13.</td>
 					</tr>
 					<tr>
-						<td><code>data-ln-obfuscator-codec</code></td>
+						<td><code>data-ashlar-obfuscator-codec</code></td>
 						<td>Any element</td>
 						<td><code>"rot"</code></td>
 						<td>Selects cipher algorithm: <code>"rot"</code> (letters/digits Caesar), <code>"base64"</code> (universal UTF-8), or <code>"xor"</code> (keyed symmetric).</td>
 					</tr>
 					<tr>
-						<td><code>data-ln-obfuscator-key</code></td>
+						<td><code>data-ashlar-obfuscator-key</code></td>
 						<td>Any element</td>
 						<td><code>"ln-ashlar"</code></td>
 						<td>Custom secret key for <code>"xor"</code> codec. Providing this attribute automatically activates the XOR codec.</td>
@@ -77,37 +77,37 @@
 <section class="section-card" data-demo-html>
 	<header><h3>Static Examples (Authored in HTML)</h3></header>
 	<main>
-		<p>These elements were delivered in the raw HTML payload as obfuscated strings. <code>ln-obfuscator</code> executed automatically upon page boot and hydrated them into readable text and actionable links:</p>
+		<p>These elements were delivered in the raw HTML payload as obfuscated strings. <code>ashlar-obfuscator</code> executed automatically upon page boot and hydrated them into readable text and actionable links:</p>
 
 		<div class="grid grid-2 gap-md">
 			<div class="card p-sm">
-				<span class="raw-code-badge">Authored: &lt;a data-ln-obfuscator href="znvygb:pbagnpg@rknzcyr.pbz"&gt;pbagnpg@rknzcyr.pbz&lt;/a&gt;</span>
+				<span class="raw-code-badge">Authored: &lt;a data-ashlar-obfuscator href="znvygb:pbagnpg@rknzcyr.pbz"&gt;pbagnpg@rknzcyr.pbz&lt;/a&gt;</span>
 				<h4>Email Protection (Default ROT13)</h4>
 				<p>
 					Contact us at:
-					<a data-ln-obfuscator href="znvygb:pbagnpg@rknzcyr.pbz">pbagnpg@rknzcyr.pbz</a>
+					<a data-ashlar-obfuscator href="znvygb:pbagnpg@rknzcyr.pbz">pbagnpg@rknzcyr.pbz</a>
 				</p>
 			</div>
 
 			<div class="card p-sm">
-				<span class="raw-code-badge">Authored: &lt;a data-ln-obfuscator href="gry:+612-03-456-789"&gt;+612-03-456-789&lt;/a&gt;</span>
+				<span class="raw-code-badge">Authored: &lt;a data-ashlar-obfuscator href="gry:+612-03-456-789"&gt;+612-03-456-789&lt;/a&gt;</span>
 				<h4>Telephone Protection (Digits Rotated)</h4>
 				<p>
 					Direct phone:
-					<a data-ln-obfuscator href="gry:+612-03-456-789">+612-03-456-789</a>
+					<a data-ashlar-obfuscator href="gry:+612-03-456-789">+612-03-456-789</a>
 				</p>
 			</div>
 
 			<div class="card p-sm">
-				<span class="raw-code-badge">Authored: &lt;p data-ln-obfuscator data-ln-obfuscator-codec="base64"&gt;0JrQvtC90YLQsNC60YIg0YLQtdC70LXRhNC+0L06IDA3MCAxMjMgNDU2&lt;/p&gt;</span>
+				<span class="raw-code-badge">Authored: &lt;p data-ashlar-obfuscator data-ashlar-obfuscator-codec="base64"&gt;0JrQvtC90YLQsNC60YIg0YLQtdC70LXRhNC+0L06IDA3MCAxMjMgNDU2&lt;/p&gt;</span>
 				<h4>Universal Cyrillic (Base64 Codec)</h4>
-				<p data-ln-obfuscator data-ln-obfuscator-codec="base64">0JrQvtC90YLQsNC60YIg0YLQtdC70LXRhNC+0L06IDA3MCAxMjMgNDU2</p>
+				<p data-ashlar-obfuscator data-ashlar-obfuscator-codec="base64">0JrQvtC90YLQsNC60YIg0YLQtdC70LXRhNC+0L06IDA3MCAxMjMgNDU2</p>
 			</div>
 
 			<div class="card p-sm">
-				<span class="raw-code-badge">Authored: &lt;p data-ln-obfuscator data-ln-obfuscator-codec="xor" data-ln-obfuscator-key="secret"&gt;...&lt;/p&gt;</span>
+				<span class="raw-code-badge">Authored: &lt;p data-ashlar-obfuscator data-ashlar-obfuscator-codec="xor" data-ashlar-obfuscator-key="secret"&gt;...&lt;/p&gt;</span>
 				<h4>Keyed Symmetric XOR (Custom Key)</h4>
-				<p data-ln-obfuscator data-ln-obfuscator-codec="xor" data-ln-obfuscator-key="secret">MAoNBgQXB19DEQoaBwQABiURCwQOAgkRXQYMH0VcBwAPSEVERFVDQ1dHU1FWREw=</p>
+				<p data-ashlar-obfuscator data-ashlar-obfuscator-codec="xor" data-ashlar-obfuscator-key="secret">MAoNBgQXB19DEQoaBwQABiURCwQOAgkRXQYMH0VcBwAPSEVERFVDQ1dHU1FWREw=</p>
 			</div>
 		</div>
 	</main>
@@ -117,11 +117,11 @@
 <section class="section-card" data-demo-html>
 	<header><h3>Safe Text-Node Traversal (Preserves Child HTML)</h3></header>
 	<main>
-		<p>Unlike naive <code>innerHTML</code> replacers that corrupt HTML tag names (e.g. turning <code>&lt;strong&gt;</code> into <code>&lt;fgebat&gt;</code>), <code>ln-obfuscator</code> walks individual text nodes with <code>TreeWalker</code>. Child formatting tags remain 100% intact:</p>
+		<p>Unlike naive <code>innerHTML</code> replacers that corrupt HTML tag names (e.g. turning <code>&lt;strong&gt;</code> into <code>&lt;fgebat&gt;</code>), <code>ashlar-obfuscator</code> walks individual text nodes with <code>TreeWalker</code>. Child formatting tags remain 100% intact:</p>
 
 		<div class="card p-sm">
-			<span class="raw-code-badge">Authored: &lt;div data-ln-obfuscator&gt;Grkg jvgu &lt;strong&gt;obyq&lt;/strong&gt; naq &lt;em&gt;vgnyvp&lt;/em&gt;...&lt;/div&gt;</span>
-			<div data-ln-obfuscator>
+			<span class="raw-code-badge">Authored: &lt;div data-ashlar-obfuscator&gt;Grkg jvgu &lt;strong&gt;obyq&lt;/strong&gt; naq &lt;em&gt;vgnyvp&lt;/em&gt;...&lt;/div&gt;</span>
+			<div data-ashlar-obfuscator>
 				Guvf vf n cnentencu jvgu <strong>obyq rzcunfvf</strong>, <em>vgnyvpfglyr</em>, naq <code>va-yvar pbqr</code> jvgubhg qrfgeblvat na ragver gnt fgehpgher!
 			</div>
 		</div>
@@ -132,7 +132,7 @@
 <section class="section-card">
 	<header><h3>Interactive Playground &amp; Dynamic Injection</h3></header>
 	<main>
-		<p>Test the client-side codec API (<code>window.lnObfuscator.obfuscate</code> / <code>window.lnObfuscator.deobfuscate</code>) across ROT, Base64, and XOR, and verify dynamic DOM injection via <code>MutationObserver</code>:</p>
+		<p>Test the client-side codec API (<code>window.Ashlar.ashlarObfuscator.obfuscate</code> / <code>window.Ashlar.ashlarObfuscator.deobfuscate</code>) across ROT, Base64, and XOR, and verify dynamic DOM injection via <code>MutationObserver</code>:</p>
 
 		<form id="obf-playground-form" action="#" method="post" onsubmit="return false;" class="stack gap-sm">
 			<div class="form-element">
@@ -194,7 +194,7 @@
 		</form>
 
 		<h4 class="mt-md">Live Sandbox Container</h4>
-		<p class="text-sm text-muted">When an obfuscated element is appended below, <code>ln-obfuscator</code>'s lifecycle observer detects it and deobfuscates it immediately.</p>
+		<p class="text-sm text-muted">When an obfuscated element is appended below, <code>ashlar-obfuscator</code>'s lifecycle observer detects it and deobfuscates it immediately.</p>
 		<div id="obf-sandbox" class="obf-sandbox"></div>
 	</main>
 </section>
@@ -203,7 +203,7 @@
 <section class="section-card">
 	<header><h3>Lifecycle Event Telemetry</h3></header>
 	<main>
-		<p>Listening for <code>ln-obfuscator:deobfuscated</code> on <code>document</code>:</p>
+		<p>Listening for <code>ashlar-obfuscator:deobfuscated</code> on <code>document</code>:</p>
 		<ul id="obf-event-log"></ul>
 	</main>
 </section>
@@ -248,14 +248,14 @@ document.addEventListener('DOMContentLoaded', function () {
 		eventLog.scrollTop = eventLog.scrollHeight;
 	}
 
-	// Listen for ln-obfuscator:deobfuscated
-	document.addEventListener('ln-obfuscator:deobfuscated', function (e) {
+	// Listen for ashlar-obfuscator:deobfuscated
+	document.addEventListener('ashlar-obfuscator:deobfuscated', function (e) {
 		const tag = e.target.tagName.toLowerCase();
 		const codec = e.detail && e.detail.codec ? e.detail.codec : 'rot';
 		const shift = e.detail && e.detail.shift ? e.detail.shift : 13;
 		const key = e.detail && e.detail.key ? ' key="' + e.detail.key + '"' : '';
 		const text = e.target.textContent.trim().slice(0, 40);
-		logEvent('ln-obfuscator:deobfuscated on <' + tag + '> (codec: ' + codec + (codec === 'rot' ? ', shift: ' + shift : key) + ') → "' + text + '"');
+		logEvent('ashlar-obfuscator:deobfuscated on <' + tag + '> (codec: ' + codec + (codec === 'rot' ? ', shift: ' + shift : key) + ') → "' + text + '"');
 	});
 
 	function getCodecOptions() {
@@ -267,30 +267,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	if (btnEncode) {
 		btnEncode.addEventListener('click', function () {
-			if (!window.lnObfuscator || !window.lnObfuscator.obfuscate) return;
+			if (!window.Ashlar.ashlarObfuscator || !window.Ashlar.ashlarObfuscator.obfuscate) return;
 			const opts = getCodecOptions();
 			const val = inputText.value;
-			outputText.value = window.lnObfuscator.obfuscate(val, opts);
+			outputText.value = window.Ashlar.ashlarObfuscator.obfuscate(val, opts);
 		});
 	}
 
 	if (btnInject) {
 		btnInject.addEventListener('click', function () {
-			if (!window.lnObfuscator || !window.lnObfuscator.obfuscate) return;
+			if (!window.Ashlar.ashlarObfuscator || !window.Ashlar.ashlarObfuscator.obfuscate) return;
 			const opts = getCodecOptions();
 			const val = inputText.value || 'test@example.com';
 			const type = targetType.value;
-			const encText = window.lnObfuscator.obfuscate(val, opts);
+			const encText = window.Ashlar.ashlarObfuscator.obfuscate(val, opts);
 
 			let el;
 			if (type === 'email') {
 				el = document.createElement('a');
-				const encHref = window.lnObfuscator.obfuscate('mailto:' + val, opts);
+				const encHref = window.Ashlar.ashlarObfuscator.obfuscate('mailto:' + val, opts);
 				el.setAttribute('href', encHref);
 				el.textContent = encText;
 			} else if (type === 'phone') {
 				el = document.createElement('a');
-				const encHref = window.lnObfuscator.obfuscate('tel:' + val, opts);
+				const encHref = window.Ashlar.ashlarObfuscator.obfuscate('tel:' + val, opts);
 				el.setAttribute('href', encHref);
 				el.textContent = encText;
 			} else if (type === 'span') {
@@ -301,11 +301,11 @@ document.addEventListener('DOMContentLoaded', function () {
 				el.textContent = encText;
 			}
 
-			el.setAttribute('data-ln-obfuscator', opts.codec === 'rot' && opts.shift !== 13 ? String(opts.shift) : '');
+			el.setAttribute('data-ashlar-obfuscator', opts.codec === 'rot' && opts.shift !== 13 ? String(opts.shift) : '');
 			if (opts.codec !== 'rot') {
-				el.setAttribute('data-ln-obfuscator-codec', opts.codec);
+				el.setAttribute('data-ashlar-obfuscator-codec', opts.codec);
 				if (opts.codec === 'xor') {
-					el.setAttribute('data-ln-obfuscator-key', opts.key);
+					el.setAttribute('data-ashlar-obfuscator-key', opts.key);
 				}
 			}
 

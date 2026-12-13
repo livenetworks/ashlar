@@ -14,7 +14,7 @@ Ashlar is not merely a UI component library; it is a full **3-Tier Web Applicati
 │        Semantic SCSS Mixins, Tokens, HSL Variables (Zero Utility Soup)  │
 ├────────────────────────────────────────────────────────────────────────┤
 │                         2. DOM RUNTIME LAYER                           │
-│  Custom data-ln-* Components, MutationObserver, Event-Driven Wiring    │
+│  Custom data-ashlar-* Components, MutationObserver, Event-Driven Wiring    │
 ├────────────────────────────────────────────────────────────────────────┤
 │                     3. APPLICATION RUNTIME LAYER                       │
 │ 3-Tier Store (IndexedDB), Data Coordinators, Sync Queue, SPA Router    │
@@ -22,15 +22,15 @@ Ashlar is not merely a UI component library; it is a full **3-Tier Web Applicati
 ```
 
 1. **Design System Layer:** SCSS tokens and semantic `@include` mixins. HTML markup remains 100% semantic (`#user-table { @include table-base; }`) without polluting markup with utility classes.
-2. **DOM Runtime Layer:** Attribute-driven components (`data-ln-modal`, `data-ln-table`, `data-ln-validate`). Zero hidden control state in JS memory — the live W3C DOM is the single source of truth and inspectable control plane.
-3. **Application Runtime Layer:** Local-first storage (`ln-data-store`), decoupled network gateways (`ln-api-connector`), optimistic writes with FIFO sync queues (`ln-data-coordinator`), and full client-side routing (`ln-router`).
+2. **DOM Runtime Layer:** Attribute-driven components (`data-ashlar-modal`, `data-ashlar-table`, `data-ashlar-validate`). Zero hidden control state in JS memory — the live W3C DOM is the single source of truth and inspectable control plane.
+3. **Application Runtime Layer:** Local-first storage (`data-store`), decoupled network gateways (`api-connector`), optimistic writes with FIFO sync queues (`data-coordinator`), and full client-side routing (`router`).
 
 ### State Tiers — What Lives Where
 
 | Tier | Lives in | Examples | Inspectable via |
 | :--- | :--- | :--- | :--- |
 | **Control state** | DOM attributes | open/closed, active tab, sort direction, mode, filter, current page | DevTools HTML inspector |
-| **Application data** | `ln-data-store` + IndexedDB | records, row caches, sync queue | DevTools → Application → IndexedDB |
+| **Application data** | `data-store` + IndexedDB | records, row caches, sync queue | DevTools → Application → IndexedDB |
 | **Operational mechanics** | JS memory | in-flight requests, `MutationObserver` instances, query generations, render batchers, route registry | Not inspectable — by design |
 
 The third tier is deliberate. In-flight promises and observer instances are runtime
@@ -48,7 +48,7 @@ Ashlar does not have *less* state management than a typical React application; r
 
 > [!IMPORTANT]
 > **Misconception:** *"DOM-First means returning to 1990s server-rendered web pages and rejecting SPAs."*  
-> **Reality:** Ashlar is a **Dual-Core Architecture**. It natively supports both **Server-Rendered HTML (Laravel, Go, Django)** and **Client-Side Single-Page Applications (`ln-router`)**. The debate is not *SSR vs. SPA*, but **React SPA vs. Ashlar SPA**.
+> **Reality:** Ashlar is a **Dual-Core Architecture**. It natively supports both **Server-Rendered HTML (Laravel, Go, Django)** and **Client-Side Single-Page Applications (`router`)**. The debate is not *SSR vs. SPA*, but **React SPA vs. Ashlar SPA**.
 
 * **React SPA Execution Model:**  
   `JS State → React Component Tree → Virtual DOM Reconciliation → Real DOM Patch`  
@@ -62,22 +62,22 @@ Ashlar does not have *less* state management than a typical React application; r
 
 This axiom yields three fundamental architectural consequences:
 1. **Hydration Mismatches Are Impossible:** Because the state lives in only one place (the DOM), the entire class of "server rendered one thing, client hydrated another" errors is structurally eliminated.
-2. **CSS Is the Render Function:** When state changes (e.g. `[data-ln-x="open"]`), it is rendered natively by the browser's style engine. The true architectural win is not that the engine is written in C++, but that **we completely skip the JavaScript reconciliation diff step**, mapping attribute writes directly into native style recalculations.
+2. **CSS Is the Render Function:** When state changes (e.g. `[data-ashlar-x="open"]`), it is rendered natively by the browser's style engine. The true architectural win is not that the engine is written in C++, but that **we completely skip the JavaScript reconciliation diff step**, mapping attribute writes directly into native style recalculations.
 3. **The Server Owns the State:** Because the DOM is the state, the backend (Laravel, Go, Django) fully orchestrates the view structure without needing complex JSON/hydration pipelines.
 
 ### The DOM as the Event Bus
 
 Component-tree frameworks couple components in JavaScript memory: for a button to refresh a table, both must import the same context, hook, or store. That coupling is invisible in the markup and permanent in the bundle.
 
-Ashlar uses the DOM itself as the message bus. A button dispatches `ln-table:request-refresh`. It never learns whether a table is listening, whether that table is an `ln-table`, or whether one exists at all.
+Ashlar uses the DOM itself as the message bus. A button dispatches `ashlar-table:request-refresh`. It never learns whether a table is listening, whether that table is an `ashlar-table`, or whether one exists at all.
 
 | Property | Consequence |
 | :--- | :--- |
 | **No sibling imports** | Components never reference one another. Adding, removing, or replacing a component cannot break its neighbours. |
 | **Structural scope** | Events bubble, so a coordinator inside a modal receives only what is raised beneath it. A global bus (mitt, RxJS) delivers to every subscriber on the page; here the DOM tree supplies the boundary for free. |
-| **Platform agnostic** | `el.dispatchEvent(new CustomEvent('ln-table:request-data', { bubbles: true }))` works from a Blade template, a Django view, a browser extension, or the console. Participating needs no package and no class instance. |
+| **Platform agnostic** | `el.dispatchEvent(new CustomEvent('ashlar-table:request-data', { bubbles: true }))` works from a Blade template, a Django view, a browser extension, or the console. Participating needs no package and no class instance. |
 | **Native debugging** | `monitorEvents($0)` in any DevTools console traces the whole protocol. No framework extension, no time-travel plugin. |
-| **Command/Query separation** | Commands are `ln-{component}:request-{action}` events or attribute writes. Queries read attributes or public getters. The two never share a path. |
+| **Command/Query separation** | Commands are `ashlar-{component}:request-{action}` events or attribute writes. Queries read attributes or public getters. The two never share a path. |
 
 ---
 
@@ -93,7 +93,7 @@ To display a single page, a classical SPA executes a waterfall of asynchronous A
 ### 3.2 The Ashlar Solution: Local-First Instant Paint
 In Ashlar, page transitions (whether SSR or SPA) achieve instant paint:
 1. **SSR Mode:** The browser receives complete, indexable HTML from the backend in milliseconds.
-2. **SPA Mode (`ln-router` + `ln-data-store`):** Views render immediately against local **IndexedDB / Memory** caches without network waterfalls, while background delta-synchronization runs asynchronously via `ln-data-coordinator` FIFO queues.
+2. **SPA Mode (`router` + `data-store`):** Views render immediately against local **IndexedDB / Memory** caches without network waterfalls, while background delta-synchronization runs asynchronously via `data-coordinator` FIFO queues.
 
 ---
 
@@ -102,7 +102,7 @@ In Ashlar, page transitions (whether SSR or SPA) achieve instant paint:
 | Category | **Ashlar** | **Angular** | **React** | **Vue** |
 | :--- | :--- | :--- | :--- | :--- |
 | **Architecture Paradigm** | DOM-First, HTML-Centric | Full framework, opinionated | JS-First, component tree | Lightweight component system |
-| **Rendering Surface** | **Real W3C DOM** (`data-ln-*`) | Virtual DOM | Virtual DOM | Virtual DOM |
+| **Rendering Surface** | **Real W3C DOM** (`data-ashlar-*`) | Virtual DOM | Virtual DOM | Virtual DOM |
 | **State Management** | DOM-Driven + Local-First Store | NgRx, RxJS Services | Redux, Zustand, Context | Vuex / Pinia |
 | **UI Ecosystem** | Modular, unbundled | Large, monolithic | Massive ecosystem | Large ecosystem |
 | **Architectural Complexity**| Low (pure Web APIs) | Very High | Medium–High | Low–Medium |
@@ -135,7 +135,7 @@ Ashlar is intentionally engineered for specific application workloads. Understan
 | **Landing Pages & Marketing** | ⭐⭐⭐⭐⭐ | Instant load, zero build required, pure HTML/SCSS. | ⭐⭐ | Massive bundle overhead for static views. |
 | **Documentation Systems** | ⭐⭐⭐⭐⭐ | HTML-centric, clean semantic structure, zero JS bloat. | ⭐⭐⭐ | SPA navigation features. |
 | **Real-Time Dashboards** | ⭐⭐⭐ | Local store + WebSocket sync coordinator. | ⭐⭐⭐⭐⭐ | High-frequency WebSocket VDOM diffing. |
-| **Mobile-First Hybrid SPAs** | ⭐⭐⭐⭐ | `ln-router` + local IndexedDB cache, zero bundle size. | ⭐⭐⭐⭐⭐ | React Native / Native compilation tooling. |
+| **Mobile-First Hybrid SPAs** | ⭐⭐⭐⭐ | `router` + local IndexedDB cache, zero bundle size. | ⭐⭐⭐⭐⭐ | React Native / Native compilation tooling. |
 | **Internal Enterprise Tools** | ⭐⭐⭐⭐⭐ | Stable for 15+ years, 0 npm maintenance liability. | ⭐⭐⭐⭐ | Large UI widget ecosystems. |
 | **AI-First Workflows (MCP)** | ⭐⭐⭐⭐⭐ | Machine-readable contracts, modular `docs-mcp/` corpus. | ⭐⭐ | Hard for AI agents to verify runtime state. |
 
@@ -148,7 +148,7 @@ When evaluating tech stacks for enterprise CRUD, admin portals, and long-lived b
 1. **Lower Runtime Complexity:** Eliminates 1,000+ transitive npm dependencies and Virtual DOM reconciliation overhead.
 2. **DOM-First Observability:** DevTools Inspector is the native Control Plane (no specialized DevTools extension required to inspect hidden hooks/state closures).
 3. **Team Consolidation:** The backend team can own the entire application without needing a dedicated frontend team to build and maintain a parallel state-management infrastructure.
-4. **Local-First Caching & Offline Resilience:** Built-in 3-Tier storage (`ln-data-store`) + FIFO sync queues eliminate skeleton loaders and API request waterfalls.
+4. **Local-First Caching & Offline Resilience:** Built-in 3-Tier storage (`data-store`) + FIFO sync queues eliminate skeleton loaders and API request waterfalls.
 5. **Decoupled API Architecture:** Stores and Coordinators isolate UI components from backend API schemas (`ln-mapper`).
 6. **AI-Native Efficiency:** AI coding agents (via MCP) emit declarative, schema-validated HTML contracts rather than writing complex JavaScript program logic.
 7. **15+ Year Longevity:** Built on permanent W3C browser standards (`<dialog>`, Popover API, CustomEvent, Web Crypto API) with zero breaking framework LTS cycles.

@@ -1,0 +1,15 @@
+// ==========================================================================
+// ashlar-table — Functional Loading, Sort, and Virtualization State
+// ==========================================================================
+
+[data-ashlar-table] th[data-ashlar-sort] [data-ashlar-sort-icon].hidden {
+	display: none;
+}
+
+.ashlar-table__spacer {
+	margin: 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	background: transparent !important;
+	pointer-events: none;
+}

@@ -1,40 +1,40 @@
 <!-- @zone routes -->
-<template data-ln-route="/tenants/:id" data-ln-route-title="Tenant — DocuFlow">
+<template data-ashlar-route="/tenants/:id" data-ashlar-route-title="Tenant — DocuFlow">
 	<section id="tenant-editor" data-docuflow-tenant-editor>
-		<header class="page-header" data-ln-fillable>
+		<header class="page-header" data-ashlar-fillable>
 			<nav aria-label="Breadcrumb">
 				<ol>
 					<li><a href="tenants">Tenants</a></li>
-					<li aria-current="page" data-ln-field="name">Tenant</li>
+					<li aria-current="page" data-ashlar-field="name">Tenant</li>
 				</ol>
 			</nav>
-			<h1>Edit tenant — <span data-ln-field="name"></span></h1>
+			<h1>Edit tenant — <span data-ashlar-field="name"></span></h1>
 		</header>
 		<section class="section-card">
 			<main>
-				<form data-ln-form="tenant-form" id="tenant-form"
-				      data-ln-data-coordinator-scope="tenants"
+				<form data-ashlar-form="tenant-form" id="tenant-form"
+				      data-ashlar-data-coordinator-scope="tenants"
 				      method="post"
 				      action="/tenants"
-				      data-ln-form-action-edit="/tenants/:id">
+				      data-ashlar-form-action-edit="/tenants/:id">
 					<input type="hidden" name="id">
 					<fieldset>
 						<legend>Identity</legend>
 						<div class="form-grid">
 							<div class="form-element">
 								<label for="tenant-name">Name</label>
-								<input id="tenant-name" name="name" required data-ln-validate>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Name is required.</li>
+								<input id="tenant-name" name="name" required data-ashlar-validate>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Name is required.</li>
 								</ul>
 							</div>
 							<div class="form-element">
 								<label for="tenant-slug">Slug</label>
-								<input id="tenant-slug" name="slug" required pattern="[a-z0-9\-]+" data-ln-validate data-ln-slug-from="name">
+								<input id="tenant-slug" name="slug" required pattern="[a-z0-9\-]+" data-ashlar-validate data-ashlar-slug-from="name">
 								<small class="hint">Lowercase letters, numbers and dashes only.</small>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Slug is required.</li>
-									<li class="hidden" data-ln-validate-error="patternMismatch">Only lowercase letters, numbers and dashes.</li>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Slug is required.</li>
+									<li class="hidden" data-ashlar-validate-error="patternMismatch">Only lowercase letters, numbers and dashes.</li>
 								</ul>
 							</div>
 							<div class="form-element">
@@ -48,11 +48,11 @@
 						<div class="form-grid">
 							<div class="form-element">
 								<label for="tenant-package-id">Package</label>
-								<select id="tenant-package-id" name="package_id" required data-ln-validate data-ln-options="packages" data-ln-options-value="id" data-ln-options-label="name">
+								<select id="tenant-package-id" name="package_id" required data-ashlar-validate data-ashlar-options="packages" data-ashlar-options-value="id" data-ashlar-options-label="name">
 									<option value="">Select a package…</option>
 								</select>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Choose a package.</li>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Choose a package.</li>
 								</ul>
 							</div>
 							<div class="form-element">
@@ -81,9 +81,9 @@
 							<div class="form-element">
 								<label for="tenant-review-interval">Review interval (days)</label>
 								<input id="tenant-review-interval" name="review_interval" type="number" min="1"
-								       data-ln-number data-ln-number-min="1" data-ln-validate>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="rangeUnderflow">Must be at least 1 day.</li>
+								       data-ashlar-number data-ashlar-number-min="1" data-ashlar-validate>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Must be at least 1 day.</li>
 								</ul>
 							</div>
 							<div class="form-element">

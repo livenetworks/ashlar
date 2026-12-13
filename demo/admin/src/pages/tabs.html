@@ -1,38 +1,38 @@
-<!-- ln-page: title="Tabs — Ashlar" h1="Tabs" -->
+<!-- ashlar-page: title="Tabs — Ashlar" h1="Tabs" -->
 
 					<!-- Overview / philosophy -->
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-tabs</code></strong> is applied to a wrapper element via <code>&lt;section data-ln-tabs&gt;</code> enclosing trigger buttons (<code>data-ln-tab="key"</code>) and content panels (<code>data-ln-panel="key"</code>). When a user clicks a tab, it sets <code>data-ln-tabs-active="key"</code> on the wrapper. A <code>MutationObserver</code> instantly synchronizes the DOM: toggling <code>.hidden</code> and <code>aria-hidden</code> on panels and updating <code>aria-selected</code> on tab controls. When configured with an <code>id</code> and anchor triggers (<code>&lt;a href="#id:key"&gt;</code>), it synchronizes tab state with the URL hash for effortless deep-linking and browser back/forward history navigation.</p>
+							<p><strong><code>ashlar-tabs</code></strong> is applied to a wrapper element via <code>&lt;section data-ashlar-tabs&gt;</code> enclosing trigger buttons (<code>data-ashlar-tab="key"</code>) and content panels (<code>data-ashlar-panel="key"</code>). When a user clicks a tab, it sets <code>data-ashlar-tabs-active="key"</code> on the wrapper. A <code>MutationObserver</code> instantly synchronizes the DOM: toggling <code>.hidden</code> and <code>aria-hidden</code> on panels and updating <code>aria-selected</code> on tab controls. When configured with an <code>id</code> and anchor triggers (<code>&lt;a href="#id:key"&gt;</code>), it synchronizes tab state with the URL hash for effortless deep-linking and browser back/forward history navigation.</p>
 
 							<p>In Ashlar, this paradigm provides an N-way exclusive view without cluttering the screen or loading separate pages, keeping state, ARIA, and visual styles strictly orthogonal.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Tabs Doctrine
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-									The contract is simple and absolute: <strong>the active tab key lives in <code>data-ln-tabs-active</code> on the wrapper element, and the wrapper is the sole source of truth.</strong> Click events, URL hashchanges, localStorage restorations, and external programmatic writes all funnel into a single <code>setAttribute</code> call on the wrapper. <strong>A single MutationObserver callback runs the entire update pipeline. There is no second path.</strong>
+									The contract is simple and absolute: <strong>the active tab key lives in <code>data-ashlar-tabs-active</code> on the wrapper element, and the wrapper is the sole source of truth.</strong> Click events, URL hashchanges, localStorage restorations, and external programmatic writes all funnel into a single <code>setAttribute</code> call on the wrapper. <strong>A single MutationObserver callback runs the entire update pipeline. There is no second path.</strong>
 								</p>
 							</div>
 
-							<h4>Why ln-tabs is NOT built on ln-toggle</h4>
+							<h4>Why ashlar-tabs is NOT built on ashlar-toggle</h4>
 							<p>It is common in frontend frameworks to squeeze tabs into N coordinated toggles. In Ashlar, we intentionally avoid this due to three major architectural differences:</p>
 							<ol>
 								<li>
-									<strong>Exclusive by Design:</strong> <code>ln-toggle</code> is a binary open/closed primitive. Squeezing tabs into it would require a complex coordinator layer to handle mutual exclusivity. <code>ln-tabs</code> enforces N-way exclusive selection by construction at the root wrapper level.
+									<strong>Exclusive by Design:</strong> <code>ashlar-toggle</code> is a binary open/closed primitive. Squeezing tabs into it would require a complex coordinator layer to handle mutual exclusivity. <code>ashlar-tabs</code> enforces N-way exclusive selection by construction at the root wrapper level.
 								</li>
 								<li>
-									<strong>Accessibility (ARIA):</strong> <code>ln-toggle</code> operates as a disclosure widget using <code>aria-expanded</code>. Tabs represent a standard tablist using <code>aria-selected="true/false"</code> on buttons and <code>aria-hidden="true/false"</code> on panels.
+									<strong>Accessibility (ARIA):</strong> <code>ashlar-toggle</code> operates as a disclosure widget using <code>aria-expanded</code>. Tabs represent a standard tablist using <code>aria-selected="true/false"</code> on buttons and <code>aria-hidden="true/false"</code> on panels.
 								</li>
 								<li>
-									<strong>Persistence Scopes:</strong> While <code>ln-toggle</code> panels persist individually, tabs use namespace-scoped URL hashes (e.g. <code>#user-tabs:settings&amp;project-tabs:members</code>) or page-level <code>localStorage</code> namespaces to allow multiple independent tabsets to coexist cleanly on a single page.
+									<strong>Persistence Scopes:</strong> While <code>ashlar-toggle</code> panels persist individually, tabs use namespace-scoped URL hashes (e.g. <code>#user-tabs:settings&amp;project-tabs:members</code>) or page-level <code>localStorage</code> namespaces to allow multiple independent tabsets to coexist cleanly on a single page.
 								</li>
 							</ol>
 
-							<p>For the complete developer reference, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-tabs/README.md"><code>ln-tabs</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-tabs/README.md">architecture reference</a>.</p>
+							<p>For the complete developer reference, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-tabs/README.md"><code>ashlar-tabs</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-tabs/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -41,29 +41,29 @@
 						<header><h3>Anatomy</h3></header>
 						<main>
 							<p>A tabs section has three structural pieces — a wrapper, a list of tab buttons, and a list of matching panels. The pairing is by key, not by DOM position.</p>
-<pre><code>&lt;section id="user-tabs" data-ln-tabs data-ln-tabs-default="info"&gt;
+<pre><code>&lt;section id="user-tabs" data-ashlar-tabs data-ashlar-tabs-default="info"&gt;
     &lt;nav&gt;
-        &lt;button data-ln-tab="info"&gt;Information&lt;/button&gt;
-        &lt;button data-ln-tab="settings"&gt;Settings&lt;/button&gt;
+        &lt;button data-ashlar-tab="info"&gt;Information&lt;/button&gt;
+        &lt;button data-ashlar-tab="settings"&gt;Settings&lt;/button&gt;
     &lt;/nav&gt;
 
-    &lt;section data-ln-panel="info"&gt;…&lt;/section&gt;
-    &lt;section data-ln-panel="settings" class="hidden"&gt;…&lt;/section&gt;
+    &lt;section data-ashlar-panel="info"&gt;…&lt;/section&gt;
+    &lt;section data-ashlar-panel="settings" class="hidden"&gt;…&lt;/section&gt;
 &lt;/section&gt;</code></pre>
 
-							<h4>The wrapper — <code>[data-ln-tabs]</code></h4>
-							<p>The element with <code>data-ln-tabs</code> is the tabs root. Presence of the attribute creates the instance; the value is unused. The wrapper hosts the active-key attribute (<code>data-ln-tabs-active</code>, written by the component), the default-key attribute (<code>data-ln-tabs-default</code>), and the namespace (<code>id</code> or <code>data-ln-tabs-key</code>). Use <code>&lt;section&gt;</code>, <code>&lt;div&gt;</code>, <code>&lt;article&gt;</code>; do NOT use <code>&lt;main&gt;</code>.</p>
+							<h4>The wrapper — <code>[data-ashlar-tabs]</code></h4>
+							<p>The element with <code>data-ashlar-tabs</code> is the tabs root. Presence of the attribute creates the instance; the value is unused. The wrapper hosts the active-key attribute (<code>data-ashlar-tabs-active</code>, written by the component), the default-key attribute (<code>data-ashlar-tabs-default</code>), and the namespace (<code>id</code> or <code>data-ashlar-tabs-key</code>). Use <code>&lt;section&gt;</code>, <code>&lt;div&gt;</code>, <code>&lt;article&gt;</code>; do NOT use <code>&lt;main&gt;</code>.</p>
 
-							<h4>The tab buttons — <code>[data-ln-tab="key"]</code></h4>
+							<h4>The tab buttons — <code>[data-ashlar-tab="key"]</code></h4>
 							<p>Each tab button is queried by a deep selector inside the wrapper. The buttons are typically inside a <code>&lt;nav&gt;</code> for grouping, but the position is not enforced. Each button SHOULD be a <code>&lt;button&gt;</code> — the global library style and the <code>tabs-tab</code> mixin assume it. <strong>Inside a form, every tab button needs <code>type="button"</code></strong> to avoid submitting the form on click.</p>
 
-							<h4>The panels — <code>[data-ln-panel="key"]</code></h4>
+							<h4>The panels — <code>[data-ashlar-panel="key"]</code></h4>
 							<p>Each panel matches a tab by key. Inactive panels MUST be shipped with <code>class="hidden"</code> so they start hidden — without it, the user sees a flash of all-panels-stacked before the component initializes and collapses to one.</p>
 
-							<p><strong>The trigger type selects the mode.</strong> <code>&lt;a href="#nsKey:key"&gt;</code> triggers run the group in <strong>URL hash</strong> mode (shareable, back/forward aware); <code>&lt;button&gt;</code> triggers run it in <strong>localStorage persist</strong> mode (opt-in via <code>data-ln-persist</code>, URL untouched). Don't mix the two in one group — that falls back to persist with a console warning. Anchor triggers produce shareable URLs (right-click → copy link, middle-click → open in new tab) — the click handler calls <code>event.preventDefault()</code> so the browser's default navigation does not race with the JS state write. Use the boolean form (<code>data-ln-tab</code> with no value) on anchors so the key only appears in <code>href</code>; explicit <code>data-ln-tab="key"</code> works too if you prefer the redundancy. See the live demos below.</p>
+							<p><strong>The trigger type selects the mode.</strong> <code>&lt;a href="#nsKey:key"&gt;</code> triggers run the group in <strong>URL hash</strong> mode (shareable, back/forward aware); <code>&lt;button&gt;</code> triggers run it in <strong>localStorage persist</strong> mode (opt-in via <code>data-ashlar-persist</code>, URL untouched). Don't mix the two in one group — that falls back to persist with a console warning. Anchor triggers produce shareable URLs (right-click → copy link, middle-click → open in new tab) — the click handler calls <code>event.preventDefault()</code> so the browser's default navigation does not race with the JS state write. Use the boolean form (<code>data-ashlar-tab</code> with no value) on anchors so the key only appears in <code>href</code>; explicit <code>data-ashlar-tab="key"</code> works too if you prefer the redundancy. See the live demos below.</p>
 
 							<h4>What state goes where</h4>
-							<p>"Which tab is active?" lives in <code>data-ln-tabs-active</code> on the wrapper. "Is this tab visually selected?" lives in <code>data-active</code> + <code>aria-selected</code> on the button (synced from the wrapper's attribute). "Is this panel visible?" lives in the <code>.hidden</code> class + <code>aria-hidden</code> on the panel (also synced). The component instance carries caches (<code>mapTabs</code>, <code>mapPanels</code>) and configuration (<code>defaultKey</code>, <code>nsKey</code>, <code>autoFocus</code>), but every observable piece of state is on the DOM.</p>
+							<p>"Which tab is active?" lives in <code>data-ashlar-tabs-active</code> on the wrapper. "Is this tab visually selected?" lives in <code>data-ashlar-active</code> + <code>aria-selected</code> on the button (synced from the wrapper's attribute). "Is this panel visible?" lives in the <code>.hidden</code> class + <code>aria-hidden</code> on the panel (also synced). The component instance carries caches (<code>mapTabs</code>, <code>mapPanels</code>) and configuration (<code>defaultKey</code>, <code>nsKey</code>, <code>autoFocus</code>), but every observable piece of state is on the DOM.</p>
 						</main>
 					</section>
 
@@ -71,16 +71,16 @@
 					<section class="section-card">
 						<header><h3>Single source of truth</h3></header>
 						<main>
-							<p>Every consumer that wants to change the active tab writes <code>data-ln-tabs-active</code> on the wrapper. There is no second path — click handlers and the <code>hashchange</code> listener both end at <code>setAttribute</code>.</p>
+							<p>Every consumer that wants to change the active tab writes <code>data-ashlar-tabs-active</code> on the wrapper. There is no second path — click handlers and the <code>hashchange</code> listener both end at <code>setAttribute</code>.</p>
 <pre><code>const tabs = document.getElementById('user-tabs');
 
 // Canonical write — switches the active tab
-tabs.setAttribute('data-ln-tabs-active', 'settings');
+tabs.setAttribute('data-ashlar-tabs-active', 'settings');
 
 // Via hash (when hash sync is enabled)
 location.hash = 'user-tabs:settings';
 location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
-							<p>All paths produce the same <code>data-active</code> / <code>aria-selected</code> flips on tab buttons, the same <code>.hidden</code> / <code>aria-hidden</code> toggles on panels, the same <code>ln-tabs:change</code> event, the same <code>localStorage</code> write (if persistence is opted in and hash sync is off).</p>
+							<p>All paths produce the same <code>data-ashlar-active</code> / <code>aria-selected</code> flips on tab buttons, the same <code>.hidden</code> / <code>aria-hidden</code> toggles on panels, the same <code>ashlar-tabs:change</code> event, the same <code>localStorage</code> write (if persistence is opted in and hash sync is off).</p>
 						</main>
 					</section>
 
@@ -91,15 +91,15 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 							<table>
 								<thead><tr><th>Attribute</th><th>On</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td><code>data-ln-tabs</code></td><td>wrapper</td><td>Creates the instance. Value unused.</td></tr>
-									<tr><td><code>data-ln-tabs-active</code></td><td>wrapper</td><td>Currently active key. <strong>Written by the component</strong>; watched by the observer.</td></tr>
-									<tr><td><code>data-ln-tabs-default="key"</code></td><td>wrapper</td><td>Default key. Falls back to first <code>[data-ln-tab]</code> if absent.</td></tr>
-									<tr><td><code>data-ln-tabs-focus="false"</code></td><td>wrapper</td><td>Opt out of auto-focus on the panel's first focusable element. Default: enabled.</td></tr>
-									<tr><td><code>data-ln-tabs-key="name"</code></td><td>wrapper</td><td>Hash namespace for <strong>anchor-trigger</strong> groups, when <code>id</code> is unsuitable. Falls back to <code>id</code>.</td></tr>
-									<tr><td><code>id="name"</code></td><td>wrapper</td><td>Doubles as the hash namespace for <strong>anchor-trigger</strong> groups if <code>data-ln-tabs-key</code> is absent. Does <strong>not</strong> select the mode — the trigger type does.</td></tr>
-									<tr><td><code>data-ln-tab="key"</code></td><td>tab button</td><td>Marks the button as a tab. Key is normalized lowercase.</td></tr>
-									<tr><td><code>data-ln-panel="key"</code></td><td>panel</td><td>Matches against <code>data-ln-tab</code> by key.</td></tr>
-									<tr><td><code>data-ln-persist</code></td><td>wrapper</td><td>Opt in to <code>localStorage</code> for <strong>button-trigger</strong> groups. Boolean form keys off <code>id</code>; explicit form is <code>data-ln-persist="custom-key"</code>. No effect on anchor-trigger (hash) groups.</td></tr>
+									<tr><td><code>data-ashlar-tabs</code></td><td>wrapper</td><td>Creates the instance. Value unused.</td></tr>
+									<tr><td><code>data-ashlar-tabs-active</code></td><td>wrapper</td><td>Currently active key. <strong>Written by the component</strong>; watched by the observer.</td></tr>
+									<tr><td><code>data-ashlar-tabs-default="key"</code></td><td>wrapper</td><td>Default key. Falls back to first <code>[data-ashlar-tab]</code> if absent.</td></tr>
+									<tr><td><code>data-ashlar-tabs-focus="false"</code></td><td>wrapper</td><td>Opt out of auto-focus on the panel's first focusable element. Default: enabled.</td></tr>
+									<tr><td><code>data-ashlar-tabs-key="name"</code></td><td>wrapper</td><td>Hash namespace for <strong>anchor-trigger</strong> groups, when <code>id</code> is unsuitable. Falls back to <code>id</code>.</td></tr>
+									<tr><td><code>id="name"</code></td><td>wrapper</td><td>Doubles as the hash namespace for <strong>anchor-trigger</strong> groups if <code>data-ashlar-tabs-key</code> is absent. Does <strong>not</strong> select the mode — the trigger type does.</td></tr>
+									<tr><td><code>data-ashlar-tab="key"</code></td><td>tab button</td><td>Marks the button as a tab. Key is normalized lowercase.</td></tr>
+									<tr><td><code>data-ashlar-panel="key"</code></td><td>panel</td><td>Matches against <code>data-ashlar-tab</code> by key.</td></tr>
+									<tr><td><code>data-ashlar-persist</code></td><td>wrapper</td><td>Opt in to <code>localStorage</code> for <strong>button-trigger</strong> groups. Boolean form keys off <code>id</code>; explicit form is <code>data-ashlar-persist="custom-key"</code>. No effect on anchor-trigger (hash) groups.</td></tr>
 								</tbody>
 							</table>
 						</main>
@@ -109,42 +109,42 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 					<section class="section-card" data-demo-html>
 						<header><h3>Live demo — plain tabs (no hash, no persistence)</h3></header>
 						<main>
-							<p>No <code>id</code>, no <code>data-ln-tabs-key</code>, no <code>data-ln-persist</code>. Active key lives only in <code>data-ln-tabs-active</code> on the wrapper. Reload the page and the default tab is selected.</p>
+							<p>No <code>id</code>, no <code>data-ashlar-tabs-key</code>, no <code>data-ashlar-persist</code>. Active key lives only in <code>data-ashlar-tabs-active</code> on the wrapper. Reload the page and the default tab is selected.</p>
 
-							<section data-ln-tabs data-ln-tabs-default="overview">
+							<section data-ashlar-tabs data-ashlar-tabs-default="overview">
 								<nav>
-									<button type="button" data-ln-tab="overview">Overview</button>
-									<button type="button" data-ln-tab="details">Details</button>
-									<button type="button" data-ln-tab="settings">Settings</button>
+									<button type="button" data-ashlar-tab="overview">Overview</button>
+									<button type="button" data-ashlar-tab="details">Details</button>
+									<button type="button" data-ashlar-tab="settings">Settings</button>
 								</nav>
 
-								<section data-ln-panel="overview">
+								<section data-ashlar-panel="overview">
 									<h4>Overview</h4>
-									<p>This is the default panel. The wrapper has <code>data-ln-tabs-default="overview"</code>.</p>
+									<p>This is the default panel. The wrapper has <code>data-ashlar-tabs-default="overview"</code>.</p>
 								</section>
 
-								<section data-ln-panel="details" class="hidden">
+								<section data-ashlar-panel="details" class="hidden">
 									<h4>Details</h4>
-									<p>Open DevTools and inspect the wrapper element — you'll see <code>data-ln-tabs-active</code> change to <code>"details"</code>.</p>
+									<p>Open DevTools and inspect the wrapper element — you'll see <code>data-ashlar-tabs-active</code> change to <code>"details"</code>.</p>
 								</section>
 
-								<section data-ln-panel="settings" class="hidden">
+								<section data-ashlar-panel="settings" class="hidden">
 									<h4>Settings</h4>
-									<p>The URL hash does not change — there is no <code>id</code> or <code>data-ln-tabs-key</code> on the wrapper.</p>
+									<p>The URL hash does not change — there is no <code>id</code> or <code>data-ashlar-tabs-key</code> on the wrapper.</p>
 								</section>
 							</section>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-tabs] {
+						[data-ashlar-tabs] {
 							nav {
 								@include tabs-nav;
 
-								[data-ln-tab] {
+								[data-ashlar-tab] {
 									@include tabs-tab;
 								}
 							}
 
-							[data-ln-panel] {
+							[data-ashlar-panel] {
 								@include tabs-panel;
 							}
 						}
@@ -157,19 +157,19 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 						<main>
 							<p>Hash sync is driven by <strong>anchor triggers</strong>. The wrapper's <code>id="user-tabs"</code> is the hash namespace; each <code>&lt;a href="#user-tabs:key"&gt;</code> writes the URL on click: <code>#user-tabs:settings</code>. Bookmark, share, hit the back button — all the URL-as-state benefits. (Plain <code>&lt;button&gt;</code> triggers never touch the URL — they use localStorage persist instead.)</p>
 
-							<section id="user-tabs" data-ln-tabs data-ln-tabs-default="info">
+							<section id="user-tabs" data-ashlar-tabs data-ashlar-tabs-default="info">
 								<nav>
-									<a href="#user-tabs:info" data-ln-tab>Information</a>
-									<a href="#user-tabs:settings" data-ln-tab>Settings</a>
-									<a href="#user-tabs:history" data-ln-tab>History</a>
+									<a href="#user-tabs:info" data-ashlar-tab>Information</a>
+									<a href="#user-tabs:settings" data-ashlar-tab>Settings</a>
+									<a href="#user-tabs:history" data-ashlar-tab>History</a>
 								</nav>
 
-								<section data-ln-panel="info">
+								<section data-ashlar-panel="info">
 									<h4>Information</h4>
 									<p>Hash format: <code>#user-tabs:info</code></p>
 								</section>
 
-								<section data-ln-panel="settings" class="hidden">
+								<section data-ashlar-panel="settings" class="hidden">
 									<h4>Settings</h4>
 									<label>
 										Language
@@ -181,14 +181,14 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 									</label>
 								</section>
 
-								<section data-ln-panel="history" class="hidden">
+								<section data-ashlar-panel="history" class="hidden">
 									<h4>History</h4>
 									<div class="table-container">
 									<table>
 										<thead><tr><th>Date</th><th>Action</th><th>User</th></tr></thead>
 										<tbody>
-											<tr><td data-label="Date">19.02.2026</td><td data-label="Action">Created</td><td data-label="User">John</td></tr>
-											<tr><td data-label="Date">18.02.2026</td><td data-label="Action">Updated</td><td data-label="User">Jane</td></tr>
+											<tr><td data-ashlar-label="Date">19.02.2026</td><td data-ashlar-label="Action">Created</td><td data-ashlar-label="User">John</td></tr>
+											<tr><td data-ashlar-label="Date">18.02.2026</td><td data-ashlar-label="Action">Updated</td><td data-ashlar-label="User">Jane</td></tr>
 										</tbody>
 									</table>
 									</div>
@@ -196,16 +196,16 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 							</section>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-tabs] {
+						[data-ashlar-tabs] {
 							nav {
 								@include tabs-nav;
 
-								[data-ln-tab] {
+								[data-ashlar-tab] {
 									@include tabs-tab;
 								}
 							}
 
-							[data-ln-panel] {
+							[data-ashlar-panel] {
 								@include tabs-panel;
 							}
 						}
@@ -216,27 +216,27 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 					<section class="section-card" data-demo-html>
 						<header><h3>Live demo — anchor triggers (shareable URLs)</h3></header>
 						<main>
-							<p>Triggers are <code>&lt;a href="#nsKey:key"&gt;</code> instead of <code>&lt;button&gt;</code>. Right-click any tab → copy link → paste into a new browser → the right tab activates on first paint. Middle-click opens the link in a new browser tab. <code>data-ln-tab</code> is boolean here; the key derives from <code>href</code>.</p>
+							<p>Triggers are <code>&lt;a href="#nsKey:key"&gt;</code> instead of <code>&lt;button&gt;</code>. Right-click any tab → copy link → paste into a new browser → the right tab activates on first paint. Middle-click opens the link in a new browser tab. <code>data-ashlar-tab</code> is boolean here; the key derives from <code>href</code>.</p>
 
-							<section id="docs-tabs" data-ln-tabs data-ln-tabs-default="install">
+							<section id="docs-tabs" data-ashlar-tabs data-ashlar-tabs-default="install">
 								<nav>
-									<a href="#docs-tabs:install" data-ln-tab>Install</a>
-									<a href="#docs-tabs:usage" data-ln-tab>Usage</a>
-									<a href="#docs-tabs:api" data-ln-tab>API</a>
+									<a href="#docs-tabs:install" data-ashlar-tab>Install</a>
+									<a href="#docs-tabs:usage" data-ashlar-tab>Usage</a>
+									<a href="#docs-tabs:api" data-ashlar-tab>API</a>
 								</nav>
 
-								<section data-ln-panel="install">
+								<section data-ashlar-panel="install">
 									<h4>Install</h4>
 									<p>Right-click this tab and copy the link — you'll see <code>#docs-tabs:install</code> in the URL.</p>
 									<pre><code>npm install @livenetworks/ashlar</code></pre>
 								</section>
 
-								<section data-ln-panel="usage" class="hidden">
+								<section data-ashlar-panel="usage" class="hidden">
 									<h4>Usage</h4>
 									<p>Hash format: <code>#docs-tabs:usage</code>. Bookmark this URL — reload, the Usage tab is active.</p>
 								</section>
 
-								<section data-ln-panel="api" class="hidden">
+								<section data-ashlar-panel="api" class="hidden">
 									<h4>API</h4>
 									<p>The component does not generate the <code>href</code> for you — the markup author writes it. The format mirrors the click-driven hash exactly.</p>
 								</section>
@@ -245,17 +245,17 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 							<p>The click handler calls <code>event.preventDefault()</code> so the browser's default navigation does not race with the JS state write. Ctrl/Meta-click and middle-click skip <code>preventDefault</code> and bubble to the browser as expected — the standard "open in new tab" affordance.</p>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-tabs] {
+						[data-ashlar-tabs] {
 							nav {
 								@include tabs-nav;
 
 								// Tab anchors match tab button mixin styling
-								[data-ln-tab] {
+								[data-ashlar-tab] {
 									@include tabs-tab;
 								}
 							}
 
-							[data-ln-panel] {
+							[data-ashlar-panel] {
 								@include tabs-panel;
 							}
 						}
@@ -268,20 +268,20 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 						<main>
 							<p>Each instance reads only its own namespace from the hash. Hash format <code>#user-tabs:settings&amp;project-tabs:members</code> activates Settings in the first section AND Members in the second. Both sections have a tab named <code>info</code> — they live in separate namespaces, no collision.</p>
 
-							<section id="project-tabs" data-ln-tabs data-ln-tabs-default="overview">
+							<section id="project-tabs" data-ashlar-tabs data-ashlar-tabs-default="overview">
 								<nav>
-									<button type="button" data-ln-tab="overview">Overview</button>
-									<button type="button" data-ln-tab="members">Members</button>
-									<button type="button" data-ln-tab="info">Info</button>
+									<button type="button" data-ashlar-tab="overview">Overview</button>
+									<button type="button" data-ashlar-tab="members">Members</button>
+									<button type="button" data-ashlar-tab="info">Info</button>
 								</nav>
 
-								<section data-ln-panel="overview">
+								<section data-ashlar-panel="overview">
 									<h4>Project Overview</h4>
 									<p>This section is completely independent from the one above. Hash format: <code>#project-tabs:overview</code></p>
 									<p>Both sections have a tab key <code>info</code> — no collision because they live in different namespaces.</p>
 								</section>
 
-								<section data-ln-panel="members" class="hidden">
+								<section data-ashlar-panel="members" class="hidden">
 									<h4>Members</h4>
 									<div class="table-container">
 									<table>
@@ -294,23 +294,23 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 									</div>
 								</section>
 
-								<section data-ln-panel="info" class="hidden">
+								<section data-ashlar-panel="info" class="hidden">
 									<h4>Project Information</h4>
 									<p>The same key <code>info</code> exists in the user-tabs section above — works independently.</p>
 								</section>
 							</section>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-tabs] {
+						[data-ashlar-tabs] {
 							nav {
 								@include tabs-nav;
 
-								[data-ln-tab] {
+								[data-ashlar-tab] {
 									@include tabs-tab;
 								}
 							}
 
-							[data-ln-panel] {
+							[data-ashlar-panel] {
 								@include tabs-panel;
 							}
 						}
@@ -321,42 +321,42 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 					<section class="section-card" data-demo-html>
 						<header><h3>Live demo — persistent tabs without hash sync</h3></header>
 						<main>
-							<p>No <code>id</code> (so no hash sync), explicit <code>data-ln-persist="settings-tabs"</code> (so the storage key doesn't depend on a generated <code>id</code>). The active tab is remembered across page loads via <code>localStorage</code> under key <code>ln:settings-tabs:data-ln-tabs-active</code> — global by default, so the same key restores this tab set anywhere it appears. Add <code>data-ln-persist-scope="page"</code> to scope it to the current URL instead. Useful for "settings page" tabs where the user expects "the last tab I had open is the one I'll see when I come back."</p>
+							<p>No <code>id</code> (so no hash sync), explicit <code>data-ashlar-persist="settings-tabs"</code> (so the storage key doesn't depend on a generated <code>id</code>). The active tab is remembered across page loads via <code>localStorage</code> under key <code>ln:settings-tabs:data-ashlar-tabs-active</code> — global by default, so the same key restores this tab set anywhere it appears. Add <code>data-ashlar-persist-scope="page"</code> to scope it to the current URL instead. Useful for "settings page" tabs where the user expects "the last tab I had open is the one I'll see when I come back."</p>
 
-							<section data-ln-tabs data-ln-persist="settings-tabs" data-ln-tabs-default="general">
+							<section data-ashlar-tabs data-ashlar-persist="settings-tabs" data-ashlar-tabs-default="general">
 								<nav>
-									<button type="button" data-ln-tab="general">General</button>
-									<button type="button" data-ln-tab="security">Security</button>
-									<button type="button" data-ln-tab="notifications">Notifications</button>
+									<button type="button" data-ashlar-tab="general">General</button>
+									<button type="button" data-ashlar-tab="security">Security</button>
+									<button type="button" data-ashlar-tab="notifications">Notifications</button>
 								</nav>
 
-								<section data-ln-panel="general">
+								<section data-ashlar-panel="general">
 									<h4>General</h4>
 									<p>Switch to another tab, reload the page — that tab is restored.</p>
 								</section>
 
-								<section data-ln-panel="security" class="hidden">
+								<section data-ashlar-panel="security" class="hidden">
 									<h4>Security</h4>
-									<p>Inspect <code>localStorage</code> in DevTools — you'll see the key <code>ln:settings-tabs:data-ln-tabs-active</code> with the active key value.</p>
+									<p>Inspect <code>localStorage</code> in DevTools — you'll see the key <code>ln:settings-tabs:data-ashlar-tabs-active</code> with the active key value.</p>
 								</section>
 
-								<section data-ln-panel="notifications" class="hidden">
+								<section data-ashlar-panel="notifications" class="hidden">
 									<h4>Notifications</h4>
-									<p>To clear: <code>localStorage.removeItem('ln:settings-tabs:data-ln-tabs-active')</code>.</p>
+									<p>To clear: <code>localStorage.removeItem('ln:settings-tabs:data-ashlar-tabs-active')</code>.</p>
 								</section>
 							</section>
 						</main>
 						<script type="text/plain" data-demo-scss>
-						[data-ln-tabs] {
+						[data-ashlar-tabs] {
 							nav {
 								@include tabs-nav;
 
-								[data-ln-tab] {
+								[data-ashlar-tab] {
 									@include tabs-tab;
 								}
 							}
 
-							[data-ln-panel] {
+							[data-ashlar-panel] {
 								@include tabs-panel;
 							}
 						}
@@ -370,22 +370,22 @@ location.hash = 'user-tabs:settings&project-tabs:members';</code></pre>
 							<table>
 								<thead><tr><th>Event</th><th>Cancelable</th><th><code>detail</code></th><th>Dispatched when</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-tabs:change</code></td><td>no</td><td><code>{ key, tab, panel }</code></td><td>After the active panel is swapped, ARIA synced, focus moved, and <code>localStorage</code> written.</td></tr>
+									<tr><td><code>ashlar-tabs:change</code></td><td>no</td><td><code>{ key, tab, panel }</code></td><td>After the active panel is swapped, ARIA synced, focus moved, and <code>localStorage</code> written.</td></tr>
 								</tbody>
 							</table>
-							<p>There is no <code>:before-change</code> — the activation pipeline has no cancelable side-effects worth gating. If you need a "block this navigation" hook (unsaved form changes), wire it on the click side: listen on <code>[data-ln-tab]</code> clicks, check whether the current panel is dirty, and call <code>event.preventDefault()</code> before the click bubbles.</p>
+							<p>There is no <code>:before-change</code> — the activation pipeline has no cancelable side-effects worth gating. If you need a "block this navigation" hook (unsaved form changes), wire it on the click side: listen on <code>[data-ashlar-tab]</code> clicks, check whether the current panel is dirty, and call <code>event.preventDefault()</code> before the click bubbles.</p>
 
 							<h4>Live event log</h4>
 							<output id="tabs-event-log">No events yet — click a tab in either of the live demos above.</output>
 <pre><code>// Per-section listener
-document.getElementById('user-tabs').addEventListener('ln-tabs:change', e =&gt; {
+document.getElementById('user-tabs').addEventListener('ashlar-tabs:change', e =&gt; {
     console.log('Active key:', e.detail.key);
     console.log('Tab button:', e.detail.tab);   // DOM element
     console.log('Panel:',      e.detail.panel); // DOM element
 });
 
 // Document-level — every tabs instance on the page
-document.addEventListener('ln-tabs:change', e =&gt; {
+document.addEventListener('ashlar-tabs:change', e =&gt; {
     analytics.track('tab_change', {
         section: e.target.id,
         tab:     e.detail.key,
@@ -404,16 +404,16 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 							<h4>2. Forgetting <code>class="hidden"</code> on inactive panels</h4>
 							<p>Until the component initializes, all panels are visible. The user sees a flash of all-panels-stacked before they collapse to one. Ship inactive panels with <code>class="hidden"</code>.</p>
 
-							<h4>3. Mixing hash sync and <code>data-ln-persist</code></h4>
-							<p>The two persistence mechanisms are mutually exclusive. <code>id</code> (or <code>data-ln-tabs-key</code>) enables hash sync, which silently disables <code>data-ln-persist</code>. Pick one.</p>
+							<h4>3. Mixing hash sync and <code>data-ashlar-persist</code></h4>
+							<p>The two persistence mechanisms are mutually exclusive. <code>id</code> (or <code>data-ashlar-tabs-key</code>) enables hash sync, which silently disables <code>data-ashlar-persist</code>. Pick one.</p>
 
 							<h4>4. Programmatically adding tabs after init</h4>
-							<p>The instance's <code>mapTabs</code> / <code>mapPanels</code> are populated at <code>_init</code> — adding new <code>[data-ln-tab]</code> / <code>[data-ln-panel]</code> children later does NOT register them. To add tabs dynamically: <code>el.lnTabs.destroy()</code> + modify DOM + <code>window.lnTabs(parent)</code>, or replace the entire wrapper subtree (the document-level observer auto-inits a new wrapper).</p>
+							<p>The instance's <code>mapTabs</code> / <code>mapPanels</code> are populated at <code>_init</code> — adding new <code>[data-ashlar-tab]</code> / <code>[data-ashlar-panel]</code> children later does NOT register them. To add tabs dynamically: <code>el.ashlarTabs.destroy()</code> + modify DOM + <code>window.Ashlar.ashlarTabs(parent)</code>, or replace the entire wrapper subtree (the document-level observer auto-inits a new wrapper).</p>
 
 							<h4>5. Expecting keyboard arrow nav</h4>
-							<p>ln-tabs does not implement Arrow Left/Right or Home/End. Tab key cycles through tab buttons via the browser default; Enter/Space activates. Arrow nav is a WAI-ARIA enhancement, not baseline. Wire it on the consumer side if your audit requires it.</p>
+							<p>ashlar-tabs does not implement Arrow Left/Right or Home/End. Tab key cycles through tab buttons via the browser default; Enter/Space activates. Arrow nav is a WAI-ARIA enhancement, not baseline. Wire it on the consumer side if your audit requires it.</p>
 
-							<h4>6. Putting <code>data-ln-tabs</code> on <code>&lt;main&gt;</code></h4>
+							<h4>6. Putting <code>data-ashlar-tabs</code> on <code>&lt;main&gt;</code></h4>
 							<p>HTML spec allows only one <code>&lt;main&gt;</code> per page. Use <code>&lt;section&gt;</code>, <code>&lt;aside&gt;</code>, <code>&lt;article&gt;</code>, or <code>&lt;div&gt;</code>.</p>
 						</main>
 					</section>
@@ -428,7 +428,7 @@ document.addEventListener('ln-tabs:change', e =&gt; {
 			const d = new Date();
 			return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
 		}
-		document.addEventListener('ln-tabs:change', function (e) {
+		document.addEventListener('ashlar-tabs:change', function (e) {
 			const sectionId = e.target && e.target.id ? e.target.id : '(no id)';
 			const key = e.detail && e.detail.key ? e.detail.key : '?';
 			events.push('[' + stamp() + '] ' + sectionId + ' → ' + key);

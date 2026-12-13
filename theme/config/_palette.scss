@@ -6,7 +6,7 @@
 // Defines theme values (light and dark) and the unified color derivation chain.
 // ==========================================================================
 
-@mixin ln-values-light {
+@mixin ashlar-values-light {
 	// Secondary tint layers
 	--color-secondary-light:   160 84% 94%;
 	--color-secondary-lighter: 160 84% 97%;
@@ -93,12 +93,12 @@
 	--color-scrim:  hsl(var(--color-neutral-900) / 0.5);
 
 	// Per-polarity, not derived in the chain: the chain re-evaluates at
-	// [data-mode], where neutral-900 inverts to near-white and the scrim would
+	// [data-ashlar-mode], where neutral-900 inverts to near-white and the scrim would
 	// lighten the page instead of dimming it.
 	--app-scrim-bg: hsl(var(--color-neutral-900) / 0.4);
 }
 
-@mixin ln-values-dark {
+@mixin ashlar-values-dark {
 	// Neutral scale — inverted
 	--color-neutral-50:  220 20%  5%;
 	--color-neutral-100: 220 16%  7%;
@@ -114,7 +114,7 @@
 	--color-neutral-900: 221 30% 97%;
 
 	// --color-white is deliberately not restated: :where(:root) still matches
-	// <html data-mode="dark"> and supplies it, and --color-accent-fg needs real
+	// <html data-ashlar-mode="dark"> and supplies it, and --color-accent-fg needs real
 	// white for text on a solid accent fill.
 
 	// Vocabulary — bg. Elevated is DARKER than sunken here; that inversion
@@ -192,7 +192,7 @@
 	--surface-highlight: inset 0 1px 0 0 hsl(0 0% 100% / 0.08);
 }
 
-@mixin ln-color-chain {
+@mixin ashlar-color-chain {
 	// brand → semantic
 	--color-primary:   var(--brand-primary);
 	--color-secondary: var(--brand-secondary);
@@ -204,14 +204,14 @@
 }
 
 // ---------------------------------------------------------------------------
-// Brand — :where(:root) ONLY. Deliberately not in ln-values-light /
-// ln-values-dark and deliberately not joined to the four-axis block below.
+// Brand — :where(:root) ONLY. Deliberately not in ashlar-values-light /
+// ashlar-values-dark and deliberately not joined to the four-axis block below.
 //
 // Brand is a literal with no polarity opinion. Declared inside the value
-// mixins it would be re-declared on every nested [data-mode] island, and a
+// mixins it would be re-declared on every nested [data-ashlar-mode] island, and a
 // declaration beats inheritance at any specificity — so a light card inside
-// <section data-theme="sunset" data-mode="dark"> would snap back to default
-// blue. :root-only means no island re-declares it; [data-theme] at (0,1,0)
+// <section data-ashlar-theme="sunset" data-ashlar-mode="dark"> would snap back to default
+// blue. :root-only means no island re-declares it; [data-ashlar-theme] at (0,1,0)
 // rebinds it normally; a consumer's brand.css at (0,1,0) still wins at any
 // stylesheet load order, which is brand.css's whole guarantee.
 // ---------------------------------------------------------------------------
@@ -222,13 +222,13 @@
 
 // ---------------------------------------------------------------------------
 // Base Defaults — Lazy-evaluated primitives and surfaces.
-// These live in :where(:root) (0,0,0) so they can be overridden by [data-skin] 
-// or [data-theme] (0,1,0) without being clobbered by nested [data-mode] islands.
+// These live in :where(:root) (0,0,0) so they can be overridden by [data-ashlar-skin] 
+// or [data-ashlar-theme] (0,1,0) without being clobbered by nested [data-ashlar-mode] islands.
 // ---------------------------------------------------------------------------
 :where(:root),
-:where([data-mode]),
-:where([data-theme]),
-:where([data-skin]) {
+:where([data-ashlar-mode]),
+:where([data-ashlar-theme]),
+:where([data-ashlar-skin]) {
 	// shadow roles
 	--shadow-resting:  var(--shadow-sm);
 	--shadow-floating: var(--shadow-md);
@@ -252,7 +252,7 @@
 	// Dark foreground pole for fills too light to carry white at AAA.
 	// A literal, never var(--color-neutral-900) — that inverts to near-white
 	// in dark mode, which is exactly where the ink islands live. Mirrors
-	// $_ln-contrast-ink in _contrast.scss; keep the two in step.
+	// $_ashlar-contrast-ink in _contrast.scss; keep the two in step.
 	--color-ink: 222 47% 11%;
 
 	// Checkmark stroke is baked into the data URI, so it ships in both poles
@@ -278,17 +278,17 @@
 
 // ---------------------------------------------------------------------------
 // Default dark lift — brighter accent with an ink label on dark surfaces.
-// Zero specificity; [data-theme] subtrees are excluded so an ancestor theme's
+// Zero specificity; [data-ashlar-theme] subtrees are excluded so an ancestor theme's
 // declaration is not clobbered (Declaration-Site Invariant).
 // ---------------------------------------------------------------------------
-:where([data-mode="dark"]:not([data-theme], [data-theme] *)) {
+:where([data-ashlar-mode="dark"]:not([data-ashlar-theme], [data-ashlar-theme] *)) {
 	--brand-primary:   199 89% 64%;   // 8.79:1 vs ink
 	--color-accent-fg: hsl(var(--color-ink));
 	--check-mark:      var(--check-mark-on-dark);
 }
 
 @media (prefers-color-scheme: dark) {
-	:where(:root:not([data-mode="light"]):not([data-theme])) {
+	:where(:root:not([data-ashlar-mode="light"]):not([data-ashlar-theme])) {
 		--brand-primary:   199 89% 64%;
 		--color-accent-fg: hsl(var(--color-ink));
 		--check-mark:      var(--check-mark-on-dark);

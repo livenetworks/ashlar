@@ -1,14 +1,14 @@
 import { all, app, chooseFilter, clearQuery, one, rowCount, rowOf, settled, shown, taskById, tasksStore, typeSearch, until } from './lib.js';
 
-const SEARCH = 'data-ln-data-coordinator-search';
-const FILTERS = 'data-ln-data-coordinator-filters';
-const SELECTED = 'data-ln-task-coordinator-selected';
+const SEARCH = 'data-ashlar-data-coordinator-search';
+const FILTERS = 'data-ashlar-data-coordinator-filters';
+const SELECTED = 'data-ashlar-task-coordinator-selected';
 
 const dataForm = () => one('form[data-inspector="tasks-module"]');
 const appForm = () => one('form[data-inspector="workspace-app"]');
 const dataInput = name => one('[name="' + name + '"]', dataForm());
 const selectedInput = () => one('[name="' + SELECTED + '"]', appForm());
-const detailsTitle = () => one('#task-details [data-state="task"] [data-ln-field="title"]').textContent;
+const detailsTitle = () => one('#task-details [data-state="task"] [data-ashlar-field="title"]').textContent;
 
 // G. The application is driven by attributes, and the inspector shows them live.
 export async function g() {
@@ -42,13 +42,13 @@ export async function g() {
 		const currentRows = all('#task-list [aria-current="true"]').length;
 
 		// A row clicked with the mouse appears in the inspector.
-		one('[data-ln-field="title"]', rowOf('t-09')).click();
+		one('[data-ashlar-field="title"]', rowOf('t-09')).click();
 		await until(() => selectedInput().value === 't-09', 'the inspector shows the clicked row');
 		const selectionInInspector = selectedInput().value;
 
 		selectedInput().value = '';
 		appForm().requestSubmit();
-		await until(() => !one('#task-details').hasAttribute('data-ln-task-details-task'), 'the details empty out');
+		await until(() => !one('#task-details').hasAttribute('data-ashlar-task-details-task'), 'the details empty out');
 		const attributeRemoved = !app().hasAttribute(SELECTED);
 
 		return {

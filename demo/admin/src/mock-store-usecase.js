@@ -230,8 +230,8 @@
 			resetBtn.addEventListener('click', function(e) {
 				e.preventDefault();
 				localStorage.removeItem(STORAGE_KEY);
-				if (window.lnDataStore) {
-					window.lnDataStore.clearAll().then(() => location.reload());
+				if (window.Ashlar.ashlarDataStore) {
+					window.Ashlar.ashlarDataStore.clearAll().then(() => location.reload());
 				} else {
 					location.reload();
 				}

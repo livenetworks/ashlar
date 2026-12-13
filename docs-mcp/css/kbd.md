@@ -58,4 +58,4 @@ The `kbd` module (`theme/config/mixins/_kbd.scss` and `theme/base/_typography.sc
 ## 5. Related Documents
 
 - [`typography`](./typography.md) — Font stacks and typography tokens.
-- [`ln-key`](../components/ln-key.md) — JavaScript keyboard shortcut dispatcher.
+- [`key`](../components/key.md) — JavaScript keyboard shortcut dispatcher.

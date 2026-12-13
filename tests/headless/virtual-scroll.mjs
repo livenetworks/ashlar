@@ -1,22 +1,22 @@
 import { run, assert, sleep } from './_harness.mjs';
 import { serve, open } from './_store_fixture.mjs';
 
-// ln-list and ln-table with 1,000 records in every place a scrollbar can be. Each combination is scrolled
+// ashlar-list and ashlar-table with 1,000 records in every place a scrollbar can be. Each combination is scrolled
 // with the mouse wheel: the content must move exactly as far as the wheel, and the visible area must be full of rows.
 
 const CSS = '<style>body{margin:0} .box{height:286px;overflow:auto} .tall{height:420px;overflow:auto} .late{height:800px;overflow:auto}'
 	+ ' .x{overflow-x:auto} .gap{height:600px} .after{height:60000px} .small{height:60px;overflow:auto}'
 	+ ' dialog{width:900px;height:840px;max-height:none;padding:0;border:0;overflow:auto} ul{margin:0;padding:0;list-style:none}'
-	+ ' li[data-ln-item]{padding:4px 8px;font:16px/22.59px sans-serif} li[data-ln-item]+li[data-ln-item]{border-top:1px solid #ccc}'
+	+ ' li[data-ashlar-item]{padding:4px 8px;font:16px/22.59px sans-serif} li[data-ashlar-item]+li[data-ashlar-item]{border-top:1px solid #ccc}'
 	+ ' table{border-collapse:collapse;width:100%} td,th{padding:4px 8px;font:16px/22.59px sans-serif;border-bottom:1px solid #ccc}</style>';
 
 // `host` and `body` are classes of the component and of the element around its rows.
 function component(kind, mode, { host = '', body = '' } = {}) {
-	const window = mode === 'windowed' ? ` data-ln-${kind}-window="600" data-ln-${kind}-window-page="200"` : '';
-	const open = `<section id="v" class="${host}" data-ln-${kind}="v" data-ln-${kind}-source="v"${window}>`;
+	const window = mode === 'windowed' ? ` data-ashlar-${kind}-window="600" data-ashlar-${kind}-window-page="200"` : '';
+	const open = `<section id="v" class="${host}" data-ashlar-${kind}="v" data-ashlar-${kind}-source="v"${window}>`;
 	return kind === 'list'
-		? open + `<ul data-ln-list-body class="${body}"></ul><template data-ln-template="v-row"><li data-ln-item><span data-ln-field="name"></span></li></template></section>`
-		: open + `<div class="${body}"><table><thead><tr><th data-ln-table-col="name">Name</th></tr></thead><tbody></tbody></table></div><template data-ln-template="v-row"><tr data-ln-table-row><td>{{ name }}</td></tr></template></section>`;
+		? open + `<ul data-ashlar-list-body class="${body}"></ul><template data-ashlar-template="v-row"><li data-ashlar-item><span data-ashlar-field="name"></span></li></template></section>`
+		: open + `<div class="${body}"><table><thead><tr><th data-ashlar-table-col="name">Name</th></tr></thead><tbody></tbody></table></div><template data-ashlar-template="v-row"><tr data-ashlar-table-row><td>{{ name }}</td></tr></template></section>`;
 }
 
 const LAYOUTS = {
@@ -40,7 +40,7 @@ function pageDriver(kind) {
 	const data = make(1000);
 	const vs = { make, wait };
 	vs.view = () => document.getElementById('v');
-	vs.inst = () => vs.view()[kind === 'list' ? 'lnList' : 'lnTable'];
+	vs.inst = () => vs.view()[kind === 'list' ? 'ashlarList' : 'ashlarTable'];
 	vs.send = records => vs.view().dispatchEvent(new CustomEvent(EVENT + ':set-data', { detail: { data: records, total: records.length, filtered: records.length } }));
 	document.addEventListener(EVENT + ':request-data', e => {
 		if (vs.manual) return;
@@ -95,20 +95,20 @@ const driver = kind => '(' + pageDriver.toString() + ')(' + JSON.stringify(kind)
 const show = (page, kind, markup) => open(page, { markup: CSS + markup, before: driver(kind) });
 
 // A table of 300 rows from the server, as the browser writes such a row back.
-const serverRow = i => `<tr data-ln-table-row="" data-ln-table-row-id="${i}" data-group="${i % 6 ? 'a' : 'b'}" aria-label="Row ${i}" class="${i % 2 ? 'odd' : 'even'}">`
-	+ `<td><input type="checkbox" data-ln-table-row-select="" aria-label="Select"></td><td>Record ${String(i).padStart(5, '0')}</td></tr>`;
+const serverRow = i => `<tr data-ashlar-table-row="" data-ashlar-table-row-id="${i}" data-group="${i % 6 ? 'a' : 'b'}" aria-label="Row ${i}" class="${i % 2 ? 'odd' : 'even'}">`
+	+ `<td><input type="checkbox" data-ashlar-table-row-select="" aria-label="Select"></td><td>Record ${String(i).padStart(5, '0')}</td></tr>`;
 const SERVER_ROWS = Array.from({ length: 300 }, (_, i) => serverRow(i));
-const serverTable = (host = '', template = '') => `<section id="v" class="box" data-ln-table="v" data-ln-table-selectable ${host}><table><thead><tr><th data-ln-table-col-select></th><th data-ln-table-col="name">Name</th></tr></thead>`
+const serverTable = (host = '', template = '') => `<section id="v" class="box" data-ashlar-table="v" data-ashlar-table-selectable ${host}><table><thead><tr><th data-ashlar-table-col-select></th><th data-ashlar-table-col="name">Name</th></tr></thead>`
 	+ `<tbody>${SERVER_ROWS.join('')}</tbody></table>${template}</section>`;
 
 // The rows in the DOM that differ from what the server wrote, the selection aside.
-const foreignRows = page => page.evaluate(written => [...document.querySelectorAll('#v tbody tr:not(.ln-table__spacer)')].filter(row => {
+const foreignRows = page => page.evaluate(written => [...document.querySelectorAll('#v tbody tr:not(.ashlar-table__spacer)')].filter(row => {
 	const copy = row.cloneNode(true);
-	copy.classList.remove('ln-row-selected');
-	return copy.outerHTML !== written[row.getAttribute('data-ln-table-row-id')];
+	copy.classList.remove('ashlar-row-selected');
+	return copy.outerHTML !== written[row.getAttribute('data-ashlar-table-row-id')];
 }).length, SERVER_ROWS);
 
-// Sends an event to the component the way ln-search, ln-sort and ln-filter do, and waits for the render.
+// Sends an event to the component the way ashlar-search, ashlar-sort and ashlar-filter do, and waits for the render.
 async function tell(page, type, detail) {
 	await page.evaluate((type, detail) => vs.view().dispatchEvent(new CustomEvent(type, { bubbles: true, cancelable: true, detail })), type, detail);
 	await sleep(200);
@@ -174,7 +174,7 @@ async function scrollsPast(page) {
 	full(await look(page), 'back at 6000px');
 }
 
-run('virtual scroll of ln-list and ln-table in every layout', async ({ page }) => {
+run('virtual scroll of ashlar-list and ashlar-table in every layout', async ({ page }) => {
 	await page.setViewport({ width: 1000, height: 900 });
 	await serve(page);
 
@@ -285,8 +285,8 @@ run('virtual scroll of ln-list and ln-table in every layout', async ({ page }) =
 	});
 
 	await section('list: 300 rows from the server, resized while scrolled', async () => {
-		const rows = Array.from({ length: 300 }, (_, i) => `<li data-ln-item data-ln-item-id="${i}">Record ${i}</li>`).join('');
-		await show(page, 'list', `<section id="v" data-ln-list="v"><ul data-ln-list-body>${rows}</ul></section>`);
+		const rows = Array.from({ length: 300 }, (_, i) => `<li data-ashlar-item data-ashlar-item-id="${i}">Record ${i}</li>`).join('');
+		await show(page, 'list', `<section id="v" data-ashlar-list="v"><ul data-ashlar-list-body>${rows}</ul></section>`);
 		await sleep(200);
 		await page.evaluate(() => scrollTo(0, 3000));
 		await sleep(200);
@@ -299,8 +299,8 @@ run('virtual scroll of ln-list and ln-table in every layout', async ({ page }) =
 	});
 
 	await section('list: 300 rows from the server, destroy()', async () => {
-		const rows = Array.from({ length: 300 }, (_, i) => `<li data-ln-item="" data-ln-item-id="${i}">Record ${i}</li>`).join('');
-		await show(page, 'list', `<section id="v" data-ln-list="v"><ul data-ln-list-body>${rows}</ul></section>`);
+		const rows = Array.from({ length: 300 }, (_, i) => `<li data-ashlar-item="" data-ashlar-item-id="${i}">Record ${i}</li>`).join('');
+		await show(page, 'list', `<section id="v" data-ashlar-list="v"><ul data-ashlar-list-body>${rows}</ul></section>`);
 		await sleep(200);
 		await page.evaluate(() => scrollTo(0, 3000));
 		await sleep(200);
@@ -321,15 +321,15 @@ run('virtual scroll of ln-list and ln-table in every layout', async ({ page }) =
 		await show(page, 'table', serverTable());
 		await sleep(300);
 		const steps = [
-			['a search that matches 111 rows', 'ln-search:change', { term: 'record 001' }, 111, 'Record 00001'],
-			['the search cleared', 'ln-search:change', { term: '' }, 300, 'Record 00000'],
-			['sorted downwards', 'ln-sort:change', { column: 1, direction: 'desc' }, 300, 'Record 00299'],
-			['a filter that leaves 50 rows', 'ln-filter:change', { key: 'group', values: ['b'] }, 50, 'Record 00294'],
-			['a filter that leaves 250 rows', 'ln-filter:change', { key: 'group', values: ['a'] }, 250, 'Record 00299'],
-			['a search without a match', 'ln-search:change', { term: 'nothing' }, 0, null],
-			['the search cleared again', 'ln-search:change', { term: '' }, 250, 'Record 00299'],
-			['the filter cleared', 'ln-filter:change', { key: 'group', values: [] }, 300, 'Record 00299'],
-			['the sort removed', 'ln-sort:change', { column: 1, direction: 'none' }, 300, 'Record 00000']
+			['a search that matches 111 rows', 'ashlar-search:change', { term: 'record 001' }, 111, 'Record 00001'],
+			['the search cleared', 'ashlar-search:change', { term: '' }, 300, 'Record 00000'],
+			['sorted downwards', 'ashlar-sort:change', { column: 1, direction: 'desc' }, 300, 'Record 00299'],
+			['a filter that leaves 50 rows', 'ashlar-filter:change', { key: 'group', values: ['b'] }, 50, 'Record 00294'],
+			['a filter that leaves 250 rows', 'ashlar-filter:change', { key: 'group', values: ['a'] }, 250, 'Record 00299'],
+			['a search without a match', 'ashlar-search:change', { term: 'nothing' }, 0, null],
+			['the search cleared again', 'ashlar-search:change', { term: '' }, 250, 'Record 00299'],
+			['the filter cleared', 'ashlar-filter:change', { key: 'group', values: [] }, 300, 'Record 00299'],
+			['the sort removed', 'ashlar-sort:change', { column: 1, direction: 'none' }, 300, 'Record 00000']
 		];
 		for (const [name, type, detail, count, first] of steps) {
 			await scrollTo(page, 0);
@@ -345,22 +345,22 @@ run('virtual scroll of ln-list and ln-table in every layout', async ({ page }) =
 		await show(page, 'table', serverTable());
 		await sleep(300);
 		const selection = () => page.evaluate(() => {
-			const shown = [...document.querySelectorAll('#v tbody [data-ln-table-row]')];
+			const shown = [...document.querySelectorAll('#v tbody [data-ashlar-table-row]')];
 			const all = document.querySelector('#v thead input');
-			const on = shown.filter(row => row.querySelector('input').checked).map(row => row.getAttribute('data-ln-table-row-id'));
-			const marked = shown.filter(row => row.classList.contains('ln-row-selected')).map(row => row.getAttribute('data-ln-table-row-id'));
+			const on = shown.filter(row => row.querySelector('input').checked).map(row => row.getAttribute('data-ashlar-table-row-id'));
+			const marked = shown.filter(row => row.classList.contains('ashlar-row-selected')).map(row => row.getAttribute('data-ashlar-table-row-id'));
 			return { on: on.join(), marked: marked.join(), shown: shown.length, count: vs.inst().selectedCount, all: all.checked, some: all.indeterminate };
 		});
 		const click = selector => page.evaluate(s => document.querySelector(s).click(), selector);
 
-		await click('#v [data-ln-table-row-id="3"] input');
+		await click('#v [data-ashlar-table-row-id="3"] input');
 		const one = await selection();
 		assert(one.on === '3' && one.marked === '3' && one.count === 1 && one.some, 'one row is selected');
 		const kept = await page.evaluate(async () => {
-			const row = document.querySelector('#v [data-ln-table-row-id="12"]');
+			const row = document.querySelector('#v [data-ashlar-table-row-id="12"]');
 			vs.scroller().scrollTop = 640;
 			await vs.wait(200);
-			return { same: row === document.querySelector('#v [data-ln-table-row-id="12"]'), first: document.querySelector('#v [data-ln-table-row]').getAttribute('data-ln-table-row-id') };
+			return { same: row === document.querySelector('#v [data-ashlar-table-row-id="12"]'), first: document.querySelector('#v [data-ashlar-table-row]').getAttribute('data-ashlar-table-row-id') };
 		});
 		assert(kept.same && Number(kept.first) > 0, 'a row that stays in the window keeps its element (first row ' + kept.first + ')');
 		await scrollTo(page, 6000);
@@ -386,21 +386,21 @@ run('virtual scroll of ln-list and ln-table in every layout', async ({ page }) =
 		await sleep(300);
 		await scrollTo(page, 3000);
 		await page.evaluate(() => vs.inst().destroy());
-		const left = await page.evaluate(() => ({ rows: document.querySelectorAll('#v tbody tr').length, spacers: document.querySelectorAll('#v .ln-table__spacer').length, at: vs.scroller().scrollTop }));
+		const left = await page.evaluate(() => ({ rows: document.querySelectorAll('#v tbody tr').length, spacers: document.querySelectorAll('#v .ashlar-table__spacer').length, at: vs.scroller().scrollTop }));
 		assert(left.rows === 300 && left.spacers === 0 && await foreignRows(page) === 0, `the table has its ${left.rows} rows again, as the server wrote them`);
 		assert(Math.abs(left.at - 3000) <= 2, `and stays where it was (${left.at})`);
 	});
 
 	await section('table with a source: 300 rows from the server, then its data', async () => {
-		const template = '<template data-ln-template="v-row"><tr data-ln-table-row><td></td><td>{{ name }}</td></tr></template>';
-		await open(page, { markup: CSS + serverTable('data-ln-table-source="v"', template), before: driver('table') + 'vs.manual = true;' });
+		const template = '<template data-ashlar-template="v-row"><tr data-ashlar-table-row><td></td><td>{{ name }}</td></tr></template>';
+		await open(page, { markup: CSS + serverTable('data-ashlar-table-source="v"', template), before: driver('table') + 'vs.manual = true;' });
 		const clicked = await page.evaluate(async () => {
 			while (!vs.inst()) await vs.wait(10);
 			const clicked = [];
-			vs.view().addEventListener('ln-table:row-click', e => clicked.push(e.detail.id + ' ' + e.detail.record.name));
+			vs.view().addEventListener('ashlar-table:row-click', e => clicked.push(e.detail.id + ' ' + e.detail.record.name));
 			vs.scroller().scrollTop = 3000;
 			await vs.wait(200);
-			document.querySelector('#v [data-ln-table-row-id="100"] td + td').click();
+			document.querySelector('#v [data-ashlar-table-row-id="100"] td + td').click();
 			return clicked.join();
 		});
 		assert(clicked === '100 Record 00100', `a click on a row gives its record (${clicked})`);

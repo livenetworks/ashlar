@@ -7,8 +7,8 @@ The goal: ensure all agents, developers, and library users share the exact same 
 
 All agents consuming this corpus must understand that Ashlar supports **two distinct application architectures** on the same DOM-First foundation, alongside **Dual CSS Engine Support**:
 
-1. **Server-Rendered HTML (SSR Mode):** Progressive enhancement for backend frameworks (Laravel, Go, Django, Rails) where the server delivers HTML and Ashlar auto-activates interactivity via `data-ln-*` attributes.
-2. **Client-Side Single Page Applications (SPA / JSON Mode):** Pure client-side SPAs consuming REST/JSON APIs powered by `ln-router` (path routing & region swapping), `hash.js` (compound hash state & deep-linking), `ln-http`/`ln-api-connector` (async JSON API client), `lnCore.renderList`/`lnCore.fill` (client-side template binding), and `spa-starter/` (modular Layer 2 coordinators event-driven via `ln-router:navigated`).
+1. **Server-Rendered HTML (SSR Mode):** Progressive enhancement for backend frameworks (Laravel, Go, Django, Rails) where the server delivers HTML and Ashlar auto-activates interactivity via `data-ashlar-*` attributes.
+2. **Client-Side Single Page Applications (SPA / JSON Mode):** Pure client-side SPAs consuming REST/JSON APIs powered by `router` (path routing & region swapping), `hash.js` (compound hash state & deep-linking), `http`/`api-connector` (async JSON API client), `Ashlar.renderList`/`Ashlar.fill` (client-side template binding), and `spa-starter/` (modular Layer 2 coordinators event-driven via `ashlar-router:navigated`).
 3. **Dual CSS Engine (Ashlar SCSS & Tailwind CSS v4):** 
    - **Native Ashlar SCSS (`ashlar.css`):** Class-free semantic styling, design tokens, and optimized CSSOM selector hierarchies.
    - **Tailwind CSS v4 (`ashlar-tailwind.css`):** A semantic component visual engine built with Tailwind v4 `@theme` tokens (`theme/tailwind/`) delivering 100% HTML markup parity with Native Ashlar SCSS—HTML stays semantic and free of presentational utility classes.
@@ -57,7 +57,7 @@ Consequences for authors:
 - It needs **no frontmatter** — it is read raw, never parsed as a corpus doc.
 - It must contain **no markup**. Selection only; HTML lives in `components/`.
 - It is deliberately kept out of the index so its name never collides with the
-  real `ln-router` component in `components/`.
+  real `router` component in `components/`.
 - Keep it short. It is paid for in tokens on *every* session, so it earns its
   place only by staying a map, not a manual.
 - The filename is fixed and root-neutral: every product repo served by the
@@ -67,12 +67,12 @@ Consequences for authors:
 
 ```yaml
 ---
-name: ln-toggle              # slug — MUST equal the filename (without .md)
+name: toggle              # slug — MUST equal the filename (without .md)
 classification: simple       # see allowed classifications below
 status: draft                # draft | stable
 domain: frontend             # frontend | backend | process — corpus domain (absent = frontend)
 summary: One-sentence summary shown in list/search results.
-source: components/ln-toggle/src/ln-toggle.js   # main source files (supports arrays)
+source: components/toggle/src/toggle.js   # main source files (supports arrays)
 tags: [state, collapsible]
 ---
 ```
@@ -122,8 +122,8 @@ The templates in `_templates/` are the only allowed structures for `docs-mcp/`:
 `Direction` is either `Emits` or `Listens`.
 
 **Empty sub-sections — explicit none-declaration.** In `simple` and `coordinator` documents, §3 always contains BOTH `### Attributes Table` and `### Events API`. When a component has no configuration attributes (or no custom events), the sub-section is NOT omitted or left blank — it holds a single explicit sentence:
-- Attributes: `This component reads no data-ln-* configuration attributes.`
-- Events: `This component emits and listens to no custom ln-* events.`
+- Attributes: `This component reads no data-ashlar-* configuration attributes.`
+- Events: `This component emits and listens to no custom ashlar-* events.`
 
 A component with any custom event — in either direction — documents it in the Events table (the `Direction` column distinguishes emit vs listen); the events none-declaration is used only when the component has no custom events at all. `service` documents are exempt (their §3 is a functions API).
 
@@ -148,7 +148,7 @@ In §2, each ```` ```html ```` block under `### Base HTML Markup` is the default
 ## Cross-References
 
 Links between documents must be authored as relative markdown links:
-`[ln-accordion](./ln-accordion.md)`, `[tables](../css/tables.md)`.
+`[accordion](./accordion.md)`, `[tables](../css/tables.md)`.
 The MCP builds the cross-reference graph from these links automatically—no separate graph file is needed.
 Skills are the exception: no outward links — only `./` links to sibling skills in the same context subfolder.
 

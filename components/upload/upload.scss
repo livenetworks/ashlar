@@ -1,0 +1,20 @@
+// ==========================================================================
+// ashlar-upload — Functional State & File Input Mechanics
+// ==========================================================================
+
+[data-ashlar-upload] [data-ashlar-upload-dict] {
+	display: none;
+}
+
+[data-ashlar-upload-item][data-ashlar-upload-state="uploading"] [data-ashlar-upload-progress] {
+	display: block;
+}
+
+[data-ashlar-upload-item]:not([data-ashlar-upload-state="uploading"]) [data-ashlar-upload-progress] {
+	display: none;
+}
+
+[data-ashlar-upload-item][data-ashlar-upload-state="deleting"] {
+	opacity: 0.7;
+	pointer-events: none;
+}

@@ -1,13 +1,13 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/autosave.html (live demo, #demo-autosave)
-// and components/ln-autosave/src/ln-autosave.js (+ autosave-model.js, ln-core/form.js).
-// The debounced-input feature (data-ln-autosave-debounce-input) is only documented on the
+// and components/ashlar-autosave/src/ashlar-autosave.js (+ autosave-model.js, ashlar-core/form.js).
+// The debounced-input feature (data-ashlar-autosave-debounce-input) is only documented on the
 // page, not mounted on a live form, so it is not exercised here.
 
 const PAGE_URL = BASE_URL + 'autosave.html';
 const FORM = '#demo-autosave';
-const KEY_PREFIX = 'ln-autosave:';
+const KEY_PREFIX = 'ashlar-autosave:';
 const KEY_SUFFIX = ':demo-autosave';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -21,7 +21,7 @@ run('demo/admin/autosave.html', async ({ page }) => {
 	async function ready() {
 		await page.waitForFunction(() => {
 			const form = document.getElementById('demo-autosave');
-			return !!(form && form.lnAutosave);
+			return !!(form && form.ashlarAutosave);
 		}, { timeout: 10000 });
 	}
 
@@ -40,11 +40,11 @@ run('demo/admin/autosave.html', async ({ page }) => {
 		await ready();
 	}
 
-	// Records every ln-autosave:* event into window.__events as { name, data }.
+	// Records every ashlar-autosave:* event into window.__events as { name, data }.
 	const recordEvents = () => page.evaluate(() => {
 		window.__events = [];
 		['saved', 'restored', 'cleared', 'before-restore'].forEach(n => {
-			document.addEventListener('ln-autosave:' + n, e => {
+			document.addEventListener('ashlar-autosave:' + n, e => {
 				window.__events.push({ name: n, hasTarget: e.detail && e.detail.target === document.getElementById('demo-autosave'), data: e.detail ? e.detail.data : undefined });
 			});
 		});
@@ -52,14 +52,14 @@ run('demo/admin/autosave.html', async ({ page }) => {
 
 	const eventCount = name => page.evaluate(n => window.__events.filter(e => e.name === n).length, name);
 
-	const key = () => page.evaluate(() => document.getElementById('demo-autosave').lnAutosave.key);
+	const key = () => page.evaluate(() => document.getElementById('demo-autosave').ashlarAutosave.key);
 
 	const stored = () => page.evaluate(() => {
-		const raw = localStorage.getItem(document.getElementById('demo-autosave').lnAutosave.key);
+		const raw = localStorage.getItem(document.getElementById('demo-autosave').ashlarAutosave.key);
 		return raw === null ? null : JSON.parse(raw);
 	});
 
-	const hasDraftKeys = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.indexOf('ln-autosave:') === 0).length);
+	const hasDraftKeys = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.indexOf('ashlar-autosave:') === 0).length);
 
 	// Reads the live field values of the demo form.
 	const formValues = () => page.evaluate(() => {
@@ -112,9 +112,9 @@ run('demo/admin/autosave.html', async ({ page }) => {
 	{
 		const k = await key();
 		const path = await page.evaluate(() => location.pathname);
-		assert(k === KEY_PREFIX + path + KEY_SUFFIX, `Key is ln-autosave:{pathname}:{form id} (got "${k}")`);
-		const same_dom = await page.evaluate(() => document.getElementById('demo-autosave').lnAutosave.dom === document.getElementById('demo-autosave'));
-		assert(same_dom, 'lnAutosave.dom is the form element');
+		assert(k === KEY_PREFIX + path + KEY_SUFFIX, `Key is ashlar-autosave:{pathname}:{form id} (got "${k}")`);
+		const same_dom = await page.evaluate(() => document.getElementById('demo-autosave').ashlarAutosave.dom === document.getElementById('demo-autosave'));
+		assert(same_dom, 'ashlarAutosave.dom is the form element');
 		assert(await hasDraftKeys() === 0, 'No draft stored on a clean load');
 	}
 
@@ -128,20 +128,20 @@ run('demo/admin/autosave.html', async ({ page }) => {
 	{
 		const d = await stored();
 		assert(d !== null && d.name === 'Test User', 'Focusout on a named field saves the draft');
-		assert(await eventCount('saved') >= 1, 'ln-autosave:saved fired (change and focusout both save)');
+		assert(await eventCount('saved') >= 1, 'ashlar-autosave:saved fired (change and focusout both save)');
 		const ev = await page.evaluate(() => window.__events.find(e => e.name === 'saved'));
 		assert(ev.hasTarget === true, 'saved detail.target is the form');
 		assert(ev.data && ev.data.name === 'Test User', 'saved detail.data carries the serialized form');
 	}
 
-	section('Exclusions: password and data-ln-autosave-exclude');
+	section('Exclusions: password and data-ashlar-autosave-exclude');
 	const savedBaseline = await eventCount('saved');
 	await page.type('#as-password', 'secret-pw');
 	await blurActive();
 	assert(await eventCount('saved') === savedBaseline, 'Focusout/change on the password field does not trigger a save');
 	await page.type('#as-otp', '123456');
 	await blurActive();
-	assert(await eventCount('saved') === savedBaseline, 'Focusout/change on the data-ln-autosave-exclude field does not trigger a save');
+	assert(await eventCount('saved') === savedBaseline, 'Focusout/change on the data-ashlar-autosave-exclude field does not trigger a save');
 
 	section('Full serialization (text, select, textarea, radio, checkboxes)');
 	await page.type('#as-email', 'test@example.com');
@@ -161,8 +161,8 @@ run('demo/admin/autosave.html', async ({ page }) => {
 		assert(d.role === FILLED.role, 'Draft has the checked radio value');
 		assert(same(d['features[]'], FILLED.features), 'Draft has checked checkbox values as an array');
 		assert(!('password' in d), 'Password is never stored');
-		assert(!('otp' in d), 'data-ln-autosave-exclude field is never stored');
-		const raw = await page.evaluate(() => localStorage.getItem(document.getElementById('demo-autosave').lnAutosave.key));
+		assert(!('otp' in d), 'data-ashlar-autosave-exclude field is never stored');
+		const raw = await page.evaluate(() => localStorage.getItem(document.getElementById('demo-autosave').ashlarAutosave.key));
 		assert(raw.indexOf('secret-pw') === -1 && raw.indexOf('123456') === -1, 'Excluded values do not appear anywhere in the stored JSON');
 	}
 
@@ -189,17 +189,17 @@ run('demo/admin/autosave.html', async ({ page }) => {
 			const log = [];
 			const onBefore = e => log.push({ name: 'before', cancelable: e.cancelable, data: e.detail.data, target: e.detail.target === form });
 			const onRestored = e => log.push({ name: 'restored', data: e.detail.data, target: e.detail.target === form });
-			document.addEventListener('ln-autosave:before-restore', onBefore);
-			document.addEventListener('ln-autosave:restored', onRestored);
-			form.lnAutosave.destroy();
-			const destroyed = form.lnAutosave === undefined;
-			window.lnAutosave(form.parentElement);
-			document.removeEventListener('ln-autosave:before-restore', onBefore);
-			document.removeEventListener('ln-autosave:restored', onRestored);
-			return { destroyed, remounted: !!form.lnAutosave, log };
+			document.addEventListener('ashlar-autosave:before-restore', onBefore);
+			document.addEventListener('ashlar-autosave:restored', onRestored);
+			form.ashlarAutosave.destroy();
+			const destroyed = form.ashlarAutosave === undefined;
+			window.Ashlar.ashlarAutosave(form.parentElement);
+			document.removeEventListener('ashlar-autosave:before-restore', onBefore);
+			document.removeEventListener('ashlar-autosave:restored', onRestored);
+			return { destroyed, remounted: !!form.ashlarAutosave, log };
 		});
-		assert(result.destroyed, 'destroy() removes the lnAutosave back-reference');
-		assert(result.remounted, 'window.lnAutosave(container) re-mounts the instance');
+		assert(result.destroyed, 'destroy() removes the ashlarAutosave back-reference');
+		assert(result.remounted, 'window.Ashlar.ashlarAutosave(container) re-mounts the instance');
 		assert(result.log.length === 2 && result.log[0].name === 'before' && result.log[1].name === 'restored', 'before-restore then restored fire in order');
 		assert(result.log[0].cancelable === true, 'before-restore is cancelable');
 		assert(result.log[0].target && result.log[1].target, 'Both events carry detail.target = form');
@@ -215,8 +215,8 @@ run('demo/admin/autosave.html', async ({ page }) => {
 			const onChange = () => seen.change++;
 			form.addEventListener('input', onInput);
 			form.addEventListener('change', onChange);
-			form.lnAutosave.destroy();
-			window.lnAutosave(form.parentElement);
+			form.ashlarAutosave.destroy();
+			window.Ashlar.ashlarAutosave(form.parentElement);
 			form.removeEventListener('input', onInput);
 			form.removeEventListener('change', onChange);
 			return seen;
@@ -230,16 +230,16 @@ run('demo/admin/autosave.html', async ({ page }) => {
 			const form = document.getElementById('demo-autosave');
 			form.reset();
 			// reset cleared the draft; write it back so there is something to restore.
-			localStorage.setItem(form.lnAutosave.key, JSON.stringify({ name: 'Should Not Apply' }));
+			localStorage.setItem(form.ashlarAutosave.key, JSON.stringify({ name: 'Should Not Apply' }));
 			let restored = 0;
 			const onBefore = e => e.preventDefault();
 			const onRestored = () => restored++;
-			document.addEventListener('ln-autosave:before-restore', onBefore);
-			document.addEventListener('ln-autosave:restored', onRestored);
-			form.lnAutosave.destroy();
-			window.lnAutosave(form.parentElement);
-			document.removeEventListener('ln-autosave:before-restore', onBefore);
-			document.removeEventListener('ln-autosave:restored', onRestored);
+			document.addEventListener('ashlar-autosave:before-restore', onBefore);
+			document.addEventListener('ashlar-autosave:restored', onRestored);
+			form.ashlarAutosave.destroy();
+			window.Ashlar.ashlarAutosave(form.parentElement);
+			document.removeEventListener('ashlar-autosave:before-restore', onBefore);
+			document.removeEventListener('ashlar-autosave:restored', onRestored);
 			return { restored, name: form.elements.name.value };
 		});
 		assert(result.name === '', 'preventDefault() on before-restore leaves field values untouched');
@@ -248,21 +248,21 @@ run('demo/admin/autosave.html', async ({ page }) => {
 
 	// ─── Cancel (clear draft) button ───────────────────────────
 
-	section('data-ln-autosave-clear removes the draft but keeps values');
+	section('data-ashlar-autosave-clear removes the draft but keeps values');
 	await load();
 	await fillAll();
 	await blurActive();
 	assert(await stored() !== null, 'Draft exists before clearing');
-	await clickEl(FORM + ' button[data-ln-autosave-clear]');
+	await clickEl(FORM + ' button[data-ashlar-autosave-clear]');
 	{
 		assert(await stored() === null, 'Clear button removes the localStorage entry');
-		assert(await eventCount('cleared') === 1, 'ln-autosave:cleared fired once');
+		assert(await eventCount('cleared') === 1, 'ashlar-autosave:cleared fired once');
 		const v = await formValues();
 		assert(v.name === FILLED.name && v.message === FILLED.message && v.role === FILLED.role, 'Clear button does NOT reset field values');
 	}
 
 	section('Cleared is idempotent');
-	await clickEl(FORM + ' button[data-ln-autosave-clear]');
+	await clickEl(FORM + ' button[data-ashlar-autosave-clear]');
 	assert(await eventCount('cleared') === 2, 'cleared fires again even with nothing stored');
 
 	// ─── Reset ─────────────────────────────────────────────────
@@ -289,9 +289,9 @@ run('demo/admin/autosave.html', async ({ page }) => {
 	{
 		await page.waitForFunction(() => window.__events.some(e => e.name === 'cleared'), { timeout: 5000 });
 		assert(await stored() === null, 'Submit removes the draft');
-		assert(await hasDraftKeys() === 0, 'No ln-autosave key remains in localStorage');
+		assert(await hasDraftKeys() === 0, 'No ashlar-autosave key remains in localStorage');
 		const txt = await page.evaluate(() => document.getElementById('autosave-log').textContent);
-		assert(txt.indexOf('ln-autosave:cleared') !== -1, 'Page event log (#autosave-log) records the cleared event');
+		assert(txt.indexOf('ashlar-autosave:cleared') !== -1, 'Page event log (#autosave-log) records the cleared event');
 	}
 
 	section('Page event log mirrors events');
@@ -300,6 +300,6 @@ run('demo/admin/autosave.html', async ({ page }) => {
 	await blurActive();
 	{
 		const txt = await page.evaluate(() => document.getElementById('autosave-log').textContent);
-		assert(txt.indexOf('ln-autosave:saved') !== -1, '#autosave-log shows ln-autosave:saved after a save');
+		assert(txt.indexOf('ashlar-autosave:saved') !== -1, '#autosave-log shows ashlar-autosave:saved after a save');
 	}
 });

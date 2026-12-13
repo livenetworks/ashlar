@@ -105,7 +105,7 @@ for (const file of pages) {
 
 	const escapedTitle = title.replace(/"/g, '&quot;');
 	const escapedH1 = h1.replace(/"/g, '&quot;');
-	const fragment = `<!-- ln-page: title="${escapedTitle}" h1="${escapedH1}" -->\n${content}`;
+	const fragment = `<!-- ashlar-page: title="${escapedTitle}" h1="${escapedH1}" -->\n${content}`;
 	await writeFile(join(outDir, file), fragment, 'utf8');
 	console.log(`  extracted ${file}`);
 	count++;

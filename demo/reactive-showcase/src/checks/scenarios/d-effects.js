@@ -1,10 +1,10 @@
-import * as lnCore from '../../../../../components/ln-core/index.js';
+import * as ashlarCore from '../../../../../components/core/index.js';
 import { LOOP_LIMIT } from '../components/rx-chain.js';
 import { count, measure } from '../instruments.js';
 import { check, mount, rate } from '../runner.js';
 import { cardIn, scenario, textOf } from '../stage.js';
 
-const write = (el, name, value) => el.setAttribute('data-ln-rx-card-' + name, value);
+const write = (el, name, value) => el.setAttribute('data-ashlar-rx-card-' + name, value);
 
 scenario('d', {
 	controls: {
@@ -15,14 +15,14 @@ scenario('d', {
 		},
 		currency: (stage, value) => write(cardIn(stage), 'currency', value),
 		destroy: stage => {
-			const card = cardIn(stage).lnRxCard;
+			const card = cardIn(stage).ashlarRxCard;
 			if (card) card.destroy();
 		}
 	},
 	read: stage => ({
 		effects: count(cardIn(stage), 'effects'),
 		renders: count(cardIn(stage), 'renders'),
-		alive: Boolean(cardIn(stage).lnRxCard)
+		alive: Boolean(cardIn(stage).ashlarRxCard)
 	})
 });
 
@@ -53,18 +53,18 @@ check('D3', async () => {
 check('D4', async () => {
 	const el = await mount('rx-card');
 	const before = await measure(el, ['effects'], () => write(el, 'qty', '3'));
-	el.lnRxCard.destroy();
+	el.ashlarRxCard.destroy();
 	const after = await measure(el, ['effects'], () => write(el, 'qty', '4'));
 	return { before: before.effects, after: after.effects };
 }, o => rate(o.before === 1 && o.after === 0));
 
 check('D5', async () => {
-	const names = Object.keys(lnCore);
+	const names = Object.keys(ashlarCore);
 	return { functions: names.length, disposers: names.filter(name => /^(dispose|unobserve|unregister|stop)/.test(name)).length };
 }, o => rate(o.disposers > 0));
 
 check('D6', async () => {
 	const el = await mount('rx-chain');
-	const { loops } = await measure(el, ['loops'], () => el.setAttribute('data-ln-rx-chain-loop', '1'));
+	const { loops } = await measure(el, ['loops'], () => el.setAttribute('data-ashlar-rx-chain-loop', '1'));
 	return { loops, limit: LOOP_LIMIT };
 }, o => rate(o.loops < o.limit));

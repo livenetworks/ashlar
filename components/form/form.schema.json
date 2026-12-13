@@ -1,0 +1,57 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "form",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-autoresize": {
+			"direction": null,
+			"sources": [
+				"form-dev.scss"
+			]
+		},
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"form-dev.scss"
+			]
+		},
+		"data-ashlar-form": {
+			"direction": null,
+			"sources": [
+				"form-dev.scss",
+				"src/form.js"
+			],
+			"type": "marker",
+			"description": "Identifies the form element as an enhanced ashlar-form"
+		},
+		"data-ashlar-form-action-edit": {
+			"direction": "author",
+			"sources": [
+				"src/form.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "URL template or endpoint used when editing an existing record"
+		},
+		"data-ashlar-form-action-method": {
+			"direction": null,
+			"sources": [
+				"src/form.js"
+			],
+			"type": "enum",
+			"values": [
+				"PUT",
+				"POST",
+				"PATCH"
+			],
+			"fallback": "PUT",
+			"description": "HTTP method used when submitting edit action"
+		},
+		"data-ashlar-initial-value": {
+			"direction": "both",
+			"sources": [
+				"src/form.js"
+			]
+		}
+	}
+}

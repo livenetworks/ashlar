@@ -3,19 +3,19 @@
 // ==========================================================================
 // Accordion — styled list with chevron rotation
 // ==========================================================================
-// [data-ln-accordion] gets the full styled accordion: bordered card,
+// [data-ashlar-accordion] gets the full styled accordion: bordered card,
 // dividers, trigger hover, chevron rotate on open.
 //
 // To style a custom selector instead of (or in addition to) the data
 // attribute: #my-list { @include accordion; }
 // ==========================================================================
 
-[data-ln-accordion] {
+[data-ashlar-accordion] {
 	@include accordion;
 
 	> li {
 		// Trigger — element-level colors, typography, hover
-		> [data-ln-toggle-for] {
+		> [data-ashlar-toggle-for] {
 			@include font-medium;
 			color: var(--color-fg);
 			@include transition;
@@ -25,7 +25,7 @@
 				background: var(--color-bg);
 			}
 
-			.ln-chevron {
+			.ashlar-chevron {
 				--color-fg: var(--fg-subtle);
 				color: var(--color-fg);
 			}

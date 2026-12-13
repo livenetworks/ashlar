@@ -1,0 +1,25 @@
+// ==========================================================================
+// ashlar-list — Functional Loading and Virtualization State
+// ==========================================================================
+
+.ashlar-list--loading [data-ashlar-list-body] {
+	opacity: 0.5;
+	pointer-events: none;
+}
+
+.ashlar-list__spacer {
+	grid-column: 1 / -1;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	list-style: none !important;
+	background: transparent !important;
+	pointer-events: none;
+}
+
+.ashlar-list__placeholder {
+	margin: 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	list-style: none !important;
+}

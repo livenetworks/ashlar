@@ -1,0 +1,32 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "stat",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"stat-dev.scss"
+			]
+		},
+		"data-ashlar-stat": {
+			"direction": null,
+			"sources": [
+				"src/stat.js",
+				"stat-dev.scss"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Store or entity name to count"
+		},
+		"data-ashlar-stat-filter": {
+			"direction": null,
+			"sources": [
+				"src/stat.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "JSON or key:value filter criteria for record counting"
+		}
+	}
+}

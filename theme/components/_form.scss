@@ -12,7 +12,7 @@ textarea {
 	@include form-textarea;
 }
 
-[data-ln-autoresize] {
+[data-ashlar-autoresize] {
 	field-sizing: content;
 	min-height: unset;
 	resize: none;
@@ -40,7 +40,7 @@ input[type="radio"] {
 
 // ─── Icon input group ───────────────────────────────────────────
 // Semantic trigger: any <label>, <div>, <span> or <search> that directly
-// contains a <svg class="ln-icon"> AND a text-ish <input>. Excludes
+// contains a <svg class="ashlar-icon"> AND a text-ish <input>. Excludes
 // checkbox/radio/file/button types via the :is() allowlist.
 //
 // Emitted twice, on purpose:
@@ -49,7 +49,7 @@ input[type="radio"] {
 //     The wrapper's chrome is a BASE. The :has() test is a guard, not a
 //     claim to weight, so it goes inside :where(). Every consumer binding
 //     now outranks it with a plain selector: @mixin search (0,1,2),
-//     the sidebar header search (0,2,3), @mixin panel-search (0,2,2), the ln-table
+//     the sidebar header search (0,2,3), @mixin panel-search (0,2,2), the ashlar-table
 //     toolbar (0,2,3). The wrapper list stays OUTSIDE :where() so the shell
 //     is (0,0,1), not (0,0,0) — it must beat the (0,0,0) form-slot rule at
 //     the bottom of this file by specificity, not by source order.
@@ -61,7 +61,7 @@ input[type="radio"] {
 // One selector source — the two emissions cannot drift apart.
 
 $icon-group-wrapper: ':is(label, div, span, search)';
-$icon-group-test: ':has(> .ln-icon):has(> :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="tel"], input[type="password"], input[type="number"]))';
+$icon-group-test: ':has(> .ashlar-icon):has(> :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="tel"], input[type="password"], input[type="number"]))';
 
 #{$icon-group-wrapper}:where(#{$icon-group-test}) {
 	@include form-field-group-shell;
@@ -150,15 +150,15 @@ search:has(> input[type="search"]) {
 
 // ─── Validation states ─────────────────────────────────────────
 
-.ln-validate-invalid {
+.ashlar-validate-invalid {
 	@include form-validate-invalid;
 }
 
-.ln-validate-valid {
+.ashlar-validate-valid {
 	@include form-validate-valid;
 }
 
-[data-ln-validate-errors] {
+[data-ashlar-validate-errors] {
 	@include form-validate-errors;
 }
 

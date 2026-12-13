@@ -1,0 +1,8 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Link Anchor Check: data-ashlar-link container must contain at least one <a href="...">
+	[data-ashlar-link]:not(:has(a[href])) {
+		@include dev-dom-error("[data-ashlar-link] container is missing a required child <a href=\"...\"> link.");
+	}
+}

@@ -172,8 +172,8 @@
 		if (!connectorEl) return;
 
 		// Log configuration mutations
-		connectorEl.addEventListener('ln-couchdb-connector:config-changed', function(e) {
-			writeTelemetry('OUT', 'ln-couchdb-connector:config-changed', e.detail);
+		connectorEl.addEventListener('ashlar-couchdb-connector:config-changed', function(e) {
+			writeTelemetry('OUT', 'ashlar-couchdb-connector:config-changed', e.detail);
 		});
 
 		// Log incoming requests and outgoing confirmations/errors
@@ -181,8 +181,8 @@
 			'fetched', 'created', 'updated', 'deleted', 'bulk-deleted', 'error'
 		];
 		eventsToLog.forEach(function(evName) {
-			connectorEl.addEventListener('ln-couchdb-connector:' + evName, function(e) {
-				writeTelemetry('OUT', 'ln-couchdb-connector:' + evName, e.detail);
+			connectorEl.addEventListener('ashlar-couchdb-connector:' + evName, function(e) {
+				writeTelemetry('OUT', 'ashlar-couchdb-connector:' + evName, e.detail);
 			});
 		});
 
@@ -197,10 +197,10 @@
 				const headers = document.getElementById('cfg-couchdb-headers').value;
 
 				writeTelemetry('IN', 'Mutating DOM attributes to trigger dynamic MutationObserver rebuild');
-				connectorEl.setAttribute('data-ln-couchdb-url', url);
-				connectorEl.setAttribute('data-ln-couchdb-db', db);
-				connectorEl.setAttribute('data-ln-couchdb-auth', auth);
-				connectorEl.setAttribute('data-ln-couchdb-headers', headers);
+				connectorEl.setAttribute('data-ashlar-couchdb-url', url);
+				connectorEl.setAttribute('data-ashlar-couchdb-db', db);
+				connectorEl.setAttribute('data-ashlar-couchdb-auth', auth);
+				connectorEl.setAttribute('data-ashlar-couchdb-headers', headers);
 			});
 		}
 
@@ -210,8 +210,8 @@
 			btnFetch.addEventListener('click', function() {
 				const since = document.getElementById('trig-since').value;
 				const detail = since ? { since: since } : {};
-				writeTelemetry('IN', 'ln-couchdb-connector:request-sync', detail);
-				connectorEl.dispatchEvent(new CustomEvent('ln-couchdb-connector:request-sync', { detail: detail }));
+				writeTelemetry('IN', 'ashlar-couchdb-connector:request-sync', detail);
+				connectorEl.dispatchEvent(new CustomEvent('ashlar-couchdb-connector:request-sync', { detail: detail }));
 			});
 		}
 
@@ -220,8 +220,8 @@
 			btnCreate.addEventListener('click', function() {
 				const title = document.getElementById('trig-create-title').value;
 				const detail = { data: { title: title, priority: 'High', due_date: '2026-06-05' }, tempId: 'temp_couch_54321' };
-				writeTelemetry('IN', 'ln-couchdb-connector:request-create', detail);
-				connectorEl.dispatchEvent(new CustomEvent('ln-couchdb-connector:request-create', { detail: detail }));
+				writeTelemetry('IN', 'ashlar-couchdb-connector:request-create', detail);
+				connectorEl.dispatchEvent(new CustomEvent('ashlar-couchdb-connector:request-create', { detail: detail }));
 			});
 		}
 
@@ -239,8 +239,8 @@
 				}
 
 				const detail = { id: id, data: data };
-				writeTelemetry('IN', 'ln-couchdb-connector:request-update', detail);
-				connectorEl.dispatchEvent(new CustomEvent('ln-couchdb-connector:request-update', { detail: detail }));
+				writeTelemetry('IN', 'ashlar-couchdb-connector:request-update', detail);
+				connectorEl.dispatchEvent(new CustomEvent('ashlar-couchdb-connector:request-update', { detail: detail }));
 			});
 		}
 
@@ -253,8 +253,8 @@
 				if (rev) {
 					detail.rev = rev;
 				}
-				writeTelemetry('IN', 'ln-couchdb-connector:request-delete', detail);
-				connectorEl.dispatchEvent(new CustomEvent('ln-couchdb-connector:request-delete', { detail: detail }));
+				writeTelemetry('IN', 'ashlar-couchdb-connector:request-delete', detail);
+				connectorEl.dispatchEvent(new CustomEvent('ashlar-couchdb-connector:request-delete', { detail: detail }));
 			});
 		}
 
@@ -264,8 +264,8 @@
 				const idsStr = document.getElementById('trig-bulk-ids').value;
 				const ids = idsStr.split(',').map(s => s.trim()).filter(Boolean);
 				const detail = { ids: ids };
-				writeTelemetry('IN', 'ln-couchdb-connector:request-bulk-delete', detail);
-				connectorEl.dispatchEvent(new CustomEvent('ln-couchdb-connector:request-bulk-delete', { detail: detail }));
+				writeTelemetry('IN', 'ashlar-couchdb-connector:request-bulk-delete', detail);
+				connectorEl.dispatchEvent(new CustomEvent('ashlar-couchdb-connector:request-bulk-delete', { detail: detail }));
 			});
 		}
 

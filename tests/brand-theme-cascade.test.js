@@ -19,17 +19,17 @@ test('theme cascade: _theme.scss uses :where() zero-specificity selectors for de
 	});
 	const css = compiled.css;
 
-	// Verify :where(:root) or :where([data-mode=light]) exists in compiled CSS
+	// Verify :where(:root) or :where([data-ashlar-mode=light]) exists in compiled CSS
 	assert.match(
 		css,
-		/:where\(:root\)|:where\(\[data-mode=["']?light["']?\]\)/,
+		/:where\(:root\)|:where\(\[data-ashlar-mode=["']?light["']?\]\)/,
 		'_theme.scss must wrap default light theme in :where() for zero specificity'
 	);
 
-	// Verify :where([data-mode=dark]) exists in compiled CSS
+	// Verify :where([data-ashlar-mode=dark]) exists in compiled CSS
 	assert.match(
 		css,
-		/:where\(\[data-mode=["']?dark["']?\]\)/,
+		/:where\(\[data-ashlar-mode=["']?dark["']?\]\)/,
 		'_theme.scss must wrap default dark theme in :where() for zero specificity'
 	);
 });
@@ -47,7 +47,7 @@ test('theme cascade (§6.8): brand.css overrides default theme regardless of sty
 	assert.match(live, /^:root \{/m);
 
 	// Brand carries no polarity opinion — the template declares it once.
-	assert.doesNotMatch(live, /\[data-mode=["']?(light|dark)["']?\]/);
+	assert.doesNotMatch(live, /\[data-ashlar-mode=["']?(light|dark)["']?\]/);
 
 	// Bare HSL triplets — hsl() wrapping would break slash-syntax alpha.
 	assert.match(live, /--brand-primary:\s*\d+\s+\d+%\s+\d+%;/);
@@ -69,7 +69,7 @@ test('theme cascade (§6.4/§6.5): scoped-theme demo page is valid and linked fr
 
 /**
  * Collects every `var(--x)` appearing in a custom-property value declared
- * DIRECTLY at a top-level [data-skin=…] / [data-theme=…] root. Nested blocks
+ * DIRECTLY at a top-level [data-ashlar-skin=…] / [data-ashlar-theme=…] root. Nested blocks
  * are excluded: those sit on the consuming element, where component-local
  * tokens legitimately resolve.
  * @param {string} raw
@@ -84,7 +84,7 @@ function collectSkinRootVarRefs(raw) {
 	for (const line of raw.split('\n')) {
 		const trimmed = line.trim();
 
-		if (blockDepth === null && /^\[data-(?:skin|theme)="[^"]+"\]\s*[,{]/.test(trimmed)) {
+		if (blockDepth === null && /^\[data-ashlar-(?:skin|theme)="[^"]+"\]\s*[,{]/.test(trimmed)) {
 			selector = trimmed.replace(/\s*[,{].*$/, '');
 			blockDepth = depth;
 		}
@@ -115,7 +115,7 @@ test('Root-Resolvability: skin/theme roots only reference tokens that resolve at
 	const sources = parseTokenSources(REPO_ROOT);
 
 	// A var() inside a custom-property value is substituted at the element
-	// carrying the selector. data-skin/data-theme sit on <html>, so only tokens
+	// carrying the selector. data-ashlar-skin/data-ashlar-theme sit on <html>, so only tokens
 	// declared by _tokens.scss :root or _palette.scss resolve there. A token
 	// that exists only inside a component mixin yields an invalid value that
 	// silently clobbers the correct base default.
@@ -149,7 +149,7 @@ test('Ramp binding: the dark vocabulary derives from the neutral ramp, never fro
 	assert.deepEqual(
 		literals,
 		[],
-		`ln-values-dark must bind surface/text/border tokens to --color-neutral-*, not hand-tuned literals:\n  ${literals.join('\n  ')}`
+		`ashlar-values-dark must bind surface/text/border tokens to --color-neutral-*, not hand-tuned literals:\n  ${literals.join('\n  ')}`
 	);
 });
 
@@ -160,11 +160,11 @@ test('Derivation selector stays at normal specificity, unlike the paints beside 
 	// zero-specificity value blocks. The color/background paints below it must.
 	assert.match(
 		raw,
-		/^:root,\r?\n\[data-theme\],\r?\n\[data-mode\] \{\r?\n\t@include ln-color-chain;/m,
-		'ln-color-chain must stay on unwrapped :root, [data-theme], [data-mode]'
+		/^:root,\r?\n\[data-ashlar-theme\],\r?\n\[data-ashlar-mode\] \{\r?\n\t@include ashlar-color-chain;/m,
+		'ashlar-color-chain must stay on unwrapped :root, [data-ashlar-theme], [data-ashlar-mode]'
 	);
-	assert.match(raw, /^:where\(\[data-mode\]\) \{\r?\n\tcolor: var\(--color-fg\);/m);
-	assert.match(raw, /^:where\(\[data-mode\]:not\(html\):not\(body\)\) \{\r?\n\tbackground-color: var\(--color-bg\);/m);
+	assert.match(raw, /^:where\(\[data-ashlar-mode\]\) \{\r?\n\tcolor: var\(--color-fg\);/m);
+	assert.match(raw, /^:where\(\[data-ashlar-mode\]:not\(html\):not\(body\)\) \{\r?\n\tbackground-color: var\(--color-bg\);/m);
 });
 
 test('sync-css-tokens integrity: requireVar throws loudly on missing tokens', () => {
@@ -177,7 +177,7 @@ test('sync-css-tokens integrity: requireVar throws loudly on missing tokens', ()
 	const sources = parseTokenSources(REPO_ROOT);
 	// Real sources must contain all required primitives. --brand-primary is
 	// asserted by shape, not value: its lightness is solved against
-	// $ln-contrast-fill, so pinning the literal here would turn a contrast
+	// $ashlar-contrast-fill, so pinning the literal here would turn a contrast
 	// retarget into a spurious failure in a test about requireVar.
 	assert.match(
 		requireVar(sources.colorChainVars, '--brand-primary', '_palette.scss'),
@@ -239,8 +239,8 @@ test('Values symmetry: a vocabulary token declared in one polarity must be decla
 				.filter((p) => VOCABULARY.test(p))
 		);
 
-	const light = propsOf(bodyOf('ln-values-light'));
-	const dark = propsOf(bodyOf('ln-values-dark'));
+	const light = propsOf(bodyOf('ashlar-values-light'));
+	const dark = propsOf(bodyOf('ashlar-values-dark'));
 
 	const asymmetric = [
 		...[...light].filter((p) => !dark.has(p)).map((p) => `${p} (light only)`),
@@ -287,8 +287,8 @@ test('Polarity-free literals: a value identical in both mixins belongs at :where
 		return map;
 	};
 
-	const light = literalsOf(bodyOf('ln-values-light'));
-	const dark = literalsOf(bodyOf('ln-values-dark'));
+	const light = literalsOf(bodyOf('ashlar-values-light'));
+	const dark = literalsOf(bodyOf('ashlar-values-dark'));
 
 	const polarityFree = [...light.keys()]
 		.filter((name) => dark.has(name) && dark.get(name) === light.get(name))
@@ -298,7 +298,7 @@ test('Polarity-free literals: a value identical in both mixins belongs at :where
 		polarityFree,
 		[],
 		`A token with a byte-identical literal value in both mixins carries no\n` +
-		`polarity opinion. Move it out of ln-values-light / ln-values-dark into the\n` +
+		`polarity opinion. Move it out of ashlar-values-light / ashlar-values-dark into the\n` +
 		`:where(:root) brand block in _palette.scss:\n  ${polarityFree.join('\n  ')}`
 	);
 });

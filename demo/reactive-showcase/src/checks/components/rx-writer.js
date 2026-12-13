@@ -1,9 +1,9 @@
-import { attrSpec, defineAttrs, dispatch, registerComponent } from '../../../../../components/ln-core/index.js';
+import { attrSpec, defineAttrs, dispatch, registerComponent } from '../../../../../components/core/index.js';
 
-const KEY = 'lnRxWriter';
+const KEY = 'ashlarRxWriter';
 
 const ATTRIBUTES = {
-	'data-ln-rx-writer': { prop: 'target', type: 'string', fallback: '', description: 'Id of the coordinator that receives the write requests' }
+	'data-ashlar-rx-writer': { prop: 'target', type: 'string', fallback: '', description: 'Id of the coordinator that receives the write requests' }
 };
 const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
@@ -21,7 +21,7 @@ function Writer(dom) {
 }
 
 Writer.prototype.request = function (operation, detail) {
-	dispatch(document.getElementById(this.target), 'ln-data-coordinator:request-' + operation, detail);
+	dispatch(document.getElementById(this.target), 'ashlar-data-coordinator:request-' + operation, detail);
 };
 
 Writer.prototype.destroy = function () {
@@ -29,4 +29,4 @@ Writer.prototype.destroy = function () {
 	delete this.dom[KEY];
 };
 
-registerComponent('data-ln-rx-writer', KEY, Writer, 'ln-rx-writer', { attributes: ATTRIBUTES });
+registerComponent('data-ashlar-rx-writer', KEY, Writer, 'ashlar-rx-writer', { attributes: ATTRIBUTES });

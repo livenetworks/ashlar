@@ -19,7 +19,7 @@ The `alert` component (`theme/config/mixins/_alert.scss` and `theme/components/_
 - **Accent Left Border & Tinted Fill:** An 8% accent wash background paired with a 3px solid left accent border indicator.
 - **Dynamic Semantic Colors:** Color is driven entirely by `--color-primary`. Status variants (`.success`, `.warning`, `.error`, `.info`) rebind `--color-primary`, shifting icon color, border, and wash background simultaneously.
 - **Full-Width Banner (`.banner`):** A delta-only variant designed for page-top announcements with 0 border radius, bottom border, and full-width layout.
-- **Dismissible Wiring:** Dismiss buttons align automatically to the right (`margin-left: auto`) and wire directly with `ln-toggle`.
+- **Dismissible Wiring:** Dismiss buttons align automatically to the right (`margin-left: auto`) and wire directly with `toggle`.
 
 ---
 
@@ -29,10 +29,10 @@ The `alert` component (`theme/config/mixins/_alert.scss` and `theme/components/_
 
 ```html
 <div class="alert warning" role="alert">
-    <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg>
+    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg>
     <p>Your subscription is set to renew in 3 days.</p>
     <button type="button" aria-label="Dismiss">
-        <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </div>
 ```
@@ -41,7 +41,7 @@ The `alert` component (`theme/config/mixins/_alert.scss` and `theme/components/_
 
 ```html
 <div class="alert banner error" role="status" aria-live="polite">
-    <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-x"></use></svg>
+    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg>
     <p>Database connection degraded. Retrying automatically...</p>
 </div>
 ```
@@ -72,5 +72,5 @@ The `alert` component (`theme/config/mixins/_alert.scss` and `theme/components/_
 ## 5. Related Documents
 
 - [`tokens`](./tokens.md) — Status color tokens and alpha transparency syntax.
-- [`ln-toast`](../components/ln-toast.md) — Floating toast notification stack.
-- [`ln-toggle`](../components/ln-toggle.md) — Dismissible state mechanics.
+- [`toast`](../components/toast.md) — Floating toast notification stack.
+- [`toggle`](../components/toggle.md) — Dismissible state mechanics.

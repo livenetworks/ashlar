@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Host Element Check: data-ashlar-options belongs only on <select>
+	[data-ashlar-options]:not(select) {
+		@include dev-inline-error("data-ashlar-options belongs only on <select> elements");
+	}
+
+	// 2. Store Name Check: source store name cannot be empty
+	[data-ashlar-options=""] {
+		@include dev-inline-error("data-ashlar-options store name cannot be empty");
+	}
+}

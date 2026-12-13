@@ -1,0 +1,64 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "key",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"key-dev.scss"
+			]
+		},
+		"data-ashlar-key": {
+			"direction": "author",
+			"sources": [
+				"key-dev.scss",
+				"src/key.js"
+			],
+			"type": "string",
+			"description": "Keyboard shortcut combination (e.g. meta+k, ctrl+s)"
+		},
+		"data-ashlar-key-allow-input": {
+			"direction": "author",
+			"sources": [
+				"src/key.js"
+			],
+			"type": "boolean",
+			"description": "Permits shortcut execution even when focused inside an editable input"
+		},
+		"data-ashlar-key-for": {
+			"direction": "author",
+			"sources": [
+				"key-dev.scss",
+				"src/key.js"
+			],
+			"type": "string",
+			"description": "Target element ID that this shortcut badge is displayed for"
+		},
+		"data-ashlar-key-map": {
+			"direction": "author",
+			"sources": [
+				"src/key.js"
+			],
+			"type": "string",
+			"description": "Container modifier context alias for external shortcut badges"
+		},
+		"data-ashlar-key-modifier": {
+			"direction": "author",
+			"sources": [
+				"src/key.js"
+			],
+			"type": "string",
+			"description": "Platform modifier text representation override"
+		},
+		"data-ashlar-key-target": {
+			"direction": "author",
+			"sources": [
+				"key-dev.scss",
+				"src/key.js"
+			],
+			"type": "string",
+			"description": "Target element selector or ID to receive synthetic click or focus"
+		}
+	}
+}

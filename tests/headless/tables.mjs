@@ -1,7 +1,7 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // demo/admin/src/pages/tables.html is a static CSS showcase (table-base, section rows,
-// striped + actions). It mounts no data-ln-* table components, so this is a smoke test:
+// striped + actions). It mounts no data-ashlar-* table components, so this is a smoke test:
 // the page loads, the three demo tables exist with the markup counted from the source,
 // and there are no uncaught page errors (checked by the harness).
 
@@ -30,7 +30,7 @@ run('demo/admin/tables.html', async ({ page }) => {
 			badges: t.querySelectorAll('tbody span.badge').length,
 			numeric: t.querySelectorAll('tbody td.numeric').length,
 			firstName: t.tBodies[0].rows[0].cells[0].textContent.trim(),
-			labels: Array.from(t.tBodies[0].rows[0].cells).map(c => c.getAttribute('data-label'))
+			labels: Array.from(t.tBodies[0].rows[0].cells).map(c => c.getAttribute('data-ashlar-label'))
 		};
 	});
 	assert(basic.head.join('|') === 'Name|Email|Status|Points', 'header: Name, Email, Status, Points');
@@ -38,7 +38,7 @@ run('demo/admin/tables.html', async ({ page }) => {
 	assert(basic.badges === 4, '4 status badges');
 	assert(basic.numeric === 4, '4 numeric cells');
 	assert(basic.firstName === 'Marko Petrovski', 'first row name cell text');
-	assert(basic.labels.join('|') === 'Name|Email|Status|Points', 'cells carry data-label for mobile stacking');
+	assert(basic.labels.join('|') === 'Name|Email|Status|Points', 'cells carry data-ashlar-label for mobile stacking');
 
 	section('Section rows');
 	const sec = await page.evaluate(() => {

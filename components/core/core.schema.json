@@ -1,0 +1,120 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "core",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-attr": {
+			"direction": "author",
+			"sources": [
+				"template.js"
+			]
+		},
+		"data-ashlar-class": {
+			"direction": "author",
+			"sources": [
+				"template.js"
+			]
+		},
+		"data-ashlar-debug": {
+			"direction": "author",
+			"sources": [
+				"events.js"
+			]
+		},
+		"data-ashlar-field": {
+			"direction": "author",
+			"sources": [
+				"template.js"
+			]
+		},
+		"data-ashlar-fill-as": {
+			"direction": "author",
+			"sources": [
+				"form.js"
+			]
+		},
+		"data-ashlar-fillable": {
+			"direction": "author",
+			"sources": [
+				"template.js"
+			]
+		},
+		"data-ashlar-filter": {
+			"direction": "author",
+			"sources": [
+				"hash.js",
+				"query.js"
+			]
+		},
+		"data-ashlar-form": {
+			"direction": "author",
+			"sources": [
+				"template.js"
+			]
+		},
+		"data-ashlar-hash": {
+			"direction": "author",
+			"sources": [
+				"hash.js"
+			]
+		},
+		"data-ashlar-persist": {
+			"direction": "author",
+			"sources": [
+				"lifecycle.js"
+			]
+		},
+		"data-ashlar-query": {
+			"direction": "author",
+			"sources": [
+				"query.js"
+			]
+		},
+		"data-ashlar-render-key": {
+			"direction": "both",
+			"sources": [
+				"template.js"
+			]
+		},
+		"data-ashlar-search": {
+			"direction": "author",
+			"sources": [
+				"hash.js",
+				"query.js"
+			]
+		},
+		"data-ashlar-search-for": {
+			"direction": "author",
+			"sources": [
+				"hash.js",
+				"query.js"
+			]
+		},
+		"data-ashlar-show": {
+			"direction": "author",
+			"sources": [
+				"template.js"
+			]
+		},
+		"data-ashlar-sort": {
+			"direction": "author",
+			"sources": [
+				"hash.js",
+				"query.js"
+			]
+		},
+		"data-ashlar-template": {
+			"direction": "author",
+			"sources": [
+				"template.js"
+			]
+		},
+		"data-ashlar-value": {
+			"direction": "both",
+			"sources": [
+				"dom.js",
+				"form.js"
+			]
+		}
+	}
+}

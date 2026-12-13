@@ -1,32 +1,32 @@
-<!-- ln-page: title="Popover — Ashlar" h1="Popover" -->
+<!-- ashlar-page: title="Popover — Ashlar" h1="Popover" -->
 
 					<!-- Overview / philosophy -->
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-popover</code></strong> is applied to a popup container via <code>data-ln-popover id="..."</code>, paired with trigger buttons anywhere in the DOM via <code>data-ln-popover-for="..."</code>. When triggered, it sets <code>popover="manual"</code>, invokes <code>showPopover()</code> to elevate into the browser's top layer without clipping or z-index issues, calculates boundary-aware anchor coordinates, and writes <code>data-ln-popover="open"</code>. On outside clicks or pressing <kbd>Escape</kbd>, it calls <code>hidePopover()</code>, writes <code>data-ln-popover="closed"</code>, and restores keyboard focus to the trigger.</p>
+							<p><strong><code>ashlar-popover</code></strong> is applied to a popup container via <code>data-ashlar-popover id="..."</code>, paired with trigger buttons anywhere in the DOM via <code>data-ashlar-popover-for="..."</code>. When triggered, it sets <code>popover="manual"</code>, invokes <code>showPopover()</code> to elevate into the browser's top layer without clipping or z-index issues, calculates boundary-aware anchor coordinates, and writes <code>data-ashlar-popover="open"</code>. On outside clicks or pressing <kbd>Escape</kbd>, it calls <code>hidePopover()</code>, writes <code>data-ashlar-popover="closed"</code>, and restores keyboard focus to the trigger.</p>
 
 							<p>It provides viewport-aware positioning, automatic boundary flip placement, and full LIFO (Last-In, First-Out) keyboard dismissal for rich contextual cards, action menus, and filter flyouts.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Popover Doctrine
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-									The contract is absolute: <strong>the active state lives solely in the <code>data-ln-popover</code> attribute on the popover element, and the DOM is the single source of truth.</strong> Triggers, keyboard esc handlers, click-outside rules, and custom scripts all change state by writing to the attribute. <strong>A single MutationObserver callback runs the entire presentation, positioning, and focus management pipeline.</strong>
+									The contract is absolute: <strong>the active state lives solely in the <code>data-ashlar-popover</code> attribute on the popover element, and the DOM is the single source of truth.</strong> Triggers, keyboard esc handlers, click-outside rules, and custom scripts all change state by writing to the attribute. <strong>A single MutationObserver callback runs the entire presentation, positioning, and focus management pipeline.</strong>
 								</p>
 							</div>
 
 							<h4>Key Features &amp; Viewport Awareness</h4>
 							<ul>
-								<li><strong>Automatic Flipping (Auto-Flip):</strong> You can set a preferred position (<code>data-ln-popover-position="top|bottom|left|right"</code>). If there isn't enough room in the viewport, the positioning engine automatically flips the popover to the opposite side to keep it fully visible.</li>
+								<li><strong>Automatic Flipping (Auto-Flip):</strong> You can set a preferred position (<code>data-ashlar-popover-position="top|bottom|left|right"</code>). If there isn't enough room in the viewport, the positioning engine automatically flips the popover to the opposite side to keep it fully visible.</li>
 								<li><strong>Focus Management:</strong> When a popover opens, focus moves automatically into the popover dialog. When closed, focus is returned back to the triggering element, maintaining a smooth accessibility path.</li>
 								<li><strong>Dismissal Rules:</strong> Clicking anywhere outside the popover (or its trigger button) closes it. Additionally, pressing <code>ESC</code> closes the most recently opened popover in a LIFO stack.</li>
 								<li><strong>Nesting &amp; Composition:</strong> Opening popover B from inside popover A leaves A open. ESC will close B first, and then A.</li>
 							</ul>
 
-							<p>For the complete developer reference, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-popover/README.md"><code>ln-popover</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-popover/README.md">architecture reference</a>.</p>
+							<p>For the complete developer reference, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-popover/README.md"><code>ashlar-popover</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-popover/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -36,13 +36,13 @@
 					<main>
 						<p>Click the avatar button to open the account popover. Focus moves into the popover on open. Click outside or press ESC to close.</p>
 						<nav class="demo-actions">
-							<button type="button" class="btn" data-ln-popover-for="demo-account-popover" aria-label="Account">
-								<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-user"></use></svg>
+							<button type="button" class="btn" data-ashlar-popover-for="demo-account-popover" aria-label="Account">
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-user"></use></svg>
 								Account
 							</button>
 						</nav>
 
-						<div data-ln-popover id="demo-account-popover">
+						<div data-ashlar-popover id="demo-account-popover">
 							<p><strong>user@example.com</strong></p>
 							<nav>
 								<a href="#">Settings</a><br>
@@ -51,7 +51,7 @@
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
-					[data-ln-popover] {
+					[data-ashlar-popover] {
 						@include popover;
 					}
 					</script>
@@ -63,27 +63,27 @@
 					<main>
 						<p>Four buttons with explicit preferred placement. The popover flips to the opposite side if the preferred side doesn't fit.</p>
 						<nav class="demo-actions">
-							<button type="button" class="btn" data-ln-popover-for="demo-pos-top">Position: top</button>
-							<button type="button" class="btn" data-ln-popover-for="demo-pos-bottom">Position: bottom</button>
-							<button type="button" class="btn" data-ln-popover-for="demo-pos-left">Position: left</button>
-							<button type="button" class="btn" data-ln-popover-for="demo-pos-right">Position: right</button>
+							<button type="button" class="btn" data-ashlar-popover-for="demo-pos-top">Position: top</button>
+							<button type="button" class="btn" data-ashlar-popover-for="demo-pos-bottom">Position: bottom</button>
+							<button type="button" class="btn" data-ashlar-popover-for="demo-pos-left">Position: left</button>
+							<button type="button" class="btn" data-ashlar-popover-for="demo-pos-right">Position: right</button>
 						</nav>
 
-						<div data-ln-popover data-ln-popover-position="top" id="demo-pos-top">
-							<p>Preferred: <strong>top</strong>. Check <code>data-ln-popover-placement</code> in DevTools.</p>
+						<div data-ashlar-popover data-ashlar-popover-position="top" id="demo-pos-top">
+							<p>Preferred: <strong>top</strong>. Check <code>data-ashlar-popover-placement</code> in DevTools.</p>
 						</div>
-						<div data-ln-popover data-ln-popover-position="bottom" id="demo-pos-bottom">
+						<div data-ashlar-popover data-ashlar-popover-position="bottom" id="demo-pos-bottom">
 							<p>Preferred: <strong>bottom</strong>.</p>
 						</div>
-						<div data-ln-popover data-ln-popover-position="left" id="demo-pos-left">
+						<div data-ashlar-popover data-ashlar-popover-position="left" id="demo-pos-left">
 							<p>Preferred: <strong>left</strong>.</p>
 						</div>
-						<div data-ln-popover data-ln-popover-position="right" id="demo-pos-right">
+						<div data-ashlar-popover data-ashlar-popover-position="right" id="demo-pos-right">
 							<p>Preferred: <strong>right</strong>.</p>
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
-					[data-ln-popover] {
+					[data-ashlar-popover] {
 						@include popover;
 					}
 					</script>
@@ -93,16 +93,16 @@
 				<section class="section-card" data-demo-html>
 					<header><h3>3. Auto-flip near viewport edge</h3></header>
 					<main>
-						<p>The button below is pushed to the far right. Its popover prefers <code>right</code> but flips to <code>left</code> because there is no room on the right. Inspect <code>data-ln-popover-placement</code> after opening — it should read <code>left</code>.</p>
+						<p>The button below is pushed to the far right. Its popover prefers <code>right</code> but flips to <code>left</code> because there is no room on the right. Inspect <code>data-ashlar-popover-placement</code> after opening — it should read <code>left</code>.</p>
 						<div class="demo-row-end">
-							<button type="button" class="btn" data-ln-popover-for="demo-autoflip">Flip me</button>
+							<button type="button" class="btn" data-ashlar-popover-for="demo-autoflip">Flip me</button>
 						</div>
-						<div data-ln-popover data-ln-popover-position="right" id="demo-autoflip">
-							<p>I flipped to the left because there was no space on the right. <code>data-ln-popover-placement</code> = <em>left</em>.</p>
+						<div data-ashlar-popover data-ashlar-popover-position="right" id="demo-autoflip">
+							<p>I flipped to the left because there was no space on the right. <code>data-ashlar-popover-placement</code> = <em>left</em>.</p>
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
-					[data-ln-popover] {
+					[data-ashlar-popover] {
 						@include popover;
 					}
 					</script>
@@ -114,20 +114,20 @@
 					<main>
 						<p>Open popover A, then click the button inside A to open popover B. Both A and B should be open simultaneously. Press ESC once to close B, again to close A.</p>
 						<nav class="demo-actions">
-							<button type="button" class="btn" data-ln-popover-for="demo-nested-a">Open A</button>
+							<button type="button" class="btn" data-ashlar-popover-for="demo-nested-a">Open A</button>
 						</nav>
 
-						<div data-ln-popover id="demo-nested-a">
+						<div data-ashlar-popover id="demo-nested-a">
 							<p><strong>Popover A</strong> — I will stay open when B opens.</p>
-							<button type="button" class="btn" data-ln-popover-for="demo-nested-b">Open B inside A</button>
+							<button type="button" class="btn" data-ashlar-popover-for="demo-nested-b">Open B inside A</button>
 						</div>
 
-						<div data-ln-popover id="demo-nested-b">
+						<div data-ashlar-popover id="demo-nested-b">
 							<p><strong>Popover B</strong> — A is still open. Press ESC to close me first.</p>
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
-					[data-ln-popover] {
+					[data-ashlar-popover] {
 						@include popover;
 					}
 					</script>
@@ -139,10 +139,10 @@
 					<main>
 						<p>Interactive content inside a popover. Tab navigates the form fields; the popover stays open. Submit fires the form action.</p>
 						<nav class="demo-actions">
-							<button type="button" class="btn" data-ln-popover-for="demo-form-popover">Invite user</button>
+							<button type="button" class="btn" data-ashlar-popover-for="demo-form-popover">Invite user</button>
 						</nav>
 
-						<div data-ln-popover id="demo-form-popover">
+						<div data-ashlar-popover id="demo-form-popover">
 							<form action="#" method="post">
 								<label for="invite-email">Email address</label>
 								<input id="invite-email" type="email" placeholder="colleague@example.com" autocomplete="off">
@@ -154,7 +154,7 @@
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
-					[data-ln-popover] {
+					[data-ashlar-popover] {
 						@include popover;
 						
 						// Form layouts inside a popover panel
@@ -173,18 +173,18 @@
 					<main>
 						<p>The trigger button below has its <code>aria-expanded</code> wired automatically. Watch the status line update as you open and close the popover.</p>
 						<nav class="demo-actions">
-							<button type="button" class="btn" id="demo-aria-trigger" data-ln-popover-for="demo-aria-popover">Toggle popover</button>
+							<button type="button" class="btn" id="demo-aria-trigger" data-ashlar-popover-for="demo-aria-popover">Toggle popover</button>
 						</nav>
 						<p id="demo-aria-status" class="demo-status-line">
 							aria-expanded on trigger = <code id="demo-aria-value">false</code>
 						</p>
 
-						<div data-ln-popover id="demo-aria-popover">
+						<div data-ashlar-popover id="demo-aria-popover">
 							<p>Popover is open. Check the status line above.</p>
 						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
-					[data-ln-popover] {
+					[data-ashlar-popover] {
 						@include popover;
 					}
 					</script>
@@ -211,22 +211,22 @@
 			if (form) {
 				form.addEventListener('submit', function (e) {
 					e.preventDefault();
-					window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+					window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 						detail: {
 							type: 'success',
 							title: 'Invited',
 							message: 'Invitation sent (demo)'
 						}
 					}));
-					if (formPopover.lnPopover && typeof formPopover.lnPopover.close === 'function') {
-						formPopover.lnPopover.close();
+					if (formPopover.ashlarPopover && typeof formPopover.ashlarPopover.close === 'function') {
+						formPopover.ashlarPopover.close();
 					}
 				});
 				const cancelBtn = document.getElementById('demo-form-popover-cancel');
 				if (cancelBtn) {
 					cancelBtn.addEventListener('click', function () {
-						if (formPopover.lnPopover && typeof formPopover.lnPopover.close === 'function') {
-							formPopover.lnPopover.close();
+						if (formPopover.ashlarPopover && typeof formPopover.ashlarPopover.close === 'function') {
+							formPopover.ashlarPopover.close();
 						}
 					});
 				}

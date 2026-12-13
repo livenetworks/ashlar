@@ -13,9 +13,9 @@
 // on-color()   — pick white/ink foreground meeting a target on a fill
 // ==========================================================================
 
-$ln-contrast-text: 7;   // text on neutral surfaces — AAA
-$ln-contrast-fill:  7;  // text on solid brand fills — AAA
-$ln-contrast-ui:    3;  // interactive boundaries (WCAG 1.4.11)
+$ashlar-contrast-text: 7;   // text on neutral surfaces — AAA
+$ashlar-contrast-fill:  7;  // text on solid brand fills — AAA
+$ashlar-contrast-ui:    3;  // interactive boundaries (WCAG 1.4.11)
 
 // Dark foreground pole for on-color(). Anchored to a polarity-independent
 // literal, NOT to var(--color-neutral-900) or any ramp token — that token
@@ -29,7 +29,7 @@ $ln-contrast-ui:    3;  // interactive boundaries (WCAG 1.4.11)
 // to it in light mode), and it reproduces the approved architecture
 // plan's Decision A island percentages within ~1 point; pure black drifts
 // 4-6 points off those numbers. Do not rebind this to the ramp token.
-$_ln-contrast-ink: hsl(222 47% 11%);
+$_ashlar-contrast-ink: hsl(222 47% 11%);
 
 @function _linearize($channel) {
 	$c: math.div($channel, 255);
@@ -121,8 +121,8 @@ $_ln-contrast-ink: hsl(222 47% 11%);
 	@if _contrast-l(luminance($fill), luminance(white)) >= $target {
 		@return white;
 	}
-	@if _contrast-l(luminance($fill), luminance($_ln-contrast-ink)) >= $target {
-		@return $_ln-contrast-ink;
+	@if _contrast-l(luminance($fill), luminance($_ashlar-contrast-ink)) >= $target {
+		@return $_ashlar-contrast-ink;
 	}
-	@error "on-color(): no pole (white/#{$_ln-contrast-ink}) reaches contrast #{$target} against #{$fill}.";
+	@error "on-color(): no pole (white/#{$_ashlar-contrast-ink}) reaches contrast #{$target} against #{$fill}.";
 }

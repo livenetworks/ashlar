@@ -42,7 +42,7 @@ To support headless usage, custom brand themes, and standard turnkey application
 ### A. Core Functional Stylesheet (`dist/ashlar-core.css` / `./core.css`)
 - Master aggregator of all component-specific behavioral/state SCSS modules located in `components/ln-{name}/src/ln-{name}.scss`.
 - **Zero design tokens, zero theme colors, zero typography, zero decorative borders.**
-- Manages purely functional mechanics: `[data-ln-toggle-hide] { display: none !important; }`, top-layer promotion (`popover="manual"`), dialog cancel behavior, absolute positioning anchors, and scroll containers.
+- Manages purely functional mechanics: `[data-ashlar-toggle-hide] { display: none !important; }`, top-layer promotion (`popover="manual"`), dialog cancel behavior, absolute positioning anchors, and scroll containers.
 - **Headless Mode:** Consumers building with external frameworks (Tailwind, Bootstrap, or custom CSS) can import `./core.css` alone to get full JS component functionality with zero visual styling interference.
 
 ### B. Visual Theme Stylesheet (`dist/ashlar-theme.css` / `./theme.css`)
@@ -83,13 +83,13 @@ Derived mixins add only what differs from the base. Test: if the base changes a 
 
 ## 3. Co-located Component SCSS vs. Global Theme Styles
 
-Each functional JavaScript component folder (e.g., `components/ln-toggle/`, see [`ln-toggle`](../components/ln-toggle.md)) contains a co-located `.scss` file:
+Each functional JavaScript component folder (e.g., `components/toggle/`, see [`toggle`](../components/toggle.md)) contains a co-located `.scss` file:
 
-- **Co-located SCSS (State only):** Used *only* to govern active functional state styling controlled by JS (e.g., `[data-ln-toggle-hide] { display: none !important; }` or timing transitions). These are compiled into `ashlar-core.css`.
+- **Co-located SCSS (State only):** Used *only* to govern active functional state styling controlled by JS (e.g., `[data-ashlar-toggle-hide] { display: none !important; }` or timing transitions). These are compiled into `ashlar-core.css`.
 - **Global Mixins/Components (Visual chrome):** All visual design details (padding, font sizes, borders, colors, shadow values) must live under the main SCSS directories (`theme/config/mixins/` or `theme/components/`), compiled into `ashlar-theme.css`.
 
 ### Helper-Class Convention
-Unprefixed helper classes are thin mixin bindings (`.pills { @include pills; }`) — visual, static presentation. Component state is never a class — it lives in `data-ln-*` attributes (DOCTRINE.md §3).
+Unprefixed helper classes are thin mixin bindings (`.pills { @include pills; }`) — visual, static presentation. Component state is never a class — it lives in `data-ashlar-*` attributes (DOCTRINE.md §3).
 
 ---
 
@@ -97,8 +97,8 @@ Unprefixed helper classes are thin mixin bindings (`.pills { @include pills; }`)
 
 To avoid selector collisions and specificity bugs, follow these selector rules:
 
-1. **Presence Decoration is Forbidden:** Do **not** style components using the bare functional JS identifier (e.g., `[data-ln-modal] { padding: 16px; }` is prohibited). The attribute acts as an initialization selector for JS, not a style hook.
-2. **State Value Styling is Allowed:** Styling is allowed when selecting specific values of functional attributes representing a runtime state (e.g., `[data-ln-modal="open"] { display: flex; }` or `[data-ln-popover="open"] { opacity: 1; }`).
+1. **Presence Decoration is Forbidden:** Do **not** style components using the bare functional JS identifier (e.g., `[data-ashlar-modal] { padding: 16px; }` is prohibited). The attribute acts as an initialization selector for JS, not a style hook.
+2. **State Value Styling is Allowed:** Styling is allowed when selecting specific values of functional attributes representing a runtime state (e.g., `[data-ashlar-modal="open"] { display: flex; }` or `[data-ashlar-popover="open"] { opacity: 1; }`).
 3. **Use Semantic Classes for Visual Variants:** Apply standard visual classes (e.g., `.pills`, `.collapsible`, `.btn`) for static visual presentation, decoupled from functional JS logic.
 
 ---
@@ -116,51 +116,51 @@ Styling values flow through four strictly defined layers. A brand token, a scale
             ↓
 2. Scale Tokens          ->  --size-md: 1rem; --color-neutral-100: 220 14% 96%; --color-success: 142 76% 36%;
                              (Back-end scale plumbing; NEVER read directly inside mixin bodies)
-            ↓ wired at theme scope (ln-values-light / ln-values-dark)
+            ↓ wired at theme scope (ashlar-values-light / ashlar-values-dark)
 3. Vocabulary Tokens     ->  --bg-base, --bg-elevated, --bg-sunken, --bg-recessed,
                              --fg-default, --fg-muted, --border-subtle, --shadow-resting,
                              --text-title-md, --lh-title-md
-                             (Named semantic design intent; rebound at theme :root, [data-skin], [data-mode], or [data-theme])
+                             (Named semantic design intent; rebound at theme :root, [data-ashlar-skin], [data-ashlar-mode], or [data-ashlar-theme])
             ↓ primitives declared in the base-defaults block at
-            ↓ :root, [data-mode], [data-theme], [data-skin]
-            ↓ (ln-color-chain separately derives --color-primary/-secondary
-            ↓  and the colour-aware shadows at :root, [data-mode], [data-theme])
+            ↓ :root, [data-ashlar-mode], [data-ashlar-theme], [data-ashlar-skin]
+            ↓ (ashlar-color-chain separately derives --color-primary/-secondary
+            ↓  and the colour-aware shadows at :root, [data-ashlar-mode], [data-ashlar-theme])
 4. Primitive Tokens      ->  re-derived at every axis (base-defaults block, _palette.scss):
                                --color-bg, --color-fg, --color-border, --shadow, --radius
                              root-only, substituted once at <html> (_tokens.scss :root):
                                --padding-x, --padding-y, --gap, --font-size, --line-height
-                               (also rebound by [data-density] scopes and :root media queries)
+                               (also rebound by [data-ashlar-density] scopes and :root media queries)
                              (The ONLY tokens mixin bodies read and consume)
 ```
 
 ### B. The Rebind Contract (Read vs. Write Boundaries)
 - **Mixins:** Mixin bodies read **primitives only** (`--color-bg`, `--color-fg`, `--color-border`, `--shadow`, `--padding-x`, `--padding-y`, `--gap`, `--radius`, `--font-size`, `--line-height`). They NEVER read vocabulary tokens or raw scale tokens directly. Note the two groups differ in where they compute — see the layer diagram above.
 - **Components:** Component instances and custom selectors write/rebind **primitives** on their local scope to select a vocabulary role (e.g. `.sunken-card { --color-bg: var(--bg-sunken); }`). Components NEVER rebind `--bg-*` vocabulary tokens.
-- **Themes, Modes, and Skins:** These axes rebind **vocabulary tokens** at the theme root scope (`:root`, `[data-mode]`, `[data-theme]`, `[data-skin]`). They change global polarity, palette, and structure without rewriting component mixins.
-- **Density Tiers:** Density modes (`[data-density="compact"]`) rebind geometric primitives and vocabulary (`--padding-y`, `--gap`, `--text-{role}`, `--lh-{role}`), never color semantics.
+- **Themes, Modes, and Skins:** These axes rebind **vocabulary tokens** at the theme root scope (`:root`, `[data-ashlar-mode]`, `[data-ashlar-theme]`, `[data-ashlar-skin]`). They change global polarity, palette, and structure without rewriting component mixins.
+- **Density Tiers:** Density modes (`[data-ashlar-density="compact"]`) rebind geometric primitives and vocabulary (`--padding-y`, `--gap`, `--text-{role}`, `--lh-{role}`), never color semantics.
 
 ### C. Architectural Invariants
 1. **Primitives Invariant:** Mixins read primitives only, never vocabulary (`--bg-*`, `--fg-*`) and never raw scales (`--size-*`, `--color-neutral-*`).
-2. **Rebind Scoping Invariant:** Vocabulary is rebound at theme `:root`, `[data-mode]`, `[data-theme]`, and `[data-skin]` scopes; primitives are rebound on component-local scopes.
+2. **Rebind Scoping Invariant:** Vocabulary is rebound at theme `:root`, `[data-ashlar-mode]`, `[data-ashlar-theme]`, and `[data-ashlar-skin]` scopes; primitives are rebound on component-local scopes.
 3. **Semantic Role Invariant:** A theme may change absolute color/shadow values but must preserve semantic relationships across roles.
 4. **Density Invariant:** Density modifies spatial and typographic geometry, never color or surface semantics.
-5. **Visibility Invariant:** `hidden` (attribute or `.hidden` in tabs) is the sole hiding mechanism; there is no `.ln-hidden` or ad-hoc display override class.
+5. **Visibility Invariant:** `hidden` (attribute or `.hidden` in tabs) is the sole hiding mechanism; there is no `.ashlar-hidden` or ad-hoc display override class.
 6. **Freeze Rule Invariant:** Accent-derived interaction states are tokenised strictly as ratio percentages (`--tint-hover: 7%`, `--tint-selected: 12%`, `--tint-active: 14%`) rather than pre-resolved `:root` colors. `color-mix()` executes at the local declaration site so `--color-accent` and `--color-bg` resolve dynamically on the component cascade.
-7. **Root-Resolvability Invariant:** A `var()` inside a custom-property value declared at a `[data-skin]` / `[data-theme]` / `[data-mode]` root may reference only tokens declared by `_tokens.scss :root`, `ln-values-light` / `ln-values-dark`, `ln-color-chain`, or the base-defaults block — never a token that exists only inside a component mixin or on a narrow element selector. If the value must derive from a component-local token, the rebind belongs in a nested consuming-element block.
+7. **Root-Resolvability Invariant:** A `var()` inside a custom-property value declared at a `[data-ashlar-skin]` / `[data-ashlar-theme]` / `[data-ashlar-mode]` root may reference only tokens declared by `_tokens.scss :root`, `ashlar-values-light` / `ashlar-values-dark`, `ashlar-color-chain`, or the base-defaults block — never a token that exists only inside a component mixin or on a narrow element selector. If the value must derive from a component-local token, the rebind belongs in a nested consuming-element block.
 8. **Declaration-Site Invariant:** A token whose value is a **literal** and identical
    across both polarities carries no polarity opinion — declare it in a
-   `:where(:root)`-only block, never inside `ln-values-light` / `ln-values-dark`.
-   Declaring it in the mixins re-declares it on every nested `[data-mode]` island,
+   `:where(:root)`-only block, never inside `ashlar-values-light` / `ashlar-values-dark`.
+   Declaring it in the mixins re-declares it on every nested `[data-ashlar-mode]` island,
    and a declaration beats inheritance at any specificity, so it clobbers whatever an
-   ancestor `[data-theme]` or `[data-skin]` set. Example: `--brand-primary: 221 83%
+   ancestor `[data-ashlar-theme]` or `[data-ashlar-skin]` set. Example: `--brand-primary: 221 83%
    48%` sits in the `:where(:root)` brand block in `_palette.scss`, so
-   `<section data-theme="sunset">` can rebind it and a nested `[data-mode="light"]`
+   `<section data-ashlar-theme="sunset">` can rebind it and a nested `[data-ashlar-mode="light"]`
    card keeps the sunset hue. Conversely, a token whose value is an **indirection**
    (`var(--other)`) must be declared in the four-axis base-defaults block, never at
    `:root` alone — at `:root` it substitutes once at `<html>` and inherits as a
    frozen literal, so no island rebind of its target can reach it. Example:
    `--radius: var(--radius-md)` sits in the base-defaults block, so
-   `[data-skin="glass"]`'s `--radius-md: 0` reaches a scoped skin island; at `:root`
+   `[data-ashlar-skin="glass"]`'s `--radius-md: 0` reaches a scoped skin island; at `:root`
    alone it did not.
 
 ### D. Anti-Patterns & Pitfalls
@@ -170,7 +170,7 @@ Styling values flow through four strictly defined layers. A brand token, a scale
 > 3. **Do Not Infer Tonal Direction from Names:** `--bg-sunken` is darker than `--bg-base` in light mode (96% vs 100%) but **lighter** than `--bg-base` in dark mode (12% vs 7%). This is intentional so sunken wells do not punch through the app-shell ground. The dark surfaces sit this low because the three-tier `--fg-*` ladder needs the luminance headroom to clear 7:1; raising them collapses the ladder.
 > 4. **Do Not Rebind Vocabulary on Components:** Never write `.card { --bg-base: ... }`. Always write `.card { --color-bg: var(--bg-elevated); }`.
 > 5. **Own-the-pair:** Any element that rebinds `--color-bg` and paints `background-color` must also paint `color: var(--color-fg)` in the same rule. A background without a foreground inherits its text colour from an arbitrary ancestor and cannot guarantee contrast against a surface it chose itself. The same obligation runs the other way for fills: rebinding `--brand-primary` obliges rebinding `--color-accent-fg`, because the shipped pairing was solved for the shipped lightness and does not follow a new one.
-> 6. **Own-the-pair Has a Scope, and `:root` Is Not All of It:** A consumer rebinding `--color-accent-fg` at `:root` covers the default brand only. The `[data-theme]` presets are **bare selectors at (0,1,0)** declaring that token on the island element itself, so an inherited `:root` value is overridden there — the correction cannot reach inside an island. Overriding a preset's pair means matching its specificity and writing `[data-theme="ocean"] { … }`, not `:root { … }`.
+> 6. **Own-the-pair Has a Scope, and `:root` Is Not All of It:** A consumer rebinding `--color-accent-fg` at `:root` covers the default brand only. The `[data-ashlar-theme]` presets are **bare selectors at (0,1,0)** declaring that token on the island element itself, so an inherited `:root` value is overridden there — the correction cannot reach inside an island. Overriding a preset's pair means matching its specificity and writing `[data-ashlar-theme="ocean"] { … }`, not `:root { … }`.
 
 ### E. Mixin Inclusion Grouping and Overrides
 When styling custom, project-specific components (e.g. by unique IDs like `#user-edit-modal` and `#packages-filter-drawer`), follow these grouping and overriding guidelines:
@@ -204,15 +204,15 @@ Ashlar supports dark mode and custom consumer themes through a **vocabulary re-b
 
 ### A. Non-Destructive Dark Mode
 Dark mode is activated via:
-1. Explicit HTML attribute: `<html data-mode="dark">`
-2. System media query: `@media (prefers-color-scheme: dark)` when no explicit `data-mode` is provided.
-3. Forcing light: `<html data-mode="light">`
+1. Explicit HTML attribute: `<html data-ashlar-mode="dark">`
+2. System media query: `@media (prefers-color-scheme: dark)` when no explicit `data-ashlar-mode` is provided.
+3. Forcing light: `<html data-ashlar-mode="light">`
 
-To apply themes, **rebind vocabulary tokens at the theme root scope**. Never use nested descendant selectors with higher specificity (e.g., `[data-mode="dark"] .card { background: black; }` is forbidden).
+To apply themes, **rebind vocabulary tokens at the theme root scope**. Never use nested descendant selectors with higher specificity (e.g., `[data-ashlar-mode="dark"] .card { background: black; }` is forbidden).
 
 #### Correct Theme Declaration:
 ```css
-[data-mode="dark"] {
+[data-ashlar-mode="dark"] {
     --bg-base:     hsl(var(--color-neutral-100));
     --bg-elevated: hsl(var(--color-neutral-150));
     --fg-default:  hsl(var(--color-neutral-900));
@@ -278,7 +278,7 @@ Ashlar supports two interoperable visual engines with 100% design and layout par
 
 ## Designs - alternative binding layers
 
-- Ashlar is recipes (mixins), a binding layer (`theme/components/*`), and three runtime axes (`data-mode`, `data-theme`, `data-skin`).
+- Ashlar is recipes (mixins), a binding layer (`theme/components/*`), and three runtime axes (`data-ashlar-mode`, `data-ashlar-theme`, `data-ashlar-skin`).
 - A design is an alternative binding layer compiled as its own bundle: same markup, mixins, tokens and axes; only the composition differs. A design adds no tokens and rebinds none.
 - Designs vs skins: a skin rebinds tokens at runtime on an element; a design swaps bindings at build time.
 - `relaxed`: the entry `theme/ashlar-relaxed.scss` mirrors `ashlar-theme.scss`, swaps `components/card` for `designs/relaxed/card`, and adds `designs/relaxed/layout` after it. It shares the base palette and tokens. `.section-card` is a transparent titled group on the canvas (`section-card($group: true)`: no surface, border, shadow, or radius; header as a title row). It also adds grid/flex groupings (`.section-card > main:has(> .card)` as an auto-fit grid, stat-card lists as a wrapping flat row). `section-card($group: true)` and `panel-header($group: true)` render a transparent titled group on the canvas.

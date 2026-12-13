@@ -1,11 +1,11 @@
 @use '../config/mixins' as *;
 
-[data-ln-link] tr,
-tr[data-ln-link],
-[data-ln-link]:not(table):not(tbody):not(tr) {
+[data-ashlar-link] tr,
+tr[data-ashlar-link],
+[data-ashlar-link]:not(table):not(tbody):not(tr) {
 	@include link-row;
 }
 
-.ln-link-status {
+.ashlar-link-status {
 	@include link-status;
 }

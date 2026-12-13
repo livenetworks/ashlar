@@ -27,7 +27,7 @@ Zero-dependency frontend architecture — standards-based SCSS design system + v
 | Motion | `theme/config/mixins/_motion.scss` | [motion.md](../docs-mcp/css/motion.md) |
 | Layout | `theme/config/mixins/_layout.scss` | [layout.md](../docs-mcp/css/layout.md) |
 | Mixins Reference | `theme/config/mixins/` | [mixins.md](../docs-mcp/css/mixins.md) |
-| Icons (CSS) | `theme/config/_icons.scss` | [../components/ln-icon/README.md](../components/ln-icon/README.md) |
+| Icons (CSS) | `theme/config/_icons.scss` | [../components/icon/README.md](../components/icon/README.md) |
 | Container Queries | — | [ashlar-container-queries.md](ashlar-container-queries.md) |
 
 **Components** (alphabetical)
@@ -64,47 +64,47 @@ Each component ships one file — usage guide plus architecture reference
 
 | Component | Attribute | README |
 |-----------|-----------|--------|
-| Core helpers | — | [components/ln-core/README.md](../components/ln-core/README.md) |
-| Icons | (auto-init) | [components/ln-icon/README.md](../components/ln-icon/README.md) |
-| Toggle | `data-ln-toggle` | [components/ln-toggle/README.md](../components/ln-toggle/README.md) |
-| Accordion | `data-ln-accordion` | [components/ln-accordion/README.md](../components/ln-accordion/README.md) |
-| Modal | `data-ln-modal` | [components/ln-modal/README.md](../components/ln-modal/README.md) |
-| Tabs | `data-ln-tabs` | [components/ln-tabs/README.md](../components/ln-tabs/README.md) |
-| Toast | `data-ln-toast` | [components/ln-toast/README.md](../components/ln-toast/README.md) |
-| Dropdown | `data-ln-dropdown` | [components/ln-dropdown/README.md](../components/ln-dropdown/README.md) |
-| Popover | `data-ln-popover` | [components/ln-popover/README.md](../components/ln-popover/README.md) |
-| Tooltip (JS) | `data-ln-tooltip-enhance` | [components/ln-tooltip/README.md](../components/ln-tooltip/README.md) |
-| Nav | `data-ln-nav` | [components/ln-nav/README.md](../components/ln-nav/README.md) |
-| Filter | `data-ln-filter` | [components/ln-filter/README.md](../components/ln-filter/README.md) |
-| Search | `data-ln-search` | [components/ln-search/README.md](../components/ln-search/README.md) |
-| Table | `data-ln-table` | [components/ln-table/README.md](../components/ln-table/README.md) |
-| List | `data-ln-list` | [components/ln-list/README.md](../components/ln-list/README.md) |
-| Sort | `data-ln-sort` | [components/ln-sort/README.md](../components/ln-sort/README.md) |
-| Sortable | `data-ln-sortable` | [components/ln-sortable/README.md](../components/ln-sortable/README.md) |
-| Progress | `data-ln-progress` | [components/ln-progress/README.md](../components/ln-progress/README.md) |
-| Circular Progress | `data-ln-circular-progress` | [components/ln-circular-progress/README.md](../components/ln-circular-progress/README.md) |
-| Link | `data-ln-link` | [components/ln-link/README.md](../components/ln-link/README.md) |
-| Confirm | `data-ln-confirm` | [components/ln-confirm/README.md](../components/ln-confirm/README.md) |
-| Debug | `data-ln-debug` | [components/ln-debug/README.md](../components/ln-debug/README.md) |
-| Upload | `data-ln-upload` | [components/ln-upload/README.md](../components/ln-upload/README.md) |
-| AJAX | `data-ln-ajax` | [components/ln-ajax/README.md](../components/ln-ajax/README.md) |
-| Router | `data-ln-route` | [components/ln-router/README.md](../components/ln-router/README.md) |
-| HTTP | — | [components/ln-http/README.md](../components/ln-http/README.md) |
-| Store | `data-ln-data-store` | [components/ln-data-store/README.md](../components/ln-data-store/README.md) |
-| Data Coordinator | `data-ln-data-coordinator` | [components/ln-data-coordinator/README.md](../components/ln-data-coordinator/README.md) |
-| Form | `data-ln-form` | [components/ln-form/README.md](../components/ln-form/README.md) |
-| Validate | `data-ln-validate` | [components/ln-validate/README.md](../components/ln-validate/README.md) |
-| Time | `data-ln-time` | [components/ln-time/README.md](../components/ln-time/README.md) |
-| Autosave | `data-ln-autosave` | [components/ln-autosave/README.md](../components/ln-autosave/README.md) |
-| Autoresize (CSS-only) | `data-ln-autoresize` | [docs-mcp/components/ln-autoresize.md](../docs-mcp/components/ln-autoresize.md) |
-| Translations | `data-ln-translations` | [components/ln-translations/README.md](../components/ln-translations/README.md) |
-| Repeater | `data-ln-repeater` | [components/ln-repeater/README.md](../components/ln-repeater/README.md) |
-| External Links | (automatic) | [components/ln-external-links/README.md](../components/ln-external-links/README.md) |
-| Count | `data-ln-count` | [components/ln-count/README.md](../components/ln-count/README.md) |
-| Marquee | `data-ln-marquee` | [components/ln-marquee/README.md](../components/ln-marquee/README.md) |
-| Reveal | `data-ln-reveal` | [components/ln-reveal/README.md](../components/ln-reveal/README.md) |
-| Scrollspy | `data-ln-scrollspy` | [components/ln-scrollspy/README.md](../components/ln-scrollspy/README.md) |
-| Typewriter | `data-ln-typewriter` | [components/ln-typewriter/README.md](../components/ln-typewriter/README.md) |
+| Core helpers | — | [components/core/README.md](../components/core/README.md) |
+| Icons | (auto-init) | [components/icon/README.md](../components/icon/README.md) |
+| Toggle | `data-ashlar-toggle` | [components/toggle/README.md](../components/toggle/README.md) |
+| Accordion | `data-ashlar-accordion` | [components/accordion/README.md](../components/accordion/README.md) |
+| Modal | `data-ashlar-modal` | [components/modal/README.md](../components/modal/README.md) |
+| Tabs | `data-ashlar-tabs` | [components/tabs/README.md](../components/tabs/README.md) |
+| Toast | `data-ashlar-toast` | [components/toast/README.md](../components/toast/README.md) |
+| Dropdown | `data-ashlar-dropdown` | [components/dropdown/README.md](../components/dropdown/README.md) |
+| Popover | `data-ashlar-popover` | [components/popover/README.md](../components/popover/README.md) |
+| Tooltip (JS) | `data-ashlar-tooltip-enhance` | [components/tooltip/README.md](../components/tooltip/README.md) |
+| Nav | `data-ashlar-nav` | [components/nav/README.md](../components/nav/README.md) |
+| Filter | `data-ashlar-filter` | [components/filter/README.md](../components/filter/README.md) |
+| Search | `data-ashlar-search` | [components/search/README.md](../components/search/README.md) |
+| Table | `data-ashlar-table` | [components/table/README.md](../components/table/README.md) |
+| List | `data-ashlar-list` | [components/list/README.md](../components/list/README.md) |
+| Sort | `data-ashlar-sort` | [components/sort/README.md](../components/sort/README.md) |
+| Sortable | `data-ashlar-sortable` | [components/sortable/README.md](../components/sortable/README.md) |
+| Progress | `data-ashlar-progress` | [components/progress/README.md](../components/progress/README.md) |
+| Circular Progress | `data-ashlar-circular-progress` | [components/circular-progress/README.md](../components/circular-progress/README.md) |
+| Link | `data-ashlar-link` | [components/link/README.md](../components/link/README.md) |
+| Confirm | `data-ashlar-confirm` | [components/confirm/README.md](../components/confirm/README.md) |
+| Debug | `data-ashlar-debug` | [components/debug/README.md](../components/debug/README.md) |
+| Upload | `data-ashlar-upload` | [components/upload/README.md](../components/upload/README.md) |
+| AJAX | `data-ashlar-ajax` | [components/ajax/README.md](../components/ajax/README.md) |
+| Router | `data-ashlar-route` | [components/router/README.md](../components/router/README.md) |
+| HTTP | — | [components/http/README.md](../components/http/README.md) |
+| Store | `data-ashlar-data-store` | [components/data-store/README.md](../components/data-store/README.md) |
+| Data Coordinator | `data-ashlar-data-coordinator` | [components/data-coordinator/README.md](../components/data-coordinator/README.md) |
+| Form | `data-ashlar-form` | [components/form/README.md](../components/form/README.md) |
+| Validate | `data-ashlar-validate` | [components/validate/README.md](../components/validate/README.md) |
+| Time | `data-ashlar-time` | [components/time/README.md](../components/time/README.md) |
+| Autosave | `data-ashlar-autosave` | [components/autosave/README.md](../components/autosave/README.md) |
+| Autoresize (CSS-only) | `data-ashlar-autoresize` | [docs-mcp/components/autoresize.md](../docs-mcp/components/autoresize.md) |
+| Translations | `data-ashlar-translations` | [components/translations/README.md](../components/translations/README.md) |
+| Repeater | `data-ashlar-repeater` | [components/repeater/README.md](../components/repeater/README.md) |
+| External Links | (automatic) | [components/external-links/README.md](../components/external-links/README.md) |
+| Count | `data-ashlar-count` | [components/count/README.md](../components/count/README.md) |
+| Marquee | `data-ashlar-marquee` | [components/marquee/README.md](../components/marquee/README.md) |
+| Reveal | `data-ashlar-reveal` | [components/reveal/README.md](../components/reveal/README.md) |
+| Scrollspy | `data-ashlar-scrollspy` | [components/scrollspy/README.md](../components/scrollspy/README.md) |
+| Typewriter | `data-ashlar-typewriter` | [components/typewriter/README.md](../components/typewriter/README.md) |
 
 ---
 

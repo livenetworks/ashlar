@@ -1,10 +1,10 @@
 ---
-name: ln-name
+name: name
 classification: simple
 status: draft
 domain: frontend
 summary: One sentence describing the component's role.
-source: components/ln-name/src/ln-name.js
+source: components/name/src/name.js
 tags: []
 ---
 
@@ -52,20 +52,20 @@ Short explanation of when to use it.
 
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
-| `data-ln-name` | Panel | `"a"` \| `"b"` | `"a"` | ... |
+| `data-ashlar-name` | Panel | `"a"` \| `"b"` | `"a"` | ... |
 
 ### Programmatic JS API
 
 <!-- OPTIONAL SUB-SECTION — include only when the component exposes a global
-     surface (window.lnCore.*, window.lnHttp, …) or an instance API
-     (dom.lnName), typically Coordinator or Service classification. If there
+     surface (window.Ashlar.*, window.Ashlar.http, …) or an instance API
+     (dom.ashlarName), typically Coordinator or Service classification. If there
      is no such surface, OMIT this sub-section entirely (no empty heading).
      Document ONLY helpers that exist in the source file — never invent
      methods. -->
 
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
-| `window.lnCore.lnName` | `(container: HTMLElement, record: Object)` | `void` | ... |
+| `window.Ashlar.ashlarName` | `(container: HTMLElement, record: Object)` | `void` | ... |
 
 ### Events API
 
@@ -76,14 +76,14 @@ Short explanation of when to use it.
 
 | Event | Direction | Cancelable | Description | `detail` Object |
 |---|---|---|---|---|
-| `ln-name:open` | Emits | No | ... | `{ target: HTMLElement }` |
+| `ashlar-name:open` | Emits | No | ... | `{ target: HTMLElement }` |
 
 ---
 
 ## 4. State & Persistence
 
 <!-- OPTIONAL SECTION — include only when the component persists state
-     (localStorage / sessionStorage / URL hash), e.g. via data-ln-persist.
+     (localStorage / sessionStorage / URL hash), e.g. via data-ashlar-persist.
      If the component persists nothing, OMIT this section entirely (no
      empty heading) and renumber the remaining sections sequentially. -->
 
@@ -126,4 +126,4 @@ sequenceDiagram
 
 ## 8. Related Components
 
-- [`ln-other`](./ln-other.md) — why it is related.
+- [`ln-other`](./other.md) — why it is related.

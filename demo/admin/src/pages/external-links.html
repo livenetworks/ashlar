@@ -1,4 +1,4 @@
-<!-- ln-page: title="External Links — Ashlar" h1="External Links" -->
+<!-- ashlar-page: title="External Links — Ashlar" h1="External Links" -->
 
 <style>
 	#demo-event-log {
@@ -22,11 +22,11 @@
 					<section class="section-card">
 						<header><h3>Overview</h3></header>
 						<main>
-							<p><strong><code>ln-external-links</code></strong> attaches to every <code>a[href]</code> and <code>area[href]</code> on the page. When an element's <code>href</code> hostname differs from <code>window.location.host</code>, it sets <code>target="_blank"</code>, merges <code>rel="noopener noreferrer"</code>, appends an accessible <code>&lt;span data-ln-external-links-hint&gt;(opens in new tab)&lt;/span&gt;</code>, and marks it with <code>data-ln-external-link="processed"</code>. When the <code>href</code> becomes internal, it removes exactly what it added.</p>
+							<p><strong><code>ashlar-external-links</code></strong> attaches to every <code>a[href]</code> and <code>area[href]</code> on the page. When an element's <code>href</code> hostname differs from <code>window.location.host</code>, it sets <code>target="_blank"</code>, merges <code>rel="noopener noreferrer"</code>, appends an accessible <code>&lt;span data-ashlar-external-links-hint&gt;(opens in new tab)&lt;/span&gt;</code>, and marks it with <code>data-ashlar-external-link="processed"</code>. When the <code>href</code> becomes internal, it removes exactly what it added.</p>
 							<p>There is no opt-in attribute and no imperative init call — the decorator runs autonomously, safely handling initial server-rendered markup and dynamic links added via AJAX.</p>
 							<p>The component exists because external-link hardening is a tiny, everywhere concern. The project that gets it right does it once, in one place, and forgets it. The project that gets it wrong scatters one-off hand-decorations across templates, misses the dynamic ones loaded by AJAX, and ships the day a new contributor adds an <code>&lt;a href="https://..."&gt;</code> without thinking about <code>rel</code>.</p>
 							<p>"External" is defined precisely as <em>hostname inequality</em>: an <code>http:</code> or <code>https:</code> link whose <code>hostname</code> differs from <code>window.location.hostname</code>. That rules out <code>mailto:</code>, <code>tel:</code>, <code>javascript:</code>, relative paths, and same-page anchors. Links in editable content (<code>contenteditable</code>) are left alone too, because a decoration there would be saved with the text. It does <strong>not</strong> distinguish ports or protocols — different ports on the same host are "internal." Subdomains of the same root are "external."</p>
-							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-external-links/README.md"><code>ln-external-links</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-external-links/README.md">architecture reference</a>.</p>
+							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-external-links/README.md"><code>ashlar-external-links</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-external-links/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -38,13 +38,13 @@
 <pre><code>&lt;!-- Before (your authored HTML) --&gt;
 &lt;a href="https://example.com"&gt;Read more&lt;/a&gt;
 
-&lt;!-- After (what ln-external-links produces) --&gt;
+&lt;!-- After (what ashlar-external-links produces) --&gt;
 &lt;a href="https://example.com"
    target="_blank"
    rel="noopener noreferrer"
-   data-ln-external-link="processed"&gt;
+   data-ashlar-external-link="processed"&gt;
     Read more
-    &lt;span data-ln-external-links-hint&gt;(opens in new tab)&lt;/span&gt;
+    &lt;span data-ashlar-external-links-hint&gt;(opens in new tab)&lt;/span&gt;
 &lt;/a&gt;
 
 &lt;!-- Internal links — no change --&gt;
@@ -53,13 +53,13 @@
 &lt;a href="mailto:hello@livenetworks.mk"&gt;Email&lt;/a&gt;</code></pre>
 
 							<h4>The four mutations</h4>
-							<p>For each external link, the component performs four DOM writes in this order: <code>target="_blank"</code>, <code>rel="noopener noreferrer"</code>, append a <code>&lt;span data-ln-external-links-hint&gt;(opens in new tab)&lt;/span&gt;</code> as the link's last child, and set the marker attribute <code>data-ln-external-link="processed"</code>. The marker is the idempotency gate — every subsequent processing pass early-returns on links that already carry it.</p>
+							<p>For each external link, the component performs four DOM writes in this order: <code>target="_blank"</code>, <code>rel="noopener noreferrer"</code>, append a <code>&lt;span data-ashlar-external-links-hint&gt;(opens in new tab)&lt;/span&gt;</code> as the link's last child, and set the marker attribute <code>data-ashlar-external-link="processed"</code>. The marker is the idempotency gate — every subsequent processing pass early-returns on links that already carry it.</p>
 
 							<h4>What <code>rel="noopener noreferrer"</code> buys you</h4>
 							<p><code>noopener</code> strips <code>window.opener</code> in the new tab — without it, the destination site can call <code>window.opener.location = '...'</code> and silently navigate the source tab to a phishing page (the classic "tabnabbing" exploit). Modern browsers already apply this semantics to <code>target="_blank"</code> by default since 2021, but <code>rel="noopener"</code> remains recommended as defense-in-depth and for older browsers — it costs nothing to set. <code>noreferrer</code> additionally suppresses the <code>Referer</code> header on the outgoing request — a privacy posture, not a security primitive.</p>
 
 							<h4>Accessibility — the hidden hint</h4>
-							<p>WCAG 2.4.4 ("Link Purpose") expects a verbal cue when <code>target="_blank"</code> opens a link in a new tab. The component appends a hint span inside every processed link: <code>(opens in new tab)</code>, or the text the page sets in <code>data-ln-external-links-label</code>. Sighted users see no change because a rule in <code>ashlar-core.css</code> clips the <code>data-ln-external-links-hint</code> span to a 1×1 box; screen readers announce the suffix when the link receives focus.</p>
+							<p>WCAG 2.4.4 ("Link Purpose") expects a verbal cue when <code>target="_blank"</code> opens a link in a new tab. The component appends a hint span inside every processed link: <code>(opens in new tab)</code>, or the text the page sets in <code>data-ashlar-external-links-label</code>. Sighted users see no change because a rule in <code>ashlar-core.css</code> clips the <code>data-ashlar-external-links-hint</code> span to a 1×1 box; screen readers announce the suffix when the link receives focus.</p>
 						</main>
 					</section>
 
@@ -93,7 +93,7 @@
 					<section class="section-card" id="external-links-demo" data-demo-html>
 						<header><h3>Live demo — decorated vs. untouched</h3></header>
 						<main>
-							<p>Inspect the links below in DevTools. The external ones carry <code>target="_blank"</code>, <code>rel="noopener noreferrer"</code>, and a <code>data-ln-external-link="processed"</code> marker — none of which is in this page's HTML source. The internal links are unmodified.</p>
+							<p>Inspect the links below in DevTools. The external ones carry <code>target="_blank"</code>, <code>rel="noopener noreferrer"</code>, and a <code>data-ashlar-external-link="processed"</code> marker — none of which is in this page's HTML source. The internal links are unmodified.</p>
 
 							<article>
 								<h4>External links (will be processed)</h4>
@@ -122,11 +122,11 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Tracking <code>:processed</code> and <code>:clicked</code> events</h3></header>
 						<main>
-							<p>Two events bubble out of every processed link: <code>ln-external-links:processed</code> when the decoration finishes, and <code>ln-external-links:clicked</code> when the user clicks. The log below subscribes to both. Click any external link in the section above — open them in a new tab, no harm done — and watch the entries appear.</p>
+							<p>Two events bubble out of every processed link: <code>ashlar-external-links:processed</code> when the decoration finishes, and <code>ashlar-external-links:clicked</code> when the user clicks. The log below subscribes to both. Click any external link in the section above — open them in a new tab, no harm done — and watch the entries appear.</p>
 							<p><strong>Note about <code>:clicked.detail.text</code>:</strong> it includes the <code>(opens in new tab)</code> hint suffix because <code>link.textContent</code> concatenates all descendant text. See the README "Common mistakes" item 3 for stripping it.</p>
 							<nav class="demo-actions">
 								<button type="button" id="demo-event-clear">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-trash"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
 									Clear log
 								</button>
 							</nav>
@@ -141,7 +141,7 @@
 							<p>Links added after load get decorated automatically, nested ones too. Click the button to insert a fragment containing one external and one internal link via <code>innerHTML</code>; watch the inserted external link gain its decoration in DevTools.</p>
 							<nav class="demo-actions">
 								<button type="button" id="demo-insert-link">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
 									Insert links via innerHTML
 								</button>
 								<button type="button" id="demo-insert-clear">Clear</button>
@@ -158,13 +158,13 @@
 							<p><a id="demo-mutating-link" href="/dashboard">Test link (initially internal)</a></p>
 							<nav class="demo-actions">
 								<button type="button" id="demo-href-flip">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-check"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-check"></use></svg>
 									Change href to https://example.com
 								</button>
 								<button type="button" id="demo-href-reset">Change href back to /dashboard</button>
 							</nav>
 							<pre id="demo-mutating-state"></pre>
-							<p><small>Open DevTools and watch the <code>target</code>, <code>rel</code>, and <code>data-ln-external-link</code> attributes appear after the flip. The state read below is captured synchronously after <code>setAttribute('href', ...)</code> and re-read on <code>ln-external-links:processed</code> — you'll see the values flip on the second microtask.</small></p>
+							<p><small>Open DevTools and watch the <code>target</code>, <code>rel</code>, and <code>data-ashlar-external-link</code> attributes appear after the flip. The state read below is captured synchronously after <code>setAttribute('href', ...)</code> and re-read on <code>ashlar-external-links:processed</code> — you'll see the values flip on the second microtask.</small></p>
 						</main>
 					</section>
 
@@ -173,13 +173,13 @@
 						<header><h3>Example — Translating the screen-reader hint</h3></header>
 						<main>
 							<p>The default hint is English. A page in another language sets its own text once, on <code>&lt;html&gt;</code>, and every external link uses it:</p>
-<pre><code>&lt;html lang="mk" data-ln-external-links-label="(се отвора во нов таб)"&gt;</code></pre>
+<pre><code>&lt;html lang="mk" data-ashlar-external-links-label="(се отвора во нов таб)"&gt;</code></pre>
 							<p>A part of the page in another language can carry its own; the nearest attribute wins. This page is in English, so the first list below has the attribute on its <code>&lt;ul&gt;</code>. Inspect the hidden span inside each link.</p>
-							<ul lang="mk" data-ln-external-links-label="(се отвора во нов таб)">
+							<ul lang="mk" data-ashlar-external-links-label="(се отвора во нов таб)">
 								<li><a href="https://mk.wikipedia.org">Википедија</a> — uses the text from the list</li>
-								<li lang="de" data-ln-external-links-label="(öffnet in neuem Tab)"><a href="https://de.wikipedia.org">Wikipedia auf Deutsch</a> — uses the text from its own list item</li>
+								<li lang="de" data-ashlar-external-links-label="(öffnet in neuem Tab)"><a href="https://de.wikipedia.org">Wikipedia auf Deutsch</a> — uses the text from its own list item</li>
 							</ul>
-							<ul data-ln-external-links-label="">
+							<ul data-ashlar-external-links-label="">
 								<li><a href="https://en.wikipedia.org">Wikipedia</a> — a blank value falls back to <code>(opens in new tab)</code></li>
 							</ul>
 							<p><small>The text is inserted as is, so include the parentheses. It is read when a link is decorated and when <code>lang</code> changes: render it on the server, and change both together if the page switches language without a reload.</small></p>
@@ -200,12 +200,12 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Opting out via the unofficial whitelist hatch</h3></header>
 						<main>
-							<p>There is no public opt-out attribute. The unofficial path is to <strong>pre-set</strong> <code>data-ln-external-link="processed"</code> in your markup — a link that arrives with the marker is left as you wrote it. The link below is external but pre-marked, so it stays in the same tab without <code>target="_blank"</code>.</p>
+							<p>There is no public opt-out attribute. The unofficial path is to <strong>pre-set</strong> <code>data-ashlar-external-link="processed"</code> in your markup — a link that arrives with the marker is left as you wrote it. The link below is external but pre-marked, so it stays in the same tab without <code>target="_blank"</code>.</p>
 <pre><code>&lt;a href="https://oauth.example.com/return"
-   data-ln-external-link="processed"&gt;
+   data-ashlar-external-link="processed"&gt;
     Continue with Example (same tab)
 &lt;/a&gt;</code></pre>
-							<p><a href="https://oauth.example.com/return" data-ln-external-link="processed" onclick="event.preventDefault(); alert('Demo — would navigate in same tab.');">Continue with Example (same tab)</a></p>
+							<p><a href="https://oauth.example.com/return" data-ashlar-external-link="processed" onclick="event.preventDefault(); alert('Demo — would navigate in same tab.');">Continue with Example (same tab)</a></p>
 							<p>Use this for OAuth callbacks, payment processors that require same-tab flows, or any link where <code>target="_blank"</code> is wrong. Document the hatch in your project.</p>
 						</main>
 					</section>
@@ -214,7 +214,7 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Confirm-before-leaving interstitial</h3></header>
 						<main>
-							<p>The library does not ship an interstitial. The pattern below composes <code>ln-modal</code> with a capture-phase click listener that intercepts the navigation BEFORE <code>ln-external-links</code>' bubble-phase delegate dispatches <code>:clicked</code>. Modifier-key clicks (<code>Ctrl</code>, <code>Cmd</code>, <code>Shift</code>, middle-click) are passed through so users keep their browser-native shortcuts.</p>
+							<p>The library does not ship an interstitial. The pattern below composes <code>ashlar-modal</code> with a capture-phase click listener that intercepts the navigation BEFORE <code>ashlar-external-links</code>' bubble-phase delegate dispatches <code>:clicked</code>. Modifier-key clicks (<code>Ctrl</code>, <code>Cmd</code>, <code>Shift</code>, middle-click) are passed through so users keep their browser-native shortcuts.</p>
 							<ul id="demo-interstitial-links">
 								<li><a href="https://example.com">Example.com (with confirm)</a></li>
 								<li><a href="https://www.mozilla.org">Mozilla (with confirm)</a></li>
@@ -229,10 +229,10 @@
 						<main>
 <pre><code>// The only public function. Brings the links of a subtree up to date
 // immediately. Links that already are stay as they are.
-window.lnExternalLinks.process(container);
+window.Ashlar.ashlarExternalLinks.process(container);
 
 // Default container is document.body.
-window.lnExternalLinks.process();</code></pre>
+window.Ashlar.ashlarExternalLinks.process();</code></pre>
 							<p>You need it only when your next line of code reads the result. Otherwise new links and changed <code>href</code>s are handled on the next microtask.</p>
 						</main>
 					</section>
@@ -246,14 +246,14 @@ window.lnExternalLinks.process();</code></pre>
 								<thead><tr><th>Event</th><th>Bubbles</th><th>Cancelable</th><th>Detail</th><th>When</th></tr></thead>
 								<tbody>
 									<tr>
-										<td><code>ln-external-links:processed</code></td>
+										<td><code>ashlar-external-links:processed</code></td>
 										<td>yes</td>
 										<td>no</td>
 										<td><code>{ link, href }</code></td>
 										<td>A link finishes decoration (after all four mutations). Fired on the link itself.</td>
 									</tr>
 									<tr>
-										<td><code>ln-external-links:clicked</code></td>
+										<td><code>ashlar-external-links:clicked</code></td>
 										<td>yes</td>
 										<td>no</td>
 										<td><code>{ link, href, text }</code></td>
@@ -277,19 +277,19 @@ window.lnExternalLinks.process();</code></pre>
 							<p>The host comparison uses <code>hostname</code>, which strips ports. <code>localhost:3000</code> and <code>localhost:8080</code> are "internal" to the component. Same with different protocols on the same host.</p>
 
 							<h4>3. Reading <code>:clicked.detail.text</code> for analytics and getting the hint suffix</h4>
-							<p><code>link.textContent</code> includes the appended <code>(opens in new tab)</code> hint span. Read the child nodes without <code>[data-ln-external-links-hint]</code>; do not strip the suffix as a string, because its text depends on <code>data-ln-external-links-label</code>.</p>
+							<p><code>link.textContent</code> includes the appended <code>(opens in new tab)</code> hint span. Read the child nodes without <code>[data-ashlar-external-links-hint]</code>; do not strip the suffix as a string, because its text depends on <code>data-ashlar-external-links-label</code>.</p>
 
 							<h4>4. Leaving the hint in English on a page in another language</h4>
-							<p>Nobody sees it, so it is easy to miss: a screen reader reads an English phrase after every external link. Set <code>data-ln-external-links-label</code> on <code>&lt;html&gt;</code> next to <code>lang</code>.</p>
+							<p>Nobody sees it, so it is easy to miss: a screen reader reads an English phrase after every external link. Set <code>data-ashlar-external-links-label</code> on <code>&lt;html&gt;</code> next to <code>lang</code>.</p>
 						</main>
 					</section>
 
 <!-- Confirm-before-leaving modal -->
-<dialog class="ln-modal" data-ln-modal id="external-link-modal">
+<dialog class="ashlar-modal" data-ashlar-modal id="external-link-modal">
 	<form action="#" method="post">
 		<header>
 			<h3>Leaving this site</h3>
-			<button type="button" data-ln-modal-close aria-label="Close"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+			<button type="button" data-ashlar-modal-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 		</header>
 		<main>
 			<p>You are about to leave for:</p>
@@ -297,7 +297,7 @@ window.lnExternalLinks.process();</code></pre>
 			<p>Continue?</p>
 		</main>
 		<footer>
-			<button type="button" data-ln-modal-close>Cancel</button>
+			<button type="button" data-ashlar-modal-close>Cancel</button>
 			<button type="button" id="external-link-confirm">Continue</button>
 		</footer>
 	</form>
@@ -317,8 +317,8 @@ window.lnExternalLinks.process();</code></pre>
 		log.appendChild(li);
 		log.scrollTop = log.scrollHeight;
 	}
-	document.addEventListener('ln-external-links:processed', function (e) { append('processed', e.detail); });
-	document.addEventListener('ln-external-links:clicked',  function (e) { append('clicked',  e.detail); });
+	document.addEventListener('ashlar-external-links:processed', function (e) { append('processed', e.detail); });
+	document.addEventListener('ashlar-external-links:clicked',  function (e) { append('clicked',  e.detail); });
 	if (clearBtn && log) clearBtn.addEventListener('click', function () { log.innerHTML = ''; });
 
 	// ───────── Dynamic insertion ─────────
@@ -353,8 +353,8 @@ window.lnExternalLinks.process();</code></pre>
 			'href:    ' + mutLink.getAttribute('href') + '\n' +
 			'target:  ' + (mutLink.getAttribute('target') || '(unset)') + '\n' +
 			'rel:     ' + (mutLink.getAttribute('rel') || '(unset)') + '\n' +
-			'marker:  ' + (mutLink.getAttribute('data-ln-external-link') || '(unset)') + '\n' +
-			'sr-only: ' + (mutLink.querySelector('[data-ln-external-links-hint]') ? 'present' : 'absent');
+			'marker:  ' + (mutLink.getAttribute('data-ashlar-external-link') || '(unset)') + '\n' +
+			'sr-only: ' + (mutLink.querySelector('[data-ashlar-external-links-hint]') ? 'present' : 'absent');
 	}
 	if (mutFlip && mutLink) {
 		mutFlip.addEventListener('click', function () {
@@ -364,15 +364,15 @@ window.lnExternalLinks.process();</code></pre>
 	}
 	if (mutLink) {
 		// Re-read state once the MutationObserver has processed the href change.
-		mutLink.addEventListener('ln-external-links:processed', function () {
-			showState('after ln-external-links:processed');
+		mutLink.addEventListener('ashlar-external-links:processed', function () {
+			showState('after ashlar-external-links:processed');
 		});
 	}
 	if (mutReset && mutLink) {
 		mutReset.addEventListener('click', function () {
 			mutLink.setAttribute('href', '/dashboard');
 			// The next line reads the result, so bring the link up to date now.
-			window.lnExternalLinks.process(mutLink.parentElement);
+			window.Ashlar.ashlarExternalLinks.process(mutLink.parentElement);
 			showState('reset');
 		});
 	}
@@ -386,7 +386,7 @@ window.lnExternalLinks.process();</code></pre>
 	let pendingUrl = null;
 
 	if (interstitialList && modal && urlEl && confirmBtn) {
-		// Capture phase — runs BEFORE ln-external-links' bubble-phase delegate.
+		// Capture phase — runs BEFORE ashlar-external-links' bubble-phase delegate.
 		interstitialList.addEventListener('click', function (e) {
 			const link = e.target.closest('a[target="_blank"]');
 			if (!link) return;
@@ -394,12 +394,12 @@ window.lnExternalLinks.process();</code></pre>
 			e.preventDefault();
 			pendingUrl = link.href;
 			urlEl.textContent = pendingUrl;
-			modal.setAttribute('data-ln-modal', 'open');
+			modal.setAttribute('data-ashlar-modal', 'open');
 		}, true);
 
 		confirmBtn.addEventListener('click', function () {
 			if (pendingUrl) window.open(pendingUrl, '_blank', 'noopener,noreferrer');
-			modal.setAttribute('data-ln-modal', 'close');
+			modal.setAttribute('data-ashlar-modal', 'close');
 			pendingUrl = null;
 		});
 	}

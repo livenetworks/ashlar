@@ -1,0 +1,100 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "sort",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"sort-dev.scss"
+			]
+		},
+		"data-ashlar-field": {
+			"direction": "author",
+			"sources": [
+				"src/sort.js"
+			]
+		},
+		"data-ashlar-hash": {
+			"direction": null,
+			"sources": [
+				"src/sort.js"
+			],
+			"type": "string",
+			"description": "URL hash routing key for sort state persistence"
+		},
+		"data-ashlar-query": {
+			"direction": null,
+			"sources": [
+				"src/sort.js"
+			],
+			"type": "string",
+			"description": "URL query parameter name for sort state persistence"
+		},
+		"data-ashlar-sort": {
+			"direction": null,
+			"sources": [
+				"sort-dev.scss",
+				"src/sort.js"
+			],
+			"type": "string",
+			"description": "Target table or list element ID to sort"
+		},
+		"data-ashlar-sort-dir": {
+			"direction": "author",
+			"sources": [
+				"src/sort.js"
+			],
+			"type": "enum",
+			"values": [
+				"asc",
+				"desc"
+			],
+			"fallback": "asc",
+			"description": "Default or requested sort direction"
+		},
+		"data-ashlar-sort-exclude": {
+			"direction": "author",
+			"sources": [
+				"src/sort-model.js"
+			]
+		},
+		"data-ashlar-sort-field": {
+			"direction": null,
+			"sources": [
+				"src/sort.js"
+			],
+			"type": "string",
+			"description": "Field name or column key to sort by"
+		},
+		"data-ashlar-sort-items": {
+			"direction": "author",
+			"sources": [
+				"src/sort-model.js",
+				"src/sort.js"
+			],
+			"type": "string",
+			"description": "CSS selector matching sortable child items"
+		},
+		"data-ashlar-sort-state": {
+			"direction": "both",
+			"sources": [
+				"src/sort.js"
+			],
+			"type": "enum",
+			"values": [
+				"asc",
+				"desc",
+				"none"
+			],
+			"fallback": "none",
+			"description": "Active sort state applied to column or control"
+		},
+		"data-ashlar-table-empty": {
+			"direction": "author",
+			"sources": [
+				"src/sort-model.js"
+			]
+		}
+	}
+}

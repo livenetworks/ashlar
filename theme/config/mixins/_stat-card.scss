@@ -17,8 +17,7 @@
 	--padding-x: var(--size-lg);
 	padding: var(--padding-y) var(--padding-x);
 	background: var(--color-bg);
-	--radius: var(--radius-lg);
-	border-radius: var(--radius);
+	border-radius: var(--panel-radius, var(--radius));
 	box-shadow: var(--shadow);
 	border-block-start:  var(--border-block-start,  var(--border-width) solid var(--color-border));
 	border-block-end:    var(--border-block-end,    var(--border-width) solid var(--color-border));
@@ -27,7 +26,7 @@
 	@include transition;
 	contain: layout style;
 
-	> [data-ln-stat-label] {
+	> [data-ashlar-stat-label] {
 		--color-fg: var(--fg-muted);
 		@include typography(label-md);
 		@include font-medium;
@@ -36,19 +35,19 @@
 	}
 
 	// Icon tile pinned top-right; tone comes from the card's accent.
-	> .ln-icon {
+	> .ashlar-icon {
 		position: absolute;
 		inset-block-start: var(--padding-y);
 		inset-inline-end: var(--padding-x);
 		@include icon-tile;
 	}
 
-	&:has(> .ln-icon) > [data-ln-stat-label] {
+	&:has(> .ashlar-icon) > [data-ashlar-stat-label] {
 		padding-inline-end: 2.75rem;
 		min-block-size: 2rem;
 	}
 
-	> [data-ln-stat-value] {
+	> [data-ashlar-stat-value] {
 		@include typography(heading-lg);
 		font-weight: var(--font-bold);
 		font-variant-numeric: tabular-nums;
@@ -56,7 +55,7 @@
 		margin: 0;
 	}
 
-	> [data-ln-stat-trend] {
+	> [data-ashlar-stat-trend] {
 		@include flex-row;
 		@include items-center;
 		--gap: var(--size-xs);
@@ -65,18 +64,18 @@
 		--margin-block: var(--size-xs);
 		margin: var(--margin-block) 0 0;
 
-		svg.ln-icon {
+		svg.ashlar-icon {
 			width: 1rem;
 			height: 1rem;
 		}
 
-		&[data-ln-stat-trend="up"] {
+		&[data-ashlar-stat-trend="up"] {
 			color: hsl(var(--color-success));
 		}
-		&[data-ln-stat-trend="down"] {
+		&[data-ashlar-stat-trend="down"] {
 			color: hsl(var(--color-error));
 		}
-		&[data-ln-stat-trend="neutral"] {
+		&[data-ashlar-stat-trend="neutral"] {
 			--color-fg: var(--fg-subtle);
 			color: var(--color-fg);
 		}
@@ -86,7 +85,7 @@
 // ─── Tone ────────────────────────────────────────────────────────
 // Accent strip on the leading edge in the card's accent colour. The
 // tone itself comes from the semantic-color cascade (--color-primary →
-// --color-accent), e.g. [data-ln-stat-card].success.
+// --color-accent), e.g. [data-ashlar-stat-card].success.
 @mixin stat-card-tone {
 	--border-inline-start: var(--size-2xs) solid var(--color-accent);
 	--color-accent:             hsl(var(--color-primary));

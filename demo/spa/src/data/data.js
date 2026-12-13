@@ -3,8 +3,8 @@
 
 	function initData() {
 		// Data mappers for packages and tenants
-		if (window.lnCore && typeof window.lnCore.registerDataMapper === 'function') {
-			window.lnCore.registerDataMapper('packages', {
+		if (window.Ashlar && typeof window.Ashlar.registerDataMapper === 'function') {
+			window.Ashlar.registerDataMapper('packages', {
 				ingress: function (r) { return r; },
 				egress: function (r) {
 					const out = Object.assign({}, r);
@@ -17,7 +17,7 @@
 					return out;
 				}
 			});
-			window.lnCore.registerDataMapper('tenants', {
+			window.Ashlar.registerDataMapper('tenants', {
 				ingress: function (r) { return r; },
 				egress: function (r) {
 					const out = Object.assign({}, r);
@@ -44,7 +44,7 @@
 		let pkgNameById = new Map();
 
 		function rebuildPkgMap() {
-			const store = packagesStoreEl.lnDataStore;
+			const store = packagesStoreEl.ashlarDataStore;
 			if (!store) return Promise.resolve();
 			return store.getAll({}).then(function (r) {
 				pkgNameById = new Map(r.data.map(function (p) { return [String(p.id), p.name]; }));
@@ -53,8 +53,8 @@
 
 		let presentersRegistered = false;
 		function registerPresenters() {
-			const p = packagesStoreEl.lnDataStore;
-			const t = tenantsStoreEl.lnDataStore;
+			const p = packagesStoreEl.ashlarDataStore;
+			const t = tenantsStoreEl.ashlarDataStore;
 			if (p) p.setPresenters({ computed: {
 				status_display: function (r) { return r.active ? 'Active' : 'Inactive'; },
 				status_class:   function (r) { return r.active ? 'badge success' : 'badge neutral'; },
@@ -71,7 +71,7 @@
 		// Register store computed presenters
 		registerPresenters();
 		[packagesStoreEl, tenantsStoreEl].forEach(function (storeEl) {
-			storeEl.addEventListener('ln-data-store:ready', function () {
+			storeEl.addEventListener('ashlar-data-store:ready', function () {
 				if (!presentersRegistered) registerPresenters();
 			}, { once: true });
 		});
@@ -84,9 +84,9 @@
 		}
 
 		['ready', 'loaded', 'confirmed'].forEach(function (ev) {
-			packagesStoreEl.addEventListener('ln-data-store:' + ev, onPackagesChanged);
+			packagesStoreEl.addEventListener('ashlar-data-store:' + ev, onPackagesChanged);
 		});
-		packagesStoreEl.addEventListener('ln-data-store:synced', function (e) {
+		packagesStoreEl.addEventListener('ashlar-data-store:synced', function (e) {
 			if (e.detail && e.detail.changed) onPackagesChanged();
 		});
 	}

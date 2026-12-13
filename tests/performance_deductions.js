@@ -46,7 +46,7 @@ async function runBenchmark() {
 
 			// Measure Filter Performance
 			const filterDuration = await page.evaluate(async () => {
-				const searchInput = document.querySelector('input[data-ln-search-for="seed-docs"]');
+				const searchInput = document.querySelector('input[data-ashlar-search-for="seed-docs"]');
 				const t0 = performance.now();
 				searchInput.value = 'Vendor Analysis';
 				searchInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -54,7 +54,7 @@ async function runBenchmark() {
 				// Wait for debounce and filter update
 				await new Promise(resolve => {
 					const check = () => {
-						const filteredEl = document.querySelector('[data-ln-table-filtered]');
+						const filteredEl = document.querySelector('[data-ashlar-table-filtered]');
 						if (filteredEl && filteredEl.textContent.trim() !== '') {
 							resolve();
 						} else {
@@ -73,7 +73,7 @@ async function runBenchmark() {
 
 			// Measure Sort Performance
 			const sortDuration = await page.evaluate(async () => {
-				const sortBtn = document.querySelector('ul[data-ln-sort-field="title"] button[data-ln-sort-dir="asc"]');
+				const sortBtn = document.querySelector('ul[data-ashlar-sort-field="title"] button[data-ashlar-sort-dir="asc"]');
 				const t0 = performance.now();
 				sortBtn.click();
 

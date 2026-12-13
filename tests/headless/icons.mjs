@@ -1,12 +1,12 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/icons.html and the components it
-// mounts: ln-icon (sprite loader), ln-filter (category pills), ln-search (icon filter box),
+// mounts: ashlar-icon (sprite loader), ashlar-filter (category pills), ashlar-search (icon filter box),
 // plus theme/config/_icons.scss for the size modifiers.
 //
 // Network: the Tabler CDN (cdn.jsdelivr.net) is answered by Puppeteer request interception
-// with a synthetic SVG, so the run is deterministic and offline-safe. LN_ICON_CUSTOM_CDN is
-// NOT set on this page, so custom (#ln-icon-custom-*) icons cannot load; that is asserted.
+// with a synthetic SVG, so the run is deterministic and offline-safe. Ashlar.iconCustomCdn is
+// NOT set on this page, so custom (#ashlar-icon-custom-*) icons cannot load; that is asserted.
 
 const PAGE_URL = BASE_URL + 'icons.html';
 const CDN_PREFIX = 'https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline/';
@@ -25,14 +25,14 @@ const CATEGORY_CELLS = {
 const CATEGORIES = Object.keys(CATEGORY_CELLS);
 const TOTAL_CELLS = 47;
 const CUSTOM_HREFS = [
-	'#ln-icon-custom-file',
-	'#ln-icon-custom-file-pdf',
-	'#ln-icon-custom-file-doc',
-	'#ln-icon-custom-file-epub'
+	'#ashlar-icon-custom-file',
+	'#ashlar-icon-custom-file-pdf',
+	'#ashlar-icon-custom-file-doc',
+	'#ashlar-icon-custom-file-epub'
 ];
 
-const INPUT = 'input[data-ln-search-for="icon-categories"]';
-const CLEAR = 'search:has(input[data-ln-search-for="icon-categories"]) button[data-ln-search-clear]';
+const INPUT = 'input[data-ashlar-search-for="icon-categories"]';
+const CLEAR = 'search:has(input[data-ashlar-search-for="icon-categories"]) button[data-ashlar-search-clear]';
 
 const sameSet = (a, b) => a.length === b.length && a.slice().sort().every((v, i) => v === b.slice().sort()[i]);
 
@@ -82,10 +82,10 @@ run('demo/admin/icons.html', async ({ page }) => {
 
 	async function ready() {
 		await page.waitForFunction(() => {
-			const nav = document.querySelector('nav[data-ln-filter="icon-categories"]');
+			const nav = document.querySelector('nav[data-ashlar-filter="icon-categories"]');
 			const target = document.getElementById('icon-categories');
-			const input = document.querySelector('input[data-ln-search-for="icon-categories"]');
-			return !!(nav && nav.lnFilter && target && target.lnSearch && input && input.lnSearchControl);
+			const input = document.querySelector('input[data-ashlar-search-for="icon-categories"]');
+			return !!(nav && nav.ashlarFilter && target && target.ashlarSearch && input && input.ashlarSearchControl);
 		}, { timeout: 10000 });
 	}
 
@@ -105,18 +105,18 @@ run('demo/admin/icons.html', async ({ page }) => {
 	// Distinct non-custom icon hrefs referenced by <use> anywhere on the page.
 	const tablerHrefs = () => page.evaluate(() => {
 		const set = new Set();
-		document.querySelectorAll('use[href^="#ln-icon-"]').forEach(u => {
+		document.querySelectorAll('use[href^="#ashlar-icon-"]').forEach(u => {
 			const h = u.getAttribute('href');
-			if (h.indexOf('#ln-icon-custom-') !== 0) set.add(h);
+			if (h.indexOf('#ashlar-icon-custom-') !== 0) set.add(h);
 		});
 		return Array.from(set);
 	});
 
 	const symbolIds = () => page.evaluate(() => Array.from(
-		document.querySelectorAll('#ln-icon-sprite defs symbol')).map(s => s.id));
+		document.querySelectorAll('#ashlar-icon-sprite defs symbol')).map(s => s.id));
 
 	async function waitSymbol(id) {
-		await page.waitForFunction(i => !!document.querySelector('#ln-icon-sprite defs symbol[id="' + i + '"]'),
+		await page.waitForFunction(i => !!document.querySelector('#ashlar-icon-sprite defs symbol[id="' + i + '"]'),
 			{ timeout: 5000 }, id);
 	}
 
@@ -146,23 +146,23 @@ run('demo/admin/icons.html', async ({ page }) => {
 	}
 
 	const pillChecked = () => page.evaluate(() => Array.from(
-		document.querySelectorAll('nav[data-ln-filter="icon-categories"] input[data-ln-filter-key]'))
-		.filter(i => i.checked).map(i => i.hasAttribute('data-ln-filter-reset') ? '(reset)' : i.getAttribute('data-ln-filter-value')));
+		document.querySelectorAll('nav[data-ashlar-filter="icon-categories"] input[data-ashlar-filter-key]'))
+		.filter(i => i.checked).map(i => i.hasAttribute('data-ashlar-filter-reset') ? '(reset)' : i.getAttribute('data-ashlar-filter-value')));
 
 	const clickPill = value => page.evaluate(v => {
 		const sel = v === null
-			? 'nav[data-ln-filter="icon-categories"] input[data-ln-filter-reset]'
-			: 'nav[data-ln-filter="icon-categories"] input[data-ln-filter-value="' + v + '"]';
+			? 'nav[data-ashlar-filter="icon-categories"] input[data-ashlar-filter-reset]'
+			: 'nav[data-ashlar-filter="icon-categories"] input[data-ashlar-filter-value="' + v + '"]';
 		document.querySelector(sel).click();
 	}, value);
 
-	// Records ln-search:change / ln-filter:change / ln-filter:reset into window.__ev.
+	// Records ashlar-search:change / ashlar-filter:change / ashlar-filter:reset into window.__ev.
 	const installRecorders = () => page.evaluate(() => {
 		window.__ev = [];
 		const target = document.getElementById('icon-categories');
-		target.addEventListener('ln-search:change', e => window.__ev.push({ type: e.type, detail: e.detail }));
-		target.addEventListener('ln-filter:change', e => window.__ev.push({ type: e.type, detail: e.detail }));
-		target.addEventListener('ln-filter:reset', e => window.__ev.push({ type: e.type, detail: e.detail }));
+		target.addEventListener('ashlar-search:change', e => window.__ev.push({ type: e.type, detail: e.detail }));
+		target.addEventListener('ashlar-filter:change', e => window.__ev.push({ type: e.type, detail: e.detail }));
+		target.addEventListener('ashlar-filter:reset', e => window.__ev.push({ type: e.type, detail: e.detail }));
 	});
 	const events = type => page.evaluate(t => window.__ev.filter(e => e.type === t), type);
 
@@ -185,13 +185,13 @@ run('demo/admin/icons.html', async ({ page }) => {
 			assert(perCat[cat] === CATEGORY_CELLS[cat], `Category "${cat}" has ${CATEGORY_CELLS[cat]} icon cells (got ${perCat[cat]})`);
 		}
 
-		const pills = await page.evaluate(() => document.querySelectorAll('#icon-category-pills input[data-ln-filter-key]').length);
+		const pills = await page.evaluate(() => document.querySelectorAll('#icon-category-pills input[data-ashlar-filter-key]').length);
 		assert(pills === 8, `8 filter pills (reset + 7 categories) (got ${pills})`);
 	});
 
-	await guarded('ln-icon: sprite and on-demand loading', async () => {
+	await guarded('ashlar-icon: sprite and on-demand loading', async () => {
 		const sprite = await page.evaluate(() => {
-			const s = document.getElementById('ln-icon-sprite');
+			const s = document.getElementById('ashlar-icon-sprite');
 			if (!s) return null;
 			return {
 				first: document.body.firstElementChild === s,
@@ -200,7 +200,7 @@ run('demo/admin/icons.html', async ({ page }) => {
 				hasDefs: !!s.querySelector('defs')
 			};
 		});
-		assert(sprite !== null, '#ln-icon-sprite exists');
+		assert(sprite !== null, '#ashlar-icon-sprite exists');
 		assert(sprite.first, 'Sprite is the first child of <body>');
 		assert(sprite.hidden, 'Sprite has the hidden attribute');
 		assert(sprite.ariaHidden === 'true', 'Sprite has aria-hidden="true"');
@@ -208,14 +208,14 @@ run('demo/admin/icons.html', async ({ page }) => {
 
 		const hrefs = await tablerHrefs();
 		assert(hrefs.length > 0, `Page references Tabler icons (${hrefs.length} distinct)`);
-		await page.waitForFunction(n => document.querySelectorAll('#ln-icon-sprite defs symbol').length >= n,
+		await page.waitForFunction(n => document.querySelectorAll('#ashlar-icon-sprite defs symbol').length >= n,
 			{ timeout: 10000 }, hrefs.length);
 		const ids = await symbolIds();
 		const missing = hrefs.filter(h => ids.indexOf(h.slice(1)) === -1);
 		assert(missing.length === 0, `Every referenced Tabler icon has a <symbol> in the sprite (missing: ${missing.join(', ') || 'none'})`);
 
 		const sym = await page.evaluate(() => {
-			const s = document.querySelector('#ln-icon-sprite symbol[id="ln-icon-home"]');
+			const s = document.querySelector('#ashlar-icon-sprite symbol[id="ashlar-icon-home"]');
 			return s && {
 				viewBox: s.getAttribute('viewBox'),
 				stroke: s.getAttribute('stroke'),
@@ -226,7 +226,7 @@ run('demo/admin/icons.html', async ({ page }) => {
 				hasPath: !!s.querySelector('path')
 			};
 		});
-		assert(sym !== null, 'Symbol #ln-icon-home exists');
+		assert(sym !== null, 'Symbol #ashlar-icon-home exists');
 		assert(sym.viewBox === '0 0 24 24', 'Symbol copies viewBox from the SVG');
 		assert(sym.stroke === 'currentColor' && sym.fill === 'none', 'Symbol copies stroke/fill attributes');
 		assert(sym.strokeWidth === '2' && sym.linecap === 'round' && sym.linejoin === 'round', 'Symbol copies stroke-width/linecap/linejoin');
@@ -238,13 +238,13 @@ run('demo/admin/icons.html', async ({ page }) => {
 
 		const cache = await page.evaluate(() => ({
 			ver: localStorage.getItem('lni:v'),
-			home: localStorage.getItem('lni:ln-icon-home')
+			home: localStorage.getItem('lni:ashlar-icon-home')
 		}));
 		assert(cache.ver === '1', 'localStorage lni:v cache version is "1"');
-		assert(cache.home === SYNTHETIC_SVG, 'Fetched SVG cached under lni:ln-icon-home');
+		assert(cache.home === SYNTHETIC_SVG, 'Fetched SVG cached under lni:ashlar-icon-home');
 	});
 
-	await guarded('ln-icon: custom icons without LN_ICON_CUSTOM_CDN', async () => {
+	await guarded('ashlar-icon: custom icons without Ashlar.iconCustomCdn', async () => {
 		const ids = await symbolIds();
 		for (const href of CUSTOM_HREFS) {
 			assert(ids.indexOf(href.slice(1)) === -1, `No symbol created for ${href}`);
@@ -254,11 +254,11 @@ run('demo/admin/icons.html', async ({ page }) => {
 		assert(cdnRequests.every(u => u.indexOf('custom') === -1), 'No fetch attempted for custom icons');
 	});
 
-	// ln-icon lifecycle: <use> nodes inserted after the initial scan.
+	// ashlar-icon lifecycle: <use> nodes inserted after the initial scan.
 	// Icon names below are absent from demo/admin/icons.html (shell included), so a symbol can
 	// only appear if the lifecycle observer reacts to the injected node. Do not reuse names that
 	// the page already references (bolt is in the shell sidebar, calendar/rocket in the gallery).
-	const hasSymbol = id => page.evaluate(i => !!document.querySelector('#ln-icon-sprite defs symbol[id="' + i + '"]'), id);
+	const hasSymbol = id => page.evaluate(i => !!document.querySelector('#ashlar-icon-sprite defs symbol[id="' + i + '"]'), id);
 	const symbolAppears = id => waitSymbol(id).then(() => true, () => false);
 	const cleanupInjected = () => page.evaluate(() => {
 		document.querySelectorAll('[id^="lc-test-"]').forEach(n => n.remove());
@@ -268,12 +268,12 @@ run('demo/admin/icons.html', async ({ page }) => {
 		await guarded(title, async () => {
 			try {
 				for (const name of names) {
-					assert(!(await hasSymbol('ln-icon-' + name)), `#ln-icon-${name} is not in the sprite before injection`);
+					assert(!(await hasSymbol('ashlar-icon-' + name)), `#ashlar-icon-${name} is not in the sprite before injection`);
 				}
 				await inject();
 				for (const name of names) {
-					assert(await symbolAppears('ln-icon-' + name), `Injected <use href="#ln-icon-${name}"> gets a symbol`);
-					assert(await hasSymbol('ln-icon-' + name), `#ln-icon-${name} is in the sprite after injection`);
+					assert(await symbolAppears('ashlar-icon-' + name), `Injected <use href="#ashlar-icon-${name}"> gets a symbol`);
+					assert(await hasSymbol('ashlar-icon-' + name), `#ashlar-icon-${name} is in the sprite after injection`);
 					assert(cdnRequests.indexOf(CDN_PREFIX + name + '.svg') !== -1, `${name}.svg fetched from CDN`);
 				}
 			} finally {
@@ -283,92 +283,92 @@ run('demo/admin/icons.html', async ({ page }) => {
 	}
 
 	// (a) createElementNS + appendChild: added node is the <svg>, the <use> is a descendant.
-	await lifecycleVariant('ln-icon lifecycle: createElementNS + appendChild', ['anchor'], () => page.evaluate(() => {
+	await lifecycleVariant('ashlar-icon lifecycle: createElementNS + appendChild', ['anchor'], () => page.evaluate(() => {
 		const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-		svg.setAttribute('class', 'ln-icon');
+		svg.setAttribute('class', 'ashlar-icon');
 		svg.setAttribute('id', 'lc-test-a');
 		const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-		use.setAttribute('href', '#ln-icon-anchor');
+		use.setAttribute('href', '#ashlar-icon-anchor');
 		svg.appendChild(use);
 		document.body.appendChild(svg);
 	}));
 
 	// (b) innerHTML on a detached container, then the container is appended to body.
-	await lifecycleVariant('ln-icon lifecycle: innerHTML on detached container', ['puzzle'], () => page.evaluate(() => {
+	await lifecycleVariant('ashlar-icon lifecycle: innerHTML on detached container', ['puzzle'], () => page.evaluate(() => {
 		const host = document.createElement('section');
 		host.id = 'lc-test-b';
-		host.innerHTML = '<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-puzzle"></use></svg>';
+		host.innerHTML = '<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-puzzle"></use></svg>';
 		document.body.appendChild(host);
 	}));
 
 	// (c) innerHTML on a container that is already attached. The container is attached in a
 	// separate evaluate so the observer drains before the innerHTML mutation happens.
-	await lifecycleVariant('ln-icon lifecycle: innerHTML on attached container', ['camera'], async () => {
+	await lifecycleVariant('ashlar-icon lifecycle: innerHTML on attached container', ['camera'], async () => {
 		await page.evaluate(() => {
 			const host = document.createElement('section');
 			host.id = 'lc-test-c';
 			document.body.appendChild(host);
 		});
 		await page.evaluate(() => {
-			document.getElementById('lc-test-c').innerHTML = '<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-camera"></use></svg>';
+			document.getElementById('lc-test-c').innerHTML = '<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-camera"></use></svg>';
 		});
 	});
 
 	// (d) insertAdjacentElement of the <use> itself into an attached <svg>: the added node
 	// matches the query directly (no descendants).
-	await lifecycleVariant('ln-icon lifecycle: insertAdjacentElement of the <use> itself', ['bookmark'], async () => {
+	await lifecycleVariant('ashlar-icon lifecycle: insertAdjacentElement of the <use> itself', ['bookmark'], async () => {
 		await page.evaluate(() => {
 			const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-			svg.setAttribute('class', 'ln-icon');
+			svg.setAttribute('class', 'ashlar-icon');
 			svg.setAttribute('id', 'lc-test-d');
 			document.body.appendChild(svg);
 		});
 		await page.evaluate(() => {
 			const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-			use.setAttribute('href', '#ln-icon-bookmark');
+			use.setAttribute('href', '#ashlar-icon-bookmark');
 			document.getElementById('lc-test-d').insertAdjacentElement('beforeend', use);
 		});
 	});
 
 	// (e) one fragment with several distinct new icons at once (simulates an ajax content swap).
-	await lifecycleVariant('ln-icon lifecycle: fragment with several new icons', ['flame', 'leaf', 'globe'], () => page.evaluate(() => {
+	await lifecycleVariant('ashlar-icon lifecycle: fragment with several new icons', ['flame', 'leaf', 'globe'], () => page.evaluate(() => {
 		const frag = document.createRange().createContextualFragment(
 			'<ul id="lc-test-e">'
-			+ '<li><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-flame"></use></svg></li>'
-			+ '<li><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-leaf"></use></svg></li>'
+			+ '<li><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-flame"></use></svg></li>'
+			+ '<li><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-leaf"></use></svg></li>'
 			+ '</ul>'
-			+ '<svg id="lc-test-e2" class="ln-icon" aria-hidden="true"><use href="#ln-icon-globe"></use></svg>'
+			+ '<svg id="lc-test-e2" class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-globe"></use></svg>'
 		);
 		document.body.appendChild(frag);
 	}));
 
 	// href swap on a live <use> goes through the attribute observer, not the lifecycle observer.
-	await guarded('ln-icon: runtime href swap loads the new icon', async () => {
+	await guarded('ashlar-icon: runtime href swap loads the new icon', async () => {
 		try {
 			await page.evaluate(() => {
 				const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-				svg.setAttribute('class', 'ln-icon');
+				svg.setAttribute('class', 'ashlar-icon');
 				svg.setAttribute('id', 'lc-test-swap');
 				const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-				use.setAttribute('href', '#ln-icon-bolt');
+				use.setAttribute('href', '#ashlar-icon-bolt');
 				svg.appendChild(use);
 				document.body.appendChild(svg);
 			});
-			assert(!(await hasSymbol('ln-icon-flag')), '#ln-icon-flag is not in the sprite before the swap');
+			assert(!(await hasSymbol('ashlar-icon-flag')), '#ashlar-icon-flag is not in the sprite before the swap');
 			await page.evaluate(() => {
-				document.querySelector('#lc-test-swap use').setAttribute('href', '#ln-icon-flag');
+				document.querySelector('#lc-test-swap use').setAttribute('href', '#ashlar-icon-flag');
 			});
-			assert(await symbolAppears('ln-icon-flag'), 'Swapping a <use> href at runtime loads the new icon (#ln-icon-flag)');
+			assert(await symbolAppears('ashlar-icon-flag'), 'Swapping a <use> href at runtime loads the new icon (#ashlar-icon-flag)');
 			assert(cdnRequests.indexOf(CDN_PREFIX + 'flag.svg') !== -1, 'flag.svg fetched from CDN');
 		} finally {
 			await cleanupInjected();
 		}
 	});
 
-	await guarded('ln-icon: localStorage cache on reload', async () => {
+	await guarded('ashlar-icon: localStorage cache on reload', async () => {
 		const hrefs = await tablerHrefs();
 		await load({ clearStorage: false });
-		await page.waitForFunction(n => document.querySelectorAll('#ln-icon-sprite defs symbol').length >= n,
+		await page.waitForFunction(n => document.querySelectorAll('#ashlar-icon-sprite defs symbol').length >= n,
 			{ timeout: 10000 }, hrefs.length);
 		const ids = await symbolIds();
 		const missing = hrefs.filter(h => ids.indexOf(h.slice(1)) === -1);
@@ -381,17 +381,17 @@ run('demo/admin/icons.html', async ({ page }) => {
 			const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
 			const out = { root };
 			document.querySelectorAll('figure.icon-cell').forEach(fig => {
-				const svg = fig.querySelector('svg.ln-icon');
+				const svg = fig.querySelector('svg.ashlar-icon');
 				const cs = getComputedStyle(svg);
 				out[fig.querySelector('figcaption').textContent.trim()] = [parseFloat(cs.width), parseFloat(cs.height)];
 			});
 			return out;
 		});
 		const expect = {
-			'ln-icon--sm (1rem)': 1,
+			'ashlar-icon--sm (1rem)': 1,
 			'default (1.25rem)': 1.25,
-			'ln-icon--lg (1.5rem)': 1.5,
-			'ln-icon--xl (4rem)': 4
+			'ashlar-icon--lg (1.5rem)': 1.5,
+			'ashlar-icon--xl (4rem)': 4
 		};
 		for (const caption of Object.keys(expect)) {
 			const px = expect[caption] * sizes.root;
@@ -400,7 +400,7 @@ run('demo/admin/icons.html', async ({ page }) => {
 		}
 	});
 
-	await guarded('ln-search: filter icon cells', async () => {
+	await guarded('ashlar-search: filter icon cells', async () => {
 		await load({ clearStorage: true });
 		await installRecorders();
 		assert(await visibleCellCount() === TOTAL_CELLS, 'All 47 cells visible initially');
@@ -409,25 +409,25 @@ run('demo/admin/icons.html', async ({ page }) => {
 		await page.keyboard.type('arrow');
 		await waitCells(3);
 		const texts = await visibleCellTexts();
-		assert(sameSet(texts, ['#ln-arrow-up', '#ln-arrow-down', '#ln-arrows-sort']), `"arrow" matches the 3 arrow cells (got ${texts.join(', ')})`);
+		assert(sameSet(texts, ['#ashlar-icon-arrow-up', '#ashlar-icon-arrow-down', '#ashlar-icon-arrows-sort']), `"arrow" matches the 3 arrow cells (got ${texts.join(', ')})`);;
 
-		const attr = await page.evaluate(() => document.getElementById('icon-categories').getAttribute('data-ln-search'));
-		assert(attr === 'arrow', 'data-ln-search on #icon-categories mirrors the input value');
+		const attr = await page.evaluate(() => document.getElementById('icon-categories').getAttribute('data-ashlar-search'));
+		assert(attr === 'arrow', 'data-ashlar-search on #icon-categories mirrors the input value');
 
-		const hiddenAttr = await page.evaluate(() => document.querySelectorAll('#icon-categories .icon-cell[data-ln-search-hide="true"]').length);
-		assert(hiddenAttr === TOTAL_CELLS - 3, `Non-matching cells carry data-ln-search-hide="true" (${hiddenAttr})`);
+		const hiddenAttr = await page.evaluate(() => document.querySelectorAll('#icon-categories .icon-cell[data-ashlar-search-hide="true"]').length);
+		assert(hiddenAttr === TOTAL_CELLS - 3, `Non-matching cells carry data-ashlar-search-hide="true" (${hiddenAttr})`);
 
 		const outside = await page.evaluate(() => Array.from(document.querySelectorAll('figure.icon-cell')).every(c => c.checkVisibility()));
 		assert(outside, 'Size cells outside #icon-categories are unaffected by search');
 
-		const evts = await events('ln-search:change');
+		const evts = await events('ashlar-search:change');
 		assert(evts.length > 0 && evts[evts.length - 1].detail.term === 'arrow' && evts[evts.length - 1].detail.targetId === 'icon-categories',
-			'ln-search:change fired with term "arrow" and targetId "icon-categories"');
+			'ashlar-search:change fired with term "arrow" and targetId "icon-categories"');
 
 		await page.type(INPUT, ' up');
 		await waitCells(1);
 		const multi = await visibleCellTexts();
-		assert(multi.length === 1 && multi[0] === '#ln-arrow-up', `Multi-token "arrow up" narrows to #ln-arrow-up (got ${multi.join(', ')})`);
+		assert(multi.length === 1 && multi[0] === '#ashlar-icon-arrow-up', `Multi-token "arrow up" narrows to #ashlar-icon-arrow-up (got ${multi.join(', ')})`);
 
 		await page.focus(INPUT);
 		await page.keyboard.down('Control');
@@ -449,15 +449,15 @@ run('demo/admin/icons.html', async ({ page }) => {
 		await waitCells(TOTAL_CELLS);
 		{ const n = await visibleCellCount(); assert(n === TOTAL_CELLS, `Clear button restores all 47 cells (got ${n})`); }
 		const cleared = await page.evaluate(() => ({
-			value: document.querySelector('input[data-ln-search-for="icon-categories"]').value,
-			attr: document.getElementById('icon-categories').getAttribute('data-ln-search'),
-			focused: document.activeElement === document.querySelector('input[data-ln-search-for="icon-categories"]')
+			value: document.querySelector('input[data-ashlar-search-for="icon-categories"]').value,
+			attr: document.getElementById('icon-categories').getAttribute('data-ashlar-search'),
+			focused: document.activeElement === document.querySelector('input[data-ashlar-search-for="icon-categories"]')
 		}));
-		assert(cleared.value === '' && cleared.attr === '', 'Clear empties the input and data-ln-search');
+		assert(cleared.value === '' && cleared.attr === '', 'Clear empties the input and data-ashlar-search');
 		assert(cleared.focused, 'Clear refocuses the input');
 	});
 
-	await guarded('ln-filter: category pills', async () => {
+	await guarded('ashlar-filter: category pills', async () => {
 		await load({ clearStorage: true });
 		await installRecorders();
 
@@ -468,15 +468,15 @@ run('demo/admin/icons.html', async ({ page }) => {
 		await waitCategories(['actions']);
 		assert(sameSet(await visibleCategories(), ['actions']), 'Checking "Actions" shows only the actions section');
 		assert(sameSet(await pillChecked(), ['actions']), 'Reset pill unchecks when a category is checked');
-		const values = await page.evaluate(() => document.querySelector('nav[data-ln-filter="icon-categories"]').getAttribute('data-ln-filter-values'));
-		assert(values === 'actions', 'data-ln-filter-values on the nav mirrors the active value');
-		const hide = await page.evaluate(() => document.querySelectorAll('#icon-categories > section[data-ln-filter-hide="true"]').length);
-		assert(hide === 6, `Six other sections carry data-ln-filter-hide="true" (got ${hide})`);
-		let ev = await events('ln-filter:change');
+		const values = await page.evaluate(() => document.querySelector('nav[data-ashlar-filter="icon-categories"]').getAttribute('data-ashlar-filter-values'));
+		assert(values === 'actions', 'data-ashlar-filter-values on the nav mirrors the active value');
+		const hide = await page.evaluate(() => document.querySelectorAll('#icon-categories > section[data-ashlar-filter-hide="true"]').length);
+		assert(hide === 6, `Six other sections carry data-ashlar-filter-hide="true" (got ${hide})`);
+		let ev = await events('ashlar-filter:change');
 		assert(ev.length > 0 && ev[ev.length - 1].detail.key === 'category'
 			&& sameSet(ev[ev.length - 1].detail.values, ['actions'])
 			&& ev[ev.length - 1].detail.targetId === 'icon-categories',
-		'ln-filter:change detail { key: "category", values: ["actions"], targetId: "icon-categories" }');
+		'ashlar-filter:change detail { key: "category", values: ["actions"], targetId: "icon-categories" }');
 
 		await clickPill('arrows');
 		await waitCategories(['actions', 'arrows']);
@@ -488,7 +488,7 @@ run('demo/admin/icons.html', async ({ page }) => {
 		await page.keyboard.type('down');
 		await waitCells(2);
 		const combo = await visibleCellTexts();
-		assert(sameSet(combo, ['#ln-download', '#ln-arrow-down']), `Filter + search compose: "down" within actions+arrows -> #ln-download, #ln-arrow-down (got ${combo.join(', ')})`);
+		assert(sameSet(combo, ['#ashlar-icon-download', '#ashlar-icon-arrow-down']), `Filter + search compose: "down" within actions+arrows -> #ashlar-icon-download, #ashlar-icon-arrow-down (got ${combo.join(', ')})`);
 		await page.click(CLEAR);
 		await waitCells(22);
 
@@ -497,10 +497,10 @@ run('demo/admin/icons.html', async ({ page }) => {
 		await waitCategories(CATEGORIES);
 		assert(sameSet(await pillChecked(), ['(reset)']), 'Unchecking every category re-checks the reset pill');
 		assert(sameSet(await visibleCategories(), CATEGORIES), 'All sections visible again after unchecking all');
-		const resets = await events('ln-filter:reset');
-		assert(resets.length > 0 && resets[resets.length - 1].detail.targetId === 'icon-categories', 'ln-filter:reset fired on return to the reset state');
-		assert(await page.evaluate(() => !document.querySelector('nav[data-ln-filter="icon-categories"]').hasAttribute('data-ln-filter-values')),
-			'data-ln-filter-values removed on reset');
+		const resets = await events('ashlar-filter:reset');
+		assert(resets.length > 0 && resets[resets.length - 1].detail.targetId === 'icon-categories', 'ashlar-filter:reset fired on return to the reset state');
+		assert(await page.evaluate(() => !document.querySelector('nav[data-ashlar-filter="icon-categories"]').hasAttribute('data-ashlar-filter-values')),
+			'data-ashlar-filter-values removed on reset');
 
 		await clickPill('status');
 		await waitCategories(['status']);
@@ -510,7 +510,7 @@ run('demo/admin/icons.html', async ({ page }) => {
 		assert(sameSet(await visibleCategories(), CATEGORIES), 'Clicking "All" shows every section');
 
 		for (const cat of CATEGORIES) await clickPill(cat);
-		await page.waitForFunction(() => Array.from(document.querySelectorAll('nav[data-ln-filter="icon-categories"] input[data-ln-filter-key]'))
+		await page.waitForFunction(() => Array.from(document.querySelectorAll('nav[data-ashlar-filter="icon-categories"] input[data-ashlar-filter-key]'))
 			.filter(i => i.checked).length === 1, { timeout: 5000 }).catch(() => {});
 		assert(sameSet(await pillChecked(), ['(reset)']), 'Checking all 7 categories collapses back to "All"');
 		assert(sameSet(await visibleCategories(), CATEGORIES), 'All sections visible after checking all 7');

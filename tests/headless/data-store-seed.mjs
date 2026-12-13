@@ -7,7 +7,7 @@ const json = value => JSON.stringify(value);
 const copy = records => records.map(record => ({ ...record }));
 const named = id => ({ id, name: 'n' + id, price: id * 10 });
 
-const store = (id, seed) => '<ul hidden><li id="' + id + '" data-ln-data-store>'
+const store = (id, seed) => '<ul hidden><li id="' + id + '" data-ashlar-data-store>'
 	+ (seed === undefined ? '' : '<script type="application/json">' + seed + '</script>') + '</li></ul>';
 
 // Reads asked in the same task as the construction: the seed is not in IndexedDB yet.
@@ -34,7 +34,7 @@ async function inIndexedDb(page, id, records, label) {
 	assert(json(stored.map(r => r.name).sort()) === json(records.map(r => r.name).sort()), label + ': IndexedDB holds the same records');
 }
 
-run('ln-data-store: reads and writes on seeded and unseeded stores (real component)', async ({ page }) => {
+run('ashlar-data-store: reads and writes on seeded and unseeded stores (real component)', async ({ page }) => {
 	await serve(page);
 	const failures = [];
 
@@ -173,7 +173,7 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 		const queried = await page.evaluate(() => storeOf('f').applyQuery([{ id: 99, name: 'x', price: 1 }]));
 		assert(queried.length === 1 && queried[0].name === 'x', 'applyQuery still returns the fetched records');
 		assert(await page.evaluate(async () => storeOf('f').totalCount === 3 && (await raw('f')).length === 0), 'applyQuery preserves the seed total and leaves storage alone');
-		await page.evaluate(() => { IDBObjectStore.prototype.clear = window.__clear; return window.lnDataStore.clearAll(); });
+		await page.evaluate(() => { IDBObjectStore.prototype.clear = window.__clear; return window.Ashlar.ashlarDataStore.clearAll(); });
 		await agrees(page, 'f', [], 'clearAll discards the seed');
 		await page.evaluate(() => write('f', 'create', { tempId: 1, data: { name: 'one', price: 10 } }));
 		await wait(page, 'created', 1);
@@ -207,7 +207,7 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 	});
 
 	await section('clearAll on a seeded store', async () => {
-		await open(page, { markup: store('c', json(SEED)), script: "document.addEventListener('DOMContentLoaded', () => { window.__clearAll = window.lnDataStore.clearAll(); });" });
+		await open(page, { markup: store('c', json(SEED)), script: "document.addEventListener('DOMContentLoaded', () => { window.__clearAll = window.Ashlar.ashlarDataStore.clearAll(); });" });
 		await page.evaluate(() => window.__clearAll);
 		await agrees(page, 'c', [], 'clearAll while the seed is being stored');
 		assert(await page.evaluate(() => storeOf('c').isInitialized && __log.length === 0), 'clearAll cancels pending seed ready timer and keeps store initialized');
@@ -223,7 +223,7 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 		const retained = await page.evaluate(async () => {
 			const el = document.getElementById('replace');
 			await until(async () => (await raw('replace')).length === 3);
-			el.lnDataStore.destroy();
+			el.ashlarDataStore.destroy();
 			const template = el.cloneNode(true);
 			template.querySelector('script').textContent = '[{"id":4},{"id":5}]';
 			const put = IDBObjectStore.prototype.put;
@@ -232,9 +232,9 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 				return put.apply(this, arguments);
 			};
 			el.replaceWith(template);
-			await until(() => template.lnDataStore);
+			await until(() => template.ashlarDataStore);
 			write('replace', 'create', { tempId: 6 });
-			await template.lnDataStore.settled;
+			await template.ashlarDataStore.settled;
 			IDBObjectStore.prototype.put = put;
 			return [(await raw('replace')).map(r => r.id), (await raw('_meta')).find(r => r.key === 'replace').record_count];
 		});
@@ -250,7 +250,7 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 				const query = s.applyQuery([{ id: 9 }]);
 				const sync = s.applySync([{ id: 10 }], [], 12);
 				write('peer', 'create', { tempId: 1 });
-				const cleared = reset === 'fullReload' ? s.fullReload() : window.lnDataStore.clearAll();
+				const cleared = reset === 'fullReload' ? s.fullReload() : window.Ashlar.ashlarDataStore.clearAll();
 				write('fifo', 'create', { tempId: 11 });
 				write('peer', 'create', { tempId: 2 });
 				await Promise.all([query, sync, cleared, s.settled, peer.settled]);
@@ -268,15 +268,15 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 	});
 
 	await section('Connected consumers receive current data', async () => {
-		const markup = '<ul id="cm" data-ln-data-coordinator="cs" hidden><li id="cs-store" data-ln-data-store><script type="application/json">' + json(SEED) + '</script></li></ul>'
-			+ '<section data-ln-list="cl" data-ln-list-source="cs"><ul data-ln-list-body></ul><template data-ln-template="cl-row"><li data-ln-item><span data-ln-field="name"></span></li></template></section>'
-			+ '<select data-ln-options="cs" data-ln-options-value="id" data-ln-options-label="name"><option value="">choose</option></select>'
-			+ '<strong data-ln-stat="cs"></strong>'
-			+ '<section data-ln-table="ct" data-ln-table-source="cs"><table><thead><tr><th data-ln-table-col="name">Name</th></tr></thead><tbody data-ln-table-body></tbody></table>'
-			+ '<template data-ln-template="ct-row"><tr data-ln-table-row><td>{{ name }}</td></tr></template></section>';
+		const markup = '<ul id="cm" data-ashlar-data-coordinator="cs" hidden><li id="cs-store" data-ashlar-data-store><script type="application/json">' + json(SEED) + '</script></li></ul>'
+			+ '<section data-ashlar-list="cl" data-ashlar-list-source="cs"><ul data-ashlar-list-body></ul><template data-ashlar-template="cl-row"><li data-ashlar-item><span data-ashlar-field="name"></span></li></template></section>'
+			+ '<select data-ashlar-options="cs" data-ashlar-options-value="id" data-ashlar-options-label="name"><option value="">choose</option></select>'
+			+ '<strong data-ashlar-stat="cs"></strong>'
+			+ '<section data-ashlar-table="ct" data-ashlar-table-source="cs"><table><thead><tr><th data-ashlar-table-col="name">Name</th></tr></thead><tbody data-ashlar-table-body></tbody></table>'
+			+ '<template data-ashlar-template="ct-row"><tr data-ashlar-table-row><td>{{ name }}</td></tr></template></section>';
 		const script = "window.__last = {};"
-			+ "for (const type of ['ln-list:set-data', 'ln-table:set-data', 'ln-options:set-data', 'ln-stat:set-count']) document.addEventListener(type, e => { window.__last[type] = e.detail; }, true);"
-			+ "window.ask = (action, detail) => document.getElementById('cm').dispatchEvent(new CustomEvent('ln-data-coordinator:request-' + action, { bubbles: true, detail }));";
+			+ "for (const type of ['ashlar-list:set-data', 'ashlar-table:set-data', 'ashlar-options:set-data', 'ashlar-stat:set-count']) document.addEventListener(type, e => { window.__last[type] = e.detail; }, true);"
+			+ "window.ask = (action, detail) => document.getElementById('cm').dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-' + action, { bubbles: true, detail }));";
 		await open(page, { markup, script });
 
 		async function show(names, label) {
@@ -284,8 +284,8 @@ run('ln-data-store: reads and writes on seeded and unseeded stores (real compone
 			const ok = await page.evaluate((expected, count) => until(() => {
 				const list = d => d && d.data ? d.data.map(r => r.name).sort().join() : null;
 				const last = window.__last;
-				return ['ln-list:set-data', 'ln-table:set-data', 'ln-options:set-data'].every(type => list(last[type]) === expected)
-					&& last['ln-stat:set-count'] && last['ln-stat:set-count'].count === count;
+				return ['ashlar-list:set-data', 'ashlar-table:set-data', 'ashlar-options:set-data'].every(type => list(last[type]) === expected)
+					&& last['ashlar-stat:set-count'] && last['ashlar-stat:set-count'].count === count;
 			}), sorted, names.length).then(() => true, () => false);
 			assert(ok, label + ': list, table, options and counter show ' + names.join(', '));
 		}

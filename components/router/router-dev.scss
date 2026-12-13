@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Host Element Check: data-ashlar-route must be on a <template> element
+	[data-ashlar-route]:not(template) {
+		@include dev-inline-error("data-ashlar-route must be declared on a <template> element");
+	}
+
+	// 2. Route Pattern Check: route pattern cannot be empty
+	template[data-ashlar-route=""] {
+		@include dev-inline-error("data-ashlar-route pattern cannot be empty");
+	}
+}

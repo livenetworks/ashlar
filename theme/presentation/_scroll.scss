@@ -8,40 +8,40 @@
 //
 //   @mixin scroll-progress   — reading-progress bar (e.g. header::after)
 //   @mixin timeline-progress — rail that fills as a list scrolls past
-//   @mixin scroll-lit        — drives --ln-lit 0 → 1 as an element crosses
+//   @mixin scroll-lit        — drives --ashlar-lit 0 → 1 as an element crosses
 //                              the activation line (timeline markers)
 //
 //   .site-header::after   { @include scroll-progress(var(--brand-gradient)); }
 //   #experience ol        { @include timeline-progress($inset-inline-start: 0.7rem); }
 //   #experience ol > li   { @include scroll-lit; }
 //   #experience ol > li::before {
-//       background: color-mix(in srgb, var(--accent) calc(var(--ln-lit) * 100%), var(--color-border));
+//       background: color-mix(in srgb, var(--accent) calc(var(--ashlar-lit) * 100%), var(--color-border));
 //   }
 // ==========================================================================
 
 @use '../config/mixins/motion' as *;
 
-// --ln-lit: 0 (not reached yet) → 1 (passed). Registered so it can be
+// --ashlar-lit: 0 (not reached yet) → 1 (passed). Registered so it can be
 // animated and interpolated. Initial value 1 = the no-support end state.
-@property --ln-lit {
+@property --ashlar-lit {
 	syntax: '<number>';
 	inherits: true;
 	initial-value: 1;
 }
 
-@keyframes ln-scroll-grow-x {
+@keyframes ashlar-scroll-grow-x {
 	from { transform: scaleX(0); }
 	to   { transform: scaleX(1); }
 }
 
-@keyframes ln-scroll-grow-y {
+@keyframes ashlar-scroll-grow-y {
 	from { transform: scaleY(0); }
 	to   { transform: scaleY(1); }
 }
 
-@keyframes ln-scroll-lit {
-	from { --ln-lit: 0; }
-	to   { --ln-lit: 1; }
+@keyframes ashlar-scroll-lit {
+	from { --ashlar-lit: 0; }
+	to   { --ashlar-lit: 1; }
 }
 
 // ---------------------------------------------------------------------------
@@ -62,7 +62,7 @@
 
 	@supports (animation-timeline: scroll()) {
 		@include motion-safe {
-			animation: ln-scroll-grow-x linear both;
+			animation: ashlar-scroll-grow-x linear both;
 			animation-timeline: scroll(root block);
 		}
 	}
@@ -107,7 +107,7 @@
 	@supports (animation-timeline: view()) {
 		@include motion-safe {
 			&::after {
-				animation: ln-scroll-grow-y linear both;
+				animation: ashlar-scroll-grow-y linear both;
 				animation-timeline: view();
 				animation-range: cover calc(100vh - #{$line}) cover calc(100% - #{$line});
 			}
@@ -116,14 +116,14 @@
 }
 
 // ---------------------------------------------------------------------------
-// Activation state for one item — drives --ln-lit from 0 to 1 as the item's
+// Activation state for one item — drives --ashlar-lit from 0 to 1 as the item's
 // top edge crosses the activation line ($line from the viewport top, over a
-// short $ramp of scrolling). Style the item (or its marker) from --ln-lit.
+// short $ramp of scrolling). Style the item (or its marker) from --ashlar-lit.
 // ---------------------------------------------------------------------------
 @mixin scroll-lit($line: 60vh, $ramp: 6vh) {
 	@supports (animation-timeline: view()) {
 		@include motion-safe {
-			animation: ln-scroll-lit linear both;
+			animation: ashlar-scroll-lit linear both;
 			animation-timeline: view();
 			animation-range: cover calc(100vh - #{$line}) cover calc(100vh - #{$line} + #{$ramp});
 		}

@@ -1,14 +1,14 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/circular-progress.html (live demos)
-// and components/ln-circular-progress/src/ln-circular-progress.js + ln-core/progress.js.
+// and components/ashlar-circular-progress/src/ashlar-circular-progress.js + ashlar-core/progress.js.
 
 const PAGE_URL = BASE_URL + 'circular-progress.html';
 const RING_COUNT = 16; // 4 colour + 4 size + 3 max/label + 1 reactive + 2 theme + 2 indeterminate
 const CIRCUMFERENCE = 2 * Math.PI * 16;
 
 const ROW = '.demo-circular-progress-row';
-const RING = ROW + ' > li > [data-ln-circular-progress]';
+const RING = ROW + ' > li > [data-ashlar-circular-progress]';
 const REACT = '#demo-react-circle';
 
 const near = (a, b) => Math.abs(a - b) < 1e-6;
@@ -25,7 +25,7 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 		await page.reload({ waitUntil: 'load' });
 		await page.waitForFunction((ringSel, count) => {
 			const rings = document.querySelectorAll(ringSel);
-			return rings.length === count && Array.from(rings).every(el => el.lnCircularProgress);
+			return rings.length === count && Array.from(rings).every(el => el.ashlarCircularProgress);
 		}, { timeout: 10000 }, RING, RING_COUNT);
 	}
 
@@ -33,14 +33,14 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 	const snap = selector => page.evaluate(sel => {
 		const el = document.querySelector(sel);
 		return {
-			attr: el.getAttribute('data-ln-circular-progress'),
+			attr: el.getAttribute('data-ashlar-circular-progress'),
 			role: el.getAttribute('role'),
 			min: el.getAttribute('aria-valuemin'),
 			max: el.getAttribute('aria-valuemax'),
 			now: el.getAttribute('aria-valuenow'),
 			text: el.getAttribute('aria-valuetext'),
-			label: el.querySelector('.ln-circular-progress__label').textContent,
-			offset: parseFloat(el.lnCircularProgress.progressCircle.getAttribute('stroke-dashoffset')),
+			label: el.querySelector('.ashlar-circular-progress__label').textContent,
+			offset: parseFloat(el.ashlarCircularProgress.progressCircle.getAttribute('stroke-dashoffset')),
 			cls: el.className
 		};
 	}, selector);
@@ -49,12 +49,12 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 	const nth = i => page.evaluate((sel, idx) => {
 		const el = document.querySelectorAll(sel)[idx];
 		return {
-			attr: el.getAttribute('data-ln-circular-progress'),
+			attr: el.getAttribute('data-ashlar-circular-progress'),
 			max: el.getAttribute('aria-valuemax'),
 			now: el.getAttribute('aria-valuenow'),
 			text: el.getAttribute('aria-valuetext'),
-			label: el.querySelector('.ln-circular-progress__label').textContent,
-			offset: parseFloat(el.lnCircularProgress.progressCircle.getAttribute('stroke-dashoffset')),
+			label: el.querySelector('.ashlar-circular-progress__label').textContent,
+			offset: parseFloat(el.ashlarCircularProgress.progressCircle.getAttribute('stroke-dashoffset')),
 			width: el.getBoundingClientRect().width,
 			cls: el.className
 		};
@@ -71,12 +71,12 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 			return {
 				viewBox: el.querySelector('svg').getAttribute('viewBox'),
 				circles: circles.length,
-				track: circles[0].classList.contains('ln-circular-progress__track'),
-				fill: circles[1].classList.contains('ln-circular-progress__fill'),
+				track: circles[0].classList.contains('ashlar-circular-progress__track'),
+				fill: circles[1].classList.contains('ashlar-circular-progress__fill'),
 				r: circles[1].getAttribute('r'),
 				dasharray: parseFloat(circles[1].getAttribute('stroke-dasharray')),
 				transform: circles[1].getAttribute('transform'),
-				labelTag: el.querySelector('.ln-circular-progress__label').tagName
+				labelTag: el.querySelector('.ashlar-circular-progress__label').tagName
 			};
 		}, RING);
 		assert(s.viewBox === '0 0 36 36', 'SVG viewBox is 0 0 36 36');
@@ -107,7 +107,7 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 		const role = await page.$eval(RING, el => el.getAttribute('role') + '/' + el.getAttribute('aria-valuemin'));
 		assert(role === 'progressbar/0', 'role="progressbar", aria-valuemin="0"');
 		const strokes = await page.evaluate((sel) => Array.from(document.querySelectorAll(sel)).slice(0, 4)
-			.map(el => getComputedStyle(el.querySelector('.ln-circular-progress__fill')).stroke), RING);
+			.map(el => getComputedStyle(el.querySelector('.ashlar-circular-progress__fill')).stroke), RING);
 		assert(new Set(strokes).size === 4, 'Default, success, warning, error fills render four distinct stroke colours');
 	}
 
@@ -162,7 +162,7 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 		assert(initial.attr === '0' && initial.now === '0' && initial.label === '0%', 'Reactive ring starts at 0%');
 		assert(initial.cls === 'xl', 'Reactive ring has class xl');
 
-		const click = value => page.click(`[data-ln-set-progress="${value}"]`);
+		const click = value => page.click(`[data-ashlar-set-progress="${value}"]`);
 		const waitNow = now => page.waitForFunction((sel, n) =>
 			document.querySelector(sel).getAttribute('aria-valuenow') === n, { timeout: 5000 }, REACT, now);
 
@@ -176,7 +176,7 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 
 		// Overshoot: attribute keeps raw value, rendering clamps.
 		await click(150);
-		await page.waitForFunction(sel => document.querySelector(sel).getAttribute('data-ln-circular-progress') === '150'
+		await page.waitForFunction(sel => document.querySelector(sel).getAttribute('data-ashlar-circular-progress') === '150'
 			&& document.querySelector(sel).getAttribute('aria-valuenow') === '100', { timeout: 5000 }, REACT);
 		let s = await snap(REACT);
 		assert(s.attr === '150', 'Overshoot: attribute keeps raw value 150');
@@ -184,7 +184,7 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 
 		// Undershoot.
 		await click(-30);
-		await page.waitForFunction(sel => document.querySelector(sel).getAttribute('data-ln-circular-progress') === '-30'
+		await page.waitForFunction(sel => document.querySelector(sel).getAttribute('data-ashlar-circular-progress') === '-30'
 			&& document.querySelector(sel).getAttribute('aria-valuetext') === '0%', { timeout: 5000 }, REACT);
 		s = await snap(REACT);
 		assert(s.attr === '-30', 'Undershoot: attribute keeps raw value -30');
@@ -198,21 +198,21 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 	}
 
 	// ─── Event log ─────────────────────────────────────────────
-	section('ln-circular-progress:change log');
+	section('ashlar-circular-progress:change log');
 	{
 		const firstLine = () => page.$eval('#demo-event-log', el => el.textContent.split('\n')[0]);
 		const waitLine = fragment => page.waitForFunction(f =>
 			document.getElementById('demo-event-log').textContent.split('\n')[0].includes(f), { timeout: 5000 }, fragment);
 
-		await page.click('[data-ln-set-progress="50"]');
+		await page.click('[data-ashlar-set-progress="50"]');
 		await waitLine('value=50  max=100  percentage=50.0%');
 		assert((await firstLine()).includes('value=50  max=100  percentage=50.0%'), 'Log shows value=50 max=100 percentage=50.0%');
 
-		await page.click('[data-ln-set-progress="150"]');
+		await page.click('[data-ashlar-set-progress="150"]');
 		await waitLine('value=150  max=100  percentage=100.0%');
 		assert((await firstLine()).includes('value=150  max=100  percentage=100.0%'), 'Overshoot logs raw value=150 with percentage=100.0%');
 
-		await page.click('[data-ln-set-progress="-30"]');
+		await page.click('[data-ashlar-set-progress="-30"]');
 		await waitLine('value=-30  max=100  percentage=0.0%');
 		assert((await firstLine()).includes('value=-30  max=100  percentage=0.0%'), 'Undershoot logs raw value=-30 with percentage=0.0%');
 
@@ -226,7 +226,7 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 		await page.evaluate(sel => {
 			const el = document.querySelector(sel);
 			window.__events = [];
-			document.addEventListener('ln-circular-progress:change', e => {
+			document.addEventListener('ashlar-circular-progress:change', e => {
 				if (e.target !== el) return;
 				window.__events.push({
 					value: e.detail.value,
@@ -237,19 +237,19 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 					bubbles: e.bubbles
 				});
 			});
-			el.setAttribute('data-ln-circular-progress', '50');
+			el.setAttribute('data-ashlar-circular-progress', '50');
 		}, REACT);
 		await page.waitForFunction(() => window.__events.length >= 1, { timeout: 5000 });
 		const ev = await page.evaluate(() => window.__events[window.__events.length - 1]);
 		assert(ev.value === 50 && ev.max === 100 && ev.percentage === 50, 'Event detail is {value:50, max:100, percentage:50}');
 		assert(ev.targetIsHost && ev.bubbles && !ev.cancelable, 'Event detail.target is host; event bubbles and is not cancelable');
 
-		await page.evaluate(sel => document.querySelector(sel).setAttribute('data-ln-circular-progress-max', '200'), REACT);
+		await page.evaluate(sel => document.querySelector(sel).setAttribute('data-ashlar-circular-progress-max', '200'), REACT);
 		await page.waitForFunction(sel => document.querySelector(sel).getAttribute('aria-valuemax') === '200', { timeout: 5000 }, REACT);
 		let s = await snap(REACT);
 		assert(s.label === '25%' && s.now === '50' && near(s.offset, CIRCUMFERENCE * 0.75), 'Max=200 re-renders 50 as 25%');
 
-		await page.evaluate(sel => document.querySelector(sel).setAttribute('data-ln-circular-progress-label', 'half'), REACT);
+		await page.evaluate(sel => document.querySelector(sel).setAttribute('data-ashlar-circular-progress-label', 'half'), REACT);
 		await page.waitForFunction(sel => document.querySelector(sel).getAttribute('aria-valuetext') === 'half', { timeout: 5000 }, REACT);
 		s = await snap(REACT);
 		assert(s.label === 'half' && s.text === 'half', 'Label attribute overrides visible text and aria-valuetext');
@@ -258,11 +258,11 @@ run('demo/admin/circular-progress.html', async ({ page }) => {
 	// ─── Decimal rounding (Common mistakes #3) ─────────────────
 	section('Decimal value');
 	{
-		await page.evaluate(sel => document.querySelector(sel).setAttribute('data-ln-circular-progress', '42.7'), REACT);
+		await page.evaluate(sel => document.querySelector(sel).setAttribute('data-ashlar-circular-progress', '42.7'), REACT);
 		await page.evaluate(sel => {
 			const el = document.querySelector(sel);
-			el.removeAttribute('data-ln-circular-progress-label');
-			el.removeAttribute('data-ln-circular-progress-max');
+			el.removeAttribute('data-ashlar-circular-progress-label');
+			el.removeAttribute('data-ashlar-circular-progress-max');
 		}, REACT);
 		await page.waitForFunction(sel => document.querySelector(sel).getAttribute('aria-valuetext') === '43%', { timeout: 5000 }, REACT);
 		const s = await snap(REACT);

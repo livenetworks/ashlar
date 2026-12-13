@@ -18,8 +18,8 @@ The `app-shell` mixin set (`theme/config/mixins/_app-shell.scss` and `theme/comp
 - **Bounded Viewport:** `.app-wrapper` locks the viewport to `100dvh` (`overflow: hidden`), while `.app-main` acts as the inner scrolling container.
 - **Fixed Header (`app-header`):** Fixed top bar with resting elevation shadow, height set via `--app-header-height`, and default ghost button styling.
 - **Responsive Sidebar Drawer (`sidebar` + `sidebar-drawer`):** Persistent desktop sidebar shifting to a slide-out overlay drawer below `$bp-md` (768px).
-- **Zero-JS Scrim Activation (`app-scrim`):** The scrim overlay activates via CSS sibling combinator (`aside[data-ln-toggle="open"] ~ &`) without requiring dedicated JS scripts.
-- **Desktop Content Shift:** On desktop (`mq-up(md)`), while the direct-child `<aside>` of `.app-main` is `data-ln-toggle="open"`, `.app-main` pads the content column and footer by `--app-sidebar-width` without viewport overflow.
+- **Zero-JS Scrim Activation (`app-scrim`):** The scrim overlay activates via CSS sibling combinator (`aside[data-ashlar-toggle="open"] ~ &`) without requiring dedicated JS scripts.
+- **Desktop Content Shift:** On desktop (`mq-up(md)`), while the direct-child `<aside>` of `.app-main` is `data-ashlar-toggle="open"`, `.app-main` pads the content column and footer by `--app-sidebar-width` without viewport overflow.
 - **Header Action Counters:** A `<data value="3">3</data>` direct child of a `.header-actions` button renders as a solid [`count`](./count.md) pinned over the button's corner; a status class on the `<data>` (e.g. `class="error"`) sets its tone.
 
 ---
@@ -32,8 +32,8 @@ The `app-shell` mixin set (`theme/config/mixins/_app-shell.scss` and `theme/comp
 <div class="app-wrapper">
     <header class="app-header">
         <div class="header-left">
-            <button type="button" class="menu-toggle" data-ln-toggle-for="main-sidebar" aria-label="Toggle Navigation">
-                <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu-2"></use></svg>
+            <button type="button" class="menu-toggle" data-ashlar-toggle-for="main-sidebar" aria-label="Toggle Navigation">
+                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg>
             </button>
             <strong>DocuFlow</strong>
         </div>
@@ -44,8 +44,8 @@ The `app-shell` mixin set (`theme/config/mixins/_app-shell.scss` and `theme/comp
         </div>
     </header>
     <main class="app-main">
-        <aside class="app-sidebar" id="main-sidebar" data-ln-toggle="open">
-            <nav data-ln-nav>
+        <aside class="app-sidebar" id="main-sidebar" data-ashlar-toggle="open">
+            <nav data-ashlar-nav>
                 <ul>
                     <li><a href="/dashboard" aria-current="page"><span class="nav-label">Dashboard</span></a></li>
                     <li><a href="/documents"><span class="nav-label">Documents</span></a></li>
@@ -55,7 +55,7 @@ The `app-shell` mixin set (`theme/config/mixins/_app-shell.scss` and `theme/comp
         <section class="app-content-wrapper">
             <!-- Main page content -->
         </section>
-        <div class="app-scrim" data-ln-toggle-for="main-sidebar"></div>
+        <div class="app-scrim" data-ashlar-toggle-for="main-sidebar"></div>
     </main>
 </div>
 ```
@@ -102,7 +102,7 @@ The `app-shell` mixin set (`theme/config/mixins/_app-shell.scss` and `theme/comp
 
 > [!CAUTION]
 > 1. **Do Not Put Page Scroll on `<body>`:** In an application shell, the app wrapper bounds itself to the viewport (`100dvh`, `overflow: hidden`), so the document never scrolls, and scrolling occurs inside `.app-content-wrapper` or direct `<section>` children of `.app-main`.
-> 2. **Mobile Drawer Scrim Wiring:** Always ensure the `.app-scrim` element is wired with `data-ln-toggle-for` so clicking outside dismisses the mobile drawer.
+> 2. **Mobile Drawer Scrim Wiring:** Always ensure the `.app-scrim` element is wired with `data-ashlar-toggle-for` so clicking outside dismisses the mobile drawer.
 > 3. **App Shell Breakpoints Use `@media`:** App shell is the explicit exception to container queries; it queries `@media` directly because it governs the root viewport.
 
 ---

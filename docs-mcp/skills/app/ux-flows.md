@@ -37,7 +37,7 @@ Every data-driven view is a state machine: **LOADING / EMPTY / OK / ERROR**. A f
 | Upload | progress | toast | error + retry |
 | Bulk | "Deleting 5…" | toast with count | partial-failure breakdown |
 
-Toast rules: success/info auto-dismiss, error persists until dismissed; short, specific, past tense; never technical details. Contract: `../../components/ln-toast.md`.
+Toast rules: success/info auto-dismiss, error persists until dismissed; short, specific, past tense; never technical details. Contract: `../../components/toast.md`.
 
 ## Navigation
 
@@ -61,7 +61,7 @@ remove tag       (button → "Confirm?",   bulk 5+ / overwrite
                   auto-reverts)          (explain consequences + count)
 ```
 
-Only destructive actions confirm — "Are you sure?" everywhere teaches users to click through. Labels are descriptive actions ("Delete employee"), never OK/Cancel. Contract: `../../components/ln-confirm.md`, `../../components/ln-modal.md`.
+Only destructive actions confirm — "Are you sure?" everywhere teaches users to click through. Labels are descriptive actions ("Delete employee"), never OK/Cancel. Contract: `../../components/confirm.md`, `../../components/modal.md`.
 
 ## Error recovery
 

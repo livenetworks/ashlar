@@ -17,13 +17,13 @@ tags: [navigation, nav, sidebar, links, presets, active-state]
 The `navigation` module (`theme/config/mixins/_nav.scss` and `theme/components/_nav.scss`) coordinates sidebar and header navigation:
 
 - **Semantic HTML Hierarchy:** Navigation lists use `<nav>`, `<ul>`, `<li>`, and `<a>` with `<h6>` group section headers and `<hr>` separators.
-- **Icons, Counts, Eyebrow:** A leading `<svg class="ln-icon">` is a direct child of the link. A trailing count is `<data value="24">24</data>` as the last child of the link, styled by [`@mixin count`](./count.md); on `a[aria-current="page"]` it takes the accent fill (`count-solid`). `.nav-section` headings render as uppercase semibold eyebrows.
+- **Icons, Counts, Eyebrow:** A leading `<svg class="icon">` is a direct child of the link. A trailing count is `<data value="24">24</data>` as the last child of the link, styled by [`@mixin count`](./count.md); on `a[aria-current="page"]` it takes the accent fill (`count-solid`). `.nav-section` headings render as uppercase semibold eyebrows.
 - **Link Visual Presets:**
   - `nav-links-rounded` (Default): Floating pill-shaped navigation links with margins.
   - `nav-links-border-left`: Full-width links with an inset left indicator border.
   - `nav-links-border-grow`: Full-width links with an animated pseudo-element growing indicator bar.
   - `nav-links-border-top`: Top indicator bar for horizontal navbars.
-- **Active State:** Automatically highlighted via `data-ln-nav` or matching `aria-current="page"` / `.active`.
+- **Active State:** Automatically highlighted via `data-ashlar-nav` or matching `aria-current="page"` / `.active`.
 
 ---
 
@@ -32,18 +32,18 @@ The `navigation` module (`theme/config/mixins/_nav.scss` and `theme/components/_
 ### Base HTML Markup (Sidebar Navigation)
 
 ```html
-<nav class="nav" data-ln-nav="active">
+<nav class="nav" data-ashlar-nav="active">
     <h6 class="nav-section">Main Menu</h6>
     <ul>
         <li>
             <a href="/dashboard" aria-current="page">
-                <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-home"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-home"></use></svg>
                 <span class="nav-label">Dashboard</span>
             </a>
         </li>
         <li>
             <a href="/documents">
-                <svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-file-text"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-file-text"></use></svg>
                 <span class="nav-label">Documents</span>
             </a>
         </li>
@@ -91,5 +91,5 @@ The `navigation` module (`theme/config/mixins/_nav.scss` and `theme/components/_
 ## 5. Related Documents
 
 - [`app-shell`](./app-shell.md) — Application shell layout and sidebar drawer.
-- [`ln-nav`](../components/ln-nav.md) — JavaScript active link routing and state management.
+- [`nav`](../components/nav.md) — JavaScript active link routing and state management.
 - [`tokens`](./tokens.md) — Spacing tokens and interaction wash percentages.

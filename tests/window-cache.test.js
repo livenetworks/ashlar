@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createWindowCache } from '../components/ln-core/window-cache.js';
+import { createWindowCache } from '../components/core/window-cache.js';
 import { setTimeout as wait } from 'node:timers/promises';
 
 test('a small cache retains its rendered range across oversized pages and configuration changes', async () => {

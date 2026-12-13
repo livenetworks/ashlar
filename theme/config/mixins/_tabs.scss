@@ -15,13 +15,13 @@
 		background: var(--tabs-nav-bg, var(--bg-recessed));
 	}
 
-	:is([data-ln-tab][data-active], a[aria-current="page"]) {
+	:is([data-ashlar-tab][data-ashlar-active], a[aria-current="page"]) {
 		color: var(--color-accent);
 		border-bottom-color: var(--color-accent);
 		background: none;
 	}
 
-	[data-ln-tab][disabled] {
+	[data-ashlar-tab][disabled] {
 		--color-fg: var(--fg-subtle);
 		color: var(--color-fg);
 		@include cursor-not-allowed;
@@ -73,7 +73,7 @@
 	border-radius: var(--radius);
 	background: var(--bg-recessed);
 
-	[data-ln-tab] {
+	[data-ashlar-tab] {
 		--padding-y: var(--size-xs);
 		--padding-x: var(--size-sm-up);
 		margin: 0;
@@ -86,7 +86,7 @@
 		}
 	}
 
-	[data-ln-tab][data-active] {
+	[data-ashlar-tab][data-ashlar-active] {
 		background: var(--bg-elevated);
 		color: var(--color-accent);
 		box-shadow: var(--shadow-xs);

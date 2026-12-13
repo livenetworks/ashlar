@@ -12,7 +12,7 @@ import {
 	attrSpec,
 	validateAttrValue,
 	defineAttrs
-} from '../components/ln-core/attrs.js';
+} from '../components/core/attrs.js';
 
 test('attrEnum caches reader functions by values and fallback', () => {
 	const reader1 = attrEnum(['open', 'close'], 'close');
@@ -72,13 +72,13 @@ test('attrJson safely parses JSON and falls back on syntax error', () => {
 
 test('attrSpec auto-infers readers from type when read is omitted', () => {
 	const ATTRIBUTES = {
-		'data-ln-status':  { prop: 'status',  type: 'enum', values: ['idle', 'busy'], fallback: 'idle' },
-		'data-ln-count':   { prop: 'count',   type: 'integer', fallback: 10 },
-		'data-ln-ratio':   { prop: 'ratio',   type: 'float', fallback: 0.5 },
-		'data-ln-active':  { prop: 'active',  type: 'boolean' },
-		'data-ln-tags':    { prop: 'tags',    type: 'list' },
-		'data-ln-config':  { prop: 'config',  type: 'json', fallback: {} },
-		'data-ln-title':   { prop: 'title',   type: 'string', fallback: 'Default' }
+		'data-ashlar-status':  { prop: 'status',  type: 'enum', values: ['idle', 'busy'], fallback: 'idle' },
+		'data-ashlar-count':   { prop: 'count',   type: 'integer', fallback: 10 },
+		'data-ashlar-ratio':   { prop: 'ratio',   type: 'float', fallback: 0.5 },
+		'data-ashlar-active':  { prop: 'active',  type: 'boolean' },
+		'data-ashlar-tags':    { prop: 'tags',    type: 'list' },
+		'data-ashlar-config':  { prop: 'config',  type: 'json', fallback: {} },
+		'data-ashlar-title':   { prop: 'title',   type: 'string', fallback: 'Default' }
 	};
 
 	const spec = attrSpec(ATTRIBUTES);
@@ -94,18 +94,18 @@ test('attrSpec auto-infers readers from type when read is omitted', () => {
 	const mockDom = {
 		getAttribute(name) {
 			const map = {
-				'data-ln-status': 'busy',
-				'data-ln-count': '42',
-				'data-ln-ratio': '1.25',
-				'data-ln-active': '',
-				'data-ln-tags': 'one, two, three',
-				'data-ln-config': '{"foo":"bar"}',
-				'data-ln-title': 'Custom Title'
+				'data-ashlar-status': 'busy',
+				'data-ashlar-count': '42',
+				'data-ashlar-ratio': '1.25',
+				'data-ashlar-active': '',
+				'data-ashlar-tags': 'one, two, three',
+				'data-ashlar-config': '{"foo":"bar"}',
+				'data-ashlar-title': 'Custom Title'
 			};
 			return map[name] !== undefined ? map[name] : null;
 		},
 		hasAttribute(name) {
-			return name === 'data-ln-active';
+			return name === 'data-ashlar-active';
 		}
 	};
 
@@ -152,94 +152,94 @@ test('validateAttrValue validates all types and outputs dev warnings on failure'
 
 	try {
 		// Absent attribute (value === null) -> always valid
-		assert.equal(validateAttrValue({ type: 'integer' }, null, 'data-ln-test', 'ln-test'), true);
+		assert.equal(validateAttrValue({ type: 'integer' }, null, 'data-ashlar-test', 'ashlar-test'), true);
 
 		// Trigger and Marker -> valueless, always valid
-		assert.equal(validateAttrValue({ type: 'trigger' }, 'click', 'data-ln-trigger', 'ln-test'), true);
-		assert.equal(validateAttrValue({ type: 'marker' }, '', 'data-ln-marker', 'ln-test'), true);
-		assert.equal(validateAttrValue({ type: 'string' }, 'any text', 'data-ln-str', 'ln-test'), true);
-		assert.equal(validateAttrValue({ type: 'list' }, 'a,b,c', 'data-ln-list', 'ln-test'), true);
+		assert.equal(validateAttrValue({ type: 'trigger' }, 'click', 'data-ashlar-trigger', 'ashlar-test'), true);
+		assert.equal(validateAttrValue({ type: 'marker' }, '', 'data-ashlar-marker', 'ashlar-test'), true);
+		assert.equal(validateAttrValue({ type: 'string' }, 'any text', 'data-ashlar-str', 'ashlar-test'), true);
+		assert.equal(validateAttrValue({ type: 'list' }, 'a,b,c', 'data-ashlar-list', 'ashlar-test'), true);
 
 		// Boolean presence and values ("true", "false", "1", "0", "")
-		assert.equal(validateAttrValue({ type: 'boolean' }, '', 'data-ln-bool', 'ln-test'), true);
-		assert.equal(validateAttrValue({ type: 'boolean' }, 'true', 'data-ln-bool', 'ln-test'), true);
-		assert.equal(validateAttrValue({ type: 'boolean' }, 'false', 'data-ln-bool', 'ln-test'), true);
-		assert.equal(validateAttrValue({ type: 'boolean' }, '1', 'data-ln-bool', 'ln-test'), true);
-		assert.equal(validateAttrValue({ type: 'boolean' }, '0', 'data-ln-bool', 'ln-test'), true);
-		assert.equal(validateAttrValue({ type: 'boolean' }, 'invalid', 'data-ln-bool', 'ln-test'), false);
-		assert.ok(warnings.some(w => w.includes('[ln-test]') && w.includes('Invalid value "invalid" for boolean attribute "data-ln-bool"')));
+		assert.equal(validateAttrValue({ type: 'boolean' }, '', 'data-ashlar-bool', 'ashlar-test'), true);
+		assert.equal(validateAttrValue({ type: 'boolean' }, 'true', 'data-ashlar-bool', 'ashlar-test'), true);
+		assert.equal(validateAttrValue({ type: 'boolean' }, 'false', 'data-ashlar-bool', 'ashlar-test'), true);
+		assert.equal(validateAttrValue({ type: 'boolean' }, '1', 'data-ashlar-bool', 'ashlar-test'), true);
+		assert.equal(validateAttrValue({ type: 'boolean' }, '0', 'data-ashlar-bool', 'ashlar-test'), true);
+		assert.equal(validateAttrValue({ type: 'boolean' }, 'invalid', 'data-ashlar-bool', 'ashlar-test'), false);
+		assert.ok(warnings.some(w => w.includes('[ashlar-test]') && w.includes('Invalid value "invalid" for boolean attribute "data-ashlar-bool"')));
 
 		// Enum
 		warnings.length = 0;
 		const enumEntry = { type: 'enum', values: ['open', 'close'], fallback: 'close' };
-		assert.equal(validateAttrValue(enumEntry, 'open', 'data-ln-state', 'ln-modal'), true);
-		assert.equal(validateAttrValue(enumEntry, 'invalid', 'data-ln-state', 'ln-modal'), false);
-		assert.ok(warnings.some(w => w.includes('[ln-modal]') && w.includes('Invalid value "invalid"')));
+		assert.equal(validateAttrValue(enumEntry, 'open', 'data-ashlar-state', 'ashlar-modal'), true);
+		assert.equal(validateAttrValue(enumEntry, 'invalid', 'data-ashlar-state', 'ashlar-modal'), false);
+		assert.ok(warnings.some(w => w.includes('[ashlar-modal]') && w.includes('Invalid value "invalid"')));
 		// Bare enum with fallback -> valid (no warning)
-		assert.equal(validateAttrValue(enumEntry, '', 'data-ln-modal', 'ln-modal'), true);
+		assert.equal(validateAttrValue(enumEntry, '', 'data-ashlar-modal', 'ashlar-modal'), true);
 		// Bare enum without fallback -> invalid
-		assert.equal(validateAttrValue({ type: 'enum', values: ['open', 'close'] }, '', 'data-ln-state', 'ln-modal'), false);
+		assert.equal(validateAttrValue({ type: 'enum', values: ['open', 'close'] }, '', 'data-ashlar-state', 'ashlar-modal'), false);
 
 		// Integer with bounds
 		warnings.length = 0;
 		const intEntry = { type: 'integer', fallback: 10, min: 1, max: 100 };
-		assert.equal(validateAttrValue(intEntry, '50', 'data-ln-count', 'ln-test'), true);
-		assert.equal(validateAttrValue(intEntry, '', 'data-ln-count', 'ln-test'), true, 'Bare integer with fallback is valid');
-		assert.equal(validateAttrValue(intEntry, 'abc', 'data-ln-count', 'ln-test'), false);
-		assert.equal(validateAttrValue(intEntry, '0', 'data-ln-count', 'ln-test'), false);
-		assert.equal(validateAttrValue(intEntry, '150', 'data-ln-count', 'ln-test'), false);
+		assert.equal(validateAttrValue(intEntry, '50', 'data-ashlar-count', 'ashlar-test'), true);
+		assert.equal(validateAttrValue(intEntry, '', 'data-ashlar-count', 'ashlar-test'), true, 'Bare integer with fallback is valid');
+		assert.equal(validateAttrValue(intEntry, 'abc', 'data-ashlar-count', 'ashlar-test'), false);
+		assert.equal(validateAttrValue(intEntry, '0', 'data-ashlar-count', 'ashlar-test'), false);
+		assert.equal(validateAttrValue(intEntry, '150', 'data-ashlar-count', 'ashlar-test'), false);
 
 		// Float
 		warnings.length = 0;
 		const floatEntry = { type: 'float', fallback: 0.0 };
-		assert.equal(validateAttrValue(floatEntry, '3.14', 'data-ln-pi', 'ln-test'), true);
-		assert.equal(validateAttrValue(floatEntry, '', 'data-ln-pi', 'ln-test'), true, 'Bare float with fallback is valid');
-		assert.equal(validateAttrValue(floatEntry, 'bad', 'data-ln-pi', 'ln-test'), false);
+		assert.equal(validateAttrValue(floatEntry, '3.14', 'data-ashlar-pi', 'ashlar-test'), true);
+		assert.equal(validateAttrValue(floatEntry, '', 'data-ashlar-pi', 'ashlar-test'), true, 'Bare float with fallback is valid');
+		assert.equal(validateAttrValue(floatEntry, 'bad', 'data-ashlar-pi', 'ashlar-test'), false);
 
 		// JSON
 		warnings.length = 0;
 		const jsonEntry = { type: 'json', fallback: {} };
-		assert.equal(validateAttrValue(jsonEntry, '{"ok":true}', 'data-ln-cfg', 'ln-test'), true);
-		assert.equal(validateAttrValue(jsonEntry, '{unclosed', 'data-ln-cfg', 'ln-test'), false);
+		assert.equal(validateAttrValue(jsonEntry, '{"ok":true}', 'data-ashlar-cfg', 'ashlar-test'), true);
+		assert.equal(validateAttrValue(jsonEntry, '{unclosed', 'data-ashlar-cfg', 'ashlar-test'), false);
 	} finally {
 		console.warn = origWarn;
 	}
 });
 
 test('isDevMode evaluates dynamically without stale memoization and scopes to debug hosts', async () => {
-	const { isDevMode } = await import('../components/ln-core/helpers.js');
+	const { isDevMode } = await import('../components/core/helpers.js');
 	const origWindow = global.window;
 	const origDocument = global.document;
 
 	try {
 		global.window = {};
 		global.document = {
-			documentElement: { hasAttribute: (a) => a === 'data-ln-debug' },
+			documentElement: { hasAttribute: (a) => a === 'data-ashlar-debug' },
 			body: { hasAttribute: () => false }
 		};
 		// <html> is explicitly NOT a supported host per gate.js:18-32
-		assert.equal(isDevMode(), false, 'Must reject html[data-ln-debug]');
+		assert.equal(isDevMode(), false, 'Must reject html[data-ashlar-debug]');
 
 		// Toggle on via document.body
-		global.document.body.hasAttribute = (a) => a === 'data-ln-debug';
-		assert.equal(isDevMode(), true, 'Must detect body[data-ln-debug] dynamically');
+		global.document.body.hasAttribute = (a) => a === 'data-ashlar-debug';
+		assert.equal(isDevMode(), true, 'Must detect body[data-ashlar-debug] dynamically');
 
 		// Toggle off on body
 		global.document.body.hasAttribute = () => false;
 		assert.equal(isDevMode(), false, 'Must return false when body has no debug attribute');
 
 		// Scoped element check
-		const insideEl = { closest: (sel) => sel === '[data-ln-debug]' ? {} : null };
+		const insideEl = { closest: (sel) => sel === '[data-ashlar-debug]' ? {} : null };
 		const outsideEl = { closest: () => null };
-		const htmlScopedEl = { closest: (sel) => sel === '[data-ln-debug]' ? global.document.documentElement : null };
+		const htmlScopedEl = { closest: (sel) => sel === '[data-ashlar-debug]' ? global.document.documentElement : null };
 		assert.equal(isDevMode(insideEl), true, 'Element contained in debug host must be dev mode');
 		assert.equal(isDevMode(outsideEl), false, 'Element outside debug host must not be dev mode');
 		assert.equal(isDevMode(htmlScopedEl), false, 'Element whose closest debug host is html must be rejected');
 
-		// Global toggle on via window.lnDebug
-		global.window.lnDebug = true;
-		assert.equal(isDevMode(), true, 'Must detect window.lnDebug');
-		assert.equal(isDevMode(outsideEl), true, 'window.lnDebug overrides element scope');
+		// Global toggle on via window.Ashlar.debug
+		global.window.Ashlar = { debug: true };
+		assert.equal(isDevMode(), true, 'Must detect window.Ashlar.debug');
+		assert.equal(isDevMode(outsideEl), true, 'window.Ashlar.debug overrides element scope');
 	} finally {
 		global.window = origWindow;
 		global.document = origDocument;
@@ -247,7 +247,7 @@ test('isDevMode evaluates dynamically without stale memoization and scopes to de
 });
 
 test('registerComponent validates each element once without duplicate warnings on nested hosts', async () => {
-	const { registerComponent } = await import('../components/ln-core/helpers.js');
+	const { registerComponent } = await import('../components/core/helpers.js');
 	const origWindow = global.window;
 	const origDocument = global.document;
 
@@ -258,25 +258,25 @@ test('registerComponent validates each element once without duplicate warnings o
 	const origMutationObserver = global.MutationObserver;
 
 	try {
-		global.window = { lnDebug: true };
+		global.window = { Ashlar: { debug: true } };
 		global.MutationObserver = class { observe() {} disconnect() {} };
 
 		// Mock DOM: outer and inner nested elements
 		const innerEl = {
 			tagName: 'DIV',
-			getAttribute(name) { return name === 'data-ln-nest' ? 'bad_val' : null; },
-			hasAttribute(name) { return name === 'data-ln-nest'; },
-			matches(sel) { return sel === '[data-ln-nest]' || sel === 'data-ln-nest'; },
+			getAttribute(name) { return name === 'data-ashlar-nest' ? 'bad_val' : null; },
+			hasAttribute(name) { return name === 'data-ashlar-nest'; },
+			matches(sel) { return sel === '[data-ashlar-nest]' || sel === 'data-ashlar-nest'; },
 			querySelectorAll() { return []; }
 		};
 
 		const outerEl = {
 			tagName: 'DIV',
-			getAttribute(name) { return name === 'data-ln-nest' ? 'open' : null; },
-			hasAttribute(name) { return name === 'data-ln-nest'; },
-			matches(sel) { return sel === '[data-ln-nest]' || sel === 'data-ln-nest'; },
+			getAttribute(name) { return name === 'data-ashlar-nest' ? 'open' : null; },
+			hasAttribute(name) { return name === 'data-ashlar-nest'; },
+			matches(sel) { return sel === '[data-ashlar-nest]' || sel === 'data-ashlar-nest'; },
 			querySelectorAll(sel) {
-				if (sel === '[data-ln-nest]') return [innerEl];
+				if (sel === '[data-ashlar-nest]') return [innerEl];
 				return [];
 			}
 		};
@@ -284,7 +284,7 @@ test('registerComponent validates each element once without duplicate warnings o
 		const mockRoot = {
 			matches() { return false; },
 			querySelectorAll(sel) {
-				if (sel === '[data-ln-nest]' || sel === 'data-ln-nest') return [outerEl, innerEl];
+				if (sel === '[data-ashlar-nest]' || sel === 'data-ashlar-nest') return [outerEl, innerEl];
 				return [];
 			}
 		};
@@ -293,11 +293,11 @@ test('registerComponent validates each element once without duplicate warnings o
 			body: mockRoot
 		};
 
-		function DummyComp(dom) { this.dom = dom; dom.lnNest = this; }
+		function DummyComp(dom) { this.dom = dom; dom.ashlarNest = this; }
 
-		registerComponent('data-ln-nest', 'lnNest', DummyComp, 'ln-nest', {
+		registerComponent('data-ashlar-nest', 'ashlarNest', DummyComp, 'ashlar-nest', {
 			attributes: {
-				'data-ln-nest': { type: 'enum', values: ['open', 'close'], fallback: 'close' }
+				'data-ashlar-nest': { type: 'enum', values: ['open', 'close'], fallback: 'close' }
 			}
 		});
 
@@ -315,7 +315,7 @@ test('registerComponent validates each element once without duplicate warnings o
 });
 
 test('hasActiveDebug detects debug activation dynamically and bypasses when inactive', async () => {
-	const { hasActiveDebug } = await import('../components/ln-core/helpers.js');
+	const { hasActiveDebug } = await import('../components/core/helpers.js');
 	const origWindow = global.window;
 	const origDocument = global.document;
 
@@ -331,27 +331,27 @@ test('hasActiveDebug detects debug activation dynamically and bypasses when inac
 		assert.equal(hasActiveDebug(), false, 'Inactive when no debug flags exist');
 
 		// <html> is outside the observed subtree and must not trigger the debug gate
-		global.document.documentElement = { hasAttribute: (a) => a === 'data-ln-debug' };
-		assert.equal(hasActiveDebug(), false, 'Must reject html[data-ln-debug]');
+		global.document.documentElement = { hasAttribute: (a) => a === 'data-ashlar-debug' };
+		assert.equal(hasActiveDebug(), false, 'Must reject html[data-ashlar-debug]');
 		delete global.document.documentElement;
 
-		// window.lnDebug
-		global.window.lnDebug = true;
+		// window.Ashlar.debug
+		global.window.Ashlar = { debug: true };
 		assert.equal(hasActiveDebug(), true);
-		global.window.lnDebug = false;
+		global.window.Ashlar.debug = false;
 
 		// body attribute
-		global.document.body.hasAttribute = (a) => a === 'data-ln-debug';
+		global.document.body.hasAttribute = (a) => a === 'data-ashlar-debug';
 		assert.equal(hasActiveDebug(), true);
 		global.document.body.hasAttribute = () => false;
 
 		// nested debug host in DOM
-		global.document.body.querySelector = (s) => s === '[data-ln-debug]' ? {} : null;
+		global.document.body.querySelector = (s) => s === '[data-ashlar-debug]' ? {} : null;
 		assert.equal(hasActiveDebug(), true);
 		global.document.body.querySelector = () => null;
 
 		// _debugSink active
-		global.window.lnCore = { _debugSink: () => {} };
+		global.window.Ashlar = { _debugSink: () => {} };
 		assert.equal(hasActiveDebug(), true);
 	} finally {
 		global.window = origWindow;
@@ -359,18 +359,18 @@ test('hasActiveDebug detects debug activation dynamically and bypasses when inac
 	}
 });
 
-test('ln-confirm state enum accepts "confirming" without warnings', () => {
+test('ashlar-confirm state enum accepts "confirming" without warnings', () => {
 	const warnings = [];
 	const origWarn = console.warn;
 	console.warn = (...args) => warnings.push(args.join(' '));
 
 	try {
 		const confirmStateEntry = { type: 'enum', values: ['confirming'] };
-		assert.equal(validateAttrValue(confirmStateEntry, 'confirming', 'data-ln-confirm-state', 'ln-confirm'), true);
+		assert.equal(validateAttrValue(confirmStateEntry, 'confirming', 'data-ashlar-confirm-state', 'ashlar-confirm'), true);
 		assert.equal(warnings.length, 0, 'Must not warn on valid "confirming" state');
 
 		// Invalid value still warns
-		assert.equal(validateAttrValue(confirmStateEntry, 'invalid', 'data-ln-confirm-state', 'ln-confirm'), false);
+		assert.equal(validateAttrValue(confirmStateEntry, 'invalid', 'data-ashlar-confirm-state', 'ashlar-confirm'), false);
 		assert.equal(warnings.length, 1);
 	} finally {
 		console.warn = origWarn;

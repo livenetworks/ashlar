@@ -1,29 +1,29 @@
 @use '../config/mixins' as *;
 
-[data-ln-circular-progress] {
+[data-ashlar-circular-progress] {
 	@include circular-progress;
 }
 
-[data-ln-circular-progress].sm {
+[data-ashlar-circular-progress].sm {
 	@include circular-progress-sm;
 }
 
-[data-ln-circular-progress].lg {
+[data-ashlar-circular-progress].lg {
 	@include circular-progress-lg;
 }
 
-[data-ln-circular-progress].xl {
+[data-ashlar-circular-progress].xl {
 	@include circular-progress-xl;
 }
 
-[data-ln-circular-progress].success .ln-circular-progress__fill {
+[data-ashlar-circular-progress].success .ashlar-circular-progress__fill {
 	stroke: hsl(var(--color-success));
 }
 
-[data-ln-circular-progress].error .ln-circular-progress__fill {
+[data-ashlar-circular-progress].error .ashlar-circular-progress__fill {
 	stroke: hsl(var(--color-error));
 }
 
-[data-ln-circular-progress].warning .ln-circular-progress__fill {
+[data-ashlar-circular-progress].warning .ashlar-circular-progress__fill {
 	stroke: hsl(var(--color-warning));
 }

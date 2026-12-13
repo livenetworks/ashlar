@@ -63,7 +63,7 @@
 
 	display: grid;
 	// DELIBERATE literal track function — do NOT convert to a cq-/mq- mixin.
-	// auto-fill (not auto-fit) is required so the column-aware ln-list JS reads
+	// auto-fill (not auto-fit) is required so the column-aware ashlar-list JS reads
 	// the true resolved track count; auto-fit collapses empty tracks and
 	// desyncs the virtual-scroll window math. See Locked Decisions #1.
 	grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
@@ -98,23 +98,23 @@
 }
 
 // ─── Selection highlight (department-tinted) ─────────────
-// Visual driven by :has([data-ln-item-select]:checked) so the whole card adopts
-// its department nijansa when checked. The library .ln-item-selected class is NOT
+// Visual driven by :has([data-ashlar-item-select]:checked) so the whole card adopts
+// its department nijansa when checked. The library .ashlar-item-selected class is NOT
 // used for the visual here (it is left intact for the library's own select
 // event/count logic) — we read native checkbox :checked state instead.
 // --color-accent is the department hue (set in the colour-cascade block) and is
 // already a full color, so it is used bare — NOT re-wrapped as hsl(...).
-#hybrid-list > li:has([data-ln-item-select]:checked) {
+#hybrid-list > li:has([data-ashlar-item-select]:checked) {
 	border-color: var(--color-accent);
 	background: color-mix(in srgb, var(--color-accent) 6%, transparent);
 }
 
 // ─── Spacer chrome neutralization (contract #3) ─────────
-// grid-column: 1 / -1 lives in the LIBRARY (js/ln-list/ln-list.scss).
+// grid-column: 1 / -1 lives in the LIBRARY (js/ashlar-list/ashlar-list.scss).
 // Only the chrome reset is demo-scoped so the library-injected spacer <li>
-// does not inherit the tile's padding/border/background. The .ln-list__spacer
+// does not inherit the tile's padding/border/background. The .ashlar-list__spacer
 // class out-specifies the `> li` element selector — doc-tile applies, this wins.
-#hybrid-list .ln-list__spacer {
+#hybrid-list .ashlar-list__spacer {
 	padding: 0;
 	border: none;
 	margin: 0;
@@ -130,7 +130,7 @@
 //   • selection  → :has(:checked) rule below reads --color-accent (set just below)
 //   • checkbox   → @mixin form-check reads --color-accent for the checked fill
 // --color-primary is keyed off the contained badge's [data-dept] via :has() so
-// both SSR (literal data-dept) and synced rows (data-ln-attr-filled data-dept)
+// both SSR (literal data-dept) and synced rows (data-ashlar-attr-filled data-dept)
 // resolve identically. The `i` flag matches "Operations" vs "operations".
 //
 // --color-accent is set ONCE (department-independent expression — only
@@ -145,9 +145,9 @@
 // the <li>'s --color-accent entirely.
 //
 // Hook boundary: reading [data-dept] (pure data attr) and
-// [data-ln-item-select]:checked (native form state) in :has() for visual state is
-// acceptable — neither styles THROUGH a data-ln-* JS hook as the primary contract,
-// and the library .ln-item-selected class is left intact for its own select logic.
+// [data-ashlar-item-select]:checked (native form state) in :has() for visual state is
+// acceptable — neither styles THROUGH a data-ashlar-* JS hook as the primary contract,
+// and the library .ashlar-item-selected class is left intact for its own select logic.
 #hybrid-list > li { --color-accent: hsl(var(--color-primary)); }
 
 $departments: (operations: 260, legal: 35, it: 200, finance: 145, sales: 340);

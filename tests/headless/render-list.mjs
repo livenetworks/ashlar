@@ -1,15 +1,15 @@
 import { run, assert, sleep, BASE_URL } from './_harness.mjs';
 import { serve, open } from './_store_fixture.mjs';
 
-// renderList / fill / template cache in components/ln-core/template.js, driven on a real
-// page (getting-started.html loads the built bundle and has <body data-ln-debug>).
+// renderList / fill / template cache in components/ashlar-core/template.js, driven on a real
+// page (getting-started.html loads the built bundle and has <body data-ashlar-debug>).
 // The test injects its own host, templates and helper (window.__rl); nothing on the page is reused.
 // Must run after the bundle was rebuilt.
 
 const PAGE_URL = BASE_URL + 'getting-started.html';
 const failures = [];
 
-run('ln-core renderList / fill / template cache', async ({ page }) => {
+run('ashlar-core renderList / fill / template cache', async ({ page }) => {
 
 	function section(title) {
 		console.log(`\n--- ${title} ---`);
@@ -25,14 +25,14 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 	}
 
 	await page.goto(PAGE_URL, { waitUntil: 'load' });
-	await page.waitForFunction(() => window.lnCore && typeof window.lnCore.renderList === 'function', { timeout: 10000 });
+	await page.waitForFunction(() => window.Ashlar && typeof window.Ashlar.renderList === 'function', { timeout: 10000 });
 
 	await page.evaluate(() => {
 		document.body.insertAdjacentHTML('beforeend',
 			'<section id="rl-host"><ul id="rl-list"></ul></section>' +
-			'<template data-ln-template="rl-row"><li><input><span data-ln-field="label"></span></li></template>' +
-			'<template data-ln-template="rl-prow"><li><input><span data-ln-field="label"></span><div data-ln-progress="40"></div></li></template>' +
-			'<template data-ln-template="rl-nrow"><li><span data-ln-field="name"></span></li></template>');
+			'<template data-ashlar-template="rl-row"><li><input><span data-ashlar-field="label"></span></li></template>' +
+			'<template data-ashlar-template="rl-prow"><li><input><span data-ashlar-field="label"></span><div data-ashlar-progress="40"></div></li></template>' +
+			'<template data-ashlar-template="rl-nrow"><li><span data-ashlar-field="name"></span></li></template>');
 
 		const list = document.getElementById('rl-list');
 		const state = { fills: 0, obs: null, warns: [] };
@@ -43,17 +43,17 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 
 		const rows = () => Array.from(list.children);
 		const mk = (n, prefix) => Array.from({ length: n }, (_, i) => ({ k: (prefix || 'k') + i, label: 'L' + i }));
-		const fillRow = (el, it) => { state.fills++; window.lnCore.fill(el, { label: it.label }); };
+		const fillRow = (el, it) => { state.fills++; window.Ashlar.fill(el, { label: it.label }); };
 
 		window.__rl = {
 			list,
 			state,
 			mk,
 			rows,
-			keys: () => rows().map(r => r.getAttribute('data-ln-render-key')),
+			keys: () => rows().map(r => r.getAttribute('data-ashlar-render-key')),
 			labels: () => rows().map(r => { const s = r.querySelector('span'); return s ? s.textContent : null; }),
 			render(items, fillFn, tpl, target) {
-				window.lnCore.renderList(target || list, items, tpl || 'rl-row', it => it.k, fillFn || fillRow, 'ln-core');
+				window.Ashlar.renderList(target || list, items, tpl || 'rl-row', it => it.k, fillFn || fillRow, 'ashlar-core');
 			},
 			watch(target) {
 				const t = target || list;
@@ -257,7 +257,7 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 		const out = await rl(() => {
 			const r = window.__rl;
 			r.list.textContent = '';
-			window.lnDebug = true;
+			window.Ashlar.debug = true;
 			r.resetWarns();
 			const dup = (keys) => keys.map((k, i) => ({ k, label: k + i }));
 			r.render(dup(['a', 'b', 'b']));
@@ -269,7 +269,7 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 			const same = first.length === 3 && second.length === 3 && first.every((e, i) => e === second[i]);
 			r.render(dup(['a', 'b', 'b', 'b']));
 			const four = r.rows().length;
-			window.lnDebug = false;
+			window.Ashlar.debug = false;
 			return { n: first.length, same, four, warnsAfterFirst };
 		});
 		assert(out.n === 3, 'a, b, b renders three rows');
@@ -280,11 +280,11 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 
 		const prod = await rl(() => {
 			const r = window.__rl;
-			const attr = document.body.getAttribute('data-ln-debug');
-			document.body.removeAttribute('data-ln-debug');
-			window.lnDebug = false;
-			const gate = window.lnCore.hasActiveDebug ? window.lnCore.hasActiveDebug() : null;
-			const sink = !!window.lnCore._debugSink;
+			const attr = document.body.getAttribute('data-ashlar-debug');
+			document.body.removeAttribute('data-ashlar-debug');
+			window.Ashlar.debug = false;
+			const gate = window.Ashlar.hasActiveDebug ? window.Ashlar.hasActiveDebug() : null;
+			const sink = !!window.Ashlar._debugSink;
 			let warns = null;
 			if (!sink && gate !== true) {
 				r.list.textContent = '';
@@ -292,7 +292,7 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 				r.render([{ k: 'a', label: 'a' }, { k: 'a', label: 'a' }]);
 				warns = r.state.warns.filter(w => w.indexOf('duplicate keys') !== -1).length;
 			}
-			if (attr !== null) document.body.setAttribute('data-ln-debug', attr);
+			if (attr !== null) document.body.setAttribute('data-ashlar-debug', attr);
 			return { sink, gate, warns };
 		});
 		if (prod.warns === null) {
@@ -315,7 +315,7 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 		await page.evaluate(() => {
 			const row = window.__rl.rows()[10];
 			window.__row10 = row;
-			window.__prog = row.querySelector('[data-ln-progress]').lnProgress;
+			window.__prog = row.querySelector('[data-ashlar-progress]').ashlarProgress;
 			window.__clicked = 0;
 			row.addEventListener('click', () => { window.__clicked++; });
 			row.querySelector('input').focus();
@@ -335,7 +335,7 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 				value: input.value,
 				sel: input.selectionStart + '..' + input.selectionEnd,
 				listener: window.__clicked === before + 1,
-				progress: row.querySelector('[data-ln-progress]').lnProgress === window.__prog && !!window.__prog,
+				progress: row.querySelector('[data-ashlar-progress]').ashlarProgress === window.__prog && !!window.__prog,
 				attached: row.parentNode === window.__rl.list
 			};
 		});
@@ -426,7 +426,7 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 			try {
 				r.render(items.slice().reverse(), (el, it, i) => {
 					if (i === 2) throw new Error('boom');
-					window.lnCore.fill(el, { label: it.label });
+					window.Ashlar.fill(el, { label: it.label });
 				});
 			} catch (e) {
 				threw = e.message === 'boom';
@@ -444,10 +444,10 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 		const out = await rl(() => {
 			const make = () => {
 				const root = document.createElement('div');
-				root.innerHTML = '<span data-ln-field="a">x</span><a data-ln-attr="href:u" href="d"></a><b data-ln-show="s"></b><i data-ln-class="c:k"></i>';
+				root.innerHTML = '<span data-ashlar-field="a">x</span><a data-ashlar-attr="href:u" href="d"></a><b data-ashlar-show="s"></b><i data-ashlar-class="c:k"></i>';
 				return root;
 			};
-			const fill = window.lnCore.fill;
+			const fill = window.Ashlar.fill;
 			const res = {};
 
 			let el = make();
@@ -492,35 +492,35 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 		const out = await rl(() => {
 			const host = document.getElementById('rl-host');
 			host.insertAdjacentHTML('beforeend',
-				'<section id="own-outer" data-ln-fillable><span data-ln-field="a"></span>' +
-				'<div data-ln-fillable id="own-inner"><span data-ln-field="a">keep</span></div>' +
-				'<p data-ln-fillable data-ln-field="a"></p>' +
-				'<div data-ln-toggle><span data-ln-field="a"></span></div></section>');
+				'<section id="own-outer" data-ashlar-fillable><span data-ashlar-field="a"></span>' +
+				'<div data-ashlar-fillable id="own-inner"><span data-ashlar-field="a">keep</span></div>' +
+				'<p data-ashlar-fillable data-ashlar-field="a"></p>' +
+				'<div data-ashlar-toggle><span data-ashlar-field="a"></span></div></section>');
 			const outer = document.getElementById('own-outer');
 			const inner = document.getElementById('own-inner');
 			const text = () => ({
 				span: outer.querySelector(':scope > span').textContent,
 				p: outer.querySelector(':scope > p').textContent,
-				toggle: outer.querySelector('[data-ln-toggle] span').textContent,
+				toggle: outer.querySelector('[data-ashlar-toggle] span').textContent,
 				keep: inner.querySelector('span').textContent
 			});
 			const res = {};
-			window.lnCore.fill(outer, { a: 'X' });
+			window.Ashlar.fill(outer, { a: 'X' });
 			res.filled = text();
-			outer.dispatchEvent(new CustomEvent('ln-fill', { detail: null, bubbles: true }));
+			outer.dispatchEvent(new CustomEvent('ashlar-fill', { detail: null, bubbles: true }));
 			res.cleared = text();
-			window.lnCore.lnFill(inner, { a: 'Y' });
+			window.Ashlar.ashlarFill(inner, { a: 'Y' });
 			res.inner = inner.querySelector('span').textContent;
 
-			host.insertAdjacentHTML('beforeend', '<section id="own-keyed"><h2 data-ln-field="name"></h2><ul id="own-ul"></ul></section>');
+			host.insertAdjacentHTML('beforeend', '<section id="own-keyed"><h2 data-ashlar-field="name"></h2><ul id="own-ul"></ul></section>');
 			const root = document.getElementById('own-keyed');
 			const ul = document.getElementById('own-ul');
-			window.lnCore.renderList(ul, [{ k: '1', name: 'A' }, { k: '2', name: 'B' }], 'rl-nrow', it => it.k,
-				(el, it) => window.lnCore.fill(el, { name: it.name }), 'ln-core');
-			window.lnCore.fill(root, { name: 'Parent' });
+			window.Ashlar.renderList(ul, [{ k: '1', name: 'A' }, { k: '2', name: 'B' }], 'rl-nrow', it => it.k,
+				(el, it) => window.Ashlar.fill(el, { name: it.name }), 'ashlar-core');
+			window.Ashlar.fill(root, { name: 'Parent' });
 			res.h2 = root.querySelector('h2').textContent;
 			res.rows = Array.from(ul.children).map(li => li.textContent).join();
-			window.lnCore.fill(ul.children[0], { name: 'Z' });
+			window.Ashlar.fill(ul.children[0], { name: 'Z' });
 			res.rowRoot = ul.children[0].textContent;
 			return res;
 		});
@@ -528,7 +528,7 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 		assert(out.filled.keep === 'keep', 'the nested fillable is left alone');
 		assert(out.cleared.span === '' && out.cleared.p === '' && out.cleared.toggle === '', 'a null record clears the owned fields');
 		assert(out.cleared.keep === 'keep', 'a null record leaves the nested fillable alone');
-		assert(out.inner === 'Y', 'lnFill on the nested fillable fills it');
+		assert(out.inner === 'Y', 'ashlarFill on the nested fillable fills it');
 		assert(out.h2 === 'Parent', 'the heading is written');
 		assert(out.rows === 'A,B', 'keyed rows are left alone by the ancestor fill');
 		assert(out.rowRoot === 'Z', 'a row as the fill root is still written');
@@ -545,13 +545,13 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 			document.getElementById('rl-host').appendChild(target);
 			const add = (name, cls) => {
 				const t = document.createElement('template');
-				t.setAttribute('data-ln-template', name);
+				t.setAttribute('data-ashlar-template', name);
 				t.innerHTML = '<li class="' + cls + '"></li>';
 				body.appendChild(t);
 				return t;
 			};
 			const classes = () => Array.from(target.children).map(c => c.className).join();
-			const render = (keys) => window.lnCore.renderList(target, keys.map(k => ({ k })), 'rl-swap', it => it.k, () => {}, 'ln-core');
+			const render = (keys) => window.Ashlar.renderList(target, keys.map(k => ({ k })), 'rl-swap', it => it.k, () => {}, 'ashlar-core');
 
 			let t = add('rl-swap', 'v1');
 			render(['a']);
@@ -562,7 +562,7 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 			res.v2 = classes();
 
 			r.resetWarns();
-			t.setAttribute('data-ln-template', 'rl-swap-renamed');
+			t.setAttribute('data-ashlar-template', 'rl-swap-renamed');
 			render(['a', 'b', 'c']);
 			res.renamedRows = target.children.length;
 			res.renamedWarns = r.state.warns.filter(w => w.indexOf('Template "rl-swap" not found') !== -1).length;
@@ -578,7 +578,7 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 			document.getElementById('rl-host').appendChild(box);
 			let threw = null;
 			try {
-				window.lnCore.renderList(box, [{ k: 'x' }], 'constructor', it => it.k, () => {}, 'ln-core');
+				window.Ashlar.renderList(box, [{ k: 'x' }], 'constructor', it => it.k, () => {}, 'ashlar-core');
 			} catch (e) {
 				threw = e.message;
 			}
@@ -600,11 +600,11 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 	await guarded('15. fillTemplate prints nothing for null and undefined', async () => {
 		const out = await rl(() => {
 			document.body.insertAdjacentHTML('beforeend',
-				'<template data-ln-template="rl-null"><li>{{ a }}|<b title="{{ a }}"></b></li></template>');
+				'<template data-ashlar-template="rl-null"><li>{{ a }}|<b title="{{ a }}"></b></li></template>');
 			const one = (item) => {
 				const ul = document.createElement('ul');
 				document.getElementById('rl-host').appendChild(ul);
-				window.lnCore.renderList(ul, [item], 'rl-null', it => it.id, () => {}, 'ln-core');
+				window.Ashlar.renderList(ul, [item], 'rl-null', it => it.id, () => {}, 'ashlar-core');
 				const li = ul.firstElementChild;
 				return { text: li.textContent, title: li.querySelector('b').getAttribute('title') };
 			};
@@ -624,20 +624,20 @@ run('ln-core renderList / fill / template cache', async ({ page }) => {
 		try {
 			await serve(page2);
 			await open(page2, {
-				markup: '<ul id="dup"></ul><template data-ln-template="dup-row"><li><span data-ln-field="label"></span></li></template>'
+				markup: '<ul id="dup"></ul><template data-ashlar-template="dup-row"><li><span data-ashlar-field="label"></span></li></template>'
 			});
 			const gate = await page2.evaluate(() => ({
-				sink: window.lnCore._debugSink || null,
-				host: document.querySelector('[data-ln-debug]'),
-				root: document.documentElement.hasAttribute('data-ln-debug'),
-				flag: window.lnDebug === true
+				sink: window.Ashlar._debugSink || null,
+				host: document.querySelector('[data-ashlar-debug]'),
+				root: document.documentElement.hasAttribute('data-ashlar-debug'),
+				flag: window.Ashlar.debug === true
 			}));
 			assert(gate.sink === null && gate.host === null && !gate.root && !gate.flag, 'the page has no debug sink and no debug host');
 			const out = await page2.evaluate(() => {
 				const ul = document.getElementById('dup');
-				const render = (keys) => window.lnCore.renderList(ul, keys.map((k, i) => ({ k, label: k + i })), 'dup-row', it => it.k,
-					(el, it) => window.lnCore.fill(el, { label: it.label }), 'ln-core');
-				const keys = () => Array.from(ul.children).map(c => c.getAttribute('data-ln-render-key')).join('');
+				const render = (keys) => window.Ashlar.renderList(ul, keys.map((k, i) => ({ k, label: k + i })), 'dup-row', it => it.k,
+					(el, it) => window.Ashlar.fill(el, { label: it.label }), 'ashlar-core');
+				const keys = () => Array.from(ul.children).map(c => c.getAttribute('data-ashlar-render-key')).join('');
 				render(['a', 'b', 'b', 'c']);
 				const first = Array.from(ul.children);
 				const firstKeys = keys();

@@ -1,0 +1,72 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "data-store",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-data-store": {
+			"direction": "author",
+			"sources": [
+				"data-store-dev.scss",
+				"src/data-store.js"
+			],
+			"type": "marker",
+			"description": "Identifies the element as a data-store definition container"
+		},
+		"data-ashlar-data-store-frozen": {
+			"direction": "runtime",
+			"sources": [
+				"data-store-dev.scss",
+				"src/data-store.js"
+			],
+			"type": "marker",
+			"description": "Applied at runtime to indicate store schema is locked in IndexedDB"
+		},
+		"data-ashlar-data-store-indexes": {
+			"direction": "author",
+			"sources": [
+				"src/data-store.js"
+			],
+			"type": "list",
+			"description": "Comma-separated index field names for the IndexedDB store"
+		},
+		"data-ashlar-data-store-no-local-query": {
+			"direction": null,
+			"sources": [
+				"src/data-store.js"
+			],
+			"type": "boolean",
+			"description": "Bypasses local IndexedDB query resolution, forcing remote fetching"
+		},
+		"data-ashlar-data-store-search-fields": {
+			"direction": null,
+			"sources": [
+				"src/data-store.js"
+			],
+			"type": "list",
+			"description": "Record fields to index for client-side search"
+		},
+		"data-ashlar-data-store-seed": {
+			"direction": "author",
+			"sources": [
+				"src/data-store.js"
+			],
+			"type": "string",
+			"description": "Selector or element ID of an external seed script block"
+		},
+		"data-ashlar-data-store-stale": {
+			"direction": null,
+			"sources": [
+				"src/data-store.js"
+			],
+			"type": "integer",
+			"fallback": 300,
+			"description": "Cache staleness threshold in seconds, or -1/never"
+		},
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"data-store-dev.scss"
+			]
+		}
+	}
+}

@@ -207,17 +207,11 @@ export function createWorkerHandler() {
 				return assetResponse;
 			}
 
-			// 5. SPA deep-link fallbacks for /spa/*, /docuflow/*, and /workspace/*
+			// 5. SPA deep-link fallback for /spa/*
 			const method = request.method.toUpperCase();
 			if ((method === 'GET' || method === 'HEAD') && !hasFileExtension(normalizedPath)) {
 				if (normalizedPath === '/spa' || normalizedPath.startsWith('/spa/')) {
 					return env.ASSETS.fetch(new Request(new URL('/spa/index.html', url.origin), request));
-				}
-				if (normalizedPath === '/docuflow' || normalizedPath.startsWith('/docuflow/')) {
-					return env.ASSETS.fetch(new Request(new URL('/docuflow/index.html', url.origin), request));
-				}
-				if (normalizedPath === '/workspace' || normalizedPath.startsWith('/workspace/')) {
-					return env.ASSETS.fetch(new Request(new URL('/workspace/index.html', url.origin), request));
 				}
 
 				// Directory without trailing slash (e.g. /admin -> /admin/) so relative links resolve properly

@@ -1,4 +1,4 @@
-// Mock REST Interceptor for the ln-api-queue Offline Outbox demo.
+// Mock REST Interceptor for the ashlar-api-queue Offline Outbox demo.
 // Only intercepts requests to the demo queue's base path (/api/queue-tasks);
 // everything else falls through to the real window.fetch.
 (function () {

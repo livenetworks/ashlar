@@ -7,7 +7,7 @@ import {
 	hashFilterEncode,
 	hashFilterDecode,
 	resolveHashNamespace
-} from '../components/ln-core/hash.js';
+} from '../components/core/hash.js';
 
 test('hashSortEncode encodes field and direction with dot separator', () => {
 	assert.equal(hashSortEncode('price', 'asc'), 'price.asc');
@@ -42,16 +42,16 @@ test('hashFilterEncode and hashFilterDecode serialize filter keys and values', (
 
 test('resolveHashNamespace resolves explicit and fallback namespaces', () => {
 	const elExplicit = {
-		hasAttribute: (attr) => attr === 'data-ln-hash',
-		getAttribute: (attr) => (attr === 'data-ln-hash' ? 'custom-q' : null)
+		hasAttribute: (attr) => attr === 'data-ashlar-hash',
+		getAttribute: (attr) => (attr === 'data-ashlar-hash' ? 'custom-q' : null)
 	};
 	assert.equal(resolveHashNamespace(elExplicit, 'search'), 'custom-q');
 
 	const elTargetFallback = {
-		hasAttribute: (attr) => attr === 'data-ln-hash',
+		hasAttribute: (attr) => attr === 'data-ashlar-hash',
 		getAttribute: (attr) => {
-			if (attr === 'data-ln-hash') return '';
-			if (attr === 'data-ln-sort') return 'users-table';
+			if (attr === 'data-ashlar-hash') return '';
+			if (attr === 'data-ashlar-sort') return 'users-table';
 			return null;
 		}
 	};

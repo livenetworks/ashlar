@@ -3,7 +3,7 @@ name: data-table-sync
 classification: pattern
 status: stable
 domain: frontend
-summary: Full synchronized data table architecture integrating ln-table sliding-window virtualization, client-side sort, filter, search, ln-data-store sync, and coordinator fan-out.
+summary: Full synchronized data table architecture integrating ashlar-table sliding-window virtualization, client-side sort, filter, search, data-store sync, and coordinator fan-out.
 source: demo/admin/table-api.html
 tags: [patterns, table, data-store, coordinator, search, sort, filter]
 ---
@@ -17,9 +17,9 @@ tags: [patterns, table, data-store, coordinator, search, sort, filter]
 High-performance enterprise applications require data tables that deliver dynamic client-side filtering, sorting, searching, and background synchronization for large datasets without full page reloads.
 
 The `data-table-sync` pattern coordinates:
-- **`ln-table`:** View presenter managing virtualized sliding-window row rendering via templates, selection, and keyboard navigation.
-- **`ln-data-store`:** IndexedDB / in-memory store maintaining local state and delta synchronization.
-- **`ln-table-coordinator` / `ln-data-coordinator`:** Mediator bridging search inputs, filter panels, and sort buttons to table and remote API fetches.
+- **`ashlar-table`:** View presenter managing virtualized sliding-window row rendering via templates, selection, and keyboard navigation.
+- **`data-store`:** IndexedDB / in-memory store maintaining local state and delta synchronization.
+- **`ashlar-table-coordinator` / `data-coordinator`:** Mediator bridging search inputs, filter panels, and sort buttons to table and remote API fetches.
 
 ---
 
@@ -29,20 +29,20 @@ The `data-table-sync` pattern coordinates:
 
 ```html
 <section id="users-panel" 
-         data-ln-table-coordinator="users"
-         data-ln-data-coordinator="users">
+         data-ashlar-table-coordinator="users"
+         data-ashlar-data-coordinator="users">
 
     <!-- Table Toolbar: Search, Filters, Stats -->
     <header class="table-toolbar">
         <search>
             <input type="search"
-                   data-ln-search-for="users-table"
+                   data-ashlar-search-for="users-table"
                    placeholder="Search users..."
                    aria-label="Search users">
         </search>
         
         <div class="filter-controls">
-            <select data-ln-filter="users-table">
+            <select data-ashlar-filter="users-table">
                 <option value="">All Roles</option>
                 <option value="admin">Administrator</option>
                 <option value="editor">Editor</option>
@@ -50,34 +50,34 @@ The `data-table-sync` pattern coordinates:
         </div>
 
         <div class="stats">
-            <span>Total: <strong data-ln-stat="users">0</strong></span>
+            <span>Total: <strong data-ashlar-stat="users">0</strong></span>
         </div>
     </header>
 
     <!-- Enhanced Table Container -->
-    <div data-ln-table="users" id="users-table">
+    <div data-ashlar-table="users" id="users-table">
         <table>
             <thead>
                 <tr>
-                    <th data-ln-table-col="name">
+                    <th data-ashlar-table-col="name">
                         <span>Name</span>
-                        <ul data-ln-sort="users-table" data-ln-sort-field="name" data-ln-sort-state="none">
-                            <li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending">&uarr;</button></li>
-                            <li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending">&darr;</button></li>
-                            <li><button type="button" data-ln-sort-dir="none" aria-label="Clear sort">&times;</button></li>
+                        <ul data-ashlar-sort="users-table" data-ashlar-sort-field="name" data-ashlar-sort-state="none">
+                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending">&uarr;</button></li>
+                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending">&darr;</button></li>
+                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Clear sort">&times;</button></li>
                         </ul>
                     </th>
-                    <th data-ln-table-col="role">Role</th>
-                    <th data-ln-table-col="status">Status</th>
+                    <th data-ashlar-table-col="role">Role</th>
+                    <th data-ashlar-table-col="status">Status</th>
                 </tr>
             </thead>
-            <tbody data-ln-table-body>
+            <tbody data-ashlar-table-body>
             </tbody>
         </table>
 
         <!-- Row Template -->
-        <template data-ln-template="users-row">
-            <tr data-ln-table-row data-ln-table-row-id="{{ id }}">
+        <template data-ashlar-template="users-row">
+            <tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
                 <td>{{ name }}</td>
                 <td>{{ role }}</td>
                 <td><span class="badge {{ status_class }}">{{ status }}</span></td>
@@ -93,12 +93,12 @@ The `data-table-sync` pattern coordinates:
 
 | Component | Role in the Pattern |
 |---|---|
-| [`ln-table`](../components/ln-table.md) | Manages table DOM, virtualized rows, and column sorting state |
-| [`ln-table-coordinator`](../components/ln-table-coordinator.md) | Connects search, filter, and sort UI triggers to table events |
-| [`ln-data-store`](../components/ln-data-store.md) | Manages local IndexedDB record caching and queries |
-| [`ln-search`](../components/ln-search.md) | Real-time search query input throttling and dispatching |
-| [`ln-filter`](../components/ln-filter.md) | Multi-field criteria filter state emitter |
-| [`ln-sort`](../components/ln-sort.md) | Tri-state ascending / descending / none sort trigger host |
+| [`ashlar-table`](../components/table.md) | Manages table DOM, virtualized rows, and column sorting state |
+| [`ashlar-table-coordinator`](../components/table-coordinator.md) | Connects search, filter, and sort UI triggers to table events |
+| [`data-store`](../components/data-store.md) | Manages local IndexedDB record caching and queries |
+| [`search`](../components/search.md) | Real-time search query input throttling and dispatching |
+| [`filter`](../components/filter.md) | Multi-field criteria filter state emitter |
+| [`sort`](../components/sort.md) | Tri-state ascending / descending / none sort trigger host |
 
 ---
 
@@ -108,16 +108,16 @@ The `data-table-sync` pattern coordinates:
 sequenceDiagram
     autonumber
     actor User
-    participant Search as ln-search (Input)
-    participant Coord as ln-table-coordinator
-    participant Table as ln-table (DOM)
+    participant Search as search (Input)
+    participant Coord as ashlar-table-coordinator
+    participant Table as ashlar-table (DOM)
 
     User->>Search: Types search query
-    Search->>Search: setAttribute('data-ln-search', val)
-    Search-->>Coord: ln-search:change { query }
-    Coord-->>Table: ln-table:search { query }
+    Search->>Search: setAttribute('data-ashlar-search', val)
+    Search-->>Coord: ashlar-search:change { query }
+    Coord-->>Table: ashlar-table:search { query }
     Table->>Table: Filter visible DOM rows
-    Table-->>Coord: ln-table:set-search { count }
+    Table-->>Coord: ashlar-table:set-search { count }
 ```
 
 ---
@@ -125,13 +125,13 @@ sequenceDiagram
 ## 5. Common Pitfalls
 
 > [!CAUTION]
-> 1. **Coordinators Dispatch Events:** Coordinators must always dispatch CustomEvents (`ln-table:search`, `ln-table:filter`) rather than calling prototype methods directly.
-> 2. **Sort Triggers:** Column sorting triggers belong inside `<ul data-ln-sort>` within the `<th>`. `ln-table` does not render sort buttons on its own.
+> 1. **Coordinators Dispatch Events:** Coordinators must always dispatch CustomEvents (`ashlar-table:search`, `ashlar-table:filter`) rather than calling prototype methods directly.
+> 2. **Sort Triggers:** Column sorting triggers belong inside `<ul data-ashlar-sort>` within the `<th>`. `ashlar-table` does not render sort buttons on its own.
 
 ---
 
 ## 6. Related Patterns & Components
 
 - [`modal-crud`](./modal-crud.md) — Create/Edit modal integration with table rows.
-- [`ln-table`](../components/ln-table.md) — Table component API reference.
-- [`ln-table-coordinator`](../components/ln-table-coordinator.md) — Table coordinator API.
+- [`ashlar-table`](../components/table.md) — Table component API reference.
+- [`ashlar-table-coordinator`](../components/table-coordinator.md) — Table coordinator API.

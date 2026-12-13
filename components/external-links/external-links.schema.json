@@ -1,0 +1,36 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "external-links",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-external-link": {
+			"direction": "both",
+			"sources": [
+				"src/external-links.js"
+			],
+			"type": "enum",
+			"values": [
+				"processed"
+			],
+			"description": "Marker indicating link was identified and processed as external"
+		},
+		"data-ashlar-external-links-hint": {
+			"direction": "both",
+			"sources": [
+				"external-links.scss",
+				"src/external-links.js"
+			],
+			"type": "marker",
+			"description": "Marks the visually hidden hint span appended inside a processed link"
+		},
+		"data-ashlar-external-links-label": {
+			"direction": "author",
+			"sources": [
+				"src/external-links.js"
+			],
+			"type": "string",
+			"fallback": "(opens in new tab)",
+			"description": "Text of the screen reader hint, for pages that are not in English. Set on the html element for the whole page, or on any ancestor for one part of it; the nearest one wins. Read when a link is decorated and when the page language changes."
+		}
+	}
+}

@@ -22,10 +22,10 @@
 	<script>
 	(function () {
 		var config = [
-			{ key: 'ln-demo-mode', attr: 'data-mode', valid: ['light', 'dark'] },
-			{ key: 'ln-demo-skin', attr: 'data-skin', valid: ['glass', 'outline', 'hairline', 'enterprise-edge'] },
-			{ key: 'ln-demo-theme', attr: 'data-theme', valid: ['ocean', 'sunset', 'midnight', 'glass'] },
-			{ key: 'ln-demo-density', attr: 'data-density', valid: ['compact', 'comfortable', 'spacious'] }
+			{ key: 'ashlar-demo-mode', attr: 'data-ashlar-mode', valid: ['light', 'dark'] },
+			{ key: 'ashlar-demo-skin', attr: 'data-ashlar-skin', valid: ['glass', 'outline', 'hairline', 'enterprise-edge'] },
+			{ key: 'ashlar-demo-theme', attr: 'data-ashlar-theme', valid: ['ocean', 'sunset', 'midnight', 'glass'] },
+			{ key: 'ashlar-demo-density', attr: 'data-ashlar-density', valid: ['compact', 'comfortable', 'spacious'] }
 		];
 		try {
 			for (var i = 0; i < config.length; i++) {
@@ -42,11 +42,11 @@
 	     it in one task, so no frame shows zero or two engine sheets. -->
 	<script>
 	(function () {
-		var KEY = 'ln-demo-engine';
+		var KEY = 'ashlar-demo-engine';
 		var HREF = {
-			ashlar: 'dist/admin.css?v=2.9.0',
-			tailwind: 'dist/admin-tailwind.css?v=2.9.0',
-			relaxed: 'dist/admin-relaxed.css?v=2.9.0'
+			ashlar: 'dist/admin.css?v=3.0.0',
+			tailwind: 'dist/admin-tailwind.css?v=3.0.0',
+			relaxed: 'dist/admin-relaxed.css?v=3.0.0'
 		};
 		var root = document.documentElement;
 		var engine = 'ashlar';
@@ -75,8 +75,8 @@
 			if (!HREF.hasOwnProperty(value)) return;
 
 			var popover = document.getElementById('demo-engine-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 			try { localStorage.setItem(KEY, value); } catch (err) { /* ignore */ }
 			if (value === root.getAttribute('data-css-engine')) return;
@@ -99,30 +99,30 @@
 		document.addEventListener('DOMContentLoaded', markActive);
 	})();
 	</script>
-	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=2.9.0">
-	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=2.9.0">
+	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.0.0">
+	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.0.0">
 		<script src="../dist/ashlar.iife.js" defer></script>
 	<script src="dist/demo.js" defer></script>
 </head>
-<body data-ln-debug>
+<body data-ashlar-debug>
 	<!-- Toast container -->
-	<ul data-ln-toast>
-		<template data-ln-template="ln-toast-item">
-		<li data-ln-toast-item data-ln-attr="class:type">
+	<ul data-ashlar-toast>
+		<template data-ashlar-template="ashlar-toast-item">
+		<li data-ashlar-toast-item data-ashlar-attr="class:type">
 			<div class="icon">
 				<ul>
-					<li data-ln-toast-when="success"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-check"></use></svg></li>
-					<li data-ln-toast-when="error"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-x"></use></svg></li>
-					<li data-ln-toast-when="warn"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-alert-triangle"></use></svg></li>
-					<li data-ln-toast-when="info"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-info-circle"></use></svg></li>
+					<li data-ashlar-toast-when="success"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg></li>
+					<li data-ashlar-toast-when="error"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg></li>
+					<li data-ashlar-toast-when="warn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg></li>
+					<li data-ashlar-toast-when="info"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg></li>
 				</ul>
 			</div>
 			<section class="content">
 				<header>
-					<strong class="title" data-ln-field="title"></strong>
-					<button type="button" data-ln-toast-close aria-label="Close"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+					<strong class="title" data-ashlar-field="title"></strong>
+					<button type="button" data-ashlar-toast-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 				</header>
-				<main class="body" data-ln-field="message"></main>
+				<main class="body" data-ashlar-field="message"></main>
 			</section>
 		</li>
 		</template>
@@ -132,17 +132,17 @@
 		<!-- Header -->
 		<header class="app-header">
 			<div class="header-left">
-				<button class="menu-toggle" data-ln-toggle-for="demo-sidebar" aria-label="Open menu">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu"></use></svg>
+				<button class="menu-toggle" data-ashlar-toggle-for="demo-sidebar" aria-label="Open menu">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg>
 				</button>
 				<h1>Table Filter</h1>
 			</div>
 			<div class="header-right">
 				<div class="header-actions">
-					<button type="button" id="demo-theme-trigger" data-ln-popover-for="demo-theme-picker" aria-label="Appearance">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-palette"></use></svg>
+					<button type="button" id="demo-theme-trigger" data-ashlar-popover-for="demo-theme-picker" aria-label="Appearance">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg>
 					</button>
-					<div class="demo-theme-picker" data-ln-popover id="demo-theme-picker">
+					<div class="demo-theme-picker" data-ashlar-popover id="demo-theme-picker">
 						<section>
 							<h4>Mode</h4>
 							<ul>
@@ -178,27 +178,27 @@
 							</ul>
 						</section>
 					</div>
-					<button type="button" id="demo-density-trigger" data-ln-popover-for="demo-density-picker" aria-label="Choose density">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-adjustments-horizontal"></use></svg>
+					<button type="button" id="demo-density-trigger" data-ashlar-popover-for="demo-density-picker" aria-label="Choose density">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-adjustments-horizontal"></use></svg>
 					</button>
-					<div class="demo-density-picker" data-ln-popover id="demo-density-picker">
+					<div class="demo-density-picker" data-ashlar-popover id="demo-density-picker">
 						<ul>
 							<li><button type="button" data-demo-density="compact">Compact</button></li>
 							<li><button type="button" data-demo-density="comfortable">Comfortable</button></li>
 							<li><button type="button" data-demo-density="spacious">Spacious</button></li>
 						</ul>
 					</div>
-					<button type="button" id="demo-engine-trigger" data-ln-popover-for="demo-engine-picker" aria-label="Choose CSS Engine" title="Choose CSS Engine">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-adjustments-alt"></use></svg>
+					<button type="button" id="demo-engine-trigger" data-ashlar-popover-for="demo-engine-picker" aria-label="Choose CSS Engine" title="Choose CSS Engine">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-adjustments-alt"></use></svg>
 					</button>
-					<div class="demo-engine-picker" data-ln-popover id="demo-engine-picker">
+					<div class="demo-engine-picker" data-ashlar-popover id="demo-engine-picker">
 						<ul>
 							<li><button type="button" data-demo-engine="ashlar">Ashlar SCSS</button></li>
 							<li><button type="button" data-demo-engine="tailwind">Tailwind v4</button></li>
 							<li><button type="button" data-demo-engine="relaxed">Relaxed</button></li>
 						</ul>
 					</div>
-					<button type="button" onclick="window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {detail:{type:'info', title:'Info', message:'This is a demo notification.'}}))">
+					<button type="button" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'info', title:'Info', message:'This is a demo notification.'}}))">
 						<span>Test Toast</span>
 					</button>
 				</div>
@@ -208,107 +208,107 @@
 		<!-- App Body -->
 		<main class="app-main">
 		<!-- Sidebar -->
-		<aside class="app-sidebar" id="demo-sidebar" data-ln-toggle="open">
+		<aside class="app-sidebar" id="demo-sidebar" data-ashlar-toggle="open">
 			<header>
-				<button data-ln-toggle-for="demo-sidebar" data-ln-toggle-action="close" aria-label="Close sidebar"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+				<button data-ashlar-toggle-for="demo-sidebar" data-ashlar-toggle-action="close" aria-label="Close sidebar"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 				<img class="logo logo-dark" src="ashlar-logo-dark.png?v=2" alt="Ashlar">
 				<img class="logo logo-light" src="ashlar-logo-light.png?v=2" alt="Ashlar">
 				<span class="app-name">ashlar-gui</span>
 				<search aria-label="Filter menu">
-					<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-					<input type="search" placeholder="Filter menu…" aria-label="Filter menu" data-ln-search-for="demo-nav">
-					<button type="button" data-ln-search-clear aria-label="Clear search"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+					<input type="search" placeholder="Filter menu…" aria-label="Filter menu" data-ashlar-search-for="demo-nav">
+					<button type="button" data-ashlar-search-clear aria-label="Clear search"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 				</search>
 			</header>
 
 			<main>
-				<nav class="nav" id="demo-nav" data-ln-nav="active" data-ln-search="" data-ln-search-items="li" data-ln-persist>
+				<nav class="nav" id="demo-nav" data-ashlar-nav="active" data-ashlar-search="" data-ashlar-search-items="li" data-ashlar-persist>
 					<ul>
-						<li><a href="index.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-home"></use></svg><span class="nav-label">Dashboard</span></a></li>
-						<li><a href="getting-started.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-rocket"></use></svg><span class="nav-label">Getting started</span></a></li>
+						<li><a href="index.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-home"></use></svg><span class="nav-label">Dashboard</span></a></li>
+						<li><a href="getting-started.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-rocket"></use></svg><span class="nav-label">Getting started</span></a></li>
 					</ul>
 
 					<h2 class="nav-section">CSS Components</h2>
 					<ul>
-						<li><a href="typography.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-typography"></use></svg><span class="nav-label">Typography</span></a></li>
-						<li><a href="cards.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-cards"></use></svg><span class="nav-label">Cards</span></a></li>
-						<li><a href="chip.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-tag"></use></svg><span class="nav-label">Chip</span></a></li>
-						<li><a href="density.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-rows"></use></svg><span class="nav-label">Density</span></a></li>
-						<li><a href="tables.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table"></use></svg><span class="nav-label">Tables</span></a></li>
-						<li><a href="forms.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-forms"></use></svg><span class="nav-label">Forms &amp; Buttons</span></a></li>
-						<li><a href="layout.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-grid"></use></svg><span class="nav-label">Layout &amp; Grid</span></a></li>
-						<li><a href="split-layout.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-grid"></use></svg><span class="nav-label">Split Layout</span></a></li>
-						<li><a href="sections.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-list"></use></svg><span class="nav-label">Sections</span></a></li>
-						<li><a href="icons.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-icons"></use></svg><span class="nav-label">Icons</span></a></li>
-						<li><a href="utilities.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-tool"></use></svg><span class="nav-label">Utilities</span></a></li>
-						<li><a href="mixins.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-code"></use></svg><span class="nav-label">Mixins Reference</span></a></li>
-						<li><a href="page-header.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-heading"></use></svg><span class="nav-label">Page Header</span></a></li>
-						<li><a href="prose.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-article"></use></svg><span class="nav-label">Prose</span></a></li>
-						<li><a href="stat-card.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-chart-bar"></use></svg><span class="nav-label">Stat Card</span></a></li>
-						<li><a href="status-badge.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-badge"></use></svg><span class="nav-label">Status Badge</span></a></li>
-						<li><a href="stepper.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-list-numbers"></use></svg><span class="nav-label">Stepper</span></a></li>
-						<li><a href="timeline.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-timeline"></use></svg><span class="nav-label">Timeline</span></a></li>
-						<li><a href="empty-state.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-mood-empty"></use></svg><span class="nav-label">Empty State</span></a></li>
+						<li><a href="typography.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-typography"></use></svg><span class="nav-label">Typography</span></a></li>
+						<li><a href="cards.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-cards"></use></svg><span class="nav-label">Cards</span></a></li>
+						<li><a href="chip.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tag"></use></svg><span class="nav-label">Chip</span></a></li>
+						<li><a href="density.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-rows"></use></svg><span class="nav-label">Density</span></a></li>
+						<li><a href="tables.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table"></use></svg><span class="nav-label">Tables</span></a></li>
+						<li><a href="forms.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-forms"></use></svg><span class="nav-label">Forms &amp; Buttons</span></a></li>
+						<li><a href="layout.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-grid"></use></svg><span class="nav-label">Layout &amp; Grid</span></a></li>
+						<li><a href="split-layout.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-grid"></use></svg><span class="nav-label">Split Layout</span></a></li>
+						<li><a href="sections.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-list"></use></svg><span class="nav-label">Sections</span></a></li>
+						<li><a href="icons.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-icons"></use></svg><span class="nav-label">Icons</span></a></li>
+						<li><a href="utilities.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tool"></use></svg><span class="nav-label">Utilities</span></a></li>
+						<li><a href="mixins.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-code"></use></svg><span class="nav-label">Mixins Reference</span></a></li>
+						<li><a href="page-header.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-heading"></use></svg><span class="nav-label">Page Header</span></a></li>
+						<li><a href="prose.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-article"></use></svg><span class="nav-label">Prose</span></a></li>
+						<li><a href="stat-card.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chart-bar"></use></svg><span class="nav-label">Stat Card</span></a></li>
+						<li><a href="status-badge.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-badge"></use></svg><span class="nav-label">Status Badge</span></a></li>
+						<li><a href="stepper.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-numbers"></use></svg><span class="nav-label">Stepper</span></a></li>
+						<li><a href="timeline.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-timeline"></use></svg><span class="nav-label">Timeline</span></a></li>
+						<li><a href="empty-state.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-mood-empty"></use></svg><span class="nav-label">Empty State</span></a></li>
 					</ul>
 
 					<h2 class="nav-section">JS Components</h2>
 					<ul>
-						<li><a href="accordion.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-bottombar-expand"></use></svg><span class="nav-label">Accordion</span></a></li>
-						<li><a href="ajax.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-bolt"></use></svg><span class="nav-label">AJAX</span></a></li>
-						<li><a href="autoresize.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-vertical"></use></svg><span class="nav-label">Autoresize</span></a></li>
-						<li><a href="autosave.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-device-floppy"></use></svg><span class="nav-label">Autosave</span></a></li>
-						<li><a href="circular-progress.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-chart-donut"></use></svg><span class="nav-label">Circular Progress</span></a></li>
-						<li><a href="confirm.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-circle-check"></use></svg><span class="nav-label">Confirm</span></a></li>
-						<li><a href="dropdown.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-selector"></use></svg><span class="nav-label">Dropdown</span></a></li>
-						<li><a href="editor.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-pencil"></use></svg><span class="nav-label">Editor</span></a></li>
-						<li><a href="external-links.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-external-link"></use></svg><span class="nav-label">External Links</span></a></li>
-						<li><a href="filter.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg><span class="nav-label">Filter</span></a></li>
-						<li><a href="http.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-world"></use></svg><span class="nav-label">HTTP</span></a></li>
-						<li><a href="include.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-file-import"></use></svg><span class="nav-label">Include</span></a></li>
-						<li><a href="kbd.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-keyboard"></use></svg><span class="nav-label">Key (Shortcuts)</span></a></li>
-						<li><a href="link.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-link"></use></svg><span class="nav-label">Link</span></a></li>
-						<li><a href="localization.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-language"></use></svg><span class="nav-label">Localization (Date &amp; Number)</span></a></li>
-						<li><a href="modal.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-app-window"></use></svg><span class="nav-label">Modal</span></a></li>
-						<li><a href="nav.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-menu-2"></use></svg><span class="nav-label">Nav</span></a></li>
-						<li><a href="obfuscator.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-shield-check"></use></svg><span class="nav-label">Obfuscator</span></a></li>
-						<li><a href="persist.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database"></use></svg><span class="nav-label">Persist</span></a></li>
-						<li><a href="picklist.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-list-details"></use></svg><span class="nav-label">Picklist</span></a></li>
-						<li><a href="popover.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-message-2"></use></svg><span class="nav-label">Popover</span></a></li>
-						<li><a href="progress.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-progress"></use></svg><span class="nav-label">Progress</span></a></li>
-						<li><a href="repeater.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-stack-2"></use></svg><span class="nav-label">Repeater</span></a></li>
-						<li><a href="router.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-route"></use></svg><span class="nav-label">Router</span></a></li>
-						<li><a href="search.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg><span class="nav-label">Search</span></a></li>
-						<li><a href="slug.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-link"></use></svg><span class="nav-label">Slug</span></a></li>
-						<li><a href="sortable.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg><span class="nav-label">Sortable</span></a></li>
-						<li><a href="store.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database-cog"></use></svg><span class="nav-label">Store</span></a></li>
-						<li><a href="store-usecase.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database-share"></use></svg><span class="nav-label">Store — Usecase</span></a></li>
-						<li><a href="list.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-list-details"></use></svg><span class="nav-label">List &amp; Card Grid</span></a></li>
-						<li><a href="coordinator.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-git-merge"></use></svg><span class="nav-label">Data Coordinator</span></a></li>
-						<li><a href="api-connector.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plug"></use></svg><span class="nav-label">API Connector</span></a></li>
-						<li><a href="couchdb-connector.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plug-connected"></use></svg><span class="nav-label">CouchDB Connector</span></a></li>
-						<li><a href="websocket-connector.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plug-connected"></use></svg><span class="nav-label">WebSocket Connector</span></a></li>
-						<li><a href="api-queue.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-stack-2"></use></svg><span class="nav-label">API Queue</span></a></li>
-						<li><a href="write-workflow.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-right-bar"></use></svg><span class="nav-label">Write Workflow (Form → Data)</span></a></li>
-						<li><a href="table.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table-options"></use></svg><span class="nav-label">Table 1: SSR Pre-Rendered</span></a></li>
-						<li><a href="table-api.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database-share"></use></svg><span class="nav-label">Table 2: Remote API Sync</span></a></li>
-						<li><a href="table-seed.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-database"></use></svg><span class="nav-label">Table 3: Injected JSON Seed</span></a></li>
-						<li><a href="table-filter.html" aria-current="page"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
-						<li><a href="table-full.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
-						<li><a href="tabs.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
-						<li><a href="time.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-clock"></use></svg><span class="nav-label">Time</span></a></li>
-						<li><a href="toast.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-notification"></use></svg><span class="nav-label">Toast</span></a></li>
-						<li><a href="toggle.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-toggle-left"></use></svg><span class="nav-label">Toggle</span></a></li>
-						<li><a href="tooltip.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-tooltip"></use></svg><span class="nav-label">Tooltip</span></a></li>
-						<li><a href="translations.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-language"></use></svg><span class="nav-label">Translations</span></a></li>
-						<li><a href="upload.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-upload"></use></svg><span class="nav-label">Upload</span></a></li>
-						<li><a href="validate.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-shield-check"></use></svg><span class="nav-label">Validate</span></a></li>
-						<li><a href="diagnostics.html"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-stethoscope"></use></svg><span class="nav-label">Diagnostics (DOM Linter)</span></a></li>
+						<li><a href="accordion.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-bottombar-expand"></use></svg><span class="nav-label">Accordion</span></a></li>
+						<li><a href="ajax.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-bolt"></use></svg><span class="nav-label">AJAX</span></a></li>
+						<li><a href="autoresize.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-vertical"></use></svg><span class="nav-label">Autoresize</span></a></li>
+						<li><a href="autosave.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-device-floppy"></use></svg><span class="nav-label">Autosave</span></a></li>
+						<li><a href="circular-progress.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chart-donut"></use></svg><span class="nav-label">Circular Progress</span></a></li>
+						<li><a href="confirm.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg><span class="nav-label">Confirm</span></a></li>
+						<li><a href="dropdown.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-selector"></use></svg><span class="nav-label">Dropdown</span></a></li>
+						<li><a href="editor.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-pencil"></use></svg><span class="nav-label">Editor</span></a></li>
+						<li><a href="external-links.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-external-link"></use></svg><span class="nav-label">External Links</span></a></li>
+						<li><a href="filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg><span class="nav-label">Filter</span></a></li>
+						<li><a href="http.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg><span class="nav-label">HTTP</span></a></li>
+						<li><a href="include.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-file-import"></use></svg><span class="nav-label">Include</span></a></li>
+						<li><a href="kbd.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-keyboard"></use></svg><span class="nav-label">Key (Shortcuts)</span></a></li>
+						<li><a href="link.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-link"></use></svg><span class="nav-label">Link</span></a></li>
+						<li><a href="localization.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-language"></use></svg><span class="nav-label">Localization (Date &amp; Number)</span></a></li>
+						<li><a href="modal.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-app-window"></use></svg><span class="nav-label">Modal</span></a></li>
+						<li><a href="nav.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg><span class="nav-label">Nav</span></a></li>
+						<li><a href="obfuscator.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-shield-check"></use></svg><span class="nav-label">Obfuscator</span></a></li>
+						<li><a href="persist.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Persist</span></a></li>
+						<li><a href="picklist.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-details"></use></svg><span class="nav-label">Picklist</span></a></li>
+						<li><a href="popover.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-message-2"></use></svg><span class="nav-label">Popover</span></a></li>
+						<li><a href="progress.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-progress"></use></svg><span class="nav-label">Progress</span></a></li>
+						<li><a href="repeater.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stack-2"></use></svg><span class="nav-label">Repeater</span></a></li>
+						<li><a href="router.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-route"></use></svg><span class="nav-label">Router</span></a></li>
+						<li><a href="search.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg><span class="nav-label">Search</span></a></li>
+						<li><a href="slug.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-link"></use></svg><span class="nav-label">Slug</span></a></li>
+						<li><a href="sortable.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg><span class="nav-label">Sortable</span></a></li>
+						<li><a href="store.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-cog"></use></svg><span class="nav-label">Store</span></a></li>
+						<li><a href="store-usecase.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-share"></use></svg><span class="nav-label">Store — Usecase</span></a></li>
+						<li><a href="list.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-details"></use></svg><span class="nav-label">List &amp; Card Grid</span></a></li>
+						<li><a href="coordinator.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-git-merge"></use></svg><span class="nav-label">Data Coordinator</span></a></li>
+						<li><a href="api-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug"></use></svg><span class="nav-label">API Connector</span></a></li>
+						<li><a href="couchdb-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug-connected"></use></svg><span class="nav-label">CouchDB Connector</span></a></li>
+						<li><a href="websocket-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug-connected"></use></svg><span class="nav-label">WebSocket Connector</span></a></li>
+						<li><a href="api-queue.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stack-2"></use></svg><span class="nav-label">API Queue</span></a></li>
+						<li><a href="write-workflow.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-right-bar"></use></svg><span class="nav-label">Write Workflow (Form → Data)</span></a></li>
+						<li><a href="table.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table 1: SSR Pre-Rendered</span></a></li>
+						<li><a href="table-api.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-share"></use></svg><span class="nav-label">Table 2: Remote API Sync</span></a></li>
+						<li><a href="table-seed.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Table 3: Injected JSON Seed</span></a></li>
+						<li><a href="table-filter.html" aria-current="page"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
+						<li><a href="table-full.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
+						<li><a href="tabs.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
+						<li><a href="time.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-clock"></use></svg><span class="nav-label">Time</span></a></li>
+						<li><a href="toast.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-notification"></use></svg><span class="nav-label">Toast</span></a></li>
+						<li><a href="toggle.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-toggle-left"></use></svg><span class="nav-label">Toggle</span></a></li>
+						<li><a href="tooltip.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tooltip"></use></svg><span class="nav-label">Tooltip</span></a></li>
+						<li><a href="translations.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-language"></use></svg><span class="nav-label">Translations</span></a></li>
+						<li><a href="upload.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-upload"></use></svg><span class="nav-label">Upload</span></a></li>
+						<li><a href="validate.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-shield-check"></use></svg><span class="nav-label">Validate</span></a></li>
+						<li><a href="diagnostics.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stethoscope"></use></svg><span class="nav-label">Diagnostics (DOM Linter)</span></a></li>
 					</ul>
 				</nav>
 			</main>
 
 			<footer>
-				<small>ashlar-gui v2.9.0</small>
+				<small>ashlar-gui v3.0.0</small>
 			</footer>
 		</aside>
 		<script>
@@ -316,10 +316,10 @@
 		// light sidebar; navy is a dark-polarity brand region.
 		(function () {
 			try {
-				if (localStorage.getItem('ln-demo-sidebar') === 'navy') {
+				if (localStorage.getItem('ashlar-demo-sidebar') === 'navy') {
 					var sidebar = document.getElementById('demo-sidebar');
-					sidebar.setAttribute('data-mode', 'dark');
-					sidebar.setAttribute('data-theme', 'navy');
+					sidebar.setAttribute('data-ashlar-mode', 'dark');
+					sidebar.setAttribute('data-ashlar-theme', 'navy');
 				}
 			} catch (e) { /* localStorage unavailable */ }
 		})();
@@ -333,276 +333,276 @@
 <section class="section-card">
 	<header><h3>Overview &amp; How It Works</h3></header>
 	<main>
-		<p>The <code>ln-table-coordinator</code> component is applied to a container element via <code>&lt;section data-ln-table-coordinator&gt;</code> enclosing an <code>ln-table</code>, search controls, and filter popovers. It acts as a Layer 2 mediator: listening for bubbling <code>ln-filter:change</code> events to toggle active indicator classes (<code>.ln-filter-active</code>) on column header buttons, and capturing the page <kbd>/</kbd> hotkey to instantly focus the search input.</p>
-		<p>When a user clicks a clear action (<code>[data-ln-table-clear]</code>), the coordinator resets search fields and unchecks active filter checkboxes in one coordinated step. It never manipulates or renders table rows directly, leaving data indexing to <code>ln-table</code> and filter logic to <code>ln-filter</code>.</p>
+		<p>The <code>ashlar-table-coordinator</code> component is applied to a container element via <code>&lt;section data-ashlar-table-coordinator&gt;</code> enclosing an <code>ashlar-table</code>, search controls, and filter popovers. It acts as a Layer 2 mediator: listening for bubbling <code>ashlar-filter:change</code> events to toggle active indicator classes (<code>.ashlar-filter-active</code>) on column header buttons, and capturing the page <kbd>/</kbd> hotkey to instantly focus the search input.</p>
+		<p>When a user clicks a clear action (<code>[data-ashlar-table-clear]</code>), the coordinator resets search fields and unchecks active filter checkboxes in one coordinated step. It never manipulates or renders table rows directly, leaving data indexing to <code>ashlar-table</code> and filter logic to <code>ashlar-filter</code>.</p>
 	</main>
 </section>
 
 
 				<!-- Employee table demo -->
-				<section class="section-card" data-demo-html data-ln-table-coordinator>
+				<section class="section-card" data-demo-html data-ashlar-table-coordinator>
 					<header><h3>Employee Directory</h3></header>
 					<main>
-						<template data-ln-table-empty>
-							<article class="ln-table__empty-state">
-								<svg class="ln-icon ln-icon--xl" aria-hidden="true"><use href="#ln-icon-filter"></use></svg>
+						<template data-ashlar-table-empty>
+							<article class="ashlar-table__empty-state">
+								<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 								<h3>No results found</h3>
 								<p>Try a different search term or adjust your filters.</p>
-								<button type="button" data-ln-table-clear>Clear all</button>
+								<button type="button" data-ashlar-table-clear>Clear all</button>
 							</article>
 						</template>
-						<header class="ln-table__toolbar">
+						<header class="ashlar-table__toolbar">
 							<search aria-label="Search employees">
-								<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-								<input type="search" placeholder="Search employees..." data-ln-search-for="employee-table">
-								<button type="button" data-ln-search-clear aria-label="Clear search"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg></button>
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input type="search" placeholder="Search employees..." data-ashlar-search-for="employee-table">
+								<button type="button" data-ashlar-search-clear aria-label="Clear search"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
 							</search>
 						</header>
 
-						<table data-ln-search="" data-ln-search-items="tbody tr" data-ln-persist id="employee-table">
+						<table data-ashlar-search="" data-ashlar-search-items="tbody tr" data-ashlar-persist id="employee-table">
 							<thead>
 								<tr>
 									<th>
 										Name
-										<ul data-ln-sort="employee-table">
-											<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-											<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-											<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+										<ul data-ashlar-sort="employee-table">
+											<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 										</ul>
 									</th>
-									<th data-ln-table-filter-col="dept">
+									<th data-ashlar-table-filter-col="dept">
 										Department
-										<button type="button" data-ln-table-col-filter data-ln-popover-for="filter-dept" aria-label="Filter department">
-											<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg>
+										<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-dept" aria-label="Filter department">
+											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 										</button>
-										<ul data-ln-sort="employee-table">
-											<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-											<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-											<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+										<ul data-ashlar-sort="employee-table">
+											<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 										</ul>
 									</th>
-									<th data-ln-table-filter-col="role">
+									<th data-ashlar-table-filter-col="role">
 										Role
-										<button type="button" data-ln-table-col-filter data-ln-popover-for="filter-role" aria-label="Filter role">
-											<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg>
+										<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-role" aria-label="Filter role">
+											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 										</button>
-										<ul data-ln-sort="employee-table">
-											<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-											<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-											<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+										<ul data-ashlar-sort="employee-table">
+											<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 										</ul>
 									</th>
-									<th data-ln-table-filter-col="status">
+									<th data-ashlar-table-filter-col="status">
 										Status
-										<button type="button" data-ln-table-col-filter data-ln-popover-for="filter-status" aria-label="Filter status">
-											<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-filter"></use></svg>
+										<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-status" aria-label="Filter status">
+											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 										</button>
-										<ul data-ln-sort="employee-table">
-											<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-											<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-											<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+										<ul data-ashlar-sort="employee-table">
+											<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 										</ul>
 									</th>
 									<th>
 										Location
-										<ul data-ln-sort="employee-table">
-											<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-											<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-											<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+										<ul data-ashlar-sort="employee-table">
+											<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 										</ul>
 									</th>
 								</tr>
 							</thead>
 							<tbody>
 								<tr>
-									<td data-label="Name">Ana Petrova</td>
-									<td data-label="Department">Engineering</td>
-									<td data-label="Role">Senior Developer</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Ana Petrova</td>
+									<td data-ashlar-label="Department">Engineering</td>
+									<td data-ashlar-label="Role">Senior Developer</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Marko Nikolov</td>
-									<td data-label="Department">Design</td>
-									<td data-label="Role">UI Designer</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Marko Nikolov</td>
+									<td data-ashlar-label="Department">Design</td>
+									<td data-ashlar-label="Role">UI Designer</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Ivan Stojanovski</td>
-									<td data-label="Department">Engineering</td>
-									<td data-label="Role">Backend Developer</td>
-									<td data-label="Status"><span class="badge error">Inactive</span></td>
-									<td data-label="Location">Bitola</td>
+									<td data-ashlar-label="Name">Ivan Stojanovski</td>
+									<td data-ashlar-label="Department">Engineering</td>
+									<td data-ashlar-label="Role">Backend Developer</td>
+									<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+									<td data-ashlar-label="Location">Bitola</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Sara Dimitrova</td>
-									<td data-label="Department">Marketing</td>
-									<td data-label="Role">Content Lead</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Sara Dimitrova</td>
+									<td data-ashlar-label="Department">Marketing</td>
+									<td data-ashlar-label="Role">Content Lead</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Elena Ristova</td>
-									<td data-label="Department">Design</td>
-									<td data-label="Role">UX Researcher</td>
-									<td data-label="Status"><span class="badge warning">On Leave</span></td>
-									<td data-label="Location">Ohrid</td>
+									<td data-ashlar-label="Name">Elena Ristova</td>
+									<td data-ashlar-label="Department">Design</td>
+									<td data-ashlar-label="Role">UX Researcher</td>
+									<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+									<td data-ashlar-label="Location">Ohrid</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Toni Angelov</td>
-									<td data-label="Department">QA</td>
-									<td data-label="Role">QA Engineer</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Toni Angelov</td>
+									<td data-ashlar-label="Department">QA</td>
+									<td data-ashlar-label="Role">QA Engineer</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Boris Ilievski</td>
-									<td data-label="Department">Engineering</td>
-									<td data-label="Role">DevOps Engineer</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Boris Ilievski</td>
+									<td data-ashlar-label="Department">Engineering</td>
+									<td data-ashlar-label="Role">DevOps Engineer</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Kristina Gjorgjevska</td>
-									<td data-label="Department">Finance</td>
-									<td data-label="Role">Accountant</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Bitola</td>
+									<td data-ashlar-label="Name">Kristina Gjorgjevska</td>
+									<td data-ashlar-label="Department">Finance</td>
+									<td data-ashlar-label="Role">Accountant</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Bitola</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Darko Mitevski</td>
-									<td data-label="Department">Finance</td>
-									<td data-label="Role">Financial Analyst</td>
-									<td data-label="Status"><span class="badge error">Inactive</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Darko Mitevski</td>
+									<td data-ashlar-label="Department">Finance</td>
+									<td data-ashlar-label="Role">Financial Analyst</td>
+									<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Maja Kostadinova</td>
-									<td data-label="Department">HR</td>
-									<td data-label="Role">HR Manager</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Maja Kostadinova</td>
+									<td data-ashlar-label="Department">HR</td>
+									<td data-ashlar-label="Role">HR Manager</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Petar Blazevski</td>
-									<td data-label="Department">Engineering</td>
-									<td data-label="Role">System Admin</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Prilep</td>
+									<td data-ashlar-label="Name">Petar Blazevski</td>
+									<td data-ashlar-label="Department">Engineering</td>
+									<td data-ashlar-label="Role">System Admin</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Prilep</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Aleksandar Naumov</td>
-									<td data-label="Department">Engineering</td>
-									<td data-label="Role">Frontend Developer</td>
-									<td data-label="Status"><span class="badge warning">On Leave</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Aleksandar Naumov</td>
+									<td data-ashlar-label="Department">Engineering</td>
+									<td data-ashlar-label="Role">Frontend Developer</td>
+									<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Vesna Todorova</td>
-									<td data-label="Department">HR</td>
-									<td data-label="Role">HR Specialist</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Ohrid</td>
+									<td data-ashlar-label="Name">Vesna Todorova</td>
+									<td data-ashlar-label="Department">HR</td>
+									<td data-ashlar-label="Role">HR Specialist</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Ohrid</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Lidija Petrovska</td>
-									<td data-label="Department">Engineering</td>
-									<td data-label="Role">Security Engineer</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Lidija Petrovska</td>
+									<td data-ashlar-label="Department">Engineering</td>
+									<td data-ashlar-label="Role">Security Engineer</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Nikola Trajkovski</td>
-									<td data-label="Department">Marketing</td>
-									<td data-label="Role">SEO Specialist</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Bitola</td>
+									<td data-ashlar-label="Name">Nikola Trajkovski</td>
+									<td data-ashlar-label="Department">Marketing</td>
+									<td data-ashlar-label="Role">SEO Specialist</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Bitola</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Jovana Milosevska</td>
-									<td data-label="Department">QA</td>
-									<td data-label="Role">QA Lead</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Jovana Milosevska</td>
+									<td data-ashlar-label="Department">QA</td>
+									<td data-ashlar-label="Role">QA Lead</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Stefan Georgiev</td>
-									<td data-label="Department">Design</td>
-									<td data-label="Role">Motion Designer</td>
-									<td data-label="Status"><span class="badge error">Inactive</span></td>
-									<td data-label="Location">Skopje</td>
+									<td data-ashlar-label="Name">Stefan Georgiev</td>
+									<td data-ashlar-label="Department">Design</td>
+									<td data-ashlar-label="Role">Motion Designer</td>
+									<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+									<td data-ashlar-label="Location">Skopje</td>
 								</tr>
 								<tr>
-									<td data-label="Name">Teodora Angelova</td>
-									<td data-label="Department">Finance</td>
-									<td data-label="Role">Budget Analyst</td>
-									<td data-label="Status"><span class="badge success">Active</span></td>
-									<td data-label="Location">Prilep</td>
+									<td data-ashlar-label="Name">Teodora Angelova</td>
+									<td data-ashlar-label="Department">Finance</td>
+									<td data-ashlar-label="Role">Budget Analyst</td>
+									<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+									<td data-ashlar-label="Location">Prilep</td>
 								</tr>
 							</tbody>
 						</table>
 
 						<!-- Department popover -->
-						<div data-ln-popover id="filter-dept">
+						<div data-ashlar-popover id="filter-dept">
 							<search aria-label="Filter departments">
-								<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-								<input type="search" placeholder="Search..." data-ln-search-for="filter-dept-list">
-								<button type="button" data-ln-search-clear aria-label="Clear search">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input type="search" placeholder="Search..." data-ashlar-search-for="filter-dept-list">
+								<button type="button" data-ashlar-search-clear aria-label="Clear search">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 								</button>
 							</search>
-							<ul id="filter-dept-list" data-ln-filter="employee-table" data-ln-search="" data-ln-search-items="label">
-								<li><label><input type="checkbox" data-ln-filter-key="dept" data-ln-filter-reset checked> All</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="dept" data-ln-filter-value="Design"> Design</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="dept" data-ln-filter-value="Engineering"> Engineering</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="dept" data-ln-filter-value="Finance"> Finance</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="dept" data-ln-filter-value="HR"> HR</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="dept" data-ln-filter-value="Marketing"> Marketing</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="dept" data-ln-filter-value="Product"> Product</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="dept" data-ln-filter-value="QA"> QA</label></li>
+							<ul id="filter-dept-list" data-ashlar-filter="employee-table" data-ashlar-search="" data-ashlar-search-items="label">
+								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-reset checked> All</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Design"> Design</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Engineering"> Engineering</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Finance"> Finance</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="HR"> HR</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Marketing"> Marketing</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Product"> Product</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="QA"> QA</label></li>
 							</ul>
 						</div>
 
 						<!-- Role popover -->
-						<div data-ln-popover id="filter-role">
+						<div data-ashlar-popover id="filter-role">
 							<search aria-label="Filter roles">
-								<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-								<input type="search" placeholder="Search..." data-ln-search-for="filter-role-list">
-								<button type="button" data-ln-search-clear aria-label="Clear search">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input type="search" placeholder="Search..." data-ashlar-search-for="filter-role-list">
+								<button type="button" data-ashlar-search-clear aria-label="Clear search">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 								</button>
 							</search>
-							<ul id="filter-role-list" data-ln-filter="employee-table" data-ln-search="" data-ln-search-items="label">
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-reset checked> All</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="Accountant"> Accountant</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="Backend Developer"> Backend Developer</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="Budget Analyst"> Budget Analyst</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="Content Lead"> Content Lead</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="DevOps Engineer"> DevOps Engineer</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="Financial Analyst"> Financial Analyst</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="Frontend Developer"> Frontend Developer</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="HR Manager"> HR Manager</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="HR Specialist"> HR Specialist</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="Motion Designer"> Motion Designer</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="QA Engineer"> QA Engineer</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="QA Lead"> QA Lead</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="SEO Specialist"> SEO Specialist</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="Security Engineer"> Security Engineer</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="Senior Developer"> Senior Developer</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="System Admin"> System Admin</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="UI Designer"> UI Designer</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="role" data-ln-filter-value="UX Researcher"> UX Researcher</label></li>
+							<ul id="filter-role-list" data-ashlar-filter="employee-table" data-ashlar-search="" data-ashlar-search-items="label">
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-reset checked> All</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Accountant"> Accountant</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Backend Developer"> Backend Developer</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Budget Analyst"> Budget Analyst</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Content Lead"> Content Lead</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="DevOps Engineer"> DevOps Engineer</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Financial Analyst"> Financial Analyst</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Frontend Developer"> Frontend Developer</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="HR Manager"> HR Manager</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="HR Specialist"> HR Specialist</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Motion Designer"> Motion Designer</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="QA Engineer"> QA Engineer</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="QA Lead"> QA Lead</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="SEO Specialist"> SEO Specialist</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Security Engineer"> Security Engineer</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Senior Developer"> Senior Developer</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="System Admin"> System Admin</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="UI Designer"> UI Designer</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="UX Researcher"> UX Researcher</label></li>
 							</ul>
 						</div>
 
 						<!-- Status popover -->
-						<div data-ln-popover id="filter-status">
-							<ul id="filter-status-list" data-ln-filter="employee-table">
-								<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-reset checked> All</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Active"> Active</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="Inactive"> Inactive</label></li>
-								<li><label><input type="checkbox" data-ln-filter-key="status" data-ln-filter-value="On Leave"> On Leave</label></li>
+						<div data-ashlar-popover id="filter-status">
+							<ul id="filter-status-list" data-ashlar-filter="employee-table">
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Inactive"> Inactive</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="On Leave"> On Leave</label></li>
 							</ul>
 						</div>
 					</main>
@@ -619,10 +619,10 @@
 					<header><h3>How It Works</h3></header>
 					<main class="prose">
 						<ul>
-							<li><strong>Global search</strong> — <code>ln-search</code> dispatches <code>ln-search:change</code> on the <code>data-ln-table</code> wrapper. <code>ln-table</code> intercepts and filters rows in-memory — no custom script needed.</li>
-							<li><strong>Per-column filters</strong> — <code>ln-filter</code> dispatches <code>ln-filter:change</code> on the table wrapper. <code>ln-table</code> maps filter keys to columns via <code>data-ln-table-filter-col</code> on <code>&lt;th&gt;</code>. Multiple columns combine with AND; within a column, values use OR. When active, <code>.ln-filter-active</code> is toggled on the filter <code>&lt;button&gt;</code> — the funnel icon turns accent color.</li>
-							<li><strong>Popover pattern (canonical)</strong> — All columns use <code>ln-popover</code> with static authored checkboxes in <code>&lt;ul&gt;/&lt;li&gt;</code>. Each popover's <code>data-ln-filter</code> targets the table wrapper ID. Options come from the domain enum — including zero-record options like "Product".</li>
-							<li><strong>Sort</strong> — via <code>data-ln-sort</code> on a <code>&lt;ul&gt;</code> inside <code>&lt;th&gt;</code>. Click cycles ascending → descending → unsorted; the cycle order is CSS-driven, not JS.</li>
+							<li><strong>Global search</strong> — <code>ashlar-search</code> dispatches <code>ashlar-search:change</code> on the <code>data-ashlar-table</code> wrapper. <code>ashlar-table</code> intercepts and filters rows in-memory — no custom script needed.</li>
+							<li><strong>Per-column filters</strong> — <code>ashlar-filter</code> dispatches <code>ashlar-filter:change</code> on the table wrapper. <code>ashlar-table</code> maps filter keys to columns via <code>data-ashlar-table-filter-col</code> on <code>&lt;th&gt;</code>. Multiple columns combine with AND; within a column, values use OR. When active, <code>.ashlar-filter-active</code> is toggled on the filter <code>&lt;button&gt;</code> — the funnel icon turns accent color.</li>
+							<li><strong>Popover pattern (canonical)</strong> — All columns use <code>ashlar-popover</code> with static authored checkboxes in <code>&lt;ul&gt;/&lt;li&gt;</code>. Each popover's <code>data-ashlar-filter</code> targets the table wrapper ID. Options come from the domain enum — including zero-record options like "Product".</li>
+							<li><strong>Sort</strong> — via <code>data-ashlar-sort</code> on a <code>&lt;ul&gt;</code> inside <code>&lt;th&gt;</code>. Click cycles ascending → descending → unsorted; the cycle order is CSS-driven, not JS.</li>
 						</ul>
 					</main>
 				</section>
@@ -631,40 +631,40 @@
 				<section class="section-card">
 					<header><h3>Popover Pattern</h3></header>
 					<main>
-						<p>Filter trigger in <code>&lt;th&gt;</code>, popover with static authored checkboxes in <code>&lt;ul&gt;/&lt;li&gt;</code>. The <code>data-ln-filter</code> on the <code>&lt;ul&gt;</code> targets the table wrapper ID. The <code>&lt;th&gt;</code> needs <code>data-ln-table-filter-col</code> so <code>ln-table</code> maps the filter key to the column. Options come from the domain enum — not derived from the visible dataset.</p>
-						<pre><code>&lt;!-- th: data-ln-table-filter-col maps the filter key to this column --&gt;
-&lt;th data-ln-table-filter-col="dept"&gt;
+						<p>Filter trigger in <code>&lt;th&gt;</code>, popover with static authored checkboxes in <code>&lt;ul&gt;/&lt;li&gt;</code>. The <code>data-ashlar-filter</code> on the <code>&lt;ul&gt;</code> targets the table wrapper ID. The <code>&lt;th&gt;</code> needs <code>data-ashlar-table-filter-col</code> so <code>ashlar-table</code> maps the filter key to the column. Options come from the domain enum — not derived from the visible dataset.</p>
+						<pre><code>&lt;!-- th: data-ashlar-table-filter-col maps the filter key to this column --&gt;
+&lt;th data-ashlar-table-filter-col="dept"&gt;
     Department
     &lt;button type="button"
-            data-ln-table-col-filter
-            data-ln-popover-for="filter-dept"
+            data-ashlar-table-col-filter
+            data-ashlar-popover-for="filter-dept"
             aria-label="Filter department"&gt;
-        &lt;svg class="ln-icon" aria-hidden="true"&gt;&lt;use href="#ln-icon-filter"&gt;&lt;/use&gt;&lt;/svg&gt;
+        &lt;svg class="ashlar-icon" aria-hidden="true"&gt;&lt;use href="#ashlar-icon-filter"&gt;&lt;/use&gt;&lt;/svg&gt;
     &lt;/button&gt;
 &lt;/th&gt;
 
-&lt;!-- Popover: sibling to [data-ln-table], NOT inside it --&gt;
-&lt;!-- ln-popover teleports this to body on open — escapes overflow clipping --&gt;
-&lt;div data-ln-popover id="filter-dept"&gt;
+&lt;!-- Popover: sibling to [data-ashlar-table], NOT inside it --&gt;
+&lt;!-- ashlar-popover teleports this to body on open — escapes overflow clipping --&gt;
+&lt;div data-ashlar-popover id="filter-dept"&gt;
     &lt;!-- Optional search targets the OPTIONS UL id, never the table id --&gt;
     &lt;input type="search" placeholder="Search..."
-           data-ln-search-for="filter-dept-list"&gt;
-    &lt;ul id="filter-dept-list" data-ln-filter="my-table" data-ln-search="" data-ln-search-items="label"&gt;
-        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ln-filter-key="dept" data-ln-filter-reset checked&gt; All&lt;/label&gt;&lt;/li&gt;
-        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ln-filter-key="dept" data-ln-filter-value="IT"&gt; IT&lt;/label&gt;&lt;/li&gt;
-        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ln-filter-key="dept" data-ln-filter-value="HR"&gt; HR&lt;/label&gt;&lt;/li&gt;
+           data-ashlar-search-for="filter-dept-list"&gt;
+    &lt;ul id="filter-dept-list" data-ashlar-filter="my-table" data-ashlar-search="" data-ashlar-search-items="label"&gt;
+        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-reset checked&gt; All&lt;/label&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="IT"&gt; IT&lt;/label&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="HR"&gt; HR&lt;/label&gt;&lt;/li&gt;
         &lt;!-- Domain enum options — include zero-record options (e.g. Legal if no Legal rows exist) --&gt;
-        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ln-filter-key="dept" data-ln-filter-value="Legal"&gt; Legal&lt;/label&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Legal"&gt; Legal&lt;/label&gt;&lt;/li&gt;
     &lt;/ul&gt;
 &lt;/div&gt;</code></pre>
 					</main>
 				</section>
 
-				<!-- Note: ln-dropdown inside th is deprecated for filter use -->
+				<!-- Note: ashlar-dropdown inside th is deprecated for filter use -->
 				<section class="section-card">
 					<header><h3>Deprecated: Inline Dropdown Pattern</h3></header>
 					<main>
-						<p>The previous pattern using <code>ln-dropdown</code> embedded inside a <code>&lt;th&gt;</code> is deprecated. It caused clipping issues due to <code>overflow: hidden</code> on the table's parent container. Use the popover pattern above for all column filters.</p>
+						<p>The previous pattern using <code>ashlar-dropdown</code> embedded inside a <code>&lt;th&gt;</code> is deprecated. It caused clipping issues due to <code>overflow: hidden</code> on the table's parent container. Use the popover pattern above for all column filters.</p>
 					</main>
 				</section>
 
@@ -672,12 +672,12 @@
 				<section class="section-card">
 					<header><h3>Search Integration</h3></header>
 					<main>
-						<p><code>ln-search</code> dispatches <code>ln-search:change</code> on the target element. When the target is a <code>data-ln-table</code> wrapper, <code>ln-table</code> intercepts the event, calls <code>preventDefault()</code>, and handles filtering in-memory. No custom script needed.</p>
-						<pre><code>&lt;!-- Search input targets the ln-table wrapper --&gt;
-&lt;input type="search" placeholder="Search..." data-ln-search-for="my-table"&gt;
+						<p><code>ashlar-search</code> dispatches <code>ashlar-search:change</code> on the target element. When the target is a <code>data-ashlar-table</code> wrapper, <code>ashlar-table</code> intercepts the event, calls <code>preventDefault()</code>, and handles filtering in-memory. No custom script needed.</p>
+						<pre><code>&lt;!-- Search input targets the ashlar-table wrapper --&gt;
+&lt;input type="search" placeholder="Search..." data-ashlar-search-for="my-table"&gt;
 
-&lt;!-- ln-table wrapper --&gt;
-&lt;div data-ln-table data-ln-search="" id="my-table"&gt;
+&lt;!-- ashlar-table wrapper --&gt;
+&lt;div data-ashlar-table data-ashlar-search="" id="my-table"&gt;
     &lt;table&gt;...&lt;/table&gt;
 &lt;/div&gt;</code></pre>
 					</main>
@@ -688,19 +688,19 @@
 		<!-- Footer -->
 		<footer class="app-footer">
 			<span>ashlar-gui &copy; 2026 LiveNetworks</span>
-			<span>Ashlar v2.9.0</span>
+			<span>Ashlar v3.0.0</span>
 		</footer>
 		</main>
 	</div><!-- /.app-wrapper -->
 
 	<script>
 	(function () {
-		const KEY = 'ln-demo-mode';
+		const KEY = 'ashlar-demo-mode';
 		const VALID = ['light', 'dark'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-mode') || 'light';
+			const current = root.getAttribute('data-ashlar-mode') || 'light';
 			document.querySelectorAll('[data-demo-mode]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-mode') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -715,12 +715,12 @@
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-mode');
 			if (VALID.indexOf(value) === -1) return;
-			root.setAttribute('data-mode', value);
+			root.setAttribute('data-ashlar-mode', value);
 			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -729,12 +729,12 @@
 	})();
 
 	(function () {
-		const KEY = 'ln-demo-skin';
+		const KEY = 'ashlar-demo-skin';
 		const VALID = ['glass', 'outline', 'hairline', 'enterprise-edge'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-skin') || 'default';
+			const current = root.getAttribute('data-ashlar-skin') || 'default';
 			document.querySelectorAll('[data-demo-skin]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-skin') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -749,18 +749,18 @@
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-skin');
 			if (value === 'default') {
-				root.removeAttribute('data-skin');
+				root.removeAttribute('data-ashlar-skin');
 				try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
 			} else if (VALID.indexOf(value) !== -1) {
-				root.setAttribute('data-skin', value);
+				root.setAttribute('data-ashlar-skin', value);
 				try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			} else {
 				return;
 			}
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -769,12 +769,12 @@
 	})();
 
 	(function () {
-		const KEY = 'ln-demo-theme';
+		const KEY = 'ashlar-demo-theme';
 		const VALID = ['ocean', 'sunset', 'midnight', 'glass'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-theme') || 'default';
+			const current = root.getAttribute('data-ashlar-theme') || 'default';
 			document.querySelectorAll('[data-demo-theme]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-theme') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -789,18 +789,18 @@
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-theme');
 			if (value === 'default') {
-				root.removeAttribute('data-theme');
+				root.removeAttribute('data-ashlar-theme');
 				try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
 			} else if (VALID.indexOf(value) !== -1) {
-				root.setAttribute('data-theme', value);
+				root.setAttribute('data-ashlar-theme', value);
 				try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			} else {
 				return;
 			}
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -814,9 +814,9 @@
 		function markActive() {
 			const btn = document.querySelector('[data-demo-preset="glass-legacy"]');
 			if (!btn) return;
-			const isActive = root.getAttribute('data-skin') === 'glass'
-				&& root.getAttribute('data-theme') === 'glass'
-				&& root.getAttribute('data-mode') === 'dark';
+			const isActive = root.getAttribute('data-ashlar-skin') === 'glass'
+				&& root.getAttribute('data-ashlar-theme') === 'glass'
+				&& root.getAttribute('data-ashlar-mode') === 'dark';
 			if (isActive) {
 				btn.setAttribute('aria-current', 'true');
 			} else {
@@ -827,13 +827,13 @@
 		document.addEventListener('click', function (e) {
 			const btn = e.target.closest('[data-demo-preset="glass-legacy"]');
 			if (!btn) return;
-			root.setAttribute('data-skin', 'glass');
-			root.setAttribute('data-theme', 'glass');
-			root.setAttribute('data-mode', 'dark');
+			root.setAttribute('data-ashlar-skin', 'glass');
+			root.setAttribute('data-ashlar-theme', 'glass');
+			root.setAttribute('data-ashlar-mode', 'dark');
 			try {
-				localStorage.setItem('ln-demo-skin', 'glass');
-				localStorage.setItem('ln-demo-theme', 'glass');
-				localStorage.setItem('ln-demo-mode', 'dark');
+				localStorage.setItem('ashlar-demo-skin', 'glass');
+				localStorage.setItem('ashlar-demo-theme', 'glass');
+				localStorage.setItem('ashlar-demo-mode', 'dark');
 			} catch (e) { /* ignore */ }
 			document.querySelectorAll('[data-demo-mode],[data-demo-skin],[data-demo-theme]').forEach(function (b) {
 				b.removeAttribute('aria-current');
@@ -846,8 +846,8 @@
 			if (themeGlass) themeGlass.setAttribute('aria-current', 'true');
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -856,12 +856,12 @@
 	})();
 
 	(function () {
-		const KEY = 'ln-demo-density';
+		const KEY = 'ashlar-demo-density';
 		const VALID = ['compact', 'comfortable', 'spacious'];
 		const root = document.documentElement;
 
 		function markActive() {
-			const current = root.getAttribute('data-density') || 'comfortable';
+			const current = root.getAttribute('data-ashlar-density') || 'comfortable';
 			document.querySelectorAll('[data-demo-density]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-density') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -876,12 +876,12 @@
 			if (!btn) return;
 			const value = btn.getAttribute('data-demo-density');
 			if (VALID.indexOf(value) === -1) return;
-			root.setAttribute('data-density', value);
+			root.setAttribute('data-ashlar-density', value);
 			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			markActive();
 			const popover = document.getElementById('demo-density-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 
@@ -891,12 +891,12 @@
 
 
 	(function () {
-		const KEY = 'ln-demo-sidebar';
+		const KEY = 'ashlar-demo-sidebar';
 		const VALID = ['light', 'navy'];
 		const sidebar = document.getElementById('demo-sidebar');
 
 		function markActive() {
-			const current = sidebar && sidebar.getAttribute('data-theme') === 'navy' ? 'navy' : 'light';
+			const current = sidebar && sidebar.getAttribute('data-ashlar-theme') === 'navy' ? 'navy' : 'light';
 			document.querySelectorAll('[data-demo-sidebar]').forEach(function (btn) {
 				if (btn.getAttribute('data-demo-sidebar') === current) {
 					btn.setAttribute('aria-current', 'true');
@@ -912,17 +912,17 @@
 			const value = btn.getAttribute('data-demo-sidebar');
 			if (VALID.indexOf(value) === -1) return;
 			if (value === 'navy') {
-				sidebar.setAttribute('data-mode', 'dark');
-				sidebar.setAttribute('data-theme', 'navy');
+				sidebar.setAttribute('data-ashlar-mode', 'dark');
+				sidebar.setAttribute('data-ashlar-theme', 'navy');
 			} else {
-				sidebar.removeAttribute('data-mode');
-				sidebar.removeAttribute('data-theme');
+				sidebar.removeAttribute('data-ashlar-mode');
+				sidebar.removeAttribute('data-ashlar-theme');
 			}
 			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
 			markActive();
 			const popover = document.getElementById('demo-theme-picker');
-			if (popover && popover.lnPopover && popover.lnPopover.close) {
-				popover.lnPopover.close();
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
 			}
 		});
 

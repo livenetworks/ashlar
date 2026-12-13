@@ -145,11 +145,11 @@
 	ul:where(:not(
 		[role="tablist"],
 		[role="menu"],
-		[data-ln-dropdown-menu],
+		[data-ashlar-dropdown-menu],
 		.dropdown,
-		[data-ln-dropdown] ul,
-		[data-ln-popover] ul,
-		[data-ln-translations-active]
+		[data-ashlar-dropdown] ul,
+		[data-ashlar-popover] ul,
+		[data-ashlar-translations-active]
 	)) {
 		@include flex;
 		@include items-center;
@@ -162,9 +162,9 @@
 	}
 
 	// Close/dismiss and toggle buttons inside the header should be tight and flat.
-	button[data-ln-modal-close],
+	button[data-ashlar-modal-close],
 	button[aria-label="Close"],
-	button[data-ln-toggle] {
+	button[data-ashlar-toggle] {
 		--btn-padding-y: var(--size-2xs);
 		--btn-padding-x: var(--size-2xs);
 		--shadow: none;
@@ -191,42 +191,24 @@
 	--nested-card-bg:     var(--bg-elevated);
 	--nested-card-shadow: none;
 
-	// `clip`, not `auto` — inner wrappers (.table-container, [data-ln-table])
+	// `clip`, not `auto` — inner wrappers (.table-container, [data-ashlar-table])
 	// own their own scroll viewport.
-	&:has(> :is(.table-container, [data-ln-table], [data-ln-table-coordinator])) {
+	&:has(> :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator])) {
 		overflow-x: clip;
 		max-width: 100%;
 	}
 
-	// Bare <table> directly in panel-body: panel-body itself is the bounded scrollport
-	// so wide tables scroll horizontally while <thead> and sibling toolbar stay sticky.
+	// Un-trap standard <table> panels: overflow: clip lets <thead> and sibling
+	// .ashlar-table__toolbar pin directly to the page/section scroller instead of
+	// creating an inner vertical scrollbox whose header scrolls off-screen.
 	&:has(> table) {
 		@include container(table);
-		display: grid;
-		grid-template-columns: minmax(100%, max-content);
-		overflow: auto;
-		overscroll-behavior-x: contain;
+		overflow: clip;
 		max-inline-size: 100%;
-		max-block-size: var(--table-max-block-size, min(75dvh, 48rem));
-
-		> :not(table, template, script, [hidden], [data-ln-popover]) {
-			inline-size: 100cqi;
-			position: sticky;
-			inset-inline-start: 0;
-		}
-
-		@include mq-down(md) {
-			display: block;
-			overflow: clip;
-			max-block-size: none;
-
-			> :not(table, template, script, [hidden], [data-ln-popover]) {
-				inline-size: auto;
-			}
-		}
+		max-block-size: none;
 	}
 
-	&:has(> .ln-table__toolbar + table) {
+	&:has(> .ashlar-table__toolbar ~ table) {
 		gap: 0;
 	}
 
@@ -234,28 +216,44 @@
 		min-width: var(--table-min-width, 0);
 	}
 
-	// Auto-flush: ONLY when the table (or .table-container) is the
-	// sole child of main — i.e. the card is a pure table card.
-	// Strip padding so the table spans edge-to-edge, and drop the
-	// table's own radius/shadow (card's overflow:hidden handles
-	// rounded corners).
-	//
-	// If main has mixed content (intro <p>, demo-split, <h4>,
-	// then <table>), :only-child doesn't match, padding stays,
-	// and the table keeps its own inset.
-	&:has(> :is(table, .table-container, [data-ln-table], [data-ln-table-coordinator]):only-child) {
+	// Auto-flush pure table panels (even when accompanied by toolbar, footer,
+	// filters, chips, templates, popovers, or hidden data coordinators):
+	// strip panel padding so chrome and footers sit flush without side/bottom gaps.
+	&:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(
+		table,
+		.table-container,
+		[data-ashlar-table],
+		[data-ashlar-table-coordinator],
+		.ashlar-table__toolbar,
+		.ashlar-table__footer,
+		.ashlar-table__filters,
+		.ashlar-table__chips,
+		[data-ashlar-table-empty],
+		[data-ashlar-popover],
+		template,
+		script,
+		[hidden]
+	))) {
 		padding: 0;
 
 		> table,
+		> .table-container,
 		> .table-container > table,
-		> [data-ln-table] > table,
-		> [data-ln-table-coordinator] [data-ln-table],
-		> [data-ln-table-coordinator] table {
+		> [data-ashlar-table],
+		> [data-ashlar-table] > table,
+		> [data-ashlar-table-coordinator] [data-ashlar-table],
+		> [data-ashlar-table-coordinator] table {
+			--_table-radius: 0px;
 			border: none;
 			border-radius: 0;
 			box-shadow: none;
-			margin-bottom: 0;
+			margin-block: 0;
 		}
+	}
+
+	// Mixed-content panels ending with a table/footer: drop trailing table margin
+	> :is(table, .table-container, [data-ashlar-table], .ashlar-table__footer):last-child {
+		margin-block-end: 0;
 	}
 }
 
@@ -374,7 +372,7 @@
 // Dashed transparent tile, centred icon + label; usually last in a card grid.
 // Apply on <a> or <button>, AFTER card (border-style must follow card's border).
 // Usage: #add-project { @include card; @include card-add; }
-//   <button><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>Add project</button>
+//   <button><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>Add project</button>
 
 @mixin card-add {
 	--color-fg: var(--fg-muted);
@@ -409,7 +407,7 @@
 		border-radius: var(--panel-radius, var(--radius));
 		// `overflow: clip` not `overflow: hidden` — clips at rounded corners
 		// without establishing a scroll container, so sticky descendants
-		// (e.g. ln-table's <thead>) bind to the outer .app-main > section
+		// (e.g. ashlar-table's <thead>) bind to the outer .app-main > section
 		// scroll surface instead of being trapped inside this card.
 		overflow: clip;
 		@include transition;
@@ -428,6 +426,10 @@
 		&.sticky-top {
 			--sticky-z: calc(var(--z-sticky) + 1);
 		}
+	}
+	// Offset sticky <thead> below sticky section header when main is un-trapped
+	&:has(> header.sticky-top) > main:has(> table) {
+		--_sticky-section-header-h: calc(var(--control-line-height) + 2 * var(--card-padding-y) - var(--size-2xs));
 	}
 	> main   { @include panel-body; }
 	> footer { @include panel-footer; }
@@ -463,7 +465,7 @@
 	@include frosted-glass(0.92, 10px);
 	// z-index is the caller's responsibility: top-layer consumers (dropdown,
 	// popover, tooltip portal) don't need one; standalone consumers do —
-	// see [data-ln-table] .column-filter-dropdown in components/_filter.scss.
+	// see [data-ashlar-table] .column-filter-dropdown in components/_filter.scss.
 }
 
 // ─── Card field list (label/value rows) ────────────────

@@ -22,11 +22,11 @@ document.querySelectorAll('.demo-split').forEach(function(split) {
 		const mq = window.matchMedia('(max-width: ' + bpMd + 'px)');
 
 		const closeSidebar = function () {
-			sidebar.setAttribute('data-ln-toggle', 'close');
+			sidebar.setAttribute('data-ashlar-toggle', 'close');
 		};
 
 		const openSidebar = function () {
-			sidebar.setAttribute('data-ln-toggle', 'open');
+			sidebar.setAttribute('data-ashlar-toggle', 'open');
 		};
 
 		if (mq.matches) {
@@ -43,11 +43,11 @@ document.querySelectorAll('.demo-split').forEach(function(split) {
 
 		document.addEventListener('click', function (e) {
 			if (!mq.matches) return;
-			if (sidebar.getAttribute('data-ln-toggle') !== 'open' && !sidebar.classList.contains('open')) return;
+			if (sidebar.getAttribute('data-ashlar-toggle') !== 'open' && !sidebar.classList.contains('open')) return;
 			const target = e.target;
 			if (!(target instanceof Element)) return;
 			if (target.closest('#' + SIDEBAR_ID)) return;
-			if (target.closest('[data-ln-toggle-for="' + SIDEBAR_ID + '"]')) return;
+			if (target.closest('[data-ashlar-toggle-for="' + SIDEBAR_ID + '"]')) return;
 			closeSidebar();
 		});
 	}
@@ -213,17 +213,17 @@ document.querySelectorAll('.demo-split').forEach(function(split) {
 			btnToggle.className = 'btn-demo-code';
 			btnToggle.setAttribute('aria-label', 'Show HTML / SCSS Code');
 			btnToggle.title = 'Show HTML / SCSS Code';
-			btnToggle.setAttribute('data-ln-tooltip', 'Show HTML / SCSS Code');
-			btnToggle.setAttribute('data-ln-toggle-for', panelId);
-			btnToggle.setAttribute('data-ln-toggle-action', 'toggle');
-			btnToggle.innerHTML = '<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-code"></use></svg>';
+			btnToggle.setAttribute('data-ashlar-tooltip', 'Show HTML / SCSS Code');
+			btnToggle.setAttribute('data-ashlar-toggle-for', panelId);
+			btnToggle.setAttribute('data-ashlar-toggle-action', 'toggle');
+			btnToggle.innerHTML = '<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-code"></use></svg>';
 			header.appendChild(btnToggle);
 
 			// 4. Create Collapsible Wrapper and Code Panel Container
 			const collapsibleWrapper = document.createElement('div');
 			collapsibleWrapper.id = panelId;
 			collapsibleWrapper.className = 'collapsible';
-			collapsibleWrapper.setAttribute('data-ln-toggle', 'close');
+			collapsibleWrapper.setAttribute('data-ashlar-toggle', 'close');
 
 			const container = document.createElement('div');
 			container.className = 'demo-code-container';
@@ -232,13 +232,13 @@ document.querySelectorAll('.demo-split').forEach(function(split) {
 			let headerHtml = '';
 			if (cleanSCSS) {
 				container.id = panelId + '-tabs';
-				container.setAttribute('data-ln-tabs', '');
-				container.setAttribute('data-ln-tabs-default', 'html');
+				container.setAttribute('data-ashlar-tabs', '');
+				container.setAttribute('data-ashlar-tabs-default', 'html');
 				headerHtml = `
 					<nav>
 						<ul>
-							<li><a href="#${container.id}:html" data-ln-tab>HTML</a></li>
-							<li><a href="#${container.id}:scss" data-ln-tab>SCSS</a></li>
+							<li><a href="#${container.id}:html" data-ashlar-tab>HTML</a></li>
+							<li><a href="#${container.id}:scss" data-ashlar-tab>SCSS</a></li>
 						</ul>
 					</nav>
 				`;
@@ -250,13 +250,13 @@ document.querySelectorAll('.demo-split').forEach(function(split) {
 				<div class="demo-code-header">
 					${headerHtml}
 					<button type="button" class="btn-copy-code" aria-label="Copy code">
-						<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-copy"></use></svg>
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-copy"></use></svg>
 						<span>Copy</span>
 					</button>
 				</div>
 				<div class="demo-code-body">
-					<pre${container.id ? ` id="${container.id}:html"` : ''} data-ln-panel="html" style="white-space: pre-wrap; word-break: break-word;"><code>${escapeHtml(cleanHTML)}</code></pre>
-					${cleanSCSS ? `<pre id="${container.id}:scss" data-ln-panel="scss" class="hidden" style="white-space: pre-wrap; word-break: break-word;"><code>${escapeHtml(cleanSCSS)}</code></pre>` : ''}
+					<pre${container.id ? ` id="${container.id}:html"` : ''} data-ashlar-panel="html" style="white-space: pre-wrap; word-break: break-word;"><code>${escapeHtml(cleanHTML)}</code></pre>
+					${cleanSCSS ? `<pre id="${container.id}:scss" data-ashlar-panel="scss" class="hidden" style="white-space: pre-wrap; word-break: break-word;"><code>${escapeHtml(cleanSCSS)}</code></pre>` : ''}
 				</div>
 			`;
 
@@ -273,11 +273,11 @@ document.querySelectorAll('.demo-split').forEach(function(split) {
 				const textToCopy = activePane.querySelector('code').textContent;
 				navigator.clipboard.writeText(textToCopy).then(function () {
 					btnCopy.classList.add('copied');
-					btnCopy.innerHTML = '<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-check"></use></svg><span>Copied!</span>';
+					btnCopy.innerHTML = '<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-check"></use></svg><span>Copied!</span>';
 					
 					setTimeout(function () {
 						btnCopy.classList.remove('copied');
-						btnCopy.innerHTML = '<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-copy"></use></svg><span>Copy</span>';
+						btnCopy.innerHTML = '<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-copy"></use></svg><span>Copy</span>';
 					}, 2000);
 				}).catch(function (err) {
 					console.error('Failed to copy text: ', err);

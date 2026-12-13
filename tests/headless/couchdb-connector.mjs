@@ -2,7 +2,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/couchdb-connector.html,
 // demo/admin/src/mock-couchdb-connector.js (the fetch interceptor + trigger wiring)
-// and components/ln-couchdb-connector/src/ln-couchdb-connector.js.
+// and components/ashlar-couchdb-connector/src/ashlar-couchdb-connector.js.
 // The page has no real CouchDB: the mock answers every request to
 // couch.livenetworks.com. Mock DB seed: task_1, task_2, task_3 (all rev 1-abc/def/ghi).
 
@@ -20,13 +20,13 @@ run('demo/admin/couchdb-connector.html', async ({ page }) => {
 		await page.waitForFunction(() => {
 			const el = document.querySelector('#demo-couchdb-connector');
 			const log = document.getElementById('api-event-log');
-			return !!(el && el.lnCouchDbConnector && log && log.textContent.includes('CouchDB Gateway Connector initialized'));
+			return !!(el && el.ashlarCouchDbConnector && log && log.textContent.includes('CouchDB Gateway Connector initialized'));
 		}, { timeout: 10000 });
 		// Record every connector event (JSON-cloned detail) from here on.
 		await page.evaluate((sel, names) => {
 			window.__events = [];
 			const el = document.querySelector(sel);
-			names.forEach(n => el.addEventListener('ln-couchdb-connector:' + n, e => {
+			names.forEach(n => el.addEventListener('ashlar-couchdb-connector:' + n, e => {
 				window.__events.push({ name: n, detail: JSON.parse(JSON.stringify(e.detail)) });
 			}));
 		}, CONNECTOR, EVENT_NAMES);
@@ -62,13 +62,13 @@ run('demo/admin/couchdb-connector.html', async ({ page }) => {
 	section('Mount and initial telemetry');
 	await load();
 	const mounted = await page.evaluate(sel => {
-		const i = document.querySelector(sel).lnCouchDbConnector;
+		const i = document.querySelector(sel).ashlarCouchDbConnector;
 		return { url: i.url, db: i.db, auth: i.auth, ns: i.namespace };
 	}, CONNECTOR);
-	assert(mounted.url === 'https://couch.livenetworks.com', 'Instance url read from data-ln-couchdb-url');
-	assert(mounted.db === 'tasks', 'Instance db read from data-ln-couchdb-db');
-	assert(mounted.auth === 'Basic dXNlcjpwYXNz', 'Instance auth read from data-ln-couchdb-auth');
-	assert(mounted.ns === 'ln-couchdb-connector', 'Instance namespace is ln-couchdb-connector');
+	assert(mounted.url === 'https://couch.livenetworks.com', 'Instance url read from data-ashlar-couchdb-url');
+	assert(mounted.db === 'tasks', 'Instance db read from data-ashlar-couchdb-db');
+	assert(mounted.auth === 'Basic dXNlcjpwYXNz', 'Instance auth read from data-ashlar-couchdb-auth');
+	assert(mounted.ns === 'ashlar-couchdb-connector', 'Instance namespace is ashlar-couchdb-connector');
 
 	// ─── Changes feed ──────────────────────────────────────────
 	section('Changes feed sync (request-sync)');
@@ -176,12 +176,12 @@ run('demo/admin/couchdb-connector.html', async ({ page }) => {
 		&& e.detail.headers && e.detail.headers['X-Custom-Header'] === 'AshlarClient'), { timeout: 5000 });
 	const cfg = await page.evaluate(sel => {
 		const el = document.querySelector(sel);
-		const i = el.lnCouchDbConnector;
+		const i = el.ashlarCouchDbConnector;
 		const last = window.__events.filter(e => e.name === 'config-changed').pop().detail;
 		return {
-			attrUrl: el.getAttribute('data-ln-couchdb-url'),
-			attrDb: el.getAttribute('data-ln-couchdb-db'),
-			attrHeaders: el.getAttribute('data-ln-couchdb-headers'),
+			attrUrl: el.getAttribute('data-ashlar-couchdb-url'),
+			attrDb: el.getAttribute('data-ashlar-couchdb-db'),
+			attrHeaders: el.getAttribute('data-ashlar-couchdb-headers'),
 			url: i.url, db: i.db, auth: i.auth, headers: i.headers, last
 		};
 	}, CONNECTOR);

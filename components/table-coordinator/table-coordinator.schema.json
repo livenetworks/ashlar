@@ -1,0 +1,123 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "table-coordinator",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-data-coordinator": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-data-coordinator-search": {
+			"direction": "both",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-field": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-filter": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-filter-col": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-filter-hide": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-filter-key": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-filter-reset": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-search": {
+			"direction": "both",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-search-for": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-search-hide": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-table": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-table-clear": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-table-clear-all": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-table-col-filter": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-table-coordinator": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			],
+			"type": "marker",
+			"description": "Mounts table coordinator mediating between table, search, filter, and pagination"
+		},
+		"data-ashlar-table-empty": {
+			"direction": "both",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-table-filter-col": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-table-source": {
+			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		}
+	}
+}

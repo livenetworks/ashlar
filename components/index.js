@@ -6,83 +6,83 @@
 // ==========================================================================
 
 // JS Components
-import './ln-http/src/ln-http.js';
-// ln-include must be the FIRST registerComponent caller: under `defer` the
+import './http/src/http.js';
+// include must be the FIRST registerComponent caller: under `defer` the
 // readyState is already 'interactive', so every registerComponent takes the
-// synchronous boot branch during module evaluation, and ln-include's sweep has
+// synchronous boot branch during module evaluation, and include's sweep has
 // to raise the boot gate before any other component sweeps. It sits AFTER
-// ln-http because its own fetch must go through the wrapped window.fetch.
-import './ln-include/src/ln-include.js';
-import './ln-form/src/ln-form.js';
-// ln-validate must attach its submit listener before ln-ajax's: a <form>
-// can carry both data-ln-validate fields and data-ln-ajax, and
+// http because its own fetch must go through the wrapped window.fetch.
+import './include/src/include.js';
+import './form/src/form.js';
+// validate must attach its submit listener before ajax's: a <form>
+// can carry both data-ashlar-validate fields and data-ashlar-ajax, and
 // same-target same-event listeners fire in registration order.
-// ln-validate's validation gate has to run first so ln-ajax can see
-// e.defaultPrevented. ln-data-coordinator's own write-claim listener is
+// validate's validation gate has to run first so ajax can see
+// e.defaultPrevented. data-coordinator's own write-claim listener is
 // unaffected by this ordering — it lives on `document` (bubble phase),
 // strictly after every listener registered directly on the form itself.
-import './ln-validate/src/ln-validate.js';
-import './ln-ajax/src/ln-ajax.js';
-import './ln-router/src/ln-router.js';
-import './ln-modal/src/ln-modal.js';
-import './ln-ui-coordinator/src/ln-ui-coordinator.js';
-import './ln-number/src/ln-number.js';
-import './ln-date/src/ln-date.js';
-import './ln-nav/src/ln-nav.js';
-// ln-persist installs its restore/save sink (setPersistSink) into
-// ln-core's shared findElements hook — see components/ln-persist. It
+import './validate/src/validate.js';
+import './ajax/src/ajax.js';
+import './router/src/router.js';
+import './modal/src/modal.js';
+import './ui-coordinator/src/ui-coordinator.js';
+import './number/src/number.js';
+import './date/src/date.js';
+import './nav/src/nav.js';
+// persist installs its restore/save sink (setPersistSink) into
+// core's shared findElements hook — see components/persist. It
 // must import before any of its five owning components below
-// (ln-tabs, ln-toggle, ln-filter, ln-search, ln-sort) so the sink exists
+// (tabs, toggle, filter, search, sort) so the sink exists
 // before their own registerComponent() boot sweeps run. This is a plain
-// import-order requirement, not a boot gate — ln-persist does not hold
+// import-order requirement, not a boot gate — persist does not hold
 // or delay any other component's initialization.
-import './ln-persist/src/ln-persist.js';
-import './ln-tabs/src/ln-tabs.js';
-import './ln-toggle/src/ln-toggle.js';
-import './ln-accordion/src/ln-accordion.js';
-import './ln-dropdown/src/ln-dropdown.js';
-import './ln-popover/src/ln-popover.js';
-import './ln-tooltip/src/ln-tooltip.js';
-import './ln-toast/src/ln-toast.js';
-import './ln-upload/src/ln-upload.js';
-import './ln-obfuscator/src/ln-obfuscator.js';
-import './ln-external-links/src/ln-external-links.js';
-import './ln-link/src/ln-link.js';
-import './ln-scroll/src/ln-scroll.js';
-import './ln-scrollspy/src/ln-scrollspy.js';
-import './ln-count/src/ln-count.js';
-import './ln-reveal/src/ln-reveal.js';
-import './ln-typewriter/src/ln-typewriter.js';
-import './ln-marquee/src/ln-marquee.js';
-import './ln-key/src/ln-key.js';
-import './ln-progress/src/ln-progress.js';
-import './ln-filter/src/ln-filter.js';
-import './ln-search/src/ln-search.js';
-import './ln-sort/src/ln-sort.js';
-import './ln-table/src/ln-table.js';
-import './ln-table-coordinator/src/ln-table-coordinator.js';
-import './ln-list/src/ln-list.js';
-import './ln-circular-progress/src/ln-circular-progress.js';
-import './ln-sortable/src/ln-sortable.js';
-import './ln-picklist/src/ln-picklist.js';
-import './ln-confirm/src/ln-confirm.js';
-// ln-repeater imports before ln-translations so on a shared form ln-fill,
-// repeated rows are built before ln-translations clones active language fields.
-import './ln-repeater/src/ln-repeater.js';
-import './ln-translations/src/ln-translations.js';
-import './ln-autosave/src/ln-autosave.js';
-import './ln-editor/src/ln-editor.js';
-import './ln-fill/src/ln-fill.js';
-import './ln-slug/src/ln-slug.js';
-import './ln-time/src/ln-time.js';
-import './ln-data-store/src/ln-data-store.js';
-import './ln-api-connector/src/ln-api-connector.js';
-import './ln-couchdb-connector/src/ln-couchdb-connector.js';
-import './ln-websocket-connector/src/ln-websocket-connector.js';
-import './ln-data-coordinator/src/ln-data-coordinator.js';
-import './ln-api-queue/src/ln-api-queue.js';
-import './ln-chart/src/ln-chart.js';
-import './ln-options/src/ln-options.js';
-import './ln-stat/src/ln-stat.js';
-import './ln-icon/src/ln-icon.js';
-import './ln-debug/src/ln-debug.js';
+import './persist/src/persist.js';
+import './tabs/src/tabs.js';
+import './toggle/src/toggle.js';
+import './accordion/src/accordion.js';
+import './dropdown/src/dropdown.js';
+import './popover/src/popover.js';
+import './tooltip/src/tooltip.js';
+import './toast/src/toast.js';
+import './upload/src/upload.js';
+import './obfuscator/src/obfuscator.js';
+import './external-links/src/external-links.js';
+import './link/src/link.js';
+import './scroll/src/scroll.js';
+import './scrollspy/src/scrollspy.js';
+import './count/src/count.js';
+import './reveal/src/reveal.js';
+import './typewriter/src/typewriter.js';
+import './marquee/src/marquee.js';
+import './key/src/key.js';
+import './progress/src/progress.js';
+import './filter/src/filter.js';
+import './search/src/search.js';
+import './sort/src/sort.js';
+import './table/src/table.js';
+import './table-coordinator/src/table-coordinator.js';
+import './list/src/list.js';
+import './circular-progress/src/circular-progress.js';
+import './sortable/src/sortable.js';
+import './picklist/src/picklist.js';
+import './confirm/src/confirm.js';
+// repeater imports before translations so on a shared form ashlar-fill,
+// repeated rows are built before translations clones active language fields.
+import './repeater/src/repeater.js';
+import './translations/src/translations.js';
+import './autosave/src/autosave.js';
+import './editor/src/editor.js';
+import './fill/src/fill.js';
+import './slug/src/slug.js';
+import './time/src/time.js';
+import './data-store/src/data-store.js';
+import './api-connector/src/api-connector.js';
+import './couchdb-connector/src/couchdb-connector.js';
+import './websocket-connector/src/websocket-connector.js';
+import './data-coordinator/src/data-coordinator.js';
+import './api-queue/src/api-queue.js';
+import './chart/src/chart.js';
+import './options/src/options.js';
+import './stat/src/stat.js';
+import './icon/src/icon.js';
+import './debug/src/debug.js';

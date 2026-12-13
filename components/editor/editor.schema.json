@@ -1,0 +1,66 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "editor",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"editor-dev.scss"
+			]
+		},
+		"data-ashlar-editor": {
+			"direction": null,
+			"sources": [
+				"editor-dev.scss",
+				"src/editor.js"
+			],
+			"type": "marker",
+			"description": "Mounts rich text editor instance on container"
+		},
+		"data-ashlar-editor-action": {
+			"direction": "author",
+			"sources": [
+				"editor-dev.scss",
+				"src/editor.js"
+			],
+			"type": "enum",
+			"values": [
+				"bold",
+				"italic",
+				"underline",
+				"strikethrough",
+				"heading-2",
+				"heading-3",
+				"heading-4",
+				"blockquote",
+				"code",
+				"paragraph",
+				"ordered-list",
+				"unordered-list",
+				"link",
+				"unlink",
+				"clear",
+				"confirm-link",
+				"cancel-link"
+			],
+			"description": "Rich text toolbar formatting action"
+		},
+		"data-ashlar-editor-source": {
+			"direction": "runtime",
+			"sources": [
+				"src/editor.js"
+			],
+			"type": "string",
+			"description": "Selector or ID of backing textarea synchronized with editor content"
+		},
+		"data-ashlar-placeholder": {
+			"direction": "runtime",
+			"sources": [
+				"src/editor.js"
+			],
+			"type": "string",
+			"description": "Placeholder text mirrored onto the rich-text editor surface"
+		}
+	}
+}

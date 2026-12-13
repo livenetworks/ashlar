@@ -12,11 +12,11 @@ window.__log = [];
 window.__unhandled = [];
 window.addEventListener('unhandledrejection', e => window.__unhandled.push(String(e.reason)));
 ['ready', 'created', 'updated', 'deleted', 'mutation-error', 'sync-error', 'request-remote-sync'].forEach(name => {
-	document.addEventListener('ln-data-store:' + name, e => window.__log.push({ name, store: e.target.id, source: e.detail && e.detail.source }));
+	document.addEventListener('ashlar-data-store:' + name, e => window.__log.push({ name, store: e.target.id, source: e.detail && e.detail.source }));
 });
 window.logged = name => window.__log.filter(entry => entry.name === name).length;
-window.storeOf = id => document.getElementById(id).lnDataStore;
-window.write = (id, action, detail) => document.getElementById(id).dispatchEvent(new CustomEvent('ln-data-store:request-' + action, { detail }));
+window.storeOf = id => document.getElementById(id).ashlarDataStore;
+window.write = (id, action, detail) => document.getElementById(id).dispatchEvent(new CustomEvent('ashlar-data-store:request-' + action, { detail }));
 window.until = async (test, ms = 5000) => {
 	const start = Date.now();
 	while (!(await test())) {
@@ -26,7 +26,7 @@ window.until = async (test, ms = 5000) => {
 };
 // Everything in IndexedDB, bypassing the component.
 window.raw = name => new Promise((resolve, reject) => {
-	const open = indexedDB.open('ln_app_cache');
+	const open = indexedDB.open('ashlar_app_cache');
 	open.onerror = () => reject(open.error);
 	open.onsuccess = () => {
 		const db = open.result;
@@ -76,7 +76,7 @@ export async function open(page, { markup, before = '', script = '' }) {
 	current = { markup, before, script };
 	await page.goto(BLANK_URL, { waitUntil: 'load' });
 	await page.evaluate(() => new Promise(resolve => {
-		const request = indexedDB.deleteDatabase('ln_app_cache');
+		const request = indexedDB.deleteDatabase('ashlar_app_cache');
 		request.onsuccess = request.onerror = request.onblocked = () => resolve();
 	}));
 	await page.goto(PAGE_URL, { waitUntil: 'load' });

@@ -1,18 +1,18 @@
-<!-- ln-page: title="API Queue — Ashlar" h1="API Queue (Offline Outbox)" -->
+<!-- ashlar-page: title="API Queue — Ashlar" h1="API Queue (Offline Outbox)" -->
 
 <section class="section-card">
 	<header><h3>Overview &amp; Architecture</h3></header>
 	<main>
-		<p>Applied to an outbox element via <code>data-ln-api-queue</code> nested inside a <code>data-ln-data-coordinator</code>, this component listens for <code>ln-api-queue:request-enqueue</code> from the coordinator, persists mutations to an internal IndexedDB outbox (<code>ln_api_queue</code>) with monotonic per-scope sequence counters, and emits <code>ln-api-queue:send</code> CustomEvents for FIFO dispatch. It never initiates network requests directly, updating retry attempts with exponential backoff until acknowledged via <code>ack</code> or <code>nack</code>.</p>
+		<p>Applied to an outbox element via <code>data-ashlar-api-queue</code> nested inside a <code>data-ashlar-data-coordinator</code>, this component listens for <code>ashlar-api-queue:request-enqueue</code> from the coordinator, persists mutations to an internal IndexedDB outbox (<code>ashlar_api_queue</code>) with monotonic per-scope sequence counters, and emits <code>ashlar-api-queue:send</code> CustomEvents for FIFO dispatch. It never initiates network requests directly, updating retry attempts with exponential backoff until acknowledged via <code>ack</code> or <code>nack</code>.</p>
 		<p>The <strong>API Queue</strong> is a connector- and id-blind offline outbox that sits between the Data Coordinator and the Transport Gateway. It replays writes FIFO per record-chain once connectivity returns, pauses safely on authentication errors, and hands temporary-to-permanent ID remappings back to the coordinator on successful creation.</p>
 
 		<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 			<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-				<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+				<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 				Simulated Offline Mode
 			</h4>
 			<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-				This playground never touches real network state. "Going offline" simply toggles <code>data-ln-api-queue-online="false"</code> on the queue element, which makes its internal drain guard skip network sends — exactly the override the component supports for tests.
+				This playground never touches real network state. "Going offline" simply toggles <code>data-ashlar-api-queue-online="false"</code> on the queue element, which makes its internal drain guard skip network sends — exactly the override the component supports for tests.
 			</p>
 		</div>
 	</main>
@@ -23,19 +23,19 @@
 	<header><h3>Declarative 3-Tier + Queue Markup (Copy/Paste)</h3></header>
 	<main>
 		<!-- 3-Tier Data Layer + Outbox: Coordinator encloses store cache, REST connector, and offline queue -->
-		<div data-ln-data-coordinator id="demo-queue-coordinator">
+		<div data-ashlar-data-coordinator id="demo-queue-coordinator">
 
 			<!-- Tier 1: Local Cache Store (IndexedDB backed) -->
-			<div data-ln-data-store id="demo-queue-store"></div>
+			<div data-ashlar-data-store id="demo-queue-store"></div>
 
 			<!-- Tier 2: Transport Gateway (mocked REST endpoint, see mock-api-queue.js) -->
-			<div data-ln-api-connector
-			     data-ln-api-base-url="/api"
-			     data-ln-api-path="/queue-tasks"
+			<div data-ashlar-api-connector
+			     data-ashlar-api-base-url="/api"
+			     data-ashlar-api-path="/queue-tasks"
 			     id="demo-queue-connector"></div>
 
 			<!-- Outbox: Offline Queue (own IndexedDB DB, FIFO-per-chain + backoff) -->
-			<div data-ln-api-queue="queue-demo" id="demo-queue"></div>
+			<div data-ashlar-api-queue="queue-demo" id="demo-queue"></div>
 		</div>
 	</main>
 </section>
@@ -171,8 +171,8 @@
 		'resumed', 'failed', 'drained'
 	];
 	queueEvents.forEach(function (evName) {
-		queueEl.addEventListener('ln-api-queue:' + evName, function (e) {
-			writeTelemetry('OUT', 'ln-api-queue:' + evName, e.detail);
+		queueEl.addEventListener('ashlar-api-queue:' + evName, function (e) {
+			writeTelemetry('OUT', 'ashlar-api-queue:' + evName, e.detail);
 		});
 	});
 
@@ -180,45 +180,45 @@
 		'created', 'updated', 'deleted'
 	];
 	storeEvents.forEach(function (evName) {
-		storeEl.addEventListener('ln-data-store:' + evName, function (e) {
-			writeTelemetry('OUT', 'ln-data-store:' + evName, e.detail);
+		storeEl.addEventListener('ashlar-data-store:' + evName, function (e) {
+			writeTelemetry('OUT', 'ashlar-data-store:' + evName, e.detail);
 		});
 	});
 
-	connectorEl.addEventListener('ln-api-connector:error', function (e) {
-		writeTelemetry('OUT', 'ln-api-connector:error', e.detail);
+	connectorEl.addEventListener('ashlar-api-connector:error', function (e) {
+		writeTelemetry('OUT', 'ashlar-api-connector:error', e.detail);
 	});
 
 	// ─── Pending Count Badge ──────────────────────────────────────
 
 	const pendingBadge = document.getElementById('pending-count-badge');
-	queueEl.addEventListener('ln-api-queue:pending-count', function (e) {
+	queueEl.addEventListener('ashlar-api-queue:pending-count', function (e) {
 		pendingBadge.textContent = String(e.detail.count);
 	});
 
 	// ─── Auth Banner ──────────────────────────────────────────────
 
 	const authBanner = document.getElementById('auth-banner');
-	queueEl.addEventListener('ln-api-queue:auth-required', function () {
+	queueEl.addEventListener('ashlar-api-queue:auth-required', function () {
 		authBanner.style.display = 'block';
 	});
-	queueEl.addEventListener('ln-api-queue:resumed', function () {
+	queueEl.addEventListener('ashlar-api-queue:resumed', function () {
 		authBanner.style.display = 'none';
 	});
 	document.getElementById('btn-resume').addEventListener('click', function () {
-		writeTelemetry('IN', 'ln-api-queue:request-resume', {});
-		queueEl.dispatchEvent(new CustomEvent('ln-api-queue:request-resume', { detail: {} }));
+		writeTelemetry('IN', 'ashlar-api-queue:request-resume', {});
+		queueEl.dispatchEvent(new CustomEvent('ashlar-api-queue:request-resume', { detail: {} }));
 	});
 
 	// ─── Track last created/confirmed task id ────────────────────
 
-	storeEl.addEventListener('ln-data-store:created', function (e) { lastTaskId = e.detail.tempId; });
-	storeEl.addEventListener('ln-data-store:updated', function (e) {
+	storeEl.addEventListener('ashlar-data-store:created', function (e) { lastTaskId = e.detail.tempId; });
+	storeEl.addEventListener('ashlar-data-store:updated', function (e) {
 		if (e.detail.record && e.detail.record.id !== undefined) lastTaskId = e.detail.record.id;
 	});
-	storeEl.addEventListener('ln-data-store:deleted', function () { lastTaskId = null; });
+	storeEl.addEventListener('ashlar-data-store:deleted', function () { lastTaskId = null; });
 
-	// ─── Offline Toggle (data-ln-api-queue-online) ───────────────
+	// ─── Offline Toggle (data-ashlar-api-queue-online) ───────────────
 
 	const btnToggleOffline = document.getElementById('btn-toggle-offline');
 	const connectivityState = document.getElementById('connectivity-state');
@@ -227,15 +227,15 @@
 	btnToggleOffline.addEventListener('click', function () {
 		simulatedOffline = !simulatedOffline;
 		if (simulatedOffline) {
-			queueEl.setAttribute('data-ln-api-queue-online', 'false');
+			queueEl.setAttribute('data-ashlar-api-queue-online', 'false');
 			connectivityState.textContent = 'Offline (simulated)';
 			btnToggleOffline.textContent = 'Simulate Online';
-			writeTelemetry('IN', 'Simulating offline: data-ln-api-queue-online="false"');
+			writeTelemetry('IN', 'Simulating offline: data-ashlar-api-queue-online="false"');
 		} else {
-			queueEl.setAttribute('data-ln-api-queue-online', 'true');
+			queueEl.setAttribute('data-ashlar-api-queue-online', 'true');
 			connectivityState.textContent = 'Online';
 			btnToggleOffline.textContent = 'Simulate Offline';
-			writeTelemetry('IN', 'Simulating online: data-ln-api-queue-online="true"');
+			writeTelemetry('IN', 'Simulating online: data-ashlar-api-queue-online="true"');
 		}
 	});
 
@@ -256,8 +256,8 @@
 	document.getElementById('btn-create').addEventListener('click', function () {
 		const title = document.getElementById('trig-create-title').value;
 		const detail = { data: { title: title, status: 'Draft' } };
-		writeTelemetry('IN', 'ln-data-coordinator:request-create', detail);
-		coordEl.dispatchEvent(new CustomEvent('ln-data-coordinator:request-create', { detail: detail }));
+		writeTelemetry('IN', 'ashlar-data-coordinator:request-create', detail);
+		coordEl.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-create', { detail: detail }));
 	});
 
 	document.getElementById('btn-update').addEventListener('click', function () {
@@ -267,8 +267,8 @@
 		}
 		const title = document.getElementById('trig-update-title').value;
 		const detail = { id: lastTaskId, data: { title: title } };
-		writeTelemetry('IN', 'ln-data-coordinator:request-update', detail);
-		coordEl.dispatchEvent(new CustomEvent('ln-data-coordinator:request-update', { detail: detail }));
+		writeTelemetry('IN', 'ashlar-data-coordinator:request-update', detail);
+		coordEl.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-update', { detail: detail }));
 	});
 
 	document.getElementById('btn-delete').addEventListener('click', function () {
@@ -277,20 +277,20 @@
 			return;
 		}
 		const detail = { id: lastTaskId };
-		writeTelemetry('IN', 'ln-data-coordinator:request-delete', detail);
-		coordEl.dispatchEvent(new CustomEvent('ln-data-coordinator:request-delete', { detail: detail }));
+		writeTelemetry('IN', 'ashlar-data-coordinator:request-delete', detail);
+		coordEl.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-delete', { detail: detail }));
 	});
 
 	// ─── Manual Outbox Controls ────────────────────────────────────
 
 	document.getElementById('btn-drain').addEventListener('click', function () {
-		writeTelemetry('IN', 'ln-api-queue:request-drain', {});
-		queueEl.dispatchEvent(new CustomEvent('ln-api-queue:request-drain', { detail: {} }));
+		writeTelemetry('IN', 'ashlar-api-queue:request-drain', {});
+		queueEl.dispatchEvent(new CustomEvent('ashlar-api-queue:request-drain', { detail: {} }));
 	});
 
 	document.getElementById('btn-clear').addEventListener('click', function () {
-		writeTelemetry('IN', 'ln-api-queue:request-clear', {});
-		queueEl.dispatchEvent(new CustomEvent('ln-api-queue:request-clear', { detail: {} }));
+		writeTelemetry('IN', 'ashlar-api-queue:request-clear', {});
+		queueEl.dispatchEvent(new CustomEvent('ashlar-api-queue:request-clear', { detail: {} }));
 	});
 
 	// Log initial load

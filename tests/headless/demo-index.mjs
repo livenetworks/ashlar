@@ -1,7 +1,7 @@
 import { run, assert } from './_harness.mjs';
 
 // demo/index.html — STATIC page. It loads only dist/ashlar.css and index.css: no script tag,
-// no data-ln-* attribute, nothing mounts. Smoke test: loads, hub structure, every card link
+// no data-ashlar-* attribute, nothing mounts. Smoke test: loads, hub structure, every card link
 // resolves (HTTP 200 fetched from the page), zero uncaught page errors.
 //
 // URL: http://localhost/ln-ashlar/demo/... answers 302 for this page and its assets, so the page
@@ -11,11 +11,11 @@ const PAGE_URL = new URL('http://ln-ashlar.test/index.html').href;
 
 // [source] demo/index.html, one entry per <a class="demo-card">, in document order.
 const CARDS = [
-	{ href: 'admin/index.html', title: 'Admin Dashboard', badge: 'Current Style', icon: 'ln-icon-chart-bar' },
-	{ href: 'spa/', title: 'DocuFlow SPA', badge: 'Available', icon: 'ln-icon-files' },
-	{ href: 'corporate/index.html', title: 'Corporate & Enterprise', badge: 'Brand New', icon: 'ln-icon-building' },
-	{ href: 'landing/index.html', title: 'Presentation & Marketing', badge: 'Marketing', icon: 'ln-icon-sparkles' },
-	{ href: 'scoped-theme.html', title: 'Scoped Theming', badge: 'Feature Demo', icon: 'ln-icon-palette' }
+	{ href: 'reactive-showcase/', title: 'Ashlar Reactive Workspace', badge: 'Reactive 3.0', icon: 'ashlar-icon-bolt' },
+	{ href: 'admin/index.html', title: 'Admin Dashboard', badge: 'Component Suite', icon: 'ashlar-icon-chart-bar' },
+	{ href: 'spa/', title: 'DocuFlow SPA', badge: 'Enterprise Edge', icon: 'ashlar-icon-files' },
+	{ href: 'landing/index.html', title: 'Presentation, Corporate & Motion', badge: 'Unified Showcase', icon: 'ashlar-icon-sparkles' },
+	{ href: 'scoped-theme.html', title: 'Scoped Theming', badge: 'Feature Demo', icon: 'ashlar-icon-palette' }
 ];
 
 run('demo/index.html', async ({ page }) => {
@@ -36,13 +36,13 @@ run('demo/index.html', async ({ page }) => {
 		page.on('response', r => loaded.push(r));
 		const res = await page.goto(PAGE_URL, { waitUntil: 'load' });
 		assert(res.status() === 200, `page responds 200 at ${PAGE_URL}`);
-		assert((await page.title()) === 'Ashlar — Demos', 'document title matches source');
+		assert((await page.title()) === 'Ashlar Demos — A Frontend Architecture for Long-Lived Enterprise Applications', 'document title matches source');
 		assert(loaded.some(r => r.url().endsWith('/dist/ashlar.css') && r.status() === 200), 'dist/ashlar.css loaded with 200');
 		assert(loaded.some(r => r.url().endsWith('/index.css') && r.status() === 200), 'index.css loaded with 200');
-		const scripts = await page.evaluate(() => document.querySelectorAll('script').length);
-		assert(scripts === 0, 'static page: no <script> element');
-		const live = await page.evaluate(() => document.querySelectorAll('[data-ln-search],[data-ln-table],[data-ln-modal],[data-ln-tabs],[data-ln-icon]').length);
-		assert(live === 0, 'no live data-ln-* components');
+		const scripts = await page.evaluate(() => document.querySelectorAll('script:not([type="application/ld+json"])').length);
+		assert(scripts === 0, 'static page: no executable <script> element');
+		const live = await page.evaluate(() => document.querySelectorAll('[data-ashlar-search],[data-ashlar-table],[data-ashlar-modal],[data-ashlar-tabs],[data-ashlar-icon]').length);
+		assert(live === 0, 'no live data-ashlar-* components');
 	});
 
 	await section('Structure', async () => {
@@ -58,7 +58,7 @@ run('demo/index.html', async ({ page }) => {
 			href: a.getAttribute('href'),
 			title: a.querySelector('h3').textContent.trim(),
 			badge: a.querySelector('.badge').textContent.trim(),
-			icon: a.querySelector('svg.ln-icon use').getAttribute('href').slice(1)
+			icon: a.querySelector('svg.ashlar-icon use').getAttribute('href').slice(1)
 		})));
 		assert(cards.length === CARDS.length, `${CARDS.length} demo cards, got ${cards.length}`);
 		CARDS.forEach((c, i) => {
@@ -87,8 +87,8 @@ run('demo/index.html', async ({ page }) => {
 	});
 
 	await section('Card icons resolve to sprite symbols', async () => {
-		// [source] theme/config/_icons.scss: icons render through an SVG sprite that ln-icon.js injects,
-		// and every <use href="#ln-icon-*"> needs its symbol in the document. This page loads no script.
+		// [source] theme/config/_icons.scss: icons render through an SVG sprite that icon.js injects,
+		// and every <use href="#ashlar-icon-*"> needs its symbol in the document. This page loads no script.
 		for (const c of CARDS) {
 			const found = await page.evaluate(id => !!document.getElementById(id), c.icon);
 			assert(found, `#${c.icon} symbol exists in document (${c.title} card icon)`);

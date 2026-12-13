@@ -1,0 +1,36 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "ajax",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-ajax": {
+			"direction": "author",
+			"sources": [
+				"ajax-dev.scss",
+				"src/ajax.js"
+			],
+			"type": "marker",
+			"description": "Enables AJAX interception of form submissions and anchor clicks within container"
+		},
+		"data-ashlar-data-coordinator-scope": {
+			"direction": "author",
+			"sources": [
+				"src/ajax.js"
+			],
+			"type": "string",
+			"description": "Excludes form from ashlar-ajax interception to let data coordinator handle submission"
+		},
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"ajax-dev.scss"
+			]
+		},
+		"data-ashlar-sortable-handle": {
+			"direction": null,
+			"sources": [
+				"src/ajax.js"
+			]
+		}
+	}
+}

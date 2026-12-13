@@ -40,7 +40,7 @@
 	100% { opacity: 1; }
 }
 
-#dashboard.is-loading [data-ln-stat-value] {
+#dashboard.is-loading [data-ashlar-stat-value] {
 	color: var(--fg-subtle);
 
 	@include motion-safe {

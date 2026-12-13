@@ -52,8 +52,8 @@ async function runVisualTests() {
 
 		// 1. Ashlar SCSS Mode
 		await page.evaluateOnNewDocument(() => {
-			localStorage.setItem('ln-demo-engine', 'ashlar');
-			localStorage.setItem('ln-demo-mode', 'light');
+			localStorage.setItem('ashlar-demo-engine', 'ashlar');
+			localStorage.setItem('ashlar-demo-mode', 'light');
 		});
 		await page.goto(url, { waitUntil: 'networkidle0' });
 		await new Promise(r => setTimeout(r, 600));
@@ -64,10 +64,10 @@ async function runVisualTests() {
 
 		// 2. Tailwind v4 Light Mode
 		await page.evaluate(() => {
-			localStorage.setItem('ln-demo-engine', 'tailwind');
-			localStorage.setItem('ln-demo-mode', 'light');
+			localStorage.setItem('ashlar-demo-engine', 'tailwind');
+			localStorage.setItem('ashlar-demo-mode', 'light');
 			document.documentElement.setAttribute('data-css-engine', 'tailwind');
-			document.documentElement.setAttribute('data-mode', 'light');
+			document.documentElement.setAttribute('data-ashlar-mode', 'light');
 			const ashlar = document.getElementById('theme-ashlar');
 			const tw = document.getElementById('theme-tailwind');
 			if (ashlar) ashlar.disabled = true;
@@ -81,20 +81,20 @@ async function runVisualTests() {
 
 		// Special case: if modal page, click trigger to open modal and capture
 		if (tc.page === 'modal.html') {
-			await page.click('button[data-ln-modal-for="demo-basic"]');
+			await page.click('button[data-ashlar-modal-for="demo-basic"]');
 			await new Promise(r => setTimeout(r, 400));
 			const modalOpenPath = join(ARTIFACT_DIR, 'modal-open-tailwind.png');
 			await page.screenshot({ path: modalOpenPath, fullPage: false });
 			console.log(`  ✓ Saved Open Modal in Tailwind v4: ${modalOpenPath}`);
 			// Close modal
-			await page.click('#demo-basic [data-ln-modal-close]');
+			await page.click('#demo-basic [data-ashlar-modal-close]');
 			await new Promise(r => setTimeout(r, 300));
 		}
 
 		// 3. Tailwind v4 Dark Mode
 		await page.evaluate(() => {
-			document.documentElement.setAttribute('data-mode', 'dark');
-			localStorage.setItem('ln-demo-mode', 'dark');
+			document.documentElement.setAttribute('data-ashlar-mode', 'dark');
+			localStorage.setItem('ashlar-demo-mode', 'dark');
 		});
 		await new Promise(r => setTimeout(r, 400));
 

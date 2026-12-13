@@ -1,0 +1,253 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "table",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-debug": {
+			"direction": null,
+			"sources": [
+				"table-dev.scss"
+			]
+		},
+		"data-ashlar-filter-col": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-filter-key": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-sort": {
+			"direction": null,
+			"sources": [
+				"table-dev.scss",
+				"table.scss"
+			]
+		},
+		"data-ashlar-sort-icon": {
+			"direction": null,
+			"sources": [
+				"table.scss"
+			]
+		},
+		"data-ashlar-table": {
+			"direction": null,
+			"sources": [
+				"src/table.js",
+				"table-dev.scss",
+				"table.scss"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Table instance name or identifier"
+		},
+		"data-ashlar-table-body": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-table-cell-attr": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			],
+			"type": "string",
+			"description": "Cell attribute template mapping"
+		},
+		"data-ashlar-table-col": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			],
+			"type": "string",
+			"description": "Column header identifier or field mapping"
+		},
+		"data-ashlar-table-col-select": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			],
+			"type": "trigger",
+			"description": "Header select-all checkbox trigger"
+		},
+		"data-ashlar-table-col-sort": {
+			"direction": null,
+			"sources": [
+				"table-dev.scss"
+			]
+		},
+		"data-ashlar-table-count": {
+			"direction": null,
+			"sources": [
+				"src/table.js"
+			],
+			"type": "integer",
+			"min": 0,
+			"description": "Declared unfiltered grand total for a windowed table"
+		},
+		"data-ashlar-table-dict": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-table-empty": {
+			"direction": "both",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-table-empty-when": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-table-filter-col": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-table-filtered": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-table-loading": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-table-row": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			],
+			"type": "marker",
+			"description": "Table row template element"
+		},
+		"data-ashlar-table-row-action": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			],
+			"type": "trigger",
+			"description": "Action trigger inside a table row"
+		},
+		"data-ashlar-table-row-id": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			],
+			"type": "string",
+			"description": "Record identifier on row element"
+		},
+		"data-ashlar-table-row-select": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			],
+			"type": "trigger",
+			"description": "Row selection checkbox trigger"
+		},
+		"data-ashlar-table-select-all-label": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			],
+			"type": "string",
+			"description": "Accessibility label for select-all header trigger"
+		},
+		"data-ashlar-table-selectable": {
+			"direction": null,
+			"sources": [
+				"src/table.js"
+			],
+			"type": "boolean",
+			"description": "Enables row selection check controls"
+		},
+		"data-ashlar-table-selected": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-table-sort": {
+			"direction": null,
+			"sources": [
+				"table-dev.scss"
+			]
+		},
+		"data-ashlar-table-source": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Source store or coordinator addressing"
+		},
+		"data-ashlar-table-sticky": {
+			"direction": null,
+			"sources": [
+				"src/table.js"
+			],
+			"type": "boolean",
+			"fallback": true,
+			"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set "
+		},
+		"data-ashlar-table-total": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-table-window": {
+			"direction": "author",
+			"sources": [
+				"src/table.js"
+			],
+			"type": "integer",
+			"min": 10,
+			"description": "Opt-in server-side sliding window (data-driven mode); value is the resident-row cap"
+		},
+		"data-ashlar-table-window-page": {
+			"direction": null,
+			"sources": [
+				"src/table.js"
+			],
+			"type": "integer",
+			"min": 5,
+			"description": "Rows requested per page in windowed mode"
+		},
+		"data-ashlar-table-window-threshold": {
+			"direction": null,
+			"sources": [
+				"src/table.js"
+			],
+			"type": "integer",
+			"min": 0,
+			"description": "Prefetch margin in rows before an unloaded page boundary in windowed mode"
+		},
+		"data-ashlar-template": {
+			"direction": null,
+			"sources": [
+				"src/table.js"
+			]
+		},
+		"data-ashlar-value": {
+			"direction": "runtime",
+			"sources": [
+				"src/table.js"
+			]
+		}
+	}
+}

@@ -26,7 +26,7 @@
 //   <div class="app-wrapper">
 //     <header class="app-header">…</header>
 //     <main class="app-main">
-//       <aside class="app-sidebar" id="…" data-ln-toggle="open">…</aside>
+//       <aside class="app-sidebar" id="…" data-ashlar-toggle="open">…</aside>
 //       <section>…content…</section>
 //       <footer class="app-footer">…</footer>
 //       <div class="app-scrim"></div>
@@ -220,7 +220,7 @@
 	// Restricts content max width back to standard container when sidebar is open.
 	// On mobile the drawer overlays the content instead.
 	@include mq-up(md) {
-		&:has(> aside[data-ln-toggle="open"]) {
+		&:has(> aside[data-ashlar-toggle="open"]) {
 			padding-left: var(--app-sidebar-width);
 			--app-content-max-w: var(--max-w-container);
 		}
@@ -235,8 +235,8 @@
 		@include container(shell);
 		@include flex-1;
 		min-height: 0;
-		// NO padding-block — sticky descendants (e.g. ln-table's <thead>
-		// at top:0, ln-data-table's <footer> at bottom:0) pin flush at the
+		// NO padding-block — sticky descendants (e.g. ashlar-table's <thead>
+		// at top:0, ashlar-data-table's <footer> at bottom:0) pin flush at the
 		// section edges instead of at the inner padding edge. The lost
 		// breathing room is restored INSIDE the scroll flow via
 		// `> *:first-child` / `> *:last-child` margins below — those
@@ -290,7 +290,7 @@
 		transition: transform var(--transition);
 	}
 
-	&[data-ln-toggle="open"] {
+	&[data-ashlar-toggle="open"] {
 		transform: translateX(0);
 	}
 
@@ -313,8 +313,8 @@
 
 	// State-driven via sibling combinator — no JS wiring needed.
 	// The scrim reacts to the sidebar drawer's existing toggle attribute,
-	// which is owned by the ln-toggle JS component.
-	aside[data-ln-toggle="open"] ~ & {
+	// which is owned by the ashlar-toggle JS component.
+	aside[data-ashlar-toggle="open"] ~ & {
 		opacity: 1;
 		pointer-events: auto;
 	}
@@ -342,7 +342,7 @@
 
 	// Opt-in full-width workspace for data-dense views (grids, tables, kanban)
 	&.fluid,
-	&[data-ln-fluid] {
+	&[data-ashlar-fluid] {
 		max-width: 100%;
 	}
 }

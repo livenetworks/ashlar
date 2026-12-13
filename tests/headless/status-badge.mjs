@@ -129,6 +129,6 @@ run('demo/admin/status-badge.html', async ({ page }) => {
 	section('No JS behavior bound');
 
 	const bound = await page.evaluate(() => document.querySelectorAll(
-		'section[data-demo-html] ul.demo-badge-list [data-ln-modal], section[data-demo-html] ul.demo-badge-list [data-ln-popover]').length);
-	assert(bound === 0, 'Badge demos carry no data-ln-* behavior hooks');
+		'section[data-demo-html] ul.demo-badge-list [data-ashlar-modal], section[data-demo-html] ul.demo-badge-list [data-ashlar-popover]').length);
+	assert(bound === 0, 'Badge demos carry no data-ashlar-* behavior hooks');
 });

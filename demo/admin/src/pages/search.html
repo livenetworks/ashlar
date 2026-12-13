@@ -1,4 +1,4 @@
-<!-- ln-page: title="Search — Ashlar" h1="Search" -->
+<!-- ashlar-page: title="Search — Ashlar" h1="Search" -->
 
 <style>
 	#demo-icon-grid > section {
@@ -29,38 +29,38 @@
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-search</code></strong> is applied using a decoupled two-host bridge: an input control (<code>&lt;input type="search" data-ln-search-for="targetId"&gt;</code>) drives a target container (<code>data-ln-search id="targetId"</code>). Keystrokes on the input write directly to the target's DOM attribute (<code>target.setAttribute('data-ln-search', value)</code>), which acts as the Single Source of Truth. A <code>MutationObserver</code> on the target detects changes, performs order-independent tokenized AND matching against child items, and applies <code>data-ln-search-hide</code> and <code>.hidden</code> to non-matching elements, while clear triggers reset the query instantaneously.</p>
+							<p><strong><code>ashlar-search</code></strong> is applied using a decoupled two-host bridge: an input control (<code>&lt;input type="search" data-ashlar-search-for="targetId"&gt;</code>) drives a target container (<code>data-ashlar-search id="targetId"</code>). Keystrokes on the input write directly to the target's DOM attribute (<code>target.setAttribute('data-ashlar-search', value)</code>), which acts as the Single Source of Truth. A <code>MutationObserver</code> on the target detects changes, performs order-independent tokenized AND matching against child items, and applies <code>data-ashlar-search-hide</code> and <code>.hidden</code> to non-matching elements, while clear triggers reset the query instantaneously.</p>
 
 							<p>In Ashlar, this <strong>Two-Host / Attribute Bridge Architecture</strong> splits search into two cleanly decoupled roles:</p>
 							<ul>
-								<li><strong>The Control (<code>data-ln-search-for="targetId"</code>):</strong> Sits on the input element or wrapper. It manages keystroke capture, clear-button interactions, and writes the search term into the target's attribute.</li>
-								<li><strong>The State Host (<code>data-ln-search="term"</code>):</strong> Sits on the target container (list, table, section). It owns the search term as the Single Source of Truth, detects attribute changes via <code>MutationObserver</code>, performs reverse synchronization to controls, dispatches <code>ln-search:change</code>, and runs tokenized AND matching.</li>
+								<li><strong>The Control (<code>data-ashlar-search-for="targetId"</code>):</strong> Sits on the input element or wrapper. It manages keystroke capture, clear-button interactions, and writes the search term into the target's attribute.</li>
+								<li><strong>The State Host (<code>data-ashlar-search="term"</code>):</strong> Sits on the target container (list, table, section). It owns the search term as the Single Source of Truth, detects attribute changes via <code>MutationObserver</code>, performs reverse synchronization to controls, dispatches <code>ashlar-search:change</code>, and runs tokenized AND matching.</li>
 							</ul>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Attribute Bridge Contract
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-									Controls never hold direct JS memory references to targets. Writing or editing <code>data-ln-search="term"</code> on a target element (including live edits in DevTools Inspector) immediately updates the target state, reflects the query back into all matching <code>[data-ln-search-for="targetId"]</code> inputs, and dispatches the cancelable <code>ln-search:change</code> event.
+									Controls never hold direct JS memory references to targets. Writing or editing <code>data-ashlar-search="term"</code> on a target element (including live edits in DevTools Inspector) immediately updates the target state, reflects the query back into all matching <code>[data-ashlar-search-for="targetId"]</code> inputs, and dispatches the cancelable <code>ashlar-search:change</code> event.
 								</p>
 							</div>
 
 							<h4>Orthogonal Integration Lifecycles</h4>
 							<ol>
 								<li>
-									<strong>The Passive Path (Zero-JS DOM Filtering):</strong> When no custom event listener calls <code>preventDefault()</code>, the target runs an order-independent tokenized AND search over child elements (or deep items via <code>data-ln-search-items</code>), tagging non-matching items with <code>data-ln-search-hide="true"</code>. Items with <code>data-ln-search-exclude</code> are exempt.
+									<strong>The Passive Path (Zero-JS DOM Filtering):</strong> When no custom event listener calls <code>preventDefault()</code>, the target runs an order-independent tokenized AND search over child elements (or deep items via <code>data-ashlar-search-items</code>), tagging non-matching items with <code>data-ashlar-search-hide="true"</code>. Items with <code>data-ashlar-search-exclude</code> are exempt.
 								</li>
 								<li>
-									<strong>The Active Path (Table &amp; Coordinator Integration):</strong> Active components (such as <code>ln-table</code> or custom coordinators) intercept <code>ln-search:change</code>, call <code>e.preventDefault()</code> to deactivate default DOM hiding, and execute their own in-memory or remote query pipelines.
+									<strong>The Active Path (Table &amp; Coordinator Integration):</strong> Active components (such as <code>ashlar-table</code> or custom coordinators) intercept <code>ashlar-search:change</code>, call <code>e.preventDefault()</code> to deactivate default DOM hiding, and execute their own in-memory or remote query pipelines.
 								</li>
 								<li>
-									<strong>The Boot Seeding:</strong> Authored or deep-linked <code>data-ln-search="value"</code> on targets, as well as browser form restoration on inputs, are seeded safely through <code>queueBoot</code> so consumer listeners finish initialization first.
+									<strong>The Boot Seeding:</strong> Authored or deep-linked <code>data-ashlar-search="value"</code> on targets, as well as browser form restoration on inputs, are seeded safely through <code>queueBoot</code> so consumer listeners finish initialization first.
 								</li>
 							</ol>
 
-							<p style="margin-top: var(--size-sm);">For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-search/README.md"><code>ln-search</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-search/README.md">architecture reference</a>.</p>
+							<p style="margin-top: var(--size-sm);">For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-search/README.md"><code>ashlar-search</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-search/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -76,28 +76,28 @@
 					<section class="section-card">
 						<header><h3>Anatomy</h3></header>
 						<main>
-							<p>The canonical (required) form places <code>data-ln-search-for="targetId"</code> on the <code>&lt;input&gt;</code> and defines <code>data-ln-search=""</code> on the target container:</p>
+							<p>The canonical (required) form places <code>data-ashlar-search-for="targetId"</code> on the <code>&lt;input&gt;</code> and defines <code>data-ashlar-search=""</code> on the target container:</p>
 <pre><code>&lt;search aria-label="Search countries"&gt;
-  &lt;svg class="ln-icon" aria-hidden="true"&gt;&lt;use href="#ln-icon-search"&gt;&lt;/use&gt;&lt;/svg&gt;
-  &lt;input type="search" placeholder="Search..." data-ln-search-for="my-list"&gt;
-  &lt;button type="button" data-ln-search-clear aria-label="Clear search"&gt;
-    &lt;svg class="ln-icon" aria-hidden="true"&gt;&lt;use href="#ln-icon-x"&gt;&lt;/use&gt;&lt;/svg&gt;
+  &lt;svg class="ashlar-icon" aria-hidden="true"&gt;&lt;use href="#ashlar-icon-search"&gt;&lt;/use&gt;&lt;/svg&gt;
+  &lt;input type="search" placeholder="Search..." data-ashlar-search-for="my-list"&gt;
+  &lt;button type="button" data-ashlar-search-clear aria-label="Clear search"&gt;
+    &lt;svg class="ashlar-icon" aria-hidden="true"&gt;&lt;use href="#ashlar-icon-x"&gt;&lt;/use&gt;&lt;/svg&gt;
   &lt;/button&gt;
 &lt;/search&gt;
 
-&lt;ul id="my-list" data-ln-search=""&gt;
+&lt;ul id="my-list" data-ashlar-search=""&gt;
     &lt;li&gt;Argentina&lt;/li&gt;
     &lt;li&gt;Brazil&lt;/li&gt;
-    &lt;li data-ln-search-exclude&gt;Exempt Item (Always Visible)&lt;/li&gt;
+    &lt;li data-ashlar-search-exclude&gt;Exempt Item (Always Visible)&lt;/li&gt;
 &lt;/ul&gt;</code></pre>
 
 							<p>The chrome (border, focus ring, icon spacing, clear-button visibility) comes from <code>@mixin search</code> in <code>scss/components/_form.scss</code>.</p>
 
 							<h4>Default vs. deep targeting</h4>
-							<p>The default behavior iterates direct children of the target. For nested structures (like table rows or grouped icon cells), add <code>data-ln-search-items="selector"</code> on the <strong>target element</strong>; the component then runs <code>target.querySelectorAll(selector)</code> on every search.</p>
+							<p>The default behavior iterates direct children of the target. For nested structures (like table rows or grouped icon cells), add <code>data-ashlar-search-items="selector"</code> on the <strong>target element</strong>; the component then runs <code>target.querySelectorAll(selector)</code> on every search.</p>
 
 							<h4>Exemptions and Subtree Exclusion</h4>
-							<p>Use <code>data-ln-search-exclude</code> to control search boundaries: on an <strong>item root</strong>, the item is completely exempt from filtering and remains visible; on a <strong>descendant element</strong> (e.g. action buttons or badges), that subtree is omitted from text matching.</p>
+							<p>Use <code>data-ashlar-search-exclude</code> to control search boundaries: on an <strong>item root</strong>, the item is completely exempt from filtering and remains visible; on a <strong>descendant element</strong> (e.g. action buttons or badges), that subtree is omitted from text matching.</p>
 						</main>
 					</section>
 
@@ -109,16 +109,16 @@
 							<table>
 								<thead><tr><th>Attribute</th><th>Element</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td><code>data-ln-search-for="targetId"</code></td><td><code>&lt;input&gt;</code> (canonical) or wrapper</td><td>Control pointer. Identifies the target element ID to drive search state on.</td></tr>
-									<tr><td><code>data-ln-search="term"</code></td><td>Target container (State Host)</td><td>Search term state. Single Source of Truth on the target.</td></tr>
-									<tr><td><code>data-ln-search-items="selector"</code></td><td>Target container</td><td>CSS selector for deep item matching instead of direct children.</td></tr>
-									<tr><td><code>data-ln-search-fields="a,b"</code></td><td>Target container</td><td>Comma-separated field names forwarded in <code>detail.fields</code>.</td></tr>
-									<tr><td><code>data-ln-search-exclude</code></td><td>Item root or descendant</td><td>On item root: exempt from filtering. On descendant: excludes subtree text.</td></tr>
-									<tr><td><code>data-ln-search-clear</code></td><td><code>&lt;button&gt;</code> (in control or target empty-state)</td><td>Universal clear button. Clears input, resets target search state, and refocuses input.</td></tr>
-									<tr><td><code>data-ln-search-clear-for="targetId"</code></td><td><code>&lt;button&gt;</code> (anywhere)</td><td>Remote clear button targeting a specific element ID. Clears linked input and resets target state.</td></tr>
-									<tr><td><code>data-ln-search-hide="true"</code></td><td>Non-matching items (auto)</td><td>Set by default filter on items that do not match (styled with <code>display: none !important</code>).</td></tr>
-									<tr><td><code>data-ln-hash</code></td><td>Target container or input</td><td>Opt-in. Synchronizes search term into URL hash (e.g. <code>#demo-search:term</code>).</td></tr>
-									<tr><td><code>data-ln-query</code></td><td>Target container or input</td><td>Opt-in. Synchronizes search term into URL search string (e.g. <code>?q=term</code>). Preserves browser history without polluting back/forward stack.</td></tr>
+									<tr><td><code>data-ashlar-search-for="targetId"</code></td><td><code>&lt;input&gt;</code> (canonical) or wrapper</td><td>Control pointer. Identifies the target element ID to drive search state on.</td></tr>
+									<tr><td><code>data-ashlar-search="term"</code></td><td>Target container (State Host)</td><td>Search term state. Single Source of Truth on the target.</td></tr>
+									<tr><td><code>data-ashlar-search-items="selector"</code></td><td>Target container</td><td>CSS selector for deep item matching instead of direct children.</td></tr>
+									<tr><td><code>data-ashlar-search-fields="a,b"</code></td><td>Target container</td><td>Comma-separated field names forwarded in <code>detail.fields</code>.</td></tr>
+									<tr><td><code>data-ashlar-search-exclude</code></td><td>Item root or descendant</td><td>On item root: exempt from filtering. On descendant: excludes subtree text.</td></tr>
+									<tr><td><code>data-ashlar-search-clear</code></td><td><code>&lt;button&gt;</code> (in control or target empty-state)</td><td>Universal clear button. Clears input, resets target search state, and refocuses input.</td></tr>
+									<tr><td><code>data-ashlar-search-clear-for="targetId"</code></td><td><code>&lt;button&gt;</code> (anywhere)</td><td>Remote clear button targeting a specific element ID. Clears linked input and resets target state.</td></tr>
+									<tr><td><code>data-ashlar-search-hide="true"</code></td><td>Non-matching items (auto)</td><td>Set by default filter on items that do not match (styled with <code>display: none !important</code>).</td></tr>
+									<tr><td><code>data-ashlar-hash</code></td><td>Target container or input</td><td>Opt-in. Synchronizes search term into URL hash (e.g. <code>#demo-search:term</code>).</td></tr>
+									<tr><td><code>data-ashlar-query</code></td><td>Target container or input</td><td>Opt-in. Synchronizes search term into URL search string (e.g. <code>?q=term</code>). Preserves browser history without polluting back/forward stack.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -133,12 +133,12 @@
 							<table>
 								<thead><tr><th>Event</th><th>On</th><th>Bubbles</th><th>Cancelable</th><th><code>detail</code></th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-search:change</code></td><td>Target element</td><td>yes</td><td><strong>yes</strong></td><td><code>{ term, tokens, targetId, fields }</code></td></tr>
+									<tr><td><code>ashlar-search:change</code></td><td>Target element</td><td>yes</td><td><strong>yes</strong></td><td><code>{ term, tokens, targetId, fields }</code></td></tr>
 								</tbody>
 							</table>
 							</div>
 							<p><code>detail.term</code> is lowercased and trimmed. <code>detail.tokens</code> is an array of whitespace-separated tokens. The event is dispatched on the <strong>target</strong>, so consumers (tables, data stores, lists) listen directly on their own host.</p>
-							<p>Calling <code>preventDefault()</code> disables default DOM walking, allowing external components (like <code>ln-table</code>) to filter their own records.</p>
+							<p>Calling <code>preventDefault()</code> disables default DOM walking, allowing external components (like <code>ashlar-table</code>) to filter their own records.</p>
 						</main>
 					</section>
 
@@ -146,15 +146,15 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Filter a list (canonical input-host with tokenized AND matching)</h3></header>
 						<main>
-							<p>The canonical form with <code>data-ln-search-for="demo-list"</code>. Type multiple space-separated words (e.g. <code>"u k"</code> or <code>"unit stat"</code>) to test tokenized AND matching:</p>
+							<p>The canonical form with <code>data-ashlar-search-for="demo-list"</code>. Type multiple space-separated words (e.g. <code>"u k"</code> or <code>"unit stat"</code>) to test tokenized AND matching:</p>
 							<search aria-label="Search countries">
-								<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-								<input type="search" placeholder="Search countries..." data-ln-search-for="demo-list">
-								<button type="button" data-ln-search-clear aria-label="Clear search">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+								<input type="search" placeholder="Search countries..." data-ashlar-search-for="demo-list">
+								<button type="button" data-ashlar-search-clear aria-label="Clear search">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 								</button>
 							</search>
-							<ul id="demo-list" data-ln-search="">
+							<ul id="demo-list" data-ashlar-search="">
 								<li>Argentina</li>
 								<li>Australia</li>
 								<li>Brazil</li>
@@ -175,7 +175,7 @@
 								<li>Sweden</li>
 								<li>United Kingdom</li>
 								<li>United States</li>
-								<li data-ln-search-exclude><strong>🌍 World Directory (Pinned / Exempt)</strong></li>
+								<li data-ashlar-search-exclude><strong>🌍 World Directory (Pinned / Exempt)</strong></li>
 							</ul>
 						</main>
 						<script type="text/plain" data-demo-scss>
@@ -193,9 +193,9 @@ label:has(input[type="search"]) {
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Directly on the input (no wrapper)</h3></header>
 						<main>
-							<p><code>data-ln-search-for</code> directly on an <code>&lt;input&gt;</code> driving a list target:</p>
-							<input type="search" placeholder="Search teams..." data-ln-search-for="demo-teams">
-							<ul id="demo-teams" data-ln-search="">
+							<p><code>data-ashlar-search-for</code> directly on an <code>&lt;input&gt;</code> driving a list target:</p>
+							<input type="search" placeholder="Search teams..." data-ashlar-search-for="demo-teams">
+							<ul id="demo-teams" data-ashlar-search="">
 								<li>Engineering — builds the product</li>
 								<li>Design — creates user interfaces</li>
 								<li>Marketing — promotes the product</li>
@@ -218,10 +218,10 @@ input[type="search"] {
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Custom event handler with <code>preventDefault()</code></h3></header>
 						<main>
-							<p>Listen for <code>ln-search:change</code> on the target, call <code>preventDefault()</code>, and own the visual response. This example shows a match counter instead of hiding elements:</p>
-							<input type="search" placeholder="Search (custom handler)..." data-ln-search-for="demo-custom">
+							<p>Listen for <code>ashlar-search:change</code> on the target, call <code>preventDefault()</code>, and own the visual response. This example shows a match counter instead of hiding elements:</p>
+							<input type="search" placeholder="Search (custom handler)..." data-ashlar-search-for="demo-custom">
 							<p id="demo-custom-result" aria-live="polite">Type to search...</p>
-							<ul id="demo-custom" data-ln-search="">
+							<ul id="demo-custom" data-ashlar-search="">
 								<li>Alpha framework</li>
 								<li>Beta library</li>
 								<li>Gamma toolkit</li>
@@ -237,17 +237,17 @@ input[type="search"] {
 						</script>
 					</section>
 
-					<!-- Demo: deep targeting with data-ln-search-items -->
+					<!-- Demo: deep targeting with data-ashlar-search-items -->
 					<section class="section-card" data-demo-html>
-						<header><h3>Example — Deep targeting with <code>data-ln-search-items</code> and Subtree Exclusion</h3></header>
+						<header><h3>Example — Deep targeting with <code>data-ashlar-search-items</code> and Subtree Exclusion</h3></header>
 						<main>
-							<p>Items are nested under category sections. The target has <code>data-ln-search-items=".icon-cell"</code>. Action labels with <code>data-ln-search-exclude</code> are ignored during search text extraction:</p>
-							<input type="search" placeholder="Search icons..." data-ln-search-for="demo-icon-grid">
-							<div id="demo-icon-grid" data-ln-search="" data-ln-search-items=".icon-cell">
+							<p>Items are nested under category sections. The target has <code>data-ashlar-search-items=".icon-cell"</code>. Action labels with <code>data-ashlar-search-exclude</code> are ignored during search text extraction:</p>
+							<input type="search" placeholder="Search icons..." data-ashlar-search-for="demo-icon-grid">
+							<div id="demo-icon-grid" data-ashlar-search="" data-ashlar-search-items=".icon-cell">
 								<section>
 									<h4>Navigation</h4>
 									<ul>
-										<li class="icon-cell">home — go home <span data-ln-search-exclude>(ignored text)</span></li>
+										<li class="icon-cell">home — go home <span data-ashlar-search-exclude>(ignored text)</span></li>
 										<li class="icon-cell">arrow-left — back</li>
 										<li class="icon-cell">arrow-right — forward</li>
 										<li class="icon-cell">menu — open navigation</li>
@@ -286,8 +286,8 @@ input[type="search"] {
 						<header><h3>Example — Server-side search simulation</h3></header>
 						<main>
 							<p>The handler calls <code>preventDefault()</code> and logs dispatched events:</p>
-							<input type="search" placeholder="Type to see dispatched search events..." data-ln-search-for="demo-server-target">
-							<output id="demo-server-target" data-ln-search="" hidden></output>
+							<input type="search" placeholder="Type to see dispatched search events..." data-ashlar-search-for="demo-server-target">
+							<output id="demo-server-target" data-ashlar-search="" hidden></output>
 							<div id="demo-server-log" aria-live="polite">Type to see dispatched search events...</div>
 						</main>
 						<script type="text/plain" data-demo-scss>
@@ -303,8 +303,8 @@ input[type="search"] {
 						<header><h3>Example — Pre-filled input (browser form-restore simulation)</h3></header>
 						<main>
 							<p>A pre-filled input simulates back-button restore. The control constructor detects the restored value and updates the target via <code>queueBoot</code>:</p>
-							<input type="search" value="france" data-ln-search-for="demo-prefilled">
-							<ul id="demo-prefilled" data-ln-search="">
+							<input type="search" value="france" data-ashlar-search-for="demo-prefilled">
+							<ul id="demo-prefilled" data-ashlar-search="">
 								<li>Argentina</li>
 								<li>Brazil</li>
 								<li>Canada</li>
@@ -323,25 +323,25 @@ input[type="search"] {
 
 					<!-- Table integration -->
 					<section class="section-card">
-						<header><h3>Composition — <code>ln-table</code> integration</h3></header>
+						<header><h3>Composition — <code>ashlar-table</code> integration</h3></header>
 						<main>
-							<p>When <code>data-ln-search-for</code> points to an <code>ln-table</code> element with <code>data-ln-search=""</code>, <code>ln-table</code> intercepts <code>ln-search:change</code>, calls <code>preventDefault()</code>, and filters records in-memory:</p>
-<pre><code>&lt;input type="search" placeholder="Search..." data-ln-search-for="my-table"&gt;
+							<p>When <code>data-ashlar-search-for</code> points to an <code>ashlar-table</code> element with <code>data-ashlar-search=""</code>, <code>ashlar-table</code> intercepts <code>ashlar-search:change</code>, calls <code>preventDefault()</code>, and filters records in-memory:</p>
+<pre><code>&lt;input type="search" placeholder="Search..." data-ashlar-search-for="my-table"&gt;
 
-&lt;section id="my-table" data-ln-table data-ln-search=""&gt;
+&lt;section id="my-table" data-ashlar-table data-ashlar-search=""&gt;
     &lt;table&gt;...&lt;/table&gt;
 &lt;/section&gt;</code></pre>
 							<p>See the <a href="table.html">Table</a> and <a href="table-filter.html">Table Filter</a> demos for live integrations.</p>
 						</main>
 					</section>
 
-					<!-- Coordination with ln-filter -->
+					<!-- Coordination with ashlar-filter -->
 					<section class="section-card">
-						<header><h3>Composition — independence from <code>ln-filter</code></h3></header>
+						<header><h3>Composition — independence from <code>ashlar-filter</code></h3></header>
 						<main>
-							<p><code>ln-search</code> and <code>ln-filter</code> operate on the same target without coordinating. Each manages its own hide attribute; an item is visible iff both are absent:</p>
-<pre><code>[data-ln-search-hide],
-[data-ln-filter-hide] {
+							<p><code>ashlar-search</code> and <code>ashlar-filter</code> operate on the same target without coordinating. Each manages its own hide attribute; an item is visible iff both are absent:</p>
+<pre><code>[data-ashlar-search-hide],
+[data-ashlar-filter-hide] {
     display: none !important;
 }</code></pre>
 							<p>The CSS rules ship in the library defaults. Neither component knows about the other.</p>
@@ -353,18 +353,18 @@ input[type="search"] {
 						<header><h3>API</h3></header>
 						<main>
 <pre><code>// Control instance on the input
-const controlEl = document.querySelector('[data-ln-search-for]');
-controlEl.lnSearchControl.targetId;          // string
-controlEl.lnSearchControl.input;             // HTMLInputElement
-controlEl.lnSearchControl.destroy();
+const controlEl = document.querySelector('[data-ashlar-search-for]');
+controlEl.ashlarSearchControl.targetId;          // string
+controlEl.ashlarSearchControl.input;             // HTMLInputElement
+controlEl.ashlarSearchControl.destroy();
 
 // State instance on the target
-const targetEl = document.querySelector('[data-ln-search]');
-targetEl.lnSearch.term;                      // string (current raw term)
-targetEl.lnSearch.destroy();</code></pre>
+const targetEl = document.querySelector('[data-ashlar-search]');
+targetEl.ashlarSearch.term;                      // string (current raw term)
+targetEl.ashlarSearch.destroy();</code></pre>
 							<p>To programmatically set search term, simply set the attribute on the target (Single Source of Truth) or write to the input:</p>
 <pre><code>// Recommended: Attribute Bridge (Inspector or Script)
-document.getElementById('demo-list').setAttribute('data-ln-search', 'argentina');</code></pre>
+document.getElementById('demo-list').setAttribute('data-ashlar-search', 'argentina');</code></pre>
 						</main>
 					</section>
 
@@ -372,31 +372,31 @@ document.getElementById('demo-list').setAttribute('data-ln-search', 'argentina')
 					<section class="section-card">
 						<header><h3>Common mistakes</h3></header>
 						<main>
-							<h4>1. Putting <code>data-ln-search="targetId"</code> on the input</h4>
-							<p><code>data-ln-search</code> is the state attribute on the target. The input control must use <code>data-ln-search-for="targetId"</code>.</p>
+							<h4>1. Putting <code>data-ashlar-search="targetId"</code> on the input</h4>
+							<p><code>data-ashlar-search</code> is the state attribute on the target. The input control must use <code>data-ashlar-search-for="targetId"</code>.</p>
 
-							<h4>2. Listening for <code>input</code> directly instead of <code>ln-search:change</code></h4>
-							<p>Always listen for <code>ln-search:change</code> on the target element; you get normalized terms and token arrays for free.</p>
+							<h4>2. Listening for <code>input</code> directly instead of <code>ashlar-search:change</code></h4>
+							<p>Always listen for <code>ashlar-search:change</code> on the target element; you get normalized terms and token arrays for free.</p>
 						</main>
 					</section>
 
 					<!-- URL Hash Synchronization -->
 					<section class="section-card">
-						<header><h3>URL Hash Synchronization (<code>data-ln-hash</code>)</h3></header>
+						<header><h3>URL Hash Synchronization (<code>data-ashlar-hash</code>)</h3></header>
 						<main>
-							<p>Adding <code>data-ln-hash</code> to the search input or target element synchronizes the search query into the URL hash fragment (e.g. <code>#demo-hash-search:react</code>). This enables deep-linking, shareable bookmarks, and browser Back/Forward navigation:</p>
+							<p>Adding <code>data-ashlar-hash</code> to the search input or target element synchronizes the search query into the URL hash fragment (e.g. <code>#demo-hash-search:react</code>). This enables deep-linking, shareable bookmarks, and browser Back/Forward navigation:</p>
 
 							<div class="search-wrap" style="margin-bottom: var(--size-md);">
 								<search aria-label="Search technologies">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-									<input type="search" placeholder="Type to sync to URL hash..." data-ln-search-for="demo-hash-list" data-ln-hash>
-									<button type="button" data-ln-search-clear aria-label="Clear search">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+									<input type="search" placeholder="Type to sync to URL hash..." data-ashlar-search-for="demo-hash-list" data-ashlar-hash>
+									<button type="button" data-ashlar-search-clear aria-label="Clear search">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 									</button>
 								</search>
 							</div>
 
-							<ul id="demo-hash-list" data-ln-search="" style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--size-xs);">
+							<ul id="demo-hash-list" data-ashlar-search="" style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--size-xs);">
 								<li style="padding: var(--size-xs) var(--size-sm); background: var(--bg-sunken); border-radius: var(--radius-sm);">JavaScript (ES2026)</li>
 								<li style="padding: var(--size-xs) var(--size-sm); background: var(--bg-sunken); border-radius: var(--radius-sm);">TypeScript</li>
 								<li style="padding: var(--size-xs) var(--size-sm); background: var(--bg-sunken); border-radius: var(--radius-sm);">React &amp; Next.js</li>
@@ -405,14 +405,14 @@ document.getElementById('demo-list').setAttribute('data-ln-search', 'argentina')
 							</ul>
 
 <pre><code>&lt;search aria-label="Search technologies"&gt;
-  &lt;svg class="ln-icon" aria-hidden="true"&gt;&lt;use href="#ln-icon-search"&gt;&lt;/use&gt;&lt;/svg&gt;
-  &lt;input type="search" placeholder="Search..." data-ln-search-for="demo-hash-list" data-ln-hash&gt;
-  &lt;button type="button" data-ln-search-clear aria-label="Clear search"&gt;
-    &lt;svg class="ln-icon" aria-hidden="true"&gt;&lt;use href="#ln-icon-x"&gt;&lt;/use&gt;&lt;/svg&gt;
+  &lt;svg class="ashlar-icon" aria-hidden="true"&gt;&lt;use href="#ashlar-icon-search"&gt;&lt;/use&gt;&lt;/svg&gt;
+  &lt;input type="search" placeholder="Search..." data-ashlar-search-for="demo-hash-list" data-ashlar-hash&gt;
+  &lt;button type="button" data-ashlar-search-clear aria-label="Clear search"&gt;
+    &lt;svg class="ashlar-icon" aria-hidden="true"&gt;&lt;use href="#ashlar-icon-x"&gt;&lt;/use&gt;&lt;/svg&gt;
   &lt;/button&gt;
 &lt;/search&gt;
 
-&lt;ul id="demo-hash-list" data-ln-search=""&gt;
+&lt;ul id="demo-hash-list" data-ashlar-search=""&gt;
   &lt;li&gt;JavaScript (ES2026)&lt;/li&gt;
   &lt;li&gt;TypeScript&lt;/li&gt;
   ...
@@ -422,21 +422,21 @@ document.getElementById('demo-list').setAttribute('data-ln-search', 'argentina')
 
 					<!-- URL Query String Synchronization -->
 					<section class="section-card">
-						<header><h3>URL Query String Synchronization (<code>data-ln-query</code>)</h3></header>
+						<header><h3>URL Query String Synchronization (<code>data-ashlar-query</code>)</h3></header>
 						<main>
-							<p>Adding <code>data-ln-query="q"</code> to the search input or target element synchronizes the search query into the browser's URL search parameters (e.g. <code>?q=react</code>) using <code>history.replaceState</code>. This keeps URL search strings clean for REST APIs and deep-links without colliding with hash overlays (modals/tabs):</p>
+							<p>Adding <code>data-ashlar-query="q"</code> to the search input or target element synchronizes the search query into the browser's URL search parameters (e.g. <code>?q=react</code>) using <code>history.replaceState</code>. This keeps URL search strings clean for REST APIs and deep-links without colliding with hash overlays (modals/tabs):</p>
 
 							<div class="search-wrap" style="margin-bottom: var(--size-md);">
 								<search aria-label="Search frameworks">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-search"></use></svg>
-									<input type="search" placeholder="Type to sync to URL query (?q=...)" data-ln-search-for="demo-query-list" data-ln-query="q">
-									<button type="button" data-ln-search-clear aria-label="Clear search">
-										<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+									<input type="search" placeholder="Type to sync to URL query (?q=...)" data-ashlar-search-for="demo-query-list" data-ashlar-query="q">
+									<button type="button" data-ashlar-search-clear aria-label="Clear search">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 									</button>
 								</search>
 							</div>
 
-							<ul id="demo-query-list" data-ln-search="" style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--size-xs);">
+							<ul id="demo-query-list" data-ashlar-search="" style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--size-xs);">
 								<li style="padding: var(--size-xs) var(--size-sm); background: var(--bg-sunken); border-radius: var(--radius-sm);">Laravel (PHP)</li>
 								<li style="padding: var(--size-xs) var(--size-sm); background: var(--bg-sunken); border-radius: var(--radius-sm);">Symfony (PHP)</li>
 								<li style="padding: var(--size-xs) var(--size-sm); background: var(--bg-sunken); border-radius: var(--radius-sm);">Node.js &amp; Express</li>
@@ -445,14 +445,14 @@ document.getElementById('demo-list').setAttribute('data-ln-search', 'argentina')
 							</ul>
 
 <pre><code>&lt;search aria-label="Search frameworks"&gt;
-  &lt;svg class="ln-icon" aria-hidden="true"&gt;&lt;use href="#ln-icon-search"&gt;&lt;/use&gt;&lt;/svg&gt;
-  &lt;input type="search" placeholder="Search..." data-ln-search-for="demo-query-list" data-ln-query="q"&gt;
-  &lt;button type="button" data-ln-search-clear aria-label="Clear search"&gt;
-    &lt;svg class="ln-icon" aria-hidden="true"&gt;&lt;use href="#ln-icon-x"&gt;&lt;/use&gt;&lt;/svg&gt;
+  &lt;svg class="ashlar-icon" aria-hidden="true"&gt;&lt;use href="#ashlar-icon-search"&gt;&lt;/use&gt;&lt;/svg&gt;
+  &lt;input type="search" placeholder="Search..." data-ashlar-search-for="demo-query-list" data-ashlar-query="q"&gt;
+  &lt;button type="button" data-ashlar-search-clear aria-label="Clear search"&gt;
+    &lt;svg class="ashlar-icon" aria-hidden="true"&gt;&lt;use href="#ashlar-icon-x"&gt;&lt;/use&gt;&lt;/svg&gt;
   &lt;/button&gt;
 &lt;/search&gt;
 
-&lt;ul id="demo-query-list" data-ln-search=""&gt;
+&lt;ul id="demo-query-list" data-ashlar-search=""&gt;
   &lt;li&gt;Laravel (PHP)&lt;/li&gt;
   &lt;li&gt;Symfony (PHP)&lt;/li&gt;
   ...
@@ -467,7 +467,7 @@ document.getElementById('demo-list').setAttribute('data-ln-search', 'argentina')
 		const target = document.getElementById('demo-custom');
 		const result = document.getElementById('demo-custom-result');
 		if (target && result) {
-			target.addEventListener('ln-search:change', function (e) {
+			target.addEventListener('ashlar-search:change', function (e) {
 				e.preventDefault();
 				const term = (e.detail && e.detail.term ? e.detail.term : '');
 				const items = target.querySelectorAll(':scope > li');
@@ -493,7 +493,7 @@ document.getElementById('demo-list').setAttribute('data-ln-search', 'argentina')
 		const serverLog = document.getElementById('demo-server-log');
 		if (serverTarget && serverLog) {
 			let entries = [];
-			serverTarget.addEventListener('ln-search:change', function (e) {
+			serverTarget.addEventListener('ashlar-search:change', function (e) {
 				e.preventDefault();
 				const term = e.detail.term;
 				const time = new Date().toLocaleTimeString();

@@ -7,10 +7,10 @@
 @use 'interaction' as *;
 @use 'motion' as *;
 
-// Clickable rows — cursor + selection prevention for data-ln-link containers.
+// Clickable rows — cursor + selection prevention for data-ashlar-link containers.
 //
 // Usage:
-//   [data-ln-link] tr { @include link-row; }
+//   [data-ashlar-link] tr { @include link-row; }
 
 @mixin link-row {
 	@include cursor-pointer;
@@ -20,9 +20,9 @@
 // Status bar — mimics browser's native URL preview at bottom-left.
 //
 // Usage:
-//   .ln-link-status { @include link-status; }
+//   .ashlar-link-status { @include link-status; }
 //
-// JS toggles .ln-link-status--visible to show/hide.
+// JS toggles .ashlar-link-status--visible to show/hide.
 
 @mixin link-status {
 	@include fixed;

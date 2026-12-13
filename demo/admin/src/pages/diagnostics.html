@@ -1,11 +1,11 @@
-<!-- ln-page: title="Diagnostics & Linter — Ashlar" h1="Diagnostics (DOM Linter)" -->
+<!-- ashlar-page: title="Diagnostics & Linter — Ashlar" h1="Diagnostics (DOM Linter)" -->
 
 <!-- Overview -->
 <section class="section-card">
 	<header><h3>Overview &amp; How It Works</h3></header>
 	<main>
-		<p>The <code>ln-debug</code> diagnostic engine is activated by placing <code>data-ln-debug</code> on the <code>&lt;body&gt;</code> element. It acts as a comprehensive runtime and DOM linter during development: monitoring DOM mutations and custom events, verifying that cross-referencing IDs (like <code>data-ln-toggle-for</code> or <code>data-ln-modal-for</code>) point to existing elements, and ensuring data consumers resolve to registered stores.</p>
-		<p>It also checks all <code>data-ln-*</code> attributes against the library's formal schema catalog, immediately warning in the console about typos using Levenshtein string distance. In production builds, diagnostic checks remain completely dormant or are excluded via stylesheet stripping, ensuring zero runtime overhead.</p>
+		<p>The <code>ashlar-debug</code> diagnostic engine is activated by placing <code>data-ashlar-debug</code> on the <code>&lt;body&gt;</code> element. It acts as a comprehensive runtime and DOM linter during development: monitoring DOM mutations and custom events, verifying that cross-referencing IDs (like <code>data-ashlar-toggle-for</code> or <code>data-ashlar-modal-for</code>) point to existing elements, and ensuring data consumers resolve to registered stores.</p>
+		<p>It also checks all <code>data-ashlar-*</code> attributes against the library's formal schema catalog, immediately warning in the console about typos using Levenshtein string distance. In production builds, diagnostic checks remain completely dormant or are excluded via stylesheet stripping, ensuring zero runtime overhead.</p>
 
 		<div class="alert warning" style="margin-block-start: var(--size-md);">
 			<h5>Development-Only Warning</h5>
@@ -19,11 +19,11 @@
 <section class="section-card" data-demo-html>
 	<header>
 		<h3>1. Missing Table Wrapper ID Warning</h3>
-		<p>Flags interactive table wrappers <code>[data-ln-table]</code> that are missing a unique <code>id</code> attribute (which is required for mapping search and column filters correctly).</p>
+		<p>Flags interactive table wrappers <code>[data-ashlar-table]</code> that are missing a unique <code>id</code> attribute (which is required for mapping search and column filters correctly).</p>
 	</header>
 	<main>
-		<!-- ERROR: data-ln-table is present, but no 'id' attribute is defined -->
-		<div data-ln-table>
+		<!-- ERROR: data-ashlar-table is present, but no 'id' attribute is defined -->
+		<div data-ashlar-table>
 			<div class="table-container">
 				<table>
 					<thead>
@@ -44,8 +44,8 @@
 	</main>
 	<script type="text/plain" data-demo-scss>
 // The CSS validation selector is fully DRY and uses dev-dom-error:
-[data-ln-table]:not([id]) {
-    @include dev-dom-error("[data-ln-table] is missing a required 'id' attribute for filter mapping.");
+[data-ashlar-table]:not([id]) {
+    @include dev-dom-error("[data-ashlar-table] is missing a required 'id' attribute for filter mapping.");
 }
 	</script>
 </section>
@@ -54,16 +54,16 @@
 <section class="section-card" data-demo-html>
 	<header>
 		<h3>2. Modal Trigger Missing Target Warning</h3>
-		<p>Flags a modal trigger <code>[data-ln-modal-for]</code> that is declared with an empty value, so it has no target modal <code>id</code> to open.</p>
+		<p>Flags a modal trigger <code>[data-ashlar-modal-for]</code> that is declared with an empty value, so it has no target modal <code>id</code> to open.</p>
 	</header>
 	<main>
-		<!-- ERROR: data-ln-modal-for is present but empty — no target modal id -->
-		<button type="button" class="btn" data-ln-modal-for="">Open Settings</button>
+		<!-- ERROR: data-ashlar-modal-for is present but empty — no target modal id -->
+		<button type="button" class="btn" data-ashlar-modal-for="">Open Settings</button>
 	</main>
 	<script type="text/plain" data-demo-scss>
 // The CSS validation selector is fully DRY and uses dev-inline-error:
-[data-ln-modal-for=""] {
-    @include dev-inline-error("data-ln-modal-for is missing a target modal id");
+[data-ashlar-modal-for=""] {
+    @include dev-inline-error("data-ashlar-modal-for is missing a target modal id");
 }
 	</script>
 </section>
@@ -108,16 +108,16 @@ abbr:not([title]) {
 <section class="section-card" data-demo-html>
 	<header>
 		<h3>5. Empty Tooltip (No Title Fallback)</h3>
-		<p>Flags a <code>[data-ln-tooltip]</code> declared with an empty value and no native <code>title</code> fallback, so it would render an empty bubble. An empty <code>data-ln-tooltip</code> with a <code>title</code> present is valid (it falls back to the title) and is not flagged.</p>
+		<p>Flags a <code>[data-ashlar-tooltip]</code> declared with an empty value and no native <code>title</code> fallback, so it would render an empty bubble. An empty <code>data-ashlar-tooltip</code> with a <code>title</code> present is valid (it falls back to the title) and is not flagged.</p>
 	</header>
 	<main>
-		<!-- ERROR: data-ln-tooltip is empty and has no title fallback -->
-		<button type="button" class="btn" data-ln-tooltip="">Hover me</button>
+		<!-- ERROR: data-ashlar-tooltip is empty and has no title fallback -->
+		<button type="button" class="btn" data-ashlar-tooltip="">Hover me</button>
 	</main>
 	<script type="text/plain" data-demo-scss>
 // The CSS validation selector is fully DRY and uses dev-inline-error:
-[data-ln-tooltip=""]:not([title]) {
-    @include dev-inline-error("data-ln-tooltip is empty and has no title fallback");
+[data-ashlar-tooltip=""]:not([title]) {
+    @include dev-inline-error("data-ashlar-tooltip is empty and has no title fallback");
 }
 	</script>
 </section>
@@ -130,7 +130,7 @@ abbr:not([title]) {
 	</header>
 	<main>
 		<!-- CORRECT: wrapper has an id -->
-		<div data-ln-table id="correct-demo-table">
+		<div data-ashlar-table id="correct-demo-table">
 			<div class="table-container">
 				<table>
 					<thead>
@@ -138,10 +138,10 @@ abbr:not([title]) {
 							<!-- CORRECT: sortable header contains the sort control -->
 							<th>
 								System Service
-								<ul data-ln-sort="correct-demo-table">
-									<li><button type="button" data-ln-sort-dir="asc" aria-label="Sort ascending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrows-sort"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="desc" aria-label="Sort descending"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-up"></use></svg></button></li>
-									<li><button type="button" data-ln-sort-dir="none" aria-label="Remove sort"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-arrow-down"></use></svg></button></li>
+								<ul data-ashlar-sort="correct-demo-table">
+									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 								</ul>
 							</th>
 							<th>Status</th>
@@ -178,7 +178,7 @@ abbr:not([title]) {
 		
 		<h5 class="my-sm">Example: Flagging form elements missing name attributes</h5>
 		<pre><code class="language-scss">// Warns if any text input inside a validation form is missing its name attribute
-[data-ln-validate] input[type="text"]:not([name]) {
+[data-ashlar-validate] input[type="text"]:not([name]) {
     @include dev-dom-error("Input is missing a 'name' attribute, which prevents serialization.");
 }</code></pre>
 	</main>

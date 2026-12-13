@@ -1,17 +1,17 @@
-<!-- ln-page: title="Translations — Ashlar" h1="Translations" -->
+<!-- ashlar-page: title="Translations — Ashlar" h1="Translations" -->
 
 				<!-- Overview / philosophy -->
 				<section class="section-card">
 					<header><h3>Overview &amp; Philosophy</h3></header>
 					<main class="prose">
-						<p><strong><code>ln-translations</code></strong> is applied to form elements via <code>&lt;form data-ln-translations data-ln-translations-default="en"
-							      data-ln-translations-locales='{"en":"English","de":"Deutsch","mk":"Македонски"}'&gt;</code> to coordinate multi-lingual field editing. It identifies translatable input containers (<code>[data-ln-translatable="field"]</code>), dynamically cloning form controls with deterministic nested naming (e.g. <code>trans[lang][field]</code>) as languages are added. It synchronizes active locale badges and selection menus using <code>&lt;template&gt;</code> elements, submitting localized values natively through the standard HTML form submission pipeline without custom network logic.</p>
+						<p><strong><code>ashlar-translations</code></strong> is applied to form elements via <code>&lt;form data-ashlar-translations data-ashlar-translations-default="en"
+							      data-ashlar-translations-locales='{"en":"English","de":"Deutsch","mk":"Македонски"}'&gt;</code> to coordinate multi-lingual field editing. It identifies translatable input containers (<code>[data-ashlar-translatable="field"]</code>), dynamically cloning form controls with deterministic nested naming (e.g. <code>trans[lang][field]</code>) as languages are added. It synchronizes active locale badges and selection menus using <code>&lt;template&gt;</code> elements, submitting localized values natively through the standard HTML form submission pipeline without custom network logic.</p>
 
 						<p>In Ashlar, this zero-dependency coordinator manages inline multi-lingual inputs by dynamically cloning translatable fields on-demand.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Translation Mapping Doctrine
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
@@ -22,17 +22,17 @@
 							<h4>Key Architectural Advantages</h4>
 							<ol>
 								<li>
-									<strong>On-Demand Field Cloning:</strong> Translatable containers carrying <code>data-ln-translatable</code> serve as templates. When a language is toggled, the coordinator clones the internal input or textarea, sets appropriate placeholder guides, and mounts it cleanly.
+									<strong>On-Demand Field Cloning:</strong> Translatable containers carrying <code>data-ashlar-translatable</code> serve as templates. When a language is toggled, the coordinator clones the internal input or textarea, sets appropriate placeholder guides, and mounts it cleanly.
 								</li>
 								<li>
 									<strong>Clean Serialization Prefixes:</strong> Supports simple fields and complex nested lists. Cloned inputs compile structured array names (e.g. <code>trans[en][title]</code> or <code>items[1][trans][en][title]</code>), allowing standard form submissions to parse arrays natively.
 								</li>
 								<li>
-									<strong>Server &amp; UI Coordination:</strong> Detects pre-rendered localized fields on load seamlessly, integrates with `ln-dropdown` to manage locale selection menus, and renders active language badges using standard HTML <code>&lt;template&gt;</code> elements.
+									<strong>Server &amp; UI Coordination:</strong> Detects pre-rendered localized fields on load seamlessly, integrates with `ashlar-dropdown` to manage locale selection menus, and renders active language badges using standard HTML <code>&lt;template&gt;</code> elements.
 								</li>
 							</ol>
 
-							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-translations/README.md"><code>ln-translations</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-translations/README.md">architecture reference</a>.</p>
+							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-translations/README.md"><code>ashlar-translations</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-translations/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -44,13 +44,13 @@
 							<table>
 								<thead><tr><th>Attribute</th><th>On element</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td data-label="Attribute"><code>data-ln-translations</code></td><td data-label="On element"><code>&lt;form&gt;</code></td><td data-label="Description">Initializes instance</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-translations-default</code></td><td data-label="On element"><code>&lt;form&gt;</code></td><td data-label="Description">Default language code (flag on originals)</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-translations-add</code></td><td data-label="On element"><code>&lt;button&gt;</code></td><td data-label="Description">Trigger button (inside <code>data-ln-dropdown</code>)</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-translations-active</code></td><td data-label="On element"><code>&lt;ul&gt;</code></td><td data-label="Description">Container for active language badges</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-translatable="field"</code></td><td data-label="On element">wrapper</td><td data-label="Description">Marks a translatable field</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-translations-prefix</code></td><td data-label="On element">wrapper</td><td data-label="Description">Nested prefix for name attr</td></tr>
-									<tr><td data-label="Attribute"><code>data-ln-translatable-lang</code></td><td data-label="On element">input/textarea</td><td data-label="Description">Language code (set by JS or server)</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-translations</code></td><td data-ashlar-label="On element"><code>&lt;form&gt;</code></td><td data-ashlar-label="Description">Initializes instance</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-translations-default</code></td><td data-ashlar-label="On element"><code>&lt;form&gt;</code></td><td data-ashlar-label="Description">Default language code (flag on originals)</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-translations-add</code></td><td data-ashlar-label="On element"><code>&lt;button&gt;</code></td><td data-ashlar-label="Description">Trigger button (inside <code>data-ashlar-dropdown</code>)</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-translations-active</code></td><td data-ashlar-label="On element"><code>&lt;ul&gt;</code></td><td data-ashlar-label="Description">Container for active language badges</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-translatable="field"</code></td><td data-ashlar-label="On element">wrapper</td><td data-ashlar-label="Description">Marks a translatable field</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-translations-prefix</code></td><td data-ashlar-label="On element">wrapper</td><td data-ashlar-label="Description">Nested prefix for name attr</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-translatable-lang</code></td><td data-ashlar-label="On element">input/textarea</td><td data-ashlar-label="Description">Language code (set by JS or server)</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -61,18 +61,18 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Basic</h3></header>
 						<main>
-							<form data-ln-translations
+							<form data-ashlar-translations
 							      action="#"
 							      method="post"
-							      data-ln-translations-default="en"
-							      data-ln-translations-locales='{"en":"English","de":"Deutsch","mk":"Македонски"}'>
+							      data-ashlar-translations-default="en"
+							      data-ashlar-translations-locales='{"en":"English","de":"Deutsch","mk":"Македонски"}'>
 								<header>
 									<h3>Company Info</h3>
 									<div class="actions">
-										<ul data-ln-translations-active></ul>
-										<div data-ln-dropdown>
-											<button type="button" data-ln-translations-add data-ln-toggle-for="trans-menu-1" aria-label="Add translation"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-world"></use></svg></button>
-											<ul id="trans-menu-1" data-ln-toggle data-ln-dropdown-menu></ul>
+										<ul data-ashlar-translations-active></ul>
+										<div data-ashlar-dropdown>
+											<button type="button" data-ashlar-translations-add data-ashlar-toggle-for="trans-menu-1" aria-label="Add translation"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg></button>
+											<ul id="trans-menu-1" data-ashlar-toggle data-ashlar-dropdown-menu></ul>
 										</div>
 									</div>
 								</header>
@@ -81,7 +81,7 @@
 										<label for="trans-ex1-name">Name</label>
 										<input type="text" id="trans-ex1-name" name="name" value="Acme Corp">
 									</div>
-									<div class="form-element" data-ln-translatable="scope">
+									<div class="form-element" data-ashlar-translatable="scope">
 										<label for="trans-ex1-scope">Scope</label>
 										<textarea id="trans-ex1-scope" name="scope">Food and beverage production</textarea>
 									</div>
@@ -89,7 +89,7 @@
 										<label for="trans-ex1-ea">EA Code</label>
 										<input type="text" id="trans-ex1-ea" name="ea_code" value="28">
 									</div>
-									<div class="form-element" data-ln-translatable="address">
+									<div class="form-element" data-ashlar-translatable="address">
 										<label for="trans-ex1-address">Address</label>
 										<input type="text" id="trans-ex1-address" name="address" value="123 Main Street, New York">
 									</div>
@@ -102,31 +102,31 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — With Existing Translations</h3></header>
 						<main>
-							<form data-ln-translations
+							<form data-ashlar-translations
 							      action="#"
 							      method="post"
-							      data-ln-translations-default="en"
-							      data-ln-translations-locales='{"en":"English","de":"Deutsch","mk":"Македонски"}'>
+							      data-ashlar-translations-default="en"
+							      data-ashlar-translations-locales='{"en":"English","de":"Deutsch","mk":"Македонски"}'>
 								<header>
 									<h3>Standard Details</h3>
 									<div class="actions">
-										<ul data-ln-translations-active></ul>
-										<div data-ln-dropdown>
-											<button type="button" data-ln-translations-add data-ln-toggle-for="trans-menu-2" aria-label="Add translation"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-world"></use></svg></button>
-											<ul id="trans-menu-2" data-ln-toggle data-ln-dropdown-menu></ul>
+										<ul data-ashlar-translations-active></ul>
+										<div data-ashlar-dropdown>
+											<button type="button" data-ashlar-translations-add data-ashlar-toggle-for="trans-menu-2" aria-label="Add translation"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg></button>
+											<ul id="trans-menu-2" data-ashlar-toggle data-ashlar-dropdown-menu></ul>
 										</div>
 									</div>
 								</header>
 								<main>
-									<div class="form-element" data-ln-translatable="title">
+									<div class="form-element" data-ashlar-translatable="title">
 										<label for="trans-ex2-title">Title</label>
 										<input type="text" id="trans-ex2-title" name="title" value="Information Security">
-										<input data-ln-translatable-lang="en" name="trans[en][title]" value="Information Security" placeholder="English translation">
+										<input data-ashlar-translatable-lang="en" name="trans[en][title]" value="Information Security" placeholder="English translation">
 									</div>
-									<div class="form-element" data-ln-translatable="description">
+									<div class="form-element" data-ashlar-translatable="description">
 										<label for="trans-ex2-description">Description</label>
 										<textarea id="trans-ex2-description" name="description">Requirements for establishing, implementing, maintaining and continually improving an information security management system.</textarea>
-										<textarea data-ln-translatable-lang="en" name="trans[en][description]" placeholder="English translation">Requirements for establishing, implementing, maintaining and continually improving an information security management system.</textarea>
+										<textarea data-ashlar-translatable-lang="en" name="trans[en][description]" placeholder="English translation">Requirements for establishing, implementing, maintaining and continually improving an information security management system.</textarea>
 									</div>
 								</main>
 							</form>
@@ -137,31 +137,31 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Nested Items (Prefix)</h3></header>
 						<main>
-							<form data-ln-translations
+							<form data-ashlar-translations
 							      action="#"
 							      method="post"
-							      data-ln-translations-default="en"
-							      data-ln-translations-locales='{"en":"English","de":"Deutsch","mk":"Македонски"}'>
+							      data-ashlar-translations-default="en"
+							      data-ashlar-translations-locales='{"en":"English","de":"Deutsch","mk":"Македонски"}'>
 								<header>
 									<h3>Checklist Items</h3>
 									<div class="actions">
-										<ul data-ln-translations-active></ul>
-										<div data-ln-dropdown>
-											<button type="button" data-ln-translations-add data-ln-toggle-for="trans-menu-3" aria-label="Add translation"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-world"></use></svg></button>
-											<ul id="trans-menu-3" data-ln-toggle data-ln-dropdown-menu></ul>
+										<ul data-ashlar-translations-active></ul>
+										<div data-ashlar-dropdown>
+											<button type="button" data-ashlar-translations-add data-ashlar-toggle-for="trans-menu-3" aria-label="Add translation"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg></button>
+											<ul id="trans-menu-3" data-ashlar-toggle data-ashlar-dropdown-menu></ul>
 										</div>
 									</div>
 								</header>
 								<main>
-									<div class="form-element" data-ln-translatable="title" data-ln-translations-prefix="items[1]">
+									<div class="form-element" data-ashlar-translatable="title" data-ashlar-translations-prefix="items[1]">
 										<label for="trans-ex3-item1">Item 1</label>
 										<input type="text" id="trans-ex3-item1" name="items[1][title]" value="Leadership">
 									</div>
-									<div class="form-element" data-ln-translatable="title" data-ln-translations-prefix="items[2]">
+									<div class="form-element" data-ashlar-translatable="title" data-ashlar-translations-prefix="items[2]">
 										<label for="trans-ex3-item2">Item 2</label>
 										<input type="text" id="trans-ex3-item2" name="items[2][title]" value="Planning">
 									</div>
-									<div class="form-element" data-ln-translatable="title" data-ln-translations-prefix="items[3]">
+									<div class="form-element" data-ashlar-translatable="title" data-ashlar-translations-prefix="items[3]">
 										<label for="trans-ex3-item3">Item 3</label>
 										<input type="text" id="trans-ex3-item3" name="items[3][title]" value="Support">
 									</div>
@@ -170,17 +170,17 @@
 						</main>
 					</section>
 
-					<!-- Example 4: Modal create / edit (ln-fill + ln-form + ln-translations) -->
+					<!-- Example 4: Modal create / edit (ashlar-fill + ashlar-form + ashlar-translations) -->
 					<section class="section-card" data-demo-html>
 						<header><h3>Example — Modal Create / Edit</h3></header>
 						<main>
-							<p>Each trigger carries <code>data-ln-fill-form</code> and the record in <code>data-ln-fill-*</code> attributes. One <code>ln-fill</code> event fills the base fields through <code>ln-form</code> and rebuilds the translated languages through <code>ln-translations</code>. <strong>New</strong> sends no record, which clears the form and removes every added language.</p>
+							<p>Each trigger carries <code>data-ashlar-fill-form</code> and the record in <code>data-ashlar-fill-*</code> attributes. One <code>ashlar-fill</code> event fills the base fields through <code>ashlar-form</code> and rebuilds the translated languages through <code>ashlar-translations</code>. <strong>New</strong> sends no record, which clears the form and removes every added language.</p>
 
 							<nav class="demo-actions">
 								<button type="button" class="btn"
-								        data-ln-modal-for="trans-modal"
-								        data-ln-fill-form="trans-modal-form">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-plus"></use></svg>
+								        data-ashlar-modal-for="trans-modal"
+								        data-ashlar-fill-form="trans-modal-form">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plus"></use></svg>
 									New policy
 								</button>
 							</nav>
@@ -190,62 +190,62 @@
 								<thead><tr><th>Title</th><th>Description</th><th>Translations</th><th>Actions</th></tr></thead>
 								<tbody>
 									<tr>
-										<td data-label="Title">Политика за безбедност</td>
-										<td data-label="Description">Опис на политиката</td>
-										<td data-label="Translations">en, de</td>
-										<td data-label="Actions">
+										<td data-ashlar-label="Title">Политика за безбедност</td>
+										<td data-ashlar-label="Description">Опис на политиката</td>
+										<td data-ashlar-label="Translations">en, de</td>
+										<td data-ashlar-label="Actions">
 											<ul class="btn-group">
 												<li>
 													<button type="button" aria-label="Edit"
-													        data-ln-modal-for="trans-modal"
-													        data-ln-modal-mode="edit"
-													        data-ln-fill-form="trans-modal-form"
-													        data-ln-fill-id="1"
-													        data-ln-fill-title="Политика за безбедност"
-													        data-ln-fill-description="Опис на политиката"
-													        data-ln-fill-trans='{"en":{"title":"Security Policy","description":"Policy description"},"de":{"title":"Sicherheitsrichtlinie"}}'>
-														<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg>
+													        data-ashlar-modal-for="trans-modal"
+													        data-ashlar-modal-mode="edit"
+													        data-ashlar-fill-form="trans-modal-form"
+													        data-ashlar-fill-id="1"
+													        data-ashlar-fill-title="Политика за безбедност"
+													        data-ashlar-fill-description="Опис на политиката"
+													        data-ashlar-fill-trans='{"en":{"title":"Security Policy","description":"Policy description"},"de":{"title":"Sicherheitsrichtlinie"}}'>
+														<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg>
 													</button>
 												</li>
 											</ul>
 										</td>
 									</tr>
 									<tr>
-										<td data-label="Title">Упатство за работа</td>
-										<td data-label="Description">Опис на упатството</td>
-										<td data-label="Translations">en</td>
-										<td data-label="Actions">
+										<td data-ashlar-label="Title">Упатство за работа</td>
+										<td data-ashlar-label="Description">Опис на упатството</td>
+										<td data-ashlar-label="Translations">en</td>
+										<td data-ashlar-label="Actions">
 											<ul class="btn-group">
 												<li>
 													<button type="button" aria-label="Edit"
-													        data-ln-modal-for="trans-modal"
-													        data-ln-modal-mode="edit"
-													        data-ln-fill-form="trans-modal-form"
-													        data-ln-fill-id="2"
-													        data-ln-fill-title="Упатство за работа"
-													        data-ln-fill-description="Опис на упатството"
-													        data-ln-fill-trans='{"en":{"title":"Work Instructions"}}'>
-														<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg>
+													        data-ashlar-modal-for="trans-modal"
+													        data-ashlar-modal-mode="edit"
+													        data-ashlar-fill-form="trans-modal-form"
+													        data-ashlar-fill-id="2"
+													        data-ashlar-fill-title="Упатство за работа"
+													        data-ashlar-fill-description="Опис на упатството"
+													        data-ashlar-fill-trans='{"en":{"title":"Work Instructions"}}'>
+														<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg>
 													</button>
 												</li>
 											</ul>
 										</td>
 									</tr>
 									<tr>
-										<td data-label="Title">Записник</td>
-										<td data-label="Description">Опис</td>
-										<td data-label="Translations">none</td>
-										<td data-label="Actions">
+										<td data-ashlar-label="Title">Записник</td>
+										<td data-ashlar-label="Description">Опис</td>
+										<td data-ashlar-label="Translations">none</td>
+										<td data-ashlar-label="Actions">
 											<ul class="btn-group">
 												<li>
 													<button type="button" aria-label="Edit"
-													        data-ln-modal-for="trans-modal"
-													        data-ln-modal-mode="edit"
-													        data-ln-fill-form="trans-modal-form"
-													        data-ln-fill-id="3"
-													        data-ln-fill-title="Записник"
-													        data-ln-fill-description="Опис">
-														<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-edit"></use></svg>
+													        data-ashlar-modal-for="trans-modal"
+													        data-ashlar-modal-mode="edit"
+													        data-ashlar-fill-form="trans-modal-form"
+													        data-ashlar-fill-id="3"
+													        data-ashlar-fill-title="Записник"
+													        data-ashlar-fill-description="Опис">
+														<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-edit"></use></svg>
 													</button>
 												</li>
 											</ul>
@@ -276,7 +276,7 @@
 									log.scrollTop = log.scrollHeight;
 								};
 
-								// The form has no data-ln-ajax and no coordinator scope, so ln-form never
+								// The form has no data-ashlar-ajax and no coordinator scope, so ashlar-form never
 								// intercepts submit — listen to the native event and serialize with FormData.
 								form.addEventListener('submit', function (e) {
 									e.preventDefault();
@@ -284,7 +284,7 @@
 									const methodInput = form.querySelector('input[name="_method"]');
 									const verb = (methodInput && methodInput.value) ? methodInput.value : 'POST';
 									appendLog('[' + ts() + '] ' + verb + ' ' + form.getAttribute('action') + '\n' + JSON.stringify(data, null, 2));
-									modal.setAttribute('data-ln-modal', 'close');
+									modal.setAttribute('data-ashlar-modal', 'close');
 								});
 							})();
 							</script>
@@ -292,44 +292,44 @@
 					</section>
 
 					<!-- Example 4 modal (outside the section — document-level overlay, still after Examples 1-3 in document order) -->
-					<dialog class="ln-modal" data-ln-modal data-ln-modal-mode="new" id="trans-modal">
+					<dialog class="ashlar-modal" data-ashlar-modal data-ashlar-modal-mode="new" id="trans-modal">
 						<form id="trans-modal-form"
-						      data-ln-form
+						      data-ashlar-form
 						      method="post"
 						      action="/api/policies"
-						      data-ln-form-action-edit="/api/policies/:id"
-						      data-ln-form-action-method="PUT"
-						      data-ln-translations
-						      data-ln-translations-default="mk"
-						      data-ln-translations-locales='{"en":"English","de":"Deutsch","mk":"Македонски"}'>
+						      data-ashlar-form-action-edit="/api/policies/:id"
+						      data-ashlar-form-action-method="PUT"
+						      data-ashlar-translations
+						      data-ashlar-translations-default="mk"
+						      data-ashlar-translations-locales='{"en":"English","de":"Deutsch","mk":"Македонски"}'>
 							<header>
 								<h3>
-									<span data-ln-modal-when="new">New policy</span>
-									<span data-ln-modal-when="edit">Edit policy</span>
+									<span data-ashlar-modal-when="new">New policy</span>
+									<span data-ashlar-modal-when="edit">Edit policy</span>
 								</h3>
 								<div class="actions">
-									<ul data-ln-translations-active></ul>
-									<div data-ln-dropdown>
-										<button type="button" data-ln-translations-add data-ln-toggle-for="trans-menu-4" aria-label="Add translation"><svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-world"></use></svg></button>
-										<ul id="trans-menu-4" data-ln-toggle data-ln-dropdown-menu></ul>
+									<ul data-ashlar-translations-active></ul>
+									<div data-ashlar-dropdown>
+										<button type="button" data-ashlar-translations-add data-ashlar-toggle-for="trans-menu-4" aria-label="Add translation"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg></button>
+										<ul id="trans-menu-4" data-ashlar-toggle data-ashlar-dropdown-menu></ul>
 									</div>
 								</div>
-								<button type="button" data-ln-modal-close aria-label="Close">
-									<svg class="ln-icon" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+								<button type="button" data-ashlar-modal-close aria-label="Close">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 								</button>
 							</header>
 							<main>
-								<div class="form-element" data-ln-translatable="title">
+								<div class="form-element" data-ashlar-translatable="title">
 									<label for="trans-modal-title">Title</label>
 									<input type="text" id="trans-modal-title" name="title">
 								</div>
-								<div class="form-element" data-ln-translatable="description">
+								<div class="form-element" data-ashlar-translatable="description">
 									<label for="trans-modal-description">Description</label>
 									<textarea id="trans-modal-description" name="description"></textarea>
 								</div>
 							</main>
 							<footer>
-								<button type="button" data-ln-modal-close>Cancel</button>
+								<button type="button" data-ashlar-modal-close>Cancel</button>
 								<button type="submit">Save</button>
 							</footer>
 						</form>
@@ -341,12 +341,12 @@
 						<main>
 							<article>
 								<h4>Instance API</h4>
-								<pre><code>const el = document.querySelector('[data-ln-translations]');
-el.lnTranslations.addLanguage('en');
-el.lnTranslations.addLanguage('de', { scope: 'Produktion...' });
-el.lnTranslations.removeLanguage('en');
-el.lnTranslations.hasLanguage('en');          // boolean
-el.lnTranslations.getActiveLanguages();       // Set</code></pre>
+								<pre><code>const el = document.querySelector('[data-ashlar-translations]');
+el.ashlarTranslations.addLanguage('en');
+el.ashlarTranslations.addLanguage('de', { scope: 'Produktion...' });
+el.ashlarTranslations.removeLanguage('en');
+el.ashlarTranslations.hasLanguage('en');          // boolean
+el.ashlarTranslations.getActiveLanguages();       // Set</code></pre>
 							</article>
 							<article>
 								<h4>Events</h4>
@@ -354,12 +354,12 @@ el.lnTranslations.getActiveLanguages();       // Set</code></pre>
 								<table>
 									<thead><tr><th>Event</th><th>Bubbles</th><th>Cancelable</th><th>Detail</th></tr></thead>
 									<tbody>
-										<tr><td><code>ln-translations:before-add</code></td><td>yes</td><td>yes</td><td><code>{ target, lang, langName }</code></td></tr>
-										<tr><td><code>ln-translations:added</code></td><td>yes</td><td>no</td><td><code>{ target, lang, langName }</code></td></tr>
-										<tr><td><code>ln-translations:before-remove</code></td><td>yes</td><td>yes</td><td><code>{ target, lang }</code></td></tr>
-										<tr><td><code>ln-translations:removed</code></td><td>yes</td><td>no</td><td><code>{ target, lang }</code></td></tr>
-										<tr><td><code>ln-translations:request-add</code></td><td>no</td><td>no</td><td><code>{ lang }</code></td></tr>
-										<tr><td><code>ln-translations:request-remove</code></td><td>no</td><td>no</td><td><code>{ lang }</code></td></tr>
+										<tr><td><code>ashlar-translations:before-add</code></td><td>yes</td><td>yes</td><td><code>{ target, lang, langName }</code></td></tr>
+										<tr><td><code>ashlar-translations:added</code></td><td>yes</td><td>no</td><td><code>{ target, lang, langName }</code></td></tr>
+										<tr><td><code>ashlar-translations:before-remove</code></td><td>yes</td><td>yes</td><td><code>{ target, lang }</code></td></tr>
+										<tr><td><code>ashlar-translations:removed</code></td><td>yes</td><td>no</td><td><code>{ target, lang }</code></td></tr>
+										<tr><td><code>ashlar-translations:request-add</code></td><td>no</td><td>no</td><td><code>{ lang }</code></td></tr>
+										<tr><td><code>ashlar-translations:request-remove</code></td><td>no</td><td>no</td><td><code>{ lang }</code></td></tr>
 									</tbody>
 								</table>
 								</div>
@@ -369,7 +369,7 @@ el.lnTranslations.getActiveLanguages();       // Set</code></pre>
 								<pre><code>// Without prefix:
 name="trans[en][scope]"
 
-// With prefix (data-ln-translations-prefix="items[5]"):
+// With prefix (data-ashlar-translations-prefix="items[5]"):
 name="items[5][trans][en][title]"</code></pre>
 							</article>
 						</main>
@@ -378,17 +378,17 @@ name="items[5][trans][en][title]"</code></pre>
 
 
 <!-- Required templates for translations badges and menu items -->
-<template data-ln-template="ln-translations-badge">
+<template data-ashlar-template="ashlar-translations-badge">
 	<li>
-		<p data-ln-translations-lang>
+		<p data-ashlar-translations-lang>
 			<span></span>
 			<button type="button" aria-label="Remove">
-				<svg class="ln-icon ln-icon--sm" aria-hidden="true"><use href="#ln-icon-x"></use></svg>
+				<svg class="ashlar-icon ashlar-icon--sm" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 			</button>
 		</p>
 	</li>
 </template>
 
-<template data-ln-template="ln-translations-menu-item">
-	<li><button type="button" data-ln-translations-lang></button></li>
+<template data-ashlar-template="ashlar-translations-menu-item">
+	<li><button type="button" data-ashlar-translations-lang></button></li>
 </template>

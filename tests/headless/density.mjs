@@ -2,11 +2,11 @@ import { run, assert, sleep, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/density.html (inline page script +
 // markup) and demo/admin/src/shell.html (density picker buttons, density bootstrap).
-// The page mounts no ln-* components; the behavior is the data-density attribute
+// The page mounts no ln-* components; the behavior is the data-ashlar-density attribute
 // driven by two checkboxes and the shell's [data-demo-density] buttons.
 
 const PAGE_URL = BASE_URL + 'density.html';
-const KEY = 'ln-demo-density';
+const KEY = 'ashlar-demo-density';
 const GLOBAL_CB = '[data-demo-density-global]';
 const SCOPED_CB = '[data-demo-density-scoped]';
 const SCOPED_TARGET = '#density-scoped-target';
@@ -24,14 +24,14 @@ run('demo/admin/density.html', async ({ page }) => {
 		await page.evaluate(() => localStorage.clear());
 		await page.reload({ waitUntil: 'load' });
 		await page.waitForFunction(
-			() => document.documentElement.hasAttribute('data-density')
+			() => document.documentElement.hasAttribute('data-ashlar-density')
 				&& document.querySelector('[data-demo-density-global]'),
 			{ timeout: 10000 }
 		);
 	}
 
-	const rootDensity = () => page.evaluate(() => document.documentElement.getAttribute('data-density'));
-	const scopedDensity = () => page.evaluate(sel => document.querySelector(sel).getAttribute('data-density'), SCOPED_TARGET);
+	const rootDensity = () => page.evaluate(() => document.documentElement.getAttribute('data-ashlar-density'));
+	const scopedDensity = () => page.evaluate(sel => document.querySelector(sel).getAttribute('data-ashlar-density'), SCOPED_TARGET);
 	const checked = sel => page.evaluate(s => document.querySelector(s).checked, sel);
 	const stored = () => page.evaluate(k => localStorage.getItem(k), KEY);
 	const current = () => page.evaluate(() => Array.from(document.querySelectorAll('[data-demo-density]'))
@@ -57,15 +57,15 @@ run('demo/admin/density.html', async ({ page }) => {
 	assert(await page.evaluate(() => document.querySelectorAll('h1').length >= 1), 'page has an h1');
 	assert(await page.evaluate(() => !!document.querySelector('#density-scoped-target form input#density-name')), 'scoped form section contains the form inputs');
 	assert(await page.evaluate(n => document.querySelectorAll('table tbody tr').length === n, TABLE_ROWS), `demo table has ${TABLE_ROWS} body rows`);
-	assert(await page.evaluate(() => !!document.querySelector('[data-ln-stat-card]')), 'stat card is present');
+	assert(await page.evaluate(() => !!document.querySelector('[data-ashlar-stat-card]')), 'stat card is present');
 	assert(await page.evaluate(() => document.querySelectorAll('[data-demo-density]').length === 3), 'shell has 3 density buttons');
 
 	// ─── Initial state ─────────────────────────────────────────
 	section('Initial state (no stored preference)');
-	assert(await rootDensity() === 'comfortable', 'html defaults to data-density="comfortable"');
+	assert(await rootDensity() === 'comfortable', 'html defaults to data-ashlar-density="comfortable"');
 	assert(await checked(GLOBAL_CB) === false, 'global checkbox unchecked');
 	assert(await checked(SCOPED_CB) === false, 'scoped checkbox unchecked');
-	assert(await scopedDensity() === null, 'scoped target has no data-density');
+	assert(await scopedDensity() === null, 'scoped target has no data-ashlar-density');
 	assert(await stored() === null, 'nothing written to localStorage on load');
 	assert((await current()).join() === 'comfortable', 'only the Comfortable button is aria-current');
 
@@ -76,9 +76,9 @@ run('demo/admin/density.html', async ({ page }) => {
 	const comfButtonPad = px(await pad('button[type="submit"]'));
 
 	await toggle(GLOBAL_CB);
-	await page.waitForFunction(() => document.documentElement.getAttribute('data-density') === 'compact', { timeout: 5000 });
-	assert(await rootDensity() === 'compact', 'checking global sets html data-density="compact"');
-	assert(await stored() === 'compact', 'localStorage ln-demo-density = compact');
+	await page.waitForFunction(() => document.documentElement.getAttribute('data-ashlar-density') === 'compact', { timeout: 5000 });
+	assert(await rootDensity() === 'compact', 'checking global sets html data-ashlar-density="compact"');
+	assert(await stored() === 'compact', 'localStorage ashlar-demo-density = compact');
 	await page.waitForFunction(() => {
 		const b = document.querySelector('[data-demo-density="compact"]');
 		return b && b.getAttribute('aria-current') === 'true';
@@ -90,9 +90,9 @@ run('demo/admin/density.html', async ({ page }) => {
 	assert(px(await pad('button[type="submit"]')) < comfButtonPad, 'button padding-top shrinks in compact');
 
 	await toggle(GLOBAL_CB);
-	await page.waitForFunction(() => document.documentElement.getAttribute('data-density') === 'comfortable', { timeout: 5000 });
+	await page.waitForFunction(() => document.documentElement.getAttribute('data-ashlar-density') === 'comfortable', { timeout: 5000 });
 	assert(await rootDensity() === 'comfortable', 'unchecking global returns html to comfortable');
-	assert(await stored() === 'comfortable', 'localStorage ln-demo-density = comfortable');
+	assert(await stored() === 'comfortable', 'localStorage ashlar-demo-density = comfortable');
 	await sleep(250);
 	assert(px(await pad('#density-name')) === comfInputPad, 'input padding restored');
 
@@ -101,7 +101,7 @@ run('demo/admin/density.html', async ({ page }) => {
 	await toggle(GLOBAL_CB);
 	await page.waitForFunction(k => localStorage.getItem(k) === 'compact', { timeout: 5000 }, KEY);
 	await page.reload({ waitUntil: 'load' });
-	await page.waitForFunction(() => document.documentElement.hasAttribute('data-density'), { timeout: 10000 });
+	await page.waitForFunction(() => document.documentElement.hasAttribute('data-ashlar-density'), { timeout: 10000 });
 	assert(await rootDensity() === 'compact', 'stored compact is restored after reload');
 	assert(await checked(GLOBAL_CB) === true, 'global checkbox reflects restored compact');
 
@@ -110,8 +110,8 @@ run('demo/admin/density.html', async ({ page }) => {
 	await load();
 	const scopedBefore = px(await pad('#density-name'));
 	await toggle(SCOPED_CB);
-	await page.waitForFunction(sel => document.querySelector(sel).getAttribute('data-density') === 'compact', { timeout: 5000 }, SCOPED_TARGET);
-	assert(await scopedDensity() === 'compact', 'checking scoped sets data-density="compact" on the form section');
+	await page.waitForFunction(sel => document.querySelector(sel).getAttribute('data-ashlar-density') === 'compact', { timeout: 5000 }, SCOPED_TARGET);
+	assert(await scopedDensity() === 'compact', 'checking scoped sets data-ashlar-density="compact" on the form section');
 	assert(await rootDensity() === 'comfortable', 'html stays comfortable (scope is local)');
 	assert(await stored() === null, 'scoped toggle does not write localStorage');
 	await sleep(250);
@@ -119,7 +119,7 @@ run('demo/admin/density.html', async ({ page }) => {
 	assert(await rowH() === comfRowH, 'table outside the scope keeps its row height');
 
 	await toggle(SCOPED_CB);
-	await page.waitForFunction(sel => !document.querySelector(sel).hasAttribute('data-density'), { timeout: 5000 }, SCOPED_TARGET);
+	await page.waitForFunction(sel => !document.querySelector(sel).hasAttribute('data-ashlar-density'), { timeout: 5000 }, SCOPED_TARGET);
 	assert(await scopedDensity() === null, 'unchecking scoped removes the attribute');
 	await sleep(250);
 	assert(px(await pad('#density-name')) === scopedBefore, 'form input padding restored');
@@ -129,8 +129,8 @@ run('demo/admin/density.html', async ({ page }) => {
 	await load();
 	for (const value of ['spacious', 'compact', 'comfortable']) {
 		await pick(value);
-		await page.waitForFunction(v => document.documentElement.getAttribute('data-density') === v, { timeout: 5000 }, value);
-		assert(await rootDensity() === value, `picking ${value} sets html data-density`);
+		await page.waitForFunction(v => document.documentElement.getAttribute('data-ashlar-density') === v, { timeout: 5000 }, value);
+		assert(await rootDensity() === value, `picking ${value} sets html data-ashlar-density`);
 		assert(await stored() === value, `picking ${value} stores it`);
 		assert((await current()).join() === value, `${value} button is the only aria-current`);
 		await page.waitForFunction((v, expectChecked) => document.querySelector('[data-demo-density-global]').checked === expectChecked,

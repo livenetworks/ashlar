@@ -1,6 +1,6 @@
 # DocuFlow SPA Demo
 
-A module-per-folder refactored implementation of the DocuFlow SPA Demo on Ashlar + `ln-router`. You write small, co-located modules; the build concatenates them back into a single deployable `index.html`, `dist/app.js`, and `dist/app.css`. No framework, no per-file bundling, no central `app.js` to edit by hand when you add a feature.
+A module-per-folder refactored implementation of the DocuFlow SPA Demo on Ashlar + `router` (with default `enterprise-edge` skin, `compact` density, and live Appearance switcher). You write small, co-located modules; the build concatenates them back into a single deployable `index.html`, `dist/app.js`, and `dist/app.css`. No framework, no per-file bundling, no central `app.js` to edit by hand when you add a feature.
 
 > **Architecture:** This demo uses the modular design where **one folder = one module = one developer.**
 
@@ -80,13 +80,13 @@ Everything before the first marker defaults to `routes`.
 
 | Zone | Lands in `<body>` as | Use for |
 |---|---|---|
-| `shell` | persistent chrome | header, sidebar, the `data-ln-outlet` |
+| `shell` | persistent chrome | header (with Appearance picker), sidebar, the `data-ashlar-outlet` |
 | `persistent` | persistent, outside the outlet | modals, data stores, toast host, banners |
-| `routes` | the `<template data-ln-route>` list | views swapped into the outlet |
+| `routes` | the `<template data-ashlar-route>` list | views swapped into the outlet |
 
 This is the key correction over a naïve "route / modal / partial" taxonomy:
 **a modal or a data store is not a route.** It must exist in the DOM for the
-whole session (e.g. `data-ln-modal-for` triggers and focus-restore need the
+whole session (e.g. `data-ashlar-modal-for` triggers and focus-restore need the
 modal present *before* the click). So a feature folder may contribute markup
 to *two* zones — its route to `routes`, its modal/store to `persistent`.
 
@@ -94,7 +94,7 @@ to *two* zones — its route to `routes`, its modal/store to `persistent`.
 
 ## 4. Layer 2 Coordinators (Event-Driven JS)
 
-Every JS module file is a standard **Layer 2 Coordinator** (an IIFE) that interacts strictly through public DOM and Ashlar events (`ln-router:navigated`, `ln-data-store:*`, etc.). There is no custom runtime registry or `window.App`.
+Every JS module file is a standard **Layer 2 Coordinator** (an IIFE) that interacts strictly through public DOM and Ashlar events (`ashlar-router:navigated`, `ashlar-data-store:*`, etc.). There is no custom runtime registry or `window.App`.
 
 ### Persistent chrome & session-long behaviour
 
@@ -118,27 +118,27 @@ For behaviour that lives the whole session (e.g. closing mobile sidebar drawers,
 
 ### Route-specific view behaviour
 
-When `ln-router` navigates to a new route, it clones the `<template data-ln-route>` into the outlet and emits `ln-router:navigated` on the document with details: `{ target, params, query, route, path }`.
+When `router` navigates to a new route, it clones the `<template data-ashlar-route>` into the outlet and emits `ashlar-router:navigated` on the document with details: `{ target, params, query, route, path }`.
 
-A route coordinator listens to `ln-router:navigated`, checks the matched pattern, and activates its logic:
+A route coordinator listens to `ashlar-router:navigated`, checks the matched pattern, and activates its logic:
 
 ```js
 (function () {
   'use strict';
 
-  document.addEventListener('ln-router:navigated', function (e) {
+  document.addEventListener('ashlar-router:navigated', function (e) {
     var pattern = e.detail && e.detail.route && e.detail.route.pattern;
     if (pattern !== '/spa/hello/:name') return;
 
     // View logic: populate data, bind controls
-    window.lnCore.fillTemplate(e.detail.target, { name: e.detail.params.name });
+    window.Ashlar.fillTemplate(e.detail.target, { name: e.detail.params.name });
   });
 })();
 ```
 
 > **Lifecycle & Teardown:**
-> DOM event listeners attached to elements inside `e.detail.target` are discarded automatically when `ln-router` clears the outlet.
-> For global intervals or timers (e.g. `setInterval`), stop the timer on every `ln-router:navigated` before conditionally re-starting it for the active route.
+> DOM event listeners attached to elements inside `e.detail.target` are discarded automatically when `router` clears the outlet.
+> For global intervals or timers (e.g. `setInterval`), stop the timer on every `ashlar-router:navigated` before conditionally re-starting it for the active route.
 
 ### Persistent vs. view — pick by lifetime, not by file
 
@@ -158,26 +158,26 @@ When serving the SPA from a subpath (e.g. `/spa/` or `https://demo.ashlar.softwa
 <base href="/spa/">
 ```
 
-Because `ln-router` natively supports `<base href="...">`, you do **not** hardcode `/spa/` inside route templates, anchor links, or coordinators:
-- Route templates use clean relative paths: `data-ln-route="/"`, `data-ln-route="/packages"`, `data-ln-route="/tenants"`, `data-ln-route="/tenants/:id"`.
-- Navigation links use clean relative paths: `<a href="/packages">` or `<a href="packages">`.
+Because `router` natively supports `<base href="...">`, you do **not** hardcode `/spa/` inside route templates, anchor links, or coordinators:
+- Route templates use clean relative paths: `data-ashlar-route="/"`, `data-ashlar-route="/packages"`, `data-ashlar-route="/tenants"`, `data-ashlar-route="/tenants/:id"`.
+- Navigation links use clean relative paths: `<a href="packages">` or `<a href="/packages">`.
 - Coordinators check clean relative patterns: `if (pattern === '/packages')`.
-- `ln-router` handles mapping between the browser's absolute URL (`/spa/packages`) and the route's relative pattern (`/packages`).
+- `router` handles mapping between the browser's absolute URL (`/spa/packages`) and the route's relative pattern (`/packages`).
 
 ---
 
 ## 6. Data binding helpers (public globals)
 
-`window.lnCore` exposes the safe binders — never use `innerHTML` for
+`window.Ashlar` exposes the safe binders — never use `innerHTML` for
 URL/user data:
 
 | Helper | Purpose |
 |---|---|
-| `lnCore.fill(root, data)` | Bind onto existing nodes via `data-ln-field` / `data-ln-attr` / `data-ln-show` / `data-ln-class`. |
-| `lnCore.fillTemplate(clone, data)` | Replace `{{ key }}` text placeholders (XSS-safe). |
-| `lnCore.renderList(container, items, tmplName, keyFn, fillFn, tag)` | Keyed list reconciliation from a `<template data-ln-template>`. |
+| `Ashlar.fill(root, data)` | Bind onto existing nodes via `data-ashlar-field` / `data-ashlar-attr` / `data-ashlar-show` / `data-ashlar-class`. |
+| `Ashlar.fillTemplate(clone, data)` | Replace `{{ key }}` text placeholders (XSS-safe). |
+| `Ashlar.renderList(container, items, tmplName, keyFn, fillFn, tag)` | Keyed list reconciliation from a `<template data-ashlar-template>`. |
 
-`window.lnRouter` exposes `navigate(path)`, `replace(path)`, `current()`, `base()`, `toUrl(relPath)`.
+`window.Ashlar.router` exposes `navigate(path)`, `replace(path)`, `current()`, `base()`, `toUrl(relPath)`.
 
 ---
 
@@ -188,7 +188,7 @@ URL/user data:
 
    ```html
    <!-- @zone routes -->
-   <template data-ln-route="/reports" data-ln-route-title="Reports">
+   <template data-ashlar-route="/reports" data-ashlar-route-title="Reports">
      <section id="reports"><h1>Reports</h1><ul data-list></ul></section>
    </template>
    ```
@@ -198,11 +198,11 @@ URL/user data:
    (function () {
      'use strict';
 
-     document.addEventListener('ln-router:navigated', function (e) {
+     document.addEventListener('ashlar-router:navigated', function (e) {
        var pattern = e.detail && e.detail.route && e.detail.route.pattern;
        if (pattern !== '/reports') return;
 
-       // fetch data + lnCore.renderList(...)
+       // fetch data + Ashlar.renderList(...)
      });
    })();
    ```

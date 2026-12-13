@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { run, assert } from './_harness.mjs';
 
 // Components shipped as separate files can be loaded in any order, so the result must not
-// depend on it. ln-external-links and ln-obfuscator act on the same <a>: one decorates it,
+// depend on it. ashlar-external-links and ashlar-obfuscator act on the same <a>: one decorates it,
 // the other rewrites its href. Runs the built standalone files on a blank page.
 
 const PAGE_URL = 'http://localhost/ln-load-order-probe.html';
-const COMPONENTS = ['ln-external-links', 'ln-obfuscator'];
+const COMPONENTS = ['ashlar-external-links', 'ashlar-obfuscator'];
 const HINT = '(opens in new tab)';
 
 const script = name => '<script>'
@@ -17,11 +17,11 @@ const script = name => '<script>'
 const MARKUP = `
 <script>
 	window.__processed = [];
-	document.addEventListener('ln-external-links:processed', e => window.__processed.push(e.detail.href));
+	document.addEventListener('ashlar-external-links:processed', e => window.__processed.push(e.detail.href));
 </script>
-<a id="internal" href="uggc://ybpnyubfg/ercbeg.cqs" target="_blank" rel="noopener" data-ln-obfuscator>ercbeg</a>
-<a id="external" href="uggcf://rknzcyr.bet/fvgr" data-ln-obfuscator>fvgr</a>
-<p data-ln-obfuscator><a id="nested" href="https://example.org/nested">arfgrq</a></p>`;
+<a id="internal" href="uggc://ybpnyubfg/ercbeg.cqs" target="_blank" rel="noopener" data-ashlar-obfuscator>ercbeg</a>
+<a id="external" href="uggcf://rknzcyr.bet/fvgr" data-ashlar-obfuscator>fvgr</a>
+<p data-ashlar-obfuscator><a id="nested" href="https://example.org/nested">arfgrq</a></p>`;
 
 run('components as separate files, in both orders', async ({ page }) => {
 	let order = COMPONENTS;

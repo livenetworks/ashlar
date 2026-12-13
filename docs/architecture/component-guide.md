@@ -9,14 +9,14 @@
 
 ## Component Skeleton
 
-Every Ashlar component uses `registerComponent` from `ln-core` to manage end-to-end component registration, auto-initialization via MutationObserver, and lifecycle binding:
+Every Ashlar component uses `registerComponent` from `core` to manage end-to-end component registration, auto-initialization via MutationObserver, and lifecycle binding:
 
 ```javascript
-import { registerComponent } from '../ln-core';
+import { registerComponent } from '../core';
 
 (function () {
-	const DOM_SELECTOR = 'data-ln-{name}';
-	const DOM_ATTRIBUTE = 'ln{Name}';
+	const DOM_SELECTOR = 'data-ashlar-{name}';
+	const DOM_ATTRIBUTE = 'ashlar{Name}';
 
 	if (window[DOM_ATTRIBUTE] !== undefined) return;
 
@@ -24,14 +24,14 @@ import { registerComponent } from '../ln-core';
 	const _cache = {};
 
 	// --- Constructor ---
-	function _component(dom) {
+	function AshlarName(dom) {
 		this.dom = dom;
 		// init logic here
 	}
 
 	// --- Instance methods (on prototype) ---
-	_component.prototype.render = function () { /* ... */ };
-	_component.prototype.destroy = function () {
+	AshlarName.prototype.render = function () { /* ... */ };
+	AshlarName.prototype.destroy = function () {
 		// cleanup: remove from pools, cancel timers, delete dom ref
 		delete this.dom[DOM_ATTRIBUTE];
 	};
@@ -40,9 +40,9 @@ import { registerComponent } from '../ln-core';
 	function _helper() { /* ... */ }
 
 	// --- Boot via Core Registration ---
-	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _component, 'ln-{name}', {
+	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarName, 'ashlar-{name}', {
 		// Optional hooks:
-		// effects: { 'data-ln-{name}-state': function (target, name, oldValue) { ... } },
+		// effects: { 'data-ashlar-{name}-state': function (target, name, oldValue) { ... } },
 		// onAttrChange: function (target, name, oldValue) { ... },  // catch-all
 		// onInit: function (root) { ... }
 	});
@@ -51,7 +51,7 @@ import { registerComponent } from '../ln-core';
 
 ### What `registerComponent` Does
 
-`registerComponent(selector, attribute, ComponentFn, componentTag, options)` from `ln-core`:
+`registerComponent(selector, attribute, ComponentFn, componentTag, options)` from `core`:
 
 1. Walks the document (and subsequent AJAX injections via MutationObserver) to find matching elements.
 2. Guards against double-initialization by checking `element[DOM_ATTRIBUTE]`.
@@ -66,20 +66,22 @@ conventions. Every one of the 30+ `ln-*` components follows all four
 — when you read a neighbor component and wonder "why is it shaped
 like this?", the answer is one of these:
 
-- **Paired `DOM_SELECTOR` / `DOM_ATTRIBUTE` constants.** `data-ln-{name}`
-  is the HTML hook; `ln{Name}` is the JS key used for both the window
-  constructor and the per-element instance. They are derived from the
-  same source — `data-ln-modal` ↔ `lnModal` — so a reader can jump from
-  markup to JS without a lookup table.
+- **Paired `DOM_SELECTOR` / `DOM_ATTRIBUTE` / constructor name.** `data-ashlar-{name}`
+  is the HTML hook; `ashlar{Name}` is the JS key used for both the window
+  entry and the per-element instance; and the constructor function name is
+  PascalCase 1:1 with `DOM_ATTRIBUTE` — `data-ashlar-modal` ↔ `ashlarModal` ↔
+  `function AshlarModal(dom)` — so a reader can jump from markup to JS without
+  a lookup table and DevTools stack traces show the exact component type.
+  Never use generic `_component`/`_constructor` or bare JS built-ins (`Date`, `Number`).
 
-- **Instance lives on the DOM element, not on `window`.** `window.lnModal`
-  is just the constructor. Each `[data-ln-modal]` element gets its own
-  instance at `el.lnModal`. Multiple instances coexist; there is no
+- **Instance lives on the DOM element, not on `window`.** `window.ashlarModal`
+  is just the constructor. Each `[data-ashlar-modal]` element gets its own
+  instance at `el.ashlarModal`. Multiple instances coexist; there is no
   global registry.
 
 - **Paired before/after events for every state change.** State-changing
-  prototype methods dispatch `ln-{name}:before-{action}` (cancelable,
-  fires before) and `ln-{name}:{action}` (non-cancelable, fires after).
+  prototype methods dispatch `ashlar-{name}:before-{action}` (cancelable,
+  fires before) and `ashlar-{name}:{action}` (non-cancelable, fires after).
   See `## Lifecycle Events` in [components/COMPONENTS.md](../../components/COMPONENTS.md)
   for the contract.
 
@@ -105,15 +107,15 @@ All display text comes from outside the component:
 | Text Type | Source | Who Provides It |
 |-----------|--------|-----------------|
 | Static UI text (headings, labels, messages) | `<template>` elements | Blade renders translated text: `{{ __('No documents yet') }}` |
-| Dynamic labels (button text, toast messages) | `data-ln-*-dict` attribute | Blade renders JSON with translations |
+| Dynamic labels (button text, toast messages) | `data-ashlar-*-dict` attribute | Blade renders JSON with translations |
 | Formatted values (dates, numbers, currency) | `Intl` API | Browser localizes automatically from `<html lang>` |
 
 **Why:** Ashlar is a multilingual library. If "No results" is hardcoded in JS, it can't be translated. Templates and dictionaries are rendered by Blade, which has access to Laravel's translation system (`__()`, `@lang`).
 
 **What IS allowed in JS:**
-- Console messages: `console.warn('[ln-time] Missing datetime')` — developer-only, not user-facing
+- Console messages: `console.warn('[time] Missing datetime')` — developer-only, not user-facing
 - Attribute values: `'true'`, `'false'`, class names — technical, not display
-- Event names: `'ln-data-store:request-create'` — internal, not display
+- Event names: `'ashlar-data-store:request-create'` — internal, not display
 - Exceptions & unit fallbacks: see [DOCTRINE.md](../../DOCTRINE.md#4-html-template-system--zero-js-display-text) for authoritative rules and fallback exceptions.
 
 ```javascript
@@ -126,8 +128,8 @@ button.textContent = 'Loading...'
 const fragment = _cloneTemplate('empty-state')   // template has translated text
 container.appendChild(fragment)
 
-// RIGHT — text from dictionary (buildDict from ln-core)
-const dict = buildDict(dom, 'data-ln-example-dict')
+// RIGHT — text from dictionary (buildDict from core)
+const dict = buildDict(dom, 'data-ashlar-example-dict')
 button.textContent = dict['loading'] || 'Loading...'  // fallback only for dev, Blade always provides dict
 
 // RIGHT — text from Intl
@@ -140,7 +142,7 @@ dom.textContent = new Intl.DateTimeFormat(locale).format(date)
 
 `findElements` watches for NEW elements (childList) via `registerComponent`'s
 own observer. Reactions to ATTRIBUTE CHANGES on an already-initialized host
-go through the single shared attribute observer `ln-core` installs once on
+go through the single shared attribute observer `core` installs once on
 `document.body` — **never** a private, per-component `MutationObserver` on
 your own element.
 
@@ -148,11 +150,11 @@ Declare the reaction in the same `registerComponent` call:
 
 ```javascript
 const ATTRIBUTES = {
-    'data-ln-time':        { type: 'enum', values: ['relative', 'short', 'medium', 'long', 'iso'], fallback: 'relative', effect: _onAttributeChange, description: 'Time format style preset or activator' },
-    'data-ln-time-locale': { type: 'string', effect: _onAttributeChange, description: 'BCP 47 language tag override for time formatting' }
+    'data-ashlar-time':        { type: 'enum', values: ['relative', 'short', 'medium', 'long', 'iso'], fallback: 'relative', effect: _onAttributeChange, description: 'Time format style preset or activator' },
+    'data-ashlar-time-locale': { type: 'string', effect: _onAttributeChange, description: 'BCP 47 language tag override for time formatting' }
 };
 
-registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _constructor, 'ln-time', {
+registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarTime, 'time', {
     attributes: ATTRIBUTES,
     extraAttributes: ['datetime', 'lang'],
     onAttributeChange: _onAttributeChange
@@ -161,7 +163,7 @@ registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _constructor, 'ln-time', {
 
 - A declared effect (in `attributes` or `effects`) runs for its exact name when
   the name starts with `data-`, under any prefix; an undeclared `data-app-*`
-  name runs nothing. The unscoped `onAttrChange` catch-all receives `data-ln-*`
+  name runs nothing. The unscoped `onAttrChange` catch-all receives `data-ashlar-*`
   names only. Native attribute names (`datetime`, `lang`, `open`) go in
   `extraAttributes` with `onAttributeChange`.
 - No attribute list to maintain for performance — the shared observer already
@@ -174,19 +176,19 @@ registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _constructor, 'ln-time', {
 - **Do not add your own attribute `MutationObserver`** for attributes on your
   own host element — that duplicates delivery and drifts from the shared
   invariant.
-- Cross-check siblings that read the same attribute — `ln-time` reacts to
-  `datetime`, so `ln-date`'s text mode must too.
+- Cross-check siblings that read the same attribute — `time` reacts to
+  `datetime`, so `date`'s text mode must too.
 - A component for native elements (every link, every image) is not a special
-  case. Register it with an element selector: `ln-external-links` uses
+  case. Register it with an element selector: `external-links` uses
   `registerComponent('a[href], area[href]', …)`. Attributes named in brackets
   are observed, so an `href` change reaches `onAttributeChange`.
 - One permanent exception keeps a private observer, and it is not a pattern to
-  copy: `ln-progress` must read an attribute on its **parent**, outside the
+  copy: `progress` must read an attribute on its **parent**, outside the
   host-only boundary the shared observer covers.
 - `observeAttributes(names, handler)` and `observeLifecycle({ query, … })` are
   the two halves of the shared observers, for the rare component that cannot
-  have an instance on its host (`ln-icon`, `ln-link`). `query` is required.
-  See `components/ln-core/README.md`.
+  have an instance on its host (`icon`, `link`). `query` is required.
+  See `components/core/README.md`.
 
 ---
 
@@ -194,7 +196,7 @@ registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, _constructor, 'ln-time', {
 
 When multiple instances share a resource (timer, formatter, connection), manage it at module level, not per-instance.
 
-### Shared Interval (ln-time pattern)
+### Shared Interval (time pattern)
 
 For components that need periodic updates (relative timestamps, polling indicators):
 
@@ -226,14 +228,14 @@ function _tick() {
 }
 
 // In constructor:
-function _constructor(dom) {
+function AshlarTime(dom) {
     this.dom = dom
     _pool.add(this)
     _startInterval()
 }
 
 // In destroy:
-_constructor.prototype.destroy = function () {
+AshlarTime.prototype.destroy = function () {
     _pool.delete(this)
     _stopInterval()
     delete this.dom[DOM_ATTRIBUTE]
@@ -246,7 +248,7 @@ _constructor.prototype.destroy = function () {
 - `_tick` always checks `document.body.contains()` — elements can be removed from DOM without `destroy()` being called (innerHTML replacement, etc.)
 - `Set` (not `WeakSet`) because we need to iterate — but we clean up manually
 
-### Formatter Cache (ln-time pattern)
+### Formatter Cache (time pattern)
 
 `Intl.DateTimeFormat` and `Intl.RelativeTimeFormat` are expensive to create. Cache by key:
 
@@ -275,9 +277,9 @@ const _tmplCache = {}
 
 function _cloneTemplate(name) {
     if (!_tmplCache[name]) {
-        const tmpl = document.querySelector('[data-ln-template="' + name + '"]')
+        const tmpl = document.querySelector('[data-ashlar-template="' + name + '"]')
         if (!tmpl) {
-            console.warn('[ln-' + name + '] Template not found: ' + name)
+            console.warn('[ashlar-' + name + '] Template not found: ' + name)
             return null
         }
         _tmplCache[name] = tmpl
@@ -287,7 +289,7 @@ function _cloneTemplate(name) {
 ```
 
 **Rules:**
-- `cloneTemplate` in `ln-core` caches templates via `Map` + `WeakRef` and automatically re-queries if a cached `<template>` is disconnected or renamed
+- `cloneTemplate` in `core` caches templates via `Map` + `WeakRef` and automatically re-queries if a cached `<template>` is disconnected or renamed
 - Always check return value — template might not exist
 - Missing template = `console.warn` + return null (never throw)
 - JS fills values via `querySelector` on the cloned fragment, then appends to DOM
@@ -296,22 +298,22 @@ function _cloneTemplate(name) {
 
 ## Dictionary Pattern (Localization)
 
-For components that display text to users, use hidden elements with `buildDict` from ln-core:
+For components that display text to users, use hidden elements with `buildDict` from ashlar-core:
 
 ```html
-<div data-ln-toast>
+<div data-ashlar-toast>
     <ul hidden>
-        <li data-ln-toast-dict="close">Close</li>
-        <li data-ln-toast-dict="dismiss">Dismiss all</li>
+        <li data-ashlar-toast-dict="close">Close</li>
+        <li data-ashlar-toast-dict="dismiss">Dismiss all</li>
     </ul>
 </div>
 ```
 
 ```javascript
-import { buildDict } from '../ln-core';
+import { buildDict } from '../core';
 
 // Init — reads all dict elements, builds object, removes from DOM
-const dict = buildDict(dom, 'data-ln-toast-dict');
+const dict = buildDict(dom, 'data-ashlar-toast-dict');
 
 // Usage — O(1) property access
 dict['close']    // 'Close'
@@ -319,7 +321,7 @@ dict['dismiss']  // 'Dismiss all'
 ```
 
 **Rules:**
-- Convention: `data-{component}-dict="key"` on `<li>` elements inside a single `<ul hidden>`
+- Convention: `data-ashlar-{component}-dict="key"` on `<li>` elements inside a single `<ul hidden>`
 - `buildDict` reads once at init, removes elements, returns plain object
 - Access missing keys with fallback: `dict['key'] || 'default'`
 - Blade/server translates the text — JS never contains display strings
@@ -330,7 +332,7 @@ For date/number formatting, prefer `Intl` over dictionaries:
 
 ```javascript
 // Locale from HTML lang attribute
-const locale = dom.getAttribute('data-ln-time-locale')
+const locale = dom.getAttribute('data-ashlar-time-locale')
     || document.documentElement.lang
     || undefined    // browser default
 
@@ -350,7 +352,7 @@ new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' })
 Components that change DOM content must update ARIA attributes:
 
 ```javascript
-// Title attribute for hover context (ln-time)
+// Title attribute for hover context (time)
 dom.title = fullFormattedDate    // "January 15, 2025 at 14:30"
 
 // aria-expanded for toggles
@@ -379,13 +381,13 @@ Components that display server data connect to `ln-store` through the coordinato
 
 ```javascript
 // Component emits request for data
-dom.dispatchEvent(new CustomEvent('ln-{component}:request-data', {
+dom.dispatchEvent(new CustomEvent('ashlar-{component}:request-data', {
     bubbles: true,
     detail: { sort, filters, search }
 }))
 
 // Component receives data via event
-dom.addEventListener('ln-{component}:set-data', function (e) {
+dom.addEventListener('ashlar-{component}:set-data', function (e) {
     _renderData(instance, e.detail.data)
     _updateFooter(instance, e.detail.total, e.detail.filtered)
 })
@@ -395,23 +397,23 @@ dom.addEventListener('ln-{component}:set-data', function (e) {
 
 ```javascript
 // Coordinator listens for data requests
-document.addEventListener('ln-{component}:request-data', function (e) {
-    storeEl.lnDataStore.getAll(e.detail).then(function (result) {
-        componentEl.dispatchEvent(new CustomEvent('ln-{component}:set-data', {
+document.addEventListener('ashlar-{component}:request-data', function (e) {
+    storeEl.ashlarDataStore.getAll(e.detail).then(function (result) {
+        componentEl.dispatchEvent(new CustomEvent('ashlar-{component}:set-data', {
             bubbles: true, detail: result
         }))
     })
 })
 
 // Coordinator re-feeds data when store syncs
-document.addEventListener('ln-data-store:synced', function (e) {
+document.addEventListener('ashlar-data-store:synced', function (e) {
     // Re-query with component's current state
-    storeEl.lnDataStore.getAll({
-        sort: componentEl.lnComponent.currentSort,
-        filters: componentEl.lnComponent.currentFilters,
-        search: componentEl.lnComponent.currentSearch
+    storeEl.ashlarDataStore.getAll({
+        sort: componentEl.ashlarComponent.currentSort,
+        filters: componentEl.ashlarComponent.currentFilters,
+        search: componentEl.ashlarComponent.currentSearch
     }).then(function (result) {
-        componentEl.dispatchEvent(new CustomEvent('ln-{component}:set-data', {
+        componentEl.dispatchEvent(new CustomEvent('ashlar-{component}:set-data', {
             bubbles: true, detail: result
         }))
     })
@@ -422,7 +424,7 @@ document.addEventListener('ln-data-store:synced', function (e) {
 - Component NEVER imports or references store directly
 - Component requests data via event, receives via event
 - Coordinator is the ONLY bridge between component and store
-- Re-feed data on `ln-data-store:synced` to pick up background changes
+- Re-feed data on `ashlar-data-store:synced` to pick up background changes
 
 ---
 
@@ -431,7 +433,7 @@ document.addEventListener('ln-data-store:synced', function (e) {
 ```javascript
 // Recoverable — warn and continue
 if (!dom) {
-    console.warn('[ln-time] Init called with null element')
+    console.warn('[time] Init called with null element')
     return
 }
 
@@ -441,7 +443,7 @@ if (dom[DOM_ATTRIBUTE]) return
 // Missing required attribute — warn and skip
 const value = dom.getAttribute('datetime')
 if (!value) {
-    console.warn('[ln-time] Missing datetime attribute:', dom)
+    console.warn('[time] Missing datetime attribute:', dom)
     return
 }
 
@@ -449,13 +451,13 @@ if (!value) {
 try {
     return JSON.parse(raw)
 } catch (e) {
-    console.warn('[ln-time] Invalid JSON in dict:', raw)
+    console.warn('[time] Invalid JSON in dict:', raw)
     return {}
 }
 ```
 
 **Rules:**
-- Prefix ALL warnings: `[ln-{component}]`
+- Prefix ALL warnings: `[ashlar-{component}]`
 - Missing element/attribute = warn + return (never throw)
 - Already initialized = silent return (not a warning)
 - JSON parse = try/catch, warn, return default
@@ -468,14 +470,14 @@ try {
 
 | Element | Convention | Example |
 |---------|-----------|---------|
-| Data attribute | `data-ln-{component}` | `data-ln-time` |
-| Window API | `window.ln{Component}` | `window.lnTime` |
-| DOM instance | `el.ln{Component}` | `el.lnTime` |
-| Event (notification) | `ln-{component}:{action}` | `ln-time:rendered` |
-| Event (request) | `ln-{component}:request-{action}` | `ln-data-store:request-create` |
-| Event (before, cancelable) | `ln-{component}:before-{action}` | `ln-modal:before-close` |
-| Dictionary attribute | `data-ln-{component}-dict` | `data-ln-toast-dict` |
-| Template | `data-ln-template="{name}"` | `data-ln-template="row"` |
+| Data attribute | `data-ashlar-{component}` | `data-ashlar-time` |
+| Window API | `window.Ashlar.{component}` | `window.Ashlar.ashlarTime` |
+| DOM instance | `el.ashlar{Component}` | `el.ashlarTime` |
+| Event (notification) | `ashlar-{component}:{action}` | `ashlar-time:rendered` |
+| Event (request) | `ashlar-{component}:request-{action}` | `ashlar-data-store:request-create` |
+| Event (before, cancelable) | `ashlar-{component}:before-{action}` | `ashlar-modal:before-close` |
+| Dictionary attribute | `data-ashlar-{component}-dict` | `data-ashlar-toast-dict` |
+| Template | `data-ashlar-template="{name}"` | `data-ashlar-template="row"` |
 | Private function | `_functionName` | `_render`, `_tick` |
 
 ---
@@ -484,7 +486,7 @@ try {
 
 ### Code
 - [ ] Guard: `if (window[DOM_ATTRIBUTE] !== undefined) return`
-- [ ] Uses `registerComponent` from `ln-core` (not custom MutationObserver for init)
+- [ ] Uses `registerComponent` from `core` (not custom MutationObserver for init)
 - [ ] **Zero display text in JS** — all user-facing text from templates, dict, or Intl
 - [ ] Attribute reactions declared via `effects` / `onAttrChange` in `registerComponent` (or `observeAttributes` for a bespoke lifecycle) — no private attribute `MutationObserver` on your own host
 - [ ] every attribute your reaction (or a helper it calls synchronously) reads as a render/derive input is covered by an `effects` key, `onAttrChange`, or read live via `defineAttrs` at render time — nothing parsed once into instance state and left to drift
@@ -495,7 +497,7 @@ try {
 - [ ] `destroy()` removes ALL `addEventListener` listeners added during any lifecycle phase (init, open/show) — not just observers and pool references
 - [ ] Overlay components only: document-level listeners are paired with open/close (added on open, removed on close) — see the JS skill §Overlay Components
 - [ ] Trigger re-init guard: `btn[DOM_ATTRIBUTE + 'Trigger'] = true` before `addEventListener` (prevents duplicate listeners when MutationObserver re-fires on existing triggers)
-- [ ] All warnings prefixed with `[ln-{component}]`
+- [ ] All warnings prefixed with `[ashlar-{component}]`
 - [ ] Dict pattern with try/catch and fallback defaults
 - [ ] `title` attribute on abbreviated content (hover for full value)
 - [ ] ARIA attributes updated on state changes

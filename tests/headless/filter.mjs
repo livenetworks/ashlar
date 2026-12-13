@@ -1,7 +1,7 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/filter.html (live demos) and the
-// components it mounts: ln-filter (components/ln-filter/src), ln-search (components/ln-search/src).
+// components it mounts: ashlar-filter (components/ashlar-filter/src), ashlar-search (components/ashlar-search/src).
 
 const PAGE_URL = BASE_URL + 'filter.html';
 const FILTER_ROOTS = 8; // basic, cards, combo, api, table-1, table-2 (x2), table-3
@@ -9,13 +9,13 @@ const FILTER_ROOTS = 8; // basic, cards, combo, api, table-1, table-2 (x2), tabl
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
 const ROOT = {
-	basic: '[data-ln-filter="filter-basic-list"]',
-	cards: '[data-ln-filter="filter-cards-list"]',
-	combo: '[data-ln-filter="combo-list"]',
+	basic: '[data-ashlar-filter="filter-basic-list"]',
+	cards: '[data-ashlar-filter="filter-cards-list"]',
+	combo: '[data-ashlar-filter="combo-list"]',
 	api: '#api-filter-nav',
-	t1: '[data-ln-filter="demo-table-1"]',
-	t2dept: '[data-ln-filter="demo-table-2"][data-ln-filter-col="2"]',
-	t2status: '[data-ln-filter="demo-table-2"][data-ln-filter-col="3"]',
+	t1: '[data-ashlar-filter="demo-table-1"]',
+	t2dept: '[data-ashlar-filter="demo-table-2"][data-ashlar-filter-col="2"]',
+	t2status: '[data-ashlar-filter="demo-table-2"][data-ashlar-filter-col="3"]',
 	t3: '#filter-dept-list-3'
 };
 
@@ -48,13 +48,13 @@ run('demo/admin/filter.html', async ({ page }) => {
 
 	async function ready() {
 		await page.waitForFunction((count) => {
-			const roots = document.querySelectorAll('[data-ln-filter]');
-			if (roots.length !== count || !Array.from(roots).every(el => el.lnFilter)) return false;
+			const roots = document.querySelectorAll('[data-ashlar-filter]');
+			if (roots.length !== count || !Array.from(roots).every(el => el.ashlarFilter)) return false;
 			const combo = document.getElementById('combo-list');
 			const dept = document.getElementById('filter-dept-list-3');
-			if (!combo || !combo.lnSearch || !dept || !dept.lnSearch) return false;
-			const inputs = document.querySelectorAll('input[data-ln-search-for="combo-list"], input[data-ln-search-for="filter-dept-list-3"]');
-			return inputs.length === 2 && Array.from(inputs).every(el => el.lnSearchControl);
+			if (!combo || !combo.ashlarSearch || !dept || !dept.ashlarSearch) return false;
+			const inputs = document.querySelectorAll('input[data-ashlar-search-for="combo-list"], input[data-ashlar-search-for="filter-dept-list-3"]');
+			return inputs.length === 2 && Array.from(inputs).every(el => el.ashlarSearchControl);
 		}, { timeout: 10000 }, FILTER_ROOTS);
 	}
 
@@ -97,28 +97,28 @@ run('demo/admin/filter.html', async ({ page }) => {
 	const clickOption = (root, value) => page.evaluate((r, v) => {
 		const el = document.querySelector(r);
 		const input = v === null
-			? el.querySelector('[data-ln-filter-reset]')
-			: el.querySelector('[data-ln-filter-value="' + v + '"]');
+			? el.querySelector('[data-ashlar-filter-reset]')
+			: el.querySelector('[data-ashlar-filter-value="' + v + '"]');
 		input.click();
 	}, root, value);
 
 	// Checked state of a root: array of values, '*' = reset checkbox.
-	const checkedOf = root => page.evaluate(r => Array.from(document.querySelector(r).querySelectorAll('[data-ln-filter-key]'))
+	const checkedOf = root => page.evaluate(r => Array.from(document.querySelector(r).querySelectorAll('[data-ashlar-filter-key]'))
 		.filter(i => i.checked)
-		.map(i => i.hasAttribute('data-ln-filter-reset') ? '*' : i.getAttribute('data-ln-filter-value')), root);
+		.map(i => i.hasAttribute('data-ashlar-filter-reset') ? '*' : i.getAttribute('data-ashlar-filter-value')), root);
 
 	async function expectChecked(root, expected, label) {
 		await page.waitForFunction((r, exp) => {
-			const got = Array.from(document.querySelector(r).querySelectorAll('[data-ln-filter-key]'))
+			const got = Array.from(document.querySelector(r).querySelectorAll('[data-ashlar-filter-key]'))
 				.filter(i => i.checked)
-				.map(i => i.hasAttribute('data-ln-filter-reset') ? '*' : i.getAttribute('data-ln-filter-value'));
+				.map(i => i.hasAttribute('data-ashlar-filter-reset') ? '*' : i.getAttribute('data-ashlar-filter-value'));
 			return got.length === exp.length && got.every((v, k) => v === exp[k]);
 		}, { timeout: 5000 }, root, expected).catch(() => {});
 		const actual = await checkedOf(root);
 		assert(same(actual, expected), `${label}: checked [${expected.join(', ')}], got [${actual.join(', ')}]`);
 	}
 
-	const valuesAttr = root => page.evaluate(r => document.querySelector(r).getAttribute('data-ln-filter-values'), root);
+	const valuesAttr = root => page.evaluate(r => document.querySelector(r).getAttribute('data-ashlar-filter-values'), root);
 
 	// ─── Run ───────────────────────────────────────────────────
 
@@ -136,21 +136,21 @@ run('demo/admin/filter.html', async ({ page }) => {
 		for (const key of Object.keys(ROOT)) {
 			await expectChecked(ROOT[key], ['*'], `${key} initial checked`);
 		}
-		assert(await valuesAttr(ROOT.basic) === null, 'basic: no data-ln-filter-values while reset');
+		assert(await valuesAttr(ROOT.basic) === null, 'basic: no data-ashlar-filter-values while reset');
 	});
 
 	await check('Basic filter: attribute mode, OR within a key, reset sentinel sync', async () => {
 		await clickOption(ROOT.basic, 'design');
 		await expectNames('filter-basic-list', ['Ana Petrova', 'Elena Ristova'], 'design');
 		await expectChecked(ROOT.basic, ['design'], 'design click unchecks reset');
-		assert(await valuesAttr(ROOT.basic) === 'design', 'data-ln-filter-values = "design"');
+		assert(await valuesAttr(ROOT.basic) === 'design', 'data-ashlar-filter-values = "design"');
 		const hidden = await page.evaluate(() => Array.from(document.getElementById('filter-basic-list').children)
-			.filter(li => li.getAttribute('data-ln-filter-hide') === 'true').length);
-		assert(hidden === 5, 'non-matching items carry data-ln-filter-hide="true" (5 of 7)');
+			.filter(li => li.getAttribute('data-ashlar-filter-hide') === 'true').length);
+		assert(hidden === 5, 'non-matching items carry data-ashlar-filter-hide="true" (5 of 7)');
 
 		await clickOption(ROOT.basic, 'dev');
 		await expectNames('filter-basic-list', ['Ana Petrova', 'Marko Nikolov', 'Ivan Stojanovski', 'Elena Ristova', 'Boris Ilievski'], 'design + dev (OR)');
-		assert(await valuesAttr(ROOT.basic) === 'design,dev', 'data-ln-filter-values = "design,dev"');
+		assert(await valuesAttr(ROOT.basic) === 'design,dev', 'data-ashlar-filter-values = "design,dev"');
 
 		await clickOption(ROOT.basic, 'design');
 		await expectNames('filter-basic-list', ['Marko Nikolov', 'Ivan Stojanovski', 'Boris Ilievski'], 'dev only after unchecking design');
@@ -158,7 +158,7 @@ run('demo/admin/filter.html', async ({ page }) => {
 		await clickOption(ROOT.basic, 'dev');
 		await expectChecked(ROOT.basic, ['*'], 'unchecking the last value re-checks reset');
 		await expectNames('filter-basic-list', ALL_BASIC, 'all items back after last value unchecked');
-		assert(await valuesAttr(ROOT.basic) === null, 'data-ln-filter-values removed on reset');
+		assert(await valuesAttr(ROOT.basic) === null, 'data-ashlar-filter-values removed on reset');
 
 		await clickOption(ROOT.basic, 'qa');
 		await expectNames('filter-basic-list', ['Sara Dimitrova', 'Toni Angelov'], 'qa');
@@ -190,7 +190,7 @@ run('demo/admin/filter.html', async ({ page }) => {
 		// Must be automatically hidden by MutationObserver batcher
 		await page.waitForFunction(() => {
 			const el = document.getElementById('dynamic-non-matching-member');
-			return el && el.getAttribute('data-ln-filter-hide') === 'true';
+			return el && el.getAttribute('data-ashlar-filter-hide') === 'true';
 		}, { timeout: 3000 });
 		await expectNames('filter-basic-list', ['Ana Petrova', 'Elena Ristova'], 'non-matching dynamic item is hidden');
 
@@ -207,7 +207,7 @@ run('demo/admin/filter.html', async ({ page }) => {
 		// Must remain visible in results
 		await page.waitForFunction(() => {
 			const el = document.getElementById('dynamic-matching-member');
-			return el && !el.hasAttribute('data-ln-filter-hide');
+			return el && !el.hasAttribute('data-ashlar-filter-hide');
 		}, { timeout: 3000 });
 		await expectNames('filter-basic-list', ['Ana Petrova', 'Elena Ristova', 'Katerina Naumova'], 'matching dynamic item is shown');
 
@@ -232,15 +232,15 @@ run('demo/admin/filter.html', async ({ page }) => {
 		await expectNames('filter-cards-list', ALL_CARDS, 'cards reset');
 	});
 
-	await check('Events: ln-filter:change / ln-filter:reset detail and bubbling', async () => {
+	await check('Events: ashlar-filter:change / ashlar-filter:reset detail and bubbling', async () => {
 		await page.evaluate(() => {
 			window.__events = [];
-			['ln-filter:change', 'ln-filter:reset'].forEach(name => {
+			['ashlar-filter:change', 'ashlar-filter:reset'].forEach(name => {
 				document.addEventListener(name, e => {
 					window.__events.push({
 						name,
 						targetId: e.target.id || null,
-						isNav: e.target.hasAttribute('data-ln-filter'),
+						isNav: e.target.hasAttribute('data-ashlar-filter'),
 						cancelable: e.cancelable,
 						detail: JSON.parse(JSON.stringify(e.detail))
 					});
@@ -249,37 +249,37 @@ run('demo/admin/filter.html', async ({ page }) => {
 		});
 
 		await clickOption(ROOT.basic, 'design');
-		await page.waitForFunction(() => window.__events.some(e => e.name === 'ln-filter:change'), { timeout: 5000 });
+		await page.waitForFunction(() => window.__events.some(e => e.name === 'ashlar-filter:change'), { timeout: 5000 });
 		let events = await page.evaluate(() => window.__events);
-		const onNav = events.find(e => e.name === 'ln-filter:change' && e.isNav);
-		const onList = events.find(e => e.name === 'ln-filter:change' && e.targetId === 'filter-basic-list');
-		assert(!!onNav, 'ln-filter:change dispatched on the filter root and bubbles to document');
+		const onNav = events.find(e => e.name === 'ashlar-filter:change' && e.isNav);
+		const onList = events.find(e => e.name === 'ashlar-filter:change' && e.targetId === 'filter-basic-list');
+		assert(!!onNav, 'ashlar-filter:change dispatched on the filter root and bubbles to document');
 		assert(onNav.detail.key === 'category' && same(onNav.detail.values, ['design']) && onNav.detail.targetId === 'filter-basic-list',
 			'change detail = { key: "category", values: ["design"], targetId: "filter-basic-list" }');
-		assert(!!onList && onList.cancelable === true, 'ln-filter:change also dispatched on the target list, cancelable');
-		assert(!events.some(e => e.name === 'ln-filter:reset'), 'no ln-filter:reset while filter is active');
+		assert(!!onList && onList.cancelable === true, 'ashlar-filter:change also dispatched on the target list, cancelable');
+		assert(!events.some(e => e.name === 'ashlar-filter:reset'), 'no ashlar-filter:reset while filter is active');
 
 		await page.evaluate(() => { window.__events.length = 0; });
 		await clickOption(ROOT.basic, null);
-		await page.waitForFunction(() => window.__events.some(e => e.name === 'ln-filter:reset'), { timeout: 5000 });
+		await page.waitForFunction(() => window.__events.some(e => e.name === 'ashlar-filter:reset'), { timeout: 5000 });
 		events = await page.evaluate(() => window.__events);
-		const reset = events.find(e => e.name === 'ln-filter:reset' && e.isNav);
+		const reset = events.find(e => e.name === 'ashlar-filter:reset' && e.isNav);
 		assert(!!reset && reset.detail.targetId === 'filter-basic-list' && Object.keys(reset.detail).length === 1,
-			'ln-filter:reset detail = { targetId } on transition into reset');
-		const change = events.find(e => e.name === 'ln-filter:change' && e.isNav);
-		assert(!!change && change.detail.values.length === 0, 'reset also emits ln-filter:change with empty values');
+			'ashlar-filter:reset detail = { targetId } on transition into reset');
+		const change = events.find(e => e.name === 'ashlar-filter:change' && e.isNav);
+		assert(!!change && change.detail.values.length === 0, 'reset also emits ashlar-filter:change with empty values');
 	});
 
 	await check('Cancelable change on the target: preventDefault stops hiding', async () => {
 		await page.evaluate(() => {
 			window.__cancelHandler = e => e.preventDefault();
-			document.getElementById('filter-cards-list').addEventListener('ln-filter:change', window.__cancelHandler);
+			document.getElementById('filter-cards-list').addEventListener('ashlar-filter:change', window.__cancelHandler);
 		});
 		await clickOption(ROOT.cards, 'active');
-		await page.waitForFunction(() => document.querySelector('[data-ln-filter="filter-cards-list"]').getAttribute('data-ln-filter-values') === 'active', { timeout: 5000 });
+		await page.waitForFunction(() => document.querySelector('[data-ashlar-filter="filter-cards-list"]').getAttribute('data-ashlar-filter-values') === 'active', { timeout: 5000 });
 		await expectNames('filter-cards-list', ALL_CARDS, 'claimed (default-prevented) change leaves items visible');
 		await page.evaluate(() => {
-			document.getElementById('filter-cards-list').removeEventListener('ln-filter:change', window.__cancelHandler);
+			document.getElementById('filter-cards-list').removeEventListener('ashlar-filter:change', window.__cancelHandler);
 		});
 		await clickOption(ROOT.cards, null);
 		await clickOption(ROOT.cards, 'active');
@@ -290,14 +290,14 @@ run('demo/admin/filter.html', async ({ page }) => {
 
 	await check('Filter + Search combination: independent, item visible only if neither hides it', async () => {
 		const searchTerm = async (term) => {
-			await page.focus('input[data-ln-search-for="combo-list"]');
+			await page.focus('input[data-ashlar-search-for="combo-list"]');
 			await page.keyboard.type(term);
 		};
 
 		await searchTerm('engineer');
 		await expectNames('combo-list', ['Aleksandar Naumov', 'Lidija Petrovska'], 'search "engineer"');
-		assert(await page.evaluate(() => document.getElementById('combo-list').getAttribute('data-ln-search')) === 'engineer',
-			'typing writes the term to data-ln-search on the list');
+		assert(await page.evaluate(() => document.getElementById('combo-list').getAttribute('data-ashlar-search')) === 'engineer',
+			'typing writes the term to data-ashlar-search on the list');
 
 		await clickOption(ROOT.combo, 'it');
 		await expectNames('combo-list', ['Aleksandar Naumov', 'Lidija Petrovska'], 'IT + "engineer"');
@@ -313,16 +313,16 @@ run('demo/admin/filter.html', async ({ page }) => {
 		await expectNames('combo-list', [], 'Finance + "engineer"');
 
 		await page.evaluate(() => {
-			document.querySelector('input[data-ln-search-for="combo-list"]').closest('search').querySelector('button[data-ln-search-clear]').click();
+			document.querySelector('input[data-ashlar-search-for="combo-list"]').closest('search').querySelector('button[data-ashlar-search-clear]').click();
 		});
 		await expectNames('combo-list', ['Kristina Gjorgjevska', 'Darko Mitevski'], 'clear search leaves the Finance filter active');
-		assert(await page.evaluate(() => document.querySelector('input[data-ln-search-for="combo-list"]').value) === '', 'clear button empties the input');
+		assert(await page.evaluate(() => document.querySelector('input[data-ashlar-search-for="combo-list"]').value) === '', 'clear button empties the input');
 
 		await clickOption(ROOT.combo, null);
 		await expectNames('combo-list', ALL_COMBO, 'combo fully reset');
 	});
 
-	await check('Table column filter (hardcoded): data-ln-filter-col text match', async () => {
+	await check('Table column filter (hardcoded): data-ashlar-filter-col text match', async () => {
 		await clickOption(ROOT.t1, 'Engineering');
 		await expectNames('demo-table-1', ['Ana Petrova', 'Ivan Stojanovski', 'Boris Ilievski'], 'Engineering');
 		await clickOption(ROOT.t1, 'Design');
@@ -332,8 +332,8 @@ run('demo/admin/filter.html', async ({ page }) => {
 		await clickOption(ROOT.t1, 'Marketing');
 		await expectNames('demo-table-1', ['Sara Dimitrova', 'Toni Angelov'], 'Marketing');
 		const hiddenRows = await page.evaluate(() => Array.from(document.getElementById('demo-table-1').tBodies[0].rows)
-			.filter(r => r.getAttribute('data-ln-filter-hide') === 'true').length);
-		assert(hiddenRows === 5, 'non-matching rows carry data-ln-filter-hide="true" (5 of 7)');
+			.filter(r => r.getAttribute('data-ashlar-filter-hide') === 'true').length);
+		assert(hiddenRows === 5, 'non-matching rows carry data-ashlar-filter-hide="true" (5 of 7)');
 		await clickOption(ROOT.t1, null);
 		await expectNames('demo-table-1', ALL_T12, 'table-1 reset');
 		await expectChecked(ROOT.t1, ['*'], 'table-1 reset checked');
@@ -387,7 +387,7 @@ run('demo/admin/filter.html', async ({ page }) => {
 
 		await expectOptions(ALL_T3_OPTIONS, 'all options initially');
 
-		await page.focus('input[data-ln-search-for="filter-dept-list-3"]');
+		await page.focus('input[data-ashlar-search-for="filter-dept-list-3"]');
 		await page.keyboard.type('eng');
 		await expectOptions(['Engineering'], 'search "eng"');
 		await expectNames('demo-table-3', ALL_T3, 'searching options does not filter the table');
@@ -396,7 +396,7 @@ run('demo/admin/filter.html', async ({ page }) => {
 		await expectNames('demo-table-3', ['Ana Petrova', 'Ivan Stojanovski', 'Boris Ilievski'], 'Engineering selected through the narrowed list');
 
 		await page.evaluate(() => {
-			document.querySelector('input[data-ln-search-for="filter-dept-list-3"]').closest('search').querySelector('button[data-ln-search-clear]').click();
+			document.querySelector('input[data-ashlar-search-for="filter-dept-list-3"]').closest('search').querySelector('button[data-ashlar-search-clear]').click();
 		});
 		await expectOptions(ALL_T3_OPTIONS, 'clear restores every option');
 		await expectChecked(ROOT.t3, ['Engineering'], 'selection survives clearing the option search');

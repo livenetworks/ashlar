@@ -3,8 +3,8 @@ name: window-cache
 classification: service
 status: stable
 domain: frontend
-summary: DOM-agnostic sliding-window data engine for server-side virtualization — sparse cache, LRU eviction, and stale-response guarding shared by ln-table and ln-list windowed modes.
-source: components/ln-core/window-cache.js
+summary: DOM-agnostic sliding-window data engine for server-side virtualization — sparse cache, LRU eviction, and stale-response guarding shared by ashlar-table and list windowed modes.
+source: components/core/window-cache.js
 tags: [windowing, virtualization, sliding-window, service]
 ---
 
@@ -18,7 +18,7 @@ tags: [windowing, virtualization, sliding-window, service]
 
 `window-cache.js` exports `createWindowCache(config)`, a pure, DOM-agnostic data engine for server-side sliding-window virtualization. It owns a sparse cache keyed by logical index, logical/grand totals, request de-duplication, a stale-response guard (`queryGen`), LRU eviction to a bounded resident-row cap, and a debounced fetch trigger.
 
-The JavaScript source is located at [window-cache.js](../../components/ln-core/window-cache.js).
+The JavaScript source is located at [window-cache.js](../../components/core/window-cache.js).
 
 Key responsibilities include:
 - **Sparse Windowing:** Holds at most `windowSize` records at any time, regardless of the logical dataset size, evicting the least-recently-touched rows first (LRU by touch-recency, not viewport distance).
@@ -35,10 +35,10 @@ Key responsibilities include:
 
 ## 2. Minimal Usage
 
-Since `window-cache` is an infrastructure JS utility with no DOM footprint, it is imported and instantiated directly within a render component (`ln-table`, `ln-list`):
+Since `window-cache` is an infrastructure JS utility with no DOM footprint, it is imported and instantiated directly within a render component (`ashlar-table`, `list`):
 
 ```javascript
-import { createWindowCache, createBatcher, dispatch } from '../../ln-core';
+import { createWindowCache, createBatcher, dispatch } from '../../core';
 
 const renderBatch = createBatcher(function () {
 	self.totalCount = cache.grandTotal;
@@ -52,7 +52,7 @@ const cache = createWindowCache({
 	fetchDebounce: 120,
 	overscan: 15,
 	requestPage: function (query, offset, limit) {
-		dispatch(dom, 'ln-table:request-data', {
+		dispatch(dom, 'ashlar-table:request-data', {
 			table: self.name,
 			sort: query.sort,
 			filters: query.filters,
@@ -89,9 +89,9 @@ cache.invalidate({ sort: newSort, filters: {}, search: '' });
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `windowSize` | `Number` | `1000` | Resident-row cap. LRU-evicted once exceeded. Configurable via HTML (`data-ln-table-window="1000"`). |
-| `pageSize` | `Number` | `200` | Page/chunk size requested per page-aligned fetch. Configurable via HTML (`data-ln-table-window-page="200"`). |
-| `threshold` | `Number` | `25` | Prefetch margin threshold in rows before reaching unloaded page boundaries. Configurable via HTML (`data-ln-table-window-threshold="25"`). |
+| `windowSize` | `Number` | `1000` | Resident-row cap. LRU-evicted once exceeded. Configurable via HTML (`data-ashlar-table-window="1000"`). |
+| `pageSize` | `Number` | `200` | Page/chunk size requested per page-aligned fetch. Configurable via HTML (`data-ashlar-table-window-page="200"`). |
+| `threshold` | `Number` | `25` | Prefetch margin threshold in rows before reaching unloaded page boundaries. Configurable via HTML (`data-ashlar-table-window-threshold="25"`). |
 | `fetchDebounce` | `Number` | `120` | Milliseconds `ensure()` coalesces before firing `requestPage`. |
 | `requestPage` | `Function(query, offset, limit)` | no-op | Callback — kick a page-aligned fetch over any transport. |
 | `onChange` | `Function()` | no-op | Callback — cache contents changed (page ingested, rows evicted via a `configure()` shrink, grand total set), re-render. |
@@ -100,13 +100,13 @@ cache.invalidate({ sort: newSort, filters: {}, search: '' });
 
 ## 4. Architectural Ownership & Rationale
 
-### Why View Components (`ln-table` / `ln-list`) Own Windowing Parameters
+### Why View Components (`ashlar-table` / `list`) Own Windowing Parameters
 
-In Ashlar, `windowSize`, `pageSize` (`window-page`), and `threshold` (`window-threshold`) are owned by the **View Component** rather than the Transport Gateway (`ln-api-connector`).
+In Ashlar, `windowSize`, `pageSize` (`window-page`), and `threshold` (`window-threshold`) are owned by the **View Component** rather than the Transport Gateway (`api-connector`).
 
 1. **Separation of Viewport Concerns:** The view component manages DOM layout, row heights, and scroll containers. A large data grid table on the main dashboard may require `pageSize: 200` to maximize scroll throughput, whereas a compact side-panel dropdown list backed by the same API endpoint may require `pageSize: 20`.
 2. **Page-Aligned Caching & Pre-fetching:** Requests are aligned to clean page multiples (`offset = 0`, `offset = 200`, `offset = 400`). When scrolling approaches `threshold` rows before an unloaded boundary, `ensure()` triggers pre-fetching for the next page chunk seamlessly.
-3. **Passive Transport Layer:** `ln-api-connector` acts as a pure transport driver — it executes network `fetch()` calls for whatever page range the view component requests, without dictating UI window geometry. Optional fallback limit (`data-ln-api-limit`) can be set on the connector for unwindowed components.
+3. **Passive Transport Layer:** `api-connector` acts as a pure transport driver — it executes network `fetch()` calls for whatever page range the view component requests, without dictating UI window geometry. Optional fallback limit (`data-ashlar-api-limit`) can be set on the connector for unwindowed components.
 
 ### Returned Object — Method Table
 
@@ -125,21 +125,21 @@ In Ashlar, `windowSize`, `pageSize` (`window-page`), and `threshold` (`window-th
 | `invalidate` | `(query: Object)` | `void` | Query change — bumps `queryGen`, stores the new `query`, clears the in-flight set, and refetches page 0. Resident rows and totals stay in place: the cache drops them at the first `ingest()` of the new generation, so the consumer keeps rendering the previous result until the replacement page lands (stale-while-revalidate). Does not fire `onChange()`. |
 | `revalidate` | `()` | `void` | Refresh in place after a local mutation: bumps `queryGen`, clears the in-flight set, and refetches the page covering the last range handed to `ensure()` rather than page 0. Uses the same deferred swap as `invalidate()`, so the current rows stay visible and the scroll position is untouched until the replacement page arrives. |
 | `release` | `(offset: Number)` | `void` | Drops a failed page fetch from the in-flight set so a later `ensure()` pass can request that offset again. No repaint and no automatic retry: the page is re-requested on the next scroll, filter, or resize. |
-| `configure` | `(partial: Object)` | `void` | Live-mutates any subset of `{windowSize, pageSize, threshold, fetchDebounce}`. Shrinking `windowSize` runs `evict()` before firing `onChange()`; `pageSize`/`threshold`/`fetchDebounce` apply to the next `ensure()` call with no immediate repaint. This is what makes `data-ln-{table\|list}-window-page`/`-window-threshold`/`-window` observable without re-init. |
-| `setGrandTotal` | `(n: Number)` | `void` | Sets `grandTotal`; also moves `logicalTotal` to `n`, but only when the stored `query` has no active `search`/`filters` — a filtered total stays server-owned via `ingest()`. Fires `onChange()`. Backs the observable `data-ln-{table\|list}-count` attribute. |
+| `configure` | `(partial: Object)` | `void` | Live-mutates any subset of `{windowSize, pageSize, threshold, fetchDebounce}`. Shrinking `windowSize` runs `evict()` before firing `onChange()`; `pageSize`/`threshold`/`fetchDebounce` apply to the next `ensure()` call with no immediate repaint. This is what makes `data-ashlar-{table\|list}-window-page`/`-window-threshold`/`-window` observable without re-init. |
+| `setGrandTotal` | `(n: Number)` | `void` | Sets `grandTotal`; also moves `logicalTotal` to `n`, but only when the stored `query` has no active `search`/`filters` — a filtered total stays server-owned via `ingest()`. Fires `onChange()`. Backs the observable `data-ashlar-{table\|list}-count` attribute. |
 | `destroy` | `()` | `void` | Clears the debounce timer and cache contents. |
 
 ---
 
 ## 5. CSS Styling & Stacking Constraints
 
-None. `window-cache` has no DOM footprint and applies no styles — see [ln-table](./ln-table.md) / [ln-list](./ln-list.md) for the render-side placeholder-row styling (static fill, no shimmer).
+None. `window-cache` has no DOM footprint and applies no styles — see [ashlar-table](./table.md) / [list](./list.md) for the render-side placeholder-row styling (static fill, no shimmer).
 
 ---
 
 ## 6. Accessibility (ARIA) & Common Pitfalls
 
-- **Not directly ARIA-relevant** — `window-cache` produces no DOM. Accessibility of placeholder/loading states is owned by the render component (see [ln-table §5](./ln-table.md) / [ln-list §5](./ln-list.md)).
+- **Not directly ARIA-relevant** — `window-cache` produces no DOM. Accessibility of placeholder/loading states is owned by the render component (see [ashlar-table §5](./table.md) / [list §5](./list.md)).
 
 > [!CAUTION]
 > 1. **windowSize Too Small:** Setting `windowSize` close to or below one viewport's worth of rows causes thrashing — every scroll tick evicts rows the user is about to scroll back into, forcing a re-fetch. Size the window to comfortably exceed several viewports.
@@ -151,7 +151,7 @@ None. `window-cache` has no DOM footprint and applies no styles — see [ln-tabl
 
 ```mermaid
 sequenceDiagram
-    participant Render as Render Component (ln-table / ln-list)
+    participant Render as Render Component (ashlar-table / list)
     participant Cache as createWindowCache
     participant Coord as App Coordinator
 
@@ -192,5 +192,5 @@ sequenceDiagram
 ## 8. Related Guides & Components
 
 - [`guides/component-authoring`](../guides/component-authoring.md) — Guide on building custom components using ashlar core helpers.
-- [`ln-table`](./ln-table.md) — Consumes `createWindowCache` behind `data-ln-table-window`.
-- [`ln-list`](./ln-list.md) — Consumes `createWindowCache` behind `data-ln-list-window`.
+- [`ashlar-table`](./table.md) — Consumes `createWindowCache` behind `data-ashlar-table-window`.
+- [`list`](./list.md) — Consumes `createWindowCache` behind `data-ashlar-list-window`.

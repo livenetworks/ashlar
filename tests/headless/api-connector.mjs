@@ -1,7 +1,7 @@
 import { run, assert, sleep, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/api-connector.html (#demo-api-connector,
-// playground triggers, telemetry <pre>) and components/ln-api-connector/src/*.js.
+// playground triggers, telemetry <pre>) and components/ashlar-api-connector/src/*.js.
 // The connector talks to https://jsonplaceholder.typicode.com. That host is not reachable
 // from the test, so every non-served request is answered by puppeteer request interception
 // with a synthetic response. The test therefore verifies what the connector SENDS (method,
@@ -63,19 +63,19 @@ run('demo/admin/api-connector.html', async ({ page }) => {
 		console.log(`\n--- ${title} ---`);
 	}
 
-	// Waits for the connector instance, then records every ln-api-connector:* event
+	// Waits for the connector instance, then records every ashlar-api-connector:* event
 	// emitted on it into window.__events (name + detail).
 	async function load() {
 		await page.goto(PAGE_URL, { waitUntil: 'load' });
 		await page.waitForFunction(() => {
 			const el = document.getElementById('demo-api-connector');
-			return !!(el && el.lnApiConnector);
+			return !!(el && el.ashlarApiConnector);
 		}, { timeout: 10000 });
 		await page.evaluate(() => {
 			window.__events = [];
 			const el = document.getElementById('demo-api-connector');
 			['config-changed', 'fetched', 'created', 'updated', 'deleted', 'bulk-deleted', 'error'].forEach(name => {
-				el.addEventListener('ln-api-connector:' + name, e => {
+				el.addEventListener('ashlar-api-connector:' + name, e => {
 					window.__events.push({ name, detail: JSON.parse(JSON.stringify(e.detail)) });
 				});
 			});
@@ -106,14 +106,14 @@ run('demo/admin/api-connector.html', async ({ page }) => {
 
 	const initial = await page.evaluate(() => {
 		const el = document.getElementById('demo-api-connector');
-		const inst = el.lnApiConnector;
-		return { baseUrl: inst.baseUrl, path: inst.path, headers: inst.headers, namespace: inst.namespace, alias: el.lnConnector === inst };
+		const inst = el.ashlarApiConnector;
+		return { baseUrl: inst.baseUrl, path: inst.path, headers: inst.headers, namespace: inst.namespace, alias: el.ashlarConnector === inst };
 	});
-	assert(initial.baseUrl === API_ORIGIN, 'Instance baseUrl read from data-ln-api-base-url');
-	assert(initial.path === '/posts', 'Instance path read from data-ln-api-path');
-	assert(initial.headers['X-Test-Header'] === 'ashlar-telemetry', 'Instance headers parsed from data-ln-api-headers JSON');
-	assert(initial.namespace === 'ln-api-connector', 'Instance namespace is ln-api-connector');
-	assert(initial.alias, 'el.lnConnector alias points to the same instance');
+	assert(initial.baseUrl === API_ORIGIN, 'Instance baseUrl read from data-ashlar-api-base-url');
+	assert(initial.path === '/posts', 'Instance path read from data-ashlar-api-path');
+	assert(initial.headers['X-Test-Header'] === 'ashlar-telemetry', 'Instance headers parsed from data-ashlar-api-headers JSON');
+	assert(initial.namespace === 'ashlar-api-connector', 'Instance namespace is ashlar-api-connector');
+	assert(initial.alias, 'el.ashlarConnector alias points to the same instance');
 
 	const initialLog = await logText();
 	assert(initialLog.includes('Component loaded. Instance registered. MutationObserver armed.'), 'Telemetry log shows the initial load line');
@@ -204,12 +204,12 @@ run('demo/admin/api-connector.html', async ({ page }) => {
 
 	section('Telemetry log');
 	const log = await logText();
-	assert(log.includes('ln-api-connector:request-sync'), 'Log records the dispatched request-sync (IN)');
-	assert(log.includes('ln-api-connector:fetched'), 'Log records the fetched event (OUT)');
-	assert(log.includes('ln-api-connector:created'), 'Log records the created event');
-	assert(log.includes('ln-api-connector:updated'), 'Log records the updated event');
-	assert(log.includes('ln-api-connector:bulk-deleted'), 'Log records the bulk-deleted event');
-	assert(log.includes('ln-api-connector:error'), 'Log records the error event');
+	assert(log.includes('ashlar-api-connector:request-sync'), 'Log records the dispatched request-sync (IN)');
+	assert(log.includes('ashlar-api-connector:fetched'), 'Log records the fetched event (OUT)');
+	assert(log.includes('ashlar-api-connector:created'), 'Log records the created event');
+	assert(log.includes('ashlar-api-connector:updated'), 'Log records the updated event');
+	assert(log.includes('ashlar-api-connector:bulk-deleted'), 'Log records the bulk-deleted event');
+	assert(log.includes('ashlar-api-connector:error'), 'Log records the error event');
 
 	await click('btn-clear-log');
 	await page.waitForFunction(() => document.getElementById('api-event-log').childElementCount === 0, { timeout: 5000 });
@@ -226,29 +226,29 @@ run('demo/admin/api-connector.html', async ({ page }) => {
 	await page.click('#config-form button[type="submit"]');
 
 	await page.waitForFunction(() => {
-		const inst = document.getElementById('demo-api-connector').lnApiConnector;
+		const inst = document.getElementById('demo-api-connector').ashlarApiConnector;
 		return inst.baseUrl === 'https://api.example.test' && inst.path === '/comments' && inst.headers['X-Other'] === 'v2';
 	}, { timeout: 5000 });
 
 	const el = await page.evaluate(() => {
 		const dom = document.getElementById('demo-api-connector');
 		return {
-			baseAttr: dom.getAttribute('data-ln-api-base-url'),
-			pathAttr: dom.getAttribute('data-ln-api-path'),
-			headersAttr: dom.getAttribute('data-ln-api-headers'),
+			baseAttr: dom.getAttribute('data-ashlar-api-base-url'),
+			pathAttr: dom.getAttribute('data-ashlar-api-path'),
+			headersAttr: dom.getAttribute('data-ashlar-api-headers'),
 			lastConfig: window.__events.filter(e => e.name === 'config-changed').pop()
 		};
 	});
-	assert(el.baseAttr === NEW_API_ORIGIN, 'Form submit writes data-ln-api-base-url');
-	assert(el.pathAttr === '/comments', 'Form submit writes data-ln-api-path');
-	assert(el.headersAttr === '{"X-Other": "v2"}', 'Form submit writes data-ln-api-headers');
+	assert(el.baseAttr === NEW_API_ORIGIN, 'Form submit writes data-ashlar-api-base-url');
+	assert(el.pathAttr === '/comments', 'Form submit writes data-ashlar-api-path');
+	assert(el.headersAttr === '{"X-Other": "v2"}', 'Form submit writes data-ashlar-api-headers');
 	assert(!!el.lastConfig, 'config-changed event fired after the attribute mutation');
 	assert(el.lastConfig.detail.baseUrl === NEW_API_ORIGIN && el.lastConfig.detail.path === '/comments'
 		&& el.lastConfig.detail.headers['X-Other'] === 'v2', 'config-changed detail carries baseUrl, path and headers');
 
 	const telemetry = await logText();
 	assert(telemetry.includes('Mutating DOM attributes recursively to trigger MutationObserver'), 'Log records the IN line for the mutation');
-	assert(telemetry.includes('ln-api-connector:config-changed'), 'Log records the config-changed event');
+	assert(telemetry.includes('ashlar-api-connector:config-changed'), 'Log records the config-changed event');
 
 	await click('btn-fetch');
 	await waitEvent('fetched', 1);
@@ -265,7 +265,7 @@ run('demo/admin/api-connector.html', async ({ page }) => {
 	await page.evaluate(() => { window.__view = document.createElement('output'); });
 	const queryFor = (offsets) => page.evaluate((list) => {
 		const el = document.getElementById('demo-api-connector');
-		list.forEach(off => el.dispatchEvent(new CustomEvent('ln-api-connector:request-query', {
+		list.forEach(off => el.dispatchEvent(new CustomEvent('ashlar-api-connector:request-query', {
 			bubbles: true,
 			detail: {
 				query: off === null ? {} : { offset: off, limit: 100, queryGen: 0 },

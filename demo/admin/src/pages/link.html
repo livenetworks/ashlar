@@ -1,11 +1,11 @@
-<!-- ln-page: title="Link — Ashlar" h1="Link" -->
+<!-- ashlar-page: title="Link — Ashlar" h1="Link" -->
 
 <!-- Overview -->
 <section class="section-card">
 	<header><h3>Overview &amp; How It Works</h3></header>
 	<main>
-		<p>The <code>ln-link</code> component is applied to table rows, lists, or card containers via <code>data-ln-link</code> to make entire container elements clickable. It listens for click interactions on the container, resolves the first anchor tag (<code>&lt;a&gt;</code>) in document order, and delegates the native <code>.click()</code> to that link, leaving navigation entirely to the browser platform or SPA router.</p>
-		<p>Clicks originating from nested interactive controls—such as buttons, checkboxes, inputs, or secondary links—are automatically bypassed, keeping them fully functional. When hovering over clickable containers, <code>ln-link</code> displays a subtle bottom status bar mirroring the target URL, providing users with the familiar native browser link preview experience.</p>
+		<p>The <code>ashlar-link</code> component is applied to table rows, lists, or card containers via <code>data-ashlar-link</code> to make entire container elements clickable. It listens for click interactions on the container, resolves the first anchor tag (<code>&lt;a&gt;</code>) in document order, and delegates the native <code>.click()</code> to that link, leaving navigation entirely to the browser platform or SPA router.</p>
+		<p>Clicks originating from nested interactive controls—such as buttons, checkboxes, inputs, or secondary links—are automatically bypassed, keeping them fully functional. When hovering over clickable containers, <code>ashlar-link</code> displays a subtle bottom status bar mirroring the target URL, providing users with the familiar native browser link preview experience.</p>
 	</main>
 </section>
 
@@ -14,30 +14,30 @@
 						<header><h3>Table with clickable rows</h3></header>
 						<main>
 							<div class="table-container">
-							<table data-ln-link>
+							<table data-ashlar-link>
 								<thead>
 									<tr><th>Name</th><th>Email</th><th>Status</th></tr>
 								</thead>
 								<tbody>
 									<tr>
-										<td data-label="Name"><a href="tables.html">Marko Petrovski</a></td>
-										<td data-label="Email">marko@example.com</td>
-										<td data-label="Status"><span class="badge success">Active</span></td>
+										<td data-ashlar-label="Name"><a href="tables.html">Marko Petrovski</a></td>
+										<td data-ashlar-label="Email">marko@example.com</td>
+										<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
 									</tr>
 									<tr>
-										<td data-label="Name"><a href="forms.html">Ana Stojanova</a></td>
-										<td data-label="Email">ana@example.com</td>
-										<td data-label="Status"><span class="badge success">Active</span></td>
+										<td data-ashlar-label="Name"><a href="forms.html">Ana Stojanova</a></td>
+										<td data-ashlar-label="Email">ana@example.com</td>
+										<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
 									</tr>
 									<tr>
-										<td data-label="Name"><a href="cards.html">Ivan Dimitrov</a></td>
-										<td data-label="Email">ivan@example.com</td>
-										<td data-label="Status"><span class="badge error">Inactive</span></td>
+										<td data-ashlar-label="Name"><a href="cards.html">Ivan Dimitrov</a></td>
+										<td data-ashlar-label="Email">ivan@example.com</td>
+										<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
 									</tr>
 									<tr>
-										<td data-label="Name"><a href="icons.html">Elena Trajkova</a></td>
-										<td data-label="Email">elena@example.com</td>
-										<td data-label="Status"><span class="badge warning">Pending</span></td>
+										<td data-ashlar-label="Name"><a href="icons.html">Elena Trajkova</a></td>
+										<td data-ashlar-label="Email">elena@example.com</td>
+										<td data-ashlar-label="Status"><span class="badge warning">Pending</span></td>
 									</tr>
 								</tbody>
 							</table>
@@ -46,12 +46,12 @@
 						</main>
 						<script type="text/plain" data-demo-scss>
 // Стилизирање на редовите во clickable табелата
-[data-ln-link] tbody tr {
+[data-ashlar-link] tbody tr {
   @include link-row;
 }
 
 // Прилагодување на статусот на линкот (превиу во долен лев агол)
-.ln-link-status {
+.ashlar-link-status {
   @include link-status;
 }
 						</script>
@@ -62,7 +62,7 @@
 						<header><h3>Rows with interactive elements</h3></header>
 						<main>
 							<div class="table-container">
-							<table data-ln-link>
+							<table data-ashlar-link>
 								<thead>
 									<tr><th>Document</th><th>Date</th><th class="center">Actions</th></tr>
 								</thead>
@@ -71,14 +71,14 @@
 										<td><a href="typography.html">Contract.pdf</a></td>
 										<td>15.02.2026</td>
 										<td class="center">
-											<button type="button" class="btn error" onclick="window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {detail:{type:'info', title:'Delete', message:'Delete clicked! (demo)'}}))">Delete</button>
+											<button type="button" class="btn error" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'info', title:'Delete', message:'Delete clicked! (demo)'}}))">Delete</button>
 										</td>
 									</tr>
 									<tr>
 										<td><a href="layout.html">Invoice.pdf</a></td>
 										<td>10.02.2026</td>
 										<td class="center">
-											<button type="button" class="btn error" onclick="window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {detail:{type:'info', title:'Delete', message:'Delete clicked! (demo)'}}))">Delete</button>
+											<button type="button" class="btn error" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'info', title:'Delete', message:'Delete clicked! (demo)'}}))">Delete</button>
 										</td>
 									</tr>
 								</tbody>
@@ -92,7 +92,7 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Generic container</h3></header>
 						<main>
-							<article data-ln-link class="demo-link-article">
+							<article data-ashlar-link class="demo-link-article">
 								<h4><a href="index.html">Dashboard</a></h4>
 								<p>The entire container is clickable — not just the link text.</p>
 							</article>
@@ -123,23 +123,23 @@
 						<header><h3>API</h3></header>
 						<main>
 							<pre><code>// Manual initialization of a new DOM element
-window.lnLink.init(document.getElementById('new-container'));</code></pre>
+window.Ashlar.ashlarLink.init(document.getElementById('new-container'));</code></pre>
 						</main>
 					</section>
 
-					<!-- ln-ajax -->
+					<!-- ashlar-ajax -->
 					<section class="section-card">
-						<header><h3>Compatibility with ln-ajax</h3></header>
+						<header><h3>Compatibility with ashlar-ajax</h3></header>
 						<main class="prose">
-							<p>ln-link and ln-ajax are <strong>fully decoupled</strong> — they communicate via native DOM click events:</p>
+							<p>ashlar-link and ashlar-ajax are <strong>fully decoupled</strong> — they communicate via native DOM click events:</p>
 							<ol>
-								<li>ln-link triggers <code>.click()</code> on <code>&lt;a&gt;</code></li>
-								<li>ln-ajax intercepts the click event (if present)</li>
-								<li>If ln-ajax is not present — normal navigation</li>
+								<li>ashlar-link triggers <code>.click()</code> on <code>&lt;a&gt;</code></li>
+								<li>ashlar-ajax intercepts the click event (if present)</li>
+								<li>If ashlar-ajax is not present — normal navigation</li>
 							</ol>
 							<pre><code>&lt;!-- Both components together --&gt;
-&lt;section data-ln-ajax&gt;
-    &lt;table data-ln-link&gt;
+&lt;section data-ashlar-ajax&gt;
+    &lt;table data-ashlar-link&gt;
         &lt;tbody&gt;
             &lt;tr&gt;
                 &lt;td&gt;&lt;a href="/users/1"&gt;Marko&lt;/a&gt;&lt;/td&gt;

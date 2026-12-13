@@ -1,16 +1,16 @@
-<!-- ln-page: title="Validate — Ashlar" h1="Validate" -->
+<!-- ashlar-page: title="Validate — Ashlar" h1="Validate" -->
 
 					<!-- Overview / philosophy -->
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-validate</code></strong> is applied to form controls (<code>&lt;input data-ln-validate&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;textarea&gt;</code>) inside a <code>.form-element</code> wrapper. On initialization, it automatically sets <code>novalidate</code> on the host form to take control of validation messaging. On field blur or input (after touched), it evaluates the browser's native C++ <code>ValidityState</code> API, dynamically unhiding matching error messages (<code>[data-ln-validate-error="rule"]</code>) and updating <code>aria-invalid</code>. If validation errors exist on form submit, it cancels submission and automatically focuses the first invalid input.</p>
+							<p><strong><code>ashlar-validate</code></strong> is applied to form controls (<code>&lt;input data-ashlar-validate&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;textarea&gt;</code>) inside a <code>.form-element</code> wrapper. On initialization, it automatically sets <code>novalidate</code> on the host form to take control of validation messaging. On field blur or input (after touched), it evaluates the browser's native C++ <code>ValidityState</code> API, dynamically unhiding matching error messages (<code>[data-ashlar-validate-error="rule"]</code>) and updating <code>aria-invalid</code>. If validation errors exist on form submit, it cancels submission and automatically focuses the first invalid input.</p>
 
 							<p>In Ashlar, validation is handled as a pure validity primitive (~160 lines of JavaScript) that wraps native browser APIs instead of relying on heavy client-side schema engines.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Primitive Doctrine
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
@@ -25,10 +25,10 @@
 									<strong>The Browser Engine (Native Constraints):</strong> Constraints are declared directly in native HTML attributes (like <code>required</code>, <code>type="email"</code>, <code>minlength="5"</code>, or <code>pattern="..."</code>). The browser's native C++ engine handles the complex parsing and validation matching instantly.
 								</li>
 								<li>
-									<strong>The Visual Interface (CSS Classes &amp; Errors):</strong> Visual state is bound to standard CSS classes: <code>.ln-validate-valid</code> for success and <code>.ln-validate-invalid</code> for failures, while error messages start hidden (<code>.hidden</code>) in a sibling <code>&lt;ul data-ln-validate-errors&gt;</code>.
+									<strong>The Visual Interface (CSS Classes &amp; Errors):</strong> Visual state is bound to standard CSS classes: <code>.ashlar-validate-valid</code> for success and <code>.ashlar-validate-invalid</code> for failures, while error messages start hidden (<code>.hidden</code>) in a sibling <code>&lt;ul data-ashlar-validate-errors&gt;</code>.
 								</li>
 								<li>
-									<strong>The Lifecycle Manager (<code>ln-validate</code>):</strong> The JavaScript component acts purely as the lifecycle coordinator. It gates visual feedback so fields remain silent until they are touched, maps active <code>ValidityState</code> failures to their corresponding HTML error items, and exposes programmatic methods (like <code>validate()</code> and <code>reset()</code>).
+									<strong>The Lifecycle Manager (<code>ashlar-validate</code>):</strong> The JavaScript component acts purely as the lifecycle coordinator. It gates visual feedback so fields remain silent until they are touched, maps active <code>ValidityState</code> failures to their corresponding HTML error items, and exposes programmatic methods (like <code>validate()</code> and <code>reset()</code>).
 								</li>
 							</ol>
 
@@ -36,11 +36,11 @@
 							<p>When a user starts typing in a validated input:</p>
 							<ol>
 								<li>The component intercepts the <code>input</code> or <code>change</code> event and instantly flips the field's internal state to <code>_touched = true</code>.</li>
-								<li>The component queries <code>dom.checkValidity()</code>. If it fails, it adds <code>.ln-validate-invalid</code> to the input, matches the browser's active <code>ValidityState</code> key (e.g. <code>valueMissing</code>) to the target HTML element (<code>data-ln-validate-error="required"</code>), removes its <code>.hidden</code> class, and dispatches a bubbled <code>ln-validate:invalid</code> CustomEvent.</li>
-								<li>If validation passes, it cleans up all visual error classes, restores the <code>.hidden</code> state on all message elements, and dispatches a bubbled <code>ln-validate:valid</code> CustomEvent.</li>
+								<li>The component queries <code>dom.checkValidity()</code>. If it fails, it adds <code>.ashlar-validate-invalid</code> to the input, matches the browser's active <code>ValidityState</code> key (e.g. <code>valueMissing</code>) to the target HTML element (<code>data-ashlar-validate-error="required"</code>), removes its <code>.hidden</code> class, and dispatches a bubbled <code>ashlar-validate:invalid</code> CustomEvent.</li>
+								<li>If validation passes, it cleans up all visual error classes, restores the <code>.hidden</code> state on all message elements, and dispatches a bubbled <code>ashlar-validate:valid</code> CustomEvent.</li>
 							</ol>
 
-							<p>For a deeper dive into the architectural rationale, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/docs/architecture/data-flow.md">Data Flow Architecture</a>, the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-validate/README.md"><code>ln-validate</code> README</a>, and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-validate/README.md">architecture deep-dive</a>.</p>
+							<p>For a deeper dive into the architectural rationale, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/docs/architecture/data-flow.md">Data Flow Architecture</a>, the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-validate/README.md"><code>ashlar-validate</code> README</a>, and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-validate/README.md">architecture deep-dive</a>.</p>
 						</main>
 					</section>
 
@@ -48,27 +48,27 @@
 					<section class="section-card">
 						<header><h3>Anatomy</h3></header>
 						<main>
-							<p>The minimum invocation is <code>data-ln-validate</code> on a field plus a sibling <code>&lt;ul data-ln-validate-errors&gt;</code> error list inside a <code>.form-element</code> wrapper.</p>
+							<p>The minimum invocation is <code>data-ashlar-validate</code> on a field plus a sibling <code>&lt;ul data-ashlar-validate-errors&gt;</code> error list inside a <code>.form-element</code> wrapper.</p>
 <pre><code>&lt;div class="form-element"&gt;
     &lt;label for="email"&gt;Email&lt;/label&gt;
-    &lt;input id="email" name="email" type="email" required minlength="5" data-ln-validate&gt;
-    &lt;ul data-ln-validate-errors&gt;
-        &lt;li class="hidden" data-ln-validate-error="required"&gt;Email is required&lt;/li&gt;
-        &lt;li class="hidden" data-ln-validate-error="typeMismatch"&gt;Invalid email format&lt;/li&gt;
-        &lt;li class="hidden" data-ln-validate-error="tooShort"&gt;Must be at least 5 characters&lt;/li&gt;
+    &lt;input id="email" name="email" type="email" required minlength="5" data-ashlar-validate&gt;
+    &lt;ul data-ashlar-validate-errors&gt;
+        &lt;li class="hidden" data-ashlar-validate-error="required"&gt;Email is required&lt;/li&gt;
+        &lt;li class="hidden" data-ashlar-validate-error="typeMismatch"&gt;Invalid email format&lt;/li&gt;
+        &lt;li class="hidden" data-ashlar-validate-error="tooShort"&gt;Must be at least 5 characters&lt;/li&gt;
     &lt;/ul&gt;
 &lt;/div&gt;</code></pre>
-							<h4>The field — <code>[data-ln-validate]</code></h4>
-							<p>Marker on <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, or <code>&lt;textarea&gt;</code>. Presence creates the instance; the value is ignored. Validation rules come from native HTML attributes — <code>data-ln-validate</code> is a participation marker, not a rule definition.</p>
+							<h4>The field — <code>[data-ashlar-validate]</code></h4>
+							<p>Marker on <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, or <code>&lt;textarea&gt;</code>. Presence creates the instance; the value is ignored. Validation rules come from native HTML attributes — <code>data-ashlar-validate</code> is a participation marker, not a rule definition.</p>
 
-							<h4>The error list — <code>[data-ln-validate-errors]</code></h4>
-							<p>A sibling <code>&lt;ul&gt;</code> inside the same <code>.form-element</code> wrapper. The component finds it via <code>dom.closest('.form-element').querySelector('[data-ln-validate-errors]')</code>, so the wrapper class must be <code>.form-element</code> — that string is hardcoded.</p>
+							<h4>The error list — <code>[data-ashlar-validate-errors]</code></h4>
+							<p>A sibling <code>&lt;ul&gt;</code> inside the same <code>.form-element</code> wrapper. The component finds it via <code>dom.closest('.form-element').querySelector('[data-ashlar-validate-errors]')</code>, so the wrapper class must be <code>.form-element</code> — that string is hardcoded.</p>
 
-							<h4>The error message — <code>[data-ln-validate-error="key"]</code></h4>
+							<h4>The error message — <code>[data-ashlar-validate-error="key"]</code></h4>
 							<p>Each <code>&lt;li&gt;</code> carries a key matching either a <code>ValidityState</code> property (mapped) or a custom-error name (unmapped). Both flavours live in the same <code>&lt;ul&gt;</code> — the component only renders native errors via the validation loop and only renders custom errors via the <code>set-custom</code> / <code>clear-custom</code> event handlers. The split is invisible in the markup; it only matters in the code path.</p>
 
 							<h4>What state goes where</h4>
-							<p>The instance state is two fields: <code>_touched</code> (Boolean — has the user interacted yet?) and <code>_customErrors</code> (Set of active custom-error names). The DOM holds the value; the browser holds <code>validity</code>. The CSS classes (<code>ln-validate-valid</code>, <code>ln-validate-invalid</code>) on the field are the visible state for project SCSS to hook. The <code>.hidden</code> class on each <code>&lt;li&gt;</code> is the per-message visibility toggle.</p>
+							<p>The instance state is two fields: <code>_touched</code> (Boolean — has the user interacted yet?) and <code>_customErrors</code> (Set of active custom-error names). The DOM holds the value; the browser holds <code>validity</code>. The CSS classes (<code>ashlar-validate-valid</code>, <code>ashlar-validate-invalid</code>) on the field are the visible state for project SCSS to hook. The <code>.hidden</code> class on each <code>&lt;li&gt;</code> is the per-message visibility toggle.</p>
 						</main>
 					</section>
 
@@ -77,7 +77,7 @@
 						<header><h3>The <code>_touched</code> gate — silent until first interaction</h3></header>
 						<main>
 							<p>The single most consequential UX decision in the component. Validation runs silently until the field has fired its first <code>input</code> or <code>change</code> event. Without this, every page load would render a wall of "this field is required" messages on every empty form. With it, errors appear only after the user has actually engaged with the field.</p>
-							<p>The flag is forward-only during normal flow — once <code>true</code>, stays <code>true</code> until <code>reset()</code>. Note that <code>validate()</code> itself does NOT check <code>_touched</code>; force-validating an untouched field renders errors immediately. That is intentional — on form submit (for scoped mutation forms), <code>ln-form</code> dispatches the <code>ln-validate:request-validate</code> event on the form. Each field component catches it, runs <code>validate()</code> (which updates visual error states regardless of touched status), and reports back if it is invalid.</p>
+							<p>The flag is forward-only during normal flow — once <code>true</code>, stays <code>true</code> until <code>reset()</code>. Note that <code>validate()</code> itself does NOT check <code>_touched</code>; force-validating an untouched field renders errors immediately. That is intentional — on form submit (for scoped mutation forms), <code>ashlar-form</code> dispatches the <code>ashlar-validate:request-validate</code> event on the form. Each field component catches it, runs <code>validate()</code> (which updates visual error states regardless of touched status), and reports back if it is invalid.</p>
 							<p>The submit button remains enabled at all times, preventing the confusing "disabled-until-valid" anti-pattern. If validation fails, submission is blocked, inline errors are shown, and focus shifts to the first invalid field.</p>
 						</main>
 					</section>
@@ -97,7 +97,7 @@
 								</tbody>
 							</table>
 							</div>
-							<p>The fork exists because <code>input</code> does not fire on SELECT, checkbox, or radio elements — the platform's contract for those is "value commits on change." This same discriminator is mirrored exactly in <code>ln-form.fill()</code>, <code>ln-form.reset()</code>, and <code>ln-autosave</code>'s synthetic-event dispatch — programmatic value writes route through the same listener as user interaction.</p>
+							<p>The fork exists because <code>input</code> does not fire on SELECT, checkbox, or radio elements — the platform's contract for those is "value commits on change." This same discriminator is mirrored exactly in <code>ashlar-form.fill()</code>, <code>ashlar-form.reset()</code>, and <code>ashlar-autosave</code>'s synthetic-event dispatch — programmatic value writes route through the same listener as user interaction.</p>
 						</main>
 					</section>
 
@@ -107,7 +107,7 @@
 						<main>
 							<div class="table-container">
 							<table>
-								<thead><tr><th><code>data-ln-validate-error</code></th><th>HTML constraint</th><th><code>ValidityState</code> property</th></tr></thead>
+								<thead><tr><th><code>data-ashlar-validate-error</code></th><th>HTML constraint</th><th><code>ValidityState</code> property</th></tr></thead>
 								<tbody>
 									<tr><td><code>required</code></td><td><code>required</code></td><td><code>valueMissing</code></td></tr>
 									<tr><td><code>typeMismatch</code></td><td><code>type="email"</code>, <code>type="url"</code>, <code>type="number"</code>, etc.</td><td><code>typeMismatch</code></td></tr>
@@ -119,7 +119,7 @@
 								</tbody>
 							</table>
 							</div>
-							<p>Keys not in this map are treated as <strong>custom errors</strong> — managed exclusively via <code>ln-validate:set-custom</code> / <code>ln-validate:clear-custom</code>. Validation rules come from native HTML attributes, with zero JS configuration; error message text lives in HTML, rendered by the backend (multilanguage ready).</p>
+							<p>Keys not in this map are treated as <strong>custom errors</strong> — managed exclusively via <code>ashlar-validate:set-custom</code> / <code>ashlar-validate:clear-custom</code>. Validation rules come from native HTML attributes, with zero JS configuration; error message text lives in HTML, rendered by the backend (multilanguage ready).</p>
 						</main>
 					</section>
 
@@ -129,29 +129,29 @@
 						<main>
 							<div class="form-element">
 								<label for="demo-name">Full Name</label>
-								<input type="text" id="demo-name" name="name" required minlength="3" data-ln-validate placeholder="Try leaving empty, or type 1–2 chars…">
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Name is required</li>
-									<li class="hidden" data-ln-validate-error="tooShort">Must be at least 3 characters</li>
+								<input type="text" id="demo-name" name="name" required minlength="3" data-ashlar-validate placeholder="Try leaving empty, or type 1–2 chars…">
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Name is required</li>
+									<li class="hidden" data-ashlar-validate-error="tooShort">Must be at least 3 characters</li>
 								</ul>
 							</div>
 						</main>
 						<script type="text/plain" data-demo-scss>
 // Стилизирање на полињата при валидација
-input.ln-validate-invalid,
-select.ln-validate-invalid,
-textarea.ln-validate-invalid {
+input.ashlar-validate-invalid,
+select.ashlar-validate-invalid,
+textarea.ashlar-validate-invalid {
   @include form-validate-invalid;
 }
 
-input.ln-validate-valid,
-select.ln-validate-valid,
-textarea.ln-validate-valid {
+input.ashlar-validate-valid,
+select.ashlar-validate-valid,
+textarea.ashlar-validate-valid {
   @include form-validate-valid;
 }
 
 // Стилизирање на листата со грешки
-[data-ln-validate-errors] {
+[data-ashlar-validate-errors] {
   @include form-validate-errors;
 }
 						</script>
@@ -163,12 +163,12 @@ textarea.ln-validate-valid {
 						<main>
 							<div class="form-element">
 								<label for="demo-email">Email Address</label>
-								<input type="email" id="demo-email" name="email" required minlength="5" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" data-ln-validate placeholder="Try 'abc' or 'test@'…">
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Email is required</li>
-									<li class="hidden" data-ln-validate-error="typeMismatch">Invalid email format</li>
-									<li class="hidden" data-ln-validate-error="patternMismatch">Invalid email format (missing top-level domain)</li>
-									<li class="hidden" data-ln-validate-error="tooShort">Must be at least 5 characters</li>
+								<input type="email" id="demo-email" name="email" required minlength="5" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" data-ashlar-validate placeholder="Try 'abc' or 'test@'…">
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Email is required</li>
+									<li class="hidden" data-ashlar-validate-error="typeMismatch">Invalid email format</li>
+									<li class="hidden" data-ashlar-validate-error="patternMismatch">Invalid email format (missing top-level domain)</li>
+									<li class="hidden" data-ashlar-validate-error="tooShort">Must be at least 5 characters</li>
 								</ul>
 							</div>
 						</main>
@@ -180,15 +180,15 @@ textarea.ln-validate-valid {
 						<main>
 							<div class="form-element">
 								<label for="demo-dept">Department</label>
-								<select id="demo-dept" name="department" required data-ln-validate>
+								<select id="demo-dept" name="department" required data-ashlar-validate>
 									<option value="">Select department…</option>
 									<option value="it">IT</option>
 									<option value="finance">Finance</option>
 									<option value="hr">Human Resources</option>
 									<option value="legal">Legal</option>
 								</select>
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="required">Please select a department</li>
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="required">Please select a department</li>
 								</ul>
 							</div>
 						</main>
@@ -200,9 +200,9 @@ textarea.ln-validate-valid {
 						<main>
 							<div class="form-element">
 								<label for="demo-phone">Phone Number</label>
-								<input type="tel" id="demo-phone" name="phone" pattern="^\+?[\d\s\-]{7,}$" data-ln-validate placeholder="+389 70 123456">
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="patternMismatch">Invalid phone format (e.g. +389 70 123456)</li>
+								<input type="tel" id="demo-phone" name="phone" pattern="^\+?[\d\s\-]{7,}$" data-ashlar-validate placeholder="+389 70 123456">
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="patternMismatch">Invalid phone format (e.g. +389 70 123456)</li>
 								</ul>
 							</div>
 						</main>
@@ -214,10 +214,10 @@ textarea.ln-validate-valid {
 						<main>
 							<div class="form-element">
 								<label for="demo-salary">Annual Salary</label>
-								<input type="number" id="demo-salary" name="salary" min="20000" max="200000" data-ln-validate placeholder="20000 – 200000">
-								<ul data-ln-validate-errors>
-									<li class="hidden" data-ln-validate-error="rangeUnderflow">Minimum salary is 20,000</li>
-									<li class="hidden" data-ln-validate-error="rangeOverflow">Maximum salary is 200,000</li>
+								<input type="number" id="demo-salary" name="salary" min="20000" max="200000" data-ashlar-validate placeholder="20000 – 200000">
+								<ul data-ashlar-validate-errors>
+									<li class="hidden" data-ashlar-validate-error="rangeUnderflow">Minimum salary is 20,000</li>
+									<li class="hidden" data-ashlar-validate-error="rangeOverflow">Maximum salary is 200,000</li>
 								</ul>
 							</div>
 						</main>
@@ -227,22 +227,22 @@ textarea.ln-validate-valid {
 					<section class="section-card" data-demo-html>
 						<header><h3>Demo — Custom validation (password confirmation)</h3></header>
 						<main>
-							<p>Custom errors that native HTML cannot express. The coordinator compares values cross-field and dispatches <code>ln-validate:set-custom</code> when they mismatch, <code>ln-validate:clear-custom</code> when they match. The <code>passwordMismatch</code> key is NOT in <code>ERROR_MAP</code> — its <code>&lt;li&gt;</code> is invisible to the native validation loop and only toggles via the event handlers.</p>
+							<p>Custom errors that native HTML cannot express. The coordinator compares values cross-field and dispatches <code>ashlar-validate:set-custom</code> when they mismatch, <code>ashlar-validate:clear-custom</code> when they match. The <code>passwordMismatch</code> key is NOT in <code>ERROR_MAP</code> — its <code>&lt;li&gt;</code> is invisible to the native validation loop and only toggles via the event handlers.</p>
 							<form id="demo-custom-form" action="#" method="post">
 								<div class="form-element">
 									<label for="demo-pass">Password</label>
-									<input type="password" id="demo-pass" name="password" required minlength="8" data-ln-validate placeholder="Min 8 characters">
-									<ul data-ln-validate-errors>
-										<li class="hidden" data-ln-validate-error="required">Password is required</li>
-										<li class="hidden" data-ln-validate-error="tooShort">Must be at least 8 characters</li>
+									<input type="password" id="demo-pass" name="password" required minlength="8" data-ashlar-validate placeholder="Min 8 characters">
+									<ul data-ashlar-validate-errors>
+										<li class="hidden" data-ashlar-validate-error="required">Password is required</li>
+										<li class="hidden" data-ashlar-validate-error="tooShort">Must be at least 8 characters</li>
 									</ul>
 								</div>
 								<div class="form-element">
 									<label for="demo-pass-confirm">Confirm Password</label>
-									<input type="password" id="demo-pass-confirm" name="password_confirmation" required data-ln-validate placeholder="Repeat password">
-									<ul data-ln-validate-errors>
-										<li class="hidden" data-ln-validate-error="required">Confirmation is required</li>
-										<li class="hidden" data-ln-validate-error="passwordMismatch">Passwords do not match</li>
+									<input type="password" id="demo-pass-confirm" name="password_confirmation" required data-ashlar-validate placeholder="Repeat password">
+									<ul data-ashlar-validate-errors>
+										<li class="hidden" data-ashlar-validate-error="required">Confirmation is required</li>
+										<li class="hidden" data-ashlar-validate-error="passwordMismatch">Passwords do not match</li>
 									</ul>
 								</div>
 							</form>
@@ -253,7 +253,7 @@ textarea.ln-validate-valid {
 					<section class="section-card">
 						<header><h3>Programmatic API</h3></header>
 						<main>
-							<p>Force-validate every field above, reset all of them, or check current validity. Each button below operates on every <code>[data-ln-validate]</code> on this page.</p>
+							<p>Force-validate every field above, reset all of them, or check current validity. Each button below operates on every <code>[data-ashlar-validate]</code> on this page.</p>
 							<nav class="demo-actions">
 								<button type="button" class="btn" id="demo-force-validate">Force validate all</button>
 								<button type="button" id="demo-reset-validate">Reset all</button>
@@ -261,10 +261,10 @@ textarea.ln-validate-valid {
 							</nav>
 <pre><code>const input = document.getElementById('email');
 
-input.lnValidate.validate();   // Force-validate now — returns Boolean
-input.lnValidate.reset();      // Clear _touched, hide all errors, remove classes
-input.lnValidate.isValid;      // Live getter — checkValidity() && _customErrors.size === 0
-input.lnValidate.destroy();    // Detach listeners</code></pre>
+input.ashlarValidate.validate();   // Force-validate now — returns Boolean
+input.ashlarValidate.reset();      // Clear _touched, hide all errors, remove classes
+input.ashlarValidate.isValid;      // Live getter — checkValidity() && _customErrors.size === 0
+input.ashlarValidate.destroy();    // Detach listeners</code></pre>
 						</main>
 					</section>
 
@@ -276,12 +276,12 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 							<table>
 								<thead><tr><th>Attribute</th><th>On element</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td><code>data-ln-validate</code></td><td><code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;textarea&gt;</code></td><td>Marks the field as participating. Creates the instance, attaches listeners. Value ignored.</td></tr>
-									<tr><td><code>data-ln-validate-errors</code></td><td><code>&lt;ul&gt;</code></td><td>Identifies the error-message list. Must be inside the same <code>.form-element</code> wrapper as the field.</td></tr>
-									<tr><td><code>data-ln-validate-error="key"</code></td><td><code>&lt;li&gt;</code></td><td>Identifies a specific error message. Key matches a <code>ValidityState</code> property (native, mapped) or a custom-error name (unmapped).</td></tr>
+									<tr><td><code>data-ashlar-validate</code></td><td><code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;textarea&gt;</code></td><td>Marks the field as participating. Creates the instance, attaches listeners. Value ignored.</td></tr>
+									<tr><td><code>data-ashlar-validate-errors</code></td><td><code>&lt;ul&gt;</code></td><td>Identifies the error-message list. Must be inside the same <code>.form-element</code> wrapper as the field.</td></tr>
+									<tr><td><code>data-ashlar-validate-error="key"</code></td><td><code>&lt;li&gt;</code></td><td>Identifies a specific error message. Key matches a <code>ValidityState</code> property (native, mapped) or a custom-error name (unmapped).</td></tr>
 									<tr><td><code>.hidden</code> (class)</td><td><code>&lt;li&gt;</code></td><td>Toggle target. Default-applied; removed by <code>validate()</code> (or <code>set-custom</code>) when the matching error is active.</td></tr>
-									<tr><td><code>.ln-validate-valid</code> (class)</td><td>field (auto)</td><td>Written by ln-validate when <code>isValid</code> is true.</td></tr>
-									<tr><td><code>.ln-validate-invalid</code> (class)</td><td>field (auto)</td><td>Written by ln-validate when <code>isValid</code> is false.</td></tr>
+									<tr><td><code>.ashlar-validate-valid</code> (class)</td><td>field (auto)</td><td>Written by ashlar-validate when <code>isValid</code> is true.</td></tr>
+									<tr><td><code>.ashlar-validate-invalid</code> (class)</td><td>field (auto)</td><td>Written by ashlar-validate when <code>isValid</code> is false.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -296,8 +296,8 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 							<table>
 								<thead><tr><th>Event</th><th>Cancelable</th><th><code>detail</code></th><th>Dispatched when</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-validate:valid</code></td><td>no</td><td><code>{ target, field }</code></td><td>After <code>validate()</code> determines the field is valid (native + no custom errors).</td></tr>
-									<tr><td><code>ln-validate:invalid</code></td><td>no</td><td><code>{ target, field }</code></td><td>After <code>validate()</code> determines the field is invalid.</td></tr>
+									<tr><td><code>ashlar-validate:valid</code></td><td>no</td><td><code>{ target, field }</code></td><td>After <code>validate()</code> determines the field is valid (native + no custom errors).</td></tr>
+									<tr><td><code>ashlar-validate:invalid</code></td><td>no</td><td><code>{ target, field }</code></td><td>After <code>validate()</code> determines the field is invalid.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -313,8 +313,8 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 							<table>
 								<thead><tr><th>Event</th><th><code>detail</code></th><th>Behavior</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-validate:set-custom</code></td><td><code>{ error: String }</code></td><td>Adds <code>error</code> to <code>_customErrors</code>, sets <code>_touched = true</code>, unhides the matching <code>&lt;li&gt;</code>, flips CSS classes to invalid. <strong>Does NOT call <code>validate()</code> or dispatch <code>:invalid</code></strong>.</td></tr>
-									<tr><td><code>ln-validate:clear-custom</code></td><td><code>{ error: String }</code> or <code>{}</code></td><td>If <code>error</code> provided: removes from set, hides matching <code>&lt;li&gt;</code>. If empty: clears all custom errors, hides every custom <code>&lt;li&gt;</code>. Then if <code>_touched</code>, calls <code>validate()</code> to re-render native state.</td></tr>
+									<tr><td><code>ashlar-validate:set-custom</code></td><td><code>{ error: String }</code></td><td>Adds <code>error</code> to <code>_customErrors</code>, sets <code>_touched = true</code>, unhides the matching <code>&lt;li&gt;</code>, flips CSS classes to invalid. <strong>Does NOT call <code>validate()</code> or dispatch <code>:invalid</code></strong>.</td></tr>
+									<tr><td><code>ashlar-validate:clear-custom</code></td><td><code>{ error: String }</code> or <code>{}</code></td><td>If <code>error</code> provided: removes from set, hides matching <code>&lt;li&gt;</code>. If empty: clears all custom errors, hides every custom <code>&lt;li&gt;</code>. Then if <code>_touched</code>, calls <code>validate()</code> to re-render native state.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -339,15 +339,15 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 							<table>
 								<thead><tr><th>Component</th><th>Coordination</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-form</code></td><td>On submit (for scoped mutation paths), dispatches the synchronous <code>ln-validate:request-validate</code> event on the form. Field validators catch it, run <code>validate()</code>, and report back if invalid. If any are invalid, it intercepts the submit and focuses the first invalid field. On form <code>reset</code>, it resets the fields. <code>novalidate</code> is injected automatically by <code>ln-validate</code> — scoped forms never need to write it by hand.</td></tr>
-									<tr><td><code>ln-autosave</code></td><td>None directly. Restores values via <code>populateForm()</code>, dispatches synthetic <code>input</code>/<code>change</code>. ln-validate's listeners catch them and validate. Pure platform event flow.</td></tr>
-									<tr><td><code>ln-confirm</code></td><td>Independent. Confirm gates the click on a destructive button; validate operates on form fields. Different elements, different event channels.</td></tr>
-									<tr><td><code>ln-store</code></td><td>None directly. ln-store dispatches <code>ln-form:error</code> on the form for 4xx server responses. ln-validate does NOT subscribe — the application or a future form-coordinator translates server errors into <code>ln-validate:set-custom</code> dispatches. The injection point is <code>set-custom</code>; the producer is consumer code.</td></tr>
-									<tr><td><code>ln-autoresize</code></td><td>Indirectly. Both listen to <code>input</code> on textareas. They don't coordinate — they happen to react to the same trigger. A <code>&lt;textarea data-ln-validate data-ln-autoresize&gt;</code> resizes and validates simultaneously on every keystroke.</td></tr>
+									<tr><td><code>ashlar-form</code></td><td>On submit (for scoped mutation paths), dispatches the synchronous <code>ashlar-validate:request-validate</code> event on the form. Field validators catch it, run <code>validate()</code>, and report back if invalid. If any are invalid, it intercepts the submit and focuses the first invalid field. On form <code>reset</code>, it resets the fields. <code>novalidate</code> is injected automatically by <code>ashlar-validate</code> — scoped forms never need to write it by hand.</td></tr>
+									<tr><td><code>ashlar-autosave</code></td><td>None directly. Restores values via <code>populateForm()</code>, dispatches synthetic <code>input</code>/<code>change</code>. ashlar-validate's listeners catch them and validate. Pure platform event flow.</td></tr>
+									<tr><td><code>ashlar-confirm</code></td><td>Independent. Confirm gates the click on a destructive button; validate operates on form fields. Different elements, different event channels.</td></tr>
+									<tr><td><code>ln-store</code></td><td>None directly. ln-store dispatches <code>ashlar-form:error</code> on the form for 4xx server responses. ashlar-validate does NOT subscribe — the application or a future form-coordinator translates server errors into <code>ashlar-validate:set-custom</code> dispatches. The injection point is <code>set-custom</code>; the producer is consumer code.</td></tr>
+									<tr><td><code>ashlar-autoresize</code></td><td>Indirectly. Both listen to <code>input</code> on textareas. They don't coordinate — they happen to react to the same trigger. A <code>&lt;textarea data-ashlar-validate data-ashlar-autoresize&gt;</code> resizes and validates simultaneously on every keystroke.</td></tr>
 								</tbody>
 							</table>
 							</div>
-							<p>The pattern is consistent: ln-validate writes to the platform (classes, <code>.hidden</code> toggles, custom events) and reads from the platform (<code>input</code>, <code>change</code>, browser <code>validity</code>). Other components compose by doing the same. None of them import each other.</p>
+							<p>The pattern is consistent: ashlar-validate writes to the platform (classes, <code>.hidden</code> toggles, custom events) and reads from the platform (<code>input</code>, <code>change</code>, browser <code>validity</code>). Other components compose by doing the same. None of them import each other.</p>
 						</main>
 					</section>
 
@@ -359,21 +359,21 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 							<p><code>validate()</code> uses <code>dom.closest('.form-element')</code> — null returns short-circuit the error-list lookup. CSS classes on the field still toggle, but no message renders.</p>
 
 							<h4>2. Programmatic <code>el.value = '...'</code> writes don't validate</h4>
-							<p>Setting <code>.value</code> is silent — neither <code>input</code> nor <code>change</code> fires. Either dispatch the event yourself (mirror the <code>isChangeBased</code> fork) or use <code>lnForm.fill(data)</code> which does the dispatch loop.</p>
+							<p>Setting <code>.value</code> is silent — neither <code>input</code> nor <code>change</code> fires. Either dispatch the event yourself (mirror the <code>isChangeBased</code> fork) or use <code>ashlarForm.fill(data)</code> which does the dispatch loop.</p>
 
 							<h4>3. Listening for <code>:invalid</code> after <code>set-custom</code></h4>
-							<p><code>_onSetCustom</code> is intentionally silent at the event level — visible-state changes only, no <code>:invalid</code> dispatch. To make <code>ln-form</code>'s submit-button gate learn about custom errors, also call <code>instance.validate()</code> after the dispatch — that path dispatches <code>:invalid</code>, which triggers ln-form to re-evaluate.</p>
+							<p><code>_onSetCustom</code> is intentionally silent at the event level — visible-state changes only, no <code>:invalid</code> dispatch. To make <code>ashlar-form</code>'s submit-button gate learn about custom errors, also call <code>instance.validate()</code> after the dispatch — that path dispatches <code>:invalid</code>, which triggers ashlar-form to re-evaluate.</p>
 
 							<h4>4. Relying on the browser's <code>:invalid</code> pseudo-class</h4>
-							<p>CSS <code>:invalid</code> fires on every empty required field on page load — exactly what <code>_touched</code> exists to avoid. Use <code>.ln-validate-invalid</code> instead.</p>
+							<p>CSS <code>:invalid</code> fires on every empty required field on page load — exactly what <code>_touched</code> exists to avoid. Use <code>.ashlar-validate-invalid</code> instead.</p>
 
-							<h4>5. Putting <code>data-ln-validate</code> on a non-form element</h4>
-							<p><code>&lt;div data-ln-validate&gt;</code> crashes on the first event — <code>div.checkValidity()</code> is undefined. Mark only inputs, selects, and textareas.</p>
+							<h4>5. Putting <code>data-ashlar-validate</code> on a non-form element</h4>
+							<p><code>&lt;div data-ashlar-validate&gt;</code> crashes on the first event — <code>div.checkValidity()</code> is undefined. Mark only inputs, selects, and textareas.</p>
 
 							<h4>6. Multiple <code>&lt;li&gt;</code>s with the same key</h4>
 							<p>Both unhide simultaneously — the user sees duplicate messages. Pick one and use a custom-error key for the variant.</p>
 
-							<p>For the full list with code samples and explanations, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-validate/README.md#common-mistakes">README §Common mistakes</a>.</p>
+							<p>For the full list with code samples and explanations, see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-validate/README.md#common-mistakes">README §Common mistakes</a>.</p>
 						</main>
 					</section>
 
@@ -400,12 +400,12 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 		const a = pass.value;
 		const b = passConfirm.value;
 		if (a !== '' && b !== '' && a !== b) {
-			passConfirm.dispatchEvent(new CustomEvent('ln-validate:set-custom', {
+			passConfirm.dispatchEvent(new CustomEvent('ashlar-validate:set-custom', {
 				bubbles: true,
 				detail: { error: 'passwordMismatch' }
 			}));
 		} else {
-			passConfirm.dispatchEvent(new CustomEvent('ln-validate:clear-custom', {
+			passConfirm.dispatchEvent(new CustomEvent('ashlar-validate:clear-custom', {
 				bubbles: true,
 				detail: { error: 'passwordMismatch' }
 			}));
@@ -417,18 +417,18 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 
 	// ─── Programmatic API buttons ─────────────────────────────
 	const allInputs = function () {
-		return document.querySelectorAll('[data-ln-validate]');
+		return document.querySelectorAll('[data-ashlar-validate]');
 	};
 
 	document.getElementById('demo-force-validate').addEventListener('click', function () {
 		allInputs().forEach(function (input) {
-			if (input.lnValidate) input.lnValidate.validate();
+			if (input.ashlarValidate) input.ashlarValidate.validate();
 		});
 	});
 
 	document.getElementById('demo-reset-validate').addEventListener('click', function () {
 		allInputs().forEach(function (input) {
-			if (input.lnValidate) input.lnValidate.reset();
+			if (input.ashlarValidate) input.ashlarValidate.reset();
 		});
 	});
 
@@ -436,11 +436,11 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 		let validCount = 0;
 		let invalidCount = 0;
 		allInputs().forEach(function (input) {
-			if (!input.lnValidate) return;
-			if (input.lnValidate.isValid === true) validCount++;
+			if (!input.ashlarValidate) return;
+			if (input.ashlarValidate.isValid === true) validCount++;
 			else invalidCount++;
 		});
-		window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+		window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 			detail: {
 				type: 'info',
 				title: 'Validity check',
@@ -459,7 +459,7 @@ input.lnValidate.destroy();    // Detach listeners</code></pre>
 		appendLog(log, '[' + ts() + '] ' + e.type + '  field=' + field + '  target=' + targetLabel);
 	};
 
-	document.addEventListener('ln-validate:valid', onValidateEvent);
-	document.addEventListener('ln-validate:invalid', onValidateEvent);
+	document.addEventListener('ashlar-validate:valid', onValidateEvent);
+	document.addEventListener('ashlar-validate:invalid', onValidateEvent);
 })();
 </script>

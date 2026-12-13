@@ -1,0 +1,37 @@
+// ==========================================================================
+// ashlar-toggle — Functional Grid Collapse & Chevron Mechanics
+// ==========================================================================
+
+.collapsible {
+	display: grid;
+	grid-template-rows: 0fr;
+	@media (prefers-reduced-motion: no-preference) {
+		transition: grid-template-rows 200ms ease;
+	}
+
+	&.open,
+	&[data-ashlar-toggle="open"] {
+		grid-template-rows: 1fr;
+	}
+
+	> * {
+		overflow: hidden;
+		min-height: 0;
+	}
+}
+
+.collapsible-body {
+	overflow: hidden;
+	min-height: 0;
+}
+
+[data-ashlar-toggle-for] .ashlar-chevron {
+	flex-shrink: 0;
+	@media (prefers-reduced-motion: no-preference) {
+		transition: transform 200ms ease;
+	}
+}
+
+[data-ashlar-toggle-for][aria-expanded="true"] .ashlar-chevron {
+	transform: rotate(180deg);
+}

@@ -4,17 +4,17 @@
 // Density — Ashlar
 // ==========================================================================
 // The :root default is COMFORTABLE (16px body, 44px controls, 56px header,
-// 256px sidebar). Density goes down or up via [data-density]:
+// 256px sidebar). Density goes down or up via [data-ashlar-density]:
 //
 //   <html>                              ← default: comfortable
-//   <html data-density="compact">       ← dense DocuFlow scale (14px / 36px)
-//   <html data-density="comfortable">   ← explicit handle (same as default)
-//   <html data-density="spacious">      ← large type, generous padding
-//   <table data-density="compact">      ← scope dense within a page
+//   <html data-ashlar-density="compact">       ← dense DocuFlow scale (14px / 36px)
+//   <html data-ashlar-density="comfortable">   ← explicit handle (same as default)
+//   <html data-ashlar-density="spacious">      ← large type, generous padding
+//   <table data-ashlar-density="compact">      ← scope dense within a page
 //
 // _tokens.scss declares the dense values as the raw base; the comfortable
 // block re-binds them at :root, so they surface through
-// [data-density="compact"].
+// [data-ashlar-density="compact"].
 //
 // Density is an explicit user choice (settings toggle). It is NEVER
 // auto-switched by viewport; the mobile rhythm block at the end of this
@@ -38,12 +38,12 @@
 }
 
 // ---------------------------------------------------------------------------
-// :root / [data-density="comfortable"] — the default.
+// :root / [data-ashlar-density="comfortable"] — the default.
 //
 // WCAG 2.5.5 AAA: buttons, inputs and pills 44px.
 // ---------------------------------------------------------------------------
 :root,
-[data-density="comfortable"] {
+[data-ashlar-density="comfortable"] {
 
 	// -- Logical rhythm --------------------------------------------------
 	--padding-y:          var(--size-sm);       // 8px
@@ -110,12 +110,12 @@
 }
 
 // ---------------------------------------------------------------------------
-// [data-density="compact"] — the dense DocuFlow scale.
+// [data-ashlar-density="compact"] — the dense DocuFlow scale.
 //
 // Declared after the :root default so it wins on <html>; also scopes a
 // dense region inside a comfortable/spacious page.
 // ---------------------------------------------------------------------------
-[data-density="compact"] {
+[data-ashlar-density="compact"] {
 	--padding-y:          var(--size-xs-up);    // 6px
 	--gap:                var(--size-xs-up);    // 6px
 
@@ -153,15 +153,15 @@
 }
 
 // ---------------------------------------------------------------------------
-// [data-density="spacious"] — the tier above comfortable.
+// [data-ashlar-density="spacious"] — the tier above comfortable.
 //
 // For low-vision, touch-primary, or presentation contexts.
 // Body 18px, generous padding, larger shell. WCAG 2.5.5 AAA:
 // buttons 54px, inputs/pills 54px.
 //
-// <html data-density="spacious">
+// <html data-ashlar-density="spacious">
 // ---------------------------------------------------------------------------
-[data-density="spacious"] {
+[data-ashlar-density="spacious"] {
 
 	// -- Logical rhythm --------------------------------------------------
 	--padding-y:          var(--size-md);       // 16px

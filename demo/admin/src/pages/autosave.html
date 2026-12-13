@@ -1,20 +1,20 @@
-<!-- ln-page: title="Autosave — Ashlar" h1="Autosave" -->
+<!-- ashlar-page: title="Autosave — Ashlar" h1="Autosave" -->
 
 					<!-- Overview / philosophy -->
 					<section class="section-card">
 						<header><h3>Overview &amp; Philosophy</h3></header>
 						<main class="prose">
-							<p><strong><code>ln-autosave</code></strong> is applied to forms via <code>&lt;form id="..." data-ln-autosave&gt;</code> to protect form drafts against accidental reloads or tab closures. On initialization, it reads stored draft JSON from <code>localStorage</code> and restores field values, dispatching synthetic <code>input</code> and <code>change</code> events so dependent primitives (like <code>ln-validate</code> and <code>ln-autoresize</code>) update in sync. On field <code>focusout</code> or <code>change</code>, it serializes non-sensitive fields—strictly excluding passwords and excluded inputs—and saves the draft, automatically purging storage when the form is submitted or reset.</p>
+							<p><strong><code>ashlar-autosave</code></strong> is applied to forms via <code>&lt;form id="..." data-ashlar-autosave&gt;</code> to protect form drafts against accidental reloads or tab closures. On initialization, it reads stored draft JSON from <code>localStorage</code> and restores field values, dispatching synthetic <code>input</code> and <code>change</code> events so dependent primitives (like <code>ashlar-validate</code> and <code>ashlar-autoresize</code>) update in sync. On field <code>focusout</code> or <code>change</code>, it serializes non-sensitive fields—strictly excluding passwords and excluded inputs—and saves the draft, automatically purging storage when the form is submitted or reset.</p>
 
 							<p>In Ashlar, this draft buffer primitive handles data persistence entirely on the client without heavy network streaming or concurrency conflicts.</p>
 
 							<div class="alert-box" style="margin: var(--size-md) 0; padding: var(--size-md); background: var(--bg-sunken); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm);">
 								<h4 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: var(--size-xs);">
-									<svg class="ln-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ln-icon-info-circle"></use></svg>
+									<svg class="ashlar-icon" aria-hidden="true" style="width: 1.25rem; height: 1.25rem;"><use href="#ashlar-icon-info-circle"></use></svg>
 									The Local Storage Choice
 								</h4>
 								<p style="margin: 0; font-size: var(--font-size-sm); line-height: 1.6;">
-									Unlike background sync components (which use IndexedDB), <code>ln-autosave</code> relies strictly on synchronous <code>localStorage</code>. This ensures saving occurs immediately on field boundaries (<code>focusout</code> / <code>change</code>) with zero race-condition window on page navigation. Drafts are keyed uniquely via a combination of URL path and element identifier.
+									Unlike background sync components (which use IndexedDB), <code>ashlar-autosave</code> relies strictly on synchronous <code>localStorage</code>. This ensures saving occurs immediately on field boundaries (<code>focusout</code> / <code>change</code>) with zero race-condition window on page navigation. Drafts are keyed uniquely via a combination of URL path and element identifier.
 								</p>
 							</div>
 
@@ -25,10 +25,10 @@
 									<strong>The Storage Layer (Browser <code>localStorage</code>):</strong> A synchronous, origin-isolated browser storage engine. It persists values perfectly across tab restarts and system reboots, and automatically cleans up after successful form submissions.
 								</li>
 								<li>
-									<strong>The Form Interface (Native Inputs):</strong> Forms declare draft buffering declaratively using the <code>data-ln-autosave</code> attribute. Inputs preserve native value formatting, options, and radio sets, leaving markup clean and standard.
+									<strong>The Form Interface (Native Inputs):</strong> Forms declare draft buffering declaratively using the <code>data-ashlar-autosave</code> attribute. Inputs preserve native value formatting, options, and radio sets, leaving markup clean and standard.
 								</li>
 								<li>
-									<strong>The Coordinator Integrator (DOM Event Flow):</strong> Because values are restored on load by dispatching synthetic <code>input</code> / <code>change</code> events, sibling primitives like textareas (<code>ln-autoresize</code>) and validation states (<code>ln-validate</code>) re-evaluate themselves automatically.
+									<strong>The Coordinator Integrator (DOM Event Flow):</strong> Because values are restored on load by dispatching synthetic <code>input</code> / <code>change</code> events, sibling primitives like textareas (<code>ashlar-autoresize</code>) and validation states (<code>ashlar-validate</code>) re-evaluate themselves automatically.
 								</li>
 							</ol>
 
@@ -39,7 +39,7 @@
 								<li>When the form is submitted successfully or reset via standard buttons, the component automatically deletes the draft from local storage, leaving a clean workspace.</li>
 							</ol>
 
-							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-autosave/README.md"><code>ln-autosave</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ln-autosave/README.md">architecture reference</a>.</p>
+							<p>For the full guide see the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-autosave/README.md"><code>ashlar-autosave</code> README</a> and the <a href="https://github.com/livenetworks/ln-ashlar/blob/main/js/ashlar-autosave/README.md">architecture reference</a>.</p>
 						</main>
 					</section>
 
@@ -48,14 +48,14 @@
 						<header><h3>Anatomy</h3></header>
 						<main>
 							<p>The minimum invocation is one attribute on the form:</p>
-<pre><code>&lt;form id="edit-user" data-ln-autosave&gt;
+<pre><code>&lt;form id="edit-user" data-ashlar-autosave&gt;
     &lt;input name="name" type="text"&gt;
     &lt;input name="email" type="email"&gt;
     &lt;button type="submit"&gt;Save&lt;/button&gt;
 &lt;/form&gt;</code></pre>
-							<p>The storage key is <code>ln-autosave:{pathname}:{identifier}</code> — unique per URL + form. The identifier is the value of <code>data-ln-autosave</code> if non-empty, falling back to <code>form.id</code>. Missing both → <code>console.warn</code> and the constructor exits without instantiating.</p>
-							<p>The pathname and identifier are captured ONCE at construction. Mutating <code>data-ln-autosave</code> or pushing a new History API URL while the form stays in the DOM does NOT re-key the instance. Destroy and re-mount to switch.</p>
-							<p>For compose-style textareas where the user never blurs, add <code>data-ln-autosave-debounce-input="500"</code> (value in milliseconds) to opt into a debounced <code>input</code> listener that saves after idle time. The focusout/change listeners remain; debounced input is additive.</p>
+							<p>The storage key is <code>ashlar-autosave:{pathname}:{identifier}</code> — unique per URL + form. The identifier is the value of <code>data-ashlar-autosave</code> if non-empty, falling back to <code>form.id</code>. Missing both → <code>console.warn</code> and the constructor exits without instantiating.</p>
+							<p>The pathname and identifier are captured ONCE at construction. Mutating <code>data-ashlar-autosave</code> or pushing a new History API URL while the form stays in the DOM does NOT re-key the instance. Destroy and re-mount to switch.</p>
+							<p>For compose-style textareas where the user never blurs, add <code>data-ashlar-autosave-debounce-input="500"</code> (value in milliseconds) to opt into a debounced <code>input</code> listener that saves after idle time. The focusout/change listeners remain; debounced input is additive.</p>
 						</main>
 					</section>
 
@@ -67,10 +67,10 @@
 							<table>
 								<thead><tr><th>Attribute</th><th>On element</th><th>Description</th></tr></thead>
 								<tbody>
-									<tr><td><code>data-ln-autosave</code></td><td><code>&lt;form&gt;</code></td><td>Marks the form as autosaved. Empty value uses <code>form.id</code> as the storage identifier; non-empty value uses the attribute value instead. If neither resolves, the constructor logs a warning and exits.</td></tr>
-									<tr><td><code>data-ln-autosave-clear</code></td><td>any descendant button</td><td>Click delegate marker. Removes the localStorage entry on click. Does NOT reset form values. Typical use: a "Cancel" button that closes a modal AND discards the draft (combine with <code>data-ln-modal-close</code>).</td></tr>
-									<tr><td><code>data-ln-autosave-debounce-input</code></td><td><code>&lt;form&gt;</code></td><td>Opt-in. Attaches a debounced <code>input</code> listener. Value is milliseconds (e.g. <code>"500"</code>); empty attribute defaults to 1000 ms. Useful for compose-style textareas where the user never blurs.</td></tr>
-									<tr><td><code>data-ln-autosave-exclude</code></td><td>input / select / textarea</td><td>Opt-out. Excludes the individual input element from serialization and storage (used for custom ephemeral fields like OTP or CAPTCHA; passwords and file inputs are excluded automatically).</td></tr>
+									<tr><td><code>data-ashlar-autosave</code></td><td><code>&lt;form&gt;</code></td><td>Marks the form as autosaved. Empty value uses <code>form.id</code> as the storage identifier; non-empty value uses the attribute value instead. If neither resolves, the constructor logs a warning and exits.</td></tr>
+									<tr><td><code>data-ashlar-autosave-clear</code></td><td>any descendant button</td><td>Click delegate marker. Removes the localStorage entry on click. Does NOT reset form values. Typical use: a "Cancel" button that closes a modal AND discards the draft (combine with <code>data-ashlar-modal-close</code>).</td></tr>
+									<tr><td><code>data-ashlar-autosave-debounce-input</code></td><td><code>&lt;form&gt;</code></td><td>Opt-in. Attaches a debounced <code>input</code> listener. Value is milliseconds (e.g. <code>"500"</code>); empty attribute defaults to 1000 ms. Useful for compose-style textareas where the user never blurs.</td></tr>
+									<tr><td><code>data-ashlar-autosave-exclude</code></td><td>input / select / textarea</td><td>Opt-out. Excludes the individual input element from serialization and storage (used for custom ephemeral fields like OTP or CAPTCHA; passwords and file inputs are excluded automatically).</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -81,9 +81,9 @@
 					<section class="section-card" data-demo-html>
 						<header><h3>Live demo — fill, close, reopen</h3></header>
 						<main>
-							<p>Fill in some fields below, then close (or refresh) this tab. When you reopen, the data is restored. Submitting the form clears the saved draft. Open DevTools → Application → Local Storage to watch the <code>ln-autosave:</code>-prefixed key appear and disappear.</p>
+							<p>Fill in some fields below, then close (or refresh) this tab. When you reopen, the data is restored. Submitting the form clears the saved draft. Open DevTools → Application → Local Storage to watch the <code>ashlar-autosave:</code>-prefixed key appear and disappear.</p>
 
-							<form id="demo-autosave" data-ln-autosave action="#" method="post">
+							<form id="demo-autosave" data-ashlar-autosave action="#" method="post">
 								<div class="form-element">
 									<label for="as-name">Name</label>
 									<input type="text" id="as-name" name="name" placeholder="John Smith">
@@ -102,7 +102,7 @@
 								</div>
 								<div class="form-element">
 									<label for="as-otp">One-Time Code (excluded via attribute)</label>
-									<input type="text" id="as-otp" name="otp" autocomplete="one-time-code" placeholder="123456" data-ln-autosave-exclude>
+									<input type="text" id="as-otp" name="otp" autocomplete="one-time-code" placeholder="123456" data-ashlar-autosave-exclude>
 								</div>
 								<div class="form-element">
 									<label for="as-country">Country</label>
@@ -135,7 +135,7 @@
 									</ul>
 								</fieldset>
 								<ul class="form-actions">
-									<li><button type="button" data-ln-autosave-clear>Cancel (clear draft)</button></li>
+									<li><button type="button" data-ashlar-autosave-clear>Cancel (clear draft)</button></li>
 									<li><button type="reset">Reset</button></li>
 									<li><button type="submit">Submit</button></li>
 								</ul>
@@ -152,10 +152,10 @@
 							<table>
 								<thead><tr><th>Event</th><th>Cancelable</th><th>Detail</th><th>When</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-autosave:before-restore</code></td><td><strong>yes</strong></td><td><code>{ target, data }</code></td><td>Inside restore, after parsing localStorage, BEFORE applying values. Calling <code>preventDefault()</code> skips the apply step entirely; <code>:restored</code> does NOT fire afterwards.</td></tr>
-									<tr><td><code>ln-autosave:restored</code></td><td>no</td><td><code>{ target, data }</code></td><td>After <code>populateForm()</code> has written values AND after synthetic <code>input</code> + <code>change</code> have been dispatched on every restored field. ln-validate / ln-autoresize have already re-reacted by this point.</td></tr>
-									<tr><td><code>ln-autosave:saved</code></td><td>no</td><td><code>{ target, data }</code></td><td>After <code>localStorage.setItem</code> succeeds. If the write throws (quota exceeded, localStorage disabled), the <code>try/catch</code> swallows silently and NO event fires — there is no <code>:save-failed</code> event.</td></tr>
-									<tr><td><code>ln-autosave:cleared</code></td><td>no</td><td><code>{ target }</code></td><td>After <code>localStorage.removeItem</code> runs. Idempotent — fires even if there was nothing in localStorage to remove.</td></tr>
+									<tr><td><code>ashlar-autosave:before-restore</code></td><td><strong>yes</strong></td><td><code>{ target, data }</code></td><td>Inside restore, after parsing localStorage, BEFORE applying values. Calling <code>preventDefault()</code> skips the apply step entirely; <code>:restored</code> does NOT fire afterwards.</td></tr>
+									<tr><td><code>ashlar-autosave:restored</code></td><td>no</td><td><code>{ target, data }</code></td><td>After <code>populateForm()</code> has written values AND after synthetic <code>input</code> + <code>change</code> have been dispatched on every restored field. ashlar-validate / ashlar-autoresize have already re-reacted by this point.</td></tr>
+									<tr><td><code>ashlar-autosave:saved</code></td><td>no</td><td><code>{ target, data }</code></td><td>After <code>localStorage.setItem</code> succeeds. If the write throws (quota exceeded, localStorage disabled), the <code>try/catch</code> swallows silently and NO event fires — there is no <code>:save-failed</code> event.</td></tr>
+									<tr><td><code>ashlar-autosave:cleared</code></td><td>no</td><td><code>{ target }</code></td><td>After <code>localStorage.removeItem</code> runs. Idempotent — fires even if there was nothing in localStorage to remove.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -170,29 +170,29 @@
 
 					<!-- Read-only properties -->
 					<section class="section-card">
-						<header><h3>Read-only properties — <code>el.lnAutosave</code></h3></header>
+						<header><h3>Read-only properties — <code>el.ashlarAutosave</code></h3></header>
 						<main>
-							<p>The instance lives on the form element as <code>form.lnAutosave</code>:</p>
+							<p>The instance lives on the form element as <code>form.ashlarAutosave</code>:</p>
 <pre><code>const form = document.getElementById('edit-user');
 
-form.lnAutosave.dom;     // back-reference to the form element
-form.lnAutosave.key;     // the resolved storage key string
-                         // e.g. "ln-autosave:/admin/autosave.html:edit-user"
+form.ashlarAutosave.dom;     // back-reference to the form element
+form.ashlarAutosave.key;     // the resolved storage key string
+                         // e.g. "ashlar-autosave:/admin/autosave.html:edit-user"
 
-form.lnAutosave.destroy();   // remove all listeners + pending debounce timer,
+form.ashlarAutosave.destroy();   // remove all listeners + pending debounce timer,
                              // delete back-reference.
                              // Does NOT clear localStorage.
 
 // To inspect the draft without applying it:
-const raw = localStorage.getItem(form.lnAutosave.key);
+const raw = localStorage.getItem(form.ashlarAutosave.key);
 const draft = raw ? JSON.parse(raw) : null;
 
 // Manual init scan (Shadow DOM, custom document context).
 // The shared MutationObserver covers everything inside document.body.
-window.lnAutosave(container);</code></pre>
+window.Ashlar.ashlarAutosave(container);</code></pre>
 							<article>
 								<h4>Migration from imperative API</h4>
-								<p>Previous versions exposed <code>.save()</code>, <code>.restore()</code>, and <code>.clear()</code> on the instance. They are gone. The auto-listeners cover every standard case. For periodic saves on long textareas, use <code>data-ln-autosave-debounce-input</code>. For ESC-discard-on-modal, use <code>data-ln-autosave-clear</code> on a button, or remove the localStorage entry directly: <code>localStorage.removeItem(form.lnAutosave.key)</code>.</p>
+								<p>Previous versions exposed <code>.save()</code>, <code>.restore()</code>, and <code>.clear()</code> on the instance. They are gone. The auto-listeners cover every standard case. For periodic saves on long textareas, use <code>data-ashlar-autosave-debounce-input</code>. For ESC-discard-on-modal, use <code>data-ashlar-autosave-clear</code> on a button, or remove the localStorage entry directly: <code>localStorage.removeItem(form.ashlarAutosave.key)</code>.</p>
 							</article>
 						</main>
 					</section>
@@ -202,20 +202,20 @@ window.lnAutosave(container);</code></pre>
 						<header><h3>Cancel restore — server data takes priority</h3></header>
 						<main>
 							<p>The canonical edit-page pattern. The server has already rendered the form with current record values; a stale draft should not override them.</p>
-<pre><code>&lt;form id="edit-user" data-ln-autosave data-has-server-data="true" action="/users/42" method="POST"&gt;
+<pre><code>&lt;form id="edit-user" data-ashlar-autosave data-has-server-data="true" action="/users/42" method="POST"&gt;
     &lt;input name="name" type="text" value="Maria"&gt; &lt;!-- server-rendered --&gt;
     &lt;input name="email" type="email" value="maria@example.com"&gt;
     &lt;!-- ... --&gt;
 &lt;/form&gt;</code></pre>
-<pre><code>document.addEventListener('ln-autosave:before-restore', function (e) {
+<pre><code>document.addEventListener('ashlar-autosave:before-restore', function (e) {
     const form = e.detail.target;
     if (form.dataset.hasServerData === 'true') {
         e.preventDefault();                              // do not apply the draft
         // Remove the localStorage entry directly — the imperative .clear() is gone.
-        localStorage.removeItem(form.lnAutosave.key);
+        localStorage.removeItem(form.ashlarAutosave.key);
     }
 });</code></pre>
-							<p>The <code>data-has-server-data</code> attribute is a project convention, not an ln-autosave feature. The listener can inspect any signal — <code>form.dataset.recordId</code>, a hidden input, a non-empty value field.</p>
+							<p>The <code>data-has-server-data</code> attribute is a project convention, not an ashlar-autosave feature. The listener can inspect any signal — <code>form.dataset.recordId</code>, a hidden input, a non-empty value field.</p>
 						</main>
 					</section>
 
@@ -223,14 +223,14 @@ window.lnAutosave(container);</code></pre>
 					<section class="section-card">
 						<header><h3>Modal forms — close-and-discard</h3></header>
 						<main>
-							<p>Inside a modal, combine <code>data-ln-modal-close</code> with <code>data-ln-autosave-clear</code> on the same button:</p>
-<pre><code>&lt;dialog id="invoice-modal" class="ln-modal" data-ln-modal&gt;
-    &lt;form id="invoice" data-ln-autosave action="/invoices" method="POST"&gt;
+							<p>Inside a modal, combine <code>data-ashlar-modal-close</code> with <code>data-ashlar-autosave-clear</code> on the same button:</p>
+<pre><code>&lt;dialog id="invoice-modal" class="ashlar-modal" data-ashlar-modal&gt;
+    &lt;form id="invoice" data-ashlar-autosave action="/invoices" method="POST"&gt;
         &lt;header&gt;
             &lt;h3&gt;New Invoice&lt;/h3&gt;
             &lt;button type="button" aria-label="Close"
-                    data-ln-modal-close data-ln-autosave-clear&gt;
-                &lt;svg class="ln-icon" aria-hidden="true"&gt;&lt;use href="#ln-icon-x"&gt;&lt;/use&gt;&lt;/svg&gt;
+                    data-ashlar-modal-close data-ashlar-autosave-clear&gt;
+                &lt;svg class="ashlar-icon" aria-hidden="true"&gt;&lt;use href="#ashlar-icon-x"&gt;&lt;/use&gt;&lt;/svg&gt;
             &lt;/button&gt;
         &lt;/header&gt;
         &lt;main&gt;
@@ -238,14 +238,14 @@ window.lnAutosave(container);</code></pre>
             &lt;input name="amount" type="number" required&gt;
         &lt;/main&gt;
         &lt;footer&gt;
-            &lt;button type="button" data-ln-modal-close data-ln-autosave-clear&gt;Cancel&lt;/button&gt;
+            &lt;button type="button" data-ashlar-modal-close data-ashlar-autosave-clear&gt;Cancel&lt;/button&gt;
             &lt;button type="submit"&gt;Create&lt;/button&gt;
         &lt;/footer&gt;
     &lt;/form&gt;
 &lt;/dialog&gt;</code></pre>
-							<p><strong>Note:</strong> if the user dismisses via ESC (which <code>ln-modal</code> handles natively), the draft is NOT cleared — ESC does not fire <code>submit</code>, <code>reset</code>, or click any clear button. To wire ESC-discard, listen for the modal's close event and remove the entry directly:</p>
-<pre><code>modalEl.addEventListener('ln-modal:closed', function () {
-    localStorage.removeItem(formEl.lnAutosave.key);
+							<p><strong>Note:</strong> if the user dismisses via ESC (which <code>ashlar-modal</code> handles natively), the draft is NOT cleared — ESC does not fire <code>submit</code>, <code>reset</code>, or click any clear button. To wire ESC-discard, listen for the modal's close event and remove the entry directly:</p>
+<pre><code>modalEl.addEventListener('ashlar-modal:closed', function () {
+    localStorage.removeItem(formEl.ashlarAutosave.key);
 });</code></pre>
 						</main>
 					</section>
@@ -254,16 +254,16 @@ window.lnAutosave(container);</code></pre>
 					<section class="section-card">
 						<header><h3>Cross-component reality</h3></header>
 						<main>
-							<p>ln-autosave does NOT import, listen for, or coordinate with any other component's custom events. The platform's <code>input</code>, <code>change</code>, <code>submit</code>, <code>reset</code> are the only connectors. Compositions that "just work":</p>
+							<p>ashlar-autosave does NOT import, listen for, or coordinate with any other component's custom events. The platform's <code>input</code>, <code>change</code>, <code>submit</code>, <code>reset</code> are the only connectors. Compositions that "just work":</p>
 							<div class="table-container">
 							<table>
 								<thead><tr><th>Component</th><th>Coordination</th></tr></thead>
 								<tbody>
-									<tr><td><code>ln-form</code></td><td>None at the JS level. Both share <code>serializeForm</code> / <code>populateForm</code> from <code>ln-core/helpers.js</code>. The form's <code>submit</code> event is the natural connector.</td></tr>
-									<tr><td><code>ln-validate</code></td><td>None directly. After <code>:restored</code>, the synthetic <code>input</code> / <code>change</code> events bubble up; ln-validate's input listener catches them and validates.</td></tr>
-									<tr><td><code>ln-autoresize</code></td><td>None directly. Restored textareas grow to fit because the synthetic <code>input</code> reaches the autoresize listener.</td></tr>
-									<tr><td><code>ln-store</code></td><td><strong>None.</strong> Different layer entirely. ln-store uses IndexedDB for record cache; ln-autosave uses localStorage for form drafts.</td></tr>
-									<tr><td><code>ln-modal</code></td><td>None directly. A <code>&lt;form data-ln-autosave&gt;</code> inside a modal works without wiring. Cancel button combines <code>data-ln-modal-close</code> + <code>data-ln-autosave-clear</code>.</td></tr>
+									<tr><td><code>ashlar-form</code></td><td>None at the JS level. Both share <code>serializeForm</code> / <code>populateForm</code> from <code>ashlar-core/helpers.js</code>. The form's <code>submit</code> event is the natural connector.</td></tr>
+									<tr><td><code>ashlar-validate</code></td><td>None directly. After <code>:restored</code>, the synthetic <code>input</code> / <code>change</code> events bubble up; ashlar-validate's input listener catches them and validates.</td></tr>
+									<tr><td><code>ashlar-autoresize</code></td><td>None directly. Restored textareas grow to fit because the synthetic <code>input</code> reaches the autoresize listener.</td></tr>
+									<tr><td><code>ln-store</code></td><td><strong>None.</strong> Different layer entirely. ln-store uses IndexedDB for record cache; ashlar-autosave uses localStorage for form drafts.</td></tr>
+									<tr><td><code>ashlar-modal</code></td><td>None directly. A <code>&lt;form data-ashlar-autosave&gt;</code> inside a modal works without wiring. Cancel button combines <code>data-ashlar-modal-close</code> + <code>data-ashlar-autosave-clear</code>.</td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -274,8 +274,8 @@ window.lnAutosave(container);</code></pre>
 					<section class="section-card">
 						<header><h3>Long textarea — debounced input</h3></header>
 						<main>
-							<p>For compose-style forms where users type continuously without blurring a field, add <code>data-ln-autosave-debounce-input</code> to save after a period of idle input:</p>
-<pre><code>&lt;form id="post-editor" data-ln-autosave data-ln-autosave-debounce-input="500"&gt;
+							<p>For compose-style forms where users type continuously without blurring a field, add <code>data-ashlar-autosave-debounce-input</code> to save after a period of idle input:</p>
+<pre><code>&lt;form id="post-editor" data-ashlar-autosave data-ashlar-autosave-debounce-input="500"&gt;
     &lt;div class="form-element"&gt;
         &lt;label for="body"&gt;Post body&lt;/label&gt;
         &lt;textarea id="body" name="body" required&gt;&lt;/textarea&gt;
@@ -284,7 +284,7 @@ window.lnAutosave(container);</code></pre>
         &lt;li&gt;&lt;button type="submit"&gt;Publish&lt;/button&gt;&lt;/li&gt;
     &lt;/ul&gt;
 &lt;/form&gt;</code></pre>
-							<p>The attribute value is milliseconds. Empty attribute (<code>data-ln-autosave-debounce-input</code>) defaults to 1000 ms. The focusout/change listeners remain — debounced input is additive, not a replacement. The attribute is read once at construction; mutating it later has no effect.</p>
+							<p>The attribute value is milliseconds. Empty attribute (<code>data-ashlar-autosave-debounce-input</code>) defaults to 1000 ms. The focusout/change listeners remain — debounced input is additive, not a replacement. The attribute is read once at construction; mutating it later has no effect.</p>
 						</main>
 					</section>
 
@@ -297,7 +297,7 @@ window.lnAutosave(container);</code></pre>
 							if (form) {
 								form.addEventListener('submit', function (e) {
 									e.preventDefault();
-									window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+									window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 										detail: {
 											type: 'success',
 											title: 'Submitted',
@@ -308,7 +308,7 @@ window.lnAutosave(container);</code></pre>
 							}
 
 							if (log) {
-								const events = ['ln-autosave:saved', 'ln-autosave:restored', 'ln-autosave:cleared', 'ln-autosave:before-restore'];
+								const events = ['ashlar-autosave:saved', 'ashlar-autosave:restored', 'ashlar-autosave:cleared', 'ashlar-autosave:before-restore'];
 								events.forEach(function (name) {
 									document.addEventListener(name, function (e) {
 										const ts = new Date().toLocaleTimeString();

@@ -11,18 +11,18 @@
 // ─── Repeater ──────────────────────────────────────────────────
 // Dynamic repeating field rows cloned from a <template>.
 // Supports single-input rows, multi-field horizontal groups,
-// inline side-by-side translatable fields ([data-ln-translatable]),
-// and drag handles ([data-ln-sortable-handle]).
+// inline side-by-side translatable fields ([data-ashlar-translatable]),
+// and drag handles ([data-ashlar-sortable-handle]).
 //
 // Usage:
-//   [data-ln-repeater] { @include repeater; }
+//   [data-ashlar-repeater] { @include repeater; }
 
 @mixin repeater {
 	@include flex-col;
 	--gap: var(--size-sm);
 	gap: var(--gap);
 
-	[data-ln-repeater-list] {
+	[data-ashlar-repeater-list] {
 		@include flex-col;
 		--gap: var(--size-sm);
 		gap: var(--gap);
@@ -31,21 +31,21 @@
 		padding: 0;
 	}
 
-	[data-ln-repeater-item] {
+	[data-ashlar-repeater-item] {
 		@include flex;
 		@include items-start;
 		--gap: var(--size-sm);
 		gap: var(--gap);
 
 		// Direct form controls and field wrappers share row width cleanly
-		> :is(input, select, textarea, .form-element, [data-ln-translatable]) {
+		> :is(input, select, textarea, .form-element, [data-ashlar-translatable]) {
 			flex: 1 1 0;
 			min-width: 0;
 			margin: 0;
 		}
 
 		// Inline side-by-side layout when a row field is translatable
-		[data-ln-translatable] {
+		[data-ashlar-translatable] {
 			@include flex;
 			@include items-center;
 			flex-wrap: wrap;
@@ -58,17 +58,17 @@
 			}
 
 			// Override vertical translation stacking when side-by-side inside a repeater row
-			[data-ln-translatable-lang] + [data-ln-translatable-lang] {
+			[data-ashlar-translatable-lang] + [data-ashlar-translatable-lang] {
 				margin-block-start: 0;
 			}
 		}
 
-		> :is(button, [data-ln-repeater-remove], [data-ln-sortable-handle]) {
+		> :is(button, [data-ashlar-repeater-remove], [data-ashlar-sortable-handle]) {
 			flex-shrink: 0;
 		}
 	}
 
-	[data-ln-repeater-remove] {
+	[data-ashlar-repeater-remove] {
 		@include btn-ghost;
 		--btn-padding-x: var(--size-xs-up);
 		min-height: calc(var(--control-line-height) + 2 * var(--input-padding-y, var(--size-xs-up)) + 2 * var(--border-width));
@@ -81,7 +81,7 @@
 		}
 	}
 
-	[data-ln-sortable-handle] {
+	[data-ashlar-sortable-handle] {
 		@include inline-flex;
 		@include items-center;
 		@include justify-center;
@@ -96,7 +96,7 @@
 		}
 	}
 
-	[data-ln-repeater-add] {
+	[data-ashlar-repeater-add] {
 		align-self: flex-start;
 	}
 }

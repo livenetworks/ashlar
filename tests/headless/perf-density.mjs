@@ -1,6 +1,6 @@
 // Dashboard Density Change Performance & Benchmark Suite
 // Measures latency, reflow time, rendering frame times, and memory churn
-// when switching data-density (compact / comfortable / spacious) via the Dashboard menu.
+// when switching data-ashlar-density (compact / comfortable / spacious) via the Dashboard menu.
 // Compares Ashlar SCSS vs Tailwind v4 engines on the full Dashboard page (demo/admin/index.html).
 //
 // Usage:
@@ -63,7 +63,7 @@ async function measureDensitySwitch(page, targetDensity, viaMenu = true) {
 			trigger.click();
 			// Wait for popover to register open
 			let openChecks = 0;
-			while (openChecks < 20 && popover.getAttribute('data-ln-popover') !== 'open') {
+			while (openChecks < 20 && popover.getAttribute('data-ashlar-popover') !== 'open') {
 				await new Promise(r => setTimeout(r, 5));
 				openChecks++;
 			}
@@ -89,7 +89,7 @@ async function measureDensitySwitch(page, targetDensity, viaMenu = true) {
 		});
 
 		const totalDuration = performance.now() - start;
-		const appliedDensity = root.getAttribute('data-density');
+		const appliedDensity = root.getAttribute('data-ashlar-density');
 
 		return {
 			targetDensity: density,
@@ -152,8 +152,8 @@ async function benchmarkEngine(page, engine, iterations, rapidCount) {
 	console.log(`---------------------------------------------------------------`);
 
 	await page.evaluateOnNewDocument((eng) => {
-		localStorage.setItem('ln-demo-engine', eng);
-		localStorage.setItem('ln-demo-density', 'comfortable');
+		localStorage.setItem('ashlar-demo-engine', eng);
+		localStorage.setItem('ashlar-demo-density', 'comfortable');
 	}, engine);
 
 	await page.goto(DASHBOARD_URL, { waitUntil: 'load', timeout: 35000 });
@@ -192,7 +192,7 @@ async function benchmarkEngine(page, engine, iterations, rapidCount) {
 		process.stdout.write(`  [Iteration ${iter}/${iterations}] `);
 		// Ensure starting at comfortable
 		await page.evaluate(() => {
-			document.documentElement.setAttribute('data-density', 'comfortable');
+			document.documentElement.setAttribute('data-ashlar-density', 'comfortable');
 		});
 		await sleep(50);
 

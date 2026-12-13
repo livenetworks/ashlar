@@ -1,0 +1,27 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "marquee",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-marquee": {
+			"direction": "both",
+			"sources": [
+				"marquee.scss",
+				"src/marquee.js"
+			],
+			"type": "enum",
+			"values": [
+				"running",
+				"paused"
+			],
+			"fallback": "running",
+			"description": "Control state: running (track scrolls) or paused. A bare host becomes running once its copies are in place."
+		},
+		"data-ashlar-marquee-clone": {
+			"direction": "runtime",
+			"sources": [
+				"src/marquee.js"
+			]
+		}
+	}
+}

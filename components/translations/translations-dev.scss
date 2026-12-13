@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Badges Container Check: [data-ashlar-translations] must contain an active languages list
+	[data-ashlar-translations]:not(:has([data-ashlar-translations-active])) {
+		@include dev-dom-error("[data-ashlar-translations] is missing a required <ul data-ashlar-translations-active> container.");
+	}
+
+	// 2. Translatable Field Key Check: translatable field key cannot be empty
+	[data-ashlar-translatable=""] {
+		@include dev-inline-error("data-ashlar-translatable field key cannot be empty");
+	}
+}

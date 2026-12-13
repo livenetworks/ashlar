@@ -1,5 +1,5 @@
 @use '../config/mixins' as *;
 
-[data-ln-stepper] {
+[data-ashlar-stepper] {
 	@include stepper;
 }

@@ -62,7 +62,7 @@ To completely avoid refactoring and off-doctrine mistakes, **BEFORE writing or m
    - **Semantic SCSS Selectors**: In production, are styles/mixins applied via semantic selectors (e.g., `#my-element { @include card; }`) instead of utility classes in markup?
 
 3. **JS & Component Behavior**:
-   - **JS Data Attributes**: Are all JS behavior bindings linked via `data-ln-*` or `data-*` attributes? **NEVER** bind JS behaviors to CSS classes (like `.js-toggle`).
+   - **JS Data Attributes**: Are all JS behavior bindings linked via `data-ashlar-*` or `data-*` attributes? **NEVER** bind JS behaviors to CSS classes (like `.js-toggle`).
    - **No style-setting in JS**: Is JS setting CSS properties directly (e.g., `el.style.display = 'block'`)? (Must toggle CSS classes/attributes instead, styling states in SCSS).
 
 ---
@@ -76,7 +76,7 @@ To completely avoid refactoring and off-doctrine mistakes, **BEFORE writing or m
 | **Modals** | [docs/architecture/reference.md#modal-architecture](docs/architecture/reference.md#modal-architecture) |
 | **Pills / Button Groups** | [docs/architecture/reference.md#button-groups-vs-pill-groups](docs/architecture/reference.md#button-groups-vs-pill-groups) |
 | **SCSS Architecture / Layers** | [docs/architecture/reference.md#scss-architecture-two-layers](docs/architecture/reference.md#scss-architecture-two-layers) |
-| **Template syntax: `{{ }}` vs `data-ln-field` (decision matrix)** | [docs/architecture/data-flow.md](docs/architecture/data-flow.md) §5 |
+| **Template syntax: `{{ }}` vs `data-ashlar-field` (decision matrix)** | [docs/architecture/data-flow.md](docs/architecture/data-flow.md) §5 |
 | **Adding SCSS Mixins / Components** | [docs/architecture/reference.md#adding-a-new-scss-mixin-component](docs/architecture/reference.md#adding-a-new-scss-mixin-component) |
 | **Adding JS Components** | [docs/architecture/reference.md#adding-a-new-js-component](docs/architecture/reference.md#adding-a-new-js-component) |
 | **Override & Theme Architecture** | [docs/architecture/reference.md#override-architecture](docs/architecture/reference.md#override-architecture) |
@@ -84,7 +84,7 @@ To completely avoid refactoring and off-doctrine mistakes, **BEFORE writing or m
 | **Primitives vs Vocabulary** | [docs/architecture/reference.md#token-surface-primitives-vocabulary](docs/architecture/reference.md#token-surface-primitives-vocabulary) |
 | **Breakpoints** | [docs/architecture/reference.md#breakpoint-tokens-use-the-mixin-not-the-literal](docs/architecture/reference.md#breakpoint-tokens-use-the-mixin-not-the-literal) |
 | **Icons (Tabler CDN)** | [docs/architecture/reference.md#icons](docs/architecture/reference.md#icons) |
-| **Reactive Architecture & Custom Coordinators** | [docs/reactive.md](docs/reactive.md), [docs/custom-coordinator.md](docs/custom-coordinator.md), [components/ln-core/README.md](components/ln-core/README.md) & [docs/architecture/component-guide.md](docs/architecture/component-guide.md) |
+| **Reactive Architecture & Custom Coordinators** | [docs/reactive.md](docs/reactive.md), [docs/custom-coordinator.md](docs/custom-coordinator.md), [components/core/README.md](components/core/README.md) & [docs/architecture/component-guide.md](docs/architecture/component-guide.md) |
 | **Global Standards** | `.claude/skills/` (html, css, js files) |
 
 ---
@@ -94,12 +94,12 @@ To completely avoid refactoring and off-doctrine mistakes, **BEFORE writing or m
 ```bash
 npm run build              # Build library into demo/dist/ + compile demo pages
 npm run dev                # Watch mode (library only)
-npm run sync:ln-schemas    # Regenerate components/ln-*/ln-*.schema.json from source code
-npm run sync:ln-schemas:check   # Report schema drift without writing (exit 1 on drift)
+npm run sync:schemas    # Regenerate components/ln-*/ln-*.schema.json from source code
+npm run sync:schemas:check   # Report schema drift without writing (exit 1 on drift)
 ```
 
-`sync:ln-schemas` scans each component's `src/**.js` and co-located `*.scss` for
-`data-ln-*` attributes and writes the per-component schema. Compiled bundles at
+`sync:schemas` scans each component's `src/**.js` and co-located `*.scss` for
+`data-ashlar-*` attributes and writes the per-component schema. Compiled bundles at
 `components/ln-*/ln-*.js` are deliberately skipped, so build order does not affect the result.
 
 It is **non-destructive**: it owns only the keys it generates (`$comment`, `component`,

@@ -1,0 +1,13 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Host Element Check: data-ashlar-include belongs only on <template>
+	[data-ashlar-include]:not(template) {
+		@include dev-inline-error("data-ashlar-include belongs only on <template> elements");
+	}
+
+	// 2. URL Check: data-ashlar-include URL cannot be empty
+	template[data-ashlar-include=""] {
+		@include dev-inline-error("data-ashlar-include URL cannot be empty");
+	}
+}

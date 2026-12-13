@@ -9,7 +9,7 @@
 	/**
 	 * Per-project Route Coordinator for Tenant Editor.
 	 * Mounted automatically on <section id="tenant-editor" data-docuflow-tenant-editor>
-	 * by ln-core lifecycle MutationObserver when the route view is rendered.
+	 * by ashlar-core lifecycle MutationObserver when the route view is rendered.
 	 */
 	function DocuflowTenantEditor(dom) {
 		this.dom = dom;
@@ -23,9 +23,9 @@
 	}
 
 	DocuflowTenantEditor.prototype.loadRecord = function () {
-		const store = document.getElementById('tenants').lnDataStore;
+		const store = document.getElementById('tenants').ashlarDataStore;
 		store.getById(this.tenantId).then(record => {
-			if (record) window.lnCore.lnFill(this.dom, record);
+			if (record) window.Ashlar.ashlarFill(this.dom, record);
 		});
 	};
 
@@ -33,32 +33,32 @@
 		const storeEl = document.getElementById('tenants');
 
 		this._onStoreSync = () => this.loadRecord();
-		storeEl.addEventListener('ln-data-store:synced', this._onStoreSync);
-		storeEl.addEventListener('ln-data-store:ready', this._onStoreSync);
+		storeEl.addEventListener('ashlar-data-store:synced', this._onStoreSync);
+		storeEl.addEventListener('ashlar-data-store:ready', this._onStoreSync);
 
 		this._onStoreUpdated = (e) => {
 			if (e.detail && e.detail.store === 'tenants') {
-				window.dispatchEvent(new CustomEvent('ln-toast:enqueue', {
+				window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
 					detail: { type: 'success', title: 'Tenant updated', message: 'Tenant saved successfully' }
 				}));
 			}
 		};
-		document.addEventListener('ln-data-store:updated', this._onStoreUpdated);
+		document.addEventListener('ashlar-data-store:updated', this._onStoreUpdated);
 	};
 
 	DocuflowTenantEditor.prototype.destroy = function () {
 		const storeEl = document.getElementById('tenants');
 		if (storeEl) {
-			storeEl.removeEventListener('ln-data-store:synced', this._onStoreSync);
-			storeEl.removeEventListener('ln-data-store:ready', this._onStoreSync);
+			storeEl.removeEventListener('ashlar-data-store:synced', this._onStoreSync);
+			storeEl.removeEventListener('ashlar-data-store:ready', this._onStoreSync);
 		}
-		document.removeEventListener('ln-data-store:updated', this._onStoreUpdated);
+		document.removeEventListener('ashlar-data-store:updated', this._onStoreUpdated);
 		delete this.dom[DOM_ATTRIBUTE];
 	};
 
 	window[DOM_ATTRIBUTE] = DocuflowTenantEditor;
 
-	if (window.lnCore && window.lnCore.registerComponent) {
-		window.lnCore.registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, DocuflowTenantEditor, 'docuflow-tenant-editor');
+	if (window.Ashlar && window.Ashlar.registerComponent) {
+		window.Ashlar.registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, DocuflowTenantEditor, 'docuflow-tenant-editor');
 	}
 })();

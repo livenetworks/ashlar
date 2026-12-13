@@ -1,0 +1,24 @@
+@use '../../theme/config/mixins' as *;
+
+[data-ashlar-debug] {
+	// 1. Two-Element Mode Incomplete: if [data-ashlar-confirm-idle] is present, [data-ashlar-confirm-active] is required
+	[data-ashlar-confirm]:has([data-ashlar-confirm-idle]):not(:has([data-ashlar-confirm-active])) {
+		@include dev-inline-error("ashlar-confirm two-element mode is missing [data-ashlar-confirm-active]");
+	}
+
+	// 2. Two-Element Mode Incomplete: if [data-ashlar-confirm-active] is present, [data-ashlar-confirm-idle] is required
+	[data-ashlar-confirm]:has([data-ashlar-confirm-active]):not(:has([data-ashlar-confirm-idle])) {
+		@include dev-inline-error("ashlar-confirm two-element mode is missing [data-ashlar-confirm-idle]");
+	}
+
+	// 3. Confirm Empty Message: empty string without two-element mode
+	[data-ashlar-confirm=""]:not(:has([data-ashlar-confirm-idle])):not(:has([data-ashlar-confirm-active])) {
+		@include dev-inline-error("data-ashlar-confirm has empty prompt and no idle/active child elements");
+	}
+
+	// 4. Two-Element Mode: the active child must carry `hidden` in the authored markup,
+	//    otherwise both labels render at rest
+	[data-ashlar-confirm]:not([data-ashlar-confirm-state="confirming"]) [data-ashlar-confirm-active]:not([hidden]) {
+		@include dev-inline-error("ashlar-confirm [data-ashlar-confirm-active] is missing the hidden attribute");
+	}
+}
