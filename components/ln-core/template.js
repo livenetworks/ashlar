@@ -75,10 +75,16 @@ export function fill(root, data) {
 			const value = data[parts[1].trim()];
 			if (value === undefined) continue;
 			if (value === null) {
-				el.removeAttribute(attr);
+				if (el.hasAttribute(attr)) {
+					el.removeAttribute(attr);
+					if (attr === 'value' && 'value' in el) el.value = '';
+				}
 			} else {
 				const text = String(value);
-				if (el.getAttribute(attr) !== text) el.setAttribute(attr, text);
+				if (el.getAttribute(attr) !== text) {
+					el.setAttribute(attr, text);
+					if (attr === 'value' && 'value' in el) el.value = text;
+				}
 			}
 		}
 	}
@@ -178,6 +184,90 @@ export function fillTemplate(clone, data) {
 	}
 
 	return clone;
+}
+
+// ─── Compiled Token Bindings ───────────────────────────────
+
+const TOKEN = /\{\{\s*(\w+)\s*\}\}/g;
+
+function _interpolate(raw, data) {
+	return raw.replace(TOKEN, function (_, key) {
+		const value = data[key];
+		return value == null ? '' : value;
+	});
+}
+
+// Finds the {{ key }} bindings of a freshly cloned row once, so applyTokens can rewrite them on every
+// data change. `last` is what the binding wrote last: the next write is compared with it, not with the
+// DOM text, which a formatter (ln-number, ln-date) may own.
+export function compileTokens(root) {
+	const texts = [];
+	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+	while (walker.nextNode()) {
+		const node = walker.currentNode;
+		if (node.nodeValue.indexOf('{{') === -1) continue;
+		const parent = node.parentNode;
+		// An only child is written through its parent: a formatter watching the element's children notices it.
+		texts.push({ node: node, el: parent.childNodes.length === 1 ? parent : null, raw: node.nodeValue, last: node.nodeValue });
+	}
+
+	const attrs = [];
+	const elements = Array.from(root.querySelectorAll('*'));
+	elements.push(root);
+	for (let i = 0; i < elements.length; i++) {
+		const list = elements[i].attributes;
+		for (let j = 0; j < list.length; j++) {
+			if (list[j].value.indexOf('{{') !== -1) {
+				attrs.push({ el: elements[i], name: list[j].name, raw: list[j].value, last: list[j].value });
+			}
+		}
+	}
+
+	return { texts: texts, attrs: attrs };
+}
+
+// null and undefined print as an empty string. A value is written only when it differs from the last one written.
+export function applyTokens(bindings, data) {
+	const texts = bindings.texts;
+	for (let i = 0; i < texts.length; i++) {
+		const b = texts[i];
+		const value = _interpolate(b.raw, data);
+		if (value === b.last) continue;
+		b.last = value;
+		if (b.el) b.el.textContent = value;
+		else b.node.nodeValue = value;
+	}
+
+	const attrs = bindings.attrs;
+	for (let i = 0; i < attrs.length; i++) {
+		const b = attrs[i];
+		const value = _interpolate(b.raw, data);
+		if (value === b.last) continue;
+		b.last = value;
+		b.el.setAttribute(b.name, value);
+		// Once the user has typed, the attribute no longer decides what the control shows.
+		if (b.name === 'value' && 'value' in b.el) b.el.value = value;
+	}
+}
+
+// Dev only: one warning naming the keys that more than one record carries. `keys` holds the key of every
+// record rendered (null for a record without an id). The document scan behind hasActiveDebug() runs only
+// when a duplicate exists.
+export function warnDuplicateKeys(tag, name, keys, container) {
+	const seen = new Set();
+	const repeated = new Set();
+	for (let i = 0; i < keys.length; i++) {
+		const key = keys[i];
+		if (key === null) continue;
+		if (seen.has(key)) repeated.add(key);
+		else seen.add(key);
+	}
+	if (!repeated.size || !hasActiveDebug()) return;
+	console.warn(
+		'[' + tag + '] "' + name + '": duplicate keys ' +
+		Array.from(repeated).map(function (key) { return JSON.stringify(key); }).join(', '),
+		container
+	);
 }
 
 // ─── Keyed List Rendering ──────────────────────────────────

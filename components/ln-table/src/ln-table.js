@@ -1,4 +1,4 @@
-import { cloneTemplateScoped, dispatch, fill, fillTemplate, readValue, detectValueType, compareValues, registerComponent, requestData, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher } from '../../ln-core';
+import { cloneTemplateScoped, dispatch, fill, readValue, detectValueType, compareValues, registerComponent, requestData, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys } from '../../ln-core';
 import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, toggleRowSelection, toggleSelectAll } from './table-model.js';
 
 (function () {
@@ -99,12 +99,70 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 	// A pooled row is re-filled on every render: write a binding only when its value
 	// changed, so an unchanged one queues no mutation for the shared observers and
 	// the formatters (ln-number, ln-date) that react to them.
+	// null removes the attribute. Once the user has typed, the attribute no longer decides what a control shows, so `value` sets the property too.
 	function _setAttr(el, name, value) {
-		if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+		if (value === null) {
+			if (!el.hasAttribute(name)) return;
+			el.removeAttribute(name);
+		} else {
+			if (el.getAttribute(name) === value) return;
+			el.setAttribute(name, value);
+		}
+		if (name === 'value' && 'value' in el) el.value = value === null ? '' : value;
 	}
 
 	function _setText(node, value) {
 		if (node.textContent !== value) node.textContent = value;
+	}
+
+	// A row belongs to the record with its id; rows of id-less records are matched by occurrence.
+	function _rowKey(record) {
+		return record.id == null ? null : String(record.id);
+	}
+
+	// The rows of the body that carry bindings, in document order.
+	function _boundRows(tbody) {
+		const rows = [];
+		for (let n = tbody.firstElementChild; n; n = n.nextElementSibling) {
+			if (n._lnBindings && n._lnRecord) rows.push(n);
+		}
+		return rows;
+	}
+
+	// Rows that can be matched to a record by id. A hidden pool row shows no record, and a row whose template
+	// has no {{ }} token is filled by column name; both are recycled by position or rebuilt instead.
+	function _rowsById(rows) {
+		const byId = new Map();
+		for (let i = 0; i < rows.length; i++) {
+			const tr = rows[i];
+			const t = tr._lnBindings.tokens;
+			if (tr.style.display === 'none' || (!t.texts.length && !t.attrs.length)) continue;
+			const key = _rowKey(tr._lnRecord);
+			const same = byId.get(key);
+			if (same) same.push(tr);
+			else byId.set(key, [tr]);
+		}
+		return byId;
+	}
+
+	// The n-th record with an id takes the n-th row that shows that id.
+	function _takeRow(byId, key) {
+		const rows = byId.get(key);
+		return rows && rows.length ? rows.shift() : undefined;
+	}
+
+	function _spacerRow(colSpan) {
+		const tr = document.createElement('tr');
+		tr.className = 'ln-table__spacer';
+		tr.setAttribute('aria-hidden', 'true');
+		tr.style.overflowAnchor = 'none';
+		const td = document.createElement('td');
+		td.setAttribute('colspan', colSpan);
+		td.style.padding = '0';
+		td.style.border = 'none';
+		td.style.overflowAnchor = 'none';
+		tr.appendChild(td);
+		return tr;
 	}
 
 	function _findScrollContainer(el, table) {
@@ -407,7 +465,7 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 
 			// Initial request-data deferred so coordinators have attached listeners
 			setTimeout(function () {
-				if (!self.dom || !document.contains(self.dom)) return;
+				if (!self.dom[DOM_ATTRIBUTE] || !document.contains(self.dom)) return;
 				if (self._windowed) {
 					self._kickWindowInitial();
 					return;
@@ -775,15 +833,7 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 		const data = this._filteredData;
 
 		if (this.isDataDriven || (data.length > 0 && !data[0].html)) {
-			const frag = document.createDocumentFragment();
-
-			for (let i = 0; i < data.length; i++) {
-				const tr = this._buildRow(data[i]);
-				if (!tr) break;
-				frag.appendChild(tr);
-			}
-
-			this.tbody.replaceChildren(frag);
+			reorderChildren(this.tbody, this._rowsFor(data));
 
 			if (this._selectable) this._updateSelectAll();
 		} else {
@@ -893,61 +943,24 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 
 	// ─── Row Pool (Cheetah / Glide style DOM Recycling) ────────
 
+	// Finds the bindings of a freshly cloned row, before anything is written to it. `base` is the attribute the
+	// template carried, `last` what the binding wrote last (see applyTokens).
 	_component.prototype._compileRowBindings = function (tr) {
-		const bindings = {
-			textNodes: [],
-			attrs: [],
-			cellAttrs: []
-		};
-
-		const walker = document.createTreeWalker(tr, NodeFilter.SHOW_TEXT);
-		while (walker.nextNode()) {
-			const node = walker.currentNode;
-			if (node.textContent.indexOf('{{') !== -1) {
-				const parent = node.parentElement;
-				bindings.textNodes.push({
-					node: node,
-					raw: node.textContent,
-					el: parent,
-					isLeaf: !!(parent && parent.children.length === 0)
-				});
+		const cellAttrs = [];
+		const hosts = Array.from(tr.querySelectorAll('[data-ln-table-cell-attr]'));
+		if (tr.hasAttribute('data-ln-table-cell-attr')) hosts.push(tr);
+		for (let i = 0; i < hosts.length; i++) {
+			const pairs = hosts[i].getAttribute('data-ln-table-cell-attr').split(',');
+			for (let j = 0; j < pairs.length; j++) {
+				const parts = pairs[j].trim().split(':');
+				if (parts.length !== 2) continue;
+				const attr = parts[1].trim();
+				const base = hosts[i].getAttribute(attr);
+				cellAttrs.push({ el: hosts[i], field: parts[0].trim(), attr: attr, base: base, last: base });
 			}
 		}
-
-		const elements = Array.from(tr.querySelectorAll('*'));
-		if (tr.nodeType === 1) elements.push(tr);
-
-		for (let i = 0; i < elements.length; i++) {
-			const el = elements[i];
-			if (el.hasAttribute('data-ln-table-cell-attr')) {
-				const pairs = el.getAttribute('data-ln-table-cell-attr').split(',');
-				for (let j = 0; j < pairs.length; j++) {
-					const parts = pairs[j].trim().split(':');
-					if (parts.length === 2) {
-						bindings.cellAttrs.push({
-							el: el,
-							field: parts[0].trim(),
-							attr: parts[1].trim()
-						});
-					}
-				}
-			}
-
-			const attrs = el.attributes;
-			for (let j = 0; j < attrs.length; j++) {
-				const a = attrs[j];
-				if (a.value.indexOf('{{') !== -1) {
-					bindings.attrs.push({
-						el: el,
-						name: a.name,
-						raw: a.value
-					});
-				}
-			}
-		}
-
-		tr._lnBindings = bindings;
-		return bindings;
+		tr._lnBindings = { tokens: compileTokens(tr), cellAttrs: cellAttrs };
+		return tr._lnBindings;
 	};
 
 	_component.prototype._createTemplateRow = function () {
@@ -974,52 +987,11 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 
 	_component.prototype._updateRow = function (tr, record) {
 		if (!record) return;
-		tr._lnRecord = record;
-		if (record.id != null) {
-			_setAttr(tr, 'data-ln-table-row-id', String(record.id));
-		}
+		if (!tr._lnBindings) this._compileRowBindings(tr);
+		this._bindRow(tr, record);
 
-		const bindings = tr._lnBindings || this._compileRowBindings(tr);
-
-		const textNodes = bindings.textNodes;
-		for (let i = 0; i < textNodes.length; i++) {
-			const item = textNodes[i];
-			const val = item.raw.replace(
-				/\{\{\s*(\w+)\s*\}\}/g,
-				function (_, key) { return record[key] !== undefined && record[key] !== null ? record[key] : ''; }
-			);
-			if (item.isLeaf && item.el) {
-				_setText(item.el, val);
-			} else if (item.node && item.node.parentNode) {
-				_setText(item.node, val);
-			} else if (item.el) {
-				_setText(item.el, val);
-			}
-		}
-
-		const attrs = bindings.attrs;
-		for (let i = 0; i < attrs.length; i++) {
-			const item = attrs[i];
-			_setAttr(
-				item.el,
-				item.name,
-				item.raw.replace(
-					/\{\{\s*(\w+)\s*\}\}/g,
-					function (_, key) { return record[key] !== undefined && record[key] !== null ? record[key] : ''; }
-				)
-			);
-		}
-
-		const cellAttrs = bindings.cellAttrs;
-		for (let i = 0; i < cellAttrs.length; i++) {
-			const item = cellAttrs[i];
-			const val = record[item.field];
-			if (val != null) {
-				_setAttr(item.el, item.attr, String(val));
-			}
-		}
-
-		if (bindings.textNodes.length === 0 && bindings.attrs.length === 0 && this.ths.length > 0) {
+		const t = tr._lnBindings.tokens;
+		if (t.texts.length === 0 && t.attrs.length === 0 && this.ths.length > 0) {
 			for (let j = 0; j < this.ths.length; j++) {
 				const colName = this.ths[j].getAttribute('data-ln-table-col');
 				if (colName && j < tr.cells.length && record[colName] != null) {
@@ -1027,55 +999,99 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 				}
 			}
 		}
+	};
+
+	// Makes a row show a record, for a new row and for a reused one alike: what it ends up as does not depend on
+	// what it showed before. Every binding is written only when its value differs from the last one written.
+	_component.prototype._bindRow = function (tr, record) {
+		tr._lnRecord = record;
+
+		const b = tr._lnBindings;
+		if (b) {
+			applyTokens(b.tokens, record);
+			for (let i = 0; i < b.cellAttrs.length; i++) {
+				const c = b.cellAttrs[i];
+				const value = record[c.field];
+				const next = value == null ? c.base : String(value);
+				if (next === c.last) continue;
+				c.last = next;
+				_setAttr(c.el, c.attr, next);
+			}
+		}
+
+		if (record.id != null) _setAttr(tr, 'data-ln-table-row-id', String(record.id));
 
 		if (this._selectable) {
 			const id = record.id != null ? String(record.id) : null;
 			const isSelected = id != null && this.selectedIds.has(id);
 			tr.classList.toggle('ln-row-selected', isSelected);
 			const rowCb = tr.querySelector('[data-ln-table-row-select]');
-			if (rowCb) rowCb.checked = isSelected;
+			if (rowCb && rowCb.checked !== isSelected) rowCb.checked = isSelected;
 		}
 	};
 
-	_component.prototype._ensureRowPool = function (requiredCount, colSpan) {
-		if (!this._rowPool) {
-			this._rowPool = [];
-			this._topSpacer = document.createElement('tr');
-			this._topSpacer.className = 'ln-table__spacer';
-			this._topSpacer.setAttribute('aria-hidden', 'true');
-			this._topSpacer.style.overflowAnchor = 'none';
-			this._topTd = document.createElement('td');
-			this._topTd.setAttribute('colspan', colSpan);
-			this._topTd.style.padding = '0';
-			this._topTd.style.border = 'none';
-			this._topTd.style.overflowAnchor = 'none';
-			this._topSpacer.appendChild(this._topTd);
-
-			this._bottomSpacer = document.createElement('tr');
-			this._bottomSpacer.className = 'ln-table__spacer';
-			this._bottomSpacer.setAttribute('aria-hidden', 'true');
-			this._bottomSpacer.style.overflowAnchor = 'none';
-			this._bottomTd = document.createElement('td');
-			this._bottomTd.setAttribute('colspan', colSpan);
-			this._bottomTd.style.padding = '0';
-			this._bottomTd.style.border = 'none';
-			this._bottomTd.style.overflowAnchor = 'none';
-			this._bottomSpacer.appendChild(this._bottomTd);
-
-			this.tbody.replaceChildren(this._topSpacer, this._bottomSpacer);
-		} else {
-			if (this._topTd && this._topTd.getAttribute('colspan') !== String(colSpan)) {
+	// The spacers persist while the table is virtual or windowed; _disableVirtualScroll and the state renders drop them.
+	_component.prototype._ensureSpacers = function (colSpan) {
+		if (this._topSpacer) {
+			if (this._topTd.getAttribute('colspan') !== String(colSpan)) {
 				this._topTd.setAttribute('colspan', colSpan);
 				this._bottomTd.setAttribute('colspan', colSpan);
 			}
+			return;
 		}
+		this._topSpacer = _spacerRow(colSpan);
+		this._topTd = this._topSpacer.firstChild;
+		this._bottomSpacer = _spacerRow(colSpan);
+		this._bottomTd = this._bottomSpacer.firstChild;
+		this.tbody.insertBefore(this._topSpacer, this.tbody.firstChild);
+		this.tbody.appendChild(this._bottomSpacer);
+	};
 
+	_component.prototype._setSpacers = function (top, bottom) {
+		this._topTd.style.height = top > 0 ? top + 'px' : '0px';
+		this._topSpacer.style.display = top > 0 ? '' : 'none';
+		this._bottomTd.style.height = bottom > 0 ? bottom + 'px' : '0px';
+		this._bottomSpacer.style.display = bottom > 0 ? '' : 'none';
+	};
+
+	// Scrolling only: the pool grows until it covers the window.
+	_component.prototype._growPool = function (requiredCount) {
 		while (this._rowPool.length < requiredCount) {
 			const tr = this._createTemplateRow();
 			if (!tr) break;
 			this._rowPool.push(tr);
 			this.tbody.insertBefore(tr, this._bottomSpacer);
 		}
+	};
+
+	// A data change: pool slot k shows data[start + k]. A row that already shows that record (same id) keeps
+	// its slot; the other slots take the rows left over, in document order, or a new row.
+	_component.prototype._assignPool = function (data, start, needed) {
+		const count = Math.min(needed, data.length - start);
+		const rows = _boundRows(this.tbody);
+		const byId = _rowsById(rows);
+		const keys = [];
+		const slots = [];
+		const used = new Set();
+		for (let k = 0; k < count; k++) {
+			const key = _rowKey(data[start + k]);
+			keys.push(key);
+			const tr = _takeRow(byId, key);
+			if (tr) used.add(tr);
+			slots.push(tr);
+		}
+		warnDuplicateKeys('ln-table', this.name, keys, this.tbody);
+
+		const spare = rows.filter(function (tr) { return !used.has(tr); });
+		let next = 0;
+		const pool = [];
+		for (let k = 0; k < count; k++) {
+			const tr = slots[k] || spare[next++] || this._createTemplateRow();
+			if (!tr) break;
+			pool.push(tr);
+		}
+		this._rowPool = pool;
+		reorderChildren(this.tbody, [this._topSpacer].concat(pool, [this._bottomSpacer]));
 	};
 
 	// Pool slot k shows record (window start + k). When the window moves by `shift`
@@ -1156,24 +1172,15 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 		const colSpan = this.ths.length || 1;
 		const neededRows = endRow - startRow;
 
-		this._ensureRowPool(neededRows, colSpan);
-		if (scrolled) this._shiftRowPool(startRow - prevStart);
-
-		if (vw.topPadding > 0) {
-			this._topTd.style.height = vw.topPadding + 'px';
-			this._topSpacer.style.display = '';
+		this._ensureSpacers(colSpan);
+		if (!this._rowPool) this._rowPool = [];
+		if (scrolled) {
+			this._growPool(neededRows);
+			this._shiftRowPool(startRow - prevStart);
 		} else {
-			this._topTd.style.height = '0px';
-			this._topSpacer.style.display = 'none';
+			this._assignPool(data, startRow, neededRows);
 		}
-
-		if (vw.bottomPadding > 0) {
-			this._bottomTd.style.height = vw.bottomPadding + 'px';
-			this._bottomSpacer.style.display = '';
-		} else {
-			this._bottomTd.style.height = '0px';
-			this._bottomSpacer.style.display = 'none';
-		}
+		this._setSpacers(vw.topPadding, vw.bottomPadding);
 
 		for (let k = 0; k < this._rowPool.length; k++) {
 			const rowEl = this._rowPool[k];
@@ -1327,25 +1334,6 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 
 	// ─── Templating / Row helpers ──────────────────────────────
 
-	_component.prototype._fillRow = function (tr, record) {
-		fillTemplate(tr, record);
-
-		const cellAttrs = tr.querySelectorAll('[data-ln-table-cell-attr]');
-		for (let i = 0; i < cellAttrs.length; i++) {
-			const el = cellAttrs[i];
-			const pairs = el.getAttribute('data-ln-table-cell-attr').split(',');
-			for (let j = 0; j < pairs.length; j++) {
-				const parts = pairs[j].trim().split(':');
-				if (parts.length !== 2) continue;
-				const field = parts[0].trim();
-				const attr = parts[1].trim();
-				if (record[field] != null) {
-					el.setAttribute(attr, record[field]);
-				}
-			}
-		}
-	};
-
 	_component.prototype._buildRow = function (record) {
 		let clone = cloneTemplateScoped(this.dom, this.name + '-row', 'ln-table');
 		if (!clone) {
@@ -1369,21 +1357,34 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 				return null;
 			}
 		} else {
-			this._fillRow(tr, record);
+			this._compileRowBindings(tr);
 		}
 
-		tr._lnRecord = record;
-		if (record.id != null) {
-			tr.setAttribute('data-ln-table-row-id', record.id);
-		}
-
-		if (this._selectable && record.id != null && this.selectedIds.has(String(record.id))) {
-			tr.classList.add('ln-row-selected');
-			const rowCb = tr.querySelector('[data-ln-table-row-select]');
-			if (rowCb) rowCb.checked = true;
-		}
-
+		this._bindRow(tr, record);
 		return tr;
+	};
+
+	// Rows for the records, in order. A bound row that already shows the record (same id) is updated in place,
+	// any other record gets a new row, and null stands for a record that is not loaded yet.
+	_component.prototype._rowsFor = function (records, colSpan) {
+		const byId = _rowsById(_boundRows(this.tbody));
+		const keys = [];
+		const rows = [];
+		for (let i = 0; i < records.length; i++) {
+			const record = records[i];
+			if (record === null) {
+				rows.push(this._buildPlaceholderRow(colSpan));
+				continue;
+			}
+			const key = _rowKey(record);
+			keys.push(key);
+			let tr = _takeRow(byId, key);
+			if (tr) this._bindRow(tr, record);
+			else tr = this._buildRow(record);
+			if (tr) rows.push(tr);
+		}
+		warnDuplicateKeys('ln-table', this.name, keys, this.tbody);
+		return rows;
 	};
 
 	_component.prototype._requestData = function () {
@@ -1509,17 +1510,6 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 		return tr;
 	};
 
-	_component.prototype._buildSpacerRow = function (colSpan, height) {
-		const tr = document.createElement('tr');
-		tr.className = 'ln-table__spacer';
-		tr.setAttribute('aria-hidden', 'true');
-		const td = document.createElement('td');
-		td.setAttribute('colspan', colSpan);
-		td.style.height = height + 'px';
-		tr.appendChild(td);
-		return tr;
-	};
-
 	_component.prototype._renderWindowed = function () {
 		const cache = this._cache;
 		if (this.isLoaded && cache.logicalTotal === 0) {
@@ -1549,14 +1539,11 @@ import { calculateSelectionState, calculateVirtualWindow, calculatePoolSize, tog
 		this._vEnd = vw.end;
 
 		const colSpan = this.ths.length || 1;
-		const frag = document.createDocumentFragment();
-		if (vw.topPadding > 0) frag.appendChild(this._buildSpacerRow(colSpan, vw.topPadding));
-		for (let i = vw.start; i < vw.end; i++) {
-			const tr = cache.has(i) ? this._buildRow(cache.get(i)) : this._buildPlaceholderRow(colSpan);
-			if (tr) frag.appendChild(tr);
-		}
-		if (vw.bottomPadding > 0) frag.appendChild(this._buildSpacerRow(colSpan, vw.bottomPadding));
-		this.tbody.replaceChildren(frag);
+		const records = [];
+		for (let i = vw.start; i < vw.end; i++) records.push(cache.has(i) ? cache.get(i) : null);
+		this._ensureSpacers(colSpan);
+		this._setSpacers(vw.topPadding, vw.bottomPadding);
+		reorderChildren(this.tbody, [this._topSpacer].concat(this._rowsFor(records, colSpan), [this._bottomSpacer]));
 
 		// First data on screen: lock column widths once (no-op after the first success).
 		this._lockColumnWidths();

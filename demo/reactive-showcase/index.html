@@ -518,7 +518,7 @@
 					<dt>Observed</dt>
 					<dd>runs <samp data-ln-field="loops"></samp>, limit of the demo <samp data-ln-field="limit"></samp></dd>
 				</dl>
-				<p>There is no loop guard. An effect that always changes its own attribute freezes the page.</p>
+				<p>Nothing stops the loop. An effect that always changes its own attribute freezes the page. In development the library warns once, after 100 rounds, and names the element and the attribute.</p>
 			</li>
 		</ol>
 	</section>
@@ -1001,7 +1001,7 @@
 					<dt>Observed</dt>
 					<dd>rows <samp data-ln-field="rows"></samp>, same elements <samp data-ln-field="kept"></samp></dd>
 				</dl>
-				<p><code>ln-list</code> builds all rows again on every delivery, up to 200 rows. Focus and typed text inside a row are lost.</p>
+				<p>A list that builds its rows again on a delivery loses focus and typed text inside a row.</p>
 			</li>
 			<li id="check-G6" data-check="G6">
 				<header>

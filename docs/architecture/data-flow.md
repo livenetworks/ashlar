@@ -454,28 +454,33 @@ never *"text or element?"* — it is:
 
 > **Who fills this element, and when?**
 
-- **A renderer fills it once, at clone time** (`ln-table` rows, `renderList`'s
-  clone pass) → `{{ field }}` for text, `data-ln-table-cell-attr` for
-  attributes.
+- **A renderer fills it, and keeps it filled** (`ln-table` rows, `ln-list` rows,
+  `renderList`'s clone pass) → `{{ field }}` for text and attribute values,
+  `data-ln-table-cell-attr` for attributes. `ln-table` and `ln-list` rows
+  rewrite a binding when the record changes; `renderList` stamps it once.
 - **Your component code fills it, on every update** (an explicit
   `fill(root, data)` call) → `data-ln-field` / `data-ln-attr` /
   `data-ln-show` / `data-ln-class`.
 
-### 5.1 `{{ field }}` — one-shot text stamp at clone time
+### 5.1 `{{ field }}` — text and attribute stamp
 
-Processed by `fillTemplate(clone, data)` (`ln-core/template.js`). Walks text
-nodes, replaces `{{ field }}` with `record[field]`, and **consumes the
-placeholder** — the element can never re-update from data afterwards. Runs at
-clone time inside renderer pipelines (`ln-table` rows, `renderList`'s clone
-pass); never runs on live DOM updates.
+Two processors read the same syntax. `fillTemplate(clone, data)`
+(`ln-core/template.js`) walks text nodes and attribute values, replaces
+`{{ field }}` with `record[field]` and **consumes the placeholder**; it runs once,
+at clone time, in `renderList`'s clone pass (and in `ln-chart` and `router`).
+`ln-table` and `ln-list` rows use `compileTokens` / `applyTokens` instead: the
+placeholders are kept, and `applyTokens` rewrites a binding on every data change,
+only when its value differs from the last one written (`null` and missing print
+as an empty string).
 
-Use for all static text content inside cloned templates.
+Use for all text content inside cloned templates.
 
-### 5.2 `data-ln-table-cell-attr="field:attr"` — one-shot attribute stamp
+### 5.2 `data-ln-table-cell-attr="field:attr"` — attribute binding
 
-Processed by the renderer (`ln-table` `_fillRow`) once per cloned row. Sets
-`el.setAttribute(attr, record[field])`. The attribute-mapping twin of `{{ }}`
-— same owner, same lifecycle.
+Processed by the renderer (`ln-table` `_bindRow`) for every record a row shows.
+Sets the attribute to `String(record[field])` when it changed; a `null` or
+missing value puts back the attribute the template carried (or removes it). The
+attribute-mapping twin of `{{ }}` — same owner, same lifecycle.
 
 ### 5.3 `data-ln-field` — re-runnable binding, requires an explicit `fill()` caller
 
@@ -493,8 +498,8 @@ DOM, read by nobody, silently ignored.
 
 | Need | Use | Processed by | Lifecycle |
 | --- | --- | --- | --- |
-| Text content inside a cloned template (table row, list item) | `{{ field }}` | `fillTemplate()` | once, at clone |
-| Attribute on an element inside a cloned row | `data-ln-table-cell-attr="field:attr"` | renderer (`_fillRow`) | once, at clone |
+| Text content inside a cloned template (table row, list item) | `{{ field }}` | `applyTokens()` in `ln-table` / `ln-list` rows; `fillTemplate()` elsewhere | every data change in rows; once, at clone, elsewhere |
+| Attribute on an element inside a cloned row | `data-ln-table-cell-attr="field:attr"` | renderer (`_bindRow`) | every data change |
 | Text / attribute / visibility on an element your code re-fills on updates | `data-ln-field` (+ `data-ln-attr` / `data-ln-show` / `data-ln-class`) with an explicit `fill()` call | `fill()` | every `fill()` call |
 
 ### 5.5 The trap — `data-ln-field` inside a row template
@@ -602,9 +607,9 @@ click of `[data-ln-fill-form="<id>"]`, it:
 Source: `components/ln-fill/src/ln-fill.js`.
 
 Declarative trigger is the **default** for click-triggered fills, including
-ln-table row templates — `fillTemplate()` now interpolates `{{ key }}` in
-attribute values, so `data-ln-fill-event-id="{{ id }}"` stamps correctly at
-clone time.
+ln-table row templates — `{{ key }}` in attribute values is interpolated
+(`applyTokens`), so `data-ln-fill-event-id="{{ id }}"` is stamped when the row is
+built and follows the record afterwards.
 
 #### When to use which layer
 
@@ -615,7 +620,7 @@ clone time.
 | Fill a form + display regions in one call | `lnFill(container, record)` (either layer) |
 | Fill only a form programmatically | `form.lnForm.fill(record)` / `form.lnForm.reset()` |
 | Fill only a display region | `fill(el, record)` (§5.3) |
-| Table row at clone time | `{{ field }}` (§5.1) |
+| Table row | `{{ field }}` (§5.1) |
 
 #### Back-compat
 

@@ -1,6 +1,7 @@
 import { attrEffects, reactiveNames, validateAttrValue } from './attrs.js';
 import { hasActiveDebug, isDevMode } from './events.js';
 import { guardBody } from './dom.js';
+import { beginRound, noteRound } from './loop-watch.js';
 
 function _initElement(el, entry) {
 	if (!el[entry.attribute]) {
@@ -133,25 +134,29 @@ function _registerAttrEntry(entry) {
 	if (entry.persist) registry.persist.push(entry);
 }
 
-function _runReactive(list, el, name, oldValue) {
+function _runReactive(list, el, name, oldValue, round) {
 	for (let i = 0; i < list.length; i++) {
 		const entry = list[i];
 		if (!el[entry.attribute]) continue;
 		const effect = entry.effects && entry.effects[name];
-		if (effect) effect(el, name, oldValue);
-		else if (entry.onAttrChange && (!entry.declared || entry.declared.has(name))) entry.onAttrChange(el, name, oldValue);
+		const run = effect || (entry.onAttrChange && (!entry.declared || entry.declared.has(name)) ? entry.onAttrChange : null);
+		if (!run) continue;
+		if (round) noteRound(round, el, name, entry.componentTag);
+		run(el, name, oldValue);
 	}
 }
 
-function _handleAttrMutation(mut) {
+function _handleAttrMutation(mut, round) {
 	const name = mut.attributeName;
 	const isDataLn = name.indexOf('data-ln-') === 0;
 	const registry = _attrRegistry();
 	const entries = registry.byAttr.get(name);
+	// A declared effect runs for its exact name under any data- prefix. Native names (datetime, lang) stay on extraAttributes.
+	const byName = name.indexOf('data-') === 0 ? registry.byReactive.get(name) : undefined;
 	const hasDeclared = hasActiveDebug() && registry.byDeclaredAttr && registry.byDeclaredAttr.has(name);
 
-	// Fast bailout: if attribute is not a data-ln-* attribute, not observed, and not declared, exit immediately without DOM read
-	if (!isDataLn && !entries && !hasDeclared) {
+	// Fast bailout: if attribute is not a data-ln-* attribute, not observed, not declared and carries no declared effect, exit immediately without DOM read
+	if (!isDataLn && !entries && !hasDeclared && !byName) {
 		return;
 	}
 
@@ -169,18 +174,14 @@ function _handleAttrMutation(mut) {
 		}
 	}
 
-	// debug sink — library attribute mutations only
-	if (window.lnCore._debugSink && (isDataLn || entries)) {
+	// debug sink — library attribute mutations and declared project attributes only
+	if (window.lnCore._debugSink && (isDataLn || entries || byName)) {
 		window.lnCore._debugSink('attr', name, el, { oldValue: mut.oldValue, newValue: el.getAttribute(name) });
 	}
 
 	// Reactive path
-	if (isDataLn) {
-		const byName = registry.byReactive.get(name);
-		if (byName) _runReactive(byName, el, name, mut.oldValue);
-
-		if (registry.reactiveWildcard.length) _runReactive(registry.reactiveWildcard, el, name, mut.oldValue);
-	}
+	if (byName) _runReactive(byName, el, name, mut.oldValue, round);
+	if (isDataLn && registry.reactiveWildcard.length) _runReactive(registry.reactiveWildcard, el, name, mut.oldValue, round);
 
 	if (!entries) return;
 	for (let i = 0; i < entries.length; i++) {
@@ -207,9 +208,10 @@ function _ensureAttrObserver() {
 
 	guardBody(function () {
 		const observer = new MutationObserver(function (mutations) {
+			const round = beginRound();
 			for (let i = 0; i < mutations.length; i++) {
 				try {
-					_handleAttrMutation(mutations[i]);
+					_handleAttrMutation(mutations[i], round);
 				} catch (err) {
 					console.error('[ln-core] mutation handler failed', mutations[i].target, err);
 				}

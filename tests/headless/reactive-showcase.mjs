@@ -44,7 +44,7 @@ const EXPECTED = {
 	G2: ['supported', { name: 'from writer one', status: 'done' }],
 	G3: ['supported', { list: 1, options: 1, total: 1, open: 1, rows: 10 }],
 	G4: ['missing', { list: 1, options: 1, total: 1, open: 1 }],
-	G5: ['missing', { rows: 3, kept: 0 }],
+	G5: ['supported', { rows: 3, kept: 3 }],
 	G6: ['supported', { stored: true, shown: true }],
 	G7: ['supported', { stored: true, shown: true }],
 	H1: ['supported', { written: '8', removed: '0' }],

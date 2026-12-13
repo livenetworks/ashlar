@@ -74,6 +74,8 @@ Opted-in by adding the `data-ln-list-source` attribute pointing to a `data-ln-da
 </section>
 ```
 
+Rows are matched to records by `id`. A delivery (`set-data`, sort, search, window page, scroll) keeps the row of every record that is still shown and writes only the values that changed, so focus, typed text, listeners and component instances inside a row survive. `{{ field }}` text and attribute values, `data-ln-field`, `data-ln-attr`, `data-ln-show` and `data-ln-class` all follow the record; a `null` value prints as an empty string. A record that loses a key gets a freshly built row.
+
 ---
 
 ## 🛠️ Attributes Reference
@@ -146,6 +148,15 @@ Virtual scroll needs top/bottom spacer elements to preserve scroll height withou
 ### Slice / Windowed virtualization
 
 When windowed virtualization is enabled (`data-ln-list-window`), `ln-list` operates with slice rendering via `createWindowCache`. Only a sliding window of records is kept resident in the view. When the user scrolls, `ln-list` renders placeholder items for records that are not yet loaded and dispatches `ln-list:request-data` with `{ offset, limit }` to fetch the missing slice from the coordinator.
+
+### Row reuse
+
+A template row carries its compiled `{{ }}` bindings (`_lnTokens`) and a copy of the record it last showed (`_lnSeen`). On every render of the data-driven plain, virtual and windowed paths `_itemsFor` indexes the rows in the body by `String(id)` of that copy (the n-th record with an id takes the n-th row that shows it; records without an id are matched by occurrence), compares the record with the copy and writes only what changed (`applyTokens` for `{{ }}`, `fill` for `data-ln-field`, `data-ln-attr`, `data-ln-show`, `data-ln-class`). The comparison is with the copy, not with the previous object, so a record mutated in place and delivered again is still seen. A record that lost a key (a key the previous record had is gone or became `undefined`) gets a fresh row, because `fill` leaves a missing key alone. Selection (class and checkbox) is reconciled on every row in both directions. `_mount` then arranges the body with `reorderChildren` between the persistent spacers, so rows that stay in order are not touched and rows that move keep their focus where the browser has `Element.moveBefore`.
+
+- Rows without a template (generated spans, `item.html`) are rebuilt on every render.
+- Duplicate ids: every record gets a row; when `hasActiveDebug()` is true one `console.warn` per render names the keys.
+- Two bindings on the same element and attribute (`{{ }}` and `data-ln-field`) are not defined.
+- `destroy()` of a windowed list tears the window down (`_teardownWindow`): a batch queued before it neither renders nor dispatches `ln-list:rendered`, and the select-all checkbox it hid is shown again.
 
 ### `_parseChildren()`
 

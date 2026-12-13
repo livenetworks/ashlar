@@ -157,10 +157,13 @@ External UI controls (`ln-search`, `ln-filter`, filter header buttons, clear but
 ```
 ```
 
-> Row templates support `{{ field }}` (text) and
-> `data-ln-table-cell-attr="field:attr"` (attributes) only — both stamped once
-> at clone time. `data-ln-field` is **not** processed in rows (the row
-> pipeline never calls `fill()`); it would sit inert in the DOM.
+> Row templates support `{{ field }}` (text and attribute values) and
+> `data-ln-table-cell-attr="field:attr"` (attributes) only. Both stay bound to
+> the row: on every data change a value is written only when it differs from the
+> last one written, and a `null` or missing value prints as an empty string (a
+> cell attribute goes back to what the template carried). `data-ln-field` is
+> **not** processed in rows (the row pipeline never calls `fill()`); it would
+> sit inert in the DOM.
 
 ### 4. Windowed Data-Driven Mode
 
@@ -305,7 +308,7 @@ Options come from the domain (backend enum or lookup), never derived from the da
 
 ## Virtual Scrolling & Large Datasets
 
-For large datasets, `ln-table` automatically activates DOM row virtualization (`calculateVirtualWindow`) when the row count exceeds `VIRTUAL_THRESHOLD` (200 rows). It mounts top/bottom spacer elements and maintains a recycled pool of ~35–50 rows in the DOM corresponding to the active scroll viewport, providing smooth 60fps scrolling over tens of thousands of records.
+For large datasets, `ln-table` automatically activates DOM row virtualization (`calculateVirtualWindow`) when the row count exceeds `VIRTUAL_THRESHOLD` (200 rows). It mounts top/bottom spacer elements and maintains a recycled pool of ~35–50 rows in the DOM corresponding to the active scroll viewport, providing smooth 60fps scrolling over tens of thousands of records. A data change matches the pool to the records by `id`, so rows keep their element, focus, typed text and component instances; scrolling recycles pool rows by position.
 
 For remote datasets, an opt-in sliding window is available — see Windowed cache mechanics. The window lives in the table (`ln-core.createWindowCache`), not in `ln-data-store`: the table requests pages from its source by position and evicts rows that leave the window.
 
@@ -313,7 +316,7 @@ For remote datasets, an opt-in sliding window is available — see Windowed cach
 
 ## 🔧 Internals
 
-Source: `components/ln-table/ln-table.js`. Sort is a separate, co-loaded component — see `components/ln-sort/ln-sort.js`. Imports from `ln-core`: `cloneTemplateScoped`, `dispatch`, `fill`, `fillTemplate`, `registerComponent`, `readValue`, `detectValueType`, `compareValues`.
+Source: `components/ln-table/ln-table.js`. Sort is a separate, co-loaded component — see `components/ln-sort/ln-sort.js`. Imports from `ln-core`: `cloneTemplateScoped`, `dispatch`, `registerComponent`, `readValue`, `detectValueType`, `compareValues`, `compileTokens`, `applyTokens`, `reorderChildren`, `warnDuplicateKeys`.
 
 ### Mode detection & lifecycle
 
@@ -328,9 +331,23 @@ Source: `components/ln-table/ln-table.js`. Sort is a separate, co-loaded compone
 |---|---|
 | Initial load (data-driven) | Clones loading template into `<tbody>` with `colspan`, sets `aria-busy="true"` on wrapper |
 | `set-loading` (subsequent) | `.ln-table--loading` on wrapper, toggles `[data-ln-table-loading]` in footer, sets `aria-busy` |
-| `set-data` / sort / filter / search | `<tbody>` rows re-rendered (cloned templates in data-driven mode, cached HTML in SSR); footer counters (`data-ln-table-total` / `-filtered` / `-selected`) updated; `[data-ln-table-loading]` hidden |
+| `set-data` / sort / filter / search | data-driven: rows are matched to records by id and rewritten in place (only values that changed), new records get a cloned template row, rows of records that left are removed, `reorderChildren` moves only rows that changed place; SSR: cached HTML put back; footer counters (`data-ln-table-total` / `-filtered` / `-selected`) updated; `[data-ln-table-loading]` hidden |
 | sort click | `data-ln-sort-state` on the `[data-ln-sort]` element, owned entirely by `ln-sort` — `ln-table` never touches it |
 | filter change | `.ln-filter-active` toggled on the column's filter button |
+
+### Row reuse
+
+In data-driven mode a row belongs to the record with its `id`. A delivery (`set-data`, a sort, a filter, a search, a window page, a scroll) keeps every row whose record is still shown:
+
+- **Plain (up to 200 rows) and windowed**: rows already in the body are matched to records by `String(id)` (the n-th record with an id takes the n-th row that shows it; records without an id are matched by occurrence). A matched row is rewritten in place by `_bindRow`, an unmatched record gets a new row, rows of records that left are removed, and `reorderChildren` moves only the rows that changed place. Placeholders for rows that are not loaded yet are rebuilt on every render; they hold no state.
+- **Virtual pool (over 200 rows)**: on a data change the pool is matched by id the same way and the rows left over are recycled for the new records; while scrolling, `_shiftRowPool` rotates the pool by position, so a scroll only rewrites the rows that entered the window.
+- `_bindRow` is the only place that makes a row show a record, for new and reused rows alike: `applyTokens` writes the `{{ }}` bindings, then the `data-ln-table-cell-attr` bindings, the id attribute and the selection (class and checkbox, both directions). A binding is written only when its value differs from the last value it wrote, so an unchanged cell, a formatted `ln-number` / `ln-date` cell included, gets no DOM mutation.
+- A `null` or missing value prints as an empty string; a cell attribute whose value becomes `null` or missing returns to what the template carried.
+- A bound `value` attribute also sets the control's `.value`: a typed-in input shows a changed bound value and keeps its text while the bound value is unchanged.
+- Duplicate ids: every record gets a row; when `hasActiveDebug()` is true one `console.warn` per render names the keys.
+- Rows of a template without any `{{ }}` token (filled by column name), rows from `record.html` and generated rows are not matched: they are rebuilt (plain, windowed) or recycled by position (pool).
+- Two bindings on the same element and attribute (`{{ }}` and `data-ln-table-cell-attr`) are not defined.
+- `destroy()` also stops the start-up `ln-table:request-data` of a table destroyed in the task it was built in.
 
 ### Sort integration (`ln-sort`)
 

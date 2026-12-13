@@ -3,7 +3,7 @@ import { bump } from '../instruments.js';
 
 const KEY = 'lnRxChain';
 
-// The library has no loop guard. Without this limit the page would freeze.
+// The library only warns about a loop (in development); it never stops one. Without this limit the page would freeze.
 export const LOOP_LIMIT = 500;
 
 const ATTRIBUTES = {

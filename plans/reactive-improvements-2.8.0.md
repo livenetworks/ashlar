@@ -153,3 +153,135 @@ Template cache: a `Map` of `WeakRef`s. A cached template is used only while it i
 - `_fanOutUpdate` and `_fanOutDelete` first read a snapshot with `getById`. Ten synchronous updates still give one delivery: all ten read transactions are created before the first write transaction, and IndexedDB does not start a write transaction before earlier overlapping ones have finished. With a storage key set, decryption runs after the transaction, so a late update can give a second delivery; the data is still correct.
 
 **Tests.** New `tests/headless/data-coordinator-delivery.mjs`: one write; ten synchronous creates; ten updates of different records; ten of one record; create then update; create then delete; writes from two sources; a failing write in the middle and at the end; a second block after the first delivery; a view added and a view removed while a delivery is pending; destroy while pending. Every case delivers exactly once per view, with the final data in store and views. Showcase G3 → `supported` (1 delivery per view for 10 writes). No regression in `store`, `store-usecase`, `coordinator`, `write-workflow`, `api-queue`, `persist`, `table-filter`, `table-seed`, `data-store-seed`, `render-list`, `reactive-showcase` (708 checks).
+
+**`list.mjs` and `table-window.mjs`, compared assertion by assertion.** These two fail when run directly, and the baseline (run under the runner's 150 s cap) is not comparable. To compare them, commit `f402bb32` was extracted read-only to a separate folder, served next to the working tree, and both tests were run on both trees with no time cap, against a PHP backend for `api.php`. The extracted tree is the base; the working tree, with A1, A2 and A4 applied, is the current tree.
+- `list.mjs`: 67 pass and 2 fail on both trees, in 2 runs each. The same two assertions fail every time: `ln-list:empty` `detail.term` is empty, and the "Selected" wrapper stays visible after "Clear Selection". Both failures are pre-existing.
+- `table-window.mjs`, 6 runs per tree: the base passed 61 of 61 in 5 runs, and the current tree in 4. The only failure is "rows stayed visible at request time" (`table-window.mjs:208`, a timing check made when a revalidate request is sent). It failed in run 6 on the base, and in runs 1 and 6 on the current tree. The section that runs `request-revalidate` does not go through the store, so it is outside the A4 change.
+- No assertion fails on the current tree that does not also fail on the base: no regression.
+- Without PHP, both trees fail the same assertions (5 in `list`, 9 in `table-window`), because those requests reach `api.php`.
+
+### A3 and A6. `ln-list` and `ln-table` update rows in place; destroy guards (BUG-3, BUG-6)
+
+**Change.**
+- `components/ln-core/template.js` (274 → 364 lines) gains three exports, each also exported from `index.js`:
+  - `compileTokens(root)`: re-runnable `{{ }}` bindings for text nodes and attributes.
+  - `applyTokens(bindings, record)`: writes a binding only when its value differs from the last one written.
+  - `warnDuplicateKeys`: the development warning.
+- `fill` keeps an input's `.value` in step with a bound `value` attribute.
+- `components/ln-list/src/ln-list.js` (1310 → 1351) and `components/ln-table/src/ln-table.js` (1814 → 1801).
+- The READMEs of `ln-core`, `ln-list` and `ln-table`, and `docs/architecture/data-flow.md` §5.1, §5.2 and the §5.4 matrix.
+- No option, attribute, event or markup requirement was added. `fillTemplate`, `renderList` and `cloneTemplate*` keep their signatures.
+
+Behaviour:
+- **Plain and windowed paths.** In both components a row belongs to a record by `id`. Only changed values are written, and the body is ordered with `reorderChildren`. Focus, caret, typed text, listeners and nested component instances survive a delivery.
+- **Virtual pool of `ln-table`.** On a data change the pool is matched by `id`, and the rows left over are recycled for the records that enter the view. Scrolling still recycles by position (`_shiftRowPool`, unchanged).
+- **`ln-list` resize.** A resize re-measures a row that is on screen instead of emptying the list.
+- **`ln-list` windowed `destroy()`.** It tears the window down: a queued batch no longer renders or dispatches `ln-list:rendered` after destroy.
+- **`ln-table` start-up timer.** It no longer dispatches `request-data` after `destroy()`.
+- **Selection.** It is reconciled on every reused row, in both directions.
+- **Duplicate ids.** They are handled as in `renderList`.
+- The full list of behaviour a consumer can notice is in the plan, §0.2.
+
+**Tests.** New `tests/headless/row-reuse.mjs`. It covers list and table in the plain, virtual and windowed modes, plus the coordinator path.
+- What it checks:
+  - an updated record keeps every row element, and the other rows see no mutation;
+  - nested instances stay the same objects;
+  - focus, typed text and caret survive;
+  - reorder follows the data with the same elements;
+  - delete and insert;
+  - selection;
+  - the mode switches;
+  - `destroy` dispatches nothing afterwards and leaves no listeners.
+- Changes to the test as planned (harness geometry only):
+  - the list's `data-tag` binding moved to a child element, because `fill` does not bind the row element itself;
+  - the list window became 120/60, because 60/30 evicted the first page;
+  - rows are 70 px high in the fixture, so that a scroll keeps common rows;
+  - the scroll step starts from fresh data;
+  - the window-toggle step restores the value it read.
+- The delete check of the virtual table now accepts a freed row that shows another record. This is the pool design the plan describes; the other five modes still require the row to leave the page.
+- Showcase G5 → `supported` (`{ rows: 3, kept: 3 }`).
+- Results after the build:
+  - **Unchanged runs:** `render-list` 85/85, `table-window` 61/61, `table-seed` 19/19, `table-filter` 84/84, `store-usecase` 143/143, `write-workflow` 57/57, `coordinator` 95/95, `reactive-showcase` 13 sections, all passing, `headless-table-api` 22/22.
+  - **Node and guards:** the helpers, reorder and table tests 20/20. `sync:ln-schemas:check`, `sync:ln-events:check` and `check:doc-links` are clean.
+  - **`list` and `table`:** `list` 67/2 fails the same two assertions as before. `table` 70/1 fails "localStorage `ln:demo-table:data-ln-search` holds `usb`", which also fails on `f402bb32`.
+
+**Measured** (one record changed, time to dispatch, Chrome, full bundle): list plain 3 ms, list virtual 3 ms, table plain 4 ms, table virtual 4 ms. The windowed modes show 0 ms because their render is deferred.
+
+**Found, not fixed.**
+- Turning `data-ln-list-window` off and back on leaves only placeholders. It does the same on `f402bb32`.
+- The minifier renames `compileTokens` in the bundles, so the plan's grep for it in the bundles finds nothing. `row-reuse.mjs` runs against the rebuilt bundle.
+
+### A5. Loop diagnostics, project prefixes, `window.lnCore` (BUG-5, LIM-5, owner decisions 2 and 3)
+
+**Change.**
+- Files: `components/ln-core/events.js` (125 → 135 lines), new `components/ln-core/loop-watch.js`, `reactive.js` (15 → 24), `lifecycle.js` (510 → 512), the `ln-core` README. In the showcase, the D6 note and a comment changed.
+- **Loop diagnostics (development only).** A round is one batcher flush, or one call of the shared attribute observer that ran an effect.
+  - A render function that schedules itself, or an effect that rewrites its own attribute, completes 100 such rounds without the browser getting a task. `ln-core` then prints one `console.warn` per key, naming the function or the element and attribute.
+  - The loop is never stopped, and nothing else changes.
+  - The counter resets with one `setTimeout(…, 0)`.
+  - The gate is the new `hasDebugFlag()`: `window.lnDebug === true` or an installed debug sink. It is two property reads, with no DOM scan. `hasActiveDebug()` now calls it, so the condition is written once.
+- **Project prefixes (decision 3).** An effect a component declares in `attributes` now runs for its exact name when the name starts with `data-`, under any prefix (for example `data-app-mode`).
+  - The undeclared catch-all (`onAttrChange` without a table) stays limited to `data-ln-*`.
+  - Native names (`datetime`, `lang`, `open`) stay on `extraAttributes` with `onAttributeChange`.
+  - The debug sink also logs declared project attributes.
+- **`window.lnCore` (decision 2).** It gains `createBatcher` and `dispatch`. `observeAttributes` stays internal; custom components declare effects instead.
+  - Reason: the package entry `dist/ashlar.js` exports nothing. A page that loads the IIFE bundle could reach `createBatcher` only by loading a second copy of `ln-core`. That copy re-assigns `window.lnCore.registerDataMapper`, the locale fallbacks and the storage key, so mappers registered earlier are lost.
+  - The README states the two supported routes. A bundled app imports `@livenetworks/ashlar/components/ln-core/index.js` and does not also load the IIFE bundle. A script-tag page uses `window.lnCore`.
+
+**Tests.**
+- **New node tests:** `tests/ln-core-loop-watch.test.js` and `tests/ln-core-attr-prefix.test.js`, with the shared `tests/_attr-observer-env.js`. The seven node files of the plan pass 68/68. The schema and event drift checks are clean.
+- **New `tests/headless/loop-prefix.mjs`, 18/18.** It checks:
+  - a self-scheduling render warns once;
+  - a self-writing effect warns once;
+  - a `data-app-*` effect runs exactly once per change;
+  - an undeclared `data-app-*` name triggers nothing;
+  - `window.lnCore.createBatcher` coalesces three `schedule()` calls into one render;
+  - `window.lnCore.dispatch` delivers a bubbling event;
+  - `observeAttributes` is `undefined`;
+  - with the gate off, no warning and no timer.
+- **Regression runs:** `reactive-showcase` (all 52 checks, unchanged), `modal` 126/126, `toggle` 166/166, `external-links` 80/80, `row-reuse` 281/281, `render-list` 85/85.
+- **`time` 92/1.** "Text overwritten by hand" fails the same way on `f402bb32`.
+- **Showcase D2 and D6 stay `missing`.**
+  - D2 writes an undeclared `data-ln-*` name, so the prefix rule does not apply.
+  - D6 still loops 500 times, because the diagnostic warns but never stops a loop, and the showcase page has no debug host.
+
+**Measured** (10,000 flushes, median of three runs, the flush includes its render):
+- With the gate off (production), a flush takes 31.2 µs. The added path is one `hasDebugFlag()` call per flush.
+- With the gate on, a flush takes 46.6 µs.
+- No comparison with the code before the change was measured. That comes with the benchmark rerun.
+
+**Found, not fixed.**
+- `lifecycle.js` calls `hasActiveDebug()` for every attribute mutation record before any bailout. With no flag set, that is a scan of `<body>`, 6.2 µs per call.
+- `ln-time`, `ln-date` and `ln-number` run their reaction twice when their selector attribute changes: once as a declared effect, once through `onAttributeChange`.
+- A registration that combines the legacy `effects` option with an unscoped `onAttrChange` does not get `data-app-*` effects. No component registers that way.
+- In a hidden tab, timers are throttled, so 100 genuine renders of one key inside one second can give a false warning. It is a development warning only.
+- A page with a `data-ln-debug` host but without the `ln-debug` component gets the other `ln-core` warnings, but not the loop warning.
+- `demo/workspace/app.js` calls `window.lnCore.cloneTemplate`, which nothing assigns.
+
+## 3. Status after Phase A
+
+All changes are in the working tree; nothing is committed. Plans for the steps not yet executed are in `.claude/plans/` (gitignored).
+
+**Done**
+- [x] §2 Preliminary work: branch, version and commit checked; node tests, headless tests and benchmarks run; existing failures recorded apart from new ones (§1).
+- [x] A1 Seeded store consistency (BUG-1).
+- [x] A2 `renderList` keyed in place, guarded `fill`, ownership boundary (BUG-2, BUG-4, LIM-1, LIM-2).
+- [x] A3 `ln-list` / `ln-table` rows in place, normal, virtual and windowed (BUG-3).
+- [x] A4 One delivery per block of store writes (LIM-3).
+- [x] A5 Loop diagnostics (BUG-5, LIM-5) and duplicate-key warnings (in A2 and A3).
+- [x] A6 Destroy guards in `ln-list` and `ln-table` (BUG-6).
+- [x] A7 Template cache invalidation (BUG-7).
+- [x] Owner decision 1: `null` clears, `undefined` and missing write nothing, `''` clears. Tests are in `render-list.mjs` and `row-reuse.mjs`.
+- [x] Owner decision 2: `createBatcher` and `dispatch` are on `window.lnCore`, `observeAttributes` is not (A5).
+- [x] Owner decision 3: declared effects run for any `data-*` name (A5).
+- [x] Regression check of every phase against the base commit `f402bb32`: no new failure.
+- [x] Benchmark baseline (§1.4).
+
+**Not started**
+- [ ] Phase B, DOC-1 to DOC-4. The concrete edits for DOC-2 and DOC-3 are listed in `.claude/plans/reactive-a5-loops-prefixes.md` §3.9. DOC-1 also covers `docs/architecture/reference.md:790`, which says "Proxy-based state". `DOCTRINE.md:176` and `llms.txt:40` say the component-model doctrine covers "Proxy traps"; that document never mentions a Proxy.
+- [ ] Documents made stale by Phase A, not edited yet: `docs/reactive.md`, `docs-mcp/components/` (`ln-core`, `ln-helpers`, `ln-fill`, `ln-list`, `ln-table`, `ln-data-store`, `ln-data-coordinator`), `docs-mcp/guides/component-authoring.md`, `coordinator-authoring.md`, `llms.txt`, `llms-full.txt`.
+- [ ] Phase C, the showcase "Ashlar Reactive Workspace": plans 0 to 6 are written in `.claude/plans/reactive-c-showcase-*.md`. Their preflight needed A3 and A5, and both are in now.
+- [ ] Phase D, the custom coordinator tutorial (follows C).
+- [ ] Phase E, the benchmark after the changes, normal vs windowed, and `benchmarks/reactivity/results/`.
+- [ ] Phase F, the final documentation structure.
+- [ ] §10 QA checklist, the final change summary, and the API-changes section of this report.

@@ -1,9 +1,14 @@
 // ─── Environment & Debug Gates ─────────────────────────────
 
-export function hasActiveDebug() {
+// The two O(1) signals of hasActiveDebug(), without its document scan.
+export function hasDebugFlag() {
 	if (typeof window === 'undefined') return false;
 	if (window.lnDebug === true) return true;
-	if (window.lnCore && window.lnCore._debugSink) return true;
+	return !!(window.lnCore && window.lnCore._debugSink);
+}
+
+export function hasActiveDebug() {
+	if (hasDebugFlag()) return true;
 	if (typeof document !== 'undefined') {
 		if (document.documentElement && document.documentElement.hasAttribute('data-ln-debug')) return true;
 		if (document.body) {
@@ -90,6 +95,11 @@ export function dispatch(element, eventName, detail) {
 		bubbles: true,
 		detail: payload
 	}));
+}
+
+if (typeof window !== 'undefined') {
+	window.lnCore = window.lnCore || {};
+	window.lnCore.dispatch = dispatch;
 }
 
 export function dispatchCancelable(element, eventName, detail) {

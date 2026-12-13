@@ -10,10 +10,10 @@ ln-core exposes helpers in these categories:
 
 - **Templates** — clone and populate `<template>` fragments
 - **Events & Lifecycle** — dispatch standard/cancelable CustomEvents; shared data-request cycle (`requestData`); `registerComponent` for MutationObserver-backed auto-init
-- **DOM binding** — declarative data-attribute-driven rendering (`fill`, `renderList`, `fillTemplate`) and minimal child reordering (`reorderChildren`, `reorder.js`)
+- **DOM binding** — declarative data-attribute-driven rendering (`fill`, `renderList`, `fillTemplate`, `compileTokens`, `applyTokens`) and minimal child reordering (`reorderChildren`, `reorder.js`)
 - **Forms & Inputs** — serialize/populate by field `name`, intercept input value getters/setters (`interceptValueProperty`)
 - **Target & Event Predicates** — `shouldIgnoreClick`, `isTargetDisabled`, `isUsableTarget`, `isEditableTarget`
-- **Reactivity & Batching** — microtask-coalesced render batcher (`createBatcher`)
+- **Reactivity & Batching** — microtask-coalesced render batcher (`createBatcher`) and development-only runaway-loop diagnostics (`loop-watch.js`)
 - **Windowing** — sliding-window sparse cache for server-side virtualization (`createWindowCache`)
 - **Layout & Positioning** — viewport-aware positioning (`computePlacement`), measurement (`measureHidden`)
 - **Hash codec** — namespaced URL fragment state (`hashParse`, `hashGet`, `hashSet`, `hashSortEncode`, `hashSortDecode`, `hashFilterEncode`, `hashFilterDecode`, `resolveHashNamespace`)
@@ -28,6 +28,11 @@ ln-core exposes helpers in these categories:
 - **Attribute Contracts & Parsers** — attribute specs, live getters, typed readers, and dev-time validation (`attrSpec`, `defineAttrs`, `attrStr`, `attrInt`, `attrFloat`, `attrBool`, `attrEnum`, `attrJson`, `validateAttrValue`, `isDevMode`) (`attrs.js`)
 
 Source of truth: modular sub-files in `components/ln-core/`. Import from `'../../ln-core'` (barrel).
+
+A custom component reaches the core by one of two supported routes:
+
+- A bundled app imports `@livenetworks/ashlar/components/ln-core/index.js` and does NOT also load the IIFE bundle (a second copy of ln-core re-assigns `window.lnCore.registerDataMapper`, the locale fallbacks and the storage key).
+- A script-tag page uses `window.lnCore`. Among the helpers it carries `createBatcher` and `dispatch`; `observeAttributes` is not on it (declare effects with `registerComponent` instead).
 
 ## Core Helpers & Submodules (`helpers.js`)
 
@@ -104,7 +109,7 @@ fill(li, { number: 1, title: 'Track', artist: 'Artist', isPlaying: true });
 | Attribute | Behavior | Example |
 |-----------|----------|---------|
 | `data-ln-field="prop"` | `el.textContent = String(data[prop])`, only when it differs; `null` writes an empty text | `<span data-ln-field="title"></span>` |
-| `data-ln-attr="attr:prop, attr:prop"` | `el.setAttribute(attr, String(data[prop]))`, only when it differs; `null` removes the attribute | `<input data-ln-attr="value:name, placeholder:hint">` |
+| `data-ln-attr="attr:prop, attr:prop"` | `el.setAttribute(attr, String(data[prop]))`, only when it differs; `null` removes the attribute. For `value` the control's `.value` follows (a typed-in input shows a changed bound value; `null` clears it) | `<input data-ln-attr="value:name, placeholder:hint">` |
 | `data-ln-show="prop"` | `el.classList.toggle('hidden', !data[prop])` when `prop in data` | `<span data-ln-show="hasError">` |
 | `data-ln-class="cls:prop"` | `el.classList.toggle(cls, !!data[prop])` when `prop in data` | `<li data-ln-class="active:isPlaying">` |
 
@@ -168,6 +173,26 @@ fillTemplate(frag, { text: 'Engineering' });
 - **Different system from `fill()` — not interchangeable.** `fillTemplate` consumes `{{ key }}` placeholders once, at clone time (in both text nodes and element attribute values); after that the content is plain and never updates. `data-ln-field` is read only by `fill()`, and `fill()` runs only where a component explicitly calls it. Neither function processes the other's syntax.
 - Called automatically by `renderList` on freshly cloned elements only — on keyed re-renders the placeholders are already consumed, so `{{ key }}` values never update. Values that must update on re-render belong in your `fillFn` (e.g. `fill()` + `data-ln-field`).
 - **`ln-table` row templates never call `fill()`** — rows support `{{ field }}` and `data-ln-table-cell-attr` only; a `data-ln-field` inside a row template is silently ignored. Decision matrix: `docs/architecture/data-flow.md` §5.
+- `ln-list` and `ln-table` rows do not use `fillTemplate`: they keep their `{{ key }}` bindings with `compileTokens` / `applyTokens` (below) and rewrite them on every data change.
+
+### compileTokens(root) / applyTokens(bindings, data)
+
+The re-runnable form of the `{{ key }}` placeholders, used by `ln-list` and `ln-table` rows.
+
+```js
+const bindings = compileTokens(row);   // once, on the cloned row, before anything is written
+applyTokens(bindings, record);         // on every data change
+```
+
+- `compileTokens(root)` finds every `{{ key }}` in text nodes and attribute values of `root` and its descendants (including `root` itself) and keeps the original text. It writes nothing.
+- `applyTokens(bindings, data)` writes each binding only when its new value differs from the value that binding wrote last; a missing, `undefined` or `null` key prints as an empty string. The comparison is with the last written value, never with the DOM text, so a cell that a formatter (`ln-number`, `ln-date`) rewrote is left alone while its value is unchanged and is written again when it changes.
+- A text node that is its parent's only child is written through the parent (`textContent`), so formatters watching the element notice the change. Other text nodes are written through `nodeValue`.
+- A bound `value` attribute also sets the control's `.value`, so a changed value shows in an input the user has typed in, and an unchanged one leaves the typed text alone.
+- Two bindings on the same element and attribute are not defined.
+
+### warnDuplicateKeys(tag, name, keys, container)
+
+Dev-only warning for views that match rows by record id. `keys` is the key of every rendered record (`null` for a record without an id). When a key repeats and `hasActiveDebug()` is true it writes one `console.warn` (`[tag] "name": duplicate keys "1", "7"`, with `container` as the second argument); otherwise it does nothing.
 
 ### renderList(container, items, templateName, keyFn, fillFn, componentTag)
 
@@ -397,12 +422,18 @@ registerComponent('data-ln-example', 'lnExample', _component, 'ln-example', {
 - `options.effects` — `{ attributeName: handler(target, name, oldValue) }`.
   A per-attribute reaction dispatched by the shared attribute observer's
   registry. Fires when the mutated element already owns an instance
-  (`el[attribute]` is truthy) and the attribute name starts with `data-ln-`.
+  (`el[attribute]` is truthy) and the attribute name starts with `data-`.
+  The declared name is the configuration: `data-app-qty` runs its declared
+  effect under any prefix, and a `data-app-*` name no component declared runs
+  nothing. A name that does not start with `data-` (`datetime`, `lang`,
+  `open`) never reaches an effect: list it in `extraAttributes` and handle it
+  in `onAttributeChange`.
 - `options.onAttrChange(target, name, oldValue)` — catch-all reaction for
   any `data-ln-*` attribute on the host not covered by an `effects` key and
-  present in `options.attributes` when a table is supplied. Without a table, the
-  catch-all is unscoped and fires for every `data-ln-*` attribute on the host.
-  Same instance and prefix gate as `effects`.
+  present in `options.attributes` when a table is supplied. With a table it also
+  reaches the declared names of any `data-` prefix. Without a table, the
+  catch-all is unscoped and fires for every `data-ln-*` attribute on the host,
+  never for another prefix. Same instance gate as `effects`.
 - `options.onAttributeChange(target, attrName)` — called when an attribute
   in this registration's observed set (the selector's own attribute name,
   plus `extraAttributes`) changes on an already-initialized element. The
@@ -410,7 +441,9 @@ registerComponent('data-ln-example', 'lnExample', _component, 'ln-example', {
 - `options.extraAttributes` — additional attribute names, beyond the
   selector's own, added to this registration's observed set in the shared
   attribute registry (e.g. state attributes set by a coordinator). Read by
-  the `onAttributeChange` path.
+  the `onAttributeChange` path. Native names (`datetime`, `lang`) belong here.
+  A name that is both a declared effect and listed here runs both reactions,
+  once each.
 - `options.onInit(root)` — called after `findElements` per subtree
   (initial DOM, added childList nodes, attribute-mutated subtrees).
 - `options.onSubtreeChange(host, mutation)` — called on every `childList`
@@ -419,6 +452,23 @@ registerComponent('data-ln-example', 'lnExample', _component, 'ln-example', {
   alongside, not instead of, the added/removed-node instantiation and
   teardown `registerComponent` already performs.
 - Returns the constructor function (also stored at `window[attribute]`).
+
+#### Project prefixes
+
+A project component declares its attributes under its own prefix; the declaration is the configuration.
+
+```js
+registerComponent('data-app-cart', 'appCart', _component, 'app-cart', {
+    attributes: {
+        'data-app-cart':     { type: 'marker' },
+        'data-app-cart-qty': { type: 'integer', fallback: 0, effect: _renderQty }
+    }
+});
+```
+
+- A declared effect runs for its exact name when the name starts with `data-`, under any prefix. Two components with different prefixes on one page do not see each other's attributes, and a name no component declared (`data-app-other`) runs nothing.
+- The unscoped `onAttrChange` stays limited to `data-ln-*`.
+- Library components declare `data-ln-*` names only; the schema scan (`sync:ln-schemas`) reads `data-ln-*` and nothing else.
 
 ### observeAttributes(names, handler)
 
@@ -592,6 +642,17 @@ const batchRender = createBatcher(
 - Multiple calls to `schedule()` within the same microtask result in one `renderFn` call
 - Optional `afterRender` callback fires after each render
 - Pattern: used in `ln-search`, `ln-filter`, `ln-list`, `ln-data-coordinator` to debounce/coalesce state and render operations
+- A render that schedules itself loops without a limit. In development the batcher reports it (see Loop diagnostics); it never stops or delays the loop.
+
+### Loop diagnostics
+
+A render that schedules itself and an effect that writes its own attribute loop inside one microtask checkpoint: the browser runs no other task until they stop. In development the library names the loop.
+
+- A round is one `createBatcher` flush, or one call of the shared attribute observer's callback in which an effect (or an `onAttrChange`) ran for an element and an attribute. The records of one callback count once.
+- 100 rounds of the same render function, or of the same element and attribute, before the next task starts produce one `console.warn` per key per task. An effect warning reads `[ln-core] <tag>: the effect for "<attribute>" ran 100 rounds …` with the element as second argument; a render warning reads `[ln-core] A render function ran 100 rounds …` with the function as second argument, so DevTools links to its source.
+- The count restarts when a task runs, so updates spread over tasks never accumulate. Nothing is stopped, delayed or changed.
+- Development means `window.lnDebug === true` or an installed debug sink (a `data-ln-debug` host with `ln-debug` loaded). In production the cost is two property reads per flush and per observer callback: no timer, no allocation, no DOM access.
+- Not counted: `observeAttributes` handlers and `onAttributeChange` hooks.
 
 ---
 

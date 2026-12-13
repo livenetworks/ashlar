@@ -1,4 +1,4 @@
-import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registerComponent, readValue, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec } from '../../ln-core';
+import { cloneTemplateScoped, dispatch, requestData, fill, registerComponent, readValue, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys } from '../../ln-core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ln-list';
@@ -105,6 +105,28 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 		return el.offsetHeight + mt + mb;
 	}
 
+	// A row belongs to the record with its id; rows of id-less records are matched by occurrence.
+	function _key(record) {
+		return record.id == null ? null : String(record.id);
+	}
+
+	// What differs between what a row last showed (`seen`) and the next record: the changed keys,
+	// null when nothing changed, false when a key is gone. fill() leaves a missing key alone, so a
+	// fresh row would no longer carry that key's value; the row is rebuilt instead.
+	function _delta(seen, next) {
+		let changed = null;
+		for (const k in next) {
+			if (!(k in seen) || seen[k] !== next[k]) {
+				if (!changed) changed = {};
+				changed[k] = next[k];
+			}
+		}
+		for (const k in seen) {
+			if (!(k in next) || (next[k] === undefined && seen[k] !== undefined)) return false;
+		}
+		return changed;
+	}
+
 	// ─── Component ─────────────────────────────────────────────
 
 	function _component(dom) {
@@ -147,6 +169,8 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 		this._scrollHandler = null;
 		this._resizeHandler = null;
 		this._scrollContainer = null;
+		this._spacerTop = null;
+		this._spacerBottom = null;
 		this.isUl = this.tbody.tagName === 'UL' || this.tbody.tagName === 'OL';
 
 		const self = this;
@@ -616,17 +640,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 
 	_component.prototype._renderAll = function () {
 		if (this.isDataDriven) {
-			const data = this._filteredData;
-			const frag = document.createDocumentFragment();
-
-			for (let i = 0; i < data.length; i++) {
-				const el = this._buildItem(data[i]);
-				if (el) frag.appendChild(el);
-			}
-
-			const scrollState = _saveScroll(this);
-			this.tbody.replaceChildren(frag);
-			_restoreScroll(scrollState);
+			this._mount(this._itemsFor(this._filteredData), 0, 0);
 
 			if (this._selectable) this._updateSelectAll();
 		} else {
@@ -640,6 +654,33 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 
 			if (this._selectable) this._restoreSelection();
 		}
+	};
+
+	// The spacers persist between renders, so they are resized in place instead of rebuilt.
+	_component.prototype._spacer = function (prop, height) {
+		if (height <= 0) return null;
+		let el = this[prop];
+		if (!el) {
+			el = this[prop] = document.createElement(this.isUl ? 'li' : 'div');
+			el.className = 'ln-list__spacer';
+			el.setAttribute('aria-hidden', 'true');
+		}
+		el.style.height = height + 'px';
+		return el;
+	};
+
+	// Makes the body hold exactly these rows between the spacers; rows already in order are not touched.
+	_component.prototype._mount = function (items, topHeight, bottomHeight) {
+		const ordered = [];
+		const top = this._spacer('_spacerTop', topHeight);
+		const bottom = this._spacer('_spacerBottom', bottomHeight);
+		if (top) ordered.push(top);
+		for (let i = 0; i < items.length; i++) ordered.push(items[i]);
+		if (bottom) ordered.push(bottom);
+
+		const scrollState = _saveScroll(this);
+		reorderChildren(this.tbody, ordered);
+		_restoreScroll(scrollState);
 	};
 
 	// ─── Virtual scroll ────────────────────────────────────────
@@ -657,24 +698,20 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 	};
 
 	_component.prototype._measureItemHeight = function () {
-		if (this._windowed) {
-			const sample = this._cache.peek();
-			const el = sample ? this._buildItem(sample) : this._buildPlaceholderItem();
+		if (this._windowed || this.isDataDriven) {
+			// A row on screen is its own sample; without one a throwaway row is measured and removed.
+			let el = this.tbody.querySelector('[data-ln-item]');
 			if (el) {
-				this.tbody.textContent = '';
-				this.tbody.appendChild(el);
 				this._itemHeight = _getOuterHeight(el) || 50;
-				this.tbody.textContent = '';
+				return;
 			}
-		} else if (this.isDataDriven) {
-			if (this._data.length > 0) {
-				const el = this._buildItem(this._data[0]);
-				if (el) {
-					this.tbody.textContent = '';
-					this.tbody.appendChild(el);
-					this._itemHeight = _getOuterHeight(el) || 50;
-					this.tbody.textContent = '';
-				}
+			const sample = this._windowed ? this._cache.peek() : this._data[0];
+			if (sample) el = this._buildItem(sample);
+			else if (this._windowed) el = this._buildPlaceholderItem();
+			if (el) {
+				this.tbody.replaceChildren(el);
+				this._itemHeight = _getOuterHeight(el) || 50;
+				this.tbody.replaceChildren();
 			}
 		} else {
 			const children = this.tbody.children;
@@ -796,32 +833,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 		const bottomSpacerHeight = (totalRows - lastRow) * rowHeight;
 
 		if (this.isDataDriven) {
-			const frag = document.createDocumentFragment();
-
-			if (topSpacerHeight > 0) {
-				const topSpacer = document.createElement(this.isUl ? 'li' : 'div');
-				topSpacer.className = 'ln-list__spacer';
-				topSpacer.setAttribute('aria-hidden', 'true');
-				topSpacer.style.height = topSpacerHeight + 'px';
-				frag.appendChild(topSpacer);
-			}
-
-			for (let i = start; i < end; i++) {
-				const el = this._buildItem(data[i]);
-				if (el) frag.appendChild(el);
-			}
-
-			if (bottomSpacerHeight > 0) {
-				const bottomSpacer = document.createElement(this.isUl ? 'li' : 'div');
-				bottomSpacer.className = 'ln-list__spacer';
-				bottomSpacer.setAttribute('aria-hidden', 'true');
-				bottomSpacer.style.height = bottomSpacerHeight + 'px';
-				frag.appendChild(bottomSpacer);
-			}
-
-			const scrollState = _saveScroll(this);
-			this.tbody.replaceChildren(frag);
-			_restoreScroll(scrollState);
+			this._mount(this._itemsFor(data.slice(start, end)), topSpacerHeight, bottomSpacerHeight);
 
 			if (this._selectable) this._updateSelectAll();
 		} else {
@@ -899,33 +911,9 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 		const topSpacerHeight = firstRow * rowHeight;
 		const bottomSpacerHeight = (totalRows - lastRow) * rowHeight;
 
-		const frag = document.createDocumentFragment();
-		if (topSpacerHeight > 0) {
-			const topSpacer = document.createElement(this.isUl ? 'li' : 'div');
-			topSpacer.className = 'ln-list__spacer';
-			topSpacer.setAttribute('aria-hidden', 'true');
-			topSpacer.style.height = topSpacerHeight + 'px';
-			frag.appendChild(topSpacer);
-		}
-		for (let i = start; i < end; i++) {
-			if (this._cache.has(i)) {
-				const el = this._buildItem(this._cache.get(i));
-				if (el) frag.appendChild(el);
-			} else {
-				frag.appendChild(this._buildPlaceholderItem());
-			}
-		}
-		if (bottomSpacerHeight > 0) {
-			const bottomSpacer = document.createElement(this.isUl ? 'li' : 'div');
-			bottomSpacer.className = 'ln-list__spacer';
-			bottomSpacer.setAttribute('aria-hidden', 'true');
-			bottomSpacer.style.height = bottomSpacerHeight + 'px';
-			frag.appendChild(bottomSpacer);
-		}
-
-		const scrollState = _saveScroll(this);
-		this.tbody.replaceChildren(frag);
-		_restoreScroll(scrollState);
+		const records = [];
+		for (let i = start; i < end; i++) records.push(this._cache.has(i) ? this._cache.get(i) : null);
+		this._mount(this._itemsFor(records), topSpacerHeight, bottomSpacerHeight);
 
 		// Select-all disabled in windowed mode — no _updateSelectAll().
 		this._vStart = start;
@@ -981,6 +969,47 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 		});
 	};
 
+	// Rows for the records, in order. A template row that already shows the record (same id) is updated
+	// in place, any other record gets a new row, and null stands for a record that is not loaded yet.
+	_component.prototype._itemsFor = function (records) {
+		const byId = new Map();
+		for (let n = this.tbody.firstElementChild; n; n = n.nextElementSibling) {
+			if (!n._lnTokens) continue;
+			const key = _key(n._lnSeen);
+			const rows = byId.get(key);
+			if (rows) rows.push(n);
+			else byId.set(key, [n]);
+		}
+
+		const keys = [];
+		const items = [];
+		for (let i = 0; i < records.length; i++) {
+			const record = records[i];
+			if (record === null) {
+				items.push(this._buildPlaceholderItem());
+				continue;
+			}
+			const key = _key(record);
+			keys.push(key);
+			const rows = byId.get(key);
+			const el = rows && rows.length ? rows.shift() : null;
+			items.push((el && this._reuseItem(el, record)) || this._buildItem(record));
+		}
+		warnDuplicateKeys('ln-list', this.name, keys, this.tbody);
+		return items;
+	};
+
+	_component.prototype._reuseItem = function (el, record) {
+		const changed = _delta(el._lnSeen, record);
+		if (changed === false) return null;
+		if (changed !== null) {
+			applyTokens(el._lnTokens, record);
+			fill(el, changed);
+		}
+		this._markItem(el, record);
+		return el;
+	};
+
 	_component.prototype._buildItem = function (item) {
 		let clone = cloneTemplateScoped(this.dom, this.name + '-row', 'ln-list');
 		if (!clone) {
@@ -1012,21 +1041,29 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 				}
 			}
 		} else {
-			fillTemplate(el, item);
+			el._lnTokens = compileTokens(el);
+			applyTokens(el._lnTokens, item);
 			fill(el, item);
 		}
 
+		this._markItem(el, item);
+		return el;
+	};
+
+	// Record, id attribute and selection of a row, for a new row and for a reused one alike.
+	_component.prototype._markItem = function (el, item) {
 		el._lnRecord = item;
+		if (el._lnTokens) el._lnSeen = Object.assign({}, item);
 		if (item && item.id != null) {
-			el.setAttribute('data-ln-item-id', item.id);
-			if (this._selectable && this.selectedIds.has(String(item.id))) {
-				el.classList.add('ln-item-selected');
+			const id = String(item.id);
+			if (el.getAttribute('data-ln-item-id') !== id) el.setAttribute('data-ln-item-id', id);
+			if (this._selectable) {
+				const selected = this.selectedIds.has(id);
+				el.classList.toggle('ln-item-selected', selected);
 				const cb = el.querySelector('[data-ln-item-select]');
-				if (cb) cb.checked = true;
+				if (cb && cb.checked !== selected) cb.checked = selected;
 			}
 		}
-
-		return el;
 	};
 
 	// ─── Selection Helpers ─────────────────────────────────────
@@ -1215,7 +1252,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 		}
 	};
 
-	_component.prototype._exitWindowedMode = function () {
+	_component.prototype._teardownWindow = function () {
 		this._disableVirtualScroll();
 		if (this._cache) this._cache.destroy();
 		this._cache = null;
@@ -1225,6 +1262,10 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 		if (this._selectAllCheckbox) {
 			this._selectAllCheckbox.classList.remove('hidden');
 		}
+	};
+
+	_component.prototype._exitWindowedMode = function () {
+		this._teardownWindow();
 		this._itemHeight = 0;
 		this._vStart = -1;
 		this._vEnd = -1;
@@ -1270,7 +1311,7 @@ import { cloneTemplateScoped, dispatch, requestData, fill, fillTemplate, registe
 		this.dom.removeEventListener('ln-list:request-clear-filters', this._onRequestClearFilters);
 
 		if (this.isDataDriven) {
-			if (this._cache) this._cache.destroy();
+			if (this._windowed) this._teardownWindow();
 			this.dom.removeEventListener('ln-list:set-data', this._onSetData);
 			this.dom.removeEventListener('ln-list:set-loading', this._onSetLoading);
 			this.dom.removeEventListener('ln-list:page-failed', this._onPageFailed);
