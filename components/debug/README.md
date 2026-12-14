@@ -1,6 +1,6 @@
 # debug
 
-> Activated via the `data-ashlar-debug` attribute on `<body>` (or an element inside `<body>`). It gates library console warnings (`[ashlar-`), listens to DOM mutations and `ln-*` CustomEvents, verifies cross-references (`data-ashlar-*-for`, `data-ashlar-*-source`), and flags misspelled library attributes against the schema manifest using Levenshtein distance. It introduces zero production overhead, remaining dormant or excluded outside development mode without modifying DOM structure.
+> Activated via the `data-ashlar-debug` attribute on `<body>` (or an element inside `<body>`). It gates library console warnings (`[ashlar-`), listens to DOM mutations and `ashlar-*` CustomEvents, verifies cross-references (`data-ashlar-*-for`, `data-ashlar-*-source`), and flags misspelled library attributes against the schema manifest using Levenshtein distance. It introduces zero production overhead, remaining dormant or excluded outside development mode without modifying DOM structure.
 
 ---
 
@@ -15,7 +15,7 @@ The `debug` component solves this by providing:
    - Validates that `data-ashlar-*-source` and `data-ashlar-*-store` consumers resolve to declared `[data-ashlar-data-store]` providers.
    - Flags duplicate `[data-ashlar-data-store]` instances across the document.
    - Detects misspelled `data-ashlar-*` attributes against the schema-generated attribute manifest.
-3. **Console Observation Layer**: Logs every `ln-*` CustomEvent dispatched through `core`, and every library attribute mutation, to the console — the library's whole runtime life, visible on demand.
+3. **Console Observation Layer**: Logs every `ashlar-*` CustomEvent dispatched through `core`, and every library attribute mutation, to the console — the library's whole runtime life, visible on demand.
 4. **Zero Production Overhead**: Runs strictly in dev mode (`data-ashlar-debug` attribute or `dist/ashlar-dev.js`).
 
 ---
@@ -91,7 +91,7 @@ The verifier hooks into `window.Ashlar`'s `queueBoot` and `pendingCount()`:
 ## 6. Console Observation Layer
 
 While a host is active, `core`'s `dispatch()`, `dispatchCancelable()`, and
-`ashlarFill()` log every `ln-*` CustomEvent they emit — event name, target
+`ashlarFill()` log every `ashlar-*` CustomEvent they emit — event name, target
 element, and detail payload — to the console via `console.groupCollapsed`.
 The shared attribute observer likewise logs every mutation of a
 `data-ashlar-*` attribute, and of any attribute the library's reactive

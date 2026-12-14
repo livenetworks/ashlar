@@ -29,7 +29,7 @@ The CSS-only `tooltip` styling system (`theme/config/mixins/_tooltip.scss` and `
 
 ```html
 <button type="button" data-ashlar-tooltip="Save document" aria-label="Save document">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-device-floppy"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-device-floppy"></use></svg>
 </button>
 ```
 
@@ -43,7 +43,7 @@ The CSS-only `tooltip` styling system (`theme/config/mixins/_tooltip.scss` and `
 
 ```html
 <button type="button" data-ashlar-tooltip="Settings" data-ashlar-tooltip-position="bottom" aria-label="Settings">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-settings"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-settings"></use></svg>
 </button>
 ```
 

@@ -100,7 +100,7 @@ Triggers can carry both `data-ashlar-modal-for` and `data-ashlar-fill-form`, all
 
 ### Display Fill Vocabulary — `fill()` bindings (not components)
 
-When `Ashlar.ashlarFill` populates a `[data-ashlar-fillable]` container — or a component calls `Ashlar.fill(root, data)` directly — it reads four **binding attributes** off the container's descendants. These are declarative instructions consumed by the `fill()` helper in `core`, **not** custom elements or auto-initializing components: there is no `ln-field`, `ln-attr`, `ln-show`, or `ln-class`. They do nothing on their own and take effect only where `fill()` runs. Apply them to standard HTML tags.
+When `Ashlar.ashlarFill` populates a `[data-ashlar-fillable]` container — or a component calls `Ashlar.fill(root, data)` directly — it reads four **binding attributes** off the container's descendants. These are declarative instructions consumed by the `fill()` helper in `core`, **not** custom elements or auto-initializing components: there is no `ashlar-field`, `ashlar-attr`, `ashlar-show`, or `ashlar-class`. They do nothing on their own and take effect only where `fill()` runs. Apply them to standard HTML tags.
 
 | Attribute | Element | Applies | Description |
 |---|---|---|---|

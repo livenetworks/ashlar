@@ -4,7 +4,7 @@ import { serve, open } from './_store_fixture.mjs';
 // Runs inside the page, before the library. `cfg`: { kind: 'list' | 'table', mode: 'plain' | 'virtual' | 'windowed' | 'coord', n }.
 function pageDriver(cfg) {
 	const kind = cfg.kind;
-	const EVT = 'ln-' + kind;
+	const EVT = 'ashlar-' + kind;
 	const NAME = kind === 'list' ? 'ashlarList' : 'ashlarTable';
 	const ROW = kind === 'list' ? '[data-ashlar-item]' : 'tbody tr[data-ashlar-table-row]';
 	const ID = kind === 'list' ? 'data-ashlar-item-id' : 'data-ashlar-table-row-id';
@@ -414,8 +414,8 @@ async function matrix(page, kind, mode) {
 	// 10. state switches
 	if (mode !== 'windowed') {
 		const sw = await page.evaluate(async () => {
-			const spacer = '.ln-' + rr.kind + '__spacer';
-			const loading = 'ln-' + rr.kind + '--loading';
+			const spacer = '.ashlar-' + rr.kind + '__spacer';
+			const loading = 'ashlar-' + rr.kind + '--loading';
 			const small = rr.make(50);
 			const big = rr.make(300);
 			const out = {};
@@ -430,7 +430,7 @@ async function matrix(page, kind, mode) {
 			out.empty = { n: rr.rows().length, text: rr.view.textContent.indexOf('nothing') !== -1 };
 			await rr.push(small);
 			out.refill = { n: rr.rows().length, text: rr.view.textContent.indexOf('nothing') !== -1 };
-			rr.view.dispatchEvent(new CustomEvent('ln-' + rr.kind + ':set-loading', { detail: { loading: true } }));
+			rr.view.dispatchEvent(new CustomEvent('ashlar-' + rr.kind + ':set-loading', { detail: { loading: true } }));
 			await rr.wait(30);
 			out.loading = { n: rr.rows().length, cls: rr.view.classList.contains(loading) };
 			await rr.push(small);
@@ -473,15 +473,15 @@ async function matrix(page, kind, mode) {
 	// 12. destroy leaves nothing behind
 	const gone = await page.evaluate(async () => {
 		let rendered = 0;
-		rr.view.addEventListener('ln-' + rr.kind + ':rendered', () => rendered++);
+		rr.view.addEventListener('ashlar-' + rr.kind + ':rendered', () => rendered++);
 		const inst = rr.inst();
-		rr.view.dispatchEvent(new CustomEvent('ln-' + rr.kind + ':set-data', { detail: { data: rr.make(20), offset: 0, total: 10000, filtered: 10000 } }));
+		rr.view.dispatchEvent(new CustomEvent('ashlar-' + rr.kind + ':set-data', { detail: { data: rr.make(20), offset: 0, total: 10000, filtered: 10000 } }));
 		const queued = rendered;
 		inst.destroy();
 		await rr.wait(400);
 		const afterDestroy = rendered - queued;
 		const rowsNow = rr.rows().length;
-		rr.view.dispatchEvent(new CustomEvent('ln-' + rr.kind + ':set-data', { detail: { data: rr.make(3), total: 3, filtered: 3 } }));
+		rr.view.dispatchEvent(new CustomEvent('ashlar-' + rr.kind + ':set-data', { detail: { data: rr.make(3), total: 3, filtered: 3 } }));
 		await rr.wait(100);
 		return { afterDestroy, instance: !!rr.inst(), listeners: rr.listeners(), baseline: rr.baseline, unchanged: rr.rows().length === rowsNow };
 	});
@@ -582,7 +582,7 @@ run('ashlar-list and ashlar-table update rows in place (real components, real bu
 					: CSS + '<div id="scroll"><section id="v" data-ashlar-table="hr" data-ashlar-table-source="hr" data-ashlar-table-selectable' + win + '><table><thead><tr><th data-ashlar-table-col-select></th><th data-ashlar-table-col="name">Name</th></tr></thead><tbody></tbody></table></section></div>';
 				await open(page, { markup });
 				const res = await page.evaluate(async ({ kind, mode, N }) => {
-					const EVT = 'ln-' + kind;
+					const EVT = 'ashlar-' + kind;
 					const NAME = kind === 'list' ? 'ashlarList' : 'ashlarTable';
 					const ROW = kind === 'list' ? '[data-ashlar-item]' : 'tbody tr[data-ashlar-table-row]';
 					const ID = kind === 'list' ? 'data-ashlar-item-id' : 'data-ashlar-table-row-id';
@@ -821,7 +821,7 @@ run('ashlar-list and ashlar-table update rows in place (real components, real bu
 				: CSS + '<div id="scroll"><section id="v" data-ashlar-table="uk" data-ashlar-table-source="uk"><table><thead><tr><th>Name</th></tr></thead><tbody></tbody></table></section></div>';
 			await open(page, { markup });
 			const uk = await page.evaluate(async kind => {
-				const EVT = 'ln-' + kind;
+				const EVT = 'ashlar-' + kind;
 				const ROW = kind === 'list' ? '[data-ashlar-item]' : 'tbody tr[data-ashlar-table-row]';
 				const view = document.getElementById('v');
 				const wait = ms => new Promise(r => setTimeout(r, ms));

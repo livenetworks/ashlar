@@ -135,7 +135,7 @@ These are non-visual components designed to decouple client-side local database 
 
 When you build complex features in your project, **never** mix custom logic directly into the reusable library primitives. Instead, write a custom, project-specific coordinator.
 
-> **Complete Store-Backed Tutorial:** For an 11-step walkthrough of a full enterprise coordinator (`ln-task-coordinator`) connecting `data-store`, `data-coordinator`, and five independent consumers (`ln-task-list`, `ln-task-details`, `ln-task-form`, `ln-task-statistics`, `ln-task-activity`), see **[Building a Custom Coordinator](../custom-coordinator.md)** and the live **[Ashlar Reactive Workspace Showcase](../reactive-showcase.md)**.
+> **Complete Store-Backed Tutorial:** For an 11-step walkthrough of a full enterprise coordinator (`ashlar-task-coordinator`) connecting `data-store`, `data-coordinator`, and five independent consumers (`ashlar-task-list`, `ashlar-task-details`, `ashlar-task-form`, `ashlar-task-statistics`, `ashlar-task-activity`), see **[Building a Custom Coordinator](../custom-coordinator.md)** and the live **[Ashlar Reactive Workspace Showcase](../reactive-showcase.md)**.
 
 ### Scenario: A Multi-Step Form Wizard (`[data-ashlar-wizard]`)
 We want to create a form wizard where only one step is visible at a time. The wizard has "Next" and "Previous" buttons. Each step panel is managed by a standard `data-ashlar-toggle` primitive.
@@ -261,7 +261,7 @@ import { registerComponent, dispatch } from '../core';
 	};
 
 	// Register with Core
-	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarWizard, 'ln-wizard');
+	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarWizard, 'ashlar-wizard');
 })();
 ```
 

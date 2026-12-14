@@ -30,7 +30,7 @@ The `empty-state` component (`theme/config/mixins/_empty-state.scss` and `theme/
 
 ```html
 <div data-ashlar-empty-state="no-data">
-    <svg class="icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-folder"></use></svg>
+    <svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-folder"></use></svg>
     <h3>No documents yet</h3>
     <p>Upload your first file or import an existing archive to get started.</p>
     <button type="button" class="btn">Upload Document</button>
@@ -41,7 +41,7 @@ The `empty-state` component (`theme/config/mixins/_empty-state.scss` and `theme/
 
 ```html
 <div data-ashlar-empty-state="no-results">
-    <svg class="icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+    <svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
     <h3>No matching records</h3>
     <p>Try adjusting your search keywords or clearing active filters.</p>
     <button type="button" class="btn btn-ghost">Reset Filters</button>
@@ -52,7 +52,7 @@ The `empty-state` component (`theme/config/mixins/_empty-state.scss` and `theme/
 
 ```html
 <article data-ashlar-empty-state="loading">
-    <svg class="icon ashlar-ajax-spinner" aria-hidden="true"><use href="#ashlar-icon-loader-2"></use></svg>
+    <svg class="ashlar-icon ashlar-ajax-spinner" aria-hidden="true"><use href="#ashlar-icon-loader-2"></use></svg>
     <p>Loading records...</p>
 </article>
 ```

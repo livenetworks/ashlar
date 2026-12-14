@@ -55,13 +55,13 @@ To prevent accidental drags on mobile when clicking text/buttons inside list ite
 <ol data-ashlar-sortable>
     <li>
         <span data-ashlar-sortable-handle class="sortable-handle" aria-label="Move item">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
         </span>
         <span>Board Configuration</span>
     </li>
     <li>
         <span data-ashlar-sortable-handle class="sortable-handle" aria-label="Move item">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
         </span>
         <span>User Management</span>
     </li>
@@ -87,13 +87,13 @@ Wire `ashlar-sortable:reordered` to [`http`](./http.md) Path B (`ashlar-http:req
 <ul id="task-list" data-ashlar-sortable>
     <li data-task-id="101">
         <span data-ashlar-sortable-handle class="sortable-handle">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
         </span>
         <span>Task 1: Database Config</span>
     </li>
     <li data-task-id="102">
         <span data-ashlar-sortable-handle class="sortable-handle">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
         </span>
         <span>Task 2: Implement REST APIs</span>
     </li>

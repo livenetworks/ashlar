@@ -3,8 +3,8 @@ name: custom-coordinator
 classification: guide
 status: stable
 domain: frontend
-summary: Step-by-step developer tutorial on building an application-level custom coordinator (ln-task-coordinator) with data-store, data-coordinator, DOM-first attributes, and batched consumers.
-source: demo/reactive-showcase/src/app/ln-task-coordinator.js, demo/reactive-showcase/src/app/ln-task-details.js, demo/reactive-showcase/src/app/ln-task-statistics.js
+summary: Step-by-step developer tutorial on building an application-level custom coordinator (ashlar-task-coordinator) with data-store, data-coordinator, DOM-first attributes, and batched consumers.
+source: demo/reactive-showcase/src/app/task-coordinator.js, demo/reactive-showcase/src/app/task-details.js, demo/reactive-showcase/src/app/task-statistics.js
 tags: [coordinator, reactive, store, tutorial, architecture, dom-first]
 ---
 
@@ -12,7 +12,7 @@ tags: [coordinator, reactive, store, tutorial, architecture, dom-first]
 
 ## Summary
 
-This tutorial teaches developers and AI coding agents how to design, build, and test a complete application-level custom coordinator (`ln-task-coordinator`) in Ashlar. It covers the boundaries between components, coordinators, and stores; the distinction between automatic DOM attribute observation and explicit JavaScript `createBatcher` scheduling; an 11-step walkthrough of the shipped Reactive Workspace; executable code; and architecture diagrams.
+This tutorial teaches developers and AI coding agents how to design, build, and test a complete application-level custom coordinator (`ashlar-task-coordinator`) in Ashlar. It covers the boundaries between components, coordinators, and stores; the distinction between automatic DOM attribute observation and explicit JavaScript `createBatcher` scheduling; an 11-step walkthrough of the shipped Reactive Workspace; executable code; and architecture diagrams.
 
 ---
 
@@ -42,12 +42,12 @@ Ashlar applications compose complex multi-panel interfaces out of six cooperatin
 
 ```mermaid
 sequenceDiagram
-    participant Consumer as ln-task-details
-    participant Coord as ln-task-coordinator
+    participant Consumer as ashlar-task-details
+    participant Coord as ashlar-task-coordinator
     participant DataCoord as data-coordinator
     participant Store as data-store
     participant List as list
-    participant Stats as ln-task-statistics
+    participant Stats as ashlar-task-statistics
 
     Consumer->>Coord: bubbles ashlar-task-details:request-update {id, data}
     Coord->>DataCoord: dispatch ashlar-data-coordinator:request-update {id, data}
@@ -111,16 +111,16 @@ flowchart TD
 
 ---
 
-## 3. Eleven-Step Tutorial (`ln-task-coordinator`)
+## 3. Eleven-Step Tutorial (`ashlar-task-coordinator`)
 
 > [!NOTE]
 > The showcase inside this repository uses `data-ashlar-task-*` because it ships under `demo/reactive-showcase/`. In external applications, use a project prefix such as `data-acme-task-*` (`acmeTaskCoordinator`). Declared `ATTRIBUTES` effects run for any `data-*` prefix; see [Project prefixes](../../components/core/README.md#project-prefixes).
 
 ### Step 1 — Define the Responsibility
-Keep persistence in [`data-store`](../components/data-store.md) + [`data-coordinator`](../components/data-coordinator.md), DOM rendering inside individual consumers (`ln-task-list`, `ln-task-details`, `ln-task-form`, `ln-task-statistics`, `ln-task-activity`), and cross-component orchestration inside `ln-task-coordinator`. Assign distinct fields per writer so concurrent updates merge cleanly in `data-store`:
-- `ln-task-form` writes `title`, `description`, `priority`, `assignee`, `due`.
-- `ln-task-details` writes `status`.
-- `ln-task-list` writes `note`.
+Keep persistence in [`data-store`](../components/data-store.md) + [`data-coordinator`](../components/data-coordinator.md), DOM rendering inside individual consumers (`ashlar-task-list`, `ashlar-task-details`, `ashlar-task-form`, `ashlar-task-statistics`, `ashlar-task-activity`), and cross-component orchestration inside `ashlar-task-coordinator`. Assign distinct fields per writer so concurrent updates merge cleanly in `data-store`:
+- `ashlar-task-form` writes `title`, `description`, `priority`, `assignee`, `due`.
+- `ashlar-task-details` writes `status`.
+- `ashlar-task-list` writes `note`.
 
 ### Step 2 — Define the Coordinator
 Register via `registerComponent` with a typed `ATTRIBUTES` contract (`data-ashlar-task-coordinator`, `data-ashlar-task-coordinator-selected` with `effect: follow`, and `data-ashlar-task-coordinator-error`), live getters via `defineAttrs(this, dom, attrSpec(ATTRIBUTES))`, and a subtree listener guard:
@@ -141,16 +141,16 @@ Nest `<li id="tasks-store" data-ashlar-data-store>` inside `<ul id="tasks-module
 - **Commands:** Dispatch `ashlar-data-coordinator:request-create`, `request-update`, and `request-delete` on the `[data-ashlar-data-coordinator]` child element.
 
 ### Step 4 — Connect Consumers
-Map every consumer role in a declarative `CONSUMERS` array (`selector`, `request`, `follows`, `set`, `detail`, `refresh`). Each consumer dispatches `ln-task-*:request-data` at the end of its constructor; the coordinator catches it on `this.dom` and calls `_serve(consumer, e.target)`, mirroring `follows` attributes and dispatching `set-*` after checking `this.dom[KEY] === this && this.dom.contains(el)`.
+Map every consumer role in a declarative `CONSUMERS` array (`selector`, `request`, `follows`, `set`, `detail`, `refresh`). Each consumer dispatches `ashlar-task-*:request-data` at the end of its constructor; the coordinator catches it on `this.dom` and calls `_serve(consumer, e.target)`, mirroring `follows` attributes and dispatching `set-*` after checking `this.dom[KEY] === this && this.dom.contains(el)`.
 
 ### Step 5 — Handle Actions
 Consumers emit bubbling intent events (`ashlar-task-list:request-select`, `ashlar-task-details:request-update`, `ashlar-task-details:request-delete`, `ashlar-task-form:request-create`, `ashlar-task-form:request-update`, `ashlar-task-form:request-new`). Pair single-item delete buttons with [`confirm`](../components/confirm.md) (`data-ashlar-confirm`) so confirmation is handled declaratively before the click reaches the consumer's request dispatcher. For `request-delete`, read the task title with `store.getById(id)` before dispatching `request-delete` so the activity log can record the deleted task's title.
 
 ### Step 6 — Handle Shared Data Changes
-Listen to `ashlar-data-store:created`, `updated`, and `deleted` to append entries to the bounded `this.log` array, remove `data-ashlar-task-coordinator-error`, and clear `selected` when the active task is deleted. Listen to `ashlar-data-store:mutation-error`, `ashlar-data-store:initialization-error`, and `ashlar-data-coordinator:error` to set `data-ashlar-task-coordinator-error`. Use `ashlar-list:rendered` (fired after `data-coordinator` coalesces writes over `store.settled` and updates [`list`](../components/list.md)) to refresh `details`, `statistics`, and `activity` — deliberately omitting `ln-task-form` from `refresh: true` so active user typing in the form is preserved.
+Listen to `ashlar-data-store:created`, `updated`, and `deleted` to append entries to the bounded `this.log` array, remove `data-ashlar-task-coordinator-error`, and clear `selected` when the active task is deleted. Listen to `ashlar-data-store:mutation-error`, `ashlar-data-store:initialization-error`, and `ashlar-data-coordinator:error` to set `data-ashlar-task-coordinator-error`. Use `ashlar-list:rendered` (fired after `data-coordinator` coalesces writes over `store.settled` and updates [`list`](../components/list.md)) to refresh `details`, `statistics`, and `activity` — deliberately omitting `ashlar-task-form` from `refresh: true` so active user typing in the form is preserved.
 
 ### Step 7 — Handle Local JavaScript State
-In consumers with local array payloads (`ln-task-statistics`, `ln-task-activity`), create a microtask scheduler via `this.draw = createBatcher(() => this.render())`. Assigning `this.tasks = e.detail.tasks` mutates plain JS memory without side effects; calling `this.draw()` coalesces synchronous updates into one `render()` pass.
+In consumers with local array payloads (`ashlar-task-statistics`, `ashlar-task-activity`), create a microtask scheduler via `this.draw = createBatcher(() => this.render())`. Assigning `this.tasks = e.detail.tasks` mutates plain JS memory without side effects; calling `this.draw()` coalesces synchronous updates into one `render()` pass.
 
 ### Step 8 — Handle DOM Attribute State
 Mutate observable control state strictly through attributes (`setAttribute` / `removeAttribute`). Setting `data-ashlar-task-coordinator-selected` triggers `effect: follow` via the shared body attribute observer, updating `data-ashlar-task-*-task` across consumers identically whether triggered by user clicks or DevTools edits.
@@ -249,7 +249,7 @@ Run real browser tests against the compiled bundle covering initialization, mult
 </section>
 ```
 
-### Coordinator Implementation (`ln-task-coordinator.js`)
+### Coordinator Implementation (`ashlar-task-coordinator.js`)
 
 ```javascript
 (function () {
@@ -414,7 +414,7 @@ Run real browser tests against the compiled bundle covering initialization, mult
 		delete this.dom[KEY];
 	};
 
-	registerComponent('data-ashlar-task-coordinator', KEY, TaskCoordinator, 'ln-task-coordinator', { attributes: ATTRIBUTES });
+	registerComponent('data-ashlar-task-coordinator', KEY, TaskCoordinator, 'ashlar-task-coordinator', { attributes: ATTRIBUTES });
 })();
 ```
 

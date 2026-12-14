@@ -17,7 +17,7 @@ All agents consuming this corpus must understand that Ashlar supports **two dist
 
 | Layer | Location | Audience |
 |---|---|---|
-| Low-level (Internals) | `components/ln-*/README.md` alongside code | Core library developers |
+| Low-level (Internals) | `components/*/README.md` alongside code | Core library developers |
 | **User Corpus (this folder)** | `docs-mcp/` | Library users, AI agents via MCP |
 | In-context skills | `.claude/skills/` (separate repo) | Claude Code sessions |
 
@@ -28,7 +28,7 @@ docs-mcp/
   README.md          ← this file (NOT indexed)
   component-router.md ← component-selection matrix (NOT indexed — served as the routing contract)
   _templates/        ← authoring templates (NOT indexed)
-  components/        ← JS components, one file per component: ln-<name>.md
+  components/        ← JS components, one file per component: <name>.md
   css/               ← SCSS components/mixins/tokens: <name>.md
   patterns/          ← composite recipes (table+sort+filter, modal-fill CRUD...): <kebab-name>.md
   guides/            ← workflow guides (write-workflow...)
@@ -96,7 +96,7 @@ Skills are library-agnostic decision doctrine — they never reference component
 
 ## Prescribed Headings (Parsing Contract)
 
-The MCP parser binds directly to EXACT headings in `docs-mcp/` (validated via `validate_docs`). Do not modify wording, order, or numbering here. By design, `components/ln-*/README.md` files are developer-facing internals docs rather than MCP corpus docs and share only the opening mental-model blockquote.
+The MCP parser binds directly to EXACT headings in `docs-mcp/` (validated via `validate_docs`). Do not modify wording, order, or numbering here. By design, `components/*/README.md` files are developer-facing internals docs rather than MCP corpus docs and share only the opening mental-model blockquote.
 The templates in `_templates/` are the only allowed structures for `docs-mcp/`:
 
 - `_templates/component.md` → for `components/`

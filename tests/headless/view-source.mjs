@@ -17,7 +17,7 @@ run('list and table switch sources and reject old deliveries', async ({ page }) 
 		await open(page, { markup });
 		const result = await page.evaluate(async kind => {
 			const view = document.querySelector('#view');
-			const namespace = 'ln-' + kind;
+			const namespace = 'ashlar-' + kind;
 			const name = kind === 'list' ? 'ashlarList' : 'ashlarTable';
 			const prefix = kind === 'list' ? 'data-ashlar-item' : 'data-ashlar-table-row';
 			const sourceAttr = 'data-ashlar-' + kind + '-source';

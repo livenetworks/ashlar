@@ -2,7 +2,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Smoke test. demo/admin/src/pages/mixins.html is a static reference page: every mixin
 // is documented in a table or a <pre><code> sample. The only live markup is the button
-// variants row (nav#demo-btn-variants). No ln-* component is mounted by the page itself.
+// variants row (nav#demo-btn-variants). No ashlar-* component is mounted by the page itself.
 
 const PAGE_URL = BASE_URL + 'mixins.html';
 

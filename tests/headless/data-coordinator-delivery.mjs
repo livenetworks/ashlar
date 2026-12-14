@@ -261,7 +261,7 @@ run('ashlar-data-coordinator: a block of store writes is delivered once (real co
 		const names = await page.evaluate(async () => {
 			const direct = ['list', 'table'].map(kind => {
 				const el = document.getElementById('v-' + kind);
-				const send = (name, queryGen) => Ashlar.dispatch(el, 'ln-' + kind + ':set-data', { data: [{ id: 1, name }], queryGen });
+				const send = (name, queryGen) => Ashlar.dispatch(el, 'ashlar-' + kind + ':set-data', { data: [{ id: 1, name }], queryGen });
 				send('current', 2);
 				send('stale', 1);
 				const node = el.querySelector(kind === 'list' ? '[data-ashlar-item]' : 'tbody tr');

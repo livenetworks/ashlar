@@ -35,7 +35,7 @@ The `count` module (`theme/config/mixins/_count.scss`) styles a numeric counter 
     <ul>
         <li>
             <a href="/orders">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-clipboard-list"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-clipboard-list"></use></svg>
                 <span class="nav-label">Orders</span>
                 <data value="37">37</data>
             </a>
@@ -50,7 +50,7 @@ The `count` module (`theme/config/mixins/_count.scss`) styles a numeric counter 
 <ul class="header-actions">
     <li>
         <button type="button" data-ashlar-popover-for="notifications" aria-label="Notifications (3 unread)">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-bell"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-bell"></use></svg>
             <data value="3" class="error">3</data>
         </button>
     </li>

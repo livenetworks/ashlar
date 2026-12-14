@@ -12,7 +12,7 @@ tags: [upload, file-upload, drag-and-drop, progress, forms, hydration]
 
 > **Classification:** 🟢 Simple Component  
 > Applied to a `<div data-ashlar-upload="URL">` container enclosing an `<input type="file" hidden>` and a drop zone
-> (`[data-ashlar-upload-zone]`). It intercepts file drops and picker changes, validates file constraints, clones `<template data-ashlar-template="ln-upload-item">`,
+> (`[data-ashlar-upload-zone]`). It intercepts file drops and picker changes, validates file constraints, clones `<template data-ashlar-template="ashlar-upload-item">`,
 > and uploads files via `fetch(FormData)`. On upload completion, it injects an `<input type="hidden" name="file_ids[]" value="id">`
 > into the DOM for native form submission.
 
@@ -35,7 +35,7 @@ Key responsibilities include:
 > [!IMPORTANT]
 > **What the component does NOT do (Orthogonality Doctrine):**
 > - **Toast Management:** It does not dispatch `ashlar-toast:enqueue`; instead it emits `ashlar-upload:invalid` and `ashlar-upload:error` bubbling events for [`ui-coordinator`](./ui-coordinator.md) to route to toasts.
-> - **DOM Injection of Templates/Inputs:** It expects authored HTML markup (`<input type="file">`, `<template data-ashlar-template="ln-upload-item">`).
+> - **DOM Injection of Templates/Inputs:** It expects authored HTML markup (`<input type="file">`, `<template data-ashlar-template="ashlar-upload-item">`).
 
 ---
 
@@ -49,13 +49,13 @@ Below is a standard file upload dropzone:
 <div data-ashlar-upload="/files/upload" data-ashlar-upload-accept="pdf,doc,docx" data-ashlar-upload-delete="/files/{id}">
     <input type="file" multiple hidden>
 
-    <template data-ashlar-template="ln-upload-item">
+    <template data-ashlar-template="ashlar-upload-item">
         <li data-ashlar-upload-item>
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-file"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-file"></use></svg>
             <span data-ashlar-field="name"></span>
             <span data-ashlar-field="sizeText"></span>
             <button type="button" data-ashlar-upload-action="remove" data-ashlar-attr="aria-label:removeLabel, title:removeLabel">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
             <div data-ashlar-upload-progress>
                 <div data-ashlar-progress="0"></div>
@@ -84,11 +84,11 @@ Pre-rendered attachments on the server are hydrated on mount by tagging them wit
     <div data-ashlar-upload-zone><p>Add attachments</p></div>
     <ul data-ashlar-upload-list>
         <li data-ashlar-upload-item data-ashlar-upload-id="101" data-ashlar-upload-ext="pdf" data-ashlar-upload-size="1200000">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-file"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-file"></use></svg>
             <span data-ashlar-field="name">contract.pdf</span>
             <span data-ashlar-field="sizeText">1.2 MB</span>
             <button type="button" data-ashlar-upload-action="remove">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </li>
     </ul>
@@ -205,7 +205,7 @@ SCSS styles live in `theme/components/_upload.scss` and `theme/config/mixins/_up
 
 > [!CAUTION]
 > 1. **Missing Input Element:** The container MUST include an authored `<input type="file" multiple hidden>` element.
-> 2. **Missing Template:** A `<template data-ashlar-template="ln-upload-item">` must be provided scoped within the container or at the document root.
+> 2. **Missing Template:** A `<template data-ashlar-template="ashlar-upload-item">` must be provided scoped within the container or at the document root.
 > 3. **Hardcoding BEM Classes:** Do NOT rely on `.ashlar-upload__*` classes for JS behavior; bind all structure to `[data-ashlar-upload-*]` attributes.
 
 ---

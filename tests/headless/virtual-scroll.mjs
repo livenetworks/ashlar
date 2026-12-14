@@ -34,7 +34,7 @@ const LAYOUTS = {
 
 // Runs in the page before the library.
 function pageDriver(kind) {
-	const EVENT = 'ln-' + kind;
+	const EVENT = 'ashlar-' + kind;
 	const make = n => Array.from({ length: n }, (_, i) => ({ id: 'r' + i, name: 'Record ' + String(i).padStart(5, '0') }));
 	const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 	const data = make(1000);

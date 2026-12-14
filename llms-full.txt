@@ -254,7 +254,7 @@ The standard markup uses a `<ul>` list with the `data-ashlar-accordion` attribut
         <!-- Trigger for first panel -->
         <header data-ashlar-toggle-for="faq-panel-1" class="accordion-trigger">
             <span>What is Ashlar?</span>
-            <svg class="icon ashlar-chevron" aria-hidden="true">
+            <svg class="ashlar-icon ashlar-chevron" aria-hidden="true">
                 <use href="#ashlar-icon-arrow-down"></use>
             </svg>
         </header>
@@ -269,7 +269,7 @@ The standard markup uses a `<ul>` list with the `data-ashlar-accordion` attribut
         <!-- Trigger for second panel -->
         <header data-ashlar-toggle-for="faq-panel-2" class="accordion-trigger">
             <span>What is the role of the coordinator?</span>
-            <svg class="icon ashlar-chevron" aria-hidden="true">
+            <svg class="ashlar-icon ashlar-chevron" aria-hidden="true">
                 <use href="#ashlar-icon-arrow-down"></use>
             </svg>
         </header>
@@ -554,7 +554,7 @@ Every `ashlar-ajax:start` is followed by exactly one of `ashlar-ajax:complete` o
 - **Summary:** A FIFO transactional outbox queue in IndexedDB for reliable offline-first writes.
 
 > **Classification:** 🌐 Simple component / Offline Outbox Queue  
-> Applied to an outbox element (`<li data-ashlar-api-queue>`) nested inside `data-ashlar-data-coordinator`. It listens for `ashlar-api-queue:request-enqueue` from the coordinator, persists mutations to an internal `IndexedDB` outbox (`ln_api_queue`) with monotonic per-scope sequence counters, and emits `ashlar-api-queue:send` CustomEvents for FIFO dispatch. It never initiates network requests directly, updating retry attempts with exponential backoff until acknowledged via `ack`/`nack`.
+> Applied to an outbox element (`<li data-ashlar-api-queue>`) nested inside `data-ashlar-data-coordinator`. It listens for `ashlar-api-queue:request-enqueue` from the coordinator, persists mutations to an internal `IndexedDB` outbox (`ashlar_api_queue`) with monotonic per-scope sequence counters, and emits `ashlar-api-queue:send` CustomEvents for FIFO dispatch. It never initiates network requests directly, updating retry attempts with exponential backoff until acknowledged via `ack`/`nack`.
 
 #### Minimal HTML Markup & Usage:
 ### Base HTML Markup
@@ -919,7 +919,7 @@ Recommended for complex button layouts (with icons, badges, or rich HTML). Isola
         data-ashlar-confirm 
         data-ashlar-confirm-timeout="4">
     <span data-ashlar-confirm-idle>
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
         Delete Item (<span data-ashlar-table-selected>3</span>)
     </span>
     <span data-ashlar-confirm-active hidden>
@@ -952,7 +952,7 @@ For compact layouts and table rows. Replaces the SVG icon path with `#ashlar-ico
 <button type="button" 
         aria-label="Delete Item" 
         data-ashlar-confirm="Confirm deletion?">
-    <svg class="icon" aria-hidden="true">
+    <svg class="ashlar-icon" aria-hidden="true">
         <use href="#ashlar-icon-trash"></use>
     </svg>
 </button>
@@ -1005,7 +1005,7 @@ import { registerComponent, cloneTemplate, fill, dispatch } from '../../core';
 // Declared effects run for their exact name under any `data-` prefix;
 // `onAttrChange` without an `attributes` table receives `data-ashlar-*` names only.
 // No attribute list to maintain — the shared observer watches everything.
-registerComponent('[data-ashlar-card]', 'ashlarCard', MyCardComponent, 'ln-card', {
+registerComponent('[data-ashlar-card]', 'ashlarCard', MyCardComponent, 'ashlar-card', {
     effects: {
         'data-ashlar-card-status': (dom, attrName, oldValue) => dom.ashlarCard.render()
     }
@@ -1446,7 +1446,7 @@ A query is answered once: by the store when it holds records that can answer it 
 
 > **Classification:** 🟢 Simple component / Local Database Cache  
 > Applied to a hidden element via `data-ashlar-data-store id="name"`. It initializes and queries an IndexedDB database
-> (`ln_app_cache`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
+> (`ashlar_data_store`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
 > listening for mutation/sync CustomEvents (`ashlar-data-store:request-create`, `request-update`, `request-delete`, `request-bulk-delete`, `request-sync-failed`),
 > serving reads via async query methods (`getAll`, `getById`, `count`, `aggregate`), and emitting `ashlar-data-store:request-remote-sync` when cached data needs synchronization.
 
@@ -1706,7 +1706,7 @@ Instance interfaces accessed via `element.ashlarDate`:
 - **Summary:** Development diagnostics and contract verifier providing console log suppression, generic cross-reference validation (*-for, *-source), typo detection, and CSS visual linter integration.
 
 > **Classification:** 🟢 Simple Component / Service (Layer 1 - Developer Tooling & Contract Verifier)  
-> Activated via the `data-ashlar-debug` attribute on `<body>` (or an element inside `<body>`). It gates library console warnings (`[ashlar-`), listens to DOM mutations and `ln-*` CustomEvents, verifies cross-references (`data-ashlar-*-for`, `data-ashlar-*-source`), and flags misspelled library attributes against the schema manifest using Levenshtein distance. It introduces zero production overhead, remaining dormant or excluded outside development mode without modifying DOM structure.
+> Activated via the `data-ashlar-debug` attribute on `<body>` (or an element inside `<body>`). It gates library console warnings (`[ashlar-`), listens to DOM mutations and `ashlar-*` CustomEvents, verifies cross-references (`data-ashlar-*-for`, `data-ashlar-*-source`), and flags misspelled library attributes against the schema manifest using Levenshtein distance. It introduces zero production overhead, remaining dormant or excluded outside development mode without modifying DOM structure.
 
 #### Minimal HTML Markup & Usage:
 ### Base HTML Markup
@@ -1796,7 +1796,7 @@ Below is a standard copy-paste template for an actions dropdown:
     <!-- Trigger Button -->
     <button type="button" data-ashlar-toggle-for="options-menu" class="btn">
         Options
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
     </button>
     
     <!-- Dropdown Menu (State Primitive) -->
@@ -1821,7 +1821,7 @@ When using a dropdown to pick a single value, use the native `aria-current="true
 <div data-ashlar-dropdown>
     <button type="button" data-ashlar-toggle-for="lang-menu">
         English
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-chevron-down"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chevron-down"></use></svg>
     </button>
     <ul id="lang-menu" data-ashlar-toggle class="dropdown">
         <li><button type="button">Македонски</button></li>
@@ -1951,10 +1951,10 @@ Standard rich text editor template containing an authored action toolbar and hid
 
 ### Link Popover Template Markup
 
-When the `link` action is included in the toolbar, author the `<template data-ashlar-template="ln-editor-link-popover">` on the page. The editor clones this template when inserting or editing links:
+When the `link` action is included in the toolbar, author the `<template data-ashlar-template="ashlar-editor-link-popover">` on the page. The editor clones this template when inserting or editing links:
 
 ```html
-<template data-ashlar-template="ln-editor-link-popover">
+<template data-ashlar-template="ashlar-editor-link-popover">
     <div class="ashlar-editor__link-popover">
         <input type="url" placeholder="https://…" />
         <button type="button" data-ashlar-editor-action="confirm-link" aria-label="Confirm" title="Confirm">✓</button>
@@ -2179,7 +2179,7 @@ Triggers can carry both `data-ashlar-modal-for` and `data-ashlar-fill-form`, all
 
 ### Display Fill Vocabulary — `fill()` bindings (not components)
 
-When `Ashlar.ashlarFill` populates a `[data-ashlar-fillable]` container — or a component calls `Ashlar.fill(root, data)` directly — it reads four **binding attributes** off the container's descendants. These are declarative instructions consumed by the `fill()` helper in `core`, **not** custom elements or auto-initializing components: there is no `ln-field`, `ln-attr`, `ln-show`, or `ln-class`. They do nothing on their own and take effect only where `fill()` runs. Apply them to standard HTML tags.
+When `Ashlar.ashlarFill` populates a `[data-ashlar-fillable]` container — or a component calls `Ashlar.fill(root, data)` directly — it reads four **binding attributes** off the container's descendants. These are declarative instructions consumed by the `fill()` helper in `core`, **not** custom elements or auto-initializing components: there is no `ashlar-field`, `ashlar-attr`, `ashlar-show`, or `ashlar-class`. They do nothing on their own and take effect only where `fill()` runs. Apply them to standard HTML tags.
 
 | Attribute | Element | Applies | Description |
 |---|---|---|---|
@@ -2308,7 +2308,7 @@ The canonical composition for table per-column filters. `filter` dispatches even
           data-ashlar-table-col-filter
           data-ashlar-popover-for="filter-dept-popover"
           aria-label="Filter department">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
   </button>
 </th>
 
@@ -2514,7 +2514,7 @@ import { registerComponent } from '../../core';
 // Declared effects run for their exact name under any `data-` prefix;
 // `onAttrChange` without an `attributes` table receives `data-ashlar-*` names only.
 // No attribute list to maintain — the shared observer watches everything.
-registerComponent('[data-ashlar-widget]', 'ashlarWidget', MyWidget, 'ln-widget', {
+registerComponent('[data-ashlar-widget]', 'ashlarWidget', MyWidget, 'ashlar-widget', {
     effects: {
         'data-ashlar-widget-status': (dom, attrName, oldValue) => dom.ashlarWidget.render()
     }
@@ -2716,20 +2716,20 @@ The `ashlar-http:request` `detail` fields:
 - **Summary:** An on-demand SVG sprite loader and localStorage caching service.
 
 > **Classification:** ⚛️ Service (Layer 3 - SVG Sprite Loader Service)  
-> Applied to standard SVG references (`<svg class="icon"><use href="#ashlar-icon-home"></use></svg>`). It monitors the DOM via `MutationObserver` for `<use>` tags, dynamically fetches missing SVG paths from a CDN or custom asset endpoint, caches them in `localStorage` under the `lni:` prefix, and injects them into a single hidden `#ashlar-icon-sprite` symbol sheet at the start of `<body>`. It executes zero JS rendering after hydration, leaving styling and color inheritance entirely to CSS `currentColor`.
+> Applied to standard SVG references (`<svg class="ashlar-icon"><use href="#ashlar-icon-home"></use></svg>`). It monitors the DOM via `MutationObserver` for `<use>` tags, dynamically fetches missing SVG paths from a CDN or custom asset endpoint, caches them in `localStorage` under the `ashlar_icon:` prefix, and injects them into a single hidden `#ashlar-icon-sprite` symbol sheet at the start of `<body>`. It executes zero JS rendering after hydration, leaving styling and color inheritance entirely to CSS `currentColor`.
 
 #### Minimal HTML Markup & Usage:
-### Variant 1: Base Tabler Icon (`#ln-`)
+### Variant 1: Base Tabler Icon (`#ashlar-icon-`)
 
 Standard icon from the Tabler Icons library. Inherits its stroke color from the parent text element.
 
 ```html
-<svg class="icon" aria-hidden="true">
+<svg class="ashlar-icon" aria-hidden="true">
   <use href="#ashlar-icon-home"></use>
 </svg>
 ```
 
-### Variant 2: Custom / Branded Icon (`#lnc-`)
+### Variant 2: Custom / Branded Icon (`#ashlar-icon-custom-`)
 
 Used for company logos or custom multi-colored SVGs loaded via a custom CDN configuration (`window.Ashlar.iconCustomCdn`).
 
@@ -2739,7 +2739,7 @@ Used for company logos or custom multi-colored SVGs loaded via a custom CDN conf
   window.Ashlar.iconCustomCdn = "https://cdn.mycompany.com/assets/icons";
 </script>
 
-<svg class="icon" aria-hidden="true">
+<svg class="ashlar-icon" aria-hidden="true">
   <use href="#ashlar-icon-custom-company-logo"></use>
 </svg>
 ```
@@ -2750,7 +2750,7 @@ Icon scale is governed by modifier utility classes: `.ashlar-icon--sm` (1rem), `
 
 ```html
 <!-- Large icon -->
-<svg class="icon ashlar-icon--lg" aria-hidden="true">
+<svg class="ashlar-icon ashlar-icon--lg" aria-hidden="true">
   <use href="#ashlar-icon-settings"></use>
 </svg>
 ```
@@ -2762,8 +2762,8 @@ Icon scale is governed by modifier utility classes: `.ashlar-icon--sm` (1rem), `
 
 | Attribute | Element | Value Format | Description |
 |---|---|---|---|
-| `href` | `<use>` | `#ln-{name}` \| `#lnc-{name}` | Prefix determines source: `#ln-` points to Tabler CDN, `#lnc-` points to custom company directory. |
-| `class` | `<svg>` | `icon`, `ashlar-icon--sm`, `ashlar-icon--lg`, `ashlar-icon--xl`, `ln-chevron` | Utility sizing and rotation classes. `icon` sets default size to `1.25rem`. |
+| `href` | `<use>` | `#ashlar-icon-{name}` \| `#ashlar-icon-custom-{name}` | Prefix determines source: `#ashlar-icon-` points to Tabler CDN, `#ashlar-icon-custom-` points to custom company directory. |
+| `class` | `<svg>` | `ashlar-icon`, `ashlar-icon--sm`, `ashlar-icon--lg`, `ashlar-icon--xl`, `ashlar-chevron` | Utility sizing and rotation classes. `ashlar-icon` sets default size to `1.25rem`. |
 | `aria-hidden` | `<svg>` | `"true"` | Hides decorative icons from screen readers. |
 
 ### Global Window Configuration
@@ -2773,7 +2773,7 @@ These properties must be declared in the global scope (`window`) *before* the sc
 | Config Parameter | Default Value | Description |
 |---|---|---|
 | `window.Ashlar.iconCdn` | `'https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline'` | Base URL for Tabler outline SVG icons. |
-| `window.Ashlar.iconCustomCdn` | `""` | Base URL for custom `#lnc-` brand assets. Custom CDN is disabled if left empty. |
+| `window.Ashlar.iconCustomCdn` | `""` | Base URL for custom `#ashlar-icon-custom-` brand assets. Custom CDN is disabled if left empty. |
 
 ---
 
@@ -2978,17 +2978,17 @@ In SSR mode, the list is functional immediately with the server-rendered markup.
 
 ```html
 <search aria-label="Search documents">
-  <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+  <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
   <input type="search" placeholder="Search..." data-ashlar-search-for="ssr-documents-list">
   <button type="button" data-ashlar-search-clear aria-label="Clear search">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
   </button>
 </search>
 
 <ul data-ashlar-sort="ssr-documents-list" data-ashlar-sort-field="title" data-ashlar-sort-state="none">
-  <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-  <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-  <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+  <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+  <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+  <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 </ul>
 
 <ul id="ssr-documents-list" data-ashlar-list="ssr-documents">
@@ -3022,17 +3022,17 @@ In Data-Driven mode, the list requests data via coordinator events and populates
     <input type="checkbox" data-ashlar-list-select-all />
     
     <search aria-label="Search users">
-      <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+      <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
       <input type="search" data-ashlar-search-for="users_list" placeholder="Search..." />
       <button type="button" data-ashlar-search-clear aria-label="Clear search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
       </button>
     </search>
 
     <ul data-ashlar-sort="users_list" data-ashlar-sort-field="name" data-ashlar-sort-state="none">
-      <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-      <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-      <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+      <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+      <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+      <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
     </ul>
     
     <!-- Footer / Stats spans -->
@@ -3210,7 +3210,7 @@ In Data-Driven mode, the list requests data via coordinator events and populates
 Below is a standard template for a simple modal dialog:
 
 ```html
-<dialog class="modal" data-ashlar-modal id="simple-modal">
+<dialog class="ashlar-modal" data-ashlar-modal id="simple-modal">
     <form>
         <header>
             <h3>Modal Title</h3>
@@ -3260,7 +3260,7 @@ Triggers communicate with modals via `data-ashlar-modal-for="modalId"` and optio
 </a>
 
 <!-- Target Modal with conditional headers -->
-<dialog class="modal" data-ashlar-modal data-ashlar-modal-mode="new" id="user-modal">
+<dialog class="ashlar-modal" data-ashlar-modal data-ashlar-modal-mode="new" id="user-modal">
     <form id="user-form" data-ashlar-form>
         <header>
             <h3 data-ashlar-fillable>
@@ -3803,10 +3803,10 @@ Compose `search` controls above each list using Ashlar's canonical `<search>` la
     <section>
         <h3 id="pool-h">Available</h3>
         <search aria-label="Search available">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
             <input type="search" data-ashlar-search-for="pool" placeholder="Search available…">
             <button type="button" data-ashlar-search-clear aria-label="Clear search">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </search>
         <ul data-ashlar-picklist-list="available" id="pool" data-ashlar-search="" aria-labelledby="pool-h">…</ul>
@@ -3815,10 +3815,10 @@ Compose `search` controls above each list using Ashlar's canonical `<search>` la
     <section>
         <h3 id="picked-h">Selected</h3>
         <search aria-label="Search selected">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
             <input type="search" data-ashlar-search-for="picked" placeholder="Search selected…">
             <button type="button" data-ashlar-search-clear aria-label="Clear search">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </search>
         <ul data-ashlar-picklist-list="selected" id="picked" data-ashlar-search="" aria-labelledby="picked-h">…</ul>
@@ -4185,7 +4185,7 @@ This service module emits and listens to no custom DOM events directly.
 		<li data-ashlar-repeater-item>
 			<input type="text" name="options[]" required aria-label="Option {index1}">
 			<button type="button" data-ashlar-repeater-remove aria-label="Remove option">
-				<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 			</button>
 		</li>
 	</template>
@@ -4544,14 +4544,14 @@ Recommended visual wrapper with ``:
 
 ```html
 <search aria-label="Search items">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
     <input type="search" 
            placeholder="Search items..." 
            data-ashlar-search-for="items-list" 
             
            aria-label="Search items">
     <button type="button" data-ashlar-search-clear aria-label="Clear search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </search>
 
@@ -4568,14 +4568,14 @@ Targets specific descendant elements inside tables or complex trees:
 
 ```html
 <search aria-label="Search users">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
     <input type="search" 
            placeholder="Search users..." 
            data-ashlar-search-for="user-table" 
            
            aria-label="Search users">
     <button type="button" data-ashlar-search-clear aria-label="Clear search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </search>
 
@@ -4608,10 +4608,10 @@ is absent.
 ```html
 <header class="ashlar-table__toolbar">
     <search aria-label="Product search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
         <input type="search" data-ashlar-search-for="demo-table" aria-label="Search products">
         <button type="button" data-ashlar-search-clear aria-label="Clear search">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
         </button>
     </search>
 </header>
@@ -4645,7 +4645,7 @@ Clear triggers work universally without external coordinators:
 <search aria-label="Search users">
     <input type="search" placeholder="Search..." data-ashlar-search-for="user-table">
     <button type="button" data-ashlar-search-clear aria-label="Clear search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </search>
 ```
@@ -4682,7 +4682,7 @@ Clear triggers work universally without external coordinators:
 | `data-ashlar-search-hide` | Target Children | Boolean | `false` | State attribute added to non-matching DOM elements (`"true"`). |
 | `data-ashlar-hash` | Target / Control | String (Optional) | — | Opt-in. Synchronizes search query to URL hash fragment (e.g. `#users-search:john`). Value is custom namespace; if empty defaults to `[targetId]-search`. |
 | `data-ashlar-query` | Target / Control | String (Optional) | — | Opt-in. Synchronizes search query to URL query string (`?q=term` or `?search=term`). Value specifies query parameter name (defaults to `'q'` or `'search'`). Interoperable with browser back/forward (`popstate`) and keeps hash free for modals/tabs. |
-| `data-ashlar-persist` | Target (State Host) | String (Optional) | — | **Recommended.** Stores the term in `localStorage` and restores it before boot; omit it only when the search must start empty on every visit. Goes on `[data-ashlar-search]`, never on the input. The target needs an `id`, or give the attribute an explicit key (`data-ashlar-persist="key"`). An empty term removes the entry rather than storing `""`. Stored key format: `ln:{id}:data-ashlar-search` (global by default); add `data-ashlar-persist-scope="page"` to opt into page-scoping, which stores `ln:{id}:{pathname}:data-ashlar-search`. No effect while `data-ashlar-hash` is active — hash wins, never double-written. |
+| `data-ashlar-persist` | Target (State Host) | String (Optional) | — | **Recommended.** Stores the term in `localStorage` and restores it before boot; omit it only when the search must start empty on every visit. Goes on `[data-ashlar-search]`, never on the input. The target needs an `id`, or give the attribute an explicit key (`data-ashlar-persist="key"`). An empty term removes the entry rather than storing `""`. Stored key format: `ashlar:{id}:data-ashlar-search` (global by default); add `data-ashlar-persist-scope="page"` to opt into page-scoping, which stores `ashlar:{id}:{pathname}:data-ashlar-search`. No effect while `data-ashlar-hash` is active — hash wins, never double-written. |
 | `data-ashlar-persist-scope` | Target (State Host) | `"page"` | Absent (global) | Opt-in, independent attribute. Scopes the persisted key to the current URL pathname. |
 
 Boot precedence when more than one source carries a term: `data-ashlar-hash` wins first (persist is skipped entirely while hash is active — never double-written), then `data-ashlar-query` (reads `queryGet`), then `data-ashlar-persist` (restored via `persist`'s sink before the target's own component instance is constructed), then the term authored on the target.
@@ -4776,9 +4776,9 @@ Omit `data-ashlar-sort-field` and nest the `<ul>` inside the `<th>` so the `th.c
 <th>
 	<span>Name</span>
 	<ul data-ashlar-sort="users-table" data-ashlar-sort-state="none">
-		<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-		<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-		<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+		<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+		<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+		<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 	</ul>
 </th>
 ```
@@ -4808,9 +4808,9 @@ Set `data-ashlar-sort-field` to the same value as the `<th>`'s `data-ashlar-tabl
 <th data-ashlar-table-col="price">
 	<span>Price</span>
 	<ul data-ashlar-sort="products-table" data-ashlar-sort-field="price" data-ashlar-sort-state="none">
-		<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-		<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-		<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+		<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+		<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+		<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 	</ul>
 </th>
 ```
@@ -4821,9 +4821,9 @@ Target a generic `<ul>`/`<li>` container by `id`. Set `data-ashlar-sort-items` f
 
 ```html
 <ul data-ashlar-sort="team-list" data-ashlar-sort-field="name" data-ashlar-sort-state="none">
-	<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-	<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-	<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+	<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+	<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+	<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 </ul>
 
 <ul id="team-list">
@@ -4905,13 +4905,13 @@ To prevent accidental drags on mobile when clicking text/buttons inside list ite
 <ol data-ashlar-sortable>
     <li>
         <span data-ashlar-sortable-handle class="sortable-handle" aria-label="Move item">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
         </span>
         <span>Board Configuration</span>
     </li>
     <li>
         <span data-ashlar-sortable-handle class="sortable-handle" aria-label="Move item">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
         </span>
         <span>User Management</span>
     </li>
@@ -4937,13 +4937,13 @@ Wire `ashlar-sortable:reordered` to [`http`](./http.md) Path B (`ashlar-http:req
 <ul id="task-list" data-ashlar-sortable>
     <li data-task-id="101">
         <span data-ashlar-sortable-handle class="sortable-handle">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
         </span>
         <span>Task 1: Database Config</span>
     </li>
     <li data-task-id="102">
         <span data-ashlar-sortable-handle class="sortable-handle">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-grip-vertical"></use></svg>
         </span>
         <span>Task 2: Implement REST APIs</span>
     </li>
@@ -5168,14 +5168,14 @@ Below is the canonical production pattern where `data-ashlar-table-coordinator` 
     <!-- Header Toolbar with Search & Reset -->
     <header class="page-header">
         <search aria-label="Search employees">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
             <input type="search" placeholder="Search employees... (Press '/')" data-ashlar-search-for="employee-table">
             <button type="button" data-ashlar-search-clear aria-label="Clear search">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </search>
         <button type="button" class="btn" data-ashlar-table-clear>
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter-off"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter-off"></use></svg>
             <span>Reset Filters</span>
         </button>
     </header>
@@ -5185,7 +5185,7 @@ Below is the canonical production pattern where `data-ashlar-table-coordinator` 
         <!-- Empty State Template -->
         <template data-ashlar-table-empty>
             <article class="ashlar-table__empty-state">
-                <svg class="icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+                <svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                 <h3>No employees found</h3>
                 <p>Try adjusting your search terms or filters.</p>
                 <button type="button" class="btn" data-ashlar-table-clear>Clear all</button>
@@ -5199,26 +5199,26 @@ Below is the canonical production pattern where `data-ashlar-table-coordinator` 
                     <th>
                         <span>Name</span>
                         <ul data-ashlar-sort="employee-table" data-ashlar-sort-state="none">
-                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
                         </ul>
                     </th>
                     <th data-ashlar-table-filter-col="dept">
                         <span>Department</span>
                         <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-dept-popover" aria-label="Filter department">
-                            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+                            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                         </button>
                         <ul data-ashlar-sort="employee-table" data-ashlar-sort-state="none">
-                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
                         </ul>
                     </th>
                     <th data-ashlar-table-filter-col="status">
                         <span>Status</span>
                         <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-status-popover" aria-label="Filter status">
-                            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+                            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                         </button>
                     </th>
                 </tr>
@@ -5288,7 +5288,7 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
                 <th data-ashlar-table-filter-col="category">
                     Category
                     <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-cat" aria-label="Filter category">
-                        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+                        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                     </button>
                 </th>
             </tr>
@@ -5370,17 +5370,17 @@ In SSR mode, the table is functional immediately with the server-rendered markup
         <th>
           <span>Name</span>
           <ul data-ashlar-sort="employees-table" data-ashlar-sort-state="none">
-            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
           </ul>
         </th>
         <th>
           <span>Salary</span>
           <ul data-ashlar-sort="employees-table" data-ashlar-sort-state="none">
-            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
           </ul>
         </th>
       </tr>
@@ -5432,17 +5432,17 @@ Use when the table queries a store and connects through a coordinator rather tha
           <th data-ashlar-table-col="name">
             <span>Product</span>
             <ul data-ashlar-sort="products-table" data-ashlar-sort-field="name" data-ashlar-sort-state="none" data-ashlar-query="sort">
-              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
             </ul>
           </th>
           <th data-ashlar-table-col="price">
             <span>Price</span>
             <ul data-ashlar-sort="products-table" data-ashlar-sort-field="price" data-ashlar-sort-state="none" data-ashlar-query="sort">
-              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
             </ul>
           </th>
         </tr>
@@ -5453,7 +5453,7 @@ Use when the table queries a store and connects through a coordinator rather tha
     <!-- Initial Loading State Template -->
     <template data-ashlar-template="products-loading">
       <article data-ashlar-empty-state="loading">
-        <svg class="icon ashlar-ajax-spinner" aria-hidden="true"><use href="#ashlar-icon-loader-2"></use></svg>
+        <svg class="ashlar-icon ashlar-ajax-spinner" aria-hidden="true"><use href="#ashlar-icon-loader-2"></use></svg>
         <p>Loading products...</p>
       </article>
     </template>
@@ -5470,7 +5470,7 @@ Use when the table queries a store and connects through a coordinator rather tha
       <span>Showing <span data-ashlar-table-filtered>0</span> of <strong data-ashlar-table-total>0</strong> products</span>
       <!-- Background Loading Indicator (hidden by default, displayed during re-fetching) -->
       <div data-ashlar-table-loading class="table-loading hidden" aria-hidden="true">
-        <svg class="icon ashlar-ajax-spinner"><use href="#ashlar-icon-loader-2"></use></svg>
+        <svg class="ashlar-icon ashlar-ajax-spinner"><use href="#ashlar-icon-loader-2"></use></svg>
       </div>
     </footer>
   </div>
@@ -5517,17 +5517,17 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
           <th data-ashlar-table-col="title">
             <span>Title</span>
             <ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="title" data-ashlar-sort-state="none" data-ashlar-query="sort">
-              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
             </ul>
           </th>
           <th data-ashlar-table-col="department">
             <span>Department</span>
             <ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="department" data-ashlar-sort-state="none" data-ashlar-query="sort">
-              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
             </ul>
           </th>
         </tr>
@@ -5863,17 +5863,17 @@ Placed at the end of the main layout body:
     <li data-ashlar-toast-item data-ashlar-attr="class:type">
         <div class="icon">
             <ul>
-                <li data-ashlar-toast-when="success"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg></li>
-                <li data-ashlar-toast-when="error"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg></li>
-                <li data-ashlar-toast-when="warn"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg></li>
-                <li data-ashlar-toast-when="info"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg></li>
+                <li data-ashlar-toast-when="success"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg></li>
+                <li data-ashlar-toast-when="error"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg></li>
+                <li data-ashlar-toast-when="warn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg></li>
+                <li data-ashlar-toast-when="info"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg></li>
             </ul>
         </div>
         <section class="content">
             <header>
                 <strong class="title" data-ashlar-field="title"></strong>
                 <button type="button" data-ashlar-toast-close aria-label="Close">
-                    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
                 </button>
             </header>
             <main class="body" data-ashlar-field="message"></main>
@@ -6062,7 +6062,7 @@ Best for icon buttons or static elements located in open layout areas where pare
 <button type="button" 
         data-ashlar-tooltip="Save Changes" 
         aria-label="Save Changes">
-    <svg class="icon" aria-hidden="true">
+    <svg class="ashlar-icon" aria-hidden="true">
         <use href="#ashlar-icon-device-floppy"></use>
     </svg>
 </button>
@@ -6079,7 +6079,7 @@ Recommended for elements close to the screen edges or nested inside containers w
         data-ashlar-tooltip-enhance 
         data-ashlar-tooltip-position="right"
         aria-label="Delete Row">
-    <svg class="icon" aria-hidden="true">
+    <svg class="ashlar-icon" aria-hidden="true">
         <use href="#ashlar-icon-trash"></use>
     </svg>
 </button>
@@ -6138,7 +6138,7 @@ This component emits and listens to no custom ashlar-* events.
 			<ul data-ashlar-translations-active></ul>
 			<div data-ashlar-dropdown>
 				<button type="button" data-ashlar-translations-add data-ashlar-toggle-for="trans-menu" aria-label="Add translation">
-					<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg>
 				</button>
 				<ul id="trans-menu" data-ashlar-toggle></ul>
 			</div>
@@ -6164,18 +6164,18 @@ This component emits and listens to no custom ashlar-* events.
 </form>
 
 <!-- Required global templates â€” declare once per page -->
-<template data-ashlar-template="ln-translations-badge">
+<template data-ashlar-template="ashlar-translations-badge">
 	<li>
 		<p data-ashlar-translations-lang>
 			<span></span>
 			<button type="button" aria-label="Remove">
-				<svg class="icon ashlar-icon--sm" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+				<svg class="ashlar-icon ashlar-icon--sm" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 			</button>
 		</p>
 	</li>
 </template>
 
-<template data-ashlar-template="ln-translations-menu-item">
+<template data-ashlar-template="ashlar-translations-menu-item">
 	<li><button type="button" data-ashlar-translations-lang></button></li>
 </template>
 ```
@@ -6193,7 +6193,7 @@ When translations are already rendered server-side, mark each pre-rendered field
 			<ul data-ashlar-translations-active></ul>
 			<div data-ashlar-dropdown>
 				<button type="button" data-ashlar-translations-add data-ashlar-toggle-for="trans-menu-2" aria-label="Add translation">
-					<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg>
 				</button>
 				<ul id="trans-menu-2" data-ashlar-toggle></ul>
 			</div>
@@ -6225,7 +6225,7 @@ When translations are already rendered server-side, mark each pre-rendered field
 | `data-ashlar-translatable` | Field wrapper | `String` (field name) | â€” *(required)* | Marks a translatable field group; the value is the field name used in generated `name` attributes. |
 | `data-ashlar-translations-prefix` | Field wrapper | `String` | `""` | Optional name prefix for nested entities, e.g. `items[1]` produces `items[1][trans][en][title]`. |
 | `data-ashlar-translatable-lang` | `<input>`, `<textarea>`, `<select>` | `String` (language code) | â€” | Marks a cloned or server-rendered translation field for a specific language; written by the component and also readable on server-rendered markup for hydration. |
-| `data-ashlar-translations-lang` | Inside `<template data-ashlar-template="ln-translations-badge">` and `<template data-ashlar-template="ln-translations-menu-item">` | Flag (contract attribute) | â€” *(required)* | Required anchor attribute inside both templates â€” the component locates it via `querySelector` to populate the language code, label and event bindings. Templates without it fail to render. |
+| `data-ashlar-translations-lang` | Inside `<template data-ashlar-template="ashlar-translations-badge">` and `<template data-ashlar-template="ashlar-translations-menu-item">` | Flag (contract attribute) | â€” *(required)* | Required anchor attribute inside both templates â€” the component locates it via `querySelector` to populate the language code, label and event bindings. Templates without it fail to render. |
 | `data-ashlar-translations-placeholder` | Container | `String` | `"{lang} translation"` | Opt-in placeholder template for cloned translation inputs (`{lang}` is replaced with the language label). |
 | `data-ashlar-translations-remove-label` | Container | `String` | `"Remove {lang}"` | Opt-in `aria-label` template for active-language badge remove buttons. |
 
@@ -6335,7 +6335,7 @@ Without JavaScript the list is a list; show it on one line in project CSS, e.g.
     <a href="#user-modal">Open User Modal</a>
 
     <!-- Target Modal Overlay -->
-    <dialog class="modal" data-ashlar-modal id="user-modal">
+    <dialog class="ashlar-modal" data-ashlar-modal id="user-modal">
         <form id="user-form" action="/api/users" method="POST" data-ashlar-ajax>
             <header>
                 <h3>User Details</h3>
@@ -6386,7 +6386,7 @@ Without JavaScript the list is a list; show it on one line in project CSS, e.g.
 
 > **Classification:** 🟢 Simple Component  
 > Applied to a `<div data-ashlar-upload="URL">` container enclosing an `<input type="file" hidden>` and a drop zone
-> (`[data-ashlar-upload-zone]`). It intercepts file drops and picker changes, validates file constraints, clones `<template data-ashlar-template="ln-upload-item">`,
+> (`[data-ashlar-upload-zone]`). It intercepts file drops and picker changes, validates file constraints, clones `<template data-ashlar-template="ashlar-upload-item">`,
 > and uploads files via `fetch(FormData)`. On upload completion, it injects an `<input type="hidden" name="file_ids[]" value="id">`
 > into the DOM for native form submission.
 
@@ -6399,13 +6399,13 @@ Below is a standard file upload dropzone:
 <div data-ashlar-upload="/files/upload" data-ashlar-upload-accept="pdf,doc,docx" data-ashlar-upload-delete="/files/{id}">
     <input type="file" multiple hidden>
 
-    <template data-ashlar-template="ln-upload-item">
+    <template data-ashlar-template="ashlar-upload-item">
         <li data-ashlar-upload-item>
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-file"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-file"></use></svg>
             <span data-ashlar-field="name"></span>
             <span data-ashlar-field="sizeText"></span>
             <button type="button" data-ashlar-upload-action="remove" data-ashlar-attr="aria-label:removeLabel, title:removeLabel">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
             <div data-ashlar-upload-progress>
                 <div data-ashlar-progress="0"></div>
@@ -6434,11 +6434,11 @@ Pre-rendered attachments on the server are hydrated on mount by tagging them wit
     <div data-ashlar-upload-zone><p>Add attachments</p></div>
     <ul data-ashlar-upload-list>
         <li data-ashlar-upload-item data-ashlar-upload-id="101" data-ashlar-upload-ext="pdf" data-ashlar-upload-size="1200000">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-file"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-file"></use></svg>
             <span data-ashlar-field="name">contract.pdf</span>
             <span data-ashlar-field="sizeText">1.2 MB</span>
             <button type="button" data-ashlar-upload-action="remove">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </li>
     </ul>
@@ -6900,7 +6900,7 @@ The `modal-crud` pattern uses a **single `<form>` inside a `<dialog data-ashlar-
 </button>
 
 <!-- Shared Modal Dialog -->
-<dialog class="modal" data-ashlar-modal data-ashlar-modal-mode="new" id="package-modal" aria-labelledby="package-modal-title">
+<dialog class="ashlar-modal" data-ashlar-modal data-ashlar-modal-mode="new" id="package-modal" aria-labelledby="package-modal-title">
     <form data-ashlar-form="package-form" id="package-form" data-ashlar-data-coordinator-scope="packages" method="post" action="/api/packages" data-ashlar-form-action-edit="/api/packages/:id">
         <input type="hidden" name="id">
         
@@ -7136,7 +7136,7 @@ sequenceDiagram
 
 When an enterprise screen combines a searchable/filterable task list, a master-detail inspector, a live create/edit form, derived KPI statistics, and an audit/activity timeline — with multiple components writing different fields of the same record — declarative click-to-modal triggers ([`modal-crud`](./modal-crud.md)) are not enough on their own.
 
-The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-store`](../components/data-store.md) + [`data-coordinator`](../components/data-coordinator.md)) with **one subtree-scoped Layer 2 custom coordinator** (`ln-task-coordinator`) wrapping five completely independent child consumers:
+The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-store`](../components/data-store.md) + [`data-coordinator`](../components/data-coordinator.md)) with **one subtree-scoped Layer 2 custom coordinator** (`ashlar-task-coordinator`) wrapping five completely independent child consumers:
 
 - **Single Persistence Owner:** `data-store` owns all records (hydrated from inline JSON seed or empty IndexedDB) and merges concurrent partial updates by field.
 - **Zero Sibling Coupling:** List, details, form, statistics, and activity panels never import or query one another; they announce readiness via `*:request-data`, emit user intent via `*:request-*`, and render payloads delivered via `*:set-*`.
@@ -7196,10 +7196,10 @@ The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-stor
 		<header>
 			<h3 id="board-title">Tasks</h3>
 			<search aria-label="Search tasks">
-				<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
 				<input type="search" placeholder="Search title, description, person" data-ashlar-search-for="tasks-module">
 				<button type="button" data-ashlar-search-clear aria-label="Clear search">
-					<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 				</button>
 			</search>
 		</header>
@@ -7306,18 +7306,18 @@ The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-stor
 | [`search`](../components/search.md) | Point-to-point search input targeting `tasks-module` via `data-ashlar-search-for`. |
 | [`filter`](../components/filter.md) | Point-to-point checkbox filter groups targeting `tasks-module` via `data-ashlar-filter`. |
 | [`form`](../components/form.md) | Form prefill/reset receiver (`ashlarFill`) for new vs. edit task modes. |
-| [`validate`](../components/validate.md) | Constraint validation gate preventing invalid submits before `ln-task-form` emits `request-create` / `request-update`. |
-| [`confirm`](../components/confirm.md) | Two-click in-place confirmation gate on the single-task delete button in `ln-task-details`. |
+| [`validate`](../components/validate.md) | Constraint validation gate preventing invalid submits before `ashlar-task-form` emits `request-create` / `request-update`. |
+| [`confirm`](../components/confirm.md) | Two-click in-place confirmation gate on the single-task delete button in `ashlar-task-details`. |
 | [`ashlar-fill`](../components/fill.md) | Diff-checked DOM field/attribute population (`fill`) and form fan-out (`ashlarFill`). |
-| [`reactive`](../components/reactive.md) | Microtask render batcher (`createBatcher`) used by `ln-task-statistics` and `ln-task-activity`. |
+| [`reactive`](../components/reactive.md) | Microtask render batcher (`createBatcher`) used by `ashlar-task-statistics` and `ashlar-task-activity`. |
 
 ---
 
 ## 4. Data Flow
 
-1. **Boot & Handshake:** Each child consumer dispatches `ln-task-*:request-data` on construction. The enclosing `ln-task-coordinator` awaits `store.ready` and replies with `set-task`, `set-tasks`, or `set-entries`.
+1. **Boot & Handshake:** Each child consumer dispatches `ashlar-task-*:request-data` on construction. The enclosing `ashlar-task-coordinator` awaits `store.ready` and replies with `set-task`, `set-tasks`, or `set-entries`.
 2. **Selection Bridge:** Clicking a row emits `ashlar-task-list:request-select`, causing the coordinator to set `data-ashlar-task-coordinator-selected="<id>"`. Its declared attribute `effect` mirrors `data-ashlar-task-*-task` onto list, details, and form, and sends `set-task` to details and form.
-3. **Write & Coalesced Refresh:** Actions in list (`note`), details (`status` / delete), or form (`title`, `description`, `priority`, `assignee`, `due`) emit `request-*` events to `ln-task-coordinator`, which dispatches `ashlar-data-coordinator:request-*`. `data-store` commits to IndexedDB; `data-coordinator` waits once on `store.settled` and updates `list`; on `ashlar-list:rendered`, `ln-task-coordinator` refreshes `details`, `statistics`, and `activity`.
+3. **Write & Coalesced Refresh:** Actions in list (`note`), details (`status` / delete), or form (`title`, `description`, `priority`, `assignee`, `due`) emit `request-*` events to `ashlar-task-coordinator`, which dispatches `ashlar-data-coordinator:request-*`. `data-store` commits to IndexedDB; `data-coordinator` waits once on `store.settled` and updates `list`; on `ashlar-list:rendered`, `ashlar-task-coordinator` refreshes `details`, `statistics`, and `activity`.
 
 ---
 
@@ -7325,8 +7325,8 @@ The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-stor
 
 > [!CAUTION]
 > 1. **Listening on `document` instead of `this.dom`:** Attaching coordinator listeners to `document` breaks multi-instance isolation. Always bind to `this.dom` and guard `e.target.closest('[data-ashlar-task-coordinator]') === this.dom`.
-> 2. **Sending unowned fields on update:** If `ln-task-form` serializes and sends stale `status` or `note` fields, it will overwrite concurrent edits from `ln-task-details` or `ln-task-list`. Keep field ownership disjoint across writers.
-> 3. **Refreshing the edit form on every store write:** Including `ln-task-form` in post-render `_refresh()` resets inputs while the user is typing. Refresh `ln-task-form` only when `selected` changes (`_follow()`).
+> 2. **Sending unowned fields on update:** If `ashlar-task-form` serializes and sends stale `status` or `note` fields, it will overwrite concurrent edits from `ashlar-task-details` or `ashlar-task-list`. Keep field ownership disjoint across writers.
+> 3. **Refreshing the edit form on every store write:** Including `ashlar-task-form` in post-render `_refresh()` resets inputs while the user is typing. Refresh `ashlar-task-form` only when `selected` changes (`_follow()`).
 > 4. **Adding IndexedDB stores after page load:** All `data-store` elements must exist in HTML at initial load because IndexedDB fixes object stores on database open.
 
 ---

@@ -1,7 +1,7 @@
 # Ashlar JS Component Guide
 
 > Concrete patterns for building Ashlar components.
-> For the modern **Two-Tier Isolated Domain Model (`*-model.js` + `ln-*.js`) Archetype** → see [Component Authoring & Code Architecture Standards](component-coding-standards.md).
+> For the modern **Two-Tier Isolated Domain Model (`*-model.js` + `ashlar-*.js`) Archetype** → see [Component Authoring & Code Architecture Standards](component-coding-standards.md).
 > For general JS principles (IIFE, CustomEvent, coordinator pattern) → see `js` skill in claude-skills.
 > This document covers Ashlar SPECIFIC conventions that go beyond the generic patterns.
 
@@ -62,7 +62,7 @@ import { registerComponent } from '../core';
 ### Four Conventions Every Skeleton Encodes
 
 The skeleton above looks small, but it encodes four non-negotiable
-conventions. Every one of the 30+ `ln-*` components follows all four
+conventions. Every one of the 30+ `ashlar-*` components follows all four
 — when you read a neighbor component and wonder "why is it shaped
 like this?", the answer is one of these:
 
@@ -373,9 +373,9 @@ container.setAttribute('aria-live', 'polite')   // screen readers announce chang
 
 ---
 
-## Data Flow With ln-store
+## Data Flow With ashlar-data-store
 
-Components that display server data connect to `ln-store` through the coordinator. The component never touches IndexedDB directly.
+Components that display server data connect to `ashlar-data-store` through the coordinator. The component never touches IndexedDB directly.
 
 ### Data Component Pattern
 
@@ -506,5 +506,5 @@ try {
 - [ ] Works when injected dynamically (MutationObserver auto-init)
 
 ### Documentation
-- [ ] `components/ln-{name}/README.md` — usage guide: attributes, events, API, HTML examples
+- [ ] `components/{name}/README.md` — usage guide: attributes, events, API, HTML examples
 - [ ] `demo/admin/{name}.html` — interactive demo with live examples

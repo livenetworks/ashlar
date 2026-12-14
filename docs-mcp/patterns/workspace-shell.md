@@ -160,7 +160,7 @@ The default [`app-shell`](../css/app-shell.md) uses a fixed full-width global to
 	</div>
 
 	<!-- Create Issue Modal -->
-	<dialog class="modal" data-ashlar-modal id="new-issue-modal">
+	<dialog class="ashlar-modal" data-ashlar-modal id="new-issue-modal">
 		<form id="new-issue-form" novalidate>
 			<header>
 				<h3>New Issue</h3>

@@ -52,7 +52,7 @@ Recommended for complex button layouts (with icons, badges, or rich HTML). Isola
         data-ashlar-confirm 
         data-ashlar-confirm-timeout="4">
     <span data-ashlar-confirm-idle>
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
         Delete Item (<span data-ashlar-table-selected>3</span>)
     </span>
     <span data-ashlar-confirm-active hidden>
@@ -85,7 +85,7 @@ For compact layouts and table rows. Replaces the SVG icon path with `#ashlar-ico
 <button type="button" 
         aria-label="Delete Item" 
         data-ashlar-confirm="Confirm deletion?">
-    <svg class="icon" aria-hidden="true">
+    <svg class="ashlar-icon" aria-hidden="true">
         <use href="#ashlar-icon-trash"></use>
     </svg>
 </button>

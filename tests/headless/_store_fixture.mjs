@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 // The real library on a plain http origin (IndexedDB needs one), answered from memory.
 const BUNDLE = readFileSync(new URL('../../demo/dist/ashlar.iife.js', import.meta.url), 'utf8').replace(/<\/script/g, '<\\/script');
 
-const PAGE_URL = 'http://localhost/ln-store-probe.html';
-const BLANK_URL = 'http://localhost/ln-store-blank.html';
+const PAGE_URL = 'http://localhost/ashlar-store-probe.html';
+const BLANK_URL = 'http://localhost/ashlar-store-blank.html';
 
 // Page-side helpers. No template literals inside: this is a plain string.
 const HELPERS = `

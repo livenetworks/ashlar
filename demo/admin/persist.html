@@ -142,41 +142,43 @@
 					<button type="button" id="demo-theme-trigger" data-ashlar-popover-for="demo-theme-picker" aria-label="Appearance">
 						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg>
 					</button>
-					<div class="demo-theme-picker" data-ashlar-popover id="demo-theme-picker">
-						<section>
-							<h4>Mode</h4>
-							<ul>
-								<li><button type="button" data-demo-mode="light"><span class="demo-theme-swatch" data-preset="light"></span>Light</button></li>
-								<li><button type="button" data-demo-mode="dark"><span class="demo-theme-swatch" data-preset="dark"></span>Dark</button></li>
-							</ul>
-						</section>
-						<section>
-							<h4>Skin</h4>
-							<ul>
-								<li><button type="button" data-demo-skin="default">Solid</button></li>
-								<li><button type="button" data-demo-skin="outline"><span class="demo-theme-swatch" data-preset="outline"></span>Outline</button></li>
-								<li><button type="button" data-demo-skin="hairline"><span class="demo-theme-swatch" data-preset="hairline"></span>Hairline</button></li>
-								<li><button type="button" data-demo-skin="enterprise-edge"><span class="demo-theme-swatch" data-preset="enterprise-edge"></span>Enterprise Edge</button></li>
-								<li><button type="button" data-demo-skin="glass"><span class="demo-theme-swatch" data-preset="glass"></span>Glass</button></li>
-							</ul>
-						</section>
-						<section>
-							<h4>Theme</h4>
-							<ul>
-								<li><button type="button" data-demo-theme="default">Default</button></li>
-								<li><button type="button" data-demo-theme="ocean"><span class="demo-theme-swatch" data-preset="ocean"></span>Ocean</button></li>
-								<li><button type="button" data-demo-theme="sunset"><span class="demo-theme-swatch" data-preset="sunset"></span>Sunset</button></li>
-								<li><button type="button" data-demo-theme="midnight"><span class="demo-theme-swatch" data-preset="midnight"></span>Midnight</button></li>
-								<li><button type="button" data-demo-theme="glass"><span class="demo-theme-swatch" data-preset="glass"></span>Glass</button></li>
-							</ul>
-						</section>
-						<section>
-							<h4>Sidebar</h4>
-							<ul>
-								<li><button type="button" data-demo-sidebar="light">Light</button></li>
-								<li><button type="button" data-demo-sidebar="navy"><span class="demo-theme-swatch" data-preset="navy"></span>Navy</button></li>
-							</ul>
-						</section>
+					<div class="demo-theme-picker" data-ashlar-popover data-ashlar-popover-position="bottom-end" id="demo-theme-picker">
+						<div>
+							<section>
+								<h4>Mode</h4>
+								<ul>
+									<li><button type="button" data-demo-mode="light"><span class="demo-theme-swatch" data-preset="light" aria-hidden="true"></span>Light</button></li>
+									<li><button type="button" data-demo-mode="dark"><span class="demo-theme-swatch" data-preset="dark" aria-hidden="true"></span>Dark</button></li>
+								</ul>
+							</section>
+							<section>
+								<h4>Skin</h4>
+								<ul>
+									<li><button type="button" data-demo-skin="default"><span class="demo-theme-swatch" data-preset="solid" aria-hidden="true"></span>Solid</button></li>
+									<li><button type="button" data-demo-skin="outline"><span class="demo-theme-swatch" data-preset="outline" aria-hidden="true"></span>Outline</button></li>
+									<li><button type="button" data-demo-skin="hairline"><span class="demo-theme-swatch" data-preset="hairline" aria-hidden="true"></span>Hairline</button></li>
+									<li><button type="button" data-demo-skin="enterprise-edge"><span class="demo-theme-swatch" data-preset="enterprise-edge" aria-hidden="true"></span>Enterprise Edge</button></li>
+									<li><button type="button" data-demo-skin="glass"><span class="demo-theme-swatch" data-preset="skin-glass" aria-hidden="true"></span>Glass</button></li>
+								</ul>
+							</section>
+							<section>
+								<h4>Theme</h4>
+								<ul>
+									<li><button type="button" data-demo-theme="default"><span class="demo-theme-swatch" data-preset="default" aria-hidden="true"></span>Default</button></li>
+									<li><button type="button" data-demo-theme="ocean"><span class="demo-theme-swatch" data-preset="ocean" aria-hidden="true"></span>Ocean</button></li>
+									<li><button type="button" data-demo-theme="sunset"><span class="demo-theme-swatch" data-preset="sunset" aria-hidden="true"></span>Sunset</button></li>
+									<li><button type="button" data-demo-theme="midnight"><span class="demo-theme-swatch" data-preset="midnight" aria-hidden="true"></span>Midnight</button></li>
+									<li><button type="button" data-demo-theme="glass"><span class="demo-theme-swatch" data-preset="glass" aria-hidden="true"></span>Glass</button></li>
+								</ul>
+							</section>
+							<section>
+								<h4>Sidebar</h4>
+								<ul>
+									<li><button type="button" data-demo-sidebar="light"><span class="demo-theme-swatch" data-preset="sidebar-light" aria-hidden="true"></span>Light</button></li>
+									<li><button type="button" data-demo-sidebar="navy"><span class="demo-theme-swatch" data-preset="navy" aria-hidden="true"></span>Navy</button></li>
+								</ul>
+							</section>
+						</div>
 					</div>
 					<button type="button" id="demo-density-trigger" data-ashlar-popover-for="demo-density-picker" aria-label="Choose density">
 						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-adjustments-horizontal"></use></svg>
@@ -356,7 +358,7 @@
 							<section id="persist-toggle-a" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 								<article class="collapsible-body">
 									<p>This section remembers whether it was open or closed. Open it and refresh the page — it will still be open.</p>
-									<p>Storage key: <code>ln:persist-toggle-a:data-ashlar-toggle</code></p>
+									<p>Storage key: <code>ashlar:persist-toggle-a:data-ashlar-toggle</code></p>
 								</article>
 							</section>
 						</article>
@@ -372,7 +374,7 @@
 							<section id="persist-toggle-b" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 								<article class="collapsible-body">
 									<p>Independent from Toggle A. Both persist their own state separately.</p>
-									<p>Storage key: <code>ln:persist-toggle-b:data-ashlar-toggle</code></p>
+									<p>Storage key: <code>ashlar:persist-toggle-b:data-ashlar-toggle</code></p>
 								</article>
 							</section>
 						</article>
@@ -409,7 +411,7 @@
 								<section id="acc-panel-1" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 									<article class="collapsible-body">
 										<p>Content of panel 1. Opening this closes panels 2 and 3.</p>
-										<p>Storage key: <code>ln:acc-panel-1:data-ashlar-toggle</code></p>
+										<p>Storage key: <code>ashlar:acc-panel-1:data-ashlar-toggle</code></p>
 									</article>
 								</section>
 							</li>
@@ -421,7 +423,7 @@
 								<section id="acc-panel-2" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 									<article class="collapsible-body">
 										<p>Content of panel 2. Opening this closes panels 1 and 3.</p>
-										<p>Storage key: <code>ln:acc-panel-2:data-ashlar-toggle</code></p>
+										<p>Storage key: <code>ashlar:acc-panel-2:data-ashlar-toggle</code></p>
 									</article>
 								</section>
 							</li>
@@ -433,7 +435,7 @@
 								<section id="acc-panel-3" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 									<article class="collapsible-body">
 										<p>Content of panel 3. Opening this closes panels 1 and 2.</p>
-										<p>Storage key: <code>ln:acc-panel-3:data-ashlar-toggle</code></p>
+										<p>Storage key: <code>ashlar:acc-panel-3:data-ashlar-toggle</code></p>
 									</article>
 								</section>
 							</li>
@@ -459,7 +461,7 @@
 								<section data-ashlar-panel="general">
 									<h4>General</h4>
 									<p>Switch to Security or Notifications, then refresh — that tab will be restored from localStorage.</p>
-									<p>Storage key: <code>ln:persist-settings-tabs:data-ashlar-tabs-active</code></p>
+									<p>Storage key: <code>ashlar:persist-settings-tabs:data-ashlar-tabs-active</code></p>
 								</section>
 								<section data-ashlar-panel="security" class="hidden">
 									<h4>Security</h4>
@@ -604,7 +606,7 @@
 								</tbody>
 							</table>
 						</div>
-						<p><small>Storage key: <code>ln:name-sort:{path}:data-ashlar-sort-state</code> — value: <code>"asc"</code> (plain string, not a JSON object)</small></p>
+						<p><small>Storage key: <code>ashlar:name-sort:{path}:data-ashlar-sort-state</code> — value: <code>"asc"</code> (plain string, not a JSON object)</small></p>
 					</main>
 				</section>
 
@@ -632,7 +634,7 @@
 							<li data-status="active">Frank Okafor — <strong>Active</strong></li>
 							<li data-status="archived">Grace Park — <strong>Archived</strong></li>
 						</ul>
-						<p><small>Storage key: <code>ln:persist-filter:data-ashlar-filter-values</code> — value: <code>"active"</code> (or <code>"active,pending"</code>)</small></p>
+						<p><small>Storage key: <code>ashlar:persist-filter:data-ashlar-filter-values</code> — value: <code>"active"</code> (or <code>"active,pending"</code>)</small></p>
 					</main>
 				</section>
 
@@ -640,7 +642,7 @@
 				<section class="section-card">
 					<header><h3>6 — Debug tools</h3></header>
 					<main>
-						<p>Inspect and clear all <code>ln:*</code> localStorage keys written by persist integrations on this page.</p>
+						<p>Inspect and clear all <code>ashlar:*</code> localStorage keys written by persist integrations on this page.</p>
 
 						<p>
 							<button type="button" id="show-persist-keys-btn">Show localStorage</button>
@@ -657,10 +659,10 @@
 									<tr><th>Component</th><th>Key pattern</th><th>Example value</th></tr>
 								</thead>
 								<tbody>
-									<tr><td>ashlar-toggle</td><td><code>ln:{id}:data-ashlar-toggle</code></td><td><code>"open"</code> or <code>"close"</code></td></tr>
-									<tr><td>ashlar-tabs</td><td><code>ln:{id}:data-ashlar-tabs-active</code></td><td><code>"security"</code></td></tr>
-									<tr><td>ashlar-sort</td><td><code>ln:{id}:{path}:data-ashlar-sort-state</code> (via <code>data-ashlar-persist-scope="page"</code>)</td><td><code>"desc"</code></td></tr>
-									<tr><td>ashlar-filter</td><td><code>ln:{id}:data-ashlar-filter-values</code></td><td><code>"active"</code></td></tr>
+									<tr><td>ashlar-toggle</td><td><code>ashlar:{id}:data-ashlar-toggle</code></td><td><code>"open"</code> or <code>"close"</code></td></tr>
+									<tr><td>ashlar-tabs</td><td><code>ashlar:{id}:data-ashlar-tabs-active</code></td><td><code>"security"</code></td></tr>
+									<tr><td>ashlar-sort</td><td><code>ashlar:{id}:{path}:data-ashlar-sort-state</code> (via <code>data-ashlar-persist-scope="page"</code>)</td><td><code>"desc"</code></td></tr>
+									<tr><td>ashlar-filter</td><td><code>ashlar:{id}:data-ashlar-filter-values</code></td><td><code>"active"</code></td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -679,7 +681,7 @@
 		const keys = [];
 		for (let i = 0; i < localStorage.length; i++) {
 			const key = localStorage.key(i);
-			if (key && key.startsWith('ln:')) keys.push(key);
+			if (key && key.startsWith('ashlar:')) keys.push(key);
 		}
 		keys.sort();
 		return keys;
@@ -688,7 +690,7 @@
 	showBtn.addEventListener('click', function () {
 		const keys = collectKeys();
 		if (keys.length === 0) {
-			output.textContent = '(no ln:* keys yet — interact with the toggles/tabs/filter above first)';
+			output.textContent = '(no ashlar:* keys yet — interact with the toggles/tabs/filter above first)';
 			return;
 		}
 		const lines = keys.map(function (key) {

@@ -174,7 +174,7 @@ Projects apply the mixin to their own semantic selector (`#my-breadcrumbs { @inc
 #audit-log thead { display: none; } // no header for this one
 ```
 
-### Co-located JS SCSS (`components/ln-*/`)
+### Co-located JS SCSS (`components/*/`)
 
 Co-located SCSS in JS component folders is ONLY for JS-state-driven CSS that
 cannot exist without the JS component:
@@ -223,16 +223,16 @@ enter the `data-ashlar-*` namespace — it uses app-owned `data-*` attributes.
 
 ## Adding a New JS Component
 
-1. Create `components/ln-{name}/ln-{name}.js`
+1. Create `components/{name}/{name}.js`
 2. Follow the IIFE pattern — import helpers from `core`:
    ```js
    import { dispatch, dispatchCancelable } from '../core';
    ```
 3. Add `data-ashlar-{name}` data attribute
-4. If CSS needed, create `components/ln-{name}/ln-{name}.scss`
-5. Add `import './ln-{name}/ln-{name}.js'` to `components/index.js`
+4. If CSS needed, create `components/{name}/{name}.scss`
+5. Add `import './{name}/{name}.js'` to `components/index.js`
 6. DOM structure → `<template>` elements in HTML
-7. Create `components/ln-{name}/README.md` — usage guide (attributes, events, API, HTML examples)
+7. Create `components/{name}/README.md` — usage guide (attributes, events, API, HTML examples)
 8. Create `demo/admin/{name}.html` — interactive demo page
 9. Detailed architecture: [docs/architecture/component-guide.md](component-guide.md)
 
@@ -242,7 +242,7 @@ enter the `data-ashlar-*` namespace — it uses app-owned `data-*` attributes.
 
 When modifying component behavior (attributes, events, API, HTML structure):
 
-1. Update `components/ln-{name}/README.md` — reflect new/changed usage
+1. Update `components/{name}/README.md` — reflect new/changed usage
 2. Update `demo/admin/{name}.html` — add/update interactive examples
 
 ---
@@ -250,7 +250,7 @@ When modifying component behavior (attributes, events, API, HTML structure):
 ## Using Existing JS Components
 
 Before using any `data-ashlar-*` attribute in HTML:
-1. Read `components/ln-{name}/README.md` — check the Attributes table for correct element placement
+1. Read `components/{name}/README.md` — check the Attributes table for correct element placement
 2. Check Examples section for correct HTML structure
 3. Before creating a new data attribute → verify no existing component provides the functionality
 
@@ -770,7 +770,7 @@ Any icon from [Tabler Icons](https://tabler.io/icons) works — use the Tabler n
 
 Full name list: `scss/tabler-icons.txt`
 
-Custom icons (not in Tabler) use `#lnc-` prefix and are served from `window.Ashlar.iconCustomCdn`:
+Custom icons (not in Tabler) use `#ashlar-icon-custom-` prefix and are served from `window.Ashlar.iconCustomCdn`:
 `ashlar-icon-custom-file-pdf` `ashlar-icon-custom-file-doc` `ashlar-icon-custom-file-epub`
 
 Sizes: `ashlar-icon--sm` (1rem), default (1.25rem), `ashlar-icon--lg` (1.5rem), `ashlar-icon--xl` (4rem).
@@ -781,7 +781,7 @@ Color: icons follow the parent's `color` property automatically. Exception: `ash
 To host custom icons in production:
 1. Save the custom SVG icon files in a directory on your production asset server or public CDN (e.g., `/public/assets/icons/` or `https://cdn.mycompany.com/assets/icons/`).
 2. Before the library initializes, define the CDN URL globally using `window.Ashlar.iconCustomCdn = "https://cdn.mycompany.com/assets/icons";`.
-3. In HTML, reference the icon as `#lnc-{name}` (e.g., `<use href="#ashlar-icon-custom-corporate-logo"></use>`). The on-demand sprite generator will fetch, cache, and inject the SVG automatically from your custom CDN.
+3. In HTML, reference the icon as `#ashlar-icon-custom-{name}` (e.g., `<use href="#ashlar-icon-custom-corporate-logo"></use>`). The on-demand sprite generator will fetch, cache, and inject the SVG automatically from your custom CDN.
 
 ---
 

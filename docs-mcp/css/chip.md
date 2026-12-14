@@ -31,7 +31,7 @@ The `chip` module (`theme/config/mixins/_chip.scss` and `theme/components/_chip.
 <span class="chip">
     Category: Electronics
     <button type="button" aria-label="Remove filter: Category Electronics">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </span>
 ```

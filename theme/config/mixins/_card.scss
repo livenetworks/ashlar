@@ -428,7 +428,7 @@
 		}
 	}
 	// Offset sticky <thead> below sticky section header when main is un-trapped
-	&:has(> header.sticky-top) > main:has(> table) {
+	&:has(> header.sticky-top) > main:has(table) {
 		--_sticky-section-header-h: calc(var(--control-line-height) + 2 * var(--card-padding-y) - var(--size-2xs));
 	}
 	> main   { @include panel-body; }

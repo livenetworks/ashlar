@@ -163,7 +163,7 @@ The trust model is same-origin and first-party: `ajax` only routes requests to *
 
 Running a client-side sanitizer here would be actively harmful, not defensive:
 
-* **It would break returned components.** A fragment may legitimately carry `data-ashlar-*` hooks or whole `ln-*` components meant to hydrate on insertion. A generic stripper corrupts exactly these — e.g. an attribute like `data-ashlar-confirm` holds event-like substrings that a naive filter mistakes for an inline handler and removes, silently breaking the component.
+* **It would break returned components.** A fragment may legitimately carry `data-ashlar-*` hooks or whole `ashlar-*` components meant to hydrate on insertion. A generic stripper corrupts exactly these — e.g. an attribute like `data-ashlar-confirm` holds event-like substrings that a naive filter mistakes for an inline handler and removes, silently breaking the component.
 * **It offers no real protection.** Regex HTML parsing on the client is fragile and bypassable; it cannot outperform the server, which already owns the output and has the context to encode it correctly.
 
 Push HTML encoding and sanitization to the server. The client trusts what its own origin returns.
@@ -224,14 +224,14 @@ document.addEventListener('ashlar-router:navigated', (e) => {
 
 ---
 
-## 7. Dynamic SVG Icon Trust Boundary (`ln-icons`)
+## 7. Dynamic SVG Icon Trust Boundary (`ashlar-icon`)
 
-`ln-icons` dynamically fetches SVG icon assets on-demand and injects their contents into `<symbol>` nodes in the document DOM via `innerHTML` without client-side sanitization. This is an intentional architectural boundary designed to keep raw SVG attributes, viewboxes, and path definitions intact without regex or parser corruption.
+`ashlar-icon` dynamically fetches SVG icon assets on-demand and injects their contents into `<symbol>` nodes in the document DOM via `innerHTML` without client-side sanitization. This is an intentional architectural boundary designed to keep raw SVG attributes, viewboxes, and path definitions intact without regex or parser corruption.
 
 ### Trust Model & CDN Endpoints
-By default, `ln-icons` loads icons from a pinned version of the Tabler Icons library hosted on jsDelivr:
+By default, `ashlar-icon` loads icons from a pinned version of the Tabler Icons library hosted on jsDelivr:
 - Default: `https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline/{name}.svg`
-- Custom prefix (`#lnc-`): configurable via `window.LN_ICONS_CUSTOM_CDN`
+- Custom prefix (`#ashlar-icon-custom-`): configurable via `window.LN_ICONS_CUSTOM_CDN`
 - Primary override: configurable via `window.LN_ICONS_CDN`
 
 ### `localStorage` Cache: Persistence Vector
@@ -240,7 +240,7 @@ Fetched SVG strings are cached in `localStorage` under keys `lni:{id}` to preven
 > `localStorage` acts as a **persistence and escalation vector**, not an initial entry point (an attacker would already require arbitrary script execution on the origin to write to `localStorage`).
 
 ### Self-Hosting Icons (Recommended for High-Security Deployments)
-For enterprise or air-gapped systems requiring strict origin isolation, configure a same-origin or self-hosted CDN URL before initializing `ln-icons`:
+For enterprise or air-gapped systems requiring strict origin isolation, configure a same-origin or self-hosted CDN URL before initializing `ashlar-icon`:
 ```javascript
 // Point to self-hosted same-origin icon assets
 window.LN_ICONS_CDN = '/assets/icons/tabler';

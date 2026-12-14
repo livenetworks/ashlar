@@ -141,7 +141,7 @@ flowchart TD
 This tutorial walks through the real task workspace in `demo/reactive-showcase/`.
 
 > [!NOTE]
-> **Choosing an attribute prefix:** Because the showcase ships inside the Ashlar repository's `demo/` suite, its attributes use `data-ashlar-task-*`. In your own application, use your project's prefix (for example `data-acme-task-*` and `acmeTaskCoordinator`). `registerComponent` runs declared `ATTRIBUTES` effects for **any** `data-*` prefix, while library schema synchronization (`npm run sync:schemas`) scans only `components/ln-*/`. See [Project prefixes](../components/core/README.md#project-prefixes).
+> **Choosing an attribute prefix:** Because the showcase ships inside the Ashlar repository's `demo/` suite, its attributes use `data-ashlar-task-*`. In your own application, use your project's prefix (for example `data-acme-task-*` and `acmeTaskCoordinator`). `registerComponent` runs declared `ATTRIBUTES` effects for **any** `data-*` prefix, while library schema synchronization (`npm run sync:schemas`) scans only `components/*/`. See [Project prefixes](../components/core/README.md#project-prefixes).
 
 ---
 

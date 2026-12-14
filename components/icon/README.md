@@ -1,6 +1,6 @@
 # icon
 
-> Applied to standard SVG references (`<svg class="icon"><use href="#ashlar-icon-home"></use></svg>`). It monitors the DOM via `MutationObserver` for `<use>` tags, dynamically fetches missing SVG paths from a CDN or custom asset endpoint, caches them in `localStorage` under the `lni:` prefix, and injects them into a single hidden `#ashlar-icon-sprite` symbol sheet at the start of `<body>`. It executes zero JS rendering after hydration, leaving styling and color inheritance entirely to CSS `currentColor`.
+> Applied to standard SVG references (`<svg class="ashlar-icon"><use href="#ashlar-icon-home"></use></svg>`). It monitors the DOM via `MutationObserver` for `<use>` tags, dynamically fetches missing SVG paths from a CDN or custom asset endpoint, caches them in `localStorage` under the `ashlar_icon:` prefix, and injects them into a single hidden `#ashlar-icon-sprite` symbol sheet at the start of `<body>`. It executes zero JS rendering after hydration, leaving styling and color inheritance entirely to CSS `currentColor`.
 
 A zero-dependency, local-first **On-Demand SVG Sprite Generator** that dynamically monitors, fetches, and compiles SVG icons at runtime.
 
@@ -14,7 +14,7 @@ Instead of bundling thousands of heavy vector paths or requiring complex manual 
 2. **Dual-Prefix Routing:**
    - **`#ashlar-icon-{name}`**: Automatically routes to the [Tabler Icons](https://tabler.io/icons) library fetched from a public CDN. No configuration required.
    - **`#ashlar-icon-custom-{name}`**: Routes to a custom corporate CDN defined via global window settings.
-3. **Local Caching Layer:** Fetched SVG path structures are instantly cached in `localStorage` under `lni:{id}`. Subsequent visits render icons instantly with zero network roundtrips.
+3. **Local Caching Layer:** Fetched SVG path structures are instantly cached in `localStorage` under `ashlar_icon:{id}`. Subsequent visits render icons instantly with zero network roundtrips.
 
 ---
 
@@ -22,7 +22,7 @@ Instead of bundling thousands of heavy vector paths or requiring complex manual 
 
 ### Native Tabler Icon
 ```html
-<svg class="icon" aria-hidden="true">
+<svg class="ashlar-icon" aria-hidden="true">
   <use href="#ashlar-icon-home"></use>
 </svg>
 ```
@@ -36,7 +36,7 @@ Define your custom CDN endpoint before importing the library:
 <script src="dist/ashlar.iife.js" defer></script>
 
 <!-- Renders icon from your custom CDN -->
-<svg class="icon" aria-hidden="true">
+<svg class="ashlar-icon" aria-hidden="true">
   <use href="#ashlar-icon-custom-corporate-logo"></use>
 </svg>
 ```
@@ -51,11 +51,11 @@ Configure icon sizes and alignments using standard CSS classes:
 
 | Class | Size | Description |
 | :--- | :--- | :--- |
-| `icon` | `1.25rem` | Base styles, sets `fill: none`, `stroke: currentColor`, inherits color. |
+| `ashlar-icon` | `1.25rem` | Base styles, sets `fill: none`, `stroke: currentColor`, inherits color. |
 | `ashlar-icon--sm` | `1rem` | Small icon, designed for inline text badges or buttons. |
 | `ashlar-icon--lg` | `1.5rem` | Large icon, designed for toolbar buttons. |
 | `ashlar-icon--xl` | `4rem` | Extra-large icon, designed for empty state illustrations. |
-| `ln-chevron` | — | Automatically rotates `90deg` when an ancestor `.is-active` class is toggled. |
+| `ashlar-chevron` | — | Automatically rotates `90deg` when an ancestor `.is-active` class is toggled. |
 
 ### Global Configuration (`window`)
 
@@ -63,15 +63,15 @@ Configure these properties before script initialization:
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `LN_ICON_CDN` | `https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline` | Base CDN URL for Tabler Icons. |
-| `LN_ICON_CUSTOM_CDN` | `null` | Base CDN URL for custom `#ashlar-icon-custom-` prefixed SVG resources. |
+| `window.Ashlar.iconCdn` | `https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline` | Base CDN URL for Tabler Icons. |
+| `window.Ashlar.iconCustomCdn` | `null` | Base CDN URL for custom `#ashlar-icon-custom-` prefixed SVG resources. |
 
 ---
 
 ## ⚡ Dynamic Interaction Flow
 
 ### Automated Mutation Observability
-The loader observes the DOM continuously. When new content is injected (e.g. by `ajax` or `ln-store`), any new icon `<use>` tag is intercepted, resolved, and rendered.
+The loader observes the DOM continuously. When new content is injected (e.g. by `ajax` or `ashlar-data-store`), any new icon `<use>` tag is intercepted, resolved, and rendered.
 
 ### Dynamic Attribute Swaps
 Modifying the `href` attribute of a `<use>` element dynamically via JavaScript triggers automatic resolution of the new target icon:
@@ -85,7 +85,7 @@ useElement.setAttribute('href', '#ashlar-icon-check');
 
 ## ⚠️ Common Pitfalls
 
-- **Forgetting `icon` Class:** Standard SVGs default to `100%` width/height. Failing to include the `icon` class will cause the icon to blow up to full viewport size.
+- **Forgetting `ashlar-icon` Class:** Standard SVGs default to `100%` width/height. Failing to include the `ashlar-icon` class will cause the icon to blow up to full viewport size.
 - **Incorrect Prefix Configuration:** Forgetting to define `window.Ashlar.iconCustomCdn` when using `#ashlar-icon-custom-` will cause the loader to fail silently with undefined endpoint errors.
 - **Omitting `aria-hidden="true"`:** Screen readers attempt to read SVG nodes. Always decorate decorative icons with `aria-hidden="true"`, or include an `aria-label` on their parent button.
 
@@ -93,7 +93,7 @@ useElement.setAttribute('href', '#ashlar-icon-check');
 
 ## 🔧 Internals
 
-Source: `components/icon/icon.js`. Routing is purely prefix-based — no config lists, no runtime mapping. Symbol IDs in the generated sprite mirror the full `href` value minus `#` (e.g. `#ashlar-icon-custom-file-pdf` → `<symbol id="ashlar-icon-custom-file-pdf">`).
+Source: `components/icon/src/icon.js`. Routing is purely prefix-based — no config lists, no runtime mapping. Symbol IDs in the generated sprite mirror the full `href` value minus `#` (e.g. `#ashlar-icon-custom-file-pdf` → `<symbol id="ashlar-icon-custom-file-pdf">`).
 
 ### Scan
 
@@ -101,11 +101,11 @@ Source: `components/icon/icon.js`. Routing is purely prefix-based — no config 
 
 ### Dedup + caching
 
-Two in-memory `Set`s (`loaded`, `pending`), keyed by full `href`, prevent duplicate fetches within a page load — `_load` bails immediately if either contains the href. Beyond that, fetched SVG content persists in `localStorage` under `lni:{id}` (plus a `lni:v` version key); `_load` checks the cache before `fetch()`, and a cache hit injects the symbol synchronously with zero network round-trip. Bumping the internal `CACHE_VERSION` clears all `lni:*` keys on next load, forcing a re-fetch. All `localStorage` access is wrapped in `try/catch` for private-browsing/storage-full environments.
+Two in-memory `Set`s (`loaded`, `pending`), keyed by full `href`, prevent duplicate fetches within a page load — `_load` bails immediately if either contains the href. Beyond that, fetched SVG content persists in `localStorage` under `ashlar_icon:{id}` (plus an `ashlar_icon:v` version key); `_load` checks the cache before `fetch()`, and a cache hit injects the symbol synchronously with zero network round-trip. Bumping the internal `CACHE_VERSION` clears all `ashlar_icon:*` keys on next load, forcing a re-fetch. All `localStorage` access is wrapped in `try/catch` for private-browsing/storage-full environments.
 
 ### Fetch + symbol injection
 
-On a cache miss: resolve the CDN URL (`#ashlar-icon-custom-` → `LN_ICON_CUSTOM_CDN`, `#ashlar-icon-` → `LN_ICON_CDN`; `#ashlar-icon-custom-` bails silently if the custom CDN isn't configured), `fetch()`, then parse the raw SVG string — extract `viewBox` (fallback `'0 0 24 24'`), the inner content between the `<svg>` tags, and root presentation attributes (`fill`, `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin`). A `<symbol>` is built from these and appended to the sprite's `<defs>`; the raw SVG is also written back to `localStorage`. Errors delete the `pending` entry silently — the icon stays blank, no retry.
+On a cache miss: resolve the CDN URL (`#ashlar-icon-custom-` → `window.Ashlar.iconCustomCdn`, `#ashlar-icon-` → `window.Ashlar.iconCdn`; `#ashlar-icon-custom-` bails silently if the custom CDN isn't configured), `fetch()`, then parse the raw SVG string — extract `viewBox` (fallback `'0 0 24 24'`), the inner content between the `<svg>` tags, and root presentation attributes (`fill`, `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin`). A `<symbol>` is built from these and appended to the sprite's `<defs>`; the raw SVG is also written back to `localStorage`. Errors delete the `pending` entry silently — the icon stays blank, no retry.
 
 ### Sprite element
 
@@ -133,5 +133,5 @@ Uncached icons fail silently (`.catch()`) if the page loads offline — the icon
 
 ### Security & Trust Boundary
 
-`icon` dynamically fetches SVG markup from CDNs and injects it via `innerHTML` into `<symbol>` definitions without client-side sanitization. For threat modeling, `localStorage` persistence implications, strict CSP directives (`connect-src`), and self-hosting / offline SVG sprite guidance, see the [Dynamic SVG Icon Trust Boundary](../../docs/architecture/security.md#7-dynamic-svg-icon-trust-boundary-ln-icons) documentation in `docs/architecture/security.md`.
+`icon` dynamically fetches SVG markup from CDNs and injects it via `innerHTML` into `<symbol>` definitions without client-side sanitization. For threat modeling, `localStorage` persistence implications, strict CSP directives (`connect-src`), and self-hosting / offline SVG sprite guidance, see the [Dynamic SVG Icon Trust Boundary](../../docs/architecture/security.md#7-dynamic-svg-icon-trust-boundary-ashlar-icon) documentation in `docs/architecture/security.md`.
 

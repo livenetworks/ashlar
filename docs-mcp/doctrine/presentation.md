@@ -101,7 +101,7 @@ The presentation layer strictly enforces semantic HTML5 landmarks and structural
     <ul class="cards-grid">
         <li>
             <div class="testimonial-rating" aria-label="5 out of 5 stars">
-                <svg class="icon"><use href="#ashlar-icon-star-filled"></use></svg>
+                <svg class="ashlar-icon"><use href="#ashlar-icon-star-filled"></use></svg>
             </div>
             <blockquote>
                 <p>"Ashlar revolutionized our marketing site performance."</p>
@@ -239,7 +239,7 @@ Presentation marketing pages in Ashlar use the exact same Layer 1 components as 
             </ul>
             <div class="nav-actions">
                 <button type="button" class="btn btn-ghost btn-sm menu-toggle" data-ashlar-toggle-for="site-menu" aria-label="Menu">
-                    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg>
+                    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg>
                 </button>
             </div>
         </nav>

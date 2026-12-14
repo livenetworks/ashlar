@@ -142,41 +142,43 @@
 					<button type="button" id="demo-theme-trigger" data-ashlar-popover-for="demo-theme-picker" aria-label="Appearance">
 						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg>
 					</button>
-					<div class="demo-theme-picker" data-ashlar-popover id="demo-theme-picker">
-						<section>
-							<h4>Mode</h4>
-							<ul>
-								<li><button type="button" data-demo-mode="light"><span class="demo-theme-swatch" data-preset="light"></span>Light</button></li>
-								<li><button type="button" data-demo-mode="dark"><span class="demo-theme-swatch" data-preset="dark"></span>Dark</button></li>
-							</ul>
-						</section>
-						<section>
-							<h4>Skin</h4>
-							<ul>
-								<li><button type="button" data-demo-skin="default">Solid</button></li>
-								<li><button type="button" data-demo-skin="outline"><span class="demo-theme-swatch" data-preset="outline"></span>Outline</button></li>
-								<li><button type="button" data-demo-skin="hairline"><span class="demo-theme-swatch" data-preset="hairline"></span>Hairline</button></li>
-								<li><button type="button" data-demo-skin="enterprise-edge"><span class="demo-theme-swatch" data-preset="enterprise-edge"></span>Enterprise Edge</button></li>
-								<li><button type="button" data-demo-skin="glass"><span class="demo-theme-swatch" data-preset="glass"></span>Glass</button></li>
-							</ul>
-						</section>
-						<section>
-							<h4>Theme</h4>
-							<ul>
-								<li><button type="button" data-demo-theme="default">Default</button></li>
-								<li><button type="button" data-demo-theme="ocean"><span class="demo-theme-swatch" data-preset="ocean"></span>Ocean</button></li>
-								<li><button type="button" data-demo-theme="sunset"><span class="demo-theme-swatch" data-preset="sunset"></span>Sunset</button></li>
-								<li><button type="button" data-demo-theme="midnight"><span class="demo-theme-swatch" data-preset="midnight"></span>Midnight</button></li>
-								<li><button type="button" data-demo-theme="glass"><span class="demo-theme-swatch" data-preset="glass"></span>Glass</button></li>
-							</ul>
-						</section>
-						<section>
-							<h4>Sidebar</h4>
-							<ul>
-								<li><button type="button" data-demo-sidebar="light">Light</button></li>
-								<li><button type="button" data-demo-sidebar="navy"><span class="demo-theme-swatch" data-preset="navy"></span>Navy</button></li>
-							</ul>
-						</section>
+					<div class="demo-theme-picker" data-ashlar-popover data-ashlar-popover-position="bottom-end" id="demo-theme-picker">
+						<div>
+							<section>
+								<h4>Mode</h4>
+								<ul>
+									<li><button type="button" data-demo-mode="light"><span class="demo-theme-swatch" data-preset="light" aria-hidden="true"></span>Light</button></li>
+									<li><button type="button" data-demo-mode="dark"><span class="demo-theme-swatch" data-preset="dark" aria-hidden="true"></span>Dark</button></li>
+								</ul>
+							</section>
+							<section>
+								<h4>Skin</h4>
+								<ul>
+									<li><button type="button" data-demo-skin="default"><span class="demo-theme-swatch" data-preset="solid" aria-hidden="true"></span>Solid</button></li>
+									<li><button type="button" data-demo-skin="outline"><span class="demo-theme-swatch" data-preset="outline" aria-hidden="true"></span>Outline</button></li>
+									<li><button type="button" data-demo-skin="hairline"><span class="demo-theme-swatch" data-preset="hairline" aria-hidden="true"></span>Hairline</button></li>
+									<li><button type="button" data-demo-skin="enterprise-edge"><span class="demo-theme-swatch" data-preset="enterprise-edge" aria-hidden="true"></span>Enterprise Edge</button></li>
+									<li><button type="button" data-demo-skin="glass"><span class="demo-theme-swatch" data-preset="skin-glass" aria-hidden="true"></span>Glass</button></li>
+								</ul>
+							</section>
+							<section>
+								<h4>Theme</h4>
+								<ul>
+									<li><button type="button" data-demo-theme="default"><span class="demo-theme-swatch" data-preset="default" aria-hidden="true"></span>Default</button></li>
+									<li><button type="button" data-demo-theme="ocean"><span class="demo-theme-swatch" data-preset="ocean" aria-hidden="true"></span>Ocean</button></li>
+									<li><button type="button" data-demo-theme="sunset"><span class="demo-theme-swatch" data-preset="sunset" aria-hidden="true"></span>Sunset</button></li>
+									<li><button type="button" data-demo-theme="midnight"><span class="demo-theme-swatch" data-preset="midnight" aria-hidden="true"></span>Midnight</button></li>
+									<li><button type="button" data-demo-theme="glass"><span class="demo-theme-swatch" data-preset="glass" aria-hidden="true"></span>Glass</button></li>
+								</ul>
+							</section>
+							<section>
+								<h4>Sidebar</h4>
+								<ul>
+									<li><button type="button" data-demo-sidebar="light"><span class="demo-theme-swatch" data-preset="sidebar-light" aria-hidden="true"></span>Light</button></li>
+									<li><button type="button" data-demo-sidebar="navy"><span class="demo-theme-swatch" data-preset="navy" aria-hidden="true"></span>Navy</button></li>
+								</ul>
+							</section>
+						</div>
 					</div>
 					<button type="button" id="demo-density-trigger" data-ashlar-popover-for="demo-density-picker" aria-label="Choose density">
 						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-adjustments-horizontal"></use></svg>
@@ -721,9 +723,9 @@
 	(function () {
 		// Clear cached sort icons to force a fresh fetch from CDN
 		try {
-			localStorage.removeItem('lni:ln-arrows-sort');
-			localStorage.removeItem('lni:ln-arrow-up');
-			localStorage.removeItem('lni:ln-arrow-down');
+			localStorage.removeItem('ashlar_icon:ashlar-icon-arrows-sort');
+			localStorage.removeItem('ashlar_icon:ashlar-icon-arrow-up');
+			localStorage.removeItem('ashlar_icon:ashlar-icon-arrow-down');
 		} catch (e) { }
 
 		const logConsole = document.getElementById('hybrid-log');

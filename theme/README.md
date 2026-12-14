@@ -70,5 +70,5 @@ The output bundle is generated at:
 
 Consumers can toggle between engines dynamically in the browser or via:
 ```javascript
-localStorage.setItem('ln-demo-engine', 'tailwind'); // or 'ashlar'
+localStorage.setItem('ashlar-demo-engine', 'tailwind'); // or 'ashlar'
 ```

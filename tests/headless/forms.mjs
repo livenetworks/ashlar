@@ -2,7 +2,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/forms.html (live demos) and the
 // components it mounts: ashlar-form, ashlar-validate, ashlar-fill, ashlar-autoresize, ashlar-modal, ashlar-ajax
-// (components/ln-*/src/*.js) plus the ashlar-core populateForm / ashlarFill helpers.
+// (components/ashlar-*/src/*.js) plus the ashlar-core populateForm / ashlarFill helpers.
 
 const PAGE_URL = BASE_URL + 'forms.html';
 

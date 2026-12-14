@@ -149,7 +149,7 @@ When evaluating tech stacks for enterprise CRUD, admin portals, and long-lived b
 2. **DOM-First Observability:** DevTools Inspector is the native Control Plane (no specialized DevTools extension required to inspect hidden hooks/state closures).
 3. **Team Consolidation:** The backend team can own the entire application without needing a dedicated frontend team to build and maintain a parallel state-management infrastructure.
 4. **Local-First Caching & Offline Resilience:** Built-in 3-Tier storage (`data-store`) + FIFO sync queues eliminate skeleton loaders and API request waterfalls.
-5. **Decoupled API Architecture:** Stores and Coordinators isolate UI components from backend API schemas (`ln-mapper`).
+5. **Decoupled API Architecture:** Stores and Coordinators isolate UI components from backend API schemas (`mapper`).
 6. **AI-Native Efficiency:** AI coding agents (via MCP) emit declarative, schema-validated HTML contracts rather than writing complex JavaScript program logic.
 7. **15+ Year Longevity:** Built on permanent W3C browser standards (`<dialog>`, Popover API, CustomEvent, Web Crypto API) with zero breaking framework LTS cycles.
 8. **Supply Chain Security:** Zero runtime npm dependencies eliminate third-party package vulnerabilities.

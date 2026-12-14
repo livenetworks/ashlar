@@ -354,9 +354,9 @@ run('demo/admin/table.html', async ({ page }) => {
 	await load();
 	await typeSearch('usb');
 	await expectVisible([3, 18, 19], 'search "usb"');
-	const stored = await page.waitForFunction(() => localStorage.getItem('ln:demo-table:data-ashlar-search') === 'usb', { timeout: 5000 })
+	const stored = await page.waitForFunction(() => localStorage.getItem('ashlar:demo-table:data-ashlar-search') === 'usb', { timeout: 5000 })
 		.then(() => true, () => false);
-	assert(stored, 'localStorage "ln:demo-table:data-ashlar-search" holds "usb"');
+	assert(stored, 'localStorage "ashlar:demo-table:data-ashlar-search" holds "usb"');
 	await page.reload({ waitUntil: 'load' });
 	await ready();
 	await expectVisible([3, 18, 19], 'after reload the search is re-applied');

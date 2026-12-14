@@ -46,7 +46,7 @@ Best for icon buttons or static elements located in open layout areas where pare
 <button type="button" 
         data-ashlar-tooltip="Save Changes" 
         aria-label="Save Changes">
-    <svg class="icon" aria-hidden="true">
+    <svg class="ashlar-icon" aria-hidden="true">
         <use href="#ashlar-icon-device-floppy"></use>
     </svg>
 </button>
@@ -63,7 +63,7 @@ Recommended for elements close to the screen edges or nested inside containers w
         data-ashlar-tooltip-enhance 
         data-ashlar-tooltip-position="right"
         aria-label="Delete Row">
-    <svg class="icon" aria-hidden="true">
+    <svg class="ashlar-icon" aria-hidden="true">
         <use href="#ashlar-icon-trash"></use>
     </svg>
 </button>

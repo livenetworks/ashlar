@@ -130,7 +130,7 @@ All events bubble up from the target panel element.
 ## 4. State & Persistence
 
 - **Storage:** `localStorage`
-- **Key format:** `ln:{id}:data-ashlar-toggle`, or `ln:{id}:{pagePath}:data-ashlar-toggle` when `data-ashlar-persist-scope="page"` is present — `pagePath` is `location.pathname` with trailing slashes stripped and lowercased (falls back to `/`). `id` is the value of `data-ashlar-persist="key"` when non-empty, otherwise the panel element's own `id` attribute.
+- **Key format:** `ashlar:{id}:data-ashlar-toggle`, or `ashlar:{id}:{pagePath}:data-ashlar-toggle` when `data-ashlar-persist-scope="page"` is present — `pagePath` is `location.pathname` with trailing slashes stripped and lowercased (falls back to `/`). `id` is the value of `data-ashlar-persist="key"` when non-empty, otherwise the panel element's own `id` attribute.
 - **Written when:** the panel's open/close state actually changes, observed by `persist`'s shared attribute observer, and only when the panel carries `data-ashlar-persist`. **Cleared when:** never automatically — `toggle` only ever writes `"open"` or `"close"` strings; entries are overwritten on the next state change but not removed.
 - **Invalidation / versioning:** none. There is no cache-version flush or stale-entry handling; a saved value is read back verbatim on the next page load by `persist`'s sink and applied to `data-ashlar-toggle` before the panel's own component instance is constructed.
 
@@ -138,20 +138,30 @@ All events bubble up from the target panel element.
 
 ## 5. CSS Styling & Behavioral Concept
 
-The visual expansion transition is powered by CSS Grid track sizing. The panel is styled using two key mixins defined in [theme/config/mixins/_collapsible.scss](../../theme/config/mixins/_collapsible.scss):
+The visual expansion transition is powered by CSS Grid track sizing across both the functional and theme layers:
 
-- `@mixin collapsible` — Applied to the panel container. It defaults to `grid-template-rows: 0fr` and transitions to `1fr` when `.open` or `[data-ashlar-toggle="open"]` is active.
-- `@mixin collapsible-content` — Applied to the direct child container. It enforces `overflow: hidden` and `min-height: 0` so the track can collapse to exactly `0px`.
+- **Functional Layer ([`components/toggle/toggle.scss`](../../components/toggle/toggle.scss)):** Defines `.collapsible` (`display: grid; grid-template-rows: 0fr;` transitioning to `1fr` when `.open` or `[data-ashlar-toggle="open"]` is active under `prefers-reduced-motion: no-preference`). While collapsed, direct children (`> *`) and `.collapsible-body` enforce `overflow: hidden` and `min-height: 0` so the `0fr` track collapses to `0px`. When open (`&.open, &[data-ashlar-toggle="open"]`), `> *` and `.collapsible-body` switch to `overflow: clip` so expanded content is clipped without creating a scroll container (avoiding trapping `position: sticky` headers or inner positioned elements). It also rotates `[data-ashlar-toggle-for][aria-expanded="true"] .ashlar-chevron` by `180deg`.
+- **Theme Layer ([`theme/config/mixins/_collapsible.scss`](../../theme/config/mixins/_collapsible.scss) & [`theme/components/_toggle.scss`](../../theme/components/_toggle.scss)):**
+  - `@mixin collapsible` — Applied to the panel container. Defaults to `grid-template-rows: 0fr` and transitions to `1fr` via `@include motion-safe` (`var(--transition-base)`) when `.open` or `[data-ashlar-toggle="open"]` is active.
+  - `@mixin collapsible-content` — Applied to direct children (`> *`). Enforces `overflow: hidden` and `min-height: 0` so the collapsed track shrinks to `0px` (standalone consumers of the mixins outside `.collapsible` do not inherit the open-state `overflow: clip` rule from `toggle.scss`).
+  - Default internal spacing (`--padding-y: var(--size-sm-up)`, `--padding-x: var(--size-md)`) is placed on `.collapsible-body > *` rather than `.collapsible` or `.collapsible-body` itself so `.collapsible-body`'s automatic min-height stays `0`.
 
 ### SCSS Style Binding:
 ```scss
-// In theme/components/_collapsible.scss
+// In theme/components/_toggle.scss
 .collapsible {
     @include collapsible;
-    
-    .collapsible-body {
+
+    > * {
         @include collapsible-content;
     }
+}
+
+.collapsible-body > * {
+    --padding-y: var(--size-sm-up);
+    --padding-x: var(--size-md);
+    padding: var(--padding-y) var(--padding-x);
+    margin: 0;
 }
 ```
 
@@ -166,7 +176,7 @@ The visual expansion transition is powered by CSS Grid track sizing. The panel i
 ### Common Pitfalls & Anti-patterns
 
 > [!CAUTION]
-> 1. **Padding on Collapsible Panels:** Never apply padding directly to a container styled with `@mixin collapsible`. Padding is not affected by `grid-template-rows: 0fr`, which prevents the panel from collapsing fully, leaving a visual box. Always apply padding to the inner `.collapsible-body` instead.
+> 1. **Padding on Collapsible Panels:** Never apply padding directly to a container styled with `@mixin collapsible` or to `.collapsible-body` itself — any padding or border on the `overflow: hidden` grid-track child feeds its automatic `min-height` and prevents collapsing fully to `0px`. Always apply padding to the children inside `.collapsible-body` (`.collapsible-body > *`) instead.
 > 2. **Missing ID on Target Panel:** The panel element must carry a unique `id` attribute. Triggers match target elements by ID, and diagnostic styles (in dev mode) will highlight panels lacking an ID.
 > 3. **Persist Without an ID or Key:** If a panel has `data-ashlar-persist` but no `id` attribute and no `data-ashlar-persist="key"` value, the persistence key cannot be resolved. `persist` logs a console warning and silently no-ops — the state simply never persists.
 

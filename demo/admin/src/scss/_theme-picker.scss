@@ -1,101 +1,205 @@
-// Preset color swatches for demo theme switcher
+@use '../../../../theme/config/mixins' as *;
+
+// Preset color & structure swatches for demo Appearance picker
 .demo-theme-swatch {
 	display: inline-block;
-	width: 1rem;
-	height: 1rem;
+	inline-size: 1rem;
+	block-size: 1rem;
 	flex-shrink: 0;
-	border-radius: var(--radius-full);
+	border-radius: 50%;
 	border: var(--border-width) solid var(--color-border);
+	box-sizing: border-box;
 
-	&[data-preset="light"]    { background: hsl(201 96% 32%); }
-	&[data-preset="dark"]     { background: hsl(199 89% 64%); }
-	&[data-preset="ocean"]    { background: hsl(190 80% 35%); }
-	&[data-preset="sunset"]   { background: hsl(10 80% 50%); }
-	&[data-preset="midnight"] { background: hsl(265 70% 60%); }
-	&[data-preset="glass"]    { background: hsl(218 95% 62%); }
-	&[data-preset="outline"]  { background: transparent; border: 2px solid hsl(var(--color-neutral-400)); }
-	&[data-preset="hairline"]        { background: transparent; }
-	&[data-preset="enterprise-edge"] { background: linear-gradient(135deg, var(--bg-base) 50%, var(--bg-sunken) 50%); border-radius: 3px; border: 1px solid hsl(var(--color-neutral-400)); }
-	&[data-preset="navy"]            { background: hsl(213 74% 11%); }
-}
-
-.demo-theme-picker {
-	&,
-	&[data-ashlar-popover="open"] {
-		display: flex;
-		gap: var(--size-md);
+	// Mode polarity circles
+	&[data-preset="light"] {
+		background: hsl(210 40% 98%);
+		border-color: var(--border-strong);
+	}
+	&[data-preset="dark"] {
+		background: hsl(222 47% 11%);
+		border-color: hsl(215 25% 27%);
 	}
 
-	width: 25rem;
-	max-width: calc(100vw - 2rem);
+	// Skin structural mini-tiles (explicit radii preserve each skin's geometry)
+	&[data-preset="solid"] {
+		border-radius: 4px;
+		background: color-mix(in srgb, var(--color-fg) 18%, var(--bg-base));
+		border-color: var(--border-strong);
+		box-shadow: var(--shadow-xs);
+	}
+	&[data-preset="outline"] {
+		border-radius: 4px;
+		background: transparent;
+		border: 2px solid var(--fg-subtle);
+	}
+	&[data-preset="hairline"] {
+		border-radius: 4px;
+		background: transparent;
+		border: 1px solid var(--border-strong);
+	}
+	&[data-preset="enterprise-edge"] {
+		border-radius: 2px;
+		background: linear-gradient(135deg, var(--bg-base) 50%, var(--bg-active) 50%);
+		border: 1px solid var(--fg-subtle);
+	}
+	&[data-preset="skin-glass"] {
+		border-radius: 0;
+		background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+		border: 1px solid var(--color-accent);
+	}
+
+	// Theme brand palette circles
+	&[data-preset="default"] {
+		background: hsl(201 96% 32%);
+		border-color: transparent;
+	}
+	&[data-preset="ocean"] {
+		background: hsl(190 80% 35%);
+		border-color: transparent;
+	}
+	&[data-preset="sunset"] {
+		background: hsl(10 80% 48%);
+		border-color: transparent;
+	}
+	&[data-preset="midnight"] {
+		background: hsl(265 70% 55%);
+		border-color: transparent;
+	}
+	&[data-preset="glass"] {
+		background: hsl(218 95% 62%);
+		border-color: transparent;
+	}
+
+	// Sidebar preview tiles
+	&[data-preset="sidebar-light"] {
+		border-radius: 4px;
+		background: linear-gradient(90deg, hsl(210 40% 96%) 40%, var(--bg-base) 40%);
+		border-color: var(--border-strong);
+	}
+	&[data-preset="navy"] {
+		border-radius: 4px;
+		background: linear-gradient(90deg, hsl(213 74% 11%) 40%, var(--bg-base) 40%);
+		border-color: var(--border-strong);
+	}
+}
+
+// Appearance picker popover — keep display managed by [data-ashlar-popover]
+// so measureHidden() measures the inner grid accurately.
+.demo-theme-picker {
+	inline-size: max-content;
+	max-inline-size: calc(100vw - 2rem);
+	padding: var(--size-md);
+
+	> div {
+		display: grid;
+		grid-template-columns: repeat(4, max-content);
+		align-items: start;
+	}
 
 	section {
-		flex: 1;
-		min-width: 0;
+		min-inline-size: 0;
+	}
+
+	section + section {
+		border-inline-start: var(--border-width) solid var(--border-subtle);
+		padding-inline-start: var(--size-md);
+		margin-inline-start: var(--size-md);
+	}
+
+	@include mq-down(md) {
+		inline-size: min(26rem, calc(100vw - 2rem));
+
+		> div {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--size-md);
+		}
+
+		section + section {
+			border-inline-start: none;
+			padding-inline-start: 0;
+			margin-inline-start: 0;
+		}
 	}
 
 	h4 {
-		font-size: var(--text-xs);
+		@include text-xs;
+		@include font-semibold;
 		color: var(--fg-muted);
 		text-transform: uppercase;
 		letter-spacing: var(--tracking-wider);
-		margin-bottom: var(--size-xs);
+		margin: 0 0 var(--size-xs);
+		padding-inline: var(--size-sm);
 	}
 
 	ul {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		display: flex;
-		flex-direction: column;
+		@include flex-col;
 		gap: var(--size-2xs);
 	}
 
-	button {
-		width: 100%;
-		display: flex;
-		align-items: center;
+	section button {
+		--color-fg: var(--fg-default);
+		@include w-full;
+		@include flex;
+		@include items-center;
 		justify-content: flex-start;
 		gap: var(--size-xs);
 		padding: var(--size-xs) var(--size-sm);
 		border: none;
-		background: none;
-		border-radius: var(--radius);
-		cursor: pointer;
-		text-align: left;
-		color: var(--color-fg);
+		background: transparent;
+		box-shadow: none;
+		@include rounded-md;
+		@include typography(body-sm);
+		@include font-normal;
+		color: var(--fg-default);
+		text-align: start;
 		white-space: nowrap;
+		cursor: pointer;
+		transition: background-color 120ms ease, color 120ms ease;
 
 		&:hover {
-			background: var(--bg-hover);
+			background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
+			color: var(--fg-default);
+		}
+
+		&:focus-visible {
+			@include focus-ring;
 		}
 	}
 }
 
-// Parent selector active checkmark
-[data-ashlar-mode="dark"] [data-demo-mode="dark"],
-[data-ashlar-mode="light"] [data-demo-mode="light"],
-:root:not([data-ashlar-mode="dark"]) [data-demo-mode="light"],
-[data-ashlar-skin="glass"] [data-demo-skin="glass"],
-[data-ashlar-skin="outline"] [data-demo-skin="outline"],
-[data-ashlar-skin="hairline"] [data-demo-skin="hairline"],
-[data-ashlar-skin="enterprise-edge"] [data-demo-skin="enterprise-edge"],
-:root:not([data-ashlar-skin]) [data-demo-skin="default"],
-[data-ashlar-theme="ocean"] [data-demo-theme="ocean"],
-[data-ashlar-theme="sunset"] [data-demo-theme="sunset"],
-[data-ashlar-theme="midnight"] [data-demo-theme="midnight"],
-[data-ashlar-theme="glass"] [data-demo-theme="glass"],
-:root:not([data-ashlar-theme]) [data-demo-theme="default"],
-:root:has(#demo-sidebar[data-ashlar-theme="navy"]) [data-demo-sidebar="navy"],
-:root:not(:has(#demo-sidebar[data-ashlar-theme="navy"])) [data-demo-sidebar="light"] {
+// Active option state — matches Ashlar menu-items active tint + check mark
+.demo-theme-picker section button[aria-current="true"],
+[data-ashlar-mode="dark"] .demo-theme-picker [data-demo-mode="dark"],
+[data-ashlar-mode="light"] .demo-theme-picker [data-demo-mode="light"],
+:root:not([data-ashlar-mode="dark"]) .demo-theme-picker [data-demo-mode="light"],
+[data-ashlar-skin="glass"] .demo-theme-picker [data-demo-skin="glass"],
+[data-ashlar-skin="outline"] .demo-theme-picker [data-demo-skin="outline"],
+[data-ashlar-skin="hairline"] .demo-theme-picker [data-demo-skin="hairline"],
+[data-ashlar-skin="enterprise-edge"] .demo-theme-picker [data-demo-skin="enterprise-edge"],
+:root:not([data-ashlar-skin]) .demo-theme-picker [data-demo-skin="default"],
+[data-ashlar-theme="ocean"] .demo-theme-picker [data-demo-theme="ocean"],
+[data-ashlar-theme="sunset"] .demo-theme-picker [data-demo-theme="sunset"],
+[data-ashlar-theme="midnight"] .demo-theme-picker [data-demo-theme="midnight"],
+[data-ashlar-theme="glass"] .demo-theme-picker [data-demo-theme="glass"],
+:root:not([data-ashlar-theme]) .demo-theme-picker [data-demo-theme="default"],
+:root:has(#demo-sidebar[data-ashlar-theme="navy"]) .demo-theme-picker [data-demo-sidebar="navy"],
+:root:not(:has(#demo-sidebar[data-ashlar-theme="navy"])) .demo-theme-picker [data-demo-sidebar="light"] {
+	background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), transparent);
 	color: var(--color-accent);
 	font-weight: var(--font-medium);
 
+	&:hover {
+		color: var(--color-accent);
+	}
+
 	&::after {
 		content: '✓';
-		margin-left: auto;
-		font-weight: bold;
+		content: '✓' / '';
+		margin-inline-start: auto;
+		padding-inline-start: var(--size-sm);
+		font-weight: var(--font-semibold);
 	}
 }
-
-

@@ -41,7 +41,7 @@ Below is the visual structure representing how elements are nested in the DOM, i
 │     │  DOM: <li data-ashlar-api-queue>  (OPTIONAL Child 3)           │     │
 │     │                                                            │     │
 │     │  [OFFLINE OUTBOX (Child 3, optional)]                      │     │
-│     │  - Own IndexedDB database (ln_api_queue), separate from    │     │
+│     │  - Own IndexedDB database (ashlar_api_queue), separate from    │     │
 │     │    the store's cache DB                                    │     │
 │     │  - FIFO-per-chain persistence, backoff, auth-pause          │     │
 │     │  - Connector- and id-blind — the coordinator executes       │     │

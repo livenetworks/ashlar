@@ -83,16 +83,16 @@ run('demo/admin/stepper.html', async ({ page }) => {
 		assert(s.steps.every(st => (st.ariaCurrent === 'step') === (st.state === 'current')),
 			'aria-current="step" is set exactly on the current step');
 
-		// [source] _stepper.scss: display:flex + counter-reset: ln-step
+		// [source] _stepper.scss: display:flex + counter-reset: ashlar-step
 		assert(s.display === 'flex', '[source] stepper track is display:flex');
-		assert(s.counterReset.includes('ln-step'), '[source] stepper track resets counter ln-step');
+		assert(s.counterReset.includes('ashlar-step'), '[source] stepper track resets counter ashlar-step');
 
-		// [source] ::before { content: counter(ln-step) } with counter-increment per li.
+		// [source] ::before { content: counter(ashlar-step) } with counter-increment per li.
 		// Chrome reports the unresolved counter() expression, so the rendered digit itself is not readable.
-		assert(s.steps.every(st => st.beforeContent === 'counter(ln-step)'),
-			'[source] every bullet content is counter(ln-step)');
-		assert(s.steps.every(st => st.counterIncrement.startsWith('ln-step')),
-			'[source] every step increments counter ln-step (auto-numbering 1..' + exp.labels.length + ')');
+		assert(s.steps.every(st => st.beforeContent === 'counter(ashlar-step)'),
+			'[source] every bullet content is counter(ashlar-step)');
+		assert(s.steps.every(st => st.counterIncrement.startsWith('ashlar-step')),
+			'[source] every step increments counter ashlar-step (auto-numbering 1..' + exp.labels.length + ')');
 
 		// [source] connector ::after exists on every step except the last
 		assert(s.steps.every((st, k) => (k < s.steps.length - 1) === (st.afterContent !== 'none')),

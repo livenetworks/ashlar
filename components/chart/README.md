@@ -106,7 +106,7 @@ contain the configured x/y fields, for example:
 - `ashlar-chart:set-data` `{ data, total?, filtered? }` — replaces the current
   dataset and renders it.
 - `ashlar-chart:set-loading` `{ loading }` — toggles `aria-busy` and the
-  `ln-chart--loading` state class.
+  `ashlar-chart--loading` state class.
 - `ashlar-chart:request-refresh` — asks the component to issue its data query again.
 
 ## CSS custom properties

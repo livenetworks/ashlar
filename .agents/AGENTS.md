@@ -95,3 +95,7 @@
 - **Always Asynchronous (`async: true`):** When invoking `review_plan` or `review_code` via MCP, **ALWAYS** pass `async: true`. Never invoke reviews synchronously, as deep evaluations take >60–90 seconds and will cause HTTP connection timeouts. Retrieve the critique and verdict via `get_review_result` using the returned `job_id`.
 
 
+
+## 8. Human Documentation (docs-guide)
+- When asked to **write / update the human docs** (or the guide), read `docs-guide/_AUTHORING.md` and follow it. It is a separate corpus from `docs-mcp/` (never edit `docs-mcp/` for that task). `npm run docs:status` decides what is NEW or STALE; only those pages are written or touched.
+

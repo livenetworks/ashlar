@@ -107,7 +107,7 @@ Source: `components/http/src/http.js`. A **service-style global**: wraps `window
 
 ### Parasitic design
 
-Other library components (`form`, `ajax`, `ln-store`, `ashlar-table`, `icon`) call `fetch()` directly with no reference to http. If http loads, those calls are silently routed through the wrapper and inherit Path A dedup; if it doesn't load, they still work, just without dedup. No component has a hard dependency on http.
+Other library components (`form`, `ajax`, `ashlar-data-store`, `ashlar-table`, `icon`) call `fetch()` directly with no reference to http. If http loads, those calls are silently routed through the wrapper and inherit Path A dedup; if it doesn't load, they still work, just without dedup. No component has a hard dependency on http.
 
 ### Path A — wrapped `fetch`
 

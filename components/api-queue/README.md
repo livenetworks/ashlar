@@ -1,6 +1,6 @@
 # `data-ashlar-api-queue`
 
-> Applied to an outbox element (`<li data-ashlar-api-queue>`) nested inside `data-ashlar-data-coordinator`. It listens for `ashlar-api-queue:request-enqueue` from the coordinator, persists mutations to an internal `IndexedDB` outbox (`ln_api_queue`) with monotonic per-scope sequence counters, and emits `ashlar-api-queue:send` CustomEvents for FIFO dispatch. It never initiates network requests directly, updating retry attempts with exponential backoff until acknowledged via `ack`/`nack`.
+> Applied to an outbox element (`<li data-ashlar-api-queue>`) nested inside `data-ashlar-data-coordinator`. It listens for `ashlar-api-queue:request-enqueue` from the coordinator, persists mutations to an internal `IndexedDB` outbox (`ashlar_api_queue`) with monotonic per-scope sequence counters, and emits `ashlar-api-queue:send` CustomEvents for FIFO dispatch. It never initiates network requests directly, updating retry attempts with exponential backoff until acknowledged via `ack`/`nack`.
 
 A zero-dependency, Local-First **offline write outbox** component that implements the persistent-queue tier of Ashlar's 3-tier data layer.
 
@@ -46,7 +46,7 @@ When this child is absent, the coordinator's write handlers call the connector d
 
 ## IndexedDB Schema
 
-The queue owns its **own** IndexedDB database, `ln_api_queue` — entirely separate from the store's cache database. Nothing in `data-store` reads or writes this database.
+The queue owns its **own** IndexedDB database, `ashlar_api_queue` — entirely separate from the store's cache database. Nothing in `data-store` reads or writes this database.
 
 | Object store | Key path | Indexes | Purpose |
 |---|---|---|---|

@@ -2,7 +2,7 @@ import { run, assert, sleep, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/density.html (inline page script +
 // markup) and demo/admin/src/shell.html (density picker buttons, density bootstrap).
-// The page mounts no ln-* components; the behavior is the data-ashlar-density attribute
+// The page mounts no ashlar-* components; the behavior is the data-ashlar-density attribute
 // driven by two checkboxes and the shell's [data-demo-density] buttons.
 
 const PAGE_URL = BASE_URL + 'density.html';

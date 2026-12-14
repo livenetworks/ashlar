@@ -8,7 +8,7 @@ source: components/name/src/name.js
 tags: []
 ---
 
-# [emoji] ln-name
+# [emoji] ashlar-name
 
 > **Classification:** 🟢 Simple component / Coordinator / Service
 
@@ -88,7 +88,7 @@ Short explanation of when to use it.
      empty heading) and renumber the remaining sections sequentially. -->
 
 - **Storage:** `localStorage` | `sessionStorage` | URL hash
-- **Key format:** `ln:name:{...}` — how the key is generated.
+- **Key format:** `ashlar:name:{...}` — how the key is generated.
 - **Written when:** ... **Cleared when:** ...
 - **Invalidation / versioning:** cache-version flush, stale-entry behavior.
 
@@ -126,4 +126,4 @@ sequenceDiagram
 
 ## 8. Related Components
 
-- [`ln-other`](./other.md) — why it is related.
+- [`ashlar-other`](./other.md) — why it is related.

@@ -24,7 +24,7 @@ To support headless usage, custom brand themes, and standard turnkey application
 ┌────────────────────────────────────────────────────────┐
 │ 1. Core Functional CSS (ashlar-core.css)            │
 │ (State-only, behavioral, ZERO tokens, ZERO theme skin) │
-│ Aggregates co-located: components/ln-*/src/*.scss      │
+│ Aggregates co-located: components/*/src/*.scss      │
 └──────────────────────────┬─────────────────────────────┘
                            │ + (Combine for turnkey)
 ┌──────────────────────────▼─────────────────────────────┐
@@ -40,7 +40,7 @@ To support headless usage, custom brand themes, and standard turnkey application
 ```
 
 ### A. Core Functional Stylesheet (`dist/ashlar-core.css` / `./core.css`)
-- Master aggregator of all component-specific behavioral/state SCSS modules located in `components/ln-{name}/src/ln-{name}.scss`.
+- Master aggregator of all component-specific behavioral/state SCSS modules located in `components/{name}/src/{name}.scss`.
 - **Zero design tokens, zero theme colors, zero typography, zero decorative borders.**
 - Manages purely functional mechanics: `[data-ashlar-toggle-hide] { display: none !important; }`, top-layer promotion (`popover="manual"`), dialog cancel behavior, absolute positioning anchors, and scroll containers.
 - **Headless Mode:** Consumers building with external frameworks (Tailwind, Bootstrap, or custom CSS) can import `./core.css` alone to get full JS component functionality with zero visual styling interference.
@@ -282,7 +282,7 @@ Ashlar supports two interoperable visual engines with 100% design and layout par
 - A design is an alternative binding layer compiled as its own bundle: same markup, mixins, tokens and axes; only the composition differs. A design adds no tokens and rebinds none.
 - Designs vs skins: a skin rebinds tokens at runtime on an element; a design swaps bindings at build time.
 - `relaxed`: the entry `theme/ashlar-relaxed.scss` mirrors `ashlar-theme.scss`, swaps `components/card` for `designs/relaxed/card`, and adds `designs/relaxed/layout` after it. It shares the base palette and tokens. `.section-card` is a transparent titled group on the canvas (`section-card($group: true)`: no surface, border, shadow, or radius; header as a title row). It also adds grid/flex groupings (`.section-card > main:has(> .card)` as an auto-fit grid, stat-card lists as a wrapping flat row). `section-card($group: true)` and `panel-header($group: true)` render a transparent titled group on the canvas.
-- Loading: the demo admin loads exactly one engine bundle as a render-blocking `<link>` and swaps it atomically on a pick (`ln-demo-engine`: `ashlar` | `tailwind` | `relaxed`; `data-css-engine` on `<html>`).
+- Loading: the demo admin loads exactly one engine bundle as a render-blocking `<link>` and swaps it atomically on a pick (`ashlar-demo-engine`: `ashlar` | `tailwind` | `relaxed`; `data-css-engine` on `<html>`).
 
 ---
 

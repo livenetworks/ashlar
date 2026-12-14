@@ -7,7 +7,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 // ashlar-table (#wwf-table), ashlar-modal (#wwf-modal), ashlar-form + ashlar-fill (#wwf-form),
 // ashlar-confirm (delete buttons). The only mock is the page's own backend
 // (demo/admin/src/mock-write-workflow.js), a window.fetch interceptor for /documents with a
-// 400ms delay, persisting to localStorage 'ln-demo-write-workflow'. Inline page scripts only
+// 400ms delay, persisting to localStorage 'ashlar-demo-write-workflow'. Inline page scripts only
 // wire the delete row-action -> coordinator request-delete and close the modal on store
 // created/updated.
 //
@@ -26,7 +26,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 // ROLLBACK (the coordinator only reports 'connector-error'; it never reverts the store).
 
 const PAGE_URL = BASE_URL + 'write-workflow.html';
-const MOCK_KEY = 'ln-demo-write-workflow';
+const MOCK_KEY = 'ashlar-demo-write-workflow';
 
 const SEED = [
 	{ id: 1, title: 'Onboarding Checklist', status: 'draft', expected_version: 1 },

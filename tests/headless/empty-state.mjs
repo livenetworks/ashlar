@@ -1,6 +1,6 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
-// Smoke test. data-ashlar-empty-state is a CSS-only attribute (no component in components/ln-*
+// Smoke test. data-ashlar-empty-state is a CSS-only attribute (no component in components/ashlar-*
 // mounts it; ashlar-filter/ashlar-sort only skip it as a non-data row). All facts below are read from
 // demo/admin/src/pages/empty-state.html.
 

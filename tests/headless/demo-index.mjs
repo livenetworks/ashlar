@@ -71,7 +71,7 @@ run('demo/index.html', async ({ page }) => {
 	});
 
 	await section('Styling applied (computed from source rules)', async () => {
-		// [source] index.scss: .demo-grid { display: grid }, .demo-card { text-decoration: none; border: 1px solid }
+		// [source] index.scss: .demo-grid { display: flex }, .demo-card { text-decoration: none; border: 1px solid }
 		const s = await page.evaluate(() => {
 			const grid = document.querySelector('main.demo-grid');
 			const card = document.querySelector('a.demo-card');
@@ -81,7 +81,7 @@ run('demo/index.html', async ({ page }) => {
 				border: getComputedStyle(card).borderTopWidth
 			};
 		});
-		assert(s.grid === 'grid', 'main.demo-grid displays as grid');
+		assert(s.grid === 'flex', 'main.demo-grid displays as flex');
 		assert(s.deco === 'none', 'demo-card has no text decoration');
 		assert(s.border === '1px', 'demo-card has 1px border');
 	});

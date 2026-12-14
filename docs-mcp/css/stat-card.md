@@ -18,7 +18,7 @@ The `stat-card` module (`theme/config/mixins/_stat-card.scss` and `theme/compone
 
 - **Metric Hierarchy:** Structured rhythm with a medium-weight label, prominent numeric value with tabular numerals (`tnum`), and an optional trend indicator (`up`, `down`, `neutral`).
 - **Tone:** Every card carries an accent strip on its leading edge. The default tone is primary; a semantic class on the card (`success`, `warning`, `error`, `info`) re-tones the strip and the icon tile. No attribute values are involved.
-- **Icon Tile:** A direct-child `<svg class="icon">` is pinned top-right on an accent-tinted tile.
+- **Icon Tile:** A direct-child `<svg class="ashlar-icon">` is pinned top-right on an accent-tinted tile.
 - **Trend Indicators:** Colored directional indicators displaying status colors (success green for `up`, error red for `down`).
 - **Responsive Layout:** Grid layout adapting via container query breakpoints (`$cq-compact`, `$cq-medium`).
 
@@ -33,7 +33,7 @@ The `stat-card` module (`theme/config/mixins/_stat-card.scss` and `theme/compone
     <p data-ashlar-stat-label>Monthly Active Users</p>
     <p data-ashlar-stat-value>24,580</p>
     <p data-ashlar-stat-trend="up">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up-right"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up-right"></use></svg>
         <span>+14.2% vs last month</span>
     </p>
 </article>
@@ -46,7 +46,7 @@ The `stat-card` module (`theme/config/mixins/_stat-card.scss` and `theme/compone
     <p data-ashlar-stat-label>Error Rate</p>
     <p data-ashlar-stat-value>0.04%</p>
     <p data-ashlar-stat-trend="down">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down-right"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down-right"></use></svg>
         <span>-0.02% improvement</span>
     </p>
 </article>

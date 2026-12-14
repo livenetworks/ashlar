@@ -139,7 +139,7 @@ legend {
 // The <search> landmark used as a WIDGET: a search input as a DIRECT child.
 // A <search> REGION wrapping a whole form does not match — its input is
 // nested, not a direct child. Mirrors the binding shape already used by
-// components/_ln-table.scss for the toolbar search.
+// components/_ashlar-table.scss for the toolbar search.
 search:has(> input[type="search"]) {
 	@include search;
 }

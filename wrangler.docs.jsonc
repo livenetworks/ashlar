@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ashlar-docs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist-docs",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "docs.ashlar.software", "custom_domain": true }
+  ]
+}

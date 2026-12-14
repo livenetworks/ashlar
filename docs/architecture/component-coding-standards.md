@@ -60,9 +60,9 @@ General browser event predicates, DOM guards, and domain primitives belong centr
 When a component meets the Pragmatic Model Principle (e.g. `key`, `validate`, `date`, `number`, `chart`, `tabs`, `slug`), it is structured into two tiers:
 
 ```
-components/ln-{name}/
+components/{name}/
 ├── src/
-│   ├── {name}-model.js    <-- Pure domain logic & algorithms (Tested in tests/ln-{name}.test.js)
+│   ├── {name}-model.js    <-- Pure domain logic & algorithms (Tested in tests/{name}.test.js)
 │   └── ln-{name}.js       <-- DOM shell (registerComponent, MutationObserver, events)
 └── ln-{name}.js           <-- Compiled bundle
 ```

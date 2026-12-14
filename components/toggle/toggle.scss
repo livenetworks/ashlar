@@ -12,6 +12,11 @@
 	&.open,
 	&[data-ashlar-toggle="open"] {
 		grid-template-rows: 1fr;
+
+		> *,
+		.collapsible-body {
+			overflow: clip;
+		}
 	}
 
 	> * {

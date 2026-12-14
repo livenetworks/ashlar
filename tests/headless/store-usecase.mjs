@@ -2,7 +2,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 
 // REAL COMPONENTS, no inline mock: this drives the page's own ashlar-data-store / ashlar-data-coordinator /
 // ashlar-api-connector / ashlar-table / ashlar-search / ashlar-sort / ashlar-filter / ashlar-table-coordinator / ashlar-popover /
-// ashlar-modal / ashlar-fill / ashlar-form / ashlar-confirm / ashlar-stat / ln-options against the page's shipped mock backend
+// ashlar-modal / ashlar-fill / ashlar-form / ashlar-confirm / ashlar-stat / ashlar-options against the page's shipped mock backend
 // (demo/admin/dist/mock-store-usecase.js, GET/POST/PUT/DELETE /api/documents, persisted in localStorage).
 //
 // Every fact below is read from demo/admin/src/pages/store-usecase.html, that mock and the fixture
@@ -11,7 +11,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 //
 // Seed size: every table operation is a full query over the cached records (~2 s at the shipped 10,000),
 // which does not fit one run in 150 s. The run therefore pre-fills the mock's own storage key
-// (ln-mock-documents) once with the FIRST 1,000 fixture records; the mock serves what is in its storage.
+// (ashlar-mock-documents) once with the FIRST 1,000 fixture records; the mock serves what is in its storage.
 // The "Reset seed data" section at the end uses the page's real button, which wipes that key, so the mock
 // loads the complete 10,000-record fixture, and asserts the full seed.
 // Not covered here (cut to fit the 150 s budget; the first drafts of these were not verified): sim-conflict 409 refill,
@@ -23,7 +23,7 @@ const SEED_TOTAL = 1000;
 const FULL_SEED = 10000;
 const SEED_APPROVED = 211;
 const AFTER_BULK = SEED_TOTAL - 2; // the bulk-delete section removes ids 1 and 2; later sections build on that
-const MOCK_KEY = 'ln-mock-documents';
+const MOCK_KEY = 'ashlar-mock-documents';
 
 const SORT_LISTS = 4;
 const FILTER_LISTS = 2;
@@ -497,7 +497,7 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		assert(stats.loading === false, 'is-loading is removed once the count arrived');
 	});
 
-	await check('Declarative binding: ln-options fills the select, keeping the placeholder', async () => {
+	await check('Declarative binding: ashlar-options fills the select, keeping the placeholder', async () => {
 		await settle(n => document.querySelectorAll('#people-select option').length === n, 2000, SEED_TOTAL + 1);
 		const opts = await page.evaluate(() => {
 			const options = Array.from(document.querySelectorAll('#people-select option'));

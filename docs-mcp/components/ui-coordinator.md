@@ -49,7 +49,7 @@ Key responsibilities include:
     <a href="#user-modal">Open User Modal</a>
 
     <!-- Target Modal Overlay -->
-    <dialog class="modal" data-ashlar-modal id="user-modal">
+    <dialog class="ashlar-modal" data-ashlar-modal id="user-modal">
         <form id="user-form" action="/api/users" method="POST" data-ashlar-ajax>
             <header>
                 <h3>User Details</h3>

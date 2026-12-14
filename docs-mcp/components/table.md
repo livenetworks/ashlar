@@ -59,17 +59,17 @@ In SSR mode, the table is functional immediately with the server-rendered markup
         <th>
           <span>Name</span>
           <ul data-ashlar-sort="employees-table" data-ashlar-sort-state="none">
-            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
           </ul>
         </th>
         <th>
           <span>Salary</span>
           <ul data-ashlar-sort="employees-table" data-ashlar-sort-state="none">
-            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
           </ul>
         </th>
       </tr>
@@ -121,17 +121,17 @@ Use when the table queries a store and connects through a coordinator rather tha
           <th data-ashlar-table-col="name">
             <span>Product</span>
             <ul data-ashlar-sort="products-table" data-ashlar-sort-field="name" data-ashlar-sort-state="none" data-ashlar-query="sort">
-              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
             </ul>
           </th>
           <th data-ashlar-table-col="price">
             <span>Price</span>
             <ul data-ashlar-sort="products-table" data-ashlar-sort-field="price" data-ashlar-sort-state="none" data-ashlar-query="sort">
-              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
             </ul>
           </th>
         </tr>
@@ -142,7 +142,7 @@ Use when the table queries a store and connects through a coordinator rather tha
     <!-- Initial Loading State Template -->
     <template data-ashlar-template="products-loading">
       <article data-ashlar-empty-state="loading">
-        <svg class="icon ashlar-ajax-spinner" aria-hidden="true"><use href="#ashlar-icon-loader-2"></use></svg>
+        <svg class="ashlar-icon ashlar-ajax-spinner" aria-hidden="true"><use href="#ashlar-icon-loader-2"></use></svg>
         <p>Loading products...</p>
       </article>
     </template>
@@ -159,7 +159,7 @@ Use when the table queries a store and connects through a coordinator rather tha
       <span>Showing <span data-ashlar-table-filtered>0</span> of <strong data-ashlar-table-total>0</strong> products</span>
       <!-- Background Loading Indicator (hidden by default, displayed during re-fetching) -->
       <div data-ashlar-table-loading class="table-loading hidden" aria-hidden="true">
-        <svg class="icon ashlar-ajax-spinner"><use href="#ashlar-icon-loader-2"></use></svg>
+        <svg class="ashlar-icon ashlar-ajax-spinner"><use href="#ashlar-icon-loader-2"></use></svg>
       </div>
     </footer>
   </div>
@@ -206,17 +206,17 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
           <th data-ashlar-table-col="title">
             <span>Title</span>
             <ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="title" data-ashlar-sort-state="none" data-ashlar-query="sort">
-              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
             </ul>
           </th>
           <th data-ashlar-table-col="department">
             <span>Department</span>
             <ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="department" data-ashlar-sort-state="none" data-ashlar-query="sort">
-              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+              <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
             </ul>
           </th>
         </tr>
@@ -315,11 +315,11 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 ## 4. CSS Styling & Behavioral Concept
 
 Styles are divided according to **Separation of Concerns**:
-1. **Visual Styling Layer:** Handled by [_ln-table.scss](../../theme/config/mixins/_ashlar-table.scss).
+1. **Visual Styling Layer:** Handled by [_ashlar-table.scss](../../theme/config/mixins/_ashlar-table.scss).
 2. **Behavioral State Layer:** Defined in the component styles [ashlar-table.scss](../../components/table/table.scss).
 
 ### Core SCSS Mixins
-* `@mixin ashlar-table`: Styles border radii, bounded scrollport (`overflow: auto`, `max-block-size: var(--table-max-block-size, min(calc(100dvh - var(--app-header-height, 3.5rem) - 5rem), 44rem))`) for horizontal/vertical scrolling with `minmax(100%, max-content)` grid tracks, sticky `<thead>`, pinned `100cqi` toolbar/footer chrome, `--table-cell-max-width` (`20rem`) cell truncation, and mobile card fallback (`overflow: clip` below `md`).
+* `@mixin ashlar-table`: Styles border radii, `--table-cell-max-width` (`20rem`) cell truncation, and sticky `<thead>`. By default, `[data-ashlar-table]` is an un-trapped block host (`display: block; overflow: clip; max-block-size: none`) so `<thead>` and `.ashlar-table__toolbar` stick to the outer page/section scroller. When virtualized or windowed (`:is([data-ashlar-table-window], :has(.ashlar-table__spacer))`), it switches to a bounded scrollport (`overflow: auto`, `max-block-size: var(--table-max-block-size, min(calc(100dvh - var(--app-header-height, 3.5rem) - 5rem), 44rem))`) with `minmax(100%, max-content)` grid tracks, pinned `100cqi` toolbar/footer chrome, sticky `<footer>`/`<tfoot>` at `inset-block-end: 0`, and mobile card fallback (`display: block; overflow: clip; max-block-size: none` below `md`).
 * `@mixin ashlar-table-footer`: Styles `.ashlar-table__footer` / `<footer>` (flush static bottom bar on page-scroll tables; sticky at `inset-block-end: 0` inside bounded `[data-ashlar-table]` scrollports) aligned to `--table-cell-padding-x`.
 * `@mixin ashlar-table-empty-state`: Centers and shapes empty search placeholders.
 * `@mixin ashlar-table-spacer-row`: Applied to `.ashlar-table__spacer` virtual scroll mock elements to hide paddings, borders, and backgrounds.

@@ -21,7 +21,7 @@
 							<h4>Five Interlocking Primitive Players</h4>
 							<ol>
 								<li>
-									<strong>The Cache Store (<code>ln-store</code>):</strong> Renders nothing. Manages local IndexedDB storage, outbox write queues, delta sync loops, and optimistic states.
+									<strong>The Cache Store (<code>ashlar-data-store</code>):</strong> Renders nothing. Manages local IndexedDB storage, outbox write queues, delta sync loops, and optimistic states.
 								</li>
 								<li>
 									<strong>The Presenter (<code>ashlar-table</code>):</strong> Displays the records. It triggers query fetches, processes local column filters/sorting, renders templates, and captures selection events.
@@ -382,9 +382,9 @@
 			     data-ashlar-api-path="/api/documents"></div>
 		</div>
 
-		<!-- Bound select — populated by ln-options -->
+		<!-- Bound select — populated by ashlar-options -->
 		<div class="form-element" style="max-width: 20rem; margin-bottom: var(--size-md);">
-			<label for="people-select">Filter by record (ln-options demo)</label>
+			<label for="people-select">Filter by record (ashlar-options demo)</label>
 			<select id="people-select"
 			        data-ashlar-options="people"
 			        data-ashlar-options-value="id"

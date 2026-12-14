@@ -1,7 +1,7 @@
 # upload
 
 > Applied to a `<div data-ashlar-upload="URL">` container enclosing an `<input type="file" hidden>` and a drop zone
-> (`[data-ashlar-upload-zone]`). It intercepts file drops and picker changes, validates file constraints, clones `<template data-ashlar-template="ln-upload-item">`,
+> (`[data-ashlar-upload-zone]`). It intercepts file drops and picker changes, validates file constraints, clones `<template data-ashlar-template="ashlar-upload-item">`,
 > and uploads files via `fetch(FormData)`. On upload completion, it injects an `<input type="hidden" name="file_ids[]" value="id">`
 > into the DOM for native form submission.
 
@@ -43,7 +43,7 @@ All keys are optional. Dict entries are read once at init via `buildDict()` and 
     <input type="file" multiple hidden>
 
     <!-- Scoped Template -->
-    <template data-ashlar-template="ln-upload-item">
+    <template data-ashlar-template="ashlar-upload-item">
         <li data-ashlar-upload-item>
             <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-file"></use></svg>
             <span data-ashlar-field="name"></span>
@@ -120,7 +120,7 @@ During `_hydrate()`, `upload` scans `[data-ashlar-upload-list] [data-ashlar-uplo
 ### Upload Flow
 1. Files dropped or picked pass through client validation (`accept`, `maxSize`, `maxFiles`). If invalid, `ashlar-upload:invalid` is emitted.
 2. `dispatchCancelable('ashlar-upload:before-upload', { file })` is checked.
-3. The scoped template `ln-upload-item` is cloned and mounted into `[data-ashlar-upload-list]`, stamped with `data-ashlar-upload-local-id` and `data-ashlar-upload-ext`.
+3. The scoped template `ashlar-upload-item` is cloned and mounted into `[data-ashlar-upload-list]`, stamped with `data-ashlar-upload-local-id` and `data-ashlar-upload-ext`.
 4. `FormData` is built by appending the file under `fileFieldName` and serializing any nested inputs (skipping `idsFieldName`).
 5. Real-time progress updates `[data-ashlar-progress]` attribute and emits `ashlar-upload:progress`.
 6. On success, `data-ashlar-upload-id` is assigned, size is formatted via `Intl.NumberFormat`, hidden inputs are synced via `_syncHiddenInputs()`, and `ashlar-upload:uploaded` is dispatched.

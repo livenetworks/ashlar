@@ -139,8 +139,8 @@ To support validation errors returned from the backend (e.g. "username taken").
 ## 4. CSS Styling & Behavioral Concept
 
 - **Managed CSS Classes:**
-  - `ln-validate-valid`: Applied to valid inputs once touched.
-  - `ln-validate-invalid`: Applied to invalid inputs once touched or custom error set.
+  - `ashlar-validate-valid`: Applied to valid inputs once touched.
+  - `ashlar-validate-invalid`: Applied to invalid inputs once touched or custom error set.
   - `hidden`: Used to hide inactive error elements (`display: none;`).
 - **Reset Hook Integration:**
   The component listens to the native `reset` event on the form (`dom.form`). When triggered, the field's state, custom errors, and visual markers are automatically cleared.

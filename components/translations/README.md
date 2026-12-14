@@ -12,7 +12,7 @@ Instead of writing custom layout handlers to manage multi-language fields, this 
 
 - **Inline field cloning:** wraps translatable form fields via `data-ashlar-translatable`; when a language is activated (`addLanguage`), scans for translatable fields in the DOM, clones the wrapper's original `<input>`/`<textarea>`/`<select>` and appends the clone flagged with `data-ashlar-translatable-lang="{lang}"`.
 - **Deterministic name generation:** cloned inputs get a nested array `name`, e.g. `trans[en][title]`, or `product[trans][en][title]` when the wrapper declares `data-ashlar-translations-prefix="product"`.
-- **Menu & badge synchronization:** renders the available-language dropdown menu and the active-language badge list from two `<template>` elements (`ln-translations-menu-item`, `ln-translations-badge`), keeping both in sync on every add/remove.
+- **Menu & badge synchronization:** renders the available-language dropdown menu and the active-language badge list from two `<template>` elements (`ashlar-translations-menu-item`, `ashlar-translations-badge`), keeping both in sync on every add/remove.
 - **Server-rendered hydration:** on init, scans the container for existing `[data-ashlar-translatable-lang]` elements and treats any language found there (other than the default) as already active, rebuilding the menu and badges accordingly — no `addLanguage()` call required.
 - **Dynamic row synchronization:** observes dynamically inserted `[data-ashlar-translatable]` subtrees via `core`'s shared lifecycle observer (e.g. rows appended by [`repeater`](../repeater/README.md)), automatically flagging default-language inputs and cloning all currently active languages onto each newly added wrapper.
 
@@ -64,7 +64,7 @@ The JavaScript source follows the Two-Tier Archetype: domain logic and algorithm
 </form>
 
 <!-- Required global templates — declare once per page -->
-<template data-ashlar-template="ln-translations-badge">
+<template data-ashlar-template="ashlar-translations-badge">
 	<li>
 		<p data-ashlar-translations-lang>
 			<span></span>
@@ -75,7 +75,7 @@ The JavaScript source follows the Two-Tier Archetype: domain logic and algorithm
 	</li>
 </template>
 
-<template data-ashlar-template="ln-translations-menu-item">
+<template data-ashlar-template="ashlar-translations-menu-item">
 	<li><button type="button" data-ashlar-translations-lang></button></li>
 </template>
 ```
@@ -170,7 +170,7 @@ The initialized instance is exposed on the container element via `dom.ashlarTran
 
 - **Dynamic labels & placeholders:** cloned fields receive `placeholder` and `aria-label` matching `{langName} translation` (e.g. `English translation`), and badge remove buttons carry `aria-label="Remove {langName}"`.
 - **Keyboard-native controls:** all interactive items (dropdown items, triggers, badge close buttons) are native `<button type="button">`.
-- **Missing Templates Warning:** without both global `<template data-ashlar-template="ln-translations-badge">` and `<template data-ashlar-template="ln-translations-menu-item">` present on the page, `cloneTemplateScoped` returns `null` and badges/menu items cannot render.
+- **Missing Templates Warning:** without both global `<template data-ashlar-template="ashlar-translations-badge">` and `<template data-ashlar-template="ashlar-translations-menu-item">` present on the page, `cloneTemplateScoped` returns `null` and badges/menu items cannot render.
 
 ---
 

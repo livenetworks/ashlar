@@ -1,7 +1,7 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/persist.html and the components it
-// mounts: ashlar-persist (key = ln:{data-ashlar-persist || id}:{attr}, page scope inserts the
+// mounts: ashlar-persist (key = ashlar:{data-ashlar-persist || id}:{attr}, page scope inserts the
 // lowercased pathname), ashlar-toggle, ashlar-accordion, ashlar-tabs, ashlar-sort, ashlar-filter.
 
 const PAGE_URL = BASE_URL + 'persist.html';
@@ -67,7 +67,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 	}
 
 	const ls = key => page.evaluate(k => localStorage.getItem(k), key);
-	const lsKeys = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('ln:')).sort());
+	const lsKeys = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('ashlar:')).sort());
 	const click = sel => page.evaluate(s => document.querySelector(s).click(), sel);
 	const attr = (sel, name) => page.evaluate((s, n) => document.querySelector(s).getAttribute(n), sel, name);
 
@@ -91,7 +91,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 		};
 	}, id);
 
-	const toggleKey = id => `ln:${id}:data-ashlar-toggle`;
+	const toggleKey = id => `ashlar:${id}:data-ashlar-toggle`;
 
 	async function expectToggle(id, state) {
 		await waitAttr('#' + id, 'data-ashlar-toggle', state);
@@ -114,7 +114,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 		await expectToggle('persist-toggle-a', 'open');
 		assert(await attr(trigger('persist-toggle-a'), 'aria-expanded') === 'true', 'Trigger A aria-expanded="true"');
 		await waitStored(toggleKey('persist-toggle-a'), 'open');
-		assert(await ls(toggleKey('persist-toggle-a')) === 'open', 'Toggle A stored under ln:persist-toggle-a:data-ashlar-toggle = "open"');
+		assert(await ls(toggleKey('persist-toggle-a')) === 'open', 'Toggle A stored under ashlar:persist-toggle-a:data-ashlar-toggle = "open"');
 
 		await click(trigger('no-persist-toggle'));
 		await expectToggle('no-persist-toggle', 'open');
@@ -176,7 +176,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 	// ─── Section 3a: Tabs (localStorage) ───────────────────────
 
 	const TABS = '[data-ashlar-persist="persist-settings-tabs"]';
-	const TABS_KEY = 'ln:persist-settings-tabs:data-ashlar-tabs-active';
+	const TABS_KEY = 'ashlar:persist-settings-tabs:data-ashlar-tabs-active';
 
 	const tabsView = () => page.evaluate(sel => {
 		const host = document.querySelector(sel);
@@ -206,7 +206,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 		await click(`${TABS} [data-ashlar-tab="security"]`);
 		await expectTab('security');
 		await waitStored(TABS_KEY, 'security');
-		assert(await ls(TABS_KEY) === 'security', 'Stored ln:persist-settings-tabs:data-ashlar-tabs-active = "security"');
+		assert(await ls(TABS_KEY) === 'security', 'Stored ashlar:persist-settings-tabs:data-ashlar-tabs-active = "security"');
 		assert(!(await page.evaluate(() => location.hash)), 'Button tab click does not write the URL hash');
 
 		await reload();
@@ -261,7 +261,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 	const sortUl = key => `ul[data-ashlar-persist="${key}"]`;
 	const sortKey = name => page.evaluate(n => {
 		const path = location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
-		return 'ln:' + n + ':' + path + ':data-ashlar-sort-state';
+		return 'ashlar:' + n + ':' + path + ':data-ashlar-sort-state';
 	}, name);
 	const clickSort = (key, dir) => click(`${sortUl(key)} button[data-ashlar-sort-dir="${dir}"]`);
 	const colTexts = col => page.evaluate(c => Array.from(document.querySelectorAll('#persist-table tbody tr'))
@@ -337,7 +337,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 
 	// ─── Section 5: Filter ─────────────────────────────────────
 
-	const FILTER_KEY = 'ln:persist-filter:data-ashlar-filter-values';
+	const FILTER_KEY = 'ashlar:persist-filter:data-ashlar-filter-values';
 	const checkbox = v => v === null
 		? '#persist-filter input[data-ashlar-filter-reset]'
 		: `#persist-filter input[data-ashlar-filter-value="${v}"]`;
@@ -372,7 +372,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 		await click(checkbox('active'));
 		await expectFilter(['active'], ACTIVE, 'Active only');
 		await waitStored(FILTER_KEY, 'active');
-		assert(await ls(FILTER_KEY) === 'active', 'Stored ln:persist-filter:data-ashlar-filter-values = "active"');
+		assert(await ls(FILTER_KEY) === 'active', 'Stored ashlar:persist-filter:data-ashlar-filter-values = "active"');
 
 		await click(checkbox('pending'));
 		await expectFilter(['active', 'pending'], ACTIVE_PENDING, 'Active + Pending');
@@ -401,7 +401,7 @@ run('demo/admin/persist.html', async ({ page }) => {
 		// ashlar-sort/ashlar-tabs write their initial state on boot, so empty the storage first.
 		await page.evaluate(() => localStorage.clear());
 		await click('#show-persist-keys-btn');
-		assert((await out()).startsWith('(no ln:* keys yet'), 'Show with empty storage reports "(no ln:* keys yet ..."');
+		assert((await out()).startsWith('(no ashlar:* keys yet'), 'Show with empty storage reports "(no ashlar:* keys yet ..."');
 
 		await click('[data-ashlar-toggle-for="persist-toggle-a"]');
 		await waitStored(toggleKey('persist-toggle-a'), 'open');
@@ -410,14 +410,14 @@ run('demo/admin/persist.html', async ({ page }) => {
 
 		await click('#show-persist-keys-btn');
 		const shown = await out();
-		assert(shown.includes('ln:persist-toggle-a:data-ashlar-toggle: open'), 'Show lists "ln:persist-toggle-a:data-ashlar-toggle: open"');
-		assert(shown.includes('ln:persist-filter:data-ashlar-filter-values: archived'), 'Show lists the filter key and value');
+		assert(shown.includes('ashlar:persist-toggle-a:data-ashlar-toggle: open'), 'Show lists "ashlar:persist-toggle-a:data-ashlar-toggle: open"');
+		assert(shown.includes('ashlar:persist-filter:data-ashlar-filter-values: archived'), 'Show lists the filter key and value');
 
 		const before = (await lsKeys()).length;
 		await click('#clear-persist-keys-btn');
 		const cleared = await out();
 		assert(cleared.startsWith(`Cleared ${before} keys.`), `Clear reports "Cleared ${before} keys." (got "${cleared}")`);
-		assert((await lsKeys()).length === 0, 'No ln:* keys remain after clear');
+		assert((await lsKeys()).length === 0, 'No ashlar:* keys remain after clear');
 
 		await reload();
 		await expectToggle('persist-toggle-a', 'close');

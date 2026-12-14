@@ -53,7 +53,7 @@ A custom component reaches the core by one of two supported routes:
 Clone a `<template data-ashlar-template="name">` element. The lookup is cached while the template stays in the document under that name; a template that was replaced, renamed or removed is looked up again, and the cache does not keep a removed template alive.
 
 ```js
-const frag = cloneTemplate('track-item', 'ln-playlist');
+const frag = cloneTemplate('track-item', 'ashlar-playlist');
 const li = frag.querySelector('[data-ashlar-track]');
 ```
 
@@ -115,7 +115,7 @@ fill(li, { number: 1, title: 'Track', artist: 'Artist', isPlaying: true });
 | `data-ashlar-class="cls:prop"` | `el.classList.toggle(cls, !!data[prop])` when `prop in data` | `<li data-ashlar-class="active:isPlaying">` |
 
 > [!IMPORTANT]
-> These four are `fill()` **binding attributes, not components** — there is no `ln-field`, `ln-attr`, `ln-show`, or `ln-class` element. They apply only where a component calls `fill()`.
+> These four are `fill()` **binding attributes, not components** — there is no `ashlar-field`, `ashlar-attr`, `ashlar-show`, or `ashlar-class` element. They apply only where a component calls `fill()`.
 
 - Returns `root` for chaining
 - A property that is missing or `undefined` is not written (existing content is preserved). `null` clears: empty text for `data-ashlar-field`, `removeAttribute` for `data-ashlar-attr`, so a static default on the same attribute is removed too. `''` writes the empty string.
@@ -206,7 +206,7 @@ renderList(
     'track-item',
     function (track) { return track.id; },
     function (el, track, i) { fill(el, { number: i + 1, title: track.title }); },
-    'ln-playlist'
+    'ashlar-playlist'
 );
 ```
 
@@ -401,7 +401,7 @@ import { registerComponent } from '../core';
 
 function AshlarExample(dom) { this.dom = dom; /* ... */ }
 
-registerComponent('data-ashlar-example', 'ashlarExample', AshlarExample, 'ln-example', {
+registerComponent('data-ashlar-example', 'ashlarExample', AshlarExample, 'ashlar-example', {
     effects: {
         'data-ashlar-example-state': function (target, name, oldValue) { /* attribute → state bridge */ }
     },
@@ -561,7 +561,7 @@ function AshlarExample(dom) {
     defineAttrs(this, dom, ATTR_SPEC);
 }
 
-registerComponent('data-ashlar-example', 'ashlarExample', AshlarExample, 'ln-example', {
+registerComponent('data-ashlar-example', 'ashlarExample', AshlarExample, 'ashlar-example', {
     attributes: ATTRIBUTES
 });
 ```
@@ -602,7 +602,7 @@ When a frozen attribute is edited after init, the component writes
 name as the value, and a co-located `*-dev.scss` rule surfaces it through the
 `dev-dom-error` mixin under `[data-ashlar-debug]`. Never `console.warn` for this
 case — it is a CSS-only dev affordance. See `data-store` for the reference
-implementation (`_markFrozen`, `ln-data-store-dev.scss`).
+implementation (`_markFrozen`, `data-store-dev.scss`).
 
 ### holdInit() / releaseInit() / pendingCount() / queueBoot(fn)
 
@@ -1112,7 +1112,7 @@ import { dispatch, dispatchCancelable, guardBody, findElements, createBatcher, f
         renderList(this.dom, this.state.items, 'example-item',
             function (item) { return item.id; },
             function (el, item) { fill(el, item); },
-            'ln-example'
+            'ashlar-example'
         );
     };
 

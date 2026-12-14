@@ -4,7 +4,7 @@ classification: pattern
 status: stable
 domain: frontend
 summary: Multi-panel enterprise task workspace connecting an IndexedDB store, search/filter controls, keyed list, detail inspector, edit form, derived statistics, and activity timeline through one custom coordinator.
-source: demo/reactive-showcase/index.html, demo/reactive-showcase/src/app/ln-task-coordinator.js
+source: demo/reactive-showcase/index.html, demo/reactive-showcase/src/app/task-coordinator.js
 tags: [patterns, reactive, coordinator, store, list, form, workspace, master-detail]
 ---
 
@@ -16,7 +16,7 @@ tags: [patterns, reactive, coordinator, store, list, form, workspace, master-det
 
 When an enterprise screen combines a searchable/filterable task list, a master-detail inspector, a live create/edit form, derived KPI statistics, and an audit/activity timeline — with multiple components writing different fields of the same record — declarative click-to-modal triggers ([`modal-crud`](./modal-crud.md)) are not enough on their own.
 
-The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-store`](../components/data-store.md) + [`data-coordinator`](../components/data-coordinator.md)) with **one subtree-scoped Layer 2 custom coordinator** (`ln-task-coordinator`) wrapping five completely independent child consumers:
+The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-store`](../components/data-store.md) + [`data-coordinator`](../components/data-coordinator.md)) with **one subtree-scoped Layer 2 custom coordinator** (`ashlar-task-coordinator`) wrapping five completely independent child consumers:
 
 - **Single Persistence Owner:** `data-store` owns all records (hydrated from inline JSON seed or empty IndexedDB) and merges concurrent partial updates by field.
 - **Zero Sibling Coupling:** List, details, form, statistics, and activity panels never import or query one another; they announce readiness via `*:request-data`, emit user intent via `*:request-*`, and render payloads delivered via `*:set-*`.
@@ -76,10 +76,10 @@ The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-stor
 		<header>
 			<h3 id="board-title">Tasks</h3>
 			<search aria-label="Search tasks">
-				<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
 				<input type="search" placeholder="Search title, description, person" data-ashlar-search-for="tasks-module">
 				<button type="button" data-ashlar-search-clear aria-label="Clear search">
-					<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 				</button>
 			</search>
 		</header>
@@ -186,18 +186,18 @@ The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-stor
 | [`search`](../components/search.md) | Point-to-point search input targeting `tasks-module` via `data-ashlar-search-for`. |
 | [`filter`](../components/filter.md) | Point-to-point checkbox filter groups targeting `tasks-module` via `data-ashlar-filter`. |
 | [`form`](../components/form.md) | Form prefill/reset receiver (`ashlarFill`) for new vs. edit task modes. |
-| [`validate`](../components/validate.md) | Constraint validation gate preventing invalid submits before `ln-task-form` emits `request-create` / `request-update`. |
-| [`confirm`](../components/confirm.md) | Two-click in-place confirmation gate on the single-task delete button in `ln-task-details`. |
+| [`validate`](../components/validate.md) | Constraint validation gate preventing invalid submits before `ashlar-task-form` emits `request-create` / `request-update`. |
+| [`confirm`](../components/confirm.md) | Two-click in-place confirmation gate on the single-task delete button in `ashlar-task-details`. |
 | [`ashlar-fill`](../components/fill.md) | Diff-checked DOM field/attribute population (`fill`) and form fan-out (`ashlarFill`). |
-| [`reactive`](../components/reactive.md) | Microtask render batcher (`createBatcher`) used by `ln-task-statistics` and `ln-task-activity`. |
+| [`reactive`](../components/reactive.md) | Microtask render batcher (`createBatcher`) used by `ashlar-task-statistics` and `ashlar-task-activity`. |
 
 ---
 
 ## 4. Data Flow
 
-1. **Boot & Handshake:** Each child consumer dispatches `ln-task-*:request-data` on construction. The enclosing `ln-task-coordinator` awaits `store.ready` and replies with `set-task`, `set-tasks`, or `set-entries`.
+1. **Boot & Handshake:** Each child consumer dispatches `ashlar-task-*:request-data` on construction. The enclosing `ashlar-task-coordinator` awaits `store.ready` and replies with `set-task`, `set-tasks`, or `set-entries`.
 2. **Selection Bridge:** Clicking a row emits `ashlar-task-list:request-select`, causing the coordinator to set `data-ashlar-task-coordinator-selected="<id>"`. Its declared attribute `effect` mirrors `data-ashlar-task-*-task` onto list, details, and form, and sends `set-task` to details and form.
-3. **Write & Coalesced Refresh:** Actions in list (`note`), details (`status` / delete), or form (`title`, `description`, `priority`, `assignee`, `due`) emit `request-*` events to `ln-task-coordinator`, which dispatches `ashlar-data-coordinator:request-*`. `data-store` commits to IndexedDB; `data-coordinator` waits once on `store.settled` and updates `list`; on `ashlar-list:rendered`, `ln-task-coordinator` refreshes `details`, `statistics`, and `activity`.
+3. **Write & Coalesced Refresh:** Actions in list (`note`), details (`status` / delete), or form (`title`, `description`, `priority`, `assignee`, `due`) emit `request-*` events to `ashlar-task-coordinator`, which dispatches `ashlar-data-coordinator:request-*`. `data-store` commits to IndexedDB; `data-coordinator` waits once on `store.settled` and updates `list`; on `ashlar-list:rendered`, `ashlar-task-coordinator` refreshes `details`, `statistics`, and `activity`.
 
 ---
 
@@ -205,8 +205,8 @@ The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-stor
 
 > [!CAUTION]
 > 1. **Listening on `document` instead of `this.dom`:** Attaching coordinator listeners to `document` breaks multi-instance isolation. Always bind to `this.dom` and guard `e.target.closest('[data-ashlar-task-coordinator]') === this.dom`.
-> 2. **Sending unowned fields on update:** If `ln-task-form` serializes and sends stale `status` or `note` fields, it will overwrite concurrent edits from `ln-task-details` or `ln-task-list`. Keep field ownership disjoint across writers.
-> 3. **Refreshing the edit form on every store write:** Including `ln-task-form` in post-render `_refresh()` resets inputs while the user is typing. Refresh `ln-task-form` only when `selected` changes (`_follow()`).
+> 2. **Sending unowned fields on update:** If `ashlar-task-form` serializes and sends stale `status` or `note` fields, it will overwrite concurrent edits from `ashlar-task-details` or `ashlar-task-list`. Keep field ownership disjoint across writers.
+> 3. **Refreshing the edit form on every store write:** Including `ashlar-task-form` in post-render `_refresh()` resets inputs while the user is typing. Refresh `ashlar-task-form` only when `selected` changes (`_follow()`).
 > 4. **Adding IndexedDB stores after page load:** All `data-store` elements must exist in HTML at initial load because IndexedDB fixes object stores on database open.
 
 ---

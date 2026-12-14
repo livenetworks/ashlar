@@ -14,7 +14,7 @@ const DOCS = '#docs-tabs';
 const PROJECT = '#project-tabs';
 const PERSIST = 'section[data-ashlar-persist="settings-tabs"]';
 const ALL = [PLAIN, USER, DOCS, PROJECT, PERSIST];
-const STORAGE_KEY = 'ln:settings-tabs:data-ashlar-tabs-active';
+const STORAGE_KEY = 'ashlar:settings-tabs:data-ashlar-tabs-active';
 const LOG = '#tabs-event-log';
 
 const PANELS = {
@@ -173,8 +173,8 @@ run('demo/admin/tabs.html', async ({ page }) => {
 		await clickTab(PLAIN, 'overview');
 		await expectActive(PLAIN, 'overview', 'after click Overview');
 		assert((await hash()) === '', 'URL hash stays empty for plain tabs');
-		const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => /^ln:(?!settings-tabs:)/.test(k)));
-		assert(keys.length === 0, `Nothing written to ln: localStorage keys for plain tabs (got [${keys.join(',')}])`);
+		const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => /^ashlar:(?!settings-tabs:)/.test(k)));
+		assert(keys.length === 0, `Nothing written to ashlar: localStorage keys for plain tabs (got [${keys.join(',')}])`);
 		const ch = await changes();
 		assert(same(ch.map(c => c.key), ['details', 'settings', 'overview']), 'ashlar-tabs:change fired once per switch in order');
 		assert(same(ch.map(c => c.previousKey), ['overview', 'details', 'settings']), 'ashlar-tabs:change detail.previousKey tracks the prior key');
@@ -314,8 +314,8 @@ run('demo/admin/tabs.html', async ({ page }) => {
 		await clickTab(PROJECT, 'members');
 		await expectActive(PROJECT, 'members', 'project Members');
 		assert(!(await hash()).includes('project-tabs'), 'Button-trigger group never touches the URL hash');
-		const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => /^ln:(?!settings-tabs:)/.test(k)));
-		assert(keys.length === 0, `Button group without data-ashlar-persist writes no ln: localStorage key (got [${keys.join(',')}])`);
+		const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => /^ashlar:(?!settings-tabs:)/.test(k)));
+		assert(keys.length === 0, `Button group without data-ashlar-persist writes no ashlar: localStorage key (got [${keys.join(',')}])`);
 	});
 
 	await section('Auto-focus: first focusable element of the activated panel', async () => {

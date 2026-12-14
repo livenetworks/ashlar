@@ -103,7 +103,7 @@ Full 11-step tutorial: [Building a Custom Coordinator](./custom-coordinator.md).
 
 ## 9. Custom Coordinator Complete Example
 
-See [Building a Custom Coordinator §4](./custom-coordinator.md) and the [Reactive Workspace Pattern](../patterns/reactive-workspace.md) for the complete executable markup, `ln-task-coordinator.js`, `ln-task-details.js`, and `ln-task-statistics.js` from `demo/reactive-showcase/`.
+See [Building a Custom Coordinator §4](./custom-coordinator.md) and the [Reactive Workspace Pattern](../patterns/reactive-workspace.md) for the complete executable markup, `ashlar-task-coordinator.js`, `ashlar-task-details.js`, and `ashlar-task-statistics.js` from `demo/reactive-showcase/`.
 
 ---
 

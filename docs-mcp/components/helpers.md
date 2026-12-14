@@ -46,7 +46,7 @@ import { registerComponent } from '../../core';
 // Declared effects run for their exact name under any `data-` prefix;
 // `onAttrChange` without an `attributes` table receives `data-ashlar-*` names only.
 // No attribute list to maintain — the shared observer watches everything.
-registerComponent('[data-ashlar-widget]', 'ashlarWidget', MyWidget, 'ln-widget', {
+registerComponent('[data-ashlar-widget]', 'ashlarWidget', MyWidget, 'ashlar-widget', {
     effects: {
         'data-ashlar-widget-status': (dom, attrName, oldValue) => dom.ashlarWidget.render()
     }

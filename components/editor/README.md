@@ -109,12 +109,12 @@ mechanism in [🔧 Internals](#-internals).
 
 ## Link Popover Template
 
-If you include the `link` action in the toolbar, you must define a `<template data-ashlar-template="ln-editor-link-popover">` on the page. The editor clones this template to render the inline link input popover.
+If you include the `link` action in the toolbar, you must define a `<template data-ashlar-template="ashlar-editor-link-popover">` on the page. The editor clones this template to render the inline link input popover.
 
 This authored-markup design keeps the popover structure fully customizable and allows localization directly in the HTML:
 
 ```html
-<template data-ashlar-template="ln-editor-link-popover">
+<template data-ashlar-template="ashlar-editor-link-popover">
 	<div class="ashlar-editor__link-popover">
 		<input type="url" placeholder="https://…" />
 		<button type="button" data-ashlar-editor-action="confirm-link" aria-label="Confirm" title="Confirm">
@@ -220,7 +220,7 @@ Visual styling uses the two-layer architecture:
 
 - **Mixin:** `theme/config/mixins/_editor.scss` — `@mixin editor`
 - **Component:** `theme/components/_editor.scss` — applies to `[data-ashlar-editor]`
-- **Co-located:** `components/editor/editor.scss` — link popover (runtime-cloned from the authored `<template data-ashlar-template="ln-editor-link-popover">`)
+- **Co-located:** `components/editor/editor.scss` — link popover (runtime-cloned from the authored `<template data-ashlar-template="ashlar-editor-link-popover">`)
 
 The editing surface uses `@include prose` — content looks identical to how it will render in a `.prose` container.
 
@@ -265,7 +265,7 @@ On every document `selectionchange`: bail if the selection isn't inside the surf
 
 ### Link insertion
 
-Requires a page-authored `<template data-ashlar-template="ln-editor-link-popover">` — the editor never generates this markup. Flow: save the current selection range, detect if already inside an `<a>` (pre-fill), clone the template via `cloneTemplateScoped`, insert it after the toolbar; on confirm, restore the saved range and either update the existing link's `href` or run `execCommand('createLink')` (adding `rel="noopener noreferrer"` for new links) — either path dispatches `ashlar-editor:changed` exactly once. Dismissing via outside-click closes the popover without yanking focus; explicit Cancel/Escape restores selection to the editing surface.
+Requires a page-authored `<template data-ashlar-template="ashlar-editor-link-popover">` — the editor never generates this markup. Flow: save the current selection range, detect if already inside an `<a>` (pre-fill), clone the template via `cloneTemplateScoped`, insert it after the toolbar; on confirm, restore the saved range and either update the existing link's `href` or run `execCommand('createLink')` (adding `rel="noopener noreferrer"` for new links) — either path dispatches `ashlar-editor:changed` exactly once. Dismissing via outside-click closes the popover without yanking focus; explicit Cancel/Escape restores selection to the editing surface.
 
 ### Destroy
 

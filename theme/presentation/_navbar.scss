@@ -40,7 +40,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		height: 4.25rem;
+		height: var(--site-header-height, 4.25rem);
 	}
 
 	.nav-brand {
@@ -169,6 +169,10 @@
 			}
 		}
 	}
+}
+
+.site-header ~ * {
+	--sticky-offset: calc(var(--site-header-height, 4.25rem) + var(--border-width, 1px));
 }
 
 // ---------------------------------------------------------------------------

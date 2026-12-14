@@ -15,7 +15,7 @@
    - **Uncheck last value** → re-checks the sentinel (never allows empty selection).
    - **Check all values** → collapses to sentinel: unchecks all values, re-checks sentinel.
 3. **Plain Table Column Filtering:** By defining `data-ashlar-filter-col="N"`, the component filters plain HTML `<table>` rows by column cell text with AND logic across columns and OR logic within columns.
-4. **Local State Persistence:** Adding the `data-ashlar-persist` attribute saves the active filter values (`data-ashlar-filter-values`) to `localStorage` under `ln:{id}:data-ashlar-filter-values` (global by default), or `ln:{id}:{path}:data-ashlar-filter-values` when `data-ashlar-persist-scope="page"` is present. The filter *key* is never persisted — only the active values.
+4. **Local State Persistence:** Adding the `data-ashlar-persist` attribute saves the active filter values (`data-ashlar-filter-values`) to `localStorage` under `ashlar:{id}:data-ashlar-filter-values` (global by default), or `ashlar:{id}:{path}:data-ashlar-filter-values` when `data-ashlar-persist-scope="page"` is present. The filter *key* is never persisted — only the active values.
 5. **Decoupled Two-Host Bridge:** Dispatches cancelable `ashlar-filter:change` events. Consumers (such as `ashlar-table` in SSR mode or `data-store`) call `e.preventDefault()` to claim filtering and prevent default DOM item hiding.
 
 ---

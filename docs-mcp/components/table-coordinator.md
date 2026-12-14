@@ -48,14 +48,14 @@ Below is the canonical production pattern where `data-ashlar-table-coordinator` 
     <!-- Header Toolbar with Search & Reset -->
     <header class="page-header">
         <search aria-label="Search employees">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
             <input type="search" placeholder="Search employees... (Press '/')" data-ashlar-search-for="employee-table">
             <button type="button" data-ashlar-search-clear aria-label="Clear search">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </search>
         <button type="button" class="btn" data-ashlar-table-clear>
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter-off"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter-off"></use></svg>
             <span>Reset Filters</span>
         </button>
     </header>
@@ -65,7 +65,7 @@ Below is the canonical production pattern where `data-ashlar-table-coordinator` 
         <!-- Empty State Template -->
         <template data-ashlar-table-empty>
             <article class="ashlar-table__empty-state">
-                <svg class="icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+                <svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                 <h3>No employees found</h3>
                 <p>Try adjusting your search terms or filters.</p>
                 <button type="button" class="btn" data-ashlar-table-clear>Clear all</button>
@@ -79,26 +79,26 @@ Below is the canonical production pattern where `data-ashlar-table-coordinator` 
                     <th>
                         <span>Name</span>
                         <ul data-ashlar-sort="employee-table" data-ashlar-sort-state="none">
-                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
                         </ul>
                     </th>
                     <th data-ashlar-table-filter-col="dept">
                         <span>Department</span>
                         <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-dept-popover" aria-label="Filter department">
-                            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+                            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                         </button>
                         <ul data-ashlar-sort="employee-table" data-ashlar-sort-state="none">
-                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
                         </ul>
                     </th>
                     <th data-ashlar-table-filter-col="status">
                         <span>Status</span>
                         <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-status-popover" aria-label="Filter status">
-                            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+                            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                         </button>
                     </th>
                 </tr>
@@ -168,7 +168,7 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
                 <th data-ashlar-table-filter-col="category">
                     Category
                     <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-cat" aria-label="Filter category">
-                        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+                        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                     </button>
                 </th>
             </tr>

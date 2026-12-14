@@ -2,7 +2,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 
 // demo/admin/utilities.html (source demo/admin/src/pages/utilities.html) is a static,
 // CSS-only reference page: tables documenting utility classes plus sample buttons,
-// shadow tiles and skeleton blocks. No ln-* component is mounted on it and there is no
+// shadow tiles and skeleton blocks. No ashlar-* component is mounted on it and there is no
 // inline mock script, so this is a smoke test: page loads, structure exists (counts read
 // from the page markup), zero uncaught page errors (checked by the harness).
 

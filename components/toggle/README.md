@@ -36,7 +36,7 @@ Triggers and panels are bound via ID. A panel must have a unique `id` and the `d
 - **The Panel (`data-ashlar-toggle`)**: The value `open` represents open; anything else (empty or `close`) represents closed.
 - **The Trigger (`data-ashlar-toggle-for="id"`)**: Automatically intercepts clicks to toggle the panel. 
 - **The Close Trigger (`data-ashlar-toggle-action="close"`)**: Forces the trigger to only close the panel (e.g. an "X" button inside a sidebar drawer).
-- **The Body (`.collapsible-body`)**: Holds all padding and margins. The parent `.collapsible` container must have zero padding so it can transition to exactly `0px` height cleanly.
+- **The Body (`.collapsible-body`)**: Spacing and margins belong on `.collapsible-body > *` (applied by `theme/components/_toggle.scss`) rather than on `.collapsible` or `.collapsible-body` itself, so the grid item keeps `min-height: 0` and transitions cleanly to `0px` when collapsed.
 
 ---
 
@@ -64,8 +64,8 @@ panel.ashlarToggle.isOpen; // Returns true/false
 - `data-ashlar-toggle-for`: Placed on triggers referencing the panel ID.
 - `data-ashlar-toggle-action="open|close"`: Forces a trigger button to only open or only close the target.
 - `data-ashlar-persist`: Saves the panel state individually in `localStorage`.
-  - storage key: `ln:{id}:data-ashlar-toggle` (global by default).
-- `data-ashlar-persist-scope="page"`: Opt-in, independent attribute. Scopes the storage key to the current pathname: `ln:{id}:{pagePath}:data-ashlar-toggle`. Same IDs on different pages then store separately.
+  - storage key: `ashlar:{id}:data-ashlar-toggle` (global by default).
+- `data-ashlar-persist-scope="page"`: Opt-in, independent attribute. Scopes the storage key to the current pathname: `ashlar:{id}:{pagePath}:data-ashlar-toggle`. Same IDs on different pages then store separately.
 
 ---
 
@@ -102,12 +102,15 @@ Combine the panel with the library's `@mixin sidebar-drawer` and add a close but
 ```
 
 ### B. Smooth Height Collapsible
-Combine the panel with the library's `@mixin collapsible` and `.collapsible-body` wrapper to animate height cleanly:
+Combine the panel with `.collapsible` (`components/toggle/toggle.scss` and `@mixin collapsible` in `theme/components/_toggle.scss`) and `.collapsible-body` to animate height cleanly:
 ```html
 <section id="panel" data-ashlar-toggle class="collapsible">
-    <div class="collapsible-body">Content goes here...</div>
+    <div class="collapsible-body">
+        <p>Content goes here...</p>
+    </div>
 </section>
 ```
+When collapsed (`0fr`), `> *` and `.collapsible-body` enforce `overflow: hidden; min-height: 0;` so the track collapses to `0px`. When open (`&.open, &[data-ashlar-toggle="open"]`), `components/toggle/toggle.scss` switches `> *` and `.collapsible-body` to `overflow: clip` so expanded panels do not act as scroll containers or trap `position: sticky` elements.
 
 ### C. Dismissible Alert
 Combine the alert card with `data-ashlar-persist` so that once the user closes the alert, it stays closed across page reloads:
@@ -183,7 +186,7 @@ Document-scoped `querySelectorAll('[data-ashlar-toggle-for="<id>"]')`, sets `ari
 
 ### Persistence
 
-Key: `ln:{id}:data-ashlar-toggle` (global by default), or `ln:{id}:{pagePath}:data-ashlar-toggle` when `data-ashlar-persist-scope="page"` is present, so the same panel `id` on two routes can be made to store independently (`_resolveKey` in `persist/src/persist.js`). The sink wraps `localStorage` in `try/catch` and swallows failures silently (private browsing, quota, disabled storage) — toggle keeps working without persistence, no error surfaces.
+Key: `ashlar:{id}:data-ashlar-toggle` (global by default), or `ashlar:{id}:{pagePath}:data-ashlar-toggle` when `data-ashlar-persist-scope="page"` is present, so the same panel `id` on two routes can be made to store independently (`_resolveKey` in `persist/src/persist.js`). The sink wraps `localStorage` in `try/catch` and swallows failures silently (private browsing, quota, disabled storage) — toggle keeps working without persistence, no error surfaces.
 
 ### Destroy
 

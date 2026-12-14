@@ -11,7 +11,7 @@ tags: [network, database, offline, queue]
 # 📥 api-queue
 
 > **Classification:** 🌐 Simple component / Offline Outbox Queue  
-> Applied to an outbox element (`<li data-ashlar-api-queue>`) nested inside `data-ashlar-data-coordinator`. It listens for `ashlar-api-queue:request-enqueue` from the coordinator, persists mutations to an internal `IndexedDB` outbox (`ln_api_queue`) with monotonic per-scope sequence counters, and emits `ashlar-api-queue:send` CustomEvents for FIFO dispatch. It never initiates network requests directly, updating retry attempts with exponential backoff until acknowledged via `ack`/`nack`.
+> Applied to an outbox element (`<li data-ashlar-api-queue>`) nested inside `data-ashlar-data-coordinator`. It listens for `ashlar-api-queue:request-enqueue` from the coordinator, persists mutations to an internal `IndexedDB` outbox (`ashlar_api_queue`) with monotonic per-scope sequence counters, and emits `ashlar-api-queue:send` CustomEvents for FIFO dispatch. It never initiates network requests directly, updating retry attempts with exponential backoff until acknowledged via `ack`/`nack`.
 
 ---
 
@@ -93,7 +93,7 @@ tags: [network, database, offline, queue]
 
 ## 4. State & Persistence
 
-- **Storage:** `IndexedDB` (database: `ln_api_queue`, object store: `queue`).
+- **Storage:** `IndexedDB` (database: `ashlar_api_queue`, object store: `queue`).
 - **Key format:** Auto-incrementing integer key.
 - **Written when:** Enqueued on write mutations, or when request transmission fails with network dropouts.
 - **Cleared when:** Acknowledged via `ack` events.

@@ -17,7 +17,7 @@
 		const self = this;
 
 		// 1. Table row action: delete package (with tenant reference pre-check)
-		// Scoped to this.dom subtree (bubbles from ln-table up to coordinator host)
+		// Scoped to this.dom subtree (bubbles from ashlar-table up to coordinator host)
 		this._onRowAction = function (e) {
 			const d = e.detail;
 			if (!d || d.table !== 'packages' || d.action !== 'delete') return;

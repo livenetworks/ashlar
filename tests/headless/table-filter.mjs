@@ -435,9 +435,9 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		await typeSearch('inactive');
 		const expected = ['Ivan Stojanovski', 'Darko Mitevski', 'Stefan Georgiev'];
 		await expectVisible(expected, 'search "inactive"');
-		const stored = await page.waitForFunction(id => localStorage.getItem('ln:' + id + ':data-ashlar-search') === 'inactive', { timeout: 5000 }, TABLE)
+		const stored = await page.waitForFunction(id => localStorage.getItem('ashlar:' + id + ':data-ashlar-search') === 'inactive', { timeout: 5000 }, TABLE)
 			.then(() => true, () => false);
-		assert(stored, 'localStorage "ln:employee-table:data-ashlar-search" holds "inactive"');
+		assert(stored, 'localStorage "ashlar:employee-table:data-ashlar-search" holds "inactive"');
 		await page.reload({ waitUntil: 'load' });
 		await ready();
 		await expectVisible(expected, 'after reload the search is re-applied');

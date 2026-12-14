@@ -19,7 +19,7 @@ tags: [i18n, forms, translation, localization, clone]
 
 - **Inline field cloning:** wraps translatable form fields via `data-ashlar-translatable`; when a language is activated (`addLanguage`), scans for translatable fields in the DOM, clones the wrapper's original `<input>`/`<textarea>`/`<select>` and appends the clone flagged with `data-ashlar-translatable-lang="{lang}"`.
 - **Deterministic name generation:** cloned inputs get a nested array `name`, e.g. `trans[en][title]`, or `product[trans][en][title]` when the wrapper declares `data-ashlar-translations-prefix="product"`.
-- **Menu & badge synchronization:** renders the available-language dropdown menu and the active-language badge list from two `<template>` elements (`ln-translations-menu-item`, `ln-translations-badge`), keeping both in sync on every add/remove.
+- **Menu & badge synchronization:** renders the available-language dropdown menu and the active-language badge list from two `<template>` elements (`ashlar-translations-menu-item`, `ashlar-translations-badge`), keeping both in sync on every add/remove.
 - **Server-rendered hydration:** on init, scans the container for existing `[data-ashlar-translatable-lang]` elements and treats any language found there (other than the default) as already active, rebuilding the menu and badges accordingly — no `addLanguage()` call required.
 - **Dynamic row synchronization:** observes dynamically inserted `[data-ashlar-translatable]` subtrees via `core`'s shared lifecycle observer (for example, new rows appended by [`repeater`](./repeater.md)), automatically flagging default-language inputs and cloning all currently active languages onto each newly added wrapper.
 
@@ -45,7 +45,7 @@ The JavaScript source follows the Two-Tier Archetype: domain logic and algorithm
 			<ul data-ashlar-translations-active></ul>
 			<div data-ashlar-dropdown>
 				<button type="button" data-ashlar-translations-add data-ashlar-toggle-for="trans-menu" aria-label="Add translation">
-					<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg>
 				</button>
 				<ul id="trans-menu" data-ashlar-toggle></ul>
 			</div>
@@ -71,18 +71,18 @@ The JavaScript source follows the Two-Tier Archetype: domain logic and algorithm
 </form>
 
 <!-- Required global templates â€” declare once per page -->
-<template data-ashlar-template="ln-translations-badge">
+<template data-ashlar-template="ashlar-translations-badge">
 	<li>
 		<p data-ashlar-translations-lang>
 			<span></span>
 			<button type="button" aria-label="Remove">
-				<svg class="icon ashlar-icon--sm" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+				<svg class="ashlar-icon ashlar-icon--sm" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 			</button>
 		</p>
 	</li>
 </template>
 
-<template data-ashlar-template="ln-translations-menu-item">
+<template data-ashlar-template="ashlar-translations-menu-item">
 	<li><button type="button" data-ashlar-translations-lang></button></li>
 </template>
 ```
@@ -100,7 +100,7 @@ When translations are already rendered server-side, mark each pre-rendered field
 			<ul data-ashlar-translations-active></ul>
 			<div data-ashlar-dropdown>
 				<button type="button" data-ashlar-translations-add data-ashlar-toggle-for="trans-menu-2" aria-label="Add translation">
-					<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg>
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg>
 				</button>
 				<ul id="trans-menu-2" data-ashlar-toggle></ul>
 			</div>
@@ -133,7 +133,7 @@ When translations are already rendered server-side, mark each pre-rendered field
 | `data-ashlar-translatable` | Field wrapper | `String` (field name) | â€” *(required)* | Marks a translatable field group; the value is the field name used in generated `name` attributes. |
 | `data-ashlar-translations-prefix` | Field wrapper | `String` | `""` | Optional name prefix for nested entities, e.g. `items[1]` produces `items[1][trans][en][title]`. |
 | `data-ashlar-translatable-lang` | `<input>`, `<textarea>`, `<select>` | `String` (language code) | â€” | Marks a cloned or server-rendered translation field for a specific language; written by the component and also readable on server-rendered markup for hydration. |
-| `data-ashlar-translations-lang` | Inside `<template data-ashlar-template="ln-translations-badge">` and `<template data-ashlar-template="ln-translations-menu-item">` | Flag (contract attribute) | â€” *(required)* | Required anchor attribute inside both templates â€” the component locates it via `querySelector` to populate the language code, label and event bindings. Templates without it fail to render. |
+| `data-ashlar-translations-lang` | Inside `<template data-ashlar-template="ashlar-translations-badge">` and `<template data-ashlar-template="ashlar-translations-menu-item">` | Flag (contract attribute) | â€” *(required)* | Required anchor attribute inside both templates â€” the component locates it via `querySelector` to populate the language code, label and event bindings. Templates without it fail to render. |
 | `data-ashlar-translations-placeholder` | Container | `String` | `"{lang} translation"` | Opt-in placeholder template for cloned translation inputs (`{lang}` is replaced with the language label). |
 | `data-ashlar-translations-remove-label` | Container | `String` | `"Remove {lang}"` | Opt-in `aria-label` template for active-language badge remove buttons. |
 
@@ -281,7 +281,7 @@ The initialized instance is exposed on the container element via `dom.ashlarTran
 > [!CAUTION]
 > 1. **Invalid JSON in `data-ashlar-translations-locales`:** malformed JSON (e.g. single quotes instead of double quotes) falls back to an empty dictionary, so the language menu only populates from valid declared JSON or dictionary elements.
 > 2. **Manually re-adding `id` to a clone:** the component strips `id` from every cloned field on purpose to avoid duplicate IDs in the document; re-adding it defeats that safeguard and breaks `<label for>` associations.
-> 3. **Missing `ln-translations-badge` / `ln-translations-menu-item` templates:** without both global `<template>` elements present on the page, `cloneTemplate` warns and returns `null` â€” no badges render and the language menu stays empty.
+> 3. **Missing `ashlar-translations-badge` / `ashlar-translations-menu-item` templates:** without both global `<template>` elements present on the page, `cloneTemplate` warns and returns `null` â€” no badges render and the language menu stays empty.
 
 ---
 

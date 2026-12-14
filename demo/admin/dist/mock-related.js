@@ -3,7 +3,7 @@
 	// =========================================================================
 	// 1. Virtual REST Backend Mock Script
 	// =========================================================================
-	const STORAGE_KEY = 'ln-demo-documents';
+	const STORAGE_KEY = 'ashlar-demo-documents';
 	const ENDPOINT = '/api/documents';
 	const realFetch = window.fetch.bind(window);
 

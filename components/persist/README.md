@@ -44,13 +44,13 @@ There is no Programmatic JS API — `persistGet`/`persistSet`/`persistRemove`/
 Global by default:
 
 ```
-ln:{id}:{attr}
+ashlar:{id}:{attr}
 ```
 
 Page-scoped, via `data-ashlar-persist-scope="page"`:
 
 ```
-ln:{id}:{pagePath}:{attr}
+ashlar:{id}:{pagePath}:{attr}
 ```
 
 - `id` — the `data-ashlar-persist="key"` value if non-empty, else `el.id`. Missing
@@ -62,7 +62,7 @@ ln:{id}:{pagePath}:{attr}
   `/` for root.
 
 This orphans every key written under the previous
-`ln:{component}:{pathname}:{id}` format — harmless leftover localStorage,
+`ashlar:{component}:{pathname}:{id}` format — harmless leftover localStorage,
 never read again.
 
 Persisted values are raw attribute strings — no `JSON.stringify`/`parse`.

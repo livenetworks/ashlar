@@ -51,7 +51,7 @@ Below is a standard copy-paste template for an actions dropdown:
     <!-- Trigger Button -->
     <button type="button" data-ashlar-toggle-for="options-menu" class="btn">
         Options
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg>
     </button>
     
     <!-- Dropdown Menu (State Primitive) -->
@@ -76,7 +76,7 @@ When using a dropdown to pick a single value, use the native `aria-current="true
 <div data-ashlar-dropdown>
     <button type="button" data-ashlar-toggle-for="lang-menu">
         English
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-chevron-down"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chevron-down"></use></svg>
     </button>
     <ul id="lang-menu" data-ashlar-toggle class="dropdown">
         <li><button type="button">Македонски</button></li>

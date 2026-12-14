@@ -1,7 +1,7 @@
 # data-store
 
 > Applied to a hidden element via `data-ashlar-data-store id="name"`. It initializes and queries an IndexedDB database
-> (`ln_app_cache`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
+> (`ashlar_data_store`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
 > listening for mutation and sync CustomEvents (`ashlar-data-store:request-create`, `request-update`, `request-delete`, `request-bulk-delete`, `request-force-sync`, `request-apply-sync`, `request-apply-query`, `request-sync-failed`),
 > answering reads via async query methods (`getAll`, `getById`, `count`, `aggregate`), and emitting `ashlar-data-store:request-remote-sync` when a sync is requested.
 
@@ -60,7 +60,7 @@ If the seed cannot be stored (IndexedDB unavailable, quota, transaction error), 
 
 ## 🗄️ Dynamic IndexedDB Schema Management
 
-`data-store` registers and operates on a single IndexedDB database named `ln_app_cache`. 
+`data-store` registers and operates on a single IndexedDB database named `ashlar_data_store`. 
 
 - **Dynamic Schema Discovery:** Upon initialization, the component scans the document for all `[data-ashlar-data-store]` elements. It collects their store names and index definitions.
 - **Auto Upgrade:** If new stores or indexes are declared in the HTML markup, the component closes the active connection, increments the database version, and dynamically creates the missing stores and indexes in `onupgradeneeded`.
@@ -228,7 +228,7 @@ Source: `components/data-store/data-store.js`.
 
 ### Shared IndexedDB connection
 
-The page holds one `IDBDatabase` connection (`ln_app_cache`) shared by every `[data-ashlar-data-store]` instance; each store scopes its own transactions by name via a shared `_getDb()`. A module-level `_stores` registry (`{name: instance}`) exists purely for lookup — it does not drive any cross-store sync.
+The page holds one `IDBDatabase` connection (`ashlar_data_store`) shared by every `[data-ashlar-data-store]` instance; each store scopes its own transactions by name via a shared `_getDb()`. A module-level `_stores` registry (`{name: instance}`) exists purely for lookup — it does not drive any cross-store sync.
 
 ### No self-sync
 

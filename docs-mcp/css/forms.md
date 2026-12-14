@@ -68,10 +68,10 @@ Below the `md` breakpoint (768px) the mixin lays the children out as one flex co
 
 ```html
 <search aria-label="Filter records">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
     <input type="search" placeholder="Filter records…">
     <button type="button" data-ashlar-search-clear aria-label="Clear search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </search>
 ```
@@ -79,12 +79,12 @@ Below the `md` breakpoint (768px) the mixin lays the children out as one flex co
 ### Variant 2: Two-Column Modal Form
 
 ```html
-<dialog class="modal" data-ashlar-modal id="user-modal">
+<dialog class="ashlar-modal" data-ashlar-modal id="user-modal">
     <form action="#">
         <header>
             <h3>Edit user</h3>
             <button type="button" data-ashlar-modal-close aria-label="Close">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </header>
         <main>

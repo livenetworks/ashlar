@@ -41,7 +41,7 @@ During a local-first write operation, responsibilities are cleanly isolated amon
 - **Validate ([`validate`](../components/validate.md)):** Owns the submit gate. The first `data-ashlar-validate` field to initialize on a form injects `novalidate` and attaches the form-level `submit` listener: on submit (any method — GET included, mirroring the native browser validation it replaces) it dispatches `ashlar-validate:request-validate` to collect invalid fields, and if any exist, calls `preventDefault()`, sorts them by document position, and focuses the first one. A valid submit is left native for `data-coordinator` (or plain HTML) to claim next.
 - **Store (`data-store`):** Manages the local IndexedDB database cache. It applies optimistic mutations immediately to the local cache and fires database change notifications. It is blind to REST URLs and HTTP headers.
 - **Queue (`api-queue`):** Persists transaction payloads in order (FIFO per record chain) to survive browser restarts. It dispatches a `send` command when it is ready to sync, but does not perform network calls.
-- **Connector (`ln-*-connector`):** Executes the physical network fetch. It accepts abstract payload requests, translates them into REST or socket payloads, and returns the server's response.
+- **Connector (`ashlar-*-connector`):** Executes the physical network fetch. It accepts abstract payload requests, translates them into REST or socket payloads, and returns the server's response.
 - **Coordinator ([`data-coordinator`](../components/data-coordinator.md)):** Serves as the mediator. It claims the form's native submit event (preventDefault, document, bubble phase), serializes it, maps payloads (Ingress/Egress), and triggers store writes and remote queue uploads in parallel. It handles server updates by dispatching ordinary store updates (triggering rekeys or reverts).
 
 ---
@@ -75,7 +75,7 @@ During a local-first write operation, responsibilities are cleanly isolated amon
 ---
 
 ### Scenario 3: Offline Edits and Persistent Queuing
-1. **Offline Write:** If the network is down, the user's edit goes through the exact same flow. The store writes the change locally, updating the UI. The queue enqueues the mutation in the persistent outbox database (`ln_api_queue`).
+1. **Offline Write:** If the network is down, the user's edit goes through the exact same flow. The store writes the change locally, updating the UI. The queue enqueues the mutation in the persistent outbox database (`ashlar_api_queue`).
 2. **Draining:** The queue waits until the browser goes online or detects a tab refresh. It then dispatches `ashlar-api-queue:send`.
 3. **Url Stitching:** The queue carries the base resource URL `/documents` in its `meta.action` property. At send time, the connector builds the final URL via its `buildUrl()` helper (`baseUrl` + the form's `action` path + the record's ID), producing `/documents/5`; the coordinator passes the form's `action` URL through unmodified, preventing stale UUID urls from being sent if the record was originally created offline.
 
@@ -159,7 +159,7 @@ To standardise successes and dispatch notifications automatically, all write ope
 
 - **Missing `method="post"` on Scoped Forms:** If `method` is omitted, some browsers default to `GET`. `data-coordinator` only claims `POST`/`PUT`/`PATCH` submits for the write pipeline — a `GET` form is never claimed, regardless of field validity. If every field is valid, the browser executes a native page reload and appends inputs as a query string; `validate`'s submit gate still blocks the reload if fields are invalid (it runs on every method), but a validation pass on an accidentally-`GET` form still bypasses the write pipeline entirely. Always declare `method="post"` explicitly on scoped forms.
 - **Mismatched Scope Names:** If `data-ashlar-data-coordinator-scope="name"` does not match the coordinator's `id="name"`, the coordinator will ignore the submit — no console warning, the native submit proceeds untouched (progressive-enhancement fallback).
-- **Base URL and HTTP Session Cookies:** The `ln-*-connector` components submit requests with `credentials: 'same-origin'` to safeguard against CSRF attacks. If you define a cross-origin `data-ashlar-api-base-url` targeting an external domain, cookies will not be sent. Use a same-origin backend proxy gateway instead.
+- **Base URL and HTTP Session Cookies:** The `ashlar-*-connector` components submit requests with `credentials: 'same-origin'` to safeguard against CSRF attacks. If you define a cross-origin `data-ashlar-api-base-url` targeting an external domain, cookies will not be sent. Use a same-origin backend proxy gateway instead.
 
 ---
 

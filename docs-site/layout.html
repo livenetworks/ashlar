@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{TITLE}} · Ashlar {{VERSION}}</title>
+	<meta name="robots" content="{{ROBOTS}}">
+	<link rel="canonical" href="{{CANONICAL}}">
+	<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+	<link rel="stylesheet" href="/assets/docs.css">
+	<script src="/assets/ashlar.iife.js" defer></script>
+</head>
+
+<body>
+	{{BANNER}}
+	<header id="docs-header">
+		<a id="docs-logo" href="/{{VERSION}}/">
+			<svg id="docs-emblem" viewBox="0 0 64 64" aria-hidden="true">
+				<path d="M3 57 32 7l29 50" stroke-width="4.5" />
+				<path d="M16 55h32" stroke-width="4" />
+				<path d="M32 26 39 38 32 50 25 38Z" />
+				<path d="M32 26 32 50 25 38Z" />
+			</svg>
+			<span>Ashlar<small>Documentation</small></span>
+		</a>
+		<div data-ashlar-dropdown>
+			<button type="button" class="btn btn-outline btn-sm" data-ashlar-toggle-for="version-menu">{{VERSION}}<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chevron-down"></use></svg></button>
+			<ul id="version-menu" class="dropdown" data-ashlar-toggle>{{VERSION_MENU}}</ul>
+		</div>
+	</header>
+	<div id="docs-layout">
+		<aside id="docs-sidebar" aria-label="Documentation">
+			<search aria-label="Filter documentation">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+				<input type="search" placeholder="Filter…" aria-label="Filter documentation" data-ashlar-search-for="docs-nav">
+				<button type="button" data-ashlar-search-clear aria-label="Clear search"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+			</search>
+			<nav id="docs-nav" data-ashlar-nav="active" data-ashlar-search="" data-ashlar-search-items="li">{{NAV}}</nav>
+		</aside>
+		<main id="docs-main">
+			<article class="prose">{{CONTENT}}</article>
+			<footer id="docs-source">{{SOURCE}}</footer>
+		</main>
+		<aside id="docs-toc" aria-label="On this page">{{TOC}}</aside>
+	</div>
+</body>
+
+</html>

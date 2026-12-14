@@ -1,6 +1,6 @@
 // Documents REST API Mock Backend for Store Usecase
 (function () {
-	const STORAGE_KEY = 'ln-mock-documents';
+	const STORAGE_KEY = 'ashlar-mock-documents';
 	const ENDPOINT = '/api/documents';
 	const realFetch = window.fetch.bind(window);
 

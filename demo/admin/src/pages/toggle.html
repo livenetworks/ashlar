@@ -220,14 +220,14 @@ el.ashlarToggle.destroy();    // detach listeners</code></pre>
 					<section class="section-card">
 						<header><h3>Persistence</h3></header>
 						<main>
-							<p>Add <code>data-ashlar-persist</code> to a panel to remember its open/closed state in <code>localStorage</code>. State restores on page load before the first event fires. Storage key format is global by default: <code>ln:{id}:data-ashlar-toggle</code>. Add <code>data-ashlar-persist-scope="page"</code> to scope the key to the current pathname instead: <code>ln:{id}:{pagePath}:data-ashlar-toggle</code>.</p>
+							<p>Add <code>data-ashlar-persist</code> to a panel to remember its open/closed state in <code>localStorage</code>. State restores on page load before the first event fires. Storage key format is global by default: <code>ashlar:{id}:data-ashlar-toggle</code>. Add <code>data-ashlar-persist-scope="page"</code> to scope the key to the current pathname instead: <code>ashlar:{id}:{pagePath}:data-ashlar-toggle</code>.</p>
 							<div class="table-container">
 							<table>
 								<thead><tr><th>Markup</th><th>Page</th><th>Storage key</th></tr></thead>
 								<tbody>
-									<tr><td><code>&lt;aside id="sidebar" data-ashlar-toggle data-ashlar-persist&gt;</code></td><td>any</td><td><code>ln:sidebar:data-ashlar-toggle</code></td></tr>
-									<tr><td><code>&lt;aside id="sidebar" data-ashlar-toggle data-ashlar-persist="left-panel"&gt;</code></td><td>any</td><td><code>ln:left-panel:data-ashlar-toggle</code></td></tr>
-									<tr><td><code>&lt;section id="faq-1" data-ashlar-toggle data-ashlar-persist data-ashlar-persist-scope="page"&gt;</code></td><td><code>/</code></td><td><code>ln:faq-1:/:data-ashlar-toggle</code></td></tr>
+									<tr><td><code>&lt;aside id="sidebar" data-ashlar-toggle data-ashlar-persist&gt;</code></td><td>any</td><td><code>ashlar:sidebar:data-ashlar-toggle</code></td></tr>
+									<tr><td><code>&lt;aside id="sidebar" data-ashlar-toggle data-ashlar-persist="left-panel"&gt;</code></td><td>any</td><td><code>ashlar:left-panel:data-ashlar-toggle</code></td></tr>
+									<tr><td><code>&lt;section id="faq-1" data-ashlar-toggle data-ashlar-persist data-ashlar-persist-scope="page"&gt;</code></td><td><code>/</code></td><td><code>ashlar:faq-1:/:data-ashlar-toggle</code></td></tr>
 								</tbody>
 							</table>
 							</div>

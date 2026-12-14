@@ -29,10 +29,10 @@ The `alert` component (`theme/config/mixins/_alert.scss` and `theme/components/_
 
 ```html
 <div class="alert warning" role="alert">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg>
     <p>Your subscription is set to renew in 3 days.</p>
     <button type="button" aria-label="Dismiss">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </div>
 ```
@@ -41,7 +41,7 @@ The `alert` component (`theme/config/mixins/_alert.scss` and `theme/components/_
 
 ```html
 <div class="alert banner error" role="status" aria-live="polite">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg>
     <p>Database connection degraded. Retrying automatically...</p>
 </div>
 ```

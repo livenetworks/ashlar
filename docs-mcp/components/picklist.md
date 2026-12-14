@@ -93,10 +93,10 @@ Compose `search` controls above each list using Ashlar's canonical `<search>` la
     <section>
         <h3 id="pool-h">Available</h3>
         <search aria-label="Search available">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
             <input type="search" data-ashlar-search-for="pool" placeholder="Search available…">
             <button type="button" data-ashlar-search-clear aria-label="Clear search">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </search>
         <ul data-ashlar-picklist-list="available" id="pool" data-ashlar-search="" aria-labelledby="pool-h">…</ul>
@@ -105,10 +105,10 @@ Compose `search` controls above each list using Ashlar's canonical `<search>` la
     <section>
         <h3 id="picked-h">Selected</h3>
         <search aria-label="Search selected">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
             <input type="search" data-ashlar-search-for="picked" placeholder="Search selected…">
             <button type="button" data-ashlar-search-clear aria-label="Clear search">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </search>
         <ul data-ashlar-picklist-list="selected" id="picked" data-ashlar-search="" aria-labelledby="picked-h">…</ul>

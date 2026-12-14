@@ -99,24 +99,15 @@
 		}
 	}
 
+	> table,
+	> .table-container {
+		margin-block-start: 1.5em;
+	}
+
 	table {
-		width: 100%;
-		border-collapse: collapse;
-		margin-top: 1.5em;
-
-		th, td {
-			--padding-y: var(--size-sm);
-			--padding-x: var(--size-sm-up);
-			padding: var(--padding-y) var(--padding-x);
-			border-bottom: 1px solid var(--color-border);
-			text-align: left;
-		}
-
-		th {
-			@include typography(label-md);
-			color: var(--color-fg);
-			font-weight: var(--font-semibold);
-		}
+		--table-cell-padding-y: var(--size-sm);
+		--table-cell-padding-x: var(--size-sm-up);
+		inline-size: 100%;
 	}
 
 	hr {

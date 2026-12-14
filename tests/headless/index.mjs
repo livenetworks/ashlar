@@ -12,7 +12,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 
 const PAGE_URL = BASE_URL + 'index.html';
 const NAV_LINK_COUNT = 66; // 1 Dashboard + 19 CSS Components + 46 JS Components
-const NAV_SEARCH_KEY = 'ln:demo-nav:data-ashlar-search'; // ln:{data-ashlar-persist -> id demo-nav}:{attr}
+const NAV_SEARCH_KEY = 'ashlar:demo-nav:data-ashlar-search'; // ashlar:{data-ashlar-persist -> id demo-nav}:{attr}
 
 const NAV_INPUT = 'input[data-ashlar-search-for="demo-nav"]';
 const NAV_CLEAR = 'search button[data-ashlar-search-clear]';

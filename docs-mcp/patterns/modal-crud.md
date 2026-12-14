@@ -88,7 +88,7 @@ The `modal-crud` pattern uses a **single `<form>` inside a `<dialog data-ashlar-
 </button>
 
 <!-- Shared Modal Dialog -->
-<dialog class="modal" data-ashlar-modal data-ashlar-modal-mode="new" id="package-modal" aria-labelledby="package-modal-title">
+<dialog class="ashlar-modal" data-ashlar-modal data-ashlar-modal-mode="new" id="package-modal" aria-labelledby="package-modal-title">
     <form data-ashlar-form="package-form" id="package-form" data-ashlar-data-coordinator-scope="packages" method="post" action="/api/packages" data-ashlar-form-action-edit="/api/packages/:id">
         <input type="hidden" name="id">
         

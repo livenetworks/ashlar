@@ -35,36 +35,43 @@
 	@include border;
 	border-radius: var(--panel-radius, var(--radius));
 	background: var(--color-bg);
-	// Bounded scrollport + container query host: grid track `minmax(100%, max-content)`
-	// lets wide tables scroll horizontally while sticky <thead>, toolbar and footer
-	// stay pinned inside the frame. Reset page-level sticky offsets because this
-	// container owns its own vertical scrollport.
-	--sticky-offset: 0px;
-	--_sticky-section-header-h: 0px;
+	// Default (non-virtual, non-windowed) [data-ashlar-table] is an un-trapped
+	// block host (overflow: clip; max-block-size: none) so <thead> and toolbar
+	// stick directly to the outer page/section scroller.
 	@include container(ashlar-table);
-	display: grid;
-	grid-template-columns: minmax(100%, max-content);
-	overflow: auto;
-	overscroll-behavior-x: contain;
-	overflow-anchor: none;
+	display: block;
+	overflow: clip;
 	max-inline-size: 100%;
-	max-block-size: var(--table-max-block-size, min(calc(100dvh - var(--app-header-height, 3.5rem) - 5rem), 44rem));
+	max-block-size: none;
 
-	// Keep chrome children (toolbar, filters, chips, footer) pinned to the visible
-	// scrollport width during horizontal scroll.
-	> :not(table, template, script, [hidden]) {
-		inline-size: 100cqi;
-		min-inline-size: 0;
-		position: sticky;
-		inset-inline-start: 0;
-	}
+	// Virtualized (> 200 rows with spacer) or windowed tables establish their own
+	// bounded scrollport so horizontal and vertical virtualization scroll smoothly.
+	&:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
+		--sticky-offset: 0px;
+		--_sticky-section-header-h: 0px;
+		display: grid;
+		grid-template-columns: minmax(100%, max-content);
+		overflow: auto;
+		overscroll-behavior-x: contain;
+		overflow-anchor: none;
+		max-block-size: var(--table-max-block-size, min(calc(100dvh - var(--app-header-height, 3.5rem) - 5rem), 44rem));
 
-	// Keep footer pinned at the bottom of the bounded [data-ashlar-table] viewport.
-	> :is(footer, .ashlar-table__footer),
-	tfoot {
-		position: sticky;
-		inset-block-end: 0;
-		z-index: calc(var(--z-sticky) + 1);
+		// Keep chrome children (toolbar, filters, chips, footer) pinned to the visible
+		// scrollport width during horizontal scroll.
+		> :not(table, template, script, [hidden]) {
+			inline-size: 100cqi;
+			min-inline-size: 0;
+			position: sticky;
+			inset-inline-start: 0;
+		}
+
+		// Keep footer pinned at the bottom of the bounded [data-ashlar-table] viewport.
+		> :is(footer, .ashlar-table__footer),
+		tfoot {
+			position: sticky;
+			inset-block-end: 0;
+			z-index: calc(var(--z-sticky) + 1);
+		}
 	}
 
 	// Table overrides inside component
@@ -83,7 +90,7 @@
 	// Pinned under the sibling toolbar when one exists (ashlar-table-toolbar-stack).
 	// Opaque so scrolled rows never bleed through.
 	thead {
-		@include sticky-top(var(--table-toolbar-block-size, 0));
+		@include sticky-top(calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px)));
 		background: var(--color-bg);
 		isolation: isolate;
 	}
@@ -111,12 +118,14 @@
 
 	// Mobile card mode: drop nested scrollport so stacked cards scroll with the page.
 	@include mq-down(md) {
-		display: block;
-		overflow: clip;
-		max-block-size: none;
+		&:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
+			display: block;
+			overflow: clip;
+			max-block-size: none;
 
-		> :not(table, template, script, [hidden]) {
-			inline-size: auto;
+			> :not(table, template, script, [hidden]) {
+				inline-size: auto;
+			}
 		}
 	}
 }

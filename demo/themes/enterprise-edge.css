@@ -113,6 +113,10 @@
 	min-height: 0;
 }
 
+[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card:has(> header.sticky-top) > main:has(table) {
+	--_sticky-section-header-h: calc(2 * var(--size-xs) + var(--text-heading-sm) * var(--lh-heading-sm) + var(--border-width));
+}
+
 /* Track body padding so nested tables can bleed flush when mixed with prose */
 [data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main {
 	--_pb-x: var(--card-padding-x, var(--size-md));
@@ -151,6 +155,12 @@
 	border-block-start: var(--border-width) solid var(--border-subtle);
 }
 
+/* Flush table/wrapper followed by trailing prose gets a crisp bottom divider & spacing */
+[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], table):has(+ :not(template, script, [hidden], .ashlar-table__footer)) {
+	border-block-end: var(--border-width) solid var(--border-subtle);
+	margin-block-end: var(--size-sm);
+}
+
 /* Flush tables & wrappers: zero margins, zero outer borders, zero corner radius */
 [data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
 	margin-inline: calc(-1 * var(--_pb-x, 0px));
@@ -184,13 +194,15 @@
 
 /* Un-trap sticky <thead> for standard tables so headers pin to .app-main > section */
 [data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main:has(> table),
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .table-container {
+[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .table-container,
+[data-ashlar-skin="enterprise-edge"] .app-content-wrapper [data-ashlar-table] {
 	overflow: clip;
 	max-block-size: none;
 }
 
 /* Virtual/windowed [data-ashlar-table] keeps a bounded scrollport */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper [data-ashlar-table] {
+[data-ashlar-skin="enterprise-edge"] .app-content-wrapper [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
+	--sticky-offset: 0px;
 	--_sticky-section-header-h: 0px;
 	overflow: auto;
 	max-block-size: var(--table-max-block-size, min(calc(100dvh - var(--app-header-height, 3.5rem) - 5rem), 44rem));
@@ -407,18 +419,25 @@
 
 /* Demo Appearance Picker swatch & active checkmark (engine-agnostic) */
 .demo-theme-swatch[data-preset="enterprise-edge"] {
-	background: linear-gradient(135deg, var(--bg-base) 50%, var(--bg-sunken) 50%);
-	border-radius: 3px;
-	border: 1px solid hsl(var(--color-neutral-400));
+	border-radius: 2px;
+	background: linear-gradient(135deg, var(--bg-base) 50%, var(--bg-active) 50%);
+	border: 1px solid var(--fg-subtle);
 }
 
-[data-ashlar-skin="enterprise-edge"] [data-demo-skin="enterprise-edge"] {
+[data-ashlar-skin="enterprise-edge"] .demo-theme-picker [data-demo-skin="enterprise-edge"] {
+	background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), transparent);
 	color: var(--color-accent);
 	font-weight: var(--font-medium);
 }
 
-[data-ashlar-skin="enterprise-edge"] [data-demo-skin="enterprise-edge"]::after {
+[data-ashlar-skin="enterprise-edge"] .demo-theme-picker [data-demo-skin="enterprise-edge"]:hover {
+	color: var(--color-accent);
+}
+
+[data-ashlar-skin="enterprise-edge"] .demo-theme-picker [data-demo-skin="enterprise-edge"]::after {
 	content: '✓';
-	margin-left: auto;
-	font-weight: bold;
+	content: '✓' / '';
+	margin-inline-start: auto;
+	padding-inline-start: var(--size-sm);
+	font-weight: var(--font-semibold);
 }

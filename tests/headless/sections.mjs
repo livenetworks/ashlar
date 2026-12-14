@@ -11,8 +11,8 @@ const DISMISSIBLE = ['demo-banner-info', 'demo-banner-success', 'demo-banner-war
 const NO_DISMISS = 'demo-banner-error';
 const ALL_BANNERS = [...DISMISSIBLE, NO_DISMISS];
 const PERSISTED = 'demo-banner-persisted';
-// ashlar-persist key: data-ashlar-persist is empty -> el.id; global scope -> ln:{id}:{attr}
-const PERSIST_KEY = 'ln:' + PERSISTED + ':data-ashlar-toggle';
+// ashlar-persist key: data-ashlar-persist is empty -> el.id; global scope -> ashlar:{id}:{attr}
+const PERSIST_KEY = 'ashlar:' + PERSISTED + ':data-ashlar-toggle';
 
 run('demo/admin/sections.html', async ({ page }) => {
 
@@ -196,8 +196,8 @@ run('demo/admin/sections.html', async ({ page }) => {
 		await load();
 		await clickDismiss('demo-banner-info');
 		await page.waitForFunction(() => document.getElementById('demo-banner-info').getAttribute('data-ashlar-toggle') === 'close', { timeout: 5000 });
-		const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('ln:demo-banner-')));
-		assert(keys.length === 0, 'no ln:demo-banner-* key written for non-persisted banner (got ' + keys.join(',') + ')');
+		const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('ashlar:demo-banner-')));
+		assert(keys.length === 0, 'no ashlar:demo-banner-* key written for non-persisted banner (got ' + keys.join(',') + ')');
 		await page.reload({ waitUntil: 'load' });
 		await ready();
 		assert((await bannerState('demo-banner-info')).attr === 'open', 'info banner is open again after reload');

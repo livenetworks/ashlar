@@ -295,6 +295,11 @@ body.ashlar-modal-open {
 .collapsible.open, .collapsible[data-ashlar-toggle=open] {
   grid-template-rows: 1fr;
 }
+.collapsible.open > *,
+.collapsible.open .collapsible-body, .collapsible[data-ashlar-toggle=open] > *,
+.collapsible[data-ashlar-toggle=open] .collapsible-body {
+  overflow: clip;
+}
 .collapsible > * {
   overflow: hidden;
   min-height: 0;

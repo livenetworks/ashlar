@@ -9,7 +9,7 @@ Zero-dependency frontend architecture — standards-based SCSS design system + v
 | `CLAUDE.md` (root) | Project AI Core Rules & Pre-Code Checklist | AI — loaded every session |
 | `docs/README.md` | This file — documentation index | Humans |
 | `docs-mcp/css/*.md` | CSS architecture per topic (tokens, mixins, cards, forms, etc.) | Humans + AI on-demand |
-| `components/ln-*/README.md` | Per-component usage guide (attributes, API, HTML, events) plus architecture reference (internal state, render flow, design decisions) | Humans |
+| `components/*/README.md` | Per-component usage guide (attributes, API, HTML, events) plus architecture reference (internal state, render flow, design decisions) | Humans |
 
 ---
 

@@ -4049,7 +4049,7 @@ script,
 .section-card > header.sticky-top {
   --sticky-z: calc(var(--z-sticky) + 1);
 }
-.section-card:has(> header.sticky-top) > main:has(> table) {
+.section-card:has(> header.sticky-top) > main:has(table) {
   --_sticky-section-header-h: calc(var(--control-line-height) + 2 * var(--card-padding-y) - var(--size-2xs));
 }
 .section-card > main {
@@ -5660,25 +5660,14 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   text-align: center;
   margin-top: 0.5em;
 }
+.prose > table,
+.prose > .table-container {
+  margin-block-start: 1.5em;
+}
 .prose table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1.5em;
-}
-.prose table th, .prose table td {
-  --padding-y: var(--size-sm);
-  --padding-x: var(--size-sm-up);
-  padding: var(--padding-y) var(--padding-x);
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-}
-.prose table th {
-  --font-size: var(--text-label-md);
-  font-size: var(--font-size);
-  --line-height: var(--lh-label-md);
-  line-height: var(--line-height);
-  color: var(--color-fg);
-  font-weight: var(--font-semibold);
+  --table-cell-padding-y: var(--size-sm);
+  --table-cell-padding-x: var(--size-sm-up);
+  inline-size: 100%;
 }
 .prose hr {
   border: none;
@@ -5872,25 +5861,14 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   text-align: center;
   margin-top: 0.5em;
 }
+[data-ashlar-editor] > .ashlar-editor__surface > table,
+[data-ashlar-editor] > .ashlar-editor__surface > .table-container {
+  margin-block-start: 1.5em;
+}
 [data-ashlar-editor] > .ashlar-editor__surface table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1.5em;
-}
-[data-ashlar-editor] > .ashlar-editor__surface table th, [data-ashlar-editor] > .ashlar-editor__surface table td {
-  --padding-y: var(--size-sm);
-  --padding-x: var(--size-sm-up);
-  padding: var(--padding-y) var(--padding-x);
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-}
-[data-ashlar-editor] > .ashlar-editor__surface table th {
-  --font-size: var(--text-label-md);
-  font-size: var(--font-size);
-  --line-height: var(--lh-label-md);
-  line-height: var(--line-height);
-  color: var(--color-fg);
-  font-weight: var(--font-semibold);
+  --table-cell-padding-y: var(--size-sm);
+  --table-cell-padding-x: var(--size-sm-up);
+  inline-size: 100%;
 }
 [data-ashlar-editor] > .ashlar-editor__surface hr {
   border: none;
@@ -6958,7 +6936,7 @@ tr[data-ashlar-link],
 .ashlar-modal > form > header.sticky-top {
   --sticky-z: calc(var(--z-sticky) + 1);
 }
-.ashlar-modal > form:has(> header.sticky-top) > main:has(> table) {
+.ashlar-modal > form:has(> header.sticky-top) > main:has(table) {
   --_sticky-section-header-h: calc(var(--control-line-height) + 2 * var(--card-padding-y) - var(--size-2xs));
 }
 .ashlar-modal > form > main {
@@ -8553,26 +8531,31 @@ button[data-ashlar-translations-lang=id]::before {
   border-inline-end: var(--border-inline-end, var(--border-width) solid var(--color-border));
   border-radius: var(--panel-radius, var(--radius));
   background: var(--color-bg);
-  --sticky-offset: 0px;
-  --_sticky-section-header-h: 0px;
   container-type: inline-size;
   container-name: ashlar-table;
+  display: block;
+  overflow: clip;
+  max-inline-size: 100%;
+  max-block-size: none;
+}
+[data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
+  --sticky-offset: 0px;
+  --_sticky-section-header-h: 0px;
   display: grid;
   grid-template-columns: minmax(100%, max-content);
   overflow: auto;
   overscroll-behavior-x: contain;
   overflow-anchor: none;
-  max-inline-size: 100%;
   max-block-size: var(--table-max-block-size, min(100dvh - var(--app-header-height, 3.5rem) - 5rem, 44rem));
 }
-[data-ashlar-table] > :not(table, template, script, [hidden]) {
+[data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) > :not(table, template, script, [hidden]) {
   inline-size: 100cqi;
   min-inline-size: 0;
   position: sticky;
   inset-inline-start: 0;
 }
-[data-ashlar-table] > :is(footer, .ashlar-table__footer),
-[data-ashlar-table] tfoot {
+[data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) > :is(footer, .ashlar-table__footer),
+[data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) tfoot {
   position: sticky;
   inset-block-end: 0;
   z-index: calc(var(--z-sticky) + 1);
@@ -8590,7 +8573,7 @@ button[data-ashlar-translations-lang=id]::before {
 }
 [data-ashlar-table] thead {
   position: sticky;
-  inset-block-start: var(--table-toolbar-block-size, 0);
+  inset-block-start: calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px));
   z-index: var(--sticky-z, var(--z-sticky));
   background: var(--color-bg);
   isolation: isolate;
@@ -8611,12 +8594,12 @@ button[data-ashlar-translations-lang=id]::before {
   color: var(--color-fg);
 }
 @media (max-width: 767px) {
-  [data-ashlar-table] {
+  [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
     display: block;
     overflow: clip;
     max-block-size: none;
   }
-  [data-ashlar-table] > :not(table, template, script, [hidden]) {
+  [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) > :not(table, template, script, [hidden]) {
     inline-size: auto;
   }
 }
@@ -9292,7 +9275,7 @@ button[data-ashlar-translations-lang=id]::before {
   padding-block: var(--size-xs);
   min-height: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card:has(> header.sticky-top) > main:has(> table) {
+[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card:has(> header.sticky-top) > main:has(table) {
   --_sticky-section-header-h: calc(2 * var(--size-xs) + var(--text-heading-sm) * var(--lh-heading-sm) + var(--border-width));
 }
 [data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main {
@@ -9322,6 +9305,10 @@ script,
 }
 [data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main > :not(template, script, [hidden]) + :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], .ashlar-table__toolbar, table) {
   border-block-start: var(--border-width) solid var(--border-subtle);
+}
+[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], table):has(+ :not(template, script, [hidden], .ashlar-table__footer)) {
+  border-block-end: var(--border-width) solid var(--border-subtle);
+  margin-block-end: var(--size-sm);
 }
 [data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
   margin-inline: calc(-1 * var(--_pb-x, 0px));
@@ -9354,11 +9341,13 @@ script,
   overflow: clip;
   max-block-size: none;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .table-container {
+[data-ashlar-skin=enterprise-edge] .app-content-wrapper .table-container,
+[data-ashlar-skin=enterprise-edge] .app-content-wrapper [data-ashlar-table] {
   overflow: clip;
   max-block-size: none;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper [data-ashlar-table] {
+[data-ashlar-skin=enterprise-edge] .app-content-wrapper [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
+  --sticky-offset: 0px;
   --_sticky-section-header-h: 0px;
   overflow: auto;
   max-block-size: var(--table-max-block-size, min(100dvh - var(--app-header-height, 3.5rem) - 5rem, 44rem));
@@ -9434,6 +9423,12 @@ script,
   min-height: 0;
 }
 [data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table] {
+  --sticky-offset: 0px;
+  --_sticky-section-header-h: 0px;
+  display: grid;
+  grid-template-columns: minmax(100%, max-content);
+  overflow: auto;
+  overscroll-behavior-x: contain;
   flex: 1;
   min-height: 0;
   max-block-size: none;
@@ -9457,6 +9452,9 @@ script,
   align-self: start;
 }
 [data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table] > :is(footer, .ashlar-table__footer) {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: calc(var(--z-sticky, 10) + 1);
   align-self: end;
   margin-block-start: auto;
 }
@@ -9474,6 +9472,12 @@ script,
   min-height: 0;
 }
 [data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child {
+  --sticky-offset: 0px;
+  --_sticky-section-header-h: 0px;
+  display: grid;
+  grid-template-columns: minmax(100%, max-content);
+  overflow: auto;
+  overscroll-behavior-x: contain;
   flex: 1;
   min-height: 0;
   max-block-size: none;
@@ -9497,10 +9501,19 @@ script,
   align-self: start;
 }
 [data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child > :is(footer, .ashlar-table__footer) {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: calc(var(--z-sticky, 10) + 1);
   align-self: end;
   margin-block-start: auto;
 }
 [data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table]:last-child {
+  --sticky-offset: 0px;
+  --_sticky-section-header-h: 0px;
+  display: grid;
+  grid-template-columns: minmax(100%, max-content);
+  overflow: auto;
+  overscroll-behavior-x: contain;
   flex: 1;
   min-height: 0;
   max-block-size: none;
@@ -9524,6 +9537,9 @@ script,
   align-self: start;
 }
 [data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table]:last-child > :is(footer, .ashlar-table__footer) {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: calc(var(--z-sticky, 10) + 1);
   align-self: end;
   margin-block-start: auto;
 }

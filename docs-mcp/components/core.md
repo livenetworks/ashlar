@@ -48,7 +48,7 @@ import { registerComponent, cloneTemplate, fill, dispatch } from '../../core';
 // Declared effects run for their exact name under any `data-` prefix;
 // `onAttrChange` without an `attributes` table receives `data-ashlar-*` names only.
 // No attribute list to maintain — the shared observer watches everything.
-registerComponent('[data-ashlar-card]', 'ashlarCard', MyCardComponent, 'ln-card', {
+registerComponent('[data-ashlar-card]', 'ashlarCard', MyCardComponent, 'ashlar-card', {
     effects: {
         'data-ashlar-card-status': (dom, attrName, oldValue) => dom.ashlarCard.render()
     }
@@ -177,7 +177,7 @@ sequenceDiagram
     participant Core as core (helpers)
     participant DOM as Component DOM / Template
 
-    App->>Core: registerComponent('[data-ashlar-widget]', 'ashlarWidget', WidgetClass, 'ln-widget', { effects })
+    App->>Core: registerComponent('[data-ashlar-widget]', 'ashlarWidget', WidgetClass, 'ashlar-widget', { effects })
     Core->>DOM: shared childList observer tracks added/removed nodes
     Core->>DOM: shared body-level attribute observer dispatches declared data-* / data-ashlar-* mutations to effects/onAttrChange
     

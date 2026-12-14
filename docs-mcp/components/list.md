@@ -81,17 +81,17 @@ In SSR mode, the list is functional immediately with the server-rendered markup.
 
 ```html
 <search aria-label="Search documents">
-  <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+  <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
   <input type="search" placeholder="Search..." data-ashlar-search-for="ssr-documents-list">
   <button type="button" data-ashlar-search-clear aria-label="Clear search">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
   </button>
 </search>
 
 <ul data-ashlar-sort="ssr-documents-list" data-ashlar-sort-field="title" data-ashlar-sort-state="none">
-  <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-  <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-  <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+  <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+  <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+  <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 </ul>
 
 <ul id="ssr-documents-list" data-ashlar-list="ssr-documents">
@@ -125,17 +125,17 @@ In Data-Driven mode, the list requests data via coordinator events and populates
     <input type="checkbox" data-ashlar-list-select-all />
     
     <search aria-label="Search users">
-      <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+      <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
       <input type="search" data-ashlar-search-for="users_list" placeholder="Search..." />
       <button type="button" data-ashlar-search-clear aria-label="Clear search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
       </button>
     </search>
 
     <ul data-ashlar-sort="users_list" data-ashlar-sort-field="name" data-ashlar-sort-state="none">
-      <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-      <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-      <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+      <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+      <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+      <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
     </ul>
     
     <!-- Footer / Stats spans -->

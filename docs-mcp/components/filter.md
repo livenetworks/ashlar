@@ -128,7 +128,7 @@ The canonical composition for table per-column filters. `filter` dispatches even
           data-ashlar-table-col-filter
           data-ashlar-popover-for="filter-dept-popover"
           aria-label="Filter department">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
   </button>
 </th>
 

@@ -112,7 +112,7 @@ button.ashlarConfirm.destroy();
 
 ## 🔧 Internals
 
-Source: `components/confirm/confirm.js`. Imports nothing from other components, consumes no `ln-*` event, and emits nothing the library listens to. Its entire contract is the platform `click` sequence on its own button.
+Source: `components/confirm/confirm.js`. Imports nothing from other components, consumes no `ashlar-*` event, and emits nothing the library listens to. Its entire contract is the platform `click` sequence on its own button.
 
 ### Two-click flow
 
@@ -192,7 +192,7 @@ The first is the П4 hiding contract: native `hidden` is the mechanism — `_ent
 (0,2,0) so a `display` set on a child cannot defeat it. There is deliberately no second,
 state-keyed rule performing the same hiding. A two-element button whose
 `[data-ashlar-confirm-active]` is missing `hidden` in the authored markup is a markup bug, and
-`ln-confirm-dev.scss` says so under `[data-ashlar-debug]` instead of silently papering over it.
+`confirm-dev.scss` says so under `[data-ashlar-debug]` instead of silently papering over it.
 
 The single themed rule rebinds the accent token while armed:
 

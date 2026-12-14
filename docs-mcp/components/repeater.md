@@ -47,7 +47,7 @@ The JavaScript source follows the Two-Tier Archetype: pure algorithms live in [r
 		<li data-ashlar-repeater-item>
 			<input type="text" name="options[]" required aria-label="Option {index1}">
 			<button type="button" data-ashlar-repeater-remove aria-label="Remove option">
-				<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 			</button>
 		</li>
 	</template>

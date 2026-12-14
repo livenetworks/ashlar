@@ -36,7 +36,7 @@ The data layer separates concerns strictly by nesting child components inside a 
 │  - Agnostic to schemas and data transformation maps.   │
 ├────────────────────────────────────────────────────────┤
 │  data-ashlar-api-queue (Child 3: Offline Outbox - Optional)│
-│  - IndexedDB outbox (ln_api_queue) for offline edits.  │
+│  - IndexedDB outbox (ashlar_api_queue) for offline edits.  │
 │  - FIFO-per-chain queuing with retry backoffs.         │
 └────────────────────────────────────────────────────────┘
 ```
@@ -119,7 +119,7 @@ Submit Form ──> Document-level Native Submit Intercept (preventDefault)
 
 ### B. Persistent Offline Pipeline (Queue Present)
 If the optional `data-ashlar-api-queue` element is present:
-1. **Enqueue:** Instead of calling the connector directly, the coordinator serializes the mutation into the outbox database (`ln_api_queue`) carrying the base resource URL in its metadata.
+1. **Enqueue:** Instead of calling the connector directly, the coordinator serializes the mutation into the outbox database (`ashlar_api_queue`) carrying the base resource URL in its metadata.
 2. **FIFO Chains:** Operations are queued in FIFO order per record chain (based on primary key or temporary ID).
 3. **API Drain:** While online, the queue dispatches `ashlar-api-queue:send` for head items. The coordinator intercepts this and directs the connector to perform the REST request.
 4. **Id Remapping:** On successful creation, the coordinator dispatches `ashlar-api-queue:request-remap` to update subsequent queued updates targeting that temporary ID *before* acknowledging the completed entry (`ack`).

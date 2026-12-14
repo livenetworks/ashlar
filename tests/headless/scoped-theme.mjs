@@ -85,7 +85,7 @@ run('demo/scoped-theme.html', async ({ page }) => {
 			modeDark: document.querySelectorAll('[data-ashlar-mode="dark"]').length,
 			modeLight: document.querySelectorAll('[data-ashlar-mode="light"]').length,
 			themes: Array.from(document.querySelectorAll('[data-ashlar-theme]')).map(e => e.getAttribute('data-ashlar-theme')),
-			ln: document.querySelectorAll('[data-ashlar-search],[data-ashlar-table],[data-ashlar-modal],[data-ashlar-tabs]').length
+			ashlar: document.querySelectorAll('[data-ashlar-search],[data-ashlar-table],[data-ashlar-modal],[data-ashlar-tabs]').length
 		}));
 		// header, dark section, midnight card, footer
 		assert(counts.modeDark === 4, `4 data-ashlar-mode="dark" scopes (header, section, midnight card, footer), got ${counts.modeDark}`);

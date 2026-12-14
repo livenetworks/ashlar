@@ -50,7 +50,7 @@ The standard markup uses a `<ul>` list with the `data-ashlar-accordion` attribut
         <!-- Trigger for first panel -->
         <header data-ashlar-toggle-for="faq-panel-1" class="accordion-trigger">
             <span>What is Ashlar?</span>
-            <svg class="icon ashlar-chevron" aria-hidden="true">
+            <svg class="ashlar-icon ashlar-chevron" aria-hidden="true">
                 <use href="#ashlar-icon-arrow-down"></use>
             </svg>
         </header>
@@ -65,7 +65,7 @@ The standard markup uses a `<ul>` list with the `data-ashlar-accordion` attribut
         <!-- Trigger for second panel -->
         <header data-ashlar-toggle-for="faq-panel-2" class="accordion-trigger">
             <span>What is the role of the coordinator?</span>
-            <svg class="icon ashlar-chevron" aria-hidden="true">
+            <svg class="ashlar-icon ashlar-chevron" aria-hidden="true">
                 <use href="#ashlar-icon-arrow-down"></use>
             </svg>
         </header>

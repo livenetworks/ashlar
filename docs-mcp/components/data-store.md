@@ -12,7 +12,7 @@ tags: [data, store, database, indexeddb, offline-first]
 
 > **Classification:** 🟢 Simple component / Local Database Cache  
 > Applied to a hidden element via `data-ashlar-data-store id="name"`. It initializes and queries an IndexedDB database
-> (`ln_app_cache`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
+> (`ashlar_data_store`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
 > listening for mutation/sync CustomEvents (`ashlar-data-store:request-create`, `request-update`, `request-delete`, `request-bulk-delete`, `request-sync-failed`),
 > serving reads via async query methods (`getAll`, `getById`, `count`, `aggregate`), and emitting `ashlar-data-store:request-remote-sync` when cached data needs synchronization.
 
@@ -167,7 +167,7 @@ Exposed on the root element via `el.ashlarDataStore`:
 
 ## 4. State & Persistence
 
-- **Storage:** Standard browser `IndexedDB` (database name: `ln_app_cache`) and a metadata store (`_meta`).
+- **Storage:** Standard browser `IndexedDB` (database name: `ashlar_data_store`) and a metadata store (`_meta`).
 - **Key format:** Stores are created dynamically matching the `data-ashlar-data-store` name. Keys in `_meta` match the store name.
 - **Written when:** Written during optimistic write requests (`request-create`, `request-update`, `request-delete`, `request-bulk-delete`) and backend sync payloads (`applySync`). Writes wait for any pending seed to finish storing before executing.
 - **Invalidation / versioning:** The store schema version is tracked. On a `SCHEMA_VERSION` mismatch, the cache store is cleared and its metadata reset — the IndexedDB database version itself is not bumped by this. The database version is only incremented separately, in `_openDatabase`, when a required object store or index is missing.
@@ -204,7 +204,7 @@ sequenceDiagram
     participant Store as "data-store (IndexedDB)"
     participant Server as Server API
 
-    Note over Store: Initialize store and open ln_app_cache
+    Note over Store: Initialize store and open ashlar_data_store
     Store-->>UI: emit ashlar-data-store:initialized (cache status report)
 
     UI->>Coord: Form Submit (intercepted)

@@ -13,7 +13,7 @@ Modern frameworks often force developers to download megabytes of client-side Ja
 1. **Server-Rendered structure, client-rendered behavior:** The server (Laravel, Go, Rails, etc.) generates the complete, semantic HTML. The browser paints it immediately. A lightweight, native `MutationObserver` registers and binds vanilla JS components dynamically.
 2. **HTML describes WHAT, not HOW:** HTML markup should only consist of semantic tags and structural elements. Visual details belong exclusively in SCSS.
 3. **Pure SCSS Styling via `@include`:** We strictly forbid Tailwind-style utility classes in markup (avoid classes like `flex`, `grid-cols-4`, `text-red-500`). Markup is styled by applying SCSS mixins to semantic selectors (e.g., `#user-table { @include table-base; }`).
-4. **Zero Dependencies:** To ensure decades of stability and no transitive npm runtime tree, Ashlar contains zero runtime dependencies. This does not extend to `npm` packages served over a CDN — jsDelivr distributes `@tabler/icons` (see the [Dynamic SVG Icon Trust Boundary](security.md#7-dynamic-svg-icon-trust-boundary-ln-icons)), so a compromised release of that package would still propagate through the CDN into the page.
+4. **Zero Dependencies:** To ensure decades of stability and no transitive npm runtime tree, Ashlar contains zero runtime dependencies. This does not extend to `npm` packages served over a CDN — jsDelivr distributes `@tabler/icons` (see the [Dynamic SVG Icon Trust Boundary](security.md#7-dynamic-svg-icon-trust-boundary-ashlar-icon)), so a compromised release of that package would still propagate through the CDN into the page.
 
 ---
 
@@ -111,7 +111,7 @@ Here is the inventory of our zero-dependency vanilla JS components:
 | **upload** | `data-ashlar-upload` | File dropzones and uploader widgets with progress telemetry. |
 | **ajax** | `data-ashlar-ajax` | Fragment injection. Fetches and renders trusted same-origin HTML snippets. |
 | **http** | *(Service-style)* | CustomEvent-driven gateway for standard fetch requests. |
-| **data-coordinator**| `data-ashlar-data-coordinator`| Decouples storage (`data-store`) and gateways (`ln-*-connector`). |
+| **data-coordinator**| `data-ashlar-data-coordinator`| Decouples storage (`data-store`) and gateways (`ashlar-*-connector`). |
 | **data-store** | `data-ashlar-data-store` | IndexedDB database cache. Pure, blind local query and write pipeline. |
 | **api-connector** | `data-ashlar-api-connector` | Decoupled transport gateway for REST APIs. Manages base URLs, paths, credentials, and headers; isolates cache stores from networking. |
 | **couchdb-connector**| `data-ashlar-couchdb-connector`| Decoupled transport gateway for CouchDB / Sync Gateway. Implements delta synchronization protocols over the Changes Feed. |

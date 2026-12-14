@@ -262,7 +262,7 @@ window.Ashlar.ashlarAutosave(container);</code></pre>
 									<tr><td><code>ashlar-form</code></td><td>None at the JS level. Both share <code>serializeForm</code> / <code>populateForm</code> from <code>ashlar-core/helpers.js</code>. The form's <code>submit</code> event is the natural connector.</td></tr>
 									<tr><td><code>ashlar-validate</code></td><td>None directly. After <code>:restored</code>, the synthetic <code>input</code> / <code>change</code> events bubble up; ashlar-validate's input listener catches them and validates.</td></tr>
 									<tr><td><code>ashlar-autoresize</code></td><td>None directly. Restored textareas grow to fit because the synthetic <code>input</code> reaches the autoresize listener.</td></tr>
-									<tr><td><code>ln-store</code></td><td><strong>None.</strong> Different layer entirely. ln-store uses IndexedDB for record cache; ashlar-autosave uses localStorage for form drafts.</td></tr>
+									<tr><td><code>ashlar-data-store</code></td><td><strong>None.</strong> Different layer entirely. ashlar-data-store uses IndexedDB for record cache; ashlar-autosave uses localStorage for form drafts.</td></tr>
 									<tr><td><code>ashlar-modal</code></td><td>None directly. A <code>&lt;form data-ashlar-autosave&gt;</code> inside a modal works without wiring. Cancel button combines <code>data-ashlar-modal-close</code> + <code>data-ashlar-autosave-clear</code>.</td></tr>
 								</tbody>
 							</table>

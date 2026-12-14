@@ -295,6 +295,11 @@ body.ashlar-modal-open {
 .collapsible.open, .collapsible[data-ashlar-toggle=open] {
   grid-template-rows: 1fr;
 }
+.collapsible.open > *,
+.collapsible.open .collapsible-body, .collapsible[data-ashlar-toggle=open] > *,
+.collapsible[data-ashlar-toggle=open] .collapsible-body {
+  overflow: clip;
+}
 .collapsible > * {
   overflow: hidden;
   min-height: 0;
@@ -1292,6 +1297,7 @@ img {
   --container-padding-x: clamp(1rem, 3.5vw, 2.5rem);
   --section-spacing-y: clamp(4rem, 8vw, 7.5rem);
   --section-spacing-sm: clamp(2.5rem, 5vw, 4rem);
+  --site-header-height: 4.25rem;
   --text-hero: clamp(2.5rem, 5.5vw + 0.5rem, 4.75rem);
   --lh-hero: 1.08;
   --text-section-title: clamp(2rem, 3.8vw + 0.25rem, 3.25rem);
@@ -1801,7 +1807,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 4.25rem;
+  height: var(--site-header-height, 4.25rem);
 }
 .site-header .nav-brand {
   display: flex;
@@ -1909,6 +1915,10 @@ body {
 .site-header > nav a.active, .site-header > nav a[aria-current]:not([aria-current=false]) {
   color: hsl(var(--color-primary));
   background-color: color-mix(in srgb, hsl(var(--color-primary)) 10%, transparent);
+}
+
+.site-header ~ * {
+  --sticky-offset: calc(var(--site-header-height, 4.25rem) + var(--border-width, 1px));
 }
 
 .landing-theme-popover {
@@ -3663,6 +3673,463 @@ body {
   color: var(--fg-subtle);
 }
 
+table {
+  width: 100%;
+  table-layout: var(--table-layout, auto);
+  background: var(--color-bg);
+  --_table-radius: var(--panel-radius, var(--radius));
+  border-radius: var(--_table-radius);
+  --shadow: var(--shadow-resting);
+  box-shadow: var(--shadow);
+  --padding-y: var(--size-xs-up);
+  --padding-x: var(--size-sm-up);
+  position: relative;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  --bg-row-hover: var(--color-row-hover, color-mix(in srgb, var(--color-accent) var(--tint-hover), var(--bg-sunken)));
+}
+table > thead:first-child > tr:first-child > th:first-child {
+  border-start-start-radius: var(--_table-radius);
+}
+table > thead:first-child > tr:first-child > th:last-child {
+  border-start-end-radius: var(--_table-radius);
+}
+table:not(:has(> tfoot)) > tbody:last-of-type > tr:last-child > td:first-child,
+table > tfoot:last-child > tr:last-child > :is(td, th):first-child {
+  border-end-start-radius: var(--_table-radius);
+}
+table:not(:has(> tfoot)) > tbody:last-of-type > tr:last-child > td:last-child,
+table > tfoot:last-child > tr:last-child > :is(td, th):last-child {
+  border-end-end-radius: var(--_table-radius);
+}
+table thead {
+  --color-bg: var(--bg-sunken);
+  background: var(--color-bg);
+  position: sticky;
+  inset-block-start: calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px));
+  z-index: var(--sticky-z, var(--z-sticky));
+}
+table thead th {
+  background: var(--color-bg);
+}
+table thead > tr:last-child > th {
+  border-block-end: var(--border-block-end, var(--border-width) solid var(--border-subtle));
+}
+table tfoot {
+  --color-bg: var(--bg-sunken);
+  background: var(--color-bg);
+}
+table tfoot > tr > :is(td, th) {
+  background: var(--color-bg);
+  border-block-start: var(--border-width) solid var(--border-subtle);
+  border-block-end: none;
+  font-weight: var(--font-medium);
+  color: var(--fg-muted);
+}
+table th {
+  text-align: left;
+  padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
+  font-weight: var(--font-semibold);
+  font-size: var(--text-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  position: relative;
+  top: auto;
+  z-index: auto;
+  vertical-align: middle;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+table th:has(:is([data-ashlar-sort], [data-ashlar-table-col-filter])) {
+  min-width: var(--th-single-action-min-width, 6rem);
+  padding-inline-end: calc(var(--padding-x, var(--size-md)) + 2rem);
+}
+table th:has(:is([data-ashlar-sort], [data-ashlar-table-col-filter])) [data-ashlar-table-col-filter],
+table th:has(:is([data-ashlar-sort], [data-ashlar-table-col-filter])) [data-ashlar-sort] {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: var(--padding-x, var(--size-md));
+  margin: 0;
+}
+table th:hover [data-ashlar-table-col-filter] {
+  opacity: 0.7;
+}
+table th:has([data-ashlar-sort]):has([data-ashlar-table-col-filter]) {
+  min-width: var(--th-double-action-min-width, 8.5rem);
+  padding-inline-end: calc(var(--padding-x, var(--size-md)) + 3.75rem);
+}
+table th:has([data-ashlar-sort]):has([data-ashlar-table-col-filter]) [data-ashlar-sort] {
+  right: calc(var(--padding-x, var(--size-md)) + 1.75rem);
+}
+table th[data-ashlar-table-col-select] {
+  inline-size: 3rem;
+}
+table tbody tr {
+  transition: all var(--transition-base);
+  height: var(--density-row-h);
+  min-height: var(--density-row-h);
+}
+table tbody tr:hover {
+  --color-bg: var(--bg-row-hover);
+  background: var(--color-bg);
+}
+table tbody tr.selected, table tbody tr:has(input[type=checkbox]:checked) {
+  background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), var(--color-bg));
+}
+table td {
+  padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
+  border-block-end: var(--border-width) solid var(--border-subtle);
+  font-size: var(--text-sm);
+  line-height: var(--line-height);
+  vertical-align: middle;
+  color: var(--color-fg);
+}
+table tr:last-child td {
+  border-block-end: none;
+}
+table td.numeric,
+table th.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+table td.center,
+table th.center {
+  text-align: center;
+}
+table td.nowrap,
+table th.nowrap {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+table > footer {
+  padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
+  border-block-start: var(--border-block-start, var(--border-width) solid var(--color-border));
+  --color-bg: var(--bg-sunken);
+  background: var(--color-bg);
+  --color-fg: var(--fg-muted);
+  color: var(--color-fg);
+  --font-size: var(--text-body-sm);
+  font-size: var(--font-size);
+  --line-height: var(--lh-body-sm);
+  line-height: var(--line-height);
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+}
+@media (max-width: 767px) {
+  table {
+    --table-min-width: 0px;
+    --density-row-h: auto;
+    table-layout: auto !important;
+  }
+  table > colgroup,
+  table > thead > tr:last-child {
+    display: none;
+  }
+  table > tbody > tr {
+    display: block;
+    border-block-end: var(--border-width-strong) solid var(--color-border);
+  }
+  table > tbody > tr:last-child {
+    border-block-end: none;
+  }
+  table td {
+    display: block;
+    text-align: start;
+    --padding-y: var(--size-sm-up);
+    --padding-x: var(--size-md);
+    padding: var(--padding-y) var(--padding-x);
+    border-block-end: none;
+    max-inline-size: none;
+    position: relative;
+  }
+  table tr > td:not(:last-child) {
+    border-block-end: var(--border-block-end, var(--border-width) solid var(--color-border));
+  }
+  table td[data-ashlar-label] {
+    text-align: end;
+    padding-inline-start: 50%;
+  }
+  table td[data-ashlar-label]::before {
+    content: attr(data-ashlar-label);
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--padding-x);
+    inline-size: calc(50% - var(--size-lg));
+    display: flex;
+    align-items: center;
+    text-align: start;
+    font-weight: var(--font-semibold);
+    --color-fg: var(--fg-muted);
+    color: var(--color-fg);
+    font-size: var(--text-xs);
+    line-height: 1rem;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  table .table-row-actions {
+    position: static !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    background: transparent !important;
+    padding-inline-start: 0 !important;
+    justify-content: flex-end;
+    margin-block-start: var(--size-xs);
+  }
+  table .table-row-actions::before {
+    display: none !important;
+  }
+}
+table tr.section-header td {
+  --color-bg: var(--bg-sunken);
+  background: var(--color-bg);
+  font-weight: var(--font-semibold);
+  font-size: var(--text-sm);
+  line-height: 1.25rem;
+  --color-fg: var(--fg-muted);
+  color: var(--color-fg);
+  letter-spacing: 0.3px;
+}
+table tr.section-header td:hover {
+  background-color: var(--bg-sunken);
+}
+table td.numeric,
+table td.num,
+table td:has(:is(time, [data-ashlar-number])) {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+table input[type=checkbox] {
+  accent-color: var(--color-accent);
+  cursor: pointer;
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--radius-xs, 3px);
+  vertical-align: middle;
+}
+
+.table-container {
+  container-type: inline-size;
+  container-name: table;
+  overflow: clip;
+  max-inline-size: 100%;
+  max-block-size: none;
+  border-radius: var(--panel-radius, var(--radius));
+}
+.table-container > table {
+  margin-block: 0;
+}
+@container table (max-width: 767px) {
+  .table-container {
+    overflow: clip;
+    max-block-size: none;
+  }
+  .table-container table {
+    --table-min-width: 0px;
+    --density-row-h: auto;
+    table-layout: auto !important;
+  }
+  .table-container table > colgroup,
+  .table-container table > thead > tr:last-child {
+    display: none;
+  }
+  .table-container table > tbody > tr {
+    display: block;
+    border-block-end: var(--border-width-strong) solid var(--color-border);
+  }
+  .table-container table > tbody > tr:last-child {
+    border-block-end: none;
+  }
+  .table-container table td {
+    display: block;
+    text-align: start;
+    --padding-y: var(--size-sm-up);
+    --padding-x: var(--size-md);
+    padding: var(--padding-y) var(--padding-x);
+    border-block-end: none;
+    max-inline-size: none;
+    position: relative;
+  }
+  .table-container table tr > td:not(:last-child) {
+    border-block-end: var(--border-block-end, var(--border-width) solid var(--color-border));
+  }
+  .table-container table td[data-ashlar-label] {
+    text-align: end;
+    padding-inline-start: 50%;
+  }
+  .table-container table td[data-ashlar-label]::before {
+    content: attr(data-ashlar-label);
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--padding-x);
+    inline-size: calc(50% - var(--size-lg));
+    display: flex;
+    align-items: center;
+    text-align: start;
+    font-weight: var(--font-semibold);
+    --color-fg: var(--fg-muted);
+    color: var(--color-fg);
+    font-size: var(--text-xs);
+    line-height: 1rem;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .table-container table .table-row-actions {
+    position: static !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    background: transparent !important;
+    padding-inline-start: 0 !important;
+    justify-content: flex-end;
+    margin-block-start: var(--size-xs);
+  }
+  .table-container table .table-row-actions::before {
+    display: none !important;
+  }
+}
+
+table[data-ashlar-table-sticky=false] thead,
+table[data-ashlar-table-sticky=false] tfoot,
+[data-ashlar-table-sticky=false] table thead,
+[data-ashlar-table-sticky=false] table tfoot {
+  position: static;
+}
+
+table.table-fixed {
+  --table-layout: fixed;
+}
+table.table-fixed th,
+table.table-fixed td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+table.table-fixed td {
+  white-space: nowrap;
+}
+
+[data-ashlar-table-col-filter] {
+  width: var(--table-header-btn-size, 1.75rem);
+  height: var(--table-header-btn-size, 1.75rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  box-shadow: none;
+  opacity: 0.45;
+  transition: all 0.15s ease-in-out;
+}
+[data-ashlar-table-col-filter] .ashlar-icon {
+  --icon-size: var(--table-header-icon-size, 1.125rem);
+}
+[data-ashlar-table-col-filter]:hover {
+  background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
+  color: var(--color-accent);
+  opacity: 1;
+}
+[data-ashlar-table-col-filter] {
+  vertical-align: middle;
+  position: relative;
+}
+[data-ashlar-table-col-filter].ashlar-filter-active {
+  opacity: 1;
+  color: var(--color-accent);
+}
+[data-ashlar-table-col-filter].ashlar-filter-active::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+}
+
+.ashlar-row-selected {
+  background: var(--color-accent-tint);
+}
+
+.ashlar-row-focused {
+  --color-accent-focus: hsl(from var(--color-accent) h s calc(l + 8));
+  outline: 2px solid var(--color-accent-focus);
+  outline-offset: -2px;
+}
+
+.ashlar-table__spacer {
+  overflow-anchor: none;
+}
+.ashlar-table__spacer td {
+  padding: 0 !important;
+  border: none !important;
+  overflow-anchor: none;
+}
+
+td:has(.table-row-actions) {
+  position: relative;
+}
+
+.table-row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--size-xs);
+  position: absolute;
+  right: var(--padding-x, 1rem);
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity var(--transition-fast, 0.15s) ease-in-out, visibility var(--transition-fast, 0.15s);
+  background: var(--bg-row-hover, var(--color-bg));
+  padding-left: var(--size-md);
+  margin: 0;
+  list-style: none;
+  z-index: 2;
+}
+.table-row-actions::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2rem;
+  width: 2rem;
+  background: linear-gradient(to right, transparent, var(--bg-row-hover, var(--color-bg)));
+  pointer-events: none;
+}
+.table-row-actions li {
+  display: inline-flex;
+  align-items: center;
+}
+.table-row-actions form {
+  display: inline-flex;
+  margin: 0;
+}
+
+tr:hover .table-row-actions {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
 [data-ashlar-accordion] {
   border-block-start: var(--border-block-start, var(--border-width) solid var(--color-border));
   border-block-end: var(--border-block-end, var(--border-width) solid var(--color-border));
@@ -3823,7 +4290,7 @@ body {
 .ashlar-modal > form > header.sticky-top {
   --sticky-z: calc(var(--z-sticky) + 1);
 }
-.ashlar-modal > form:has(> header.sticky-top) > main:has(> table) {
+.ashlar-modal > form:has(> header.sticky-top) > main:has(table) {
   --_sticky-section-header-h: calc(var(--control-line-height) + 2 * var(--card-padding-y) - var(--size-2xs));
 }
 .ashlar-modal > form > main {

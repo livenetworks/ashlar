@@ -3,7 +3,7 @@
 // everything else falls through to the real window.fetch.
 (function () {
 	const realFetch = window.fetch.bind(window);
-	const STORAGE_KEY = 'ln-demo-write-workflow';
+	const STORAGE_KEY = 'ashlar-demo-write-workflow';
 	const ENDPOINT = '/documents';
 
 	let idCounter = 100;

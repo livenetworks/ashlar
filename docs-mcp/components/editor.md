@@ -61,10 +61,10 @@ Standard rich text editor template containing an authored action toolbar and hid
 
 ### Link Popover Template Markup
 
-When the `link` action is included in the toolbar, author the `<template data-ashlar-template="ln-editor-link-popover">` on the page. The editor clones this template when inserting or editing links:
+When the `link` action is included in the toolbar, author the `<template data-ashlar-template="ashlar-editor-link-popover">` on the page. The editor clones this template when inserting or editing links:
 
 ```html
-<template data-ashlar-template="ln-editor-link-popover">
+<template data-ashlar-template="ashlar-editor-link-popover">
     <div class="ashlar-editor__link-popover">
         <input type="url" placeholder="https://…" />
         <button type="button" data-ashlar-editor-action="confirm-link" aria-label="Confirm" title="Confirm">✓</button>

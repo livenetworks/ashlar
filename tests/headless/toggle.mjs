@@ -337,9 +337,9 @@ run('demo/admin/toggle.html', async ({ page }) => {
 		}
 		const path = await page.evaluate(() => (location.pathname.replace(/\/+$/, '').toLowerCase()) || '/');
 		const keys = {
-			global: 'ln:tmp-p1:data-ashlar-toggle',
-			custom: 'ln:left-panel:data-ashlar-toggle',
-			page: 'ln:tmp-p3:' + path + ':data-ashlar-toggle'
+			global: 'ashlar:tmp-p1:data-ashlar-toggle',
+			custom: 'ashlar:left-panel:data-ashlar-toggle',
+			page: 'ashlar:tmp-p3:' + path + ':data-ashlar-toggle'
 		};
 		await page.waitForFunction(k => localStorage.getItem(k) === 'open', { timeout: 5000 }, keys.global);
 		assert(await stored(keys.global) === 'open', `${keys.global} = open`);
@@ -347,14 +347,14 @@ run('demo/admin/toggle.html', async ({ page }) => {
 		assert(await stored(keys.custom) === 'open', `${keys.custom} = open`);
 		await page.waitForFunction(k => localStorage.getItem(k) === 'open', { timeout: 5000 }, keys.page);
 		assert(await stored(keys.page) === 'open', `${keys.page} = open`);
-		assert(await stored('ln:tmp-p4:data-ashlar-toggle') === null, 'panel without data-ashlar-persist writes nothing');
+		assert(await stored('ashlar:tmp-p4:data-ashlar-toggle') === null, 'panel without data-ashlar-persist writes nothing');
 
 		await click('[data-ashlar-toggle-for="tmp-p1"]');
 		await page.waitForFunction(k => localStorage.getItem(k) === 'close', { timeout: 5000 }, keys.global);
 		assert(await stored(keys.global) === 'close', `${keys.global} = close after closing`);
 
 		// restore: stored value wins over markup default when the element is created
-		await page.evaluate(() => localStorage.setItem('ln:tmp-restore:data-ashlar-toggle', 'open'));
+		await page.evaluate(() => localStorage.setItem('ashlar:tmp-restore:data-ashlar-toggle', 'open'));
 		await make('tmp-restore', 'data-ashlar-persist', 'close');
 		await page.waitForFunction(() => document.getElementById('tmp-restore').ashlarToggle, { timeout: 5000 });
 		await expectState('tmp-restore', 'open', 'stored "open" restored over markup "close"');

@@ -30,12 +30,12 @@ Ashlar is designed to be server-renderable, accessible by default, and easy to i
 
 #### Correct Modal Markup:
 ```html
-<dialog class="modal" data-ashlar-modal id="user-modal">
+<dialog class="ashlar-modal" data-ashlar-modal id="user-modal">
     <form>
         <header>
             <h3>Edit User</h3>
             <button type="button" aria-label="Close" data-ashlar-modal-close>
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
             </button>
         </header>
         <main>
@@ -99,7 +99,7 @@ Every element that performs an action upon interaction must use the correct inte
 
 ```html
 <button aria-label="Close">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 </button>
 ```
 

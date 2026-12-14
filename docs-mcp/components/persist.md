@@ -36,7 +36,7 @@ five components.
 
 Key responsibilities include:
 - **Namespaced Key Generation (`_resolveKey`):** Formats key names using the
-  pattern `ln:{id}:{attr}` (or `ln:{id}:{pathname}:{attr}` when
+  pattern `ashlar:{id}:{attr}` (or `ashlar:{id}:{pathname}:{attr}` when
   `data-ashlar-persist-scope="page"` is present) to guarantee per-element and,
   optionally, per-page isolation.
 - **Safe Storage Access (`_checkStorage`):** Performs availability checks
@@ -123,16 +123,16 @@ component's own doc (`toggle.md`, `tabs.md`, `sort.md`,
 Global by default:
 
 ```
-ln:{id}:{attr}
+ashlar:{id}:{attr}
 ```
 
 Page-scoped, via `data-ashlar-persist-scope="page"`:
 
 ```
-ln:{id}:{pathname}:{attr}
+ashlar:{id}:{pathname}:{attr}
 ```
 
-- **`ln:`** Global ashlar namespace prefix.
+- **`ashlar:`** Global ashlar namespace prefix.
 - **`{id}`:** The `data-ashlar-persist="key"` value if non-empty, else the
   element's own `id`.
 - **`{pathname}`:** Normalized lowercase `location.pathname`, trailing
@@ -142,10 +142,10 @@ ln:{id}:{pathname}:{attr}
   `data-ashlar-search`, `data-ashlar-filter-values`).
 
 #### Example Key
-`ln:name-sort:/admin/orders:data-ashlar-sort-state`
+`ashlar:name-sort:/admin/orders:data-ashlar-sort-state`
 
 This orphans every key written under the previous
-`ln:{component}:{pathname}:{id}` format — never read again, harmless
+`ashlar:{component}:{pathname}:{id}` format — never read again, harmless
 leftover localStorage.
 
 ### Hash wins

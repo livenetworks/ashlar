@@ -83,14 +83,14 @@ Recommended visual wrapper with ``:
 
 ```html
 <search aria-label="Search items">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
     <input type="search" 
            placeholder="Search items..." 
            data-ashlar-search-for="items-list" 
             
            aria-label="Search items">
     <button type="button" data-ashlar-search-clear aria-label="Clear search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </search>
 
@@ -107,14 +107,14 @@ Targets specific descendant elements inside tables or complex trees:
 
 ```html
 <search aria-label="Search users">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
     <input type="search" 
            placeholder="Search users..." 
            data-ashlar-search-for="user-table" 
            
            aria-label="Search users">
     <button type="button" data-ashlar-search-clear aria-label="Clear search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </search>
 
@@ -147,10 +147,10 @@ is absent.
 ```html
 <header class="ashlar-table__toolbar">
     <search aria-label="Product search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
         <input type="search" data-ashlar-search-for="demo-table" aria-label="Search products">
         <button type="button" data-ashlar-search-clear aria-label="Clear search">
-            <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
         </button>
     </search>
 </header>
@@ -184,7 +184,7 @@ Clear triggers work universally without external coordinators:
 <search aria-label="Search users">
     <input type="search" placeholder="Search..." data-ashlar-search-for="user-table">
     <button type="button" data-ashlar-search-clear aria-label="Clear search">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
     </button>
 </search>
 ```
@@ -222,7 +222,7 @@ Clear triggers work universally without external coordinators:
 | `data-ashlar-search-hide` | Target Children | Boolean | `false` | State attribute added to non-matching DOM elements (`"true"`). |
 | `data-ashlar-hash` | Target / Control | String (Optional) | — | Opt-in. Synchronizes search query to URL hash fragment (e.g. `#users-search:john`). Value is custom namespace; if empty defaults to `[targetId]-search`. |
 | `data-ashlar-query` | Target / Control | String (Optional) | — | Opt-in. Synchronizes search query to URL query string (`?q=term` or `?search=term`). Value specifies query parameter name (defaults to `'q'` or `'search'`). Interoperable with browser back/forward (`popstate`) and keeps hash free for modals/tabs. |
-| `data-ashlar-persist` | Target (State Host) | String (Optional) | — | **Recommended.** Stores the term in `localStorage` and restores it before boot; omit it only when the search must start empty on every visit. Goes on `[data-ashlar-search]`, never on the input. The target needs an `id`, or give the attribute an explicit key (`data-ashlar-persist="key"`). An empty term removes the entry rather than storing `""`. Stored key format: `ln:{id}:data-ashlar-search` (global by default); add `data-ashlar-persist-scope="page"` to opt into page-scoping, which stores `ln:{id}:{pathname}:data-ashlar-search`. No effect while `data-ashlar-hash` is active — hash wins, never double-written. |
+| `data-ashlar-persist` | Target (State Host) | String (Optional) | — | **Recommended.** Stores the term in `localStorage` and restores it before boot; omit it only when the search must start empty on every visit. Goes on `[data-ashlar-search]`, never on the input. The target needs an `id`, or give the attribute an explicit key (`data-ashlar-persist="key"`). An empty term removes the entry rather than storing `""`. Stored key format: `ashlar:{id}:data-ashlar-search` (global by default); add `data-ashlar-persist-scope="page"` to opt into page-scoping, which stores `ashlar:{id}:{pathname}:data-ashlar-search`. No effect while `data-ashlar-hash` is active — hash wins, never double-written. |
 | `data-ashlar-persist-scope` | Target (State Host) | `"page"` | Absent (global) | Opt-in, independent attribute. Scopes the persisted key to the current URL pathname. |
 
 Boot precedence when more than one source carries a term: `data-ashlar-hash` wins first (persist is skipped entirely while hash is active — never double-written), then `data-ashlar-query` (reads `queryGet`), then `data-ashlar-persist` (restored via `persist`'s sink before the target's own component instance is constructed), then the term authored on the target.

@@ -11,7 +11,7 @@ tags: [icons, svg, sprite, cache]
 # 🎨 icon
 
 > **Classification:** ⚛️ Service (Layer 3 - SVG Sprite Loader Service)  
-> Applied to standard SVG references (`<svg class="icon"><use href="#ashlar-icon-home"></use></svg>`). It monitors the DOM via `MutationObserver` for `<use>` tags, dynamically fetches missing SVG paths from a CDN or custom asset endpoint, caches them in `localStorage` under the `lni:` prefix, and injects them into a single hidden `#ashlar-icon-sprite` symbol sheet at the start of `<body>`. It executes zero JS rendering after hydration, leaving styling and color inheritance entirely to CSS `currentColor`.
+> Applied to standard SVG references (`<svg class="ashlar-icon"><use href="#ashlar-icon-home"></use></svg>`). It monitors the DOM via `MutationObserver` for `<use>` tags, dynamically fetches missing SVG paths from a CDN or custom asset endpoint, caches them in `localStorage` under the `ashlar_icon:` prefix, and injects them into a single hidden `#ashlar-icon-sprite` symbol sheet at the start of `<body>`. It executes zero JS rendering after hydration, leaving styling and color inheritance entirely to CSS `currentColor`.
 
 ---
 
@@ -21,7 +21,7 @@ The `icon` utility is an on-demand SVG sprite manager. It loads SVG vector defin
 
 *   **Declarative Detection:** Monitors the DOM for `<use href="#ashlar-icon-...">` and `<use href="#ashlar-icon-custom-...">` targets.
 *   **On-Demand Fetching:** Fetches only the requested SVG assets from a CDN (or a custom company directory) dynamically.
-*   **LocalStorage Caching:** Caches loaded SVG paths locally under the prefix `lni:` to guarantee instant load times on subsequent views.
+*   **LocalStorage Caching:** Caches loaded SVG paths locally under the prefix `ashlar_icon:` to guarantee instant load times on subsequent views.
 *   **Central Sprite Injection:** Automatically compiles and appends a hidden SVG sprite wrapper (`#ashlar-icon-sprite`) at the start of the `<body>`, transforming fetched SVGs into reusable `<symbol>` elements.
 *   **Deduplication:** Prevents multiple parallel network requests for the same icon by tracking pending assets.
 
@@ -35,17 +35,17 @@ The `icon` utility is an on-demand SVG sprite manager. It loads SVG vector defin
 
 ## 2. Minimal HTML Markup & Usage Variants
 
-### Variant 1: Base Tabler Icon (`#ln-`)
+### Variant 1: Base Tabler Icon (`#ashlar-icon-`)
 
 Standard icon from the Tabler Icons library. Inherits its stroke color from the parent text element.
 
 ```html
-<svg class="icon" aria-hidden="true">
+<svg class="ashlar-icon" aria-hidden="true">
   <use href="#ashlar-icon-home"></use>
 </svg>
 ```
 
-### Variant 2: Custom / Branded Icon (`#lnc-`)
+### Variant 2: Custom / Branded Icon (`#ashlar-icon-custom-`)
 
 Used for company logos or custom multi-colored SVGs loaded via a custom CDN configuration (`window.Ashlar.iconCustomCdn`).
 
@@ -55,7 +55,7 @@ Used for company logos or custom multi-colored SVGs loaded via a custom CDN conf
   window.Ashlar.iconCustomCdn = "https://cdn.mycompany.com/assets/icons";
 </script>
 
-<svg class="icon" aria-hidden="true">
+<svg class="ashlar-icon" aria-hidden="true">
   <use href="#ashlar-icon-custom-company-logo"></use>
 </svg>
 ```
@@ -66,7 +66,7 @@ Icon scale is governed by modifier utility classes: `.ashlar-icon--sm` (1rem), `
 
 ```html
 <!-- Large icon -->
-<svg class="icon ashlar-icon--lg" aria-hidden="true">
+<svg class="ashlar-icon ashlar-icon--lg" aria-hidden="true">
   <use href="#ashlar-icon-settings"></use>
 </svg>
 ```
@@ -79,8 +79,8 @@ Icon scale is governed by modifier utility classes: `.ashlar-icon--sm` (1rem), `
 
 | Attribute | Element | Value Format | Description |
 |---|---|---|---|
-| `href` | `<use>` | `#ln-{name}` \| `#lnc-{name}` | Prefix determines source: `#ln-` points to Tabler CDN, `#lnc-` points to custom company directory. |
-| `class` | `<svg>` | `icon`, `ashlar-icon--sm`, `ashlar-icon--lg`, `ashlar-icon--xl`, `ln-chevron` | Utility sizing and rotation classes. `icon` sets default size to `1.25rem`. |
+| `href` | `<use>` | `#ashlar-icon-{name}` \| `#ashlar-icon-custom-{name}` | Prefix determines source: `#ashlar-icon-` points to Tabler CDN, `#ashlar-icon-custom-` points to custom company directory. |
+| `class` | `<svg>` | `ashlar-icon`, `ashlar-icon--sm`, `ashlar-icon--lg`, `ashlar-icon--xl`, `ashlar-chevron` | Utility sizing and rotation classes. `ashlar-icon` sets default size to `1.25rem`. |
 | `aria-hidden` | `<svg>` | `"true"` | Hides decorative icons from screen readers. |
 
 ### Global Window Configuration
@@ -90,7 +90,7 @@ These properties must be declared in the global scope (`window`) *before* the sc
 | Config Parameter | Default Value | Description |
 |---|---|---|
 | `window.Ashlar.iconCdn` | `'https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline'` | Base URL for Tabler outline SVG icons. |
-| `window.Ashlar.iconCustomCdn` | `""` | Base URL for custom `#lnc-` brand assets. Custom CDN is disabled if left empty. |
+| `window.Ashlar.iconCustomCdn` | `""` | Base URL for custom `#ashlar-icon-custom-` brand assets. Custom CDN is disabled if left empty. |
 
 ---
 
@@ -134,15 +134,15 @@ svg.ashlar-icon.ashlar-chevron {
 - **Standalone Icons:** If a button or link has only an icon inside, you MUST set an `aria-label` on the parent interactive element:
   ```html
   <button type="button" aria-label="Delete item">
-    <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
   </button>
   ```
 
 ### Common Pitfalls & Anti-patterns
 
 > [!CAUTION]
-> 1. **Omiting the `icon` class:** Browser SVG elements default to expanding to 100% width and height of their parent. Omiting the `icon` class will cause the SVG to render in a giant, broken layout.
-> 2. **Missing Custom CDN:** Attempting to render `#lnc-` custom icons without configuring `window.Ashlar.iconCustomCdn` beforehand will cause the fetch request to fail, leaving an empty space in the UI.
+> 1. **Omiting the `ashlar-icon` class:** Browser SVG elements default to expanding to 100% width and height of their parent. Omiting the `ashlar-icon` class will cause the SVG to render in a giant, broken layout.
+> 2. **Missing Custom CDN:** Attempting to render `#ashlar-icon-custom-` custom icons without configuring `window.Ashlar.iconCustomCdn` beforehand will cause the fetch request to fail, leaving an empty space in the UI.
 > 3. **Lower-level innerHTML/createElement exception:** In order to build the hidden `#ashlar-icon-sprite` dynamically in the DOM, `icon` leverages `document.createElementNS` and parses fetched vector contents via `.innerHTML`. This is a conscious low-level framework design choice to support on-demand SVG caching, and does not warrant modification.
 
 ---
@@ -155,25 +155,25 @@ sequenceDiagram
     actor Dev as HTML DOM / Coordinator
     participant Obs as MutationObserver / DOM Scan
     participant JS as icon Engine
-    participant Cache as localStorage (lni:*)
+    participant Cache as localStorage (ashlar_icon:*)
     participant CDN as CDN Server
     participant Sprite as Hidden Sprite (#ashlar-icon-sprite)
 
     Dev->>Obs: Injected <svg><use href="#ashlar-icon-home"></use></svg>
-    Obs->>JS: Detects <use> containing #ln- or #lnc- prefix
+    Obs->>JS: Detects <use> containing #ashlar-icon- or #ashlar-icon-custom- prefix
     JS->>JS: Check in loaded/pending lists
     alt Already loaded or in progress
         JS-->>Dev: No-op (Request Deduplication)
     else First-time load
-        JS->>Cache: Read key "lni:ln-home"
+        JS->>Cache: Read key "ashlar_icon:ashlar-icon-home"
         alt Exists in cache
             Cache-->>JS: Return SVG markup string
-            JS->>Sprite: Inject <symbol id="ln-home">
+            JS->>Sprite: Inject <symbol id="ashlar-icon-home">
         else Cache miss
             JS->>CDN: fetch(BASE_CDN + '/home.svg')
             CDN-->>JS: Resolve SVG markup string
-            JS->>Sprite: Inject <symbol id="ln-home"> in <defs>
-            JS->>Cache: Save raw SVG text in localStorage ("lni:ln-home")
+            JS->>Sprite: Inject <symbol id="ashlar-icon-home"> in <defs>
+            JS->>Cache: Save raw SVG text in localStorage ("ashlar_icon:ashlar-icon-home")
         end
     end
     Sprite-->>Dev: SVG element immediately renders vector graphic
@@ -186,4 +186,4 @@ sequenceDiagram
 - [`confirm`](./confirm.md) — Swaps the `href` attribute on the `<use>` node dynamically during user confirmation prompts.
 - [`toggle`](./toggle.md) — Drives the rotation of the `.ashlar-chevron` class as toggle targets expand.
 - [`toast`](./toast.md) — Embeds `#ashlar-icon-x` close icons dynamically inside notification templates.
-- [`ashlar-table`](./table.md) — Leverages `#ashlar-arrows-sort` sort icons inside dynamic table headers.
+- [`ashlar-table`](./table.md) — Leverages `#ashlar-icon-arrows-sort` sort icons inside dynamic table headers.

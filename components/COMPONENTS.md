@@ -34,7 +34,7 @@ Every project using Ashlar JS components **MUST** follow three layers:
 [Coordinator] reads input, dispatches request event:
     nav.dispatchEvent('ashlar-profile:request-create', { detail: { name } })
         ↓
-[Component ln-profile] listens for request-create, calls self.create(name)
+[Component ashlar-profile] listens for request-create, calls self.create(name)
         ↓
 [Component] changes state, renders DOM, dispatches notification:
     _dispatch(dom, 'ashlar-profile:created', { profileId, profile })
@@ -205,7 +205,7 @@ const ATTRIBUTES = {
     }
 };
 
-registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarExample, 'ln-example', {
+registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarExample, 'ashlar-example', {
     attributes: ATTRIBUTES
 });
 ```
@@ -467,7 +467,7 @@ The same pattern scales from library to application:
 
 | Ashlar (library) | Project (application) | Role |
 |---|---|---|
-| toggle | ln-profile, ln-playlist, ln-deck | Component (state + events) |
+| toggle | ashlar-profile, ashlar-playlist, ashlar-deck | Component (state + events) |
 | accordion | ln-mixer (coordinator) | Mediator (event wiring) |
 | `ashlar-toggle:open` | `ashlar-profile:switched` | Notification event (fact) |
 | `setAttribute('data-ashlar-toggle', 'close')` | `ashlar-deck:request-load` | Attribute change / Request event (command) |
@@ -489,7 +489,7 @@ The same pattern scales from library to application:
 `registerComponent` handles initial DOM scanning (waiting for `document.body` and any active `holdInit()` boot gates) and continuous `MutationObserver` lifecycle mounting automatically — never write manual `DOMContentLoaded` or `_domObserver()` wrappers around registered components:
 
 ```javascript
-registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarExample, 'ln-example', {
+registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarExample, 'ashlar-example', {
     attributes: ATTRIBUTES
 });
 ```
@@ -574,7 +574,7 @@ If a component needs CSS, create `components/{name}/{name}.scss`:
 // Use @include mixins and var(--token) values. Any transition
 // that animates transform/opacity/width/height MUST be wrapped
 // in @include motion-safe { ... }.
-.ln-{name}__element {
+.ashlar-{name}__element {
     @include fixed;
     z-index: var(--z-overlay);
 }
@@ -582,7 +582,7 @@ If a component needs CSS, create `components/{name}/{name}.scss`:
 
 Add it to `components/index.js`:
 ```javascript
-import './ln-{name}/ln-{name}.js';
+import './{name}/{name}.js';
 import './ln-{name}/ln-{name}.scss';
 ```
 
@@ -706,7 +706,7 @@ For commands that require synchronous feedback or list gathering (such as batch 
 3. **Notification → UI feedback** — toast, modal close, highlight
 4. **Bridge** — event from component A → attribute/request on component B
 
-For a subtree-scoped, store-backed custom coordinator registered with `registerComponent` (`ln-task-coordinator`), follow the complete tutorial in [docs/custom-coordinator.md](../docs/custom-coordinator.md).
+For a subtree-scoped, store-backed custom coordinator registered with `registerComponent` (`ashlar-task-coordinator`), follow the complete tutorial in [docs/custom-coordinator.md](../docs/custom-coordinator.md).
 
 ---
 
@@ -821,7 +821,7 @@ Use `data-ashlar-field` for text, `data-ashlar-attr` for attributes:
 
 ```javascript
 AshlarPlaylist.prototype._buildTrackItem = function (track, idx) {
-    const frag = cloneTemplate('track-item', 'ln-playlist');
+    const frag = cloneTemplate('track-item', 'ashlar-playlist');
     const li = frag.querySelector('[data-ashlar-track]');
     fill(li, { number: idx + 1, title: track.title, artist: track.artist });
     return li;
@@ -833,7 +833,7 @@ AshlarPlaylist.prototype._buildTrackItem = function (track, idx) {
 Beyond text, `fill()` binds attributes (`data-ashlar-attr`) and toggles classes (`data-ashlar-class`). upload exercises all three in a single call:
 
 ```html
-<template data-ashlar-template="ln-upload-item">
+<template data-ashlar-template="ashlar-upload-item">
     <li class="ashlar-upload__item"
         data-ashlar-class="ashlar-upload__item--uploading:uploading, ashlar-upload__item--error:error, ashlar-upload__item--deleting:deleting">
         <svg class="icon" aria-hidden="true">
@@ -854,7 +854,7 @@ Beyond text, `fill()` binds attributes (`data-ashlar-attr`) and toggles classes 
 ```
 
 ```javascript
-const fragment = cloneTemplateScoped(container, 'ln-upload-item', 'upload');
+const fragment = cloneTemplateScoped(container, 'ashlar-upload-item', 'upload');
 const li = fragment.firstElementChild;
 li.setAttribute('data-file-id', localId);
 fill(li, {
@@ -905,7 +905,7 @@ Both are one-line assignments right after the `fill()` call and are the only non
 
 <!-- Customized instance — scoped <template> inside the container -->
 <div data-ashlar-upload="/files/upload">
-    <template data-ashlar-template="ln-upload-item">
+    <template data-ashlar-template="ashlar-upload-item">
         <li class="ashlar-upload__item"
             data-ashlar-class="ashlar-upload__item--uploading:uploading, ashlar-upload__item--error:error, ashlar-upload__item--deleting:deleting">
             <svg class="icon ashlar-icon--lg" aria-hidden="true">
@@ -938,12 +938,12 @@ upload implements all three tiers. The auto-inject runs once per init via a help
 
 ```javascript
 const DEFAULT_ITEM_TEMPLATE_HTML =
-    '<template data-ashlar-template="ln-upload-item">' +
+    '<template data-ashlar-template="ashlar-upload-item">' +
         /* ...default <li> markup... */
     '</template>';
 
 function _ensureDefaultItemTemplate() {
-    if (document.querySelector('[data-ashlar-template="ln-upload-item"]')) return;
+    if (document.querySelector('[data-ashlar-template="ashlar-upload-item"]')) return;
     const wrapper = document.createElement('div');
     wrapper.innerHTML = DEFAULT_ITEM_TEMPLATE_HTML;
     document.body.appendChild(wrapper.firstElementChild);
@@ -964,9 +964,9 @@ The component calls `_ensureDefaultItemTemplate()` at the top of `_initUpload()`
 
 | Component | Template(s) | Lookup | Notes |
 |---|---|---|---|
-| **upload** | `ln-upload-item` | `cloneTemplateScoped` | Scoped → global → auto-injected default on first init |
+| **upload** | `ashlar-upload-item` | `cloneTemplateScoped` | Scoped → global → auto-injected default on first init |
 | **ashlar-table** | `{name}-row`, `{name}-empty`, `{name}-empty-filtered`, `column-filter` (also falls back to `{name}-column-filter`) | `cloneTemplateScoped` | Scoped-first per table instance |
-| **translations** | `ln-translations-menu-item`, `ln-translations-badge` | `cloneTemplate` | Single global template, no per-instance override |
+| **translations** | `ashlar-translations-menu-item`, `ashlar-translations-badge` | `cloneTemplate` | Single global template, no per-instance override |
 
 ### Rules
 
@@ -1081,10 +1081,10 @@ None of the three import each other or call cross-instance methods.
 fields; `validate`'s own field listeners react to those exactly as
 they would to real user input. `autosave` does the same on restore.
 
-### Data family — ashlar-table ↔ ln-store through the coordinator
+### Data family — ashlar-table ↔ ashlar-data-store through the coordinator
 
 ```
-ashlar-table                                   ln-store
+ashlar-table                                   ashlar-data-store
       │                                        │
       │  ashlar-table:request-data  ──────────────▶│
       │  (sort, filters, search)               │  (reads IndexedDB)
@@ -1099,10 +1099,10 @@ ashlar-table                                   ln-store
                 project coordinator
 ```
 
-`ashlar-table` never imports or queries `ln-store`. It emits a request
+`ashlar-table` never imports or queries `ashlar-data-store`. It emits a request
 event; the project coordinator catches it, calls `storeEl.ashlarStore.getAll(...)`,
 and dispatches `ashlar-table:set-data` back. See
-[docs/architecture/component-guide.md](../docs/architecture/component-guide.md#data-flow-with-ln-store)
+[docs/architecture/component-guide.md](../docs/architecture/component-guide.md#data-flow-with-ashlar-data-store)
 for the full handshake.
 
 `list` and `chart` use the same request/set-data handshake. None of

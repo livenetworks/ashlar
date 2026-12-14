@@ -125,7 +125,7 @@ Ceilings are authored using standard CSS constraints:
 
 > [!CAUTION]
 > 1. **Applying to Unsupported Elements:**
->    Placing `data-ashlar-autoresize` on non-textarea elements (`<input>`, `<div>`) triggers a dev-time warning from `ln-form-dev.scss`.
+>    Placing `data-ashlar-autoresize` on non-textarea elements (`<input>`, `<div>`) triggers a dev-time warning from `form-dev.scss`.
 > 2. **Forgetting `rows="1"`:**
 >    Textareas default to `rows="2"`. To ensure compact single-row inputs when empty, always declare `rows="1"`.
 

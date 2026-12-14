@@ -46,7 +46,7 @@ Key responsibilities include:
 Below is a standard template for a simple modal dialog:
 
 ```html
-<dialog class="modal" data-ashlar-modal id="simple-modal">
+<dialog class="ashlar-modal" data-ashlar-modal id="simple-modal">
     <form>
         <header>
             <h3>Modal Title</h3>
@@ -96,7 +96,7 @@ Triggers communicate with modals via `data-ashlar-modal-for="modalId"` and optio
 </a>
 
 <!-- Target Modal with conditional headers -->
-<dialog class="modal" data-ashlar-modal data-ashlar-modal-mode="new" id="user-modal">
+<dialog class="ashlar-modal" data-ashlar-modal data-ashlar-modal-mode="new" id="user-modal">
     <form id="user-form" data-ashlar-form>
         <header>
             <h3 data-ashlar-fillable>
@@ -161,7 +161,7 @@ All events bubble (`bubbles: true`) and contain target details in `event.detail`
 
 ## 4. CSS Styling & Behavioral Concept
 
-Styles are defined in `components/modal/modal.scss` and `theme/config/mixins/_modal.scss`.
+Styles are defined in `components/modal/modal.scss`, `theme/config/mixins/_modal.scss`, and `theme/components/_modal.scss` (`.ashlar-modal` and `.ashlar-modal > form`).
 
 ```scss
 [data-ashlar-modal] {

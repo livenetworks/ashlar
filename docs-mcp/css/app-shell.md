@@ -33,7 +33,7 @@ The `app-shell` mixin set (`theme/config/mixins/_app-shell.scss` and `theme/comp
     <header class="app-header">
         <div class="header-left">
             <button type="button" class="menu-toggle" data-ashlar-toggle-for="main-sidebar" aria-label="Toggle Navigation">
-                <svg class="icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg>
+                <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg>
             </button>
             <strong>DocuFlow</strong>
         </div>

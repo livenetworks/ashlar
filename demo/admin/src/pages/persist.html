@@ -27,7 +27,7 @@
 							<section id="persist-toggle-a" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 								<article class="collapsible-body">
 									<p>This section remembers whether it was open or closed. Open it and refresh the page — it will still be open.</p>
-									<p>Storage key: <code>ln:persist-toggle-a:data-ashlar-toggle</code></p>
+									<p>Storage key: <code>ashlar:persist-toggle-a:data-ashlar-toggle</code></p>
 								</article>
 							</section>
 						</article>
@@ -43,7 +43,7 @@
 							<section id="persist-toggle-b" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 								<article class="collapsible-body">
 									<p>Independent from Toggle A. Both persist their own state separately.</p>
-									<p>Storage key: <code>ln:persist-toggle-b:data-ashlar-toggle</code></p>
+									<p>Storage key: <code>ashlar:persist-toggle-b:data-ashlar-toggle</code></p>
 								</article>
 							</section>
 						</article>
@@ -80,7 +80,7 @@
 								<section id="acc-panel-1" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 									<article class="collapsible-body">
 										<p>Content of panel 1. Opening this closes panels 2 and 3.</p>
-										<p>Storage key: <code>ln:acc-panel-1:data-ashlar-toggle</code></p>
+										<p>Storage key: <code>ashlar:acc-panel-1:data-ashlar-toggle</code></p>
 									</article>
 								</section>
 							</li>
@@ -92,7 +92,7 @@
 								<section id="acc-panel-2" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 									<article class="collapsible-body">
 										<p>Content of panel 2. Opening this closes panels 1 and 3.</p>
-										<p>Storage key: <code>ln:acc-panel-2:data-ashlar-toggle</code></p>
+										<p>Storage key: <code>ashlar:acc-panel-2:data-ashlar-toggle</code></p>
 									</article>
 								</section>
 							</li>
@@ -104,7 +104,7 @@
 								<section id="acc-panel-3" data-ashlar-toggle="close" data-ashlar-persist class="collapsible">
 									<article class="collapsible-body">
 										<p>Content of panel 3. Opening this closes panels 1 and 2.</p>
-										<p>Storage key: <code>ln:acc-panel-3:data-ashlar-toggle</code></p>
+										<p>Storage key: <code>ashlar:acc-panel-3:data-ashlar-toggle</code></p>
 									</article>
 								</section>
 							</li>
@@ -130,7 +130,7 @@
 								<section data-ashlar-panel="general">
 									<h4>General</h4>
 									<p>Switch to Security or Notifications, then refresh — that tab will be restored from localStorage.</p>
-									<p>Storage key: <code>ln:persist-settings-tabs:data-ashlar-tabs-active</code></p>
+									<p>Storage key: <code>ashlar:persist-settings-tabs:data-ashlar-tabs-active</code></p>
 								</section>
 								<section data-ashlar-panel="security" class="hidden">
 									<h4>Security</h4>
@@ -275,7 +275,7 @@
 								</tbody>
 							</table>
 						</div>
-						<p><small>Storage key: <code>ln:name-sort:{path}:data-ashlar-sort-state</code> — value: <code>"asc"</code> (plain string, not a JSON object)</small></p>
+						<p><small>Storage key: <code>ashlar:name-sort:{path}:data-ashlar-sort-state</code> — value: <code>"asc"</code> (plain string, not a JSON object)</small></p>
 					</main>
 				</section>
 
@@ -303,7 +303,7 @@
 							<li data-status="active">Frank Okafor — <strong>Active</strong></li>
 							<li data-status="archived">Grace Park — <strong>Archived</strong></li>
 						</ul>
-						<p><small>Storage key: <code>ln:persist-filter:data-ashlar-filter-values</code> — value: <code>"active"</code> (or <code>"active,pending"</code>)</small></p>
+						<p><small>Storage key: <code>ashlar:persist-filter:data-ashlar-filter-values</code> — value: <code>"active"</code> (or <code>"active,pending"</code>)</small></p>
 					</main>
 				</section>
 
@@ -311,7 +311,7 @@
 				<section class="section-card">
 					<header><h3>6 — Debug tools</h3></header>
 					<main>
-						<p>Inspect and clear all <code>ln:*</code> localStorage keys written by persist integrations on this page.</p>
+						<p>Inspect and clear all <code>ashlar:*</code> localStorage keys written by persist integrations on this page.</p>
 
 						<p>
 							<button type="button" id="show-persist-keys-btn">Show localStorage</button>
@@ -328,10 +328,10 @@
 									<tr><th>Component</th><th>Key pattern</th><th>Example value</th></tr>
 								</thead>
 								<tbody>
-									<tr><td>ashlar-toggle</td><td><code>ln:{id}:data-ashlar-toggle</code></td><td><code>"open"</code> or <code>"close"</code></td></tr>
-									<tr><td>ashlar-tabs</td><td><code>ln:{id}:data-ashlar-tabs-active</code></td><td><code>"security"</code></td></tr>
-									<tr><td>ashlar-sort</td><td><code>ln:{id}:{path}:data-ashlar-sort-state</code> (via <code>data-ashlar-persist-scope="page"</code>)</td><td><code>"desc"</code></td></tr>
-									<tr><td>ashlar-filter</td><td><code>ln:{id}:data-ashlar-filter-values</code></td><td><code>"active"</code></td></tr>
+									<tr><td>ashlar-toggle</td><td><code>ashlar:{id}:data-ashlar-toggle</code></td><td><code>"open"</code> or <code>"close"</code></td></tr>
+									<tr><td>ashlar-tabs</td><td><code>ashlar:{id}:data-ashlar-tabs-active</code></td><td><code>"security"</code></td></tr>
+									<tr><td>ashlar-sort</td><td><code>ashlar:{id}:{path}:data-ashlar-sort-state</code> (via <code>data-ashlar-persist-scope="page"</code>)</td><td><code>"desc"</code></td></tr>
+									<tr><td>ashlar-filter</td><td><code>ashlar:{id}:data-ashlar-filter-values</code></td><td><code>"active"</code></td></tr>
 								</tbody>
 							</table>
 							</div>
@@ -350,7 +350,7 @@
 		const keys = [];
 		for (let i = 0; i < localStorage.length; i++) {
 			const key = localStorage.key(i);
-			if (key && key.startsWith('ln:')) keys.push(key);
+			if (key && key.startsWith('ashlar:')) keys.push(key);
 		}
 		keys.sort();
 		return keys;
@@ -359,7 +359,7 @@
 	showBtn.addEventListener('click', function () {
 		const keys = collectKeys();
 		if (keys.length === 0) {
-			output.textContent = '(no ln:* keys yet — interact with the toggles/tabs/filter above first)';
+			output.textContent = '(no ashlar:* keys yet — interact with the toggles/tabs/filter above first)';
 			return;
 		}
 		const lines = keys.map(function (key) {

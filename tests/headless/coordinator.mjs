@@ -42,7 +42,7 @@ run('demo/admin/coordinator.html', async ({ page }) => {
 	}));
 
 	const backend = () => page.evaluate(() => {
-		const raw = localStorage.getItem('ln-demo-documents');
+		const raw = localStorage.getItem('ashlar-demo-documents');
 		return raw ? JSON.parse(raw) : null;
 	});
 
@@ -71,7 +71,7 @@ run('demo/admin/coordinator.html', async ({ page }) => {
 		assert((await telemetry()).includes(text), `telemetry: ${label}`);
 	}
 
-	// Fresh state: ln-demo-documents (mock backend) and the IndexedDB cache both wiped.
+	// Fresh state: ashlar-demo-documents (mock backend) and the IndexedDB cache both wiped.
 	async function load() {
 		await page.goto(PAGE_URL, { waitUntil: 'load' });
 		await page.evaluate(async () => {

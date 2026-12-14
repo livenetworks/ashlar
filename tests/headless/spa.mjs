@@ -2,7 +2,7 @@ import { run, assert } from './_harness.mjs';
 
 // Driven by the REAL components (ashlar-router, ashlar-nav, ashlar-data-store, ashlar-data-coordinator,
 // ashlar-api-connector, ashlar-table, ashlar-table-coordinator, ashlar-search, ashlar-sort, ashlar-filter, ashlar-popover,
-// ashlar-modal, ashlar-form, ashlar-fill, ashlar-validate, ln-options, ashlar-stat, ashlar-confirm, ashlar-toast, ashlar-slug)
+// ashlar-modal, ashlar-form, ashlar-fill, ashlar-validate, ashlar-options, ashlar-stat, ashlar-confirm, ashlar-toast, ashlar-slug)
 // against the REAL mock backend demo/docuflow/api.php. Nothing is mocked or stubbed.
 //
 // Every fact below is read from demo/spa/src/** (index.template.html, shell/, dashboard/,
@@ -787,7 +787,7 @@ run('demo/spa (ashlar-router + DocuFlow views)', async ({ page }) => {
 		await click('#new-tenant');
 		await waitModal('tenant-modal', true);
 		const opts = await page.evaluate(() => Array.from(document.querySelectorAll('#tc-tenant-package-id option')).map(o => o.value + ':' + o.textContent.trim()));
-		assert(same(opts, [':Select a package…', '1:Starter', '2:Professional', '3:Enterprise', '4:Legacy']), 'package <select> is filled by ln-options from the packages store');
+		assert(same(opts, [':Select a package…', '1:Starter', '2:Professional', '3:Enterprise', '4:Legacy']), 'package <select> is filled by ashlar-options from the packages store');
 		await click('#tenant-create-form button[type=submit]');
 		await page.waitForFunction(() => document.getElementById('tc-tenant-name').classList.contains('ashlar-validate-invalid'), { timeout: 3000 });
 		assert((await modalState('tenant-modal')).open && requests.filter(r => r.method === 'POST').length === 0, 'empty submit keeps the modal open and sends nothing');

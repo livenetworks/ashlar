@@ -104,7 +104,11 @@
     "test:perf:history": "node tests/headless/perf-run.mjs --history",
     "test:perf:compare": "node tests/headless/perf-run.mjs --compare",
     "test:perf:density": "node tests/headless/perf-density.mjs",
-    "test:dual": "node tests/headless/dual-run.mjs"
+    "test:dual": "node tests/headless/dual-run.mjs",
+    "docs:build": "node scripts/docs/build.mjs",
+    "docs:dev": "node scripts/docs/build.mjs --working",
+    "docs:deploy": "npx wrangler deploy -c wrangler.docs.jsonc",
+    "docs:status": "node scripts/docs/status.mjs"
   },
   "devDependencies": {
     "@tabler/icons": "^3.41.1",
@@ -114,6 +118,7 @@
     "express": "^5.3.0",
     "fake-indexeddb": "^6.2.4",
     "flag-icons": "^7.5.0",
+    "marked": "^18.4.1",
     "puppeteer-core": "^25.1.0",
     "sass-embedded": "^1.83.0",
     "tailwindcss": "^4.3.3",

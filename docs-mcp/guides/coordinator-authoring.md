@@ -178,7 +178,7 @@ import { registerComponent, dispatch } from '../core';
 
 ## Related Documents
 
-- [Building a Custom Coordinator (`ln-task-coordinator` Tutorial)](./custom-coordinator.md)
+- [Building a Custom Coordinator (`ashlar-task-coordinator` Tutorial)](./custom-coordinator.md)
 - [Reactive Architecture Guide](./reactive-architecture.md)
 - [Reactive Workspace Pattern](../patterns/reactive-workspace.md)
 - [JS Component Model doctrine](../doctrine/js-component-model.md)

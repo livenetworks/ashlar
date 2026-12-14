@@ -178,7 +178,7 @@ Validation is dynamically guarded by dev mode (`window.Ashlar.debug === true`, o
 All component attribute definitions are synchronized to their respective `.schema.json` files and the centralized attribute catalog via `npm run sync:schemas`. The CI checks synchronization freshness using `npm run sync:schemas:check`.
 
 ### Frozen Attributes
-A **frozen attribute** is a constructor-only attribute — one that physically cannot be re-read at runtime (e.g. an IndexedDB schema fixed at open time). When a frozen attribute is edited after init, the component writes `data-ashlar-{component}-frozen` on its own host, with the attempted attribute name as the value, and a co-located `*-dev.scss` rule surfaces it through the `dev-dom-error` mixin under `[data-ashlar-debug]`. Never `console.warn` for this case — it is a CSS-only dev affordance. This convention is binding on every component that acquires a frozen attribute; see `data-store` for the reference implementation (`_markFrozen`, `ln-data-store-dev.scss`).
+A **frozen attribute** is a constructor-only attribute — one that physically cannot be re-read at runtime (e.g. an IndexedDB schema fixed at open time). When a frozen attribute is edited after init, the component writes `data-ashlar-{component}-frozen` on its own host, with the attempted attribute name as the value, and a co-located `*-dev.scss` rule surfaces it through the `dev-dom-error` mixin under `[data-ashlar-debug]`. Never `console.warn` for this case — it is a CSS-only dev affordance. This convention is binding on every component that acquires a frozen attribute; see `data-store` for the reference implementation (`_markFrozen`, `data-store-dev.scss`).
 
 ---
 

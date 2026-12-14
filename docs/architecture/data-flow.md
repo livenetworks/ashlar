@@ -2,7 +2,7 @@
 
 > Cross-component philosophy for how data moves through Ashlar.
 > Component-specific attributes, events, payloads, and APIs live in each
-> component's `components/ln-{component}/README.md`. This document is
+> component's `components/{component}/README.md`. This document is
 > the rules that span them.
 
 ---
@@ -13,7 +13,7 @@ Components separate by concern:
 
 | # | Concern  | Component(s)                                                                        | Owns                                                                                                             |
 |---|----------|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
-| 1 | Data     | `data-store`, `data-coordinator`, `ln-*-connector`, `api-queue` (optional)   | Local cache, query engine, remote sync, and the write fan-out that dispatches to cache + transport in parallel   |
+| 1 | Data     | `data-store`, `data-coordinator`, `ashlar-*-connector`, `api-queue` (optional)   | Local cache, query engine, remote sync, and the write fan-out that dispatches to cache + transport in parallel   |
 | 2 | Render   | `ashlar-table`, `list`, other renderers                                               | Visual presentation of records, bound to a store via the coordinator's view-binder attributes                    |
 | 3 | Submit   | `form`, `confirm`, `http`                                                    | Form population, RESTful action rewriting, native serialization contract, HTTP transport service, two-click confirm |
 | 4 | Validate | `validate`                                                                         | Field-level validity + error display + submit gate                                                                |
@@ -69,7 +69,7 @@ record lands in IndexedDB immediately and the store fans out
 `data-coordinator`: the mediator. Claims scoped form submits
 (`data-ashlar-data-coordinator-scope`) or coordinator-namespaced request events, serializes
 and maps the payload, and fans out from one synchronous handler to the store
-(local write, when a store child exists) and, independently, to the transport layer (`ln-*-connector`
+(local write, when a store child exists) and, independently, to the transport layer (`ashlar-*-connector`
 directly, or `api-queue`'s outbox when present). Reconciles server
 responses with an ordinary `ashlar-data-store:request-update` (id-swap on create — no
 separate confirm/revert method). Delivers live data to bound view components
@@ -777,7 +777,7 @@ _scan(document.body);  // init
 | **Optimistic write** | Writing to the local cache before the server confirms. There is no `_pending` flag — a create's only marker is its `_temp_<uuid>` id, held until the server response arrives. |
 | **Reconcile** | Replacing a `_temp_<uuid>` with the server's authoritative id via an **ordinary** `ashlar-data-store:request-update` (the store detects the id mismatch and rekeys). There is no separate `confirmMutation` — reconciliation reuses the same update event a normal edit would dispatch. |
 | **Error bucket** | The three-way classification of a non-2xx connector response: **auth** (401/419 — pauses the queue scope, optimistic write stays), **transient** (status `0` / 5xx — optimistic write stays, retried with backoff on the queued path), **deterministic** (409 on update, or any other 4xx/3xx — create is deleted, 409 update takes the server's `remote` record, everything else is left for the next sync). Drives both the store action and the queue's ack/nack identically on the queued and non-queued paths. |
-| **Queue** | The standalone `api-queue` component — its own IndexedDB database (`ln_api_queue`), separate from the store's cache. Holds entries that couldn't reach the server (offline / 5xx), FIFO per `(scope, chainKey)`, one inflight per chain. The coordinator executes transport on its `ashlar-api-queue:send` command and drives ack/nack. |
+| **Queue** | The standalone `api-queue` component — its own IndexedDB database (`ashlar_api_queue`), separate from the store's cache. Holds entries that couldn't reach the server (offline / 5xx), FIFO per `(scope, chainKey)`, one inflight per chain. The coordinator executes transport on its `ashlar-api-queue:send` command and drives ack/nack. |
 | **Drain** | The queue replaying its head entry per chain (`ashlar-api-queue:send`) when idle and not paused; the coordinator executes the actual transport call. |
 | **Auth pause** | A 401/419 response during queue drain pauses that scope (`ashlar-api-queue:paused` + `auth-required`) without touching the optimistic write. Resumes only on an explicit `ashlar-api-queue:request-resume` dispatch after the consumer re-authenticates. |
 | **Conflict** | A 409 response on an update (initial submit or queue drain). The coordinator forces the server's `remote` record into the cache via an ordinary `ashlar-data-store:request-update` (server wins); on the queued path the entry is `nack`'d with reason `'drop'`. |
