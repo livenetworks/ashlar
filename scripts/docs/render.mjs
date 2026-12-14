@@ -6,6 +6,8 @@ import { ROOT, esc, pageUrl, titleOf } from './lib.mjs';
 import { rewriteHref } from './links.mjs';
 
 const layout = () => fs.readFileSync(path.join(ROOT, 'docs-site', 'layout.html'), 'utf8');
+// Mermaid is a docs-site-only dependency, loaded only on pages that contain a diagram.
+const MERMAID = `<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'; mermaid.initialize({ startOnLoad: true });</script>`;
 function slug(s) {
 	return s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
 }
@@ -77,7 +79,7 @@ export function renderPage({ doc, rel, version, versions, docs, included, pagesB
 		TITLE: esc(title), VERSION: esc(version.id), CANONICAL: `https://docs.ashlar.software${canonicalBase}`,
 		ROBOTS: isLatest ? 'index,follow' : 'noindex,follow', VERSION_MENU: menu, BANNER: banner,
 		NAV: nav(docs, version), TOC: toc ? `<h2>On this page</h2><ul>${toc}</ul>` : '',
-		CONTENT: rendered.html, SOURCE: custom || doc.rel.endsWith('.json') ? '' : `<a href="/${version.id}/${rel}">View source (.md)</a>`,
+		CONTENT: rendered.html, SCRIPTS: rendered.html.includes('<pre class="mermaid">') ? MERMAID : '', SOURCE: custom || doc.rel.endsWith('.json') ? '' : `<a href="/${version.id}/${rel}">View source (.md)</a>`,
 	};
 	return layout().replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? '');
 }

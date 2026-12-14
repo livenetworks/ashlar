@@ -6,7 +6,9 @@ on:
     branches: [main]
     paths:
       - 'docs-mcp/**'
+      - 'docs-guide/**'
       - 'docs-site/**'
+      - 'theme/**'
       - 'scripts/docs/**'
       - 'docs-versions.json'
       - 'wrangler.docs.jsonc'
