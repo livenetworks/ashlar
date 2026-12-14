@@ -116,6 +116,7 @@ The Ashlar mixin architecture powers the **Visual Theme Layer** (`ashlar-theme.c
 | `m`, `mx`, `my`, `mt`, `mb`, `ml`, `mr` | mixin | `$val: CSS length` | Margin shorthand recipes |
 | `gap` | mixin | `$val: CSS length` | Flexbox / CSS Grid gap |
 | `stack` | mixin | `$gap: var(--gap)` | Vertical flex column with gap |
+| `flat-stack` | mixin | — | Vertical joined-panel stack (`--gap: 0`, `--panel-radius: 0`, `--shadow: none`, shared horizontal rule via `--border-block-start: none`) |
 | `grid-auto` | mixin | `$min: var(--grid-item-min-width)` | Auto-fit grid: columns of at least `$min`, stretching items to fill the row (KPI/banner rows) |
 | `grid-fill` | mixin | `$min: var(--grid-item-min-width)` | Auto-fill grid: columns of at least `$min`, preserving empty slot width so sparse card collections do not stretch |
 | `tabs-nav`, `tabs-tab` | mixin | — | Underline tab bar (`[data-ashlar-tab][data-ashlar-active]` and multi-page subnav `a[aria-current="page"]`; supports `.sticky-top` with `--tabs-nav-bg`) and individual tab trigger styling |
@@ -154,7 +155,8 @@ The Ashlar mixin architecture powers the **Visual Theme Layer** (`ashlar-theme.c
 | `card-add` | mixin | — | "Add new item" overlay on `card`: dashed transparent border, no shadow, centred muted icon + label that turns accent on hover; works on `<a>` and `<button>` |
 | `card-header`, `card-body`, `card-footer` | mixin | — | Internal card structural regions with standard padding |
 | `section` | mixin | — | Page section vertical rhythm and container constraints |
-| `table-base`, `table-striped`, `table-fixed` | mixin | `$sticky: true`, `$responsive: true` | Full table styling with sunken sticky header, interactive hover, balanced `<th>` wrapping, and optional fixed-layout truncation |
+| `table-base`, `table-striped`, `table-fixed`, `table-no-sticky` | mixin | `$sticky: true`, `$responsive: true` | Full table styling with sunken sticky header, interactive hover, balanced `<th>` wrapping, optional fixed-layout truncation, and sticky opt-out |
+| `alert`, `alert-banner` | mixin | — | Contextual inline alert (`3px` leading accent border + tinted wash) and edge-to-edge full-width banner delta (`border-inline: none`, `border-block-start: none`, `border-radius: 0`) |
 | `form-grid`, `form-input`, `form-label`, `form-element` | mixin | — | Responsive 6-column form grid, input, and field wrapper styling |
 | `btn`, `btn-soft`, `btn-ghost` | mixin | — | Turnkey button variants with interaction states |
 | `chip` | mixin | — | Dismissible pill badge with delete action |

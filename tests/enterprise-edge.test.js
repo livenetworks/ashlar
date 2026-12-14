@@ -252,3 +252,50 @@ test('Enterprise Edge prevents double padding and preserves flush tables & indep
 		);
 	}
 });
+
+test('Enterprise Edge redefines crisp technical radii, overridable compact defaults, app-shell rail, and table/badge chrome', () => {
+	for (const file of ENTERPRISE_BUNDLES) {
+		const css = readFile(file);
+
+		const rootRules = extractRuleBodies(css, /^\[data-ashlar-skin=["']?enterprise-edge["']?\]$/, true);
+		const combinedRoot = rootRules.map(r => r.body).join(';');
+		assert.match(combinedRoot, /--radius-xs\s*:\s*(?:0\.125rem|\.125rem)\b/, `${file} must set crisp 2px --radius-xs`);
+		assert.match(combinedRoot, /--radius-md\s*:\s*(?:0\.25rem|\.25rem)\b/, `${file} must set crisp 4px --radius-md`);
+		assert.match(combinedRoot, /--bg-sunken\s*:\s*color-mix\(/, `${file} must boost --bg-sunken contrast`);
+		assert.match(combinedRoot, /--border-subtle\s*:\s*color-mix\(/, `${file} must boost --border-subtle contrast`);
+
+		const compactDefaultRules = extractRuleBodies(
+			css,
+			/^\[data-ashlar-skin=["']?enterprise-edge["']?\]:not\(\[data-ashlar-density=["']?comfortable["']?\]\):not\(\[data-ashlar-density=["']?spacious["']?\]\)$/,
+			true
+		);
+		assert.ok(
+			compactDefaultRules.length > 0 && compactDefaultRules.some(r => /--control-line-height\s*:\s*1\.25rem\b/.test(r.body)),
+			`${file} must provide default compact enterprise proportions overridable by comfortable/spacious density`
+		);
+
+		const headerRules = extractRuleBodies(css, /\[data-ashlar-skin=["']?enterprise-edge["']?\]\s+\.app-header$/);
+		assert.ok(
+			headerRules.some(r => /backdrop-filter\s*:\s*none/.test(r.body)),
+			`${file} must remove frosted-glass blur on .app-header`
+		);
+
+		const sidebarRules = extractRuleBodies(css, /\[data-ashlar-skin=["']?enterprise-edge["']?\]\s+\.app-sidebar$/);
+		assert.ok(
+			sidebarRules.some(r => /--color-bg\s*:\s*var\(--bg-recessed/.test(r.body)),
+			`${file} must set recessed technical rail surface on .app-sidebar`
+		);
+
+		const theadThRules = extractRuleBodies(css, /\[data-ashlar-skin=["']?enterprise-edge["']?\]\s+table\s+thead\s*>\s*tr\s*>\s*th$/);
+		assert.ok(
+			theadThRules.some(r => /border-block-end\s*:/.test(r.body)),
+			`${file} must style technical table thead cells`
+		);
+
+		const badgeRules = extractRuleBodies(css, /\[data-ashlar-skin=["']?enterprise-edge["']?\]\s+\.badge$/);
+		assert.ok(
+			badgeRules.some(r => /border-radius\s*:\s*var\(--radius-xs\)/.test(r.body)),
+			`${file} must style rectangular technical .badge`
+		);
+	}
+});

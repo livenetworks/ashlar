@@ -3,7 +3,7 @@ name: sections
 classification: css
 status: active
 domain: frontend
-summary: Section containers, section-cards, and auto-flush table embedding via :has(> table:only-child).
+summary: Section containers, section-cards, and auto-flush table and banner embedding inside panel bodies.
 source: theme/config/mixins/_card.scss
 tags: [sections, containers, layout, tables, cards, auto-flush]
 ---
@@ -18,7 +18,7 @@ The `sections` module (`theme/components/_sections.scss` and `theme/config/mixin
 
 - **Opt-In Section Wrapper (`.section` / `@include section`):** Defines clean vertical separation and constrained widths without colliding with generic HTML `<section>` elements.
 - **Section Cards (`.section-card` / `@include section-card`):** Composed surface cards featuring distinct `<header>`, `<main>`, and `<footer>` sections.
-- **Auto-Flush Table Embedding:** When a `<table>` or `.table-container` is the **only child** of `.section-card > main` (`:has(> table:only-child)`), outer padding and duplicate table borders are automatically stripped so the table sits flush against the card edges.
+- **Auto-Flush Table & Banner Embedding:** When `.section-card > main` contains only table structures (`table`, `.table-container`, `[data-ashlar-table]`, `[data-ashlar-table-coordinator]`, toolbars, footers, filters, chips, templates, popovers, or `[hidden]` nodes) or only `.alert.banner` strips, outer `main` padding and duplicate outer borders are automatically stripped so tables and banners sit flush against the card edges.
 
 ---
 
@@ -79,7 +79,7 @@ The `sections` module (`theme/components/_sections.scss` and `theme/config/mixin
 ## 4. Accessibility & Common Pitfalls
 
 > [!CAUTION]
-> 1. **Auto-Flush Trigger Invariant:** Auto-flush table padding removal triggers strictly on `:has(> table:only-child)`. If introductory text or headings are placed alongside the table in `<main>`, the card retains its regular padding to preserve layout rhythm.
+> 1. **Auto-Flush Trigger Invariant:** Auto-flush `padding: 0` on `.section-card > main` activates when `main` contains only table/toolbar/footer elements or only `.alert.banner` elements (ignoring `template`, `script`, and `[hidden]`). If visible introductory prose or headings are placed alongside a table in `<main>`, the card retains its regular padding around the prose (while under `enterprise-edge`, tables still bleed horizontally edge-to-edge with crisp 1px dividers).
 > 2. **Opt-In Section Classes:** Do not assume bare `<section>` tags receive decorative borders or margins automatically; use `class="section"` or `@include section` explicitly.
 
 ---

@@ -1,27 +1,31 @@
 /* ==========================================================================
-   Skin: Enterprise Edge — full-bleed geometry, crisp radii, flat resting
-   surfaces & inputs, preserved floating/overlay shadows, subtle buttons,
-   and fast motion. Polarity- and palette-agnostic (pairs with any data-ashlar-mode,
-   data-ashlar-theme, and data-ashlar-density="compact").
+   Skin: Enterprise Edge — technical enterprise geometry: full-bleed workspace,
+   sharp 2–6px radii, distinct sunken header/thead chrome, crisp structural
+   borders, tactile bordered controls, flat resting panels, preserved
+   floating/overlay shadows, and snappy motion. Polarity- and palette-agnostic.
    ========================================================================== */
 [data-ashlar-skin="enterprise-edge"] {
 	/* Content geometry */
 	--max-w-container: 100%;
 	--max-w-container-expanded: 100%;
 
-	/* Shape */
-	--radius-xs: 0.1875rem;   /* 3px */
-	--radius-sm: 0.3125rem;   /* 5px */
-	--radius-md: 0.4375rem;   /* 7px */
-	--radius-lg: 0.625rem;    /* 10px */
-	--radius-xl: 0.875rem;    /* 14px */
-	--radius-2xl: 1rem;       /* 16px */
+	/* Sharp technical radii (2px–6px controls & panels; circular avatars/switches kept) */
+	--radius-xs: 0.125rem;    /* 2px */
+	--radius-sm: 0.1875rem;   /* 3px */
+	--radius-md: 0.25rem;     /* 4px — controls */
+	--radius-lg: 0.375rem;    /* 6px — modals, cards */
+	--radius-xl: 0.5rem;      /* 8px */
+	--radius-2xl: 0.625rem;   /* 10px */
 	--radius-full: 9999px;
 	--radius: var(--radius-md);
 	--panel-radius: var(--radius-lg);
 
-	/* Elevation — flat resting & inputs; popovers/modals keep shadow-md/xl */
-	--shadow-xs: none;
+	/* Distinct header/thead bands & crisper structural hairlines across light and dark */
+	--bg-sunken: color-mix(in srgb, hsl(var(--color-neutral-900, 222 47% 11%)) 5%, var(--bg-base, hsl(0 0% 100%)));
+	--border-subtle: color-mix(in srgb, hsl(var(--color-neutral-300, 213 27% 84%)) 70%, hsl(var(--color-neutral-200, 214 32% 91%)));
+	--color-border: var(--border-subtle);
+
+	/* Elevation — flat resting panels; controls retain --shadow-xs, overlays keep --shadow-md/xl */
 	--shadow-sm: none;
 	--shadow-resting: none;
 	--shadow-floating: var(--shadow-md);
@@ -29,36 +33,197 @@
 	--shadow: var(--shadow-resting);
 	--surface-highlight: inset 0 0 0 0 transparent;
 
-	/* Subtle neutral secondary button chrome */
-	--btn-bg: var(--bg-base);
-	--btn-border: var(--border-subtle);
-	--btn-border-hover: var(--border-strong);
+	/* Tactile secondary button chrome & sunken panel headers */
+	--btn-bg: var(--bg-base, hsl(0 0% 100%));
+	--btn-border: var(--border-strong, hsl(213 27% 84%));
+	--btn-bg-hover: var(--bg-hover, hsl(210 40% 96%));
+	--btn-border-hover: var(--border-strong-hover, hsl(215 16% 47%));
 	--panel-header-bg: var(--bg-sunken);
 
-	/* Motion (rebind --transition so :root consumers unfreeze) */
-	--transition-fast: 0.1s cubic-bezier(0.2, 0, 0, 1);
-	--transition-base: 0.16s cubic-bezier(0.2, 0, 0, 1);
-	--transition-slow: 0.22s cubic-bezier(0.2, 0, 0, 1);
+	/* Split layout — flush panes */
+	--split-layout-gap: 0px;
+	--split-layout-inset: 0px;
+
+	/* Snappy technical motion (rebind --transition so :root consumers unfreeze) */
+	--transition-fast: 0.08s cubic-bezier(0.2, 0, 0, 1);
+	--transition-base: 0.14s cubic-bezier(0.2, 0, 0, 1);
+	--transition-slow: 0.2s cubic-bezier(0.2, 0, 0, 1);
 	--transition: var(--transition-base);
 	--easing-spring: var(--easing-standard);
 
 	/* Interaction tint strengths */
-	--tint-hover: 5%;
-	--tint-selected: 9%;
-	--tint-active: 12%;
+	--tint-hover: 6%;
+	--tint-selected: 10%;
+	--tint-active: 14%;
+}
+
+/* Default compact enterprise proportions when no explicit comfortable/spacious density is chosen */
+[data-ashlar-skin="enterprise-edge"]:not([data-ashlar-density="comfortable"]):not([data-ashlar-density="spacious"]) {
+	--padding-y:             var(--size-xs-up, 0.375rem);
+	--gap:                   var(--size-xs-up, 0.375rem);
+
+	--text-body-md:          0.875rem;  --lh-body-md:    1.5;
+	--text-body-sm:          0.8125rem; --lh-body-sm:    1.45;
+	--font-size:             var(--text-body-md);
+	--line-height:           var(--lh-body-md);
+
+	--text-label-md:         0.8125rem; --lh-label-md:   1.4;
+	--text-label-sm:         0.75rem;   --lh-label-sm:   1.4;
+	--text-caption:          0.75rem;   --lh-caption:    1.4;
+
+	--text-title-md:         1rem;      --lh-title-md:   1.3;
+	--text-title-sm:         0.875rem;  --lh-title-sm:   1.3;
+
+	--text-heading-sm:       1.125rem;  --lh-heading-sm: 1.25;
+	--text-heading-md:       1.25rem;   --lh-heading-md: 1.2;
+	--text-heading-lg:       1.5rem;    --lh-heading-lg: 1.15;
+	--text-display-sm:       1.625rem;  --lh-display-sm: 1.15;
+
+	--app-header-height:     3rem;
+	--app-sidebar-width:     14.5rem;
+	--density-row-h:         2.25rem;
+
+	--control-line-height:   1.25rem;
+	--btn-padding-y:         var(--size-sm, 0.5rem);
+	--btn-padding-x:         var(--size-md, 1rem);
+	--input-padding-y:       var(--size-sm, 0.5rem);
+
+	--card-padding-y:        var(--size-md, 1rem);
+	--card-padding-x:        var(--size-lg, 1.5rem);
+	--table-cell-padding-y:  var(--size-sm, 0.5rem);
+	--table-cell-padding-x:  var(--size-lg, 1.5rem);
+}
+
+/* ==========================================================================
+   App Shell Chrome — Opaque Header, Recessed Sidebar Rail & Technical Footer
+   ========================================================================== */
+[data-ashlar-skin="enterprise-edge"] .app-wrapper {
+	background: var(--bg-base, hsl(0 0% 100%));
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-header {
+	background: var(--bg-base, hsl(0 0% 100%));
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	border-block-end: var(--border-width, 1px) solid var(--border-strong, hsl(213 27% 84%));
+	box-shadow: none;
+	padding-inline: var(--card-padding-x, 1rem);
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-header .header-left h1 {
+	font-size: var(--text-title-md, 1rem);
+	line-height: var(--lh-title-md, 1.3);
+	font-weight: var(--font-semibold, 600);
+	letter-spacing: var(--tracking-tight, -0.02em);
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-header .header-actions :is(button, a) {
+	--btn-bg: var(--bg-sunken);
+	--btn-border: var(--border-strong, hsl(213 27% 84%));
+	--btn-bg-hover: var(--bg-hover, hsl(210 40% 96%));
+	--btn-padding-y: var(--size-xs-up, 0.375rem);
+	--btn-padding-x: var(--size-sm-up, 0.75rem);
+	border-radius: var(--radius-sm);
+	box-shadow: none;
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar {
+	--padding-x: var(--size-md, 1rem);
+	--color-bg: var(--bg-recessed, hsl(210 40% 96%));
+	background: var(--color-bg);
+	color: var(--color-fg, hsl(217 33% 17%));
+	border-inline-end: var(--border-width, 1px) solid var(--border-strong, hsl(213 27% 84%));
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar > header {
+	background: var(--bg-sunken);
+	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
+	box-shadow: none;
+	padding-block: var(--size-sm-up, 0.75rem);
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar > header > .app-name {
+	font-size: var(--text-title-sm, 0.875rem);
+	line-height: var(--lh-title-sm, 1.3);
+	font-weight: var(--font-semibold, 600);
+	letter-spacing: var(--tracking-tight, -0.02em);
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar > header > search:has(> input[type="search"]) {
+	--color-bg: var(--bg-base, hsl(0 0% 100%));
+	background: var(--color-bg);
+	border-radius: var(--radius-sm);
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar > main {
+	--padding-x: var(--size-sm, 0.5rem);
+	padding-inline: var(--size-sm, 0.5rem);
+	padding-block: var(--size-sm, 0.5rem);
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar :is(.nav, [data-ashlar-nav]) li + li {
+	margin-block-start: 2px;
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar :is(.nav, [data-ashlar-nav]) a {
+	border-radius: var(--radius-xs);
+	padding-block: var(--size-xs-up, 0.375rem);
+	padding-inline: var(--size-sm, 0.5rem);
+	font-size: var(--text-label-md, 0.8125rem);
+	line-height: var(--lh-label-md, 1.4);
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar :is(.nav, [data-ashlar-nav]) a:hover {
+	background-color: var(--bg-hover, hsl(210 40% 96%));
+	color: var(--color-fg, hsl(217 33% 17%));
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar :is(.nav, [data-ashlar-nav]) a:is(.active, [aria-current="page"]) {
+	background-color: color-mix(in srgb, var(--color-accent, hsl(201 96% 32%)) var(--tint-selected), var(--bg-base, hsl(0 0% 100%)));
+	border-color: color-mix(in srgb, var(--color-accent, hsl(201 96% 32%)) 22%, var(--border-subtle));
+	box-shadow: inset 3px 0 0 var(--color-accent, hsl(201 96% 32%));
+	color: var(--color-fg, hsl(217 33% 17%));
+	font-weight: var(--font-semibold, 600);
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar :is(.nav, [data-ashlar-nav]) a:is(.active, [aria-current="page"]) > .ashlar-icon,
+[data-ashlar-skin="enterprise-edge"] .app-sidebar :is(.nav, [data-ashlar-nav]) a:is(.active, [aria-current="page"]) .nav-icon {
+	color: var(--color-accent, hsl(201 96% 32%));
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar :is(.nav, [data-ashlar-nav]) :is(.nav-icon, a > .ashlar-icon) {
+	width: 1.0625rem;
+	height: 1.0625rem;
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar :is(.nav, [data-ashlar-nav]) .nav-section {
+	font-size: 0.6875rem;
+	letter-spacing: 0.08em;
+	padding-inline: var(--size-sm, 0.5rem);
+	padding-block: var(--size-xs-up, 0.375rem) var(--size-2xs, 0.125rem);
+	margin-block-start: var(--size-sm, 0.5rem);
+	border-block-start: var(--border-width, 1px) solid var(--border-subtle);
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-sidebar > footer {
+	background: var(--bg-sunken);
+	border-block-start: var(--border-width, 1px) solid var(--border-subtle);
+	font-size: var(--text-xs, 0.75rem);
+}
+
+[data-ashlar-skin="enterprise-edge"] .app-footer {
+	background: var(--bg-sunken);
+	border-block-start: var(--border-width, 1px) solid var(--border-strong, hsl(213 27% 84%));
+	padding-inline: var(--card-padding-x, 1rem);
+	font-size: var(--text-xs, 0.75rem);
 }
 
 /* ==========================================================================
    Edge-to-Edge Admin Layout — full-bleed canvas, block title bands,
    joined hairline sections, and marginless/paddingless tables.
    ========================================================================== */
-[data-ashlar-skin="enterprise-edge"] .app-wrapper {
-	background: var(--bg-base);
-}
-
 [data-ashlar-skin="enterprise-edge"] .app-main > section {
 	padding-inline: 0;
-	--gap: 0;
 	gap: 0;
 }
 
@@ -72,7 +237,6 @@
 
 [data-ashlar-skin="enterprise-edge"] .app-content-wrapper {
 	max-width: 100%;
-	--gap: 0;
 	gap: 0;
 	--panel-margin-block: 0;
 }
@@ -81,10 +245,16 @@
 [data-ashlar-skin="enterprise-edge"] .page-header,
 [data-ashlar-skin="enterprise-edge"] #dashboard-welcome {
 	background: var(--bg-sunken);
-	padding: var(--card-padding-y, 1rem) var(--card-padding-x, 1.25rem);
+	padding: var(--card-padding-y, 1rem) var(--card-padding-x, 1.5rem);
 	--gap: var(--size-sm, 0.5rem);
 	margin-block: 0;
-	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
+	border-block-end: var(--border-width, 1px) solid var(--border-strong, hsl(213 27% 84%));
+}
+
+[data-ashlar-skin="enterprise-edge"] #dashboard-welcome h2 {
+	font-size: var(--text-heading-md, 1.25rem);
+	line-height: var(--lh-heading-md, 1.2);
+	font-weight: var(--font-semibold, 600);
 }
 
 /* Standalone section headers — full-width band/border with inset content.
@@ -96,7 +266,7 @@
 [data-ashlar-skin="enterprise-edge"] .section > header {
 	background: var(--bg-sunken);
 	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
-	padding: var(--size-sm, 0.5rem) var(--card-padding-x, 1.25rem);
+	padding: var(--size-sm, 0.5rem) var(--card-padding-x, 1rem);
 	margin-block-end: 0;
 	gap: var(--size-sm, 0.5rem);
 }
@@ -110,9 +280,9 @@
 }
 
 [data-ashlar-skin="enterprise-edge"] .section > header hgroup > p {
-	font-size: var(--text-body-sm, 0.875rem);
-	line-height: var(--lh-body-sm, 1.5);
-	color: var(--fg-muted);
+	font-size: var(--text-body-sm, 0.8125rem);
+	line-height: var(--lh-body-sm, 1.45);
+	color: var(--fg-muted, hsl(213 20% 40%));
 	margin: 0;
 }
 
@@ -124,12 +294,163 @@
 }
 
 [data-ashlar-skin="enterprise-edge"] .app-content-wrapper > nav {
-	padding: 0 var(--card-padding-x, 1.25rem);
-	background: var(--color-bg);
+	padding: 0 var(--card-padding-x, 1rem);
+	background: var(--color-bg, hsl(0 0% 100%));
 	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
 }
 
-/* Joined edge-to-edge section cards */
+/* ==========================================================================
+   Technical Tables, Tactile Controls, Forms, Badges & Inner Cards
+   ========================================================================== */
+[data-ashlar-skin="enterprise-edge"] table thead > tr > th {
+	background: var(--bg-sunken);
+	border-block-end: var(--border-width, 1px) solid var(--border-strong, hsl(213 27% 84%));
+	font-size: 0.6875rem;
+	font-weight: var(--font-semibold, 600);
+	letter-spacing: 0.06em;
+	color: var(--fg-muted, hsl(213 20% 40%));
+}
+
+[data-ashlar-skin="enterprise-edge"] table thead > tr > th + th {
+	border-inline-start: var(--border-width, 1px) solid var(--border-subtle);
+}
+
+[data-ashlar-skin="enterprise-edge"] table tbody > tr:is([aria-selected="true"], :has(input[data-ashlar-table-row-select]:checked)) > td:first-child {
+	box-shadow: inset 3px 0 0 var(--color-accent, hsl(201 96% 32%));
+}
+
+[data-ashlar-skin="enterprise-edge"] :where(button, input[type="submit"], input[type="reset"], input[type="button"], .btn, .btn-outline):not(
+	.btn-ghost,
+	.btn-link,
+	[data-ashlar-tab],
+	.badge,
+	[data-ashlar-modal-close],
+	[aria-label="Close"]
+) {
+	box-shadow: var(--shadow-xs);
+}
+
+[data-ashlar-skin="enterprise-edge"] :is(button[type="submit"], input[type="submit"], .btn) {
+	font-weight: var(--font-semibold, 600);
+}
+
+[data-ashlar-skin="enterprise-edge"] :is(
+	.app-header,
+	[data-ashlar-popover],
+	[data-ashlar-dropdown-menu],
+	.dropdown,
+	.menu-items,
+	[data-ashlar-sort],
+	[data-ashlar-date-field],
+	.btn-group
+) button,
+[data-ashlar-skin="enterprise-edge"] button:is([data-ashlar-table-col-filter], [data-ashlar-search-clear], [data-ashlar-toast-close]) {
+	box-shadow: none;
+}
+
+[data-ashlar-skin="enterprise-edge"] :is(.form-element, .form-group) > label:not(:has(input)) {
+	font-size: var(--text-label-sm, 0.75rem);
+	line-height: var(--lh-label-sm, 1.4);
+	font-weight: var(--font-semibold, 600);
+	letter-spacing: 0.02em;
+	color: var(--fg-muted, hsl(213 20% 40%));
+}
+
+[data-ashlar-skin="enterprise-edge"] .badge {
+	border-radius: var(--radius-xs);
+	border-color: color-mix(in srgb, var(--color-accent, hsl(201 96% 32%)) 32%, transparent);
+	font-weight: var(--font-semibold, 600);
+	letter-spacing: 0.02em;
+	font-variant-numeric: tabular-nums;
+}
+
+[data-ashlar-skin="enterprise-edge"] .badge::before {
+	border-radius: 1px;
+}
+
+[data-ashlar-skin="enterprise-edge"] :is(.ashlar-chip, [data-ashlar-chip]) {
+	border-radius: var(--radius-xs);
+	border: var(--border-width, 1px) solid var(--border-subtle);
+	font-weight: var(--font-medium, 500);
+}
+
+[data-ashlar-skin="enterprise-edge"] .pills label {
+	border-radius: var(--radius-sm);
+}
+
+[data-ashlar-skin="enterprise-edge"] [data-ashlar-stat-card] {
+	--padding-y: var(--card-padding-y, 0.75rem);
+	--padding-x: var(--card-padding-x, 1rem);
+	--color-border: var(--border-strong, hsl(213 27% 84%));
+	border-radius: var(--radius-md);
+}
+
+[data-ashlar-skin="enterprise-edge"] [data-ashlar-stat-card] > [data-ashlar-stat-label] {
+	font-size: var(--text-xs, 0.75rem);
+	font-weight: var(--font-semibold, 600);
+	text-transform: uppercase;
+	letter-spacing: var(--tracking-wider, 0.05em);
+}
+
+[data-ashlar-skin="enterprise-edge"] [data-ashlar-stat-card] > .ashlar-icon {
+	border-radius: var(--radius-sm);
+}
+
+[data-ashlar-skin="enterprise-edge"] .card {
+	--color-border: var(--border-strong, hsl(213 27% 84%));
+	border-radius: var(--radius-md);
+}
+
+[data-ashlar-skin="enterprise-edge"] .card > header {
+	background: var(--bg-sunken);
+}
+
+[data-ashlar-skin="enterprise-edge"] [data-ashlar-accordion] {
+	--color-border: var(--border-strong, hsl(213 27% 84%));
+	border-radius: var(--radius-md);
+}
+
+[data-ashlar-skin="enterprise-edge"] [data-ashlar-accordion] > li > [data-ashlar-toggle-for] {
+	--padding-y: var(--card-padding-y, 0.75rem);
+	--padding-x: var(--card-padding-x, 1rem);
+	font-weight: var(--font-semibold, 600);
+}
+
+[data-ashlar-skin="enterprise-edge"] [data-ashlar-accordion] > li > [data-ashlar-toggle-for]:is(:hover, [aria-expanded="true"]) {
+	background: var(--bg-sunken);
+}
+
+[data-ashlar-skin="enterprise-edge"] .alert:not(.banner) {
+	border-radius: var(--radius-sm);
+	border-inline-start: 3px solid var(--color-accent, hsl(201 96% 32%));
+}
+
+[data-ashlar-skin="enterprise-edge"] .alert:not(.banner) + .alert:not(.banner) {
+	margin-block-start: var(--size-sm, 0.5rem);
+}
+
+[data-ashlar-skin="enterprise-edge"] dialog[data-ashlar-modal] > :is(form, section, article, div) {
+	--color-border: var(--border-strong, hsl(213 27% 84%));
+}
+
+[data-ashlar-skin="enterprise-edge"] dialog[data-ashlar-modal] > :is(form, section, article, div) > :is(header, footer) {
+	background: var(--bg-sunken);
+}
+
+[data-ashlar-skin="enterprise-edge"] .demo-split > :is(article, figure) {
+	border-radius: var(--radius-sm);
+	border-color: var(--border-strong, hsl(213 27% 84%));
+}
+
+[data-ashlar-skin="enterprise-edge"] .section-card > header .btn-demo-code {
+	background: var(--bg-base, hsl(0 0% 100%));
+	border-color: var(--border-strong, hsl(213 27% 84%));
+	border-radius: var(--radius-xs);
+}
+
+/* ==========================================================================
+   Joined Edge-to-Edge Section Cards & Flush Tables
+   ========================================================================== */
 [data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card {
 	--panel-radius: 0;
 	--shadow: none;
@@ -139,20 +460,35 @@
 	margin-block-end: 0;
 	border-inline: none;
 	border-block-start: none;
-	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
+	border-block-end: var(--border-width, 1px) solid var(--border-strong, hsl(213 27% 84%));
 }
 
 [data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > header {
+	--btn-padding-y: var(--size-xs-up, 0.375rem);
+	--btn-padding-x: var(--size-sm-up, 0.75rem);
 	background: var(--bg-sunken);
 	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
-	padding-block: var(--size-xs, 0.25rem);
+	padding: var(--size-sm-up, 0.75rem) var(--card-padding-x, 1.5rem);
 	gap: var(--size-sm, 0.5rem);
 	min-height: 0;
 }
 
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main .section-card {
+	border: var(--border-width, 1px) solid var(--border-strong, hsl(213 27% 84%));
+	border-radius: var(--radius-md);
+}
+
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main .flat-stack > .section-card {
+	border-radius: 0;
+}
+
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main .flat-stack > .section-card + .section-card {
+	border-block-start: none;
+}
+
 [data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card:has(> header.sticky-top),
 [data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card:has(> header.sticky-top) > main:has(table) {
-	--_sticky-section-header-h: calc(2 * var(--size-xs, 0.25rem) + var(--text-title-sm, 1rem) * var(--lh-title-sm, 1.4) + var(--border-width, 1px));
+	--_sticky-section-header-h: calc(6 * var(--size-xs, 0.25rem) + var(--text-title-sm, 1rem) * var(--lh-title-sm, 1.4) + var(--border-width, 1px));
 }
 
 [data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > header.sticky-top {
@@ -163,9 +499,28 @@
 
 /* Track body padding so nested tables can bleed flush when mixed with prose */
 [data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main {
-	--_pb-x: var(--card-padding-x, 1.25rem);
-	--_pb-y: var(--card-padding-y, 1rem);
+	--_pb-x: var(--card-padding-x, 1rem);
+	--_pb-y: var(--card-padding-y, 0.75rem);
 	padding: var(--_pb-y) var(--_pb-x);
+}
+
+/* Pure banner sections: zero body padding and flush edge-to-edge strips */
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main:has(> .alert.banner):not(:has(> :not(.alert.banner, template, script, [hidden]))) {
+	--_pb-x: 0px;
+	--_pb-y: 0px;
+	padding: 0;
+}
+
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main:has(> .alert.banner):not(:has(> :not(.alert.banner, template, script, [hidden]))) > .alert.banner:not([data-ashlar-toggle="close"]):not(:has(~ .alert.banner:not([data-ashlar-toggle="close"]))) {
+	border-block-end: none;
+}
+
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main > .alert.banner {
+	border-inline: none;
+	border-block-start: none;
+	border-radius: 0;
+	margin-inline: calc(-1 * var(--_pb-x, 0px));
+	width: auto;
 }
 
 /* Pure table sections (including toolbars/hidden coordinators): zero body padding */
@@ -270,26 +625,31 @@
 
 [data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .ashlar-table__toolbar {
 	border-inline: none;
+	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
 	border-radius: 0;
 	background: var(--bg-sunken);
 }
 
 [data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .ashlar-table__filters,
 [data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .ashlar-table__chips {
-	padding-inline: var(--card-padding-x, 1.25rem);
+	padding-inline: var(--card-padding-x, 1rem);
 }
 
 [data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .ashlar-table__footer {
 	border-inline: none;
+	border-block-start: var(--border-width, 1px) solid var(--border-strong, hsl(213 27% 84%));
 	border-block-end: none;
 	border-radius: 0;
+	background: var(--bg-sunken);
+	font-size: var(--text-xs, 0.75rem);
+	font-variant-numeric: tabular-nums;
 }
 
 /* Dashboard KPI bar & split register: crisp 1px hairlines, zero outer gutters */
 [data-ashlar-skin="enterprise-edge"] #dashboard-stats > ul {
 	gap: 1px;
-	background-color: var(--border-subtle);
-	border-block-end: var(--border-width) solid var(--border-subtle);
+	background-color: var(--border-strong, hsl(213 27% 84%));
+	border-block-end: var(--border-width, 1px) solid var(--border-strong, hsl(213 27% 84%));
 }
 
 [data-ashlar-skin="enterprise-edge"] #dashboard-stats [data-ashlar-stat-card] {
@@ -304,9 +664,8 @@
 }
 
 [data-ashlar-skin="enterprise-edge"] #dashboard-main {
-	gap: 1px;
-	background-color: var(--border-subtle);
-	border-block-end: var(--border-width) solid var(--border-subtle);
+	gap: 0;
+	border-block-end: var(--border-width, 1px) solid var(--border-strong, hsl(213 27% 84%));
 	align-items: stretch;
 }
 
@@ -316,7 +675,7 @@
 
 [data-ashlar-skin="enterprise-edge"] #dashboard-side {
 	gap: 0;
-	background-color: var(--bg-base);
+	background-color: var(--bg-base, hsl(0 0% 100%));
 	align-content: start;
 }
 
@@ -326,14 +685,9 @@
 
 /* Two-panel split layout (.split-layout): only this skin upgrades it to
    viewport-bound, independently scrollable panes; flush geometry via tokens. */
-[data-ashlar-skin="enterprise-edge"] {
-	--split-layout-gap: 0px;
-	--split-layout-inset: 0px;
-}
-
 [data-ashlar-skin="enterprise-edge"] .split-layout > * {
 	min-inline-size: 0;
-	padding: var(--card-padding-y, 1rem) var(--card-padding-x, 1.25rem);
+	padding: var(--card-padding-y, 0.75rem) var(--card-padding-x, 1rem);
 }
 
 [data-ashlar-skin="enterprise-edge"] .split-layout > :is(.section-card, .section, table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator]),
@@ -344,7 +698,7 @@
 [data-ashlar-skin="enterprise-edge"] .split-layout > :not(.section-card, .section):has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])) > header:not(.ashlar-table__toolbar) {
 	background: var(--bg-sunken);
 	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
-	padding: var(--size-sm, 0.5rem) var(--card-padding-x, 1.25rem);
+	padding: var(--size-sm, 0.5rem) var(--card-padding-x, 1rem);
 }
 
 [data-ashlar-skin="enterprise-edge"] .split-layout > :first-child {
@@ -356,7 +710,7 @@
 }
 
 [data-ashlar-skin="enterprise-edge"] .app-main > section > .app-content-wrapper:has(> nav.sticky-top):not(:has(> .page-header.sticky-top)):has(> .split-layout) {
-	--split-layout-height: calc(100dvh - var(--app-header-height, 3.5rem) - var(--app-footer-height, 2.5rem) - var(--split-layout-inset, 0px) - (2 * var(--size-sm) + 1.25rem + 2 * var(--border-width)));
+	--split-layout-height: calc(100dvh - var(--app-header-height, 3rem) - var(--app-footer-height, 2.5rem) - var(--split-layout-inset, 0px) - (2 * var(--size-sm, 0.5rem) + 1.25rem + 2 * var(--border-width, 1px)));
 }
 
 @container shell (min-width: 880px) {
@@ -377,7 +731,7 @@
 		grid-template-rows: minmax(0, 1fr);
 		align-items: stretch;
 		flex: var(--split-layout-flex, 0 0 auto);
-		block-size: var(--split-layout-height, calc(100dvh - var(--app-header-height, 3.5rem) - var(--app-footer-height, 2.5rem) - var(--split-layout-inset, 0px)));
+		block-size: var(--split-layout-height, calc(100dvh - var(--app-header-height, 3rem) - var(--app-footer-height, 2.5rem) - var(--split-layout-inset, 0px)));
 		min-block-size: 20rem;
 		min-inline-size: 0;
 	}
@@ -431,7 +785,7 @@
 
 	[data-ashlar-skin="enterprise-edge"] .split-layout > :first-child {
 		border-block-end: none;
-		border-inline-end: var(--border-width) solid var(--border-subtle);
+		border-inline-end: var(--border-width, 1px) solid var(--border-subtle);
 	}
 
 	[data-ashlar-skin="enterprise-edge"] .split-layout > .section-card,
@@ -445,26 +799,21 @@
 	}
 }
 
-/* Dashboard: flush register + side column joined by a hairline */
-[data-ashlar-skin="enterprise-edge"] #dashboard-main {
-	gap: 0;
-}
-
 /* Demo Appearance Picker swatch & active checkmark (engine-agnostic) */
 .demo-theme-swatch[data-preset="enterprise-edge"] {
 	border-radius: 2px;
-	background: linear-gradient(135deg, var(--bg-base) 50%, var(--bg-active) 50%);
-	border: 1px solid var(--fg-subtle);
+	background: linear-gradient(135deg, var(--bg-base, hsl(0 0% 100%)) 50%, var(--bg-active, hsl(214 35% 93%)) 50%);
+	border: 1px solid var(--fg-subtle, hsl(215 16% 47%));
 }
 
 [data-ashlar-skin="enterprise-edge"] .demo-theme-picker [data-demo-skin="enterprise-edge"] {
-	background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), transparent);
-	color: var(--color-accent);
-	font-weight: var(--font-medium);
+	background-color: color-mix(in srgb, var(--color-accent, hsl(201 96% 32%)) var(--tint-selected), transparent);
+	color: var(--color-accent, hsl(201 96% 32%));
+	font-weight: var(--font-medium, 500);
 }
 
 [data-ashlar-skin="enterprise-edge"] .demo-theme-picker [data-demo-skin="enterprise-edge"]:hover {
-	color: var(--color-accent);
+	color: var(--color-accent, hsl(201 96% 32%));
 }
 
 [data-ashlar-skin="enterprise-edge"] .demo-theme-picker [data-demo-skin="enterprise-edge"]::after {
@@ -472,5 +821,5 @@
 	content: '✓' / '';
 	margin-inline-start: auto;
 	padding-inline-start: var(--size-sm, 0.5rem);
-	font-weight: var(--font-semibold);
+	font-weight: var(--font-semibold, 600);
 }

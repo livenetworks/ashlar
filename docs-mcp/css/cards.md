@@ -25,7 +25,7 @@ The `cards` module (`theme/config/mixins/_card.scss` and `theme/components/_card
 - **`section-card`:** Composed layout card featuring pre-structured `<header>`, `<main>`, and `<footer>` sections with unified borders and paddings.
 - **Direct Child Bindings:** Automatically formats direct child `> header` (`panel-header`), `> main` (`panel-body`), and `> footer` (`panel-footer`) without interfering with nested content components.
 - **Whole-Card Links:** Wrapping content in a direct `> a` child converts the card into a clickable tile while preserving internal layout and inheriting colors.
-- **Auto-Flush Table Integration:** Pure table cards (`> main > table:only-child` or `> main > .table-container:only-child`) automatically strip cell padding and outer border-radius so tabular data spans edge-to-edge. Optimized globally via `:is()` to prevent CSSOM selector explosion.
+- **Auto-Flush Table & Banner Integration:** Pure table panels (containing `table`, `.table-container`, `[data-ashlar-table]`, or `[data-ashlar-table-coordinator]` alongside optional toolbars, footers, filters, chips, templates, popovers, or hidden nodes) and pure `.alert.banner` panels automatically strip `panel-body` padding (`padding: 0`) so tabular data and system banners span edge-to-edge without duplicate outer borders. Banners placed above mixed panel content bleed horizontally to the card walls via negative `margin-inline`.
 
 ---
 
@@ -71,7 +71,7 @@ The `cards` module (`theme/config/mixins/_card.scss` and `theme/components/_card
 | `section-card` | mixin | `$group: false` | Composed layout card with structured header, body, and footer. `$group: true` renders a transparent titled group on the canvas (bound to `.section-card` in the `relaxed` design) |
 | `panel-header` | mixin | `$group: false` | Card header region with title-sm typography, consistent density-reactive `min-height`, and scoped `--btn-*` typography/icon tokens (`--btn-font-size: var(--text-xs)`, `--btn-line-height: 1.25`, `--btn-gap: var(--size-xs)`, `--btn-icon-size: 0.875rem`) so header buttons scale down cleanly while preserving density-reactive `--btn-padding-y/x`. `$group: true` drops the divider, surface, and inline padding |
 | `btn-header` | mixin | — | Compact header action button modifier scaling typography and icon (`--btn-font-size: var(--text-xs)`, `--btn-line-height: 1.25`, `--btn-gap: var(--size-xs)`, `--btn-icon-size: 0.875rem`) while preserving density-reactive `--btn-padding-y/x`; identical on `<button>` and `<a>` |
-| `panel-body` | mixin | — | Card content body with standard padding and flex rhythm |
+| `panel-body` | mixin | — | Card content body with standard padding, flex rhythm, and auto-flush zero-padding rules for pure table and pure `.alert.banner` panels |
 | `panel-footer` | mixin | — | Card footer region with border-t and action alignment |
 | `.card` | class | — | Prototyping class for `card` |
 | `.section-card` | class | — | Prototyping class for `section-card` |

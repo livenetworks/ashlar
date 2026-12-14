@@ -32,7 +32,7 @@
 	border-radius: var(--radius);
 	@include text-sm;
 	border: var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, transparent);
-	border-left: 3px solid var(--color-accent);
+	border-inline-start: 3px solid var(--color-accent);
 	@include tinted-surface(0.08);
 	color: var(--color-fg);
 
@@ -74,10 +74,11 @@
 //   </div>
 
 @mixin alert-banner {
-	border-left: none;
+	border-inline: none;
+	border-block-start: none;
+	border-block-end: var(--border-width) solid color-mix(in srgb, var(--color-accent) 20%, transparent);
 	border-radius: 0;
-	border-bottom: var(--border-width) solid color-mix(in srgb, var(--color-accent) 20%, transparent);
-	--padding-x: var(--size-lg);
+	--padding-x: var(--card-padding-x, var(--size-lg));
 	padding-inline: var(--padding-x);
 	width: 100%;
 }

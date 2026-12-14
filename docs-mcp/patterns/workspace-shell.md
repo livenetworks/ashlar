@@ -20,7 +20,7 @@ tags: [patterns, workspace, three-column, inspector, enterprise-edge, compact, l
 The default [`app-shell`](../css/app-shell.md) uses a fixed full-width global top header above a two-column sidebar and centered content wrapper. Issue trackers, project workspaces, and triage consoles often need a different macro topology:
 
 - **Three Full-Height Panes (`100dvh`):** Left navigation sidebar, center edge-to-edge work canvas, and a collapsible right detail inspector — all reaching the top edge of the viewport with independent per-pane headers and 1px hairline dividers.
-- **Skin vs. Layout Separation:** A structural skin (`data-ashlar-skin="enterprise-edge"`) provides the visual craft (flat resting surfaces and inputs, preserved floating overlay shadows, crisp 3–16px radii, subtle button borders, fast transitions, and full-width container geometry), paired with `data-ashlar-density="compact"`. The three-column grid itself is authored at the workspace layout/design layer.
+- **Skin vs. Layout Separation:** A structural skin (`data-ashlar-skin="enterprise-edge"`) provides the visual craft (flat resting panels with tactile `--shadow-xs` controls, preserved floating overlay shadows, sharp `2–6px` radii, boosted `--bg-sunken` and `--border-subtle` contrast, `--btn-border: var(--border-strong)`, snappy transitions, full-width container geometry, and built-in compact rhythm defaults). The three-column grid itself is authored at the workspace layout/design layer.
 - **Zero-Framework Interactivity:** Collapsible sidebar/inspector/tree panels (`toggle`), filter & appearance menus (`popover`), issue creation (`modal` + `validate`), and status feedback (`toast`) run directly on native Ashlar components with a thin Layer 2 coordinator.
 
 ---
@@ -193,32 +193,42 @@ The default [`app-shell`](../css/app-shell.md) uses a fixed full-width global to
 	--max-w-container: 100%;
 	--max-w-container-expanded: 100%;
 
-	--radius-xs: 0.1875rem;
-	--radius-sm: 0.3125rem;
-	--radius-md: 0.4375rem;
-	--radius-lg: 0.625rem;
-	--radius-xl: 0.875rem;
-	--radius-2xl: 1rem;
+	--radius-xs: 0.125rem;
+	--radius-sm: 0.1875rem;
+	--radius-md: 0.25rem;
+	--radius-lg: 0.375rem;
+	--radius-xl: 0.5rem;
+	--radius-2xl: 0.625rem;
 	--radius-full: 9999px;
+	--radius: var(--radius-md);
+	--panel-radius: var(--radius-lg);
 
-	--shadow-xs: none;
+	--bg-sunken: color-mix(in srgb, hsl(var(--color-neutral-900)) 5%, var(--bg-base));
+	--border-subtle: color-mix(in srgb, hsl(var(--color-neutral-300)) 70%, hsl(var(--color-neutral-200)));
+	--color-border: var(--border-subtle);
+
 	--shadow-sm: none;
 	--shadow-resting: none;
+	--shadow-floating: var(--shadow-md);
+	--shadow-overlay: var(--shadow-xl);
+	--shadow: var(--shadow-resting);
 	--surface-highlight: inset 0 0 0 0 transparent;
 
 	--btn-bg: var(--bg-base);
-	--btn-border: var(--border-subtle);
-	--btn-border-hover: var(--border-strong);
+	--btn-border: var(--border-strong);
+	--btn-bg-hover: var(--bg-hover);
+	--btn-border-hover: var(--border-strong-hover);
+	--panel-header-bg: var(--bg-sunken);
 
-	--transition-fast: 0.1s cubic-bezier(0.2, 0, 0, 1);
-	--transition-base: 0.16s cubic-bezier(0.2, 0, 0, 1);
-	--transition-slow: 0.22s cubic-bezier(0.2, 0, 0, 1);
+	--transition-fast: 0.08s cubic-bezier(0.2, 0, 0, 1);
+	--transition-base: 0.14s cubic-bezier(0.2, 0, 0, 1);
+	--transition-slow: 0.2s cubic-bezier(0.2, 0, 0, 1);
 	--transition: var(--transition-base);
 	--easing-spring: var(--easing-standard);
 
-	--tint-hover: 5%;
-	--tint-selected: 9%;
-	--tint-active: 12%;
+	--tint-hover: 6%;
+	--tint-selected: 10%;
+	--tint-active: 14%;
 }
 ```
 
@@ -256,8 +266,8 @@ Submit New Issue modal      ──► validate gates submit         ──► pr
 
 > [!CAUTION]
 > 1. **Do Not Expect a Skin Alone to Produce a 3-Column Shell:** `data-ashlar-skin` governs visual tokens (radii, shadows, borders, tints, motion, `--panel-header-bg`) and surface/edge rules (for example, `demo/themes/enterprise-edge.css` layers an edge-to-edge canvas, sunken block headers, and flush sticky-header tables onto the 2-column [`app-shell`](../css/app-shell.md)). Moving from a fixed full-width header + 2-column shell to 3 full-height panes still requires workspace grid CSS and markup.
-> 2. **Always Pair With `data-ashlar-density="compact"`:** Under R6 in [`theming`](../css/theming.md), geometric tokens (`--font-size`, `--padding-y`, `--gap`, `--density-row-h`) are owned by `[data-ashlar-density]`, not `[data-ashlar-skin]`.
-> 3. **Zero `--shadow-xs` and `--shadow-sm` Alongside `--shadow-resting`:** Inputs read `--shadow-xs` directly and nested `[data-ashlar-theme]` islands re-derive `--shadow-resting: var(--shadow-sm)`. Leave `--shadow-md` and `--shadow-xl` intact so popovers and modals retain elevation.
+> 2. **Compact Rhythm Defaults Are Overridable by `data-ashlar-density`:** `[data-ashlar-skin="enterprise-edge"]:not([data-ashlar-density="comfortable"]):not([data-ashlar-density="spacious"])` activates compact typography and control rhythm by default, while explicit `data-ashlar-density="comfortable"` or `"spacious"` cleanly overrides those geometric tokens.
+> 3. **Zero `--shadow-sm` Alongside `--shadow-resting`:** Nested `[data-ashlar-theme]` islands re-derive `--shadow-resting: var(--shadow-sm)`. Zeroing both keeps panels flat while retaining `--shadow-xs` for tactile controls and `--shadow-md` / `--shadow-xl` for popovers and modals.
 > 4. **Always Rebind `--transition: var(--transition-base)`:** Without rebinding `--transition` on the `[data-ashlar-skin]` rule, elements reading `var(--transition)` stay frozen on `:root`'s default timing.
 > 5. **Sanitize Dynamic DOM Updates:** Never interpolate user-entered form values (issue titles, dates, descriptions) into `innerHTML`; assign them via `.textContent`.
 

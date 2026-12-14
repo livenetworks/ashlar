@@ -251,6 +251,35 @@
 		}
 	}
 
+	// Full-width alert banners inside a panel body bleed flush to the card walls.
+	> .alert.banner {
+		margin-inline: calc(-1 * var(--card-padding-x));
+		width: auto;
+
+		&:first-child {
+			margin-block-start: calc(-1 * var(--card-padding-y));
+		}
+
+		&:has(+ :not(.alert.banner, template, script, [hidden])) {
+			margin-block-end: var(--card-padding-y);
+		}
+	}
+
+	// Pure banner panels: strip panel padding completely and drop trailing bottom border
+	// on the last visible banner so it never double-borders the card's bottom edge.
+	&:has(> .alert.banner):not(:has(> :not(.alert.banner, template, script, [hidden]))) {
+		padding: 0;
+
+		> .alert.banner {
+			margin: 0;
+			width: 100%;
+
+			&:not([data-ashlar-toggle="close"]):not(:has(~ .alert.banner:not([data-ashlar-toggle="close"]))) {
+				border-block-end: none;
+			}
+		}
+	}
+
 	// Mixed-content panels ending with a table/footer: drop trailing table margin
 	> :is(table, .table-container, [data-ashlar-table], .ashlar-table__footer):last-child {
 		margin-block-end: 0;

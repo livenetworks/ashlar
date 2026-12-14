@@ -16,9 +16,9 @@ tags: [alert, banner, feedback, status, notifications]
 
 The `alert` component (`theme/config/mixins/_alert.scss` and `theme/components/_alert.scss`) delivers inline status feedback and page-level system banners:
 
-- **Accent Left Border & Tinted Fill:** An 8% accent wash background paired with a 3px solid left accent border indicator.
+- **Accent Leading Border & Tinted Fill:** An 8% accent wash background paired with a 3px solid leading accent border indicator (`border-inline-start`).
 - **Dynamic Semantic Colors:** Color is driven entirely by `--color-primary`. Status variants (`.success`, `.warning`, `.error`, `.info`) rebind `--color-primary`, shifting icon color, border, and wash background simultaneously.
-- **Full-Width Banner (`.banner`):** A delta-only variant designed for page-top announcements with 0 border radius, bottom border, and full-width layout.
+- **Full-Width Banner (`.alert.banner` / `alert-banner`):** A delta-only variant designed for page-top and section-wide announcements (`border-inline: none; border-block-start: none; border-radius: 0`), single bottom divider (`border-block-end`), and `--padding-x: var(--card-padding-x, var(--size-lg))` so icon and text align with card/page headers. Inside `panel-body` (`.section-card > main`), pure banner bodies automatically strip outer `<main>` padding (`padding: 0`) and suppress `border-block-end` on the last visible banner (avoiding double card bottom borders even when trailing banners are dismissed), while banners mixed with body content bleed flush to the card walls.
 - **Dismissible Wiring:** Dismiss buttons align automatically to the right (`margin-left: auto`) and wire directly with `toggle`.
 
 ---
@@ -52,10 +52,10 @@ The `alert` component (`theme/config/mixins/_alert.scss` and `theme/components/_
 
 | Name | Kind | Parameters / Values | Description |
 |---|---|---|---|
-| `alert` | mixin | — | Base inline alert recipe (tinted fill, 3px left border) |
-| `banner` | mixin | — | Full-width banner variant (radius 0, bottom border) |
+| `alert` | mixin | — | Base inline alert recipe (tinted fill, 3px `border-inline-start` indicator) |
+| `alert-banner` | mixin | — | Full-width banner delta on `alert` (`border-inline: none`, `border-block-start: none`, `border-radius: 0`, bottom border, `--card-padding-x` alignment) |
 | `.alert` | class | — | Prototyping class for `alert` |
-| `.banner` | class | — | Prototyping class for `banner` |
+| `.alert.banner` | class | — | Applies `alert-banner` on `.alert` |
 | `.success`, `.warning`, `.error`, `.info` | class | — | Status color rebind modifier classes |
 
 ---
