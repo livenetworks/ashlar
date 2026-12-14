@@ -2,7 +2,8 @@
 title: Scrollspy
 summary: Tracks sections inside the viewport as the user scrolls and marks matching same-page anchor links with aria-current="location".
 since: 3.0
-order: 26
+category: UI Components
+order: 25
 ---
 
 # Scrollspy

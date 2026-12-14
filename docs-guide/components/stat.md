@@ -2,6 +2,7 @@
 title: Stat
 summary: Displays a reactive KPI count by asking a data coordinator or listener for a store total (optionally filtered by a field:value pair) and clearing loading state on delivery.
 since: 3.0
+category: UI Components
 order: 49
 ---
 

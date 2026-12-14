@@ -2,7 +2,8 @@
 title: Confirm
 summary: Two-click confirmation gate for single-element destructive actions without opening a modal.
 since: 3.0
-order: 15
+category: UI Components
+order: 14
 ---
 
 # Confirm

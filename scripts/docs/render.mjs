@@ -26,20 +26,27 @@ function body(doc, version, included) {
 	return { html, toc };
 }
 
-// Guide pages grouped by top-level directory, ordered by frontmatter `order` then title. Root pages go under "Start".
+const GROUP_ORDER = ['Start', 'Tutorial', 'UI Components', 'Coordinators', 'Data & Network', 'Runtime Utilities'];
+
+// Guide pages grouped by frontmatter `category` (falling back to top-level directory), ordered by `order` then title.
 export function groupDocs(docs) {
 	const groups = new Map();
 	for (const d of docs.filter((x) => x.rel.endsWith('.md'))) {
 		const parts = d.rel.split('/');
-		const key = parts.length > 1 ? parts[0] : '';
-		if (!groups.has(key)) groups.set(key, []);
-		groups.get(key).push(d);
+		const fallback = parts.length > 1 ? parts[0][0].toUpperCase() + parts[0].slice(1).replace(/-/g, ' ') : 'Start';
+		const label = d.meta.category ? String(d.meta.category) : fallback;
+		if (!groups.has(label)) groups.set(label, []);
+		groups.get(label).push(d);
 	}
 	const ord = (d) => (d.meta.order !== undefined ? Number(d.meta.order) : 1000);
 	for (const items of groups.values()) items.sort((a, b) => ord(a) - ord(b) || a.title.localeCompare(b.title));
+	const rank = (label) => {
+		const idx = GROUP_ORDER.indexOf(label);
+		return idx === -1 ? GROUP_ORDER.length : idx;
+	};
 	return [...groups.entries()]
-		.sort(([a], [b]) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)))
-		.map(([key, items]) => ({ label: key === '' ? 'Start' : key[0].toUpperCase() + key.slice(1).replace(/-/g, ' '), items }));
+		.sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+		.map(([label, items]) => ({ label, items }));
 }
 
 // Sidebar list in the ashlar-nav vocabulary (.nav-section eyebrows, .nav-label); optional frontmatter `icon` → ashlar-icon.

@@ -2,7 +2,8 @@
 title: API Queue
 summary: Durable IndexedDB outbox queue that delivers offline mutations in FIFO order with exponential backoff and temporary ID remapping.
 since: 3.0
-order: 55
+category: Data & Network
+order: 14
 ---
 
 # API Queue

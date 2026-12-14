@@ -14,7 +14,7 @@ Built directly on permanent W3C web standards rather than transient framework ab
 
 Instead of duplicating UI state in a virtual DOM or making JavaScript the author of the interface, Ashlar treats the native DOM as an authoritative, inspectable runtime surface — combining autonomous components, explicit attribute contracts, event-driven coordination, and local-first data infrastructure across both server-rendered (SSR) and single-page applications (SPAs).
 
-The result is a predictable, standards-aligned frontend architecture immune to framework churn — designed to remain understandable, auditable, and maintainable by human teams and AI agents alike as enterprise systems evolve over years, not just through their initial build.
+The result is a predictable, standards-aligned frontend architecture decoupled from third-party framework upgrade cycles — designed to remain understandable, auditable, and maintainable by human teams and AI agents alike as enterprise systems evolve over years, not just through their initial build.
 
 > **HTML defines the interface. CSS shapes its presentation. JavaScript brings it to life.**
 
@@ -31,8 +31,11 @@ This separation is intentional:
 
 Ashlar rejects the mainstream premise that the UI must be mirrored into a secondary tree in JavaScript memory (Virtual DOM diffing, or a component tree from which the real DOM is re-derived). Instead, it establishes **DOM-First Architecture**:
 
-1. 🔍 **Control State Lives on the DOM:** Every piece of state that drives component behavior — open/closed, active, sort direction, mode, validation status — lives openly on the element's `data-ashlar-*` attributes, never inside a private closure. Application *data* (records, caches, sync queues) lives where data belongs: `data-store` and IndexedDB. The split is deliberate — the control plane is inspectable, the data plane is efficient.
-2. 🎛️ **Zero Virtual DOM Hydration Mismatch:** Because there is only one state store (the DOM) rather than two (the server's HTML output vs. the client's JS memory), the entire class of "server rendered one tree, client hydrated a mismatched tree" errors is structurally eliminated.
+1. 🔍 **Three Explicit State Boundaries:** Ashlar separates state cleanly by responsibility instead of blending everything into one in-memory component tree:
+   - **UI control state** — open/closed, active tab, sort direction, modal mode — lives openly on the element's `data-ashlar-*` attributes so the interface control surface is public and inspectable.
+   - **Application data** — record collections, offline caches, and sync queues — is managed by `data-store`, `api-queue`, and IndexedDB so datasets stay fast and out of HTML attributes.
+   - **Runtime implementation state** — internal execution mechanics such as `AbortController` instances, debounce timers, microtask batch flags (`createBatcher`), and sliding-window page caches — stays private in JavaScript where transient runtime mechanics belong.
+2. 🎛️ **No Virtual DOM Hydration Step:** Because Ashlar reads and enhances the server-rendered DOM directly rather than reconstructing a parallel virtual tree in JavaScript memory, it avoids virtual-DOM hydration mismatches between server HTML output and client-side renders.
 3. 🎛️ **DevTools Inspector as the Control Plane:** Modifying any attribute directly in browser DevTools immediately activates the component's behavior in real-time. Native `MutationObserver` instantly synchronizes the internal engine, updates the DOM, and dispatches lifecycle events.
 4. 🤖 **AI-Native & Contract-Driven:** AI agents (via MCP, `.agents/`, and `docs-mcp/`) generate declarative, schema-validated HTML contracts rather than complex JavaScript program trees.
 5. 🔌 **The DOM Is the Bus:** Components never import one another. They communicate through bubbling `CustomEvent`s (`ashlar-{component}:{action}`), so a trigger neither knows nor cares what handles it — and the DOM tree, rather than a global registry, defines the scope. Any backend, template engine, or third-party script can take part by dispatching an event, with no package to install.
@@ -83,16 +86,16 @@ Combine autonomous components directly in semantic HTML — **zero initializatio
 ```html
 <!-- Trigger Button with Tooltip and Icon -->
 <button type="button" data-ashlar-modal-for="user-modal" data-ashlar-tooltip="Add new user">
-  <svg class="icon" aria-hidden="true"><use href="#ashlar-user-plus"></use></svg> Create User
+  <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-user-plus"></use></svg> Create User
 </button>
 
 <!-- Native Modal Dialog with Form Validation -->
-<dialog class="modal" data-ashlar-modal id="user-modal">
+<dialog class="ashlar-modal" data-ashlar-modal id="user-modal">
   <form method="dialog">
     <header>
       <h3>Create User</h3>
       <button type="button" data-ashlar-modal-close aria-label="Close">
-        <svg class="icon" aria-hidden="true"><use href="#ashlar-x"></use></svg>
+        <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
       </button>
     </header>
 
@@ -101,7 +104,7 @@ Combine autonomous components directly in semantic HTML — **zero initializatio
         <label for="email">Email Address</label>
         <input id="email" name="email" type="email" required minlength="5" data-ashlar-validate>
         <ul data-ashlar-validate-errors>
-          <li class="hidden" data-ashlar-validate-error="required">Email is required</li>
+          <li class="hidden" data-ashlar-validate-error="valueMissing">Email is required</li>
           <li class="hidden" data-ashlar-validate-error="typeMismatch">Invalid email format</li>
         </ul>
       </div>
@@ -118,7 +121,7 @@ Combine autonomous components directly in semantic HTML — **zero initializatio
 > **What happens automatically under the hood:**
 > - `data-ashlar-modal-for="user-modal"` binds the trigger button to toggle the native `<dialog>` without writing JS listeners (`modal`).
 > - `data-ashlar-tooltip` mounts an accessible top-layer tooltip on hover and focus (`tooltip`).
-> - `<use href="#ln-*">` fetches SVG icons on-demand from CDN and caches them in `localStorage` (`icon`).
+> - `<use href="#ashlar-icon-*">` fetches SVG icons on-demand from CDN and caches them in `localStorage` (`icon`).
 > - `data-ashlar-validate` intercepts the form submit gate, validates native browser `ValidityState`, and toggles `.hidden` on corresponding error messages without external validation libraries (`validate`).
 > - `data-ashlar-modal-close` safely dismisses the modal and restores focus (`modal`).
 
@@ -137,7 +140,7 @@ Combine autonomous components directly in semantic HTML — **zero initializatio
 - **In-Repo Agent Protocols (`.agents/`, `CLAUDE.md`, `DOCTRINE.md`):** Strict architectural rules, component templates, and lifecycle constraints loaded automatically into AI coding sessions.
 
 ### 3. 🔒 Longevity & Zero Supply-Chain Risk
-- **Zero Runtime npm Dependencies:** Eliminates supply-chain vulnerabilities, breaking transitive updates, and framework EOL cycles.
+- **Zero Runtime npm Dependencies:** Avoids third-party runtime dependency chains in shipped client bundles, reducing exposure to transitive package breakage and supply-chain churn.
 - **W3C Web Standards First:** Relies on native browser primitives (`<dialog>`, Popover API, `:has()`, `@container`, `CustomEvent`, Web Crypto API).
 
 ---

@@ -2,6 +2,7 @@
 title: Upload
 summary: Drag-and-drop and click-to-browse file uploader using XHR multipart uploads, live progress tracking, client validation, SSR hydration, and hidden input sync.
 since: 3.0
+category: UI Components
 order: 34
 ---
 

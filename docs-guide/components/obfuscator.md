@@ -2,7 +2,8 @@
 title: Obfuscator
 summary: Protects email addresses, phone numbers, and text from raw HTML crawlers by decoding ROT, Base64, or XOR cipher content transparently at runtime.
 since: 3.0
-order: 68
+category: UI Components
+order: 63
 ---
 
 # Obfuscator

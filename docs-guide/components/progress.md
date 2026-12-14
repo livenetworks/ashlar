@@ -2,7 +2,8 @@
 title: Progress
 summary: Renders linear progress bars driven declaratively by attributes, automatically updating percentage width and ARIA progressbar semantics on change.
 since: 3.0
-order: 48
+category: UI Components
+order: 47
 ---
 
 # Progress

@@ -2,7 +2,8 @@
 title: Scroll
 summary: Smoothly scrolls anchor links and buttons to target elements on the page, with optional alignment, form presetting, history hash updates, and post-scroll focus management.
 since: 3.0
-order: 25
+category: UI Components
+order: 24
 ---
 
 # Scroll

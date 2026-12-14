@@ -2,7 +2,8 @@
 title: Sort
 summary: Dispatches cancelable single-column sort intents to a target table or list, syncs sibling controls, supports URL/storage state, and reorders DOM items by default.
 since: 3.0
-order: 45
+category: UI Components
+order: 44
 ---
 
 # Sort

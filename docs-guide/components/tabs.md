@@ -2,6 +2,7 @@
 title: Tabs
 summary: Switches between named content panels using either buttons (with optional localStorage persistence) or fragment anchors synced to window.location.hash.
 since: 3.0
+category: UI Components
 order: 21
 ---
 

@@ -2,7 +2,8 @@
 title: Debug
 summary: Opt-in development diagnostics enabling Ashlar warnings, attribute/event tracing, and DOM contract verification.
 since: 3.0
-order: 8
+category: Runtime Utilities
+order: 19
 ---
 
 # Debug

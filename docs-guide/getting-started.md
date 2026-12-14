@@ -1,15 +1,38 @@
 ---
 title: Getting started
-summary: Install Ashlar, load its CSS and JavaScript, and run your first attribute-driven component.
+summary: Learn the HTML-first mental model, load Ashlar's CSS and JavaScript, and add interactive behavior to plain HTML.
 since: 3.0
 order: 1
 ---
 
 # Getting started
 
-> Ashlar is a zero-dependency frontend library where semantic HTML carries your structure, CSS owns visual state, and `data-ashlar-*` attributes drive behavior automatically through `MutationObserver`.
+> **You do not build your interface around Ashlar components. You build your interface with HTML, and Ashlar adds behavior to it.**
 
-## Install
+Most frontend libraries ask you to move your markup into JavaScript components, templates, or render functions. Ashlar works the other way around:
+
+1. You write standard, semantic HTML (`<button>`, `<section>`, `<dialog>`, `<form>`, `<table>`).
+2. Ashlar's CSS gives those elements clean layout and visual state.
+3. Adding `data-ashlar-*` attributes turns on interactive behavior automatically — no manual initialization calls and no wrapper framework required.
+
+Whether your HTML comes from a backend framework (Laravel, Django, Rails, Go), static `.html` files, or client-side `<template>` views, the exact same markup rules apply.
+
+## 1. Install or include Ashlar
+
+Choose whichever integration fits your project — Ashlar does not require a specific build setup.
+
+### Option A: Plain HTML (`<link>` and `<script>`)
+
+Copy the prebuilt files from `dist/` and drop them into your `<head>`:
+
+```html
+<link rel="stylesheet" href="/assets/ashlar.css">
+<script src="/assets/ashlar.iife.js" defer></script>
+```
+
+There is no `Ashlar.init()` function to call. Every component registers itself on load and watches the page for matching `data-ashlar-*` attributes — including HTML inserted later via `fetch()` or server partials.
+
+### Option B: Prebuilt bundles (npm / bundler)
 
 Install from npm:
 
@@ -17,13 +40,7 @@ Install from npm:
 npm install @livenetworks/ashlar
 ```
 
-You can also vendor the repository as a Git submodule or serve the prebuilt files directly from `dist/` without a bundler.
-
-## Load CSS and JavaScript
-
-### Option A: Prebuilt bundles (npm / bundler)
-
-Import the auto-initializing JavaScript entry and one stylesheet:
+Import the auto-initializing runtime and a stylesheet in your entry script:
 
 ```js
 import '@livenetworks/ashlar';
@@ -40,22 +57,11 @@ Available CSS exports in `package.json`:
 | `@livenetworks/ashlar/tailwind.css` | Tailwind CSS v4 build with equivalent component styling (`dist/ashlar-tailwind.css`). |
 | `@livenetworks/ashlar/landing.css` | Landing and presentation styling (`dist/ashlar-landing.css`). |
 
-In development, you can also load `@livenetworks/ashlar/dev.css` and `@livenetworks/ashlar/dev.js` to surface contract warnings; see [Debug](./components/debug.md).
-
-### Option B: Plain HTML `<script>` and `<link>`
-
-Drop the compiled CSS and IIFE script into your HTML `<head>`:
-
-```html
-<link rel="stylesheet" href="/assets/ashlar.css">
-<script src="/assets/ashlar.iife.js" defer></script>
-```
-
-No `init()` call is required. Every component registers itself on load and watches `document.body` for matching `data-ashlar-*` attributes, including markup added later by `fetch` or `innerHTML`.
+During local development, add `data-ashlar-debug` to `<body>` (and optionally load `@livenetworks/ashlar/dev.css` and `@livenetworks/ashlar/dev.js`) to catch broken ID targets or attribute typos early; see [Debug](./components/debug.md).
 
 ### Option C: Source SCSS + ES modules
 
-If you want to customize SCSS tokens or apply Ashlar mixins to your own selectors:
+If you want to customize SCSS design tokens, use Ashlar mixins in your own stylesheets, or bundle only specific components:
 
 ```scss
 @use '@livenetworks/ashlar/theme/ashlar.scss';
@@ -65,11 +71,56 @@ If you want to customize SCSS tokens or apply Ashlar mixins to your own selector
 import '@livenetworks/ashlar/components/index.js';
 ```
 
-You can also import individual standalone component scripts from `@livenetworks/ashlar/components/<name>/<name>.js` when you only need a subset.
+You can also import individual components from `@livenetworks/ashlar/components/<name>/<name>.js` when you only need a few primitives.
 
-## Your first component
+You can alternatively vendor the repository as a Git submodule and import from that directory directly.
 
-Paste this into any page that loads Ashlar's CSS and JavaScript:
+## 2. Start with plain HTML
+
+Before opening dialogs or connecting APIs, look at a complete HTML page with two simple attributes — a collapsible panel ([Toggle](./components/toggle.md)) and a hover/focus hint ([Tooltip](./components/tooltip.md)):
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>My first Ashlar page</title>
+	<link rel="stylesheet" href="/assets/ashlar.css">
+	<script src="/assets/ashlar.iife.js" defer></script>
+</head>
+<body>
+	<main class="section">
+		<h1>Project overview</h1>
+
+		<button
+			type="button"
+			class="btn"
+			data-ashlar-toggle-for="release-notes"
+			data-ashlar-tooltip="Show or hide the summary">
+			Toggle release notes
+		</button>
+
+		<section id="release-notes" data-ashlar-toggle="close" class="collapsible">
+			<div class="collapsible-body">
+				<p>This is ordinary HTML. Changing data-ashlar-toggle opens or closes it.</p>
+			</div>
+		</section>
+	</main>
+</body>
+</html>
+```
+
+Notice what is **not** here:
+
+- No JavaScript query selectors or click listeners.
+- No wrapper components around your `<main>` or `<p>`.
+- The `<button>` points to `id="release-notes"` using `data-ashlar-toggle-for="release-notes"`.
+- The `<section>` holds its current state right in `data-ashlar-toggle="close"`. When clicked, Ashlar updates that attribute to `"open"` and keeps `aria-expanded` in sync for screen readers.
+
+## 3. Try an interactive dialog
+
+The exact same pattern scales up to richer browser primitives like native `<dialog>` ([Modal](./components/modal.md)). Paste this into your page:
 
 ```html
 <button type="button" class="btn" data-ashlar-modal-for="welcome-dialog">
@@ -92,19 +143,20 @@ Paste this into any page that loads Ashlar's CSS and JavaScript:
 </dialog>
 ```
 
-Click **Open dialog**. Ashlar sets `data-ashlar-modal="open"` on `#welcome-dialog`, calls native `showModal()`, locks page scroll, and moves focus inside. Pressing <kbd>Escape</kbd> or clicking **Close** sets `data-ashlar-modal="close"` and restores focus.
+Click **Open dialog**. Ashlar sets `data-ashlar-modal="open"` on `#welcome-dialog`, calls native `showModal()`, locks background scroll, and moves keyboard focus inside. Pressing <kbd>Escape</kbd> or clicking **Close** sets `data-ashlar-modal="close"` and returns focus to the button.
 
-To inspect it live, open your browser DevTools, change `data-ashlar-modal="close"` to `data-ashlar-modal="open"` on `<dialog>`, and watch it open immediately.
+**Try this in DevTools:** Open your browser's Elements inspector, edit `data-ashlar-modal="close"` to `data-ashlar-modal="open"` directly on the `<dialog>` tag, and press <kbd>Enter</kbd>. The modal opens immediately — because the HTML attribute *is* the live state.
 
 ## Browser support
 
-Ashlar targets evergreen browsers with native `<dialog>` and Popover API support:
+Ashlar targets modern evergreen browsers with native `<dialog>` and Popover API support:
 
 - Chrome / Edge 114+
 - Safari 17.4+
 - Firefox 125+
 
-## Next
+## Where to go next
 
-- Read [Core concepts](./concepts.md) to understand attribute-driven state, events, and coordinators.
-- Browse [Toggle](./components/toggle.md) and [Modal](./components/modal.md) to see the base state primitives in action.
+1. **[Core concepts](./concepts.md)** — understand how attributes, events, state layers, and coordinators fit together.
+2. **[Architecture & catalog](./architecture-map.md)** — see how UI components, coordinators, data infrastructure, and runtime utilities are organized.
+3. **[Tutorial: Building an application with Ashlar](./tutorial/01-html-foundation.md)** — build a complete User Management interface step by step from plain HTML to offline-capable CRUD.

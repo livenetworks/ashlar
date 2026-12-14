@@ -2,7 +2,8 @@
 title: Translations
 summary: Clones translatable form inputs per added language using structured trans[lang][field] names, syncing language dropdown items, removable badges, and form fills.
 since: 3.0
-order: 39
+category: Coordinators
+order: 16
 ---
 
 # Translations

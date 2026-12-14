@@ -2,7 +2,8 @@
 title: Router
 summary: Single-page client router that matches specificity-ranked template routes, updates primary and auxiliary outlets atomically with View Transitions, and cleans up unmounted components.
 since: 3.0
-order: 22
+category: Coordinators
+order: 15
 ---
 
 # Router

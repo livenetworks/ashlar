@@ -2,7 +2,8 @@
 title: Time
 summary: Formats Unix timestamps or ISO strings on native time elements into locale-aware dates, times, or auto-refreshing relative labels via Intl APIs.
 since: 3.0
-order: 62
+category: UI Components
+order: 61
 ---
 
 # Time

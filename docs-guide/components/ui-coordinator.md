@@ -2,7 +2,8 @@
 title: UI Coordinator
 summary: Connects global URL hash modal links, modal close hash cleanup, and AJAX/upload server messages to modals and toast notifications without coupling to form internals.
 since: 3.0
-order: 59
+category: Coordinators
+order: 14
 ---
 
 # UI Coordinator

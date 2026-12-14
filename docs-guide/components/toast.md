@@ -2,7 +2,8 @@
 title: Toast
 summary: Renders non-blocking stacked notifications from an HTML template onto the browser top layer via window CustomEvents, with FIFO eviction and auto-dismiss timers.
 since: 3.0
-order: 16
+category: UI Components
+order: 15
 ---
 
 # Toast

@@ -2,7 +2,8 @@
 title: Modal
 summary: Accessible dialogs built on the native <dialog> element.
 since: 3.0
-order: 10
+category: UI Components
+order: 11
 ---
 
 # Modal
@@ -19,7 +20,7 @@ order: 10
 ```html
 <button type="button" data-ashlar-modal-for="hello">Open</button>
 
-<dialog class="modal" data-ashlar-modal id="hello">
+<dialog class="ashlar-modal" data-ashlar-modal id="hello">
 	<form>
 		<header>
 			<h3>Hello</h3>
@@ -48,7 +49,7 @@ Triggers pass a mode; elements with `data-ashlar-modal-when` are shown only in t
 ```html
 <button type="button" data-ashlar-modal-for="user-modal" data-ashlar-modal-mode="new" data-ashlar-fill-form="user-form">Add user</button>
 
-<dialog class="modal" data-ashlar-modal data-ashlar-modal-mode="new" id="user-modal">
+<dialog class="ashlar-modal" data-ashlar-modal data-ashlar-modal-mode="new" id="user-modal">
 	<form id="user-form" data-ashlar-form>
 		<header>
 			<h3>

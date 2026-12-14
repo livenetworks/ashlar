@@ -2,7 +2,8 @@
 title: CouchDB Connector
 summary: Network driver that bridges Data Coordinator events to CouchDB _changes delta sync and revisioned document operations.
 since: 3.0
-order: 53
+category: Data & Network
+order: 12
 ---
 
 # CouchDB Connector

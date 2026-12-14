@@ -2,7 +2,8 @@
 title: WebSocket Connector
 summary: Real-time bidirectional connector implementing Ashlar's request/response and change-stream protocol over WebSockets with exponential backoff reconnects.
 since: 3.0
-order: 54
+category: Data & Network
+order: 13
 ---
 
 # WebSocket Connector

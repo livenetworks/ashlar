@@ -28,12 +28,12 @@ When most components are NEW, work through them in alphabetical order, one at a 
 
 ## Writing rules
 
-- **Audience:** a developer who has never heard of the MCP server. Explain *why*, not only *what*. Plain, direct English; short sentences.
+- **Audience:** a developer who has never heard of the MCP server. Explain *why*, not only *what*. Plain, direct English; short sentences. Introduce ideas in plain language before technical terms.
 - **Facts:** every attribute, event, method and class you write must exist in the source. If you cannot confirm something, leave it out and list it as "unconfirmed" in your report. Never invent components, attributes or `ln-*` names — the prefix is `data-ashlar-*` / `ashlar-*`.
 - **Contract section is mandatory** and exact: attributes table (element, values, default, description), events table (direction, cancelable, `detail`, when), JS API table. Mark attributes written by the runtime vs. by the author.
 - **Examples:** the Quick start must run when pasted into a page that loads Ashlar. Prefer semantic HTML (`<dialog>`, `<button type="button">`, `<time datetime>`, `<label>`). Contact addresses in examples are obfuscated (`data-ashlar-obfuscator`) per project doctrine. No raw hex colours; no CSS framework classes that Ashlar does not define.
-- **Boundaries to state when relevant:** simple components stay isolated; cross-component wiring and commands go through coordinators and request events (`ashlar-x:request-…`); lifecycle events are `before-…` (cancelable) and post-fact.
-- **Frontmatter:** `title`, `summary` (one sentence), `since` (first minor that has the feature; use `git log`/tags when known, otherwise the current version), `order`.
+- **Boundaries to state when relevant:** simple components stay isolated; cross-component wiring and commands go through coordinators and request events (`ashlar-x:request-…`); lifecycle events are `before-…` (cancelable) and post-fact. Keep the three state layers clear: UI control state on DOM attributes, application data in `data-store`/IndexedDB, and runtime implementation mechanics in private JS.
+- **Frontmatter:** `title`, `summary` (one sentence), `category` (`UI Components`, `Coordinators`, `Data & Network`, or `Runtime Utilities`), `since` (first minor that has the feature; use `git log`/tags when known, otherwise the current version), `order`.
 - **Links:** relative `.md` links only to pages that exist in `docs-guide/`. Otherwise plain text or a code span. Never absolute `file://` links.
 - **Length:** as short as the component allows. A small component gets a short page; do not pad sections. Leave a section out only if it truly does not apply (not Contract).
 - **Scope:** edit only `docs-guide/` (pages, `_state.json` through the stamp command) — nothing in `docs-mcp/`, `components/`, `theme/` or `scripts/`.

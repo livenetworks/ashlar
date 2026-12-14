@@ -2,6 +2,7 @@
 title: Count
 summary: Viewport-triggered count-up animation for numeric figures that preserves authored text for SEO and reduced motion.
 since: 3.0
+category: UI Components
 order: 64
 ---
 

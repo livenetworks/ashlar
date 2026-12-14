@@ -2,12 +2,13 @@
 title: Hash
 summary: Namespaced URL fragment codec allowing independent components to share location.hash without overwriting each other.
 since: 3.0
-order: 71
+category: Runtime Utilities
+order: 16
 ---
 
 # Hash
 
-> `components/core/hash.js` serializes component state into ampersand-separated `#namespace:value` segments so tabs, modals, filters, search, and sorting can share the URL hash independently.
+> **Runtime utility (JavaScript codec)** — `components/core/hash.js` packs multiple `#namespace:value` segments into `location.hash` so tabs, modals, filters, search, and sorting can share the URL hash without overwriting each other.
 
 ## When to use it
 

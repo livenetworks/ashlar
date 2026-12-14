@@ -2,7 +2,8 @@
 title: External Links
 summary: Automatically secures outbound links with target="_blank" and rel="noopener noreferrer", adds a screen-reader hint, and emits click telemetry.
 since: 3.0
-order: 24
+category: UI Components
+order: 23
 ---
 
 # External Links

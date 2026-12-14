@@ -2,7 +2,8 @@
 title: Options
 summary: Populates a native select control dynamically from a data store or coordinator while keeping its placeholder and restoring any previously selected value.
 since: 3.0
-order: 7
+category: UI Components
+order: 39
 ---
 
 # Options

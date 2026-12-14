@@ -2,12 +2,13 @@
 title: HTTP
 summary: Transparent fetch wrapper that deduplicates concurrent GET/HEAD calls and supports explicit-key request cancellation via events.
 since: 3.0
-order: 56
+category: Runtime Utilities
+order: 15
 ---
 
 # HTTP
 
-> `window.Ashlar.http` wraps `window.fetch` so duplicate in-flight `GET`/`HEAD` requests to the same URL are aborted automatically, and lets any element dispatch `ashlar-http:request` with a `key` to deduplicate mutations such as drag-reorder `POST`s.
+> **Runtime service** — `window.Ashlar.http` wraps `window.fetch` automatically so duplicate in-flight `GET`/`HEAD` requests to the same URL are cancelled, and lets custom scripts dispatch `ashlar-http:request` with a `key` to deduplicate rapid writes such as drag-reorder `POST`s.
 
 ## When to use it
 

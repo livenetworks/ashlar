@@ -2,7 +2,8 @@
 title: List
 summary: Renders, searches, filters, sorts, selects, and virtually scrolls repeating item lists or card grids in either SSR or Data-Driven mode.
 since: 3.0
-order: 42
+category: UI Components
+order: 41
 ---
 
 # List

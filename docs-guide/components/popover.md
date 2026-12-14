@@ -2,7 +2,8 @@
 title: Popover
 summary: Displays anchored top-layer floating panels using the native Popover API with automatic placement flipping, scroll repositioning, and Escape stack dismissal.
 since: 3.0
-order: 13
+category: UI Components
+order: 12
 ---
 
 # Popover

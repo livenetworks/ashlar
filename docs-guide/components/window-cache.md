@@ -2,12 +2,13 @@
 title: Window Cache
 summary: Fixed-capacity, page-aligned sparse row cache with debounced viewport fetching and LRU eviction for virtualized scrolling in List and Table.
 since: 3.0
-order: 72
+category: Runtime Utilities
+order: 14
 ---
 
 # Window Cache
 
-> Fixed-capacity sparse viewport cache (`createWindowCache`) that turns rapid scroll ranges into debounced, page-aligned server fetches while capping in-memory rows and discarding stale query responses.
+> **Runtime utility (JavaScript API, not an HTML UI component)** — `createWindowCache` is the fixed-capacity sparse page cache that powers `data-ashlar-table-window` and `data-ashlar-list-window`, turning rapid scrolling into debounced page fetches with bounded memory.
 
 Window Cache sits underneath virtualized Ashlar views like [List](./list.md) and [Table](./table.md) when a dataset is too large to keep completely in the browser. It avoids fetching one page per pixel of scroll, protects visible rows during query transitions, and bounds total client memory with LRU eviction.
 

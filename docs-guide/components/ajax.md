@@ -2,7 +2,8 @@
 title: AJAX
 summary: Intercept same-origin links and forms to fetch JSON responses and swap page regions without full reloads.
 since: 3.0
-order: 57
+category: Data & Network
+order: 15
 ---
 
 # AJAX

@@ -2,6 +2,7 @@
 title: Circular Progress
 summary: Reactive SVG ring indicator with centered label and automatic ARIA progressbar state.
 since: 3.0
+category: UI Components
 order: 48
 ---
 

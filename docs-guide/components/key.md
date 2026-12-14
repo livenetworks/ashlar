@@ -2,7 +2,8 @@
 title: Key
 summary: Binds global and scoped keyboard shortcuts to click buttons, follow links, or focus inputs declaratively.
 since: 3.0
-order: 27
+category: UI Components
+order: 26
 ---
 
 # Key

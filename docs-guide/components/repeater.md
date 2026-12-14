@@ -2,6 +2,7 @@
 title: Repeater
 summary: Clones repeating form rows from a template, substitutes monotonic or sequential row indices, enforces min/max bounds, and populates arrays from fill payloads.
 since: 3.0
+category: UI Components
 order: 37
 ---
 

@@ -2,12 +2,13 @@
 title: Core
 summary: Shared runtime kernel handling component registration, shared observers, templates, DOM binding, and pure utilities.
 since: 3.0
-order: 1
+category: Runtime Utilities
+order: 10
 ---
 
 # Core
 
-> Core (`components/core`) is Ashlar's foundation layer. It runs the single shared `MutationObserver` lifecycle and attribute bus, exposes `fill()` and template cloning, and re-exports pure helpers shared across components.
+> **Runtime utility (JavaScript kernel, not an HTML UI component)** — Core (`components/core`) runs Ashlar's single shared `MutationObserver` lifecycle and attribute bus, provides `<template>` cloning and `fill()`, and exports pure helpers used when authoring custom components or coordinators.
 
 ## When to use it
 

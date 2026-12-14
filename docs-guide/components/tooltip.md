@@ -2,7 +2,8 @@
 title: Tooltip
 summary: Enhances buttons, abbreviations, and clipped controls with hover/focus tooltips—either CSS-only via pseudo-elements or portaled into the browser top layer cleanly.
 since: 3.0
-order: 14
+category: UI Components
+order: 13
 ---
 
 # Tooltip

@@ -2,7 +2,8 @@
 title: Accordion
 summary: Enforce single-panel expansion across a group of toggle panels.
 since: 3.0
-order: 11
+category: Coordinators
+order: 10
 ---
 
 # Accordion

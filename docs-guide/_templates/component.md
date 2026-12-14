@@ -1,6 +1,7 @@
 ---
 title: Component name
 summary: One sentence — what the component does for the person using it.
+category: UI Components
 since: 3.0
 order: 100
 ---

@@ -2,7 +2,8 @@
 title: Search
 summary: Separates search input controls from target lists using an attribute bridge, syncing URL state and running tokenized client filtering unless handled by a consumer.
 since: 3.0
-order: 43
+category: UI Components
+order: 42
 ---
 
 # Search

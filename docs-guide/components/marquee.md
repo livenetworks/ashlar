@@ -2,6 +2,7 @@
 title: Marquee
 summary: Infinitely scrolls a horizontal strip of logos or items seamlessly by cloning sets to fill the viewport while respecting pause/resume and reduced motion.
 since: 3.0
+category: UI Components
 order: 65
 ---
 

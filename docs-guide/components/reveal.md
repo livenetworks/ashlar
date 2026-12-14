@@ -2,6 +2,7 @@
 title: Reveal
 summary: Plays a one-time fade-and-rise entrance when content below the fold scrolls into view, leaving visible above-the-fold and reduced-motion content untouched.
 since: 3.0
+category: UI Components
 order: 66
 ---
 

@@ -2,7 +2,8 @@
 title: API Connector
 summary: Stateless REST fetch driver for syncing, querying, creating, updating, and deleting records over HTTP.
 since: 3.0
-order: 52
+category: Data & Network
+order: 11
 ---
 
 # API Connector

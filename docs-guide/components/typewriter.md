@@ -2,6 +2,7 @@
 title: Typewriter
 summary: Cycles through authored list phrases by typing and erasing each item one code point at a time while pausing automatically on hover, focus, hidden tabs, or paused state.
 since: 3.0
+category: UI Components
 order: 67
 ---
 

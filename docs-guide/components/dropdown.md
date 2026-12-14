@@ -2,7 +2,8 @@
 title: Dropdown
 summary: Coordinator managing top-layer positioning, roving keyboard navigation, and click-outside dismissal for toggle menus.
 since: 3.0
-order: 12
+category: Coordinators
+order: 11
 ---
 
 # Dropdown

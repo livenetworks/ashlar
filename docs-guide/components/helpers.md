@@ -2,12 +2,13 @@
 title: Helpers
 summary: Core DOM predicates, event dispatchers, form serialization/population, template binding, locale, and lifecycle helpers.
 since: 3.0
-order: 4
+category: Runtime Utilities
+order: 11
 ---
 
 # Helpers
 
-> `components/core/helpers.js` is the barrel module that binds Ashlar's foundational DOM, template, form, locale, HTTP, comparison, and lifecycle functions into one import path (`../../core`).
+> **Runtime utility (JavaScript API, not an HTML UI component)** — `components/core/helpers.js` gathers Ashlar's shared DOM, template, form serialization, event dispatch, locale, and comparison functions into one import path for custom components and coordinators.
 
 ## When to use it
 

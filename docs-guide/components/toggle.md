@@ -2,7 +2,8 @@
 title: Toggle
 summary: Manages binary open/close panel state declaratively via attribute observers, syncing triggers' aria-expanded and optional CSS collapsible transitions and localStorage persistence.
 since: 3.0
-order: 9
+category: UI Components
+order: 10
 ---
 
 # Toggle

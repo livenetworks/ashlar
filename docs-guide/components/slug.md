@@ -2,6 +2,7 @@
 title: Slug
 summary: Mirrors a form text field into a URL-safe lowercase slug in real time, pausing once edited manually and resuming if cleared.
 since: 3.0
+category: UI Components
 order: 38
 ---
 

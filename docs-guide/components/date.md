@@ -2,7 +2,8 @@
 title: Date
 summary: Locale-aware date formatting for display elements and date inputs with manual typing support and native picker integration.
 since: 3.0
-order: 61
+category: UI Components
+order: 60
 ---
 
 # Date

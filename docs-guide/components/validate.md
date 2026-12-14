@@ -2,6 +2,7 @@
 title: Validate
 summary: Inline form field validation using native HTML5 constraints, per-field error elements, custom server errors, and submit blocking.
 since: 3.0
+category: UI Components
 order: 31
 ---
 

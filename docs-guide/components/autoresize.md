@@ -2,6 +2,7 @@
 title: Autoresize
 summary: Pure CSS textarea auto-resizing powered by native field-sizing without JavaScript.
 since: 3.0
+category: UI Components
 order: 33
 ---
 

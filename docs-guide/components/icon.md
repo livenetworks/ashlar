@@ -2,7 +2,8 @@
 title: Icon
 summary: On-demand SVG sprite loader that fetches Tabler or custom icons into a cached hidden sprite.
 since: 3.0
-order: 60
+category: Runtime Utilities
+order: 18
 ---
 
 # Icon

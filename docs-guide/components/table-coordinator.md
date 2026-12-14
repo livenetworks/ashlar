@@ -2,7 +2,8 @@
 title: Table Coordinator
 summary: Mediates filter active indicators, clear-all resets, keyboard '/' search focus, and plain-table empty states within a scoped table wrapper container.
 since: 3.0
-order: 41
+category: Coordinators
+order: 12
 ---
 
 # Table Coordinator

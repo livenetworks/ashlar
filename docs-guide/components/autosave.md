@@ -2,6 +2,7 @@
 title: Autosave
 summary: Save form drafts automatically to localStorage and restore them on page load.
 since: 3.0
+category: UI Components
 order: 32
 ---
 

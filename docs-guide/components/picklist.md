@@ -2,6 +2,7 @@
 title: Picklist
 summary: Dual-list selector where checking an item moves it between the available pool and selected list, keeping native checkboxes as the single source of truth.
 since: 3.0
+category: UI Components
 order: 36
 ---
 

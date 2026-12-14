@@ -2,7 +2,8 @@
 title: Include
 summary: Loads HTML fragments asynchronously into a template element and swaps them into the DOM once fetched.
 since: 3.0
-order: 58
+category: Data & Network
+order: 16
 ---
 
 # Include

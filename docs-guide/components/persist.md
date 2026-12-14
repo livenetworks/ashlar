@@ -2,7 +2,8 @@
 title: Persist
 summary: Automatically saves and restores a single state attribute to localStorage for components that opt in to state persistence.
 since: 3.0
-order: 6
+category: Data & Network
+order: 18
 ---
 
 # Persist

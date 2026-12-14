@@ -2,7 +2,8 @@
 title: Sortable
 summary: Reorders vertical list or container items via touch-friendly Pointer Events drag-and-drop, optionally scoped to drag handles.
 since: 3.0
-order: 46
+category: UI Components
+order: 45
 ---
 
 # Sortable

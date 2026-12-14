@@ -2,7 +2,8 @@
 title: Number
 summary: Formats numbers on form inputs and display text elements according to the active locale while keeping raw numeric values clean for submission and scripting.
 since: 3.0
-order: 63
+category: UI Components
+order: 62
 ---
 
 # Number

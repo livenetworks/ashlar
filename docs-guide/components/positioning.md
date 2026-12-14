@@ -2,12 +2,13 @@
 title: Positioning
 summary: Calculates viewport-clamped floating coordinates with collision flip fallbacks and measures hidden elements without layout flicker.
 since: 3.0
-order: 5
+category: Runtime Utilities
+order: 13
 ---
 
 # Positioning
 
-> Use `computePlacement` and `measureHidden` from `core` whenever placing floating UI (`popover`, `dropdown`, `tooltip`) relative to an anchor element so panels flip cleanly at viewport edges and clamp inside the screen.
+> **Runtime utility (JavaScript API, not an HTML UI component)** — `computePlacement` and `measureHidden` calculate viewport-safe coordinates for floating overlays so menus flip cleanly near screen edges. Built-in overlays ([Popover](./popover.md), [Dropdown](./dropdown.md), [Tooltip](./tooltip.md)) already call this automatically.
 
 ## When to use it
 

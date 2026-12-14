@@ -2,6 +2,7 @@
 title: Editor
 summary: Progressive rich-text editor wrapping a standard textarea with toolbar commands, paste sanitization, and inline link editing.
 since: 3.0
+category: UI Components
 order: 35
 ---
 

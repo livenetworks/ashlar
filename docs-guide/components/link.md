@@ -2,7 +2,8 @@
 title: Link
 summary: Makes entire table rows or cards clickable by delegating to a primary anchor inside each item while keeping buttons, inputs, and text selection working.
 since: 3.0
-order: 23
+category: UI Components
+order: 22
 ---
 
 # Link

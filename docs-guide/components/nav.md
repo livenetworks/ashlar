@@ -2,6 +2,7 @@
 title: Nav
 summary: Automatically highlights active navigation links matching the current browser URL, including single-page history updates and dynamic submenus.
 since: 3.0
+category: UI Components
 order: 20
 ---
 

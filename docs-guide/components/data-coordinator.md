@@ -1,26 +1,44 @@
 ---
 title: Data Coordinator
-summary: Orchestrates a local Data Store, remote connectors, an offline API Queue, and bound UI views.
+summary: Connects a local Data Store, a network connector, an optional offline queue, scoped forms, and live UI views into one data pipeline.
 since: 3.0
-order: 51
+category: Coordinators
+order: 13
 ---
 
 # Data Coordinator
 
-> Wrap a [Data Store](./data-store.md), a connector, and an optional [API Queue](./api-queue.md) inside `data-ashlar-data-coordinator` to automatically synchronize local storage, remote requests, query state, and bound tables, lists, charts, options, and stats.
+> **Coordinator** — `data-ashlar-data-coordinator` sits between your UI views ([Table](./table.md), [List](./list.md), [Stat](./stat.md), [Form](./form.md)) and your data layer ([Data Store](./data-store.md), [API Connector](./api-connector.md), [API Queue](./api-queue.md)), keeping local records, server requests, and on-screen views in sync without custom fetch glue.
+
+```text
+  Forms / Search / Filter / Sort
+                │
+                ▼
+┌─────────────────────────────────────────┐
+│  Data Coordinator (id="users")          │
+│  ├── Data Store     (local browser DB)  │
+│  ├── API Connector  (talks to server)   │
+│  └── API Queue      (optional offline)  │
+└───────────────┬─────────────────────────┘
+                │ updates automatically
+                ▼
+    Table  ·  List  ·  Chart  ·  Stat
+```
 
 ## When to use it
 
-- CRUD views and dashboards backed by a local IndexedDB cache ([Data Store](./data-store.md)) and/or a remote API ([API Connector](./api-connector.md), [CouchDB Connector](./couchdb-connector.md), [WebSocket Connector](./websocket-connector.md)).
-- When you have custom multi-step UI state across arbitrary components rather than standard collection + CRUD wiring, build a project coordinator instead.
+- Screens that list, search, filter, create, edit, or delete records from an API ([API Connector](./api-connector.md), [CouchDB Connector](./couchdb-connector.md), [WebSocket Connector](./websocket-connector.md)), optionally cached locally in the browser ([Data Store](./data-store.md)).
+- Dashboards where several views (for example a [Table](./table.md) and two [Stat](./stat.md) KPI counters) share the same dataset and should all update together after a change.
+- When you are coordinating UI behavior across unrelated widgets (such as opening a modal when a row is clicked), write a small project coordinator instead — see [Core concepts](../concepts.md#5-coordinators-making-independent-components-work-together).
 
 ## Quick start
 
+Declare the coordinator once (usually `hidden`), then point any view at it using `data-ashlar-*-source="users"`:
+
 ```html
-<ul data-ashlar-data-coordinator id="users" hidden>
+<ul data-ashlar-data-coordinator="users" id="users" hidden>
 	<li data-ashlar-data-store id="users-store" data-ashlar-data-store-search-fields="name,email"></li>
 	<li data-ashlar-api-connector data-ashlar-api-path="/api/users" id="users-api"></li>
-	<li data-ashlar-api-queue id="users-queue"></li>
 </ul>
 
 <div id="users-table" data-ashlar-table="users" data-ashlar-table-source="users">
@@ -30,47 +48,75 @@ order: 51
 		</thead>
 		<tbody></tbody>
 	</table>
+	<template data-ashlar-template="users-row">
+		<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
+			<td>{{ name }}</td>
+		</tr>
+	</template>
 </div>
 ```
 
-Views anywhere in the document bind to the coordinator by setting `data-ashlar-*-source="users"` (matching `data-ashlar-data-coordinator` or `id`, or falling back to the child store's `id`).
+Views anywhere on the page bind to the coordinator by matching its `data-ashlar-data-coordinator` value (or `id`, falling back to the child store's `id`).
 
 ## How it works
 
-1. **Read routing:** When a bound view ([Table](./table.md), [List](./list.md), [Chart](./chart.md), [Options](./options.md), [Stat](./stat.md)) requests data, the coordinator serves it once: from the local store when it can serve (`canServe` and not `data-ashlar-data-store-no-local-query`), or from the connector when no store is present or local queries are declined.
-2. **Staleness & sync:** On init (or WebSocket reconnect), unless `no-autosync` is set, missing or stale caches trigger `ashlar-data-store:request-force-sync`, which runs delta sync through the connector and updates the store via `request-apply-sync`.
-3. **Query composition:** Child [Search](./search.md), [Filter](./filter.md), and [Sort](./sort.md) controls emit `ashlar-search:change`, `ashlar-filter:change`, and `ashlar-sort:change`. The coordinator prevents local DOM filtering and writes its own `search`, `filters`, `sort-field`, and `sort-direction` attributes, which batch a refresh across all owned views.
-4. **Parallel fan-out writes:** Forms with `data-ashlar-data-coordinator-scope` matching the coordinator (or inside it with empty scope), as well as `request-create` / `request-update` / `request-delete` / `request-bulk-delete` events, update the local store optimistically (with a `_temp_*` UUID on create) while sending the mutation through [API Queue](./api-queue.md) if present or straight to the connector.
-5. **Reconciliation & rollback:** Successful creates swap `tempId` for the server ID in both the store and queue (`resolve-create`). `409` updates accept the server record; non-queued errors roll back optimistic store changes using snapshots; queued auth (`401`/`419`) or transient (`0`/`5xx`) failures nack the queue with `'auth'` or `'retry'`.
+### 1. The everyday flow: what happens when a user saves a record
+
+Before introducing any technical terms, trace what happens when a user submits a "Create user" form linked to `users`:
+
+1. **The user submits the form.** The coordinator intercepts the submission because the form carries `data-ashlar-data-coordinator-scope="users"`.
+2. **The UI updates right away.** Instead of freezing the screen while waiting for the network, Ashlar immediately inserts the new user into the local [Data Store](./data-store.md) with a temporary ID, and the [Table](./table.md) redraws instantly. *(Updating the local interface before the server replies is called an **optimistic update**.)*
+3. **The request goes to the server.** At the same time, the coordinator passes the new record to your [API Connector](./api-connector.md) (or places it in [API Queue](./api-queue.md) if you enabled offline support).
+4. **The server replies.** Your backend saves the record and returns the official JSON object (including its real database `id`).
+5. **Local and server records are aligned.** The coordinator swaps the temporary ID for the server's real ID in the local store and refreshes any bound views. *(Aligning the temporary local record with the server response is called **reconciliation**.)*
+
+If the server rejects the request instead (for example with a `500` or `422` error when no offline queue is active), the coordinator restores the local store to how it looked before step 2 — a **rollback** — and emits `ashlar-data-coordinator:error`.
+
+### 2. Loading and keeping data fresh
+
+- **Serving reads:** When a [Table](./table.md), [List](./list.md), [Chart](./chart.md), [Options](./options.md), or [Stat](./stat.md) asks for data, the coordinator serves it from the local [Data Store](./data-store.md) if a usable cache is present. If you omit `Data Store` (or add `data-ashlar-data-store-no-local-query`), it queries the remote connector directly instead.
+- **Background refresh (delta sync):** On startup (unless `data-ashlar-data-coordinator-no-autosync` is set), if the local cache is empty or older than the staleness window (`300` seconds by default), the coordinator asks the connector for changes since the last sync timestamp (*delta sync*) and merges them into the store.
+
+### 3. Shared search, filtering, and sorting
+
+When [Search](./search.md), [Filter](./filter.md), or [Sort](./sort.md) controls point at the coordinator, typing or clicking a filter updates `data-ashlar-data-coordinator-search`, `-filters`, `-sort-field`, and `-sort-direction` on the coordinator element and refreshes all bound views together in one batched pass.
+
+### 4. Offline survival and conflict handling
+
+- **Offline outbox ([API Queue](./api-queue.md)):** Adding `<li data-ashlar-api-queue id="users-queue"></li>` inside the coordinator records pending writes in IndexedDB so creates, edits, and deletes survive dropped connections or page reloads. Transient network errors (`0`, `5xx`) retry automatically with backoff; authentication failures (`401`, `419`) pause the queue until the user signs back in.
+- **Version conflicts (`409`):** If an update returns HTTP `409` with the server's current record, the coordinator accepts the server's version into the local store so the UI reflects reality.
 
 ## Examples
 
-### Binding forms and controls to the coordinator
+### Connecting a search box and a create form
 
-Forms carrying `data-ashlar-data-coordinator-scope` are claimed by the coordinator on submit (do **not** add `data-ashlar-ajax` to them).
+Add `data-ashlar-data-coordinator-scope="users"` to the `<form>` so the coordinator handles submission (do **not** add `data-ashlar-ajax` on the same form):
 
 ```html
-<search>
-	<input type="search" placeholder="Search users..." data-ashlar-search-for="users">
+<search aria-label="Search users">
+	<input type="search" placeholder="Search users…" data-ashlar-search-for="users">
 </search>
 
 <form data-ashlar-form data-ashlar-data-coordinator-scope="users" action="/api/users" method="post">
 	<div class="form-element">
 		<label for="user-name">Name</label>
 		<input id="user-name" name="name" type="text" required data-ashlar-validate>
+		<div data-ashlar-validate-errors>
+			<p class="error hidden" data-ashlar-validate-error="valueMissing">Name is required.</p>
+		</div>
 	</div>
 	<button type="submit" class="btn">Create user</button>
 </form>
 ```
 
-### Registering a domain mapper
+### Reshaping data between your API and UI (optional mapper)
 
-Transform payloads between API format (`ingress`) and outgoing request format (`egress`) using Core's mapper registry instead of inline script tags.
+If your server returns field names that differ from what your templates or forms use, register a **mapper** (`ingress` transforms incoming API rows; `egress` transforms outgoing form data):
 
 ```js
 window.Ashlar.registerDataMapper('users', {
-	ingress: (row) => ({ ...row, fullName: `${row.first} ${row.last}` }),
-	egress: (formData) => ({ first: formData.first, last: formData.last })
+	ingress: (row) => ({ ...row, fullName: `${row.first_name} ${row.last_name}` }),
+	egress: (formData) => ({ first_name: formData.first, last_name: formData.last })
 });
 ```
 
@@ -82,10 +128,10 @@ window.Ashlar.registerDataMapper('users', {
 |---|---|---|---|---|
 | `data-ashlar-data-coordinator` | wrapper | string (coordinator name) (author) | child store `id` | Activates the coordinator and sets the address views bind to. |
 | `data-ashlar-data-coordinator-scope` | `<form>` | coordinator name \| presence (author) | — | Claims `POST`/`PUT`/`PATCH` form submissions for the matching coordinator. |
-| `data-ashlar-data-coordinator-connector` | wrapper | CSS selector or element `id` (author) | auto-detected child | Explicitly points to the connector element if not auto-discovered inside the wrapper. |
+| `data-ashlar-data-coordinator-connector` | wrapper | CSS selector or element `id` (author) | auto-detected child | Explicitly points to the connector element if not placed inside the wrapper. |
 | `data-ashlar-data-coordinator-mapper` | wrapper | mapper name (author) | `dom.id` | Selects a mapper registered with `registerDataMapper()`. |
-| `data-ashlar-data-coordinator-stale` | wrapper | integer seconds \| `"never"` \| `"-1"` (author) | store setting or `300` | Cache staleness window before initial auto-sync. |
-| `data-ashlar-data-coordinator-no-autosync` | wrapper | presence (author) | — | Disables automatic initial and reconnect syncing. |
+| `data-ashlar-data-coordinator-stale` | wrapper | integer seconds \| `"never"` \| `"-1"` (author) | store setting or `300` | Cache age in seconds before an initial background sync runs. |
+| `data-ashlar-data-coordinator-no-autosync` | wrapper | presence (author) | — | Disables automatic startup and WebSocket-reconnect syncing. |
 | `data-ashlar-data-coordinator-search` | wrapper | string (author / runtime) | `""` | Active coordinator search term. |
 | `data-ashlar-data-coordinator-filters` | wrapper | URL query string (author / runtime) | `""` | Active filters serialized as query pairs (`status=open&status=pending`). |
 | `data-ashlar-data-coordinator-sort-field` | wrapper | string (author / runtime) | — | Active sort field name. |
@@ -97,13 +143,13 @@ All emitted events bubble (`bubbles: true`).
 
 | Event | Direction | Cancelable | `detail` | When |
 |---|---|---|---|---|
-| `ashlar-data-coordinator:request-create` | listens | no | `{ data, action? }` | Trigger optimistic create + remote write. |
-| `ashlar-data-coordinator:request-update` | listens | no | `{ id, data, expected_version?, action? }` | Trigger optimistic update + remote write. |
-| `ashlar-data-coordinator:request-delete` | listens | no | `{ id }` | Trigger optimistic delete + remote delete. |
-| `ashlar-data-coordinator:request-bulk-delete` | listens | no | `{ ids }` | Trigger optimistic bulk delete + remote bulk delete. |
-| `ashlar-data-coordinator:error` | emits | no | `{ operation, error, meta }` | When store init, query, queue failure, or connector reconciliation fails. |
+| `ashlar-data-coordinator:request-create` | listens | no | `{ data, action? }` | Trigger an optimistic local create plus remote write. |
+| `ashlar-data-coordinator:request-update` | listens | no | `{ id, data, expected_version?, action? }` | Trigger an optimistic local update plus remote write. |
+| `ashlar-data-coordinator:request-delete` | listens | no | `{ id }` | Trigger an optimistic local delete plus remote delete. |
+| `ashlar-data-coordinator:request-bulk-delete` | listens | no | `{ ids }` | Trigger an optimistic bulk delete plus remote bulk delete. |
+| `ashlar-data-coordinator:error` | emits | no | `{ operation, error, meta }` | Fired when store initialization, querying, queue delivery, or server reconciliation fails. |
 
-Also bridges events between [Data Store](./data-store.md), [API Queue](./api-queue.md), connectors ([API Connector](./api-connector.md), [CouchDB Connector](./couchdb-connector.md), [WebSocket Connector](./websocket-connector.md)), query controls ([Search](./search.md), [Filter](./filter.md), [Sort](./sort.md)), and bound views ([Table](./table.md), [List](./list.md), [Chart](./chart.md), [Options](./options.md), [Stat](./stat.md)).
+The coordinator also mediates events automatically between [Data Store](./data-store.md), [API Queue](./api-queue.md), connectors ([API Connector](./api-connector.md), [CouchDB Connector](./couchdb-connector.md), [WebSocket Connector](./websocket-connector.md)), query controls ([Search](./search.md), [Filter](./filter.md), [Sort](./sort.md)), and bound views ([Table](./table.md), [List](./list.md), [Chart](./chart.md), [Options](./options.md), [Stat](./stat.md)).
 
 ### JavaScript API
 
@@ -113,22 +159,23 @@ Available on the wrapper element as `el.ashlarDataCoordinator`.
 |---|---|
 | `mapper` | Active `{ ingress, egress }` mapper object. |
 | `findChildren()` | Returns `{ storeEl, connectorEl, queueEl, store, connector, queue }`. |
-| `refreshMapper()` | Reloads the mapper from `registerDataMapper`. |
-| `destroy()` | Unbinds document/coordinator listeners, rejects pending mutation receipts, and cleans up. |
+| `refreshMapper()` | Reloads the mapper registered via `registerDataMapper`. |
+| `destroy()` | Unbinds listeners, rejects pending mutation receipts, and cleans up. |
 
 ## Accessibility
 
-This is a headless coordinator typically hidden with `hidden`. Accessibility is handled by the bound view components.
+`data-coordinator` is a headless element typically marked `hidden`. Accessibility is handled by the visible forms, controls, and views bound to it.
 
 ## Common mistakes
 
-- Placing the store, connector, or queue outside the `[data-ashlar-data-coordinator]` wrapper → `findChildren()` searches descendants only (unless `data-ashlar-data-coordinator-connector` points elsewhere) → keep store, queue, and connector inside the wrapper.
-- Adding both `data-ashlar-ajax` and `data-ashlar-data-coordinator-scope` to a `<form>` → `ajax` skips scoped forms; use only `data-ashlar-data-coordinator-scope`.
-- Expecting `data-ashlar-data-coordinator` without an `id` or value to bind views → views match the coordinator name or child store `id` → give the coordinator a `data-ashlar-data-coordinator="name"` (and `id`).
+- Placing the store, connector, or queue outside the `[data-ashlar-data-coordinator]` wrapper → child auto-discovery searches descendants only (unless `data-ashlar-data-coordinator-connector` points elsewhere) → keep store, connector, and queue nested inside the coordinator element.
+- Putting both `data-ashlar-ajax` and `data-ashlar-data-coordinator-scope` on the same `<form>` → use only `data-ashlar-data-coordinator-scope` when the coordinator owns the form.
+- Leaving off both `id` and a value on `data-ashlar-data-coordinator` → views have no address to match in `data-ashlar-table-source` → give the coordinator a clear name such as `data-ashlar-data-coordinator="users" id="users"`.
 
 ## Related
 
-- [Data Store](./data-store.md) — local IndexedDB cache.
-- [API Connector](./api-connector.md) — REST transport driver.
-- [API Queue](./api-queue.md) — offline outbox queue.
-- [Table](./table.md) / [List](./list.md) / [Chart](./chart.md) — bound data views.
+- [Tutorial: Working with data](../tutorial/04-working-with-data.md) — step-by-step walkthrough building a screen with Data Coordinator.
+- [Data Store](./data-store.md) — local browser IndexedDB cache.
+- [API Connector](./api-connector.md) — REST HTTP driver.
+- [API Queue](./api-queue.md) — durable outbox queue for offline writes.
+- [Table](./table.md) / [List](./list.md) / [Stat](./stat.md) — views that bind to a coordinator.

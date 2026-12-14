@@ -2,7 +2,8 @@
 title: Filter
 summary: Checkbox-driven filter groups with an "All" reset sentinel, URL/localStorage persistence, and table or list filtering.
 since: 3.0
-order: 44
+category: UI Components
+order: 43
 ---
 
 # Filter

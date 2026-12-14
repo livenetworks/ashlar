@@ -2,12 +2,13 @@
 title: Crypto
 summary: Client-side Web Crypto AES-GCM encryption, key derivation, Base64 conversion, and UUID utilities.
 since: 3.0
-order: 70
+category: Runtime Utilities
+order: 17
 ---
 
 # Crypto
 
-> `components/core/crypto.js` wraps the browser's Web Crypto API to derive 256-bit AES-GCM keys, encrypt and decrypt local payloads with fresh 12-byte IVs, and generate UUIDs.
+> **Runtime utility (JavaScript API, not an HTML UI component)** — `components/core/crypto.js` wraps the browser's native Web Crypto API to derive 256-bit AES-GCM keys, encrypt and decrypt local records (such as [Data Store](./data-store.md) caches), and generate UUIDs.
 
 ## When to use it
 

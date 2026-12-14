@@ -2,7 +2,8 @@
 title: Chart
 summary: Zero-dependency SVG line and area chart renderer driven by coordinator datasets.
 since: 3.0
-order: 47
+category: UI Components
+order: 46
 ---
 
 # Chart
