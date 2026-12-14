@@ -79,24 +79,10 @@
 		--_table-radius: 0px;
 		overflow: visible;
 		margin: 0;
-		border-collapse: separate;
-		border-spacing: 0;
 		border-radius: 0;
 		box-shadow: none;
 		table-layout: var(--table-layout, auto);
 		min-width: var(--table-min-width, 0);
-	}
-
-	// Pinned under the sibling toolbar when one exists (ashlar-table-toolbar-stack).
-	// Opaque so scrolled rows never bleed through.
-	thead {
-		@include sticky-top(calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px)));
-		background: var(--color-bg);
-		isolation: isolate;
-	}
-
-	thead th {
-		background: var(--bg-sunken);
 	}
 
 	// Prevent height fluctuation on recycled virtual table rows and cap
@@ -137,7 +123,7 @@
 	justify-content: flex-start;
 	gap: var(--size-md);
 	position: sticky;
-	inset-block-start: var(--sticky-offset, 0px);
+	inset-block-start: calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px));
 	// One step above the thead: at the table's end the thead slides under it.
 	z-index: calc(var(--z-sticky) + 1);
 	border-radius: 0;

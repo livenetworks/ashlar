@@ -77,24 +77,60 @@
 	--panel-margin-block: 0;
 }
 
-/* Title / header blocks — edge-to-edge sunken bands */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper > .page-header,
+/* Title / header blocks — full-width sunken bands with inset content */
+[data-ashlar-skin="enterprise-edge"] .page-header,
 [data-ashlar-skin="enterprise-edge"] #dashboard-welcome {
 	background: var(--bg-sunken);
-	padding: var(--size-xs-up) var(--card-padding-x, var(--size-lg));
-	--gap: var(--size-2xs);
+	padding: var(--card-padding-y, 1rem) var(--card-padding-x, 1.25rem);
+	--gap: var(--size-sm, 0.5rem);
 	margin-block: 0;
-	border-block-end: var(--border-width) solid var(--border-subtle);
+	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
+}
+
+/* Standalone section headers — full-width band/border with inset content.
+   Section body (<main>) stays untouched so edge-to-edge tables remain flush. */
+[data-ashlar-skin="enterprise-edge"] .section {
+	margin-block-end: 0;
+}
+
+[data-ashlar-skin="enterprise-edge"] .section > header {
+	background: var(--bg-sunken);
+	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
+	padding: var(--size-sm, 0.5rem) var(--card-padding-x, 1.25rem);
+	margin-block-end: 0;
+	gap: var(--size-sm, 0.5rem);
+}
+
+[data-ashlar-skin="enterprise-edge"] .section > header hgroup {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2xs, 0.125rem);
+	min-inline-size: 0;
+	margin: 0;
+}
+
+[data-ashlar-skin="enterprise-edge"] .section > header hgroup > p {
+	font-size: var(--text-body-sm, 0.875rem);
+	line-height: var(--lh-body-sm, 1.5);
+	color: var(--fg-muted);
+	margin: 0;
+}
+
+/* Nested .section inside an already-padded card/panel body: prevent double inset */
+[data-ashlar-skin="enterprise-edge"] .section-card > main .section > header {
+	background: transparent;
+	padding-inline: 0;
+	margin-block-end: var(--size-sm, 0.5rem);
 }
 
 [data-ashlar-skin="enterprise-edge"] .app-content-wrapper > nav {
-	padding: 0 var(--card-padding-x, var(--size-lg));
+	padding: 0 var(--card-padding-x, 1.25rem);
 	background: var(--color-bg);
-	border-block-end: var(--border-width) solid var(--border-subtle);
+	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
 }
 
 /* Joined edge-to-edge section cards */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card {
 	--panel-radius: 0;
 	--shadow: none;
 	border-radius: 0;
@@ -103,29 +139,37 @@
 	margin-block-end: 0;
 	border-inline: none;
 	border-block-start: none;
-	border-block-end: var(--border-width) solid var(--border-subtle);
+	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
 }
 
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > header {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > header {
 	background: var(--bg-sunken);
-	border-block-end: var(--border-width) solid var(--border-subtle);
-	padding-block: var(--size-xs);
+	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
+	padding-block: var(--size-xs, 0.25rem);
+	gap: var(--size-sm, 0.5rem);
 	min-height: 0;
 }
 
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card:has(> header.sticky-top) > main:has(table) {
-	--_sticky-section-header-h: calc(2 * var(--size-xs) + var(--text-heading-sm) * var(--lh-heading-sm) + var(--border-width));
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card:has(> header.sticky-top),
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card:has(> header.sticky-top) > main:has(table) {
+	--_sticky-section-header-h: calc(2 * var(--size-xs, 0.25rem) + var(--text-title-sm, 1rem) * var(--lh-title-sm, 1.4) + var(--border-width, 1px));
+}
+
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > header.sticky-top {
+	block-size: var(--_sticky-section-header-h);
+	min-block-size: var(--_sticky-section-header-h);
+	box-sizing: border-box;
 }
 
 /* Track body padding so nested tables can bleed flush when mixed with prose */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main {
-	--_pb-x: var(--card-padding-x, var(--size-md));
-	--_pb-y: var(--card-padding-y, var(--size-sm-up));
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main {
+	--_pb-x: var(--card-padding-x, 1.25rem);
+	--_pb-y: var(--card-padding-y, 1rem);
 	padding: var(--_pb-y) var(--_pb-x);
 }
 
 /* Pure table sections (including toolbars/hidden coordinators): zero body padding */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(
 	table,
 	.table-container,
 	[data-ashlar-table],
@@ -146,23 +190,23 @@
 }
 
 /* Mixed-content sections ending with a table: drop trailing bottom padding */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator]):last-child) {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator]):last-child) {
 	padding-block-end: 0;
 }
 
 /* Visible content followed by a flush table/toolbar gets a crisp 1px top divider */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main > :not(template, script, [hidden]) + :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], .ashlar-table__toolbar, table) {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main > :not(template, script, [hidden]) + :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], .ashlar-table__toolbar, table) {
 	border-block-start: var(--border-width) solid var(--border-subtle);
 }
 
 /* Flush table/wrapper followed by trailing prose gets a crisp bottom divider & spacing */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], table):has(+ :not(template, script, [hidden], .ashlar-table__footer)) {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], table):has(+ :not(template, script, [hidden], .ashlar-table__footer)) {
 	border-block-end: var(--border-width) solid var(--border-subtle);
 	margin-block-end: var(--size-sm);
 }
 
 /* Flush tables & wrappers: zero margins, zero outer borders, zero corner radius */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
 	margin-inline: calc(-1 * var(--_pb-x, 0px));
 	margin-block: 0;
 	max-inline-size: none;
@@ -172,7 +216,7 @@
 	box-shadow: none;
 }
 
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main > :is(.ashlar-table__toolbar, .ashlar-table__footer) {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main > :is(.ashlar-table__toolbar, .ashlar-table__footer) {
 	margin-inline: calc(-1 * var(--_pb-x, 0px));
 	margin-block: 0;
 	max-inline-size: none;
@@ -181,7 +225,7 @@
 	box-shadow: none;
 }
 
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main > table {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main > table {
 	margin-inline: calc(-1 * var(--_pb-x, 0px));
 	margin-block: 0;
 	inline-size: calc(100% + 2 * var(--_pb-x, 0px));
@@ -193,22 +237,22 @@
 }
 
 /* Un-trap sticky <thead> for standard tables so headers pin to .app-main > section */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card > main:has(> table),
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .table-container,
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper [data-ashlar-table] {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .section-card > main:has(> table),
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .table-container,
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) [data-ashlar-table] {
 	overflow: clip;
 	max-block-size: none;
 }
 
 /* Virtual/windowed [data-ashlar-table] keeps a bounded scrollport */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
 	--sticky-offset: 0px;
 	--_sticky-section-header-h: 0px;
 	overflow: auto;
 	max-block-size: var(--table-max-block-size, min(calc(100dvh - var(--app-header-height, 3.5rem) - 5rem), 44rem));
 }
 
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
 	border-radius: 0;
 	border-inline: none;
 	border-block-start: none;
@@ -216,7 +260,7 @@
 	margin-block: 0;
 }
 
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) table {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) table {
 	border-radius: 0;
 	border-inline: none;
 	border-block: none;
@@ -224,54 +268,18 @@
 	margin: 0;
 }
 
-/* Sticky table headers across all CSS engines (Ashlar, Tailwind, Relaxed) */
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .section-card:has(> header.sticky-top) > main:has(> table) {
-	--_sticky-section-header-h: calc(2 * var(--size-xs) + var(--text-heading-sm) * var(--lh-heading-sm) + var(--border-width));
-}
-
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper table {
-	border-collapse: separate;
-	border-spacing: 0;
-}
-
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper table thead {
-	position: sticky;
-	top: calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px));
-	z-index: var(--z-sticky, 10);
-	background: var(--bg-sunken);
-}
-
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper table thead th {
-	background: var(--bg-sunken);
-	border-block-end: var(--border-width) solid var(--border-subtle);
-}
-
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .ashlar-table__toolbar {
-	position: sticky;
-	top: var(--sticky-offset, 0px);
-	z-index: calc(var(--z-sticky, 10) + 1);
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .ashlar-table__toolbar {
 	border-inline: none;
 	border-radius: 0;
 	background: var(--bg-sunken);
 }
 
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper :is(main, section, article):has(> .ashlar-table__toolbar ~ :is(table, [data-ashlar-table])),
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper [data-ashlar-table]:has(> header ~ table) {
-	--table-toolbar-block-size: calc(var(--control-line-height, 1.375rem) + 2 * var(--card-padding-y, var(--size-sm-up)));
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .ashlar-table__filters,
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .ashlar-table__chips {
+	padding-inline: var(--card-padding-x, 1.25rem);
 }
 
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper :is(main, section, article):has(> .ashlar-table__toolbar ~ :is(table, [data-ashlar-table])) > :is(header, .ashlar-table__toolbar),
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper [data-ashlar-table]:has(> header ~ table) > :is(header, .ashlar-table__toolbar) {
-	block-size: var(--table-toolbar-block-size);
-	min-block-size: var(--table-toolbar-block-size);
-	box-sizing: border-box;
-}
-
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper [data-ashlar-table] thead > tr:first-child:has(> th[colspan]) > th > .ashlar-table__toolbar {
-	top: auto;
-}
-
-[data-ashlar-skin="enterprise-edge"] .app-content-wrapper .ashlar-table__footer {
+[data-ashlar-skin="enterprise-edge"] :is(.app-content-wrapper, .split-layout) .ashlar-table__footer {
 	border-inline: none;
 	border-block-end: none;
 	border-radius: 0;
@@ -321,6 +329,30 @@
 [data-ashlar-skin="enterprise-edge"] {
 	--split-layout-gap: 0px;
 	--split-layout-inset: 0px;
+}
+
+[data-ashlar-skin="enterprise-edge"] .split-layout > * {
+	min-inline-size: 0;
+	padding: var(--card-padding-y, 1rem) var(--card-padding-x, 1.25rem);
+}
+
+[data-ashlar-skin="enterprise-edge"] .split-layout > :is(.section-card, .section, table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator]),
+[data-ashlar-skin="enterprise-edge"] .split-layout > :has(> :is(.section-card, .section, table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])) {
+	padding: 0;
+}
+
+[data-ashlar-skin="enterprise-edge"] .split-layout > :not(.section-card, .section):has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])) > header:not(.ashlar-table__toolbar) {
+	background: var(--bg-sunken);
+	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
+	padding: var(--size-sm, 0.5rem) var(--card-padding-x, 1.25rem);
+}
+
+[data-ashlar-skin="enterprise-edge"] .split-layout > :first-child {
+	border-block-end: var(--border-width, 1px) solid var(--border-subtle);
+}
+
+[data-ashlar-skin="enterprise-edge"] .split-layout > :first-child > .section-card:last-child {
+	border-block-end: none;
 }
 
 [data-ashlar-skin="enterprise-edge"] .app-main > section > .app-content-wrapper:has(> nav.sticky-top):not(:has(> .page-header.sticky-top)):has(> .split-layout) {
@@ -398,16 +430,17 @@
 	}
 
 	[data-ashlar-skin="enterprise-edge"] .split-layout > :first-child {
+		border-block-end: none;
 		border-inline-end: var(--border-width) solid var(--border-subtle);
 	}
 
 	[data-ashlar-skin="enterprise-edge"] .split-layout > .section-card,
-	[data-ashlar-skin="enterprise-edge"] .split-layout > * > .section-card:only-child {
+	[data-ashlar-skin="enterprise-edge"] .split-layout > * > .section-card:last-child {
 		border-block-end: none;
 	}
 
-	[data-ashlar-skin="enterprise-edge"] .split-layout > .section-card:has(> header.sticky-top):has(> main > table) > main,
-	[data-ashlar-skin="enterprise-edge"] .split-layout > :has(> .section-card:only-child > header.sticky-top):has(> .section-card:only-child > main > table) > .section-card:only-child > main {
+	[data-ashlar-skin="enterprise-edge"] .split-layout > .section-card:has(> header.sticky-top):has(> main table) > main,
+	[data-ashlar-skin="enterprise-edge"] .split-layout > :has(> .section-card:only-child > header.sticky-top):has(> .section-card:only-child > main table) > .section-card:only-child > main {
 		--_sticky-section-header-h: 0px;
 	}
 }
@@ -438,6 +471,6 @@
 	content: '✓';
 	content: '✓' / '';
 	margin-inline-start: auto;
-	padding-inline-start: var(--size-sm);
+	padding-inline-start: var(--size-sm, 0.5rem);
 	font-weight: var(--font-semibold);
 }

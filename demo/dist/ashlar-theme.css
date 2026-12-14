@@ -2746,9 +2746,6 @@ time,
   overflow: clip;
   max-block-size: none;
 }
-.split-layout table > thead {
-  inset-block-start: calc(var(--sticky-offset, 0px) + var(--table-toolbar-block-size, 0px));
-}
 
 .app-content-wrapper > .page-header.sticky-top:has(~ nav.sticky-top) {
   position: relative;
@@ -2797,11 +2794,12 @@ table thead {
   position: sticky;
   inset-block-start: calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px));
   z-index: var(--sticky-z, var(--z-sticky));
+  isolation: isolate;
 }
 table thead th {
   background: var(--color-bg);
 }
-table thead > tr:last-child > th {
+table thead > tr > th {
   border-block-end: var(--border-block-end, var(--border-width) solid var(--border-subtle));
 }
 table tfoot {
@@ -3090,11 +3088,17 @@ table input[type=checkbox] {
   }
 }
 
-table[data-ashlar-table-sticky=false] thead,
-table[data-ashlar-table-sticky=false] tfoot,
-[data-ashlar-table-sticky=false] table thead,
-[data-ashlar-table-sticky=false] table tfoot {
+table:is(.table--no-sticky, [data-ashlar-table-sticky=false]) thead,
+table:is(.table--no-sticky, [data-ashlar-table-sticky=false]) tfoot,
+table:is(.table--no-sticky, [data-ashlar-table-sticky=false]) > footer,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) table thead,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) table tfoot,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) table > footer {
   position: static;
+  inset-block-start: auto;
+  inset-block-end: auto;
+  z-index: auto;
+  isolation: auto;
 }
 
 table.table-fixed {
@@ -7139,7 +7143,10 @@ script,
 .ashlar-modal > form > header {
   flex-shrink: 0;
 }
-.ashlar-modal > form > main {
+.ashlar-modal > form > main,
+.ashlar-modal > form > main:has(> table) {
+  --sticky-offset: 0px;
+  --_sticky-section-header-h: 0px;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
@@ -8564,22 +8571,10 @@ button[data-ashlar-translations-lang=id]::before {
   --_table-radius: 0px;
   overflow: visible;
   margin: 0;
-  border-collapse: separate;
-  border-spacing: 0;
   border-radius: 0;
   box-shadow: none;
   table-layout: var(--table-layout, auto);
   min-width: var(--table-min-width, 0);
-}
-[data-ashlar-table] thead {
-  position: sticky;
-  inset-block-start: calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px));
-  z-index: var(--sticky-z, var(--z-sticky));
-  background: var(--color-bg);
-  isolation: isolate;
-}
-[data-ashlar-table] thead th {
-  background: var(--bg-sunken);
 }
 [data-ashlar-table] tbody tr[data-ashlar-table-row] td {
   white-space: nowrap;
@@ -8816,7 +8811,7 @@ button[data-ashlar-translations-lang=id]::before {
   justify-content: flex-start;
   gap: var(--size-md);
   position: sticky;
-  inset-block-start: var(--sticky-offset, 0px);
+  inset-block-start: calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px));
   z-index: calc(var(--z-sticky) + 1);
   border-radius: 0;
   background: var(--color-bg);
@@ -8834,12 +8829,12 @@ button[data-ashlar-translations-lang=id]::before {
   min-inline-size: 0;
 }
 
-:is(main, section, article):has(> .ashlar-table__toolbar ~ :is(table, [data-ashlar-table])),
-[data-ashlar-table]:has(> header ~ table) {
+:is(main, section, article, div):has(> .ashlar-table__toolbar ~ :is(table, .table-container, [data-ashlar-table])),
+[data-ashlar-table]:has(> :is(header, .ashlar-table__toolbar) ~ table) {
   --table-toolbar-block-size: calc(var(--control-line-height) + 2 * var(--card-padding-y));
 }
-:is(main, section, article):has(> .ashlar-table__toolbar ~ :is(table, [data-ashlar-table])) > :is(header, .ashlar-table__toolbar),
-[data-ashlar-table]:has(> header ~ table) > :is(header, .ashlar-table__toolbar) {
+:is(main, section, article, div):has(> .ashlar-table__toolbar ~ :is(table, .table-container, [data-ashlar-table])) > :is(header, .ashlar-table__toolbar),
+[data-ashlar-table]:has(> :is(header, .ashlar-table__toolbar) ~ table) > :is(header, .ashlar-table__toolbar) {
   block-size: var(--table-toolbar-block-size);
   min-block-size: var(--table-toolbar-block-size);
   box-sizing: border-box;
@@ -9080,13 +9075,29 @@ button[data-ashlar-translations-lang=id]::before {
   color: var(--fg-muted);
 }
 
-[data-ashlar-table-sticky=false] > header,
-[data-ashlar-table-sticky=false] .ashlar-table__toolbar,
-[data-ashlar-table-sticky=false] thead,
-[data-ashlar-table-sticky=false] tfoot,
-[data-ashlar-table-sticky=false] > footer,
-[data-ashlar-table-sticky=false] .ashlar-table__footer {
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) > header,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) > footer,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) .ashlar-table__toolbar,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) .ashlar-table__footer,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) thead,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) tfoot {
   position: static;
+  inset-block-start: auto;
+  inset-block-end: auto;
+  z-index: auto;
+}
+
+[data-ashlar-table]:is(.table--no-sticky, [data-ashlar-table-sticky=false]):is([data-ashlar-table-window], :has(.ashlar-table__spacer)) > :is(header, footer, .ashlar-table__toolbar, .ashlar-table__footer),
+[data-ashlar-table]:is(.table--no-sticky, [data-ashlar-table-sticky=false]):is([data-ashlar-table-window], :has(.ashlar-table__spacer)) tfoot, [data-ashlar-table]:is(.table--no-sticky, [data-ashlar-table-sticky=false]) > :is(header, footer, .ashlar-table__toolbar, .ashlar-table__footer),
+[data-ashlar-table]:is(.table--no-sticky, [data-ashlar-table-sticky=false]) tfoot,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) > :is(header, footer, .ashlar-table__toolbar, .ashlar-table__footer),
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) tfoot,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) [data-ashlar-table] > :is(header, footer, .ashlar-table__toolbar, .ashlar-table__footer),
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) [data-ashlar-table] tfoot {
+  position: static;
+  inset-block-start: auto;
+  inset-block-end: auto;
+  z-index: auto;
 }
 
 .chart {
@@ -9204,6 +9215,56 @@ button[data-ashlar-translations-lang=id]::before {
 [data-ashlar-skin=enterprise-edge] .app-main > section > :last-child {
   margin-block-end: 0;
 }
+[data-ashlar-skin=enterprise-edge] .page-header {
+  background: var(--bg-sunken);
+  padding: var(--card-padding-y, var(--size-md)) var(--card-padding-x, var(--size-lg));
+  --gap: var(--size-sm);
+  margin-block: 0;
+  border-block-end: var(--border-width) solid var(--border-subtle);
+}
+[data-ashlar-skin=enterprise-edge] .page-header > div:has(> h1) h1 {
+  --font-size: var(--text-heading-sm);
+  font-size: var(--font-size);
+  --line-height: var(--lh-heading-sm);
+  line-height: var(--line-height);
+}
+[data-ashlar-skin=enterprise-edge] .page-header > div:has(> h1) p {
+  --font-size: var(--text-body-sm);
+  font-size: var(--font-size);
+  --line-height: var(--lh-body-sm);
+  line-height: var(--line-height);
+  margin-block-start: var(--size-2xs);
+}
+[data-ashlar-skin=enterprise-edge] .section {
+  margin-block-end: 0;
+}
+[data-ashlar-skin=enterprise-edge] .section > header {
+  background: var(--bg-sunken);
+  border-block-end: var(--border-width) solid var(--border-subtle);
+  padding: var(--size-sm) var(--card-padding-x, var(--size-lg));
+  margin-block-end: 0;
+  gap: var(--size-sm);
+}
+[data-ashlar-skin=enterprise-edge] .section > header hgroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2xs);
+  min-inline-size: 0;
+  margin: 0;
+}
+[data-ashlar-skin=enterprise-edge] .section > header hgroup > p {
+  --font-size: var(--text-body-sm);
+  font-size: var(--font-size);
+  --line-height: var(--lh-body-sm);
+  line-height: var(--line-height);
+  color: var(--fg-muted);
+  margin: 0;
+}
+[data-ashlar-skin=enterprise-edge] .section-card > main .section > header {
+  background: transparent;
+  padding-inline: 0;
+  margin-block-end: var(--size-sm);
+}
 [data-ashlar-skin=enterprise-edge] .app-content-wrapper {
   max-width: 100%;
   --gap: 0;
@@ -9233,32 +9294,12 @@ button[data-ashlar-translations-lang=id]::before {
   --line-height: var(--lh-title-md);
   line-height: var(--line-height);
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper > .page-header {
-  background: var(--bg-sunken);
-  padding: var(--size-xs-up) var(--card-padding-x, var(--size-lg));
-  --gap: var(--size-2xs);
-  margin-block: 0;
-  border-block-end: var(--border-width) solid var(--border-subtle);
-}
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper > .page-header > div:has(> h1) h1 {
-  --font-size: var(--text-heading-sm);
-  font-size: var(--font-size);
-  --line-height: var(--lh-heading-sm);
-  line-height: var(--line-height);
-}
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper > .page-header > div:has(> h1) p {
-  --font-size: var(--text-body-sm);
-  font-size: var(--font-size);
-  --line-height: var(--lh-body-sm);
-  line-height: var(--line-height);
-  margin-block-start: var(--size-2xs);
-}
 [data-ashlar-skin=enterprise-edge] .app-content-wrapper > nav {
   padding: 0 var(--card-padding-x, var(--size-lg));
   background: var(--color-bg);
   border-block-end: var(--border-width) solid var(--border-subtle);
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card {
   --panel-radius: 0;
   --shadow: none;
   border-radius: 0;
@@ -9269,21 +9310,30 @@ button[data-ashlar-translations-lang=id]::before {
   border-block-start: none;
   border-block-end: var(--border-width) solid var(--border-subtle);
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > header {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > header {
   background: var(--bg-sunken);
   border-block-end: var(--border-width) solid var(--border-subtle);
   padding-block: var(--size-xs);
+  gap: var(--size-sm);
   min-height: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card:has(> header.sticky-top) > main:has(table) {
-  --_sticky-section-header-h: calc(2 * var(--size-xs) + var(--text-heading-sm) * var(--lh-heading-sm) + var(--border-width));
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card:has(> header.sticky-top) {
+  --_sticky-section-header-h: calc(2 * var(--size-xs, 0.25rem) + var(--text-title-sm, 1rem) * var(--lh-title-sm, 1.4) + var(--border-width, 1px));
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card:has(> header.sticky-top) > header.sticky-top {
+  block-size: var(--_sticky-section-header-h);
+  min-block-size: var(--_sticky-section-header-h);
+  box-sizing: border-box;
+}
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card:has(> header.sticky-top) > main:has(table) {
+  --_sticky-section-header-h: calc(2 * var(--size-xs, 0.25rem) + var(--text-title-sm, 1rem) * var(--lh-title-sm, 1.4) + var(--border-width, 1px));
+}
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main {
   --_pb-x: var(--card-padding-x, var(--size-md));
   --_pb-y: var(--card-padding-y, var(--size-sm-up));
   padding: var(--_pb-y) var(--_pb-x);
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
 .table-container,
 [data-ashlar-table],
 [data-ashlar-table-coordinator],
@@ -9300,17 +9350,17 @@ script,
   --_pb-y: 0px;
   padding: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator]):last-child) {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator]):last-child) {
   padding-block-end: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main > :not(template, script, [hidden]) + :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], .ashlar-table__toolbar, table) {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main > :not(template, script, [hidden]) + :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], .ashlar-table__toolbar, table) {
   border-block-start: var(--border-width) solid var(--border-subtle);
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], table):has(+ :not(template, script, [hidden], .ashlar-table__footer)) {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], table):has(+ :not(template, script, [hidden], .ashlar-table__footer)) {
   border-block-end: var(--border-width) solid var(--border-subtle);
   margin-block-end: var(--size-sm);
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
   margin-inline: calc(-1 * var(--_pb-x, 0px));
   margin-block: 0;
   max-inline-size: none;
@@ -9319,7 +9369,7 @@ script,
   border-inline: none;
   box-shadow: none;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main > :is(.ashlar-table__toolbar, .ashlar-table__footer) {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main > :is(.ashlar-table__toolbar, .ashlar-table__footer) {
   margin-inline: calc(-1 * var(--_pb-x, 0px));
   margin-block: 0;
   max-inline-size: none;
@@ -9327,7 +9377,7 @@ script,
   border-inline: none;
   box-shadow: none;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main > table {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main > table {
   margin-inline: calc(-1 * var(--_pb-x, 0px));
   margin-block: 0;
   inline-size: calc(100% + 2 * var(--_pb-x, 0px));
@@ -9337,92 +9387,66 @@ script,
   border-block: none;
   box-shadow: none;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .section-card > main:has(> table) {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main:has(> table) {
   overflow: clip;
   max-block-size: none;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .table-container,
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper [data-ashlar-table] {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .table-container,
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) [data-ashlar-table] {
   overflow: clip;
   max-block-size: none;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
   --sticky-offset: 0px;
   --_sticky-section-header-h: 0px;
   overflow: auto;
   max-block-size: var(--table-max-block-size, min(100dvh - var(--app-header-height, 3.5rem) - 5rem, 44rem));
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
   border-radius: 0;
   border-inline: none;
   border-block-start: none;
   box-shadow: none;
   margin-block: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) table {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) table {
   border-radius: 0;
   border-inline: none;
   border-block: none;
   box-shadow: none;
   margin: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper table {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper table thead {
-  position: sticky;
-  top: calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px));
-  z-index: var(--z-sticky, 10);
-  background: var(--bg-sunken);
-}
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper table thead th {
-  background: var(--bg-sunken);
-  border-block-end: var(--border-width) solid var(--border-subtle);
-}
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .ashlar-table__toolbar {
-  position: sticky;
-  top: var(--sticky-offset, 0px);
-  z-index: calc(var(--z-sticky, 10) + 1);
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .ashlar-table__toolbar {
   border-inline: none;
   border-radius: 0;
   background: var(--bg-sunken);
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper [data-ashlar-table] thead > tr:first-child:has(> th[colspan]) > th > .ashlar-table__toolbar {
-  top: auto;
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .ashlar-table__filters,
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .ashlar-table__chips {
+  padding-inline: var(--card-padding-x, var(--size-md));
 }
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper :is(main, section, article):has(> .ashlar-table__toolbar ~ :is(table, [data-ashlar-table])),
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper [data-ashlar-table]:has(> header ~ table) {
-  --table-toolbar-block-size: calc(var(--control-line-height, 1.375rem) + 2 * var(--card-padding-y, var(--size-sm-up)));
-}
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper :is(main, section, article):has(> .ashlar-table__toolbar ~ :is(table, [data-ashlar-table])) > :is(header, .ashlar-table__toolbar),
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper [data-ashlar-table]:has(> header ~ table) > :is(header, .ashlar-table__toolbar) {
-  block-size: var(--table-toolbar-block-size);
-  min-block-size: var(--table-toolbar-block-size);
-  box-sizing: border-box;
-}
-[data-ashlar-skin=enterprise-edge] .app-content-wrapper .ashlar-table__footer {
+[data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .ashlar-table__footer {
   border-inline: none;
   border-block-end: none;
   border-radius: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) {
   overflow: hidden;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper {
   flex: 1;
   min-height: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > * {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > * {
   flex-shrink: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child {
   display: flex;
   flex-direction: column;
   flex: 1 1 0%;
   min-height: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table] {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table] {
   --sticky-offset: 0px;
   --_sticky-section-header-h: 0px;
   display: grid;
@@ -9439,39 +9463,39 @@ script,
   box-shadow: none;
   grid-template-rows: 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table]:has(> :not(table, template, script, [hidden]) + table) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table]:has(> :not(table, template, script, [hidden]) + table) {
   grid-template-rows: auto 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table]:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table]:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
   grid-template-rows: auto auto 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table]:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table]:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
   grid-template-rows: auto auto auto 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table] > table {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table] > table {
   align-self: start;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table] > :is(footer, .ashlar-table__footer) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > [data-ashlar-table]:not(:where(.table--no-sticky, [data-ashlar-table-sticky=false], .table--no-sticky *, [data-ashlar-table-sticky=false] *)) > :is(footer, .ashlar-table__footer) {
   position: sticky;
   inset-block-end: 0;
   z-index: calc(var(--z-sticky, 10) + 1);
   align-self: end;
   margin-block-start: auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
   border-block-end: none;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child {
   --sticky-offset: 0px;
   --_sticky-section-header-h: 0px;
   display: grid;
@@ -9488,26 +9512,26 @@ script,
   box-shadow: none;
   grid-template-rows: 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + table) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + table) {
   grid-template-rows: auto 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
   grid-template-rows: auto auto 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
   grid-template-rows: auto auto auto 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child > table {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child > table {
   align-self: start;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child > :is(footer, .ashlar-table__footer) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table-coordinator]:last-child > .section-card:last-child > main > [data-ashlar-table]:last-child:not(:where(.table--no-sticky, [data-ashlar-table-sticky=false], .table--no-sticky *, [data-ashlar-table-sticky=false] *)) > :is(footer, .ashlar-table__footer) {
   position: sticky;
   inset-block-end: 0;
   z-index: calc(var(--z-sticky, 10) + 1);
   align-self: end;
   margin-block-start: auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table]:last-child {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table]:last-child {
   --sticky-offset: 0px;
   --_sticky-section-header-h: 0px;
   display: grid;
@@ -9524,19 +9548,19 @@ script,
   box-shadow: none;
   grid-template-rows: 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + table) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + table) {
   grid-template-rows: auto 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
   grid-template-rows: auto auto 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table]:last-child:has(> :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + :not(table, template, script, [hidden]) + table) {
   grid-template-rows: auto auto auto 1fr auto;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table]:last-child > table {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table]:last-child > table {
   align-self: start;
 }
-[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) > .app-content-wrapper > [data-ashlar-table]:last-child > :is(footer, .ashlar-table__footer) {
+[data-ashlar-skin=enterprise-edge] .app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) > .app-content-wrapper > [data-ashlar-table]:last-child:not(:where(.table--no-sticky, [data-ashlar-table-sticky=false], .table--no-sticky *, [data-ashlar-table-sticky=false] *)) > :is(footer, .ashlar-table__footer) {
   position: sticky;
   inset-block-end: 0;
   z-index: calc(var(--z-sticky, 10) + 1);
@@ -9591,6 +9615,25 @@ script,
     max-block-size: none;
   }
 }
+[data-ashlar-skin=enterprise-edge] .split-layout > * {
+  min-inline-size: 0;
+  padding: var(--card-padding-y, var(--size-sm-up)) var(--card-padding-x, var(--size-md));
+}
+[data-ashlar-skin=enterprise-edge] .split-layout > :is(.section-card, .section, table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator]),
+[data-ashlar-skin=enterprise-edge] .split-layout > :has(> :is(.section-card, .section, table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])) {
+  padding: 0;
+}
+[data-ashlar-skin=enterprise-edge] .split-layout > :not(.section-card, .section):has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])) > header:not(.ashlar-table__toolbar) {
+  background: var(--bg-sunken);
+  border-block-end: var(--border-width) solid var(--border-subtle);
+  padding: var(--size-sm) var(--card-padding-x, var(--size-md));
+}
+[data-ashlar-skin=enterprise-edge] .split-layout > :first-child {
+  border-block-end: var(--border-width) solid var(--border-subtle);
+}
+[data-ashlar-skin=enterprise-edge] .split-layout > :first-child > .section-card:last-child {
+  border-block-end: none;
+}
 [data-ashlar-skin=enterprise-edge] .app-main > section > .app-content-wrapper:has(> nav.sticky-top):not(:has(> .page-header.sticky-top)):has(> .split-layout) {
   --split-layout-height: calc(100dvh - var(--app-header-height) - var(--app-footer-height, 2.5rem) - var(--split-layout-inset, calc(2 * var(--size-lg))) - (2 * var(--size-sm) + 1.25rem + 2 * var(--border-width)));
 }
@@ -9607,14 +9650,15 @@ script,
 }
 @container content (min-width: 880px) {
   [data-ashlar-skin=enterprise-edge] .split-layout > :first-child {
+    border-block-end: none;
     border-inline-end: var(--border-width) solid var(--border-subtle);
   }
   [data-ashlar-skin=enterprise-edge] .split-layout > .section-card,
-  [data-ashlar-skin=enterprise-edge] .split-layout > * > .section-card:only-child {
+  [data-ashlar-skin=enterprise-edge] .split-layout > * > .section-card:last-child {
     border-block-end: none;
   }
-  [data-ashlar-skin=enterprise-edge] .split-layout > .section-card:has(> header.sticky-top):has(> main > table) > main,
-  [data-ashlar-skin=enterprise-edge] .split-layout > :has(> .section-card:only-child > header.sticky-top):has(> .section-card:only-child > main > table) > .section-card:only-child > main {
+  [data-ashlar-skin=enterprise-edge] .split-layout > .section-card:has(> header.sticky-top):has(> main table) > main,
+  [data-ashlar-skin=enterprise-edge] .split-layout > :has(> .section-card:only-child > header.sticky-top):has(> .section-card:only-child > main table) > .section-card:only-child > main {
     --_sticky-section-header-h: 0px;
   }
 }

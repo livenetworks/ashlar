@@ -119,7 +119,10 @@
 		flex-shrink: 0;
 	}
 
-	> main {
+	> main,
+	> main:has(> table) {
+		--sticky-offset: 0px;
+		--_sticky-section-header-h: 0px;
 		min-height: 0;
 		overflow-y: auto;
 		overflow-x: hidden;

@@ -30,13 +30,9 @@
 	--padding-y: var(--size-xs-up);
 	--padding-x: var(--size-sm-up);
 
-	@if $sticky {
-		@include relative;
-		border-collapse: separate;
-		border-spacing: 0;
-	} @else {
-		border-collapse: collapse;
-	}
+	@include relative;
+	border-collapse: separate;
+	border-spacing: 0;
 	font-variant-numeric: tabular-nums;
 
 	// Row hover transition color. Default to a discrete tint of the primary color
@@ -56,13 +52,19 @@
 
 		@if $sticky {
 			@include sticky-top(calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px)));
+			isolation: isolate;
+		} @else {
+			position: static;
+			inset-block-start: auto;
+			z-index: auto;
+			isolation: auto;
 		}
 
 		// Opaque, so scrolled rows never show through the pinned header.
 		th { background: var(--color-bg); }
 
 		// On the cells: the separate border model ignores row-group borders.
-		> tr:last-child > th {
+		> tr > th {
 			border-block-end: var(--border-block-end, var(--border-width) solid var(--border-subtle));
 		}
 	}
@@ -193,6 +195,13 @@
 			inset-block-end: 0;
 			z-index: var(--z-sticky);
 		}
+	} @else {
+		> footer,
+		tfoot {
+			position: static;
+			inset-block-end: auto;
+			z-index: auto;
+		}
 	}
 
 	// Narrow viewports: one record per card. Viewport, not container — a table
@@ -201,6 +210,19 @@
 		@include mq-down(md) {
 			@include table-responsive;
 		}
+	}
+}
+
+// ─── Sticky Opt-Out ─────────────────────────────────────────────
+@mixin table-no-sticky {
+	thead,
+	tfoot,
+	> footer {
+		position: static;
+		inset-block-start: auto;
+		inset-block-end: auto;
+		z-index: auto;
+		isolation: auto;
 	}
 }
 

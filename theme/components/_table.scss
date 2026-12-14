@@ -44,12 +44,9 @@ table {
 	}
 }
 
-table[data-ashlar-table-sticky="false"],
-[data-ashlar-table-sticky="false"] table {
-	thead,
-	tfoot {
-		position: static;
-	}
+table:is(.table--no-sticky, [data-ashlar-table-sticky="false"]),
+:is(.table--no-sticky, [data-ashlar-table-sticky="false"]) table {
+	@include table-no-sticky;
 }
 
 table.table-fixed {

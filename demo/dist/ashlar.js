@@ -6799,7 +6799,7 @@ function He(t, e, n) {
         let y = null;
         this.isDataDriven && this._data.length > 0 && (y = this._buildRow(this._data[0])), y && this.tbody && (this.tbody.appendChild(y), this._rowHeight = y.offsetHeight || 40, y.remove());
       }
-    this._scroll = Ir({
+    this.tbody && !this._windowed && this._ensureSpacers(this.ths.length || 1), this._scroll = Ir({
       host: this.dom,
       body: this.tbody,
       from: this.table.parentElement,

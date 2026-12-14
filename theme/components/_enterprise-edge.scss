@@ -28,6 +28,57 @@
 		}
 	}
 
+	// Title / header blocks — full-width sunken bands with inset content
+	.page-header {
+		background: var(--bg-sunken);
+		padding: var(--card-padding-y, var(--size-md)) var(--card-padding-x, var(--size-lg));
+		--gap: var(--size-sm);
+		margin-block: 0;
+		border-block-end: var(--border-width) solid var(--border-subtle);
+
+		> div:has(> h1) {
+			h1 { @include typography(heading-sm); }
+			p {
+				@include typography(body-sm);
+				margin-block-start: var(--size-2xs);
+			}
+		}
+	}
+
+	// Standalone section headers — full-width band/border with inset content.
+	// Section body (<main>) stays untouched so edge-to-edge tables remain flush.
+	.section {
+		margin-block-end: 0;
+
+		> header {
+			background: var(--bg-sunken);
+			border-block-end: var(--border-width) solid var(--border-subtle);
+			padding: var(--size-sm) var(--card-padding-x, var(--size-lg));
+			margin-block-end: 0;
+			gap: var(--size-sm);
+
+			hgroup {
+				@include flex-col;
+				gap: var(--size-2xs);
+				min-inline-size: 0;
+				margin: 0;
+
+				> p {
+					@include typography(body-sm);
+					color: var(--fg-muted);
+					margin: 0;
+				}
+			}
+		}
+	}
+
+	// Nested .section inside an already-padded card/panel body: prevent double inset
+	.section-card > main .section > header {
+		background: transparent;
+		padding-inline: 0;
+		margin-block-end: var(--size-sm);
+	}
+
 	.app-content-wrapper {
 		max-width: 100%;
 		--gap: 0;
@@ -44,29 +95,14 @@
 		h2 { @include typography(heading-sm); }
 		h3 { @include typography(title-md); }
 
-		// Title / header blocks — edge-to-edge sunken bands
-		> .page-header {
-			background: var(--bg-sunken);
-			padding: var(--size-xs-up) var(--card-padding-x, var(--size-lg));
-			--gap: var(--size-2xs);
-			margin-block: 0;
-			border-block-end: var(--border-width) solid var(--border-subtle);
-
-			> div:has(> h1) {
-				h1 { @include typography(heading-sm); }
-				p {
-					@include typography(body-sm);
-					margin-block-start: var(--size-2xs);
-				}
-			}
-		}
-
 		> nav {
 			padding: 0 var(--card-padding-x, var(--size-lg));
 			background: var(--color-bg);
 			border-block-end: var(--border-width) solid var(--border-subtle);
 		}
+	}
 
+	:is(.app-content-wrapper, .split-layout) {
 		// Joined edge-to-edge section cards
 		.section-card {
 			--panel-radius: 0;
@@ -83,12 +119,23 @@
 				background: var(--bg-sunken);
 				border-block-end: var(--border-width) solid var(--border-subtle);
 				padding-block: var(--size-xs);
+				gap: var(--size-sm);
 				min-height: 0;
 			}
 
-			// Offset sticky <thead> below sticky section header when main is un-trapped (overflow: clip)
-			&:has(> header.sticky-top) > main:has(table) {
-				--_sticky-section-header-h: calc(2 * var(--size-xs) + var(--text-heading-sm) * var(--lh-heading-sm) + var(--border-width));
+			// Offset sticky <thead> and toolbar below sticky section header when main is un-trapped (overflow: clip)
+			&:has(> header.sticky-top) {
+				--_sticky-section-header-h: calc(2 * var(--size-xs, 0.25rem) + var(--text-title-sm, 1rem) * var(--lh-title-sm, 1.4) + var(--border-width, 1px));
+
+				> header.sticky-top {
+					block-size: var(--_sticky-section-header-h);
+					min-block-size: var(--_sticky-section-header-h);
+					box-sizing: border-box;
+				}
+
+				> main:has(table) {
+					--_sticky-section-header-h: calc(2 * var(--size-xs, 0.25rem) + var(--text-title-sm, 1rem) * var(--lh-title-sm, 1.4) + var(--border-width, 1px));
+				}
 			}
 
 			// Track body padding so nested tables can bleed flush when mixed with prose
@@ -203,46 +250,15 @@
 			}
 		}
 
-		// Sticky table headers
-		table {
-			border-collapse: separate;
-			border-spacing: 0;
-
-			thead {
-				position: sticky;
-				top: calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px));
-				z-index: var(--z-sticky, 10);
-				background: var(--bg-sunken);
-
-				th {
-					background: var(--bg-sunken);
-					border-block-end: var(--border-width) solid var(--border-subtle);
-				}
-			}
-		}
-
 		.ashlar-table__toolbar {
-			position: sticky;
-			top: var(--sticky-offset, 0px);
-			z-index: calc(var(--z-sticky, 10) + 1);
 			border-inline: none;
 			border-radius: 0;
 			background: var(--bg-sunken);
 		}
 
-		[data-ashlar-table] thead > tr:first-child:has(> th[colspan]) > th > .ashlar-table__toolbar {
-			top: auto;
-		}
-
-		:is(main, section, article):has(> .ashlar-table__toolbar ~ :is(table, [data-ashlar-table])),
-		[data-ashlar-table]:has(> header ~ table) {
-			--table-toolbar-block-size: calc(var(--control-line-height, 1.375rem) + 2 * var(--card-padding-y, var(--size-sm-up)));
-
-			> :is(header, .ashlar-table__toolbar) {
-				block-size: var(--table-toolbar-block-size);
-				min-block-size: var(--table-toolbar-block-size);
-				box-sizing: border-box;
-			}
+		.ashlar-table__filters,
+		.ashlar-table__chips {
+			padding-inline: var(--card-padding-x, var(--size-md));
 		}
 
 		.ashlar-table__footer {
@@ -289,7 +305,7 @@
 			align-self: start;
 		}
 
-		> :is(footer, .ashlar-table__footer) {
+		&:not(:where(.table--no-sticky, [data-ashlar-table-sticky="false"], .table--no-sticky *, [data-ashlar-table-sticky="false"] *)) > :is(footer, .ashlar-table__footer) {
 			position: sticky;
 			inset-block-end: 0;
 			z-index: calc(var(--z-sticky, 10) + 1);
@@ -298,7 +314,7 @@
 		}
 	}
 
-	.app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child) {
+	.app-main > section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) {
 		overflow: hidden;
 
 		> .app-content-wrapper {
@@ -351,6 +367,34 @@
 	// --split-layout-gap / --split-layout-inset in config/_theme.scss.
 	.split-layout {
 		@include split-layout-panes;
+
+		> * {
+			min-inline-size: 0;
+			padding: var(--card-padding-y, var(--size-sm-up)) var(--card-padding-x, var(--size-md));
+		}
+
+		// Panes that own their own section/card inset or host flush tables:
+		// drop outer pane padding to prevent double padding and keep tables edge-to-edge.
+		> :is(.section-card, .section, table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator]),
+		> :has(> :is(.section-card, .section, table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])) {
+			padding: 0;
+		}
+
+		// Plain pane hosting a flush table + direct <header>: inset the header while table stays edge-to-edge.
+		> :not(.section-card, .section):has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])) > header:not(.ashlar-table__toolbar) {
+			background: var(--bg-sunken);
+			border-block-end: var(--border-width) solid var(--border-subtle);
+			padding: var(--size-sm) var(--card-padding-x, var(--size-md));
+		}
+
+		// Stacked divider below medium container width (switched to vertical divider at medium+)
+		> :first-child {
+			border-block-end: var(--border-width) solid var(--border-subtle);
+
+			> .section-card:last-child {
+				border-block-end: none;
+			}
+		}
 	}
 
 	.app-main > section > .app-content-wrapper:has(> nav.sticky-top):not(:has(> .page-header.sticky-top)):has(> .split-layout) {
@@ -373,18 +417,19 @@
 	@include cq-up(medium, content) {
 		.split-layout {
 			> :first-child {
+				border-block-end: none;
 				border-inline-end: var(--border-width) solid var(--border-subtle);
 			}
 
 			> .section-card,
-			> * > .section-card:only-child {
+			> * > .section-card:last-child {
 				border-block-end: none;
 			}
 
 			// Pane-owned scrollport: <thead> pins to the top of <main>, so drop
 			// the page-scroll section-header offset declared above.
-			> .section-card:has(> header.sticky-top):has(> main > table) > main,
-			> :has(> .section-card:only-child > header.sticky-top):has(> .section-card:only-child > main > table) > .section-card:only-child > main {
+			> .section-card:has(> header.sticky-top):has(> main table) > main,
+			> :has(> .section-card:only-child > header.sticky-top):has(> .section-card:only-child > main table) > .section-card:only-child > main {
 				--_sticky-section-header-h: 0px;
 			}
 		}

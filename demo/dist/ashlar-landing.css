@@ -3709,11 +3709,12 @@ table thead {
   position: sticky;
   inset-block-start: calc(var(--sticky-offset, 0px) + var(--_sticky-section-header-h, 0px) + var(--table-toolbar-block-size, 0px));
   z-index: var(--sticky-z, var(--z-sticky));
+  isolation: isolate;
 }
 table thead th {
   background: var(--color-bg);
 }
-table thead > tr:last-child > th {
+table thead > tr > th {
   border-block-end: var(--border-block-end, var(--border-width) solid var(--border-subtle));
 }
 table tfoot {
@@ -4002,11 +4003,17 @@ table input[type=checkbox] {
   }
 }
 
-table[data-ashlar-table-sticky=false] thead,
-table[data-ashlar-table-sticky=false] tfoot,
-[data-ashlar-table-sticky=false] table thead,
-[data-ashlar-table-sticky=false] table tfoot {
+table:is(.table--no-sticky, [data-ashlar-table-sticky=false]) thead,
+table:is(.table--no-sticky, [data-ashlar-table-sticky=false]) tfoot,
+table:is(.table--no-sticky, [data-ashlar-table-sticky=false]) > footer,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) table thead,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) table tfoot,
+:is(.table--no-sticky, [data-ashlar-table-sticky=false]) table > footer {
   position: static;
+  inset-block-start: auto;
+  inset-block-end: auto;
+  z-index: auto;
+  isolation: auto;
 }
 
 table.table-fixed {
@@ -4493,7 +4500,10 @@ script,
 .ashlar-modal > form > header {
   flex-shrink: 0;
 }
-.ashlar-modal > form > main {
+.ashlar-modal > form > main,
+.ashlar-modal > form > main:has(> table) {
+  --sticky-offset: 0px;
+  --_sticky-section-header-h: 0px;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;

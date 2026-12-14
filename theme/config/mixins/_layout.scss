@@ -176,10 +176,6 @@
 		overflow: clip;
 		max-block-size: none;
 	}
-
-	table > thead {
-		inset-block-start: calc(var(--sticky-offset, 0px) + var(--table-toolbar-block-size, 0px));
-	}
 }
 
 // ─── Split layout panes (viewport-bound, independently scrollable) ──────

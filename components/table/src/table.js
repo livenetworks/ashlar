@@ -955,6 +955,10 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			}
 		}
 
+		if (this.tbody && !this._windowed) {
+			this._ensureSpacers(this.ths.length || 1);
+		}
+
 		// Overflow does not apply to the table and its sections, so the search starts above the table.
 		this._scroll = createVirtualScroll({
 			host: this.dom,

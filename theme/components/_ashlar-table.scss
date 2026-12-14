@@ -14,8 +14,8 @@
 }
 
 // Toolbar sibling of the table: pin the thead under the toolbar.
-:is(main, section, article):has(> .ashlar-table__toolbar ~ :is(table, [data-ashlar-table])),
-[data-ashlar-table]:has(> header ~ table) {
+:is(main, section, article, div):has(> .ashlar-table__toolbar ~ :is(table, .table-container, [data-ashlar-table])),
+[data-ashlar-table]:has(> :is(header, .ashlar-table__toolbar) ~ table) {
 	@include ashlar-table-toolbar-stack;
 }
 
@@ -68,14 +68,31 @@
 	color: var(--fg-muted);
 }
 
-[data-ashlar-table-sticky="false"] {
+:is(.table--no-sticky, [data-ashlar-table-sticky="false"]) {
 	> header,
-	.ashlar-table__toolbar,
-	thead,
-	tfoot,
 	> footer,
-	.ashlar-table__footer {
+	.ashlar-table__toolbar,
+	.ashlar-table__footer,
+	thead,
+	tfoot {
 		position: static;
+		inset-block-start: auto;
+		inset-block-end: auto;
+		z-index: auto;
+	}
+}
+
+[data-ashlar-table]:is(.table--no-sticky, [data-ashlar-table-sticky="false"]),
+:is(.table--no-sticky, [data-ashlar-table-sticky="false"]) [data-ashlar-table] {
+	&:is([data-ashlar-table-window], :has(.ashlar-table__spacer)),
+	& {
+		> :is(header, footer, .ashlar-table__toolbar, .ashlar-table__footer),
+		tfoot {
+			position: static;
+			inset-block-start: auto;
+			inset-block-end: auto;
+			z-index: auto;
+		}
 	}
 }
 
