@@ -96,6 +96,19 @@
 
 
 
-## 8. Human Documentation (docs-guide)
-- When asked to **write / update the human docs** (or the guide), read `docs-guide/_AUTHORING.md` and follow it. It is a separate corpus from `docs-mcp/` (never edit `docs-mcp/` for that task). `npm run docs:status` decides what is NEW or STALE; only those pages are written or touched.
+## 8. Human Documentation (`docs-guide/`)
+- **Primary Handbook & Structure:** Always read and follow `docs-guide/_AUTHORING.md` (plus `docs-guide/_templates/component.md` and `docs-guide/_templates/tutorial.md`) when writing, reviewing, or updating `docs-guide/` (published at `docs.ashlar.software`). Never edit `docs-mcp/` during a human-docs task; use `npm run docs:status` for routine release updates.
+- **Corpus Structure & Sidebar Order (`GROUP_ORDER`):**
+  1. `Start` (`docs-guide/getting-started.md` `order: 1`, `concepts.md` `order: 2`, `architecture-map.md` `order: 3`)
+  2. `Tutorial` (`docs-guide/tutorial/01..06-*.md`, `category: Tutorial`, `order: 1..6` — progressive application series)
+  3. `UI Components` (`docs-guide/components/<name>.md`, `category: UI Components`, `order` bands: `10–19` overlays/feedback, `20–29` nav/keyboard, `30–39` forms/inputs, `40–59` tables/lists/charts/query, `60–69` formatting/motion)
+  4. `Coordinators` (`docs-guide/components/<name>.md`, `category: Coordinators`, `order: 10–19`)
+  5. `Data & Network` (`docs-guide/components/<name>.md`, `category: Data & Network`, `order: 10–19`)
+  6. `Runtime Utilities` (`docs-guide/components/<name>.md`, `category: Runtime Utilities`, `order: 10–19`)
+  *(Keep all 67 module files flat under `docs-guide/components/<name>.md` for 1:1 `docs:status` parity and stable URLs; update `architecture-map.md` whenever adding a module.)*
+- **Core Quality & Pedagogical Standards (enforced across `docs-guide/` and `README.md`):**
+  - **HTML-First Onboarding & Plain Language First:** Lead with *"You build your interface with HTML, and Ashlar adds behavior to it."* Explain ideas in plain language *before* introducing technical terms, without sacrificing technical accuracy or resorting to absolute marketing claims (*"immune to framework churn"*, *"never in a closure"*).
+  - **Five Questions & Four Categories:** Every page answers *What is it? Why does it exist? How does it work? How do I use it? What should I know?* and declares `category` (`UI Components`, `Coordinators`, `Data & Network`, or `Runtime Utilities`). Serve **Beginner**, **Intermediate**, and **Advanced** readers cleanly, keeping tutorials focused on step-by-step learning (**Add this** / **Replace** / **Keep** / **Expected result**) and component pages as the exhaustive API reference.
+  - **Three State Layers & Strict CQS Queries:** Distinguish (1) **UI control state** (`data-ashlar-*` DOM attributes), (2) **Application data** (`Data Store`, `API Queue`, IndexedDB), and (3) **Runtime mechanics** (private JS state). Coordinator explanations go **story → pseudo-code → real JS**, state that built-in coordinators *complement* (never replace) project coordinators, and restrict CQS state reads strictly to DOM attributes and **documented public read-only properties**.
+  - **Honest Write-Lifecycle UX & Zero-Warning Markup:** Separate **Local commit** (`ashlar-data-store:*` → immediate UI/modal response), **Server confirmation** (`ashlar-api-connector:*` → verified success toast), and **Sync failure** (`ashlar-api-connector:error` / `ashlar-data-coordinator:error` → `422` field error or persistent toast). Qualify dataset scaling numbers with their architectural conditions, and verify all HTML snippets against live source and `VALID_ATTRIBUTES` (`verifyDOM` zero-warning compliance).
 

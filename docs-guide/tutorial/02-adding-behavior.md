@@ -1,6 +1,6 @@
 ---
 title: "2. Adding behavior"
-summary: Turn static HTML into working collapsible panels, dialogs, validated forms, formatted dates, and two-click delete buttons using declarative attributes.
+summary: Turn static HTML into working collapsible panels, dialogs, validated forms, formatted dates, icons, and two-click delete buttons using declarative attributes.
 since: 3.0
 category: Tutorial
 order: 2
@@ -11,19 +11,19 @@ order: 2
 > **Series: Building an application with Ashlar (Part 2 of 6)**
 > Previous: [1. The HTML foundation](./01-html-foundation.md)
 
-In Part 1 we wrote clean semantic HTML. Now we will make five parts of that page interactive — **without writing a single line of JavaScript** — by adding `data-ashlar-*` attributes directly to our existing elements.
+In Part 1 we wrote plain semantic HTML. Now we will activate five interactive behaviors (plus icons and email protection) on `users.html` — **without writing a single line of JavaScript** — by adding `data-ashlar-*` attributes to elements we already have.
 
 ## 1. Expand and collapse the guidelines (`Toggle`)
 
-Connect the **Guidelines** button in `.page-header` to `#team-guidelines` using [Toggle](../components/toggle.md):
+**Replace** the **Guidelines** button and `#team-guidelines` section from Part 1 so they connect via [Toggle](../components/toggle.md):
 
 ```html
-<!-- Trigger button in .page-header -->
+<!-- In .page-header: add data-ashlar-toggle-for -->
 <button type="button" class="btn btn-outline" data-ashlar-toggle-for="team-guidelines">
 	Guidelines
 </button>
 
-<!-- Target section -->
+<!-- Target section: add data-ashlar-toggle="close" -->
 <section id="team-guidelines" data-ashlar-toggle="close" class="collapsible">
 	<div class="collapsible-body">
 		<article class="card">
@@ -34,14 +34,14 @@ Connect the **Guidelines** button in `.page-header` to `#team-guidelines` using 
 </section>
 ```
 
-**What changed:** `data-ashlar-toggle="close"` starts the panel collapsed (note that padding lives inside `.collapsible-body` on `.card`, so CSS Grid collapses cleanly to zero height). Clicking the button flips `data-ashlar-toggle` between `"close"` and `"open"` and updates `aria-expanded` automatically.
+**Expected result:** The guidelines panel now starts collapsed (`data-ashlar-toggle="close"`). Clicking **Guidelines** flips the attribute between `"close"` and `"open"` and keeps `aria-expanded` updated for screen readers.
 
-## 2. Open and close the user dialog (`Modal`)
+## 2. Open and close the user dialog (`Modal` and `Form`)
 
-Wire the **Add user** button and `#user-modal` with [Modal](../components/modal.md). Because this one dialog will soon handle both creating and editing users, we also add `data-ashlar-modal-mode` and `data-ashlar-modal-when` so its title adapts automatically:
+**Replace** the **Add user** button and the `<dialog id="user-modal">` shell from Part 1 to wire [Modal](../components/modal.md), [Icon](../components/icon.md), and [Form](../components/form.md):
 
 ```html
-<!-- Trigger in .page-header -->
+<!-- In .page-header: add icon + modal trigger attributes -->
 <button
 	type="button"
 	class="btn"
@@ -51,7 +51,7 @@ Wire the **Add user** button and `#user-modal` with [Modal](../components/modal.
 	Add user
 </button>
 
-<!-- Dialog -->
+<!-- Dialog: add data-ashlar-modal, mode switching, close triggers, and data-ashlar-form -->
 <dialog id="user-modal" class="ashlar-modal" data-ashlar-modal data-ashlar-modal-mode="new">
 	<form
 		id="user-form"
@@ -66,7 +66,10 @@ Wire the **Add user** button and `#user-modal` with [Modal](../components/modal.
 			</h3>
 			<button type="button" data-ashlar-modal-close aria-label="Close">&times;</button>
 		</header>
-		<!-- ... form fields ... -->
+		<main>
+			<!-- Keep <input type="hidden" name="id"> and role/status <select> fields from Part 1 -->
+			<!-- Replace the name and email .form-element blocks in Step 3 below -->
+		</main>
 		<footer class="form-actions">
 			<button type="button" class="btn btn-outline" data-ashlar-modal-close>Cancel</button>
 			<button type="submit" class="btn">Save user</button>
@@ -75,15 +78,16 @@ Wire the **Add user** button and `#user-modal` with [Modal](../components/modal.
 </dialog>
 ```
 
-**What changed:**
+**Expected result:**
 
-- `data-ashlar-modal-for="user-modal"` opens `#user-modal` via native `showModal()`, locks page scroll, and moves focus to the first input.
-- `data-ashlar-modal-close` (and pressing <kbd>Escape</kbd>) sets `data-ashlar-modal="close"` and restores focus to the trigger button.
-- `data-ashlar-form` and `data-ashlar-form-action-edit="/api/users/:id"` ([Form](../components/form.md)) prepare the form so filling it with an existing user later will automatically switch its `action` to `/api/users/42` with `_method="PUT"`.
+- `#ashlar-icon-user-plus` loads automatically into a `localStorage`-cached SVG sprite.
+- Clicking **Add user** sets `data-ashlar-modal="open"`, opens native `<dialog>`, locks background scroll, and focuses the first input.
+- Clicking **Cancel**, **&times;**, or pressing <kbd>Escape</kbd> closes the dialog and returns focus to **Add user**.
+- `data-ashlar-form` and `data-ashlar-form-action-edit="/api/users/:id"` prepare the form so filling it with an existing record later will switch its URL and `_method="PUT"` automatically.
 
 ## 3. Add inline field validation (`Validate`)
 
-Native browser validation bubbles look different across browsers and disappear after a second. Adding `data-ashlar-validate` ([Validate](../components/validate.md)) to our required fields gives users persistent, accessible inline error messages mapped directly from standard HTML5 `ValidityState` keys (`valueMissing`, `tooShort`, `typeMismatch`):
+**Replace** the `name` and `email` `.form-element` blocks inside `#user-form` with inline [Validate](../components/validate.md) containers mapped to standard HTML5 `ValidityState` keys (`valueMissing`, `tooShort`, `typeMismatch`):
 
 ```html
 <div class="form-element">
@@ -105,13 +109,14 @@ Native browser validation bubbles look different across browsers and disappear a
 </div>
 ```
 
-**What changed:** Empty fields stay quiet on first open. If someone leaves an invalid input or clicks **Save user** early, `Validate` blocks submission, reveals the matching error text, sets `aria-invalid="true"`, and focuses the first invalid control. Note that all display strings live in your HTML — zero hardcoded English text sits inside Ashlar's JavaScript.
+**Expected result:** Untouched fields stay clean on open. Submitting early or leaving an invalid input blocks submit, reveals the matching HTML error message, sets `aria-invalid="true"`, and focuses the first invalid field.
 
-## 4. Format dates and protect single-row deletion (`Date` and `Confirm`)
+## 4. Format dates, guard row deletes, and protect contact emails (`Date`, `Confirm`, `Obfuscator`)
 
-In our table rows from Part 1, let's enhance `<time>` with locale formatting ([Date](../components/date.md)) and protect the single-row **Delete** button with two-click confirmation ([Confirm](../components/confirm.md)):
+**Replace** the table rows and `.app-footer` from Part 1 to add locale date formatting ([Date](../components/date.md)), two-click row confirmation ([Confirm](../components/confirm.md)), and anti-scraper email decoding ([Obfuscator](../components/obfuscator.md)):
 
 ```html
+<!-- Inside <tbody>: enhance <time> and Delete buttons on both rows -->
 <tr>
 	<td>Ada Lovelace</td>
 	<td>Admin</td>
@@ -125,20 +130,19 @@ In our table rows from Part 1, let's enhance `<time>` with locale formatting ([D
 		</button>
 	</td>
 </tr>
+
+<!-- Replace .app-footer: ROT13-obfuscated mailto:support@example.com -->
+<footer class="app-footer">
+	<span>Workspace Admin</span>
+	<a data-ashlar-obfuscator href="znvygb:fhccbeg@rknzcyr.pbz">fhccbeg@rknzcyr.pbz</a>
+</footer>
 ```
 
-- `data-ashlar-date="medium"` formats the visible text for the visitor's locale (e.g. `Feb 14, 2026`) while keeping `datetime="2026-02-14"` intact for assistive technology.
-- `data-ashlar-confirm` in two-element mode intercepts the first click, reveals **Confirm?** for 3 seconds, and only lets the second click run. *(Reserve in-place `Confirm` strictly for single-row actions — in Part 6 we will use a `Modal` for multi-row bulk deletion.)*
+**Expected result:** Dates format for the reader's locale while preserving `datetime="2026-02-14"`, the footer link decodes into a clickable `support@example.com` address at runtime, and clicking **Delete** once arms the button with **Confirm?** for 3 seconds before allowing a second click through. *(Reserve in-place `Confirm` strictly for single-row actions — in Part 6 we will use a `Modal` for multi-row bulk deletion.)*
 
 ## Where each component's boundary stops
 
-Notice how isolated each component remained:
-
-- `Modal` opens and closes the `<dialog>`, nothing more.
-- `Form` knows how to fill and reset inputs, nothing more.
-- `Validate` gates invalid submissions, nothing more.
-
-None of them knows yet how clicking **Edit** on Ada's row should fill the form and open the modal, or how a finished save should close the modal and display a toast notification.
+Every component we added focuses on **one job** and ignores the rest of the page: `Modal` opens and closes, `Form` fills and resets, `Validate` checks inputs, and `Confirm` gates a single button click. None of them knows yet how clicking **Edit** should prefill `#user-form` and open `#user-modal`, or how finishing a save should notify the user.
 
 ## Next step
 

@@ -133,7 +133,7 @@ when users-table emits "row-action (edit, record)":
     set user-modal mode to "edit"
     set user-modal state to "open"
 
-when users-store emits "updated (record)":
+when users-api emits "updated (record)":
     set user-modal state to "close"
     tell toast to show("Saved changes for " + record.name)
 ```
@@ -157,9 +157,9 @@ Notice how closely an actual project coordinator matches the pseudo-code — no 
 		modal.setAttribute('data-ashlar-modal', 'open');
 	});
 
-	// 2. Data store finished updating -> close modal and show toast
-	document.addEventListener('ashlar-data-store:updated', (e) => {
-		if (!e.detail || e.detail.store !== 'users-store') return;
+	// 2. Server confirmed the update -> close modal and show toast
+	document.addEventListener('ashlar-api-connector:updated', (e) => {
+		if (!e.detail || !e.detail.record) return;
 
 		modal.setAttribute('data-ashlar-modal', 'close');
 		window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {
@@ -173,14 +173,21 @@ Notice how closely an actual project coordinator matches the pseudo-code — no 
 })();
 ```
 
+*(Notice in pseudo-code and JavaScript alike: if you want instant UI responsiveness, you can close the modal on local commit `ashlar-data-store:updated`, while tying the `"User updated"` confirmation toast to `ashlar-api-connector:updated` so users only see success after the server confirms it.)*
+
 When writing your own project coordinators, follow two simple rules (**Command & Query Separation**):
 
-- **To change another component (Commands):** Write its `data-ashlar-*` attribute or dispatch a request event (`ashlar-modal:request-close`, `ashlar-fill`). Avoid calling internal mutation methods directly across components.
-- **To read state (Queries):** Reading attributes or read-only properties (such as `modal.ashlarModal.isOpen` or `store.ashlarDataStore.settled`) is always fine.
+- **To change another component (Commands):** Write its `data-ashlar-*` attribute or dispatch a documented request event (`ashlar-modal:request-close`, `ashlar-fill`). Never call internal mutation methods directly across components.
+- **To read state (Queries):** Read `data-ashlar-*` DOM attributes or **documented public read-only properties** listed in the component's *Contract → JavaScript API* table (such as `modal.ashlarModal.isOpen`, `tableEl.ashlarTable.selectedIds`, or `store.ashlarDataStore.settled`). Never depend on `_`-prefixed fields or undocumented internal structures — those are private runtime mechanics and may change between releases.
 
-### Built-in coordinators
+### Built-in coordinators vs. project coordinators
 
-For common patterns, Ashlar ships ready-made declarative coordinators so you do not even have to write the JavaScript above:
+Ashlar ships ready-made declarative coordinators for standard multi-component patterns, **but built-in coordinators do not replace project coordinators — they complement them**:
+
+- **Built-in coordinators** manage generic, reusable UI or data mechanics (closing sibling panels, keeping a local store synced with a REST endpoint, or wiring a table toolbar to its filter popovers).
+- **Project coordinators** (small 20–60 line application scripts like the example above) own your product's domain workflow — deciding which modal opens on a row action, when to display a confirmation toast, or how to surface a business-rule error.
+
+Built-in coordinators included with Ashlar:
 
 - **[Accordion](./components/accordion.md)** — coordinates a group of [Toggle](./components/toggle.md) panels so opening one closes its open siblings.
 - **[Dropdown](./components/dropdown.md)** — coordinates a [Toggle](./components/toggle.md) trigger and menu list with top-layer placement, arrow-key navigation, and outside-click dismissal.

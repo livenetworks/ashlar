@@ -85,6 +85,7 @@ To completely avoid refactoring and off-doctrine mistakes, **BEFORE writing or m
 | **Breakpoints** | [docs/architecture/reference.md#breakpoint-tokens-use-the-mixin-not-the-literal](docs/architecture/reference.md#breakpoint-tokens-use-the-mixin-not-the-literal) |
 | **Icons (Tabler CDN)** | [docs/architecture/reference.md#icons](docs/architecture/reference.md#icons) |
 | **Reactive Architecture & Custom Coordinators** | [docs/reactive.md](docs/reactive.md), [docs/custom-coordinator.md](docs/custom-coordinator.md), [components/core/README.md](components/core/README.md) & [docs/architecture/component-guide.md](docs/architecture/component-guide.md) |
+| **Human Documentation (`docs-guide/`)** | [docs-guide/_AUTHORING.md](docs-guide/_AUTHORING.md) |
 | **Global Standards** | `.claude/skills/` (html, css, js files) |
 
 ---

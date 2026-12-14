@@ -11,11 +11,11 @@ order: 5
 > **Series: Building an application with Ashlar (Part 5 of 6)**
 > Previous: [4. Working with data](./04-working-with-data.md)
 
-Now that `#users` ([Data Coordinator](../components/data-coordinator.md)) manages our user collection, any view on the page can subscribe to it by referencing `"users"`. When a user is created, edited, or deleted, every bound view refreshes automatically in one coordinated pass.
+Now that `#users-coordinator` ([Data Coordinator](../components/data-coordinator.md)) manages our `"users"` store, any view on the page can subscribe to `"users"`. Whenever a record changes, every bound view refreshes together in one coordinated pass.
 
 ## 1. Add live KPI counters (`Stat`)
 
-Drop two [Stat](../components/stat.md) cards above the table — one for total workspace members and one filtered to `status:active`:
+**Add this** summary grid inside `.app-content-wrapper`, right between `#team-guidelines` and the table card (keep `#users-coordinator`, `.page-header`, and `#team-guidelines` from Parts 2–4):
 
 ```html
 <section class="grid-2" aria-label="Workspace summary">
@@ -36,17 +36,16 @@ Drop two [Stat](../components/stat.md) cards above the table — one for total w
 </section>
 ```
 
-As soon as `#users-store` initializes (and after every create, edit, or delete), `#users` updates both numbers automatically and removes `.is-loading`.
+**Expected result:** As soon as `#users` loads its seed or syncs with `/api/users`, both [Stat](../components/stat.md) counters display the live totals (`2` and `1`) and remove `.is-loading`.
 
-## 2. Build the searchable, filterable, sortable `Table`
+## 2. Upgrade the static table to a Data-Driven `Table`
 
-Replace the static Part 1 table card with a [Table Coordinator](../components/table-coordinator.md) wrapping:
+**Replace** the entire `<section class="section-card">` table block from Parts 1–2 with this [Table Coordinator](../components/table-coordinator.md) section. It connects five components around `"users"`:
 
-- A `<search>` toolbar ([Search](../components/search.md)) targeting `#users-table` — pressing <kbd>/</kbd> anywhere on the page focuses it automatically.
-- A **Reset filters** button (`data-ashlar-table-clear`).
-- A Data-Driven [Table](../components/table.md) (`data-ashlar-table="users" data-ashlar-table-source="users" data-ashlar-table-selectable`).
-- Column [Sort](../components/sort.md) controls (`data-ashlar-sort-field="name"` and `data-ashlar-sort-field="joined"`).
-- A [Popover](../components/popover.md) checkbox [Filter](../components/filter.md) on the **Status** column header.
+- [Search](../components/search.md) (`data-ashlar-search-for="users-table"`, plus <kbd>/</kbd> keyboard focus from `Table Coordinator`).
+- Data-Driven [Table](../components/table.md) (`data-ashlar-table="users" data-ashlar-table-source="users" data-ashlar-table-selectable data-ashlar-search=""`).
+- Column [Sort](../components/sort.md) controls (`data-ashlar-sort-field="name"` and `"joined"`).
+- A [Popover](../components/popover.md) checkbox [Filter](../components/filter.md) on the **Status** column.
 
 ```html
 <section class="section-card" data-ashlar-table-coordinator>
@@ -67,7 +66,12 @@ Replace the static Part 1 table card with a [Table Coordinator](../components/ta
 		</div>
 	</header>
 
-	<div id="users-table" data-ashlar-table="users" data-ashlar-table-source="users" data-ashlar-table-selectable>
+	<div
+		id="users-table"
+		data-ashlar-table="users"
+		data-ashlar-table-source="users"
+		data-ashlar-table-selectable
+		data-ashlar-search="">
 		<table>
 			<thead>
 				<tr>
@@ -105,7 +109,6 @@ Replace the static Part 1 table card with a [Table Coordinator](../components/ta
 			<tbody data-ashlar-table-body></tbody>
 		</table>
 
-		<!-- Row template: cloned once per row, then reused in-place by record id -->
 		<template data-ashlar-template="users-row">
 			<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
 				<td><input type="checkbox" data-ashlar-table-row-select aria-label="Select user"></td>
@@ -117,19 +120,7 @@ Replace the static Part 1 table card with a [Table Coordinator](../components/ta
 				<td><span class="badge">{{ status }}</span></td>
 				<td><time data-ashlar-table-cell-attr="joined:datetime" data-ashlar-date="medium">{{ joined }}</time></td>
 				<td>
-					<button
-						type="button"
-						class="btn btn-sm btn-ghost"
-						data-ashlar-modal-for="user-modal"
-						data-ashlar-modal-mode="edit"
-						data-ashlar-fill-form="user-form"
-						data-ashlar-fill-id="{{ id }}"
-						data-ashlar-fill-name="{{ name }}"
-						data-ashlar-fill-email="{{ email }}"
-						data-ashlar-fill-role="{{ role }}"
-						data-ashlar-fill-status="{{ status }}">
-						Edit
-					</button>
+					<button type="button" class="btn btn-sm btn-ghost" data-ashlar-table-row-action="edit">Edit</button>
 					<button
 						type="button"
 						class="btn btn-sm btn-ghost"
@@ -158,7 +149,7 @@ Replace the static Part 1 table card with a [Table Coordinator](../components/ta
 		</footer>
 	</div>
 
-	<!-- Status column filter popover (kept inside data-ashlar-table-coordinator) -->
+	<!-- Keep filter popovers inside data-ashlar-table-coordinator so events bubble through it -->
 	<div id="status-filter-pop" data-ashlar-popover>
 		<ul data-ashlar-filter="users-table">
 			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
@@ -169,19 +160,50 @@ Replace the static Part 1 table card with a [Table Coordinator](../components/ta
 </section>
 ```
 
-## How all of these pieces cooperate
+## 3. Handle the row `edit` action in `users-coordinator.js`
 
-1. **Zero-JS Edit wiring:** Because `users-row` stamps `data-ashlar-fill-*` attributes onto each row's **Edit** button, clicking **Edit** fills `#user-form` and opens `#user-modal` in `"edit"` mode with zero extra JavaScript.
-2. **In-place DOM updates:** When you edit Ada's role from `Admin` to `Editor`, `Table` finds `<tr data-ashlar-table-row-id="1">` and updates only the changed cell text — focus and row selection checkboxes stay untouched.
-3. **Scoped filter coordination:** Keeping `#status-filter-pop` inside `<section data-ashlar-table-coordinator>` means checking **Active** automatically lights up `.ashlar-filter-active` on the **Status** header button, and clicking **Reset filters** clears both the search input and the checkbox filter together.
+Because Data-Driven rows already hold the full record object in memory, `data-ashlar-table-row-action="edit"` emits `{ table: 'users', action: 'edit', record }`.
 
-## Navigating large datasets: virtual scrolling vs. pagination
+**Replace** the `ashlar-table:row-action` listener in `users-coordinator.js` from Part 4 so it handles both `edit` and `delete`:
 
-In traditional web apps, tables add manual "Page 1 · 2 · 3" widgets once a list grows beyond 50 items. Ashlar handles growing datasets in two progressive stages without changing your row template:
+```js
+	const form = document.getElementById('user-form');
 
-- **200 to ~10,000 rows (automatic virtual scrolling):** As soon as `#users-store` holds more than 200 matching rows, `Table` automatically recycles off-screen `<tr>` nodes so the browser only paints the rows visible in the viewport.
-- **10,000 to 100,000+ rows (server sliding-window paging):** When the dataset is too large to cache in `Data Store` all at once, add `data-ashlar-data-store-no-local-query` (or omit `Data Store`) and place `data-ashlar-table-window="1000"` and `data-ashlar-table-window-page="200"` on `#users-table`. As the user scrolls, Ashlar fetches 200-row pages(`?offset=0&limit=200`, `?offset=200&limit=200`, …) on demand and evicts distant pages from memory automatically.
+	document.addEventListener('ashlar-table:row-action', (e) => {
+		if (!e.detail || e.detail.table !== 'users') return;
+
+		if (e.detail.action === 'edit' && form && modal) {
+			window.Ashlar.ashlarFill(form, e.detail.record);
+			modal.setAttribute('data-ashlar-modal-mode', 'edit');
+			modal.setAttribute('data-ashlar-modal', 'open');
+		}
+
+		if (e.detail.action === 'delete' && coordinator) {
+			coordinator.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-delete', {
+				detail: { id: e.detail.record.id }
+			}));
+		}
+	});
+```
+
+**Expected result:**
+
+- **In-place DOM updates:** Editing Ada's role updates only the changed cell inside `<tr data-ashlar-table-row-id="1">` rather than rebuilding `<tbody>`, keeping focus and checkboxes intact.
+- **Coordinated filtering:** Pressing <kbd>/</kbd> focuses the search box; filtering by **Invited** highlights the **Status** filter button (`.ashlar-filter-active`) and shows `(1 matching)` in the footer; clicking **Reset filters** clears both search and status filters together.
+
+*(For every table, filter, and sort attribute option, see the [Table](../components/table.md), [Filter](../components/filter.md), and [Sort](../components/sort.md) references.)*
+
+## Navigating large datasets: when to use local store vs. server windowing
+
+Instead of adding manual "Page 1 · 2 · 3" pagination links when a directory grows, Ashlar scales the exact same `users-row` template in two stages:
+
+1. **Built-in virtual scrolling (`> 200` rows — fixed runtime threshold):** As soon as a table has more than `200` visible rows, `Table` automatically recycles off-screen `<tr>` nodes so the browser only mounts rows near the viewport.
+2. **Choosing between local `Data Store` caching and `data-ashlar-table-window` server paging:**
+   - **Small-to-medium collections (often hundreds up to ~5,000–10,000 compact rows)** work well cached locally in `Data Store`, giving instant zero-latency search and offline filtering.
+   - **Large collections (often 10,000 to 100,000+ rows)** should skip full client caching (`data-ashlar-data-store-no-local-query` or no `Data Store`) and add `data-ashlar-table-window="1000"` and `data-ashlar-table-window-page="200"` on `#users-table` so the server filters, sorts, and delivers 200-row slices on scroll while distant pages are evicted from memory.
+
+> **Sizing note:** Those row counts are **architectural guidelines, not fixed performance guarantees**. The practical crossover point depends on **record payload size** (a compact 5-field user record vs. a 50-field object), **network bandwidth for the initial sync**, **client device memory and IndexedDB quota**, and **how many interactive controls each visible row renders**.
 
 ## Next step
 
-Our interface is feature-complete. Continue to **[6. Making it production-ready](./06-production-ready.md)** to add offline write queuing, safe bulk-delete confirmation, server error handling, development contract checks, and lifecycle cleanup.
+Our interface is feature-complete. Continue to **[6. Making it production-ready](./06-production-ready.md)** to add offline write queuing, modal bulk-delete confirmation, server `422` and network error handling, dev-mode contract checks, and logout cleanup.

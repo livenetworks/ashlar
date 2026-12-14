@@ -1,6 +1,6 @@
 ---
 title: "6. Making it production-ready"
-summary: Finish the User Management app with offline write queuing, modal bulk-delete confirmation, server error handling, accessibility checks, and automatic cleanup.
+summary: Finish the User Management app with offline write queuing, modal bulk-delete confirmation, verified server error handling, accessibility checks, and cleanup.
 since: 3.0
 category: Tutorial
 order: 6
@@ -11,42 +11,37 @@ order: 6
 > **Series: Building an application with Ashlar (Part 6 of 6)**
 > Previous: [5. Building a complete interface](./05-complete-interface.md)
 
-To ship our User Management screen in a real enterprise environment, we need four final pieces:
+To ship our User Management screen in a real enterprise environment, we will add four finishing touches to `users.html` and `users-coordinator.js`:
 
-1. **Offline survival** so edits made on spotty connections are queued and retried safely.
-2. **Bulk deletion confirmation** using a blocking `Modal` rather than a tiny single-row button.
-3. **Server & network error feedback** — both global toasts and field-level `422` validation messages.
-4. **Accessibility, dev-mode verification, and clean teardown**.
+1. **Offline survival** (`API Queue`) so edits made on unstable connections are queued and retried safely.
+2. **Bulk deletion confirmation** using a blocking `Modal` rather than a single-row button.
+3. **Server & network error handling** — both inline `422` field errors and persistent error toasts.
+4. **Development contract checks, accessibility, and logout cleanup**.
 
 ## 1. Survive offline gaps with `API Queue`
 
-Add one `<li data-ashlar-api-queue>` element inside `#users` from Part 4, plus an accessible status pill in `.page-header`:
+- **Add this** `<li data-ashlar-api-queue>` inside `#users-coordinator` from Part 4 (keep `#users` and `#users-api`):
 
 ```html
-<ul data-ashlar-data-coordinator="users" id="users" hidden>
-	<li
-		data-ashlar-data-store
-		id="users-store"
-		data-ashlar-data-store-indexes="role,status"
-		data-ashlar-data-store-search-fields="name,email">
-	</li>
-	<li data-ashlar-api-connector data-ashlar-api-path="/api/users" id="users-api"></li>
+<ul data-ashlar-data-coordinator="users" id="users-coordinator" hidden>
+	<!-- Keep #users (data-store) and #users-api (api-connector) from Part 4 -->
 	<li data-ashlar-api-queue id="users-queue"></li>
 </ul>
+```
 
-<!-- Inside .page-header -->
+- **Add this** sync badge inside `.page-header` (right next to the **Guidelines** button):
+
+```html
 <span id="sync-status" class="badge outline hidden" role="status" aria-live="polite"></span>
 ```
 
-With [API Queue](../components/api-queue.md) present:
+**What this enables:** [API Queue](../components/api-queue.md) records every create, edit, and delete in an IndexedDB outbox before sending it over HTTP. If a user creates a member offline and immediately edits that member, the queue sends the `POST` first when connectivity returns, swaps the temporary `_temp_*` ID for the server's real ID, and then sends the `PUT` in FIFO order. Transient `5xx`/network errors retry with exponential backoff; `401`/`419` session expirations pause the queue without losing edits.
 
-- Every create, edit, or delete is saved to an IndexedDB outbox (`ashlar_api_queue`) before hitting the network.
-- If a user creates a new member while offline and then edits that same member before reconnecting, `API Queue` sends the `POST` first, swaps the temporary `_temp_*` ID for the server's real ID (`resolve-create`), and then sends the `PUT` to the real URL in strict FIFO order.
-- Transient network failures (`5xx` or offline) retry with exponential backoff (`2s` → `5s` → `15s` → `60s` → `300s`). If a session expires (`401`/`419`), the queue pauses cleanly without losing queued edits.
+## 2. Add a bulk-delete `Modal` and a server field-error slot
 
-## 2. Confirm bulk deletes with a `Modal` (never in-place `Confirm`)
+In Part 2 we used in-place [Confirm](../components/confirm.md) for deleting a *single* row. Deleting *multiple* selected rows at once has much higher impact, so always require an explicit [Modal](../components/modal.md) summarizing what will be removed.
 
-In Part 2 we used two-click [Confirm](../components/confirm.md) on individual row **Delete** buttons. For **bulk deletion** affecting multiple selected users at once, in-place two-click buttons are too easy to trigger accidentally — always show a [Modal](../components/modal.md) summarizing the impact:
+- **Add this** second `<dialog>` right below `#user-modal` in `users.html`:
 
 ```html
 <dialog id="bulk-delete-modal" class="ashlar-modal" data-ashlar-modal>
@@ -69,15 +64,7 @@ In Part 2 we used two-click [Confirm](../components/confirm.md) on individual ro
 </dialog>
 ```
 
-## 3. Complete `users-coordinator.js` with bulk delete, sync status & error handling
-
-Let's finish our lightweight project coordinator from Parts 3 and 4 so it handles:
-
-- Revealing `#bulk-delete-btn` whenever rows are selected (`ashlar-table:select`) and dispatching `ashlar-data-coordinator:request-bulk-delete` on confirmation.
-- Updating `#sync-status` when offline writes are queued (`ashlar-api-queue:pending-count`).
-- Surfacing persistent error toasts on `ashlar-data-coordinator:error` (`timeout: 0` so critical errors stay visible until dismissed) and highlighting field-level server errors (such as `"email already taken"`) via `ashlar-validate:set-custom`.
-
-Add a custom error slot under `#user-email` in `#user-form` first:
+- **Add this** custom validation message inside `#user-email`'s `[data-ashlar-validate-errors]` container in `#user-form` (keep `valueMissing` and `typeMismatch` from Part 2):
 
 ```html
 <p class="error hidden" data-ashlar-validate-error="serverConflict">
@@ -85,13 +72,25 @@ Add a custom error slot under `#user-email` in `#user-form` first:
 </p>
 ```
 
-Then wire the complete `users-coordinator.js` (~60 lines total for the entire page!):
+## 3. Complete `users-coordinator.js`
+
+Compared with Parts 3–5, we are adding four small event blocks to `users-coordinator.js`:
+
+- **Keep from Parts 3–5:** Modal close on local commit (`ashlar-data-store:created` / `:updated`), verified success toasts on server confirmation (`ashlar-api-connector:created` / `:updated` / `:deleted`), and single-row `edit` / `delete` handling.
+- **Add in Part 6:**
+  1. Show/hide `#bulk-delete-btn` as checkboxes change (`ashlar-table:select`) and submit `ashlar-data-coordinator:request-bulk-delete` from `#bulk-delete-form` (plus toast on `ashlar-api-connector:bulk-deleted`).
+  2. Update `#sync-status` whenever queued offline writes change (`ashlar-api-queue:pending-count`).
+  3. Catch HTTP `422` conflicts on `ashlar-api-connector:error` (`e.detail.status === 422`), re-open `#user-modal`, and highlight `#user-email` via `ashlar-validate:set-custom`.
+  4. Catch remaining connector, store, or exhausted-queue failures (`ashlar-data-coordinator:error`) and show a persistent error toast (`timeout: 0`).
+
+**Replace** the entire contents of `users-coordinator.js` with this complete final file:
 
 ```js
 (function () {
-	const coordinator = document.getElementById('users');
+	const coordinator = document.getElementById('users-coordinator');
 	const tableEl = document.getElementById('users-table');
 	const userModal = document.getElementById('user-modal');
+	const userForm = document.getElementById('user-form');
 	const emailInput = document.getElementById('user-email');
 	const bulkBtn = document.getElementById('bulk-delete-btn');
 	const bulkModal = document.getElementById('bulk-delete-modal');
@@ -107,7 +106,7 @@ Then wire the complete `users-coordinator.js` (~60 lines total for the entire pa
 		}));
 	}
 
-	// Clear any server conflict flag when the user edits the email input
+	// Clear any server conflict error as soon as the user edits the email field
 	if (emailInput) {
 		emailInput.addEventListener('input', () => {
 			emailInput.dispatchEvent(new CustomEvent('ashlar-validate:clear-custom', {
@@ -117,9 +116,16 @@ Then wire the complete `users-coordinator.js` (~60 lines total for the entire pa
 		});
 	}
 
-	// 1. Single-row confirmed delete
+	// 1. Single-row edit & confirmed delete (from Parts 4–5)
 	document.addEventListener('ashlar-table:row-action', (e) => {
 		if (!e.detail || e.detail.table !== 'users') return;
+
+		if (e.detail.action === 'edit' && userForm && userModal) {
+			window.Ashlar.ashlarFill(userForm, e.detail.record);
+			userModal.setAttribute('data-ashlar-modal-mode', 'edit');
+			userModal.setAttribute('data-ashlar-modal', 'open');
+		}
+
 		if (e.detail.action === 'delete') {
 			coordinator.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-delete', {
 				detail: { id: e.detail.record.id }
@@ -127,14 +133,13 @@ Then wire the complete `users-coordinator.js` (~60 lines total for the entire pa
 		}
 	});
 
-	// 2. Toggle bulk-delete button & count as row checkboxes change
+	// 2. Bulk selection & modal-confirmed bulk delete (new in Part 6)
 	document.addEventListener('ashlar-table:select', (e) => {
 		if (!e.detail || e.detail.table !== 'users' || !bulkBtn) return;
 		bulkBtn.classList.toggle('hidden', e.detail.count === 0);
 		if (bulkCount) bulkCount.textContent = String(e.detail.count);
 	});
 
-	// 3. Confirmed bulk delete from modal
 	if (bulkForm) {
 		bulkForm.addEventListener('submit', (e) => {
 			e.preventDefault();
@@ -149,35 +154,41 @@ Then wire the complete `users-coordinator.js` (~60 lines total for the entire pa
 		});
 	}
 
-	// 4. Close modal & notify on local store commits
-	document.addEventListener('ashlar-data-store:created', (e) => {
-		if (e.detail?.store !== 'users-store') return;
+	// 3. Local commit -> close dialog right away (from Part 3)
+	function closeOnLocalCommit(e) {
+		if (e.detail?.store !== 'users') return;
 		if (userModal) userModal.setAttribute('data-ashlar-modal', 'close');
+	}
+	document.addEventListener('ashlar-data-store:created', closeOnLocalCommit);
+	document.addEventListener('ashlar-data-store:updated', closeOnLocalCommit);
+
+	// 4. Server confirmation -> show verified success toasts (from Part 3 + bulk-deleted)
+	coordinator.addEventListener('ashlar-api-connector:created', (e) => {
+		if (!e.detail?.record) return;
 		notify('success', 'User created', `Added ${e.detail.record.name}.`);
 	});
-
-	document.addEventListener('ashlar-data-store:updated', (e) => {
-		if (e.detail?.store !== 'users-store') return;
-		if (userModal) userModal.setAttribute('data-ashlar-modal', 'close');
+	coordinator.addEventListener('ashlar-api-connector:updated', (e) => {
+		if (!e.detail?.record) return;
 		notify('success', 'User updated', `Saved changes for ${e.detail.record.name}.`);
 	});
-
-	document.addEventListener('ashlar-data-store:deleted', (e) => {
-		if (e.detail?.store !== 'users-store') return;
-		notify('info', 'Removed', 'Workspace directory updated.');
+	coordinator.addEventListener('ashlar-api-connector:deleted', () => {
+		notify('info', 'User removed', 'The member has been removed from the workspace.');
+	});
+	coordinator.addEventListener('ashlar-api-connector:bulk-deleted', (e) => {
+		const count = e.detail?.ids?.length || 0;
+		notify('info', 'Members removed', `Removed ${count} selected members.`);
 	});
 
-	// 5. Offline queue indicator
-	document.addEventListener('ashlar-api-queue:pending-count', (e) => {
+	// 5. Offline queue pending badge (new in Part 6)
+	coordinator.addEventListener('ashlar-api-queue:pending-count', (e) => {
 		if (!syncStatus || !e.detail) return;
 		syncStatus.classList.toggle('hidden', e.detail.count === 0);
 		syncStatus.textContent = e.detail.count > 0 ? `${e.detail.count} pending sync` : '';
 	});
 
-	// 6. Server & sync error feedback
-	coordinator.addEventListener('ashlar-data-coordinator:error', (e) => {
-		const status = e.detail?.meta?.status;
-		if (status === 422 && emailInput && userModal) {
+	// 6. Server validation (422) & sync error feedback (new in Part 6)
+	coordinator.addEventListener('ashlar-api-connector:error', (e) => {
+		if (e.detail?.status === 422 && emailInput && userModal) {
 			userModal.setAttribute('data-ashlar-modal', 'open');
 			emailInput.dispatchEvent(new CustomEvent('ashlar-validate:set-custom', {
 				bubbles: true,
@@ -186,35 +197,39 @@ Then wire the complete `users-coordinator.js` (~60 lines total for the entire pa
 			emailInput.focus();
 			return;
 		}
-		notify('error', 'Sync error', e.detail?.error?.message || 'Could not sync changes with the server.', 0);
+		notify('error', 'Request failed', e.detail?.error || 'The server could not process the request.', 0);
+	});
+
+	coordinator.addEventListener('ashlar-data-coordinator:error', (e) => {
+		if (e.detail?.operation === 'connector-error') return; // already handled above
+		const msg = e.detail?.error?.message || String(e.detail?.error || 'Local sync failed.');
+		notify('error', 'Sync error', msg, 0);
 	});
 })();
 ```
 
-## 4. Production checklist: diagnostics, accessibility & cleanup
+**Expected result:**
 
-Before shipping any Ashlar screen to production, run through four quick checks:
+- Checking two users reveals **Delete selected**, opens `#bulk-delete-modal` showing `"2 workspace members"`, and clears selection once submitted.
+- Going offline in DevTools Network tab turns on `"1 pending sync"` in `.page-header` when you add a user; switching back online drains the queue and triggers the `"User created"` toast once the server confirms.
+- A `422` response re-opens `#user-modal` and focuses `#user-email` with `"This email address is already registered."` inline.
 
-1. **Verify attribute contracts in development ([Debug](../components/debug.md)):**
-   Temporarily add `<body data-ashlar-debug>` during local testing. Ashlar's contract verifier scans every `data-ashlar-*-for` target ID, every `data-ashlar-*-source` store binding, and every `data-ashlar-*` attribute name (flagging typos with suggested fixes). Remove `data-ashlar-debug` in production builds.
-2. **Keyboard & screen-reader check:**
-   - Press <kbd>/</kbd> to jump straight to search; <kbd>Tab</kbd> through sort buttons, filter popovers, and row actions; press <kbd>Escape</kbd> to dismiss popovers and modals cleanly with focus restored to their triggers.
-   - Keep `aria-live="polite"` on `[data-ashlar-toast]`, `[data-ashlar-stat-card]`, and `#sync-status` so asynchronous updates are announced without interrupting focus.
-3. **Automatic DOM teardown:**
-   If this screen runs inside a Single-Page Application ([Router](../components/router.md)) or gets replaced by an [AJAX](../components/ajax.md) partial, Ashlar's shared lifecycle observer automatically calls `.destroy()` on `#users`, `#users-table`, `#status-filter-pop`, and every unmounted component — aborting in-flight `fetch()` requests and clearing timers with no manual `unmount()` boilerplate.
-4. **Clear cached user data on sign-out:**
-   Because [Data Store](../components/data-store.md) persists records in the browser's IndexedDB, always clear local caches in your application's logout handler so a shared computer never retains another user's cached directory:
+## 4. Production checklist: diagnostics, accessibility & logout cleanup
+
+1. **Run the DOM contract verifier during development ([Debug](../components/debug.md)):**
+   Temporarily add `<body data-ashlar-debug>` while testing locally. Ashlar verifies every `data-ashlar-*-for` target ID, every `data-ashlar-*-source` store reference (`"users"`), and every `data-ashlar-*` attribute name for typos — reporting `0` issues on the markup we built. Remove `data-ashlar-debug` before deploying to production.
+2. **Keyboard & assistive-technology check:**
+   - Press <kbd>/</kbd> to focus search, <kbd>Tab</kbd> through sort buttons, filter popovers, and row actions, and <kbd>Escape</kbd> to close popovers and modals with focus restored to their triggers.
+   - Keep `aria-live="polite"` on `[data-ashlar-toast]`, `[data-ashlar-stat-card]`, and `#sync-status`.
+3. **Automatic teardown on navigation:**
+   When a view is unmounted by [Router](../components/router.md) or replaced by an [AJAX](../components/ajax.md) swap, Ashlar's shared lifecycle observer calls `.destroy()` automatically on every removed component — aborting in-flight `fetch()` calls and clearing timers.
+4. **Clear IndexedDB caches on sign-out:**
+   Because [Data Store](../components/data-store.md) persists records in the browser's IndexedDB, call `clearAll()` in your logout flow so shared workstations never retain another user's cached directory:
 
    ```js
    await window.Ashlar.ashlarDataStore.clearAll();
    ```
 
-## What you have learned
+## What you have built
 
-Look back at how the application came together across all six steps:
-
-- **HTML stayed the interface** from Part 1 to Part 6 — no JSX rewrite, no parallel Virtual DOM tree.
-- **UI control state stayed visible** on `data-ashlar-*` attributes, while records lived in `Data Store` and transient execution mechanics stayed inside runtime utilities.
-- **Simple components stayed isolated**, and thin coordinators connected them through standard DOM events.
-
-From here, explore the **[Architecture & catalog](../architecture-map.md)** whenever you need another building block — every module in Ashlar follows the exact same rules you just practiced.
+Across six short steps, you started with plain HTML and arrived at an offline-capable enterprise User Management interface — without a Virtual DOM, without component imports, and with ~110 lines of clean project coordinator JavaScript. Whenever you need another building block, head to the **[Architecture & catalog](../architecture-map.md)**.

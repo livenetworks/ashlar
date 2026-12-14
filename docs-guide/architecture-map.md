@@ -25,6 +25,12 @@ order: 3
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
+## Where to start by experience level
+
+- **New to Ashlar (Beginner):** Read [Getting started](./getting-started.md) and [Core concepts](./concepts.md), then build the 6-part [User Management tutorial](./tutorial/01-html-foundation.md) from plain HTML to offline-capable CRUD.
+- **Building screens with Ashlar (Intermediate):** Pick ready-made modules from **UI Components**, **Coordinators**, and **Data & Network** below. Use each page's *Quick start*, *Contract*, and *Common mistakes* sections as your day-to-day reference.
+- **Extending Ashlar (Advanced):** When your application needs domain-specific workflows, custom components, payload mappers, or custom virtualized views, combine project coordinators ([Core concepts](./concepts.md#5-coordinators-making-independent-components-work-together)) with **Runtime Utilities** ([Core](./components/core.md), [Helpers](./components/helpers.md), [Reactive](./components/reactive.md), [Positioning](./components/positioning.md), [Window Cache](./components/window-cache.md)).
+
 ## The four categories at a glance
 
 1. **UI Components** — Attach directly to visible HTML elements (`<dialog data-ashlar-modal>`, `<input data-ashlar-validate>`, `<div data-ashlar-table>`). Each component owns one focused piece of interface behavior and accessibility.

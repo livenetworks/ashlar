@@ -1,6 +1,6 @@
 ---
 title: "4. Working with data"
-summary: Add a local-first Data Store, REST API Connector, and Data Coordinator so forms and views read, create, update, and delete real records.
+summary: Add a local-first Data Store, REST API Connector, and Data Coordinator — with clear boundaries between local commit, server confirmation, and sync failure.
 since: 3.0
 category: Tutorial
 order: 4
@@ -11,21 +11,21 @@ order: 4
 > **Series: Building an application with Ashlar (Part 4 of 6)**
 > Previous: [3. Connecting components](./03-connecting-components.md)
 
-Up to Part 3, our User Management page worked on two hardcoded `<tr>` rows. Now we will connect it to real data using Ashlar's local-first data layer:
+Up to Part 3, our User Management page displayed two hardcoded `<tr>` rows. Now we will connect it to real data using Ashlar's local-first data layer:
 
-- **[Data Store](../components/data-store.md)** — caches user records locally in the browser's IndexedDB so searching, filtering, and sorting happen immediately.
-- **[API Connector](../components/api-connector.md)** — talks to your REST endpoint (`/api/users`) using standard `fetch()` calls.
-- **[Data Coordinator](../components/data-coordinator.md)** — sits around both of them, intercepts form submissions, updates the local cache immediately, and reconciles server responses.
+- **[Data Store](../components/data-store.md)** — caches user records locally in IndexedDB so searching, filtering, and sorting run immediately in the browser.
+- **[API Connector](../components/api-connector.md)** — communicates with your REST endpoint (`/api/users`) over HTTP.
+- **[Data Coordinator](../components/data-coordinator.md)** — wraps both, claims form submissions, applies immediate local updates, and reconciles server responses.
 
 ## 1. Declare the data pipeline in HTML
 
-Place a hidden `[data-ashlar-data-coordinator]` block inside your page. You can optionally include an initial `<script type="application/json">` seed inside the store so the very first paint renders immediately without waiting for a network round-trip:
+**Add this** hidden `[data-ashlar-data-coordinator]` block inside `.app-content-wrapper` (right above `.page-header`). Including an optional `<script type="application/json">` seed inside `#users` renders the initial rows on first paint before any network call finishes:
 
 ```html
-<ul data-ashlar-data-coordinator="users" id="users" hidden>
+<ul data-ashlar-data-coordinator="users" id="users-coordinator" hidden>
 	<li
 		data-ashlar-data-store
-		id="users-store"
+		id="users"
 		data-ashlar-data-store-indexes="role,status"
 		data-ashlar-data-store-search-fields="name,email">
 		<script type="application/json">
@@ -58,11 +58,11 @@ Place a hidden `[data-ashlar-data-coordinator]` block inside your page. You can 
 </ul>
 ```
 
-> **Trying this without a backend yet?** Add `data-ashlar-data-coordinator-no-autosync` to `<ul data-ashlar-data-coordinator="users">` and omit the `<li data-ashlar-api-connector>` while prototyping locally — `Data Store` will run 100% in the browser from the JSON seed and persist your edits in IndexedDB across reloads!
+> **Prototyping locally without a backend yet?** Add `data-ashlar-data-coordinator-no-autosync` to `#users-coordinator` and omit `#users-api` temporarily. `Data Store` will run entirely in IndexedDB from the JSON seed across page reloads. *(Note: without `#users-api`, only `ashlar-data-store:*` local commit events fire — server confirmation events begin firing once `#users-api` is connected.)*
 
 ## 2. Claim the form with `data-ashlar-data-coordinator-scope`
 
-Add one attribute — `data-ashlar-data-coordinator-scope="users"` — to `#user-form` inside our modal from Part 2:
+**Replace** the opening `<form>` tag inside `#user-modal` (keep all fields and buttons from Parts 1–2) to add `data-ashlar-data-coordinator-scope="users"`:
 
 ```html
 <form
@@ -72,53 +72,46 @@ Add one attribute — `data-ashlar-data-coordinator-scope="users"` — to `#user
 	action="/api/users"
 	method="post"
 	data-ashlar-form-action-edit="/api/users/:id">
-	<!-- fields from Part 2 -->
+	<!-- Keep hidden id, validated name & email, role, status, and footer buttons from Part 2 -->
 </form>
 ```
 
-**Important:** Do **not** put `data-ashlar-ajax` on a form that has `data-ashlar-data-coordinator-scope`. The data coordinator now owns submission for this form.
+**Important:** Never combine `data-ashlar-ajax` and `data-ashlar-data-coordinator-scope` on the same `<form>`. `Data Coordinator` now owns submission for `#user-form`.
 
-## 3. What happens when you click "Save user"?
+## 3. Local commit vs. server confirmation vs. sync failure
 
-Here is the complete sequence that runs automatically when all [Validate](../components/validate.md) rules pass:
+When a user clicks **Save user** and all [Validate](../components/validate.md) rules pass, Ashlar distinguishes **three separate moments** — and keeping them distinct in your UI avoids misleading feedback:
 
-1. **Form serialization:** `Data Coordinator` reads the fields of `#user-form` and checks its HTTP method (`POST` when creating; `PUT` when `#user-form` was filled with an existing user `id`).
-2. **Immediate local update (*optimistic update*):**
-   - On **Create**, Ashlar inserts the new user into `#users-store` right away under a temporary ID (`_temp_...`).
-   - On **Edit**, Ashlar updates user `1` in `#users-store` right away while keeping a snapshot of the previous record.
-   - `#users-store` emits `ashlar-data-store:created` or `ashlar-data-store:updated` — which triggers our Part 3 project coordinator to close `#user-modal` and show a success toast immediately!
-3. **Server request:** At the same time, `#users-api` sends `POST /api/users` or `PUT /api/users/1` with JSON body `{ name, email, role, status }`.
-4. **Server alignment (*reconciliation*):** When the server returns `{ "id": 3, "name": "Grace Hopper", ... }`, `Data Coordinator` replaces the temporary `_temp_...` record with real ID `3` in IndexedDB and refreshes every view bound to `"users"`. If the server returns an error instead, Ashlar rolls back the temporary change so your local cache never stays out of sync with the server.
+| Stage | Event that fires | What actually happened | Honest UI reaction |
+|---|---|---|---|
+| **1. Local commit** *(optimistic update)* | `ashlar-data-store:created` / `:updated` / `:deleted` | The change is written to local IndexedDB (using a temporary `_temp_...` ID on create). Views refresh immediately. **The server has not confirmed it yet.** | Close `#user-modal` so the screen feels responsive, **without** claiming `"Saved to server"` yet. |
+| **2. Server confirmation** *(reconciliation)* | `ashlar-api-connector:created` / `:updated` / `:deleted` | The backend returned `2xx`. `Data Coordinator` swaps `_temp_...` for the server's real `id` in IndexedDB and updates views. | Show the `"User created"` / `"User updated"` success **Toast** (as we wired in Part 3). |
+| **3. Sync failure** *(rollback or retry)* | `ashlar-api-connector:error` + `ashlar-data-coordinator:error` | The backend rejected the request (`4xx`/`5xx`) or the network dropped. Without an offline queue, `Data Coordinator` **rolls back** the optimistic local change automatically. | Re-open the form on validation errors (`422`) or display a persistent error toast (we wire this in Part 6). |
 
-## 4. Handling single-row deletion
+*(If your product intentionally chooses to display an immediate toast at Stage 1 instead of Stage 2 — for example in an offline-first field app — word it honestly as a provisional state such as `"Queued for sync"` rather than `"User created"`.)*
 
-Forms handle create and update, while row deletion is triggered by an event. Extend `users-coordinator.js` from Part 3 with six lines so clicking a row's confirmed **Delete** button asks `#users` to delete that record:
+## 4. Forward single-row delete actions to the coordinator
+
+Forms handle `POST` (create) and `PUT` (update), while row deletion is driven by a button event.
+
+**Add this** listener inside the IIFE in `users-coordinator.js` (keeping the modal-close and toast listeners from Part 3):
 
 ```js
-const usersCoordinator = document.getElementById('users');
+	const coordinator = document.getElementById('users-coordinator');
 
-document.addEventListener('ashlar-table:row-action', (e) => {
-	if (!e.detail || e.detail.table !== 'users') return;
-	if (e.detail.action === 'delete' && usersCoordinator) {
-		usersCoordinator.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-delete', {
-			detail: { id: e.detail.record.id }
-		}));
-	}
-});
+	// Add this: handle row actions emitted by the table (Part 5)
+	document.addEventListener('ashlar-table:row-action', (e) => {
+		if (!e.detail || e.detail.table !== 'users') return;
+		if (e.detail.action === 'delete' && coordinator) {
+			coordinator.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-delete', {
+				detail: { id: e.detail.record.id }
+			}));
+		}
+	});
 ```
 
-## What your REST endpoint speaks
-
-`API Connector` works with ordinary JSON REST conventions out of the box:
-
-| Operation | HTTP request sent by `API Connector` | Expected response |
-|---|---|---|
-| Initial / delta sync | `GET /api/users` (or `?since=<timestamp>`) | Array of records, or `{ data: [...], deletedIds?: [...], since?: "..." }` |
-| Create | `POST /api/users` | Created record JSON (`{ id, name, ... }`) |
-| Update | `PUT /api/users/:id` | Updated record JSON |
-| Delete | `DELETE /api/users/:id` | `200 OK` or `204 No Content` |
-| Bulk delete (Part 6) | `DELETE /api/users/bulk-delete` (`{ ids }`) | `200 OK` |
+**Expected result:** `#users` initializes its IndexedDB store in the background, seeds the two initial records on first load, and keeps `#users` synchronized with `GET / POST / PUT / DELETE /api/users`. (For custom URL query parameters, headers, or non-standard envelopes, see the [API Connector reference](../components/api-connector.md).)
 
 ## Next step
 
-Our data pipeline is ready. Continue to **[5. Building a complete interface](./05-complete-interface.md)** to bind live KPI stat cards, a Data-Driven `Table`, instant `Search`, a `Popover` status `Filter`, column `Sort`, and large-dataset scrolling to `"users"`.
+Our data pipeline is live, but our `<table>` is still showing the two static rows from Part 1 instead of reading from `#users`. Continue to **[5. Building a complete interface](./05-complete-interface.md)** to bind KPI counters, a Data-Driven `Table`, `Search`, `Filter`, and `Sort` directly to `"users"`.

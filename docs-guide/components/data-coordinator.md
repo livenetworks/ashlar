@@ -36,8 +36,8 @@ order: 13
 Declare the coordinator once (usually `hidden`), then point any view at it using `data-ashlar-*-source="users"`:
 
 ```html
-<ul data-ashlar-data-coordinator="users" id="users" hidden>
-	<li data-ashlar-data-store id="users-store" data-ashlar-data-store-search-fields="name,email"></li>
+<ul data-ashlar-data-coordinator="users" id="users-coordinator" hidden>
+	<li data-ashlar-data-store id="users" data-ashlar-data-store-search-fields="name,email"></li>
 	<li data-ashlar-api-connector data-ashlar-api-path="/api/users" id="users-api"></li>
 </ul>
 
@@ -71,6 +71,8 @@ Before introducing any technical terms, trace what happens when a user submits a
 5. **Local and server records are aligned.** The coordinator swaps the temporary ID for the server's real ID in the local store and refreshes any bound views. *(Aligning the temporary local record with the server response is called **reconciliation**.)*
 
 If the server rejects the request instead (for example with a `500` or `422` error when no offline queue is active), the coordinator restores the local store to how it looked before step 2 — a **rollback** — and emits `ashlar-data-coordinator:error`.
+
+> **UX tip — local commit vs. server confirmation:** `ashlar-data-store:created` / `:updated` fire at step 2 (*local commit*, before the server answers), while `ashlar-api-connector:created` / `:updated` fire at step 4 (*server confirmation*). Close dialogs on local commit for instant responsiveness, but trigger `"Saved"` confirmation toasts on the connector's confirmation event (or label early offline notices `"Queued for sync"`) so users never see a false success toast right before a rollback.
 
 ### 2. Loading and keeping data fresh
 
