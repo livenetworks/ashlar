@@ -45,6 +45,9 @@ Before recommending an architecture, refactor, or claiming that a behavior/metho
 
 | Concern | Source / Documentation |
 |---|---|
+| **AI Entry Point & Index** | [llms.txt](llms.txt) & [docs-mcp/component-router.md](docs-mcp/component-router.md) |
+| **Engineering Doctrines** | [DOCTRINE.md](DOCTRINE.md) |
+| **Attribute & Event Schemas** | [ashlar-attributes-schema.json](docs-mcp/schemas/ashlar-attributes-schema.json) & [ashlar-events-index.json](docs-mcp/schemas/ashlar-events-index.json) |
 | **Buttons / Mixins** | [docs/architecture/reference.md#button-architecture](docs/architecture/reference.md#button-architecture) |
 | **Modals** | [docs/architecture/reference.md#modal-architecture](docs/architecture/reference.md#modal-architecture) |
 | **Pills / Button Groups** | [docs/architecture/reference.md#button-groups-vs-pill-groups](docs/architecture/reference.md#button-groups-vs-pill-groups) |
@@ -56,5 +59,5 @@ Before recommending an architecture, refactor, or claiming that a behavior/metho
 | **Primitives vs Vocabulary** | [docs/architecture/reference.md#token-surface-primitives-vocabulary](docs/architecture/reference.md#token-surface-primitives-vocabulary) |
 | **Breakpoints** | [docs/architecture/reference.md#breakpoint-tokens-use-the-mixin-not-the-literal](docs/architecture/reference.md#breakpoint-tokens-use-the-mixin-not-the-literal) |
 | **Icons (Tabler CDN)** | [docs/architecture/reference.md#icons](docs/architecture/reference.md#icons) |
-| **Reactive / core.md** | [js/core/README.md](js/core/README.md) & [docs/architecture/component-guide.md](docs/architecture/component-guide.md) |
-| **Global Standards** | `.claude/skills/` (html, css, js files) |
+| **Reactive / core.md** | [components/core/README.md](components/core/README.md), [docs-mcp/components/core.md](docs-mcp/components/core.md) & [docs/architecture/component-guide.md](docs/architecture/component-guide.md) |
+| **Global Standards** | `.agents/skills/` & `.claude/skills/` |

@@ -27,17 +27,19 @@ order: 33
 
 ## How it works
 
-`autoresize` is a pure CSS rule in Ashlar's form theme:
+`autoresize` is a pure CSS enhancement gated on `@supports (field-sizing: content)` in Ashlar's form theme:
 
 ```css
-[data-ashlar-autoresize] {
-	field-sizing: content;
-	min-height: unset;
-	resize: none;
+@supports (field-sizing: content) {
+	[data-ashlar-autoresize] {
+		field-sizing: content;
+		min-height: unset;
+		resize: none;
+	}
 }
 ```
 
-Because sizing runs inside the browser's layout pass, pre-filled server values render at the right height on first paint and expand or collapse on typing, pasting, and form resets with no `scrollHeight` measurements or JavaScript listeners. Manual drag resizing is disabled (`resize: none`) so it does not fight automatic sizing.
+On browsers supporting `field-sizing: content`, sizing runs inside the browser's layout pass so pre-filled server values render at the right height on first paint and expand or collapse on typing, pasting, and form resets with no `scrollHeight` measurements or JavaScript listeners, while disabling manual drag resizing (`resize: none`) so it does not fight automatic sizing. Browsers without `field-sizing` skip those rules and keep standard vertical `<textarea>` resizing.
 
 It does **not** validate input length ([Validate](./validate.md)) or persist drafts ([Autosave](./autosave.md)).
 
@@ -67,7 +69,7 @@ Add a `max-height` and vertical overflow rule in your own stylesheet when a text
 
 | Attribute | Element | Values | Default | Description |
 |---|---|---|---|---|
-| `data-ashlar-autoresize` | `<textarea>` | presence (author) | — | Enables `field-sizing: content`, unsets `min-height`, and disables manual `resize`. |
+| `data-ashlar-autoresize` | `<textarea>` | presence (author) | — | Enables `field-sizing: content`, unsets `min-height`, and disables manual `resize` where `@supports (field-sizing: content)` matches. |
 
 ### Events
 

@@ -13,7 +13,7 @@ Ashlar is designed around a **secure-by-default** doctrine. Because it is a hybr
                   │          UNTRUSTED USER INPUT           │
                   └────────────────────┬────────────────────┘
                                        │
-                         [ AJAX Response Sanitization ]
+                  [ Server-Side Escaping & Safe DOM Binding ]
                                        │
                   ┌────────────────────▼────────────────────┐
                   │               HTML DOM                  │
@@ -157,7 +157,9 @@ Exposing API tokens, basic auth passphrases, or custom header credentials inside
 
 ## 5. AJAX Fragment Trust Boundary
 
-`ajax` inserts `response.content[id]` as application HTML. `list` and `table` also parse `record.html` as application HTML when rendering without an item or row template. These inputs preserve authored markup and Ashlar attributes. The application that produces each fragment is responsible for making it safe before it reaches the component.
+AJAX preserves server-rendered HTML as-is. It must never sanitize, normalize, filter, or modify the markup before insertion. The server-rendered fragment is the source of truth.
+
+Specifically, `ajax` inserts `response.content[id]` as application HTML without client-side transformation, and `list` and `table` parse `record.html` as application HTML when rendering without an item or row template. These inputs preserve authored markup and Ashlar attributes. The application that produces each fragment is responsible for making it safe before it reaches the component.
 
 Generate fragments from templates controlled by the application. Escape untrusted values for their output context, validate URLs, and sanitize any user-authored rich HTML before rendering it in a fragment. Apply this contract to stored data, request values, and records delivered through application events or stores. The contract applies even when the response comes from the same origin or the HTML is wrapped in JSON.
 

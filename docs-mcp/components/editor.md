@@ -22,7 +22,7 @@ tags: [forms, editors, inputs, rich-text]
 
 - **Core Role:** Progressively enhances a standard `<textarea>` element, replacing it visually with a rich text editing workspace (`contenteditable` surface).
 - **Zero-Dependency WYSIWYG:** Relies entirely on native browser selection APIs and commands (`execCommand`), keeping bundle sizes small.
-- **Form Value Synchronization:** Automatically serializes rich text modifications back to the original `<textarea>` to preserve native form submission capabilities.
+- **Form Value Synchronization** serializes rich text modifications back to the original `<textarea>` for native form submissions. An editing command that changes markup without a native `input` event also updates the textarea and emits `ashlar-editor:changed`.
 - Located in [`components/editor/src/editor.js`](../../components/editor/src/editor.js).
 
 > [!IMPORTANT]

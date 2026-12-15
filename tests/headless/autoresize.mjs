@@ -54,6 +54,30 @@ run('demo/admin/autoresize.html', async ({ page }) => {
 	assert(mounted.length === 6, '6 static textareas carry data-ashlar-autoresize');
 	assert(mounted.every(m => m.hasAttr), 'Every static textarea carries the data-ashlar-autoresize attribute');
 
+	section('Fallback without field-sizing support');
+	const fallback = await page.evaluate(() => {
+		// Remove the feature rules to exercise the same cascade on a current browser.
+		function disableFieldSizing(group) {
+			for (const rule of Array.from(group.cssRules)) {
+				if (rule instanceof CSSSupportsRule && rule.conditionText === '(field-sizing: content)') {
+					while (rule.cssRules.length) rule.deleteRule(0);
+				} else if (rule.cssRules) {
+					disableFieldSizing(rule);
+				}
+			}
+		}
+		const supported = CSS.supports('field-sizing', 'content');
+		if (supported) {
+			for (const sheet of document.styleSheets) {
+				if (!sheet.href || new URL(sheet.href).origin === location.origin) disableFieldSizing(sheet);
+			}
+		}
+		return { supported, resize: getComputedStyle(document.getElementById('demo-basic')).resize };
+	});
+	assert(fallback.resize === 'vertical', 'Textarea can be resized manually without field-sizing');
+	if (!fallback.supported) return;
+	await load();
+
 	// ─── Basic auto-grow ───────────────────────────────────────
 	section('Basic auto-grow');
 

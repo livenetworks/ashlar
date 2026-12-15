@@ -174,6 +174,7 @@ Visual styling governs the disabled loading states and the injection spinner ele
 >    ```
 > 2. **Neglecting Hash Anchors:** anchors navigating internally to page fragments (e.g., `<a href="#settings">`) should carry `data-ashlar-ajax="false"` to prevent unneeded routing scans.
 > 3. **Form Scope Collision:** Do not combine `data-ashlar-ajax` and `data-ashlar-data-coordinator-scope` on the same form. Form-scope targets are reserved for local-first coordinator routing and will bypass `ajax`.
+> 4. **Trust Boundary — Server-Rendered HTML Preserved As-Is:** AJAX preserves server-rendered HTML as-is. It must never sanitize, normalize, filter, or modify the markup before insertion. The server-rendered fragment is the source of truth, so the endpoint must render each `content[id]` fragment from an application-controlled template, escape untrusted values for their output context, and sanitize user-authored rich HTML before rendering (including for same-origin responses).
 
 ---
 

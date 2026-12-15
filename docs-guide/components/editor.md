@@ -46,7 +46,7 @@ order: 35
 
 On mount, `editor` finds the `<textarea>` inside `[data-ashlar-editor]`, adds `data-ashlar-editor-source=""` so CSS hides it, creates a `<div class="ashlar-editor__surface" contenteditable="true" role="textbox" aria-multiline="true">`, copies any initial textarea HTML into it, and mirrors `placeholder` to `data-ashlar-placeholder`.
 
-Every edit in the surface updates `textarea.value` and emits `ashlar-editor:changed` (also syncing in reverse on textarea `input` and form `reset`). On paste, disallowed tags are unwrapped (preserving `p`, `br`, `strong`, `b`, `em`, `i`, `u`, `s`, `a`, `ul`, `ol`, `li`, `h2`, `h3`, `h4`, `blockquote`, `pre`, `code`, `div`), attributes are stripped except safe `http:`, `https:`, `mailto:`, `/`, and `#` `href` values on `<a>`, and links receive `rel="noopener noreferrer"`.
+Every edit in the surface updates `textarea.value` and emits `ashlar-editor:changed` (also syncing in reverse on textarea `input` and form `reset`, and synthesizing `ashlar-editor:changed` if a formatting command changes markup without firing native `input`). All HTML entry points — initial `<textarea>` hydration, `setHTML()`, `ashlar-editor:set-content`, textarea `input`, form `reset`, paste, and drag-and-drop — pass through an inert `<template>` HTML sanitizer that drops embedded/executable elements (`<script>`, `<style>`, `<template>`, `<iframe>`, foreign SVG/MathML, etc.), unwraps disallowed tags while preserving `p`, `br`, `strong`, `b`, `em`, `i`, `u`, `s`, `a`, `ul`, `ol`, `li`, `h2`, `h3`, `h4`, `blockquote`, `pre`, `code`, and `div`, strips attributes except safe `http:`, `https:`, `mailto:`, `/`, and `#` `href` values on `<a>`, and forces `rel="noopener noreferrer"` on links. The inline link popover also rejects unsafe URL schemes (`javascript:`, `vbscript:`, `data:`).
 
 Clicking a toolbar button dispatches cancelable `ashlar-editor:before-change` before running the command. Selection changes update `aria-pressed` and `.ashlar-editor-active` on toggleable toolbar buttons.
 
@@ -83,7 +83,7 @@ All events bubble (`bubbles: true`).
 |---|---|---|---|---|
 | `ashlar-editor:set-content` | listens | no | `{ html }` | Replaces surface HTML, syncs `<textarea>`, and emits `changed`. |
 | `ashlar-editor:before-change` | emits | **yes** | `{ action, target }` | Before a toolbar or keyboard formatting action runs; `preventDefault()` cancels it. |
-| `ashlar-editor:changed` | emits | no | `{ html, target }` | After content updates via typing, paste, `setHTML()`, `set-content`, link edit, textarea input, or form reset. |
+| `ashlar-editor:changed` | emits | no | `{ html, target }` | After content updates via typing, paste, drop, toolbar command, `setHTML()`, `set-content`, link edit, textarea input, or form reset. |
 | `ashlar-editor:focus` | emits | no | `{ target }` | When the editable surface gains focus. |
 | `ashlar-editor:blur` | emits | no | `{ target }` | When the editable surface loses focus (after syncing `<textarea>`). |
 
@@ -94,7 +94,7 @@ Available on the wrapper element as `el.ashlarEditor`.
 | Member | Description |
 |---|---|
 | `getHTML()` | Returns the current `innerHTML` of `.ashlar-editor__surface`. |
-| `setHTML(html)` | Sets surface HTML, syncs `<textarea>`, and emits `ashlar-editor:changed`. |
+| `setHTML(html)` | Sanitizes and sets surface HTML, syncs `<textarea>`, and emits `ashlar-editor:changed`. |
 | `destroy()` | Removes listeners, destroys the injected surface and link popover, and restores the visible `<textarea>`. |
 
 ## Accessibility

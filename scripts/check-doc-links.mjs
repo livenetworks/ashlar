@@ -8,23 +8,23 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
-const ROOTS = ['README.md', 'DOCTRINE.md', 'CLAUDE.md', 'docs', 'docs-mcp', 'components'];
+const ROOTS = ['README.md', 'DOCTRINE.md', 'CLAUDE.md', '.cursorrules', 'llms.txt', 'docs', 'docs-mcp', 'components'];
 const SKIP_DIRS = new Set(['node_modules', '.git']);
 const SKIP_PREFIXES = ['docs-mcp/_templates'];
 
-function collectMarkdownFiles(entry, out) {
+function collectMarkdownFiles(entry, out, isExplicitRoot = false) {
 	const abs = path.join(ROOT, entry);
 	if (!fs.existsSync(abs)) return;
 	const stat = fs.statSync(abs);
 	if (stat.isFile()) {
-		if (abs.endsWith('.md')) out.push(abs);
+		if (isExplicitRoot || abs.endsWith('.md')) out.push(abs);
 		return;
 	}
 	for (const name of fs.readdirSync(abs)) {
 		if (SKIP_DIRS.has(name)) continue;
 		const rel = path.relative(ROOT, path.join(abs, name)).replace(/\\/g, '/');
 		if (SKIP_PREFIXES.some((prefix) => rel === prefix || rel.startsWith(prefix + '/'))) continue;
-		collectMarkdownFiles(rel, out);
+		collectMarkdownFiles(rel, out, false);
 	}
 }
 
@@ -38,7 +38,7 @@ function stripCodePreservingLines(markdown) {
 
 const files = [];
 for (const rootEntry of ROOTS) {
-	collectMarkdownFiles(rootEntry, files);
+	collectMarkdownFiles(rootEntry, files, true);
 }
 
 const errors = [];

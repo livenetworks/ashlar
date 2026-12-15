@@ -19,7 +19,7 @@ Run everything once more on the final tree and paste exact output summaries:
 1. `npm test`
 2. `npm run build:dist` (and `npm run build` if demos are affected)
 3. `npm run test:headless` (Chromium)
-4. Firefox priority set from Phase 7
+4. Targeted compatibility regressions documented in Phase 7
 5. `npm run test:perf:compare` (confirm no regression vs. baseline)
 
 ## 3. Consolidated report

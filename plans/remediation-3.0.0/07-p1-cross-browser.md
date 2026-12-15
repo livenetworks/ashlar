@@ -1,41 +1,38 @@
-# Phase 7 — P1.6 cross-browser test coverage
+# Phase 7 — Cross-Browser Compatibility Review
 
-**Goal:** run the most important headless suites on more than Chromium, reusing the existing `puppeteer-core` harness. Report honestly what is and is not covered.
+- **Priority** P2
+- **Type** Testing and compatibility
 
-## 1. Verified context
+## 1. Objective
 
-- `tests/headless/_harness.mjs:6-33`: `BROWSER_CANDIDATES` (Chromium-family paths) → `puppeteer.launch({ executablePath, ... })`. Also check `_dual_harness.mjs` and `perf-harness.mjs` for their own launch code.
-- `tests/headless/run-all.mjs` runs every non-underscore `.mjs` sequentially as a child process.
-- Sites are served from `http://localhost/ln-ashlar/` (Laragon).
-- `puppeteer-core ^25` supports **Firefox** over WebDriver BiDi (`browser: 'firefox'` + a local Firefox executable). It does **not** support WebKit/Safari.
+Review existing Ashlar functionality against the documented browser minimums and investigate concrete compatibility risks using the existing test infrastructure.
 
-## 2. Steps
+## 2. Review scope
 
-1. **Inventory**: list each suite's browser-specific APIs (`page.evaluateHandle`, CDP sessions `page.target().createCDPSession()`, `page.coverage`, `page.tracing`, `emulateCPUThrottling`, request interception). CDP-only features do not work in Firefox/BiDi — those suites stay Chromium-only.
-2. **Harness switch** (minimal change in `_harness.mjs`):
-   - `ASHLAR_BROWSER=chrome|firefox` env var (default `chrome`, unchanged behaviour).
-   - Firefox candidates: `C:\Program Files\Mozilla Firefox\firefox.exe` (+ `FIREFOX_PATH` override).
-   - `puppeteer.launch({ browser: 'firefox', executablePath, headless: true })`.
-   - If the executable is missing → exit with a clear "browser not installed" message and a distinct exit code; `run-all` reports it as *skipped*, not passed.
-3. **Priority set** (run on Firefox first; extend only if green):
-   `load-order, toggle, modal, tabs, accordion, forms, validate, editor, editor-security, include, data-store-seed, store, router, render-list, list, table, toast, popover, dropdown`.
-   These cover lifecycle, attributes, events, reactivity, rendering and the Phase 3 security boundary.
-4. **Runner**: `node tests/headless/run-all.mjs --browser=firefox [names]` or `ASHLAR_BROWSER=firefox npm run test:headless`. Add an npm script only if consistent with existing scripts (e.g. `test:headless:firefox`).
-5. **Failures**: classify each Firefox failure as (a) test relies on Chromium-only API → mark suite Chromium-only in a list inside the harness, (b) real Ashlar cross-browser bug → record in REPORT; fix only if small and clearly a defect, otherwise open a follow-up item. Do not weaken assertions to make Firefox pass.
+- DOM APIs, event handling, MutationObserver behavior, and Custom Elements lifecycle where used.
+- Drag and drop, DataTransfer, focus management, and element positioning.
+- IndexedDB operations, Fetch, URL handling, and browser security APIs.
+- CSS features used by Ashlar components.
 
-## 3. WebKit — decision for the user
+## 3. Validation
 
-WebKit needs Playwright (`playwright-core` + WebKit build) — a **new dev dependency**. Present the options in REPORT and ask; do not install without approval:
+1. Run the existing automated tests in the current browser environment.
+2. Check compatibility data and platform documentation for the reviewed APIs.
+3. Reproduce concrete risks and add targeted regression tests for meaningful issues.
+4. Use another engine only when a specific finding requires it. A new automation dependency requires a demonstrated need.
 
-- A: accept the limitation; document "Safari/WebKit not covered by automated tests".
-- B: add `playwright-core` as a dev dependency and a thin adapter for the priority set only.
+## 4. Deliverables
 
-## 4. Documentation
+- Compatibility review and verified findings in [REPORT.md](./REPORT.md#phase-7).
+- Targeted fixes and regression tests where necessary.
+- Test results and remaining limitations in the report.
 
-`tests/headless/README.md`: supported browsers, how to run Firefox, Chromium-only suites list and why, WebKit status. Do not claim cross-browser support beyond what ran.
+## 5. Out of scope
 
-## 5. Done criteria
+- A multi-browser test matrix or mandatory Firefox and WebKit suites.
+- Replacing Puppeteer or introducing browser automation infrastructure without a demonstrated need.
+- Testing every component independently in every browser.
 
-- [ ] Chromium results unchanged (`npm run test:headless`).
-- [ ] Firefox run of the priority set — exact pass/fail/skip per suite in REPORT.md "Phase 7".
-- [ ] Chromium-only suites listed with reasons; WebKit decision recorded.
+## 6. Completion criteria
+
+The review covers browser-sensitive functionality, evaluates concrete risks, and records the fix or disposition of each verified issue.

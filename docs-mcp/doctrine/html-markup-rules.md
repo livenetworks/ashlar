@@ -216,3 +216,9 @@ Use clean, semantic selectors, and bind styles using SCSS mixin recipes:
 ## 7. Forbidden Toggles (No "Checkbox Hack")
 
 Using hidden `<input type="checkbox">` elements to toggle CSS visual state (the "checkbox hack") is strictly forbidden in Ashlar. See [js-component-model](./js-component-model.md) for the full anti-pattern rationale.
+
+---
+
+## 8. Server-Rendered Fragment Integrity (`ajax`)
+
+AJAX preserves server-rendered HTML as-is. It must never sanitize, normalize, filter, or modify the markup before insertion. The server-rendered fragment is the source of truth: Ashlar components (`data-ashlar-*`), semantic tags, and authored attributes returned in `content[id]` fragments rely on verbatim DOM insertion and automatic initialization via the shared `MutationObserver`. Escaping untrusted values and sanitizing any user-authored rich HTML is the server endpoint's responsibility before rendering (see [`ajax`](../components/ajax.md)).

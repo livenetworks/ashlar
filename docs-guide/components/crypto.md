@@ -37,9 +37,9 @@ clearCryptoKey();
 
 Both `encryptData` and `decryptData` are **fail-closed**: if no key is available (neither via `setCryptoKey` nor passed explicitly as a `CryptoKey` / `{ key }` argument) or decryption fails, they reject with an `Error`. Passing `{ silent: true }` to `decryptData` instead returns `{ ...encryptedObject, decryptionError: true }`.
 
-Note the key derivation default difference:
-- `deriveCryptoKey(secret, options)` defaults `method` to `'pbkdf2'` (100,000 SHA-256 iterations).
-- `setCryptoKey(secret, options)` defaults `method` to `'sha256'` for backwards compatibility with existing caches; pass `{ method: 'pbkdf2' }` for stronger password derivation.
+Note the key derivation default difference (`v: 1` envelopes do not carry KDF metadata):
+- `deriveCryptoKey(secret, options)` defaults `method` to `'pbkdf2'` (100,000 SHA-256 iterations, fixed default salt unless `options.salt` is supplied).
+- `setCryptoKey(secret, options)` defaults `method` to `'sha256'` (unsalted SHA-256) for 3.x backward compatibility with existing caches; pass `{ method: 'pbkdf2', salt: '<app-salt>' }` for new deployments and password-derived keys.
 
 ## Examples
 
@@ -87,7 +87,7 @@ Exported from `components/core/index.js` and `components/core/crypto.js` (`uuid`
 | `encryptData(plainData, keyOrOptions?, maybeOptions?)` | Encrypts strings or JSON-serializable values; returns `null`/`undefined` unchanged. |
 | `decryptData(encryptedObject, keyOrOptions?, maybeOptions?)` | Decrypts a `v: 1` or legacy `{ encrypted: true, iv, data }` object. Pass `{ silent: true }` to return `{ ...obj, decryptionError: true }` on error. |
 | `uint8ToBase64(bytes)` / `base64ToUint8(base64)` | Stack-safe Base64 encoding/decoding in 32 KB chunks. |
-| `uuid()` | Generates a random v4 UUID using `crypto.randomUUID()` with fallback. |
+| `uuid()` | Generates a random v4 UUID using `crypto.randomUUID()`, falling back to `crypto.getRandomValues()` in non-secure contexts and throwing if no Web Crypto random source exists. |
 
 ## Accessibility
 
@@ -101,5 +101,5 @@ Background cryptographic module with no DOM output.
 
 ## Related
 
-- [Data Store](./data-store.md) — uses `crypto` when `data-ashlar-store-encrypted` is enabled.
+- [Data Store](./data-store.md) — uses `crypto` when `window.Ashlar.setStorageKey()` is configured.
 - [Core](./core.md) — re-exports all crypto helpers.

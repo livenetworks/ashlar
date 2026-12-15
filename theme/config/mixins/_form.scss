@@ -170,10 +170,12 @@
 	min-height: 6rem;
 	resize: vertical;
 
-	&[data-ashlar-autoresize] {
-		field-sizing: content;
-		min-height: unset;
-		resize: none;
+	@supports (field-sizing: content) {
+		&[data-ashlar-autoresize] {
+			field-sizing: content;
+			min-height: unset;
+			resize: none;
+		}
 	}
 }
 

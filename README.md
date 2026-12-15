@@ -134,6 +134,7 @@ Combine autonomous components directly in semantic HTML — **zero initializatio
 - **Client-Side Single-Page Applications (SPA / JSON Mode):** Built-in client router (`router`), compound hash-state codec (`hash.js`), 3-tier local storage (`data-store`), and microtask-batched state rendering (`createBatcher`, `renderList`) when client JSON APIs are required.
 
 ### 2. 🤖 AI-Native & MCP Surface
+- **AI Entry Point (`llms.txt`):** Concise architectural index and authoritative source map at [llms.txt](llms.txt) (plus machine-readable schemas in [docs-mcp/schemas/](docs-mcp/schemas/) and per-component `components/*/*.schema.json`).
 - **Machine-Readable Component Corpus (`docs-mcp/`):** Schema-validated documentation served directly to AI agent workflows via Model Context Protocol (MCP).
 - **Inference-Time Contracts:** AI generation thrives because it does not need to hallucinate JS hook rules, framework version conflicts, or missing npm packages. It simply instantiates a known, declarative HTML contract served in real-time during inference.
 - **MCP Component Router:** Decision matrix resolving user intent into declarative components before generating markup.
@@ -201,6 +202,8 @@ Ashlar targets evergreen browsers with native support for the **Popover API**, s
 | Chrome / Edge | 114+ |
 | Safari | 17.4+ |
 | Firefox | 125+ |
+
+The optional `tailwind.css` stylesheet requires Firefox 128 or later. [Tailwind CSS v4 browser support](https://tailwindcss.com/docs/compatibility#browser-support)
 
 ---
 

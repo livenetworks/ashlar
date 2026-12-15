@@ -106,7 +106,9 @@ Before writing or editing HTML, SCSS, or JS code, verify:
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ashlar-table` | Any tabular data. Sorting, filtering, search, selection, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids |
+| `table` (`data-ashlar-table`) | Any tabular data. Sorting, filtering, search, selection, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids → `list` |
+| `list` | Repeating cards, rows, or grids with virtual scrolling, search, filter, sort, and selection | Tabular column grids → `table`; dynamic editable form rows → `repeater` |
+| `stat` | Metric count display resolved from a `data-coordinator` / `data-store` via events | Static KPI cards with server-rendered numbers → CSS `stat-card` |
 | `chart` | Ordered numeric datasets shown as responsive line/area SVG, SSR shell or coordinator-backed | Multi-series analytical dashboards or highly interactive charting |
 | `progress` / `circular-progress` | Known-percentage progress: uploads, wizards, form completion | Indeterminate loading → skeletons / `toast` |
 
@@ -115,18 +117,25 @@ Before writing or editing HTML, SCSS, or JS code, verify:
 | Component | Use for | Don't use for |
 |---|---|---|
 | `form` | Forms needing prefill (edit mode) or RESTful create/update routing | Static forms with no prefill → plain `<form>` |
+| `fill` | Declarative click-triggered or `ashlar-fill` form/display population | Persistent store-backed edit forms → `form` + `data-coordinator` |
+| `options` | Dynamically populating `<select>` options from a `data-store` while preserving selection | Static HTML `<option>` lists |
 | `validate` | Field-level constraint validation with visual errors | Server-side validation feedback |
+| `date` | Locale-aware `<time>` formatting, native date picker, and manual date parsing | Relative "2 hours ago" timestamps → `time` |
+| `number` | Real-time locale number formatting on inputs/displays with clean hidden value sync | Animated KPI hero counters → `count` |
+| `editor` | Rich text WYSIWYG editor progressively enhancing `<textarea>` | Plain multiline notes → `<textarea data-ashlar-autoresize>` |
+| `slug` | Real-time URL slug generation from a source field until manually edited | Static URL inputs |
 | `upload` | Drag-and-drop file intake | Single trivial file input; camera capture |
 | `autosave` | Long forms, comment boxes — draft persistence to localStorage | Sensitive data (unencrypted) |
 | `autoresize` | Textareas with unpredictable content length. **Not a JS component** — pure CSS (`field-sizing: content`) only | Fixed-height inputs |
 | `picklist` | Choosing a subset from a long pool — available list on the left, chosen on the right | Few options -> inline pill group; filtering a view rather than moving items -> `filter` |
-| `repeater` | Dynamic repeatable form rows cloned from `<template>` (single-field options, multi-field line items, translatable/sortable rows) with `min`/`max` bounds and `ashlar-fill` hydration | Fixed static form fields; rendering read-only data collections → `list` / `ashlar-table` |
+| `repeater` | Dynamic repeatable form rows cloned from `<template>` (single-field options, multi-field line items, translatable/sortable rows) with `min`/`max` bounds and `ashlar-fill` hydration | Fixed static form fields; rendering read-only data collections → `list` / `table` |
 
 ## Navigation
 
 | Component | Use for | Don't use for |
 |---|---|---|
 | `nav` | Primary navigation: navbars, sidebars | Breadcrumbs; panel switching → `tabs`; single-page section tracking → `scrollspy` |
+| `router` | Client-side SPA routing with `<template>` routes, multi-region outlets, and View Transitions | Server-rendered page fragments → `ajax`; hash tab panels → `tabs` |
 | `scrollspy` | One-page / presentation navigation highlighting the active `#section` with `aria-current="location"` | Multi-page / SPA pathname highlighting → `nav`; smooth scrolling → `scroll` |
 | `tabs` | Mutually exclusive panels. Hash deep-linking or localStorage persistence | Independent collapsibles → `accordion` / `toggle` |
 | `breadcrumbs` | Location trail in deep hierarchies. **Not a JS component** — semantic HTML + SCSS only | Primary navigation → `nav` |
@@ -160,7 +169,7 @@ Before writing or editing HTML, SCSS, or JS code, verify:
 | Component | Use for | Don't use for |
 |---|---|---|
 | `count` | Scroll-triggered count-up for hero/KPI metrics (`<data value="...">`) that restores authored text | Static formatted numbers → `number`; years, phone numbers, or codes |
-| `ashlar-marquee` | Endless horizontal logo, skill, or partner ticker (`<ul>`) on the CSS compositor | Interactive carousels, paginated lists, or long readable paragraphs |
+| `marquee` (`data-ashlar-marquee`) | Endless horizontal logo, skill, or partner ticker (`<ul>`) on the CSS compositor | Interactive carousels, paginated lists, or long readable paragraphs |
 | `reveal` | One-time fade-and-rise viewport entrance for below-the-fold sections and staggered card grids | Above-the-fold hero content; permanent visibility toggling → `toggle` |
 | `typewriter` | Rotating typed/erased short hero phrases in a `<ul>` with blinking caret | Multi-line paragraphs, links/markup inside items, or live announcements |
 
@@ -172,18 +181,26 @@ Before writing or editing HTML, SCSS, or JS code, verify:
 | `include` | Loading a `<template>` element's content from an external file, deduplicated, gating boot until initial hosts resolve | Loading page content into the visible DOM → `ajax`; per-record fill → `form` |
 | `data-store` | Local-first cache: offline survival, optimistic writes, encryption at rest | Always-fresh read-only data → fetch on demand |
 | `data-coordinator` | Parent that wires store ↔ connector ↔ mappers ↔ form writes | Read-only views with no local state |
+| `table-coordinator` | Wrapper coordinating child `search`, `filter` popovers, clear buttons, and `table` without target IDs | Multi-consumer store sync → `data-coordinator` |
+| `ui-coordinator` | Global mediator for URL hash modals, `ajax`/`upload` toast feedback, and overlay closing | Component-local UI logic |
 | `api-connector` / `couchdb-connector` | Network gateway from store to REST / CouchDB backend | Static sites without a backend |
-| `filter` | Checkbox filter groups feeding `ashlar-table` | Text search → `search`; ranges |
-| `search` | Real-time text filtering of a table or popover list | Global site search; autocomplete |
+| `websocket-connector` | Real-time WebSocket push/sync transport beside or instead of REST connector | Simple one-off HTTP fetches → `http` |
+| `api-queue` | Persistent FIFO IndexedDB outbox queue for offline-first mutations | Direct online-only requests |
+| `filter` | Checkbox filter groups feeding `table` or `list` | Text search → `search`; ranges |
+| `search` | Real-time text filtering of a table, list, or popover | Global site search; autocomplete |
+| `sort` | View-agnostic sort trigger dispatching cancelable sort intent with DOM-reorder fallback | Drag-and-drop manual ordering → `sortable` |
 
 ## Utilities
 
 | Component | Use for | Don't use for |
 |---|---|---|
 | `time` | Auto-updating relative timestamps | Precise absolute dates → plain `<time>` |
-| `obfuscator` | Anti-crawler text & email/phone/link obfuscation (`data-ashlar-obfuscator`) | Cryptographic encryption at rest/in transit → `core crypto` |
+| `obfuscator` | Anti-crawler text & email/phone/link obfuscation (`data-ashlar-obfuscator`) | Cryptographic encryption at rest/in transit → `core` / `crypto` |
 | `translations` | Multi-language form field cloning (`data-ashlar-translatable`) with locale dropdown & active badges | Static UI label translation → dictionary (`<ul hidden>`) / `Intl`; RTL layout (CSS concern) |
+| `persist` | Automatic `localStorage` attribute persistence for `toggle`, `tabs`, `filter`, `search`, `sort` | Record collections → `data-store` |
 | `icon` | Sprite-based icons, localStorage-cached | Inline one-off SVGs |
+
+*Layer 3 background services (`core`, `helpers`, `http`, `reactive`, `positioning`, `window-cache`, `hash`, `crypto`, `debug`): query via `get_component` / `get_api` / `list_components`.*
 
 ## Styling & SCSS Architecture
 
@@ -218,7 +235,7 @@ Only the flags that change a decision. Everything else → `get_attribute`.
 
 1. HTML describes **what**, not how. No layout classes in markup.
 2. Public control state lives in `data-ashlar-*` attributes, never mirrored in JS variables. (Application data lives in `data-store`/IndexedDB; operational mechanics and transient runtime status like `AbortController`, `queryGen`, timers, or loading/connecting flags stay private in JS.)
-3. Zero initialization — `MutationObserver` handles everything. Never `new LnX()`.
+3. Zero initialization — `MutationObserver` handles everything. Never `new AshlarX()`.
 4. Semantic elements only: `<dialog>`, `<nav>`, `<form>`, `<section>`, `<article>`.
 5. SCSS mixins on IDs/selectors, not utility classes.
 6. JS is transport-agnostic — `form` never submits; `ajax`, the coordinator, or native HTML does.
@@ -667,7 +684,7 @@ To set an upper ceiling and allow scrolling once content exceeds a specific heig
 
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
-| `data-ashlar-autoresize` | `<textarea>` | marker | — | Activates native CSS `field-sizing: content` and resets manual resize handles. |
+| `data-ashlar-autoresize` | `<textarea>` | marker | — | Enables automatic sizing where the browser supports `field-sizing: content`. |
 | `rows` | `<textarea>` | integer | `1` | Defines the baseline row height when empty. Recommended: `1`. |
 
 ### Events API
@@ -1002,12 +1019,15 @@ For compact layouts and table rows. Replaces the SVG icon path with `#ashlar-ico
 import { registerComponent, cloneTemplate, fill, dispatch } from '../../core';
 
 // 1. Register a custom component with automatic MutationObserver lifecycle.
-// Declared effects run for their exact name under any `data-` prefix;
-// `onAttrChange` without an `attributes` table receives `data-ashlar-*` names only.
-// No attribute list to maintain — the shared observer watches everything.
+// Declare `attributes` (or `effects`) so the shared observer indexes them and filters DOM mutations in production;
+// `onAttrChange` without an `attributes` table receives `data-ashlar-*` names only (unfiltered).
 registerComponent('[data-ashlar-card]', 'ashlarCard', MyCardComponent, 'ashlar-card', {
-    effects: {
-        'data-ashlar-card-status': (dom, attrName, oldValue) => dom.ashlarCard.render()
+    attributes: {
+        'data-ashlar-card-status': {
+            type: 'string',
+            effect: (dom, attrName, oldValue) => dom.ashlarCard.render(),
+            description: 'Card status value'
+        }
     }
 });
 
@@ -1034,33 +1054,58 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `registerComponent` | `(selector: String, attribute: String, ComponentFn: Class\|Function, componentTag?: String, options?: Object)` | `Function` | Registers a component constructor with MutationObserver subtree tracking, auto-instantiation, and automatic `destroy()` teardown on node removal. Attribute reactions are declared via `options.effects` (per-name handlers) and/or `options.onAttrChange` (catch-all), dispatched by the one shared body-level attribute observer: declared effects run for their exact name under any `data-` prefix (undeclared `data-app-*` names run nothing), while unscoped `onAttrChange` receives `data-ashlar-*` names only; `options.onAttributeChange` / `options.extraAttributes` remain supported for native attributes and components still on per-list registration. |
 | `attrStr` | `(el: HTMLElement, name: String, fallback?: String)` | `String` | Live-reads a string attribute; returns `fallback` when absent. |
 | `attrInt` | `(el: HTMLElement, name: String, fallback?: Number)` | `Number` | Live-reads an integer attribute (`parseInt(..., 10)`); returns `fallback` on `NaN`. `"0"` stays `0`. |
-| `attrBool` | `(el: HTMLElement, name: String, fallback?: Boolean)` | `Boolean` | Live-reads a boolean attribute via `el.hasAttribute(name)`; ignores `fallback`. |
-| `attrList` | `(el: HTMLElement, name: String, fallback?: Array)` | `Array<String>` | Live-reads a comma-separated attribute into a trimmed, non-empty string array; ignores `fallback`. |
+| `attrBool` | `(el: HTMLElement, name: String, fallback?: Boolean)` | `Boolean` | Live-reads a boolean attribute (`false`/`0` -> `false`, other present values -> `true`; uses `!!fallback` when absent). |
+| `attrList` | `(el: HTMLElement, name: String)` | `Array<String>` | Live-reads a comma-separated attribute into a trimmed, non-empty string array. |
+| `attrEnum` | `(values: Array<String>, fallback?: any)` | `Function` | Returns a cached `(el, name)` reader returning `fallback` unless raw attribute value is in `values`. |
+| `attrFloat` | `(el: HTMLElement, name: String, fallback?: Number)` | `Number` | Live-reads a floating-point attribute (`parseFloat`); returns `fallback` on `NaN`. |
+| `attrJson` | `(el: HTMLElement, name: String, fallback?: any)` | `any` | Live-reads and parses a JSON attribute; returns `fallback` when empty or invalid JSON. |
+| `attrSpec` | `(table: Object)` | `Object` | Compiles a component's declarative `ATTRIBUTES` map into a `defineAttrs` spec, auto-inferring readers from `type`. |
+| `attrEffects` | `(table: Object)` | `Object\|null` | Extracts the `{ [attrName]: effectFn }` map from a component's `ATTRIBUTES` table, or `null` if none declare `effect`. |
+| `validateAttrValue` | `(entry: Object, value: String\|null, attrName: String, componentTag?: String, el?: Element)` | `Boolean` | Validates a raw attribute value against an `ATTRIBUTES` entry (`enum`, `integer`, `float`, `boolean`, `json`), logging via `warn()` in dev mode. |
 | `defineAttrs` | `(instance: Object, dom: HTMLElement, spec: Object)` | `Object` | Installs getter-only properties on `instance` that re-read `dom`'s attributes on every access via the typed readers above (or a custom reader of the same `(el, name, fallback)` shape). Assignment throws in strict mode — nothing is copied into instance state. |
-| `observeAttributes` | `(names: Array<String>, handler: Function)` | `void` | Registers a raw handler on the shared attribute observer for components that own their own lifecycle and need only the attribute half of the invariant — no instance gate, no `data-ashlar-` prefix gate. `handler(el, attributeName, oldValue)`. |
-| `observeLifecycle` | `(entry: { query: String, onInit?: Function, onSubtreeChange?: Function, onDestroy?: Function })` | `void` | Shared `childList` observer for a component that cannot use `registerComponent`. `query` is required: only matching elements are reported, and a missing one throws. |
+| `observeAttributes` | `(names: Array<String>, handler: Function)` | `Function` | Registers a raw handler on the shared attribute observer for components that own their own lifecycle and need only the attribute half of the invariant — no instance gate, no `data-ashlar-` prefix gate. `handler(el, attributeName, oldValue)`. Returns an idempotent disposer. |
+| `observeLifecycle` | `(entry: { query: String, onInit?: Function, onSubtreeChange?: Function, onDestroy?: Function })` | `Function` | Shared `childList` observer for a component that cannot use `registerComponent`. `query` is required: only matching elements are reported, and a missing one throws. Registering the same entry object twice is a no-op. Returns an idempotent disposer. |
+| `withoutLifecycle` | `(fn: Function)` | `any` | Temporarily drains and disconnects the shared `childList` lifecycle observer while running synchronous DOM reordering `fn`. |
 | `cloneTemplate` | `(name: String, componentTag?: String)` | `DocumentFragment\|null` | Clones a `<template data-ashlar-template="name">` element. A cached template is used only while it is connected and still carries its name. |
 | `cloneTemplateScoped` | `(root: HTMLElement, name: String, componentTag?: String)` | `DocumentFragment\|null` | Searches for a scoped `<template data-ashlar-template="name">` within `root` before falling back to document-global lookup. |
-| `fillTemplate` | `(clone: DocumentFragment\|HTMLElement, data: Object)` | `DocumentFragment\|HTMLElement` | Replaces `{{ prop }}` placeholders inside text nodes and element attribute values. A missing, `null`, or `undefined` value prints an empty string. |
-| `fill` | `(root: HTMLElement\|DocumentFragment, data: Object)` | `HTMLElement\|DocumentFragment` | Binds data to `[data-ashlar-field]`, `[data-ashlar-attr]`, `[data-ashlar-show]`, and `[data-ashlar-class]` elements inside `root`. `undefined` or missing properties are not written, `null` clears (empty text or `removeAttribute`), `''` writes an empty string, only differing values are written, `data-ashlar-attr="value:x"` also sets `.value`, and elements inside a nested `[data-ashlar-fillable]` or `renderList` row are skipped. |
+| `fillTemplate` | `(clone: DocumentFragment\|HTMLElement, data: Object)` | `DocumentFragment\|HTMLElement` | Replaces `{{ prop }}` placeholders inside text nodes and element attribute values (skipping `on*` / `srcdoc` attributes and stripping unsafe URL schemes on `href`/`src`/`action`/`formaction`). A missing, `null`, or `undefined` value prints an empty string. |
+| `compileTokens` | `(root: HTMLElement\|DocumentFragment)` | `{ texts: Array, attrs: Array }` | Pre-compiles `{{ key }}` text and safe attribute bindings once on a cloned row for fast repeated `applyTokens` updates. |
+| `applyTokens` | `(bindings: Object, data: Object)` | `void` | Applies `data` to pre-compiled token bindings, diff-skipping unchanged values and stripping unsafe URL schemes. |
+| `fill` | `(root: HTMLElement\|DocumentFragment, data: Object)` | `HTMLElement\|DocumentFragment` | Binds data to `[data-ashlar-field]`, `[data-ashlar-attr]`, `[data-ashlar-show]`, and `[data-ashlar-class]` elements inside `root`. `undefined` or missing properties are not written, `null` clears (empty text or `removeAttribute`), `''` writes an empty string, only differing values are written, `data-ashlar-attr="value:x"` also sets `.value`, `data-ashlar-attr` refuses `on*`/`srcdoc` and unsafe URL schemes, and elements inside a nested `[data-ashlar-fillable]` or `renderList` row are skipped. |
 | `ashlarFill` | `(container: HTMLElement, record: Object\|null)` | `HTMLElement` | Dispatches `ashlar-fill` custom event to `[data-ashlar-form]` and `[data-ashlar-fillable]` descendants (or container itself). `null` triggers form/display clear. |
 | `renderList` | `(container: HTMLElement, items: Array, templateName: String, keyFn: Function, fillFn: Function, componentTag?: String)` | `void` | Keyed DOM list renderer matching `data-ashlar-render-key`. A row whose key stays is the same element and only rows that change place are moved; duplicate keys render every item and warn in development, and a throwing `keyFn` or `fillFn` leaves the container as it was. |
+| `reorderChildren` | `(parent: HTMLElement, ordered: Array<HTMLElement>)` | `void` | Reconciles `parent`'s child order to `ordered` with minimal DOM moves using LIS and `moveBefore` when connected. |
+| `warnDuplicateKeys` | `(tag: String, name: String, keys: Array, container: HTMLElement, prefix?: String)` | `void` | Logs a single dev-mode warning via `warn()` listing any duplicate keys rendered in a list or table. |
+| `createKeyPool` | `()` | `{ add: Function, take: Function }` | Builds an O(1) lookup pool of existing keyed DOM rows (supporting duplicate/null keys without prototype collisions). |
+| `htmlRecordKey` | `(record: Object, idAttr?: String)` | `String\|null` | Resolves a stable string key from `record.id` or the root tag's `idAttr`/`id` attribute in `record.html`. |
 | `dispatch` | `(element: HTMLElement, eventName: String, detail?: Object)` | `void` | Dispatches a bubbling `CustomEvent` (`bubbles: true`). |
 | `dispatchCancelable` | `(element: HTMLElement, eventName: String, detail?: Object)` | `CustomEvent` | Dispatches a bubbling, cancelable `CustomEvent` (`cancelable: true`). Returns the event object to check `event.defaultPrevented`. |
 | `requestData` | `(component: Object, eventName: String, keyName: String)` | `void` | Re-filters, sorts, and re-renders list/table components, then dispatches data request event with current sort, filter, and search state. |
+| `staleDelivery` | `(view: Object, detail?: Object)` | `Boolean` | Returns `true` when an incoming data delivery's `queryGen` is older than the view's current generation (or mismatched in windowed mode). |
+| `isDevMode` | `(el?: Element)` | `Boolean` | Returns `true` when `window.Ashlar.debug === true` or `el` resides inside an active `[data-ashlar-debug]` scope (excluding `<html>`). |
+| `hasActiveDebug` | `()` | `Boolean` | Fast check for whether global debug, a debug sink, or any `[data-ashlar-debug]` host exists in the document. |
+| `warn` | `(message: String, ...rest)` | `void` | Library warning helper that prints `console.warn` only when `isDevMode()` holds for the first `Element` argument (or globally). |
+| `setDebugSink` | `(sink: Function\|null, isContained?: Function)` | `void` | Installs or clears the debug event/attribute sink and containment check used by `components/debug`, refreshing the attribute observer filter. |
+| `setPersistSink` | `(sink: Object\|null)` | `void` | Installs or clears the persistence restore/save sink used by `components/persist`. |
 | `buildDict` | `(root: HTMLElement, selector: String)` | `Object` | Reads hidden list item dictionary strings (e.g. `<li data-ashlar-dict="key">Value</li>`) into a key-value object and removes them from the DOM. |
 | `guardBody` | `(setupFn: Function, componentTag: String)` | `void` | Defers script execution until `DOMContentLoaded` if `document.body` is not yet available. |
 | `findElements` | `(root: HTMLElement, selector: String, attribute: String, ComponentClass: Class)` | `void` | Instantiates `ComponentClass` on all matching elements under `root` that lack `el[attribute]`. |
 | `isVisible` | `(el: HTMLElement)` | `Boolean` | Returns true if element has a non-zero layout width/height or bounding client rects. |
+| `setHidden` | `(saved: Map, el: HTMLElement, hidden: Boolean)` | `void` | Saves initial `hidden`/`.hidden` state in `saved` and toggles native `el.hidden`. |
+| `restoreHidden` | `(saved: Map, el: HTMLElement)` | `void` | Restores `el`'s original `hidden` attribute and `.hidden` class saved by `setHidden`. |
+| `isUnsafeAttrName` | `(name: String)` | `Boolean` | Returns `true` for inline `on*` event handler attribute names and `srcdoc`. |
+| `isUrlAttr` | `(name: String)` | `Boolean` | Returns `true` for URL-bearing attributes (`href`, `src`, `action`, `formaction`, `xlink:href`, `poster`, `data`). |
+| `isSafeUrl` | `(value: unknown, attrName?: String)` | `Boolean` | Rejects `javascript:`, `vbscript:`, `blob:`, and unsafe `data:` schemes (allowing empty/relative paths, `http:`, `https:`, `mailto:`, `tel:`, and raster `data:image/*` on `src`/`poster`). |
 | `readValue` | `(el: HTMLElement)` | `String` | Reads native `value` if present, then `data-ashlar-value`, then `datetime` on `<time>`, else returns trimmed `textContent`. Single path for machine value extraction. |
 | `interceptValueProperty` | `(dom: HTMLElement, descriptor: PropertyDescriptor, callbacks: { get?: Function, set?: Function })` | `void` | Intercepts programmatic `value` getter/setter on inputs to sync custom formatting. |
+| `coerceBool` | `(value: unknown)` | `Boolean` | Coerces form strings (`'false'`, `'0'`, `''`, `'off'`, `'no'`) to `false` and other truthy values to `true`. |
 | `serializeForm` | `(form: HTMLFormElement, opts?: { typed?: Boolean, exclude?: String })` | `Object` | Serializes form inputs into a plain JavaScript object. Option `typed: true` converts numbers to `Number` and single checkboxes to booleans. |
 | `populateForm` | `(form: HTMLFormElement, data: Object)` | `Array<HTMLElement>` | Populates form elements matching field names or `data-ashlar-fill-as` overrides. |
 | `resolveFormMethod` | `(form: HTMLFormElement)` | `String` | Determines effective HTTP method (`_method` hidden input value or `form.method`). |
 | `getLocale` | `(el?: HTMLElement)` | `String` | Detects document or element BCP 47 locale tag (e.g. `"en-US"`, `"mk-MK"`). |
 | `registerLocaleFallback` | `(langPrefix: String, dictionary: Object)` | `void` | Registers fallback month and day names for a language prefix (e.g. `"mk"`). |
 | `getLocaleFallback` | `(lang: String)` | `Object\|null` | Retrieves registered fallback month/day dictionary for a language code. |
-| `shouldInterceptLink` | `(event: MouseEvent, anchor: HTMLAnchorElement)` | `Boolean` | Checks if a link click should be intercepted by in-app SPA routers (left click, same origin, non-blank, non-download). |
+| `shouldInterceptLink` | `(event: MouseEvent, anchor: HTMLAnchorElement)` | `Boolean` | Checks if a link click should be intercepted by in-app SPA routers (left click, same origin, safe URL scheme, non-blank, non-download). |
 | `buildUrl` | `(...segments: Array<String>)` | `String` | Joins URL path segments, stripping duplicate slashes. |
 | `getHeaders` | `(customHeaders?: Object, auth?: String)` | `Object` | Compiles standard JSON headers with optional Bearer token or custom headers. |
 | `parseHeaders` | `(str: String, componentName?: String)` | `Object` | Safely parses a JSON header string, returning an empty object on error. |
@@ -1069,6 +1114,23 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `holdInit` | `()` | `void` | Increments the global boot holds counter to block component initialization. |
 | `releaseInit` | `()` | `void` | Decrements the global boot holds counter, draining the boot queue when it reaches zero. |
 | `pendingCount` | `()` | `Number` | Returns the current active boot hold count. |
+| `queueBoot` | `(fn: Function)` | `void` | Enqueues `fn` to run once active boot holds drain (or via `setTimeout(fn, 0)` when `0`). |
+| `VIRTUAL_THRESHOLD` | `const Number` | `200` | Record count threshold above which virtual scrolling activates in `table`/`list`. |
+| `BUFFER_ROWS` | `const Number` | `15` | Default overscan row count kept above and below the visible virtual window. |
+| `calculateVirtualWindow` | `(offset: Number, viewportHeight: Number, rowHeight: Number, totalCount: Number, bufferRows?: Number, columns?: Number)` | `Object` | Computes `{ start, end, topPadding, bottomPadding }` for the visible slice. |
+| `keepScrollPosition` | `(el: HTMLElement, write: Function)` | `void` | Runs `write()` and restores ancestor/document scroll positions (`behavior: 'instant'`). |
+| `createVirtualScroll` | `(config: { host: HTMLElement, body: HTMLElement, from?: HTMLElement, onFrame: Function, onResize: Function })` | `Object` | Tracks scrollport/resize observers and returns `{ metrics, scrollBy, destroy }`. |
+| `queryParse` | `(searchStr?: String)` | `Object` | Parses `location.search` (or `searchStr`) into a key-value map. |
+| `queryGet` | `(key: String)` | `String\|null` | Reads a single query parameter from `window.location.search`. |
+| `querySet` | `(key: String, value: String\|null)` | `void` | Updates or deletes a URL query parameter via `history.replaceState` without reloading. |
+| `resolveQueryParam` | `(el: Element, defaultSuffix?: String)` | `String\|null` | Resolves query parameter key from `[data-ashlar-query]` or target component ID. |
+| `querySortEncode` | `(fieldOrColumn: String, direction: String)` | `String\|null` | Encodes sort field and direction as `field.asc` / `field.desc` (`null` for `none`). |
+| `querySortDecode` | `(val: String, queryParams?: Object)` | `{ fieldOrColumn: String, direction: String }\|null` | Decodes query sort strings or legacy `sort_field`/`sort_dir` parameters. |
+| `queryFilterEncode` | `(values: Array<String>)` | `String\|null` | Encodes selected filter values as a comma-separated URI-encoded string. |
+| `queryFilterDecode` | `(val: String)` | `Array<String>` | Decodes comma-separated URI-encoded filter values back into strings. |
+| `uuid` | `()` | `String` | Generates a cryptographically secure v4 UUID (`crypto.randomUUID` or `crypto.getRandomValues` fallback; fails closed if unavailable). |
+| `uint8ToBase64` | `(bytes: Uint8Array)` | `String` | Encodes a `Uint8Array` into Base64 in 32 KB chunks. |
+| `base64ToUint8` | `(base64: String)` | `Uint8Array` | Decodes a Base64 string into a `Uint8Array`. |
 | `calculateProgress` | `(rawValue: unknown, rawMax?: unknown, min?: Number)` | `Object` | Computes `{ value, min, max, clampedValue, percentage }` with numerical clamping. |
 | `parseDateInput` | `(raw: unknown)` | `Date\|null` | Parses ISO strings, Unix timestamps (seconds or ms), or Date objects into a valid `Date` or `null`. A date-only `YYYY-MM-DD` is local midnight of that day (not UTC), so it round-trips through `formatDateToISO` in every timezone; a non-existent calendar date returns `null`. |
 | `formatDateToISO` | `(date: Date)` | `String` | Formats a Date object to standard `YYYY-MM-DD` string. |
@@ -1085,7 +1147,9 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `compareValues` | `(a: any, b: any, type: String, locale?: String)` | `Number` | Performs type-aware null-safe comparison (-1, 0, 1) using numeric subtraction or localized `Intl.Collator`. |
 | `normalizeSearchTerm` | `(raw: unknown)` | `String` | Trims and lowercases search input. |
 | `tokenizeSearchQuery` | `(raw: unknown)` | `Array<String>` | Tokenizes search queries on whitespace for multi-term AND matching. |
+| `parseSearchFields` | `(rawFields: unknown)` | `Array<String>\|null` | Parses comma-separated search field selectors into trimmed field names. |
 | `matchesSearchTokens` | `(text: String, tokens: Array<String>)` | `Boolean` | Evaluates case-insensitive AND matching of tokens across text content. |
+| `collapseSearchParts` | `(parts: Array<String>)` | `String` | Joins and normalizes collected text parts into lowercase searchable text. |
 | `matchesFilterValues` | `(text: String, values: Array<String>)` | `Boolean` | Evaluates case-insensitive OR matching of active filter values. |
 | `prefersReducedMotion` | `()` | `Boolean` | Returns `true` when `(prefers-reduced-motion: reduce)` matches. Read live on every call for JS-driven motion components (`motion.js`). |
 
@@ -1245,13 +1309,22 @@ async function performSecureOperation() {
 
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
-| `setCryptoKey` | `(secretString: String, options?: Object)` | `Promise<void>` | Derives a 256-bit AES-GCM key using SHA-256 (default) or PBKDF2 (`options.method: 'pbkdf2'`). Passing empty/falsy clears the key. |
+| `setCryptoKey` | `(secretString: String, options?: Object)` | `Promise<void>` | Derives a 256-bit AES-GCM key using SHA-256 (default in 3.x for backward compatibility) or PBKDF2 (`options.method: 'pbkdf2'`, recommended with app-specific `options.salt`). Passing empty/falsy clears the key. |
 | `getCryptoKey` | `()` | `CryptoKey` \| `null` | Returns the currently active `CryptoKey` instance or `null`. |
 | `clearCryptoKey`| `()` | `void` | Clears the active key from memory. |
 | `hasCryptoKey` | `()` | `Boolean` | Returns whether an active cryptographic key is loaded. |
-| `deriveCryptoKey` | `(secretString: String, options?: Object)` | `Promise<CryptoKey>` | Standalone key derivation using PBKDF2 (100k iterations, SHA-256) or SHA-256. |
-| `encryptData` | `(plainData: any, keyOrOptions?: CryptoKey\|Object)` | `Promise<Object>` | Encrypts serialized data. Returns versioned envelope `{ v: 1, alg: 'AES-GCM', encrypted: true, iv: Base64, data: Base64 }`. Throws `Error` on missing key or failure (Fail-Closed). |
+| `deriveCryptoKey` | `(secretString: String, options?: Object)` | `Promise<CryptoKey>` | Standalone key derivation defaulting to PBKDF2 (`100000` iterations, SHA-256, `salt` defaulting to `'ashlar:storage-salt:v1'`) or `'sha256'`. |
+| `encryptData` | `(plainData: any, keyOrOptions?: CryptoKey\|Object)` | `Promise<Object>` | Encrypts serialized data. Returns versioned envelope `{ v: 1, alg: 'AES-GCM', encrypted: true, iv: Base64, data: Base64 }` (does not record KDF). Throws `Error` on missing key or failure (Fail-Closed). |
 | `decryptData` | `(encryptedObject: Object, keyOrOptions?: CryptoKey\|Object)` | `Promise<any>` | Decrypts v1 and legacy v0 envelopes. Throws `Error` on failure, or returns `{ ...encryptedObject, decryptionError: true }` if `{ silent: true }` is specified. |
+
+### Key Derivation Formats & Compatibility
+
+| Function | Default `method` | Parameters | Threat Model & Compatibility |
+|---|---|---|---|
+| `setCryptoKey` | `'sha256'` | Unsalted `SHA-256(secret)` | Fast to brute-force on weak secrets. Default preserved in 3.x because `v: 1` envelopes do not record the KDF; changing it would break existing stored caches. |
+| `deriveCryptoKey` | `'pbkdf2'` | PBKDF2-SHA-256, `100000` iterations, `salt \|\| 'ashlar:storage-salt:v1'` | Stretched KDF. Fixed library-wide default salt only partially resists rainbow tables; new deployments should pass `{ method: 'pbkdf2', salt: '<app-specific>' }`. |
+
+- **Future migration strategy (4.x candidate, not implemented in 3.x):** Envelope `v: 2` recording `kdf` (`'pbkdf2' | 'sha256'`) and parameters, decrypting `v: 1` with the legacy key, lazily re-encrypting on next write, and keeping `v: 1` read support for one major version.
 
 ---
 
@@ -1446,7 +1519,7 @@ A query is answered once: by the store when it holds records that can answer it 
 
 > **Classification:** 🟢 Simple component / Local Database Cache  
 > Applied to a hidden element via `data-ashlar-data-store id="name"`. It initializes and queries an IndexedDB database
-> (`ashlar_data_store`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
+> (`ashlar_data_store` by default, configurable via `data-ashlar-data-store-db`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
 > listening for mutation/sync CustomEvents (`ashlar-data-store:request-create`, `request-update`, `request-delete`, `request-bulk-delete`, `request-sync-failed`),
 > serving reads via async query methods (`getAll`, `getById`, `count`, `aggregate`), and emitting `ashlar-data-store:request-remote-sync` when cached data needs synchronization.
 
@@ -1520,12 +1593,13 @@ Use when backend pre-populates dataset into the initial page response. The seed 
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
 | `data-ashlar-data-store` | Root | Flag / Valueless | *Required* | Activates the store. The store name is defined by the element's `id`. |
+| `data-ashlar-data-store-db` | Root | `String` | `"ashlar_data_store"` | IndexedDB database name (namespace). All data-store elements on a page must use the same value. |
 | `data-ashlar-data-store-seed` | Root | `String` | *Optional* | Selector or element ID of an external seed script block. |
 | `data-ashlar-data-store-stale` | Root | `Integer` \| `"never"` \| `-1` | `300` | Seconds before data is considered stale. |
 | `data-ashlar-data-store-indexes` | Root | `String` | `""` | Comma-separated IndexedDB index fields. |
 | `data-ashlar-data-store-search-fields` | Root | `String` | `""` | Comma-separated list of text fields for search. |
 | `data-ashlar-data-store-no-local-query` | Root | Flag / Valueless | *Absent* | Opts out of answering reads from the local cache; queries wait for the server. |
-| `data-ashlar-data-store-frozen` | Root | `String` | *Absent* | **Runtime-written, dev-only.** Set by the component when `data-ashlar-data-store` or `-indexes` is edited after init, naming the attribute that was touched. Surfaced as a diagnostic under `[data-ashlar-debug]`. Never authored. |
+| `data-ashlar-data-store-frozen` | Root | `String` | *Absent* | **Runtime-written, dev-only.** Set by the component when `data-ashlar-data-store`, `-db`, or `-indexes` is edited after init, naming the attribute that was touched. Surfaced as a diagnostic under `[data-ashlar-debug]`. Never authored. |
 
 ### Programmatic JS API
 
@@ -1549,7 +1623,7 @@ Exposed on the root element via `el.ashlarDataStore`:
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
 | `window.Ashlar.ashlarDataStore.clearAll` | `()` | `Promise<void>` | Waits for pending seeds, clears all registered stores and metadata in the database, and drops every seed. |
-| `window.Ashlar.ashlarDataStore.setStorageKey` | `(key: String)` | `Promise<void>` | Sets the global AES-GCM encryption key. |
+| `window.Ashlar.ashlarDataStore.setStorageKey` | `(key: String, options?: Object)` | `Promise<void>` | Sets the global AES-GCM encryption key (alias of [`setCryptoKey`](./crypto.md); defaults to `'sha256'` in 3.x, pass `{ method: 'pbkdf2', salt: '...' }` for new deployments). |
 
 ### Events API
 
@@ -1706,7 +1780,7 @@ Instance interfaces accessed via `element.ashlarDate`:
 - **Summary:** Development diagnostics and contract verifier providing console log suppression, generic cross-reference validation (*-for, *-source), typo detection, and CSS visual linter integration.
 
 > **Classification:** 🟢 Simple Component / Service (Layer 1 - Developer Tooling & Contract Verifier)  
-> Activated via the `data-ashlar-debug` attribute on `<body>` (or an element inside `<body>`). It gates library console warnings (`[ashlar-`), listens to DOM mutations and `ashlar-*` CustomEvents, verifies cross-references (`data-ashlar-*-for`, `data-ashlar-*-source`), and flags misspelled library attributes against the schema manifest using Levenshtein distance. It introduces zero production overhead, remaining dormant or excluded outside development mode without modifying DOM structure.
+> Activated via the `data-ashlar-debug` attribute on `<body>` (or an element inside `<body>`). It activates dev-mode diagnostics (`isDevMode()`, gating library `warn()` calls without patching global `console.warn`), listens to DOM mutations and `ashlar-*` CustomEvents, verifies cross-references (`data-ashlar-*-for`, `data-ashlar-*-source`), and flags misspelled library attributes against the schema manifest using Levenshtein distance. It introduces zero production overhead, remaining dormant or excluded outside development mode without modifying DOM structure.
 
 #### Minimal HTML Markup & Usage:
 ### Base HTML Markup
@@ -1990,8 +2064,8 @@ Instance interfaces accessed via `element.ashlarEditor`:
 
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
-| `element.ashlarEditor.getHTML` | `()` | `String` | Returns the raw HTML contents of the rich text workspace. |
-| `element.ashlarEditor.setHTML` | `(html: String)` | `void` | Overwrites content in the rich text workspace and synchronizes the textarea value. |
+| `element.ashlarEditor.getHTML` | `()` | `String` | Returns the current sanitized HTML contents of the rich text workspace. |
+| `element.ashlarEditor.setHTML` | `(html: String)` | `void` | Sanitizes and overwrites content in the rich text workspace and synchronizes the textarea value. |
 | `element.ashlarEditor.destroy` | `()` | `void` | Tears down instances, cleans listeners, and restores the visibility of the hidden `<textarea>`. |
 
 ---
@@ -2004,9 +2078,18 @@ All events bubble from the parent container (`this.dom`):
 |---|---|---|---|---|
 | `ashlar-editor:set-content` | Listens | No | Triggered to set content programmatically. | `{ html: String }` |
 | `ashlar-editor:before-change` | Emits | Yes | Dispatched before formatting changes. Canceling aborts format application. | `{ action: String, target: Node }` |
-| `ashlar-editor:changed` | Emits | No | Dispatched upon user keypress or markup updates. | `{ html: String, target: Node }` |
+| `ashlar-editor:changed` | Emits | No | Dispatched upon user keypress or markup updates (`detail.html` is sanitized). | `{ html: String, target: Node }` |
 | `ashlar-editor:focus` | Emits | No | Dispatched when the contenteditable workspace gains focus. | `{ target: Node }` |
 | `ashlar-editor:blur` | Emits | No | Dispatched when focus leaves the contenteditable workspace. | `{ target: Node }` |
+
+### Content Sanitization Contract
+
+The initial `<textarea>` value, `<textarea>` `input`, `ashlar-editor:set-content`, `setHTML()`, parent form `reset`, paste, and drop all pass through one inert `<template>` sanitizer before reaching the editing surface or `<textarea>`. Dropping HTML or plain text inserts a sanitized copy at the drop point.
+
+- **Allowed tags:** `P`, `BR`, `STRONG`, `B`, `EM`, `I`, `U`, `S`, `A`, `UL`, `OL`, `LI`, `H2`, `H3`, `H4`, `BLOCKQUOTE`, `PRE`, `CODE`, `DIV`.
+- **Dropped with descendants:** `SCRIPT`, `STYLE`, `TEMPLATE`, `NOSCRIPT`, `IFRAME`, `FRAME`, `FRAMESET`, `OBJECT`, `EMBED`, `TITLE`, `TEXTAREA`, `SELECT`, `XMP`, `NOEMBED`, `NOFRAMES`, plus non-HTML namespaces (`svg`/`math`). Other disallowed tags are sanitized recursively before unwrapping.
+- **Attributes & URLs:** All attributes except `href` on `<a>` are stripped. `href` is validated case-insensitively after stripping ASCII whitespace and control characters; `https:`, `http:`, `mailto:`, `/`, `//host`, and `#` are kept, while `javascript:`, `data:`, `vbscript:`, `blob:`, and other schemes are removed. `rel="noopener noreferrer"` is forced on every `<a>`. The inline link popover also rejects unsafe URLs before applying.
+- **Dev-mode warning:** When `isDevMode(dom)` is active, initial or programmatic sanitization that removes markup logs one `[ashlar-editor]` warning listing the removed tags/attributes.
 
 ---
 
@@ -2188,7 +2271,7 @@ When `Ashlar.ashlarFill` populates a `[data-ashlar-fillable]` container — or a
 | `data-ashlar-show` | Display node | `el.classList.toggle('hidden', !data[prop])` | Shows the node when the bound property is truthy. |
 | `data-ashlar-class` | Display node | `el.classList.toggle(cls, !!data[prop])` | Comma-separated `cls:prop` pairs, e.g. `active:isSelected`. |
 
-`undefined` or missing properties are not written; `null` clears (`textContent = ''` or `removeAttribute`); `''` writes an empty string. `data-ashlar-show` and `data-ashlar-class` check `prop in data`, then truthiness. Only differing values are written, elements inside a nested `[data-ashlar-fillable]` or `renderList` row are skipped, and `data-ashlar-attr="value:x"` also sets the control's `.value`. Source: `components/core/template.js` (`fill`).
+`undefined` or missing properties are not written; `null` clears (`textContent = ''` or `removeAttribute`); `''` writes an empty string. `data-ashlar-show` and `data-ashlar-class` check `prop in data`, then truthiness. Only differing values are written, elements inside a nested `[data-ashlar-fillable]` or `renderList` row are skipped, `data-ashlar-attr` refuses `on*` / `srcdoc` attributes and unsafe URL schemes (`javascript:`, `vbscript:`, unsafe `data:`), and `data-ashlar-attr="value:x"` also sets the control's `.value`. Source: `components/core/template.js` (`fill`).
 
 ### Programmatic JS API
 
@@ -2511,12 +2594,15 @@ hashSet('user-modal', null); // URL becomes: #active-tab:settings
 import { registerComponent } from '../../core';
 
 // Automatically instantiates MyWidget on page load & dynamic MutationObserver insertion.
-// Declared effects run for their exact name under any `data-` prefix;
-// `onAttrChange` without an `attributes` table receives `data-ashlar-*` names only.
-// No attribute list to maintain — the shared observer watches everything.
+// Declare `attributes` (or `effects`) so the shared observer indexes them and filters DOM mutations in production;
+// `onAttrChange` without an `attributes` table receives `data-ashlar-*` names only (unfiltered).
 registerComponent('[data-ashlar-widget]', 'ashlarWidget', MyWidget, 'ashlar-widget', {
-    effects: {
-        'data-ashlar-widget-status': (dom, attrName, oldValue) => dom.ashlarWidget.render()
+    attributes: {
+        'data-ashlar-widget-status': {
+            type: 'string',
+            effect: (dom, attrName, oldValue) => dom.ashlarWidget.render(),
+            description: 'Widget status value'
+        }
     }
 });
 ```
@@ -2576,8 +2662,8 @@ populateForm(form, { name: "Jane", age: 31, isAdmin: false });
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
 | `registerComponent` | `(selector: String, attribute: String, ComponentFn: Class\|Function, componentTag?: String, options?: Object)` | `Function` | Registers a component constructor with MutationObserver subtree tracking, auto-instantiation, and automatic `destroy()` teardown on node removal. Attribute reactions are declared via `options.effects` (per-name handlers) and/or `options.onAttrChange` (catch-all), dispatched by the one shared body-level attribute observer: declared effects run for their exact name under any `data-` prefix (undeclared `data-app-*` names run nothing), while unscoped `onAttrChange` receives `data-ashlar-*` names only; `options.onAttributeChange` / `options.extraAttributes` remain supported for native attributes and components still on per-list registration. |
-| `observeAttributes` | `(names: Array<String>, handler: Function)` | `void` | Registers a raw handler on the shared attribute observer for components that own their own lifecycle and need only the attribute half of the invariant — no instance gate, no `data-ashlar-` prefix gate. `handler(el, attributeName, oldValue)`. |
-| `observeLifecycle` | `(entry: { query: String, onInit?: Function, onSubtreeChange?: Function, onDestroy?: Function })` | `void` | Shared `childList` observer for a component that cannot use `registerComponent`. `query` is required: only matching elements are reported, and a missing one throws. |
+| `observeAttributes` | `(names: Array<String>, handler: Function)` | `Function` | Registers a raw handler on the shared attribute observer for components that own their own lifecycle and need only the attribute half of the invariant — no instance gate, no `data-ashlar-` prefix gate. `handler(el, attributeName, oldValue)`. Returns an idempotent disposer. |
+| `observeLifecycle` | `(entry: { query: String, onInit?: Function, onSubtreeChange?: Function, onDestroy?: Function })` | `Function` | Shared `childList` observer for a component that cannot use `registerComponent`. `query` is required: only matching elements are reported, and a missing one throws. Registering the same entry object twice is a no-op. Returns an idempotent disposer. |
 | `cloneTemplate` | `(name: String, componentTag?: String)` | `DocumentFragment\|null` | Clones a `<template data-ashlar-template="name">` element. A cached template is used only while it is connected and still carries its name. |
 | `cloneTemplateScoped` | `(root: HTMLElement, name: String, componentTag?: String)` | `DocumentFragment\|null` | Searches for a scoped `<template data-ashlar-template="name">` within `root` before falling back to document-global lookup. |
 | `fillTemplate` | `(clone: DocumentFragment\|HTMLElement, data: Object)` | `DocumentFragment\|HTMLElement` | Replaces `{{ prop }}` placeholders inside text nodes and element attribute values. A missing, `null`, or `undefined` value prints an empty string. |
@@ -6804,26 +6890,157 @@ Ashlar styles are organized in a two-layer structure:
                         (The ONLY tokens mixin bodies read and consume!)
 ```
 
-### Core SCSS Mixins:
-- `@include card`: Base card surface with border, shadow, and rounded corners.
-- `@include button([variant])`: Interactive button styles (`primary`, `secondary`, `destructive`, `ghost`).
-- `@include pill`: Compact status pill or badge.
-- `@include grid($cols, $gap)`: CSS grid layout with configurable columns.
-- `@include stack($gap)`: Vertical flex stack.
-- `@include row($gap, $align)`: Horizontal flex row.
-- `@include bp($breakpoint)`: Media query mixin (`sm: 640px`, `md: 768px`, `lg: 1024px`, `xl: 1280px`).
-- `@include typography($variant)`: Fluid typography (`display-lg`, `title-lg`, `title-md`, `body-md`, `body-sm`).
+### Core SCSS Mixins (`theme/config/mixins/`):
+- `@include card`: Base card surface with border, shadow, and `--color-bg`.
+- `@include btn`, `@include btn-soft`, `@include btn-ghost`, `@include btn-outline`, `@include btn-link` (plus `btn-sm`, `btn-lg`, `btn-group`): Button recipes.
+- `@include pill`, `@include pills`, `@include pills-outline`, `@include pills-segmented`: Pill inputs and pill groups.
+- `@include grid($container: null)`, `@include grid-2($container: null)`, `@include grid-4($container: null)`, `@include grid-auto($min)`, `@include grid-fill($min)`: Responsive grids (pass container name or `true` for `@container`).
+- `@include stack($gap: var(--gap))`, `@include row($gap: var(--gap))`, `@include row-between($gap)`, `@include row-center($gap)`: Flex stack/row primitives.
+- `@include mq-up($name)`, `@include mq-down($name)`, `@include cq-up($name, $container: null)`, `@include cq-down($name, $container: null)`: Media and container breakpoints (`sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `nav`, `narrow`, `compact`, `medium`, `wide`).
+- `@include typography($role)`: Semantic type roles (`display-lg|md|sm`, `heading-lg|md|sm`, `title-md|sm`, `body-lg|md|sm`, `label-md|sm`, `caption`).
 
 ### Theming & Scopes:
 - Mode switching: `data-ashlar-mode="dark"` or `data-ashlar-mode="light"` on `<html>` or scoped containers.
-- Density modes: `data-ashlar-density="compact"` or `data-ashlar-density="spacious"`.
-- Skins: `data-ashlar-skin="glass"` / `data-ashlar-skin="outline"` for distinct visual expressions.
+- Density modes: `data-ashlar-density="compact"`, `comfortable`, or `spacious`.
+- Skins: `data-ashlar-skin="glass"`, `outline`, `hairline`, or `enterprise-edge`.
 
 ---
 
 ## 🧩 PART 6: COMPOSITE APPLICATION PATTERNS
 
-### 6.1 Modal CRUD Pattern
+### 6.1 data-table-sync
+
+# 🔄 data-table-sync
+
+---
+
+## 1. Problem & Context
+
+High-performance enterprise applications require data tables that deliver dynamic client-side filtering, sorting, searching, and background synchronization for large datasets without full page reloads.
+
+The `data-table-sync` pattern coordinates:
+- **`ashlar-table`:** View presenter managing virtualized sliding-window row rendering via templates, selection, and keyboard navigation.
+- **`data-store`:** IndexedDB / in-memory store maintaining local state and delta synchronization.
+- **`ashlar-table-coordinator` / `data-coordinator`:** Mediator bridging search inputs, filter panels, and sort buttons to table and remote API fetches.
+
+---
+
+## 2. Complete HTML Markup
+
+### Base HTML Markup
+
+```html
+<section id="users-panel" 
+         data-ashlar-table-coordinator="users"
+         data-ashlar-data-coordinator="users">
+
+    <!-- Table Toolbar: Search, Filters, Stats -->
+    <header class="table-toolbar">
+        <search>
+            <input type="search"
+                   data-ashlar-search-for="users-table"
+                   placeholder="Search users..."
+                   aria-label="Search users">
+        </search>
+        
+        <div class="filter-controls">
+            <select data-ashlar-filter="users-table">
+                <option value="">All Roles</option>
+                <option value="admin">Administrator</option>
+                <option value="editor">Editor</option>
+            </select>
+        </div>
+
+        <div class="stats">
+            <span>Total: <strong data-ashlar-stat="users">0</strong></span>
+        </div>
+    </header>
+
+    <!-- Enhanced Table Container -->
+    <div data-ashlar-table="users" id="users-table">
+        <table>
+            <thead>
+                <tr>
+                    <th data-ashlar-table-col="name">
+                        <span>Name</span>
+                        <ul data-ashlar-sort="users-table" data-ashlar-sort-field="name" data-ashlar-sort-state="none">
+                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending">&uarr;</button></li>
+                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending">&darr;</button></li>
+                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Clear sort">&times;</button></li>
+                        </ul>
+                    </th>
+                    <th data-ashlar-table-col="role">Role</th>
+                    <th data-ashlar-table-col="status">Status</th>
+                </tr>
+            </thead>
+            <tbody data-ashlar-table-body>
+            </tbody>
+        </table>
+
+        <!-- Row Template -->
+        <template data-ashlar-template="users-row">
+            <tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
+                <td>{{ name }}</td>
+                <td>{{ role }}</td>
+                <td><span class="badge {{ status_class }}">{{ status }}</span></td>
+            </tr>
+        </template>
+    </div>
+</section>
+```
+
+---
+
+## 3. Included Components
+
+| Component | Role in the Pattern |
+|---|---|
+| [`ashlar-table`](../components/table.md) | Manages table DOM, virtualized rows, and column sorting state |
+| [`ashlar-table-coordinator`](../components/table-coordinator.md) | Connects search, filter, and sort UI triggers to table events |
+| [`data-store`](../components/data-store.md) | Manages local IndexedDB record caching and queries |
+| [`search`](../components/search.md) | Real-time search query input throttling and dispatching |
+| [`filter`](../components/filter.md) | Multi-field criteria filter state emitter |
+| [`sort`](../components/sort.md) | Tri-state ascending / descending / none sort trigger host |
+
+---
+
+## 4. Data Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Search as search (Input)
+    participant Coord as ashlar-table-coordinator
+    participant Table as ashlar-table (DOM)
+
+    User->>Search: Types search query
+    Search->>Search: setAttribute('data-ashlar-search', val)
+    Search-->>Coord: ashlar-search:change { query }
+    Coord-->>Table: ashlar-table:search { query }
+    Table->>Table: Filter visible DOM rows
+    Table-->>Coord: ashlar-table:set-search { count }
+```
+
+---
+
+## 5. Common Pitfalls
+
+> [!CAUTION]
+> 1. **Coordinators Dispatch Events:** Coordinators must always dispatch CustomEvents (`ashlar-table:search`, `ashlar-table:filter`) rather than calling prototype methods directly.
+> 2. **Sort Triggers:** Column sorting triggers belong inside `<ul data-ashlar-sort>` within the `<th>`. `ashlar-table` does not render sort buttons on its own.
+
+---
+
+## 6. Related Patterns & Components
+
+- [`modal-crud`](./modal-crud.md) — Create/Edit modal integration with table rows.
+- [`ashlar-table`](../components/table.md) — Table component API reference.
+- [`ashlar-table-coordinator`](../components/table-coordinator.md) — Table coordinator API.
+
+---
+
+### 6.2 modal-crud
 
 # 🪟 modal-crud
 
@@ -6999,139 +7216,7 @@ sequenceDiagram
 
 ---
 
-### 6.2 Data Table Sync Pattern
-
-# 🔄 data-table-sync
-
----
-
-## 1. Problem & Context
-
-High-performance enterprise applications require data tables that deliver dynamic client-side filtering, sorting, searching, and background synchronization for large datasets without full page reloads.
-
-The `data-table-sync` pattern coordinates:
-- **`ashlar-table`:** View presenter managing virtualized sliding-window row rendering via templates, selection, and keyboard navigation.
-- **`data-store`:** IndexedDB / in-memory store maintaining local state and delta synchronization.
-- **`ashlar-table-coordinator` / `data-coordinator`:** Mediator bridging search inputs, filter panels, and sort buttons to table and remote API fetches.
-
----
-
-## 2. Complete HTML Markup
-
-### Base HTML Markup
-
-```html
-<section id="users-panel" 
-         data-ashlar-table-coordinator="users"
-         data-ashlar-data-coordinator="users">
-
-    <!-- Table Toolbar: Search, Filters, Stats -->
-    <header class="table-toolbar">
-        <search>
-            <input type="search"
-                   data-ashlar-search-for="users-table"
-                   placeholder="Search users..."
-                   aria-label="Search users">
-        </search>
-        
-        <div class="filter-controls">
-            <select data-ashlar-filter="users-table">
-                <option value="">All Roles</option>
-                <option value="admin">Administrator</option>
-                <option value="editor">Editor</option>
-            </select>
-        </div>
-
-        <div class="stats">
-            <span>Total: <strong data-ashlar-stat="users">0</strong></span>
-        </div>
-    </header>
-
-    <!-- Enhanced Table Container -->
-    <div data-ashlar-table="users" id="users-table">
-        <table>
-            <thead>
-                <tr>
-                    <th data-ashlar-table-col="name">
-                        <span>Name</span>
-                        <ul data-ashlar-sort="users-table" data-ashlar-sort-field="name" data-ashlar-sort-state="none">
-                            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending">&uarr;</button></li>
-                            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending">&darr;</button></li>
-                            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Clear sort">&times;</button></li>
-                        </ul>
-                    </th>
-                    <th data-ashlar-table-col="role">Role</th>
-                    <th data-ashlar-table-col="status">Status</th>
-                </tr>
-            </thead>
-            <tbody data-ashlar-table-body>
-            </tbody>
-        </table>
-
-        <!-- Row Template -->
-        <template data-ashlar-template="users-row">
-            <tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
-                <td>{{ name }}</td>
-                <td>{{ role }}</td>
-                <td><span class="badge {{ status_class }}">{{ status }}</span></td>
-            </tr>
-        </template>
-    </div>
-</section>
-```
-
----
-
-## 3. Included Components
-
-| Component | Role in the Pattern |
-|---|---|
-| [`ashlar-table`](../components/table.md) | Manages table DOM, virtualized rows, and column sorting state |
-| [`ashlar-table-coordinator`](../components/table-coordinator.md) | Connects search, filter, and sort UI triggers to table events |
-| [`data-store`](../components/data-store.md) | Manages local IndexedDB record caching and queries |
-| [`search`](../components/search.md) | Real-time search query input throttling and dispatching |
-| [`filter`](../components/filter.md) | Multi-field criteria filter state emitter |
-| [`sort`](../components/sort.md) | Tri-state ascending / descending / none sort trigger host |
-
----
-
-## 4. Data Flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User
-    participant Search as search (Input)
-    participant Coord as ashlar-table-coordinator
-    participant Table as ashlar-table (DOM)
-
-    User->>Search: Types search query
-    Search->>Search: setAttribute('data-ashlar-search', val)
-    Search-->>Coord: ashlar-search:change { query }
-    Coord-->>Table: ashlar-table:search { query }
-    Table->>Table: Filter visible DOM rows
-    Table-->>Coord: ashlar-table:set-search { count }
-```
-
----
-
-## 5. Common Pitfalls
-
-> [!CAUTION]
-> 1. **Coordinators Dispatch Events:** Coordinators must always dispatch CustomEvents (`ashlar-table:search`, `ashlar-table:filter`) rather than calling prototype methods directly.
-> 2. **Sort Triggers:** Column sorting triggers belong inside `<ul data-ashlar-sort>` within the `<th>`. `ashlar-table` does not render sort buttons on its own.
-
----
-
-## 6. Related Patterns & Components
-
-- [`modal-crud`](./modal-crud.md) — Create/Edit modal integration with table rows.
-- [`ashlar-table`](../components/table.md) — Table component API reference.
-- [`ashlar-table-coordinator`](../components/table-coordinator.md) — Table coordinator API.
-
----
-
-### 6.3 Reactive Workspace & Custom Coordinator Pattern
+### 6.3 reactive-workspace
 
 # ⚡ reactive-workspace
 
@@ -7346,15 +7431,291 @@ The `reactive-workspace` pattern pairs Ashlar's built-in data layer ([`data-stor
 
 ---
 
+### 6.4 workspace-shell
+
+# 🗂️ workspace-shell
+
+---
+
+## 1. Problem & Context
+
+The default [`app-shell`](../css/app-shell.md) uses a fixed full-width global top header above a two-column sidebar and centered content wrapper. Issue trackers, project workspaces, and triage consoles often need a different macro topology:
+
+- **Three Full-Height Panes (`100dvh`):** Left navigation sidebar, center edge-to-edge work canvas, and a collapsible right detail inspector — all reaching the top edge of the viewport with independent per-pane headers and 1px hairline dividers.
+- **Skin vs. Layout Separation:** A structural skin (`data-ashlar-skin="enterprise-edge"`) provides the visual craft (flat resting panels with tactile `--shadow-xs` controls, preserved floating overlay shadows, sharp `2–6px` radii, boosted `--bg-sunken` and `--border-subtle` contrast, `--btn-border: var(--border-strong)`, snappy transitions, full-width container geometry, and built-in compact rhythm defaults). The three-column grid itself is authored at the workspace layout/design layer.
+- **Zero-Framework Interactivity:** Collapsible sidebar/inspector/tree panels (`toggle`), filter & appearance menus (`popover`), issue creation (`modal` + `validate`), and status feedback (`toast`) run directly on native Ashlar components with a thin Layer 2 coordinator.
+
+---
+
+## 2. Complete HTML Markup
+
+### Base HTML Markup
+
+```html
+<html lang="en" data-ashlar-mode="light" data-ashlar-skin="enterprise-edge" data-ashlar-density="compact">
+<body>
+	<!-- Toast Stack -->
+	<ul data-ashlar-toast>
+		<template data-ashlar-template="ashlar-toast-item">
+			<li data-ashlar-toast-item data-ashlar-attr="class:type">
+				<section class="content">
+					<header>
+						<strong class="title" data-ashlar-field="title"></strong>
+						<button type="button" data-ashlar-toast-close aria-label="Close notification">&times;</button>
+					</header>
+					<main class="body" data-ashlar-field="message"></main>
+				</section>
+			</li>
+		</template>
+	</ul>
+
+	<div id="workspace-shell">
+		<!-- Column 1: Left Navigation Sidebar -->
+		<aside id="workspace-sidebar" data-ashlar-toggle="open" aria-label="Workspace navigation">
+			<header>
+				<a href="/" class="workspace-brand"><span>Ashlar</span></a>
+				<button type="button" data-ashlar-toggle-for="workspace-sidebar" aria-label="Collapse sidebar">&lsaquo;</button>
+			</header>
+
+			<div class="sidebar-quick-actions">
+				<button type="button" data-ashlar-modal-for="new-issue-modal">New issue</button>
+				<button type="button" data-ashlar-toggle-for="issue-search-bar" aria-label="Search issues">Search</button>
+			</div>
+
+			<nav aria-label="Primary sections">
+				<ul>
+					<li><a href="#inbox">Inbox</a></li>
+					<li><a href="#my-issues">My issues</a></li>
+				</ul>
+				<span class="nav-group-label">Your Teams</span>
+				<ul>
+					<li>
+						<button type="button" class="nav-tree-trigger" data-ashlar-toggle-for="team-engineering-tree" aria-expanded="true">
+							<span>Engineering</span>
+						</button>
+						<div id="team-engineering-tree" class="nav-sub-tree" data-ashlar-toggle="open">
+							<ul>
+								<li><a href="#triage"><span>Triage</span><data value="2">2</data></a></li>
+								<li><a href="#projects" aria-current="page"><span>Projects</span></a></li>
+							</ul>
+						</div>
+					</li>
+				</ul>
+			</nav>
+		</aside>
+
+		<!-- Column 2: Center Main Pane -->
+		<main id="workspace-main">
+			<header>
+				<div class="project-heading">
+					<button type="button" id="project-overview-btn">Project Hotek Chain</button>
+				</div>
+				<div class="main-header-controls">
+					<button type="button" data-ashlar-popover-for="views-popover">Views</button>
+					<button type="button" data-ashlar-toggle-for="workspace-inspector" aria-label="Toggle inspector">Inspector</button>
+				</div>
+			</header>
+
+			<div class="workspace-popover" data-ashlar-popover id="views-popover">
+				<section>
+					<h4>Mode</h4>
+					<ul class="popover-option-list">
+						<li><button type="button" data-ws-mode="light" aria-current="true">Light</button></li>
+						<li><button type="button" data-ws-mode="dark">Dark</button></li>
+					</ul>
+				</section>
+			</div>
+
+			<section id="workspace-toolbar" aria-label="Issue filters">
+				<button type="button" data-ashlar-popover-for="filter-popover">+ Filter</button>
+				<div id="issue-search-bar" data-ashlar-toggle="close">
+					<search aria-label="Filter issues">
+						<input type="search" id="issue-search-input" placeholder="Search issues…" aria-label="Search issues">
+					</search>
+				</div>
+			</section>
+
+			<div class="workspace-popover" data-ashlar-popover id="filter-popover">
+				<ul class="filter-checkbox-list">
+					<li><label><input type="checkbox" name="filter-status" value="in-progress"> In Progress</label></li>
+					<li><label><input type="checkbox" name="filter-status" value="backlog"> Backlog</label></li>
+					<li><label><input type="checkbox" name="filter-status" value="done"> Done</label></li>
+				</ul>
+			</div>
+
+			<div id="issue-canvas">
+				<div id="issue-groups" data-view="list">
+					<section class="issue-group" data-group="in-progress">
+						<header>
+							<span class="issue-group-title">
+								<span>In Progress</span>
+								<data data-group-count="in-progress" value="1">1</data>
+							</span>
+							<button type="button" data-ashlar-modal-for="new-issue-modal" aria-label="Add issue">+</button>
+						</header>
+						<ul class="issue-rows" data-group-list="in-progress">
+							<li class="issue-row" data-id="ENG-345" data-status="in-progress">
+								<span class="issue-id">ENG-345</span>
+								<button type="button" class="status-cycle-btn" aria-label="Cycle status for ENG-345"></button>
+								<button type="button" class="issue-title-btn">Push new update</button>
+							</li>
+						</ul>
+					</section>
+				</div>
+			</div>
+		</main>
+
+		<!-- Column 3: Collapsible Right Inspector -->
+		<aside id="workspace-inspector" data-ashlar-toggle="open" aria-label="Project details">
+			<header>
+				<button type="button" data-ashlar-toggle-for="workspace-inspector" aria-label="Close inspector">&times;</button>
+			</header>
+			<section class="inspector-section">
+				<h2>Project Hotek Chain</h2>
+				<dl class="properties-list">
+					<dt>Status</dt><dd>In Progress</dd>
+					<dt>Lead</dt><dd>Prince Ojakorotu</dd>
+					<dt>Team</dt><dd>ENG</dd>
+				</dl>
+			</section>
+		</aside>
+	</div>
+
+	<!-- Create Issue Modal -->
+	<dialog class="ashlar-modal" data-ashlar-modal id="new-issue-modal">
+		<form id="new-issue-form" novalidate>
+			<header>
+				<h3>New Issue</h3>
+				<button type="button" data-ashlar-modal-close aria-label="Close">&times;</button>
+			</header>
+			<main>
+				<div class="form-element">
+					<label for="issue-title-input">Title</label>
+					<input id="issue-title-input" name="title" type="text" required minlength="3" data-ashlar-validate>
+					<ul data-ashlar-validate-errors>
+						<li class="hidden" data-ashlar-validate-error="required">Issue title is required</li>
+						<li class="hidden" data-ashlar-validate-error="tooShort">Title must be at least 3 characters</li>
+					</ul>
+				</div>
+			</main>
+			<footer>
+				<button type="button" data-ashlar-modal-close>Cancel</button>
+				<button type="submit">Create Issue</button>
+			</footer>
+		</form>
+	</dialog>
+</body>
+</html>
+```
+
+### Variant 1: Enterprise Edge Skin Token Contract
+
+```css
+[data-ashlar-skin="enterprise-edge"] {
+	--max-w-container: 100%;
+	--max-w-container-expanded: 100%;
+
+	--radius-xs: 0.125rem;
+	--radius-sm: 0.1875rem;
+	--radius-md: 0.25rem;
+	--radius-lg: 0.375rem;
+	--radius-xl: 0.5rem;
+	--radius-2xl: 0.625rem;
+	--radius-full: 9999px;
+	--radius: var(--radius-md);
+	--panel-radius: var(--radius-lg);
+
+	--bg-sunken: color-mix(in srgb, hsl(var(--color-neutral-900)) 5%, var(--bg-base));
+	--border-subtle: color-mix(in srgb, hsl(var(--color-neutral-300)) 70%, hsl(var(--color-neutral-200)));
+	--color-border: var(--border-subtle);
+
+	--shadow-sm: none;
+	--shadow-resting: none;
+	--shadow-floating: var(--shadow-md);
+	--shadow-overlay: var(--shadow-xl);
+	--shadow: var(--shadow-resting);
+	--surface-highlight: inset 0 0 0 0 transparent;
+
+	--btn-bg: var(--bg-base);
+	--btn-border: var(--border-strong);
+	--btn-bg-hover: var(--bg-hover);
+	--btn-border-hover: var(--border-strong-hover);
+	--panel-header-bg: var(--bg-sunken);
+
+	--transition-fast: 0.08s cubic-bezier(0.2, 0, 0, 1);
+	--transition-base: 0.14s cubic-bezier(0.2, 0, 0, 1);
+	--transition-slow: 0.2s cubic-bezier(0.2, 0, 0, 1);
+	--transition: var(--transition-base);
+	--easing-spring: var(--easing-standard);
+
+	--tint-hover: 6%;
+	--tint-selected: 10%;
+	--tint-active: 14%;
+}
+```
+
+---
+
+## 3. Included Components
+
+| Component | Role in the Pattern |
+|---|---|
+| [`toggle`](../components/toggle.md) | Collapses/expands the left sidebar, right inspector pane, nested team tree, inline search bar, and inspector resource sections via `data-ashlar-toggle="open|close"` and CSS `:has()`. |
+| [`popover`](../components/popover.md) | Top-layer floating panels for `+ Filter` checkboxes and the `Views` switcher (mode, skin, density) with preserved `--shadow-floating`. |
+| [`modal`](../components/modal.md) | Native `<dialog>` creation modal triggered from both the sidebar CTA and each status group's `+` button. |
+| [`validate`](../components/validate.md) | Native constraint validation and inline error visibility inside the New Issue form. |
+| [`toast`](../components/toast.md) | Non-blocking feedback notifications dispatched via `ashlar-toast:enqueue` on issue creation and status transitions. |
+| [`theming`](../css/theming.md) | Polarity-agnostic `[data-ashlar-skin="enterprise-edge"]` token overrides cascading cleanly across `data-ashlar-mode="light"` and `data-ashlar-mode="dark"`. |
+| [`density`](../css/density.md) | `data-ashlar-density="compact"` supplies the tight typography, row height, and control rhythm beneath the skin. |
+
+---
+
+## 4. Data Flow
+
+```text
+User Action                     Component / DOM State               Coordinator Reaction
+─────────────────────────────   ──────────────────────────────────  ──────────────────────────────────────
+Toggle pane / tree button   ──► toggle writes data-ashlar-toggle  ──► CSS :has() collapses grid column
+Filter / search input       ──► checkboxes / search value        ──► toggles .hidden on .issue-row & updates <data> counts
+Click status ring button    ──► updates row data-status          ──► moves <li> to target group, recalculates Progress & SVG curve, dispatches ashlar-toast:enqueue
+Click issue title           ──► sets row data-selected="true"    ──► syncs right inspector Properties & opens pane if closed
+Submit New Issue modal      ──► validate gates submit         ──► prepends new <li>, dispatches ashlar-modal:request-close & ashlar-toast:enqueue
+```
+
+---
+
+## 5. Common Pitfalls
+
+> [!CAUTION]
+> 1. **Do Not Expect a Skin Alone to Produce a 3-Column Shell:** `data-ashlar-skin` governs visual tokens (radii, shadows, borders, tints, motion, `--panel-header-bg`) and surface/edge rules (for example, `demo/themes/enterprise-edge.css` layers an edge-to-edge canvas, sunken block headers, and flush sticky-header tables onto the 2-column [`app-shell`](../css/app-shell.md)). Moving from a fixed full-width header + 2-column shell to 3 full-height panes still requires workspace grid CSS and markup.
+> 2. **Compact Rhythm Defaults Are Overridable by `data-ashlar-density`:** `[data-ashlar-skin="enterprise-edge"]:not([data-ashlar-density="comfortable"]):not([data-ashlar-density="spacious"])` activates compact typography and control rhythm by default, while explicit `data-ashlar-density="comfortable"` or `"spacious"` cleanly overrides those geometric tokens.
+> 3. **Zero `--shadow-sm` Alongside `--shadow-resting`:** Nested `[data-ashlar-theme]` islands re-derive `--shadow-resting: var(--shadow-sm)`. Zeroing both keeps panels flat while retaining `--shadow-xs` for tactile controls and `--shadow-md` / `--shadow-xl` for popovers and modals.
+> 4. **Always Rebind `--transition: var(--transition-base)`:** Without rebinding `--transition` on the `[data-ashlar-skin]` rule, elements reading `var(--transition)` stay frozen on `:root`'s default timing.
+> 5. **Sanitize Dynamic DOM Updates:** Never interpolate user-entered form values (issue titles, dates, descriptions) into `innerHTML`; assign them via `.textContent`.
+
+---
+
+## 6. Related Patterns & Components
+
+- [`modal-crud`](./modal-crud.md) — Shared declarative create/edit modal pattern with `data-ashlar-fill-*`.
+- [`app-shell`](../css/app-shell.md) — Standard two-column fixed-header application shell.
+- [`theming`](../css/theming.md) — Modes, themes, structural skins, and contrast budgets.
+- [`density`](../css/density.md) — Compact, comfortable, and spacious geometric tiers.
+- [`scss-architecture`](../doctrine/scss-architecture.md) — Token layers, skins vs. designs, and CSSOM invariants.
+
+---
+
 ## 🛠️ PART 7: BUILD COMMANDS & VERIFICATION
 
 ```bash
-npm run build              # Build full library into demo/dist/ + compile demo pages
+npm run build:dist         # Sync schemas/events/tokens/changelog and compile dist/ + standalone bundles + tailwind
+npm run build              # Full build: dist + dev-css + demo pages
 npm run dev                # Watch mode (library only)
-npm test                   # Run schema checks, event sync checks, css token checks, and unit tests
-npm run sync:schemas       # Regenerate components/*/*.schema.json from source code
+npm test                   # Doc links, schema/event/token/changelog/llms checks, and Node unit tests
+npm run sync:schemas       # Regenerate components/*/*.schema.json, IDE metadata, and ashlar-attributes-schema.json
 npm run sync:schemas:check # Report schema drift without writing (exit 1 on drift)
-npm run sync:events        # Verify CustomEvent naming compliance
-npm run sync:css-tokens    # Verify CSS design token synchronization
+npm run sync:events        # Regenerate ashlar-events-by-component.json and ashlar-events-index.json
+npm run sync:css-tokens    # Synchronize design token documentation tables
 npm run generate:llms      # Regenerate llms.txt and llms-full.txt
+npm run generate:llms:check # Report llms.txt / llms-full.txt drift without writing
 ```

@@ -70,3 +70,42 @@ test('schemas: web-types.json is valid and conforms to JetBrains Web-Types speci
 	assert.ok(modalAttr.value.items.includes('open') && modalAttr.value.items.includes('close'));
 });
 
+test('schemas: docs-mcp/schemas/ashlar-attributes-schema.json covers all components and VALID_ATTRIBUTES with no phantom entries', () => {
+	const filePath = path.join(root, 'docs-mcp', 'schemas', 'ashlar-attributes-schema.json');
+	assert.ok(fs.existsSync(filePath), 'ashlar-attributes-schema.json must exist');
+
+	const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+	assert.equal(data.$schema, 'http://json-schema.org/draft-07/schema#');
+	assert.equal(data.generator, 'scripts/sync-schemas.mjs');
+	assert.ok(data.components && typeof data.components === 'object');
+
+	const compRoot = path.join(root, 'components');
+	const compDirs = fs.readdirSync(compRoot).filter((name) => {
+		const full = path.join(compRoot, name);
+		return fs.statSync(full).isDirectory() && name !== 'assets';
+	});
+	for (const comp of compDirs) {
+		assert.ok(data.components[comp], `Missing component in ashlar-attributes-schema.json: ${comp}`);
+	}
+	assert.ok(data.components.autoresize, 'CSS-only autoresize must remain in ashlar-attributes-schema.json');
+	assert.ok(data.components.theme, 'CSS-only theme attributes must be present in ashlar-attributes-schema.json');
+
+	const schemaAttrSet = new Set();
+	for (const [compName, compEntry] of Object.entries(data.components)) {
+		assert.ok(compEntry.attributes && typeof compEntry.attributes === 'object', `${compName}: attributes object required`);
+		for (const [attrName, attrDef] of Object.entries(compEntry.attributes)) {
+			assert.ok(VALID_ATTRIBUTES.has(attrName), `Phantom attribute in ashlar-attributes-schema.json (${compName}): ${attrName}`);
+			assert.ok(typeof attrDef.description === 'string' && attrDef.description.length > 0, `${compName}.${attrName}: description required`);
+			schemaAttrSet.add(attrName);
+		}
+	}
+
+	for (const expected of VALID_ATTRIBUTES) {
+		assert.ok(schemaAttrSet.has(expected), `Missing VALID_ATTRIBUTES entry in ashlar-attributes-schema.json: ${expected}`);
+	}
+
+	const toggleAttr = data.components.toggle.attributes['data-ashlar-toggle'];
+	assert.deepEqual(toggleAttr.enum, ['open', 'close']);
+	assert.ok(data.components['data-store'].attributes['data-ashlar-data-store-db']);
+});
+

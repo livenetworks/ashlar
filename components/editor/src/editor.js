@@ -158,7 +158,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		this._onPaste = function (e) {
 			e.preventDefault();
 			const html = _sanitizeTransfer(e.clipboardData);
-			if (html) document.execCommand('insertHTML', false, html);
+			if (html) self._execEditCommand('insertHTML', html);
 		};
 
 		this._onDragOver = function (e) {
@@ -169,7 +169,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		};
 
 		this._onDrop = function (e) {
-			_handleDrop(self._surface, e);
+			_handleDrop(self, e);
 		};
 
 		this._onKeydown = function (e) {
@@ -300,6 +300,22 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		this._textarea.value = this._surface.innerHTML;
 	};
 
+	AshlarEditor.prototype._execEditCommand = function (command, value = null) {
+		const surface = this._surface;
+		const previousHTML = surface.innerHTML;
+		let receivedInput = false;
+		const markInput = () => { receivedInput = true; };
+		surface.addEventListener('input', markInput, true);
+		try {
+			document.execCommand(command, false, value);
+		} finally {
+			surface.removeEventListener('input', markInput, true);
+		}
+
+		// Browsers can apply an editing command without emitting a native input event.
+		if (!receivedInput && surface.innerHTML !== previousHTML) this._onInput();
+	};
+
 	AshlarEditor.prototype._execAction = function (action) {
 		if (!action) return;
 
@@ -313,30 +329,27 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		this._surface.focus();
 
 		if (INLINE_COMMANDS[action]) {
-			document.execCommand(INLINE_COMMANDS[action], false, null);
+			this._execEditCommand(INLINE_COMMANDS[action]);
 		} else if (BLOCK_COMMANDS[action]) {
 			// Toggle: if current block matches, revert to <p>
 			const tag = BLOCK_COMMANDS[action];
 			const current = _getActiveBlockTag(this._surface);
 			if (current && current.toLowerCase() === tag) {
-				document.execCommand('formatBlock', false, '<p>');
+				this._execEditCommand('formatBlock', '<p>');
 			} else {
-				document.execCommand('formatBlock', false, '<' + tag + '>');
+				this._execEditCommand('formatBlock', '<' + tag + '>');
 			}
 		} else if (LIST_COMMANDS[action]) {
-			document.execCommand(LIST_COMMANDS[action], false, null);
+			this._execEditCommand(LIST_COMMANDS[action]);
 		} else if (action === 'link') {
 			_handleLink(this);
 		} else if (action === 'unlink') {
-			document.execCommand('unlink', false, null);
+			this._execEditCommand('unlink');
 		} else if (action === 'clear') {
-			document.execCommand('removeFormat', false, null);
-			document.execCommand('formatBlock', false, '<p>');
+			this._execEditCommand('removeFormat');
+			this._execEditCommand('formatBlock', '<p>');
 		}
 
-		// execCommand-driven edits fire a native input → _onInput dispatches
-		// 'changed'. Do NOT dispatch here (was A1 double-fire). The 'link'
-		// action opens a popover and mutates nothing until _apply.
 		this._syncToTextarea();
 		this._updateActiveStates();
 	};
@@ -517,12 +530,13 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		return _sanitizeHTML('<p>' + escaped + '</p>');
 	}
 
-	function _handleDrop(surface, e) {
+	function _handleDrop(instance, e) {
 		if (e.defaultPrevented) return;
 		e.preventDefault();
 		const html = _sanitizeTransfer(e.dataTransfer);
 		if (!html) return;
 
+		const surface = instance._surface;
 		const point = document.caretPositionFromPoint?.(e.clientX, e.clientY);
 		let range = document.createRange();
 		if (point) {
@@ -539,7 +553,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		const selection = document.getSelection();
 		selection.removeAllRanges();
 		selection.addRange(range);
-		document.execCommand('insertHTML', false, html);
+		instance._execEditCommand('insertHTML', html);
 	}
 
 	function _recordRemoved(removed, token) {
@@ -716,9 +730,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 						target: instance.dom
 					});
 				} else {
-					// createLink is an execCommand → native input → _onInput
-					// syncs + dispatches 'changed'. Do NOT dispatch again.
-					document.execCommand('createLink', false, url);
+					instance._execEditCommand('createLink', url);
 					const sel = window.getSelection();
 					if (sel && sel.anchorNode) {
 						const newLink = _getAncestorTag(sel.anchorNode, 'A', instance._surface);
@@ -731,8 +743,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 					}
 				}
 			} else if (existingLink) {
-				// unlink is an execCommand → native input → _onInput dispatches.
-				document.execCommand('unlink', false, null);
+				instance._execEditCommand('unlink');
 			}
 		}
 

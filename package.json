@@ -43,6 +43,7 @@
     "assets/",
     "releases/",
     "CHANGELOG.md",
+    "llms.txt",
     "ashlar.html-data.json",
     "web-types.json"
   ],
@@ -63,7 +64,7 @@
     "./tailwind.css": "./dist/ashlar-tailwind.css"
   },
   "scripts": {
-    "test": "npm run check:doc-links && npm run sync:schemas:check && npm run sync:events:check && npm run sync:css-tokens:check && npm run sync:changelog:check && node --test \"tests/*.test.js\"",
+    "test": "npm run check:doc-links && npm run sync:schemas:check && npm run sync:events:check && npm run sync:css-tokens:check && npm run sync:changelog:check && npm run generate:llms:check && node --test \"tests/*.test.js\"",
     "check:doc-links": "node scripts/check-doc-links.mjs",
     "test:p0": "node --test tests/p0-data-integrity.test.js",
     "test:headless": "node tests/headless/run-all.mjs",
@@ -74,7 +75,7 @@
     "dev:cf": "npx wrangler dev",
     "deploy:cf": "npx wrangler deploy",
     "dev": "node scripts/build.mjs --watch",
-    "build:dist": "npm run sync:schemas && npm run sync:events && npm run sync:css-tokens && npm run sync:changelog && node scripts/build.mjs && npm run build:tailwind",
+    "build:dist": "npm run sync:schemas && npm run sync:events && npm run sync:css-tokens && npm run sync:changelog && npm run generate:llms && node scripts/build.mjs && npm run build:tailwind",
     "build": "npm run build:dist && npm run build:dev-css && npm run build:demos",
     "build:tailwind": "node scripts/build-tailwind.mjs",
     "build:demos": "npm run build:demo-index && npm run build:demo-admin && npm run build:demo-landing",

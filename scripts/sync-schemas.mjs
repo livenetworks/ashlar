@@ -3,7 +3,8 @@
 /**
  * scripts/sync-schemas.mjs
  *
- * Генерира per-component JSON шеми (components/X/X.schema.json) од изворниот код на Ashlar.
+ * Генерира per-component JSON шеми (components/X/X.schema.json), IDE метаподатоци и
+ * збирниот MCP каталог (docs-mcp/schemas/ashlar-attributes-schema.json) од изворниот код на Ashlar.
  *
  * Неразорен: генераторот поседува точно 5 клуча ($comment, component, generator, attributes.<name>.direction,
  * attributes.<name>.sources). Сите други постоечки клучеви се зачувуваат.
@@ -660,6 +661,141 @@ export function generateWebTypes(globalAttrMetadata, version = '1.7.0') {
 }
 
 /**
+ * Генерира обединет MCP каталог на сите реални data-ashlar-* атрибути
+ * (docs-mcp/schemas/ashlar-attributes-schema.json) од per-component шемите и CSS-only листата,
+ * зачувувајќи ги рачно уредените element и role/read_by/consumed_by метаподатоци и отстранувајќи
+ * непостоечки/фантом атрибути.
+ */
+export function generateMcpAttributesSchema(compEntries, unplacedCss, totalScanUniverse, existingMcpObj = null) {
+	const existingComps = (existingMcpObj && typeof existingMcpObj.components === 'object' && existingMcpObj.components !== null)
+		? existingMcpObj.components
+		: {};
+
+	const componentsMap = new Map();
+
+	for (const { comp, rendered } of compEntries) {
+		const compSchema = JSON.parse(rendered);
+		const compAttrs = compSchema.attributes || {};
+		const prevComp = existingComps[comp] || {};
+		const prevAttrs = (prevComp && typeof prevComp.attributes === 'object' && prevComp.attributes !== null)
+			? prevComp.attributes
+			: {};
+
+		const mergedAttrs = {};
+		const attrNames = Object.keys(compAttrs).sort();
+
+		for (const attrName of attrNames) {
+			if (attrName === 'data-ashlar-debug' && comp !== 'core' && comp !== 'debug') continue;
+			const srcMeta = compAttrs[attrName];
+			if (!srcMeta || !Array.isArray(srcMeta.sources) || srcMeta.sources.length === 0) continue;
+			if (!totalScanUniverse.has(attrName)) continue;
+
+			const prevAttr = prevAttrs[attrName] || {};
+			const hasJs = srcMeta.sources.some((s) => s.endsWith('.js'));
+			const hasScss = srcMeta.sources.some((s) => s.endsWith('.scss'));
+			const consumedBy = hasJs && hasScss ? 'both' : (hasScss ? 'css' : 'js');
+
+			const outAttr = {
+				type: srcMeta.type || prevAttr.type || 'string'
+			};
+
+			if (Array.isArray(srcMeta.values) && srcMeta.values.length > 0) {
+				outAttr.enum = srcMeta.values;
+			}
+			if (srcMeta.fallback !== undefined && srcMeta.fallback !== null) {
+				outAttr.fallback = srcMeta.fallback;
+			}
+			if (srcMeta.min !== undefined && srcMeta.min !== null) {
+				outAttr.min = srcMeta.min;
+			}
+			if (srcMeta.max !== undefined && srcMeta.max !== null) {
+				outAttr.max = srcMeta.max;
+			}
+			if (srcMeta.direction) {
+				outAttr.direction = srcMeta.direction;
+			}
+
+			outAttr.read_by = prevAttr.read_by || (hasJs ? comp : `${comp} (SCSS)`);
+			outAttr.consumed_by = consumedBy;
+			outAttr.role = prevAttr.role || (srcMeta.direction === 'runtime' ? 'state' : (outAttr.type === 'marker' ? 'marker' : 'input'));
+			outAttr.description = srcMeta.description || prevAttr.description || `${attrName} attribute`;
+
+			mergedAttrs[attrName] = outAttr;
+		}
+
+		// Зачувај валидни cross-component атрибути рачно додадени за контекст (на пр. data-ashlar-persist),
+		// но отстрани фантом атрибути што не постојат во кодот.
+		for (const prevName of Object.keys(prevAttrs).sort()) {
+			if (Object.prototype.hasOwnProperty.call(mergedAttrs, prevName)) continue;
+			if (!totalScanUniverse.has(prevName)) continue;
+			if (prevName === 'data-ashlar-debug' && comp !== 'core' && comp !== 'debug') continue;
+			mergedAttrs[prevName] = prevAttrs[prevName];
+		}
+
+		const sortedMergedAttrs = {};
+		for (const k of Object.keys(mergedAttrs).sort()) {
+			sortedMergedAttrs[k] = mergedAttrs[k];
+		}
+
+		const element = prevComp.element || {
+			recommended_tag: 'any',
+			tag_enforced: false
+		};
+
+		componentsMap.set(comp, {
+			element,
+			attributes: sortedMergedAttrs
+		});
+	}
+
+	// Pure-CSS компонента (autoresize) нема папка во components/
+	if (existingComps.autoresize && totalScanUniverse.has('data-ashlar-autoresize')) {
+		componentsMap.set('autoresize', existingComps.autoresize);
+	}
+
+	// CSS-only визуелни/тематски атрибути од theme/
+	if (Array.isArray(unplacedCss) && unplacedCss.length > 0) {
+		const prevTheme = existingComps.theme || {};
+		const prevThemeAttrs = prevTheme.attributes || {};
+		const themeAttrs = {};
+		for (const u of unplacedCss) {
+			const prevAttr = prevThemeAttrs[u.attr] || {};
+			themeAttrs[u.attr] = {
+				type: prevAttr.type || 'string',
+				...(Array.isArray(prevAttr.enum) ? { enum: prevAttr.enum } : {}),
+				read_by: prevAttr.read_by || 'theme (SCSS)',
+				consumed_by: 'css',
+				role: prevAttr.role || 'input',
+				description: prevAttr.description || `Visual / CSS styling attribute (${u.sources.join(', ')})`
+			};
+		}
+		componentsMap.set('theme', {
+			element: prevTheme.element || {
+				recommended_tag: 'html, section, div, table',
+				tag_enforced: false,
+				note: 'CSS-only visual and theming attributes (polarity, palette, skin, density, stat cards, steppers).'
+			},
+			attributes: themeAttrs
+		});
+	}
+
+	const sortedComponents = {};
+	for (const compName of [...componentsMap.keys()].sort()) {
+		sortedComponents[compName] = componentsMap.get(compName);
+	}
+
+	const result = {
+		$schema: 'http://json-schema.org/draft-07/schema#',
+		title: 'Ashlar Declarative Attributes Schema Catalog',
+		description: 'Machine-readable JSON schema catalog of all real data-ashlar-* attributes across Ashlar components for AI models. Synchronized by scripts/sync-schemas.mjs.',
+		generator: GENERATOR_NAME,
+		components: sortedComponents
+	};
+
+	return JSON.stringify(result, null, '\t') + '\n';
+}
+
+/**
  * Резолвирај корени од CLI аргументите.
  * @param {string[]} argv
  * @returns {string}
@@ -936,6 +1072,22 @@ function main() {
 		webTypesChanged = true;
 	}
 
+	// Генерирање/синхронизација на MCP каталогот (docs-mcp/schemas/ashlar-attributes-schema.json)
+	const mcpSchemaPath = path.resolve(root, 'docs-mcp/schemas/ashlar-attributes-schema.json');
+	let existingMcpObj = null;
+	let previousMcpContent = null;
+	if (fs.existsSync(mcpSchemaPath)) {
+		try {
+			const rawMcp = fs.readFileSync(mcpSchemaPath, 'utf8');
+			previousMcpContent = rawMcp.replace(/\r\n/g, '\n');
+			existingMcpObj = JSON.parse(rawMcp);
+		} catch {
+			existingMcpObj = null;
+		}
+	}
+	const mcpSchemaContent = generateMcpAttributesSchema(pendingWrites, unplaced, totalScanUniverse, existingMcpObj);
+	const mcpSchemaChanged = previousMcpContent !== mcpSchemaContent;
+
 	// Печати извештај
 	const changedFiles = pendingWrites.filter((p) => p.changed);
 	const knownCssOnly = unplaced.filter((u) => KNOWN_CSS_ONLY_ATTRS.has(u.attr));
@@ -973,7 +1125,7 @@ function main() {
 		}
 	}
 
-	const hasAnyChanges = changedFiles.length > 0 || manifestChanged || htmlDataChanged || webTypesChanged;
+	const hasAnyChanges = changedFiles.length > 0 || manifestChanged || htmlDataChanged || webTypesChanged || mcpSchemaChanged;
 
 	if (checkOnly) {
 		if (staleAttributesReport.length) {
@@ -998,6 +1150,9 @@ function main() {
 			}
 			if (webTypesChanged) {
 				console.error(`  - ${path.relative(root, webTypesPath)}`);
+			}
+			if (mcpSchemaChanged) {
+				console.error(`  - ${path.relative(root, mcpSchemaPath)}`);
 			}
 			console.error('\nПушти `npm run sync:schemas` за да ги ажурираш.');
 			process.exit(1);
@@ -1027,11 +1182,17 @@ function main() {
 		fs.writeFileSync(webTypesPath, webTypesContent, 'utf8');
 		console.log(`  ✓ Генериран ${path.relative(root, webTypesPath)}`);
 	}
+	if (mcpSchemaChanged) {
+		fs.mkdirSync(path.dirname(mcpSchemaPath), { recursive: true });
+		fs.writeFileSync(mcpSchemaPath, mcpSchemaContent, 'utf8');
+		console.log(`  ✓ Генериран ${path.relative(root, mcpSchemaPath)}`);
+	}
 
 	const totalWrites = changedFiles.length +
 		(manifestChanged ? 1 : 0) +
 		(htmlDataChanged ? 1 : 0) +
-		(webTypesChanged ? 1 : 0);
+		(webTypesChanged ? 1 : 0) +
+		(mcpSchemaChanged ? 1 : 0);
 
 	console.log(`\nsync-schemas: запишани ${totalWrites} фајлови.`);
 }

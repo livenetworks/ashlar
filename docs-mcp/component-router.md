@@ -25,7 +25,9 @@
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `ashlar-table` | Any tabular data. Sorting, filtering, search, selection, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids |
+| `table` (`data-ashlar-table`) | Any tabular data. Sorting, filtering, search, selection, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids → `list` |
+| `list` | Repeating cards, rows, or grids with virtual scrolling, search, filter, sort, and selection | Tabular column grids → `table`; dynamic editable form rows → `repeater` |
+| `stat` | Metric count display resolved from a `data-coordinator` / `data-store` via events | Static KPI cards with server-rendered numbers → CSS `stat-card` |
 | `chart` | Ordered numeric datasets shown as responsive line/area SVG, SSR shell or coordinator-backed | Multi-series analytical dashboards or highly interactive charting |
 | `progress` / `circular-progress` | Known-percentage progress: uploads, wizards, form completion | Indeterminate loading → skeletons / `toast` |
 
@@ -34,18 +36,25 @@
 | Component | Use for | Don't use for |
 |---|---|---|
 | `form` | Forms needing prefill (edit mode) or RESTful create/update routing | Static forms with no prefill → plain `<form>` |
+| `fill` | Declarative click-triggered or `ashlar-fill` form/display population | Persistent store-backed edit forms → `form` + `data-coordinator` |
+| `options` | Dynamically populating `<select>` options from a `data-store` while preserving selection | Static HTML `<option>` lists |
 | `validate` | Field-level constraint validation with visual errors | Server-side validation feedback |
+| `date` | Locale-aware `<time>` formatting, native date picker, and manual date parsing | Relative "2 hours ago" timestamps → `time` |
+| `number` | Real-time locale number formatting on inputs/displays with clean hidden value sync | Animated KPI hero counters → `count` |
+| `editor` | Rich text WYSIWYG editor progressively enhancing `<textarea>` | Plain multiline notes → `<textarea data-ashlar-autoresize>` |
+| `slug` | Real-time URL slug generation from a source field until manually edited | Static URL inputs |
 | `upload` | Drag-and-drop file intake | Single trivial file input; camera capture |
 | `autosave` | Long forms, comment boxes — draft persistence to localStorage | Sensitive data (unencrypted) |
 | `autoresize` | Textareas with unpredictable content length. **Not a JS component** — pure CSS (`field-sizing: content`) only | Fixed-height inputs |
 | `picklist` | Choosing a subset from a long pool — available list on the left, chosen on the right | Few options -> inline pill group; filtering a view rather than moving items -> `filter` |
-| `repeater` | Dynamic repeatable form rows cloned from `<template>` (single-field options, multi-field line items, translatable/sortable rows) with `min`/`max` bounds and `ashlar-fill` hydration | Fixed static form fields; rendering read-only data collections → `list` / `ashlar-table` |
+| `repeater` | Dynamic repeatable form rows cloned from `<template>` (single-field options, multi-field line items, translatable/sortable rows) with `min`/`max` bounds and `ashlar-fill` hydration | Fixed static form fields; rendering read-only data collections → `list` / `table` |
 
 ## Navigation
 
 | Component | Use for | Don't use for |
 |---|---|---|
 | `nav` | Primary navigation: navbars, sidebars | Breadcrumbs; panel switching → `tabs`; single-page section tracking → `scrollspy` |
+| `router` | Client-side SPA routing with `<template>` routes, multi-region outlets, and View Transitions | Server-rendered page fragments → `ajax`; hash tab panels → `tabs` |
 | `scrollspy` | One-page / presentation navigation highlighting the active `#section` with `aria-current="location"` | Multi-page / SPA pathname highlighting → `nav`; smooth scrolling → `scroll` |
 | `tabs` | Mutually exclusive panels. Hash deep-linking or localStorage persistence | Independent collapsibles → `accordion` / `toggle` |
 | `breadcrumbs` | Location trail in deep hierarchies. **Not a JS component** — semantic HTML + SCSS only | Primary navigation → `nav` |
@@ -79,7 +88,7 @@
 | Component | Use for | Don't use for |
 |---|---|---|
 | `count` | Scroll-triggered count-up for hero/KPI metrics (`<data value="...">`) that restores authored text | Static formatted numbers → `number`; years, phone numbers, or codes |
-| `ashlar-marquee` | Endless horizontal logo, skill, or partner ticker (`<ul>`) on the CSS compositor | Interactive carousels, paginated lists, or long readable paragraphs |
+| `marquee` (`data-ashlar-marquee`) | Endless horizontal logo, skill, or partner ticker (`<ul>`) on the CSS compositor | Interactive carousels, paginated lists, or long readable paragraphs |
 | `reveal` | One-time fade-and-rise viewport entrance for below-the-fold sections and staggered card grids | Above-the-fold hero content; permanent visibility toggling → `toggle` |
 | `typewriter` | Rotating typed/erased short hero phrases in a `<ul>` with blinking caret | Multi-line paragraphs, links/markup inside items, or live announcements |
 
@@ -91,18 +100,26 @@
 | `include` | Loading a `<template>` element's content from an external file, deduplicated, gating boot until initial hosts resolve | Loading page content into the visible DOM → `ajax`; per-record fill → `form` |
 | `data-store` | Local-first cache: offline survival, optimistic writes, encryption at rest | Always-fresh read-only data → fetch on demand |
 | `data-coordinator` | Parent that wires store ↔ connector ↔ mappers ↔ form writes | Read-only views with no local state |
+| `table-coordinator` | Wrapper coordinating child `search`, `filter` popovers, clear buttons, and `table` without target IDs | Multi-consumer store sync → `data-coordinator` |
+| `ui-coordinator` | Global mediator for URL hash modals, `ajax`/`upload` toast feedback, and overlay closing | Component-local UI logic |
 | `api-connector` / `couchdb-connector` | Network gateway from store to REST / CouchDB backend | Static sites without a backend |
-| `filter` | Checkbox filter groups feeding `ashlar-table` | Text search → `search`; ranges |
-| `search` | Real-time text filtering of a table or popover list | Global site search; autocomplete |
+| `websocket-connector` | Real-time WebSocket push/sync transport beside or instead of REST connector | Simple one-off HTTP fetches → `http` |
+| `api-queue` | Persistent FIFO IndexedDB outbox queue for offline-first mutations | Direct online-only requests |
+| `filter` | Checkbox filter groups feeding `table` or `list` | Text search → `search`; ranges |
+| `search` | Real-time text filtering of a table, list, or popover | Global site search; autocomplete |
+| `sort` | View-agnostic sort trigger dispatching cancelable sort intent with DOM-reorder fallback | Drag-and-drop manual ordering → `sortable` |
 
 ## Utilities
 
 | Component | Use for | Don't use for |
 |---|---|---|
 | `time` | Auto-updating relative timestamps | Precise absolute dates → plain `<time>` |
-| `obfuscator` | Anti-crawler text & email/phone/link obfuscation (`data-ashlar-obfuscator`) | Cryptographic encryption at rest/in transit → `core crypto` |
+| `obfuscator` | Anti-crawler text & email/phone/link obfuscation (`data-ashlar-obfuscator`) | Cryptographic encryption at rest/in transit → `core` / `crypto` |
 | `translations` | Multi-language form field cloning (`data-ashlar-translatable`) with locale dropdown & active badges | Static UI label translation → dictionary (`<ul hidden>`) / `Intl`; RTL layout (CSS concern) |
+| `persist` | Automatic `localStorage` attribute persistence for `toggle`, `tabs`, `filter`, `search`, `sort` | Record collections → `data-store` |
 | `icon` | Sprite-based icons, localStorage-cached | Inline one-off SVGs |
+
+*Layer 3 background services (`core`, `helpers`, `http`, `reactive`, `positioning`, `window-cache`, `hash`, `crypto`, `debug`): query via `get_component` / `get_api` / `list_components`.*
 
 ## Styling & SCSS Architecture
 
@@ -137,7 +154,7 @@ Only the flags that change a decision. Everything else → `get_attribute`.
 
 1. HTML describes **what**, not how. No layout classes in markup.
 2. Public control state lives in `data-ashlar-*` attributes, never mirrored in JS variables. (Application data lives in `data-store`/IndexedDB; operational mechanics and transient runtime status like `AbortController`, `queryGen`, timers, or loading/connecting flags stay private in JS.)
-3. Zero initialization — `MutationObserver` handles everything. Never `new LnX()`.
+3. Zero initialization — `MutationObserver` handles everything. Never `new AshlarX()`.
 4. Semantic elements only: `<dialog>`, `<nav>`, `<form>`, `<section>`, `<article>`.
 5. SCSS mixins on IDs/selectors, not utility classes.
 6. JS is transport-agnostic — `form` never submits; `ajax`, the coordinator, or native HTML does.

@@ -154,11 +154,13 @@ run('demo/admin/editor.html', async ({ page }) => {
 	assert(await textareaValue('demo-full') === 'hello', 'typing syncs plain text to textarea');
 	assert((await events('demo-full', 'changed')).length > 0, 'ashlar-editor:changed fired while typing');
 	await selectAll();
+	await record('demo-full');
 	await page.click(btnSel('demo-full', 'bold'));
 	assert(/<(b|strong)>hello<\/(b|strong)>/.test(await textareaValue('demo-full')), 'bold wraps selection in textarea value');
 	assert(await pressed('demo-full', 'bold') === 'true', 'bold button aria-pressed="true"');
 	assert(await page.$eval(btnSel('demo-full', 'bold'), el => el.classList.contains('ashlar-editor-active')), 'bold button has ashlar-editor-active');
 	const changed = await events('demo-full', 'changed');
+	assert(changed.length === 1, 'bold with native input fires changed once');
 	const last = changed[changed.length - 1];
 	assert(/<(b|strong)>/.test(last.detail.html), 'last changed event detail.html carries the bold markup');
 	assert(await page.evaluate(() => {
@@ -166,9 +168,21 @@ run('demo/admin/editor.html', async ({ page }) => {
 		return document.getElementById('demo-full').value === dom.ashlarEditor.getHTML();
 	}), 'getHTML() equals textarea value');
 
-	await page.click(btnSel('demo-full', 'bold'));
+	await record('demo-full');
+	await page.$eval(btnSel('demo-full', 'bold'), button => {
+		// Some engines can apply an editing command without delivering input.
+		const suppressInput = event => event.stopImmediatePropagation();
+		window.addEventListener('input', suppressInput, true);
+		try {
+			button.click();
+		} finally {
+			window.removeEventListener('input', suppressInput, true);
+		}
+	});
 	assert(!/<(b|strong)>/.test(await textareaValue('demo-full')), 'second bold click removes bold');
 	assert(await pressed('demo-full', 'bold') === 'false', 'bold button aria-pressed back to "false"');
+	const withoutInput = await events('demo-full', 'changed');
+	assert(withoutInput.length === 1 && withoutInput[0].detail.html === 'hello', 'bold without native input still fires changed once with the updated HTML');
 
 	section('Full toolbar: keyboard shortcuts');
 	await page.keyboard.down('Control');

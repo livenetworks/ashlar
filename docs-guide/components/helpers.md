@@ -31,7 +31,7 @@ dispatch(form, 'app-profile:saved', { payload });
 
 `helpers.js` keeps pure utility logic decoupled from any component instance across seven sub-modules (`events.js`, `dom.js`, `form.js`, `http.js`, `locale.js`, `template.js`, `lifecycle.js`, plus `compare.js`):
 
-- **Safe DOM population:** `fill()` and `fillTemplate()` use `textContent` and `setAttribute` exclusively (never `innerHTML`), skip `undefined` keys, clear on `null`, and respect `[data-ashlar-fillable]` and `[data-ashlar-render-key]` nesting boundaries.
+- **Safe DOM population:** `fill()` and `fillTemplate()` use `textContent` and filtered `setAttribute` exclusively (never `innerHTML`), skip `undefined` keys, clear on `null`, block `on*`/`srcdoc` attributes and unsafe URL schemes, and respect `[data-ashlar-fillable]` and `[data-ashlar-render-key]` nesting boundaries.
 - **Typed form serialization:** `serializeForm(form)` returns strings by default; passing `{ typed: true }` converts `number`/`range` inputs to `Number` (or `null` when empty) and single checkboxes to booleans.
 - **Centralized event and warning sinks:** `dispatch()` / `dispatchCancelable()` always bubble (`bubbles: true`) and feed Core's debug sink when [Debug](./debug.md) is active.
 
@@ -73,8 +73,8 @@ Re-exported from `components/core/index.js` and `components/core/helpers.js` (so
 |---|---|
 | **Lifecycle & observers** | `registerComponent`, `findElements`, `observeAttributes`, `observeLifecycle`, `withoutLifecycle`, `holdInit`, `releaseInit`, `pendingCount`, `queueBoot` |
 | **Templates & binding** | `cloneTemplate`, `cloneTemplateScoped`, `fill`, `ashlarFill`, `fillTemplate`, `renderList`, `buildDict` |
-| **Events & debug gates** | `dispatch`, `dispatchCancelable`, `requestData`, `setDebugSink`, `setPersistSink`, `hasActiveDebug`, `isDevMode` |
-| **DOM & interaction checks** | `guardBody`, `isVisible`, `shouldIgnoreClick`, `isEditableTarget`, `isTargetDisabled`, `isUsableTarget`, `shouldInterceptLink`, `readValue`, `setHidden`, `restoreHidden` |
+| **Events & debug gates** | `dispatch`, `dispatchCancelable`, `warn`, `requestData`, `setDebugSink`, `setPersistSink`, `hasActiveDebug`, `isDevMode` |
+| **DOM & interaction checks** | `guardBody`, `isVisible`, `shouldIgnoreClick`, `isEditableTarget`, `isTargetDisabled`, `isUsableTarget`, `shouldInterceptLink`, `isUnsafeAttrName`, `isUrlAttr`, `isSafeUrl`, `readValue`, `setHidden`, `restoreHidden` |
 | **Forms** | `coerceBool`, `resolveFormMethod`, `serializeForm`, `populateForm`, `interceptValueProperty` |
 | **HTTP & mappers** | `buildUrl`, `getHeaders`, `parseHeaders`, `registerDataMapper`, `getDataMapper` |
 | **Locale & sorting** | `getLocale`, `ensureLocaleObserver`, `registerLocaleFallback`, `getLocaleFallback`, `detectValueType`, `compareValues` |

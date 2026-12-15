@@ -232,7 +232,7 @@ Add `data-ashlar-table-window` in Data-Driven mode to keep at most `1000` rows i
 | `data-ashlar-table-row-id` | `[data-ashlar-table-row]` | record ID (author / runtime) | `record.id` | Unique key used for in-place DOM reuse and row selection. |
 | `data-ashlar-table-row-select` | checkbox in row | presence (author) | — | Per-row selection checkbox. |
 | `data-ashlar-table-row-action` | button in row | action name (author) | — | Emits `ashlar-table:row-action` on click without triggering `row-click`. |
-| `data-ashlar-table-cell-attr` | node in row template | `field:attr` CSV (author) | — | Binds record fields directly onto element attributes. |
+| `data-ashlar-table-cell-attr` | node in row template | `field:attr` CSV (author) | — | Binds record fields directly onto safe element attributes (blocks `on*`/`srcdoc` and unsafe URL schemes). |
 | `data-ashlar-value` | `<td>` or counter | raw value (author / runtime) | — | Machine-readable value used for accurate numeric/date sorting and counter formatting. |
 | `data-ashlar-table-total`, `-filtered`, `-selected` | footer counter node | presence (author) | — | Displays total, filtered, and selected counts; hides parent wrapper when filtered/selected is inactive. |
 | `data-ashlar-table-loading` | footer node or `<template>` | presence (author) | — | Shown during background refreshes, or used as a generic loading template. |

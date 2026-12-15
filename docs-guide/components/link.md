@@ -36,7 +36,7 @@ Put `data-ashlar-link` on a container (`<tbody>` or `<section>`) holding items t
 
 `link` handles row containers (`<table>`, `<tbody>`, or generic containers with children) as well as standalone row elements (`<tr data-ashlar-link>` or `[data-ashlar-link]` cards). When initialized, it attaches a `MutationObserver` on container elements so dynamically inserted rows (for example from [`table`](./table.md) or [`list`](./list.md)) automatically receive row-link behavior.
 
-For each row, `link` finds the target anchor—preferring an element marked `[data-ashlar-link-primary]`, or otherwise the first `a[href]`. On click, it ignores events inside `<a>`, `<button>`, `<input>`, `<select>`, `<textarea>`, `mousedown`-to-click text selections (`window.getSelection()`), or clicks already handled via `defaultPrevented`.
+For each row, `link` finds the target anchor—preferring an element marked `[data-ashlar-link-primary]`, or otherwise the first `a[href]`. Links with unsafe URI schemes (`javascript:`, `vbscript:`, unsafe `data:`) are rejected before navigation or `window.open()`. On click, it ignores events inside `<a>`, `<button>`, `<input>`, `<select>`, `<textarea>`, `mousedown`-to-click text selections (`window.getSelection()`), or clicks already handled via `defaultPrevented`.
 
 When triggered normally, `link` emits a cancelable `ashlar-link:navigate` event and calls `link.click()`. When clicked with `Ctrl`, `Meta`, or middle mouse button, it opens the URL via `window.open(href, '_blank', 'noopener,noreferrer')`. On pointer hover, it displays a fixed bottom-left status preview (`.ashlar-link-status`) showing the target URL, matching standard browser link behavior.
 

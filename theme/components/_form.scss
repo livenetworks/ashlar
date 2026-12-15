@@ -12,10 +12,12 @@ textarea {
 	@include form-textarea;
 }
 
-[data-ashlar-autoresize] {
-	field-sizing: content;
-	min-height: unset;
-	resize: none;
+@supports (field-sizing: content) {
+	[data-ashlar-autoresize] {
+		field-sizing: content;
+		min-height: unset;
+		resize: none;
+	}
 }
 
 select {

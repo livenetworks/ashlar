@@ -351,15 +351,172 @@ Grep across `components/*/src/*.js` and `components/core/*.js`:
 
 ## Phase 7
 
+### Compatibility review
+
+The review used the minimum versions in [Browser Support](../../README.md#-browser-support) (Chrome/Edge 114, Safari 17.4 and Firefox 125).
+
+| Area | Findings |
+|---|---|
+| DOM, events and lifecycle | Core mounts and tears down component instances on standard DOM elements through document-scoped `MutationObserver` and bubbles `CustomEvent` notifications. The lifecycle observer checks whether a removed node is still attached before destroying it. [Lifecycle source](../../components/core/lifecycle.js) · [MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver) |
+| Drag and drop | Editor checks transfer types during `dragover` and reads data during `drop`. It uses `caretPositionFromPoint` where available, `caretRangeFromPoint` on older Blink and WebKit builds, and the end of the editor as a final fallback. Sortable uses pointer capture and handles `pointercancel`. [Editor source](../../components/editor/src/editor.js) · [Sortable source](../../components/sortable/src/sortable.js) · [Drag data access](https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer/getData) · [Legacy caret API](https://developer.mozilla.org/en-US/docs/Web/API/Document/caretRangeFromPoint) |
+| Focus and positioning | Modal uses native dialog. Popover and Dropdown use the top layer and measure the trigger with `getBoundingClientRect()`. Virtual scroll uses `ResizeObserver`. Date invokes the native picker in a click handler and supports typed dates. Safari 17.4 added programmatic date picker support on macOS. Router checks for View Transitions before using them and swaps content directly when the API is unavailable. [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) · [ResizeObserver](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver) · [Safari 17.4 release notes](https://developer.apple.com/documentation/safari-release-notes/safari-17_4-release-notes) · [Router source](../../components/router/src/router.js) |
+| IndexedDB | Data Store releases cached connections on `versionchange` and abnormal close. API Queue chains requests from IndexedDB callbacks while the transaction is active and resolves writes on completion. Storage availability and quotas depend on the browser context. [Data Store connection](../../components/data-store/src/db-connection.js) · [Queue storage](../../components/api-queue/src/queue-storage.js) · [Transaction lifetime](https://developer.mozilla.org/en-US/docs/Web/API/IDBTransaction) |
+| Fetch, URL and browser security APIs | HTTP and API Connector use platform fetch, abort signals and explicit request credentials. Cross-origin fetch remains subject to CORS. URL parsing uses `URL` and `URLSearchParams`. Web Crypto encryption requires a secure context, and UUID generation already falls back to `getRandomValues()` when `randomUUID()` is unavailable. [HTTP source](../../components/http/src/http.js) · [Crypto source](../../components/core/crypto.js) · [Fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch) · [Web Crypto](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API) |
+| CSS | The reviewed `:has()`, size container queries, `color-mix()` and dynamic viewport units are supported at the documented minimums. Newer CSS can affect presentation. The modal backdrop has a visible base state before `@starting-style` applies, and scroll-driven animation is feature-gated. The textarea exception is fixed below. [Selector support](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has) · [Container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries) · [Color mixing](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/color-mix) · [Starting styles](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@starting-style) |
+
+### Verified issues and changes
+
+1. **Textarea auto-sizing removed manual resize on browsers without CSS `field-sizing`.** The feature arrived in Chrome/Edge 123, Firefox 152, and Safari 26.2. At each documented minimum, the browser ignored auto-sizing and still applied `resize: none`. The form styles now apply the enhancement through `@supports`, preserving standard vertical resize as the fallback. The headless test exercises the fallback cascade by removing the feature rules in Chrome, then reloads and exercises native auto-sizing. [Form styles](../../theme/components/_form.scss) · [Regression](../../tests/headless/autoresize.mjs) · [Browser support](https://developer.chrome.com/docs/css-ui/css-field-sizing)
+2. **Editor assumed native editing commands always emit `input`.** Engines can omit that event. Formatting then updated the textarea without notifying listeners, and paste/drop could leave the textarea stale until blur. The editor now syncs and emits `ashlar-editor:changed` when a command changes the markup and delivers no native `input`. The regression exercises both normal command notifications and a command with input delivery suppressed. [Editor source](../../components/editor/src/editor.js) · [Regression](../../tests/headless/editor.mjs) · [Editing command event behavior](https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand)
+3. **Native email validation silently ignored three demo patterns.** HTML compiles `pattern` with the Unicode sets flag. The patterns in Forms, Validate, and Getting Started used unescaped literal hyphens in character classes, so Chrome discarded those constraints and the existing Forms and Validate assertions reported missing `patternMismatch`. Escaping the literal hyphens restores the same intended character sets. [Forms](../../demo/admin/src/pages/forms.html) · [Validate](../../demo/admin/src/pages/validate.html) · [Getting Started](../../demo/admin/src/pages/getting-started.html) · [HTML pattern syntax](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/pattern)
+4. **The optional Tailwind stylesheet has a higher Firefox minimum.** The published Tailwind build uses registered custom properties. Its upstream support starts at Firefox 128, so the browser support section now states that minimum for `tailwind.css`. [Ashlar browser support](../../README.md#-browser-support) · [Tailwind CSS v4 browser support](https://tailwindcss.com/docs/compatibility#browser-support)
+
+### Validation and limitations
+
+- Both targeted regressions reproduced in Chrome 158.0.8127.108 before the fixes.
+- `npm run build` succeeded. `npm run build:demo-admin` also succeeded after the pattern corrections. The final `npm test` passed 384 tests with no failures.
+- After the fixes, `autoresize` passed 24 assertions, and `editor-security` passed 48. The two new Editor assertions passed with and without native `input`. The full `editor` suite reached 101 passing assertions before the previously recorded failure, `Load record sets the title input`.
+- A focused Chrome check verified that the Account popover opens in the top layer, receives focus, and restores focus to its trigger on Escape. The existing `popover` suite timed out at setup because it expects 12 popovers and 12 triggers, while the rendered page has 13 of each.
+- The three demo email fields now reject addresses without a top-level domain and accept addresses with literal hyphens and plus tags (six assertions passed). The existing email pattern checks passed on rerun. `forms` reached 170 passing assertions and still reported submit focus and REST readout failures. `validate` reached 150 passing assertions and still reported a password-field focus failure.
+- The existing headless runner attempted all 96 entries in Chrome using the sequential run, explicit suite groups, and targeted reruns. **58 passed, 31 failed, and 7 timed out.** The run reproduced the earlier Editor, Router, and Data Store failures. It also reported fixture problems such as `load-order` referencing an obsolete bundle path. `demo-index` and `landing` loaded after the local virtual host was configured and still failed on card count and link checks, respectively.
+- Engine-specific support was checked against platform documentation and compatibility data. Chrome was the execution environment. Native behavior on other engines and operating-system picker or drag UI was outside the test run.
+
 ## Phase 8
+
+### P1.5 — AI Discoverability & Contract Consistency (re-scoped from TypeScript declarations)
+1. **Status:** Confirmed (verified across `llms.txt`, `llms-full.txt`, `scripts/generate-llms.mjs`, `docs-mcp/schemas/ashlar-attributes-schema.json`, `docs-mcp/components/core.md`, `docs-mcp/component-router.md`, `CLAUDE.md`, `.cursorrules`, and `scripts/check-doc-links.mjs`).
+2. **Evidence:**
+   - `scripts/generate-llms.mjs --check` failed before edits (`llms-full.txt is out of date`) and was not wired into `npm test` or `npm run build:dist`.
+   - `scripts/generate-llms.mjs:89-96` and `:143-194` used hardcoded lists, omitting 8 components (`autoresize`, `count`, `fill`, `marquee`, `repeater`, `reveal`, `scrollspy`, `typewriter`), 23/30 CSS docs, `getting-started`, `workspace-shell`, and `presentation` from `llms.txt`; `:350-359` hardcoded non-existent/incorrect SCSS mixins (`@include button([variant])`, `@include grid($cols, $gap)`, `@include row($gap, $align)`, `@include bp($breakpoint)`, `typography(title-lg)`).
+   - `docs-mcp/schemas/ashlar-attributes-schema.json` was manually maintained separately from `scripts/sync-schemas.mjs`: covered 48 components instead of 60 (`count`, `debug`, `http`, `icon`, `include`, `marquee`, `obfuscator`, `picklist`, `repeater`, `reveal`, `scroll`, `scrollspy`, `typewriter` missing), lacked Phase 5 `data-ashlar-data-store-db` and `data-ashlar-data-store-seed`, had stale `toggle` enum `["open", "closed"]` instead of `["open", "close"]`, and advertised 7 phantom/reserved attributes (`data-ashlar-chart-store`, `data-ashlar-data-coordinator-dict`, `data-ashlar-data-mapper`, `data-ashlar-tabs-for`, `data-ashlar-ui-coordinator-dict`, `data-ashlar-upload-context`, `data-ashlar-fill-store`).
+   - `components/core/index.js` exported 121 symbols while `docs-mcp/components/core.md` omitted 42 of them (`warn`, `isSafeUrl`, `isUnsafeAttrName`, `isUrlAttr`, `createVirtualScroll`, `calculateVirtualWindow`, `keepScrollPosition`, `query*`, `uuid`, `uint8ToBase64`, `base64ToUint8`, `attrSpec`, `attrEffects`, `attrEnum`, `attrFloat`, `attrJson`, `validateAttrValue`, `compileTokens`, `applyTokens`, `reorderChildren`, `staleDelivery`, etc.) and still stated `"no per-name filter"` / `"watches everything"` after Phase 4 `attributeFilter` (same wording in `docs-mcp/components/helpers.md`).
+   - `docs-mcp/component-router.md` omitted 14 components from `docs-mcp/components/` and referenced `New LnX()`.
+   - `.cursorrules:59` linked to non-existent `js/core/README.md`; `CLAUDE.md:89,98` cited `.claude/skills/` and `components/ln-*/ln-*.schema.json`; `README.md`, `CLAUDE.md`, `DOCTRINE.md`, and `package.json` `files` did not reference/ship `llms.txt`; `scripts/check-doc-links.mjs` skipped `.cursorrules` and `llms.txt`.
+3. **Root cause:** AI indexes (`llms.txt`, `llms-full.txt`, `ashlar-attributes-schema.json`, `component-router.md`, `core.md`) were partially hand-maintained outside automated CI checks instead of deriving from `docs-mcp/` and `components/*/*.schema.json`.
+4. **Impact:** AI agents reading `llms.txt` or querying MCP `get_ln_schema` / `get_api('core')` missed newer components/attributes, received invalid enum/mixin names, or hit broken/outdated entry links.
+5. **Correction:**
+   - **Single attribute schema pipeline (`scripts/sync-schemas.mjs`):** Added `generateMcpAttributesSchema()` to generate/sync `docs-mcp/schemas/ashlar-attributes-schema.json` from scanned component schemas + `theme/` CSS-only attributes while preserving curated `element`, `read_by`, `role`, and `autoresize` metadata and automatically pruning phantom attributes. `ashlar-attributes-schema.json` now covers 62 component groups (`60` in `components/` + `autoresize` + `theme`), all `VALID_ATTRIBUTES`, and verified `toggle` / `data-store` contracts; wired parity assertions into `tests/schemas.test.js` and `--check`.
+   - **Dynamic `llms.txt` & corrected `llms-full.txt` (`scripts/generate-llms.mjs`):** Replaced hardcoded file lists with dynamic scanning of `docs-mcp/{components,css,doctrine,guides,patterns}` (67/67 components, 30/30 CSS docs, 8/8 doctrine, 7/7 guides, 4/4 patterns — 0 missing), added an Authoritative Sources table and targeted-lookup note in `llms.txt`, replaced invented SCSS mixin examples in `llms-full.txt` Part 5 with verified `theme/config/mixins/` recipes and skin/density values, updated Part 7 scripts, added `"llms.txt"` to `package.json` `"files"`, and wired `generate:llms` into `build:dist` and `generate:llms:check` into `npm test`.
+   - **Contract & entry-doc sync:** Documented all 121 `components/core/index.js` exports in `docs-mcp/components/core.md` (`0` missing), updated stale observer wording in `core.md` and `helpers.md`, added missing components and `New AshlarX()` fix in `docs-mcp/component-router.md`, fixed `.cursorrules`, `CLAUDE.md`, `DOCTRINE.md` (`src/{name}.js`), and `README.md`, and extended `scripts/check-doc-links.mjs` to validate explicit non-`.md` entry files (`.cursorrules`, `llms.txt`).
+   - **Out-of-repo MCP server recommendations (observed, not edited here):** (a) align `get_ln_schema` tool description language to English (currently Macedonian while peer tools are English); (b) consolidate duplicate `generate_*` / `generate_ln_*` tool registrations; (c) re-tag / refresh the default `3.0` corpus version when releasing remediations so default MCP queries (`version` omitted) match `HEAD` instead of pre-remediation `v3.0.0` (`ba0ed47`).
+6. **Tests & Validation:**
+   - Targeted retrieval & completeness check (Node): `docs-mcp/components` 67/67 in `llms.txt` (`0` missing); `docs-mcp/css` 30/30 (`0` missing); `docs-mcp/doctrine` 8/8 (`0` missing); `docs-mcp/guides` 7/7 (`0` missing); `docs-mcp/patterns` 4/4 (`0` missing); `components/core/index.js` 121/121 exports in `docs-mcp/components/core.md` (`0` missing); `ashlar-attributes-schema.json` `toggle` = `open|close` (fallback `close`), `data-store` has `data-ashlar-data-store-db`; `llms-full.txt` contains `0` hits for stale `@include button(`, `@include bp(`, `title-lg`.
+   - Full suite + sync checks: `npm test` → `check:doc-links` OK (`225` files verified, `0` broken links), `sync:schemas:check` fresh, `sync:events:check` (`268` events, `0` undocumented, `0` phantom), `sync:css-tokens:check` fresh, `sync:changelog:check` up to date, `generate:llms:check` up to date, `node --test "tests/*.test.js"` → **385 pass, 0 fail**.
+7. **Compatibility:** Zero runtime JS or CSS changes; fully backward compatible.
+8. **Documentation:** Updated `plans/remediation-3.0.0/08-p1-ai-discoverability.md` (replacing `08-p1-typescript-declarations.md`), `plans/remediation-3.0.0/00-index.md`, `llms.txt`, `llms-full.txt`, `docs-mcp/schemas/ashlar-attributes-schema.json`, `docs-mcp/components/core.md`, `docs-mcp/components/helpers.md`, `docs-mcp/component-router.md`, `CLAUDE.md`, `.cursorrules`, `DOCTRINE.md`, and `README.md`.
+
+## Phase 9
+
+### P2 Evaluations (evaluated only — zero implementation)
+
+#### P2.1 — `createBatcher()` cancellation / flush (`components/core/reactive.js`)
+1. **Status:** Evaluated (deferred — no active defect).
+2. **Evidence:** `components/core/reactive.js:5-19` returns only `schedule()`, queuing via `queueMicrotask()`. Across `components/*/src/*.js`, 4 call sites explicitly guard `if (!self._destroyed ...)` inside the callback (`components/data-coordinator/src/data-coordinator.js:75`, `components/filter/src/filter.js:109,117`, `components/search/src/search.js:112`), and 2 windowed views guard via `self._cache !== cache || dom.getAttribute(...) !== self._boundSource` (`components/list/src/list.js:1298,1314`, `components/table/src/table.js:1524,1540`). Tests needing microtask drain (`tests/headless/data-coordinator-delivery.mjs:244,250`, `tests/headless/loop-prefix.mjs:50-51`) use `await Promise.resolve()`.
+3. **Finding:** Repeated `_destroyed` guard wrappers exist across all non-windowed callers, while no component or test requires synchronous `flush()`.
+4. **Recommendation:** **Defer** (optional low-priority cleanup PR to attach a backward-compatible `schedule.cancel()` method so callers can drop `!self._destroyed` wrappers; `flush()` is not needed).
+
+#### P2.2 — `derive()` primitive
+1. **Status:** Evaluated (rejected — unnecessary).
+2. **Evidence:** Inspected attribute-driven components (`components/progress/src/progress.js:10-60,72-78`, `components/circular-progress/src/circular-progress.js:9-12,96-121`, `components/tabs/src/tabs.js:11-28`, `components/accordion/src/accordion.js`, `components/table-coordinator/src/table-coordinator.js`). Each component keeps derived DOM/ARIA computations inside one internal sync helper (`_render()` or `_applyActive()`) invoked from constructor + `ATTRIBUTES` `effect` callbacks.
+3. **Finding:** No component duplicates derived-attribute computation across scattered handlers.
+4. **Recommendation:** **Not needed — reject.** A JS `derive()` signal primitive would introduce an in-memory dependency graph contrary to Ashlar's DOM-first architecture.
+
+#### P2.3 — Dev tooling (`components/debug/`)
+1. **Status:** Evaluated (scoped enhancement recommended as a separate plan).
+2. **Evidence:** `components/debug/src/` already covers host-scoped activation (`gate.js`), grouped console logging of `ashlar-*` CustomEvents and observed attribute `old → new` mutations (`console-sink.js`), and DOM contract verification (`debug-verifier.js`: `verifyIdReferences`, `verifyStoreReferences`, `verifyStoreUniqueness`, `verifyAttributeSpelling`).
+3. **Finding:** Event timeline and perf profiling overlap with Chrome DevTools, whereas **component instance inspection (`el.ashlar*` mounts vs. unmounted `[data-ashlar-*]` hosts)** is absent and directly diagnoses missing script loads or orphaned attributes.
+4. **Recommendation:** Recommend **`window.Ashlar.ashlarDebug.inspect(root)`** (read-only console/JSON summary of mounted `el.ashlar*` instances and unmatched `[data-ashlar-*]` hosts, scoped to `components/debug`) as a separate plan; defer event timelines, lifecycle tracing, and perf profiling.
+
+#### P2.4 — Memory & detached-node regression scenario (`tests/headless/perf-*.mjs`)
+1. **Status:** Evaluated (one scenario recommended inside existing perf infra).
+2. **Evidence:** `tests/headless/perf-benchmarks.mjs:448-474` Group 4 (`lifecycle`) currently inserts and removes 500 plain `<span>` elements without mounting Ashlar components or checking heap/detached nodes; `tests/headless/perf-harness.mjs:10-27` records `Nodes` and `JSHeapUsedSize` for single interactions without mount/destroy cycling or forced GC.
+3. **Finding:** Phase 2's `observeAttributes`/`observeLifecycle` disposers and component `destroy()` hooks now make ghost callback and detached-DOM checks directly measurable without building a second runner.
+4. **Recommendation:** Propose adding **Group 6 (Component Mount/Destroy Lifecycle & Detached-Node Memory Check)** to `tests/headless/perf-benchmarks.mjs` in a separate plan: mount/destroy a representative component subtree (`toggle`, `tabs`, `dropdown`, `modal`, `accordion`, `data-coordinator`) 500–1 000×, run CDP `HeapProfiler.collectGarbage` via `page.target().createCDPSession()`, and verify bounded `Nodes` / `JSHeapUsedSize`.
+
+#### P2.5 — Property-based testing
+1. **Status:** Evaluated (lightweight seeded generator recommended; external dependency rejected).
+2. **Evidence:** `components/core/attrs.js` (`attrStr`, `attrInt`, `attrFloat`, `attrBool`, `attrEnum`, `attrList`, `attrJson`, `validateAttrValue`), `components/core/hash.js` / `query.js` (`hashParse`/`hashSet`, `hashSortEncode`/`Decode`, `hashFilterEncode`/`Decode`, `querySortEncode`/`Decode`, `queryFilterEncode`/`Decode`), and `components/data-store/src/data-store-model.js` (`sortRecords`, `filterRecords`, `queryRecords`, `parseSeedRecords`) are covered by hand-crafted cases in `tests/core-attrs.test.js`, `tests/attrs.test.js`, `tests/core-helpers.test.js`, and `tests/data-store.test.js`.
+3. **Finding:** Codec round-trips (percent-encoding, commas, colons, empty tokens), mixed-type `sortRecords` transitivity, and edge-case `attrInt`/`attrFloat` inputs vs `validateAttrValue` benefit from randomized inputs, while adding `fast-check` introduces an unnecessary dependency.
+4. **Recommendation:** Recommend a tiny zero-dependency **seeded in-repo PRNG generator** (~30–40 lines in `tests/core-properties.test.js`) covering `attrs.js` parsers/validators, `hash`/`query` round-trips, and `data-store-model.js` invariants in a separate plan; do **not** add `fast-check`.
+
+### Phase 9 verification run
+
+1. **Build:**
+   - `npm run build` (`build:dist` + `build:dev-css` + `build:demos`) → **succeeded** (120 master modules, 30 dev modules, 6 SCSS bundles, Tailwind v4, 59 standalone component bundles, `demo/admin` + `demo/index` + `demo/landing`).
+   - `npm run docs:dev` → **succeeded** (`collected next (working-copy) — 76 docs`, `built 1 version(s) → dist-docs/`).
+2. **Unit + sync suite (`npm test`):**
+   - `check:doc-links`: `OK (225 markdown files verified, 0 broken links)`
+   - `sync:schemas:check`: fresh (`60` component folders, `317` component attributes, `18` CSS-only visual attributes, `0` issues)
+   - `sync:events:check`: fresh (`119` files scanned, `268` unique events cataloged, `0` undocumented, `0` phantom)
+   - `sync:css-tokens:check`: fresh
+   - `sync:changelog:check`: up to date (`43` releases)
+   - `generate:llms:check`: up to date
+   - `node --test "tests/*.test.js"`: **385 pass, 0 fail** (0 cancelled, 0 skipped, 0 todo).
+3. **Targeted Phase 7 & security/DB headless regressions:**
+   - `node tests/headless/run-all.mjs autoresize data-store-db editor editor-security forms security-boundaries validate` → **4/7 passed, 536 ✓, 8 ✗**:
+     - `autoresize`: PASS (`24 ✓, 0 ✗`)
+     - `data-store-db`: PASS (`15 ✓, 0 ✗`)
+     - `editor-security`: PASS (`48 ✓, 0 ✗`)
+     - `security-boundaries`: PASS (`28 ✓, 0 ✗`)
+     - `editor`: FAIL (`101 ✓, 2 ✗` — pre-existing `Load record sets the title input`)
+     - `forms`: FAIL (`170 ✓, 4 ✗` — pre-existing `Gate focuses the first invalid field in document order` + REST readout checks)
+     - `validate`: FAIL (`150 ✓, 2 ✗` — pre-existing `first invalid field (demo-pass) focused, got "demo-pass-confirm"`)
+4. **Chromium headless component verification:**
+   - Post-Phase-8 29-suite batch (`node tests/headless/run-all.mjs accordion ajax autoresize confirm data-coordinator-delivery data-store-db diagnostics dropdown editor-security external-links filter link list loop-prefix obfuscator persist progress render-list row-reuse search security-boundaries sortable store tabs toast toggle tooltip upload write-workflow`) → **24/29 passed, 2061 ✓, 28 ✗**:
+     - Passed (24): `accordion`, `ajax`, `autoresize`, `confirm`, `data-store-db`, `diagnostics`, `dropdown`, `editor-security`, `external-links`, `list`, `obfuscator`, `persist`, `progress`, `render-list`, `row-reuse`, `search`, `security-boundaries`, `sortable`, `store`, `tabs`, `toast`, `toggle`, `upload`, `write-workflow`.
+     - Pre-existing failures/timeout (5): `data-coordinator-delivery` (24 ✗ — pre-existing `_store_fixture.mjs` `'ashlar_app_cache'` vs `'ashlar_data_store'` isolation mismatch), `filter` (pre-existing `ready()` timeout), `link` (150.1s timeout in sequential batch; passed in Phase 6), `loop-prefix` (1 ✗ — pre-existing `0662cbfd` assertion `window.Ashlar.observeAttributes === 'undefined'`), `tooltip` (3 ✗ — pre-existing prose line-wrap height).
+   - Full 96-entry Chrome sweep executed in Phase 7 (with zero runtime JS/CSS changes in Phases 8–9): **58 passed, 31 failed, 7 timed out** (see Phase 7).
+5. **Performance checks:**
+   - `node tests/headless/perf-benchmarks.mjs` → **PASSED** (`0` uncaught page errors; Group 5 `attrObserver` filtered churn `cdpScriptMs: 16.28 ms` vs baseline unfiltered `66.96 ms`, control `50000` hits at `41.26 ms`).
+   - `npm run test:perf:compare` → compared last two stored entries from `2026-10-30` (`design/ui-refresh-port@81c532b8`).
+   - `node tests/headless/perf-run.mjs --no-save` (live run across 46 interactive specs: 45 benchmarked, `index` failed pre-existing `Dashboard renders stat items`) → Average latency Ashlar `215.59 ms` vs Tailwind v4 `175.43 ms` (`+18.6%`); 12 items flagged `>20% & >15ms` relative to the `v2.2.0` (`2026-10-30`) baseline across intervening `v2.2.0 → v3.0.0` demo/component changes (virtual `list`, `editor` sanitization, `modal`, `popover`, `accordion`, etc.).
 
 ## Phase 9 — consolidated summary
 
-- Confirmed issues:
-- Already resolved / not reproducible:
-- Changes implemented:
-- Files modified:
-- Tests executed and exact results:
-- Remaining risks:
-- Breaking changes:
-- Deferred items:
+- **Confirmed issues:**
+  - **P0.1** (`data-store` IndexedDB connection Promise caching race, uncached failure paths, missing `onclose` + connection identity check).
+  - **P0.2 editor** (5 unsanitized `innerHTML` sinks, live `<div>` parse firing `<img onerror>`, grandchild unwrap bypass, `<script>`/`<style>` text leaks, link-popover `javascript:` bypass, drag-and-drop missing sanitization) + **P0.2 include** (partially confirmed: trusted-template trust boundary undocumented).
+  - **P0.3** (`uuid()` `Math.random()` fallback when `crypto.randomUUID` absent in insecure HTTP contexts).
+  - **P0.4** (`observeAttributes` / `observeLifecycle` returned `undefined` with no disposal or snapshot iteration).
+  - **P1.1** (unfiltered shared `MutationObserver` on `document.body`; benchmark showed 70.6% scripting savings when filtered).
+  - **P1.2** (global `console.warn` monkey-patching in `components/core/events.js`).
+  - **P1.3** (`data-store` hardcoded `'ashlar_data_store'` with no origin-isolation attribute).
+  - **P1.4** (`deriveCryptoKey` vs `setCryptoKey` default KDF mismatch and missing KDF metadata in `v: 1` envelope).
+  - **P1.5** (re-scoped to AI discoverability: out-of-sync `llms.txt`/`llms-full.txt`, split/stale `docs-mcp/schemas/ashlar-attributes-schema.json`, 42 undocumented `core.md` exports, stale `component-router.md` and entry links).
+  - **P1.6** (Phase 7 cross-browser compatibility review: `@supports (field-sizing: content)` missing in `autoresize`, editing commands omitting `input` in `editor`, unescaped `-` in 3 demo email `pattern`s, Tailwind Firefox 128 minimum).
+  - **P1.7** (partially confirmed: unguarded `on*`/`srcdoc` attribute names and unsafe URL schemes in `fill`, `fillTemplate`, `applyTokens`, `table` cell-attr, `link`, and `router`; `innerHTML` sink + CSP audit).
+- **Already resolved / not reproducible:** None fully already-resolved; `P0.2 include` runtime behavior matched trusted-template policy (docs-only update), `P0.4` caller audit confirmed existing module-level listeners are page-lifetime singletons, and `P1.4` KDF defaults stayed unchanged per policy.
+- **Changes implemented:**
+  - Phase 1: Extracted `components/data-store/src/db-connection.js` with pending-promise deduplication, failure-path cache clearing, `onversionchange` + `onclose` + identity guard.
+  - Phase 2: Updated `uuid()` (`crypto.randomUUID()` → `crypto.getRandomValues()` → throw) in `components/core/crypto.js`; added idempotent `dispose()` handles and snapshot iteration to `observeAttributes()` / `observeLifecycle()` in `components/core/lifecycle.js`.
+  - Phase 3 (+ follow-up): Inert `<template>` HTML sanitizer `_sanitizeHTML` / `_isSafeHref` / `DROP_TAGS` wired across all 7 editor inputs (including drop) and link popover in `components/editor/src/editor.js`; documented `include` trust policy.
+  - Phase 4 (+ follow-up): Removed `console.warn` monkey-patch and added `warn()` in `components/core/events.js`, migrated all library warning call sites; added dynamic `attributeFilter` computation and `takeRecords()`-safe refresh in `components/core/lifecycle.js`.
+  - Phase 5: Added `data-ashlar-data-store-db` with page-wide agreement in `components/data-store/src/data-store.js` and `db-connection.js`; documented `crypto.js` KDF behavior and deferred `v: 2` plan.
+  - Phase 6 (+ follow-up): Added `isUnsafeAttrName`, `isUrlAttr`, and `isSafeUrl` (with `blob:` removed from shared policy) in `components/core/dom.js`; enforced across `template.js`, `table.js`, `link.js`, `router.js`; completed `innerHTML` and CSP audits in `docs/architecture/security.md`.
+  - Phase 7: Guarded `autoresize` CSS with `@supports (field-sizing: content)` in `theme/components/_form.scss` and `theme/config/mixins/_form.scss`; synthesized `ashlar-editor:changed` when editing commands skip `input`; escaped `-` in 3 demo email `pattern`s; documented `tailwind.css` Firefox 128 minimum in `README.md`.
+  - Phase 8: Unified `docs-mcp/schemas/ashlar-attributes-schema.json` generation into `scripts/sync-schemas.mjs`; made `scripts/generate-llms.mjs` auto-discover `docs-mcp/` and fixed `llms-full.txt` SCSS recipes; documented all 121 `core` exports; updated `component-router.md`, `CLAUDE.md`, `.cursorrules`, `DOCTRINE.md`, `README.md`, and `package.json` `"files"`.
+  - Phase 9: Evaluated P2.1–P2.5, synced affected human guide pages (`docs-guide/components/{ajax,autoresize,core,crypto,data-store,editor,fill,helpers,include,link,router,table}.md`), ran final build/test/headless/perf verification, and completed final report.
+- **Files modified:** `git diff --stat 0662cbfd` (plus `08-p1-ai-discoverability.md` and `REPORT.md` / `00-index.md`) across `components/`, `theme/`, `demo/`, `docs/`, `docs-mcp/`, `docs-guide/`, `scripts/`, `tests/`, `plans/remediation-3.0.0/`, `llms.txt`, `llms-full.txt`, `package.json`, `ashlar.html-data.json`, and `web-types.json` (201+ changed files from `0662cbfd` before Phase 9 report edits).
+- **Tests executed and exact results:**
+  - `npm run build`: passed.
+  - `npm run docs:dev`: passed (`76 docs` → `dist-docs/`).
+  - `npm test`: `check:doc-links` (`225` files, `0` broken), `sync:schemas:check` fresh, `sync:events:check` (`268` events, `0` drift), `sync:css-tokens:check` fresh, `sync:changelog:check` up to date, `generate:llms:check` up to date, `node --test "tests/*.test.js"` → **385 pass, 0 fail**.
+  - Targeted Phase 7 & security headless suites: `4/7` passed (`536 ✓, 8 ✗` — `autoresize`, `data-store-db`, `editor-security`, `security-boundaries` passed 100%; `editor`, `forms`, `validate` reproduced only pre-existing failures).
+  - Post-Phase-8 29-suite headless batch: `24/29` passed (`2061 ✓, 28 ✗`; 5 pre-existing fixture/baseline/timeout failures).
+  - Phase 7 full Chrome sweep (unchanged runtime since Phase 7): `58 passed, 31 failed, 7 timed out`.
+  - `node tests/headless/perf-benchmarks.mjs`: **PASSED** (`0` uncaught errors; `attrObserver` filtered churn `16.28 ms`).
+  - `node tests/headless/perf-run.mjs --no-save` vs `2026-10-30` (`v2.2.0`) baseline: 45/46 specs completed, avg `215.59 ms` Ashlar / `175.43 ms` Tailwind.
+- **Remaining risks:**
+  - Pre-existing headless suite drift unrelated to remediation (`_store_fixture.mjs` `'ashlar_app_cache'` vs `'ashlar_data_store'`, stale `load-order` `ashlar-external-links` path, `forms`/`validate` focus tests, `filter` setup timeout, `loop-prefix` `observeAttributes` assertion, `demo-index`/`landing`/`popover`/`include` counts).
+  - Cross-engine native behavior (Safari/WebKit and Firefox) verified via specs/MDN compatibility tables rather than live multi-engine CI execution.
+  - Server endpoints supplying fragments for `ajax`, `include`, `list` (`record.html`), and `table` (`record.html`) own server-side HTML escaping/sanitization.
+  - External `ln-ashlar` MCP server improvements (`get_ln_schema` English description, `generate_*`/`generate_ln_*` deduplication, `3.0` corpus tag refresh) live outside this repository.
+- **Breaking changes:** None. All public APIs, defaults (`setCryptoKey` `'sha256'`, `data-store` `'ashlar_data_store'`), and DOM contracts remain backward-compatible; `uuid()` only throws when `crypto.getRandomValues` is absent, and `fill`/`editor`/`link`/`router` strip/reject unsafe XSS vectors (`javascript:`, `on*`, `srcdoc`).
+- **Deferred items:**
+  - `P1.4` `v: 2` crypto envelope migration & PBKDF2 default change (deferred to next breaking major `v4.0` to avoid breaking existing encrypted IndexedDB caches).
+  - `P2.1` `createBatcher().cancel()` helper (deferred; existing `_destroyed` / `_cache` guards prevent bugs; `flush()` unnecessary).
+  - `P2.2` `derive()` primitive (rejected; redundant under DOM-first attribute effects).
+  - `P2.3` `window.Ashlar.ashlarDebug.inspect()` (recommended as separate plan; event timeline/tracing/profiler deferred).
+  - `P2.4` `perf-benchmarks.mjs` Group 6 mount/destroy memory check (recommended as separate plan).
+  - `P2.5` Zero-dependency seeded property test generator for `attrs.js`, `hash`/`query`, and `data-store-model.js` (recommended as separate plan; `fast-check` rejected).
+  - Live Safari/WebKit & Firefox CI matrix (out of scope in Phase 7).

@@ -52,10 +52,11 @@ registerComponent('data-app-counter', 'appCounter', AppCounter, 'app-counter', {
 
 Core maintains **one** shared `childList` observer and **one** shared body-level `attributes` observer across the entire page rather than creating one `MutationObserver` per element:
 
-- **`registerComponent(selector, attribute, ComponentFn, componentTag, options)`** initializes matching elements on load (once any boot holds from [Include](./include.md) clear), tracks dynamically added nodes, automatically calls `instance.destroy()` on detached elements, and routes declared attribute changes to `effects` or `onAttrChange`.
+- **`registerComponent(selector, attribute, ComponentFn, componentTag, options)`** initializes matching elements on load (once any boot holds from [Include](./include.md) clear), tracks dynamically added nodes, automatically calls `instance.destroy()` on detached elements, and routes declared attribute changes to `effects` or `onAttrChange`. In production (with debug inactive and no wildcard `onAttrChange` registrations), the shared attribute observer narrows `attributeFilter` to registered attribute names to avoid waking on host `class`/`style`/`aria-*` churn.
+- **`observeAttributes` and `observeLifecycle`** return an idempotent `dispose()` function to unregister handlers cleanly.
 - **Single Source of Truth (`defineAttrs`)** defines live getter-only properties on `this` that read directly from DOM attributes, rejecting writes in strict mode so JS never holds stale copies.
 - **Data-prefix vs. Ashlar-prefix effects:** declared `effects` fire for their exact `data-*` attribute name (supporting project prefixes like `data-app-*`), while an unscoped `onAttrChange` without `attributes` receives `data-ashlar-*` mutations only.
-- **Dev warning gate:** Library warnings use `core`'s `warn()` helper, which logs only when dev mode is active (`window.Ashlar.debug === true` or `[data-ashlar-debug]`); Ashlar does not intercept `console.warn`.
+- **Dev warning gate & URL/attribute guards:** Library warnings use `core`'s `warn()` helper, which logs only when dev mode is active (`window.Ashlar.debug === true` or `[data-ashlar-debug]`); Ashlar does not intercept `console.warn`. `fill()`, `fillTemplate()`, `applyTokens()`, and `shouldInterceptLink()` also block `on*`/`srcdoc` attribute writes and unsafe URL schemes (`javascript:`, `vbscript:`, unsafe `data:`/`blob:`).
 
 It does **not** issue HTTP requests ([HTTP](./http.md)) or persist application records ([Data Store](./data-store.md)).
 
@@ -117,20 +118,21 @@ Selected exports from `components/core/index.js` (also partially attached to `wi
 | Member | Description |
 |---|---|
 | `registerComponent(selector, attribute, ComponentFn, tag, options)` | Registers component lifecycle, shared `MutationObserver`, and attribute `effects`. |
-| `observeLifecycle(entry)` / `observeAttributes(names, fn)` | Low-level shared observer hooks for custom lifecycles (`query` required in `observeLifecycle`). |
+| `observeLifecycle(entry)` / `observeAttributes(names, fn)` | Low-level shared observer hooks for custom lifecycles (`query` required in `observeLifecycle`); both return an idempotent `dispose()` function. |
 | `withoutLifecycle(fn)` | Temporarily suspends `childList` observation during bulk DOM moves. |
 | `holdInit()` / `releaseInit()` / `pendingCount()` / `queueBoot(fn)` | Coordinates startup boot gates (used by [Include](./include.md)). |
 | `defineAttrs(inst, dom, spec)` / `attrSpec(table)` / `attrEffects(table)` | Creates live attribute getters and effect maps from a component's `ATTRIBUTES` contract. |
 | `attrStr` / `attrInt` / `attrFloat` / `attrBool` / `attrList` / `attrEnum` / `attrJson` | Typed live attribute readers; `validateAttrValue` validates in dev mode. |
-| `cloneTemplate` / `cloneTemplateScoped` / `fill` / `ashlarFill` / `fillTemplate` / `renderList` / `buildDict` | Template cloning, scoped DOM binding, keyed list reconciliation, and dictionary extraction. |
-| `dispatch` / `dispatchCancelable` / `requestData` / `staleDelivery` | Bubbling `CustomEvent` helpers and query generation guards. |
+| `cloneTemplate` / `cloneTemplateScoped` / `fill` / `ashlarFill` / `fillTemplate` / `compileTokens` / `applyTokens` / `renderList` / `buildDict` | Template cloning, scoped DOM binding, keyed list reconciliation, and dictionary extraction. |
+| `dispatch` / `dispatchCancelable` / `warn` / `requestData` / `staleDelivery` | Bubbling `CustomEvent` helpers, dev-gated warnings, and query generation guards. |
+| `isUnsafeAttrName` / `isUrlAttr` / `isSafeUrl` / `shouldInterceptLink` | Attribute-name (`on*`, `srcdoc`) and URL-scheme security guards shared across template bindings, links, tables, and routing. |
 | `serializeForm` / `populateForm` / `resolveFormMethod` / `interceptValueProperty` / `readValue` | Form serialization/hydration and machine-value extraction. |
 | `parseDateInput` / `formatDateToISO` / `getSeparators` / `cleanNumericString` / `parseNumber` / `formatNumber` / `calculateProgress` / `compareValues` / `detectValueType` / `prefersReducedMotion` | Shared date, number, progress, sorting, search-matching, and reduced-motion utilities. |
 | `createBatcher` / `createWindowCache` / `createVirtualScroll` / `computePlacement` / `hash*` / `query*` / `encryptData` / `decryptData` | Re-exported runtime primitives documented in their dedicated pages. |
 
 ## Accessibility
 
-`fill()` and `fillTemplate()` write exclusively through `textContent` and `setAttribute` — never `innerHTML` — preventing HTML injection from record strings.
+`fill()`, `fillTemplate()`, and `applyTokens()` write exclusively through `textContent` and filtered `setAttribute` — never `innerHTML` — and reject `on*`/`srcdoc` attribute names and unsafe URI schemes (`javascript:`, `vbscript:`, unsafe `data:`/`blob:`) from record data.
 
 ## Common mistakes
 

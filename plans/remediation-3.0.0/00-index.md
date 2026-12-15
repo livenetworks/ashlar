@@ -20,8 +20,8 @@ Each phase file is self-contained: it lists the verified context, the steps, the
 | 4 | [04-p1-console-warn-and-attr-observer.md](./04-p1-console-warn-and-attr-observer.md) | P1.2, P1.1 | M–L | 3 |
 | 5 | [05-p1-data-store-namespace-and-crypto-formats.md](./05-p1-data-store-namespace-and-crypto-formats.md) | P1.3, P1.4 | M | 1, 4 (uses the `warn()` helper) |
 | 6 | [06-p1-security-coverage.md](./06-p1-security-coverage.md) | P1.7 | M | 3 |
-| 7 | [07-p1-cross-browser.md](./07-p1-cross-browser.md) | P1.6 | M | 6 |
-| 8 | [08-p1-typescript-declarations.md](./08-p1-typescript-declarations.md) | P1.5 | L | 2, 5 |
+| 7 | [07-p1-cross-browser.md](./07-p1-cross-browser.md) | P1.6 (P2 compatibility review) | M | 6 |
+| 8 | [08-p1-ai-discoverability.md](./08-p1-ai-discoverability.md) | P1.5 (re-scoped to AI discoverability) | M | 4, 5, 6 |
 | 9 | [09-p2-evaluation-and-final-report.md](./09-p2-evaluation-and-final-report.md) | P2.1–P2.5, final report | M | all |
 
 Progress:
@@ -32,9 +32,9 @@ Progress:
 - [x] Phase 4 — `console.warn` interception + attribute observer filter (P1.2, P1.1)
 - [x] Phase 5 — Data Store DB namespace + crypto formats (P1.3, P1.4)
 - [x] Phase 6 — Security regression coverage (P1.7)
-- [ ] Phase 7 — Cross-browser test coverage (P1.6)
-- [ ] Phase 8 — TypeScript declarations (P1.5)
-- [ ] Phase 9 — P2 evaluation + consolidated final report
+- [x] Phase 7 — Cross-browser compatibility review (P2)
+- [x] Phase 8 — AI Discoverability & Contract Consistency (P1.5)
+- [x] Phase 9 — P2 evaluation + consolidated final report
 
 ## Pre-verification (done while writing these plans)
 
@@ -51,7 +51,7 @@ Each finding was read against the source at baseline. Phases must still re-verif
 | P1.2 | **Confirmed** | `components/core/events.js:42-67` patches `console.warn` globally (guarded by `window.Ashlar._warnBound`, bundled into every standalone `components/<name>/<name>.js`). 49 `console.warn(` call sites in `components/*/src` + `core`. |
 | P1.3 | **Confirmed** | `data-store.js:32` `const DB_NAME = 'ashlar_data_store'`. No global config pattern exists in core (`window.Ashlar.config` / `<meta>` not used). |
 | P1.4 | **Confirmed (documentation + decision)** | `crypto.js:72-116` `deriveCryptoKey()` defaults to PBKDF2 (100 000 iterations, `DEFAULT_SALT`); `setCryptoKey()` (`:127-142`) defaults to unsalted SHA-256. The envelope `{v:1, alg, iv, data}` does **not** record the KDF. |
-| P1.5 | **Confirmed** | No `.d.ts` outside `node_modules`; no `types` field in `package.json`. `typescript ^7` is already a devDependency. |
+| P1.5 | **Re-scoped to AI** | TypeScript `.d.ts` dropped; replaced by AI discoverability, `llms.txt` / schema / `core.md` sync, and entry-doc consistency. |
 | P1.6 | **Confirmed** | `tests/headless/_harness.mjs:6-33` launches a Chromium-family executable via `puppeteer-core`. No Firefox/WebKit. |
 | P1.7 | **Partially confirmed** | Crypto has tests (`tests/core-crypto.test.js`). No editor/include security tests (`tests/headless/editor.mjs`, `include.mjs`). Other `innerHTML` sinks: `ajax`, `date`, `icon`, `list`, `table`, `upload` (inventory only). |
 

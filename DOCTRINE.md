@@ -29,7 +29,7 @@ Ashlar applications are strictly structured into three distinct layers:
 └─────────────────────────────────────────────────────────┘
 ```
 
-* **Layer 1: Component (Reusable Data & DOM Layer):** Manages internal component DOM, `MutationObserver` state, CRUD operations, and ARIA attributes. Components with non-trivial domain/algorithmic logic follow the **Two-Tier Archetype** (`src/{name}-model.js` + `src/ln-{name}.js` — see [`docs/architecture/component-coding-standards.md`](docs/architecture/component-coding-standards.md)). Components **MUST NOT** open modals, show toasts, or read external forms directly.
+* **Layer 1: Component (Reusable Data & DOM Layer):** Manages internal component DOM, `MutationObserver` state, CRUD operations, and ARIA attributes. Components with non-trivial domain/algorithmic logic follow the **Two-Tier Archetype** (`src/{name}-model.js` + `src/{name}.js` — see [`docs/architecture/component-coding-standards.md`](docs/architecture/component-coding-standards.md)). Components **MUST NOT** open modals, show toasts, or read external forms directly.
 * **Layer 2: Coordinator (Project UI Wiring & Mediator):** Catches UI triggers (clicks, form submits), dispatches request events, bridges attributes across components, and reacts to notification events (toasts/modals).
 * **Layer 3: Ashlar Core:** Low-level primitives (`core`), DOM utilities (`fill()`, `buildDict()`, `interceptValueProperty()`), and base component prototypes.
 
@@ -101,6 +101,7 @@ Ashlar applications are strictly structured into three distinct layers:
 
 * **HTML-First DOM Structure:** Component DOM structures belong in `<template data-ashlar-template="...">` in HTML, cloned via `cloneTemplate()` and populated via `fill()`. Never build DOM trees via `createElement` chains in JS.
   * *Micro-Component Exception:* Behavioral button decorators (e.g. `confirm`) are exempt from `<template>` cloning to avoid over-engineering. They use Two-Element Mode (`data-ashlar-confirm-idle`/`data-ashlar-confirm-active`) or declarative attribute strings (`data-ashlar-confirm="..."`). Hardcoded JS strings are strictly developer failsafes.
+* **Server-Rendered Fragment Integrity (`ajax`):** AJAX preserves server-rendered HTML as-is. It must never sanitize, normalize, filter, or modify the markup before insertion. The server-rendered fragment is the source of truth — escaping untrusted values and sanitizing user-authored rich HTML is the server endpoint's responsibility before rendering (see [Security §5 — AJAX Fragment Trust Boundary](docs/architecture/security.md#5-ajax-fragment-trust-boundary)).
 * **Zero Display Text in JS:** Hardcoded UI text/labels in JS are strictly forbidden. Translatable text lives in `<ul hidden><li data-ashlar-{component}-dict="key">...</li></ul>` (read via `buildDict()`) or relies on browser `Intl` APIs (`Intl.DateTimeFormat`, `Intl.NumberFormat`).
   * *Measurement Units Fallback Exception:* Standardized, universal technical/measurement unit symbols (e.g. byte units `'B'`, `'KB'`, `'MB'`, `'GB'`, time units `'ms'`, `'s'`) are permissible as built-in runtime fallback defaults when a custom translation dictionary entry is absent, provided that dictionary lookup (`dict['unit-kb']`) is always attempted first.
 * **Semantic HTML5 & Accessibility First:**

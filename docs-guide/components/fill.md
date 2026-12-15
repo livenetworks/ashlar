@@ -56,7 +56,7 @@ order: 17
 1. **Click trigger (`data-ashlar-fill-form`):** Clicking an element with `data-ashlar-fill-form="<id>"` reads all other `data-ashlar-fill-*` attributes on that element (except reserved `data-ashlar-fill-form` and `data-ashlar-fill-store`), converts the suffix after `ashlarFill` to lowerCamelCase (e.g. `data-ashlar-fill-first-name` → `firstName`), and calls `ashlarFill(form, record)` — or `ashlarFill(form, null)` if no value attributes exist. It leaves `e.preventDefault()` untouched so `data-ashlar-modal-for` on the same button still works.
 2. **Event request (`ashlar-fill:request`):** Dispatching `ashlar-fill:request` with `{ id }` looks up `[data-ashlar-fill-id="<id>"]` (preferring a match whose `data-ashlar-fill-form` sits inside `e.target`) and calls `ashlarFill(e.target, record)`. Passing `id: null` calls `ashlarFill(e.target, null)`.
 
-`ashlarFill(container, record)` dispatches `ashlar-fill` to every matching `[data-ashlar-form]` and `[data-ashlar-fillable]` element (skipping nested fillable/keyed subtrees). `[data-ashlar-fillable]` containers automatically apply Core's `fill()` bindings (`data-ashlar-field`, `data-ashlar-attr`, `data-ashlar-show`, `data-ashlar-class`) or clear `[data-ashlar-field]` text when `record` is `null`.
+`ashlarFill(container, record)` dispatches `ashlar-fill` to every matching `[data-ashlar-form]` and `[data-ashlar-fillable]` element (skipping nested fillable/keyed subtrees). `[data-ashlar-fillable]` containers automatically apply Core's `fill()` bindings (`data-ashlar-field`, `data-ashlar-attr`, `data-ashlar-show`, `data-ashlar-class`) or clear `[data-ashlar-field]` text when `record` is `null`. `data-ashlar-attr` blocks `on*`/`srcdoc` attribute names and rejects unsafe URI schemes (`javascript:`, `vbscript:`, unsafe `data:`/`blob:`).
 
 ## Examples
 
@@ -101,7 +101,7 @@ order: 17
 | `data-ashlar-fill-*` | source / trigger | string (author) | — | Any extra `data-ashlar-fill-<field>` attribute becomes a camelCased property on the record. (`data-ashlar-fill-store` is reserved.) |
 | `data-ashlar-fillable` | display container | presence (author) | — | Marks a non-form container that populates `[data-ashlar-field]`, `[data-ashlar-attr]`, `[data-ashlar-show]`, and `[data-ashlar-class]` descendants on `ashlar-fill`. |
 | `data-ashlar-field` | display node | property key (author) | — | Sets `textContent` from `record[prop]` (`null` clears). |
-| `data-ashlar-attr` | display node | `attr:prop, ...` (author) | — | Sets or removes attributes (`null` removes; `value:prop` also updates `.value`). |
+| `data-ashlar-attr` | display node | `attr:prop, ...` (author) | — | Sets or removes safe attributes (`null` removes; `value:prop` also updates `.value`; blocks `on*`/`srcdoc` and unsafe URL schemes). |
 | `data-ashlar-show` | display node | property key (author) | — | Toggles `.hidden` based on `!record[prop]`. |
 | `data-ashlar-class` | display node | `cls:prop, ...` (author) | — | Toggles CSS class `cls` based on `!!record[prop]`. |
 

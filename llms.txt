@@ -24,22 +24,36 @@ The result is a predictable, standards-aligned frontend architecture immune to f
 - **Anti-Harvesting Protection**: Contact emails (`mailto:`) and phones (`tel:`) in HTML shells MUST be protected via `obfuscator` (`data-ashlar-obfuscator`).
 - **Async Invariants & Destroyed Protocol**: Async components maintain an `AbortController`. Teardown via `destroy()` aborts in-flight network requests, clears timers, drops stale responses (`queryGen`), and cleans all DOM traces.
 
+## Authoritative Sources
+
+Read the targeted authoritative file for your task instead of scanning the full repository:
+
+| Information | Authoritative source |
+|---|---|
+| Runtime behavior & internals | `components/<name>/src/*.js`, `components/core/*.js` |
+| Attribute contracts (`data-ashlar-*`) | `components/<name>/<name>.schema.json`, [ashlar-attributes-schema.json](docs-mcp/schemas/ashlar-attributes-schema.json) |
+| Custom events & payloads (`ashlar-*`) | [ashlar-events-index.json](docs-mcp/schemas/ashlar-events-index.json), [ashlar-events-by-component.json](docs-mcp/schemas/ashlar-events-by-component.json) |
+| Core JS public exports | [components/core/index.js](components/core/index.js), [core.md](docs-mcp/components/core.md) |
+| Component selection & canonical HTML | [component-router.md](docs-mcp/component-router.md), `docs-mcp/components/<name>.md` |
+| Package entry points & scripts | [package.json](package.json) |
+
 ## Complete Reference
 
-- [llms-full.txt](llms-full.txt): Complete, consolidated single-file reference for AI agents containing the full doctrine, component catalog, canonical markup snippets, API contracts, and SCSS guide.
+- [llms-full.txt](llms-full.txt): Consolidated single-file bundle (~420 KB) for web/RAG ingestion. Agents with file or MCP tools should query the targeted `docs-mcp/` files and `docs-mcp/schemas/` above instead.
 
 ## Core Architecture & Doctrines
 
 - [DOCTRINE.md](DOCTRINE.md): Mandatory engineering doctrines, 3-layer architecture, CQS, observable attribute state, and lifecycle rules.
 - [PRESENTATION-DOCTRINE.md](PRESENTATION-DOCTRINE.md): Guidelines for public presentation and marketing websites (fluid typography, bento grids, semantic rules).
 - [Component Router](docs-mcp/component-router.md): Authoritative component selection matrix ("Use for / Don't use for").
-- [Mindset & Philosophy](docs-mcp/doctrine/mindset.md): Architectural mindset behind Ashlar's DOM-First, local-first, zero-virtual-DOM design.
-- [HTML Markup Rules](docs-mcp/doctrine/html-markup-rules.md): Semantic HTML5 rules, list groupings, template cloning, and anti-harvesting specs.
-- [Data Flow Architecture](docs-mcp/doctrine/data-flow.md): Event propagation, request-event dispatching, cancellation protocol, and detail guards.
-- [Data Layer Doctrine](docs-mcp/doctrine/data-layer.md): IndexedDB local stores, offline sync queues, and HTTP connector contracts.
-- [JS Component Model](docs-mcp/doctrine/js-component-model.md): Two-tier component archetype, state ownership, microtask batching, and destroyed component invariant.
-- [SCSS Architecture Doctrine](docs-mcp/doctrine/scss-architecture.md): Two-layer SCSS system, token flow (Brand -> Scale -> Vocabulary -> Primitives), and mixins.
-- [Accessibility (ARIA)](docs-mcp/doctrine/accessibility.md): Accessibility standards, native dialog focus trapping, and screen-reader contracts.
+- [accessibility](docs-mcp/doctrine/accessibility.md): Accessibility position statement, WCAG 2.2 Level AA design target with 1.4.6 Contrast (Enhanced) met on all shipped color pairs, project responsibilities, and verification workflows.
+- [data-flow](docs-mcp/doctrine/data-flow.md): Unidirectional data flow in Ashlar - concern boundaries, template binding matrix, and dynamic form synchronization.
+- [data-layer](docs-mcp/doctrine/data-layer.md): 3-Tier offline-first data layer in Ashlar - stores, connectors, coordinators, the secure mapper, and dynamic write queues.
+- [html-markup-rules](docs-mcp/doctrine/html-markup-rules.md): Semantic HTML requirements, the dictionary pattern, interactive element rules, and DOM structure standards in Ashlar.
+- [js-component-model](docs-mcp/doctrine/js-component-model.md): JavaScript component architecture of Ashlar - IIFE registration, the Attribute Bridge, MutationObserver auto-initialization, and event-driven data flow.
+- [mindset](docs-mcp/doctrine/mindset.md): Operational and strategic mindset of Ashlar - DOM-first architecture, performance, security, and longevity.
+- [presentation](docs-mcp/doctrine/presentation.md): Architectural and semantic authoring doctrines for marketing pages, presentation landing sites, hero sections, and bento grids in Ashlar.
+- [scss-architecture](docs-mcp/doctrine/scss-architecture.md): Two-layer SCSS design system, tokens, mixins vs components, theming strategy, and z-index stacking layers in Ashlar.
 
 ## Overlays & Dialogs
 
@@ -60,10 +74,13 @@ The result is a predictable, standards-aligned frontend architecture immune to f
 ## Forms, Inputs & Validation
 
 - [form](docs-mcp/components/form.md): Automates form data population and handles RESTful method spoofing.
+- [fill](docs-mcp/components/fill.md): A declarative form and display populator driven by click triggers or custom events.
 - [validate](docs-mcp/components/validate.md): A validation wrapper that adapts browser ValidityState and gates form submission.
 - [upload](docs-mcp/components/upload.md): A file upload component featuring drag-and-drop zones, progress tracking via progress, file extension and size validation, SSR hydration, and automatic hidden input generation for form submits.
 - [autosave](docs-mcp/components/autosave.md): Saves draft form states in localStorage on field boundaries, restoring them on load and clearing them on submit or reset.
+- [autoresize](docs-mcp/components/autoresize.md): Pure CSS textarea auto-resizing powered natively by field-sizing: content without JavaScript runtime overhead.
 - [picklist](docs-mcp/components/picklist.md): A dual-list selection primitive where checking a checkbox transfers the <li> into the selected list, and unchecking returns it to available. Supports declarative selection capping via data-ashlar-picklist-max.
+- [repeater](docs-mcp/components/repeater.md): A generic dynamic form-row repeater that clones rows from an HTML template, manages add/remove controls with min/max bounds, substitutes row indices, and integrates cleanly with translations, sortable, and ashlar-fill.
 - [options](docs-mcp/components/options.md): Dynamically populates HTML select controls with option elements from data stores while preserving state.
 - [date](docs-mcp/components/date.md): Locale-aware date formatter with native calendar picker and manual input parsing support.
 - [number](docs-mcp/components/number.md): Formats number inputs in real time based on active locales, syncing clean numeric data using hidden fields.
@@ -76,8 +93,16 @@ The result is a predictable, standards-aligned frontend architecture immune to f
 - [tabs](docs-mcp/components/tabs.md): A declarative tab manager supporting N-way exclusive panel selection, URL hash deep-linking, localStorage persistence, and reactive ARIA attributes.
 - [router](docs-mcp/components/router.md): SPA router engine managing declarative template routes, path specificity ranking, multi-region outlets, View Transitions, and teardown lifecycles.
 - [scroll](docs-mcp/components/scroll.md): Smooth anchor scrolling component applied to links and buttons, navigating to the target specified by data-ashlar-scroll or href with optional form presets and focus management.
+- [scrollspy](docs-mcp/components/scrollspy.md): Marks the in-page navigation link of the section currently being read with aria-current="location", from IntersectionObserver reports.
 - [link](docs-mcp/components/link.md): A navigation helper component that turns entire DOM blocks into clickable areas while preserving HTML link semantics and accessibility.
 - [external-links](docs-mcp/components/external-links.md): Automatically detects outbound links to apply security attributes (target="_blank", rel="noopener noreferrer"), accessibility hints, and telemetry events.
+
+## Presentation & Motion
+
+- [count](docs-mcp/components/count.md): Counts a number up from zero when it scrolls into view, formatted for the page locale, then restores the authored text exactly.
+- [marquee](docs-mcp/components/marquee.md): Endless horizontal ticker for a list — clones the items until the track covers its container twice and loops it with a compositor-only CSS animation.
+- [reveal](docs-mcp/components/reveal.md): Plays a one-time fade-and-rise entrance when an element scrolls into view; content above the fold and no-JS pages are never hidden.
+- [typewriter](docs-mcp/components/typewriter.md): Rotates the items of a list one at a time, typing and erasing each phrase with a caret; the full list stays in the HTML for crawlers and no-JS visitors.
 
 ## Feedback & Notifications
 
@@ -126,29 +151,54 @@ The result is a predictable, standards-aligned frontend architecture immune to f
 
 ## CSS Architecture & Design Tokens
 
-- [Design Tokens](docs-mcp/css/tokens.md): Layered design token architecture (Brand, Scale, Vocabulary, Primitives).
-- [SCSS Mixins](docs-mcp/css/mixins.md): Master index and reference for SCSS mixins covering layout, cards, buttons, forms, and typography.
-- [Theming & Modes](docs-mcp/css/theming.md): Dark mode, light mode, brand colors, presets, and scoped theme islands.
-- [Layout Primitives](docs-mcp/css/layout.md): Grid, stack, row, and responsive layout primitives in SCSS.
-- [Responsive Breakpoints](docs-mcp/css/breakpoints.md): Breakpoint tokens and responsive media query mixins.
-- [Density Modes](docs-mcp/css/density.md): Compact vs. spacious density scaling through `[data-ashlar-density]`.
-- [App Shell](docs-mcp/css/app-shell.md): Responsive multi-pane application layout structure with sidebar.
+- [alert](docs-mcp/css/alert.md): Contextual inline alerts and full-width system banners with status tints, left-border indicators, and dismiss buttons.
+- [app-shell](docs-mcp/css/app-shell.md): Application shell scaffolding with fixed header, collapsible sidebar drawer, scrim backdrop, and scroll boundaries.
+- [avatar](docs-mcp/css/avatar.md): User profile image avatars, initials fallbacks (<abbr>), and composite user profile buttons with role captions.
+- [breadcrumbs](docs-mcp/css/breadcrumbs.md): Semantic CSS-only breadcrumb navigation trail with automatic separator generation and current-page highlights.
+- [breakpoints](docs-mcp/css/breakpoints.md): Viewport media query and container query breakpoint scales, mixin helpers (mq-up/mq-down/cq-up/cq-down), and tokens.
+- [cards](docs-mcp/css/cards.md): Card containers, composed section-cards, nested elevation shifts, and structured panel-header/body/footer child regions.
+- [chip](docs-mcp/css/chip.md): Inline metadata tags, active filter chips, and dismissible token badges with status color washes.
+- [count](docs-mcp/css/count.md): Numeric counter pill for unread items, queue sizes and list totals — inline in nav links or pinned over the corner of header icon buttons.
+- [density](docs-mcp/css/density.md): Density system scaling type roles, spacing, control heights, and card/table padding via the data-ashlar-density attribute.
+- [empty-state](docs-mcp/css/empty-state.md): Centered empty state and placeholder views for zero-data and zero-search-result conditions.
+- [forms](docs-mcp/css/forms.md): Form grid layout, form-element groups, input controls, icon groups, search inputs, focus indicator presets, and button variants.
+- [kbd](docs-mcp/css/kbd.md): Keycap styling for keyboard shortcut documentation with keycap depth borders and monospace typography.
+- [layout](docs-mcp/css/layout.md): Grid systems, flexbox stack and row primitives, flat-stack joined panels, responsive split-layout / split-layout-panes, and container query contexts.
+- [loader](docs-mcp/css/loader.md): Lightweight CSS-only animated spinner scaling proportionally via font-size and inheriting theme primary color.
+- [mixins](docs-mcp/css/mixins.md): Master index and reference for SCSS mixins covering spacing, typography, layout primitives, surfaces, and component recipes.
+- [motion](docs-mcp/css/motion.md): Accessible motion design, transition timing, easing curves, and prefers-reduced-motion gating via motion-safe.
+- [navigation](docs-mcp/css/navigation.md): Semantic sidebar navigation, nav-link presets (rounded pills, left-border, growing-bar), and section headings.
+- [page-header](docs-mcp/css/page-header.md): Standard responsive page header combining top breadcrumb nav, title, subtitle, and right-aligned actions using :has() slotting.
+- [prose](docs-mcp/css/prose.md): Editorial rich-text typographic styling for articles, release notes, and WYSIWYG editor output with bullet lists and blockquotes.
+- [sections](docs-mcp/css/sections.md): Section containers, section-cards, and auto-flush table and banner embedding inside panel bodies.
+- [stat-card](docs-mcp/css/stat-card.md): KPI metric card styling with large tabular values, label captions, and directional trend indicators.
+- [status-badge](docs-mcp/css/status-badge.md): Inline semantic status badges with colored status dots, live pulsing animations, and table cell integration.
+- [stepper](docs-mcp/css/stepper.md): Sequential step progress indicators with CSS counter numbering, connector lines, and step state highlights.
+- [tables](docs-mcp/css/tables.md): Semantic data table styling, sunken thead headers, bounded horizontal/vertical scrollports, column fitting, and responsive mobile cards.
+- [theming](docs-mcp/css/theming.md): Dark mode, scoped theme islands, preset themes, and brand token overrides via vocabulary rebinding and load-order-independent derivations.
+- [timeline](docs-mcp/css/timeline.md): Vertical chronological activity feed and audit trail layout with connecting rail and node bullets.
+- [toggles-and-pills](docs-mcp/css/toggles-and-pills.md): Accessible form pill selectors, outline checkboxes, segmented radio controls, and sliding switch toggles with symmetric HTML.
+- [tokens](docs-mcp/css/tokens.md): Layered design token architecture (Brand, Scale, Vocabulary, Primitives) managing colors, spacing, radius, typography, and shadows.
+- [tooltip](docs-mcp/css/tooltip.md): CSS-only pseudo-element tooltips triggered on hover/focus via data-ashlar-tooltip attribute, with directional placement.
+- [typography](docs-mcp/css/typography.md): Semantic typography roles, font scales, line-heights, tracking, font-features, and prose vs structural list distinctions.
 
 ## Application Patterns & Workflows
 
-- [Reactive Architecture Guide](docs-mcp/guides/reactive-architecture.md): DOM-first reactive model — attribute observation, explicit JS scheduling (`createBatcher`), shared data (`store.settled`), keyed list reuse, benchmarks, and limitations.
-- [Custom Coordinator Tutorial](docs-mcp/guides/custom-coordinator.md): Complete 11-step developer tutorial and executable implementation (`task-coordinator`) connecting `data-store` and independent consumers.
-- [Reactive Workspace Pattern](docs-mcp/patterns/reactive-workspace.md): Multi-panel enterprise task workspace with one custom coordinator, five independent consumers, and multi-writer field ownership.
-- [Modal CRUD Pattern](docs-mcp/patterns/modal-crud.md): Complete create, edit, prefill, and delete workflow connecting tables, modals, and coordinators.
-- [Data Table Sync Pattern](docs-mcp/patterns/data-table-sync.md): Synchronizing search filters, sorting, column popovers, and sliding-window tables.
-- [SPA Routing Guide](docs-mcp/guides/spa-routing.md): Client-side Single Page Application architecture, template routes, and View Transitions.
-- [Component Authoring Guide](docs-mcp/guides/component-authoring.md): Step-by-step guide to authoring new Layer 1 components conforming to doctrine.
-- [Coordinator Authoring Guide](docs-mcp/guides/coordinator-authoring.md): Wiring UI triggers, bridging attributes, and orchestrating components.
-- [Write Workflow](docs-mcp/guides/write-workflow.md): Local-first write pipeline with optimistic mutations and offline queueing.
+- [data-table-sync](docs-mcp/patterns/data-table-sync.md): Full synchronized data table architecture integrating ashlar-table sliding-window virtualization, client-side sort, filter, search, data-store sync, and coordinator fan-out.
+- [modal-crud](docs-mcp/patterns/modal-crud.md): Shared create and edit modal flow with declarative form prefill, automatic action rewriting, and zero custom coordinator JS.
+- [reactive-workspace](docs-mcp/patterns/reactive-workspace.md): Multi-panel enterprise task workspace connecting an IndexedDB store, search/filter controls, keyed list, detail inspector, edit form, derived statistics, and activity timeline through one custom coordinator.
+- [workspace-shell](docs-mcp/patterns/workspace-shell.md): Three-column full-height split workspace (navigation sidebar, flush grouped issue list/board, collapsible detail inspector) using the enterprise-edge skin and Ashlar primitives.
+- [component-authoring](docs-mcp/guides/component-authoring.md): Tutorial on authoring reusable progressive JavaScript components in Ashlar.
+- [coordinator-authoring](docs-mcp/guides/coordinator-authoring.md): Tutorial on authoring project-specific coordinators (Mediators) to orchestrate data-flow and UI feedback in Ashlar.
+- [custom-coordinator](docs-mcp/guides/custom-coordinator.md): Step-by-step developer tutorial on building an application-level custom coordinator (ashlar-task-coordinator) with data-store, data-coordinator, DOM-first attributes, and batched consumers.
+- [getting-started](docs-mcp/guides/getting-started.md): Quickstart guide covering every way to install Ashlar — CDN, npm, self-hosted build, and git submodule — then building your first progressive DOM-First interface.
+- [reactive-architecture](docs-mcp/guides/reactive-architecture.md): Comprehensive guide to Ashlar's DOM-first reactive architecture - attribute observation, explicit JS state scheduling, createBatcher, shared data, keyed list reuse, benchmarks, and limitations.
+- [spa-routing](docs-mcp/guides/spa-routing.md): Client-side routing and hash-state architecture in Ashlar - compound URL fragments, navigation lifecycles, and view teardowns.
+- [write-workflow](docs-mcp/guides/write-workflow.md): Progressive write pipeline in Ashlar - form scopes, native-submit intake, optimistic writes, offline queue, and server confirmation loops.
 
 ## Optional
 
 - [SPA Starter Kit](spa-starter/README.md): Production-ready single page application starter with Vite and Ashlar.
-- [JSON Attribute Schemas](components/): Machine-readable schema definitions (`*.schema.json`) for dev-time attribute contract enforcement.
+- [Per-Component Attribute Schemas](components/): Auto-synced `components/<name>/<name>.schema.json` definitions (shipped in npm package).
 - [HTML Custom Data](ashlar.html-data.json): VS Code custom data provider for autocomplete and attribute hints.
 - [JetBrains Web-Types](web-types.json): Web-Types schema for JetBrains IDE integration.

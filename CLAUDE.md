@@ -71,6 +71,9 @@ To completely avoid refactoring and off-doctrine mistakes, **BEFORE writing or m
 
 | Concern | Source / Documentation |
 |---|---|
+| **AI Entry Point & Index** | [llms.txt](llms.txt) (start here for component/doc map + authoritative sources) |
+| **Component Selection Matrix** | [docs-mcp/component-router.md](docs-mcp/component-router.md) |
+| **Attribute & Event Contracts** | [ashlar-attributes-schema.json](docs-mcp/schemas/ashlar-attributes-schema.json), [ashlar-events-index.json](docs-mcp/schemas/ashlar-events-index.json) |
 | **Library Mindset / Doctrine (READ FIRST)** | [docs/architecture/mindset.md](docs/architecture/mindset.md) |
 | **Buttons / Mixins** | [docs/architecture/reference.md#button-architecture](docs/architecture/reference.md#button-architecture) |
 | **Modals** | [docs/architecture/reference.md#modal-architecture](docs/architecture/reference.md#modal-architecture) |
@@ -86,22 +89,25 @@ To completely avoid refactoring and off-doctrine mistakes, **BEFORE writing or m
 | **Icons (Tabler CDN)** | [docs/architecture/reference.md#icons](docs/architecture/reference.md#icons) |
 | **Reactive Architecture & Custom Coordinators** | [docs/reactive.md](docs/reactive.md), [docs/custom-coordinator.md](docs/custom-coordinator.md), [components/core/README.md](components/core/README.md) & [docs/architecture/component-guide.md](docs/architecture/component-guide.md) |
 | **Human Documentation (`docs-guide/`)** | [docs-guide/_AUTHORING.md](docs-guide/_AUTHORING.md) |
-| **Global Standards** | `.claude/skills/` (html, css, js files) |
+| **Global Standards** | `.agents/skills/` (and `.claude/skills/`) |
 
 ---
 
 ## Build Commands
 
 ```bash
-npm run build              # Build library into demo/dist/ + compile demo pages
+npm run build              # Build library into dist/ + dev CSS + compile demo pages
+npm run build:dist         # Sync schemas/events/tokens/changelog/llms and build dist/ + bundles
 npm run dev                # Watch mode (library only)
-npm run sync:schemas    # Regenerate components/ln-*/ln-*.schema.json from source code
-npm run sync:schemas:check   # Report schema drift without writing (exit 1 on drift)
+npm test                   # Run doc links, schema/event/token/changelog/llms checks, and unit tests
+npm run sync:schemas       # Regenerate components/*/*.schema.json, IDE metadata, and ashlar-attributes-schema.json
+npm run sync:schemas:check # Report schema drift without writing (exit 1 on drift)
+npm run generate:llms:check # Report llms.txt / llms-full.txt drift without writing
 ```
 
-`sync:schemas` scans each component's `src/**.js` and co-located `*.scss` for
-`data-ashlar-*` attributes and writes the per-component schema. Compiled bundles at
-`components/ln-*/ln-*.js` are deliberately skipped, so build order does not affect the result.
+`sync:schemas` scans each component's `src/**/*.js` and co-located `*.scss` for
+`data-ashlar-*` attributes and writes both the per-component schema (`components/<name>/<name>.schema.json`) and `docs-mcp/schemas/ashlar-attributes-schema.json`. Compiled bundles at
+`components/<name>/<name>.js` are deliberately skipped, so build order does not affect the result.
 
 It is **non-destructive**: it owns only the keys it generates (`$comment`, `component`,
 `generator`, and each attribute's `direction` and `sources`) and preserves every other

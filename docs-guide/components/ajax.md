@@ -120,6 +120,7 @@ Add `aria-live="polite"` to target containers whose `innerHTML` is replaced so s
 ## Common mistakes
 
 - Returning raw HTML instead of JSON → JSON parsing fails and `ashlar-ajax:error` fires → return `{ "title": "...", "content": { "target-id": "<p>...</p>" } }`.
+- Passing unsanitized user HTML in `data.content[targetId]` → `ajax` inserts server-rendered HTML fragments verbatim without client sanitization → escape/sanitize untrusted fields on the server before returning the fragment.
 - Combining `data-ashlar-ajax` and `data-ashlar-data-coordinator-scope` on the same `<form>` → `ajax` skips the form → use only one transport path.
 - Putting arbitrary values like `data-ashlar-ajax="sidebar"` → unsupported → use bare `data-ashlar-ajax` or `data-ashlar-ajax="false"`.
 

@@ -21,7 +21,7 @@ tags: [helpers, dom, forms, templates, serialization, registration, service]
 The JavaScript source is located at [helpers.js](../../components/core/helpers.js) (named barrel re-exporting modular domain sub-files: `events.js`, `dom.js`, `form.js`, `http.js`, `locale.js`, `template.js`, `lifecycle.js`).
 
 Key responsibilities include:
-- **Component Lifecycle Registration (`registerComponent`):** Registers component classes with MutationObserver-based lifecycle management — a per-registration `childList` observer for auto-instantiation and teardown, plus a single shared attribute observer (installed once on `document.body`, no per-name filter, exported standalone as `observeAttributes` for components with their own lifecycle) that dispatches attribute mutations to each component's declared reaction (`effects` / `onAttrChange`, or the earlier `onAttributeChange` / `extraAttributes`, both still supported).
+- **Component Lifecycle Registration (`registerComponent`):** Registers component classes with MutationObserver-based lifecycle management — a per-registration `childList` observer for auto-instantiation and teardown, plus a single shared attribute observer (installed once on `document.body`, narrowed via `attributeFilter` in production and exported standalone as `observeAttributes` for components with their own lifecycle) that dispatches attribute mutations to each component's declared reaction (`attributes` / `effects` / `onAttrChange`, or the earlier `onAttributeChange` / `extraAttributes`, both still supported).
 - **Declarative Attribute & Field Binding (`fill`, `ashlarFill`):** Maps data properties onto elements declaring `data-ashlar-field`, `data-ashlar-attr`, `data-ashlar-show`, or `data-ashlar-class`, and broadcasts `ashlar-fill` events.
 - **Form Data Pipeline (`serializeForm`, `populateForm`, `resolveFormMethod`, `interceptValueProperty`, `readValue`):** Extracts typed JavaScript objects from HTML forms, populates forms back from records, intercepts input value getters/setters, and reads raw machine values.
 - **Template Operations (`cloneTemplate`, `cloneTemplateScoped`, `fillTemplate`, `renderList`):** Clones `<template>` elements and interpolates text nodes and attribute placeholders (`{{ prop }}`).
@@ -43,12 +43,15 @@ Key responsibilities include:
 import { registerComponent } from '../../core';
 
 // Automatically instantiates MyWidget on page load & dynamic MutationObserver insertion.
-// Declared effects run for their exact name under any `data-` prefix;
-// `onAttrChange` without an `attributes` table receives `data-ashlar-*` names only.
-// No attribute list to maintain — the shared observer watches everything.
+// Declare `attributes` (or `effects`) so the shared observer indexes them and filters DOM mutations in production;
+// `onAttrChange` without an `attributes` table receives `data-ashlar-*` names only (unfiltered).
 registerComponent('[data-ashlar-widget]', 'ashlarWidget', MyWidget, 'ashlar-widget', {
-    effects: {
-        'data-ashlar-widget-status': (dom, attrName, oldValue) => dom.ashlarWidget.render()
+    attributes: {
+        'data-ashlar-widget-status': {
+            type: 'string',
+            effect: (dom, attrName, oldValue) => dom.ashlarWidget.render(),
+            description: 'Widget status value'
+        }
     }
 });
 ```

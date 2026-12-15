@@ -97,6 +97,7 @@ Because `<template>` elements render nothing until replaced, screen readers will
 
 - Putting `data-ashlar-include` on a `<div>` or `<section>` instead of `<template>` → the selector `template[data-ashlar-include]` only matches `<template>` tags → wrap the include attribute in `<template data-ashlar-include="...">`.
 - Attaching `ashlar-include:loaded` directly to the `<template>` element expecting it to stay in the DOM → `replaceWith` removes the `<template>` before emitting `loaded` → listen on a stable ancestor element instead.
+- Pointing `data-ashlar-include` at untrusted or user-supplied HTML → `include` is for trusted application templates only; `<script>` tags stay inert in `<template>`, but inline `on*` event attributes run once cloned into the document → serve developer-authored partials from trusted same-origin paths and enforce a strong Content Security Policy.
 
 ## Related
 

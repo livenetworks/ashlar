@@ -57,43 +57,51 @@ function extractSection(text, sectionNumber) {
   return match ? match[1].trim() : '';
 }
 
-// 1. Gather all component documentation
-const componentsDir = path.join(REPO_ROOT, 'docs-mcp', 'components');
-const componentFiles = fs.readdirSync(componentsDir).filter(f => f.endsWith('.md')).sort();
-
-const components = [];
-for (const file of componentFiles) {
-  const fullPath = path.join(componentsDir, file);
-  const text = normalize(fs.readFileSync(fullPath, 'utf8'));
-  const fm = parseFrontmatter(text);
-  const name = fm.name || file.replace('.md', '');
-  const mentalModel = extractMentalModel(text);
-  const markup = extractSection(text, '2.');
-  const contract = extractSection(text, '3.');
-  const responsibility = extractSection(text, '1.');
-
-  components.push({
-    file,
-    name,
-    classification: fm.classification || 'simple',
-    status: fm.status || 'stable',
-    summary: fm.summary || '',
-    mentalModel,
-    markup,
-    contract,
-    responsibility
-  });
+// Helper to collect docs-mcp markdown entries with frontmatter
+function collectDocs(subDir) {
+  const dirPath = path.join(REPO_ROOT, 'docs-mcp', subDir);
+  if (!fs.existsSync(dirPath)) return [];
+  return fs.readdirSync(dirPath)
+    .filter(f => f.endsWith('.md') && !f.startsWith('_') && f !== 'README.md')
+    .sort()
+    .map(file => {
+      const fullPath = path.join(dirPath, file);
+      const text = normalize(fs.readFileSync(fullPath, 'utf8'));
+      const fm = parseFrontmatter(text);
+      return {
+        file,
+        name: fm.name || file.replace('.md', ''),
+        classification: fm.classification || 'simple',
+        status: fm.status || 'stable',
+        summary: fm.summary || '',
+        text,
+        mentalModel: extractMentalModel(text),
+        markup: extractSection(text, '2.'),
+        contract: extractSection(text, '3.'),
+        responsibility: extractSection(text, '1.')
+      };
+    });
 }
 
-// Group components by domain/layer
-const overlayComponents = ['modal', 'popover', 'tooltip', 'confirm'];
-const dataDisplayComponents = ['table', 'list', 'chart', 'progress', 'circular-progress', 'stat'];
-const formComponents = ['form', 'validate', 'upload', 'autosave', 'picklist', 'options', 'date', 'number', 'editor', 'slug'];
-const navigationComponents = ['nav', 'tabs', 'router', 'scroll', 'link', 'external-links'];
-const feedbackComponents = ['toast'];
-const stateComponents = ['toggle', 'accordion', 'dropdown', 'sortable', 'key'];
-const dataFlowComponents = ['data-coordinator', 'data-store', 'table-coordinator', 'ui-coordinator', 'ajax', 'include', 'api-connector', 'api-queue', 'couchdb-connector', 'websocket-connector', 'filter', 'search', 'sort'];
-const utilityComponents = ['core', 'helpers', 'http', 'icon', 'time', 'obfuscator', 'crypto', 'hash', 'reactive', 'translations', 'persist', 'debug', 'positioning', 'window-cache'];
+// 1. Gather all docs-mcp documents dynamically
+const components = collectDocs('components');
+const doctrineDocs = collectDocs('doctrine');
+const cssDocs = collectDocs('css');
+const guideDocs = collectDocs('guides');
+const patternDocs = collectDocs('patterns');
+
+// Group components by domain/layer (any unlisted file is appended automatically)
+const componentGroups = [
+  ['Overlays & Dialogs', ['modal', 'popover', 'tooltip', 'confirm']],
+  ['Data Display & Tables', ['table', 'list', 'chart', 'progress', 'circular-progress', 'stat']],
+  ['Forms, Inputs & Validation', ['form', 'fill', 'validate', 'upload', 'autosave', 'autoresize', 'picklist', 'repeater', 'options', 'date', 'number', 'editor', 'slug']],
+  ['Navigation & State', ['nav', 'tabs', 'router', 'scroll', 'scrollspy', 'link', 'external-links']],
+  ['Presentation & Motion', ['count', 'marquee', 'reveal', 'typewriter']],
+  ['Feedback & Notifications', ['toast']],
+  ['State & UI Primitives', ['toggle', 'accordion', 'dropdown', 'sortable', 'key']],
+  ['Data Flow, Storage & Connectors', ['data-coordinator', 'data-store', 'table-coordinator', 'ui-coordinator', 'ajax', 'include', 'api-connector', 'api-queue', 'couchdb-connector', 'websocket-connector', 'filter', 'search', 'sort']],
+  ['Utilities & Core Services', ['core', 'helpers', 'http', 'icon', 'time', 'obfuscator', 'crypto', 'hash', 'reactive', 'translations', 'persist', 'debug', 'positioning', 'window-cache']]
+];
 
 function getCompDoc(name) {
   return components.find(c => c.name === name);
@@ -131,22 +139,31 @@ function buildLlmsTxt() {
   lines.push('- **Anti-Harvesting Protection**: Contact emails (`mailto:`) and phones (`tel:`) in HTML shells MUST be protected via `obfuscator` (`data-ashlar-obfuscator`).');
   lines.push('- **Async Invariants & Destroyed Protocol**: Async components maintain an `AbortController`. Teardown via `destroy()` aborts in-flight network requests, clears timers, drops stale responses (`queryGen`), and cleans all DOM traces.');
   lines.push('');
+  lines.push('## Authoritative Sources');
+  lines.push('');
+  lines.push('Read the targeted authoritative file for your task instead of scanning the full repository:');
+  lines.push('');
+  lines.push('| Information | Authoritative source |');
+  lines.push('|---|---|');
+  lines.push('| Runtime behavior & internals | `components/<name>/src/*.js`, `components/core/*.js` |');
+  lines.push('| Attribute contracts (`data-ashlar-*`) | `components/<name>/<name>.schema.json`, [ashlar-attributes-schema.json](docs-mcp/schemas/ashlar-attributes-schema.json) |');
+  lines.push('| Custom events & payloads (`ashlar-*`) | [ashlar-events-index.json](docs-mcp/schemas/ashlar-events-index.json), [ashlar-events-by-component.json](docs-mcp/schemas/ashlar-events-by-component.json) |');
+  lines.push('| Core JS public exports | [components/core/index.js](components/core/index.js), [core.md](docs-mcp/components/core.md) |');
+  lines.push('| Component selection & canonical HTML | [component-router.md](docs-mcp/component-router.md), `docs-mcp/components/<name>.md` |');
+  lines.push('| Package entry points & scripts | [package.json](package.json) |');
+  lines.push('');
   lines.push('## Complete Reference');
   lines.push('');
-  lines.push('- [llms-full.txt](llms-full.txt): Complete, consolidated single-file reference for AI agents containing the full doctrine, component catalog, canonical markup snippets, API contracts, and SCSS guide.');
+  lines.push('- [llms-full.txt](llms-full.txt): Consolidated single-file bundle (~420 KB) for web/RAG ingestion. Agents with file or MCP tools should query the targeted `docs-mcp/` files and `docs-mcp/schemas/` above instead.');
   lines.push('');
   lines.push('## Core Architecture & Doctrines');
   lines.push('');
   lines.push('- [DOCTRINE.md](DOCTRINE.md): Mandatory engineering doctrines, 3-layer architecture, CQS, observable attribute state, and lifecycle rules.');
   lines.push('- [PRESENTATION-DOCTRINE.md](PRESENTATION-DOCTRINE.md): Guidelines for public presentation and marketing websites (fluid typography, bento grids, semantic rules).');
   lines.push('- [Component Router](docs-mcp/component-router.md): Authoritative component selection matrix ("Use for / Don\'t use for").');
-  lines.push('- [Mindset & Philosophy](docs-mcp/doctrine/mindset.md): Architectural mindset behind Ashlar\'s DOM-First, local-first, zero-virtual-DOM design.');
-  lines.push('- [HTML Markup Rules](docs-mcp/doctrine/html-markup-rules.md): Semantic HTML5 rules, list groupings, template cloning, and anti-harvesting specs.');
-  lines.push('- [Data Flow Architecture](docs-mcp/doctrine/data-flow.md): Event propagation, request-event dispatching, cancellation protocol, and detail guards.');
-  lines.push('- [Data Layer Doctrine](docs-mcp/doctrine/data-layer.md): IndexedDB local stores, offline sync queues, and HTTP connector contracts.');
-  lines.push('- [JS Component Model](docs-mcp/doctrine/js-component-model.md): Two-tier component archetype, state ownership, microtask batching, and destroyed component invariant.');
-  lines.push('- [SCSS Architecture Doctrine](docs-mcp/doctrine/scss-architecture.md): Two-layer SCSS system, token flow (Brand -> Scale -> Vocabulary -> Primitives), and mixins.');
-  lines.push('- [Accessibility (ARIA)](docs-mcp/doctrine/accessibility.md): Accessibility standards, native dialog focus trapping, and screen-reader contracts.');
+  for (const d of doctrineDocs) {
+    lines.push(`- [${d.name}](docs-mcp/doctrine/${d.file}): ${d.summary}`);
+  }
   lines.push('');
 
   function renderGroup(title, names) {
@@ -161,41 +178,35 @@ function buildLlmsTxt() {
     lines.push('');
   }
 
-  renderGroup('Overlays & Dialogs', overlayComponents);
-  renderGroup('Data Display & Tables', dataDisplayComponents);
-  renderGroup('Forms, Inputs & Validation', formComponents);
-  renderGroup('Navigation & State', navigationComponents);
-  renderGroup('Feedback & Notifications', feedbackComponents);
-  renderGroup('State & UI Primitives', stateComponents);
-  renderGroup('Data Flow, Storage & Connectors', dataFlowComponents);
-  renderGroup('Utilities & Core Services', utilityComponents);
+  const groupedNames = new Set();
+  for (const [title, names] of componentGroups) {
+    for (const name of names) groupedNames.add(name);
+    renderGroup(title, names);
+  }
+  const ungrouped = components.filter(c => !groupedNames.has(c.name)).map(c => c.name);
+  if (ungrouped.length) {
+    renderGroup('Additional Components', ungrouped);
+  }
 
   lines.push('## CSS Architecture & Design Tokens');
   lines.push('');
-  lines.push('- [Design Tokens](docs-mcp/css/tokens.md): Layered design token architecture (Brand, Scale, Vocabulary, Primitives).');
-  lines.push('- [SCSS Mixins](docs-mcp/css/mixins.md): Master index and reference for SCSS mixins covering layout, cards, buttons, forms, and typography.');
-  lines.push('- [Theming & Modes](docs-mcp/css/theming.md): Dark mode, light mode, brand colors, presets, and scoped theme islands.');
-  lines.push('- [Layout Primitives](docs-mcp/css/layout.md): Grid, stack, row, and responsive layout primitives in SCSS.');
-  lines.push('- [Responsive Breakpoints](docs-mcp/css/breakpoints.md): Breakpoint tokens and responsive media query mixins.');
-  lines.push('- [Density Modes](docs-mcp/css/density.md): Compact vs. spacious density scaling through `[data-ashlar-density]`.');
-  lines.push('- [App Shell](docs-mcp/css/app-shell.md): Responsive multi-pane application layout structure with sidebar.');
+  for (const doc of cssDocs) {
+    lines.push(`- [${doc.name}](docs-mcp/css/${doc.file}): ${doc.summary}`);
+  }
   lines.push('');
   lines.push('## Application Patterns & Workflows');
   lines.push('');
-  lines.push('- [Reactive Architecture Guide](docs-mcp/guides/reactive-architecture.md): DOM-first reactive model — attribute observation, explicit JS scheduling (`createBatcher`), shared data (`store.settled`), keyed list reuse, benchmarks, and limitations.');
-  lines.push('- [Custom Coordinator Tutorial](docs-mcp/guides/custom-coordinator.md): Complete 11-step developer tutorial and executable implementation (`task-coordinator`) connecting `data-store` and independent consumers.');
-  lines.push('- [Reactive Workspace Pattern](docs-mcp/patterns/reactive-workspace.md): Multi-panel enterprise task workspace with one custom coordinator, five independent consumers, and multi-writer field ownership.');
-  lines.push('- [Modal CRUD Pattern](docs-mcp/patterns/modal-crud.md): Complete create, edit, prefill, and delete workflow connecting tables, modals, and coordinators.');
-  lines.push('- [Data Table Sync Pattern](docs-mcp/patterns/data-table-sync.md): Synchronizing search filters, sorting, column popovers, and sliding-window tables.');
-  lines.push('- [SPA Routing Guide](docs-mcp/guides/spa-routing.md): Client-side Single Page Application architecture, template routes, and View Transitions.');
-  lines.push('- [Component Authoring Guide](docs-mcp/guides/component-authoring.md): Step-by-step guide to authoring new Layer 1 components conforming to doctrine.');
-  lines.push('- [Coordinator Authoring Guide](docs-mcp/guides/coordinator-authoring.md): Wiring UI triggers, bridging attributes, and orchestrating components.');
-  lines.push('- [Write Workflow](docs-mcp/guides/write-workflow.md): Local-first write pipeline with optimistic mutations and offline queueing.');
+  for (const p of patternDocs) {
+    lines.push(`- [${p.name}](docs-mcp/patterns/${p.file}): ${p.summary}`);
+  }
+  for (const g of guideDocs) {
+    lines.push(`- [${g.name}](docs-mcp/guides/${g.file}): ${g.summary}`);
+  }
   lines.push('');
   lines.push('## Optional');
   lines.push('');
   lines.push('- [SPA Starter Kit](spa-starter/README.md): Production-ready single page application starter with Vite and Ashlar.');
-  lines.push('- [JSON Attribute Schemas](components/): Machine-readable schema definitions (`*.schema.json`) for dev-time attribute contract enforcement.');
+  lines.push('- [Per-Component Attribute Schemas](components/): Auto-synced `components/<name>/<name>.schema.json` definitions (shipped in npm package).');
   lines.push('- [HTML Custom Data](ashlar.html-data.json): VS Code custom data provider for autocomplete and attribute hints.');
   lines.push('- [JetBrains Web-Types](web-types.json): Web-Types schema for JetBrains IDE integration.');
 
@@ -347,57 +358,30 @@ function buildLlmsFullTxt() {
   lines.push('                        (The ONLY tokens mixin bodies read and consume!)');
   lines.push('```');
   lines.push('');
-  lines.push('### Core SCSS Mixins:');
-  lines.push('- `@include card`: Base card surface with border, shadow, and rounded corners.');
-  lines.push('- `@include button([variant])`: Interactive button styles (`primary`, `secondary`, `destructive`, `ghost`).');
-  lines.push('- `@include pill`: Compact status pill or badge.');
-  lines.push('- `@include grid($cols, $gap)`: CSS grid layout with configurable columns.');
-  lines.push('- `@include stack($gap)`: Vertical flex stack.');
-  lines.push('- `@include row($gap, $align)`: Horizontal flex row.');
-  lines.push('- `@include bp($breakpoint)`: Media query mixin (`sm: 640px`, `md: 768px`, `lg: 1024px`, `xl: 1280px`).');
-  lines.push('- `@include typography($variant)`: Fluid typography (`display-lg`, `title-lg`, `title-md`, `body-md`, `body-sm`).');
+  lines.push('### Core SCSS Mixins (`theme/config/mixins/`):');
+  lines.push('- `@include card`: Base card surface with border, shadow, and `--color-bg`.');
+  lines.push('- `@include btn`, `@include btn-soft`, `@include btn-ghost`, `@include btn-outline`, `@include btn-link` (plus `btn-sm`, `btn-lg`, `btn-group`): Button recipes.');
+  lines.push('- `@include pill`, `@include pills`, `@include pills-outline`, `@include pills-segmented`: Pill inputs and pill groups.');
+  lines.push('- `@include grid($container: null)`, `@include grid-2($container: null)`, `@include grid-4($container: null)`, `@include grid-auto($min)`, `@include grid-fill($min)`: Responsive grids (pass container name or `true` for `@container`).');
+  lines.push('- `@include stack($gap: var(--gap))`, `@include row($gap: var(--gap))`, `@include row-between($gap)`, `@include row-center($gap)`: Flex stack/row primitives.');
+  lines.push('- `@include mq-up($name)`, `@include mq-down($name)`, `@include cq-up($name, $container: null)`, `@include cq-down($name, $container: null)`: Media and container breakpoints (`sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `nav`, `narrow`, `compact`, `medium`, `wide`).');
+  lines.push('- `@include typography($role)`: Semantic type roles (`display-lg|md|sm`, `heading-lg|md|sm`, `title-md|sm`, `body-lg|md|sm`, `label-md|sm`, `caption`).');
   lines.push('');
   lines.push('### Theming & Scopes:');
   lines.push('- Mode switching: `data-ashlar-mode="dark"` or `data-ashlar-mode="light"` on `<html>` or scoped containers.');
-  lines.push('- Density modes: `data-ashlar-density="compact"` or `data-ashlar-density="spacious"`.');
-  lines.push('- Skins: `data-ashlar-skin="glass"` / `data-ashlar-skin="outline"` for distinct visual expressions.');
+  lines.push('- Density modes: `data-ashlar-density="compact"`, `comfortable`, or `spacious`.');
+  lines.push('- Skins: `data-ashlar-skin="glass"`, `outline`, `hairline`, or `enterprise-edge`.');
   lines.push('');
   lines.push('---');
   lines.push('');
   lines.push('## 🧩 PART 6: COMPOSITE APPLICATION PATTERNS');
   lines.push('');
 
-  // Include Modal CRUD Pattern
-  const modalCrudPath = path.join(REPO_ROOT, 'docs-mcp', 'patterns', 'modal-crud.md');
-  if (fs.existsSync(modalCrudPath)) {
-    lines.push('### 6.1 Modal CRUD Pattern');
+  for (let i = 0; i < patternDocs.length; i++) {
+    const p = patternDocs[i];
+    lines.push(`### 6.${i + 1} ${p.name}`);
     lines.push('');
-    const mcText = normalize(fs.readFileSync(modalCrudPath, 'utf8'));
-    lines.push(mcText.replace(/^---\n[\s\S]*?\n---\n/, '').trim());
-    lines.push('');
-    lines.push('---');
-    lines.push('');
-  }
-
-  // Include Data Table Sync Pattern
-  const dataTableSyncPath = path.join(REPO_ROOT, 'docs-mcp', 'patterns', 'data-table-sync.md');
-  if (fs.existsSync(dataTableSyncPath)) {
-    lines.push('### 6.2 Data Table Sync Pattern');
-    lines.push('');
-    const dtsText = normalize(fs.readFileSync(dataTableSyncPath, 'utf8'));
-    lines.push(dtsText.replace(/^---\n[\s\S]*?\n---\n/, '').trim());
-    lines.push('');
-    lines.push('---');
-    lines.push('');
-  }
-
-  // Include Reactive Workspace Pattern
-  const reactiveWorkspacePath = path.join(REPO_ROOT, 'docs-mcp', 'patterns', 'reactive-workspace.md');
-  if (fs.existsSync(reactiveWorkspacePath)) {
-    lines.push('### 6.3 Reactive Workspace & Custom Coordinator Pattern');
-    lines.push('');
-    const rwText = normalize(fs.readFileSync(reactiveWorkspacePath, 'utf8'));
-    lines.push(rwText.replace(/^---\n[\s\S]*?\n---\n/, '').trim());
+    lines.push(p.text.replace(/^---\n[\s\S]*?\n---\n/, '').trim());
     lines.push('');
     lines.push('---');
     lines.push('');
@@ -406,14 +390,16 @@ function buildLlmsFullTxt() {
   lines.push('## 🛠️ PART 7: BUILD COMMANDS & VERIFICATION');
   lines.push('');
   lines.push('```bash');
-  lines.push('npm run build              # Build full library into demo/dist/ + compile demo pages');
+  lines.push('npm run build:dist         # Sync schemas/events/tokens/changelog and compile dist/ + standalone bundles + tailwind');
+  lines.push('npm run build              # Full build: dist + dev-css + demo pages');
   lines.push('npm run dev                # Watch mode (library only)');
-  lines.push('npm test                   # Run schema checks, event sync checks, css token checks, and unit tests');
-  lines.push('npm run sync:schemas       # Regenerate components/*/*.schema.json from source code');
+  lines.push('npm test                   # Doc links, schema/event/token/changelog/llms checks, and Node unit tests');
+  lines.push('npm run sync:schemas       # Regenerate components/*/*.schema.json, IDE metadata, and ashlar-attributes-schema.json');
   lines.push('npm run sync:schemas:check # Report schema drift without writing (exit 1 on drift)');
-  lines.push('npm run sync:events        # Verify CustomEvent naming compliance');
-  lines.push('npm run sync:css-tokens    # Verify CSS design token synchronization');
+  lines.push('npm run sync:events        # Regenerate ashlar-events-by-component.json and ashlar-events-index.json');
+  lines.push('npm run sync:css-tokens    # Synchronize design token documentation tables');
   lines.push('npm run generate:llms      # Regenerate llms.txt and llms-full.txt');
+  lines.push('npm run generate:llms:check # Report llms.txt / llms-full.txt drift without writing');
   lines.push('```');
 
   return lines.join('\n') + '\n';

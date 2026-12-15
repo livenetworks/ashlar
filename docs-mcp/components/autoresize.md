@@ -76,7 +76,7 @@ To set an upper ceiling and allow scrolling once content exceeds a specific heig
 
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
-| `data-ashlar-autoresize` | `<textarea>` | marker | — | Activates native CSS `field-sizing: content` and resets manual resize handles. |
+| `data-ashlar-autoresize` | `<textarea>` | marker | — | Enables automatic sizing where the browser supports `field-sizing: content`. |
 | `rows` | `<textarea>` | integer | `1` | Defines the baseline row height when empty. Recommended: `1`. |
 
 ### Events API
@@ -92,10 +92,12 @@ This utility is 100% pure CSS and does not listen to or emit custom events.
 Ashlar includes the following styling in `_form.scss`:
 
 ```scss
-textarea[data-ashlar-autoresize] {
-    field-sizing: content;
-    min-height: unset;
-    resize: none;
+@supports (field-sizing: content) {
+    textarea[data-ashlar-autoresize] {
+        field-sizing: content;
+        min-height: unset;
+        resize: none;
+    }
 }
 ```
 
@@ -111,7 +113,7 @@ Ceilings are authored using standard CSS constraints:
 ```
 
 > [!NOTE]
-> `resize: none` is automatically set by Ashlar for `[data-ashlar-autoresize]` to prevent conflicts between native auto-expansion and user drag handles.
+> Browsers with automatic sizing hide the manual resize handle. Browsers without `field-sizing: content` retain the standard textarea height and allow vertical resizing where the browser provides a resize handle.
 
 ---
 

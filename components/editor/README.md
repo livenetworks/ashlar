@@ -260,7 +260,7 @@ Continuous and bidirectional: every surface `input` event copies `innerHTML` int
 
 ### Formatting flow
 
-`mousedown` on a toolbar button calls `preventDefault()` first, to preserve the current selection before the surface loses focus; the actual command runs on `click`: dispatch cancelable `ashlar-editor:before-change` → `surface.focus()` + `document.execCommand(...)` → the resulting native `input` event does the sync and dispatches `ashlar-editor:changed` exactly once → toolbar active/`aria-pressed` states resync.
+`mousedown` on a toolbar button calls `preventDefault()` to preserve the current selection. On `click`, the editor dispatches the cancelable `ashlar-editor:before-change` event, focuses the surface, and runs the command. Native `input` syncs the textarea and emits `ashlar-editor:changed`. If the command changes the markup and the browser omits `input`, the editor performs that update itself. The toolbar then refreshes its active and `aria-pressed` states.
 
 ### Active state tracking
 

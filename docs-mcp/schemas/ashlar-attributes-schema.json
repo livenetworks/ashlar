@@ -1,87 +1,9 @@
 {
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"title": "Ashlar Declarative Attributes Schema Catalog",
-	"description": "Machine-readable JSON schema catalog of all real data-ashlar-* attributes across Ashlar components for AI models.",
+	"description": "Machine-readable JSON schema catalog of all real data-ashlar-* attributes across Ashlar components for AI models. Synchronized by scripts/sync-schemas.mjs.",
+	"generator": "scripts/sync-schemas.mjs",
 	"components": {
-		"core": {
-			"element": {
-				"recommended_tag": "any",
-				"tag_enforced": false,
-				"note": "Universal DOM helpers (fill, fillTemplate, renderList, buildDict, debug) consumed globally across components."
-			},
-			"attributes": {
-				"data-ashlar-field": {
-					"type": "string",
-					"read_by": "core",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Binds DOM textContent to a property key during fill() or fillTemplate() rendering."
-				},
-				"data-ashlar-attr": {
-					"type": "string",
-					"read_by": "core",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Binds element attributes dynamically during fill() rendering (e.g. 'href:url,title:name')."
-				},
-				"data-ashlar-show": {
-					"type": "string",
-					"read_by": "core",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Evaluates boolean visibility condition during fill() rendering, showing/hiding element."
-				},
-				"data-ashlar-class": {
-					"type": "string",
-					"read_by": "core",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Toggles CSS classes dynamically during fill() rendering (e.g. 'active:isActive,hidden:isPending')."
-				},
-				"data-ashlar-template": {
-					"type": "string",
-					"read_by": "core",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Declares template name on <template> elements for cloneTemplate() instantiation."
-				},
-				"data-ashlar-value": {
-					"type": "string",
-					"read_by": "core",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Provides raw machine-readable data value for text elements (e.g. unformatted numbers or dates)."
-				},
-				"data-ashlar-fill-as": {
-					"type": "string",
-					"read_by": "core",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Aliases record field name to match different form input name during fill()."
-				},
-				"data-ashlar-fillable": {
-					"type": "string",
-					"read_by": "core",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Opt-in marker for elements allowed to receive auto-fill data."
-				},
-				"data-ashlar-render-key": {
-					"type": "string",
-					"read_by": "core",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Identifies item key property for DOM element reuse in renderList()."
-				},
-				"data-ashlar-debug": {
-					"type": "boolean",
-					"read_by": "debug",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Enables verbose console logging for component lifecycle events."
-				}
-			}
-		},
 		"accordion": {
 			"element": {
 				"recommended_tag": "ul, ol",
@@ -90,11 +12,20 @@
 			},
 			"attributes": {
 				"data-ashlar-accordion": {
-					"type": "string",
+					"type": "marker",
+					"direction": "author",
 					"read_by": "accordion",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "marker",
-					"description": "Initializes the accordion container."
+					"description": "Identifies container as an accordion that coordinates single-panel expansion"
+				},
+				"data-ashlar-toggle": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "accordion",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "data-ashlar-toggle attribute"
 				}
 			}
 		},
@@ -106,15 +37,27 @@
 			},
 			"attributes": {
 				"data-ashlar-ajax": {
-					"type": "boolean",
-					"enum": [
-						"",
-						"false"
-					],
+					"type": "marker",
+					"direction": "author",
+					"read_by": "ajax",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Enables AJAX interception of form submissions and anchor clicks within container"
+				},
+				"data-ashlar-data-coordinator-scope": {
+					"type": "string",
+					"direction": "author",
 					"read_by": "ajax",
 					"consumed_by": "js",
-					"role": "marker",
-					"description": "Boolean flag activating AJAX interception when present or empty. Set to 'false' to explicitly exclude a nested link or form from parent AJAX delegation."
+					"role": "input",
+					"description": "Excludes form from ashlar-ajax interception to let data coordinator handle submission"
+				},
+				"data-ashlar-sortable-handle": {
+					"type": "string",
+					"read_by": "ajax",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-sortable-handle attribute"
 				}
 			}
 		},
@@ -125,68 +68,100 @@
 				"note": "Stateless REST API driver. Recommended as hidden <li> inside coordinator <ul> or <ol>."
 			},
 			"attributes": {
-				"data-ashlar-api-connector": {
-					"type": "string",
-					"read_by": "api-connector",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Initializes API connector driver; optional value sets resource path directly."
-				},
 				"data-ashlar-api-base-url": {
 					"type": "string",
+					"fallback": "",
 					"read_by": "api-connector",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Base HTTP address of backend API endpoint."
+					"description": "Base URL endpoint for API requests"
 				},
-				"data-ashlar-api-path": {
-					"type": "string",
+				"data-ashlar-api-connector": {
+					"type": "marker",
 					"read_by": "api-connector",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Resource endpoint path."
+					"description": "Mounts API connector bridging REST backend and Ashlar data coordinators"
+				},
+				"data-ashlar-api-connector-query-debounce": {
+					"type": "integer",
+					"fallback": 200,
+					"min": 0,
+					"direction": "author",
+					"read_by": "api-connector",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Debounce delay in milliseconds before dispatching query requests"
+				},
+				"data-ashlar-api-endpoint": {
+					"type": "string",
+					"fallback": "",
+					"direction": "author",
+					"read_by": "api-connector",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Alias for data-ashlar-api-path"
 				},
 				"data-ashlar-api-headers": {
-					"type": "string",
+					"type": "json",
 					"read_by": "api-connector",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "JSON string of custom HTTP headers for requests."
-				},
-				"data-ashlar-api-param-offset": {
-					"type": "string",
-					"read_by": "api-connector",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "URL query param key for pagination offset (default: 'offset')."
+					"description": "Custom HTTP headers in JSON format or semicolon-separated pairs"
 				},
 				"data-ashlar-api-param-limit": {
 					"type": "string",
+					"fallback": "limit",
+					"direction": "author",
 					"read_by": "api-connector",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "URL query param key for page size limit (default: 'limit')."
+					"description": "Query parameter name for pagination page size"
+				},
+				"data-ashlar-api-param-offset": {
+					"type": "string",
+					"fallback": "offset",
+					"direction": "author",
+					"read_by": "api-connector",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Query parameter name for pagination offset"
 				},
 				"data-ashlar-api-param-search": {
 					"type": "string",
+					"fallback": "search",
+					"direction": "author",
 					"read_by": "api-connector",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "URL query param key for search term (default: 'search')."
-				},
-				"data-ashlar-api-param-sort-field": {
-					"type": "string",
-					"read_by": "api-connector",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "URL query param key for sort field name (default: 'sort_field')."
+					"description": "Query parameter name for text search filter"
 				},
 				"data-ashlar-api-param-sort-dir": {
 					"type": "string",
+					"fallback": "sort_dir",
+					"direction": "author",
 					"read_by": "api-connector",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "URL query param key for sort direction (default: 'sort_dir')."
+					"description": "Query parameter name for sort direction"
+				},
+				"data-ashlar-api-param-sort-field": {
+					"type": "string",
+					"fallback": "sort_field",
+					"direction": "author",
+					"read_by": "api-connector",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Query parameter name for sort field"
+				},
+				"data-ashlar-api-path": {
+					"type": "string",
+					"fallback": "",
+					"direction": "author",
+					"read_by": "api-connector",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Resource path appended to base URL"
 				}
 			}
 		},
@@ -198,22 +173,32 @@
 			},
 			"attributes": {
 				"data-ashlar-api-queue": {
-					"type": "string",
+					"type": "marker",
 					"read_by": "api-queue",
 					"consumed_by": "js",
 					"role": "marker",
-					"description": "Initializes offline API queue manager."
+					"description": "Mounts offline API synchronization queue backed by IndexedDB"
 				},
 				"data-ashlar-api-queue-online": {
-					"type": "string",
+					"type": "enum",
 					"enum": [
 						"true",
 						"false"
 					],
+					"fallback": "auto",
+					"direction": "author",
 					"read_by": "api-queue",
-					"consumed_by": "both",
+					"consumed_by": "js",
 					"role": "state",
-					"description": "Reflected state attribute set by JS indicating network/queue sync state."
+					"description": "Network connectivity override (true/false, or auto-detect from navigator.onLine)"
+				},
+				"data-ashlar-data-coordinator": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "api-queue",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-data-coordinator attribute"
 				}
 			}
 		},
@@ -242,31 +227,36 @@
 			"attributes": {
 				"data-ashlar-autosave": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "autosave",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Initializes form draft auto-saving with given storage key."
+					"description": "Form autosave storage key identifier"
 				},
 				"data-ashlar-autosave-clear": {
-					"type": "boolean",
+					"type": "marker",
+					"direction": "author",
 					"read_by": "autosave",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Clears saved draft state when clicked."
+					"description": "Designates a button that clears saved form data from localStorage"
 				},
 				"data-ashlar-autosave-debounce-input": {
-					"type": "number",
+					"type": "integer",
+					"fallback": 500,
+					"min": 0,
+					"direction": "author",
 					"read_by": "autosave",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Debounce delay in ms for input autosave (default: 500)."
+					"description": "Debounce delay in milliseconds before saving on input events"
 				},
 				"data-ashlar-autosave-exclude": {
-					"type": "boolean",
+					"type": "marker",
 					"read_by": "autosave",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Excludes specific form input control from draft storage."
+					"description": "Excludes form control from autosave serialization"
 				}
 			}
 		},
@@ -279,131 +269,147 @@
 			"attributes": {
 				"data-ashlar-chart": {
 					"type": "string",
+					"fallback": "",
 					"read_by": "chart",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "marker",
-					"description": "Component name and chart event identity."
-				},
-				"data-ashlar-chart-source": {
-					"type": "string",
-					"read_by": "chart",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Data-driven source name and coordinator fallback binding."
-				},
-				"data-ashlar-chart-store": {
-					"type": "string",
-					"read_by": "data-coordinator",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Local data-store name served by data-coordinator."
-				},
-				"data-ashlar-chart-x": {
-					"type": "string",
-					"read_by": "chart",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Record field used as the ordered category label."
-				},
-				"data-ashlar-chart-y": {
-					"type": "string",
-					"read_by": "chart",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Record field containing the numeric series value."
-				},
-				"data-ashlar-chart-type": {
-					"type": "string",
-					"enum": [
-						"line",
-						"area",
-						"polygon"
-					],
-					"read_by": "chart",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "SVG rendering mode; polygon aliases area."
-				},
-				"data-ashlar-chart-sort": {
-					"type": "string",
-					"read_by": "chart",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Optional query sort formatted as field:asc or field:desc."
-				},
-				"data-ashlar-chart-padding": {
-					"type": "number",
-					"read_by": "chart",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Inner padding measured in authored SVG viewBox units."
-				},
-				"data-ashlar-chart-zero": {
-					"type": "string",
-					"enum": [
-						"true",
-						"false"
-					],
-					"read_by": "chart",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Set false to opt out of the default zero-inclusive y domain."
-				},
-				"data-ashlar-chart-plot": {
-					"type": "boolean",
-					"read_by": "chart",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Authored SVG plotting surface; requires a valid viewBox."
-				},
-				"data-ashlar-chart-line": {
-					"type": "boolean",
-					"read_by": "chart",
-					"consumed_by": "js",
-					"role": "output",
-					"description": "Authored polyline receiving calculated points."
+					"description": "Chart instance name or identifier"
 				},
 				"data-ashlar-chart-area": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "chart",
 					"consumed_by": "js",
 					"role": "output",
 					"description": "Optional authored polygon receiving area points."
 				},
-				"data-ashlar-chart-labels": {
+				"data-ashlar-chart-count": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "chart",
 					"consumed_by": "js",
 					"role": "output",
-					"description": "Optional container populated from the {chartName}-label template."
+					"description": "Optional rendered-point count destination."
 				},
 				"data-ashlar-chart-empty": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "chart",
 					"consumed_by": "js",
 					"role": "output",
 					"description": "Authored empty-state element toggled when no valid values exist."
 				},
-				"data-ashlar-chart-min": {
+				"data-ashlar-chart-labels": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "chart",
 					"consumed_by": "js",
 					"role": "output",
-					"description": "Optional minimum-value text destination."
+					"description": "Optional container populated from the {chartName}-label template."
+				},
+				"data-ashlar-chart-line": {
+					"type": "boolean",
+					"direction": "author",
+					"read_by": "chart",
+					"consumed_by": "both",
+					"role": "output",
+					"description": "Authored polyline receiving calculated points."
 				},
 				"data-ashlar-chart-max": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "chart",
 					"consumed_by": "js",
 					"role": "output",
 					"description": "Optional maximum-value text destination."
 				},
-				"data-ashlar-chart-count": {
+				"data-ashlar-chart-min": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "chart",
 					"consumed_by": "js",
 					"role": "output",
-					"description": "Optional rendered-point count destination."
+					"description": "Optional minimum-value text destination."
+				},
+				"data-ashlar-chart-padding": {
+					"type": "integer",
+					"fallback": 20,
+					"min": 0,
+					"direction": "author",
+					"read_by": "chart",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Internal plot padding in pixels"
+				},
+				"data-ashlar-chart-plot": {
+					"type": "boolean",
+					"direction": "author",
+					"read_by": "chart",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Authored SVG plotting surface; requires a valid viewBox."
+				},
+				"data-ashlar-chart-sort": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "chart",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Field name to sort chart series data by"
+				},
+				"data-ashlar-chart-source": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "chart",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Source store or coordinator identifier"
+				},
+				"data-ashlar-chart-type": {
+					"type": "enum",
+					"enum": [
+						"line",
+						"bar",
+						"area",
+						"scatter"
+					],
+					"fallback": "line",
+					"direction": "author",
+					"read_by": "chart",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Visual chart render type"
+				},
+				"data-ashlar-chart-x": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "chart",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Field name mapping to X axis"
+				},
+				"data-ashlar-chart-y": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "chart",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Field name mapping to Y axis"
+				},
+				"data-ashlar-chart-zero": {
+					"type": "boolean",
+					"direction": "author",
+					"read_by": "chart",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Forces Y axis scale to start at zero"
+				},
+				"data-ashlar-template": {
+					"type": "string",
+					"read_by": "chart",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-template attribute"
 				}
 			}
 		},
@@ -415,25 +421,32 @@
 			},
 			"attributes": {
 				"data-ashlar-circular-progress": {
-					"type": "number",
+					"type": "float",
+					"fallback": 0,
+					"min": 0,
+					"direction": "author",
 					"read_by": "circular-progress",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Current numeric value for circular progress rendering."
-				},
-				"data-ashlar-circular-progress-max": {
-					"type": "number",
-					"read_by": "circular-progress",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Maximum value scale limit (default: 100)."
+					"description": "Current circular progress value"
 				},
 				"data-ashlar-circular-progress-label": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "circular-progress",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Accessible label or custom format string."
+					"description": "Text label format or template inside circular progress"
+				},
+				"data-ashlar-circular-progress-max": {
+					"type": "float",
+					"fallback": 100,
+					"min": 0,
+					"direction": "author",
+					"read_by": "circular-progress",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Maximum circular progress scale value"
 				}
 			}
 		},
@@ -446,46 +459,207 @@
 			"attributes": {
 				"data-ashlar-confirm": {
 					"type": "string",
+					"fallback": "Confirm?",
 					"read_by": "confirm",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Confirmation prompt text displayed on first click."
-				},
-				"data-ashlar-confirm-timeout": {
-					"type": "number",
-					"read_by": "confirm",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Time in seconds before an active confirmation resets to idle (default: 3). Fractional values are allowed; a non-positive or unparseable value is treated as unset."
-				},
-				"data-ashlar-confirm-idle": {
-					"type": "string",
-					"read_by": "confirm",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Marker on the child element shown while idle. The component toggles its hidden attribute; it carries no value."
+					"description": "Prompt text or confirmation action trigger"
 				},
 				"data-ashlar-confirm-active": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "confirm",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
 					"description": "Marker on the child element shown while armed. The component toggles its hidden attribute; it carries no value."
 				},
-				"data-ashlar-confirm-state": {
-					"type": "string",
-					"enum": ["confirming"],
-					"read_by": "confirm (SCSS), table (SCSS)",
-					"consumed_by": "css",
-					"role": "state",
-					"description": "Runtime-written. Present as \"confirming\" while the button is armed and awaiting the second click; absent when idle. Read by CSS and exposed as the live .confirming getter on the instance. Authoring it in markup is out of contract."
-				},
 				"data-ashlar-confirm-announcer": {
 					"type": "string",
+					"direction": "both",
 					"read_by": "confirm (SCSS)",
-					"consumed_by": "css",
+					"consumed_by": "both",
 					"role": "marker",
 					"description": "Marks the transient role=\"alert\" span appended to the button in icon-only mode so assistive technology speaks the prompt. Removed on reset. A co-located core rule hides it visually."
+				},
+				"data-ashlar-confirm-idle": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "confirm",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Marker on the child element shown while idle. The component toggles its hidden attribute; it carries no value."
+				},
+				"data-ashlar-confirm-state": {
+					"type": "enum",
+					"enum": [
+						"confirming"
+					],
+					"direction": "runtime",
+					"read_by": "confirm (SCSS), table (SCSS)",
+					"consumed_by": "both",
+					"role": "state",
+					"description": "Active confirmation state marker on button ("
+				},
+				"data-ashlar-confirm-timeout": {
+					"type": "float",
+					"min": 0.1,
+					"read_by": "confirm",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Confirmation timeout in seconds before reverting"
+				}
+			}
+		},
+		"core": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false,
+				"note": "Universal DOM helpers (fill, fillTemplate, renderList, buildDict, debug) consumed globally across components."
+			},
+			"attributes": {
+				"data-ashlar-attr": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Binds element attributes dynamically during fill() rendering (e.g. 'href:url,title:name')."
+				},
+				"data-ashlar-class": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Toggles CSS classes dynamically during fill() rendering (e.g. 'active:isActive,hidden:isPending')."
+				},
+				"data-ashlar-debug": {
+					"type": "boolean",
+					"direction": "author",
+					"read_by": "debug",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Enables verbose console logging for component lifecycle events."
+				},
+				"data-ashlar-field": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Binds DOM textContent to a property key during fill() or fillTemplate() rendering."
+				},
+				"data-ashlar-fill-as": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Aliases record field name to match different form input name during fill()."
+				},
+				"data-ashlar-fillable": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Opt-in marker for elements allowed to receive auto-fill data."
+				},
+				"data-ashlar-filter": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-filter attribute"
+				},
+				"data-ashlar-form": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-form attribute"
+				},
+				"data-ashlar-hash": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-hash attribute"
+				},
+				"data-ashlar-persist": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-persist attribute"
+				},
+				"data-ashlar-query": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-query attribute"
+				},
+				"data-ashlar-render-key": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Identifies item key property for DOM element reuse in renderList()."
+				},
+				"data-ashlar-search": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-search attribute"
+				},
+				"data-ashlar-search-for": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-search-for attribute"
+				},
+				"data-ashlar-show": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Evaluates boolean visibility condition during fill() rendering, showing/hiding element."
+				},
+				"data-ashlar-sort": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-sort attribute"
+				},
+				"data-ashlar-template": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Declares template name on <template> elements for cloneTemplate() instantiation."
+				},
+				"data-ashlar-value": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Provides raw machine-readable data value for text elements (e.g. unformatted numbers or dates)."
 				}
 			}
 		},
@@ -496,67 +670,82 @@
 				"note": "CouchDB database driver child element under data-coordinator."
 			},
 			"attributes": {
-				"data-ashlar-couchdb-connector": {
+				"data-ashlar-couchdb-auth": {
 					"type": "string",
+					"fallback": "",
+					"read_by": "couchdb-connector",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Authentication credentials for CouchDB requests"
+				},
+				"data-ashlar-couchdb-connector": {
+					"type": "marker",
 					"read_by": "couchdb-connector",
 					"consumed_by": "js",
 					"role": "marker",
-					"description": "Initializes CouchDB connector driver."
-				},
-				"data-ashlar-couchdb-url": {
-					"type": "string",
-					"read_by": "couchdb-connector",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "CouchDB server base URL."
+					"description": "Mounts CouchDB/PouchDB connector bridging database and Ashlar data coordinators"
 				},
 				"data-ashlar-couchdb-db": {
 					"type": "string",
+					"fallback": "",
 					"read_by": "couchdb-connector",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "CouchDB database name."
-				},
-				"data-ashlar-couchdb-auth": {
-					"type": "string",
-					"read_by": "couchdb-connector",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Authentication mode or basic auth token."
+					"description": "Target CouchDB database name"
 				},
 				"data-ashlar-couchdb-headers": {
-					"type": "string",
+					"type": "json",
+					"direction": "author",
 					"read_by": "couchdb-connector",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "JSON string of HTTP headers for CouchDB requests."
+					"description": "Custom HTTP headers in JSON or semicolon-separated format"
+				},
+				"data-ashlar-couchdb-url": {
+					"type": "string",
+					"fallback": "",
+					"read_by": "couchdb-connector",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "CouchDB server base endpoint URL"
 				}
 			}
 		},
-		"websocket-connector": {
+		"count": {
 			"element": {
-				"recommended_tag": "li",
-				"tag_enforced": false,
-				"note": "WebSocket push transport child element under data-coordinator."
+				"recommended_tag": "any",
+				"tag_enforced": false
 			},
 			"attributes": {
-				"data-ashlar-websocket-connector": {
-					"type": "string",
+				"data-ashlar-count": {
+					"type": "enum",
 					"enum": [
-						"connect",
-						"disconnect"
+						"idle",
+						"done"
 					],
-					"read_by": "websocket-connector",
-					"consumed_by": "js",
-					"role": "state",
-					"description": "Connection command set from outside: connect opens the socket, disconnect closes it. Connection status is not an attribute; it is announced by events."
-				},
-				"data-ashlar-websocket-connector-url": {
-					"type": "string",
-					"read_by": "websocket-connector",
+					"fallback": "idle",
+					"direction": "both",
+					"read_by": "count",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "WebSocket endpoint URL (ws:// or wss://). Changing it while connected reopens on the new URL."
+					"description": "Control state: idle (armed, counts up when it enters the viewport) or done (final value shown). Write idle to re-arm."
+				},
+				"data-ashlar-count-duration": {
+					"type": "integer",
+					"fallback": 1600,
+					"min": 0,
+					"read_by": "count",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Count-up duration in milliseconds"
+				},
+				"data-ashlar-value": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "count",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-value attribute"
 				}
 			}
 		},
@@ -567,40 +756,221 @@
 				"note": "Layer 2 data coordinator parent list (<ul data-ashlar-data-coordinator> or <ol>) enclosing store, connector, and queue <li> elements."
 			},
 			"attributes": {
+				"data-ashlar-api-connector": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "data-ashlar-api-connector attribute"
+				},
+				"data-ashlar-api-queue": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-api-queue attribute"
+				},
+				"data-ashlar-chart-source": {
+					"type": "string",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-chart-source attribute"
+				},
+				"data-ashlar-connector": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "data-ashlar-connector attribute"
+				},
+				"data-ashlar-couchdb-connector": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "data-ashlar-couchdb-connector attribute"
+				},
 				"data-ashlar-data-coordinator": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "data-coordinator",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Initializes data coordinator and names entity namespace."
+					"description": "Coordinator name or identifier for data routing"
 				},
-				"data-ashlar-data-coordinator-dict": {
+				"data-ashlar-data-coordinator-connector": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "data-coordinator",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Selector for hidden i18n error toast message dictionary."
+					"description": "Selector, identifier, or namespace of the bound connector"
 				},
-				"data-ashlar-data-coordinator-stale": {
-					"type": "number",
+				"data-ashlar-data-coordinator-filters": {
+					"type": "string",
+					"direction": "both",
 					"read_by": "data-coordinator",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Stale cache duration threshold in seconds."
+					"description": "Active encoded filter parameters"
+				},
+				"data-ashlar-data-coordinator-mapper": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Name of the registered data mapper transform"
 				},
 				"data-ashlar-data-coordinator-no-autosync": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "data-coordinator",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Disables automatic background polling and tab visibility sync."
+					"description": "Disables automatic synchronization upon state changes"
 				},
-				"data-ashlar-data-mapper": {
+				"data-ashlar-data-coordinator-scope": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Scope name addressing the bound data store and connector"
+				},
+				"data-ashlar-data-coordinator-search": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Active search query term"
+				},
+				"data-ashlar-data-coordinator-sort-direction": {
+					"type": "enum",
+					"enum": [
+						"asc",
+						"desc"
+					],
+					"fallback": "asc",
+					"direction": "both",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Sort direction"
+				},
+				"data-ashlar-data-coordinator-sort-field": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Sort field name"
+				},
+				"data-ashlar-data-coordinator-stale": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Staleness threshold in seconds, or never/-1"
+				},
+				"data-ashlar-data-store": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "data-ashlar-data-store attribute"
+				},
+				"data-ashlar-data-store-no-autosync": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-data-store-no-autosync attribute"
+				},
+				"data-ashlar-data-store-stale": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-data-store-stale attribute"
+				},
+				"data-ashlar-list-source": {
 					"type": "string",
 					"read_by": "data-coordinator",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Key name of registered custom data transformation mapper function."
+					"description": "data-ashlar-list-source attribute"
+				},
+				"data-ashlar-list-window": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-list-window attribute"
+				},
+				"data-ashlar-options": {
+					"type": "string",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-options attribute"
+				},
+				"data-ashlar-search": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-search attribute"
+				},
+				"data-ashlar-stat": {
+					"type": "string",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-stat attribute"
+				},
+				"data-ashlar-stat-filter": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-stat-filter attribute"
+				},
+				"data-ashlar-table-source": {
+					"type": "string",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-source attribute"
+				},
+				"data-ashlar-table-window": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-window attribute"
+				},
+				"data-ashlar-websocket-connector": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "data-coordinator",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "data-ashlar-websocket-connector attribute"
 				}
 			}
 		},
@@ -612,46 +982,66 @@
 			},
 			"attributes": {
 				"data-ashlar-data-store": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "data-store",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Identifies the element as a data-store definition container"
+				},
+				"data-ashlar-data-store-db": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "data-store",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Initializes local IndexedDB store instance for given store name."
+					"description": "IndexedDB database name (namespace). All data-store elements on a page must use the same value."
+				},
+				"data-ashlar-data-store-frozen": {
+					"type": "marker",
+					"direction": "runtime",
+					"read_by": "data-store (SCSS)",
+					"consumed_by": "both",
+					"role": "state",
+					"description": "Applied at runtime to indicate store schema is locked in IndexedDB"
 				},
 				"data-ashlar-data-store-indexes": {
-					"type": "string",
+					"type": "list",
+					"direction": "author",
 					"read_by": "data-store",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Comma-separated list of IndexedDB index fields to create."
-				},
-				"data-ashlar-data-store-stale": {
-					"type": "number",
-					"read_by": "data-store",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Store cache expiration threshold in seconds."
-				},
-				"data-ashlar-data-store-search-fields": {
-					"type": "string",
-					"read_by": "data-store",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Fields to index for local client-side store search queries."
+					"description": "Comma-separated index field names for the IndexedDB store"
 				},
 				"data-ashlar-data-store-no-local-query": {
 					"type": "boolean",
 					"read_by": "data-store",
 					"consumed_by": "js",
 					"role": "marker",
-					"description": "Opts out of answering reads from the local cache; queries wait for the server."
+					"description": "Bypasses local IndexedDB query resolution, forcing remote fetching"
 				},
-				"data-ashlar-data-store-frozen": {
+				"data-ashlar-data-store-search-fields": {
+					"type": "list",
+					"read_by": "data-store",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Record fields to index for client-side search"
+				},
+				"data-ashlar-data-store-seed": {
 					"type": "string",
-					"read_by": "data-store (SCSS)",
-					"consumed_by": "css",
-					"role": "state",
-					"description": "Runtime-written, dev-only. Names a constructor-only attribute that was edited after init; surfaced as a diagnostic under [data-ashlar-debug]."
+					"direction": "author",
+					"read_by": "data-store",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Selector or element ID of an external seed script block"
+				},
+				"data-ashlar-data-store-stale": {
+					"type": "integer",
+					"fallback": 300,
+					"read_by": "data-store",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Cache staleness threshold in seconds, or -1/never"
 				}
 			}
 		},
@@ -663,7 +1053,7 @@
 			},
 			"attributes": {
 				"data-ashlar-date": {
-					"type": "string",
+					"type": "enum",
 					"enum": [
 						"short",
 						"medium",
@@ -671,65 +1061,106 @@
 						"full",
 						"iso"
 					],
+					"fallback": "medium",
+					"direction": "author",
 					"read_by": "date",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Date formatting preset style using Intl.DateTimeFormat."
-				},
-				"data-ashlar-date-format": {
-					"type": "string",
-					"read_by": "date",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Custom date format pattern string."
+					"description": "Date display style preset or activator"
 				},
 				"data-ashlar-date-dict": {
-					"type": "string",
+					"type": "marker",
+					"direction": "author",
 					"read_by": "date",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "BCP 47 language code for custom month/day fallback dictionary container."
+					"description": "Container for date translation dictionary"
 				},
 				"data-ashlar-date-dict-key": {
 					"type": "string",
-					"enum": [
-						"months-long",
-						"months-short",
-						"days-long",
-						"days-short"
-					],
 					"read_by": "date",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Dictionary key type for date fallback translations."
+					"description": "Dictionary key for relative time or custom date formatting"
 				},
 				"data-ashlar-date-field": {
 					"type": "string",
+					"direction": "runtime",
 					"read_by": "date",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Record field key holding date string."
+					"description": "Field name mapping for date record binding"
+				},
+				"data-ashlar-date-format": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "date",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Custom Intl.DateTimeFormat pattern or options"
 				},
 				"data-ashlar-date-label": {
 					"type": "string",
+					"direction": "both",
 					"read_by": "date",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Accessible aria-label prefix for rendered date."
+					"description": "Accessible label text for the date input"
 				},
 				"data-ashlar-date-locale": {
 					"type": "string",
 					"read_by": "date",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Locale tag override (e.g. 'mk', 'en-US')."
+					"description": "BCP 47 language tag override for date formatting"
 				},
-				"data-ashlar-value": {
+				"data-ashlar-fill-as": {
 					"type": "string",
+					"direction": "both",
 					"read_by": "date",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Raw ISO date string or timestamp for non-time elements (td, span)."
+					"description": "data-ashlar-fill-as attribute"
+				},
+				"data-ashlar-value": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "date",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Raw ISO date string or timestamp for non-time elements (td, span)"
+				}
+			}
+		},
+		"debug": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-data-store": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "debug",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-data-store attribute"
+				},
+				"data-ashlar-debug": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "debug",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Enables developer diagnostics overlay, live validation badges, and inspection logging"
+				},
+				"data-ashlar-store": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "debug",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-store attribute"
 				}
 			}
 		},
@@ -741,18 +1172,78 @@
 			},
 			"attributes": {
 				"data-ashlar-dropdown": {
-					"type": "string",
+					"type": "marker",
 					"read_by": "dropdown",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "marker",
-					"description": "Initializes dropdown container."
+					"description": "Initializes the dropdown container"
 				},
 				"data-ashlar-dropdown-menu": {
-					"type": "string",
+					"type": "marker",
+					"direction": "runtime",
+					"read_by": "dropdown",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Dropdown menu element containing items"
+				},
+				"data-ashlar-dropdown-placement": {
+					"type": "enum",
+					"enum": [
+						"top",
+						"top-start",
+						"top-end",
+						"bottom",
+						"bottom-start",
+						"bottom-end",
+						"left",
+						"left-start",
+						"left-end",
+						"right",
+						"right-start",
+						"right-end"
+					],
+					"direction": "both",
 					"read_by": "dropdown",
 					"consumed_by": "js",
-					"role": "marker",
-					"description": "Marks dropdown menu list element."
+					"role": "input",
+					"description": "Active calculated placement applied at runtime"
+				},
+				"data-ashlar-dropdown-position": {
+					"type": "enum",
+					"enum": [
+						"top",
+						"top-start",
+						"top-end",
+						"bottom",
+						"bottom-start",
+						"bottom-end",
+						"left",
+						"left-start",
+						"left-end",
+						"right",
+						"right-start",
+						"right-end"
+					],
+					"read_by": "dropdown",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Preferred positioning anchor"
+				},
+				"data-ashlar-toggle": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "dropdown",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "data-ashlar-toggle attribute"
+				},
+				"data-ashlar-toggle-for": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "dropdown",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "data-ashlar-toggle-for attribute"
 				}
 			}
 		},
@@ -764,25 +1255,54 @@
 			},
 			"attributes": {
 				"data-ashlar-editor": {
-					"type": "string",
+					"type": "marker",
 					"read_by": "editor",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "marker",
-					"description": "Initializes editor instance."
+					"description": "Mounts rich text editor instance on container"
+				},
+				"data-ashlar-editor-action": {
+					"type": "enum",
+					"enum": [
+						"bold",
+						"italic",
+						"underline",
+						"strikethrough",
+						"heading-2",
+						"heading-3",
+						"heading-4",
+						"blockquote",
+						"code",
+						"paragraph",
+						"ordered-list",
+						"unordered-list",
+						"link",
+						"unlink",
+						"clear",
+						"confirm-link",
+						"cancel-link"
+					],
+					"direction": "author",
+					"read_by": "editor",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Rich text toolbar formatting action"
 				},
 				"data-ashlar-editor-source": {
 					"type": "string",
+					"direction": "runtime",
 					"read_by": "editor",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Source content endpoint or selector."
+					"description": "Selector or ID of backing textarea synchronized with editor content"
 				},
-				"data-ashlar-editor-action": {
+				"data-ashlar-placeholder": {
 					"type": "string",
+					"direction": "runtime",
 					"read_by": "editor",
 					"consumed_by": "js",
-					"role": "input",
-					"description": "Action toolbar button handler tag."
+					"role": "state",
+					"description": "Placeholder text mirrored onto the rich-text editor surface"
 				}
 			}
 		},
@@ -794,21 +1314,32 @@
 			},
 			"attributes": {
 				"data-ashlar-external-link": {
-					"type": "string",
+					"type": "enum",
 					"enum": [
 						"processed"
 					],
+					"direction": "both",
 					"read_by": "external-links",
 					"consumed_by": "js",
 					"role": "state",
-					"description": "Internal reflected state attribute set automatically by JS after processing a cross-host link."
+					"description": "Marker indicating link was identified and processed as external"
 				},
 				"data-ashlar-external-links-hint": {
-					"type": "boolean",
+					"type": "marker",
+					"direction": "both",
 					"read_by": "obfuscator",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "marker",
-					"description": "Set by JS on the visually hidden hint span appended inside a processed link; read by obfuscator; hidden by co-located core CSS."
+					"description": "Marks the visually hidden hint span appended inside a processed link"
+				},
+				"data-ashlar-external-links-label": {
+					"type": "string",
+					"fallback": "(opens in new tab)",
+					"direction": "author",
+					"read_by": "external-links",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Text of the screen reader hint, for pages that are not in English. Set on the html element for the whole page, or on any ancestor for one part of it; the nearest one wins. Read when a link is decorated and when the page language changes."
 				}
 			}
 		},
@@ -819,26 +1350,21 @@
 				"note": "Declarative DOM hydration component."
 			},
 			"attributes": {
-				"data-ashlar-fill-store": {
+				"data-ashlar-fill-form": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "fill",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Data store name to fetch item record from for filling."
+					"description": "ID of target form populated with source element dataset properties"
 				},
 				"data-ashlar-fill-id": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "fill",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Item record ID to fill into target container."
-				},
-				"data-ashlar-fill-form": {
-					"type": "string",
-					"read_by": "fill",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Target form ID to populate."
+					"description": "Unique identifier of data source element providing fill attributes"
 				}
 			}
 		},
@@ -849,57 +1375,97 @@
 				"note": "Filter control container (commonly <ul> or <ol> with <li> checkbox options, <form>, <nav>, or <div> panel)."
 			},
 			"attributes": {
+				"data-ashlar-col": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-col attribute"
+				},
+				"data-ashlar-field": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-field attribute"
+				},
 				"data-ashlar-filter": {
 					"type": "string",
-					"read_by": "filter",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Initializes filter and sets target table/list ID."
-				},
-				"data-ashlar-filter-key": {
-					"type": "string",
-					"read_by": "filter",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Target payload field key for filtering."
-				},
-				"data-ashlar-filter-value": {
-					"type": "string",
-					"read_by": "filter",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Filter value to match."
-				},
-				"data-ashlar-filter-hide": {
-					"type": "string",
-					"enum": [
-						"true"
-					],
+					"direction": "author",
 					"read_by": "filter",
 					"consumed_by": "both",
-					"role": "state",
-					"description": "State attribute set by JS on filtered-out elements."
-				},
-				"data-ashlar-filter-reset": {
-					"type": "boolean",
-					"read_by": "filter",
-					"consumed_by": "js",
 					"role": "input",
-					"description": "Reset trigger button for filter values."
+					"description": "Target table or list element ID to filter"
 				},
 				"data-ashlar-filter-col": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "filter",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Maps column index or field name for table column filtering."
+					"description": "Column name or index filter specifier"
 				},
-				"data-ashlar-filter-values": {
-					"type": "string",
+				"data-ashlar-filter-hide": {
+					"type": "enum",
+					"enum": [
+						"collapse",
+						"none"
+					],
+					"fallback": "collapse",
+					"direction": "both",
 					"read_by": "filter",
 					"consumed_by": "both",
 					"role": "state",
-					"description": "State attribute holding the comma-joined, percent-encoded active filter values. Written by filter on change, read by persist for restore/save."
+					"description": "CSS hiding strategy for non-matching rows"
+				},
+				"data-ashlar-filter-key": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Field key for filter matching"
+				},
+				"data-ashlar-filter-reset": {
+					"type": "trigger",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Filter reset button or option trigger"
+				},
+				"data-ashlar-filter-target": {
+					"type": "marker",
+					"direction": "both",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Marker on target container or table observed by ashlar-filter"
+				},
+				"data-ashlar-filter-value": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Value to match for this filter input"
+				},
+				"data-ashlar-filter-values": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Encoded active filter values"
+				},
+				"data-ashlar-hash": {
+					"type": "string",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "URL hash routing key for filter state persistence"
 				},
 				"data-ashlar-persist": {
 					"type": "string",
@@ -907,13 +1473,70 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "Opt-in. Enables localStorage persistence of data-ashlar-filter-values, keyed by the container's id or by this attribute's string value."
-				},
+				},
+				"data-ashlar-popover": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-popover attribute"
+				},
+				"data-ashlar-popover-for": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-popover-for attribute"
+				},
+				"data-ashlar-query": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "URL query parameter name for filter state synchronization"
+				},
+				"data-ashlar-sort-exclude": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-sort-exclude attribute"
+				},
+				"data-ashlar-table-col": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-col attribute"
+				},
 				"data-ashlar-table-empty": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "filter",
 					"consumed_by": "js",
 					"role": "marker",
 					"description": "Rows carrying this attribute (written by table on its placeholder row) are excluded from table filtering."
+				},
+				"data-ashlar-table-filter-col": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-filter-col attribute"
+				},
+				"data-ashlar-value": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-value attribute"
 				}
 			}
 		},
@@ -924,32 +1547,12 @@
 				"note": "Standard HTML5 form element."
 			},
 			"attributes": {
-				"data-ashlar-form": {
-					"type": "boolean",
-					"read_by": "form",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Initializes form population and method spoofing."
-				},
-				"data-ashlar-form-action-edit": {
+				"data-ashlar-autoresize": {
 					"type": "string",
-					"read_by": "form",
-					"consumed_by": "js",
+					"read_by": "form (SCSS)",
+					"consumed_by": "css",
 					"role": "input",
-					"description": "URL path template for RESTful edit mode (e.g. '/admin/users/:id')."
-				},
-				"data-ashlar-form-action-method": {
-					"type": "string",
-					"enum": [
-						"PUT",
-						"PATCH",
-						"POST",
-						"DELETE"
-					],
-					"read_by": "form",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "HTTP method spoofing value placed in _method hidden field."
+					"description": "data-ashlar-autoresize attribute"
 				},
 				"data-ashlar-data-coordinator-scope": {
 					"type": "string",
@@ -957,6 +1560,73 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "Opt-in local-first write routing scope matching a target data-coordinator entity namespace."
+				},
+				"data-ashlar-form": {
+					"type": "marker",
+					"read_by": "form",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Identifies the form element as an enhanced ashlar-form"
+				},
+				"data-ashlar-form-action-edit": {
+					"type": "string",
+					"fallback": "",
+					"direction": "author",
+					"read_by": "form",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "URL template or endpoint used when editing an existing record"
+				},
+				"data-ashlar-form-action-method": {
+					"type": "enum",
+					"enum": [
+						"PUT",
+						"POST",
+						"PATCH"
+					],
+					"fallback": "PUT",
+					"read_by": "form",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "HTTP method used when submitting edit action"
+				},
+				"data-ashlar-initial-value": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "form",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-initial-value attribute"
+				}
+			}
+		},
+		"http": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {}
+		},
+		"icon": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {}
+		},
+		"include": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-include": {
+					"type": "string",
+					"fallback": "",
+					"read_by": "include",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "URL of external HTML template to fetch and include"
 				}
 			}
 		},
@@ -969,38 +1639,51 @@
 			"attributes": {
 				"data-ashlar-key": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "key",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Comma- or whitespace-separated keyboard combinations normalized from Ctrl, Alt, Shift, Meta, and a key."
-				},
-				"data-ashlar-key-target": {
-					"type": "string",
-					"read_by": "key",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Optional document-level CSS selector for the click or focus target; defaults to the declaration host."
-				},
-				"data-ashlar-key-modifier": {
-					"type": "string",
-					"read_by": "key",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Modifier context inherited by descendant external-map items, for example 'Ctrl' or 'Ctrl+Shift'."
-				},
-				"data-ashlar-key-for": {
-					"type": "string",
-					"read_by": "key",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Document-level CSS selector from an external-map item to its action target; trimmed item text supplies one key."
+					"description": "Keyboard shortcut combination (e.g. meta+k, ctrl+s)"
 				},
 				"data-ashlar-key-allow-input": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "key",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Allows the shortcut when the keyboard event originates inside an editing control; external-map items may inherit it from their modifier container."
+					"description": "Permits shortcut execution even when focused inside an editable input"
+				},
+				"data-ashlar-key-for": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "key",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Target element ID that this shortcut badge is displayed for"
+				},
+				"data-ashlar-key-map": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "key",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Container modifier context alias for external shortcut badges"
+				},
+				"data-ashlar-key-modifier": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "key",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Platform modifier text representation override"
+				},
+				"data-ashlar-key-target": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "key",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Target element selector or ID to receive synthetic click or focus"
 				}
 			}
 		},
@@ -1012,11 +1695,12 @@
 			},
 			"attributes": {
 				"data-ashlar-link": {
-					"type": "string",
+					"type": "marker",
+					"direction": "author",
 					"read_by": "link",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Activates client-side routing link navigation."
+					"description": "Makes entire table row or container clickable based on child anchor link"
 				}
 			}
 		},
@@ -1027,131 +1711,211 @@
 				"note": "Container for data-driven list rendering (<ul data-ashlar-list> or <ol data-ashlar-list>)."
 			},
 			"attributes": {
+				"data-ashlar-empty": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "list",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-empty attribute"
+				},
+				"data-ashlar-empty-when": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "list",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-empty-when attribute"
+				},
+				"data-ashlar-field": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "list",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-field attribute"
+				},
+				"data-ashlar-item": {
+					"type": "boolean",
+					"direction": "both",
+					"read_by": "list",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Marks individual item element inside template."
+				},
+				"data-ashlar-item-action": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "list",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Item action button trigger name."
+				},
+				"data-ashlar-item-id": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "list",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Rendered record ID on item root element."
+				},
+				"data-ashlar-item-select": {
+					"type": "boolean",
+					"direction": "author",
+					"read_by": "list",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Selection checkbox inside list item template."
+				},
 				"data-ashlar-list": {
 					"type": "string",
+					"fallback": "",
 					"read_by": "list",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Initializes list component and sets list ID."
-				},
-				"data-ashlar-list-empty": {
-					"type": "string",
-					"read_by": "list",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Empty state container selector or message text."
+					"description": "List instance name or identifier"
 				},
 				"data-ashlar-list-body": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "list",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "marker",
 					"description": "Marks internal container element for list item injection."
 				},
-				"data-ashlar-list-source": {
-					"type": "string",
+				"data-ashlar-list-count": {
+					"type": "integer",
+					"min": 0,
 					"read_by": "list",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Data store or resource name for list items."
+					"description": "Total item count override for virtual scrollbar calculation"
 				},
-				"data-ashlar-list-window": {
-					"type": "number",
+				"data-ashlar-list-empty": {
+					"type": "marker",
+					"direction": "author",
 					"read_by": "list",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Windowed virtualization item cap size."
+					"description": "Container for list empty state"
 				},
-				"data-ashlar-list-total": {
+				"data-ashlar-list-field": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "list",
 					"consumed_by": "js",
-					"role": "marker",
-					"description": "Target element to render total count."
+					"role": "input",
+					"description": "Field name mapping for list item binding"
 				},
 				"data-ashlar-list-filtered": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "list",
 					"consumed_by": "js",
 					"role": "marker",
 					"description": "Target element to render filtered count."
 				},
-				"data-ashlar-list-selected": {
-					"type": "string",
+				"data-ashlar-list-select-all": {
+					"type": "boolean",
+					"direction": "author",
 					"read_by": "list",
 					"consumed_by": "js",
-					"role": "marker",
-					"description": "Target element to render selected count."
+					"role": "input",
+					"description": "Global select-all checkbox for list items."
 				},
 				"data-ashlar-list-selectable": {
 					"type": "boolean",
 					"read_by": "list",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Enables multi-item selection mode."
+					"description": "Enables item selection controls"
 				},
-				"data-ashlar-item-select": {
-					"type": "boolean",
-					"read_by": "list",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Selection checkbox inside list item template."
-				},
-				"data-ashlar-item-action": {
+				"data-ashlar-list-selected": {
 					"type": "string",
-					"read_by": "list",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Item action button trigger name."
-				},
-				"data-ashlar-item": {
-					"type": "boolean",
+					"direction": "author",
 					"read_by": "list",
 					"consumed_by": "js",
 					"role": "marker",
-					"description": "Marks individual item element inside template."
+					"description": "Target element to render selected count."
 				},
-				"data-ashlar-item-id": {
+				"data-ashlar-list-source": {
 					"type": "string",
-					"read_by": "list",
-					"consumed_by": "js",
-					"role": "state",
-					"description": "Rendered record ID on item root element."
-				},
-				"data-ashlar-list-field": {
-					"type": "string",
+					"fallback": "",
+					"direction": "author",
 					"read_by": "list",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Field key mapping for list item binding."
+					"description": "Source store or coordinator addressing"
 				},
-				"data-ashlar-list-select-all": {
-					"type": "boolean",
+				"data-ashlar-list-total": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "list",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Target element to render total count."
+				},
+				"data-ashlar-list-window": {
+					"type": "integer",
+					"min": 10,
+					"direction": "author",
 					"read_by": "list",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Global select-all checkbox for list items."
+					"description": "Virtual scrolling window size in items"
 				},
 				"data-ashlar-list-window-page": {
-					"type": "number",
+					"type": "integer",
+					"min": 5,
 					"read_by": "list",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Page fetch chunk size for list virtualization."
+					"description": "Virtual scrolling slice page size"
 				},
 				"data-ashlar-list-window-threshold": {
-					"type": "number",
+					"type": "integer",
+					"fallback": 25,
+					"min": 0,
 					"read_by": "list",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Prefetch threshold in items for list virtualization."
+					"description": "Scroll threshold margin in items to trigger page fetch"
 				},
-				"data-ashlar-list-count": {
-					"type": "number",
+				"data-ashlar-template": {
+					"type": "string",
 					"read_by": "list",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Grand total item count for virtualization."
+					"description": "data-ashlar-template attribute"
+				}
+			}
+		},
+		"marquee": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-marquee": {
+					"type": "enum",
+					"enum": [
+						"running",
+						"paused"
+					],
+					"fallback": "running",
+					"direction": "both",
+					"read_by": "marquee",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Control state: running (track scrolls) or paused. A bare host becomes running once its copies are in place."
+				},
+				"data-ashlar-marquee-clone": {
+					"type": "string",
+					"direction": "runtime",
+					"read_by": "marquee",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "data-ashlar-marquee-clone attribute"
 				}
 			}
 		},
@@ -1163,80 +1927,53 @@
 			},
 			"attributes": {
 				"data-ashlar-modal": {
-					"type": "string",
+					"type": "enum",
 					"enum": [
 						"open",
 						"close"
 					],
+					"fallback": "close",
+					"direction": "both",
 					"read_by": "modal",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "state",
-					"description": "Modal state attribute written by JS to open or close the dialog."
+					"description": "Control state of the modal dialog"
 				},
 				"data-ashlar-modal-close": {
-					"type": "boolean",
+					"type": "trigger",
+					"direction": "author",
 					"read_by": "modal",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Presence attribute on buttons/links inside modal to trigger close on click."
+					"description": "Click dismiss trigger inside the modal"
+				},
+				"data-ashlar-modal-for": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "modal",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Target modal ID to open on trigger click"
 				},
 				"data-ashlar-modal-mode": {
-					"type": "string",
+					"type": "enum",
 					"enum": [
 						"new",
 						"edit"
 					],
+					"fallback": "new",
+					"direction": "both",
 					"read_by": "ui-coordinator",
 					"consumed_by": "both",
 					"role": "state",
-					"description": "Mode state set on dialog by coordinator ('new' vs 'edit')."
+					"description": "Operational mode of the modal (new vs edit)"
 				},
 				"data-ashlar-modal-when": {
 					"type": "string",
-					"enum": [
-						"new",
-						"edit"
-					],
 					"read_by": "modal (SCSS)",
 					"consumed_by": "css",
 					"role": "input",
 					"description": "Conditional display attribute on titles inside modal (controlled by SCSS based on modal-mode)."
-				}
-			}
-		},
-		"ui-coordinator": {
-			"element": {
-				"recommended_tag": "any",
-				"tag_enforced": false,
-				"note": "Layer 2 coordinator for modals, AJAX submit mediation, and toast routing."
-			},
-			"attributes": {
-				"data-ashlar-ui-coordinator": {
-					"type": "boolean",
-					"read_by": "ui-coordinator",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Activates UI coordinator for modal hash navigation, AJAX toasts, and dictionary hosting."
-				},
-				"data-ashlar-ui-coordinator-dict": {
-					"type": "string",
-					"enum": [
-						"network-error",
-						"network-error-title",
-						"server-error",
-						"server-error-title"
-					],
-					"read_by": "ui-coordinator",
-					"consumed_by": "js",
-					"role": "config",
-					"description": "Translatable error messages for network and server toast fallbacks."
-				},
-				"data-ashlar-modal-for": {
-					"type": "string",
-					"read_by": "ui-coordinator",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Binds trigger button to target modal ID."
 				}
 			}
 		},
@@ -1249,17 +1986,20 @@
 			"attributes": {
 				"data-ashlar-nav": {
 					"type": "string",
+					"fallback": "active",
+					"direction": "author",
 					"read_by": "nav",
 					"consumed_by": "js",
 					"role": "marker",
-					"description": "Initializes navigation link active state tracking."
+					"description": "CSS class name applied to active navigation links"
 				},
 				"data-ashlar-nav-exact": {
 					"type": "boolean",
+					"fallback": false,
 					"read_by": "nav",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Requires exact URL path match for active link state."
+					"description": "Match exact URL pathname instead of prefix matching"
 				}
 			}
 		},
@@ -1270,38 +2010,107 @@
 				"note": "Number formatting component for form <input> controls or inline display elements (<data>, <span>, <td>, <strong>)."
 			},
 			"attributes": {
-				"data-ashlar-number": {
+				"data-ashlar-fill-as": {
 					"type": "string",
-					"enum": [
-						"decimal",
-						"currency",
-						"percent"
-					],
+					"direction": "both",
 					"read_by": "number",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Number formatting style using Intl.NumberFormat."
+					"description": "data-ashlar-fill-as attribute"
+				},
+				"data-ashlar-number": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "number",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Activates localized number formatting on input or text element"
 				},
 				"data-ashlar-number-decimals": {
-					"type": "number",
+					"type": "integer",
+					"fallback": 0,
+					"min": 0,
+					"max": 20,
+					"direction": "author",
 					"read_by": "number",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Fraction digit decimal count."
-				},
-				"data-ashlar-number-min": {
-					"type": "number",
-					"read_by": "number",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Minimum value constraint."
+					"description": "Number of decimal fraction digits"
 				},
 				"data-ashlar-number-max": {
-					"type": "number",
+					"type": "float",
+					"direction": "author",
 					"read_by": "number",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Maximum value constraint."
+					"description": "Maximum allowed numeric value"
+				},
+				"data-ashlar-number-min": {
+					"type": "float",
+					"read_by": "number",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Minimum allowed numeric value"
+				},
+				"data-ashlar-value": {
+					"type": "float",
+					"direction": "both",
+					"read_by": "number",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Raw unformatted numeric value"
+				}
+			}
+		},
+		"obfuscator": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-external-links-hint": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "obfuscator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-external-links-hint attribute"
+				},
+				"data-ashlar-obfuscator": {
+					"type": "enum",
+					"enum": [
+						"rot13",
+						"base64",
+						"xor"
+					],
+					"fallback": "rot13",
+					"direction": "author",
+					"read_by": "obfuscator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Codec used to deobfuscate text or links"
+				},
+				"data-ashlar-obfuscator-codec": {
+					"type": "enum",
+					"enum": [
+						"rot13",
+						"base64",
+						"xor"
+					],
+					"fallback": "rot13",
+					"direction": "author",
+					"read_by": "obfuscator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Explicit codec override attribute"
+				},
+				"data-ashlar-obfuscator-key": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "obfuscator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Encryption or masking key for XOR codec"
 				}
 			}
 		},
@@ -1314,24 +2123,35 @@
 			"attributes": {
 				"data-ashlar-options": {
 					"type": "string",
+					"fallback": "",
 					"read_by": "options",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Data store name to fetch select option items from."
-				},
-				"data-ashlar-options-value": {
-					"type": "string",
-					"read_by": "options",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Record field key to use for option value attribute."
+					"description": "Store or coordinator addressing to populate options from"
 				},
 				"data-ashlar-options-label": {
 					"type": "string",
+					"fallback": "name",
 					"read_by": "options",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Record field key to use for option text label."
+					"description": "Field name used for option visible label text"
+				},
+				"data-ashlar-options-value": {
+					"type": "string",
+					"fallback": "id",
+					"read_by": "options",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Field name used for option value attribute"
+				},
+				"data-ashlar-value": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "options",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-value attribute"
 				}
 			}
 		},
@@ -1344,20 +2164,66 @@
 			"attributes": {
 				"data-ashlar-persist": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "persist",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Opt-in. Bare = use el.id as the storage key. data-ashlar-persist=\"key\" = explicit key override. Only has an effect on an element owned by a persist-declaring component."
+					"description": "Storage key identifier for persisting component state in localStorage"
 				},
 				"data-ashlar-persist-scope": {
-					"type": "string",
+					"type": "enum",
 					"enum": [
+						"global",
 						"page"
 					],
+					"fallback": "global",
+					"direction": "author",
 					"read_by": "persist",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Opt-in. Scopes the persisted key to the current URL pathname instead of the global default."
+					"description": "Persistence scope namespace (global or per-page path)"
+				}
+			}
+		},
+		"picklist": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-picklist": {
+					"type": "enum",
+					"enum": [
+						"enabled",
+						"disabled"
+					],
+					"fallback": "enabled",
+					"direction": "both",
+					"read_by": "picklist",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Controls enabled/disabled state of the dual-list picklist"
+				},
+				"data-ashlar-picklist-list": {
+					"type": "enum",
+					"enum": [
+						"available",
+						"selected"
+					],
+					"direction": "author",
+					"read_by": "picklist",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Role marker for available or selected picklist columns"
+				},
+				"data-ashlar-picklist-max": {
+					"type": "integer",
+					"min": 1,
+					"direction": "author",
+					"read_by": "picklist",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Maximum selectable items in the selected list"
 				}
 			}
 		},
@@ -1369,44 +2235,70 @@
 			},
 			"attributes": {
 				"data-ashlar-popover": {
-					"type": "boolean",
+					"type": "enum",
+					"enum": [
+						"open",
+						"close"
+					],
+					"fallback": "close",
+					"direction": "both",
 					"read_by": "popover",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "marker",
-					"description": "Initializes popover overlay container."
+					"description": "Control state of the popover"
 				},
 				"data-ashlar-popover-for": {
 					"type": "string",
-					"read_by": "popover",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Target popover element ID bound to trigger button."
-				},
-				"data-ashlar-popover-position": {
-					"type": "string",
-					"enum": [
-						"top",
-						"bottom",
-						"left",
-						"right"
-					],
-					"read_by": "popover",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Preferred popover placement position."
-				},
-				"data-ashlar-popover-placement": {
-					"type": "string",
-					"enum": [
-						"top",
-						"bottom",
-						"left",
-						"right"
-					],
+					"direction": "author",
 					"read_by": "popover",
 					"consumed_by": "both",
+					"role": "input",
+					"description": "Target element ID that this trigger controls"
+				},
+				"data-ashlar-popover-placement": {
+					"type": "enum",
+					"enum": [
+						"top",
+						"top-start",
+						"top-end",
+						"bottom",
+						"bottom-start",
+						"bottom-end",
+						"left",
+						"left-start",
+						"left-end",
+						"right",
+						"right-start",
+						"right-end"
+					],
+					"direction": "both",
+					"read_by": "popover",
+					"consumed_by": "js",
 					"role": "state",
-					"description": "Computed dynamic placement attribute set by positioning engine."
+					"description": "Active calculated placement applied at runtime"
+				},
+				"data-ashlar-popover-position": {
+					"type": "enum",
+					"enum": [
+						"top",
+						"top-start",
+						"top-end",
+						"bottom",
+						"bottom-start",
+						"bottom-end",
+						"left",
+						"left-start",
+						"left-end",
+						"right",
+						"right-start",
+						"right-end"
+					],
+					"fallback": "bottom",
+					"direction": "author",
+					"read_by": "popover",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Preferred positioning anchor"
 				}
 			}
 		},
@@ -1418,18 +2310,159 @@
 			},
 			"attributes": {
 				"data-ashlar-progress": {
-					"type": "number",
+					"type": "float",
+					"fallback": 0,
+					"min": 0,
+					"direction": "author",
 					"read_by": "progress",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Current progress value."
+					"description": "Current progress value"
 				},
 				"data-ashlar-progress-max": {
-					"type": "number",
+					"type": "float",
+					"fallback": 100,
+					"min": 0,
+					"direction": "author",
 					"read_by": "progress",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Progress maximum value limit."
+					"description": "Maximum progress scale value"
+				}
+			}
+		},
+		"repeater": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-fill-as": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "repeater",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-fill-as attribute"
+				},
+				"data-ashlar-fillable": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "repeater",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-fillable attribute"
+				},
+				"data-ashlar-repeater": {
+					"type": "string",
+					"fallback": "",
+					"direction": "author",
+					"read_by": "repeater",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Mounts dynamic row repeater on container; optional value names the template and ashlar-fill array field key"
+				},
+				"data-ashlar-repeater-add": {
+					"type": "trigger",
+					"direction": "author",
+					"read_by": "repeater",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Button trigger inside the repeater root that appends a new row from the template"
+				},
+				"data-ashlar-repeater-add-for": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "repeater",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "External button trigger referencing a repeater container by element ID"
+				},
+				"data-ashlar-repeater-item": {
+					"type": "marker",
+					"direction": "both",
+					"read_by": "repeater",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Marks an individual repeated row element inside the repeater list"
+				},
+				"data-ashlar-repeater-list": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "repeater",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "List container element (e.g. <ul> or <ol>) where repeated items are appended"
+				},
+				"data-ashlar-repeater-max": {
+					"type": "integer",
+					"min": 1,
+					"read_by": "repeater",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Maximum number of rows allowed; disables add triggers once reached"
+				},
+				"data-ashlar-repeater-min": {
+					"type": "integer",
+					"fallback": 0,
+					"min": 0,
+					"read_by": "repeater",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Minimum number of rows; blocks removal below this count and auto-seeds rows on init when empty"
+				},
+				"data-ashlar-repeater-reindex": {
+					"type": "boolean",
+					"fallback": false,
+					"read_by": "repeater",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "When enabled, sequentially re-numbers indexed field attributes after remove or reorder"
+				},
+				"data-ashlar-repeater-remove": {
+					"type": "trigger",
+					"direction": "author",
+					"read_by": "repeater",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Button trigger inside a repeated row that removes its owning item"
+				},
+				"data-ashlar-template": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "repeater",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-template attribute"
+				},
+				"data-ashlar-value": {
+					"type": "string",
+					"direction": "runtime",
+					"read_by": "repeater",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "data-ashlar-value attribute"
+				}
+			}
+		},
+		"reveal": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-reveal": {
+					"type": "enum",
+					"enum": [
+						"idle",
+						"shown"
+					],
+					"fallback": "shown",
+					"direction": "both",
+					"read_by": "reveal",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Control state. Bare: decided on load (visible content stays visible, content below the viewport is armed). idle: hidden, plays the entrance when it scrolls into view. shown: visible."
 				}
 			}
 		},
@@ -1440,47 +2473,172 @@
 				"note": "Single Page Application client router and viewport outlet."
 			},
 			"attributes": {
-				"data-ashlar-route": {
-					"type": "string",
-					"read_by": "router",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Route path matching pattern."
-				},
-				"data-ashlar-route-target": {
-					"type": "string",
-					"read_by": "router",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Target outlet element ID for rendering route content."
-				},
 				"data-ashlar-outlet": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "router",
 					"consumed_by": "js",
 					"role": "marker",
 					"description": "Marks viewport outlet element for swapped view content."
 				},
+				"data-ashlar-popover": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "router",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-popover attribute"
+				},
+				"data-ashlar-route": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "router",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "URL path pattern matched by this route template"
+				},
 				"data-ashlar-route-keep": {
 					"type": "boolean",
+					"fallback": false,
+					"direction": "author",
 					"read_by": "router",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Preserves view state in DOM cache when unmounted; also opts the region out of auto-clear when the current URL has no match for it."
+					"description": "Preserve mounted DOM nodes in memory instead of rebuilding"
 				},
-				"data-ashlar-router-hydrate": {
-					"type": "boolean",
+				"data-ashlar-route-target": {
+					"type": "string",
+					"direction": "author",
 					"read_by": "router",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Hydrates server-rendered initial markup without re-fetch."
+					"description": "Target outlet element selector where route content is rendered"
 				},
 				"data-ashlar-route-title": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "router",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Document page title to set when route activates."
+					"description": "Document title template set when route is activated"
+				},
+				"data-ashlar-router-base": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "router",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Base URL prefix for subdirectory routing (e.g. "
+				},
+				"data-ashlar-router-hydrate": {
+					"type": "boolean",
+					"fallback": false,
+					"direction": "author",
+					"read_by": "router",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Hydrate existing DOM content on initial router boot"
+				}
+			}
+		},
+		"scroll": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-scroll": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "scroll",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Target element ID or CSS selector to scroll into view"
+				},
+				"data-ashlar-scroll-behavior": {
+					"type": "enum",
+					"enum": [
+						"smooth",
+						"auto"
+					],
+					"fallback": "smooth",
+					"direction": "author",
+					"read_by": "scroll",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Scroll animation behavior transition"
+				},
+				"data-ashlar-scroll-block": {
+					"type": "enum",
+					"enum": [
+						"start",
+						"center",
+						"end",
+						"nearest"
+					],
+					"fallback": "start",
+					"direction": "author",
+					"read_by": "scroll",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Vertical alignment positioning of scrolled target"
+				},
+				"data-ashlar-scroll-delay": {
+					"type": "integer",
+					"fallback": 450,
+					"min": 0,
+					"direction": "author",
+					"read_by": "scroll",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Delay in milliseconds before shifting keyboard focus"
+				},
+				"data-ashlar-scroll-focus": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "scroll",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "CSS selector of element to focus after scroll, or "
+				},
+				"data-ashlar-scroll-set": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "scroll",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Optional state attribute assignment on target after scroll (e.g. data-ashlar-toggle=open)"
+				},
+				"data-ashlar-scroll-update-hash": {
+					"type": "boolean",
+					"fallback": false,
+					"read_by": "scroll",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Whether to update URL hash with target ID"
+				},
+				"data-ashlar-toggle": {
+					"type": "string",
+					"read_by": "scroll",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-toggle attribute"
+				}
+			}
+		},
+		"scrollspy": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-scrollspy": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "scrollspy",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Control state: id of the active section. Written by the component as sections scroll past; write an id to activate its link, empty for none."
 				}
 			}
 		},
@@ -1491,36 +2649,20 @@
 				"note": "Search text input control."
 			},
 			"attributes": {
-				"data-ashlar-search": {
+				"data-ashlar-hash": {
 					"type": "string",
 					"read_by": "search",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "ID of target element/container to filter."
+					"description": "URL hash routing key for search state persistence"
 				},
-				"data-ashlar-search-hide": {
+				"data-ashlar-list-source": {
 					"type": "string",
-					"enum": [
-						"true"
-					],
-					"read_by": "search",
-					"consumed_by": "both",
-					"role": "state",
-					"description": "State attribute set by JS to hide non-matching items."
-				},
-				"data-ashlar-search-items": {
-					"type": "string",
+					"direction": "author",
 					"read_by": "search",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "CSS selector for target child items inside container (e.g. 'tbody tr')."
-				},
-				"data-ashlar-search-clear": {
-					"type": "boolean",
-					"read_by": "search",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Button trigger to clear search term input."
+					"description": "data-ashlar-list-source attribute"
 				},
 				"data-ashlar-persist": {
 					"type": "string",
@@ -1528,6 +2670,90 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "Opt-in. Enables localStorage persistence of the search term, keyed by the target's id or by this attribute's string value. No effect while data-ashlar-hash is active on the target."
+				},
+				"data-ashlar-query": {
+					"type": "string",
+					"read_by": "search",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "URL query parameter name for search query state synchronization"
+				},
+				"data-ashlar-search": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "search",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Active search query term on target element or container"
+				},
+				"data-ashlar-search-clear": {
+					"type": "boolean",
+					"direction": "author",
+					"read_by": "search",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Button trigger to clear search term input."
+				},
+				"data-ashlar-search-clear-for": {
+					"type": "trigger",
+					"direction": "author",
+					"read_by": "search",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Click trigger to clear search input for target"
+				},
+				"data-ashlar-search-exclude": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "search",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "CSS selector matching child items to exclude from search"
+				},
+				"data-ashlar-search-fields": {
+					"type": "list",
+					"direction": "author",
+					"read_by": "search",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Comma-separated field names to include in client search"
+				},
+				"data-ashlar-search-for": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "search",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Target table or list element ID that this input controls"
+				},
+				"data-ashlar-search-hide": {
+					"type": "enum",
+					"enum": [
+						"collapse",
+						"none"
+					],
+					"fallback": "collapse",
+					"direction": "both",
+					"read_by": "search",
+					"consumed_by": "both",
+					"role": "state",
+					"description": "CSS hiding strategy for non-matching rows"
+				},
+				"data-ashlar-search-items": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "search",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "CSS selector matching searchable child items"
+				},
+				"data-ashlar-table-source": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "search",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-source attribute"
 				}
 			}
 		},
@@ -1540,10 +2766,11 @@
 			"attributes": {
 				"data-ashlar-slug-from": {
 					"type": "string",
+					"fallback": "",
 					"read_by": "slug",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Source input field name/id to convert into URL slug."
+					"description": "Name of the source input field to derive URL slug from"
 				}
 			}
 		},
@@ -1554,53 +2781,88 @@
 				"note": "Sort control root <ul data-ashlar-sort=\"targetId\">; three <li><button data-ashlar-sort-dir> triggers, only one visible at a time via CSS."
 			},
 			"attributes": {
-				"data-ashlar-sort": {
+				"data-ashlar-field": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "sort",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-field attribute"
+				},
+				"data-ashlar-hash": {
 					"type": "string",
 					"read_by": "sort",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "ID of the target element being sorted."
+					"description": "URL hash routing key for sort state persistence"
+				},
+				"data-ashlar-query": {
+					"type": "string",
+					"read_by": "sort",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "URL query parameter name for sort state persistence"
+				},
+				"data-ashlar-sort": {
+					"type": "string",
+					"read_by": "sort",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Target table or list element ID to sort"
+				},
+				"data-ashlar-sort-dir": {
+					"type": "enum",
+					"enum": [
+						"asc",
+						"desc"
+					],
+					"fallback": "asc",
+					"direction": "author",
+					"read_by": "sort",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Default or requested sort direction"
+				},
+				"data-ashlar-sort-exclude": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "sort",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-sort-exclude attribute"
 				},
 				"data-ashlar-sort-field": {
 					"type": "string",
 					"read_by": "sort",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Record field name for data-driven sorting. Omit inside a <th> to fall back to th.cellIndex (SSR/DOM only) — never combine both on the same instance."
-				},
-				"data-ashlar-sort-state": {
-					"type": "string",
-					"enum": [
-						"none",
-						"asc",
-						"desc"
-					],
-					"read_by": "sort",
-					"consumed_by": "both",
-					"role": "state",
-					"description": "Current sort state on the root; drives which trigger <button> is visible via CSS."
+					"description": "Field name or column key to sort by"
 				},
 				"data-ashlar-sort-items": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "sort",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "CSS selector for target child items for default-DOM-behaviour reordering (mirrors data-ashlar-search-items)."
+					"description": "CSS selector matching sortable child items"
 				},
-				"data-ashlar-sort-dir": {
-					"type": "string",
+				"data-ashlar-sort-state": {
+					"type": "enum",
 					"enum": [
 						"asc",
 						"desc",
 						"none"
 					],
+					"fallback": "none",
+					"direction": "both",
 					"read_by": "sort",
 					"consumed_by": "js",
-					"role": "input",
-					"description": "Identifies which sort action a trigger <button> performs."
-				},
+					"role": "state",
+					"description": "Active sort state applied to column or control"
+				},
 				"data-ashlar-table-empty": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "sort",
 					"consumed_by": "js",
 					"role": "marker",
@@ -1616,18 +2878,25 @@
 			},
 			"attributes": {
 				"data-ashlar-sortable": {
-					"type": "boolean",
+					"type": "enum",
+					"enum": [
+						"enabled",
+						"disabled"
+					],
+					"fallback": "enabled",
+					"direction": "author",
 					"read_by": "sortable",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "marker",
-					"description": "Enables drag-and-drop re-ordering on child items."
+					"description": "Enables drag-and-drop item reordering or disables when set to disabled"
 				},
 				"data-ashlar-sortable-handle": {
-					"type": "string",
+					"type": "marker",
+					"direction": "author",
 					"read_by": "sortable",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "CSS selector for drag handle handle button. Applied to chile, sortable, elements."
+					"description": "Designates an element as the drag handle for its parent sortable item"
 				}
 			}
 		},
@@ -1640,17 +2909,19 @@
 			"attributes": {
 				"data-ashlar-stat": {
 					"type": "string",
+					"fallback": "",
 					"read_by": "stat",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Target store name to display live count for."
+					"description": "Store or entity name to count"
 				},
 				"data-ashlar-stat-filter": {
 					"type": "string",
+					"fallback": "",
 					"read_by": "stat",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Filter criteria formatted as 'field:value'."
+					"description": "JSON or key:value filter criteria for record counting"
 				}
 			}
 		},
@@ -1661,26 +2932,67 @@
 				"note": "Data table wrapper container enclosing a <table> element."
 			},
 			"attributes": {
+				"data-ashlar-filter-col": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-filter-col attribute"
+				},
+				"data-ashlar-filter-key": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-filter-key attribute"
+				},
+				"data-ashlar-sort": {
+					"type": "string",
+					"read_by": "table (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "data-ashlar-sort attribute"
+				},
+				"data-ashlar-sort-icon": {
+					"type": "string",
+					"read_by": "table (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "data-ashlar-sort-icon attribute"
+				},
 				"data-ashlar-table": {
 					"type": "string",
+					"fallback": "",
 					"read_by": "table",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Initializes table component and sets unique table ID."
+					"description": "Table instance name or identifier"
 				},
-				"data-ashlar-table-source": {
+				"data-ashlar-table-body": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Data store or resource name in Data-Driven mode."
+					"description": "data-ashlar-table-body attribute"
+				},
+				"data-ashlar-table-cell-attr": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Cell attribute template mapping"
 				},
 				"data-ashlar-table-col": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Maps <th> header column to record payload field key."
+					"description": "Column header identifier or field mapping"
 				},
 				"data-ashlar-table-col-filter": {
 					"type": "boolean",
@@ -1689,106 +3001,40 @@
 					"role": "input",
 					"description": "Column filter popover trigger button inside <th>."
 				},
-				"data-ashlar-table-filter-col": {
-					"type": "string",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Maps column header to filter key for column filtering."
-				},
-				"data-ashlar-table-selectable": {
-					"type": "boolean",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Enables row checkboxes and multi-selection mode."
-				},
 				"data-ashlar-table-col-select": {
-					"type": "boolean",
+					"type": "trigger",
+					"direction": "author",
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Marks <th> header column containing global select-all checkbox."
+					"description": "Header select-all checkbox trigger"
 				},
-				"data-ashlar-table-row": {
-					"type": "boolean",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Marks <tr> row element inside row template."
-				},
-				"data-ashlar-table-row-id": {
+				"data-ashlar-table-col-sort": {
 					"type": "string",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "state",
-					"description": "Rendered record ID on row element."
-				},
-				"data-ashlar-table-row-select": {
-					"type": "boolean",
-					"read_by": "table",
-					"consumed_by": "js",
+					"read_by": "table (SCSS)",
+					"consumed_by": "css",
 					"role": "input",
-					"description": "Selection checkbox inside row template."
-				},
-				"data-ashlar-table-row-action": {
-					"type": "string",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Action button trigger name inside row."
-				},
-				"data-ashlar-table-window": {
-					"type": "number",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Sliding-window virtualization resident-row cap size."
-				},
-				"data-ashlar-table-window-page": {
-					"type": "number",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Page fetch chunk size for server requests in windowed mode (default: 200)."
-				},
-				"data-ashlar-table-window-threshold": {
-					"type": "number",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Prefetch margin threshold in rows before page boundaries (default: 25)."
+					"description": "data-ashlar-table-col-sort attribute"
 				},
 				"data-ashlar-table-count": {
-					"type": "number",
+					"type": "integer",
+					"min": 0,
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Declares unfiltered grand total for windowed virtualization."
+					"description": "Declared unfiltered grand total for a windowed table"
 				},
-				"data-ashlar-table-total": {
+				"data-ashlar-table-dict": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "table",
 					"consumed_by": "js",
-					"role": "marker",
-					"description": "Footer element to display total record count."
-				},
-				"data-ashlar-table-filtered": {
-					"type": "string",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Footer element to display filtered count."
-				},
-				"data-ashlar-table-selected": {
-					"type": "string",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Footer element to display selected count."
+					"role": "input",
+					"description": "Selector for hidden i18n dictionary strings in table."
 				},
 				"data-ashlar-table-empty": {
 					"type": "string",
+					"direction": "both",
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
@@ -1796,35 +3042,162 @@
 				},
 				"data-ashlar-table-empty-when": {
 					"type": "string",
-					"enum": [
-						"initial",
-						"search"
-					],
+					"direction": "author",
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
 					"description": "Targets empty state variant based on search vs initial load."
 				},
-				"data-ashlar-table-cell-attr": {
+				"data-ashlar-table-filter-col": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Field-to-attribute interpolation list for cell elements."
+					"description": "Maps column header to filter key for column filtering."
 				},
-				"data-ashlar-table-dict": {
+				"data-ashlar-table-filtered": {
 					"type": "string",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Footer element to display filtered count."
+				},
+				"data-ashlar-table-loading": {
+					"type": "string",
+					"direction": "author",
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Selector for hidden i18n dictionary strings in table."
+					"description": "data-ashlar-table-loading attribute"
+				},
+				"data-ashlar-table-row": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Table row template element"
+				},
+				"data-ashlar-table-row-action": {
+					"type": "trigger",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Action trigger inside a table row"
+				},
+				"data-ashlar-table-row-id": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Record identifier on row element"
+				},
+				"data-ashlar-table-row-select": {
+					"type": "trigger",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Row selection checkbox trigger"
 				},
 				"data-ashlar-table-select-all-label": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Accessible aria-label for select-all checkbox."
+					"description": "Accessibility label for select-all header trigger"
+				},
+				"data-ashlar-table-selectable": {
+					"type": "boolean",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Enables row selection check controls"
+				},
+				"data-ashlar-table-selected": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Footer element to display selected count."
+				},
+				"data-ashlar-table-sort": {
+					"type": "string",
+					"read_by": "table (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "data-ashlar-table-sort attribute"
+				},
+				"data-ashlar-table-source": {
+					"type": "string",
+					"fallback": "",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Source store or coordinator addressing"
+				},
+				"data-ashlar-table-sticky": {
+					"type": "boolean",
+					"fallback": true,
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set "
+				},
+				"data-ashlar-table-total": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Footer element to display total record count."
+				},
+				"data-ashlar-table-window": {
+					"type": "integer",
+					"min": 10,
+					"direction": "author",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Opt-in server-side sliding window (data-driven mode); value is the resident-row cap"
+				},
+				"data-ashlar-table-window-page": {
+					"type": "integer",
+					"min": 5,
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Rows requested per page in windowed mode"
+				},
+				"data-ashlar-table-window-threshold": {
+					"type": "integer",
+					"min": 0,
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Prefetch margin in rows before an unloaded page boundary in windowed mode"
+				},
+				"data-ashlar-template": {
+					"type": "string",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-template attribute"
+				},
+				"data-ashlar-value": {
+					"type": "string",
+					"direction": "runtime",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "data-ashlar-value attribute"
 				}
 			}
 		},
@@ -1835,26 +3208,157 @@
 				"note": "Layer 2 table coordinator binding table, search, filter, and clear triggers."
 			},
 			"attributes": {
-				"data-ashlar-table-coordinator": {
+				"data-ashlar-data-coordinator": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "table-coordinator",
 					"consumed_by": "js",
-					"role": "marker",
-					"description": "Initializes table coordinator."
+					"role": "input",
+					"description": "data-ashlar-data-coordinator attribute"
+				},
+				"data-ashlar-data-coordinator-search": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-data-coordinator-search attribute"
+				},
+				"data-ashlar-field": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-field attribute"
+				},
+				"data-ashlar-filter": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-filter attribute"
+				},
+				"data-ashlar-filter-col": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-filter-col attribute"
+				},
+				"data-ashlar-filter-hide": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-filter-hide attribute"
+				},
+				"data-ashlar-filter-key": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-filter-key attribute"
+				},
+				"data-ashlar-filter-reset": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-filter-reset attribute"
+				},
+				"data-ashlar-search": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-search attribute"
+				},
+				"data-ashlar-search-for": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-search-for attribute"
+				},
+				"data-ashlar-search-hide": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-search-hide attribute"
+				},
+				"data-ashlar-table": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table attribute"
+				},
+				"data-ashlar-table-clear": {
+					"type": "boolean",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Button to clear specific table search term."
 				},
 				"data-ashlar-table-clear-all": {
 					"type": "boolean",
+					"direction": "author",
 					"read_by": "table-coordinator",
 					"consumed_by": "js",
 					"role": "input",
 					"description": "Button to clear all active search and column filters."
 				},
-				"data-ashlar-table-clear": {
-					"type": "boolean",
+				"data-ashlar-table-col-filter": {
+					"type": "string",
+					"direction": "author",
 					"read_by": "table-coordinator",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Button to clear specific table search term."
+					"description": "data-ashlar-table-col-filter attribute"
+				},
+				"data-ashlar-table-coordinator": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Mounts table coordinator mediating between table, search, filter, and pagination"
+				},
+				"data-ashlar-table-empty": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-empty attribute"
+				},
+				"data-ashlar-table-filter-col": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-filter-col attribute"
+				},
+				"data-ashlar-table-source": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-source attribute"
 				}
 			}
 		},
@@ -1865,61 +3369,21 @@
 				"note": "Tabbed interface container wrapper."
 			},
 			"attributes": {
-				"data-ashlar-tabs": {
-					"type": "string",
+				"data-ashlar-active": {
+					"type": "marker",
+					"direction": "both",
 					"read_by": "tabs",
 					"consumed_by": "js",
 					"role": "marker",
-					"description": "Initializes tabs container."
-				},
-				"data-ashlar-tab": {
-					"type": "string",
-					"read_by": "tabs",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Tab button activator bound to target panel ID."
+					"description": "Runtime marker applied to the currently active tab trigger"
 				},
 				"data-ashlar-panel": {
 					"type": "string",
-					"read_by": "tabs",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Marks tab panel content element."
-				},
-				"data-ashlar-tabs-key": {
-					"type": "string",
-					"read_by": "tabs",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Storage key for tab persistence."
-				},
-				"data-ashlar-tabs-default": {
-					"type": "string",
-					"read_by": "tabs",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Default active tab ID on load."
-				},
-				"data-ashlar-tabs-focus": {
-					"type": "boolean",
-					"read_by": "tabs",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Focuses panel when tab activates."
-				},
-				"data-ashlar-tabs-active": {
-					"type": "string",
+					"direction": "author",
 					"read_by": "tabs",
 					"consumed_by": "both",
-					"role": "state",
-					"description": "State attribute reflecting active tab ID."
-				},
-				"data-ashlar-tabs-for": {
-					"type": "string",
-					"read_by": "tabs (SCSS)",
-					"consumed_by": "css",
-					"role": "input",
-					"description": "SCSS selector binding tab button to panel."
+					"role": "marker",
+					"description": "Tab content panel key identifier matching corresponding tab"
 				},
 				"data-ashlar-persist": {
 					"type": "string",
@@ -1927,6 +3391,188 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "Opt-in. Enables localStorage persistence of data-ashlar-tabs-active for button-trigger groups, keyed by the host's id or by this attribute's string value. No effect while the group is in URL-hash sync mode."
+				},
+				"data-ashlar-tab": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "tabs",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Tab trigger key identifier"
+				},
+				"data-ashlar-tabs": {
+					"type": "marker",
+					"read_by": "tabs",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Mounts ashlarTabs component instance on tabs container"
+				},
+				"data-ashlar-tabs-active": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "tabs",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Active tab key identifier"
+				},
+				"data-ashlar-tabs-default": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "tabs",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Default fallback tab key when none selected"
+				},
+				"data-ashlar-tabs-focus": {
+					"type": "boolean",
+					"fallback": true,
+					"read_by": "tabs",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Whether to shift focus to newly activated tab panel"
+				},
+				"data-ashlar-tabs-key": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "tabs",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Hash namespace key for URL hash synchronization"
+				}
+			}
+		},
+		"theme": {
+			"element": {
+				"recommended_tag": "html, section, div, table",
+				"tag_enforced": false,
+				"note": "CSS-only visual and theming attributes (polarity, palette, skin, density, stat cards, steppers)."
+			},
+			"attributes": {
+				"data-ashlar-badge": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/presentation/_pricing.scss)"
+				},
+				"data-ashlar-density": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/_density.scss, theme/config/_theme.scss)"
+				},
+				"data-ashlar-empty-state": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/components/_empty-state.scss)"
+				},
+				"data-ashlar-filter-options": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/mixins/_filter.scss)"
+				},
+				"data-ashlar-filter-search": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/mixins/_filter.scss)"
+				},
+				"data-ashlar-fluid": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/mixins/_app-shell.scss)"
+				},
+				"data-ashlar-label": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/mixins/_table.scss)"
+				},
+				"data-ashlar-mode": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/_palette.scss, theme/config/_theme.scss)"
+				},
+				"data-ashlar-popular": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/presentation/_pricing.scss)"
+				},
+				"data-ashlar-skin": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/config/_palette.scss, theme/config/_theme.scss)"
+				},
+				"data-ashlar-stat-card": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/components/_stat-card.scss, theme/designs/relaxed/_layout.scss)"
+				},
+				"data-ashlar-stat-label": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/config/mixins/_stat-card.scss)"
+				},
+				"data-ashlar-stat-trend": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/mixins/_stat-card.scss)"
+				},
+				"data-ashlar-stat-value": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/mixins/_stat-card.scss)"
+				},
+				"data-ashlar-step": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/mixins/_stepper.scss)"
+				},
+				"data-ashlar-step-label": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/mixins/_stepper.scss)"
+				},
+				"data-ashlar-stepper": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/components/_stepper.scss)"
+				},
+				"data-ashlar-theme": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/config/_palette.scss, theme/config/_theme.scss)"
 				}
 			}
 		},
@@ -1938,24 +3584,28 @@
 			},
 			"attributes": {
 				"data-ashlar-time": {
-					"type": "string",
+					"type": "enum",
 					"enum": [
+						"relative",
 						"short",
 						"medium",
 						"long",
-						"full"
+						"iso"
 					],
+					"fallback": "relative",
+					"direction": "author",
 					"read_by": "time",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Time formatting style preset using Intl.DateTimeFormat."
+					"description": "Time format style preset or activator"
 				},
 				"data-ashlar-time-locale": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "time",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Locale tag override for time rendering."
+					"description": "BCP 47 language tag override for time formatting"
 				}
 			}
 		},
@@ -1966,40 +3616,63 @@
 				"note": "Sequential toast notification container list (<ol data-ashlar-toast> or <ul data-ashlar-toast>) rendering ordered toast <li> items."
 			},
 			"attributes": {
-				"data-ashlar-toast": {
+				"data-ashlar-field": {
 					"type": "string",
-					"read_by": "toast",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Initializes toast notification queue container."
-				},
-				"data-ashlar-toast-item": {
-					"type": "boolean",
-					"read_by": "toast",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Marks individual toast item element inside template."
-				},
-				"data-ashlar-toast-timeout": {
-					"type": "number",
+					"direction": "author",
 					"read_by": "toast",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Auto-dismiss duration in ms (default: 4000)."
+					"description": "data-ashlar-field attribute"
 				},
-				"data-ashlar-toast-max": {
-					"type": "number",
+				"data-ashlar-toast": {
+					"type": "marker",
+					"direction": "author",
 					"read_by": "toast",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Maximum number of simultaneous visible toast messages (default: 5)."
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Initializes the toast notifications container"
 				},
 				"data-ashlar-toast-close": {
-					"type": "boolean",
+					"type": "trigger",
+					"direction": "author",
 					"read_by": "toast",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Close button trigger inside toast item."
+					"description": "Click dismiss trigger inside a toast item"
+				},
+				"data-ashlar-toast-item": {
+					"type": "marker",
+					"direction": "both",
+					"read_by": "toast",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Individual toast notification element"
+				},
+				"data-ashlar-toast-max": {
+					"type": "integer",
+					"fallback": 5,
+					"min": 1,
+					"read_by": "toast",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Maximum visible concurrent toast notifications"
+				},
+				"data-ashlar-toast-timeout": {
+					"type": "integer",
+					"fallback": 6000,
+					"min": 500,
+					"direction": "author",
+					"read_by": "toast",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Default auto-dismiss timeout in ms"
+				},
+				"data-ashlar-toast-when": {
+					"type": "string",
+					"read_by": "toast (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "data-ashlar-toast-when attribute"
 				}
 			}
 		},
@@ -2010,42 +3683,47 @@
 				"note": "Toggle trigger control or collapsible target element (button, section, div, ul, li)."
 			},
 			"attributes": {
-				"data-ashlar-toggle": {
-					"type": "string",
-					"enum": [
-						"open",
-						"closed"
-					],
-					"read_by": "toggle",
-					"consumed_by": "both",
-					"role": "state",
-					"description": "Visibility state attribute written by JS ('open' or 'closed')."
-				},
-				"data-ashlar-toggle-for": {
-					"type": "string",
-					"read_by": "toggle",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Binds trigger element to target toggle panel ID."
-				},
-				"data-ashlar-toggle-action": {
-					"type": "string",
-					"enum": [
-						"open",
-						"close",
-						"toggle"
-					],
-					"read_by": "toggle",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Action type for trigger click (default: 'toggle')."
-				},
 				"data-ashlar-persist": {
 					"type": "string",
 					"read_by": "persist",
 					"consumed_by": "js",
 					"role": "input",
 					"description": "Opt-in. Enables localStorage persistence of the panel's open/close state, keyed by the panel's id or by this attribute's string value."
+				},
+				"data-ashlar-toggle": {
+					"type": "enum",
+					"enum": [
+						"open",
+						"close"
+					],
+					"fallback": "close",
+					"direction": "both",
+					"read_by": "toggle",
+					"consumed_by": "both",
+					"role": "state",
+					"description": "Visibility state of toggleable element"
+				},
+				"data-ashlar-toggle-action": {
+					"type": "enum",
+					"enum": [
+						"open",
+						"close",
+						"toggle"
+					],
+					"fallback": "toggle",
+					"direction": "author",
+					"read_by": "toggle",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Action performed on target element when trigger is clicked"
+				},
+				"data-ashlar-toggle-for": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "toggle",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Target element ID to toggle on trigger click"
 				}
 			}
 		},
@@ -2058,50 +3736,71 @@
 			"attributes": {
 				"data-ashlar-tooltip": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "tooltip",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Tooltip text content string."
+					"description": "Tooltip text content to display"
 				},
 				"data-ashlar-tooltip-enhance": {
-					"type": "boolean",
-					"read_by": "tooltip",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Opt-in trigger to enhance custom tooltip elements."
-				},
-				"data-ashlar-tooltip-position": {
-					"type": "string",
-					"enum": [
-						"top",
-						"bottom",
-						"left",
-						"right"
-					],
-					"read_by": "tooltip",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Preferred tooltip position."
-				},
-				"data-ashlar-tooltip-placement": {
-					"type": "string",
-					"enum": [
-						"top",
-						"bottom",
-						"left",
-						"right"
-					],
+					"type": "marker",
 					"read_by": "tooltip",
 					"consumed_by": "both",
-					"role": "state",
-					"description": "Computed placement attribute set by positioning engine."
+					"role": "input",
+					"description": "Activates enhanced tooltip behavior on element or container"
 				},
 				"data-ashlar-tooltip-enhanced": {
-					"type": "string",
+					"type": "marker",
+					"direction": "both",
 					"read_by": "tooltip",
 					"consumed_by": "both",
 					"role": "state",
-					"description": "State attribute indicating JS positioning engine has activated."
+					"description": "Runtime marker applied to enhanced tooltip trigger"
+				},
+				"data-ashlar-tooltip-placement": {
+					"type": "enum",
+					"enum": [
+						"top",
+						"top-start",
+						"top-end",
+						"bottom",
+						"bottom-start",
+						"bottom-end",
+						"left",
+						"left-start",
+						"left-end",
+						"right",
+						"right-start",
+						"right-end"
+					],
+					"direction": "runtime",
+					"read_by": "tooltip",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Active calculated placement applied at runtime"
+				},
+				"data-ashlar-tooltip-position": {
+					"type": "enum",
+					"enum": [
+						"top",
+						"top-start",
+						"top-end",
+						"bottom",
+						"bottom-start",
+						"bottom-end",
+						"left",
+						"left-start",
+						"left-end",
+						"right",
+						"right-start",
+						"right-end"
+					],
+					"fallback": "top",
+					"direction": "author",
+					"read_by": "tooltip",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Preferred positioning anchor"
 				}
 			}
 		},
@@ -2112,68 +3811,232 @@
 				"note": "Form translation manager container."
 			},
 			"attributes": {
-				"data-ashlar-translations": {
+				"data-ashlar-dropdown": {
 					"type": "string",
-					"read_by": "translations",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Initializes form field translation manager on a form or container."
-				},
-				"data-ashlar-translations-default": {
-					"type": "string",
+					"direction": "author",
 					"read_by": "translations",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Default language code (e.g. 'en') used to flag original (non-cloned) input elements."
+					"description": "data-ashlar-dropdown attribute"
 				},
-				"data-ashlar-translations-locales": {
+				"data-ashlar-toggle": {
 					"type": "string",
+					"direction": "both",
 					"read_by": "translations",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "JSON string of available language locale configurations."
-				},
-				"data-ashlar-translations-placeholder": {
-					"type": "string",
-					"read_by": "translations",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Opt-in placeholder template for cloned inputs, e.g. '{lang} translation'."
-				},
-				"data-ashlar-translations-remove-label": {
-					"type": "string",
-					"read_by": "translations",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Opt-in aria-label template for the badge remove button, e.g. 'Remove {lang}'."
+					"description": "data-ashlar-toggle attribute"
 				},
 				"data-ashlar-translatable": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "translations",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Marks form field wrapper as translatable across active locales."
+					"description": "Marks form control container as translatable, value is field name"
 				},
 				"data-ashlar-translatable-lang": {
 					"type": "string",
+					"direction": "both",
 					"read_by": "translations",
 					"consumed_by": "js",
 					"role": "state",
-					"description": "State tag set on cloned input elements for language code."
+					"description": "Language code assigned to specific translatable input instance"
+				},
+				"data-ashlar-translations": {
+					"type": "marker",
+					"read_by": "translations",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Mounts multi-language translation coordinator on form container"
+				},
+				"data-ashlar-translations-active": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "translations",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Container holding active language badge tags"
+				},
+				"data-ashlar-translations-add": {
+					"type": "trigger",
+					"direction": "author",
+					"read_by": "translations",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Trigger button to open translation language menu"
+				},
+				"data-ashlar-translations-default": {
+					"type": "string",
+					"fallback": "",
+					"read_by": "translations",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Default primary language code (e.g. en)"
+				},
+				"data-ashlar-translations-dict": {
+					"type": "string",
+					"read_by": "translations",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Dictionary key prefix mapping for translatable labels"
 				},
 				"data-ashlar-translations-lang": {
 					"type": "string",
+					"direction": "both",
 					"read_by": "translations",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Language code associated with template items like badges or menu buttons."
+					"description": "Language code associated with active language badge or menu item"
+				},
+				"data-ashlar-translations-locales": {
+					"type": "json",
+					"read_by": "translations",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "JSON dictionary of supported locale codes and display labels"
+				},
+				"data-ashlar-translations-menu": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "translations",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Menu container holding available language items"
+				},
+				"data-ashlar-translations-placeholder": {
+					"type": "string",
+					"fallback": "{lang} translation",
+					"read_by": "translations",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Placeholder label pattern for cloned translation inputs"
 				},
 				"data-ashlar-translations-prefix": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "translations",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Nested object field prefix for cloned inputs (e.g. 'product')."
+					"description": "Prefix format pattern for nested translatable field names"
+				},
+				"data-ashlar-translations-remove-label": {
+					"type": "string",
+					"fallback": "Remove {lang}",
+					"read_by": "translations",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Accessible label template for translation removal buttons"
+				}
+			}
+		},
+		"typewriter": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-typewriter": {
+					"type": "enum",
+					"enum": [
+						"running",
+						"paused"
+					],
+					"fallback": "running",
+					"direction": "both",
+					"read_by": "typewriter",
+					"consumed_by": "both",
+					"role": "input",
+					"description": "Control state: running (phrases rotate) or paused (current phrase shown in full)"
+				},
+				"data-ashlar-typewriter-hold": {
+					"type": "integer",
+					"fallback": 1800,
+					"min": 0,
+					"read_by": "typewriter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Milliseconds a complete phrase stays on screen"
+				},
+				"data-ashlar-typewriter-speed": {
+					"type": "integer",
+					"fallback": 70,
+					"min": 10,
+					"read_by": "typewriter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Milliseconds per typed character; erasing runs twice as fast"
+				}
+			}
+		},
+		"ui-coordinator": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false,
+				"note": "Layer 2 coordinator for modals, AJAX submit mediation, and toast routing."
+			},
+			"attributes": {
+				"data-ashlar-dropdown": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "ui-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-dropdown attribute"
+				},
+				"data-ashlar-modal": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "ui-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-modal attribute"
+				},
+				"data-ashlar-modal-for": {
+					"type": "string",
+					"read_by": "ui-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Binds trigger button to target modal ID."
+				},
+				"data-ashlar-popover": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "ui-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-popover attribute"
+				},
+				"data-ashlar-toggle": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "ui-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-toggle attribute"
+				},
+				"data-ashlar-toggle-action": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "ui-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-toggle-action attribute"
+				},
+				"data-ashlar-toggle-for": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "ui-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-toggle-for attribute"
+				},
+				"data-ashlar-ui-coordinator": {
+					"type": "marker",
+					"read_by": "ui-coordinator",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Mounts UI coordinator mediating global hash-routing, modals, and toasts"
 				}
 			}
 		},
@@ -2184,50 +4047,176 @@
 				"note": "File upload dropzone container."
 			},
 			"attributes": {
+				"data-ashlar-field": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "upload",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-field attribute"
+				},
+				"data-ashlar-progress": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "upload",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-progress attribute"
+				},
 				"data-ashlar-upload": {
 					"type": "string",
+					"fallback": "",
 					"read_by": "upload",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Initializes file uploader and sets upload endpoint URL."
-				},
-				"data-ashlar-upload-delete": {
-					"type": "string",
-					"read_by": "upload",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "URL endpoint pattern for file deletion requests."
+					"description": "Endpoint URL for file uploads"
 				},
 				"data-ashlar-upload-accept": {
 					"type": "string",
+					"direction": "author",
 					"read_by": "upload",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Comma-separated list of allowed file extensions (e.g. '.pdf,.png')."
+					"description": "Comma-separated list of allowed file extensions or MIME types"
 				},
-				"data-ashlar-upload-context": {
-					"type": "string",
+				"data-ashlar-upload-action": {
+					"type": "enum",
+					"enum": [
+						"remove",
+						"retry"
+					],
+					"direction": "author",
 					"read_by": "upload",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Context namespace identifier sent with upload FormData."
+					"description": "Action button within upload item"
+				},
+				"data-ashlar-upload-delete": {
+					"type": "string",
+					"fallback": "",
+					"read_by": "upload",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Endpoint URL pattern for deleting uploaded files"
 				},
 				"data-ashlar-upload-dict": {
 					"type": "string",
 					"read_by": "upload",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Selector for hidden i18n message dictionary strings."
+					"description": "Dictionary key prefix mapping for translatable upload messages"
 				},
-				"data-ashlar-upload-action": {
+				"data-ashlar-upload-ext": {
 					"type": "string",
-					"enum": [
-						"remove"
-					],
+					"direction": "runtime",
+					"read_by": "upload",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Normalized file extension"
+				},
+				"data-ashlar-upload-file-field": {
+					"type": "string",
 					"read_by": "upload",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Item action button trigger (e.g. 'remove')."
+					"description": "Form data field name used for file payloads"
+				},
+				"data-ashlar-upload-id": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "upload",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Server-assigned file identifier for completed upload"
+				},
+				"data-ashlar-upload-ids-field": {
+					"type": "string",
+					"read_by": "upload",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Form field name for submitting uploaded file IDs"
+				},
+				"data-ashlar-upload-item": {
+					"type": "marker",
+					"direction": "both",
+					"read_by": "upload",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Container element for an individual file upload item"
+				},
+				"data-ashlar-upload-list": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "upload",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Container element holding rendered upload items"
+				},
+				"data-ashlar-upload-local-id": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "upload",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Client-generated unique ID for tracking file item in DOM"
+				},
+				"data-ashlar-upload-max-files": {
+					"type": "integer",
+					"fallback": 0,
+					"min": 0,
+					"read_by": "upload",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Maximum number of files allowed in upload queue (0 for unlimited)"
+				},
+				"data-ashlar-upload-max-size": {
+					"type": "integer",
+					"fallback": 0,
+					"min": 0,
+					"read_by": "upload",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Maximum allowed file size in bytes (0 for unlimited)"
+				},
+				"data-ashlar-upload-progress": {
+					"type": "string",
+					"read_by": "upload (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "data-ashlar-upload-progress attribute"
+				},
+				"data-ashlar-upload-size": {
+					"type": "integer",
+					"min": 0,
+					"direction": "author",
+					"read_by": "upload",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "File size in bytes"
+				},
+				"data-ashlar-upload-state": {
+					"type": "enum",
+					"enum": [
+						"ready",
+						"dragover",
+						"pending",
+						"uploading",
+						"success",
+						"error"
+					],
+					"direction": "runtime",
+					"read_by": "upload",
+					"consumed_by": "both",
+					"role": "state",
+					"description": "Runtime status of dropzone or individual upload item"
+				},
+				"data-ashlar-upload-zone": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "upload",
+					"consumed_by": "both",
+					"role": "marker",
+					"description": "Designates container as dropzone for drag-and-drop file uploads"
 				}
 			}
 		},
@@ -2238,38 +4227,64 @@
 				"note": "Input control field with HTML5 validity validation."
 			},
 			"attributes": {
-				"data-ashlar-validate": {
-					"type": "boolean",
-					"read_by": "validate",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Enables HTML5 ValidityState field validation."
+				"data-ashlar-error": {
+					"type": "string",
+					"read_by": "validate (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "data-ashlar-error attribute"
 				},
-				"data-ashlar-validate-errors": {
-					"type": "boolean",
+				"data-ashlar-validate": {
+					"type": "marker",
 					"read_by": "validate",
-					"consumed_by": "js",
+					"consumed_by": "both",
 					"role": "marker",
-					"description": "Container element for validation error message list."
+					"description": "Activates validation on form input or field"
 				},
 				"data-ashlar-validate-error": {
 					"type": "string",
-					"enum": [
-						"valueMissing",
-						"typeMismatch",
-						"patternMismatch",
-						"tooLong",
-						"tooShort",
-						"rangeUnderflow",
-						"rangeOverflow",
-						"stepMismatch",
-						"badInput",
-						"customError"
-					],
+					"direction": "author",
 					"read_by": "validate",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Error message item key matching HTML5 ValidityState property or custom backend error key."
+					"description": "Identifies error message template for a specific validation rule"
+				},
+				"data-ashlar-validate-errors": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "validate",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Container element holding validation error message elements"
+				}
+			}
+		},
+		"websocket-connector": {
+			"element": {
+				"recommended_tag": "li",
+				"tag_enforced": false,
+				"note": "WebSocket push transport child element under data-coordinator."
+			},
+			"attributes": {
+				"data-ashlar-websocket-connector": {
+					"type": "enum",
+					"enum": [
+						"connect",
+						"disconnect"
+					],
+					"fallback": "connect",
+					"read_by": "websocket-connector",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Connection command set from outside: connect or disconnect"
+				},
+				"data-ashlar-websocket-connector-url": {
+					"type": "string",
+					"fallback": "",
+					"read_by": "websocket-connector",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "WebSocket endpoint URL (ws:// or wss://)"
 				}
 			}
 		}
