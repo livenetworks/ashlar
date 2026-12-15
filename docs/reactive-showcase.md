@@ -2,8 +2,8 @@
 
 > Interactive reference application (`demo/reactive-showcase/`) demonstrating Ashlar's DOM-first reactive architecture, `data-store`, `data-coordinator`, a custom project coordinator (`ashlar-task-coordinator`), five decoupled consumers, and eleven live verification scenarios (A–K) running against the real compiled bundle.
 
-- **Workspace Application:** [demo/reactive-showcase/index.html](../demo/reactive-showcase/index.html)
-- **52-Check Reactive Audit Suite:** [demo/reactive-showcase/checks.html](../demo/reactive-showcase/checks.html)
+- **Workspace Application:** demo/reactive-showcase/index.html
+- **52-Check Reactive Audit Suite:** demo/reactive-showcase/checks.html
 - **Step-by-Step Coordinator Tutorial:** [Building a Custom Coordinator](./custom-coordinator.md)
 - **Reactive Architecture Reference:** [Reactive Architecture](./reactive.md)
 
@@ -75,12 +75,12 @@ flowchart TD
 
 | Component | File | Responsibility | Fields Written |
 |---|---|---|---|
-| `ashlar-task-coordinator` | [task-coordinator.js](../demo/reactive-showcase/src/app/task-coordinator.js) | Owns `data-ashlar-task-coordinator-selected` & `data-ashlar-task-coordinator-error`, mirrors `data-ashlar-task-*-task`, routes writes to `data-coordinator`, serves snapshots from `data-store`, records bounded 50-entry activity log | Supplies defaults `{ status: 'todo', note: '' }` on create |
-| `ashlar-task-list` | [task-list.js](../demo/reactive-showcase/src/app/task-list.js) | Co-mounted with `list`; converts row clicks into `request-select`, inline note changes into `request-update`, and marks selected row `aria-current="true"` | `note` |
-| `ashlar-task-details` | [task-details.js](../demo/reactive-showcase/src/app/task-details.js) | Displays selected task via `fill()`, toggles `aria-pressed` on status buttons, gates single-task delete with `confirm` | `status` (plus delete) |
-| `ashlar-task-form` | [task-form.js](../demo/reactive-showcase/src/app/task-form.js) | New/edit task form gated by `validate` and hydrated via `ashlarFill` on selection change (never overwritten by background refreshes) | `title`, `description`, `priority`, `assignee`, `due` |
-| `ashlar-task-statistics` | [task-statistics.js](../demo/reactive-showcase/src/app/task-statistics.js) | Pure derived functions (`summarize`, `workloadOf`) batched with `createBatcher`, counting every recomputation on `data-ashlar-task-statistics-computed` | Read-only |
-| `ashlar-task-activity` | [task-activity.js](../demo/reactive-showcase/src/app/task-activity.js) | Keyed activity timeline rendered via `createBatcher` + `renderList` | Read-only |
+| `ashlar-task-coordinator` | task-coordinator.js | Owns `data-ashlar-task-coordinator-selected` & `data-ashlar-task-coordinator-error`, mirrors `data-ashlar-task-*-task`, routes writes to `data-coordinator`, serves snapshots from `data-store`, records bounded 50-entry activity log | Supplies defaults `{ status: 'todo', note: '' }` on create |
+| `ashlar-task-list` | task-list.js | Co-mounted with `list`; converts row clicks into `request-select`, inline note changes into `request-update`, and marks selected row `aria-current="true"` | `note` |
+| `ashlar-task-details` | task-details.js | Displays selected task via `fill()`, toggles `aria-pressed` on status buttons, gates single-task delete with `confirm` | `status` (plus delete) |
+| `ashlar-task-form` | task-form.js | New/edit task form gated by `validate` and hydrated via `ashlarFill` on selection change (never overwritten by background refreshes) | `title`, `description`, `priority`, `assignee`, `due` |
+| `ashlar-task-statistics` | task-statistics.js | Pure derived functions (`summarize`, `workloadOf`) batched with `createBatcher`, counting every recomputation on `data-ashlar-task-statistics-computed` | Read-only |
+| `ashlar-task-activity` | task-activity.js | Keyed activity timeline rendered via `createBatcher` + `renderList` | Read-only |
 
 ---
 

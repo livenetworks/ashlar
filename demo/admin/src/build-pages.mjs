@@ -70,10 +70,7 @@ try {
 	const sitemapEntries = [
 		'\t<!-- Main Demos -->',
 		'\t<url>\n\t\t<loc></loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>1.0</priority>\n\t</url>',
-		'\t<url>\n\t\t<loc>reactive-showcase/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
-		'\t<url>\n\t\t<loc>reactive-showcase/checks.html</loc>\n\t\t<changefreq>monthly</changefreq>\n\t\t<priority>0.7</priority>\n\t</url>',
 		'\t<url>\n\t\t<loc>admin/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
-		'\t<url>\n\t\t<loc>spa/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
 		'\t<url>\n\t\t<loc>landing/index.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.9</priority>\n\t</url>',
 		'\t<url>\n\t\t<loc>scoped-theme.html</loc>\n\t\t<changefreq>weekly</changefreq>\n\t\t<priority>0.7</priority>\n\t</url>',
 		'',

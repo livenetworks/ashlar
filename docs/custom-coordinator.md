@@ -1,6 +1,6 @@
 # Building a Custom Coordinator in Ashlar
 
-> A step-by-step developer guide and complete reference implementation for building application-level coordinators on Ashlar's DOM-first reactive architecture, based on the shipped `ashlar-task-coordinator` in [demo/reactive-showcase/](../demo/reactive-showcase/index.html).
+> A step-by-step developer guide and complete reference implementation for building application-level coordinators on Ashlar's DOM-first reactive architecture, based on the shipped `ashlar-task-coordinator` in demo/reactive-showcase/.
 
 For the core reactive runtime (`fill`, `renderList`, `createBatcher`, attribute observation, and performance measurements), see [Reactive Architecture](./reactive.md). For general coordinator rules and Doctrine boundaries, see [The Coordinator Doctrine](./architecture/coordinator.md).
 
@@ -604,7 +604,7 @@ node tests/headless/reactive-workspace.mjs
 
 ## 4. Complete Executable Code Examples
 
-All files below run directly in the browser without a bundler when loaded after `dist/ashlar.iife.js` (as shipped in [demo/reactive-showcase/index.html](../demo/reactive-showcase/index.html)).
+All files below run directly in the browser without a bundler when loaded after `dist/ashlar.iife.js` (as shipped in demo/reactive-showcase/index.html).
 
 ### 4.1 HTML Markup & Store Configuration
 
@@ -781,7 +781,7 @@ All files below run directly in the browser without a bundler when loaded after 
 </html>
 ```
 
-### 4.2 Coordinator JavaScript ([task-coordinator.js](../demo/reactive-showcase/src/app/task-coordinator.js))
+### 4.2 Coordinator JavaScript (task-coordinator.js)
 
 ```javascript
 // The one component that knows several consumers. It listens on its own element, never on
@@ -958,7 +958,7 @@ All files below run directly in the browser without a bundler when loaded after 
 })();
 ```
 
-### 4.3 Stateless Consumer JavaScript ([task-details.js](../demo/reactive-showcase/src/app/task-details.js))
+### 4.3 Stateless Consumer JavaScript (task-details.js)
 
 ```javascript
 // Shows the selected task. It never reads the store and never knows another consumer:
@@ -1020,7 +1020,7 @@ All files below run directly in the browser without a bundler when loaded after 
 
 *(Note on CSS state switching in `#task-details`: CSS shows `[data-state="empty"]` when `[data-ashlar-task-details]` lacks `[data-ashlar-task-details-task]` and shows `[data-state="task"]` when `[data-ashlar-task-details-task]` is present — zero JavaScript `style.display` toggling is required.)*
 
-### 4.4 Batched Derived Consumer JavaScript ([task-statistics.js](../demo/reactive-showcase/src/app/task-statistics.js))
+### 4.4 Batched Derived Consumer JavaScript (task-statistics.js)
 
 ```javascript
 // Figures for the tasks it is given. Nothing is cached: every delivery recomputes, and the

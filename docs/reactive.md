@@ -242,7 +242,7 @@ Read the complete 11-step walkthrough and architecture diagrams in **[Building a
 
 ## 9. Custom Coordinator Complete Example
 
-The complete multi-component task workspace (`ashlar-task-coordinator` + 5 consumers + 11 live verification scenarios) ships in [demo/reactive-showcase/](../demo/reactive-showcase/index.html) and is documented in full in [Building a Custom Coordinator §4](./custom-coordinator.md#4-complete-executable-code-examples) and [Ashlar Reactive Workspace Showcase](./reactive-showcase.md).
+The complete multi-component task workspace (`ashlar-task-coordinator` + 5 consumers + 11 live verification scenarios) ships in demo/reactive-showcase/ and is documented in full in [Building a Custom Coordinator §4](./custom-coordinator.md#4-complete-executable-code-examples) and [Ashlar Reactive Workspace Showcase](./reactive-showcase.md).
 
 Below is a compact, standalone reactive component + request-event example demonstrating `registerComponent`, `ATTRIBUTES`, `createBatcher`, `renderList`, `fill`, and `destroy()` in a single module:
 

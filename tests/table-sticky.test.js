@@ -323,11 +323,8 @@ test('pure-table .section-card>main strips padding and un-traps overflow for pag
 
 test('all demo tables have <thead> and no accidental inline overflow trap on non-virtual ancestors', () => {
 	const adminDir = path.join(REPO_ROOT, 'demo/admin/src/pages');
-	const spaDir = path.join(REPO_ROOT, 'demo/spa/src');
 	const htmlFiles = [
-		...fs.readdirSync(adminDir).filter(f => f.endsWith('.html')).map(f => path.join(adminDir, f)),
-		...fs.readdirSync(spaDir, { recursive: true }).filter(f => String(f).endsWith('.html')).map(f => path.join(spaDir, String(f))),
-		path.join(REPO_ROOT, 'demo/reactive-showcase/index.html')
+		...fs.readdirSync(adminDir).filter(f => f.endsWith('.html')).map(f => path.join(adminDir, f))
 	];
 
 	for (const filePath of htmlFiles) {
