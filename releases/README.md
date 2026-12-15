@@ -4,6 +4,10 @@ A chronological index of releases for the Ashlar UI framework. Each release incl
 
 ---
 
+### [v3.1.0](./v3.1.0.md) — December 15, 2026
+Security, stability, cross-browser, and AI-discoverability release: deduplicated IndexedDB connections & `data-ashlar-data-store-db` isolation, inert `<template>` `editor` sanitization & shared URL/attribute guards, fail-closed `uuid()`, lifecycle `dispose()` handles, production `attributeFilter` narrowing, non-intercepting `warn()`, `@supports (field-sizing: content)` autoresize fallback, and unified `llms.txt` / schema pipelines.  
+👉 [Read full v3.1.0 release notes](./v3.1.0.md)
+
 ### [v3.0.0](./v3.0.0.md) — December 15, 2026
 **Breaking:** full DOM namespace migration `ln-` → `ashlar` (`data-ashlar-*` attributes, `ashlar-*:*` events, `el.ashlar{Name}` / `window.Ashlar.*` APIs, `.ashlar-*` classes), cross-skin shell/layout/overlay dismissal lifted into Ashlar, the `docs.ashlar.software` human docs, and full-application demos moved to [Meridian Operations](https://github.com/livenetworks/meridian-operations).  
 👉 [Read full v3.0.0 release notes](./v3.0.0.md)
