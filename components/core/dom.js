@@ -98,7 +98,8 @@ export function isUrlAttr(name) {
 
 /**
  * Validates URL values against unsafe schemes (e.g. javascript:, vbscript:, data:text/html).
- * Empty strings and relative URLs without a scheme are allowed.
+ * Empty strings and relative URLs without a scheme are allowed. Object URLs
+ * (blob:) are excluded from data bindings.
  */
 export function isSafeUrl(value, attrName) {
 	if (value == null) return true;
@@ -107,7 +108,7 @@ export function isSafeUrl(value, attrName) {
 	if (!SCHEME_PREFIX.test(cleaned)) return true;
 	if (SAFE_URL_SCHEMES.test(cleaned)) return true;
 	const attr = attrName ? String(attrName).trim().toLowerCase() : '';
-	if ((attr === 'src' || attr === 'poster') && (/^blob:/i.test(cleaned) || SAFE_MEDIA_DATA_URL.test(cleaned))) {
+	if ((attr === 'src' || attr === 'poster') && SAFE_MEDIA_DATA_URL.test(cleaned)) {
 		return true;
 	}
 	return false;

@@ -200,6 +200,65 @@ run('demo/admin/editor.html (security)', async ({ page }) => {
 		assert(!/<img|<script/i.test(res.textarea), 'textarea has no <img> or <script>');
 	});
 
+	await check('Rich text drop sanitizes markup and inserts at the drop point', async () => {
+		await mount('sec-drop', '<p>beforeafter</p>');
+		const result = await page.evaluate(() => {
+			const ta = document.getElementById('sec-drop');
+			const host = ta.closest('[data-ashlar-editor]');
+			const surface = host.ashlarEditor._surface;
+			Object.assign(host.style, {
+				position: 'fixed',
+				top: '120px',
+				left: '120px',
+				width: '320px',
+				zIndex: '10000'
+			});
+			const caret = document.createRange();
+			caret.setStart(surface.firstChild.firstChild, 'before'.length);
+			caret.collapse(true);
+			const rect = caret.getBoundingClientRect();
+			const dt = new DataTransfer();
+			dt.setData('text/html', '<span><strong class="discard">middle</strong></span>');
+			dt.setData('text/plain', 'unused fallback');
+			const options = { dataTransfer: dt, bubbles: true, cancelable: true, clientX: rect.x, clientY: rect.y + rect.height / 2 };
+			const dragOver = new DragEvent('dragover', options);
+			const drop = new DragEvent('drop', options);
+			const changes = [];
+			host.addEventListener('ashlar-editor:changed', e => changes.push(e.detail.html));
+			surface.firstChild.dispatchEvent(dragOver);
+			surface.firstChild.dispatchEvent(drop);
+			return {
+				accepted: dragOver.defaultPrevented && drop.defaultPrevented,
+				text: surface.textContent,
+				formatted: surface.querySelector('strong')?.outerHTML,
+				html: surface.innerHTML,
+				textarea: ta.value,
+				changes
+			};
+		});
+		await unmount('sec-drop');
+		assert(result.accepted, 'dragover accepts text and drop cancels native insertion');
+		assert(result.text === 'beforemiddleafter', `safe content is inserted at the drop point (got ${JSON.stringify(result.text)})`);
+		assert(result.formatted === '<strong>middle</strong>', 'formatting survives while unsupported attributes are stripped');
+		assert(result.textarea === result.html, 'textarea contains the cleaned editor HTML');
+		assert(result.changes.length === 1 && result.changes[0] === result.html, 'one changed event carries the cleaned HTML');
+	});
+
+	await check('Plain text drop inserts literal text', async () => {
+		await mount('sec-drop-text', '');
+		const result = await page.evaluate(() => {
+			const ta = document.getElementById('sec-drop-text');
+			const surface = ta.closest('[data-ashlar-editor]').ashlarEditor._surface;
+			const dt = new DataTransfer();
+			dt.setData('text/plain', '<strong>literal</strong>');
+			const drop = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true });
+			surface.dispatchEvent(drop);
+			return { canceled: drop.defaultPrevented, text: surface.textContent, formatted: !!surface.querySelector('strong') };
+		});
+		await unmount('sec-drop-text');
+		assert(result.canceled && result.text === '<strong>literal</strong>' && !result.formatted, 'plain text stays literal');
+	});
+
 	// 7. Nested unwrap bypass
 	await check('7. Nested children of unwrapped tags are sanitized', async () => {
 		await mount('sec-nested', '');

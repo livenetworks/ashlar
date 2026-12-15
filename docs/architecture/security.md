@@ -157,16 +157,11 @@ Exposing API tokens, basic auth passphrases, or custom header credentials inside
 
 ## 5. AJAX Fragment Trust Boundary
 
-`ajax` swaps server-returned HTML fragments into the DOM via `innerHTML`. It performs **no client-side sanitization** — no DOMPurify pass, no regex script/attribute stripping — and that is deliberate.
+`ajax` inserts `response.content[id]` as application HTML. `list` and `table` also parse `record.html` as application HTML when rendering without an item or row template. These inputs preserve authored markup and Ashlar attributes. The application that produces each fragment is responsible for making it safe before it reaches the component.
 
-The trust model is same-origin and first-party: `ajax` only routes requests to **our own** backend, and every fragment in the JSON response is markup our server chose to emit. Sanitizing untrusted *user* input is the server's job, done before the fragment is rendered and returned — the boundary where the full request context actually lives.
+Generate fragments from templates controlled by the application. Escape untrusted values for their output context, validate URLs, and sanitize any user-authored rich HTML before rendering it in a fragment. Apply this contract to stored data, request values, and records delivered through application events or stores. The contract applies even when the response comes from the same origin or the HTML is wrapped in JSON.
 
-Running a client-side sanitizer here would be actively harmful, not defensive:
-
-* **It would break returned components.** A fragment may legitimately carry `data-ashlar-*` hooks or whole `ashlar-*` components meant to hydrate on insertion. A generic stripper corrupts exactly these — e.g. an attribute like `data-ashlar-confirm` holds event-like substrings that a naive filter mistakes for an inline handler and removes, silently breaking the component.
-* **It offers no real protection.** Regex HTML parsing on the client is fragile and bypassable; it cannot outperform the server, which already owns the output and has the context to encode it correctly.
-
-Push HTML encoding and sanitization to the server. The client trusts what its own origin returns.
+For ordinary list and table records, supply structured fields and bind them to an authored template with `data-ashlar-field` and `data-ashlar-attr`. Reserve `record.html` for prepared application markup. To verify a production integration, inspect the template and rendering path for each fragment producer.
 
 ---
 
@@ -199,7 +194,7 @@ document.addEventListener('ashlar-router:navigated', (e) => {
 - For `data-ashlar-field="prop"`, it updates the element using `el.textContent = data[prop]`.
 - For `data-ashlar-attr="attr:prop"`, it uses `el.setAttribute(attr, data[prop])`.
 
-Both operations are immune to markup injection XSS because they do not invoke the browser's HTML parser.
+Bindings reject event-handler attributes, `srcdoc`, and unsupported URL schemes, including `blob:`. Text bindings assign data as literal text.
 
 ### Avoid Unsafe Interpolation Patterns
 

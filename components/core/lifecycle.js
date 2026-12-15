@@ -151,27 +151,30 @@ function _computeAttrFilter() {
 	return Array.from(names);
 }
 
+function _handleAttrMutations(mutations) {
+	const round = beginRound();
+	for (let i = 0; i < mutations.length; i++) {
+		try {
+			_handleAttrMutation(mutations[i], round);
+		} catch (err) {
+			console.error('[ashlar-core] mutation handler failed', mutations[i].target, err);
+		}
+	}
+}
+
 function _refreshAttrFilter() {
 	if (typeof window === 'undefined' || !window.Ashlar) return;
 	window.Ashlar._attrFilterRefreshQueued = false;
 	const obs = window.Ashlar._attrObserver;
 	if (!obs || typeof document === 'undefined' || !document.body) return;
 	const pending = obs.takeRecords ? obs.takeRecords() : [];
-	if (pending.length) {
-		const round = beginRound();
-		for (let i = 0; i < pending.length; i++) {
-			try {
-				_handleAttrMutation(pending[i], round);
-			} catch (err) {
-				console.error('[ashlar-core] mutation handler failed', pending[i].target, err);
-			}
-		}
-	}
 	obs.disconnect();
 	const filter = _computeAttrFilter();
 	const opts = { attributes: true, subtree: true, attributeOldValue: true };
 	if (filter) opts.attributeFilter = filter;
 	obs.observe(document.body, opts);
+	// A pending handler can write attributes, including ones just added to the filter.
+	if (pending.length) _handleAttrMutations(pending);
 }
 
 function _scheduleAttrFilterRefresh() {
@@ -257,16 +260,7 @@ function _ensureAttrObserver() {
 	window.Ashlar._refreshAttrFilter = _scheduleAttrFilterRefresh;
 
 	guardBody(function () {
-		const observer = new MutationObserver(function (mutations) {
-			const round = beginRound();
-			for (let i = 0; i < mutations.length; i++) {
-				try {
-					_handleAttrMutation(mutations[i], round);
-				} catch (err) {
-					console.error('[ashlar-core] mutation handler failed', mutations[i].target, err);
-				}
-			}
-		});
+		const observer = new MutationObserver(_handleAttrMutations);
 		window.Ashlar._attrObserver = observer;
 		const filter = _computeAttrFilter();
 		const opts = {

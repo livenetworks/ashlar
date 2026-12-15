@@ -104,7 +104,7 @@ Template:
    - Updated `_walkAndSanitize(node, removed)` to recurse into disallowed tags *before* unwrapping children, record removed tags/attributes (while preserving existing `rel="noopener noreferrer"` on `<a>` without false-positive removal warnings), and force `rel="noopener noreferrer"` on `<a>`.
    - Added private `AshlarEditor.prototype._setSurfaceHTML(html)` used by all five non-paste entry points (initial value, `_onTextareaInput`, `_onSetContent`, form `reset`, `setHTML()`). When markup is stripped, `_syncToTextarea()` writes the clean HTML back and, when `isDevMode(this.dom)` is true, emits one `[ashlar-editor]` `console.warn`.
    - Guarded link popover `_apply()` with `if (url && !_isSafeHref(url)) return;`.
-   - **Remaining risk:** Native browser drag-and-drop of HTML into the `contenteditable` surface does not trigger `paste` and is not routed through `_sanitizeHTML()` (documented in Phase 6/Phase 9 tracking if needed).
+   - The review follow-up below covers drag-and-drop into the editing surface through the same sanitizer as paste.
 6. **Tests:**
    - Added `tests/headless/editor-security.mjs` (15 sections, 42 assertions covering all 6 entry points including inert paste parse, nested unwrap bypass, event attributes, unsafe URL schemes, allowed URL schemes, lossless allowlist preservation, toolbar round-trip, `changed` `detail.html`, deterministic dev-mode warning on/off, and link popover `javascript:` rejection): `node tests/headless/editor-security.mjs` → **PASSED** (42 ✓, 0 ✗, 0 uncaught page errors).
    - Updated `tests/headless/editor.mjs:146` to allow `rel="noopener noreferrer"` on pre-filled links (`/<a href="https:\/\/linkedin\.com"[^>]*>LinkedIn<\/a>/`): `node tests/headless/editor.mjs` → 99 ✓, 2 ✗ (failed only on section `Form integration: Load record fills title and editor` at `:387` `Load record sets the title input`; verified identically failing on baseline `HEAD:components/editor/src/editor.js`, pre-existing).
@@ -181,7 +181,7 @@ Template:
      - Finalized production build (`node tests/headless/perf-benchmarks.mjs`): churn `cdpScriptMs: 20.37 ms` (`inPageScriptMs: 242.2 ms`), control `cdpScriptMs: 33.4 ms` (`50000` hits).
    - **Implementation (`components/core/lifecycle.js` + `components/core/events.js`):**
      - Added `_computeAttrFilter()` returning `null` (unfiltered) when `hasActiveDebug()` is true or `registry.reactiveWildcard.length > 0`, and otherwise the union of `registry.byAttr`, `registry.byReactive`, and `registry.byDeclaredAttr` keys (falling back to `['data-ashlar-debug']` if empty so `observe()` never receives `[]`).
-     - Added `_refreshAttrFilter()` (drains `obs.takeRecords()`, runs `_handleAttrMutation` on any pending records, disconnects, and re-observes with updated `attributeFilter`) and `_scheduleAttrFilterRefresh()` batched with `queueMicrotask` via `window.Ashlar._attrFilterRefreshQueued`.
+     - Added `_refreshAttrFilter()` and `_scheduleAttrFilterRefresh()`, batched with `queueMicrotask` via `window.Ashlar._attrFilterRefreshQueued`. The review follow-up below changes the refresh order to preserve writes made by pending handlers.
      - Wired `_scheduleAttrFilterRefresh()` into `_registerAttrEntry()`, `observeAttributes()` disposer, and `setDebugSink()` (`components/core/events.js` via `window.Ashlar._refreshAttrFilter`).
 6. **Tests:**
    - Extended `tests/_attr-observer-env.js` to capture `options.attributeFilter`, `observe`/`disconnect` counts, and support `queuePending` / `takeRecords()`.
@@ -275,7 +275,7 @@ Template:
 #### 1. Security boundary coverage matrix
 | Boundary | Existing tests (`file:line`) | Added in phase | Gap / Status |
 |---|---|---|---|
-| Editor sanitization (6 entry points, inert paste, URL schemes, `on*` attrs, `rel`) | `tests/headless/editor-security.mjs` (`:4-426`), `tests/headless/editor.mjs:264,301-320` | 3 | Covered (native browser drag-and-drop HTML into `contenteditable` remains documented) |
+| Editor sanitization (7 entry points including paste and drop, URL schemes, `on*` attrs, `rel`) | `tests/headless/editor-security.mjs`, `tests/headless/editor.mjs:264,301-320` | 3 + review follow-up | Rich and plain-text drops extend the original coverage |
 | Include trust contract | `tests/headless/include.mjs:335-395` | 3 | Covered (trusted application template contract documented) |
 | UUID secure fallback (`randomUUID` → `getRandomValues` → fail-closed) | `tests/core-crypto.test.js:250-327` | 2 | Covered |
 | Crypto envelope / KDF / fail-closed | `tests/core-crypto.test.js:1-249,329-425` | baseline + 5 | Covered |
@@ -293,11 +293,11 @@ Re-ran `Select-String -Path "components/*/src/*.js","components/core/*.js" -Patt
 
 | File | Line | Sink & Expected source | Classification | Action |
 |---|---|---|---|---|
-| `components/ajax/src/ajax.js` | `:216` | `targetElement.innerHTML = data.content[targetId]` (same-origin server JSON response) | **Trusted server output** | Documented (`components/ajax/README.md`, `docs/architecture/security.md` §5); unchanged |
+| `components/ajax/src/ajax.js` | `:216` | `targetElement.innerHTML = data.content[targetId]` | **Application fragment requiring a trusted renderer** | Endpoint owns escaping and sanitization before rendering. See [fragment contract](../../docs/architecture/security.md#5-ajax-fragment-trust-boundary). |
 | `components/date/src/date.js` | `:183` | `btn.innerHTML = '<svg class="ashlar-icon" ...><use href="#ashlar-icon-calendar"></use></svg>'` | **Static literal markup** | Zero dynamic input; unchanged |
 | `components/icon/src/icon.js` | `:91` | `sym.innerHTML = inner` (SVG fetched from pinned `BASE_CDN` / `iconCustomCdn` or `localStorage`) | **Trusted asset** | Documented (`icon.js:90`, `docs/architecture/security.md` §7); unchanged |
-| `components/list/src/list.js` | `:957` | `temp.innerHTML = html` (`_parseHtmlItem(record.html)` or SSR `el.outerHTML` at `:586`) | **Trusted server output** | Unchanged (analogous to `table.js:174`) |
-| `components/table/src/table.js` | `:174` | `temp.innerHTML = record.html` (`_serverRow(record)` — `"A row as the server wrote it"`) | **Trusted server output** | Unchanged |
+| `components/list/src/list.js` | `:957` | `temp.innerHTML = html` in `_parseHtmlItem` for `record.html` or previously rendered SSR markup | **Application markup** | Record producers own the fragment contract. Prefer structured fields and an item template for ordinary records. |
+| `components/table/src/table.js` | `:176` | `temp.innerHTML = record.html` in `_serverRow` | **Application markup** | Record producers own the fragment contract. Prefer structured fields and a row template for ordinary records. |
 | `components/upload/src/upload.js` | `:591` | `if (self.list) self.list.innerHTML = ''` (clear-only; user `file.name` goes through `fill()` → `textContent` at `:303`) | **Clear-only (`''`)** | No user-controlled `innerHTML` write; unchanged |
 
 #### 3. CSP compatibility audit (documentation only)
@@ -338,8 +338,16 @@ Grep across `components/*/src/*.js` and `components/core/*.js`:
      upload              | PASS   | 57  | 0 | 8.3  |
      ```
    - `node tests/headless/router.mjs` → 60 ✓, 1 ✗ (failed only on the pre-existing Phase 4 section `Auxiliary region {{id}} is filled`, `:291` `"📑 Logs for User #{{id}}"`).
-7. **Compatibility:** Fully backward compatible for all safe URLs (`http:`, `https:`, `mailto:`, `tel:`, relative paths, `#fragments`, `''`, and `data:image/*` / `blob:` on `src`/`poster`) and non-`on*`/non-`srcdoc` attributes. `javascript:` / `vbscript:` / `data:text/html` URLs and `on*`/`srcdoc` bindings from data are refused with dev-mode `warn()`.
+7. **Compatibility:** The Phase 6 implementation preserved standard, relative, and raster image URLs supported by the policy. The review follow-up below removes the previous `blob:` exception.
 8. **Documentation:** Updated `components/core/README.md` (`fill`, `fillTemplate`, `compileTokens`/`applyTokens`, new `CSP Compatibility` section), `docs-mcp/components/core.md`, and `docs-mcp/components/fill.md`.
+
+### Review follow-up for Phases 3, 4, and 6
+
+- **Editor**. Drop cancels the browser's default insertion. It reads the HTML or plain text transfer through the paste sanitizer and inserts a copy at the drop point. Tests cover HTML cleanup, caret placement, literal text, textarea synchronization, and the `changed` event.
+- **Attribute observer**. Refresh now takes pending records, disconnects, and attaches the new filter before dispatching those records. The regression test covers a pending handler writing a second observed attribute during refresh.
+- **Object URLs**. The repository has no production caller that binds `blob:` through `isSafeUrl()`. The special case was removed from the shared policy. The Include fixture's authored template URL uses a separate code path.
+- **Fragment producers**. The AJAX demo contains static response examples, and the list/table raw HTML fixture in `tests/headless/row-reuse.mjs` uses controlled test values. The repo's Admin Documents API returns structured records through `queryDocuments`. Production renderers supplied by integrating applications require their own verification. The README contracts and [security architecture](../../docs/architecture/security.md#5-ajax-fragment-trust-boundary) specify how producers must prepare each fragment.
+- **Verification**. `npm run build` succeeded. `npm test` passed 384 tests with 0 failures. Headless Chrome passed `editor-security`, `security-boundaries`, `ajax`, and `row-reuse`. The general `editor` suite reached 99 passing assertions and reproduced the previously documented `Load record sets the title input` failure at `tests/headless/editor.mjs:387`.
 
 ## Phase 7
 

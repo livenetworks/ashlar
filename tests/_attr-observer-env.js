@@ -20,6 +20,7 @@ export function setupAttrObserver({ debug = false, sink = null } = {}) {
 		}
 		disconnect() {
 			disconnectCount++;
+			if (this.cb === callback) pending.length = 0;
 		}
 		takeRecords() {
 			const out = pending.slice();
@@ -41,6 +42,7 @@ export function setupAttrObserver({ debug = false, sink = null } = {}) {
 		// Valid once a component has been registered (that installs the observer).
 		fire: records => callback(records),
 		queuePending: records => pending.push(...records),
+		deliverPending: () => callback(pending.splice(0)),
 		options: () => lastOptions,
 		filter: () => (lastOptions && lastOptions.attributeFilter ? lastOptions.attributeFilter.slice() : null),
 		counts: () => ({ observe: observeCount, disconnect: disconnectCount }),

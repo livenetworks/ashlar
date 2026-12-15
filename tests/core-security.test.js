@@ -108,7 +108,9 @@ test('isSafeUrl rejects javascript:, vbscript:, data:text/html, and SVG data URL
 		assert.equal(isSafeUrl(url, 'href'), false, `href should reject: ${JSON.stringify(url)}`);
 		assert.equal(isSafeUrl(url, 'src'), false, `src should reject: ${JSON.stringify(url)}`);
 	}
-	assert.equal(isSafeUrl('blob:https://example.com/123', 'href'), false);
+	for (const attr of ['href', 'src', 'poster']) {
+		assert.equal(isSafeUrl(' \tBlOb:https://example.com/123', attr), false, `blob should be refused in ${attr}`);
+	}
 	assert.equal(isSafeUrl('data:image/png;base64,iVBORw0KGgo=', 'href'), false);
 
 	const safe = [
@@ -130,7 +132,6 @@ test('isSafeUrl rejects javascript:, vbscript:, data:text/html, and SVG data URL
 	}
 	assert.equal(isSafeUrl('data:image/png;base64,iVBORw0KGgo=', 'src'), true);
 	assert.equal(isSafeUrl('data:image/webp;base64,UklGRg==', 'poster'), true);
-	assert.equal(isSafeUrl('blob:https://example.com/123', 'src'), true);
 });
 
 test('shouldInterceptLink refuses javascript:, vbscript:, and data: hrefs', () => {

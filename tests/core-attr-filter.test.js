@@ -152,3 +152,29 @@ test('pending records emitted before microtask refresh are drained and handled v
 		env.restore();
 	}
 });
+
+test('attribute writes from pending handlers survive a filter refresh', async () => {
+	const env = setupAttrObserver();
+	try {
+		const host = makeHost();
+		const handled = [];
+		observeAttributes(['data-ashlar-trigger'], el => {
+			const name = 'data-ashlar-followup';
+			const record = el.write(name, 'ready');
+			if (env.filter().includes(name)) env.queuePending([record]);
+		});
+		observeAttributes(['data-ashlar-followup'], (el, name) => {
+			handled.push(el.getAttribute(name));
+		});
+		await flushMicrotasks();
+
+		env.queuePending([host.write('data-ashlar-trigger', 'start')]);
+		observeAttributes(['data-ashlar-late'], () => {});
+		await flushMicrotasks();
+		env.deliverPending();
+
+		assert.deepEqual(handled, ['ready']);
+	} finally {
+		env.restore();
+	}
+});

@@ -157,7 +157,7 @@ ajax uses a local `findElements` rather than the core helper of the same name: i
 
 ### Trust boundary
 
-ajax operates under a trusted, same-origin model: it expects every HTML fragment in the JSON response to be safe. It performs **no** client-side sanitization or regex script/attribute filtering — that would be fragile and would corrupt valid markup (e.g. stripping `data-ashlar-confirm` values that contain event-like substrings). Sanitizing user-submitted HTML is the server's job, done before the fragment is rendered. See [Security §5 — AJAX Fragment Trust Boundary](../../docs/architecture/security.md#5-ajax-fragment-trust-boundary).
+AJAX inserts each `content[id]` fragment as supplied. The endpoint must render it from an application-controlled template, escape untrusted values for their output context, and sanitize user-authored rich HTML before rendering. This requirement applies to same-origin responses. See [Security §5 — AJAX Fragment Trust Boundary](../../docs/architecture/security.md#5-ajax-fragment-trust-boundary).
 
 ### Error detail shape
 

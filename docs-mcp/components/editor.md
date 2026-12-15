@@ -121,7 +121,7 @@ All events bubble from the parent container (`this.dom`):
 
 ### Content Sanitization Contract
 
-All six entry points (initial `<textarea>` value, `<textarea>` `input`, `ashlar-editor:set-content`, `setHTML()`, parent form `reset`, and paste) pass through one inert `<template>` sanitizer before reaching the editing surface or `<textarea>`:
+The initial `<textarea>` value, `<textarea>` `input`, `ashlar-editor:set-content`, `setHTML()`, parent form `reset`, paste, and drop all pass through one inert `<template>` sanitizer before reaching the editing surface or `<textarea>`. Dropping HTML or plain text inserts a sanitized copy at the drop point.
 
 - **Allowed tags:** `P`, `BR`, `STRONG`, `B`, `EM`, `I`, `U`, `S`, `A`, `UL`, `OL`, `LI`, `H2`, `H3`, `H4`, `BLOCKQUOTE`, `PRE`, `CODE`, `DIV`.
 - **Dropped with descendants:** `SCRIPT`, `STYLE`, `TEMPLATE`, `NOSCRIPT`, `IFRAME`, `FRAME`, `FRAMESET`, `OBJECT`, `EMBED`, `TITLE`, `TEXTAREA`, `SELECT`, `XMP`, `NOEMBED`, `NOFRAMES`, plus non-HTML namespaces (`svg`/`math`). Other disallowed tags are sanitized recursively before unwrapping.

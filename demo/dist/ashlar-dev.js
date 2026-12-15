@@ -1,8 +1,8 @@
-function et() {
+function tt() {
   return typeof window > "u" ? !1 : window.Ashlar && window.Ashlar.debug === !0 ? !0 : !!(window.Ashlar && window.Ashlar._debugSink);
 }
 function W() {
-  return et() ? !0 : typeof document < "u" && document.body ? document.body.hasAttribute("data-ashlar-debug") || document.body.querySelector("[data-ashlar-debug]") !== null : !1;
+  return tt() ? !0 : typeof document < "u" && document.body ? document.body.hasAttribute("data-ashlar-debug") || document.body.querySelector("[data-ashlar-debug]") !== null : !1;
 }
 function y(t) {
   if (typeof window > "u") return !1;
@@ -28,14 +28,14 @@ typeof window < "u" && (window.Ashlar = window.Ashlar || {});
 function Tt(t, e) {
   window.Ashlar = window.Ashlar || {}, window.Ashlar._debugSink = t, window.Ashlar._debugIsContained = e || null, window.Ashlar._refreshAttrFilter && window.Ashlar._refreshAttrFilter();
 }
-function at(t, e, a) {
+function et(t, e, a) {
   const r = a || {};
   window.Ashlar._debugSink && window.Ashlar._debugSink("event", e, t, r), t.dispatchEvent(new CustomEvent(e, {
     bubbles: !0,
     detail: r
   }));
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.dispatch = at);
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.dispatch = et);
 function v(t, e) {
   if (!document.body) {
     document.addEventListener("DOMContentLoaded", function() {
@@ -46,20 +46,20 @@ function v(t, e) {
   t();
 }
 const Mt = /* @__PURE__ */ new Set(["href", "src", "action", "formaction", "xlink:href", "poster", "data"]), Nt = /^(?:https?|mailto|tel):/i, Bt = /^data:image\/(?:png|jpe?g|gif|webp|avif);/i, Ut = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-function rt(t) {
+function at(t) {
   if (!t || typeof t != "string") return !1;
   const e = t.trim().toLowerCase();
   return e.startsWith("on") || e === "srcdoc";
 }
-function nt(t) {
+function rt(t) {
   return !t || typeof t != "string" ? !1 : Mt.has(t.trim().toLowerCase());
 }
-function st(t, e) {
+function nt(t, e) {
   if (t == null) return !0;
   const a = String(t).replace(/[\u0000-\u0020\u007f]+/g, "");
   if (!a || !Ut.test(a) || Nt.test(a)) return !0;
   const r = e ? String(e).trim().toLowerCase() : "";
-  return !!((r === "src" || r === "poster") && (/^blob:/i.test(a) || Bt.test(a)));
+  return !!((r === "src" || r === "poster") && Bt.test(a));
 }
 function jt(t) {
   const e = t.querySelector('input[name="_method"]');
@@ -93,7 +93,7 @@ function Wt(t, e) {
   }
   return l;
 }
-function lt(t) {
+function st(t) {
   if (typeof t != "string") return !!t;
   const e = t.trim().toLowerCase();
   return e !== "false" && e !== "0" && e !== "" && e !== "off" && e !== "no";
@@ -119,7 +119,7 @@ function Vt(t, e) {
         });
         s.checked = d.indexOf(s.value) !== -1;
       } else
-        s.checked = lt(n);
+        s.checked = st(n);
       r.push(s);
     } else if (s.type === "radio")
       s.checked = s.value === String(n), r.push(s);
@@ -133,19 +133,19 @@ function Vt(t, e) {
   }
   return r;
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.coerceBool = lt, window.Ashlar.populateForm = Vt, window.Ashlar.serializeForm = Wt, window.Ashlar.resolveFormMethod = jt);
-const ot = {};
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.coerceBool = st, window.Ashlar.populateForm = Vt, window.Ashlar.serializeForm = Wt, window.Ashlar.resolveFormMethod = jt);
+const lt = {};
 function Ht(t, e) {
-  ot[t] = e;
+  lt[t] = e;
 }
 function zt(t) {
-  return ot[t] || { ingress: (e) => e, egress: (e) => e };
+  return lt[t] || { ingress: (e) => e, egress: (e) => e };
 }
 typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.registerDataMapper = Ht, window.Ashlar.getDataMapper = zt);
 function Qt() {
   typeof window > "u" || (window.Ashlar = window.Ashlar || {}, !window.Ashlar._localeObserverBound && (window.Ashlar._localeObserverBound = !0, v(function() {
     new MutationObserver(function() {
-      at(document, "ashlar-core:locale-change", {});
+      et(document, "ashlar-core:locale-change", {});
     }).observe(document.documentElement, {
       attributes: !0,
       attributeFilter: ["lang"],
@@ -153,16 +153,16 @@ function Qt() {
     });
   }, "ashlar-core")));
 }
-const it = {};
+const ot = {};
 function Gt(t, e) {
   if (!t || typeof e != "object") return;
   const a = t.toLowerCase().split("-")[0];
-  it[a] = e;
+  ot[a] = e;
 }
 function Kt(t) {
   if (!t) return null;
   const e = t.toLowerCase().split("-")[0];
-  return it[e] || null;
+  return ot[e] || null;
 }
 typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.registerLocaleFallback = Gt, window.Ashlar.getLocaleFallback = Kt, window.Ashlar.ensureLocaleObserver = Qt);
 function Pt(t) {
@@ -233,16 +233,16 @@ function A(t, e) {
   const a = e.parentElement, r = a ? a.closest(V) : null;
   return r !== null && r !== t && t.contains(r);
 }
-function dt(t, e) {
+function it(t, e) {
   const a = e === null ? "" : String(e);
   t.textContent !== a && (t.textContent = a);
 }
-function ct(t, e) {
+function dt(t, e) {
   if (!t || !e) return t;
   const a = t.querySelector(V) !== null, r = t.querySelectorAll("[data-ashlar-field]");
   for (let i = 0; i < r.length; i++) {
     const n = r[i], d = e[n.getAttribute("data-ashlar-field")];
-    d === void 0 || a && A(t, n) || dt(n, d);
+    d === void 0 || a && A(t, n) || it(n, d);
   }
   const l = t.querySelectorAll("[data-ashlar-attr]");
   for (let i = 0; i < l.length; i++) {
@@ -253,7 +253,7 @@ function ct(t, e) {
       const u = d[c].trim().split(":");
       if (u.length !== 2) continue;
       const f = u[0].trim();
-      if (rt(f)) {
+      if (at(f)) {
         p('[ashlar-core] Refusing to bind unsafe attribute "' + f + '" in data-ashlar-attr', n);
         continue;
       }
@@ -263,7 +263,7 @@ function ct(t, e) {
           n.hasAttribute(f) && n.removeAttribute(f), f === "value" && "value" in n && n.value !== "" && (n.value = "");
         else {
           const w = String(h);
-          if (nt(f) && !st(w, f)) {
+          if (rt(f) && !nt(w, f)) {
             p('[ashlar-core] Refusing unsafe URL for "' + f + '" in fill()', n), n.hasAttribute(f) && n.removeAttribute(f);
             continue;
           }
@@ -300,14 +300,14 @@ function Yt(t, e) {
 typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar._fillBound || (window.Ashlar._fillBound = !0, document.addEventListener("ashlar-fill", function(t) {
   if (!(!t.target.matches || !t.target.matches("[data-ashlar-fillable]")))
     if (t.detail)
-      ct(t.target, t.detail);
+      dt(t.target, t.detail);
     else {
       const e = t.target, a = e.querySelector(V) !== null, r = e.querySelectorAll("[data-ashlar-field]");
       for (let l = 0; l < r.length; l++)
-        a && A(e, r[l]) || dt(r[l], null);
+        a && A(e, r[l]) || it(r[l], null);
     }
 })));
-function ut(t, e) {
+function ct(t, e) {
   if (!t || !e) return t;
   const a = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
   for (; a.nextNode(); ) {
@@ -328,12 +328,12 @@ function ut(t, e) {
     for (let n = 0; n < i.length; n++) {
       const d = i[n];
       if (d.value.indexOf("{{") !== -1) {
-        if (rt(d.name)) {
+        if (at(d.name)) {
           p('[ashlar-core] Refusing to interpolate unsafe attribute "' + d.name + '" in fillTemplate()', s);
           continue;
         }
         const c = d.value.replace(/\{\{\s*(\w+)\s*\}\}/g, r);
-        if (nt(d.name) && !st(c, d.name)) {
+        if (rt(d.name) && !nt(c, d.name)) {
           p('[ashlar-core] Refusing unsafe URL for "' + d.name + '" in fillTemplate()', s), s.removeAttribute(d.name);
           continue;
         }
@@ -358,7 +358,7 @@ function te(t, e, a, r, l) {
     r
   );
 }
-const X = "data-ashlar-render-key";
+const J = "data-ashlar-render-key";
 function ee() {
   const t = /* @__PURE__ */ new Map();
   return {
@@ -379,7 +379,7 @@ function ee() {
 function ae(t, e, a, r, l, o) {
   const s = ee();
   for (let d = t.firstChild; d; d = d.nextSibling) {
-    const c = d.nodeType === 1 ? d.getAttribute(X) : null;
+    const c = d.nodeType === 1 ? d.getAttribute(J) : null;
     c !== null && s.add(c, d);
   }
   const i = [], n = [];
@@ -389,33 +389,33 @@ function ae(t, e, a, r, l, o) {
     let f = s.take(u);
     if (!f) {
       const h = Zt(a, o);
-      if (!h || (ut(h, c), f = h.firstElementChild, !f)) continue;
-      f.setAttribute(X, u);
+      if (!h || (ct(h, c), f = h.firstElementChild, !f)) continue;
+      f.setAttribute(J, u);
     }
     l(f, c, d), n.push(f);
   }
   Xt(t, n), te(o || "ashlar-core", a, i, t, "renderList");
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.fillTemplate = ut, window.Ashlar.fill = ct, window.Ashlar.ashlarFill = Yt, window.Ashlar.renderList = ae);
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.fillTemplate = ct, window.Ashlar.fill = dt, window.Ashlar.ashlarFill = Yt, window.Ashlar.renderList = ae);
 function M(t, e, a) {
   const r = t.getAttribute(e);
   return r === null ? a : r;
 }
-function ht(t, e, a) {
+function ut(t, e, a) {
   const r = parseInt(t.getAttribute(e), 10);
   return isNaN(r) ? a : r;
 }
-function ft(t, e, a = !1) {
+function ht(t, e, a = !1) {
   const r = t.getAttribute(e);
   if (r === null) return !!a;
   const l = r.trim().toLowerCase();
   return !(l === "false" || l === "0");
 }
-function wt(t, e) {
+function ft(t, e) {
   return (t.getAttribute(e) || "").split(",").map((a) => a.trim()).filter(Boolean);
 }
 const $ = /* @__PURE__ */ new Map();
-function pt(t, e) {
+function wt(t, e) {
   const a = (t ? t.join("|") : "") + "::" + e;
   if ($.has(a)) return $.get(a);
   const r = new Set(t || []), l = function(o, s) {
@@ -424,11 +424,11 @@ function pt(t, e) {
   };
   return $.set(a, l), l;
 }
-function bt(t, e, a) {
+function pt(t, e, a) {
   const r = parseFloat(t.getAttribute(e));
   return isNaN(r) ? a : r;
 }
-function gt(t, e, a) {
+function bt(t, e, a) {
   const r = t.getAttribute(e);
   if (!r) return a;
   try {
@@ -437,7 +437,7 @@ function gt(t, e, a) {
     return a;
   }
 }
-function mt(t, e, a, r, l) {
+function gt(t, e, a, r, l) {
   if (!t || e === null) return !0;
   const o = r || "ashlar-component", s = t.type;
   if (s === "trigger" || s === "marker" || s === "string" || s === "list" || !s || e === "" && t.fallback !== void 0)
@@ -493,22 +493,22 @@ function ne(t) {
     if (!l && r.type)
       switch (r.type) {
         case "enum":
-          l = pt(r.values, r.fallback);
+          l = wt(r.values, r.fallback);
           break;
         case "integer":
-          l = ht;
+          l = ut;
           break;
         case "float":
-          l = bt;
+          l = pt;
           break;
         case "boolean":
-          l = ft;
+          l = ht;
           break;
         case "list":
-          l = wt;
+          l = ft;
           break;
         case "json":
-          l = gt;
+          l = bt;
           break;
         case "string":
         default:
@@ -534,14 +534,14 @@ function le(t) {
   if (t.onAttrChange && t.declared) for (const a of t.declared) e.add(a);
   return e;
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.defineAttrs = re, window.Ashlar.attrSpec = ne, window.Ashlar.attrStr = M, window.Ashlar.attrInt = ht, window.Ashlar.attrBool = ft, window.Ashlar.attrList = wt, window.Ashlar.attrEnum = pt, window.Ashlar.attrFloat = bt, window.Ashlar.attrJson = gt);
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.defineAttrs = re, window.Ashlar.attrSpec = ne, window.Ashlar.attrStr = M, window.Ashlar.attrInt = ut, window.Ashlar.attrBool = ht, window.Ashlar.attrList = ft, window.Ashlar.attrEnum = wt, window.Ashlar.attrFloat = pt, window.Ashlar.attrJson = bt);
 const F = 100, N = /* @__PURE__ */ new Map();
 let B = !1;
 function oe() {
   N.clear(), B = !1;
 }
-function H() {
-  return et() ? {} : null;
+function mt() {
+  return tt() ? {} : null;
 }
 function At(t, e, a, r) {
   let l = N.get(e);
@@ -607,7 +607,7 @@ function _t(t) {
       for (const l of r)
         e.byReactive.has(l) || e.byReactive.set(l, []), e.byReactive.get(l).push(t);
   }
-  t.persist && e.persist.push(t), z();
+  t.persist && e.persist.push(t), H();
 }
 function kt() {
   if (W()) return null;
@@ -620,29 +620,29 @@ function kt() {
     for (const a of t.byDeclaredAttr.keys()) e.add(a);
   return e.size || e.add("data-ashlar-debug"), Array.from(e);
 }
+function Ct(t) {
+  const e = mt();
+  for (let a = 0; a < t.length; a++)
+    try {
+      de(t[a], e);
+    } catch (r) {
+      console.error("[ashlar-core] mutation handler failed", t[a].target, r);
+    }
+}
 function ie() {
   if (typeof window > "u" || !window.Ashlar) return;
   window.Ashlar._attrFilterRefreshQueued = !1;
   const t = window.Ashlar._attrObserver;
   if (!t || typeof document > "u" || !document.body) return;
   const e = t.takeRecords ? t.takeRecords() : [];
-  if (e.length) {
-    const l = H();
-    for (let o = 0; o < e.length; o++)
-      try {
-        Ct(e[o], l);
-      } catch (s) {
-        console.error("[ashlar-core] mutation handler failed", e[o].target, s);
-      }
-  }
   t.disconnect();
   const a = kt(), r = { attributes: !0, subtree: !0, attributeOldValue: !0 };
-  a && (r.attributeFilter = a), t.observe(document.body, r);
+  a && (r.attributeFilter = a), t.observe(document.body, r), e.length && Ct(e);
 }
-function z() {
+function H() {
   typeof window > "u" || !window.Ashlar || !window.Ashlar._attrObserver || window.Ashlar._attrFilterRefreshQueued || (window.Ashlar._attrFilterRefreshQueued = !0, queueMicrotask(ie));
 }
-function Z(t, e, a, r, l) {
+function X(t, e, a, r, l) {
   for (let o = 0; o < t.length; o++) {
     const s = t[o];
     if (!e[s.attribute]) continue;
@@ -650,7 +650,7 @@ function Z(t, e, a, r, l) {
     n && (l && At(l, e, a, s.componentTag), n(e, a, r));
   }
 }
-function Ct(t, e) {
+function de(t, e) {
   const a = t.attributeName, r = a.indexOf("data-ashlar-") === 0, l = D(), o = l.byAttr.get(a), s = a.indexOf("data-") === 0 ? l.byReactive.get(a) : void 0, i = !!(l.byDeclaredAttr && l.byDeclaredAttr.has(a));
   if (!r && !o && !s && !(i && y(t.target)))
     return;
@@ -659,9 +659,9 @@ function Ct(t, e) {
   if (i && y(n)) {
     const c = l.byDeclaredAttr.get(a), u = n.getAttribute(a);
     for (let f = 0; f < c.length; f++)
-      mt(c[f].spec, u, a, c[f].componentTag, n);
+      gt(c[f].spec, u, a, c[f].componentTag, n);
   }
-  if (window.Ashlar._debugSink && (r || o || s) && window.Ashlar._debugSink("attr", a, n, { oldValue: t.oldValue, newValue: n.getAttribute(a) }), s && Z(s, n, a, t.oldValue, e), r && l.reactiveWildcard.length && Z(l.reactiveWildcard, n, a, t.oldValue, e), !o) return;
+  if (window.Ashlar._debugSink && (r || o || s) && window.Ashlar._debugSink("attr", a, n, { oldValue: t.oldValue, newValue: n.getAttribute(a) }), s && X(s, n, a, t.oldValue, e), r && l.reactiveWildcard.length && X(l.reactiveWildcard, n, a, t.oldValue, e), !o) return;
   const d = o.length > 1 ? o.slice() : o;
   for (let c = 0; c < d.length; c++) {
     const u = d[c];
@@ -675,16 +675,8 @@ function Ct(t, e) {
   }
 }
 function xt() {
-  window.Ashlar = window.Ashlar || {}, !window.Ashlar._attrObserverBound && (window.Ashlar._attrObserverBound = !0, window.Ashlar._refreshAttrFilter = z, v(function() {
-    const t = new MutationObserver(function(r) {
-      const l = H();
-      for (let o = 0; o < r.length; o++)
-        try {
-          Ct(r[o], l);
-        } catch (s) {
-          console.error("[ashlar-core] mutation handler failed", r[o].target, s);
-        }
-    });
+  window.Ashlar = window.Ashlar || {}, !window.Ashlar._attrObserverBound && (window.Ashlar._attrObserverBound = !0, window.Ashlar._refreshAttrFilter = H, v(function() {
+    const t = new MutationObserver(Ct);
     window.Ashlar._attrObserver = t;
     const e = kt(), a = {
       attributes: !0,
@@ -700,7 +692,7 @@ function x() {
 function E() {
   return window.Ashlar = window.Ashlar || {}, window.Ashlar._subtreeRegistry = window.Ashlar._subtreeRegistry || [];
 }
-function Y(t, e) {
+function Z(t, e) {
   if (!document.contains(t))
     if (e.attribute) {
       const a = t[e.attribute];
@@ -753,9 +745,9 @@ function Et(t) {
       const c = r[d];
       if (c._ashlarDisposed) continue;
       const u = c.query;
-      if (u && (i.matches && i.matches(u) && Y(i, c), n && i.querySelectorAll)) {
+      if (u && (i.matches && i.matches(u) && Z(i, c), n && i.querySelectorAll)) {
         const f = i.querySelectorAll(u);
-        for (let h = 0; h < f.length; h++) Y(f[h], c);
+        for (let h = 0; h < f.length; h++) Z(f[h], c);
       }
     }
   }
@@ -779,7 +771,7 @@ function Dt() {
     });
   }, "ashlar-core"));
 }
-function de(t) {
+function ce(t) {
   if (typeof window > "u") return t();
   window.Ashlar = window.Ashlar || {};
   const e = window.Ashlar._lifecycleObserver;
@@ -819,10 +811,10 @@ function It(t, e) {
         c !== -1 && d.splice(c, 1), d.length || s.byAttr.delete(n);
       }
     }
-    z();
+    H();
   };
 }
-function ce(t) {
+function ue(t) {
   if (!t || !t.query) throw new Error('[ashlar-core] observeLifecycle requires a "query" selector');
   const e = x();
   e.indexOf(t) === -1 && (delete t._ashlarDisposed, e.push(t), t.onSubtreeChange && E().push(t)), Dt();
@@ -846,7 +838,7 @@ function qt(t, e, a, r, l = {}) {
         b.matches && b.matches("[" + m + "]") && L.push(b);
         for (let R = 0; R < L.length; R++) {
           const O = L[R];
-          y(O) && mt(Ft, O.getAttribute(m), m, r, O);
+          y(O) && gt(Ft, O.getAttribute(m), m, r, O);
         }
       }
     n && n(b);
@@ -873,37 +865,37 @@ function qt(t, e, a, r, l = {}) {
     declared: h,
     persist: w
   }), xt();
-  const $t = t.indexOf("[") !== -1 || t.indexOf(".") !== -1 || t.indexOf("#") !== -1, K = l.subtreeQuery || ($t ? t : "[" + t + "]"), P = {
+  const $t = t.indexOf("[") !== -1 || t.indexOf(".") !== -1 || t.indexOf("#") !== -1, G = l.subtreeQuery || ($t ? t : "[" + t + "]"), K = {
     selector: t,
     attribute: e,
     ComponentFn: a,
     onInit: n,
     onSubtreeChange: i,
-    query: K
+    query: G
   };
-  x().push(P), i && K && E().push(P), Dt(), typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar[e] = S, window.Ashlar.registerComponent = qt, window.Ashlar.observeLifecycle = ce, window.Ashlar.observeAttributes = It, window.Ashlar.withoutLifecycle = de);
-  function J() {
+  x().push(K), i && G && E().push(K), Dt(), typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar[e] = S, window.Ashlar.registerComponent = qt, window.Ashlar.observeLifecycle = ue, window.Ashlar.observeAttributes = It, window.Ashlar.withoutLifecycle = ce);
+  function P() {
     vt() > 0 ? St(function() {
       S(document.body);
     }) : S(document.body);
   }
-  return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", J) : J(), S;
+  return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", P) : P(), S;
 }
-function ue(t, e) {
+function he(t, e) {
   let a = !1;
   return function() {
     a || (a = !0, queueMicrotask(function() {
       a = !1;
-      const l = H();
+      const l = mt();
       l && At(l, t, ""), t(), e && e();
     }));
   };
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.createBatcher = ue);
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.createBatcher = he);
 function Lt(t) {
   return (t || "").replace(/^#/, "");
 }
-function Q(t) {
+function z(t) {
   const e = t === void 0 ? location.hash : t, a = {}, r = Lt(e);
   if (!r) return a;
   const l = r.split("&");
@@ -920,14 +912,14 @@ function Q(t) {
   }
   return a;
 }
-function he(t) {
+function fe(t) {
   if (!t) return null;
-  const e = Q();
+  const e = z();
   return t in e ? e[t] : null;
 }
-function fe(t, e) {
+function we(t, e) {
   if (!t) return;
-  const a = Q();
+  const a = z();
   e == null ? delete a[t] : a[t] = String(e);
   const l = Object.keys(a).map(function(o) {
     const s = a[o];
@@ -935,26 +927,26 @@ function fe(t, e) {
   }).join("&");
   Lt(location.hash) !== l && (location.hash = l);
 }
-function we(t) {
+function pe(t) {
   return t.button === 1 || t.ctrlKey || t.metaKey || t.shiftKey ? !1 : (t.preventDefault(), !0);
 }
-function pe(t, e) {
+function be(t, e) {
   if (!t || !t.hasAttribute("data-ashlar-hash")) return null;
   const a = t.getAttribute("data-ashlar-hash");
   if (a && a.trim() !== "") return a.trim();
   const r = t.getAttribute("data-ashlar-sort") || t.getAttribute("data-ashlar-search-for") || t.getAttribute("data-ashlar-search") || t.getAttribute("data-ashlar-filter") || t.id;
   return r ? e ? r + "-" + e : r : e || null;
 }
-function be(t, e) {
+function ge(t, e) {
   return !e || e === "none" || t === null || t === void 0 ? null : String(t) + "." + e;
 }
-function ge(t) {
+function me(t) {
   return !t || typeof t != "string" ? null : t.endsWith(".asc") ? { fieldOrColumn: t.slice(0, -4), direction: "asc" } : t.endsWith(".desc") ? { fieldOrColumn: t.slice(0, -5), direction: "desc" } : null;
 }
-function me(t, e) {
+function Ae(t, e) {
   return !t || !Array.isArray(e) || e.length === 0 ? null : t + ":" + e.map(encodeURIComponent).join(",");
 }
-function Ae(t) {
+function ye(t) {
   if (!t || typeof t != "string") return null;
   const e = t.indexOf(":");
   if (e === -1) return null;
@@ -967,41 +959,41 @@ function Ae(t) {
   }).filter(Boolean) : [];
   return { key: a, values: l };
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.hashParse = Q, window.Ashlar.hashGet = he, window.Ashlar.hashSet = fe, window.Ashlar.hashLinkClick = we, window.Ashlar.resolveHashNamespace = pe, window.Ashlar.hashSortEncode = be, window.Ashlar.hashSortDecode = ge, window.Ashlar.hashFilterEncode = me, window.Ashlar.hashFilterDecode = Ae);
-function ye(t) {
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.hashParse = z, window.Ashlar.hashGet = fe, window.Ashlar.hashSet = we, window.Ashlar.hashLinkClick = pe, window.Ashlar.resolveHashNamespace = be, window.Ashlar.hashSortEncode = ge, window.Ashlar.hashSortDecode = me, window.Ashlar.hashFilterEncode = Ae, window.Ashlar.hashFilterDecode = ye);
+function ve(t) {
   return (t || "").replace(/^\?/, "");
 }
-function ve(t) {
-  const e = t === void 0 ? typeof window < "u" ? window.location.search : "" : t, a = {}, r = ye(e);
+function Se(t) {
+  const e = t === void 0 ? typeof window < "u" ? window.location.search : "" : t, a = {}, r = ve(e);
   if (!r) return a;
   const l = new URLSearchParams(r);
   for (const [o, s] of l.entries())
     a[o] = s;
   return a;
 }
-function Se(t) {
+function _e(t) {
   if (!t || typeof window > "u") return null;
   const e = new URLSearchParams(window.location.search);
   return e.has(t) ? e.get(t) : null;
 }
-function _e(t, e) {
+function ke(t, e) {
   if (!t || typeof window > "u") return;
   const a = new URL(window.location.href);
   if (e == null || e === "" ? a.searchParams.delete(t) : a.searchParams.set(t, String(e)), a.search === window.location.search) return;
   const r = a.pathname + a.search + a.hash;
   window.history.replaceState(window.history.state, "", r);
 }
-function ke(t, e) {
+function Ce(t, e) {
   if (!t || !t.hasAttribute("data-ashlar-query")) return null;
   const a = t.getAttribute("data-ashlar-query");
   if (a && a.trim() !== "") return a.trim();
   const r = t.getAttribute("data-ashlar-sort") || t.getAttribute("data-ashlar-search-for") || t.getAttribute("data-ashlar-search") || t.getAttribute("data-ashlar-filter") || t.id;
   return r ? e ? r + "_" + e : r : e || null;
 }
-function Ce(t, e) {
+function xe(t, e) {
   return !e || e === "none" || t === null || t === void 0 ? null : String(t) + "." + e;
 }
-function xe(t, e) {
+function Ee(t, e) {
   if (t && typeof t == "string") {
     if (t.endsWith(".asc"))
       return { fieldOrColumn: t.slice(0, -4), direction: "asc" };
@@ -1017,10 +1009,10 @@ function xe(t, e) {
   }
   return null;
 }
-function Ee(t) {
+function De(t) {
   return !Array.isArray(t) || t.length === 0 ? null : t.map(encodeURIComponent).join(",");
 }
-function De(t) {
+function Ie(t) {
   return !t || typeof t != "string" ? [] : t.split(",").map(function(e) {
     try {
       return decodeURIComponent(e.trim());
@@ -1029,8 +1021,8 @@ function De(t) {
     }
   }).filter(Boolean);
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.queryParse = ve, window.Ashlar.queryGet = Se, window.Ashlar.querySet = _e, window.Ashlar.resolveQueryParam = ke, window.Ashlar.querySortEncode = Ce, window.Ashlar.querySortDecode = xe, window.Ashlar.queryFilterEncode = Ee, window.Ashlar.queryFilterDecode = De);
-function Ie() {
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.queryParse = Se, window.Ashlar.queryGet = _e, window.Ashlar.querySet = ke, window.Ashlar.resolveQueryParam = Ce, window.Ashlar.querySortEncode = xe, window.Ashlar.querySortDecode = Ee, window.Ashlar.queryFilterEncode = De, window.Ashlar.queryFilterDecode = Ie);
+function qe() {
   const t = typeof crypto < "u" ? crypto : null;
   if (t && typeof t.randomUUID == "function")
     return t.randomUUID();
@@ -1041,8 +1033,8 @@ function Ie() {
   const a = Array.from(e, (r) => r.toString(16).padStart(2, "0")).join("");
   return a.slice(0, 8) + "-" + a.slice(8, 12) + "-" + a.slice(12, 16) + "-" + a.slice(16, 20) + "-" + a.slice(20);
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.uuid = Ie);
-const G = /* @__PURE__ */ new Set([
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.uuid = qe);
+const Q = /* @__PURE__ */ new Set([
   "data-ashlar-accordion",
   "data-ashlar-active",
   "data-ashlar-ajax",
@@ -1379,7 +1371,7 @@ const G = /* @__PURE__ */ new Set([
   "data-ashlar-websocket-connector",
   "data-ashlar-websocket-connector-url"
 ]);
-function qe(t, e) {
+function Le(t, e) {
   if (t === e) return 0;
   if (!t.length) return e.length;
   if (!e.length) return t.length;
@@ -1395,13 +1387,13 @@ function qe(t, e) {
       );
   return a[e.length][t.length];
 }
-function Le(t, e = G) {
+function Re(t, e = Q) {
   if (e.has(t)) return null;
   let a = null, r = 1 / 0;
   const l = Math.max(3, Math.floor(t.length * 0.4));
   for (const o of e) {
     if (Math.abs(t.length - o.length) > 3 || Math.abs(t.length - o.length) >= r) continue;
-    const s = qe(t, o);
+    const s = Le(t, o);
     s < r && (r = s, a = o);
   }
   return r <= l ? a : null;
@@ -1409,7 +1401,7 @@ function Le(t, e = G) {
 function Rt(t) {
   return typeof CSS < "u" && CSS.escape ? CSS.escape(t) : t.replace(/([!"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~])/g, "\\$1");
 }
-function Re(t = document) {
+function Oe(t = document) {
   const e = t.ownerDocument || t, a = t.nodeType === 9 ? t.body || t.documentElement : t;
   if (!a) return [];
   const r = [], l = [a, ...a.querySelectorAll("*")];
@@ -1442,7 +1434,7 @@ function Re(t = document) {
   }
   return r;
 }
-function Oe(t = document) {
+function $e(t = document) {
   const e = t.ownerDocument || t, a = t.nodeType === 9 ? t.body || t.documentElement : t;
   if (!a) return [];
   const r = [], l = [a, ...a.querySelectorAll("*")];
@@ -1476,7 +1468,7 @@ function Oe(t = document) {
   }
   return r;
 }
-function $e(t = document) {
+function Fe(t = document) {
   t.ownerDocument;
   const e = t.nodeType === 9 ? t.body || t.documentElement : t;
   if (!e) return [];
@@ -1496,7 +1488,7 @@ function $e(t = document) {
     });
   return a;
 }
-function Fe(t = typeof document < "u" ? document : null, e = G) {
+function Te(t = typeof document < "u" ? document : null, e = Q) {
   const a = t && (t.nodeType === 9 ? t.body || t.documentElement : t);
   if (!a) return [];
   const r = [], l = [a, ...a.querySelectorAll("*")];
@@ -1506,7 +1498,7 @@ function Fe(t = typeof document < "u" ? document : null, e = G) {
       for (let i = 0; i < s.attributes.length; i++) {
         const n = s.attributes[i];
         if (!n.name.startsWith("data-ashlar-") || e.has(n.name)) continue;
-        const d = Le(n.name, e);
+        const d = Re(n.name, e);
         r.push({
           type: "attribute-unknown",
           element: s,
@@ -1521,7 +1513,7 @@ function Fe(t = typeof document < "u" ? document : null, e = G) {
 function U(t = typeof document < "u" ? document : null, e = {}) {
   if (!t)
     return { idIssues: [], storeIssues: [], uniquenessIssues: [], spellingIssues: [], total: 0 };
-  const a = e.validAttributes || G, r = Re(t), l = Oe(t), o = $e(t), s = Fe(t, a), i = [
+  const a = e.validAttributes || Q, r = Oe(t), l = $e(t), o = Fe(t), s = Te(t, a), i = [
     ...r,
     ...l,
     ...o,
@@ -1552,11 +1544,11 @@ function k(t = typeof document < "u" ? document : null, e = 50, a = null) {
   if (vt() > 0) return St(r);
   r();
 }
-function Te(t, e, a, r) {
+function Me(t, e, a, r) {
   t === "event" ? (console.groupCollapsed("[ashlar-debug] event", e), console.log("target", a), console.log("detail", r), console.groupEnd()) : t === "attr" && (console.groupCollapsed("[ashlar-debug] attr", e), console.log("target", a), console.log("old → new", r.oldValue, "→", r.newValue), console.groupEnd());
 }
 let g = [];
-function Me() {
+function Ne() {
   g = Array.from(document.body.querySelectorAll("[data-ashlar-debug]")), document.body.hasAttribute("data-ashlar-debug") && g.push(document.body);
 }
 function Ot(t) {
@@ -1566,16 +1558,16 @@ function Ot(t) {
     if (g[e].contains(t)) return !0;
   return !1;
 }
-function Ne(t, e, a, r) {
-  Ot(a) && Te(t, e, a, r);
+function Be(t, e, a, r) {
+  Ot(a) && Me(t, e, a, r);
 }
 function j() {
-  Me(), Tt(g.length > 0 ? Ne : null, g.length > 0 ? Ot : null);
+  Ne(), Tt(g.length > 0 ? Be : null, g.length > 0 ? Ot : null);
 }
-function tt() {
+function Y() {
   j();
 }
-function Be() {
+function Ue() {
   typeof window > "u" || (window.Ashlar = window.Ashlar || {}, !window.Ashlar._debugGateBound && (window.Ashlar._debugGateBound = !0, v(function() {
     j(), It(["data-ashlar-debug"], j);
   }, "ashlar-debug")));
@@ -1586,14 +1578,14 @@ function Be() {
   const a = {
     "data-ashlar-debug": { type: "marker", description: "Enables developer diagnostics overlay, live validation badges, and inspection logging" }
   };
-  Be();
+  Ue();
   function r(o) {
-    return this.dom = o, k(o), tt(), this;
+    return this.dom = o, k(o), Y(), this;
   }
   r.prototype.verify = function(o, s) {
     return U(o || (this.dom ? this.dom.ownerDocument || this.dom : document), s);
   }, r.prototype.destroy = function() {
-    delete this.dom[e], tt();
+    delete this.dom[e], Y();
   };
   const l = qt(t, e, r, "ashlar-debug", {
     attributes: a,

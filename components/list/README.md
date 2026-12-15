@@ -80,6 +80,8 @@ Rows are matched to records by `id`. A delivery (`set-data`, sort, search, windo
 
 ---
 
+When the list has no item template, it parses `record.html` as application markup. Supply this field only from a controlled renderer that escapes untrusted values and sanitizes any user-authored HTML. For ordinary records, bind structured fields through an item template. See [Fragment trust boundary](../../docs/architecture/security.md#5-ajax-fragment-trust-boundary).
+
 ## 🛠️ Attributes Reference
 
 | Attribute | Elements | Description |

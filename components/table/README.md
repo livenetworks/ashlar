@@ -193,6 +193,8 @@ A bounded sliding window over a large remote dataset. The table sits in a bounde
 
 ---
 
+When the table has no row template, it parses `record.html` as application markup. Supply this field only from a controlled renderer that escapes untrusted values and sanitizes any user-authored HTML. For ordinary records, bind structured fields through a row template. See [Fragment trust boundary](../../docs/architecture/security.md#5-ajax-fragment-trust-boundary).
+
 ## 🛠️ Attributes Reference
 
 | Attribute | Elements | Description |

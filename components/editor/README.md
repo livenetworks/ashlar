@@ -131,7 +131,7 @@ This authored-markup design keeps the popover structure fully customizable and a
 
 | Event | Type | Detail | When |
 |-------|------|--------|------|
-| `ashlar-editor:changed` | Notification | `{ html, target }` | Fires once per content mutation (typing, paste, formatting, link apply, `set-content`/`setHTML`, or form reset); `html` is always sanitized |
+| `ashlar-editor:changed` | Notification | `{ html, target }` | Fires once per content mutation (typing, paste, drop, formatting, link apply, `set-content`/`setHTML`, or form reset). `html` is sanitized |
 | `ashlar-editor:before-change` | Lifecycle (cancelable) | `{ action, target }` | Before a formatting command |
 | `ashlar-editor:focus` | Notification | `{ target }` | Editing surface focused |
 | `ashlar-editor:blur` | Notification | `{ target }` | Editing surface blurred |
@@ -159,7 +159,7 @@ el.ashlarEditor.destroy();
 
 ## Form Integration
 
-The editor syncs content to the hidden `<textarea>` on every input, paste, and formatting action. On form submit, the textarea contains the current HTML.
+The editor syncs content to the hidden `<textarea>` on every input, paste, drop, and formatting action. On form submit, the textarea contains the current HTML.
 
 ```html
 <form data-ashlar-form>
@@ -189,7 +189,7 @@ Server-rendered HTML in the textarea value is used as initial editor content:
 
 ## Content Sanitization (all entry points)
 
-Editor content is treated as **untrusted user content**. Every entry point — initial `<textarea>` value, `<textarea>` `input`, `ashlar-editor:set-content`, `setHTML()`, parent form `reset`, and paste — passes through a single inert `<template>` sanitizer before reaching the editing surface, the backing `<textarea>`, or `ashlar-editor:changed` (`detail.html`).
+Editor content is treated as **untrusted user content**. The initial `<textarea>` value, `<textarea>` `input`, `ashlar-editor:set-content`, `setHTML()`, parent form `reset`, paste, and drop all pass through one inert `<template>` sanitizer before reaching the editing surface, the backing `<textarea>`, or `ashlar-editor:changed` (`detail.html`). Dropping HTML or plain text inserts a sanitized copy at the drop point.
 
 - **Allowed tags:** `P`, `BR`, `STRONG`, `B`, `EM`, `I`, `U`, `S`, `A`, `UL`, `OL`, `LI`, `H2`, `H3`, `H4`, `BLOCKQUOTE`, `PRE`, `CODE`, `DIV`.
 - **Dropped with content:** `SCRIPT`, `STYLE`, `TEMPLATE`, `NOSCRIPT`, `IFRAME`, `FRAME`, `FRAMESET`, `OBJECT`, `EMBED`, `TITLE`, `TEXTAREA`, `SELECT`, `XMP`, `NOEMBED`, `NOFRAMES`, and non-HTML namespaces (e.g., `SVG`, `MathML`) are removed entirely along with their descendants. Other disallowed tags are sanitized recursively and unwrapped.
@@ -268,7 +268,7 @@ On every document `selectionchange`: bail if the selection isn't inside the surf
 
 ### Content sanitization
 
-All non-paste entry points (initial value, textarea `input`, `set-content`, `setHTML`, form `reset`) flow through `_setSurfaceHTML(html)`, which calls `_sanitizeHTML(html, removed)` and writes back to the textarea when sanitization alters the markup. Paste reads `clipboardData` HTML (falling back to plain text with `\n` → `<br>`/`<p>`), calls `_sanitizeHTML(html)`, and inserts the result via `execCommand('insertHTML', ...)`.
+Whole-content updates (initial value, textarea `input`, `set-content`, `setHTML`, form `reset`) flow through `_setSurfaceHTML(html)`, which calls `_sanitizeHTML(html, removed)`. Paste and drop share the same transfer handling. It reads HTML or falls back to escaped plain text with line breaks, calls `_sanitizeHTML(html)`, and inserts the result via `execCommand('insertHTML', ...)`.
 
 `_sanitizeHTML` parses into an inert `<template>` (`t.innerHTML = html`) so loadable resources (such as `<img onerror>`) cannot fire during sanitization. The walker drops foreign namespaces (`svg`/`math`) and `DROP_TAGS` with their descendants, recursively sanitizes descendants of disallowed tags *before* unwrapping so nested unsafe markup cannot bypass, strips disallowed attributes, validates `a[href]` against `/^(?:https?:|mailto:|\/|#)/i` after removing ASCII whitespace/control characters, and forces `rel="noopener noreferrer"` on `<a>`. Allowed tags: `P BR STRONG B EM I U S A UL OL LI H2 H3 H4 BLOCKQUOTE PRE CODE DIV`.
 

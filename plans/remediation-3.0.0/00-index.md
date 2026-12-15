@@ -29,7 +29,7 @@ Progress:
 - [x] Phase 1 — Data Store connection caching (P0.1)
 - [x] Phase 2 — UUID fallback + lifecycle disposers (P0.3, P0.4)
 - [x] Phase 3 — HTML trust boundary: editor + include (P0.2) + P0 regression gate
-- [ ] Phase 4 — `console.warn` interception + attribute observer filter (P1.2, P1.1)
+- [x] Phase 4 — `console.warn` interception + attribute observer filter (P1.2, P1.1)
 - [x] Phase 5 — Data Store DB namespace + crypto formats (P1.3, P1.4)
 - [x] Phase 6 — Security regression coverage (P1.7)
 - [ ] Phase 7 — Cross-browser test coverage (P1.6)

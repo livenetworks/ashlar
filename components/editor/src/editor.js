@@ -156,7 +156,20 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		};
 
 		this._onPaste = function (e) {
-			_handlePaste(self, e);
+			e.preventDefault();
+			const html = _sanitizeTransfer(e.clipboardData);
+			if (html) document.execCommand('insertHTML', false, html);
+		};
+
+		this._onDragOver = function (e) {
+			const transfer = e.dataTransfer;
+			if (!transfer || (!transfer.types.includes('text/html') && !transfer.types.includes('text/plain'))) return;
+			e.preventDefault();
+			transfer.dropEffect = 'copy';
+		};
+
+		this._onDrop = function (e) {
+			_handleDrop(self._surface, e);
 		};
 
 		this._onKeydown = function (e) {
@@ -221,6 +234,8 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		// ─── Bind events ──────────────────────────────────────
 		this._surface.addEventListener('input', this._onInput);
 		this._surface.addEventListener('paste', this._onPaste);
+		this._surface.addEventListener('dragover', this._onDragOver);
+		this._surface.addEventListener('drop', this._onDrop);
 		this._surface.addEventListener('keydown', this._onKeydown);
 		this._surface.addEventListener('focus', this._onFocus);
 		this._surface.addEventListener('blur', this._onBlur);
@@ -402,6 +417,8 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		if (this._surface) {
 			this._surface.removeEventListener('input', this._onInput);
 			this._surface.removeEventListener('paste', this._onPaste);
+			this._surface.removeEventListener('dragover', this._onDragOver);
+			this._surface.removeEventListener('drop', this._onDrop);
 			this._surface.removeEventListener('keydown', this._onKeydown);
 			this._surface.removeEventListener('focus', this._onFocus);
 			this._surface.removeEventListener('blur', this._onBlur);
@@ -484,37 +501,45 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		return null;
 	}
 
-	/**
-	 * Sanitize pasted HTML — strip disallowed tags and attributes.
-	 */
-	function _handlePaste(instance, e) {
+	function _sanitizeTransfer(transfer) {
+		if (!transfer) return '';
+		const html = transfer.getData('text/html');
+		if (html) return _sanitizeHTML(html);
+
+		const text = transfer.getData('text/plain');
+		if (!text) return '';
+		const escaped = text
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/\n\n/g, '</p><p>')
+			.replace(/\n/g, '<br>');
+		return _sanitizeHTML('<p>' + escaped + '</p>');
+	}
+
+	function _handleDrop(surface, e) {
+		if (e.defaultPrevented) return;
 		e.preventDefault();
-
-		let html = '';
-		if (e.clipboardData) {
-			html = e.clipboardData.getData('text/html');
-			if (!html) {
-				// Fallback to plain text
-				const text = e.clipboardData.getData('text/plain');
-				if (text) {
-					// Convert line breaks to <br> for plain text paste
-					html = text
-						.replace(/&/g, '&amp;')
-						.replace(/</g, '&lt;')
-						.replace(/>/g, '&gt;')
-						.replace(/\n\n/g, '</p><p>')
-						.replace(/\n/g, '<br>');
-					html = '<p>' + html + '</p>';
-				}
-			}
-		}
-
+		const html = _sanitizeTransfer(e.dataTransfer);
 		if (!html) return;
 
-		const sanitized = _sanitizeHTML(html);
-		if (sanitized) {
-			document.execCommand('insertHTML', false, sanitized);
+		const point = document.caretPositionFromPoint?.(e.clientX, e.clientY);
+		let range = document.createRange();
+		if (point) {
+			range.setStart(point.offsetNode, point.offset);
+		} else {
+			range = document.caretRangeFromPoint?.(e.clientX, e.clientY) || range;
 		}
+		if (!surface.contains(range.startContainer)) {
+			range.selectNodeContents(surface);
+			range.collapse(false);
+		}
+
+		surface.focus({ preventScroll: true });
+		const selection = document.getSelection();
+		selection.removeAllRanges();
+		selection.addRange(range);
+		document.execCommand('insertHTML', false, html);
 	}
 
 	function _recordRemoved(removed, token) {
