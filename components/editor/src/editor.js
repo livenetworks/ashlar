@@ -1,4 +1,4 @@
-import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } from '../../core';
+import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, isDevMode } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-editor';
@@ -14,13 +14,27 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } 
 		'data-ashlar-placeholder':   { type: 'string', description: 'Placeholder text mirrored onto the rich-text editor surface' }
 	};
 
-	// ─── Allowed tags for paste sanitization ───────────────────
+	// ─── Allowed tags for content sanitization (all entry points) ───
 	const ALLOWED_TAGS = {
 		P: true, BR: true, STRONG: true, B: true, EM: true, I: true,
 		U: true, S: true, A: true, UL: true, OL: true, LI: true,
 		H2: true, H3: true, H4: true, BLOCKQUOTE: true, PRE: true,
 		CODE: true, DIV: true
 	};
+
+	// Tags removed together with all their descendant content
+	const DROP_TAGS = {
+		SCRIPT: true, STYLE: true, TEMPLATE: true, NOSCRIPT: true,
+		IFRAME: true, FRAME: true, FRAMESET: true, OBJECT: true,
+		EMBED: true, TITLE: true, TEXTAREA: true, SELECT: true,
+		XMP: true, NOEMBED: true, NOFRAMES: true
+	};
+
+	const SAFE_HREF = /^(?:https?:|mailto:|\/|#)/i;
+
+	function _isSafeHref(href) {
+		return SAFE_HREF.test(String(href == null ? '' : href).replace(/[\u0000-\u0020\u007f]/g, ''));
+	}
 
 	// ─── Action → execCommand mapping ─────────────────────────
 	const INLINE_COMMANDS = {
@@ -97,8 +111,8 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } 
 
 		// Set initial content from textarea value
 		const initialHtml = this._textarea.value.trim();
-		if (initialHtml) {
-			this._surface.innerHTML = initialHtml;
+		if (initialHtml && this._setSurfaceHTML(initialHtml)) {
+			this._syncToTextarea();
 		}
 
 		// Insert the surface into the DOM (after the toolbar, or at end)
@@ -193,10 +207,12 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } 
 		};
 
 		this._onTextareaInput = function () {
-			if (self._surface.innerHTML !== self._textarea.value) {
-				self._surface.innerHTML = self._textarea.value;
+			const before = self._surface.innerHTML;
+			const removed = self._setSurfaceHTML(self._textarea.value);
+			if (removed) self._syncToTextarea();
+			if (self._surface.innerHTML !== before) {
 				dispatch(self.dom, 'ashlar-editor:changed', {
-					html: self._textarea.value,
+					html: self._surface.innerHTML,
 					target: self.dom
 				});
 			}
@@ -220,7 +236,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } 
 			const html = e.detail && e.detail.html;
 			if (html !== undefined) {
 				// Direct innerHTML set fires no native input — dispatch manually.
-				self._surface.innerHTML = html;
+				self._setSurfaceHTML(html);
 				self._syncToTextarea();
 				dispatch(self.dom, 'ashlar-editor:changed', {
 					html: self._textarea.value,
@@ -235,9 +251,11 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } 
 		if (form) {
 			this._onFormReset = function () {
 				setTimeout(function () {
-					self._surface.innerHTML = self._textarea.value;
+					if (self._setSurfaceHTML(self._textarea.value)) {
+						self._syncToTextarea();
+					}
 					dispatch(dom, 'ashlar-editor:changed', {
-						html: self._textarea.value,
+						html: self._surface.innerHTML,
 						target: dom
 					});
 				}, 0);
@@ -249,6 +267,18 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } 
 	}
 
 	// ─── Prototype Methods ────────────────────────────────────
+
+	AshlarEditor.prototype._setSurfaceHTML = function (html) {
+		const removed = [];
+		const clean = _sanitizeHTML(html == null ? '' : String(html), removed);
+		if (this._surface.innerHTML !== clean) {
+			this._surface.innerHTML = clean;
+		}
+		if (removed.length && isDevMode(this.dom)) {
+			console.warn('[ashlar-editor] Sanitizer removed: ' + removed.join(', '), this.dom);
+		}
+		return removed.length > 0;
+	};
 
 	AshlarEditor.prototype._syncToTextarea = function () {
 		if (!this._textarea) return;
@@ -357,7 +387,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } 
 	AshlarEditor.prototype.setHTML = function (html) {
 		if (!this._surface) return;
 		// Direct innerHTML set fires no native input — dispatch manually.
-		this._surface.innerHTML = html;
+		this._setSurfaceHTML(html);
 		this._syncToTextarea();
 		dispatch(this.dom, 'ashlar-editor:changed', {
 			html: this._textarea.value,
@@ -487,17 +517,23 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } 
 		}
 	}
 
-	/**
-	 * Recursively sanitize an HTML string, keeping only allowed tags.
-	 */
-	function _sanitizeHTML(html) {
-		const container = document.createElement('div');
-		container.innerHTML = html;
-		_walkAndSanitize(container);
-		return container.innerHTML;
+	function _recordRemoved(removed, token) {
+		if (removed && removed.indexOf(token) === -1) {
+			removed.push(token);
+		}
 	}
 
-	function _walkAndSanitize(node) {
+	/**
+	 * Inertly parse and recursively sanitize an HTML string, keeping only allowed tags.
+	 */
+	function _sanitizeHTML(html, removed) {
+		const t = document.createElement('template');
+		t.innerHTML = html;
+		_walkAndSanitize(t.content, removed);
+		return t.innerHTML;
+	}
+
+	function _walkAndSanitize(node, removed) {
 		const children = Array.from(node.childNodes);
 		for (let i = 0; i < children.length; i++) {
 			const child = children[i];
@@ -511,35 +547,50 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } 
 				continue;
 			}
 
-			if (!ALLOWED_TAGS[child.tagName]) {
-				// Replace disallowed tag with its children (unwrap)
+			const tagName = child.tagName;
+			const lowerTag = tagName.toLowerCase();
+
+			if (child.namespaceURI !== 'http://www.w3.org/1999/xhtml' || DROP_TAGS[tagName]) {
+				_recordRemoved(removed, lowerTag);
+				node.removeChild(child);
+				continue;
+			}
+
+			if (!ALLOWED_TAGS[tagName]) {
+				// Sanitize descendants before unwrapping so nested unsafe markup cannot bypass
+				_walkAndSanitize(child, removed);
+				_recordRemoved(removed, lowerTag);
 				while (child.firstChild) {
 					node.insertBefore(child.firstChild, child);
 				}
 				node.removeChild(child);
 			} else {
-				// Strip all attributes except href on <a>
+				// Strip all attributes except safe href on <a> (and preserve exact safe rel)
 				const attrs = Array.from(child.attributes);
 				for (let j = 0; j < attrs.length; j++) {
 					const attrName = attrs[j].name;
-					if (child.tagName === 'A' && attrName === 'href') {
-						// Sanitize href — only allow http/https/mailto
+					if (tagName === 'A' && attrName === 'href') {
+						// Sanitize href — only allow http/https/mailto/relative/fragment
 						const href = child.getAttribute('href') || '';
-						if (!/^(https?:|mailto:|\/|#)/.test(href)) {
+						if (!_isSafeHref(href)) {
+							_recordRemoved(removed, 'a[href]');
 							child.removeAttribute('href');
 						}
+					} else if (tagName === 'A' && attrName === 'rel' && child.getAttribute('rel') === 'noopener noreferrer') {
+						continue;
 					} else {
+						_recordRemoved(removed, lowerTag + '[' + attrName + ']');
 						child.removeAttribute(attrName);
 					}
 				}
 
 				// Ensure links open safely
-				if (child.tagName === 'A') {
+				if (tagName === 'A') {
 					child.setAttribute('rel', 'noopener noreferrer');
 				}
 
 				// Recurse
-				_walkAndSanitize(child);
+				_walkAndSanitize(child, removed);
 			}
 		}
 	}
@@ -625,6 +676,8 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped } 
 
 			_restoreSelection();
 			instance._surface.focus();
+
+			if (url && !_isSafeHref(url)) return;
 
 			if (url) {
 				if (existingLink) {

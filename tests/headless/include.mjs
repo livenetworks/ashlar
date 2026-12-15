@@ -1,4 +1,4 @@
-import { run, assert, BASE_URL } from './_harness.mjs';
+import { run, assert, sleep, BASE_URL } from './_harness.mjs';
 
 // Every fact below is read from demo/admin/src/pages/include.html (live demo, #documents-table),
 // components/ashlar-include/src/ashlar-include.js, ashlar-table (data-driven mode), ashlar-sort, ashlar-search and the
@@ -331,6 +331,65 @@ run('demo/admin/include.html', async ({ page }) => {
 		await page.waitForFunction(() => document.getElementById('documents-table').ashlarTable.selectedIds.size === 0, { timeout: 5000 });
 		const none = await page.evaluate(() => document.querySelectorAll('#documents-table tbody tr.ashlar-row-selected').length);
 		assert(none === 0, 'Unchecking select-all clears selection and row classes');
+	});
+
+	await check('Trust boundary: included script inert, trusted markup preserved', async () => {
+		await page.evaluate(() => { window.__xss = 0; });
+
+		const loaded = await page.evaluate(async () => {
+			const html = '<tr data-ashlar-table-row data-ashlar-table-row-id="7"><td>cell</td></tr><script>window.__xss++<\/script>';
+			async function loadUrl(url) {
+				return new Promise((resolve, reject) => {
+					const tpl = document.createElement('template');
+					tpl.setAttribute('data-ashlar-include', url);
+					tpl.addEventListener('ashlar-include:loaded', () => resolve(tpl), { once: true });
+					tpl.addEventListener('ashlar-include:error', e => reject(e.detail && e.detail.error || new Error('include error')), { once: true });
+					document.body.appendChild(tpl);
+				});
+			}
+
+			let blobUrl = null;
+			let tpl = null;
+			try {
+				blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+				tpl = await loadUrl(blobUrl);
+			} catch (err) {
+				if (tpl) tpl.remove();
+				const dataUrl = 'data:text/html,' + encodeURIComponent(html);
+				tpl = await loadUrl(dataUrl);
+			}
+
+			const table = document.createElement('table');
+			const tbody = document.createElement('tbody');
+			table.appendChild(tbody);
+			document.body.appendChild(table);
+			tbody.appendChild(tpl.content.cloneNode(true));
+
+			return { blobUrl, hasRow: !!tbody.querySelector('tr') };
+		});
+
+		await sleep(350);
+
+		const result = await page.evaluate((blobUrl) => {
+			const table = document.body.lastElementChild;
+			const tr = table && table.querySelector('tbody tr');
+			const td = tr && tr.querySelector('td');
+			const out = {
+				xss: window.__xss,
+				hasRowAttr: !!(tr && tr.hasAttribute('data-ashlar-table-row')),
+				rowId: tr && tr.getAttribute('data-ashlar-table-row-id'),
+				tdText: td && td.textContent
+			};
+			if (table && table.tagName === 'TABLE') table.remove();
+			const tpl = document.querySelector('template[data-ashlar-include^="blob:"], template[data-ashlar-include^="data:"]');
+			if (tpl) tpl.remove();
+			if (blobUrl) URL.revokeObjectURL(blobUrl);
+			return out;
+		}, loaded.blobUrl);
+
+		assert(result.xss === 0, 'included <script> does not execute after cloning (__xss === 0)');
+		assert(result.hasRowAttr && result.rowId === '7', 'trusted data-ashlar-table-row and data-ashlar-table-row-id="7" preserved');
+		assert(result.tdText === 'cell', 'trusted table cell content preserved');
 	});
 
 	console.log('');

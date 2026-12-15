@@ -6,13 +6,17 @@ This directory contains the codebase, assets, and templates for demonstrating th
 
 ## 📂 Directory Structure
 
-* **`reactive-showcase/`** — **Ashlar Reactive Workspace** (`index.html`) demonstrating `data-ashlar-data-store`, `data-ashlar-data-coordinator`, a custom project coordinator (`data-ashlar-task-coordinator`), five independent consumers, and scenarios A–K, plus the 52-check reactive audit suite (`checks.html`). Build with `node demo/reactive-showcase/build.mjs`.
 * **`admin/`** — The main **Admin Dashboard** component suite (70+ pages) with live Mode, Skin (including `enterprise-edge`), Theme, Density, and CSS Engine pickers (`Ashlar SCSS`, `Tailwind v4`, `Relaxed`).
   * **`src/`** — Source templates, mock scripts, and styles (`pages/`, `shell.html`, `scss/`, `build-pages.mjs`).
   * **`dist/`** — Compiled CSS, JS, and mock scripts.
-* **`spa/`** — **DocuFlow SPA**, a single-page application integrating `router`, `data-store`, `data-coordinator`, `table`, and `modal`, defaulting to `data-ashlar-skin="enterprise-edge"` + `data-ashlar-density="compact"` with a live Appearance picker (`#spa-theme-picker`) and backed by the `docuflow/api` REST seed in `docuflow/`.
+* **`docuflow/`** — Mock REST API seed (`api.php`, `data/`) served by `server.ts` / `worker.ts` (it backed the removed DocuFlow SPA; see note below).
+* **`websocket/`** — Mock WebSocket endpoint (`ws-mock.php`) used by the `websocket-connector` admin page.
+* **`themes/`** — Demo-only theme overrides (`corporate`, `creative`, `dark`, `nature`, `enterprise-edge`).
 * **`landing/`** — Unified **Presentation, Corporate & Motion** showcase (`index.html`) combining photography, bento grids, pricing, blog insights, advisory modal, ROT13 contact obfuscation, `data-ashlar-typewriter`, `data-ashlar-marquee`, `data-ashlar-reveal`, `data-ashlar-count`, `data-ashlar-scrollspy`, and CSS scroll timelines.
 * **`scoped-theme.html`** — **Scoped Theming** feature demo showing nested light/dark islands (`data-ashlar-mode`) and brand palettes (`data-ashlar-theme`).
+
+> [!NOTE]
+> The former **Reactive Workspace** (`demo/reactive-showcase/`) and **DocuFlow SPA** (`demo/spa/`) demos were removed in v3.0.0. The full-application reference demo (router, `data-store`, `data-coordinator`, IIFE project coordinators, enterprise-edge shell) now lives in its own repository: **[Meridian Operations](https://github.com/livenetworks/meridian-operations)**.
 
 ---
 

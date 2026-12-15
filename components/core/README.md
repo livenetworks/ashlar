@@ -480,7 +480,7 @@ the shared attribute-observer invariant.
 ```js
 import { observeAttributes } from '../core';
 
-observeAttributes(['href'], function (el, name, oldValue) {
+const dispose = observeAttributes(['href'], function (el, name, oldValue) {
     if (el.matches('use')) _load(el.getAttribute('href'));
 });
 ```
@@ -488,8 +488,15 @@ observeAttributes(['href'], function (el, name, oldValue) {
 - `names` — attribute names to watch. No `data-ashlar-` prefix gate, no instance
   gate — every mutation of a watched name calls `handler`, on any element.
 - `handler(el, attributeName, oldValue)`.
+- **Returns** an idempotent disposer `() => void` that removes that entry from
+  the shared attribute registry (and deletes empty attribute keys). If an
+  instance or temporary controller registers a scoped observer, call the
+  disposer on `destroy()`.
+- Calling `observeAttributes` twice with the same `(names, handler)` pair
+  creates two independent entries, each with its own disposer.
 - Installs onto the same shared `MutationObserver` used by `registerComponent`
-  (one observer on `document.body`, no `attributeFilter`).
+  (one observer on `document.body`, no `attributeFilter`). Disposing entries
+  does not disconnect the shared observer.
 - A component using `observeAttributes` must **not** run its own attribute
   `MutationObserver` alongside it — that duplicates delivery.
 - One standing exception keeps its own private observer instead of using this:
@@ -505,7 +512,7 @@ shared sprite) and `link` (binds the rows of its host, not the host).
 ```js
 import { observeLifecycle } from '../core';
 
-observeLifecycle({
+const dispose = observeLifecycle({
     query: 'use[href^="#ashlar-icon-"]',
     onInit: function (el) { /* an added element that matches query */ }
 });
@@ -517,6 +524,12 @@ observeLifecycle({
 - `onSubtreeChange(host, mutation)` — as in `registerComponent`, where `host`
   is the nearest ancestor matching `query`.
 - `onDestroy(el)` — per matching element that left the document.
+- **Returns** an idempotent disposer `() => void` that removes `entry` from the
+  shared lifecycle and subtree registries. Call it on `destroy()` for scoped
+  registrations; module-level page-lifetime registrations can discard it.
+- Registering the exact same `entry` object twice is a no-op (it is not pushed
+  a second time) and still returns a disposer. Disposing entries does not
+  disconnect the shared `childList` observer.
 
 ### setPersistSink(sink)
 

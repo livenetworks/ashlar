@@ -162,10 +162,10 @@ AshlarComponent.prototype.open = function () {
     // MutationObserver fires → _syncAttribute() applies state
 };
 
-// WRONG — method bypasses the attribute and manipulates state directly
+// WRONG — method bypasses the attribute and stores state in a class
 AshlarComponent.prototype.open = function () {
     this.isOpen = true;
-    this.dom.classList.add('open');
+    this.dom.classList.add('open');   // state in a class — forbidden (DOCTRINE §3)
     document.addEventListener('keydown', this._onEscape);
     dispatch(this.dom, 'ashlar-component:open', { target: this.dom });
 };
@@ -174,6 +174,8 @@ AshlarComponent.prototype.open = function () {
 **Why:** The attribute is the single source of truth. Any external code can trigger the same state change with `el.setAttribute(...)` and get identical behaviour. The component never has two code paths to the same state.
 
 **Rule:** If a prototype method changes state, its entire body is `this.dom.setAttribute(...)`. All state logic lives in `_syncAttribute()` (or equivalent), called only by the MutationObserver.
+
+**State lives in attributes, never in classes** ([DOCTRINE.md §3](../DOCTRINE.md)). CSS selects state from the attribute (`[data-ashlar-toggle="open"]`, `[data-ashlar-sort-state="asc"]`); hiding uses the native `hidden` attribute. Classes belong to the replaceable visual layer. The only exception is a transient animation class that the same code adds and removes within one animation cycle and never reads back (e.g. `toast`'s `.ashlar-enter` / `.ashlar-out`).
 
 ### Off-Doctrine: Checkbox State (The "Checkbox Hack")
 
@@ -287,7 +289,7 @@ this.queueRender();
 Use `createBatcher` when a component has **frequent or multiple state updates** (e.g. search input, filter checkboxes, sorting), and multiple updates can occur in the same synchronous cycle.
 
 **Don't use it for:**
-- Single boolean state — `this.isOpen = true; dom.classList.toggle(...)` is simpler
+- Single boolean state — one `setAttribute(...)` write reacted to by the attribute effect is simpler
 - Event-driven rendering — components that receive data via `set-data` events (ashlar-table)
 - One-shot renders — clone template + fill once, no ongoing state
 
@@ -322,14 +324,25 @@ Every component with actions must emit **paired events**: `before-{action}` (can
 ```javascript
 import { dispatch, dispatchCancelable } from '../core';
 
+// The method only writes the attribute (Attribute Bridge)
 AshlarComponent.prototype.open = function () {
-    if (this.isOpen) return;
-    const before = dispatchCancelable(this.dom, 'ashlar-component:before-open', { target: this.dom });
-    if (before.defaultPrevented) return;   // external code can cancel
-    this.isOpen = true;
-    this.dom.classList.add('open');
-    dispatch(this.dom, 'ashlar-component:open', { target: this.dom });
+    this.dom.setAttribute(DOM_SELECTOR, 'open');
 };
+
+// The attribute effect owns the paired events
+function _syncAttribute(el) {
+    const instance = el[DOM_ATTRIBUTE];
+    const shouldBeOpen = el.getAttribute(DOM_SELECTOR) === 'open';
+    if (!instance || shouldBeOpen === instance.isOpen) return;
+
+    const before = dispatchCancelable(el, 'ashlar-component:before-open', { target: el });
+    if (before.defaultPrevented) {          // external code can cancel
+        el.setAttribute(DOM_SELECTOR, 'close');   // revert the attribute
+        return;
+    }
+    instance.isOpen = true;                 // read-only query mirror, never styled
+    dispatch(el, 'ashlar-component:open', { target: el });
+}
 ```
 
 **Rules:**
@@ -445,13 +458,13 @@ The architecture follows the **Mediator pattern** (GoF): components do not commu
 
 The Ashlar library already implements this:
 
-- **toggle** is a component (state layer): `data-ashlar-toggle` attribute is the single source of truth. MutationObserver detects attribute changes → applies `.open` class, emits `ashlar-toggle:open` / `ashlar-toggle:close`. The component exposes no state-mutating method; consumers write the attribute.
+- **toggle** is a component (state layer): `data-ashlar-toggle` attribute is the single source of truth. MutationObserver detects attribute changes → runs the open/close pipeline (trigger ARIA, persistence), emits `ashlar-toggle:open` / `ashlar-toggle:close`. Style open state with `[data-ashlar-toggle="open"]`, never with a class. The component exposes no state-mutating method; consumers write the attribute.
 - **accordion** is a coordinator (mediator): listens to `ashlar-toggle:open` from children, sets `data-ashlar-toggle="close"` on siblings. **Never** reaches into a sibling's instance — writes the attribute and lets each toggle's own observer run its own close pipeline. Emits its own `ashlar-accordion:change`.
 
 ```
 [Toggle A opens — attribute set to "open"]
         ↓
-    MutationObserver → .open class + ashlar-toggle:open event (bubbles up)
+    MutationObserver → open pipeline (ARIA) + ashlar-toggle:open event (bubbles up)
         ↓
 [Accordion] catches it, sets data-ashlar-toggle="close" on B and C
         ↓
@@ -828,7 +841,7 @@ AshlarPlaylist.prototype._buildTrackItem = function (track, idx) {
 };
 ```
 
-### Advanced `fill()` — attributes and state classes
+### Advanced `fill()` — attributes and presentation classes
 
 Beyond text, `fill()` binds attributes (`data-ashlar-attr`) and toggles classes (`data-ashlar-class`). upload exercises all three in a single call:
 
@@ -871,7 +884,7 @@ list.appendChild(li);
 // Later, on XHR progress — update only what changed:
 fill(li, { sizeText: percent + '%' });
 
-// On upload success — flip state classes:
+// On upload success — flip presentation classes:
 fill(li, { sizeText: formatSize(size), uploading: false });
 
 // On upload error:
@@ -883,6 +896,8 @@ One `fill()` call handles all three binding types at once:
 - **`data-ashlar-field="name"`** → `textContent` assignment
 - **`data-ashlar-attr="href:iconHref"`** → one or more attributes per element (`href` on `<use>`, `aria-label` + `title` on the button)
 - **`data-ashlar-class="ashlar-upload__item--uploading:uploading, ..."`** → conditional class toggles driven by booleans
+
+> **Presentation only.** `data-ashlar-class` renders a component's *private runtime status* (`uploading`, `error`) as visual variants. These classes are never read back (`classList.contains`), never set from outside, and never used for coordination — state that can be set from outside always lives in a `data-ashlar-*` attribute ([DOCTRINE.md §3](../DOCTRINE.md)).
 
 State transitions are just successive `fill()` calls with different values — no imperative `classList.add/remove`, no manual `setAttribute`. The icon swap via `data-ashlar-attr="href:iconHref"` on a `<use>` element works because `icon` runs a MutationObserver on `<use href>` changes and auto-fetches the new sprite — the component never touches the icon loader directly.
 
@@ -973,7 +988,7 @@ The component calls `_ensureDefaultItemTemplate()` at the top of `_initUpload()`
 1. **`<template data-ashlar-template="name">`** — naming convention
 2. **Placement:** at the end of `<body>`, before `<script>` tags, in a `TEMPLATES` comment block
 3. **`content.cloneNode(true)`** returns a DocumentFragment — query the root element with `querySelector`
-4. **JS only fills:** `textContent`, `setAttribute`, `classList` — does NOT create structure
+4. **JS only fills:** `textContent`, `setAttribute`, presentation classes via `fill()` — does NOT create structure
 5. **Conditions:** small conditional elements (1-2 spans for indicators) are OK as `createElement`
 6. **One template, one function:** if the same structure is created in 2+ places, it must be a `<template>` + shared function
 

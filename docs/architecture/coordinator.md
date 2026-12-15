@@ -11,7 +11,7 @@ Instead of building massive, monophonic components that try to own state, layout
 The Coordinator Doctrine is guided by five non-negotiable rules:
 
 ### 1. The DOM is the Contract
-A coordinator does not maintain private JavaScript state (e.g. `this.isOpen = true` or `this.activeStep = 3`). The state is written directly into the DOM as standard HTML attributes (e.g. `data-ashlar-toggle="open"` or `class="active"`). The HTML attribute is the sole source of truth.
+A coordinator does not maintain private JavaScript state (e.g. `this.isOpen = true` or `this.activeStep = 3`). The state is written directly into the DOM as standard HTML attributes (e.g. `data-ashlar-toggle="open"` or `data-ashlar-sort-state="asc"`). The HTML attribute is the sole source of truth — state is **never** expressed as a CSS class (`class="active"`, `.open`); classes belong to the replaceable visual layer. See [DOCTRINE.md §3](../../DOCTRINE.md).
 
 ### 2. Read via Events, Write via Attributes
 A coordinator interacts with its child elements through decoupled channels:
@@ -71,7 +71,7 @@ These are visual components designed to coordinate layout primitives. They are l
   1. A panel opens and bubbles an `ashlar-toggle:open` event.
   2. `accordion` catches the bubbled event.
   3. It scans its scoped subtree for sibling toggles, and writes `data-ashlar-toggle="close"` to all other open panels.
-  4. The closed toggles run their own individual close lifecycles (persistence updates, trigger ARIA updates, class removals).
+  4. The closed toggles run their own individual close lifecycles (persistence updates, trigger ARIA updates) — all driven by the `data-ashlar-toggle` attribute, not by classes.
 
 ```mermaid
 sequenceDiagram

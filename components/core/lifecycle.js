@@ -185,8 +185,10 @@ function _handleAttrMutation(mut, round) {
 	if (isDataAshlar && registry.reactiveWildcard.length) _runReactive(registry.reactiveWildcard, el, name, mut.oldValue, round);
 
 	if (!entries) return;
-	for (let i = 0; i < entries.length; i++) {
-		const entry = entries[i];
+	const list = entries.length > 1 ? entries.slice() : entries;
+	for (let i = 0; i < list.length; i++) {
+		const entry = list[i];
+		if (entry._ashlarDisposed) continue;
 		// Raw handler — components that own their own lifecycle
 		if (entry.handler) {
 			entry.handler(el, name, mut.oldValue);
@@ -269,10 +271,13 @@ function _handleChildListMutation(mutation) {
 		}
 	}
 
+	const entriesSnap = registry.slice();
 	const subtreeEntries = _subtreeRegistry();
-	if (mutation.target && subtreeEntries.length) {
-		for (let r = 0; r < subtreeEntries.length; r++) {
-			const entry = subtreeEntries[r];
+	const subtreeSnap = subtreeEntries.length ? subtreeEntries.slice() : subtreeEntries;
+	if (mutation.target && subtreeSnap.length) {
+		for (let r = 0; r < subtreeSnap.length; r++) {
+			const entry = subtreeSnap[r];
+			if (entry._ashlarDisposed) continue;
 			const query = entry.query;
 			const host = mutation.target.nodeType === 1
 				? (mutation.target.matches && mutation.target.matches(query) ? mutation.target : (mutation.target.closest ? mutation.target.closest(query) : null))
@@ -285,8 +290,9 @@ function _handleChildListMutation(mutation) {
 		const node = mutation.addedNodes[j];
 		if (node.nodeType !== 1) continue;
 		const hasDesc = !!(node.firstElementChild || (node.children && node.children.length));
-		for (let r = 0; r < registry.length; r++) {
-			const entry = registry[r];
+		for (let r = 0; r < entriesSnap.length; r++) {
+			const entry = entriesSnap[r];
+			if (entry._ashlarDisposed) continue;
 			const q = entry.query;
 			if (!q) continue;
 			if (node.matches && node.matches(q)) {
@@ -307,8 +313,9 @@ function _handleChildListMutation(mutation) {
 		const node = mutation.removedNodes[j];
 		if (node.nodeType !== 1 || document.contains(node)) continue;
 		const hasDesc = !!(node.firstElementChild || (node.children && node.children.length));
-		for (let r = 0; r < registry.length; r++) {
-			const entry = registry[r];
+		for (let r = 0; r < entriesSnap.length; r++) {
+			const entry = entriesSnap[r];
+			if (entry._ashlarDisposed) continue;
 			const q = entry.query;
 			if (!q) continue;
 			if (node.matches && node.matches(q)) _destroyItem(node, entry);
@@ -388,10 +395,29 @@ export function withoutLifecycle(fn) {
  * half of the shared invariant.
  * @param {string[]} names - attribute names to watch
  * @param {function(Element, string, string):void} handler - (el, attributeName, oldValue)
+ * @returns {function():void} disposer (idempotent)
  */
 export function observeAttributes(names, handler) {
-	_registerAttrEntry({ observed: names, handler: handler });
+	const watched = names ? Array.from(names) : [];
+	const entry = { observed: watched, handler: handler };
+	_registerAttrEntry(entry);
 	_ensureAttrObserver();
+	let done = false;
+	return function dispose() {
+		if (done) return;
+		done = true;
+		entry._ashlarDisposed = true;
+		const reg = _attrRegistry();
+		for (let i = 0; i < watched.length; i++) {
+			const name = watched[i];
+			const list = reg.byAttr.get(name);
+			if (list) {
+				const idx = list.indexOf(entry);
+				if (idx !== -1) list.splice(idx, 1);
+				if (!list.length) reg.byAttr.delete(name);
+			}
+		}
+	};
 }
 
 /**
@@ -399,14 +425,31 @@ export function observeAttributes(names, handler) {
  * `query` is required: the observer reports only elements that match it, so an entry
  * without one would never be called.
  * @param {Object} entry - { query: string, onInit?: function(Element):void, onSubtreeChange?: function(Element, MutationRecord):void, onDestroy?: function(Element):void }
+ * @returns {function():void} disposer (idempotent)
  */
 export function observeLifecycle(entry) {
 	if (!entry || !entry.query) throw new Error('[ashlar-core] observeLifecycle requires a "query" selector');
-	_lifecycleRegistry().push(entry);
-	if (entry.onSubtreeChange) {
-		_subtreeRegistry().push(entry);
+	const lifecycleReg = _lifecycleRegistry();
+	if (lifecycleReg.indexOf(entry) === -1) {
+		delete entry._ashlarDisposed;
+		lifecycleReg.push(entry);
+		if (entry.onSubtreeChange) {
+			_subtreeRegistry().push(entry);
+		}
 	}
 	_ensureLifecycleObserver();
+	let done = false;
+	return function dispose() {
+		if (done) return;
+		done = true;
+		entry._ashlarDisposed = true;
+		const lr = _lifecycleRegistry();
+		const li = lr.indexOf(entry);
+		if (li !== -1) lr.splice(li, 1);
+		const sr = _subtreeRegistry();
+		const si = sr.indexOf(entry);
+		if (si !== -1) sr.splice(si, 1);
+	};
 }
 
 // ─── Component Registration ───────────────────────────────

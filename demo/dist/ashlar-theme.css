@@ -9787,8 +9787,7 @@ button[data-ashlar-translations-lang=id]::before {
 [data-ashlar-skin=enterprise-edge] .badge::before {
   border-radius: 1px;
 }
-[data-ashlar-skin=enterprise-edge] .ashlar-chip,
-[data-ashlar-skin=enterprise-edge] [data-ashlar-chip] {
+[data-ashlar-skin=enterprise-edge] .ashlar-chip {
   border-radius: var(--radius-xs);
   border: var(--border-width) solid var(--border-subtle);
   font-weight: var(--font-medium);

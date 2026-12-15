@@ -131,7 +131,7 @@ This authored-markup design keeps the popover structure fully customizable and a
 
 | Event | Type | Detail | When |
 |-------|------|--------|------|
-| `ashlar-editor:changed` | Notification | `{ html, target }` | Fires exactly once per content mutation — typing, paste, formatting, link apply, programmatic `set-content`/`setHTML`, or form reset |
+| `ashlar-editor:changed` | Notification | `{ html, target }` | Fires once per content mutation (typing, paste, formatting, link apply, `set-content`/`setHTML`, or form reset); `html` is always sanitized |
 | `ashlar-editor:before-change` | Lifecycle (cancelable) | `{ action, target }` | Before a formatting command |
 | `ashlar-editor:focus` | Notification | `{ target }` | Editing surface focused |
 | `ashlar-editor:blur` | Notification | `{ target }` | Editing surface blurred |
@@ -142,10 +142,10 @@ This authored-markup design keeps the popover structure fully customizable and a
 ```javascript
 const el = document.querySelector('[data-ashlar-editor]');
 
-// Read current HTML
+// Read current sanitized HTML
 el.ashlarEditor.getHTML();
 
-// Set content programmatically
+// Set content programmatically (sanitized before insertion and textarea sync)
 el.ashlarEditor.setHTML('<p>New content</p>');
 
 // Or via request event (coordinator pattern)
@@ -187,9 +187,16 @@ Server-rendered HTML in the textarea value is used as initial editor content:
 </div>
 ```
 
-## Paste Handling
+## Content Sanitization (all entry points)
 
-Content pasted from external sources (Word, web pages) is sanitized to a safe HTML subset — unsafe tags and attributes are stripped and links are made safe automatically. For the exact tag whitelist and sanitization algorithm see [🔧 Internals — Paste sanitization](#paste-sanitization).
+Editor content is treated as **untrusted user content**. Every entry point — initial `<textarea>` value, `<textarea>` `input`, `ashlar-editor:set-content`, `setHTML()`, parent form `reset`, and paste — passes through a single inert `<template>` sanitizer before reaching the editing surface, the backing `<textarea>`, or `ashlar-editor:changed` (`detail.html`).
+
+- **Allowed tags:** `P`, `BR`, `STRONG`, `B`, `EM`, `I`, `U`, `S`, `A`, `UL`, `OL`, `LI`, `H2`, `H3`, `H4`, `BLOCKQUOTE`, `PRE`, `CODE`, `DIV`.
+- **Dropped with content:** `SCRIPT`, `STYLE`, `TEMPLATE`, `NOSCRIPT`, `IFRAME`, `FRAME`, `FRAMESET`, `OBJECT`, `EMBED`, `TITLE`, `TEXTAREA`, `SELECT`, `XMP`, `NOEMBED`, `NOFRAMES`, and non-HTML namespaces (e.g., `SVG`, `MathML`) are removed entirely along with their descendants. Other disallowed tags are sanitized recursively and unwrapped.
+- **Attributes & URL policy:** All attributes except `href` on `<a>` are stripped. `href` is checked case-insensitively after stripping ASCII whitespace and control characters: `https:`, `http:`, `mailto:`, `/`, `//host` (protocol-relative HTTP/HTTPS), and `#` are kept; `javascript:`, `data:`, `vbscript:`, `blob:`, and other schemes are removed. `rel="noopener noreferrer"` is enforced on every `<a>`. The inline link popover also rejects unsafe URLs before applying.
+- **Dev-mode warning:** In dev mode (`isDevMode`), initial or programmatic sanitization that removes markup emits one `[ashlar-editor]` `console.warn` listing the removed tags/attributes.
+
+For the sanitization algorithm see [🔧 Internals — Content sanitization](#content-sanitization).
 
 ## Minimal Toolbar
 
@@ -259,9 +266,11 @@ Continuous and bidirectional: every surface `input` event copies `innerHTML` int
 
 On every document `selectionchange`: bail if the selection isn't inside the surface, then per toggle button check `queryCommandState` (inline), a block-ancestor walk (headings/blockquote), `queryCommandState('insertOrderedList'/...)` (lists), or anchor ancestry (link). The handler also early-returns if the surface has been detached from the document without `destroy()` (e.g. an SPA subtree swap) — a later reattachment resumes working without re-init.
 
-### Paste sanitization
+### Content sanitization
 
-`e.preventDefault()`, read `clipboardData` HTML (falling back to plain text with `\n` → `<br>`/`<p>`), parse into a detached `<div>`, then a recursive walk: allowed tags keep only `href` (validated against `https?:`/`mailto:`/`/`/`#`) and recurse into children; disallowed tags are unwrapped (replaced by their children) and recursion continues; text nodes pass through untouched. The result is inserted via `execCommand('insertHTML', ...)`. Allowed tags: `P BR STRONG B EM I U S A UL OL LI H2 H3 H4 BLOCKQUOTE PRE CODE DIV`.
+All non-paste entry points (initial value, textarea `input`, `set-content`, `setHTML`, form `reset`) flow through `_setSurfaceHTML(html)`, which calls `_sanitizeHTML(html, removed)` and writes back to the textarea when sanitization alters the markup. Paste reads `clipboardData` HTML (falling back to plain text with `\n` → `<br>`/`<p>`), calls `_sanitizeHTML(html)`, and inserts the result via `execCommand('insertHTML', ...)`.
+
+`_sanitizeHTML` parses into an inert `<template>` (`t.innerHTML = html`) so loadable resources (such as `<img onerror>`) cannot fire during sanitization. The walker drops foreign namespaces (`svg`/`math`) and `DROP_TAGS` with their descendants, recursively sanitizes descendants of disallowed tags *before* unwrapping so nested unsafe markup cannot bypass, strips disallowed attributes, validates `a[href]` against `/^(?:https?:|mailto:|\/|#)/i` after removing ASCII whitespace/control characters, and forces `rel="noopener noreferrer"` on `<a>`. Allowed tags: `P BR STRONG B EM I U S A UL OL LI H2 H3 H4 BLOCKQUOTE PRE CODE DIV`.
 
 ### Link insertion
 

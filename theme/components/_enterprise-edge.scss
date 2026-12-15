@@ -311,8 +311,7 @@
 		}
 	}
 
-	.ashlar-chip,
-	[data-ashlar-chip] {
+	.ashlar-chip {
 		border-radius: var(--radius-xs);
 		border: var(--border-width) solid var(--border-subtle);
 		font-weight: var(--font-medium);

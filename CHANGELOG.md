@@ -7,6 +7,46 @@ For GitHub releases and individual release pages, see [GitHub Releases](https://
 
 ---
 
+## [v3.0.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.0.0.md) — December 15, 2026
+
+> **Summary:** Major release completing the move from the legacy `ln-` namespace to `ashlar` across the whole DOM contract — attributes (`data-ln-*` → `data-ashlar-*`), events (`ln-*:*` → `ashlar-*:*`), instance and window APIs, CSS classes, and component folders — plus cross-skin shell, layout, and overlay dismissal lifted into Ashlar, the new human documentation site (`docs.ashlar.software`), and the move of the full-application demos to the separate [Meridian Operations](https://github.com/livenetworks/meridian-operations) repository.
+
+### ⚠️ Breaking Changes
+
+**1. DOM namespace `ln-` → `ashlar`.** v2.7.0 renamed the brand but kept the `data-ln-*` / `ln-*` markup for compatibility. v3.0.0 renames the markup itself; there is no compatibility alias.
+
+| Surface | v2.x | v3.0.0 |
+|---------|------|--------|
+| Attributes | `data-ln-toggle`, `data-ln-toggle-for` | `data-ashlar-toggle`, `data-ashlar-toggle-for` |
+| Events | `ln-toggle:open`, `ln-toggle:before-open` | `ashlar-toggle:open`, `ashlar-toggle:before-open` |
+| Element instance | `el.lnToggle` | `el.ashlarToggle` |
+| Window constructor | `window.lnToggle` | `window.Ashlar.ashlarToggle` |
+| CSS classes | `.ln-chip`, `.ln-upload__item` | `.ashlar-chip`, `.ashlar-upload__item` |
+| Component folders | `components/ln-toggle/`, `components/ln-core/` | `components/toggle/`, `components/core/` |
+
+**2. Tooling scripts renamed.** `npm run sync:ln-schemas` / `sync:ln-events` became `sync:schemas` / `sync:events` (the `:check` and `:strict` variants follow the same rename).
+
+**3. Demos moved out of the repository.** `demo/reactive-showcase/` and `demo/spa/` were removed (along with the `build:demo-reactive` / `build:demo-spa` scripts). The full-application reference demo now lives in [Meridian Operations](https://github.com/livenetworks/meridian-operations). `demo/admin/`, `demo/landing/`, and `demo/scoped-theme.html` remain.
+
+### Overview
+
+**1. Cross-Skin Shell, Layout & Overlay Dismissal in Ashlar.**
+- App-shell, layout, navigation, and page-header mixins that every skin needs moved from project/demo code into `theme/` and the Tailwind component layer.
+- `router` and `ui-coordinator` took over shell-level overlay dismissal that projects previously wired by hand, covered by `tests/cross-skin-shell.test.js`.
+
+**2. Human Documentation Site.**
+- New `docs-guide/` corpus published at [docs.ashlar.software](https://docs.ashlar.software/): getting started, concepts, architecture map, a six-part tutorial, and a reference page for every module, built with `npm run docs:build`.
+
+### Migration
+
+1. Replace `data-ln-` with `data-ashlar-` in markup and templates, and `[data-ln-` with `[data-ashlar-` in selectors.
+2. Rename event listeners `ln-{name}:` → `ashlar-{name}:`, instance reads `el.ln{Name}` → `el.ashlar{Name}`, and constructors `window.ln{Name}` → `window.Ashlar.ashlar{Name}`.
+3. Rename CSS hooks `.ln-*` → `.ashlar-*` in project SCSS.
+4. Update scripts that call `sync:ln-schemas` / `sync:ln-events`.
+5. Enable `data-ashlar-debug` during migration — `verifyDOM` reports every unknown `data-ashlar-*` attribute with a spelling suggestion.
+
+---
+
 ## [v2.9.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v2.9.0.md) — December 13, 2026
 
 > **Summary:** Comprehensive DOM-first reactive runtime upgrades across `ln-core`, `ln-data-store`, `ln-data-coordinator`, `ln-list`, and `ln-table` — introducing keyed in-place DOM reconciliation (`renderList`, `reorderChildren` with `Element.moveBefore`), consistent seeded store reads and batched `store.settled` deliveries, shared virtual scrolling, keyed DOM preservation across SSR and `data[i].html` modes, development loop/duplicate-key diagnostics, and the **Ashlar Reactive Workspace** showcase (`demo/reactive-showcase/`) with updated architecture guides.

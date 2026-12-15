@@ -1,5 +1,6 @@
 import { registerComponent, dispatch, setCryptoKey, getCryptoKey, encryptData, decryptData, defineAttrs, attrSpec, attrBool, attrList } from '../../core';
-import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNeedsUpgrade, normalizeSyncError, parseSeedRecords } from './data-store-model.js';
+import { aggregateRecords, decorateRecords, filterRecords, queryRecords, normalizeSyncError, parseSeedRecords } from './data-store-model.js';
+import { createDbConnection } from './db-connection.js';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-data-store';
@@ -33,8 +34,6 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 	const META_STORE = '_meta';
 	const SCHEMA_VERSION = '1.0';
 
-	let _db = null;
-	let _dbReady = null;
 	const _stores = Object.create(null);
 
 	function _checkQuota(err) {
@@ -59,129 +58,15 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 		return required;
 	}
 
-	function _openDatabase() {
-		if (_dbReady) return _dbReady;
-
-		_dbReady = new Promise(resolve => {
-			if (typeof indexedDB === 'undefined') {
-				console.warn('[ashlar-data-store] IndexedDB is not available in this environment');
-				return resolve(null);
-			}
-
-			const required = _getRequiredStores();
-			const requiredNames = Object.keys(required);
-			const probe = indexedDB.open(DB_NAME);
-
-			probe.onerror = () => {
-				console.warn('[ashlar-data-store] IndexedDB open failed');
-				resolve(null);
-			};
-
-			probe.onsuccess = e => {
-				const db = e.target.result;
-				const existing = Array.from(db.objectStoreNames);
-				const existingRequired = requiredNames.filter(name => existing.includes(name));
-
-				let existingIndexMap = {};
-				if (existingRequired.length > 0) {
-					const tx = db.transaction(existingRequired, 'readonly');
-					for (const name of existingRequired) {
-						existingIndexMap[name] = Array.from(tx.objectStore(name).indexNames);
-					}
-				}
-
-				const needsUpgrade = checkNeedsUpgrade(existing, required, existingIndexMap, META_STORE);
-
-				if (!needsUpgrade) {
-					_setupVersionChangeHandler(db);
-					_db = db;
-					return resolve(db);
-				}
-
-				const currentVersion = db.version;
-				db.close();
-
-				const upgrade = indexedDB.open(DB_NAME, currentVersion + 1);
-				let settled = false;
-				let blockedTimeout = null;
-
-				upgrade.onblocked = () => {
-					console.warn('[ashlar-data-store] Database upgrade blocked — waiting for other tabs to close connection');
-					dispatch(document, 'ashlar-data-store:blocked', { db: DB_NAME });
-					if (!blockedTimeout) {
-						blockedTimeout = setTimeout(() => {
-							if (settled) return;
-							console.warn('[ashlar-data-store] Database upgrade timed out while blocked');
-							settled = true;
-							_dbReady = null;
-							resolve(null);
-						}, 5000);
-					}
-				};
-
-				upgrade.onerror = () => {
-					if (settled) return;
-					if (blockedTimeout) clearTimeout(blockedTimeout);
-					settled = true;
-					_dbReady = null;
-					console.warn('[ashlar-data-store] Database upgrade failed');
-					resolve(null);
-				};
-
-				upgrade.onupgradeneeded = e => {
-					const db = e.target.result;
-					const tx = e.target.transaction;
-					if (!db.objectStoreNames.contains(META_STORE)) {
-						db.createObjectStore(META_STORE, { keyPath: 'key' });
-					}
-					for (const storeName of requiredNames) {
-						if (!db.objectStoreNames.contains(storeName)) {
-							const store = db.createObjectStore(storeName, { keyPath: 'id' });
-							for (const idx of required[storeName].indexes) {
-								store.createIndex(idx, idx, { unique: false });
-							}
-						} else {
-							const store = tx.objectStore(storeName);
-							for (const idx of required[storeName].indexes) {
-								if (!store.indexNames.contains(idx)) {
-									store.createIndex(idx, idx, { unique: false });
-								}
-							}
-						}
-					}
-				};
-
-				upgrade.onsuccess = e => {
-					if (settled) {
-						if (e.target.result) e.target.result.close();
-						return;
-					}
-					if (blockedTimeout) clearTimeout(blockedTimeout);
-					settled = true;
-					const db = e.target.result;
-					_setupVersionChangeHandler(db);
-					_db = db;
-					resolve(db);
-				};
-			};
-		});
-
-		return _dbReady;
-	}
-
-	function _setupVersionChangeHandler(db) {
-		db.onversionchange = () => {
-			db.close();
-			_db = null;
-			_dbReady = null;
-		};
-	}
-
-	function _getDb() {
-		if (_db) return Promise.resolve(_db);
-		_dbReady = null;
-		return _openDatabase();
-	}
+	const _connection = createDbConnection({
+		name: DB_NAME,
+		getIdb: () => (typeof indexedDB === 'undefined' ? null : indexedDB),
+		getRequiredStores: _getRequiredStores,
+		metaStore: META_STORE,
+		onBlocked: () => dispatch(document, 'ashlar-data-store:blocked', { db: DB_NAME }),
+		warn: message => console.warn(message)
+	});
+	const _getDb = () => _connection.get();
 
 	// ─── Cryptographic Wrappers (DRY using ashlar-core) ──────────
 
@@ -476,7 +361,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 			}, 0);
 
 			// Reads and the first paint use the seed at once; writes wait for it to be stored.
-			self._population = _openDatabase().then(db => {
+			self._population = _getDb().then(db => {
 				if (!db) throw new Error('IndexedDB is unavailable');
 				return _commit(self, { records: seedRecords, reset: true });
 			}).then(() => { if (!self._destroyed) self._seedRecords = null; });
@@ -486,7 +371,7 @@ import { aggregateRecords, decorateRecords, filterRecords, queryRecords, checkNe
 			return Promise.resolve({ ok: true, source: 'seed' });
 		}
 
-		return _openDatabase().then(db => {
+		return _getDb().then(db => {
 			if (!db) throw new Error('IndexedDB is unavailable');
 			return _getMeta(self._name);
 		}).then(async meta => {

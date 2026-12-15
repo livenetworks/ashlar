@@ -189,11 +189,6 @@
 			"valueSet": "b"
 		},
 		{
-			"name": "data-ashlar-chip",
-			"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss)",
-			"valueSet": "v"
-		},
-		{
 			"name": "data-ashlar-circular-progress",
 			"description": "Current circular progress value"
 		},

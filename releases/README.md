@@ -4,6 +4,42 @@ A chronological index of releases for the Ashlar UI framework. Each release incl
 
 ---
 
+### [v3.0.0](./v3.0.0.md) — December 15, 2026
+**Breaking:** full DOM namespace migration `ln-` → `ashlar` (`data-ashlar-*` attributes, `ashlar-*:*` events, `el.ashlar{Name}` / `window.Ashlar.*` APIs, `.ashlar-*` classes), cross-skin shell/layout/overlay dismissal lifted into Ashlar, the `docs.ashlar.software` human docs, and full-application demos moved to [Meridian Operations](https://github.com/livenetworks/meridian-operations).  
+👉 [Read full v3.0.0 release notes](./v3.0.0.md)
+
+### [v2.9.0](./v2.9.0.md) — December 13, 2026
+DOM-first reactive runtime upgrades: keyed in-place reconciliation (`renderList`, `reorderChildren`), consistent seeded store reads and batched `store.settled` delivery, shared virtual scrolling, and keyed DOM preservation in `ln-list` / `ln-table`.  
+👉 [Read full v2.9.0 release notes](./v2.9.0.md)
+
+### [v2.8.0](./v2.8.0.md) — December 10, 2026
+`ln-external-links` and `ln-ajax` react to markup added after page load again (broken since `v2.1.12`), both now standard `registerComponent` components; plus `--btn-*` header button tokens and print-safe `ln-reveal`.  
+👉 [Read full v2.8.0 release notes](./v2.8.0.md)
+
+### [v2.7.0](./v2.7.0.md) — December 10, 2026
+Brand alignment from `ln-ashlar` to **Ashlar** across package exports, bundles, SCSS entry points, assets, demos, IDE metadata, and MCP docs — keeping the `data-ln-*` / `ln-*` DOM namespace for compatibility.  
+👉 [Read full v2.7.0 release notes](./v2.7.0.md)
+
+### [v2.6.0](./v2.6.0.md) — December 10, 2026
+Five new presentation & navigation components (`ln-count`, `ln-marquee`, `ln-reveal`, `ln-scrollspy`, `ln-typewriter`), `prefersReducedMotion()` and scroll-driven motion mixins, and `ln-table` virtual row-pool optimization.  
+👉 [Read full v2.6.0 release notes](./v2.6.0.md)
+
+### [v2.5.7](./v2.5.7.md) — December 6, 2026
+Fixed missing `dist/` bundles in npm/CDN packages (`build:dist` + `prepack`, symlink guard) and redundant DOM filtering in delegated `ln-search` / `ln-filter` mode.  
+👉 [Read full v2.5.7 release notes](./v2.5.7.md)
+
+### [v2.5.6](./v2.5.6.md) — December 2, 2026
+Refined layout and split-layout mixins, polished `.page-header` and `enterprise-edge` styling, and updated theme/reset tokens.  
+👉 [Read full v2.5.6 release notes](./v2.5.6.md)
+
+### [v2.5.4](./v2.5.4.md) — December 1, 2026
+Fixed `enterprise-edge` split-layout container-query scope, tightened header paddings, removed page-level horizontal overflow, and filled full-page tables to the viewport bottom.  
+👉 [Read full v2.5.4 release notes](./v2.5.4.md)
+
+### [v2.5.3](./v2.5.3.md) — December 1, 2026
+Flush two-panel split-layout panes and a compact enterprise heading scale for `enterprise-edge`, plus the `split-layout.html` admin demo.  
+👉 [Read full v2.5.3 release notes](./v2.5.3.md)
+
 ### [v2.5.2](./v2.5.2.md) — December 1, 2026
 Promoted `[data-skin="enterprise-edge"]` from demo-only CSS into `theme/config/_theme.scss`, `theme/components/_enterprise-edge.scss`, and the compiled `dist/` CSS bundles.  
 👉 [Read full v2.5.2 release notes](./v2.5.2.md)

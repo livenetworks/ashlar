@@ -1408,7 +1408,7 @@
 				{
 					"name": "ashlar-editor:changed",
 					"cancelable": false,
-					"description": "Dispatched upon user keypress or markup updates.",
+					"description": "Dispatched upon user keypress or markup updates (`detail.html` is sanitized).",
 					"detail": "{ html: String, target: Node }",
 					"source": "static"
 				},

@@ -119,7 +119,7 @@ Each component ships one file — usage guide plus architecture reference
 | Data Flow Architecture | [architecture/data-flow.md](architecture/data-flow.md) |
 | Reactive Architecture | [reactive.md](reactive.md) |
 | Building a Custom Coordinator (Tutorial) | [custom-coordinator.md](custom-coordinator.md) |
-| Reactive Workspace Showcase | [reactive-showcase.md](reactive-showcase.md) |
+| Reference Demo Application (Meridian Operations) | [github.com/livenetworks/meridian-operations](https://github.com/livenetworks/meridian-operations) |
 | Container Queries | [ashlar-container-queries.md](ashlar-container-queries.md) |
 | Core Component & Styling Specs | [architecture/reference.md](architecture/reference.md) |
 | Security Architecture & Best Practices | [architecture/security.md](architecture/security.md) |

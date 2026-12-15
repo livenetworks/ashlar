@@ -10,7 +10,8 @@ import {
 	encryptData,
 	decryptData,
 	uint8ToBase64,
-	base64ToUint8
+	base64ToUint8,
+	uuid
 } from '../components/core/index.js';
 
 test('uint8ToBase64 and base64ToUint8 provide symmetric, stack-safe conversion', () => {
@@ -240,4 +241,92 @@ test('backward compatibility: seamlessly decrypts legacy v0 unversioned envelope
 
 	const decrypted = await decryptData(legacyEnvelope);
 	assert.deepEqual(decrypted, { legacy: 'data' });
+});
+
+test('uuid: uses native crypto.randomUUID when available', () => {
+	const desc = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+	let calls = 0;
+	const expected = '12345678-1234-4234-8234-1234567890ab';
+	try {
+		Object.defineProperty(globalThis, 'crypto', {
+			value: {
+				randomUUID: () => {
+					calls++;
+					return expected;
+				}
+			},
+			configurable: true,
+			writable: true
+		});
+		assert.equal(uuid(), expected);
+		assert.equal(calls, 1);
+	} finally {
+		if (desc) Object.defineProperty(globalThis, 'crypto', desc);
+	}
+});
+
+test('uuid: secure getRandomValues fallback produces valid RFC 4122 v4 UUID without Math.random', () => {
+	const desc = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+	const realCrypto = globalThis.crypto;
+	const savedRandom = Math.random;
+	const uuidV4Regex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+	try {
+		Object.defineProperty(globalThis, 'crypto', {
+			value: {
+				getRandomValues: arr => realCrypto.getRandomValues(arr)
+			},
+			configurable: true,
+			writable: true
+		});
+		Math.random = () => {
+			throw new Error('Math.random must not be called by uuid()');
+		};
+		const id = uuid();
+		assert.match(id, uuidV4Regex);
+	} finally {
+		Math.random = savedRandom;
+		if (desc) Object.defineProperty(globalThis, 'crypto', desc);
+	}
+});
+
+test('uuid: generates 10 000 unique fallback UUIDs', () => {
+	const desc = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+	const realCrypto = globalThis.crypto;
+	try {
+		Object.defineProperty(globalThis, 'crypto', {
+			value: {
+				getRandomValues: arr => realCrypto.getRandomValues(arr)
+			},
+			configurable: true,
+			writable: true
+		});
+		const seen = new Set();
+		for (let i = 0; i < 10000; i++) {
+			seen.add(uuid());
+		}
+		assert.equal(seen.size, 10000);
+	} finally {
+		if (desc) Object.defineProperty(globalThis, 'crypto', desc);
+	}
+});
+
+test('uuid: throws when no cryptographically secure random source is available', () => {
+	const desc = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+	try {
+		Object.defineProperty(globalThis, 'crypto', {
+			value: {},
+			configurable: true,
+			writable: true
+		});
+		assert.throws(() => uuid(), /\[ashlar-core\/crypto\]/);
+
+		Object.defineProperty(globalThis, 'crypto', {
+			value: undefined,
+			configurable: true,
+			writable: true
+		});
+		assert.throws(() => uuid(), /\[ashlar-core\/crypto\]/);
+	} finally {
+		if (desc) Object.defineProperty(globalThis, 'crypto', desc);
+	}
 });

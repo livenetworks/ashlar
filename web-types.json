@@ -290,13 +290,6 @@
 					}
 				},
 				{
-					"name": "data-ashlar-chip",
-					"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss)",
-					"value": {
-						"type": "boolean"
-					}
-				},
-				{
 					"name": "data-ashlar-circular-progress",
 					"description": "Current circular progress value",
 					"value": {

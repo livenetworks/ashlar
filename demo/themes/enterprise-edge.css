@@ -396,7 +396,7 @@
 	border-radius: 1px;
 }
 
-[data-ashlar-skin="enterprise-edge"] :is(.ashlar-chip, [data-ashlar-chip]) {
+[data-ashlar-skin="enterprise-edge"] .ashlar-chip {
 	border-radius: var(--radius-xs);
 	border: var(--border-width, 1px) solid var(--border-subtle);
 	font-weight: var(--font-medium, 500);

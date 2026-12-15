@@ -216,7 +216,7 @@ Deep architectural blueprints detailing the engine driving Ashlar.
 | 🧭 **[3-Tier Local-First Storage Specs](docs/architecture/data-store-architecture.md)** | Technical reference for decoupling storage caches (`data-store`), network gateways (`ln-*-connector`), and data transformations (`ln-mapper`). |
 | ⚡ **[Reactive Architecture Reference](docs/reactive.md)** | Blueprint on how components manage state using DOM-first attributes, microtask batching (`createBatcher`), keyed DOM bindings (`fill`, `renderList`), shared store delivery (`store.settled`), and post-refactor benchmarks. |
 | 🎛️ **[Building a Custom Coordinator](docs/custom-coordinator.md)** | Complete 11-step tutorial, architecture diagrams, and executable reference (`ln-task-coordinator`) connecting `data-store` and five independent consumers. |
-| 🧪 **[Reactive Workspace Showcase](docs/reactive-showcase.md)** | Guide to `demo/reactive-showcase/` — live enterprise task workspace, scenarios A–K, and the 52-check reactive audit page. |
+| 🧪 **[Meridian Operations (reference demo)](https://github.com/livenetworks/meridian-operations)** | Full enterprise reference application in its own repository — persistent app shell with `router`, `data-store` + `data-coordinator` on IndexedDB, hash-driven modals/tabs, and lean IIFE project coordinators. Replaces the removed `demo/reactive-showcase/` and `demo/spa/`. |
 | 📐 **[Design System Specifications](docs/architecture/reference.md)** | Complete styling specs covering CSS Custom Properties, layout grids, buttons, responsive breakpoints, typography hierarchies, dark mode theming, and icons. |
 | 🛡️ **[Security & Threat Mitigation](docs/architecture/security.md)** | Deep architectural security analysis covering Web Crypto API encryption-at-rest, strict CSP compliance (no dynamic eval), sensitive DOM attribute protections, and the same-origin AJAX fragment trust boundary. |
 | 🧠 **[Architect Overview Guide](docs/architecture/overview.md)** | Master developer guide introducing the DOM-First doctrine, component inventories, override architectures, and new project integration pipelines. |
@@ -340,8 +340,9 @@ demo/admin/index.html       ← Dashboard Overview (cards, navigation, timelines
 demo/admin/mixins.html      ← Interactive visual catalog of all SCSS mixins
 demo/admin/icons.html       ← Live SVG sprite icons browser (with live search/filter)
 demo/admin/{component}.html ← Standalone interactive playground pages for JS components
-demo/reactive-showcase/     ← Ashlar Reactive Workspace (custom coordinator + scenarios A–K + 52-check audit)
 ```
+
+Full-application reference demo: **[Meridian Operations](https://github.com/livenetworks/meridian-operations)** (separate repository).
 
 ---
 

@@ -101,8 +101,8 @@ Instance interfaces accessed via `element.ashlarEditor`:
 
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
-| `element.ashlarEditor.getHTML` | `()` | `String` | Returns the raw HTML contents of the rich text workspace. |
-| `element.ashlarEditor.setHTML` | `(html: String)` | `void` | Overwrites content in the rich text workspace and synchronizes the textarea value. |
+| `element.ashlarEditor.getHTML` | `()` | `String` | Returns the current sanitized HTML contents of the rich text workspace. |
+| `element.ashlarEditor.setHTML` | `(html: String)` | `void` | Sanitizes and overwrites content in the rich text workspace and synchronizes the textarea value. |
 | `element.ashlarEditor.destroy` | `()` | `void` | Tears down instances, cleans listeners, and restores the visibility of the hidden `<textarea>`. |
 
 ---
@@ -115,9 +115,18 @@ All events bubble from the parent container (`this.dom`):
 |---|---|---|---|---|
 | `ashlar-editor:set-content` | Listens | No | Triggered to set content programmatically. | `{ html: String }` |
 | `ashlar-editor:before-change` | Emits | Yes | Dispatched before formatting changes. Canceling aborts format application. | `{ action: String, target: Node }` |
-| `ashlar-editor:changed` | Emits | No | Dispatched upon user keypress or markup updates. | `{ html: String, target: Node }` |
+| `ashlar-editor:changed` | Emits | No | Dispatched upon user keypress or markup updates (`detail.html` is sanitized). | `{ html: String, target: Node }` |
 | `ashlar-editor:focus` | Emits | No | Dispatched when the contenteditable workspace gains focus. | `{ target: Node }` |
 | `ashlar-editor:blur` | Emits | No | Dispatched when focus leaves the contenteditable workspace. | `{ target: Node }` |
+
+### Content Sanitization Contract
+
+All six entry points (initial `<textarea>` value, `<textarea>` `input`, `ashlar-editor:set-content`, `setHTML()`, parent form `reset`, and paste) pass through one inert `<template>` sanitizer before reaching the editing surface or `<textarea>`:
+
+- **Allowed tags:** `P`, `BR`, `STRONG`, `B`, `EM`, `I`, `U`, `S`, `A`, `UL`, `OL`, `LI`, `H2`, `H3`, `H4`, `BLOCKQUOTE`, `PRE`, `CODE`, `DIV`.
+- **Dropped with descendants:** `SCRIPT`, `STYLE`, `TEMPLATE`, `NOSCRIPT`, `IFRAME`, `FRAME`, `FRAMESET`, `OBJECT`, `EMBED`, `TITLE`, `TEXTAREA`, `SELECT`, `XMP`, `NOEMBED`, `NOFRAMES`, plus non-HTML namespaces (`svg`/`math`). Other disallowed tags are sanitized recursively before unwrapping.
+- **Attributes & URLs:** All attributes except `href` on `<a>` are stripped. `href` is validated case-insensitively after stripping ASCII whitespace and control characters; `https:`, `http:`, `mailto:`, `/`, `//host`, and `#` are kept, while `javascript:`, `data:`, `vbscript:`, `blob:`, and other schemes are removed. `rel="noopener noreferrer"` is forced on every `<a>`. The inline link popover also rejects unsafe URLs before applying.
+- **Dev-mode warning:** When `isDevMode(dom)` is active, initial or programmatic sanitization that removes markup logs one `[ashlar-editor]` warning listing the removed tags/attributes.
 
 ---
 
@@ -152,6 +161,8 @@ The component listens for the global `selectionchange` event. When the user sele
 >    If buttons inside `<form>` wrappers lack an explicit `type="button"`, browsers process them as `type="submit"` buttons, causing page reloads when formatting actions are clicked.
 > 2. **Executing Direct DOM Modifiers on the Workspace:**
 >    Modifying `.ashlar-editor__surface` elements directly using third-party JS scripts corrupts browser undo/redo histories and causes desynchronization with the target `<textarea>`. Use `ashlar-editor:set-content` instead.
+> 3. **Stored-XSS Trust Boundary & Server Validation:**
+>    Editor HTML is treated as untrusted user content: anything outside the allowlist (tags, attributes, `javascript:`/`data:`/`vbscript:`/`blob:` URLs) is stripped on entry, including initial server-rendered `<textarea>` values. Client-side sanitization does not replace server-side validation — always validate and sanitize submitted HTML on the server before storing or rendering elsewhere.
 
 ---
 
