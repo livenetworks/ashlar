@@ -979,6 +979,7 @@ const U = /* @__PURE__ */ new Set([
   "data-ashlar-chart-x",
   "data-ashlar-chart-y",
   "data-ashlar-chart-zero",
+  "data-ashlar-chip",
   "data-ashlar-circular-progress",
   "data-ashlar-circular-progress-label",
   "data-ashlar-circular-progress-max",

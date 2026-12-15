@@ -2154,7 +2154,7 @@
 					"name": "ashlar-router:navigated",
 					"cancelable": false,
 					"description": "Dispatched on each region that mounted a template after DOM replacement and (for the owning region) focus setup.",
-					"detail": "{ path, params, query, route, target, region }",
+					"detail": "{ path, fullPath, base, params, query, route, target, region, isHydration }",
 					"source": "static"
 				},
 				{
@@ -2533,8 +2533,8 @@
 				{
 					"name": "ashlar-modal:open",
 					"cancelable": false,
-					"description": "Dispatched once modal is natively open, body scroll locked, and initial focus set.",
-					"detail": "{ modalId: String, target: HTMLElement }",
+					"description": "Closes open dropdowns and popovers outside the opening modal.",
+					"detail": "{ target }",
 					"source": "static"
 				},
 				{
@@ -2703,6 +2703,13 @@
 		"ui-coordinator": {
 			"emits": [
 				{
+					"name": "ashlar-dropdown:request-close",
+					"cancelable": false,
+					"description": "Sent (`bubbles: false`) to open dropdowns outside the opening modal on `ashlar-modal:open`, or to open keep-region dropdowns on non-hydration `ashlar-router:navigated`.",
+					"detail": "—",
+					"source": "static"
+				},
+				{
 					"name": "ashlar-modal:request-close",
 					"cancelable": false,
 					"description": "Sent to target `modal` upon AJAX success to request panel closing.",
@@ -2717,10 +2724,24 @@
 					"source": "static"
 				},
 				{
+					"name": "ashlar-popover:request-close",
+					"cancelable": false,
+					"description": "Sent (`bubbles: false`) to open popovers outside the opening modal on `ashlar-modal:open`, or to open keep-region popovers on non-hydration `ashlar-router:navigated`.",
+					"detail": "—",
+					"source": "static"
+				},
+				{
 					"name": "ashlar-toast:enqueue",
 					"cancelable": false,
 					"description": "Dispatched with server `{ type, title, message }` from response envelopes.",
 					"detail": "{ type, title, message }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-toggle:request-close",
+					"cancelable": false,
+					"description": "Sent (`bubbles: false`) to open mobile app-shell drawers (`max-width: 767.98px`) on non-hydration primary `ashlar-router:navigated`.",
+					"detail": "—",
 					"source": "static"
 				}
 			],
@@ -2744,6 +2765,20 @@
 					"cancelable": false,
 					"description": "Cleans up modal hash segment when modal closes.",
 					"detail": "{ modalId, target }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-modal:open",
+					"cancelable": false,
+					"description": "Closes open dropdowns and popovers outside the opening modal.",
+					"detail": "{ target }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-router:navigated",
+					"cancelable": false,
+					"description": "Re-synchronizes active modal state with URL hash and, when `!isHydration`, closes open transient overlays (and mobile drawers on `__primary__`).",
+					"detail": "{ path, fullPath, base, params, query, route, target, region, isHydration }",
 					"source": "static"
 				},
 				{

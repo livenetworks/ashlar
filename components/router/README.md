@@ -176,7 +176,7 @@ All events bubble from the target outlet element.
 | Event | Cancelable | Detail | Dispatched When |
 |---|---|---|---|
 | **`ashlar-router:before-navigate`** | **Yes** | `{ from, to, params, query }` | Fired **once per navigation with at least one region match** on the primary outlet, before any region swap or clear. `preventDefault()` aborts the entire navigation (no history update, no region swaps). |
-| **`ashlar-router:navigated`** | No | `{ path, params, query, route, target, region }` | Fired **per region that actually mounted a template**. `region` is `'__primary__'` for the default outlet, or the target element's id string for auxiliary regions. All existing keys (`path, params, query, route, target`) remain present for backward compatibility. |
+| **`ashlar-router:navigated`** | No | `{ path, fullPath, base, params, query, route, target, region, isHydration }` | Fired **per region that actually mounted a template**. `region` is `'__primary__'` for the default outlet, or the target element's id string for auxiliary regions. `isHydration` is `true` only on initial boot/hydration and `false` on subsequent navigations. All existing keys (`path, params, query, route, target`) remain present for backward compatibility. |
 | **`ashlar-router:not-found`** | No | `{ path }` | When **no region matched** the current path (and no catch-all `*` exists anywhere). DOM is left untouched. |
 
 ### Timing guarantee
@@ -405,7 +405,7 @@ region is left exactly as it was.
 
 ```js
 document.addEventListener('ashlar-router:navigated', function (e) {
-    const { path, params, query, route, target, region } = e.detail;
+    const { path, fullPath, base, params, query, route, target, region, isHydration } = e.detail;
 
     if (region === '__primary__') {
         // Primary outlet navigated
@@ -435,9 +435,9 @@ const state = router.current();
 // }
 ```
 
-### Atomicity
+### Atomicity & Reduced Motion
 
-All region swaps for a single navigation are wrapped in a single `document.startViewTransition` call. History push/replace happens once. `before-navigate` fires once.
+All region swaps for a single navigation are wrapped in a single `document.startViewTransition` call unless it is initial hydration or `(prefers-reduced-motion: reduce)` matches, in which case `startViewTransition` is bypassed and swaps run synchronously. History push/replace happens once. `before-navigate` fires once.
 
 ---
 

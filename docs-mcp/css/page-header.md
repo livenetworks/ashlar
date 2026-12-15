@@ -21,7 +21,7 @@ The `page-header` module (`theme/config/mixins/_page-header.scss` and `theme/com
   - `> nav`: Top-row breadcrumbs (auto-styled without extra classes).
   - `> h1` or `> hgroup:has(> h1)` (legacy `> div:has(> h1)` retained for backward compatibility): Direct `<h1>` for title-only headers, or `<hgroup>` grouping `<h1>` with a subtitle `<p>`.
   - `> button`, `> a`, or `> menu` / `> ul` (legacy `> div:has(> button, > a)` retained for backward compatibility): Direct `<button>`/`<a>` for a single action, or `<menu>`/`<ul>` (`<li>` per action) for multiple actions.
-- **Responsive Stacking:** Below 880px, stacks breadcrumbs → title → actions vertically; at 880px and above, expands to full-width breadcrumbs above a title-left and actions-right grid row.
+- **Responsive Stacking:** Below 880px, stacks breadcrumbs → title → actions vertically; at 880px and above, expands to full-width breadcrumbs above a title-left and actions-right grid row. The root grid uses an anonymous `@container` query (`@include cq-up(medium)`) so it queries its nearest `inline-size` ancestor container (such as `.app-content-wrapper` or `.app-main > section`), while still declaring `container-name: page-header` for its child slots (`> button`, `> a`, `> menu`, `> ul`).
 
 ---
 
@@ -86,6 +86,7 @@ The `page-header` module (`theme/config/mixins/_page-header.scss` and `theme/com
 > 2. **Heading Level Invariant:** The page header title should always be an `<h1>` element, representing the primary heading for the page.
 > 3. **Action Button Elements:** Ensure all interactive triggers use `<button>` or `<a>` with descriptive text or accessible labels.
 > 4. **No Bare `<div>` Wrappers:** Do not wrap a standalone `<h1>` or a single `<button>`/`<a>` in a bare `<div>`. Use `<hgroup>` for title + subtitle, and `<menu>`/`<ul>` when grouping 2+ actions (two bare direct buttons would overlap in `grid-area: actions`).
+> 5. **Ancestor Container Context:** Because `.page-header` queries its nearest `inline-size` ancestor container (`@include cq-up(medium)`), wrap standalone page headers in a `@include container(...)` parent (e.g. `.app-content-wrapper` or `.app-main > section`) when using them outside the standard app shell.
 
 ---
 

@@ -15,3 +15,11 @@
 [data-ashlar-tabs] [data-ashlar-panel] {
 	@include tabs-panel;
 }
+
+// Prevent double inline/bottom padding when a tabset lives inside an already-padded panel body
+:where(.section-card, .card, dialog[data-ashlar-modal] > :is(form, section, article, div)) > main [data-ashlar-tabs] > [data-ashlar-panel] {
+	--padding-y: var(--size-md);
+	--padding-x: 0px;
+	padding-block: var(--padding-y) 0;
+	padding-inline: var(--padding-x);
+}

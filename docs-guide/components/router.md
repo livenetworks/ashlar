@@ -45,7 +45,7 @@ On click of a qualifying same-origin link or on browser `popstate` (skipping has
 1. Path matching runs across every region independently. Base path prefixes (`data-ashlar-router-base` on the outlet or `<base href>`) are stripped before matching and prepended automatically to `history.pushState` / `replaceState`.
 2. If **no** region matches, `ashlar-router:not-found` fires on `document.body` without clearing existing DOM.
 3. Otherwise, `ashlar-router:before-navigate` (cancelable) fires once on the primary outlet (or `document.body`). Canceling aborts navigation across all regions.
-4. Inside `document.startViewTransition()` (when available and not initial boot hydration), regions without a match are cleared (calling `.destroy()` recursively on child `ashlar*` components and popovers whose triggers lived inside the outgoing tree) unless marked `data-ashlar-route-keep`, while matched regions mount their template (skipping DOM replacement if `data-ashlar-route-keep` matches the already-mounted template or during `data-ashlar-router-hydrate` boot).
+4. Inside `document.startViewTransition()` (when available, not initial boot hydration, and `prefers-reduced-motion: reduce` is not active), regions without a match are cleared (calling `.destroy()` recursively on child `ashlar*` components and popovers whose triggers lived inside the outgoing tree) unless marked `data-ashlar-route-keep`, while matched regions mount their template (skipping DOM replacement if `data-ashlar-route-keep` matches the already-mounted template or during `data-ashlar-router-hydrate` boot).
 5. The owning region updates `document.title` (interpolating `{{ param }}` tokens from route parameters), scrolls `<main>` into view if primary, focuses the first heading (`h1`–`h6`) or outlet container, and emits `ashlar-router:navigated` (`deferred one microtask` during initial page boot so inline page scripts registered in the same load burst catch the initial event).
 
 ## Examples
@@ -111,7 +111,7 @@ Listen for `ashlar-router:navigated` on `document` or read `window.Ashlar.router
 | Event | Cancelable | `detail` | When it fires |
 |---|---|---|---|
 | `ashlar-router:before-navigate` | Yes | `{ from, to, path, params, query }` | Dispatched on primary outlet (or `document.body`) once at least one region matches; `preventDefault()` aborts all swaps and history changes. |
-| `ashlar-router:navigated` | No | `{ path, fullPath, base, params, query, route, target, region }` | Dispatched on each swapped region's element after DOM update (deferred one microtask on initial boot). |
+| `ashlar-router:navigated` | No | `{ path, fullPath, base, params, query, route, target, region, isHydration }` | Dispatched on each swapped region's element after DOM update (deferred one microtask on initial boot, where `isHydration` is `true`). |
 | `ashlar-router:not-found` | No | `{ path }` | Dispatched on `document.body` when zero regions match the path; existing DOM stays intact. |
 
 ### JavaScript API

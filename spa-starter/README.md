@@ -24,7 +24,6 @@ spa-starter/
     app.scss                ← framework + generated module styles
     shell/
       shell.html            ← header, sidebar, outlet (+ persistent toast host)
-      shell.js              ← persistent chrome behaviour
       shell.scss
     home/                   ← a view module (template + coordinator + styles)
       home.html  home.js  home.scss
@@ -93,7 +92,7 @@ Every JS module file is a standard **Layer 2 Coordinator** (an IIFE) that intera
 
 ### Persistent chrome & session-long behaviour
 
-For behaviour that lives the whole session (e.g. closing mobile sidebar drawers, offline banners, store reactions), wire event listeners on `DOMContentLoaded`:
+For behaviour that lives the whole session (e.g. offline banners, cross-store reactions — mobile sidebar drawers and keep-region dropdowns/popovers already close automatically via `ui-coordinator`), wire event listeners on `DOMContentLoaded`:
 
 ```js
 (function () {
@@ -113,7 +112,7 @@ For behaviour that lives the whole session (e.g. closing mobile sidebar drawers,
 
 ### Route-specific view behaviour
 
-When `router` navigates to a new route, it clones the `<template data-ashlar-route>` into the outlet and emits `ashlar-router:navigated` on the document with details: `{ target, params, query, route, path }`.
+When `router` navigates to a new route, it clones the `<template data-ashlar-route>` into the outlet and emits `ashlar-router:navigated` on the outlet (bubbling to `document`) with details: `{ target, params, query, route, path, region, isHydration }`.
 
 A route coordinator listens to `ashlar-router:navigated`, checks the matched pattern, and activates its logic:
 

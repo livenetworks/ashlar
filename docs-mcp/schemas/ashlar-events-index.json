@@ -1065,7 +1065,9 @@
 			"source": "static"
 		},
 		"ashlar-dropdown:request-close": {
-			"emitted_by": [],
+			"emitted_by": [
+				"ui-coordinator"
+			],
 			"listened_by": [
 				"dropdown"
 			],
@@ -1593,7 +1595,8 @@
 				"modal"
 			],
 			"listened_by": [
-				"toast"
+				"toast",
+				"ui-coordinator"
 			],
 			"cancelable": false,
 			"description": "Dispatched once modal is natively open, body scroll locked, and initial focus set.",
@@ -1779,7 +1782,9 @@
 			"source": "static"
 		},
 		"ashlar-popover:request-close": {
-			"emitted_by": [],
+			"emitted_by": [
+				"ui-coordinator"
+			],
 			"listened_by": [
 				"popover"
 			],
@@ -1944,10 +1949,12 @@
 			"emitted_by": [
 				"router"
 			],
-			"listened_by": [],
+			"listened_by": [
+				"ui-coordinator"
+			],
 			"cancelable": false,
 			"description": "Dispatched on each region that mounted a template after DOM replacement and (for the owning region) focus setup.",
-			"detail": "{ path, params, query, route, target, region }",
+			"detail": "{ path, fullPath, base, params, query, route, target, region, isHydration }",
 			"source": "static"
 		},
 		"ashlar-router:not-found": {
@@ -2417,7 +2424,9 @@
 			"source": "static"
 		},
 		"ashlar-toggle:request-close": {
-			"emitted_by": [],
+			"emitted_by": [
+				"ui-coordinator"
+			],
 			"listened_by": [
 				"toggle"
 			],

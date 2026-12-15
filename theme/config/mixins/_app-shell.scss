@@ -13,6 +13,7 @@
 @use 'sidebar' as *;
 @use 'card' as *;
 @use 'count' as *;
+@use 'btn' as *;
 
 // ─── App Shell ──────────────────────────────────────────────────────────────
 // Mobile-ready application shell: fixed header, sidebar drawer, scrim overlay.
@@ -92,6 +93,30 @@
 	}
 }
 
+@mixin app-brand {
+	@include inline-flex;
+	@include items-center;
+	--gap: var(--size-sm);
+	gap: var(--gap);
+	--color-fg: var(--fg-default);
+	color: var(--color-fg);
+	text-decoration: none;
+	@include typography(title-md);
+	@include font-semibold;
+	@include tracking-tight;
+	white-space: nowrap;
+
+	&:hover {
+		color: var(--color-fg);
+		text-decoration: none;
+	}
+
+	> .ashlar-icon {
+		@include flex-shrink-0;
+		color: var(--color-accent);
+	}
+}
+
 @mixin app-header-left {
 	@include flex;
 	@include items-center;
@@ -102,6 +127,10 @@
 		@include flex-center;
 		@include size(2rem);
 		border-radius: var(--radius);
+	}
+
+	> a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
+		@include app-brand;
 	}
 
 	h1 {
@@ -136,11 +165,29 @@
 		min-height: calc(var(--control-line-height) + 2 * var(--padding-y) + 2 * var(--border-width));
 	}
 
-	:is(button, a) {
+	a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
+		@include button-base;
+		--btn-bg: transparent;
+		--btn-fg: var(--fg-muted);
+		--btn-bg-hover: var(--bg-hover);
+		--btn-fg-hover: var(--fg-default);
+		--btn-border-hover: var(--border-strong);
+		box-shadow: none;
+	}
+
+	button:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
+		--btn-fg: var(--fg-muted);
+		--btn-fg-hover: var(--fg-default);
+	}
+
+	:is(button, a):where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
 		// Bordered variant re-bound over @mixin app-header's ghost
 		// default. --color-border is already a composed hsl() value;
 		// read directly (no extra hsl() wrap).
 		--btn-border: var(--color-border);
+	}
+
+	:is(button, a) {
 		--btn-padding-y: var(--size-xs);
 		--btn-padding-x: var(--size-sm-up);
 		--btn-line-height: 1.25;

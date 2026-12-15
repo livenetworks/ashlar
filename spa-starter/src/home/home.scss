@@ -9,10 +9,4 @@
 		margin: 0;
 		padding: 0;
 	}
-
-	.home-facts {
-		margin-block: var(--size-md);
-
-		dd { @include font-semibold; }
-	}
 }

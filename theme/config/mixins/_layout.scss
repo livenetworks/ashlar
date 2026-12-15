@@ -1,6 +1,8 @@
 @use 'spacing' as *;
 @use 'display' as *;
 @use 'breakpoints' as *;
+@use 'typography' as *;
+@use 'colors' as *;
 
 // Layout — grid, stack, container
 
@@ -241,5 +243,34 @@
 				max-block-size: none;
 			}
 		}
+	}
+}
+
+// ─── Meta grid (semantic <dl> key-value definition list) ────────────────
+// Two-column responsive key-value layout for <dl><dt>…</dt><dd>…</dd></dl>.
+// Token API:
+//   --meta-grid-label-width  first track sizing (default: minmax(min(8rem, 40%), auto))
+@mixin meta-grid {
+	display: grid;
+	grid-template-columns: var(--meta-grid-label-width, minmax(min(8rem, 40%), auto)) minmax(0, 1fr);
+	align-items: baseline;
+	--gap: var(--size-xs-up);
+	gap: var(--gap) var(--size-md);
+	margin: 0;
+	padding-block: var(--size-xs);
+
+	dt {
+		--color-fg: var(--fg-muted);
+		@include typography(label-sm);
+		@include font-semibold;
+		color: var(--color-fg);
+	}
+
+	dd {
+		margin: 0;
+		@include typography(body-sm);
+		color: var(--color-fg);
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
 	}
 }

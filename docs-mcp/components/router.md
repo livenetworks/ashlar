@@ -28,7 +28,7 @@ The `router` component is the client-side SPA routing engine of Ashlar. It is lo
 *   **Base URL & Subdirectory Deployment (`<base href="...">` / `data-ashlar-router-base`):** Automatically detects `<base href="...">` in `<head>` or `data-ashlar-router-base` on the outlet. Strips the base prefix when matching routes (enabling clean relative patterns like `/`, `/packages`), and automatically prepends the base prefix when creating absolute URLs for `history.pushState` and link navigation.
 *   **Teardown & Garbage Collection Pipeline:** When a route target is unmounted, `router` recursively invokes `.destroy()` on all active component instances within the outlet to prevent memory leaks.
 *   **Keep-Region State Survival:** Regions marked with `data-ashlar-route-keep` skip DOM replacement if the newly matched template node is identical, preserving internal DOM state (form values, scroll position, focus); `data-ashlar-route-keep` also opts a region out of auto-clear when the current URL has no match for it.
-*   **View Transitions API:** Integrates with native `document.startViewTransition()` for hardware-accelerated page transitions.
+*   **View Transitions API:** Integrates with native `document.startViewTransition()` for hardware-accelerated page transitions, automatically skipping transitions on initial hydration and when `prefers-reduced-motion: reduce` is active.
 *   **Hash Popstate Guard:** Ignores `popstate` events that only change the URL fragment/hash, allowing hash-driven mechanisms to process independently without tearing down active routes.
 
 > [!IMPORTANT]
@@ -122,7 +122,7 @@ The `router` component is the client-side SPA routing engine of Ashlar. It is lo
 | Event | Direction | Cancelable | Description | `detail` Object |
 |---|---|---|---|---|
 | `ashlar-router:before-navigate` | Emits | Yes | Dispatched once per navigation in which at least one region matched, before any region swap or clear. Calling `preventDefault()` aborts the navigation. | `{ from: String, to: String, params: Object, query: Object }` |
-| `ashlar-router:navigated` | Emits | No | Dispatched on each region that mounted a template after DOM replacement and (for the owning region) focus setup. | `{ path, params, query, route, target, region }` |
+| `ashlar-router:navigated` | Emits | No | Dispatched on each region that mounted a template after DOM replacement and (for the owning region) focus setup. | `{ path, fullPath, base, params, query, route, target, region, isHydration }` |
 | `ashlar-router:not-found` | Emits | No | Dispatched when no region matches the requested URL. | `{ path: String }` |
 
 ---
@@ -132,23 +132,26 @@ The `router` component is the client-side SPA routing engine of Ashlar. It is lo
 Integrates natively with View Transitions API:
 
 ```scss
-// CSS View Transitions customization
-::view-transition-old(root) {
-    animation: fade-out 0.2s ease-out;
-}
-::view-transition-new(root) {
-    animation: fade-in 0.2s ease-in;
+// CSS View Transitions customization (bundled in theme/utilities/_animations.scss)
+@include motion-safe {
+    ::view-transition-old(root) {
+        animation: ashlar-view-fade-out var(--transition-fast) ease-out;
+    }
+    ::view-transition-new(root) {
+        animation: ashlar-view-fade-in var(--transition-fast) ease-in;
+    }
 }
 
-@keyframes fade-out {
-    from { opacity: 1; }
-    to { opacity: 0; }
-}
-@keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+@include motion-reduce {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
 }
 ```
+
+When `(prefers-reduced-motion: reduce)` matches, `router` also bypasses `document.startViewTransition()` completely so route swaps execute synchronously without transition snapshots.
 
 ---
 

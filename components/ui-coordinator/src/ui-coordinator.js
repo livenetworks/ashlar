@@ -1,4 +1,4 @@
-import { registerComponent, dispatch, hashGet, hashSet, hashParse, hashLinkClick } from '../../core';
+import { registerComponent, observeLifecycle, dispatch, hashGet, hashSet, hashParse, hashLinkClick } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-ui-coordinator';
@@ -38,6 +38,28 @@ import { registerComponent, dispatch, hashGet, hashSet, hashParse, hashLinkClick
 		}
 	});
 
+	function _openIfClosed(modal) {
+		if (!modal || !modal.ashlarModal) return;
+		if (!modal.ashlarModal.isOpen && modal.getAttribute('data-ashlar-modal') !== 'open') {
+			dispatch(modal, 'ashlar-modal:request-open', {});
+		}
+	}
+
+	function _syncSingleModal(modal) {
+		if (!modal || !modal.id || !location.hash) return;
+		const map = hashParse(location.hash);
+		if (!(modal.id in map)) return;
+		if (modal.ashlarModal) {
+			_openIfClosed(modal);
+		} else {
+			queueMicrotask(function () {
+				if (modal.isConnected && modal.ashlarModal && (modal.id in hashParse(location.hash))) {
+					_openIfClosed(modal);
+				}
+			});
+		}
+	}
+
 	function _syncHashModals() {
 		const hash = location.hash;
 		if (!hash) return;
@@ -45,19 +67,64 @@ import { registerComponent, dispatch, hashGet, hashSet, hashParse, hashLinkClick
 		const map = hashParse(hash);
 		for (const ns in map) {
 			const modal = document.getElementById(ns);
-			if (modal && modal.ashlarModal && !modal.ashlarModal.isOpen) {
-				dispatch(modal, 'ashlar-modal:request-open', {});
+			if (modal) _syncSingleModal(modal);
+		}
+	}
+
+	function _closeTransientOverlays(excludeRoot) {
+		const dropdowns = document.querySelectorAll('[data-ashlar-dropdown]');
+		for (let i = 0; i < dropdowns.length; i++) {
+			const dd = dropdowns[i];
+			if (excludeRoot && excludeRoot.contains(dd)) continue;
+			if (dd.querySelector('[data-ashlar-toggle="open"]')) {
+				dd.dispatchEvent(new CustomEvent('ashlar-dropdown:request-close', { bubbles: false }));
+			}
+		}
+
+		const popovers = document.querySelectorAll('[data-ashlar-popover="open"]');
+		for (let j = 0; j < popovers.length; j++) {
+			const pop = popovers[j];
+			if (excludeRoot && excludeRoot.contains(pop)) continue;
+			pop.dispatchEvent(new CustomEvent('ashlar-popover:request-close', { bubbles: false }));
+		}
+	}
+
+	function _closeMobileShellDrawers() {
+		if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+		if (!window.matchMedia('(max-width: 767.98px)').matches) return;
+
+		const sidebars = document.querySelectorAll('.app-sidebar[data-ashlar-toggle="open"], aside[id][data-ashlar-toggle="open"]');
+		for (let i = 0; i < sidebars.length; i++) {
+			const sidebar = sidebars[i];
+			const escapedId = (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+				? CSS.escape(sidebar.id)
+				: sidebar.id;
+			const hasDrawerScrim = sidebar.classList.contains('app-sidebar')
+				|| (sidebar.parentElement && sidebar.parentElement.querySelector('.app-scrim, [data-ashlar-toggle-for="' + escapedId + '"][data-ashlar-toggle-action="close"]'));
+			if (hasDrawerScrim) {
+				sidebar.dispatchEvent(new CustomEvent('ashlar-toggle:request-close', { bubbles: false }));
 			}
 		}
 	}
 
 	window.addEventListener('hashchange', _syncHashModals);
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', _syncHashModals);
-	} else {
+	document.addEventListener('ashlar-router:navigated', function (e) {
 		_syncHashModals();
-	}
+		if (e && e.detail && !e.detail.isHydration) {
+			_closeTransientOverlays(null);
+			if (e.detail.region === '__primary__') {
+				_closeMobileShellDrawers();
+			}
+		}
+	});
+	document.addEventListener('ashlar-modal:open', function (e) {
+		_closeTransientOverlays(e && e.target ? e.target : null);
+	});
+
+	observeLifecycle({
+		query: '[data-ashlar-modal]',
+		onInit: _syncSingleModal
+	});
 
 	// ─── Modal Close Hash Cleanup ───────────────────────────
 
@@ -135,6 +202,7 @@ import { registerComponent, dispatch, hashGet, hashSet, hashParse, hashLinkClick
 	};
 
 	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarUiCoordinator, 'ashlar-ui-coordinator', {
-		attributes: ATTRIBUTES
+		attributes: ATTRIBUTES,
+		onInit: _syncHashModals
 	});
 })();

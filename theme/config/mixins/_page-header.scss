@@ -28,7 +28,7 @@
 		padding-block-start: var(--size-sm);
 	}
 
-	@include cq-up(medium, page-header) {
+	@include cq-up(medium) {
 		grid-template-areas:
 			'breadcrumbs breadcrumbs'
 			'title       actions';
@@ -83,10 +83,15 @@
 	> div:has(> button),
 	> div:has(> a) {
 		grid-area: actions;
+		justify-self: start;
 		@include flex-row;
 		--gap: var(--size-sm);
 		gap: var(--gap);
 		list-style: none;
+
+		@include cq-up(medium, page-header) {
+			justify-self: end;
+		}
 
 		@include cq-down(medium, page-header) {
 			justify-content: flex-start;

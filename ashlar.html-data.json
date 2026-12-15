@@ -189,6 +189,11 @@
 			"valueSet": "b"
 		},
 		{
+			"name": "data-ashlar-chip",
+			"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss)",
+			"valueSet": "v"
+		},
+		{
 			"name": "data-ashlar-circular-progress",
 			"description": "Current circular progress value"
 		},
@@ -415,7 +420,7 @@
 		},
 		{
 			"name": "data-ashlar-density",
-			"description": "Visual / CSS styling attribute (theme/config/_density.scss)",
+			"description": "Visual / CSS styling attribute (theme/config/_density.scss, theme/config/_theme.scss)",
 			"valueSet": "v"
 		},
 		{
@@ -1395,7 +1400,7 @@
 		},
 		{
 			"name": "data-ashlar-stat-card",
-			"description": "Visual / CSS styling attribute (theme/components/_stat-card.scss, theme/designs/relaxed/_layout.scss)",
+			"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/components/_stat-card.scss, theme/designs/relaxed/_layout.scss)",
 			"valueSet": "v"
 		},
 		{
@@ -1404,7 +1409,7 @@
 		},
 		{
 			"name": "data-ashlar-stat-label",
-			"description": "Visual / CSS styling attribute (theme/config/mixins/_stat-card.scss)",
+			"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/config/mixins/_stat-card.scss)",
 			"valueSet": "v"
 		},
 		{

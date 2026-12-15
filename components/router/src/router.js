@@ -432,7 +432,8 @@ function _navigate(fullPath, opts = {}) {
 				query,
 				route: d.match.route,
 				target: d.targetEl,
-				region: d.regionKey
+				region: d.regionKey,
+				isHydration: !!opts.isHydration
 			});
 		}
 
@@ -452,7 +453,11 @@ function _navigate(fullPath, opts = {}) {
 		);
 	};
 
-	if (document.startViewTransition && !opts.isHydration) {
+	const prefersReducedMotion = typeof window !== 'undefined'
+		&& typeof window.matchMedia === 'function'
+		&& window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (document.startViewTransition && !opts.isHydration && !prefersReducedMotion) {
 		document.startViewTransition(executeSwaps);
 	} else {
 		executeSwaps();

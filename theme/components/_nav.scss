@@ -4,6 +4,8 @@
 // activates the ashlar-nav JS highlighter). Scoping to an explicit marker prevents
 // this rule from capturing every other `<nav>` on the page (breadcrumbs,
 // pagination, in-page TOCs, etc.) which have their own styling contracts.
-nav[data-ashlar-nav] {
+nav[data-ashlar-nav],
+nav:has(> ul[data-ashlar-nav]),
+.nav {
 	@include nav;
 }

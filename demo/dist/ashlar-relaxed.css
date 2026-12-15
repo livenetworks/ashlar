@@ -3164,6 +3164,35 @@ time,
   max-block-size: none;
 }
 
+.meta-grid {
+  display: grid;
+  grid-template-columns: var(--meta-grid-label-width, minmax(min(8rem, 40%), auto)) minmax(0, 1fr);
+  align-items: baseline;
+  --gap: var(--size-xs-up);
+  gap: var(--gap) var(--size-md);
+  margin: 0;
+  padding-block: var(--size-xs);
+}
+.meta-grid dt {
+  --color-fg: var(--fg-muted);
+  --font-size: var(--text-label-sm);
+  font-size: var(--font-size);
+  --line-height: var(--lh-label-sm);
+  line-height: var(--line-height);
+  font-weight: var(--font-semibold);
+  color: var(--color-fg);
+}
+.meta-grid dd {
+  margin: 0;
+  --font-size: var(--text-body-sm);
+  font-size: var(--font-size);
+  --line-height: var(--lh-body-sm);
+  line-height: var(--line-height);
+  color: var(--color-fg);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
 .app-content-wrapper > .page-header.sticky-top:has(~ nav.sticky-top) {
   position: relative;
 }
@@ -3760,6 +3789,13 @@ th:hover [data-ashlar-sort] {
   --padding-y: var(--size-lg);
   --padding-x: var(--size-lg);
   padding: var(--padding-y) var(--padding-x);
+}
+
+:where(.section-card, .card, dialog[data-ashlar-modal] > :is(form, section, article, div)) > main [data-ashlar-tabs] > [data-ashlar-panel] {
+  --padding-y: var(--size-md);
+  --padding-x: 0px;
+  padding-block: var(--padding-y) 0;
+  padding-inline: var(--padding-x);
 }
 
 .collapsible {
@@ -4722,16 +4758,24 @@ ul:has(> li > [data-ashlar-stat-card]) [data-ashlar-stat-card] {
   --shadow: none;
 }
 
-nav[data-ashlar-nav] {
+nav[data-ashlar-nav],
+nav:has(> ul[data-ashlar-nav]),
+.nav {
   user-select: none;
 }
-nav[data-ashlar-nav] ul {
+nav[data-ashlar-nav] ul,
+nav:has(> ul[data-ashlar-nav]) ul,
+.nav ul {
   margin-inline: var(--nav-list-bleed, 0);
 }
-nav[data-ashlar-nav] li {
+nav[data-ashlar-nav] li,
+nav:has(> ul[data-ashlar-nav]) li,
+.nav li {
   margin: 0;
 }
-nav[data-ashlar-nav] a {
+nav[data-ashlar-nav] a,
+nav:has(> ul[data-ashlar-nav]) a,
+.nav a {
   --gap: var(--size-sm);
   --color-fg: var(--fg-muted);
   display: flex;
@@ -4749,18 +4793,26 @@ nav[data-ashlar-nav] a {
   margin: calc(-1 * var(--border-width));
 }
 nav[data-ashlar-nav] .nav-icon,
-nav[data-ashlar-nav] a > .ashlar-icon {
+nav[data-ashlar-nav] a > .ashlar-icon,
+nav:has(> ul[data-ashlar-nav]) .nav-icon,
+nav:has(> ul[data-ashlar-nav]) a > .ashlar-icon,
+.nav .nav-icon,
+.nav a > .ashlar-icon {
   flex-shrink: 0;
   width: 1.25rem;
   height: 1.25rem;
 }
-nav[data-ashlar-nav] .nav-label {
+nav[data-ashlar-nav] .nav-label,
+nav:has(> ul[data-ashlar-nav]) .nav-label,
+.nav .nav-label {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-nav[data-ashlar-nav] a > data {
+nav[data-ashlar-nav] a > data,
+nav:has(> ul[data-ashlar-nav]) a > data,
+.nav a > data {
   flex-shrink: 0;
   padding: 0 var(--size-xs-up);
   min-width: 1.5rem;
@@ -4773,11 +4825,15 @@ nav[data-ashlar-nav] a > data {
   background: color-mix(in srgb, var(--color-fg) 12%, transparent);
   margin-inline-start: auto;
 }
-nav[data-ashlar-nav] a[aria-current=page] > data {
+nav[data-ashlar-nav] a[aria-current=page] > data,
+nav:has(> ul[data-ashlar-nav]) a[aria-current=page] > data,
+.nav a[aria-current=page] > data {
   background: var(--color-accent);
   color: var(--color-accent-fg);
 }
-nav[data-ashlar-nav] .nav-section {
+nav[data-ashlar-nav] .nav-section,
+nav:has(> ul[data-ashlar-nav]) .nav-section,
+.nav .nav-section {
   --color-fg: var(--fg-muted);
   --padding-y: var(--size-sm);
   padding-block: var(--padding-y);
@@ -4790,37 +4846,55 @@ nav[data-ashlar-nav] .nav-section {
   letter-spacing: var(--tracking-wider);
   --margin-block: var(--size-md);
   margin-top: var(--margin-block);
+  margin-block-end: var(--size-2xs);
 }
-nav[data-ashlar-nav] .nav-divider {
+nav[data-ashlar-nav] .nav-divider,
+nav:has(> ul[data-ashlar-nav]) .nav-divider,
+.nav .nav-divider {
   border-block-start: var(--border-block-start, var(--border-width) solid var(--color-border));
   --margin-block: var(--size-sm);
   margin-block: var(--margin-block);
 }
-nav[data-ashlar-nav] a:hover {
+nav[data-ashlar-nav] a:hover,
+nav:has(> ul[data-ashlar-nav]) a:hover,
+.nav a:hover {
+  --color-fg: var(--fg-default);
   color: var(--color-fg);
   border-color: var(--nav-link-border-color-hover, transparent);
 }
-nav[data-ashlar-nav] a.active {
+nav[data-ashlar-nav] a:is(.active, [aria-current=page]),
+nav:has(> ul[data-ashlar-nav]) a:is(.active, [aria-current=page]),
+.nav a:is(.active, [aria-current=page]) {
   color: var(--color-accent-hover);
   border-color: var(--nav-link-border-color-active, transparent);
   font-weight: var(--font-semibold);
 }
-nav[data-ashlar-nav] li::before {
+nav[data-ashlar-nav] li::before,
+nav:has(> ul[data-ashlar-nav]) li::before,
+.nav li::before {
   display: none;
 }
-nav[data-ashlar-nav] li + li {
+nav[data-ashlar-nav] li + li,
+nav:has(> ul[data-ashlar-nav]) li + li,
+.nav li + li {
   --margin-block: var(--size-2xs);
   margin-top: var(--margin-block);
 }
-nav[data-ashlar-nav] a {
+nav[data-ashlar-nav] a,
+nav:has(> ul[data-ashlar-nav]) a,
+.nav a {
   padding-inline: var(--padding-x);
   border-radius: var(--radius);
   transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
-nav[data-ashlar-nav] a:hover {
+nav[data-ashlar-nav] a:hover,
+nav:has(> ul[data-ashlar-nav]) a:hover,
+.nav a:hover {
   background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
 }
-nav[data-ashlar-nav] a.active {
+nav[data-ashlar-nav] a:is(.active, [aria-current=page]),
+nav:has(> ul[data-ashlar-nav]) a:is(.active, [aria-current=page]),
+.nav a:is(.active, [aria-current=page]) {
   background-color: var(--color-accent-tint-strong);
 }
 
@@ -5198,6 +5272,30 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   height: 2rem;
   border-radius: var(--radius);
 }
+.header-left > a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
+  display: inline-flex;
+  align-items: center;
+  --gap: var(--size-sm);
+  gap: var(--gap);
+  --color-fg: var(--fg-default);
+  color: var(--color-fg);
+  text-decoration: none;
+  --font-size: var(--text-title-md);
+  font-size: var(--font-size);
+  --line-height: var(--lh-title-md);
+  line-height: var(--line-height);
+  font-weight: var(--font-semibold);
+  letter-spacing: var(--tracking-tight);
+  white-space: nowrap;
+}
+.header-left > a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)):hover {
+  color: var(--color-fg);
+  text-decoration: none;
+}
+.header-left > a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) > .ashlar-icon {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
 .header-left h1 {
   font-size: var(--text-xl);
   line-height: 1.75rem;
@@ -5222,8 +5320,61 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
 .header-actions label {
   min-height: calc(var(--control-line-height) + 2 * var(--padding-y) + 2 * var(--border-width));
 }
-.header-actions :is(button, a) {
+.header-actions a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  --gap: var(--btn-gap, var(--size-xs-up));
+  gap: var(--gap);
+  --padding-y: var(--btn-padding-y, var(--size-sm));
+  --padding-x: var(--btn-padding-x, var(--size-md));
+  padding: var(--padding-y) var(--padding-x);
+  font-size: var(--btn-font-size, var(--text-sm));
+  line-height: var(--btn-line-height, var(--control-line-height));
+  font-weight: var(--font-medium);
+  border-radius: var(--radius);
+  white-space: nowrap;
+  border: var(--border-width) solid var(--btn-border);
+  outline: none;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--transition-base), background-color var(--transition-base), border-color var(--transition-base);
+}
+.header-actions a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)):hover:not(:disabled), .header-actions a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)):active:not(:disabled) {
+  background: var(--btn-bg-hover);
+  color: var(--btn-fg-hover);
+  border-color: var(--btn-border-hover);
+  text-decoration: none;
+}
+.header-actions a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)):focus-visible {
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px color-mix(in srgb, var(--color-accent) 60%, transparent), 0 0 0 6px color-mix(in srgb, var(--color-accent) 15%, transparent);
+  outline: none;
+}
+.header-actions a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.header-actions a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) > svg.ashlar-icon:where(:not(.ashlar-icon--sm, .ashlar-icon--lg, .ashlar-icon--xl)) {
+  --icon-size: var(--btn-icon-size, 1.25rem);
+}
+.header-actions a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
+  --btn-bg: transparent;
+  --btn-fg: var(--fg-muted);
+  --btn-bg-hover: var(--bg-hover);
+  --btn-fg-hover: var(--fg-default);
+  --btn-border-hover: var(--border-strong);
+  box-shadow: none;
+}
+.header-actions button:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
+  --btn-fg: var(--fg-muted);
+  --btn-fg-hover: var(--fg-default);
+}
+.header-actions :is(button, a):where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
   --btn-border: var(--color-border);
+}
+.header-actions :is(button, a) {
   --btn-padding-y: var(--size-xs);
   --btn-padding-x: var(--size-sm-up);
   --btn-line-height: 1.25;
@@ -5282,6 +5433,31 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  --gap: var(--size-sm);
+  gap: var(--gap);
+  --color-fg: var(--fg-default);
+  color: var(--color-fg);
+  text-decoration: none;
+  --font-size: var(--text-title-md);
+  font-size: var(--font-size);
+  --line-height: var(--lh-title-md);
+  line-height: var(--line-height);
+  font-weight: var(--font-semibold);
+  letter-spacing: var(--tracking-tight);
+  white-space: nowrap;
+}
+.app-brand:hover {
+  color: var(--color-fg);
+  text-decoration: none;
+}
+.app-brand > .ashlar-icon {
+  flex-shrink: 0;
+  color: var(--color-accent);
 }
 
 .breadcrumbs {
@@ -5620,7 +5796,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   background: var(--page-header-bg, var(--bg-recessed));
   padding-block-start: var(--size-sm);
 }
-@container page-header (min-width: 880px) {
+@container (min-width: 880px) {
   .page-header {
     grid-template-areas: "breadcrumbs breadcrumbs" "title       actions";
     grid-template-columns: 1fr auto;
@@ -5717,11 +5893,20 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
 .page-header > div:has(> button),
 .page-header > div:has(> a) {
   grid-area: actions;
+  justify-self: start;
   display: flex;
   flex-direction: row;
   --gap: var(--size-sm);
   gap: var(--gap);
   list-style: none;
+}
+@container page-header (min-width: 880px) {
+  .page-header > menu,
+  .page-header > ul:has(> li > :is(button, a)),
+  .page-header > div:has(> button),
+  .page-header > div:has(> a) {
+    justify-self: end;
+  }
 }
 @container page-header (max-width: 879px) {
   .page-header > menu,
@@ -9604,7 +9789,15 @@ button[data-ashlar-translations-lang=id]::before {
   font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-tight);
 }
-[data-ashlar-skin=enterprise-edge] .app-header .header-actions :is(button, a) {
+[data-ashlar-skin=enterprise-edge] .app-header .header-left .app-brand,
+[data-ashlar-skin=enterprise-edge] .app-header .header-left > a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
+  --font-size: var(--text-title-sm);
+  font-size: var(--font-size);
+  --line-height: var(--lh-title-sm);
+  line-height: var(--line-height);
+  --gap: var(--size-xs-up);
+}
+[data-ashlar-skin=enterprise-edge] .app-header .header-actions :is(button, a):where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
   --btn-bg: var(--bg-sunken);
   --btn-border: var(--border-strong);
   --btn-bg-hover: var(--bg-hover);
@@ -9658,12 +9851,14 @@ button[data-ashlar-translations-lang=id]::before {
 }
 [data-ashlar-skin=enterprise-edge] .app-sidebar :is(.nav, [data-ashlar-nav]) a:hover {
   background-color: var(--bg-hover);
+  --color-fg: var(--fg-default);
   color: var(--color-fg);
 }
 [data-ashlar-skin=enterprise-edge] .app-sidebar :is(.nav, [data-ashlar-nav]) a:is(.active, [aria-current=page]) {
   background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), var(--bg-base));
   border-color: color-mix(in srgb, var(--color-accent) 22%, var(--border-subtle));
   box-shadow: inset 3px 0 0 var(--color-accent);
+  --color-fg: var(--fg-default);
   color: var(--color-fg);
   font-weight: var(--font-semibold);
 }
@@ -9682,6 +9877,7 @@ button[data-ashlar-translations-lang=id]::before {
   padding-inline: var(--size-sm);
   padding-block: var(--size-xs-up) var(--size-2xs);
   margin-block-start: var(--size-sm);
+  margin-block-end: var(--size-2xs);
   border-block-start: var(--border-width) solid var(--border-subtle);
 }
 [data-ashlar-skin=enterprise-edge] .app-sidebar > footer {
@@ -9721,13 +9917,13 @@ button[data-ashlar-translations-lang=id]::before {
   font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-tight);
 }
-[data-ashlar-skin=enterprise-edge] .page-header > div:has(> h1) h1 {
+[data-ashlar-skin=enterprise-edge] .page-header > :is(hgroup, div):has(> h1) h1 {
   --font-size: var(--text-heading-sm);
   font-size: var(--font-size);
   --line-height: var(--lh-heading-sm);
   line-height: var(--line-height);
 }
-[data-ashlar-skin=enterprise-edge] .page-header > div:has(> h1) p {
+[data-ashlar-skin=enterprise-edge] .page-header > :is(hgroup, div):has(> h1) p {
   --font-size: var(--text-body-sm);
   font-size: var(--font-size);
   --line-height: var(--lh-body-sm);
@@ -10424,6 +10620,22 @@ script,
     transform: translateX(20px);
   }
 }
+@keyframes ashlar-view-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ashlar-view-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @keyframes skeleton-shimmer {
   0% {
     background-position: -200% 0;
@@ -10480,5 +10692,21 @@ script,
 @media (prefers-reduced-motion: no-preference) {
   .skeleton {
     animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: ashlar-view-fade-out var(--transition-fast) ease-out;
+  }
+  ::view-transition-new(root) {
+    animation: ashlar-view-fade-in var(--transition-fast) ease-in;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

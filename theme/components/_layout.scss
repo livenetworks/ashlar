@@ -13,6 +13,7 @@
 .stack      { @include stack; }
 .row        { @include row; }
 .split-layout { @include split-layout; }
+.meta-grid  { @include meta-grid; }
 
 // Stacked sticky bars in page-scroll layouts: a content-sized .page-header
 // cannot be offset-stacked, so when a sticky subnav follows it the subnav

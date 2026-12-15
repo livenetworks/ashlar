@@ -122,7 +122,12 @@ test('generated catalogs have strict schemas, shape preservation, and accurate p
 
 	// 60 allowlist entries across by-component (29 dc emits + 18 dc listens + 8 ds listens + 5 fill)
 	assert.equal(dynamicAllowlistCount, 60, 'by-component dynamic-allowlist entries count must be exactly 60');
-	assert.equal(staticCount, 322, 'by-component static entries count must be exactly 322');
+	assert.equal(staticCount, 327, 'by-component static entries count must be exactly 327');
+	assert.ok(index.events['ashlar-router:navigated'].listened_by.includes('ui-coordinator'));
+	assert.ok(index.events['ashlar-modal:open'].listened_by.includes('ui-coordinator'));
+	assert.ok(index.events['ashlar-dropdown:request-close'].emitted_by.includes('ui-coordinator'));
+	assert.ok(index.events['ashlar-popover:request-close'].emitted_by.includes('ui-coordinator'));
+	assert.ok(index.events['ashlar-toggle:request-close'].emitted_by.includes('ui-coordinator'));
 
 	// Acceptance criteria 1, 2, 3: ashlar-table:set-data
 	const dcEmits = byComponent.components['data-coordinator'].emits;

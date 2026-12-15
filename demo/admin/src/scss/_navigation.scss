@@ -1,13 +1,5 @@
 @use '../../../../theme/config/mixins' as *;
 
-.nav {
-	@include nav;
-}
-
-.nav .nav-label {
-	@include truncate;
-}
-
 @container sidebar (max-width: 80px) {
 	.nav {
 		a {

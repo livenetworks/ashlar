@@ -20,6 +20,7 @@ The `layout` mixin module (`theme/config/mixins/_layout.scss`) provides foundati
 - **Responsive Grids:** Explicit column presets (`grid`, `grid-2`, and `grid-4`, with optional `$container` for `@container` queries) and intrinsic auto grids (`grid-auto` using `auto-fit` for KPI/banner rows, `grid-fill` using `auto-fill` for card collections that should not stretch when sparse).
 - **Flat Stack (`flat-stack`):** Joins vertical sibling cards/panels into a seamless flush list with a shared horizontal divider rule, flattening inner radii and elevation shadows.
 - **Split Layout (`split-layout` & `split-layout-panes`):** Two-column responsive grid at `cq-up(medium, content)` with automatic height (`--split-columns`, `--split-layout-gap`) where table cards drop inner scroll so `<thead>` pins to the page scroller below any sticky subnav (`--sticky-offset`). Opt-in `@include split-layout-panes` (applied by the `enterprise-edge` skin) upgrades `.split-layout` to viewport-bound, independently scrollable panes where cards with `<header class="sticky-top">` keep header/footer pinned while `<main>` scrolls inside.
+- **Meta Grid (`meta-grid`):** Two-column responsive key-value definition list layout for semantic `<dl><dt>…</dt><dd>…</dd></dl>` metadata blocks (`--meta-grid-label-width`, muted `label-sm` keys, wrapping `body-sm` values).
 - **Container Query Contexts (`container`):** Declares `container-type: inline-size` on parents so child components adapt responsive styling to their immediate available width.
 
 ---
@@ -133,11 +134,13 @@ The `layout` mixin module (`theme/config/mixins/_layout.scss`) provides foundati
 | `flat-stack` | mixin | — | Parent-scope rebind joining card children flush with shared divider rule |
 | `split-layout` | mixin | `$columns: minmax(0, 1fr) minmax(0, 1fr), $gap: var(--size-lg)` | Responsive two-column grid at `cq-up(medium, content)` with automatic height (panes stack below); tokens: `--split-columns`, `--split-layout-gap`; table cards drop the inner scroll so `<thead>` sticks to the page scroller below a sticky subnav (`--sticky-offset`) |
 | `split-layout-panes` | mixin | — | Opt-in upgrade (applied by `enterprise-edge`): viewport-bound split with independently scrollable panes; pane cards with `<header class="sticky-top">` keep header/footer pinned while `<main>` scrolls inside the rounded card; tokens: `--split-layout-inset`, `--split-layout-height`, `--split-layout-flex` |
+| `meta-grid` | mixin | — | Two-column key-value grid for `<dl><dt>…</dt><dd>…</dd></dl>`; token: `--meta-grid-label-width` (default `minmax(min(8rem, 40%), auto)`) |
 | `container` | mixin | `$name: null` | Declares container query context (`container-type: inline-size`) |
 | `.grid`, `.grid-2`, `.grid-4` | class | — | Prototyping classes for grid layouts |
 | `.stack`, `.row` | class | — | Prototyping classes for flex layouts |
 | `.flat-stack` | class | — | Prototyping class for joined flush list |
 | `.split-layout` | class | — | Prototyping class for responsive two-column split (auto height; upgraded to scrollable panes under `enterprise-edge`) |
+| `.meta-grid` | class | — | Prototyping class for `meta-grid` key-value `<dl>` layout |
 
 ---
 

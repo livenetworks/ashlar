@@ -29,7 +29,13 @@
 			letter-spacing: var(--tracking-tight);
 		}
 
-		.header-actions :is(button, a) {
+		.header-left .app-brand,
+		.header-left > a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
+			@include typography(title-sm);
+			--gap: var(--size-xs-up);
+		}
+
+		.header-actions :is(button, a):where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
 			--btn-bg: var(--bg-sunken);
 			--btn-border: var(--border-strong);
 			--btn-bg-hover: var(--bg-hover);
@@ -85,6 +91,7 @@
 
 				&:hover {
 					background-color: var(--bg-hover);
+					--color-fg: var(--fg-default);
 					color: var(--color-fg);
 				}
 
@@ -92,6 +99,7 @@
 					background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), var(--bg-base));
 					border-color: color-mix(in srgb, var(--color-accent) 22%, var(--border-subtle));
 					box-shadow: inset 3px 0 0 var(--color-accent);
+					--color-fg: var(--fg-default);
 					color: var(--color-fg);
 					@include font-semibold;
 
@@ -113,6 +121,7 @@
 				padding-inline: var(--size-sm);
 				padding-block: var(--size-xs-up) var(--size-2xs);
 				margin-block-start: var(--size-sm);
+				margin-block-end: var(--size-2xs);
 				border-block-start: var(--border-width) solid var(--border-subtle);
 			}
 		}
@@ -159,7 +168,7 @@
 			letter-spacing: var(--tracking-tight);
 		}
 
-		>div:has(> h1) {
+		> :is(hgroup, div):has(> h1) {
 			h1 {
 				@include typography(heading-sm);
 			}

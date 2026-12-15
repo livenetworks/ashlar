@@ -2,20 +2,7 @@
 	'use strict';
 
 	function initShell() {
-		const sidebar = document.getElementById('app-sidebar');
-		const scrim = document.querySelector('.app-scrim');
 		const offlineBanner = document.getElementById('offline-banner');
-
-		function closeDrawerIfMobile() {
-			if (sidebar && scrim && getComputedStyle(scrim).display !== 'none') {
-				sidebar.setAttribute('data-ashlar-toggle', 'close');
-			}
-		}
-
-		// Close mobile sidebar drawer after navigating
-		document.addEventListener('ashlar-router:navigated', function () {
-			closeDrawerIfMobile();
-		});
 
 		// Helper to force sync both stores
 		function forceSyncBoth() {

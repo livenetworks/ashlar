@@ -16,14 +16,15 @@ tags: [navigation, nav, sidebar, links, presets, active-state]
 
 The `navigation` module (`theme/config/mixins/_nav.scss` and `theme/components/_nav.scss`) coordinates sidebar and header navigation:
 
+- **Selector Scoping:** `@include nav` is automatically bound to `nav[data-ashlar-nav]`, `nav:has(> ul[data-ashlar-nav])` (multi-list `<nav>` wrappers), and `.nav`, so breadcrumbs and tab bars are never captured.
 - **Semantic HTML Hierarchy:** Navigation lists use `<nav>`, `<ul>`, `<li>`, and `<a>` with `<h6>` group section headers and `<hr>` separators.
-- **Icons, Counts, Eyebrow:** A leading `<svg class="ashlar-icon">` is a direct child of the link. A trailing count is `<data value="24">24</data>` as the last child of the link, styled by [`@mixin count`](./count.md); on `a[aria-current="page"]` it takes the accent fill (`count-solid`). `.nav-section` headings render as uppercase semibold eyebrows.
+- **Icons, Counts, Eyebrow:** A leading `<svg class="ashlar-icon">` is a direct child of the link. A trailing count is `<data value="24">24</data>` as the last child of the link, styled by [`@mixin count`](./count.md); on `a[aria-current="page"]` it takes the accent fill (`count-solid`). `.nav-section` headings render as uppercase semibold eyebrows with `margin-block-end: var(--size-2xs)`.
 - **Link Visual Presets:**
   - `nav-links-rounded` (Default): Floating pill-shaped navigation links with margins.
   - `nav-links-border-left`: Full-width links with an inset left indicator border.
   - `nav-links-border-grow`: Full-width links with an animated pseudo-element growing indicator bar.
   - `nav-links-border-top`: Top indicator bar for horizontal navbars.
-- **Active State:** Automatically highlighted via `data-ashlar-nav` or matching `aria-current="page"` / `.active`.
+- **Active State:** Automatically highlighted across all presets via `data-ashlar-nav`, matching both `[aria-current="page"]` and `.active`.
 
 ---
 
@@ -72,7 +73,7 @@ The `navigation` module (`theme/config/mixins/_nav.scss` and `theme/components/_
 | `nav-links-border-left` | mixin | — | Full-width flush links with left indicator line |
 | `nav-links-border-grow` | mixin | — | Full-width links with spring-animated growing indicator |
 | `nav-links-border-top` | mixin | — | Horizontal navbar links with top indicator line |
-| `.nav` | class | — | Prototyping class for `nav` |
+| `.nav` | class | — | Prototyping class for `nav` (bound alongside `nav[data-ashlar-nav]` and `nav:has(> ul[data-ashlar-nav])`) |
 | `.nav-section` | class | — | Section heading eyebrow (uppercase, semibold) |
 | `.nav-label` | class | — | Truncated link label container |
 | `.nav-divider` | class | — | Semantic divider `<hr>` in navigation |

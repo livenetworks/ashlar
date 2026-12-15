@@ -11,7 +11,7 @@ tags: [ui, coordinator, modal, ajax, upload, toast, hash-navigation]
 # 🎼 ui-coordinator
 
 > **Classification:** 🟡 Coordinator (Layer 2 - General UI Hub & Mediator)  
-> Applied to a container element (`<main data-ashlar-ui-coordinator>`). It listens for clicks on `a[href^="#"]` hash anchors and window `hashchange` events to synchronize `[data-ashlar-modal]` dialogs with the URL hash, intercepts bubbling `ashlar-ajax:success`/`ashlar-ajax:error` and `ashlar-upload:error` events to dispatch `ashlar-toast:enqueue` notifications from server response envelopes, and clears the modal URL hash and closes active modals upon successful AJAX submit. Button triggers (`data-ashlar-modal-for`) are handled autonomously by `modal`.
+> Applied to a container element (`<main data-ashlar-ui-coordinator>`). It synchronizes `[data-ashlar-modal]` dialogs with the URL hash across boot-gated initial page load, dynamically mounted modal elements, `a[href^="#"]` anchor clicks, window `hashchange`, and `ashlar-router:navigated` route swaps; intercepts bubbling `ashlar-ajax:success`/`ashlar-ajax:error` and `ashlar-upload:error` events to dispatch `ashlar-toast:enqueue` notifications from server response envelopes; and clears the modal URL hash and closes active modals upon successful AJAX submit. Button triggers (`data-ashlar-modal-for`) are handled autonomously by `modal`.
 
 ---
 
@@ -22,13 +22,16 @@ The `ui-coordinator` component is a **Layer 2 Coordinator (Mediator)** responsib
 The JavaScript source is located at [ui-coordinator.js](../../components/ui-coordinator/src/ui-coordinator.js).
 
 Key responsibilities include:
-* **Hash Navigation & URL Synchronization:** Intercepting click events on hash anchors (`<a href="#modalId">`) and window `hashchange` events, dispatching `ashlar-modal:request-open` to matching dialogs. Button triggers (`[data-ashlar-modal-for]`) are owned and opened autonomously by `modal`.
+* **Hash Navigation & URL Synchronization:** Synchronizing `location.hash` with `[data-ashlar-modal]` dialogs on boot (after any [`include`](./include.md) templates finish loading), when modal elements are dynamically mounted into the DOM, on hash anchor clicks (`<a href="#modalId">`), on window `hashchange`, and after SPA route transitions (`ashlar-router:navigated`), dispatching `ashlar-modal:request-open` to matching closed dialogs. Button triggers (`[data-ashlar-modal-for]`) are owned and opened autonomously by `modal`.
 * **AJAX Submit Mediation:** Listening to bubbling `ashlar-ajax:success`:
   - Dispatches `ashlar-toast:enqueue` when the server response contains `{ message: ... }`.
   - Automatically closes the parent modal (if the submit was inside a modal) and cleans the URL hash (`hashSet(modal.id, null)` so it does not reopen on reload).
 * **Server Error Feedback:** Listening to `ashlar-ajax:error` and `ashlar-upload:error`:
   - Dispatches error toast notifications when the server returns an error message.
   - Keeps modal panels open on AJAX error so inline form validation errors remain visible.
+* **Transient Overlay & Mobile Drawer Dismissal:**
+  - On non-hydration `ashlar-router:navigated` (`!e.detail.isHydration`), dispatches `ashlar-dropdown:request-close` and `ashlar-popover:request-close` (`bubbles: false`) to any open keep-region overlays outside the swapped outlet, and on primary-region navigations (`e.detail.region === '__primary__'`) below `768px` (`max-width: 767.98px`) dispatches `ashlar-toggle:request-close` (`bubbles: false`) to open mobile app-shell drawers (`.app-sidebar` or `aside[id]` with a drawer scrim/close trigger).
+  - On `ashlar-modal:open`, dispatches `ashlar-dropdown:request-close` and `ashlar-popover:request-close` to open overlays outside the opening modal (`e.target`) while leaving dropdowns/popovers inside the modal untouched.
 
 > [!IMPORTANT]
 > **What the coordinator does NOT do (Orthogonality Doctrine):**
@@ -83,9 +86,14 @@ Key responsibilities include:
 |---|---|---|---|---|
 | `ashlar-modal:request-open` | Emits | `<dialog>` | Sent to target `modal` from hash routes to request panel opening. | `{}` |
 | `ashlar-modal:request-close` | Emits | `<dialog>` | Sent to target `modal` upon AJAX success to request panel closing. | `{}` |
+| `ashlar-dropdown:request-close` | Emits | `[data-ashlar-dropdown]` | Sent (`bubbles: false`) to open dropdowns outside the opening modal on `ashlar-modal:open`, or to open keep-region dropdowns on non-hydration `ashlar-router:navigated`. | — |
+| `ashlar-popover:request-close` | Emits | `[data-ashlar-popover="open"]` | Sent (`bubbles: false`) to open popovers outside the opening modal on `ashlar-modal:open`, or to open keep-region popovers on non-hydration `ashlar-router:navigated`. | — |
+| `ashlar-toggle:request-close` | Emits | `.app-sidebar` / `aside[id]` | Sent (`bubbles: false`) to open mobile app-shell drawers (`max-width: 767.98px`) on non-hydration primary `ashlar-router:navigated`. | — |
 | `ashlar-toast:enqueue` | Emits | `window` | Dispatched with server `{ type, title, message }` from response envelopes. | `{ type, title, message }` |
 | `click` | Listens | `document` | Intercepts `<a href^="#">` hash navigation anchors. | Native `MouseEvent` |
 | `hashchange` | Listens | `window` | Synchronizes active modal state with URL hash. | Native `HashChangeEvent` |
+| `ashlar-router:navigated` | Listens | `document` | Re-synchronizes active modal state with URL hash and, when `!isHydration`, closes open transient overlays (and mobile drawers on `__primary__`). | `{ path, fullPath, base, params, query, route, target, region, isHydration }` |
+| `ashlar-modal:open` | Listens | `document` | Closes open dropdowns and popovers outside the opening modal. | `{ target }` |
 | `ashlar-modal:close` | Listens | `document` | Cleans up modal hash segment when modal closes. | `{ modalId, target }` |
 | `ashlar-ajax:success` | Listens | `document` | Relays server `message` as toast, cleans modal URL hash, and auto-closes parent modal. | `{ method, url, data }` |
 | `ashlar-ajax:error` | Listens | `document` | Relays server error `message` to toast while keeping modal open. | `{ method, url, status, data, error }` |
@@ -146,3 +154,5 @@ sequenceDiagram
 * [`upload`](./upload.md) — Layer 1 file upload component.
 * [`form`](./form.md) — Form state and field reset component.
 * [`toast`](./toast.md) — Toast notification display container.
+* [`router`](./router.md) — Client-side SPA router emitting `ashlar-router:navigated` on view swaps.
+* [`include`](./include.md) — Boot-gated external HTML template loader.

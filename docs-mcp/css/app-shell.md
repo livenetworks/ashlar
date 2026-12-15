@@ -20,7 +20,8 @@ The `app-shell` mixin set (`theme/config/mixins/_app-shell.scss` and `theme/comp
 - **Responsive Sidebar Drawer (`sidebar` + `sidebar-drawer`):** Persistent desktop sidebar shifting to a slide-out overlay drawer below `$bp-md` (768px).
 - **Zero-JS Scrim Activation (`app-scrim`):** The scrim overlay activates via CSS sibling combinator (`aside[data-ashlar-toggle="open"] ~ &`) without requiring dedicated JS scripts.
 - **Desktop Content Shift:** On desktop (`mq-up(md)`), while the direct-child `<aside>` of `.app-main` is `data-ashlar-toggle="open"`, `.app-main` pads the content column and footer by `--app-sidebar-width` without viewport overflow.
-- **Header Action Counters:** A `<data value="3">3</data>` direct child of a `.header-actions` button renders as a solid [`count`](./count.md) pinned over the button's corner; a status class on the `<data>` (e.g. `class="error"`) sets its tone.
+- **Header Brand & Action Anchors:** `@mixin app-brand` (also exposed as `.app-brand` and auto-applied to `.header-left > a:where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link))`) styles brand links with inline-flex alignment, icon accent color, and `title-md` typography. Inside `.header-actions`, non-variant `<a>` links receive `@include button-base` with the same neutral transparent surface and border chrome as `<button>` actions, while explicit `.btn*` anchors preserve their variant styling.
+- **Header Action Counters:** A `<data value="3">3</data>` direct child of a `.header-actions` button or anchor renders as a solid [`count`](./count.md) pinned over the corner; a status class on the `<data>` (e.g. `class="error"`) sets its tone.
 
 ---
 
@@ -79,14 +80,16 @@ The `app-shell` mixin set (`theme/config/mixins/_app-shell.scss` and `theme/comp
 |---|---|---|---|
 | `app-wrapper` | mixin | — | Root viewport wrapper (`100dvh`, `overflow: hidden`, `bg-recessed`) |
 | `app-header` | mixin | — | Fixed header bar with resting shadow, border, and ghost button defaults |
-| `app-header-left` | mixin | — | Flex row with logo/title and `.menu-toggle` button |
+| `app-brand` | mixin | — | Inline-flex header brand link with accent icon and `title-md` semibold typography |
+| `app-header-left` | mixin | — | Flex row with logo/brand link/title and `.menu-toggle` button |
 | `app-header-right` | mixin | — | Flex row container for search, actions, and user menu |
-| `app-header-actions` | mixin | — | Action button group hiding labels below `$bp-sm`; `button > data` becomes a corner counter |
+| `app-header-actions` | mixin | — | Action button/anchor group hiding labels below `$bp-sm`; `:is(button, a) > data` becomes a corner counter |
 | `header-avatar` | mixin | — | 2rem circular image thumbnail popover trigger |
 | `app-main` | mixin | — | Inner scrollable viewport with sidebar / content flexbox |
 | `sidebar-drawer` | mixin | — | Responsive drawer positioning & transform below `$bp-md` (768px) |
 | `app-scrim` | mixin | — | Semi-transparent backdrop for mobile drawer (activates via sibling CSS) |
 | `app-footer` | mixin | — | Bottom metadata chrome bar with two-span pattern |
+| `.app-brand` | class | — | Prototyping class for `app-brand` |
 | `.app-wrapper` | class | — | Prototyping class for `app-wrapper` |
 | `.app-header` | class | — | Prototyping class for `app-header` |
 | `.app-main` | class | — | Prototyping class for `app-main` |

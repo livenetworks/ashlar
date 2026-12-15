@@ -9,7 +9,37 @@
 				"ui-coordinator-dev.scss"
 			]
 		},
+		"data-ashlar-dropdown": {
+			"direction": "author",
+			"sources": [
+				"src/ui-coordinator.js"
+			]
+		},
 		"data-ashlar-modal": {
+			"direction": "author",
+			"sources": [
+				"src/ui-coordinator.js"
+			]
+		},
+		"data-ashlar-popover": {
+			"direction": "author",
+			"sources": [
+				"src/ui-coordinator.js"
+			]
+		},
+		"data-ashlar-toggle": {
+			"direction": "author",
+			"sources": [
+				"src/ui-coordinator.js"
+			]
+		},
+		"data-ashlar-toggle-action": {
+			"direction": "author",
+			"sources": [
+				"src/ui-coordinator.js"
+			]
+		},
+		"data-ashlar-toggle-for": {
 			"direction": "author",
 			"sources": [
 				"src/ui-coordinator.js"

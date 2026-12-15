@@ -18,6 +18,12 @@
 	}
 }
 
+@mixin motion-reduce {
+	@media (prefers-reduced-motion: reduce) {
+		@content;
+	}
+}
+
 // Entrance transitions (dropdowns, popovers, tooltips, dialogs)
 @mixin enter-scale-fade($duration: var(--transition-fast)) {
 	@include motion-safe {

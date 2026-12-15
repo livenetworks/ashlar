@@ -1,21 +1,5 @@
 @use '../../../../theme/config/mixins' as *;
 
-// ─── App frame (shell mixin contract — _app-shell.scss) ───────────
-.app-wrapper { @include app-wrapper; }
-.app-header  { @include app-header; }
-.app-main    { @include app-main; }
-
-#app-sidebar {
-	@include sidebar;
-	@include sidebar-drawer; // drawer AFTER sidebar
-}
-
-.app-scrim { @include app-scrim; }
-
-// ─── Header ────────────────────────────────────────────────────────
-.app-header > .header-left { @include app-header-left; }
-.app-header > .header-right { @include app-header-right; }
-
 #spa-theme-trigger {
 	@include inline-flex-center;
 	gap: var(--size-xs);
@@ -90,31 +74,6 @@
 	@include mq-up(md) {
 		display: none;
 	}
-}
-
-.app-brand {
-	@include flex;
-	@include items-center;
-	gap: var(--size-sm);
-	@include font-semibold;
-	color: var(--color-fg);
-	text-decoration: none;
-	white-space: nowrap;
-
-	.ashlar-icon { color: var(--color-accent); }
-}
-
-// ─── Sidebar nav ───────────────────────────────────────────────────
-#app-sidebar nav {
-	@include nav;
-	@include nav-links-rounded;
-}
-
-// Hand-rolled active state — aria-current, not ashlar-nav's .active
-#app-sidebar nav a[aria-current="page"] {
-	color: var(--color-accent);
-	background-color: var(--color-accent-tint);
-	@include font-semibold;
 }
 
 // ─── Sidebar footer ────────────────────────────────────────────────
