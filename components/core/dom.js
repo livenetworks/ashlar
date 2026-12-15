@@ -1,3 +1,5 @@
+import { warn } from './events.js';
+
 // ─── Guard Body ────────────────────────────────────────
 
 export function guardBody(setupFn, componentTag) {
@@ -5,7 +7,7 @@ export function guardBody(setupFn, componentTag) {
 		document.addEventListener('DOMContentLoaded', function () {
 			guardBody(setupFn, componentTag);
 		});
-		console.warn('[' + componentTag + '] Script loaded before <body> — add "defer" to your <script> tag');
+		warn('[' + componentTag + '] Script loaded before <body> — add "defer" to your <script> tag');
 		return;
 	}
 	setupFn();
@@ -72,10 +74,49 @@ export function isUsableTarget(target, action) {
 	return isVisible(target);
 }
 
+const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href', 'poster', 'data']);
+const SAFE_URL_SCHEMES = /^(?:https?|mailto|tel):/i;
+const SAFE_MEDIA_DATA_URL = /^data:image\/(?:png|jpe?g|gif|webp|avif);/i;
+const SCHEME_PREFIX = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+
+/**
+ * Returns true if an attribute name is an inline event handler (on*) or srcdoc.
+ */
+export function isUnsafeAttrName(name) {
+	if (!name || typeof name !== 'string') return false;
+	const lower = name.trim().toLowerCase();
+	return lower.startsWith('on') || lower === 'srcdoc';
+}
+
+/**
+ * Returns true if an attribute carries a navigational or fetchable URL.
+ */
+export function isUrlAttr(name) {
+	if (!name || typeof name !== 'string') return false;
+	return URL_ATTRS.has(name.trim().toLowerCase());
+}
+
+/**
+ * Validates URL values against unsafe schemes (e.g. javascript:, vbscript:, data:text/html).
+ * Empty strings and relative URLs without a scheme are allowed.
+ */
+export function isSafeUrl(value, attrName) {
+	if (value == null) return true;
+	const cleaned = String(value).replace(/[\u0000-\u0020\u007f]+/g, '');
+	if (!cleaned) return true;
+	if (!SCHEME_PREFIX.test(cleaned)) return true;
+	if (SAFE_URL_SCHEMES.test(cleaned)) return true;
+	const attr = attrName ? String(attrName).trim().toLowerCase() : '';
+	if ((attr === 'src' || attr === 'poster') && (/^blob:/i.test(cleaned) || SAFE_MEDIA_DATA_URL.test(cleaned))) {
+		return true;
+	}
+	return false;
+}
+
 /**
  * Checks if a link click should be intercepted by client-side routing.
  * Must be standard navigation click (left button, no modifiers), same origin,
- * not mailto/tel, and not pure hash/empty.
+ * safe URL scheme, not mailto/tel, and not pure hash/empty.
  *
  * @param {MouseEvent} event
  * @param {HTMLAnchorElement} anchor
@@ -88,6 +129,7 @@ export function shouldInterceptLink(event, anchor) {
 	if (!anchor) return false;
 	const href = anchor.getAttribute('href');
 	if (!href) return false;
+	if (!isSafeUrl(href, 'href')) return false;
 	if (anchor.getAttribute('target') === '_blank') return false;
 	if (anchor.hasAttribute('download')) return false;
 	if (href.startsWith('mailto:') || href.startsWith('tel:')) return false;

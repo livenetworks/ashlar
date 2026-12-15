@@ -1,4 +1,4 @@
-import { setPersistSink, observeAttributes } from '../../core/index.js';
+import { setPersistSink, observeAttributes, warn } from '../../core/index.js';
 
 (function () {
 	if (typeof window !== 'undefined' && window.Ashlar && window.Ashlar._persistBound) return;
@@ -24,7 +24,7 @@ import { setPersistSink, observeAttributes } from '../../core/index.js';
 		const explicit = el.getAttribute('data-ashlar-persist');
 		const id = (explicit !== null && explicit !== '') ? explicit : el.id;
 		if (!id) {
-			console.warn('[ashlar-persist] Element requires id or data-ashlar-persist="key"', el);
+			warn('[ashlar-persist] Element requires id or data-ashlar-persist="key"', el);
 			return null;
 		}
 		const scoped = el.getAttribute('data-ashlar-persist-scope') === 'page';

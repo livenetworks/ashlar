@@ -55,7 +55,7 @@ Core maintains **one** shared `childList` observer and **one** shared body-level
 - **`registerComponent(selector, attribute, ComponentFn, componentTag, options)`** initializes matching elements on load (once any boot holds from [Include](./include.md) clear), tracks dynamically added nodes, automatically calls `instance.destroy()` on detached elements, and routes declared attribute changes to `effects` or `onAttrChange`.
 - **Single Source of Truth (`defineAttrs`)** defines live getter-only properties on `this` that read directly from DOM attributes, rejecting writes in strict mode so JS never holds stale copies.
 - **Data-prefix vs. Ashlar-prefix effects:** declared `effects` fire for their exact `data-*` attribute name (supporting project prefixes like `data-app-*`), while an unscoped `onAttrChange` without `attributes` receives `data-ashlar-*` mutations only.
-- **Dev warning gate:** `console.warn` calls prefixed with `[ashlar-` or `[Ashlar` are suppressed automatically unless dev mode is active (`window.Ashlar.debug === true` or `[data-ashlar-debug]`).
+- **Dev warning gate:** Library warnings use `core`'s `warn()` helper, which logs only when dev mode is active (`window.Ashlar.debug === true` or `[data-ashlar-debug]`); Ashlar does not intercept `console.warn`.
 
 It does **not** issue HTTP requests ([HTTP](./http.md)) or persist application records ([Data Store](./data-store.md)).
 

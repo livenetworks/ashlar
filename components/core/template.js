@@ -1,5 +1,8 @@
-import { isDevMode } from './events.js';
+import { isDevMode, warn } from './events.js';
+import { isUnsafeAttrName, isUrlAttr, isSafeUrl } from './dom.js';
 import { reorderChildren } from './reorder.js';
+
+const UNSAFE_URL_SENTINEL = {};
 
 // ─── Template Cache ────────────────────────────────────────
 // Weak, so a template that left the page is not kept alive by its name.
@@ -17,7 +20,7 @@ export function cloneTemplate(name, componentTag) {
 		else _tmplCache.delete(name);
 	}
 	if (!tmpl) {
-		console.warn('[' + (componentTag || 'ashlar-core') + '] Template "' + name + '" not found');
+		warn('[' + (componentTag || 'ashlar-core') + '] Template "' + name + '" not found');
 		return null;
 	}
 	return tmpl.content.cloneNode(true);
@@ -72,6 +75,10 @@ export function fill(root, data) {
 			const parts = pairs[j].trim().split(':');
 			if (parts.length !== 2) continue;
 			const attr = parts[0].trim();
+			if (isUnsafeAttrName(attr)) {
+				warn('[ashlar-core] Refusing to bind unsafe attribute "' + attr + '" in data-ashlar-attr', el);
+				continue;
+			}
 			const value = data[parts[1].trim()];
 			if (value === undefined) continue;
 			if (value === null) {
@@ -79,6 +86,11 @@ export function fill(root, data) {
 				if (attr === 'value' && 'value' in el && el.value !== '') el.value = '';
 			} else {
 				const text = String(value);
+				if (isUrlAttr(attr) && !isSafeUrl(text, attr)) {
+					warn('[ashlar-core] Refusing unsafe URL for "' + attr + '" in fill()', el);
+					if (el.hasAttribute(attr)) el.removeAttribute(attr);
+					continue;
+				}
 				if (el.getAttribute(attr) !== text) {
 					el.setAttribute(attr, text);
 					if (attr === 'value' && 'value' in el) el.value = text;
@@ -172,11 +184,21 @@ export function fillTemplate(clone, data) {
 	if (clone.nodeType === 1) elements.push(clone);
 	for (let i = 0; i < elements.length; i++) {
 		const el = elements[i];
-		const attrs = el.attributes;
+		const attrs = Array.from(el.attributes);
 		for (let j = 0; j < attrs.length; j++) {
 			const attr = attrs[j];
 			if (attr.value.indexOf('{{') !== -1) {
-				el.setAttribute(attr.name, attr.value.replace(/\{\{\s*(\w+)\s*\}\}/g, _replaceTokens));
+				if (isUnsafeAttrName(attr.name)) {
+					warn('[ashlar-core] Refusing to interpolate unsafe attribute "' + attr.name + '" in fillTemplate()', el);
+					continue;
+				}
+				const resolved = attr.value.replace(/\{\{\s*(\w+)\s*\}\}/g, _replaceTokens);
+				if (isUrlAttr(attr.name) && !isSafeUrl(resolved, attr.name)) {
+					warn('[ashlar-core] Refusing unsafe URL for "' + attr.name + '" in fillTemplate()', el);
+					el.removeAttribute(attr.name);
+					continue;
+				}
+				el.setAttribute(attr.name, resolved);
 			}
 		}
 	}
@@ -216,6 +238,10 @@ export function compileTokens(root) {
 		const list = elements[i].attributes;
 		for (let j = 0; j < list.length; j++) {
 			if (list[j].value.indexOf('{{') !== -1) {
+				if (isUnsafeAttrName(list[j].name)) {
+					warn('[ashlar-core] Refusing to compile unsafe attribute "' + list[j].name + '" in compileTokens()', elements[i]);
+					continue;
+				}
 				attrs.push({ el: elements[i], name: list[j].name, raw: list[j].value, last: list[j].value });
 			}
 		}
@@ -240,6 +266,14 @@ export function applyTokens(bindings, data) {
 	for (let i = 0; i < attrs.length; i++) {
 		const b = attrs[i];
 		const value = _interpolate(b.raw, data);
+		if (isUrlAttr(b.name) && !isSafeUrl(value, b.name)) {
+			if (b.last !== UNSAFE_URL_SENTINEL) {
+				warn('[ashlar-core] Refusing unsafe URL for "' + b.name + '" in applyTokens()', b.el);
+			}
+			b.last = UNSAFE_URL_SENTINEL;
+			if (b.el.hasAttribute(b.name)) b.el.removeAttribute(b.name);
+			continue;
+		}
 		if (value === b.last) continue;
 		b.last = value;
 		b.el.setAttribute(b.name, value);
@@ -261,7 +295,7 @@ export function warnDuplicateKeys(tag, name, keys, container, prefix) {
 	}
 	if (!repeated.size || !isDevMode(container)) return;
 	const label = prefix ? prefix + ' "' + name + '"' : '"' + name + '"';
-	console.warn(
+	warn(
 		'[' + (tag || 'ashlar-core') + '] ' + label + ': duplicate keys ' +
 		Array.from(repeated).map(function (key) { return JSON.stringify(key); }).join(', '),
 		container

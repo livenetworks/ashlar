@@ -109,7 +109,7 @@ When `Ashlar.ashlarFill` populates a `[data-ashlar-fillable]` container — or a
 | `data-ashlar-show` | Display node | `el.classList.toggle('hidden', !data[prop])` | Shows the node when the bound property is truthy. |
 | `data-ashlar-class` | Display node | `el.classList.toggle(cls, !!data[prop])` | Comma-separated `cls:prop` pairs, e.g. `active:isSelected`. |
 
-`undefined` or missing properties are not written; `null` clears (`textContent = ''` or `removeAttribute`); `''` writes an empty string. `data-ashlar-show` and `data-ashlar-class` check `prop in data`, then truthiness. Only differing values are written, elements inside a nested `[data-ashlar-fillable]` or `renderList` row are skipped, and `data-ashlar-attr="value:x"` also sets the control's `.value`. Source: `components/core/template.js` (`fill`).
+`undefined` or missing properties are not written; `null` clears (`textContent = ''` or `removeAttribute`); `''` writes an empty string. `data-ashlar-show` and `data-ashlar-class` check `prop in data`, then truthiness. Only differing values are written, elements inside a nested `[data-ashlar-fillable]` or `renderList` row are skipped, `data-ashlar-attr` refuses `on*` / `srcdoc` attributes and unsafe URL schemes (`javascript:`, `vbscript:`, unsafe `data:`), and `data-ashlar-attr="value:x"` also sets the control's `.value`. Source: `components/core/template.js` (`fill`).
 
 ### Programmatic JS API
 

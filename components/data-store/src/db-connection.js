@@ -1,8 +1,11 @@
 import { checkNeedsUpgrade } from './data-store-model.js';
 
+export const DEFAULT_DB_NAME = 'ashlar_data_store';
+
 // One shared IndexedDB connection. A pending open is reused by every caller;
 // a failed open or a closed connection clears the cache so the next get() retries.
-export function createDbConnection({ name, getIdb, getRequiredStores, metaStore, onBlocked, warn }) {
+export function createDbConnection({ name = DEFAULT_DB_NAME, getIdb, getRequiredStores, metaStore, onBlocked, warn }) {
+	const dbName = (typeof name === 'string' && name.trim()) ? name.trim() : DEFAULT_DB_NAME;
 	let db = null;
 	let pending = null;
 
@@ -32,7 +35,7 @@ export function createDbConnection({ name, getIdb, getRequiredStores, metaStore,
 
 		let probe;
 		try {
-			probe = idb.open(name);
+			probe = idb.open(dbName);
 		} catch (err) {
 			warn('[ashlar-data-store] IndexedDB open failed');
 			return Promise.resolve(null);
@@ -73,7 +76,7 @@ export function createDbConnection({ name, getIdb, getRequiredStores, metaStore,
 				const currentVersion = conn.version;
 				conn.close();
 
-				const upgrade = idb.open(name, currentVersion + 1);
+				const upgrade = idb.open(dbName, currentVersion + 1);
 				let settled = false;
 				let blockedTimeout = null;
 

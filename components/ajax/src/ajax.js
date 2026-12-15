@@ -1,4 +1,4 @@
-import { dispatch, dispatchCancelable, registerComponent, shouldInterceptLink } from '../../core';
+import { dispatch, dispatchCancelable, registerComponent, shouldInterceptLink, warn } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-ajax';
@@ -72,7 +72,7 @@ import { dispatch, dispatchCancelable, registerComponent, shouldInterceptLink } 
 			if (form.hasAttribute(SCOPE_ATTR)) {
 				if (!form[DOM_ATTRIBUTE + 'ScopeWarned']) {
 					form[DOM_ATTRIBUTE + 'ScopeWarned'] = true;
-					console.warn('[ashlar-ajax] Form has data-ashlar-data-coordinator-scope — the ashlar-data-coordinator write pipeline takes precedence; skipping ajax interception for this form.');
+					warn('[ashlar-ajax] Form has data-ashlar-data-coordinator-scope — the ashlar-data-coordinator write pipeline takes precedence; skipping ajax interception for this form.');
 				}
 				continue;
 			}

@@ -133,6 +133,52 @@ function _registerAttrEntry(entry) {
 		}
 	}
 	if (entry.persist) registry.persist.push(entry);
+	_scheduleAttrFilterRefresh();
+}
+
+function _computeAttrFilter() {
+	if (hasActiveDebug()) return null;
+	const registry = _attrRegistry();
+	if (registry.reactiveWildcard.length > 0) return null;
+
+	const names = new Set();
+	for (const key of registry.byAttr.keys()) names.add(key);
+	for (const key of registry.byReactive.keys()) names.add(key);
+	if (registry.byDeclaredAttr) {
+		for (const key of registry.byDeclaredAttr.keys()) names.add(key);
+	}
+	if (!names.size) names.add('data-ashlar-debug');
+	return Array.from(names);
+}
+
+function _refreshAttrFilter() {
+	if (typeof window === 'undefined' || !window.Ashlar) return;
+	window.Ashlar._attrFilterRefreshQueued = false;
+	const obs = window.Ashlar._attrObserver;
+	if (!obs || typeof document === 'undefined' || !document.body) return;
+	const pending = obs.takeRecords ? obs.takeRecords() : [];
+	if (pending.length) {
+		const round = beginRound();
+		for (let i = 0; i < pending.length; i++) {
+			try {
+				_handleAttrMutation(pending[i], round);
+			} catch (err) {
+				console.error('[ashlar-core] mutation handler failed', pending[i].target, err);
+			}
+		}
+	}
+	obs.disconnect();
+	const filter = _computeAttrFilter();
+	const opts = { attributes: true, subtree: true, attributeOldValue: true };
+	if (filter) opts.attributeFilter = filter;
+	obs.observe(document.body, opts);
+}
+
+function _scheduleAttrFilterRefresh() {
+	if (typeof window === 'undefined' || !window.Ashlar || !window.Ashlar._attrObserver) return;
+	if (window.Ashlar._attrFilterRefreshQueued) return;
+	window.Ashlar._attrFilterRefreshQueued = true;
+	queueMicrotask(_refreshAttrFilter);
 }
 
 function _runReactive(list, el, name, oldValue, round) {
@@ -208,6 +254,7 @@ function _ensureAttrObserver() {
 	window.Ashlar = window.Ashlar || {};
 	if (window.Ashlar._attrObserverBound) return;
 	window.Ashlar._attrObserverBound = true;
+	window.Ashlar._refreshAttrFilter = _scheduleAttrFilterRefresh;
 
 	guardBody(function () {
 		const observer = new MutationObserver(function (mutations) {
@@ -220,11 +267,15 @@ function _ensureAttrObserver() {
 				}
 			}
 		});
-		observer.observe(document.body, {
+		window.Ashlar._attrObserver = observer;
+		const filter = _computeAttrFilter();
+		const opts = {
 			attributes: true,
 			subtree: true,
 			attributeOldValue: true
-		});
+		};
+		if (filter) opts.attributeFilter = filter;
+		observer.observe(document.body, opts);
 	}, 'ashlar-core');
 }
 
@@ -417,6 +468,7 @@ export function observeAttributes(names, handler) {
 				if (!list.length) reg.byAttr.delete(name);
 			}
 		}
+		_scheduleAttrFilterRefresh();
 	};
 }
 

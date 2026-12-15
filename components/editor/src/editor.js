@@ -1,4 +1,4 @@
-import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, isDevMode } from '../../core';
+import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, isDevMode, warn } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-editor';
@@ -76,7 +76,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		// Find the textarea inside the container
 		this._textarea = dom.querySelector('textarea');
 		if (!this._textarea) {
-			console.warn('[ashlar-editor] No <textarea> found inside', dom);
+			warn('[ashlar-editor] No <textarea> found inside', dom);
 			return this;
 		}
 
@@ -275,7 +275,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 			this._surface.innerHTML = clean;
 		}
 		if (removed.length && isDevMode(this.dom)) {
-			console.warn('[ashlar-editor] Sanitizer removed: ' + removed.join(', '), this.dom);
+			warn('[ashlar-editor] Sanitizer removed: ' + removed.join(', '), this.dom);
 		}
 		return removed.length > 0;
 	};

@@ -1,4 +1,4 @@
-import { registerComponent, defineAttrs, attrSpec, attrStr, interceptValueProperty } from '../../core';
+import { registerComponent, defineAttrs, attrSpec, attrStr, interceptValueProperty, warn } from '../../core';
 import { generateSlug } from './slug-model.js';
 
 (function () {
@@ -16,22 +16,22 @@ import { generateSlug } from './slug-model.js';
 
 	function AshlarSlug(dom) {
 		if (dom.tagName !== 'INPUT') {
-			console.warn('[ashlar-slug] Can only be applied to <input>, got:', dom.tagName);
+			warn('[ashlar-slug] Can only be applied to <input>, got:', dom.tagName);
 			return this;
 		}
 		const form = dom.form;
 		if (!form) {
-			console.warn('[ashlar-slug] Slug input is not inside a <form>:', dom);
+			warn('[ashlar-slug] Slug input is not inside a <form>:', dom);
 			return this;
 		}
 		defineAttrs(this, dom, ATTR_SPEC);
 		const source = form.elements[this.sourceName];
 		if (!source) {
-			console.warn('[ashlar-slug] Source field "' + this.sourceName + '" not found in form:', dom);
+			warn('[ashlar-slug] Source field "' + this.sourceName + '" not found in form:', dom);
 			return this;
 		}
 		if (typeof source.addEventListener !== 'function') {
-			console.warn('[ashlar-slug] Source field "' + this.sourceName + '" is a RadioNodeList (same-name group) — single source field required:', dom);
+			warn('[ashlar-slug] Source field "' + this.sourceName + '" is a RadioNodeList (same-name group) — single source field required:', dom);
 			return this;
 		}
 

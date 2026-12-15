@@ -1,4 +1,4 @@
-import { registerComponent, dispatch, dispatchCancelable } from '../../core';
+import { registerComponent, dispatch, dispatchCancelable, warn } from '../../core';
 
 (function () {
 	'use strict';
@@ -34,7 +34,7 @@ import { registerComponent, dispatch, dispatchCancelable } from '../../core';
 
 		// Report the gap rather than failing on the first click.
 		if (!this.available || !this.selected) {
-			console.warn('[ashlar-picklist] requires both [' + LIST_ATTR + '="available"] and [' + LIST_ATTR + '="selected"]', dom);
+			warn('[ashlar-picklist] requires both [' + LIST_ATTR + '="available"] and [' + LIST_ATTR + '="selected"]', dom);
 			return this;
 		}
 

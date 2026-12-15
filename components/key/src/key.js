@@ -1,4 +1,4 @@
-import { dispatch, dispatchCancelable, isEditableTarget, isUsableTarget, registerComponent } from '../../core';
+import { dispatch, dispatchCancelable, isEditableTarget, isUsableTarget, registerComponent, warn } from '../../core';
 import { browserAlreadyHandles, composeExternalShortcut, eventToShortcut, inferKeyAction, parseShortcutList } from './key-model.js';
 
 (function () {
@@ -80,7 +80,7 @@ import { browserAlreadyHandles, composeExternalShortcut, eventToShortcut, inferK
 			if (nativeActivation || !winner) return;
 
 			if (hasDuplicate) {
-				console.warn('[ashlar-key] Duplicate active shortcut "' + key + '"; first DOM match wins.');
+				warn('[ashlar-key] Duplicate active shortcut "' + key + '"; first DOM match wins.');
 			}
 
 			const detail = {
@@ -183,13 +183,13 @@ import { browserAlreadyHandles, composeExternalShortcut, eventToShortcut, inferK
 		try {
 			const target = document.querySelector(selector) || document.getElementById(selector);
 			if (!target) {
-				console.warn('[ashlar-key] Target not found for ' + attribute + ' selector or ID "' + selector + '".');
+				warn('[ashlar-key] Target not found for ' + attribute + ' selector or ID "' + selector + '".');
 			}
 			return target;
 		} catch (error) {
 			const byId = document.getElementById(selector);
 			if (byId) return byId;
-			console.warn('[ashlar-key] Invalid ' + attribute + ' selector "' + selector + '".');
+			warn('[ashlar-key] Invalid ' + attribute + ' selector "' + selector + '".');
 			return null;
 		}
 	}

@@ -8,7 +8,8 @@ import {
 	defineAttrs,
 	attrSpec,
 	shouldIgnoreClick,
-	hasActiveDebug
+	hasActiveDebug,
+	warn
 } from '../../core';
 
 import {
@@ -245,7 +246,7 @@ import {
 		}
 
 		if (hasActiveDebug()) {
-			console.warn('[ashlar-repeater] No <template> found for repeater', this.dom);
+			warn('[ashlar-repeater] No <template> found for repeater', this.dom);
 		}
 		return null;
 	};

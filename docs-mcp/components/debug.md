@@ -11,7 +11,7 @@ tags: [debug, diagnostics, verifier, contracts, linter, dev-tooling]
 # 🛠️ debug
 
 > **Classification:** 🟢 Simple Component / Service (Layer 1 - Developer Tooling & Contract Verifier)  
-> Activated via the `data-ashlar-debug` attribute on `<body>` (or an element inside `<body>`). It gates library console warnings (`[ashlar-`), listens to DOM mutations and `ashlar-*` CustomEvents, verifies cross-references (`data-ashlar-*-for`, `data-ashlar-*-source`), and flags misspelled library attributes against the schema manifest using Levenshtein distance. It introduces zero production overhead, remaining dormant or excluded outside development mode without modifying DOM structure.
+> Activated via the `data-ashlar-debug` attribute on `<body>` (or an element inside `<body>`). It activates dev-mode diagnostics (`isDevMode()`, gating library `warn()` calls without patching global `console.warn`), listens to DOM mutations and `ashlar-*` CustomEvents, verifies cross-references (`data-ashlar-*-for`, `data-ashlar-*-source`), and flags misspelled library attributes against the schema manifest using Levenshtein distance. It introduces zero production overhead, remaining dormant or excluded outside development mode without modifying DOM structure.
 
 ---
 
@@ -19,7 +19,7 @@ tags: [debug, diagnostics, verifier, contracts, linter, dev-tooling]
 
 `debug` provides runtime developer diagnostics, cross-element contract verification, and visual HTML linting for Ashlar. It fulfills four primary functions:
 
-1. **Global Warning Suppressor / Filter:** Intercepts console warnings prefixed with `[ashlar-` or `[window.Ashlar`. By default, these warnings are suppressed to keep production browser logs clean. When `data-ashlar-debug` is placed on `<body>`, warnings are logged to the console. When placed on a nested container, warnings and event logs are strictly scoped to that container's subtree.
+1. **Dev-Mode Warning Scope:** Activates `isDevMode()` for `data-ashlar-debug` subtrees so library `warn()` calls stay silent in production and log when `data-ashlar-debug` is placed on `<body>` or a scoped container (Ashlar never patches `console.warn`).
 2. **Generic Cross-Reference Contract Verifier:**
    - **ID References (`*-for`):** Scans all `data-ashlar-*-for` attributes (e.g. `data-ashlar-toggle-for`, `data-ashlar-modal-for`, `data-ashlar-tabs-for`, `data-ashlar-search-for`, `data-ashlar-popover-for`) and verifies that the referenced element `id` exists in the document.
    - **Store References (`*-source`, `*-store`):** Scans consumer store attributes (e.g. `data-ashlar-table-source`, `data-ashlar-list-source`, `data-ashlar-chart-source`, `data-ashlar-editor-source`) and verifies that a matching `[data-ashlar-data-store="NAME"]` exists.

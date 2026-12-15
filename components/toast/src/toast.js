@@ -1,5 +1,5 @@
 /* Live Networks — ashlar-toast (side-accent with icons) */
-import { guardBody, cloneTemplateScoped, fill, registerComponent, defineAttrs, attrSpec, attrInt } from '../../core';
+import { guardBody, cloneTemplateScoped, fill, registerComponent, defineAttrs, attrSpec, attrInt, warn } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = "data-ashlar-toast";
@@ -84,7 +84,7 @@ import { guardBody, cloneTemplateScoped, fill, registerComponent, defineAttrs, a
 		const type = ((opts.type || "") + "").trim().toLowerCase();
 		const fragment = cloneTemplateScoped(container, TEMPLATE_NAME, 'ashlar-toast');
 		if (!fragment) {
-			console.warn('[ashlar-toast] Template "' + TEMPLATE_NAME + '" not found');
+			warn('[ashlar-toast] Template "' + TEMPLATE_NAME + '" not found');
 			return null;
 		}
 
@@ -190,7 +190,7 @@ import { guardBody, cloneTemplateScoped, fill, registerComponent, defineAttrs, a
 		const detail = e.detail || {};
 		const container = _resolveContainer(detail);
 		if (!container) {
-			console.warn('[ashlar-toast] No toast container found');
+			warn('[ashlar-toast] No toast container found');
 			return;
 		}
 		const cmp = container[DOM_ATTRIBUTE] || (container[DOM_ATTRIBUTE] = new AshlarToast(container));

@@ -12,7 +12,7 @@ tags: [data, store, database, indexeddb, offline-first]
 
 > **Classification:** 🟢 Simple component / Local Database Cache  
 > Applied to a hidden element via `data-ashlar-data-store id="name"`. It initializes and queries an IndexedDB database
-> (`ashlar_data_store`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
+> (`ashlar_data_store` by default, configurable via `data-ashlar-data-store-db`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
 > listening for mutation/sync CustomEvents (`ashlar-data-store:request-create`, `request-update`, `request-delete`, `request-bulk-delete`, `request-sync-failed`),
 > serving reads via async query methods (`getAll`, `getById`, `count`, `aggregate`), and emitting `ashlar-data-store:request-remote-sync` when cached data needs synchronization.
 
@@ -106,12 +106,13 @@ Use when backend pre-populates dataset into the initial page response. The seed 
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
 | `data-ashlar-data-store` | Root | Flag / Valueless | *Required* | Activates the store. The store name is defined by the element's `id`. |
+| `data-ashlar-data-store-db` | Root | `String` | `"ashlar_data_store"` | IndexedDB database name (namespace). All data-store elements on a page must use the same value. |
 | `data-ashlar-data-store-seed` | Root | `String` | *Optional* | Selector or element ID of an external seed script block. |
 | `data-ashlar-data-store-stale` | Root | `Integer` \| `"never"` \| `-1` | `300` | Seconds before data is considered stale. |
 | `data-ashlar-data-store-indexes` | Root | `String` | `""` | Comma-separated IndexedDB index fields. |
 | `data-ashlar-data-store-search-fields` | Root | `String` | `""` | Comma-separated list of text fields for search. |
 | `data-ashlar-data-store-no-local-query` | Root | Flag / Valueless | *Absent* | Opts out of answering reads from the local cache; queries wait for the server. |
-| `data-ashlar-data-store-frozen` | Root | `String` | *Absent* | **Runtime-written, dev-only.** Set by the component when `data-ashlar-data-store` or `-indexes` is edited after init, naming the attribute that was touched. Surfaced as a diagnostic under `[data-ashlar-debug]`. Never authored. |
+| `data-ashlar-data-store-frozen` | Root | `String` | *Absent* | **Runtime-written, dev-only.** Set by the component when `data-ashlar-data-store`, `-db`, or `-indexes` is edited after init, naming the attribute that was touched. Surfaced as a diagnostic under `[data-ashlar-debug]`. Never authored. |
 
 ### Programmatic JS API
 
@@ -135,7 +136,7 @@ Exposed on the root element via `el.ashlarDataStore`:
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
 | `window.Ashlar.ashlarDataStore.clearAll` | `()` | `Promise<void>` | Waits for pending seeds, clears all registered stores and metadata in the database, and drops every seed. |
-| `window.Ashlar.ashlarDataStore.setStorageKey` | `(key: String)` | `Promise<void>` | Sets the global AES-GCM encryption key. |
+| `window.Ashlar.ashlarDataStore.setStorageKey` | `(key: String, options?: Object)` | `Promise<void>` | Sets the global AES-GCM encryption key (alias of [`setCryptoKey`](./crypto.md); defaults to `'sha256'` in 3.x, pass `{ method: 'pbkdf2', salt: '...' }` for new deployments). |
 
 ### Events API
 
@@ -167,7 +168,7 @@ Exposed on the root element via `el.ashlarDataStore`:
 
 ## 4. State & Persistence
 
-- **Storage:** Standard browser `IndexedDB` (database name: `ashlar_data_store`) and a metadata store (`_meta`).
+- **Storage:** Standard browser `IndexedDB` (database name: `ashlar_data_store` by default, or the trimmed `data-ashlar-data-store-db` of the first initialized store) and a metadata store (`_meta`). All stores on a page share this single database connection.
 - **Key format:** Stores are created dynamically matching the `data-ashlar-data-store` name. Keys in `_meta` match the store name.
 - **Written when:** Written during optimistic write requests (`request-create`, `request-update`, `request-delete`, `request-bulk-delete`) and backend sync payloads (`applySync`). Writes wait for any pending seed to finish storing before executing.
 - **Invalidation / versioning:** The store schema version is tracked. On a `SCHEMA_VERSION` mismatch, the cache store is cleared and its metadata reset — the IndexedDB database version itself is not bumped by this. The database version is only incremented separately, in `_openDatabase`, when a required object store or index is missing.
@@ -192,6 +193,7 @@ Exposed on the root element via `el.ashlarDataStore`:
 > 1. **Missing Search Fields:** Omitting the `data-ashlar-data-store-search-fields` attribute will cause the local query search engine to fail to scan columns and return empty queries.
 > 2. **Omission of tempId:** Failing to pass a `tempId` in `ashlar-data-store:request-create` payload fails because the store has no built-in auto-UUID fallback.
 > 3. **Automatic Rollback Expectation:** The store does not snapshot or rollback automatically. If backend API requests fail, the coordinator is responsible for issuing a compensatory `request-delete` event to remove the optimistic record.
+> 4. **Origin-Scoped IndexedDB & Page-Wide DB Agreement:** IndexedDB is scoped by **origin**, not path. Multi-app deployments on the same origin (e.g. `/app-a`, `/app-b`) should isolate caches using `data-ashlar-data-store-db`. Every `[data-ashlar-data-store]` element on a page must use the same value — the first store fixes the name, and conflicting later stores emit a dev warning and reuse the already-open connection. Changing the DB name starts a fresh empty database without migrating or deleting the old one (call `indexedDB.deleteDatabase('ashlar_data_store')` explicitly if cleanup is required).
 
 ---
 

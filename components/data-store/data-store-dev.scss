@@ -6,8 +6,8 @@
 		@include dev-dom-error("[data-ashlar-data-store] requires a unique 'id' attribute as store table name.");
 	}
 
-	// 2. Frozen Attribute Edit: the IndexedDB schema and store name are fixed at init time
+	// 2. Frozen Attribute Edit: the IndexedDB schema and DB namespace are fixed at init time
 	[data-ashlar-data-store][data-ashlar-data-store-frozen] {
-		@include dev-dom-error("data-ashlar-data-store / -indexes are read once at init — the IndexedDB schema can only change in a versionchange transaction. Reload to apply.");
+		@include dev-dom-error("data-ashlar-data-store / -db / -indexes are read once at init — the IndexedDB schema can only change in a versionchange transaction. Reload to apply.");
 	}
 }

@@ -1,5 +1,5 @@
 import {
-	registerComponent, dispatch, dispatchCancelable, guardBody, findElements, shouldInterceptLink
+	registerComponent, dispatch, dispatchCancelable, guardBody, findElements, shouldInterceptLink, isSafeUrl, warn
 } from '../../core';
 import { planRegions, normalizeBase, stripBase, toAbsoluteUrl } from './router-model.js';
 
@@ -232,14 +232,14 @@ function _matchRouteInRegion(path, sortedRoutes) {
  * no match, so a missing auxiliary container doesn't warn on every navigation.
  */
 function _resolveRegionTarget(regionKey, opts = {}) {
-	const warn = opts.warn !== false;
+	const shouldWarn = opts.warn !== false;
 	if (regionKey !== '__primary__') {
 		const el = document.getElementById(regionKey);
-		if (!el && warn) console.warn(`[ashlar-router] Explicit target element #${regionKey} not found in DOM`);
+		if (!el && shouldWarn) warn(`[ashlar-router] Explicit target element #${regionKey} not found in DOM`);
 		return el;
 	}
 	const defaultOutlet = document.querySelector('[data-ashlar-outlet]') || document.querySelector('main');
-	if (!defaultOutlet && warn) console.warn('[ashlar-router] Default outlet (element with [data-ashlar-outlet] or <main>) not found in DOM');
+	if (!defaultOutlet && shouldWarn) warn('[ashlar-router] Default outlet (element with [data-ashlar-outlet] or <main>) not found in DOM');
 	return defaultOutlet;
 }
 
@@ -289,6 +289,15 @@ function _teardownOutlet(target) {
  * swaps all regions that need it inside a single view transition.
  */
 function _navigate(fullPath, opts = {}) {
+	if (typeof fullPath !== 'string' || !isSafeUrl(fullPath, 'href')) {
+		warn('[ashlar-router] Refusing unsafe navigation URL:', fullPath);
+		return;
+	}
+	const cleanedPath = fullPath.replace(/[\u0000-\u0020\u007f]+/g, '');
+	if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(cleanedPath) && !/^https?:/i.test(cleanedPath)) {
+		warn('[ashlar-router] Refusing non-HTTP navigation URL:', fullPath);
+		return;
+	}
 	const { path, query, base } = _normalizePath(fullPath);
 	const historyPath = toAbsoluteUrl(fullPath, base);
 
@@ -325,7 +334,7 @@ function _navigate(fullPath, opts = {}) {
 		);
 
 		if (!targetEl && !isPending && match) {
-			console.warn(`[ashlar-router] Explicit target element #${regionKey} not found in DOM`);
+			warn(`[ashlar-router] Explicit target element #${regionKey} not found in DOM`);
 		}
 
 		descriptors.push({
@@ -386,7 +395,7 @@ function _navigate(fullPath, opts = {}) {
 				d.targetEl = d.regionKey === '__primary__' ? primaryTarget : document.getElementById(d.regionKey);
 			}
 			if (!d.targetEl) {
-				console.warn(`[ashlar-router] Target element #${d.regionKey} could not be resolved`);
+				warn(`[ashlar-router] Target element #${d.regionKey} could not be resolved`);
 				continue;
 			}
 
@@ -542,7 +551,7 @@ function _registerRoute(tmpl) {
 	// default outlet. A template targeting an element with this id would
 	// collide and silently render into the default outlet. Reject + warn.
 	if (targetId === '__primary__') {
-		console.warn(`[ashlar-router] "__primary__" is a reserved region key and cannot be used as data-ashlar-route-target. Route "${pattern}" rejected.`);
+		warn(`[ashlar-router] "__primary__" is a reserved region key and cannot be used as data-ashlar-route-target. Route "${pattern}" rejected.`);
 		return;
 	}
 
@@ -555,7 +564,7 @@ function _registerRoute(tmpl) {
 
 	// Duplicate guard is now per (pattern, regionKey) pair
 	if (region.routes.has(pattern)) {
-		console.warn(`[ashlar-router] Duplicate route pattern registered: "${pattern}" in region "${regionKey}"`);
+		warn(`[ashlar-router] Duplicate route pattern registered: "${pattern}" in region "${regionKey}"`);
 		return;
 	}
 
@@ -573,7 +582,7 @@ function _registerRoute(tmpl) {
 	// Warn if template is declared inside its own outlet
 	const resolvedTarget = _resolveRegionTarget(regionKey);
 	if (resolvedTarget && resolvedTarget.contains(tmpl)) {
-		console.warn(`[ashlar-router] Route template with pattern "${pattern}" is declared inside its own outlet element:`, tmpl);
+		warn(`[ashlar-router] Route template with pattern "${pattern}" is declared inside its own outlet element:`, tmpl);
 	}
 
 	region.routes.set(pattern, routeMetadata);

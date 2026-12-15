@@ -186,7 +186,7 @@
   position: relative;
 }
 [data-ashlar-debug] [data-ashlar-data-store][data-ashlar-data-store-frozen]::before {
-  content: " ⚠ data-ashlar-data-store / -indexes are read once at init — the IndexedDB schema can only change in a versionchange transaction. Reload to apply.";
+  content: " ⚠ data-ashlar-data-store / -db / -indexes are read once at init — the IndexedDB schema can only change in a versionchange transaction. Reload to apply.";
   display: block;
   background: color-mix(in srgb, hsl(var(--color-error)) 15%, transparent);
   color: hsl(var(--color-error));

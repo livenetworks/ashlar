@@ -1,4 +1,4 @@
-import { registerComponent, dispatch, uuid } from '../../core';
+import { registerComponent, dispatch, uuid, warn } from '../../core';
 import { QueueStorage } from './queue-storage';
 
 (function () {
@@ -47,7 +47,7 @@ import { QueueStorage } from './queue-storage';
 		_storage.open()
 			.then(db => {
 				if (!db) {
-					console.warn('[ashlar-api-queue] IndexedDB not available — queue disabled');
+					warn('[ashlar-api-queue] IndexedDB not available — queue disabled');
 					return false;
 				}
 				return _storage.getPaused(self.scope);

@@ -1,4 +1,4 @@
-import { registerComponent, dispatch, buildUrl, getHeaders, parseHeaders, defineAttrs, attrSpec, attrStr } from '../../core';
+import { registerComponent, dispatch, buildUrl, getHeaders, parseHeaders, defineAttrs, attrSpec, attrStr, warn } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-couchdb-connector';
@@ -60,10 +60,10 @@ import { registerComponent, dispatch, buildUrl, getHeaders, parseHeaders, define
 		this.headers = parseHeaders(rawHeaders, 'ashlar-couchdb-connector');
 
 		if (this.auth) {
-			console.warn('[ashlar-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ashlar-couchdb-auth attribute. Storing basic authentication credentials in HTML DOM attributes is highly discouraged and vulnerable to XSS credential extraction. Please use HttpOnly session cookies or a Backend Proxy Gateway instead.');
+			warn('[ashlar-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ashlar-couchdb-auth attribute. Storing basic authentication credentials in HTML DOM attributes is highly discouraged and vulnerable to XSS credential extraction. Please use HttpOnly session cookies or a Backend Proxy Gateway instead.');
 		}
 		if (rawHeaders.toLowerCase().includes('authorization')) {
-			console.warn('[ashlar-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ashlar-couchdb-headers attribute. Please use HttpOnly session cookies or a Backend Proxy Gateway instead.');
+			warn('[ashlar-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ashlar-couchdb-headers attribute. Please use HttpOnly session cookies or a Backend Proxy Gateway instead.');
 		}
 
 		dispatch(dom, 'ashlar-couchdb-connector:config-changed', {

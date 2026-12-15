@@ -19,7 +19,7 @@ tags: [crypto, security, encryption, service]
 The `crypto` utility is a reusable client-side cryptographic service situated in the core utility layer. It provides a simplified wrapper around the browser's native **Web Crypto API** for secure data encryption and decryption. It is defined in [crypto.js](../../components/core/crypto.js).
 
 *   **AES-GCM Encryption:** Uses Galois/Counter Mode (AES-GCM) symmetric encryption to provide high performance and integrity protection (authenticated encryption).
-*   **SHA-256 Key Derivation:** Hashes a user password or string secret to derive a secure 256-bit cryptographic key.
+*   **Key Derivation (`sha256` / `pbkdf2`):** Supports PBKDF2-SHA-256 (`100 000` iterations, configurable salt) via `deriveCryptoKey` / `setCryptoKey(..., { method: 'pbkdf2', salt })` and unsalted SHA-256 (kept as `setCryptoKey` default in 3.x for backward compatibility with existing caches).
 *   **Randomized IVs:** Generates a new 12-byte initialization vector (IV) via `crypto.getRandomValues()` for every encryption operation, preventing pattern analysis attacks.
 *   **Memory Isolation:** Isolates the active cryptographic key inside a private module variable (`_cryptoKey`), preventing simple access via global browser console scope (`window`).
 
@@ -62,13 +62,22 @@ async function performSecureOperation() {
 
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
-| `setCryptoKey` | `(secretString: String, options?: Object)` | `Promise<void>` | Derives a 256-bit AES-GCM key using SHA-256 (default) or PBKDF2 (`options.method: 'pbkdf2'`). Passing empty/falsy clears the key. |
+| `setCryptoKey` | `(secretString: String, options?: Object)` | `Promise<void>` | Derives a 256-bit AES-GCM key using SHA-256 (default in 3.x for backward compatibility) or PBKDF2 (`options.method: 'pbkdf2'`, recommended with app-specific `options.salt`). Passing empty/falsy clears the key. |
 | `getCryptoKey` | `()` | `CryptoKey` \| `null` | Returns the currently active `CryptoKey` instance or `null`. |
 | `clearCryptoKey`| `()` | `void` | Clears the active key from memory. |
 | `hasCryptoKey` | `()` | `Boolean` | Returns whether an active cryptographic key is loaded. |
-| `deriveCryptoKey` | `(secretString: String, options?: Object)` | `Promise<CryptoKey>` | Standalone key derivation using PBKDF2 (100k iterations, SHA-256) or SHA-256. |
-| `encryptData` | `(plainData: any, keyOrOptions?: CryptoKey\|Object)` | `Promise<Object>` | Encrypts serialized data. Returns versioned envelope `{ v: 1, alg: 'AES-GCM', encrypted: true, iv: Base64, data: Base64 }`. Throws `Error` on missing key or failure (Fail-Closed). |
+| `deriveCryptoKey` | `(secretString: String, options?: Object)` | `Promise<CryptoKey>` | Standalone key derivation defaulting to PBKDF2 (`100000` iterations, SHA-256, `salt` defaulting to `'ashlar:storage-salt:v1'`) or `'sha256'`. |
+| `encryptData` | `(plainData: any, keyOrOptions?: CryptoKey\|Object)` | `Promise<Object>` | Encrypts serialized data. Returns versioned envelope `{ v: 1, alg: 'AES-GCM', encrypted: true, iv: Base64, data: Base64 }` (does not record KDF). Throws `Error` on missing key or failure (Fail-Closed). |
 | `decryptData` | `(encryptedObject: Object, keyOrOptions?: CryptoKey\|Object)` | `Promise<any>` | Decrypts v1 and legacy v0 envelopes. Throws `Error` on failure, or returns `{ ...encryptedObject, decryptionError: true }` if `{ silent: true }` is specified. |
+
+### Key Derivation Formats & Compatibility
+
+| Function | Default `method` | Parameters | Threat Model & Compatibility |
+|---|---|---|---|
+| `setCryptoKey` | `'sha256'` | Unsalted `SHA-256(secret)` | Fast to brute-force on weak secrets. Default preserved in 3.x because `v: 1` envelopes do not record the KDF; changing it would break existing stored caches. |
+| `deriveCryptoKey` | `'pbkdf2'` | PBKDF2-SHA-256, `100000` iterations, `salt \|\| 'ashlar:storage-salt:v1'` | Stretched KDF. Fixed library-wide default salt only partially resists rainbow tables; new deployments should pass `{ method: 'pbkdf2', salt: '<app-specific>' }`. |
+
+- **Future migration strategy (4.x candidate, not implemented in 3.x):** Envelope `v: 2` recording `kdf` (`'pbkdf2' | 'sha256'`) and parameters, decrypting `v: 1` with the legacy key, lazily re-encrypting on next write, and keeping `v: 1` read support for one major version.
 
 ---
 
@@ -89,6 +98,7 @@ As a pure background JS logic service, `crypto` has no styling definitions or vi
 > [!CAUTION]
 > 1. **Ignoring Decryption Errors:** Failing to check the `decryptionError: true` flag in the returned object of `decryptData` will result in your application trying to display raw ciphertext objects/strings to the user.
 > 2. **Hardcoded Secrets:** Storing the initial secret password directly inside static client-side JavaScript bundle files makes the encryption obsolete. Ensure password secrets are derived from runtime user input fields or managed securely.
+> 3. **KDF Mismatch Fails Closed:** Because `v: 1` envelopes do not store which KDF derived the key, encrypting with `sha256` and decrypting with `pbkdf2` (or vice versa) always fails closed (`Error` or `decryptionError: true`). Never change `method` or `salt` on an existing un-migrated cache.
 
 ---
 

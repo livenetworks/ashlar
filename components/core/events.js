@@ -39,43 +39,34 @@ export function isDevMode(el) {
 	return false;
 }
 
-// ─── Global Console Warning Interceptor (Production Mode) ──
-if (typeof window !== 'undefined') {
-	window.Ashlar = window.Ashlar || {};
-	if (!window.Ashlar._warnBound) {
-		window.Ashlar._warnBound = true;
-		const originalWarn = console.warn;
-		console.warn = function (...args) {
-			const isLibraryWarning = typeof args[0] === 'string' &&
-				(args[0].startsWith('[ashlar-') || args[0].startsWith('[Ashlar'));
-
-			if (isLibraryWarning) {
-				let el = null;
-				for (let i = 1; i < args.length; i++) {
-					if (args[i] && args[i].nodeType === 1) {
-						el = args[i];
-						break;
-					}
-				}
-				if (!isDevMode(el)) {
-					return;
-				}
-			}
-			originalWarn.apply(console, args);
-		};
+/** Library warning: printed only in dev mode. Same contract as the old interceptor. */
+export function warn(message, ...rest) {
+	let el = null;
+	for (let i = 0; i < rest.length; i++) {
+		if (rest[i] && rest[i].nodeType === 1) {
+			el = rest[i];
+			break;
+		}
 	}
+	if (!isDevMode(el)) return;
+	console.warn(message, ...rest);
 }
 
 // ─── Event Dispatch & Sinks ────────────────────────────────
 
+if (typeof window !== 'undefined') {
+	window.Ashlar = window.Ashlar || {};
+}
+
 // Nullable console-observation sink. Installed/removed only by debug's
 // gate (components/debug/src/gate.js). window.Ashlar is guaranteed already
-// initialized by the module-load-time block above (_warnBound),
+// initialized by the module-load-time block above,
 // so the hot-path read needs no defensive "window.Ashlar &&" guard.
 export function setDebugSink(sink, isContained) {
 	window.Ashlar = window.Ashlar || {};
 	window.Ashlar._debugSink = sink;
 	window.Ashlar._debugIsContained = isContained || null;
+	if (window.Ashlar._refreshAttrFilter) window.Ashlar._refreshAttrFilter();
 }
 
 // Nullable persist restore/save sink. Installed/removed only by persist

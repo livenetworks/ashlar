@@ -1,3 +1,5 @@
+import { warn } from './events.js';
+
 // ─── Typed Live Attribute Readers ──────────────────────────
 //
 // Scanner constraint: attribute names passed into these readers, and into a
@@ -68,7 +70,7 @@ export function attrJson(el, name, fallback) {
 
 /**
  * Validates a DOM attribute value against its declared schema entry.
- * Logs a console.warn (with [componentTag] prefix) if the value is invalid.
+ * Logs a dev-mode warning via warn() (with [componentTag] prefix) if the value is invalid.
  *
  * @param {Object} entry - { type, values, min, max, fallback, ... }
  * @param {string|null} value - raw DOM attribute value (null if absent)
@@ -93,8 +95,8 @@ export function validateAttrValue(entry, value, attrName, componentTag, el) {
 	}
 
 	const logWarn = (msg) => {
-		if (el) console.warn(msg, el);
-		else console.warn(msg);
+		if (el) warn(msg, el);
+		else warn(msg);
 	};
 
 	if (type === 'boolean') {

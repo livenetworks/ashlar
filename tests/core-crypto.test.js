@@ -330,3 +330,70 @@ test('uuid: throws when no cryptographically secure random source is available',
 		if (desc) Object.defineProperty(globalThis, 'crypto', desc);
 	}
 });
+
+// ─── P1.4 Key-derivation compatibility & golden vectors ─────
+
+const GOLDEN_SHA256_ENVELOPE = {
+	v: 1,
+	alg: 'AES-GCM',
+	encrypted: true,
+	iv: 'AQIDBAUGBwgJCgsM',
+	data: 'Q05IR33aVyptTFh+ztEwWNK/dhk7cpHpDS7Wi4weU8Zf5IuVRhI='
+};
+
+const GOLDEN_PBKDF2_ENVELOPE = {
+	v: 1,
+	alg: 'AES-GCM',
+	encrypted: true,
+	iv: 'AQIDBAUGBwgJCgsM',
+	data: 'Bz4DNMPAJGlbUtlEYdMNax+wVeRfGR6ow/hW7Mg3cy2rFYCJ/pg='
+};
+
+test('setCryptoKey default sha256 is compatible with deriveCryptoKey({ method: "sha256" })', async () => {
+	await setCryptoKey('compat-secret');
+	const encrypted = await encryptData({ msg: 'hello-sha256' });
+
+	const derived = await deriveCryptoKey('compat-secret', { method: 'sha256' });
+	const decrypted = await decryptData(encrypted, derived);
+	assert.deepEqual(decrypted, { msg: 'hello-sha256' });
+	clearCryptoKey();
+});
+
+test('setCryptoKey supports explicit PBKDF2 round-trip and custom salt', async () => {
+	await setCryptoKey('pbkdf2-secret', { method: 'pbkdf2' });
+	const encrypted = await encryptData({ msg: 'hello-pbkdf2' });
+	assert.deepEqual(await decryptData(encrypted), { msg: 'hello-pbkdf2' });
+
+	const derivedDefaultSalt = await deriveCryptoKey('pbkdf2-secret', { method: 'pbkdf2' });
+	assert.deepEqual(await decryptData(encrypted, derivedDefaultSalt), { msg: 'hello-pbkdf2' });
+
+	await setCryptoKey('pbkdf2-secret', { method: 'pbkdf2', salt: 'app-specific-salt' });
+	const customEncrypted = await encryptData({ msg: 'custom-salt' });
+	const derivedCustom = await deriveCryptoKey('pbkdf2-secret', { method: 'pbkdf2', salt: 'app-specific-salt' });
+	assert.deepEqual(await decryptData(customEncrypted, derivedCustom), { msg: 'custom-salt' });
+	clearCryptoKey();
+});
+
+test('cross-KDF decryption fails closed (throws by default, decryptionError in silent mode)', async () => {
+	const shaKey = await deriveCryptoKey('shared-secret', { method: 'sha256' });
+	const pbkdfKey = await deriveCryptoKey('shared-secret', { method: 'pbkdf2' });
+
+	const shaEncrypted = await encryptData({ kdf: 'sha256' }, shaKey);
+	await assert.rejects(() => decryptData(shaEncrypted, pbkdfKey), /Decryption failed/);
+	const shaSilent = await decryptData(shaEncrypted, pbkdfKey, { silent: true });
+	assert.equal(shaSilent.decryptionError, true);
+
+	const pbkdfEncrypted = await encryptData({ kdf: 'pbkdf2' }, pbkdfKey);
+	await assert.rejects(() => decryptData(pbkdfEncrypted, shaKey), /Decryption failed/);
+	const pbkdfSilent = await decryptData(pbkdfEncrypted, shaKey, { silent: true });
+	assert.equal(pbkdfSilent.decryptionError, true);
+});
+
+test('golden vector: fixed secret + IV ciphertexts remain decryptable across releases', async () => {
+	await setCryptoKey('golden-secret');
+	assert.deepEqual(await decryptData(GOLDEN_SHA256_ENVELOPE), { golden: true, id: 1 });
+
+	const pbkdfKey = await deriveCryptoKey('golden-secret', { method: 'pbkdf2' });
+	assert.deepEqual(await decryptData(GOLDEN_PBKDF2_ENVELOPE, pbkdfKey), { golden: true, id: 1 });
+	clearCryptoKey();
+});

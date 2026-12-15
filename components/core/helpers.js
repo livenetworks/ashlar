@@ -4,12 +4,12 @@
 // All primitives are modularized into cohesive single-responsibility modules.
 // This barrel re-exports the entire public surface with 100% backward
 // compatibility. Evaluation order preserves module initialization invariants:
-// events.js evaluates first to ensure window.Ashlar and console warning
-// interception are established before subsequent modules load.
+// events.js evaluates first to ensure window.Ashlar is initialized before
+// subsequent modules load.
 // ==========================================================================
 
 // Events & Debug
-export { dispatch, dispatchCancelable, requestData, setDebugSink, setPersistSink, hasActiveDebug, isDevMode } from './events.js';
+export { dispatch, dispatchCancelable, requestData, setDebugSink, setPersistSink, hasActiveDebug, isDevMode, warn } from './events.js';
 
 // DOM & Target Predicates
 export { guardBody, isVisible, shouldIgnoreClick, isEditableTarget, isTargetDisabled, isUsableTarget, shouldInterceptLink, readValue, setHidden, restoreHidden } from './dom.js';

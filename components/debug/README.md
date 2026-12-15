@@ -1,6 +1,6 @@
 # debug
 
-> Activated via the `data-ashlar-debug` attribute on `<body>` (or an element inside `<body>`). It gates library console warnings (`[ashlar-`), listens to DOM mutations and `ashlar-*` CustomEvents, verifies cross-references (`data-ashlar-*-for`, `data-ashlar-*-source`), and flags misspelled library attributes against the schema manifest using Levenshtein distance. It introduces zero production overhead, remaining dormant or excluded outside development mode without modifying DOM structure.
+> Activated via the `data-ashlar-debug` attribute on `<body>` (or an element inside `<body>`). It activates dev-mode diagnostics (`isDevMode()`, gating library `warn()` calls without patching global `console.warn`), listens to DOM mutations and `ashlar-*` CustomEvents, verifies cross-references (`data-ashlar-*-for`, `data-ashlar-*-source`), and flags misspelled library attributes against the schema manifest using Levenshtein distance. It introduces zero production overhead, remaining dormant or excluded outside development mode without modifying DOM structure.
 
 ---
 
@@ -9,7 +9,7 @@
 In production, libraries should remain completely silent and zero-overhead. In development, however, missing templates, broken target IDs (`data-ashlar-toggle-for`), unresolved data stores (`data-ashlar-table-source`), and attribute spelling typos (`data-ashlar-tabl-source`) lead to silent failures and wasted debugging time.
 
 The `debug` component solves this by providing:
-1. **Console Warning Filter**: Gates library warnings (`[ashlar-` / `[window.Ashlar`) so they only print when debug mode is enabled.
+1. **Dev-Mode Warning Scope**: Activates `isDevMode()` for `data-ashlar-debug` subtrees so library `warn()` calls log only in dev-enabled scopes (Ashlar never patches `console.warn`).
 2. **Generic Cross-Reference Contract Verifier**:
    - Validates that `data-ashlar-*-for` target IDs resolve to existing DOM elements.
    - Validates that `data-ashlar-*-source` and `data-ashlar-*-store` consumers resolve to declared `[data-ashlar-data-store]` providers.
@@ -40,7 +40,7 @@ subtree should be observed:
 </html>
 ```
 
-The console warning filter (§1), the cross-reference verifier (§3), and
+The dev-mode warning scope (§1), the cross-reference verifier (§3), and
 the console observation layer (§6) activate on elements inside `<body>`'s
 subtree — see §6 for the observation layer's host-containment rule.
 Placing `data-ashlar-debug` on `<html>` is unsupported and ignored.

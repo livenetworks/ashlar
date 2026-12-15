@@ -476,6 +476,154 @@ run('Performance Benchmarks (Baseline Evaluation)', async ({ page }) => {
 		return suiteResults;
 	});
 
+	// ═════════════════════════════════════════════════════════
+	// GROUP 5: SHARED ATTRIBUTE OBSERVER (HOST-APP CHURN VS CONTROL)
+	// ═════════════════════════════════════════════════════════
+	await page.evaluate(async () => {
+		document.body.removeAttribute('data-ashlar-debug');
+		if (window.Ashlar) window.Ashlar.debug = false;
+
+		const root = document.createElement('div');
+		root.id = 'bench-attr-churn-root';
+		const frag = document.createDocumentFragment();
+		for (let i = 0; i < 2000; i++) {
+			const el = document.createElement('div');
+			el.className = 'churn-node';
+			el.setAttribute('aria-expanded', 'false');
+			el.textContent = 'Item ' + i;
+			frag.appendChild(el);
+		}
+		root.appendChild(frag);
+		document.body.appendChild(root);
+
+		let controlHits = 0;
+		const disposeBenchAttr = window.Ashlar && window.Ashlar.observeAttributes
+			? window.Ashlar.observeAttributes(['data-ashlar-bench'], () => { controlHits++; })
+			: null;
+
+		window.__benchAttrChurn = {
+			root,
+			targets: Array.from(root.children).slice(0, 1000),
+			disposeBenchAttr,
+			getControlHits: () => controlHits,
+			resetControlHits: () => { controlHits = 0; }
+		};
+
+		await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+	});
+
+	async function runAttrPass(mode, kind) {
+		await page.evaluate(m => {
+			if (window.Ashlar && window.Ashlar._setAttrFilter) {
+				window.Ashlar._setAttrFilter(m === 'filtered');
+			}
+			window.__benchAttrChurn.resetControlHits();
+		}, mode);
+
+		const before = await page.metrics();
+		const inPage = await page.evaluate(async k => {
+			const targets = window.__benchAttrChurn.targets;
+			const longTasks = [];
+			let obs = null;
+			if (typeof PerformanceObserver !== 'undefined') {
+				try {
+					obs = new PerformanceObserver(list => {
+						for (const entry of list.getEntries()) {
+							longTasks.push(Math.round(entry.duration * 100) / 100);
+						}
+					});
+					obs.observe({ type: 'longtask', buffered: false });
+				} catch {}
+			}
+
+			let scriptMs = 0;
+			const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+			for (let f = 0; f < 50; f++) {
+				await nextFrame();
+				const t0 = performance.now();
+				if (k === 'churn') {
+					const expanded = f % 2 === 0 ? 'true' : 'false';
+					const opacity = f % 2 === 0 ? '0.9' : '1';
+					for (let i = 0; i < targets.length; i++) {
+						const el = targets[i];
+						el.classList.toggle('is-active');
+						el.style.opacity = opacity;
+						el.setAttribute('aria-expanded', expanded);
+					}
+				} else {
+					const val = f % 2 === 0 ? 'on' : 'off';
+					for (let i = 0; i < targets.length; i++) {
+						targets[i].setAttribute('data-ashlar-bench', val);
+					}
+				}
+				// Wait one microtask turn so MutationObserver delivers records inside the measured slice
+				await Promise.resolve();
+				scriptMs += performance.now() - t0;
+			}
+			// Let any final observer/longtask settle
+			await new Promise(r => setTimeout(r, 50));
+			if (obs) obs.disconnect();
+			return {
+				inPageScriptMs: Math.round(scriptMs * 100) / 100,
+				longTaskCount: longTasks.length,
+				longTaskMaxMs: longTasks.length ? Math.max(...longTasks) : 0,
+				controlHits: window.__benchAttrChurn.getControlHits()
+			};
+		}, kind);
+		const after = await page.metrics();
+
+		return {
+			mode,
+			kind,
+			cdpScriptMs: Math.round((after.ScriptDuration - before.ScriptDuration) * 1000 * 100) / 100,
+			cdpTaskMs: Math.round((after.TaskDuration - before.TaskDuration) * 1000 * 100) / 100,
+			...inPage
+		};
+	}
+
+	const hasFilterSwitch = await page.evaluate(() => !!(window.Ashlar && window.Ashlar._setAttrFilter));
+	if (hasFilterSwitch) {
+		// Warm up once, then run both orders to control for JIT/GC drift
+		await runAttrPass('unfiltered', 'churn');
+		const unfilteredChurn1 = await runAttrPass('unfiltered', 'churn');
+		const filteredChurn1 = await runAttrPass('filtered', 'churn');
+		const filteredChurn2 = await runAttrPass('filtered', 'churn');
+		const unfilteredChurn2 = await runAttrPass('unfiltered', 'churn');
+
+		const unfilteredControl = await runAttrPass('unfiltered', 'control');
+		const filteredControl = await runAttrPass('filtered', 'control');
+
+		const avg = (a, b, key) => Math.round(((a[key] + b[key]) / 2) * 100) / 100;
+		const ufScript = avg(unfilteredChurn1, unfilteredChurn2, 'cdpScriptMs');
+		const fScript = avg(filteredChurn1, filteredChurn2, 'cdpScriptMs');
+		const savingsPct = ufScript > 0 ? Math.round(((ufScript - fScript) / ufScript) * 1000) / 10 : 0;
+
+		results.attrObserver = {
+			name: 'shared attribute observer: 2000 elements, 1000 mutated x 50 frames',
+			unfilteredChurn: [unfilteredChurn1, unfilteredChurn2],
+			filteredChurn: [filteredChurn1, filteredChurn2],
+			avgUnfilteredChurnCdpScriptMs: ufScript,
+			avgFilteredChurnCdpScriptMs: fScript,
+			churnScriptSavingsPercent: savingsPct,
+			unfilteredControl,
+			filteredControl
+		};
+	} else {
+		results.attrObserver = {
+			name: 'shared attribute observer: 2000 elements, 1000 mutated x 50 frames',
+			churn: await runAttrPass('filtered', 'churn'),
+			control: await runAttrPass('filtered', 'control')
+		};
+	}
+
+	await page.evaluate(() => {
+		if (window.__benchAttrChurn) {
+			if (window.__benchAttrChurn.disposeBenchAttr) window.__benchAttrChurn.disposeBenchAttr();
+			window.__benchAttrChurn.root.remove();
+			delete window.__benchAttrChurn;
+		}
+	});
+
 	console.log('\nBENCHMARK RESULTS (BASELINE):');
 	console.log(JSON.stringify(results, null, 2));
 });

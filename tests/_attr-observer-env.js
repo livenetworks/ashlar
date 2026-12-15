@@ -4,11 +4,28 @@
 export function setupAttrObserver({ debug = false, sink = null } = {}) {
 	const saved = { window: globalThis.window, document: globalThis.document, observer: globalThis.MutationObserver };
 	let callback = null;
+	let lastOptions = null;
+	let observeCount = 0;
+	let disconnectCount = 0;
+	let pending = [];
 
 	globalThis.MutationObserver = class {
 		constructor(cb) { this.cb = cb; }
-		observe(target, options) { if (options && options.attributes) callback = this.cb; }
-		disconnect() {}
+		observe(target, options) {
+			if (options && options.attributes) {
+				callback = this.cb;
+				lastOptions = options;
+				observeCount++;
+			}
+		}
+		disconnect() {
+			disconnectCount++;
+		}
+		takeRecords() {
+			const out = pending.slice();
+			pending.length = 0;
+			return out;
+		}
 	};
 	globalThis.window = { Ashlar: {} };
 	if (debug) globalThis.window.Ashlar.debug = true;
@@ -23,6 +40,10 @@ export function setupAttrObserver({ debug = false, sink = null } = {}) {
 	return {
 		// Valid once a component has been registered (that installs the observer).
 		fire: records => callback(records),
+		queuePending: records => pending.push(...records),
+		options: () => lastOptions,
+		filter: () => (lastOptions && lastOptions.attributeFilter ? lastOptions.attributeFilter.slice() : null),
+		counts: () => ({ observe: observeCount, disconnect: disconnectCount }),
 		restore() {
 			globalThis.window = saved.window;
 			globalThis.document = saved.document;

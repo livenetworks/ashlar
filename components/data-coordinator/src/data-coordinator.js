@@ -1,4 +1,4 @@
-import { registerComponent, dispatch, serializeForm, resolveFormMethod, createBatcher, attrSpec, defineAttrs, uuid } from '../../core';
+import { registerComponent, dispatch, serializeForm, resolveFormMethod, createBatcher, attrSpec, defineAttrs, uuid, warn } from '../../core';
 import { normalizeDataQuery, selectDataSource, composeQuery } from './data-read-policy';
 import { MutationReceipts } from './mutation-receipts';
 
@@ -62,7 +62,7 @@ import { MutationReceipts } from './mutation-receipts';
 		const self = this;
 		this.dom = dom;
 		defineAttrs(this, dom, ATTR_SPEC);
-		if (!this._name) console.warn('[ashlar-data-coordinator] missing id — the coordinator cannot be addressed', dom);
+		if (!this._name) warn('[ashlar-data-coordinator] missing id — the coordinator cannot be addressed', dom);
 		dom[DOM_ATTRIBUTE] = this;
 
 		this._destroyed = false;

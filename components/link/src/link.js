@@ -1,4 +1,4 @@
-import { dispatchCancelable, guardBody, observeAttributes, observeLifecycle } from '../../core';
+import { dispatchCancelable, guardBody, isSafeUrl, observeAttributes, observeLifecycle } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-link';
@@ -41,7 +41,7 @@ import { dispatchCancelable, guardBody, observeAttributes, observeLifecycle } fr
 		if (!link) return;
 
 		const href = link.getAttribute('href');
-		if (!href) return;
+		if (!href || !isSafeUrl(href, 'href')) return;
 
 		if (e.ctrlKey || e.metaKey || e.button === 1) {
 			window.open(href, '_blank', 'noopener,noreferrer');

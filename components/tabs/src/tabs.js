@@ -1,5 +1,5 @@
 /* Live Networks - ashlarTabs (hash-aware tabs — supports <button> and <a href="#nsKey:key"> triggers) */
-import { dispatch, dispatchCancelable, hashGet, hashLinkClick, hashSet, registerComponent, attrSpec, defineAttrs, attrBool } from '../../core';
+import { dispatch, dispatchCancelable, hashGet, hashLinkClick, hashSet, registerComponent, attrSpec, defineAttrs, attrBool, warn } from '../../core';
 import { deriveKeyFromTrigger, determineTabsMode, resolveActiveTabKey } from './tabs-model.js';
 
 (function () {
@@ -43,9 +43,9 @@ import { deriveKeyFromTrigger, determineTabsMode, resolveActiveTabKey } from './
 		this.hashEnabled = modeInfo.hashEnabled;
 
 		if (modeInfo.warning === 'mixed') {
-			console.warn('[ashlar-tabs] Mixed <a href="#…"> and <button> triggers in one group — using persist mode. Pick one: anchors for URL hash, buttons for localStorage persist.', this.dom);
+			warn('[ashlar-tabs] Mixed <a href="#…"> and <button> triggers in one group — using persist mode. Pick one: anchors for URL hash, buttons for localStorage persist.', this.dom);
 		} else if (modeInfo.warning === 'missing-namespace') {
-			console.warn('[ashlar-tabs] Anchor triggers need a hash namespace — add id or data-ashlar-tabs-key to the wrapper. Falling back to non-hash mode.', this.dom);
+			warn('[ashlar-tabs] Anchor triggers need a hash namespace — add id or data-ashlar-tabs-key to the wrapper. Falling back to non-hash mode.', this.dom);
 		}
 
 		this.mapTabs = {};
@@ -55,7 +55,7 @@ import { deriveKeyFromTrigger, determineTabsMode, resolveActiveTabKey } from './
 			if (key) {
 				this.mapTabs[key] = t;
 			} else {
-				console.warn('[ashlar-tabs] Trigger has no resolvable key — needs `data-ashlar-tab="key"` or `<a href="#…">`.', t);
+				warn('[ashlar-tabs] Trigger has no resolvable key — needs `data-ashlar-tab="key"` or `<a href="#…">`.', t);
 			}
 		}
 		for (const p of this.panels) {

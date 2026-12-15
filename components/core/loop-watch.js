@@ -1,4 +1,4 @@
-import { hasDebugFlag } from './events.js';
+import { hasDebugFlag, warn } from './events.js';
 
 // ─── Runaway-Loop Diagnostics (development only) ───────────
 //
@@ -41,7 +41,7 @@ export function noteRound(round, key, slot, tag) {
 	}
 
 	if (++cell.count !== LIMIT) return;
-	console.warn(slot
+	warn(slot
 		? '[ashlar-core] ' + tag + ': the effect for "' + slot + '" ran ' + LIMIT + ' rounds in a row without the browser getting a turn. Likely a loop: an effect that writes its own attribute.'
 		: '[ashlar-core] A render function ran ' + LIMIT + ' rounds in a row without the browser getting a turn. Likely a loop: a render that schedules itself.',
 	key);

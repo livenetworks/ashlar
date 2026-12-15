@@ -1,6 +1,6 @@
-import { registerComponent, dispatch, setCryptoKey, getCryptoKey, encryptData, decryptData, defineAttrs, attrSpec, attrBool, attrList } from '../../core';
+import { registerComponent, dispatch, setCryptoKey, getCryptoKey, encryptData, decryptData, defineAttrs, attrSpec, attrBool, attrList, warn } from '../../core';
 import { aggregateRecords, decorateRecords, filterRecords, queryRecords, normalizeSyncError, parseSeedRecords } from './data-store-model.js';
-import { createDbConnection } from './db-connection.js';
+import { createDbConnection, DEFAULT_DB_NAME } from './db-connection.js';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-data-store';
@@ -20,6 +20,7 @@ import { createDbConnection } from './db-connection.js';
 	// ─── Attribute Contract (SSOT) ──────────────────────────
 	const ATTRIBUTES = {
 		'data-ashlar-data-store':                  { type: 'marker', effect: _markFrozen, description: 'Identifies the element as a data-store definition container' },
+		'data-ashlar-data-store-db':               { type: 'string', fallback: DEFAULT_DB_NAME, effect: _markFrozen, description: 'IndexedDB database name (namespace). All data-store elements on a page must use the same value.' },
 		'data-ashlar-data-store-indexes':          { type: 'list', effect: _markFrozen, description: 'Comma-separated index field names for the IndexedDB store' },
 		'data-ashlar-data-store-seed':             { type: 'string', description: 'Selector or element ID of an external seed script block' },
 		'data-ashlar-data-store-stale':            { prop: '_staleThreshold', type: 'integer', read: _readStale, fallback: 300, description: 'Cache staleness threshold in seconds, or -1/never' },
@@ -30,7 +31,6 @@ import { createDbConnection } from './db-connection.js';
 
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
-	const DB_NAME = 'ashlar_data_store';
 	const META_STORE = '_meta';
 	const SCHEMA_VERSION = '1.0';
 
@@ -58,15 +58,37 @@ import { createDbConnection } from './db-connection.js';
 		return required;
 	}
 
-	const _connection = createDbConnection({
-		name: DB_NAME,
-		getIdb: () => (typeof indexedDB === 'undefined' ? null : indexedDB),
-		getRequiredStores: _getRequiredStores,
-		metaStore: META_STORE,
-		onBlocked: () => dispatch(document, 'ashlar-data-store:blocked', { db: DB_NAME }),
-		warn: message => console.warn(message)
-	});
-	const _getDb = () => _connection.get();
+	let _dbName = null;
+	let _connection = null;
+
+	function _resolveDbName(el) {
+		if (!el) return DEFAULT_DB_NAME;
+		const raw = el.getAttribute('data-ashlar-data-store-db');
+		if (raw === null) return DEFAULT_DB_NAME;
+		const trimmed = raw.trim();
+		if (!trimmed) {
+			warn('[ashlar-data-store] Empty data-ashlar-data-store-db attribute — falling back to "' + DEFAULT_DB_NAME + '"', el);
+			return DEFAULT_DB_NAME;
+		}
+		return trimmed;
+	}
+
+	function _ensureConnection(el) {
+		if (_connection) return _connection;
+		const target = el || (typeof document !== 'undefined' ? document.querySelector(`[${DOM_SELECTOR}]`) : null);
+		_dbName = _resolveDbName(target);
+		_connection = createDbConnection({
+			name: _dbName,
+			getIdb: () => (typeof indexedDB === 'undefined' ? null : indexedDB),
+			getRequiredStores: _getRequiredStores,
+			metaStore: META_STORE,
+			onBlocked: () => dispatch(document, 'ashlar-data-store:blocked', { db: _dbName }),
+			warn: message => warn(message)
+		});
+		return _connection;
+	}
+
+	const _getDb = () => _ensureConnection().get();
 
 	// ─── Cryptographic Wrappers (DRY using ashlar-core) ──────────
 
@@ -187,9 +209,18 @@ import { createDbConnection } from './db-connection.js';
 	function AshlarDataStore(dom) {
 		this.dom = dom;
 		this._name = dom.id;
-		if (!this._name) console.warn('[ashlar-data-store] missing id — the store cannot be addressed', dom);
+		if (!this._name) warn('[ashlar-data-store] missing id — the store cannot be addressed', dom);
 
 		defineAttrs(this, dom, ATTR_SPEC);
+
+		if (!_connection) {
+			_ensureConnection(dom);
+		} else {
+			const requestedDb = _resolveDbName(dom);
+			if (requestedDb !== _dbName) {
+				warn(`[ashlar-data-store] Conflicting data-ashlar-data-store-db="${requestedDb}" on #${this._name || '(anonymous)'} ignored — using "${_dbName}"`, dom);
+			}
+		}
 
 		this._handlers = null;
 

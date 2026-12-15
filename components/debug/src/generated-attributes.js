@@ -69,6 +69,7 @@ export const VALID_ATTRIBUTES = new Set([
 	'data-ashlar-data-coordinator-sort-field',
 	'data-ashlar-data-coordinator-stale',
 	'data-ashlar-data-store',
+	'data-ashlar-data-store-db',
 	'data-ashlar-data-store-frozen',
 	'data-ashlar-data-store-indexes',
 	'data-ashlar-data-store-no-autosync',

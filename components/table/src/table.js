@@ -1,5 +1,7 @@
-import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD } from '../../core';
+import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, warn, isUnsafeAttrName, isUrlAttr, isSafeUrl } from '../../core';
 import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './table-model.js';
+
+const UNSAFE_URL_SENTINEL = {};
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-table';
@@ -1004,6 +1006,10 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 				const parts = pairs[j].trim().split(':');
 				if (parts.length !== 2) continue;
 				const attr = parts[1].trim();
+				if (isUnsafeAttrName(attr)) {
+					warn('[ashlar-table] Refusing to bind unsafe attribute "' + attr + '" in data-ashlar-table-cell-attr', hosts[i]);
+					continue;
+				}
 				const base = hosts[i].getAttribute(attr);
 				cellAttrs.push({ el: hosts[i], field: parts[0].trim(), attr: attr, base: base, last: base });
 			}
@@ -1033,7 +1039,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 	AshlarTable.prototype._createTemplateRow = function () {
 		const tr = this._cloneRow();
 		if (!tr && isDevMode(this.dom)) {
-			console.warn(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom);
+			warn(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom);
 		}
 		return tr;
 	};
@@ -1056,6 +1062,14 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 				const c = b.cellAttrs[i];
 				const value = record[c.field];
 				const next = value == null ? c.base : String(value);
+				if (isUrlAttr(c.attr) && next !== null && !isSafeUrl(next, c.attr)) {
+					if (c.last !== UNSAFE_URL_SENTINEL) {
+						warn('[ashlar-table] Refusing unsafe URL for "' + c.attr + '" in data-ashlar-table-cell-attr', c.el);
+					}
+					c.last = UNSAFE_URL_SENTINEL;
+					if (c.el.hasAttribute(c.attr)) c.el.removeAttribute(c.attr);
+					continue;
+				}
 				if (next === c.last) continue;
 				c.last = next;
 				_setAttr(c.el, c.attr, next);
@@ -1423,7 +1437,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			return htmlTr;
 		}
 		if (isDevMode(this.dom)) {
-			console.warn(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom);
+			warn(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom);
 		}
 		return null;
 	};
@@ -1478,7 +1492,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			} else if (!warnedMissing) {
 				warnedMissing = true;
 				if (isDevMode(this.dom)) {
-					console.warn(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom);
+					warn(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom);
 				}
 			}
 		}

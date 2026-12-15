@@ -1,4 +1,4 @@
-import { buildDict, cloneTemplateScoped, dispatch, dispatchCancelable, fill, getLocale, registerComponent, defineAttrs, attrSpec, attrStr, attrInt } from '../../core';
+import { buildDict, cloneTemplateScoped, dispatch, dispatchCancelable, fill, getLocale, registerComponent, defineAttrs, attrSpec, attrStr, attrInt, warn } from '../../core';
 import { formatFileSize, getFileExtension, isFileTypeAllowed, parseAcceptExtensions } from './upload-model.js';
 
 (function () {
@@ -53,7 +53,7 @@ import { formatFileSize, getFileExtension, isFileTypeAllowed, parseAcceptExtensi
 		this.input = dom.querySelector('input[type="file"]');
 
 		if (!this.input) {
-			console.warn('[ashlar-upload] Missing <input type="file"> in container:', dom);
+			warn('[ashlar-upload] Missing <input type="file"> in container:', dom);
 		}
 
 		const acceptStr = dom.getAttribute('data-ashlar-upload-accept') || (this.input ? this.input.getAttribute('accept') : '');
@@ -442,7 +442,7 @@ import { formatFileSize, getFileExtension, isFileTypeAllowed, parseAcceptExtensi
 			xhr.setRequestHeader('Accept', 'application/json');
 			xhr.send(formData);
 		} else {
-			console.warn('[ashlar-upload] No upload URL configured (missing data-ashlar-upload)');
+			warn('[ashlar-upload] No upload URL configured (missing data-ashlar-upload)');
 		}
 	};
 

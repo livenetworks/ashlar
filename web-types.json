@@ -511,6 +511,13 @@
 					}
 				},
 				{
+					"name": "data-ashlar-data-store-db",
+					"description": "IndexedDB database name (namespace). All data-store elements on a page must use the same value.",
+					"value": {
+						"type": "string"
+					}
+				},
+				{
 					"name": "data-ashlar-data-store-frozen",
 					"description": "Applied at runtime to indicate store schema is locked in IndexedDB",
 					"value": {

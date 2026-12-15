@@ -1,4 +1,4 @@
-import { dispatch, dispatchCancelable, populateForm, registerComponent, serializeForm } from '../../core';
+import { dispatch, dispatchCancelable, populateForm, registerComponent, serializeForm, warn } from '../../core';
 import { buildAutosaveKey, parseAutosaveDebounce } from './autosave-model.js';
 
 (function () {
@@ -31,7 +31,7 @@ import { buildAutosaveKey, parseAutosaveDebounce } from './autosave-model.js';
 		const key = buildAutosaveKey(window.location.pathname, identifier);
 
 		if (!key) {
-			console.warn('ashlar-autosave: form needs an id or data-ashlar-autosave value', form);
+			warn('ashlar-autosave: form needs an id or data-ashlar-autosave value', form);
 			return;
 		}
 

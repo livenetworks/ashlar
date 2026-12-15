@@ -17,7 +17,7 @@
 //   <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-home"></use></svg>
 //   <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-custom-file-pdf"></use></svg>
 
-import { guardBody, observeAttributes, observeLifecycle } from '../../core';
+import { guardBody, observeAttributes, observeLifecycle, warn } from '../../core';
 
 (function () {
 	const SPRITE_ID  = 'ashlar-icon-sprite';
@@ -95,7 +95,7 @@ import { guardBody, observeAttributes, observeLifecycle } from '../../core';
 	function _load(href) {
 		if (loaded.has(href) || pending.has(href)) return;
 		if (href.indexOf(PREFIX_CUSTOM) === 0 && !CUSTOM_CDN) {
-			console.warn('[ashlar-icon] Custom icon requested but no iconCustomCdn configured:', href);
+			warn('[ashlar-icon] Custom icon requested but no iconCustomCdn configured:', href);
 			return;
 		}
 

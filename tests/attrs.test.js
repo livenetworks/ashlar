@@ -146,9 +146,11 @@ test('attrBool handles presence, boolean values, and fallback', () => {
 });
 
 test('validateAttrValue validates all types and outputs dev warnings on failure', () => {
+	const origWindow = global.window;
 	const warnings = [];
 	const origWarn = console.warn;
 	console.warn = (...args) => warnings.push(args.join(' '));
+	global.window = { Ashlar: { debug: true } };
 
 	try {
 		// Absent attribute (value === null) -> always valid
@@ -203,6 +205,7 @@ test('validateAttrValue validates all types and outputs dev warnings on failure'
 		assert.equal(validateAttrValue(jsonEntry, '{unclosed', 'data-ashlar-cfg', 'ashlar-test'), false);
 	} finally {
 		console.warn = origWarn;
+		global.window = origWindow;
 	}
 });
 
@@ -360,9 +363,11 @@ test('hasActiveDebug detects debug activation dynamically and bypasses when inac
 });
 
 test('ashlar-confirm state enum accepts "confirming" without warnings', () => {
+	const origWindow = global.window;
 	const warnings = [];
 	const origWarn = console.warn;
 	console.warn = (...args) => warnings.push(args.join(' '));
+	global.window = { Ashlar: { debug: true } };
 
 	try {
 		const confirmStateEntry = { type: 'enum', values: ['confirming'] };
@@ -374,5 +379,6 @@ test('ashlar-confirm state enum accepts "confirming" without warnings', () => {
 		assert.equal(warnings.length, 1);
 	} finally {
 		console.warn = origWarn;
+		global.window = origWindow;
 	}
 });

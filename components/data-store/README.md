@@ -1,7 +1,7 @@
 # data-store
 
 > Applied to a hidden element via `data-ashlar-data-store id="name"`. It initializes and queries an IndexedDB database
-> (`ashlar_data_store`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
+> (`ashlar_data_store` by default, or `data-ashlar-data-store-db="…"`) with automatic schema upgrades and optional AES-GCM encryption. It is completely blind to the network:
 > listening for mutation and sync CustomEvents (`ashlar-data-store:request-create`, `request-update`, `request-delete`, `request-bulk-delete`, `request-force-sync`, `request-apply-sync`, `request-apply-query`, `request-sync-failed`),
 > answering reads via async query methods (`getAll`, `getById`, `count`, `aggregate`), and emitting `ashlar-data-store:request-remote-sync` when a sync is requested.
 
@@ -49,19 +49,23 @@ If the seed cannot be stored (IndexedDB unavailable, quota, transaction error), 
 |---|---|---|
 | `id="name"` | Unique identifier of the store (the store name). | *Required* |
 | `data-ashlar-data-store` | Marker attribute to declare the component. | *Required* |
+| `data-ashlar-data-store-db="…"` | IndexedDB database name (namespace). All data-store elements on a page must use the same value. | `"ashlar_data_store"` |
 | `data-ashlar-data-store-seed="…"` | Selector or element ID of an external seed script block containing an initial JSON records array. | *Optional* |
 | `data-ashlar-data-store-stale="N"` | Seconds before cache is considered stale. Set to `never` or `-1` to disable staleness. | `300` |
 | `data-ashlar-data-store-indexes="…"` | Comma-separated list of IndexedDB index fields. | `""` |
 | `data-ashlar-data-store-search-fields="…"` | Comma-separated list of text-search fields for local query search matching. | `""` |
 | `data-ashlar-data-store-no-local-query` | Leave queries to the server: the store stops answering reads from its own records. Read live, so it can be flipped per situation. | *Absent* |
-| `data-ashlar-data-store-frozen` | **Runtime-written, dev-only.** Set by the component itself when `data-ashlar-data-store` or `-indexes` is edited after init; surfaced as a dev-only diagnostic banner (`[data-ashlar-debug]`). Not authored. | *Absent* |
+| `data-ashlar-data-store-frozen` | **Runtime-written, dev-only.** Set by the component itself when `data-ashlar-data-store`, `-db`, or `-indexes` is edited after init; surfaced as a dev-only diagnostic banner (`[data-ashlar-debug]`). Not authored. | *Absent* |
 
 ---
 
 ## 🗄️ Dynamic IndexedDB Schema Management
 
-`data-store` registers and operates on a single IndexedDB database named `ashlar_data_store`. 
+`data-store` registers and operates on a single page-wide IndexedDB database (`ashlar_data_store` by default, or the name given in `data-ashlar-data-store-db`).
 
+- **Origin Isolation (`data-ashlar-data-store-db`):** Browser IndexedDB is scoped per **origin**, not per URL path. When multiple Ashlar apps are hosted on the same origin (e.g. `/app-a` and `/app-b`), set a distinct `data-ashlar-data-store-db` per app so their stores and schema versions do not collide.
+- **Page-Wide Agreement:** All `[data-ashlar-data-store]` elements on the same page share one connection. The first store that initializes fixes the database name (trimmed; blank values fall back to `ashlar_data_store` with a dev warning). Any subsequent store on the page declaring a different value logs a dev-mode warning and uses the already-open database.
+- **No Automatic Migration:** Switching `data-ashlar-data-store-db` opens a fresh empty database (repopulated via SSR seed or `fullReload` / remote sync). Ashlar never renames or deletes the old database automatically — if you want to clean up the previous database, call `indexedDB.deleteDatabase('ashlar_data_store')` explicitly.
 - **Dynamic Schema Discovery:** Upon initialization, the component scans the document for all `[data-ashlar-data-store]` elements. It collects their store names and index definitions.
 - **Auto Upgrade:** If new stores or indexes are declared in the HTML markup, the component closes the active connection, increments the database version, and dynamically creates the missing stores and indexes in `onupgradeneeded`.
 - **Initialization Failure:** If the browser does not support IndexedDB, or if database open/upgrade operations fail/are blocked, the component fails initialization, sets `initializationError`, and dispatches `ashlar-data-store:initialization-error`. There is no in-memory fallback; consumers are responsible for handling storage unavailability.
@@ -72,7 +76,7 @@ If the seed cannot be stored (IndexedDB unavailable, quota, transaction error), 
 
 The store supports local record encryption to secure cached data in IndexedDB:
 
-- **Activation:** Set a storage key by calling `window.Ashlar.setStorageKey(key)` or `window.Ashlar.ashlarDataStore.setStorageKey(key)`. The key is derived using a SHA-256 hash of the input string.
+- **Activation:** Set a storage key by calling `window.Ashlar.setStorageKey(key, options)` or `window.Ashlar.ashlarDataStore.setStorageKey(key, options)` (aliases of `setCryptoKey`). Without `options.method`, the key is derived with unsalted SHA-256 for 3.x backward compatibility; new deployments should pass `{ method: 'pbkdf2', salt: '<app-specific-salt>' }`.
 - **Indexable Payload:** Only the data properties of the record are encrypted using `AES-GCM` (using helper methods from `core`). The record's primary identifier `id` is preserved in plain text to allow IndexedDB index lookups and queries.
 - **Automatic Decryption:** All queries and retrievals automatically decrypt records if a storage key is active.
 
@@ -228,7 +232,7 @@ Source: `components/data-store/data-store.js`.
 
 ### Shared IndexedDB connection
 
-The page holds one `IDBDatabase` connection (`ashlar_data_store`) shared by every `[data-ashlar-data-store]` instance; each store scopes its own transactions by name via a shared `_getDb()`. A module-level `_stores` registry (`{name: instance}`) exists purely for lookup — it does not drive any cross-store sync.
+The page holds one `IDBDatabase` connection (`ashlar_data_store` by default, or the trimmed `data-ashlar-data-store-db` of the first initialized store) shared by every `[data-ashlar-data-store]` instance; each store scopes its own transactions by name via a shared `_getDb()`. `clearAll()` and `ashlar-data-store:blocked` (`{ db }`) operate on that configured database. A module-level `_stores` registry (`{name: instance}`) exists purely for lookup — it does not drive any cross-store sync.
 
 ### No self-sync
 

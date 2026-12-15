@@ -333,6 +333,10 @@
 			"valueSet": "v"
 		},
 		{
+			"name": "data-ashlar-data-store-db",
+			"description": "IndexedDB database name (namespace). All data-store elements on a page must use the same value."
+		},
+		{
 			"name": "data-ashlar-data-store-frozen",
 			"description": "Applied at runtime to indicate store schema is locked in IndexedDB",
 			"valueSet": "v"

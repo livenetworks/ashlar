@@ -12,6 +12,14 @@
 			"type": "marker",
 			"description": "Identifies the element as a data-store definition container"
 		},
+		"data-ashlar-data-store-db": {
+			"direction": "author",
+			"sources": [
+				"src/data-store.js"
+			],
+			"type": "string",
+			"description": "IndexedDB database name (namespace). All data-store elements on a page must use the same value."
+		},
 		"data-ashlar-data-store-frozen": {
 			"direction": "runtime",
 			"sources": [

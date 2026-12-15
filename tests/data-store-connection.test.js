@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { indexedDB } from 'fake-indexeddb';
 
-import { createDbConnection } from '../components/data-store/src/db-connection.js';
+import { createDbConnection, DEFAULT_DB_NAME } from '../components/data-store/src/db-connection.js';
 
 let seq = 0;
 
@@ -308,5 +308,49 @@ test('blocked upgrade invokes onBlocked once and resolves once blocker closes', 
 			try { blocker.close(); } catch {}
 		}
 		await deleteDb(name);
+	}
+});
+
+test('connection with explicit name creates that DB and not the default', async () => {
+	const customName = uniqueName();
+	await deleteDb(DEFAULT_DB_NAME);
+	const ctx = setup({ name: customName });
+	try {
+		const db = await ctx.conn.get();
+		assert.ok(db);
+		assert.equal(db.name, customName);
+		const dbs = await indexedDB.databases();
+		assert.ok(dbs.some(d => d.name === customName));
+		assert.equal(dbs.some(d => d.name === DEFAULT_DB_NAME), false);
+	} finally {
+		await ctx.cleanup();
+	}
+});
+
+test('connection defaults to DEFAULT_DB_NAME when name is omitted or blank', async () => {
+	for (const omitted of [undefined, '   ']) {
+		await deleteDb(DEFAULT_DB_NAME);
+		const warnings = [];
+		const conn = createDbConnection({
+			name: omitted,
+			getIdb: () => indexedDB,
+			getRequiredStores: () => ({ items: { indexes: [] } }),
+			metaStore: '_meta',
+			onBlocked: () => {},
+			warn: msg => warnings.push(msg)
+		});
+		let db;
+		try {
+			db = await conn.get();
+			assert.ok(db);
+			assert.equal(db.name, DEFAULT_DB_NAME);
+			const dbs = await indexedDB.databases();
+			assert.ok(dbs.some(d => d.name === DEFAULT_DB_NAME));
+			assert.equal(dbs.some(d => d.name === 'undefined'), false);
+			assert.deepEqual(warnings, []);
+		} finally {
+			if (db) db.close();
+			await deleteDb(DEFAULT_DB_NAME);
+		}
 	}
 });

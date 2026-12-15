@@ -157,21 +157,6 @@ test('calculateProgress computes accurate percentages and clamps properly', () =
 	assert.equal(p5.clampedValue, 75);
 });
 
-test('_warnBound prevents multiple monkey-patchings of console.warn across standalone bundles', () => {
-	const savedWindow = globalThis.window;
-	try {
-		globalThis.window = { Ashlar: { _warnBound: true } };
-		// When _warnBound is already true, any bundle executing the guard will exit without touching console.warn
-		let rewrapped = false;
-		if (!globalThis.window.Ashlar._warnBound) {
-			rewrapped = true;
-		}
-		assert.equal(rewrapped, false);
-	} finally {
-		globalThis.window = savedWindow;
-	}
-});
-
 test('registerComponent lifecycle: single shared observer, destroy cleanup with delete item[attribute], clean re-attachment, and attribute removal preservation', () => {
 	const savedWindow = globalThis.window;
 	const savedDoc = globalThis.document;

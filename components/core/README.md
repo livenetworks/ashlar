@@ -39,7 +39,7 @@ A custom component reaches the core by one of two supported routes:
 
 `helpers.js` serves as the centralized, backward-compatible named barrel re-exporting the specialized domain submodules:
 - `template.js` — template cloning, declarative DOM binding (`fill`, `ashlarFill`, `fillTemplate`, `renderList`, `buildDict`).
-- `events.js` — CustomEvent dispatchers (`dispatch`, `dispatchCancelable`, `requestData`), debug sinks and dev mode checks.
+- `events.js` — CustomEvent dispatchers (`dispatch`, `dispatchCancelable`, `requestData`), debug sinks, dev mode checks, and dev-only warning helper (`warn`).
 - `dom.js` — DOM guard and interactive target predicates (`guardBody`, `isVisible`, `shouldIgnoreClick`, `isUsableTarget`, etc.).
 - `form.js` — form method resolution, serialization, population, and `interceptValueProperty`.
 - `http.js` — URL assembly, HTTP headers compilation/parsing, and data mapper registry.
@@ -58,7 +58,7 @@ const li = frag.querySelector('[data-ashlar-track]');
 ```
 
 - Returns `DocumentFragment` (result of `tmpl.content.cloneNode(true)`)
-- Returns `null` + console warning if template not found
+- Returns `null` + dev-mode warning (`warn()`) if template not found
 - `componentTag` is used only in the warning message
 
 ### dispatch(element, eventName, detail)
@@ -83,6 +83,13 @@ if (before.defaultPrevented) return;
 
 - `bubbles: true`, `cancelable: true`
 - `detail` defaults to `{}` if omitted
+
+### warn(message, ...rest)
+
+Emit a library warning in development mode only. Checks `isDevMode(el)` using the first `Element` argument in `...rest` (or `null` if none) and forwards to `console.warn(message, ...rest)` at call time.
+
+- Ashlar does **not** patch or intercept the global `console.warn` function; host warnings are untouched.
+- Outside dev mode (`window.Ashlar.debug !== true` and outside any `[data-ashlar-debug]` host), calls are a no-op.
 
 ### requestData(component, eventName, keyName)
 
@@ -121,6 +128,7 @@ fill(li, { number: 1, title: 'Track', artist: 'Artist', isPlaying: true });
 - A property that is missing or `undefined` is not written (existing content is preserved). `null` clears: empty text for `data-ashlar-field`, `removeAttribute` for `data-ashlar-attr`, so a static default on the same attribute is removed too. `''` writes the empty string.
 - `data-ashlar-show` and `data-ashlar-class` follow the `prop in data` rule: a present key, even `undefined`, is read as its truthiness.
 - Unchanged values are not written, so a repeated `fill()` produces no DOM mutation and a foreign edit of a bound field is repaired on the next call. `classList.toggle` already behaves this way.
+- **Attribute & URL safety:** `data-ashlar-attr` refuses `on*` event-handler attributes and `srcdoc`, and refuses unsafe URL schemes (`javascript:`, `vbscript:`, `data:text/html`, `data:image/svg+xml`) on URL-bearing attributes (`href`, `src`, `action`, `formaction`, `xlink:href`, `poster`, `data`), removing any stale URL attribute when an unsafe value is passed.
 - Bound elements that belong to a nested `[data-ashlar-fillable]` or a keyed `renderList` row inside `root` are skipped; that fillable receives its own `ashlar-fill` and that row its own fill function. A fillable that carries a binding on itself is written by the `fill` that contains it. Other components between `root` and the element (dropdown, toggle, modal, `time` …) do not stop `fill()`.
 - Nothing calls `fill()` automatically — a component must call it explicitly, and re-call it to update. Renderer pipelines that clone templates (`ashlar-table` rows, `renderList`'s clone pass) do not call `fill()`; inside those templates use `{{ field }}` instead. `fill()` does not process `{{ }}` placeholders.
 
@@ -166,8 +174,7 @@ fillTemplate(frag, { text: 'Engineering' });
 - **Pass 2: element attributes** — iterates every element in the clone (including the
   root element itself when it is an `Element`, since `querySelectorAll` does not include
   root). For each attribute whose value contains `{{`, replaces tokens via
-  `el.setAttribute(attr.name, resolved)`. Uses `setAttribute` — never `innerHTML` —
-  so injection risk is the same as `data-ashlar-attr`. Source: `components/core/template.js` (`fillTemplate`).
+  `el.setAttribute(attr.name, resolved)` — skipping `on*` / `srcdoc` attributes and removing URL-bearing attributes (`href`, `src`, `action`, `formaction`, `xlink:href`, `poster`, `data`) if the resolved URL uses an unsafe scheme (`javascript:`, `vbscript:`, unsafe `data:`). Source: `components/core/template.js` (`fillTemplate`).
 - Missing keys, `null` and `undefined` produce an empty string in both passes
 - No-op in either pass when no `{{` is present
 - Returns `clone` for chaining
@@ -190,10 +197,11 @@ applyTokens(bindings, record);         // on every data change
 - A text node that is its parent's only child is written through the parent (`textContent`), so formatters watching the element notice the change. Other text nodes are written through `nodeValue`.
 - A bound `value` attribute also sets the control's `.value`, so a changed value shows in an input the user has typed in, and an unchanged one leaves the typed text alone.
 - Two bindings on the same element and attribute are not defined.
+- `compileTokens` skips `on*` and `srcdoc` attributes; `applyTokens` removes URL-bearing attributes (`href`, `src`, `action`, `formaction`, `xlink:href`, `poster`, `data`) when a record resolves to an unsafe URL scheme (`javascript:`, `vbscript:`, unsafe `data:`), restoring them when a later reused record provides a safe URL.
 
 ### warnDuplicateKeys(tag, name, keys, container, prefix)
 
-Dev-only warning for views that match rows by record id. `keys` is the key of every rendered record (`null` for a record without an id). When a key repeats and `isDevMode(container)` is true it writes one `console.warn` (`[tag] "name": duplicate keys "1", "7"`, or `[tag] renderList "name": ...` when `prefix` is given, with `container` as the second argument); otherwise it does nothing.
+Dev-only warning for views that match rows by record id. `keys` is the key of every rendered record (`null` for a record without an id). When a key repeats and `isDevMode(container)` is true it writes one warning via `warn()` (`[tag] "name": duplicate keys "1", "7"`, or `[tag] renderList "name": ...` when `prefix` is given, with `container` as the second argument); otherwise it does nothing.
 
 ### renderList(container, items, templateName, keyFn, fillFn, componentTag)
 
@@ -214,7 +222,7 @@ renderList(
 - `fillFn(el, item, index)` updates the DOM element with item data; it is called for every item, in order.
 - A row is reused while its key is present and cloned only for a new key. Rows whose key is gone, and any child that is not a row, are removed.
 - Only rows that must change place are moved (longest increasing run stays, see `reorderChildren`), so focus, typed text, selection, listeners and component instances of the other rows are untouched. A row that does move keeps focus and selection where the browser supports `Element.moveBefore`.
-- Duplicate keys: the n-th item with a key is matched to the n-th existing row with that key, so every item is rendered, in order. When `isDevMode(container)` is true a repeated key produces one `console.warn` per call naming the template, the container and the keys.
+- Duplicate keys: the n-th item with a key is matched to the n-th existing row with that key, so every item is rendered, in order. When `isDevMode(container)` is true a repeated key produces one warning via `warn()` per call naming the template, the container and the keys.
 - A throwing `keyFn` or `fillFn` leaves the container's child list and order untouched (structural changes are committed only after every item's callback succeeds; any in-place edits already written by `fillFn` on reused rows remain).
 - Calls `fillTemplate(clone, item)` automatically for newly-cloned elements — `{{ key }}` placeholders in the template resolve from the item data without extra wiring.
 
@@ -495,8 +503,12 @@ const dispose = observeAttributes(['href'], function (el, name, oldValue) {
 - Calling `observeAttributes` twice with the same `(names, handler)` pair
   creates two independent entries, each with its own disposer.
 - Installs onto the same shared `MutationObserver` used by `registerComponent`
-  (one observer on `document.body`, no `attributeFilter`). Disposing entries
-  does not disconnect the shared observer.
+  (one observer on `document.body`). In production, `attributeFilter` tracks the
+  union of exact observed/reactive/declared attribute names and refreshes via
+  `queueMicrotask` after draining `takeRecords()`; active debug mode or any
+  wildcard `onAttrChange` entry (without `attributes`) falls back to unfiltered
+  observation. Disposing entries shrinks the filter without disconnecting the
+  shared observer.
 - A component using `observeAttributes` must **not** run its own attribute
   `MutationObserver` alongside it — that duplicates delivery.
 - One standing exception keeps its own private observer instead of using this:
@@ -663,7 +675,7 @@ const batchRender = createBatcher(
 A render that schedules itself and an effect that writes its own attribute loop inside one microtask checkpoint: the browser runs no other task until they stop. In development the library names the loop.
 
 - A round is one `createBatcher` flush, or one call of the shared attribute observer's callback in which an effect (or an `onAttrChange`) ran for an element and an attribute. The records of one callback count once.
-- 100 rounds of the same render function, or of the same element and attribute, before the next task starts produce one `console.warn` per key per task. An effect warning reads `[core] <tag>: the effect for "<attribute>" ran 100 rounds …` with the element as second argument; a render warning reads `[core] A render function ran 100 rounds …` with the function as second argument, so DevTools links to its source.
+- 100 rounds of the same render function, or of the same element and attribute, before the next task starts produce one warning per key per task via `warn()`. An effect warning reads `[core] <tag>: the effect for "<attribute>" ran 100 rounds …` with the element as second argument; a render warning reads `[core] A render function ran 100 rounds …` with the function as second argument, so DevTools links to its source.
 - The count restarts when a task runs, so updates spread over tasks never accumulate. Nothing is stopped, delayed or changed.
 - Development means `window.Ashlar.debug === true` or an installed debug sink (a `data-ashlar-debug` host with `debug` loaded). In production the cost is two property reads per flush and per observer callback: no timer, no allocation, no DOM access.
 - Not counted: `observeAttributes` handlers and `onAttributeChange` hooks.
@@ -919,19 +931,45 @@ See also: [Hash-state doctrine](../../docs/architecture/hash-state.md) — the f
 
 Built-in cryptographic utilities using the native browser **Web Crypto API** (AES-GCM 256-bit envelope encryption). These are transparently integrated into the data store for encryption at rest.
 
-### setCryptoKey(secretString)
+### setCryptoKey(secretString, options)
 
-Derive a 256-bit cryptographically strong key from a password or token and activate it framework-wide.
+Derive a 256-bit AES-GCM key from a password or token and activate it framework-wide.
 
 ```js
 import { setCryptoKey } from '../core';
 
-// Typically called on user login or application bootstrap
-await setCryptoKey('my-super-secret-user-passphrase-or-session-token');
+// New deployments: explicit PBKDF2 with an application-specific salt
+await setCryptoKey('my-super-secret-user-passphrase', {
+	method: 'pbkdf2',
+	salt: 'my-app:storage-salt:v1'
+});
+
+// Passing empty/falsy deactivates encryption
+await setCryptoKey('');
 ```
 
 - **`secretString`** — raw string value. Passing `null`, `undefined`, or an empty string deactivates encryption.
+- **`options`** — optional `{ method?: 'sha256' | 'pbkdf2', salt?: string | Uint8Array, iterations?: number }`.
 - **Returns** `Promise<void>`. Resolves when the key is successfully derived and imported.
+
+### deriveCryptoKey(secretString, options)
+
+Standalone key derivation returning a non-extractable `CryptoKey` without mutating module memory.
+
+- **`options.method`** — `'pbkdf2'` (default) or `'sha256'`.
+- **`options.salt`** — string or `Uint8Array` (defaults to `'ashlar:storage-salt:v1'` for PBKDF2).
+- **`options.iterations`** — PBKDF2 iteration count (defaults to `100000`).
+
+### Key Derivation Formats & Compatibility
+
+| Function | Default `method` | Parameters | Threat Model & Notes |
+|---|---|---|---|
+| `setCryptoKey(secret, options)` | `'sha256'` (3.x compat) | Unsalted `SHA-256(secret)` → AES-GCM-256 | Fast to brute-force for weak/low-entropy secrets; retained as default in 3.x because `v: 1` envelopes do not record the KDF and changing the default would break existing at-rest caches. |
+| `deriveCryptoKey(secret, options)` | `'pbkdf2'` | PBKDF2-SHA-256, `100000` iterations, `salt = options.salt \|\| 'ashlar:storage-salt:v1'` | Stronger key stretching. Using the fixed default salt only partially resists precomputation/rainbow tables across apps; pass an app- or tenant-specific `salt`. |
+
+- **Envelope format (`v: 1`):** `{ v: 1, alg: 'AES-GCM', encrypted: true, iv, data }`. Because the KDF (`sha256` vs `pbkdf2`) and salt are **not** stored inside the envelope, data encrypted with one KDF fails closed when decrypted with the other (`Error`, or `{ ...envelope, decryptionError: true }` under `{ silent: true }`).
+- **Recommendation for new deployments:** Call `setCryptoKey(secret, { method: 'pbkdf2', salt: '<app-specific-salt>' })`.
+- **Future major migration strategy (deferred):** Introducing a `v: 2` envelope carrying `{ v: 2, kdf: 'pbkdf2' | 'sha256', iterations?, saltId? }` allows decrypting `v: 1` records with the legacy key, lazily re-encrypting under `v: 2` on next write, and retaining `v: 1` read support for one major version.
 
 ### getCryptoKey()
 
@@ -1236,7 +1274,7 @@ const ATTR_SPEC = attrSpec(ATTRIBUTES);
 Installs live getters on `target` mapping property names to dynamic attribute reads on `el`.
 
 ### `validateAttrValue(entry, value, attrName, componentTag)`
-Validates attribute string against entry constraints (`enum`, `integer`, `float`, `boolean`, `min`, `max`, etc.) and outputs descriptive `console.warn` in dev mode.
+Validates attribute string against entry constraints (`enum`, `integer`, `float`, `boolean`, `min`, `max`, etc.) and outputs a descriptive warning via `warn()` in dev mode.
 
 ---
 
@@ -1270,5 +1308,13 @@ Shared by presentation components with JS-driven motion (`count`, `ashlar-marque
 
 ### `prefersReducedMotion()`
 Returns `true` when the user's OS/browser matches `(prefers-reduced-motion: reduce)`. Read live on every call so mid-session preference changes take effect immediately. Safely returns `false` when `window` or `window.matchMedia` is unavailable.
+
+---
+
+## CSP Compatibility
+
+- **`script-src`:** Ashlar runtime modules (`components/core/*.js` and `components/*/src/*.js`) contain **zero** `new Function()`, `eval()`, inline `<script>` injection, or `on*` event-handler attribute generation, and template/fill bindings actively refuse `on*` / `srcdoc` attributes and `javascript:` URLs. A strict `script-src 'self'` policy works without `'unsafe-eval'` or `'unsafe-inline'` (provided host pages avoid inline bootstrap scripts).
+- **`style-src`:** Dynamic layout positioning and visibility across runtime components use CSSOM property assignments (`el.style.top`, `el.style.width`, `el.style.display`, etc.), which do not require `style-src 'unsafe-inline'`. The single exception is `ashlar-date` (`components/date/src/date.js`), which initializes its hidden native date picker with `picker.style.cssText = '...'` — deployments using `ashlar-date` under a strict CSP need `'unsafe-inline'` (or `style-src-attr 'unsafe-inline'`) until that style is moved to CSSOM properties or a class.
+- **`connect-src`:** `ashlar-icon` fetches SVG definitions from `https://cdn.jsdelivr.net` by default; allow that origin in `connect-src`, point `window.Ashlar.iconCdn` at a same-origin path, or use a precompiled local SVG sprite.
 
 

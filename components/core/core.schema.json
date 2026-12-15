@@ -18,7 +18,8 @@
 		"data-ashlar-debug": {
 			"direction": "author",
 			"sources": [
-				"events.js"
+				"events.js",
+				"lifecycle.js"
 			]
 		},
 		"data-ashlar-field": {

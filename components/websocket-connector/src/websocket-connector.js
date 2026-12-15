@@ -1,4 +1,4 @@
-import { registerComponent, dispatch, defineAttrs, attrSpec, attrStr } from '../../core';
+import { registerComponent, dispatch, defineAttrs, attrSpec, attrStr, warn } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-websocket-connector';
@@ -185,7 +185,7 @@ import { registerComponent, dispatch, defineAttrs, attrSpec, attrStr } from '../
 		try {
 			msg = JSON.parse(raw);
 		} catch (_) {
-			console.warn('[ashlar-websocket-connector] Ignored a frame that is not JSON:', raw);
+			warn('[ashlar-websocket-connector] Ignored a frame that is not JSON:', raw);
 			return;
 		}
 
