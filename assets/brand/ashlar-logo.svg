@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+	<style>
+		.stroke { fill: none; stroke: #1e293b; stroke-linecap: round; stroke-linejoin: round; }
+		.diamond { fill: #d97706; }
+		.facet { fill: #f59e0b; }
+		@media (prefers-color-scheme: dark) {
+			.stroke { stroke: #f5efe6; }
+			.diamond { fill: #f59e0b; }
+			.facet { fill: #fcd34d; }
+		}
+		#light:target ~ .mark .stroke { stroke: #1e293b; }
+		#light:target ~ .mark .diamond { fill: #d97706; }
+		#light:target ~ .mark .facet { fill: #f59e0b; }
+		#dark:target ~ .mark .stroke { stroke: #f5efe6; }
+		#dark:target ~ .mark .diamond { fill: #f59e0b; }
+		#dark:target ~ .mark .facet { fill: #fcd34d; }
+	</style>
+	<g id="light"/>
+	<g id="dark"/>
+	<g class="mark">
+		<path class="stroke" d="M3 57 32 7l29 50" stroke-width="4.5"/>
+		<path class="stroke" d="M16 55h32" stroke-width="4"/>
+		<path class="diamond" d="M32 26 39 38 32 50 25 38Z"/>
+		<path class="facet" d="M32 26 32 50 25 38Z"/>
+	</g>
+</svg>

@@ -145,6 +145,7 @@ Read the targeted authoritative file for your task instead of scanning the full 
 - [reactive](docs-mcp/components/reactive.md): Microtask-based render batcher primitive for coalescing high-frequency state updates.
 - [translations](docs-mcp/components/translations.md): A zero-dependency form translation coordinator that clones translatable fields per language, synchronizing a locale-picker dropdown and active-language badges.
 - [persist](docs-mcp/components/persist.md): Registry-driven, no-instance component that restores and saves an owning component's state attribute to localStorage.
+- [theme](docs-mcp/components/theme.md): Synchronous pre-paint theme bootstrapper that restores validated mode, skin, brand palette, and density attributes from localStorage onto document.documentElement to prevent FOUC.
 - [debug](docs-mcp/components/debug.md): Development diagnostics and contract verifier providing console log suppression, generic cross-reference validation (*-for, *-source), typo detection, and CSS visual linter integration.
 - [positioning](docs-mcp/components/positioning.md): Viewport-aware mathematical and measurement positioning utilities for floating UI components.
 - [window-cache](docs-mcp/components/window-cache.md): DOM-agnostic sliding-window data engine for server-side virtualization — sparse cache, LRU eviction, and stale-response guarding shared by ashlar-table and list windowed modes.

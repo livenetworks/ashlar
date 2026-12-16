@@ -35,7 +35,7 @@ order: 3
 
 1. **UI Components** — Attach directly to visible HTML elements (`<dialog data-ashlar-modal>`, `<input data-ashlar-validate>`, `<div data-ashlar-table>`). Each component owns one focused piece of interface behavior and accessibility.
 2. **Coordinators** — Wrap or oversee several components so they act together without importing one another (`data-ashlar-accordion`, `data-ashlar-table-coordinator`, `data-ashlar-data-coordinator`, `data-ashlar-ui-coordinator`, `data-ashlar-route`).
-3. **Data & Network** — Headless elements and declarative triggers that move data between your HTML, local IndexedDB caches, and your backend (`data-ashlar-data-store`, `data-ashlar-api-connector`, `data-ashlar-api-queue`, `data-ashlar-ajax`, `data-ashlar-include`, `data-ashlar-fill-form`, `data-ashlar-persist`).
+3. **Data & Network** — Headless elements, early bootstrappers, and declarative triggers that move data or preferences between your HTML, browser storage, and your backend (`data-ashlar-data-store`, `data-ashlar-api-connector`, `data-ashlar-api-queue`, `data-ashlar-ajax`, `data-ashlar-include`, `data-ashlar-fill-form`, `data-ashlar-persist`, `ashlar-theme.iife.js`).
 4. **Runtime Utilities** — Internal JavaScript services, pure algorithms, and diagnostics (`Core`, `Reactive`, `Helpers`, `Positioning`, `Window Cache`, `HTTP`, `Hash`, `Crypto`, `Icon`, `Debug`). Most pages never call these directly from JavaScript — UI components and coordinators already use them under the hood. Reach for them only when authoring a custom component, custom coordinator, or specialized data pipeline.
 
 ---
@@ -141,6 +141,7 @@ Headless persistence, network transports, HTML partial loaders, and declarative 
 | [Include](./components/include.md) | External HTML partial loader for `<template>` tags with startup boot gating |
 | [Fill](./components/fill.md) | Declarative `data-ashlar-fill-form` buttons and `ashlar-fill` event population |
 | [Persist](./components/persist.md) | Saves and restores component state attributes (`toggle`, `tabs`, `search`, `filter`, `sort`) in `localStorage` |
+| [Theme](./components/theme.md) | Synchronous `<head>` pre-paint bootstrapper that restores saved mode, skin, brand palette, and density attributes from `localStorage` onto `<html>` without theme flicker |
 
 ---
 

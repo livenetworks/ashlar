@@ -116,7 +116,8 @@
 | `time` | Auto-updating relative timestamps | Precise absolute dates → plain `<time>` |
 | `obfuscator` | Anti-crawler text & email/phone/link obfuscation (`data-ashlar-obfuscator`) | Cryptographic encryption at rest/in transit → `core` / `crypto` |
 | `translations` | Multi-language form field cloning (`data-ashlar-translatable`) with locale dropdown & active badges | Static UI label translation → dictionary (`<ul hidden>`) / `Intl`; RTL layout (CSS concern) |
-| `persist` | Automatic `localStorage` attribute persistence for `toggle`, `tabs`, `filter`, `search`, `sort` | Record collections → `data-store` |
+| `persist` | Automatic `localStorage` attribute persistence for `toggle`, `tabs`, `filter`, `search`, `sort` | Record collections → `data-store`; pre-paint `<html>` theme/polarity attributes → `theme` |
+| `theme` (`ashlar-theme.iife.js`) | Synchronous `<head>` pre-paint bootstrap restoring validated `mode`, `skin`, `theme`, and `density` from `localStorage` onto `<html>` to eliminate dark/light FOUC | Component-level state persistence in `<body>` → `persist`; CSS token definitions → `css/theming` |
 | `icon` | Sprite-based icons, localStorage-cached | Inline one-off SVGs |
 
 *Layer 3 background services (`core`, `helpers`, `http`, `reactive`, `positioning`, `window-cache`, `hash`, `crypto`, `debug`): query via `get_component` / `get_api` / `list_components`.*
@@ -143,7 +144,8 @@ Only the flags that change a decision. Everything else → `get_attribute`.
 
 - `ashlar-table` + `data-ashlar-table-window` → server-side sliding-window virtualization exists; don't hand-roll paging.
 - `form` + `data-ashlar-data-coordinator-scope` → local-first write path; the coordinator claims submit, so **do not** also add `ajax`.
-- `data-ashlar-persist` → available on `toggle` and `tabs` for localStorage state.
+- `data-ashlar-persist` → available on `toggle`, `tabs`, `filter`, `search`, and `sort` for localStorage state.
+- `theme` (`dist/ashlar-theme.iife.js` / `@livenetworks/ashlar/theme-init.js`) → load synchronously in `<head>` before stylesheets (never `defer`, `async`, or `type="module"`) to restore `localStorage` theme preferences onto `<html>` without FOUC.
 - `accordion` → removing the wrapper attribute turns panels multi-open. No config needed.
 - `toast` → server can render items directly for SSR flash messages; JS only hydrates timers.
 - `modal`, `popover`, `dropdown`, `accordion` are all built **on top of** `toggle`.

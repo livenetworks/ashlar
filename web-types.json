@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json.schemastore.org/web-types",
 	"name": "@livenetworks/ashlar",
-	"version": "3.1.0",
+	"version": "3.2.0",
 	"framework": "html",
 	"contributions": {
 		"html": {
@@ -631,9 +631,14 @@
 				},
 				{
 					"name": "data-ashlar-density",
-					"description": "Visual / CSS styling attribute (theme/config/_density.scss, theme/config/_theme.scss)",
+					"description": "Spatial and typographic density tier on root or scoped element",
 					"value": {
-						"type": "boolean"
+						"type": "enum",
+						"items": [
+							"comfortable",
+							"compact",
+							"spacious"
+						]
 					}
 				},
 				{
@@ -1192,9 +1197,13 @@
 				},
 				{
 					"name": "data-ashlar-mode",
-					"description": "Visual / CSS styling attribute (theme/config/_palette.scss, theme/config/_theme.scss)",
+					"description": "Color scheme polarity on root or scoped island",
 					"value": {
-						"type": "boolean"
+						"type": "enum",
+						"items": [
+							"dark",
+							"light"
+						]
 					}
 				},
 				{
@@ -1705,9 +1714,15 @@
 				},
 				{
 					"name": "data-ashlar-skin",
-					"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/config/_palette.scss, theme/config/_theme.scss)",
+					"description": "Structural skin preset on root or scoped island",
 					"value": {
-						"type": "boolean"
+						"type": "enum",
+						"items": [
+							"enterprise-edge",
+							"glass",
+							"hairline",
+							"outline"
+						]
 					}
 				},
 				{
@@ -2131,9 +2146,33 @@
 				},
 				{
 					"name": "data-ashlar-theme",
-					"description": "Visual / CSS styling attribute (theme/config/_palette.scss, theme/config/_theme.scss)",
+					"description": "Brand palette preset on root or scoped island",
 					"value": {
-						"type": "boolean"
+						"type": "enum",
+						"items": [
+							"aurora",
+							"cyber",
+							"glass",
+							"midnight",
+							"navy",
+							"ocean",
+							"sunset",
+							"violet"
+						]
+					}
+				},
+				{
+					"name": "data-ashlar-theme-config",
+					"description": "JSON array of theme bootstrap entries ({ key, attr, valid }) mapping localStorage keys to document.documentElement attributes",
+					"value": {
+						"type": "JSON"
+					}
+				},
+				{
+					"name": "data-ashlar-theme-prefix",
+					"description": "Storage key prefix for default theme axes ({prefix}-mode, {prefix}-skin, {prefix}-theme, {prefix}-density)",
+					"value": {
+						"type": "string"
 					}
 				},
 				{

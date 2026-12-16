@@ -7,6 +7,34 @@ For GitHub releases and individual release pages, see [GitHub Releases](https://
 
 ---
 
+## [v3.2.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.2.0.md) — December 16, 2026
+
+> **Summary:** Introduces the standalone pre-paint `ashlar-theme` bootstrapper (`dist/ashlar-theme.iife.js` / `@livenetworks/ashlar/theme-init.js`) to prevent Flash of Unstyled Content (FOUC) and dark-to-light theme flicker across page loads and navigations, migrates `demo/admin` to the reusable component, enriches IDE and MCP attribute schemas with typed enum values for all four theming axes (`mode`, `skin`, `theme`, `density`), and expands both MCP and human guide documentation.
+
+### Overview
+
+**1. Pre-Paint Theme Bootstrapper (`ashlar-theme` / `components/theme/`).**
+- Extracted the early `<head>` theme initialization logic from `demo/admin/src/shell.html` into a reusable, zero-core-dependency, ~2.3 KB classic synchronous IIFE (`dist/ashlar-theme.iife.js`, exported via `@livenetworks/ashlar/theme-init.js` and mirrored at `components/theme/theme.js`).
+- Reads configured keys from `localStorage`, validates stored strings against an explicit `valid` allowlist, restricts target attribute names to safe `data-*` attributes (`/^data-[a-z0-9-]+$/i`), isolates per-key `localStorage` errors, and sets matched attributes on `document.documentElement` synchronously before stylesheet paint.
+- Supports zero-config defaults independent of the Admin demo (`ashlar-mode`, `ashlar-skin`, `ashlar-theme`, `ashlar-density`), origin/app key isolation via `data-ashlar-theme-prefix`, full declarative mapping overrides via `data-ashlar-theme-config` on `<script>` or `<html>`, single-registration protection (`window.Ashlar._themeBound`), and on-demand re-application via `window.Ashlar.ashlarTheme.apply()`.
+
+**2. Dual CSS + JS Schema Integration, Watch Mirroring & SCSS Preset Parity.**
+- Updated `scripts/sync-schemas.mjs` to combine SCSS and JS provenance for `data-ashlar-mode`, `data-ashlar-skin`, `data-ashlar-theme`, and `data-ashlar-density` (`consumed_by: "both"`, `read_by: "theme"`), publishing complete enum values across `components/theme/theme.schema.json`, `ashlar.html-data.json` (VS Code), `web-types.json` (JetBrains), and `docs-mcp/schemas/ashlar-attributes-schema.json`.
+- Added a Rollup `closeBundle` mirror hook in `scripts/build.mjs` so both `npm run build` and `npm run dev` (`--watch`) keep `dist/ashlar-theme.iife.js` and `demo/dist/ashlar-theme.iife.js` synchronized.
+- Added unit tests in `tests/theme.test.js` asserting 1:1 preset parity between `DEFAULT_THEME_AXES`, `ATTRIBUTES`, and comment-stripped SCSS selectors in `theme/config/_theme.scss`, `theme/config/_density.scss`, and `theme/components/_enterprise-edge.scss`.
+
+**3. Admin Demo Migration, MCP Corpus & Human Documentation (`docs-guide/`).**
+- Migrated `demo/admin/src/shell.html` from its inline bootstrap script to `dist/ashlar-theme.iife.js` configured via `data-ashlar-theme-config`, expanded `#demo-theme-picker` to expose all 7 root brand palettes (`ocean`, `sunset`, `midnight`, `glass`, `aurora`, `violet`, `cyber`), and added the interactive showcase page `demo/admin/theme.html` under **JS Components**.
+- Added MCP documentation and routing rules in `docs-mcp/components/theme.md`, `docs-mcp/component-router.md`, `docs-mcp/css/theming.md`, and `docs-mcp/guides/getting-started.md`.
+- Added the human documentation reference page `docs-guide/components/theme.md` and updated `docs-guide/architecture-map.md`, `docs-guide/getting-started.md`, and `docs-guide/components/persist.md`.
+
+### Upgrading
+
+- **No breaking public API changes.** Existing HTML markup, CSS tokens, events, and components remain 100% backward-compatible.
+- **Preventing theme flicker on navigation:** Place `<script src="/dist/ashlar-theme.iife.js"></script>` inside `<head>` **before** `<link rel="stylesheet">` (with no `defer`, `async`, or `type="module"` attributes), and ensure any UI theme switcher writes matching `localStorage` keys and allowlisted values.
+
+---
+
 ## [v3.1.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.1.0.md) — December 15, 2026
 
 > **Summary:** Comprehensive security, stability, cross-browser, and AI-discoverability release — adding deduplicated IndexedDB connection caching, per-page database isolation (`data-ashlar-data-store-db`), fail-closed `uuid()` Web Crypto fallback, lifecycle observer `dispose()` handles, inert `<template>` sanitization across all `editor` inputs, shared URL/attribute binding guards (`isUnsafeAttrName`, `isUrlAttr`, `isSafeUrl`), production `attributeFilter` optimization, non-intercepting `warn()` logging, cross-browser compatibility fixes, and unified AI/human contract documentation.

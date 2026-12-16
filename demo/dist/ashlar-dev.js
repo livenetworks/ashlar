@@ -1313,6 +1313,8 @@ const Q = /* @__PURE__ */ new Set([
   "data-ashlar-tabs-key",
   "data-ashlar-template",
   "data-ashlar-theme",
+  "data-ashlar-theme-config",
+  "data-ashlar-theme-prefix",
   "data-ashlar-time",
   "data-ashlar-time-locale",
   "data-ashlar-toast",

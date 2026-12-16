@@ -97,7 +97,7 @@ run('demo/admin/diagnostics.html', async ({ page }) => {
 	const negatives = await page.evaluate(() => {
 		const host = document.querySelector('main');
 		const probe = document.createElement('section');
-		probe.innerHTML = '<img id="probe-img" alt="" src="ashlar-logo.png">'
+		probe.innerHTML = '<img id="probe-img" alt="" src="ashlar-logo.svg">'
 			+ '<abbr id="probe-abbr" title="National Aeronautics and Space Administration">NASA</abbr>'
 			+ '<button type="button" id="probe-tip" data-ashlar-tooltip="" title="Fallback">Tip</button>'
 			+ '<div data-ashlar-table></div>';

@@ -476,7 +476,7 @@
 				"data-ashlar-confirm-announcer": {
 					"type": "string",
 					"direction": "both",
-					"read_by": "confirm (SCSS)",
+					"read_by": "confirm",
 					"consumed_by": "both",
 					"role": "marker",
 					"description": "Marks the transient role=\"alert\" span appended to the button in icon-only mode so assistive technology speaks the prompt. Removed on reset. A co-located core rule hides it visually."
@@ -1000,7 +1000,7 @@
 				"data-ashlar-data-store-frozen": {
 					"type": "marker",
 					"direction": "runtime",
-					"read_by": "data-store (SCSS)",
+					"read_by": "data-store",
 					"consumed_by": "both",
 					"role": "state",
 					"description": "Applied at runtime to indicate store schema is locked in IndexedDB"
@@ -3443,9 +3443,9 @@
 		},
 		"theme": {
 			"element": {
-				"recommended_tag": "html, section, div, table",
+				"recommended_tag": "html, script, section, div, table",
 				"tag_enforced": false,
-				"note": "CSS-only visual and theming attributes (polarity, palette, skin, density, stat cards, steppers)."
+				"note": "Root and scoped theming attributes (polarity, palette, skin, density), early pre-paint theme initialization config, and CSS-only visual hooks."
 			},
 			"attributes": {
 				"data-ashlar-badge": {
@@ -3456,11 +3456,16 @@
 					"description": "Visual / CSS styling attribute (theme/presentation/_pricing.scss)"
 				},
 				"data-ashlar-density": {
-					"type": "string",
-					"read_by": "theme (SCSS)",
-					"consumed_by": "css",
+					"type": "enum",
+					"enum": [
+						"compact",
+						"comfortable",
+						"spacious"
+					],
+					"read_by": "theme",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Visual / CSS styling attribute (theme/config/_density.scss, theme/config/_theme.scss)"
+					"description": "Spatial and typographic density tier on root or scoped element"
 				},
 				"data-ashlar-empty-state": {
 					"type": "string",
@@ -3498,11 +3503,15 @@
 					"description": "Visual / CSS styling attribute (theme/config/mixins/_table.scss)"
 				},
 				"data-ashlar-mode": {
-					"type": "string",
-					"read_by": "theme (SCSS)",
-					"consumed_by": "css",
+					"type": "enum",
+					"enum": [
+						"light",
+						"dark"
+					],
+					"read_by": "theme",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Visual / CSS styling attribute (theme/config/_palette.scss, theme/config/_theme.scss)"
+					"description": "Color scheme polarity on root or scoped island"
 				},
 				"data-ashlar-popular": {
 					"type": "string",
@@ -3512,11 +3521,17 @@
 					"description": "Visual / CSS styling attribute (theme/presentation/_pricing.scss)"
 				},
 				"data-ashlar-skin": {
-					"type": "string",
-					"read_by": "theme (SCSS)",
-					"consumed_by": "css",
+					"type": "enum",
+					"enum": [
+						"glass",
+						"outline",
+						"hairline",
+						"enterprise-edge"
+					],
+					"read_by": "theme",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/config/_palette.scss, theme/config/_theme.scss)"
+					"description": "Structural skin preset on root or scoped island"
 				},
 				"data-ashlar-stat-card": {
 					"type": "string",
@@ -3568,11 +3583,36 @@
 					"description": "Visual / CSS styling attribute (theme/components/_stepper.scss)"
 				},
 				"data-ashlar-theme": {
-					"type": "string",
-					"read_by": "theme (SCSS)",
-					"consumed_by": "css",
+					"type": "enum",
+					"enum": [
+						"ocean",
+						"sunset",
+						"midnight",
+						"glass",
+						"aurora",
+						"violet",
+						"cyber",
+						"navy"
+					],
+					"read_by": "theme",
+					"consumed_by": "both",
 					"role": "input",
-					"description": "Visual / CSS styling attribute (theme/config/_palette.scss, theme/config/_theme.scss)"
+					"description": "Brand palette preset on root or scoped island"
+				},
+				"data-ashlar-theme-config": {
+					"type": "json",
+					"read_by": "theme",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "JSON array of theme bootstrap entries ({ key, attr, valid }) mapping localStorage keys to document.documentElement attributes"
+				},
+				"data-ashlar-theme-prefix": {
+					"type": "string",
+					"fallback": "ashlar",
+					"read_by": "theme",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Storage key prefix for default theme axes ({prefix}-mode, {prefix}-skin, {prefix}-theme, {prefix}-density)"
 				}
 			}
 		},

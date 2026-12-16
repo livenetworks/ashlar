@@ -69,6 +69,18 @@
 		background: hsl(218 95% 62%);
 		border-color: transparent;
 	}
+	&[data-preset="aurora"] {
+		background: hsl(158 80% 38%);
+		border-color: transparent;
+	}
+	&[data-preset="violet"] {
+		background: hsl(255 75% 56%);
+		border-color: transparent;
+	}
+	&[data-preset="cyber"] {
+		background: hsl(198 95% 46%);
+		border-color: transparent;
+	}
 
 	// Sidebar preview tiles
 	&[data-preset="sidebar-light"] {
@@ -108,6 +120,9 @@
 
 	@include mq-down(md) {
 		inline-size: min(26rem, calc(100vw - 2rem));
+		max-block-size: calc(100vh - 5rem);
+		max-block-size: min(80dvh, calc(100vh - 5rem));
+		overflow-y: auto;
 
 		> div {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -184,6 +199,9 @@
 [data-ashlar-theme="sunset"] .demo-theme-picker [data-demo-theme="sunset"],
 [data-ashlar-theme="midnight"] .demo-theme-picker [data-demo-theme="midnight"],
 [data-ashlar-theme="glass"] .demo-theme-picker [data-demo-theme="glass"],
+[data-ashlar-theme="aurora"] .demo-theme-picker [data-demo-theme="aurora"],
+[data-ashlar-theme="violet"] .demo-theme-picker [data-demo-theme="violet"],
+[data-ashlar-theme="cyber"] .demo-theme-picker [data-demo-theme="cyber"],
 :root:not([data-ashlar-theme]) .demo-theme-picker [data-demo-theme="default"],
 :root:has(#demo-sidebar[data-ashlar-theme="navy"]) .demo-theme-picker [data-demo-sidebar="navy"],
 :root:not(:has(#demo-sidebar[data-ashlar-theme="navy"])) .demo-theme-picker [data-demo-sidebar="light"] {
@@ -202,4 +220,12 @@
 		padding-inline-start: var(--size-sm);
 		font-weight: var(--font-semibold);
 	}
+}
+
+// Active axis buttons on theme.html — driven strictly by [aria-current="true"]
+#demo-theme-axes button[aria-current="true"] {
+	border-color: var(--color-accent);
+	background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), transparent);
+	color: var(--color-accent);
+	font-weight: var(--font-medium);
 }

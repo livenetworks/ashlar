@@ -308,6 +308,8 @@ For detailed manual instructions, properties, attributes, and events of individu
 | **Scrollspy** | 🧭 **[scrollspy docs](components/scrollspy/README.md)** | 📄 **[scrollspy architecture](components/scrollspy/README.md)** |
 | **Typewriter** | ⌨️ **[typewriter docs](components/typewriter/README.md)** | 📄 **[typewriter architecture](components/typewriter/README.md)** |
 | **Debug** | 🐞 **[debug docs](components/debug/README.md)** | 📄 **[debug architecture](components/debug/README.md)** |
+| **Persist** | 💾 **[persist docs](components/persist/README.md)** | 📄 **[persist architecture](components/persist/README.md)** |
+| **Theme Bootstrap** | 🌓 **[ashlar-theme docs](components/theme/README.md)** | 📄 **[pre-paint FOUC prevention](components/theme/README.md)** |
 
 ---
 

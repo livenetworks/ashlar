@@ -26,25 +26,21 @@ const ALIAS_RE = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*['"](data-ashla
 const METHOD_RE = /\.(setAttribute|removeAttribute|toggleAttribute|getAttribute|hasAttribute|closest|matches|querySelector|querySelectorAll)\s*\(/g;
 const WRITE_METHODS = new Set(['setAttribute', 'removeAttribute', 'toggleAttribute']);
 const READ_METHODS = new Set(['getAttribute', 'hasAttribute', 'closest', 'matches', 'querySelector', 'querySelectorAll']);
-const KNOWN_CSS_ONLY_ATTRS = new Set([
+export const KNOWN_CSS_ONLY_ATTRS = new Set([
 	'data-ashlar-badge',
-	'data-ashlar-density',
 	'data-ashlar-empty-state',
 	'data-ashlar-filter-options',
 	'data-ashlar-filter-search',
 	'data-ashlar-fluid',
 	'data-ashlar-label',
-	'data-ashlar-mode',
 	'data-ashlar-popular',
-	'data-ashlar-skin',
 	'data-ashlar-stat-card',
 	'data-ashlar-stat-label',
 	'data-ashlar-stat-trend',
 	'data-ashlar-stat-value',
 	'data-ashlar-step',
 	'data-ashlar-step-label',
-	'data-ashlar-stepper',
-	'data-ashlar-theme'
+	'data-ashlar-stepper'
 ]);
 
 /**
@@ -715,7 +711,9 @@ export function generateMcpAttributesSchema(compEntries, unplacedCss, totalScanU
 				outAttr.direction = srcMeta.direction;
 			}
 
-			outAttr.read_by = prevAttr.read_by || (hasJs ? comp : `${comp} (SCSS)`);
+			outAttr.read_by = (hasJs && prevAttr.read_by === `${comp} (SCSS)`)
+				? comp
+				: (prevAttr.read_by || (hasJs ? comp : `${comp} (SCSS)`));
 			outAttr.consumed_by = consumedBy;
 			outAttr.role = prevAttr.role || (srcMeta.direction === 'runtime' ? 'state' : (outAttr.type === 'marker' ? 'marker' : 'input'));
 			outAttr.description = srcMeta.description || prevAttr.description || `${attrName} attribute`;
@@ -757,10 +755,11 @@ export function generateMcpAttributesSchema(compEntries, unplacedCss, totalScanU
 	if (Array.isArray(unplacedCss) && unplacedCss.length > 0) {
 		const prevTheme = existingComps.theme || {};
 		const prevThemeAttrs = prevTheme.attributes || {};
-		const themeAttrs = {};
+		const existingTheme = componentsMap.get('theme');
+		const mergedThemeAttrs = existingTheme ? { ...existingTheme.attributes } : {};
 		for (const u of unplacedCss) {
 			const prevAttr = prevThemeAttrs[u.attr] || {};
-			themeAttrs[u.attr] = {
+			mergedThemeAttrs[u.attr] = {
 				type: prevAttr.type || 'string',
 				...(Array.isArray(prevAttr.enum) ? { enum: prevAttr.enum } : {}),
 				read_by: prevAttr.read_by || 'theme (SCSS)',
@@ -769,13 +768,17 @@ export function generateMcpAttributesSchema(compEntries, unplacedCss, totalScanU
 				description: prevAttr.description || `Visual / CSS styling attribute (${u.sources.join(', ')})`
 			};
 		}
+		const sortedThemeAttrs = {};
+		for (const k of Object.keys(mergedThemeAttrs).sort()) {
+			sortedThemeAttrs[k] = mergedThemeAttrs[k];
+		}
 		componentsMap.set('theme', {
-			element: prevTheme.element || {
-				recommended_tag: 'html, section, div, table',
+			element: {
+				recommended_tag: 'html, script, section, div, table',
 				tag_enforced: false,
-				note: 'CSS-only visual and theming attributes (polarity, palette, skin, density, stat cards, steppers).'
+				note: 'Root and scoped theming attributes (polarity, palette, skin, density), early pre-paint theme initialization config, and CSS-only visual hooks.'
 			},
-			attributes: themeAttrs
+			attributes: sortedThemeAttrs
 		});
 	}
 
@@ -833,6 +836,24 @@ function main() {
 	const staleAttributesReport = [];
 	const pendingWrites = [];
 
+	// Скенирај го коренскиот theme/ за несместливи атрибути
+	const rootThemeFiles = fs.existsSync(themeDir) ? walk(themeDir, ['.scss']) : [];
+	const rootThemeAttrs = new Map();
+
+	for (const file of rootThemeFiles) {
+		const rel = path.relative(root, file).replace(/\\/g, '/');
+		const cleaned = stripComments(fs.readFileSync(file, 'utf8'));
+		for (const m of cleaned.matchAll(ATTR_RE)) {
+			const attr = m[0];
+			if (attr.endsWith('-')) {
+				constructedTokens.add(attr);
+				continue;
+			}
+			if (!rootThemeAttrs.has(attr)) rootThemeAttrs.set(attr, new Set());
+			rootThemeAttrs.get(attr).add(rel);
+		}
+	}
+
 	for (const comp of compDirs) {
 		const compPath = path.join(compDir, comp);
 		const srcPath = path.join(compPath, 'src');
@@ -876,6 +897,17 @@ function main() {
 				if (written) entry.written = true;
 				entry.sources.add(relPath);
 				allComponentAttrs.add(attr);
+			}
+		}
+
+		if (comp === 'theme') {
+			for (const [attrName, entry] of compAttrs.entries()) {
+				if (rootThemeAttrs.has(attrName)) {
+					for (const scssRel of rootThemeAttrs.get(attrName)) {
+						const relToComp = path.relative(compPath, path.join(root, scssRel)).replace(/\\/g, '/');
+						entry.sources.add(relToComp);
+					}
+				}
 			}
 		}
 
@@ -976,24 +1008,6 @@ function main() {
 			rendered,
 			changed
 		});
-	}
-
-	// Скенирај го коренскиот theme/ за несместливи атрибути
-	const rootThemeFiles = fs.existsSync(themeDir) ? walk(themeDir, ['.scss']) : [];
-	const rootThemeAttrs = new Map();
-
-	for (const file of rootThemeFiles) {
-		const rel = path.relative(root, file).replace(/\\/g, '/');
-		const cleaned = stripComments(fs.readFileSync(file, 'utf8'));
-		for (const m of cleaned.matchAll(ATTR_RE)) {
-			const attr = m[0];
-			if (attr.endsWith('-')) {
-				constructedTokens.add(attr);
-				continue;
-			}
-			if (!rootThemeAttrs.has(attr)) rootThemeAttrs.set(attr, new Set());
-			rootThemeAttrs.get(attr).add(rel);
-		}
 	}
 
 	const unplaced = [];
@@ -1197,4 +1211,6 @@ function main() {
 	console.log(`\nsync-schemas: запишани ${totalWrites} фајлови.`);
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+	main();
+}

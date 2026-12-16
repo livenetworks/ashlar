@@ -50,8 +50,23 @@ const masterConfig = {
 
 // Generates config for a single standalone component
 function getComponentConfig(entryName, srcPath) {
+	const plugins = entryName === 'theme/theme'
+		? [{
+			name: 'mirror-ashlar-theme',
+			closeBundle() {
+				const builtThemeScript = join(componentsDir, 'theme', 'theme.js');
+				if (fs.existsSync(builtThemeScript)) {
+					fs.copyFileSync(builtThemeScript, join(demoDistDir, 'ashlar-theme.iife.js'));
+					fs.copyFileSync(builtThemeScript, join(distDir, 'ashlar-theme.iife.js'));
+					console.log('✓ Mirrored ashlar-theme.iife.js to demo/dist and dist');
+				}
+			}
+		}]
+		: [];
+
 	return {
 		configFile: false,
+		plugins,
 		build: {
 			outDir: 'components',
 			emptyOutDir: false,
@@ -177,6 +192,10 @@ async function run() {
 				await new Promise(r => setTimeout(r, 150));
 			}
 		}
+	}
+
+	if (!isWatch && !fs.existsSync(join(distDir, 'ashlar-theme.iife.js'))) {
+		throw new Error('Expected dist/ashlar-theme.iife.js after standalone build.');
 	}
 
 	console.log('All builds completed successfully!');

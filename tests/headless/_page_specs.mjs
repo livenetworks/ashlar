@@ -562,6 +562,44 @@ export const PAGE_SPECS = {
 			}
 		}
 	},
+	'theme': {
+		name: 'theme',
+		interactive: true,
+		selectors: ['.section-card', '#demo-theme-axes', 'table'],
+		interaction: async (page, engine) => {
+			await page.click('#demo-theme-axes button[data-demo-theme="aurora"]');
+			await sleep(80);
+			const storedAurora = await page.evaluate(() => localStorage.getItem('ashlar-demo-theme'));
+			assert(storedAurora === 'aurora', `${engine}: localStorage ashlar-demo-theme="aurora" written`);
+			const clearedBeforeReapply = await page.evaluate(() => {
+				document.documentElement.removeAttribute('data-ashlar-theme');
+				return document.documentElement.getAttribute('data-ashlar-theme');
+			});
+			assert(clearedBeforeReapply === null, `${engine}: data-ashlar-theme cleared before reapply`);
+			await page.click('#theme-reapply-btn');
+			await sleep(80);
+			const restored = await page.evaluate(() => document.documentElement.getAttribute('data-ashlar-theme'));
+			assert(restored === 'aurora', `${engine}: ashlarTheme.apply() restored data-ashlar-theme="aurora"`);
+			const beforeAttrs = await page.evaluate(() => {
+				const el = document.documentElement;
+				return el.getAttributeNames().sort().map((n) => `${n}=${el.getAttribute(n)}`).join('|');
+			});
+			await page.click('#theme-test-invalid-btn');
+			await sleep(80);
+			const afterAttrs = await page.evaluate(() => {
+				const el = document.documentElement;
+				return el.getAttributeNames().sort().map((n) => `${n}=${el.getAttribute(n)}`).join('|');
+			});
+			assert(afterAttrs === beforeAttrs, `${engine}: invalid value and unsafe attr left <html> attributes completely unchanged`);
+			await page.click('#theme-reset-all-btn');
+			await sleep(80);
+			const afterReset = await page.evaluate(() => ({
+				theme: document.documentElement.getAttribute('data-ashlar-theme'),
+				engineKey: localStorage.getItem('ashlar-demo-engine')
+			}));
+			assert(afterReset.theme === null && afterReset.engineKey === engine, `${engine}: reset clears theme attrs while preserving CSS engine key`);
+		}
+	},
 	'time': {
 		name: 'time',
 		interactive: false,

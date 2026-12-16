@@ -419,8 +419,18 @@
 		},
 		{
 			"name": "data-ashlar-density",
-			"description": "Visual / CSS styling attribute (theme/config/_density.scss, theme/config/_theme.scss)",
-			"valueSet": "v"
+			"description": "Spatial and typographic density tier on root or scoped element",
+			"values": [
+				{
+					"name": "comfortable"
+				},
+				{
+					"name": "compact"
+				},
+				{
+					"name": "spacious"
+				}
+			]
 		},
 		{
 			"name": "data-ashlar-dropdown",
@@ -892,8 +902,15 @@
 		},
 		{
 			"name": "data-ashlar-mode",
-			"description": "Visual / CSS styling attribute (theme/config/_palette.scss, theme/config/_theme.scss)",
-			"valueSet": "v"
+			"description": "Color scheme polarity on root or scoped island",
+			"values": [
+				{
+					"name": "dark"
+				},
+				{
+					"name": "light"
+				}
+			]
 		},
 		{
 			"name": "data-ashlar-nav",
@@ -1322,8 +1339,21 @@
 		},
 		{
 			"name": "data-ashlar-skin",
-			"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/config/_palette.scss, theme/config/_theme.scss)",
-			"valueSet": "v"
+			"description": "Structural skin preset on root or scoped island",
+			"values": [
+				{
+					"name": "enterprise-edge"
+				},
+				{
+					"name": "glass"
+				},
+				{
+					"name": "hairline"
+				},
+				{
+					"name": "outline"
+				}
+			]
 		},
 		{
 			"name": "data-ashlar-slug-from",
@@ -1600,8 +1630,41 @@
 		},
 		{
 			"name": "data-ashlar-theme",
-			"description": "Visual / CSS styling attribute (theme/config/_palette.scss, theme/config/_theme.scss)",
-			"valueSet": "v"
+			"description": "Brand palette preset on root or scoped island",
+			"values": [
+				{
+					"name": "aurora"
+				},
+				{
+					"name": "cyber"
+				},
+				{
+					"name": "glass"
+				},
+				{
+					"name": "midnight"
+				},
+				{
+					"name": "navy"
+				},
+				{
+					"name": "ocean"
+				},
+				{
+					"name": "sunset"
+				},
+				{
+					"name": "violet"
+				}
+			]
+		},
+		{
+			"name": "data-ashlar-theme-config",
+			"description": "JSON array of theme bootstrap entries ({ key, attr, valid }) mapping localStorage keys to document.documentElement attributes"
+		},
+		{
+			"name": "data-ashlar-theme-prefix",
+			"description": "Storage key prefix for default theme axes ({prefix}-mode, {prefix}-skin, {prefix}-theme, {prefix}-density)"
 		},
 		{
 			"name": "data-ashlar-time",

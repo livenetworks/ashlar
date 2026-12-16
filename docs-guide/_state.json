@@ -52,7 +52,7 @@
       "sha": "b3b5e9bfce4dbd0be0e704f8304828a8441e95d6"
     },
     "debug": {
-      "sha": "b3b5e9bfce4dbd0be0e704f8304828a8441e95d6"
+      "sha": "fa72f7d0958ce297c28c3751aaca980f3c479e90"
     },
     "dropdown": {
       "sha": "b3b5e9bfce4dbd0be0e704f8304828a8441e95d6"
@@ -200,6 +200,9 @@
     },
     "window-cache": {
       "sha": "b3b5e9bfce4dbd0be0e704f8304828a8441e95d6"
+    },
+    "theme": {
+      "sha": "fa72f7d0958ce297c28c3751aaca980f3c479e90"
     }
   }
 }

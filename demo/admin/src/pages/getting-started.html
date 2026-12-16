@@ -300,7 +300,9 @@
 				<section class="section-card">
 					<header><h3>Quick Integration</h3></header>
 					<main>
-						<pre><code>&lt;link rel="stylesheet" href="dist/ashlar.css"&gt;
+						<pre><code>&lt;!-- Optional: synchronous pre-paint theme bootstrap in &lt;head&gt; (prevents FOUC) --&gt;
+&lt;script src="dist/ashlar-theme.iife.js"&gt;&lt;/script&gt;
+&lt;link rel="stylesheet" href="dist/ashlar.css"&gt;
 &lt;script src="dist/ashlar.iife.js" defer&gt;&lt;/script&gt;
 
 &lt;!-- Or as npm module --&gt;

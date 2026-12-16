@@ -1,0 +1,94 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "theme",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-density": {
+			"direction": null,
+			"sources": [
+				"../../theme/config/_density.scss",
+				"../../theme/config/_theme.scss",
+				"src/theme-model.js",
+				"src/theme.js"
+			],
+			"type": "enum",
+			"values": [
+				"compact",
+				"comfortable",
+				"spacious"
+			],
+			"description": "Spatial and typographic density tier on root or scoped element"
+		},
+		"data-ashlar-mode": {
+			"direction": null,
+			"sources": [
+				"../../theme/config/_palette.scss",
+				"../../theme/config/_theme.scss",
+				"src/theme-model.js",
+				"src/theme.js"
+			],
+			"type": "enum",
+			"values": [
+				"light",
+				"dark"
+			],
+			"description": "Color scheme polarity on root or scoped island"
+		},
+		"data-ashlar-skin": {
+			"direction": null,
+			"sources": [
+				"../../theme/components/_enterprise-edge.scss",
+				"../../theme/config/_palette.scss",
+				"../../theme/config/_theme.scss",
+				"src/theme-model.js",
+				"src/theme.js"
+			],
+			"type": "enum",
+			"values": [
+				"glass",
+				"outline",
+				"hairline",
+				"enterprise-edge"
+			],
+			"description": "Structural skin preset on root or scoped island"
+		},
+		"data-ashlar-theme": {
+			"direction": null,
+			"sources": [
+				"../../theme/config/_palette.scss",
+				"../../theme/config/_theme.scss",
+				"src/theme-model.js",
+				"src/theme.js"
+			],
+			"type": "enum",
+			"values": [
+				"ocean",
+				"sunset",
+				"midnight",
+				"glass",
+				"aurora",
+				"violet",
+				"cyber",
+				"navy"
+			],
+			"description": "Brand palette preset on root or scoped island"
+		},
+		"data-ashlar-theme-config": {
+			"direction": null,
+			"sources": [
+				"src/theme.js"
+			],
+			"type": "json",
+			"description": "JSON array of theme bootstrap entries ({ key, attr, valid }) mapping localStorage keys to document.documentElement attributes"
+		},
+		"data-ashlar-theme-prefix": {
+			"direction": null,
+			"sources": [
+				"src/theme.js"
+			],
+			"type": "string",
+			"fallback": "ashlar",
+			"description": "Storage key prefix for default theme axes ({prefix}-mode, {prefix}-skin, {prefix}-theme, {prefix}-density)"
+		}
+	}
+}

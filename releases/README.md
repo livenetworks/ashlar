@@ -4,6 +4,10 @@ A chronological index of releases for the Ashlar UI framework. Each release incl
 
 ---
 
+### [v3.2.0](./v3.2.0.md) — December 16, 2026
+New standalone pre-paint `ashlar-theme` bootstrapper (`dist/ashlar-theme.iife.js` / `@livenetworks/ashlar/theme-init.js`) eliminating dark/light FOUC on page load and navigation via `data-ashlar-theme-prefix` and `data-ashlar-theme-config`, `demo/admin` shell migration, typed enum schemas for all four theming axes (`mode`, `skin`, `theme`, `density`), and full MCP + `docs-guide/` human documentation.  
+👉 [Read full v3.2.0 release notes](./v3.2.0.md)
+
 ### [v3.1.0](./v3.1.0.md) — December 15, 2026
 Security, stability, cross-browser, and AI-discoverability release: deduplicated IndexedDB connections & `data-ashlar-data-store-db` isolation, inert `<template>` `editor` sanitization & shared URL/attribute guards, fail-closed `uuid()`, lifecycle `dispose()` handles, production `attributeFilter` narrowing, non-intercepting `warn()`, `@supports (field-sizing: content)` autoresize fallback, and unified `llms.txt` / schema pipelines.  
 👉 [Read full v3.1.0 release notes](./v3.1.0.md)

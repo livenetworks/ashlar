@@ -100,7 +100,7 @@ const componentGroups = [
   ['Feedback & Notifications', ['toast']],
   ['State & UI Primitives', ['toggle', 'accordion', 'dropdown', 'sortable', 'key']],
   ['Data Flow, Storage & Connectors', ['data-coordinator', 'data-store', 'table-coordinator', 'ui-coordinator', 'ajax', 'include', 'api-connector', 'api-queue', 'couchdb-connector', 'websocket-connector', 'filter', 'search', 'sort']],
-  ['Utilities & Core Services', ['core', 'helpers', 'http', 'icon', 'time', 'obfuscator', 'crypto', 'hash', 'reactive', 'translations', 'persist', 'debug', 'positioning', 'window-cache']]
+  ['Utilities & Core Services', ['core', 'helpers', 'http', 'icon', 'time', 'obfuscator', 'crypto', 'hash', 'reactive', 'translations', 'persist', 'theme', 'debug', 'positioning', 'window-cache']]
 ];
 
 function getCompDoc(name) {

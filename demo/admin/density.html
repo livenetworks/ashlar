@@ -17,26 +17,9 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-	<!-- UI state bootstrap (mode, skin, theme, density) — runs before first paint to prevent FOUC.
-	     Uses var/indexOf for maximum compat; no bundler on this path. -->
-	<script>
-	(function () {
-		var config = [
-			{ key: 'ashlar-demo-mode', attr: 'data-ashlar-mode', valid: ['light', 'dark'] },
-			{ key: 'ashlar-demo-skin', attr: 'data-ashlar-skin', valid: ['glass', 'outline', 'hairline', 'enterprise-edge'] },
-			{ key: 'ashlar-demo-theme', attr: 'data-ashlar-theme', valid: ['ocean', 'sunset', 'midnight', 'glass'] },
-			{ key: 'ashlar-demo-density', attr: 'data-ashlar-density', valid: ['compact', 'comfortable', 'spacious'] }
-		];
-		try {
-			for (var i = 0; i < config.length; i++) {
-				var stored = localStorage.getItem(config[i].key);
-				if (stored && config[i].valid.indexOf(stored) !== -1) {
-					document.documentElement.setAttribute(config[i].attr, stored);
-				}
-			}
-		} catch (e) { /* localStorage unavailable — fall through */ }
-	})();
-	</script>
+	<!-- UI state bootstrap (mode, skin, theme, density) — runs synchronously before first paint to prevent FOUC.
+	     Explicit JSON config maps ashlar-demo-* keys and excludes sidebar-only "navy" from root <html>. -->
+	<script src="../dist/ashlar-theme.iife.js?v=3.2.0" data-ashlar-theme-config='[{"key":"ashlar-demo-mode","attr":"data-ashlar-mode","valid":["light","dark"]},{"key":"ashlar-demo-skin","attr":"data-ashlar-skin","valid":["glass","outline","hairline","enterprise-edge"]},{"key":"ashlar-demo-theme","attr":"data-ashlar-theme","valid":["ocean","sunset","midnight","glass","aurora","violet","cyber"]},{"key":"ashlar-demo-density","attr":"data-ashlar-density","valid":["compact","comfortable","spacious"]}]'></script>
 	<!-- CSS engine — the stored choice is written as a parser-inserted <link>: first paint waits for it
 	     and no other engine bundle is fetched. A pick preloads the next bundle (media="not all") and swaps
 	     it in one task, so no frame shows zero or two engine sheets. -->
@@ -44,9 +27,9 @@
 	(function () {
 		var KEY = 'ashlar-demo-engine';
 		var HREF = {
-			ashlar: 'dist/admin.css?v=3.1.0',
-			tailwind: 'dist/admin-tailwind.css?v=3.1.0',
-			relaxed: 'dist/admin-relaxed.css?v=3.1.0'
+			ashlar: 'dist/admin.css?v=3.2.0',
+			tailwind: 'dist/admin-tailwind.css?v=3.2.0',
+			relaxed: 'dist/admin-relaxed.css?v=3.2.0'
 		};
 		var root = document.documentElement;
 		var engine = 'ashlar';
@@ -99,8 +82,8 @@
 		document.addEventListener('DOMContentLoaded', markActive);
 	})();
 	</script>
-	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.1.0">
-	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.1.0">
+	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.2.0">
+	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.2.0">
 		<script src="../dist/ashlar.iife.js" defer></script>
 	<script src="dist/demo.js" defer></script>
 </head>
@@ -169,6 +152,9 @@
 									<li><button type="button" data-demo-theme="sunset"><span class="demo-theme-swatch" data-preset="sunset" aria-hidden="true"></span>Sunset</button></li>
 									<li><button type="button" data-demo-theme="midnight"><span class="demo-theme-swatch" data-preset="midnight" aria-hidden="true"></span>Midnight</button></li>
 									<li><button type="button" data-demo-theme="glass"><span class="demo-theme-swatch" data-preset="glass" aria-hidden="true"></span>Glass</button></li>
+									<li><button type="button" data-demo-theme="aurora"><span class="demo-theme-swatch" data-preset="aurora" aria-hidden="true"></span>Aurora</button></li>
+									<li><button type="button" data-demo-theme="violet"><span class="demo-theme-swatch" data-preset="violet" aria-hidden="true"></span>Violet</button></li>
+									<li><button type="button" data-demo-theme="cyber"><span class="demo-theme-swatch" data-preset="cyber" aria-hidden="true"></span>Cyber</button></li>
 								</ul>
 							</section>
 							<section>
@@ -213,8 +199,8 @@
 		<aside class="app-sidebar" id="demo-sidebar" data-ashlar-toggle="open">
 			<header>
 				<button data-ashlar-toggle-for="demo-sidebar" data-ashlar-toggle-action="close" aria-label="Close sidebar"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
-				<img class="logo logo-dark" src="ashlar-logo-dark.png?v=2" alt="Ashlar">
-				<img class="logo logo-light" src="ashlar-logo-light.png?v=2" alt="Ashlar">
+				<img class="logo logo-dark" src="ashlar-logo.svg#dark" alt="Ashlar">
+				<img class="logo logo-light" src="ashlar-logo.svg#light" alt="Ashlar">
 				<span class="app-name">ashlar-gui</span>
 				<search aria-label="Filter menu">
 					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
@@ -297,6 +283,7 @@
 						<li><a href="table-filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
 						<li><a href="table-full.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
 						<li><a href="tabs.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
+						<li><a href="theme.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg><span class="nav-label">Theme</span></a></li>
 						<li><a href="time.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-clock"></use></svg><span class="nav-label">Time</span></a></li>
 						<li><a href="toast.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-notification"></use></svg><span class="nav-label">Toast</span></a></li>
 						<li><a href="toggle.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-toggle-left"></use></svg><span class="nav-label">Toggle</span></a></li>
@@ -310,7 +297,7 @@
 			</main>
 
 			<footer>
-				<small>ashlar-gui v3.1.0</small>
+				<small>ashlar-gui v3.2.0</small>
 			</footer>
 		</aside>
 		<script>
@@ -571,7 +558,7 @@ button {
 		<!-- Footer -->
 		<footer class="app-footer">
 			<span>ashlar-gui &copy; 2026 LiveNetworks</span>
-			<span>Ashlar v3.1.0</span>
+			<span>Ashlar v3.2.0</span>
 		</footer>
 		</main>
 	</div><!-- /.app-wrapper -->
@@ -653,7 +640,7 @@ button {
 
 	(function () {
 		const KEY = 'ashlar-demo-theme';
-		const VALID = ['ocean', 'sunset', 'midnight', 'glass'];
+		const VALID = ['ocean', 'sunset', 'midnight', 'glass', 'aurora', 'violet', 'cyber'];
 		const root = document.documentElement;
 
 		function markActive() {

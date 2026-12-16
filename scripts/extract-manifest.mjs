@@ -636,7 +636,8 @@ const HEADLESS_COMPONENTS = new Set([
 	'api-queue',
 	'options',
 	'table-coordinator',
-	'ui-coordinator'
+	'ui-coordinator',
+	'theme'
 ]);
 
 /**

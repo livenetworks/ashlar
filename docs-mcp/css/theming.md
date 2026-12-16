@@ -130,6 +130,17 @@ Inside a standard `app-shell`, `enterprise-edge` upgrades the canonical `split-l
 
 See [split-layout.html](../../demo/admin/src/pages/split-layout.html) for a live example.
 
+### Variant 5: Pre-Paint Persistence Without FOUC (`theme`)
+
+When an application lets users override light/dark polarity, skin, palette, or density and saves that preference in `localStorage`, load [`theme`](../components/theme.md) (`dist/ashlar-theme.iife.js` / `@livenetworks/ashlar/theme-init.js`) synchronously in `<head>` **before** `<link rel="stylesheet">` (without `defer`, `async`, or `type="module"`) so attributes land on `<html>` before the first frame paints:
+
+```html
+<head>
+	<script src="/dist/ashlar-theme.iife.js"></script>
+	<link rel="stylesheet" href="/dist/ashlar.css">
+</head>
+```
+
 ---
 
 ## 3. SCSS API (Mixins, Classes & Tokens)
@@ -223,6 +234,7 @@ The library's own test suite asserts these ratios for the shipped presets only. 
 ## 5. Related Documents
 
 - [`tokens`](./tokens.md) — 4-layer design tokens and brand architecture.
+- [`theme`](../components/theme.md) — Synchronous `<head>` pre-paint bootstrapper restoring saved mode, skin, palette, and density from `localStorage` without FOUC.
 - [`density`](./density.md) — Density tiers and runtime scaling.
 - [`cards`](./cards.md) — Surface elevation and card styling.
 - [`workspace-shell`](../patterns/workspace-shell.md) — Three-column full-height workspace pattern using `data-ashlar-skin="enterprise-edge"`.

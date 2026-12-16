@@ -13,6 +13,7 @@ order: 18
 ## When to use it
 
 - Remembering UI state across reloads—collapsed sidebars ([`toggle`](./toggle.md)), active tab panels ([`tabs`](./tabs.md)), or table search/filter/sort preferences ([`search`](./search.md), [`filter`](./filter.md), [`sort`](./sort.md)).
+- Use [`theme`](./theme.md) (`ashlar-theme.iife.js` in `<head>`) instead for root `<html>` appearance attributes (`data-ashlar-mode`, `data-ashlar-skin`, `data-ashlar-theme`, `data-ashlar-density`) that must apply before the first paint to prevent theme flicker.
 - Use [`autosave`](./autosave.md) instead for multi-field `<form>` drafts.
 - Use [`data-store`](./data-store.md) instead for structured data records or offline queues.
 - Use [`hash`](./hash.md) (or URL hash support on `tabs`/`modal`/`toggle`) when state should be shareable via link rather than private per-browser storage.
@@ -97,5 +98,6 @@ Because restoration happens synchronously before component construction, restore
 ## Related
 
 - [Autosave](./autosave.md) — form draft persistence across fields.
+- [Theme](./theme.md) — synchronous `<head>` restoration for root `<html>` mode, skin, palette, and density attributes before first paint.
 - [Core](./core.md) — attribute observation and persistence sink lifecycle.
 - [Hash](./hash.md) — URL fragment state management (which overrides `persist` when active).

@@ -37,11 +37,13 @@ Choose the path that fits your project. Every path finishes at the same two refe
 Reference the precompiled bundle straight from jsDelivr, pinned to a published release tag. Nothing to install:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@livenetworks/ashlar@2.7.0/dist/ashlar.css">
-<script src="https://cdn.jsdelivr.net/npm/@livenetworks/ashlar@2.7.0/dist/ashlar.iife.js" defer></script>
+<!-- Optional: prevent dark/light FOUC when persisting theme choices in localStorage -->
+<script src="https://cdn.jsdelivr.net/npm/@livenetworks/ashlar@3.2.0/dist/ashlar-theme.iife.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@livenetworks/ashlar@3.2.0/dist/ashlar.css">
+<script src="https://cdn.jsdelivr.net/npm/@livenetworks/ashlar@3.2.0/dist/ashlar.iife.js" defer></script>
 ```
 
-Always pin to a released version (e.g. `@2.7.0`) — never an unpinned tag — so production builds stay reproducible.
+Always pin to a released version (e.g. `@3.2.0`) — never an unpinned tag — so production builds stay reproducible.
 
 ### Path B: npm (you have a build pipeline)
 
@@ -99,6 +101,7 @@ Copy these two files into your project's public assets folder and reference them
 
 - `demo/dist/ashlar.css` — all layout grid, typography, tokens, variables, and component styles.
 - `demo/dist/ashlar.iife.js` — the compiled, zero-dependency, self-initializing component library.
+- `demo/dist/ashlar-theme.iife.js` *(optional)* — synchronous `<head>` theme bootstrapper (`@livenetworks/ashlar/theme-init.js`) for restoring saved mode/skin/palette/density preferences before first paint; see [`theme`](../components/theme.md).
 
 ### Path D: Git submodule
 
@@ -201,3 +204,4 @@ To verify that your installation is working correctly:
 - [Mindset doctrine](../doctrine/mindset.md)
 - [HTML Markup Rules doctrine](../doctrine/html-markup-rules.md)
 - [Component Authoring Guide](./component-authoring.md)
+- [Pre-Paint Theme Bootstrap (`theme`)](../components/theme.md)

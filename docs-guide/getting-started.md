@@ -30,6 +30,8 @@ Copy the prebuilt files from `dist/` and drop them into your `<head>`:
 <script src="/assets/ashlar.iife.js" defer></script>
 ```
 
+If your application lets users switch light/dark mode, skins, palettes, or density and saves that choice in `localStorage`, load `ashlar-theme.iife.js` synchronously in `<head>` **before** `ashlar.css` so pages never flash the wrong theme during navigation — see [Theme](./components/theme.md).
+
 There is no `Ashlar.init()` function to call. Every component registers itself on load and watches the page for matching `data-ashlar-*` attributes — including HTML inserted later via `fetch()` or server partials.
 
 ### Option B: Prebuilt bundles (npm / bundler)
@@ -56,6 +58,7 @@ Available CSS exports in `package.json`:
 | `@livenetworks/ashlar/theme.css` | Visual design tokens and component skins without functional JS rules (`dist/ashlar-theme.css`). |
 | `@livenetworks/ashlar/tailwind.css` | Tailwind CSS v4 build with equivalent component styling (`dist/ashlar-tailwind.css`). |
 | `@livenetworks/ashlar/landing.css` | Landing and presentation styling (`dist/ashlar-landing.css`). |
+| `@livenetworks/ashlar/theme-init.js` | Standalone synchronous `<head>` script restoring saved theme attributes before first paint (`dist/ashlar-theme.iife.js`). |
 
 During local development, add `data-ashlar-debug` to `<body>` (and optionally load `@livenetworks/ashlar/dev.css` and `@livenetworks/ashlar/dev.js`) to catch broken ID targets or attribute typos early; see [Debug](./components/debug.md).
 

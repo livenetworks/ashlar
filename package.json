@@ -1,6 +1,6 @@
 {
   "name": "@livenetworks/ashlar",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Zero-dependency frontend architecture and standards-based component runtime for building maintainable, scalable, and long-lived enterprise web applications",
   "license": "GPL-3.0-or-later",
   "author": "Live Networks",
@@ -59,6 +59,7 @@
     "./presentation.css": "./dist/ashlar-landing.css",
     "./dev.css": "./dist/ashlar-dev.css",
     "./dev.js": "./dist/ashlar-dev.js",
+    "./theme-init.js": "./dist/ashlar-theme.iife.js",
     "./theme/*": "./theme/*",
     "./components/*": "./components/*",
     "./tailwind.css": "./dist/ashlar-tailwind.css"
