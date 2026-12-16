@@ -2,12 +2,12 @@
 
 // Typography — references --text-* and --font-* tokens
 
-@mixin text-xs   { font-size: var(--text-xs);   line-height: 1rem; }
-@mixin text-sm   { font-size: var(--text-sm);   line-height: 1.25rem; }
-@mixin text-base { font-size: var(--text-base);  line-height: 1.5rem; }
-@mixin text-lg   { font-size: var(--text-lg);   line-height: 1.75rem; }
-@mixin text-xl   { font-size: var(--text-xl);   line-height: 1.75rem; }
-@mixin text-2xl  { font-size: var(--text-2xl);  line-height: 2rem; }
+@mixin text-xs   { font-size: var(--text-xs);   line-height: var(--lh-xs); }
+@mixin text-sm   { font-size: var(--text-sm);   line-height: var(--lh-sm); }
+@mixin text-base { font-size: var(--text-base); line-height: var(--lh-base); }
+@mixin text-lg   { font-size: var(--text-lg);   line-height: var(--lh-lg); }
+@mixin text-xl   { font-size: var(--text-xl);   line-height: var(--lh-xl); }
+@mixin text-2xl  { font-size: var(--text-2xl);  line-height: var(--lh-2xl); }
 
 @mixin font-normal    { font-weight: var(--font-normal); }
 @mixin font-medium    { font-weight: var(--font-medium); }

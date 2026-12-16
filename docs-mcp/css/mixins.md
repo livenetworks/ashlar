@@ -140,7 +140,9 @@ The Ashlar mixin architecture powers the **Visual Theme Layer** (`ashlar-theme.c
 | `w-full`, `h-full`, `min-h-screen` | mixin | — | Dimensional extent shorthands |
 | **Typography & Focus Primitives** | | | |
 | `typography` | mixin | `$role: keyword` | Semantic typography role rebind (`title-md`, `body-md`, `heading-lg`, etc.) |
-| `text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`, `text-2xl` | mixin | — | Direct typography font-size steps |
+| `code` | mixin | — | Relative inline monospace `<code>` styling (`--text-inline-code`, `--lh-inline-code`, `--bg-recessed`) |
+| `code-block` | mixin | — | Block `<pre>` code container (`body-sm`, `--bg-recessed`, border, horizontal scroll) with nested `code` reset |
+| `text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`, `text-2xl` | mixin | — | Direct typography font-size steps paired with unitless `--lh-xs`..`--lh-2xl` line-heights |
 | `font-normal`, `font-medium`, `font-semibold`, `font-bold` | mixin | — | Font-weight presets (400, 500, 600, 700) |
 | `focus-ring` | mixin | — | Accessible focus outline with offset and theme-primary hue |
 | `focus-visible` | mixin | — | Applies focus-ring specifically to `:focus-visible` |

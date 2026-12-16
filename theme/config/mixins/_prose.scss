@@ -54,29 +54,18 @@
 
 	code {
 		--color-bg: var(--bg-sunken);
-		background: var(--color-bg);
-		--padding-x: var(--size-xs-up);
-		padding-inline: var(--padding-x);
-		--padding-y: var(--size-2xs);
-		padding-block: var(--padding-y);
-		@include rounded-sm;
-		font-family: var(--font-mono);
-		@include typography(body-sm);
-		color: var(--color-accent);
+		--color-fg: var(--color-accent);
+		background-color: var(--color-bg);
+		color: var(--color-fg);
 	}
 
 	pre {
 		--color-bg: var(--bg-sunken);
-		background: var(--color-bg);
-		--padding-y: var(--size-md);
-		--padding-x: var(--size-md);
-		padding: var(--padding-y) var(--padding-x);
-		@include rounded-md;
-		overflow-x: auto;
+		background-color: var(--color-bg);
+		color: var(--color-fg);
 
 		code {
-			background: none;
-			padding: 0;
+			background-color: transparent;
 			color: inherit;
 		}
 	}

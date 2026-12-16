@@ -65,12 +65,19 @@ The `typography` system (`theme/config/mixins/_typography.scss` and `theme/base/
 | Name | Kind | Parameters / Values | Description |
 |---|---|---|---|
 | `typography` | mixin | `$role: keyword` | Applies font-size and line-height for given semantic role |
-| `text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`, `text-2xl` | mixin | — | Direct font-size steps |
+| `code` | mixin | — | Relative inline monospace code styling via `--text-inline-code` (`0.875em`) and `--lh-inline-code` (`1`) |
+| `code-block` | mixin | — | Block `<pre>` code container styling (`body-sm`, `--bg-recessed`) with nested `code` reset |
+| `text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`, `text-2xl` | mixin | — | Direct font-size steps paired with unitless `--lh-xs`..`--lh-2xl` line-heights |
 | `font-normal`, `font-medium`, `font-semibold`, `font-bold` | mixin | — | Font-weight presets (400, 500, 600, 700) |
 | `tracking-tight`, `tracking-normal`, `tracking-wide` | mixin | — | Optical tracking letter-spacing presets |
 | `truncate` | mixin | — | Single-line ellipsis overflow clipping |
 | `--font-sans` | token | `'Inter', sans-serif` | Primary sans-serif font stack |
 | `--font-mono` | token | `'JetBrains Mono', monospace` | Monospace code font stack |
+| `--lh-xs` .. `--lh-2xl` | token | `calc(4 / 3), calc(10 / 7), 1.5, calc(14 / 9), 1.4, calc(4 / 3)` | Unitless step line-heights paired with `--text-xs`..`--text-2xl` |
+| `--text-inline-code` | token | `0.875em` | Relative inline `<code>` font-size scaling with parent |
+| `--lh-inline-code` | token | `1` | Unitless inline `<code>` line-height preventing parent line-box inflation |
+| `--code-padding-y` / `--code-padding-x` | token | `0.125em` / `0.3em` | Relative `em` inline `<code>` padding |
+| `--text-inline-small` | token | `0.875em` | Relative inline `<small>` font-size scaling with parent |
 | `--text-display-sm` | token | `1.875rem` / `1.1` | Page `h1` display title size |
 | `--text-heading-md` | token | `1.25rem` / `1.2` | Section `h2` heading size |
 | `--text-title-md` | token | `1rem` / `1.3` | Card `h4` title size |

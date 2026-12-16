@@ -377,7 +377,10 @@ p {
     color: var(--color-fg);
 }
 strong { @include font-semibold; }
-small { @include text-sm; }
+small {
+    --font-size: var(--text-inline-small);
+    font-size: var(--font-size);
+}
 a {
     color: var(--color-primary);
     @include transition-colors;
@@ -402,20 +405,8 @@ blockquote {
 			</main>
 			<script type="text/plain" data-demo-scss>
 // Monospace and code formatting mixins:
-code {
-    @include font-mono;
-    font-size: var(--text-sm);
-    background: var(--bg-sunken);
-    padding: var(--size-2xs) var(--size-xs);
-    border-radius: var(--radius-sm);
-}
-pre {
-    @include block;
-    overflow-x: auto;
-    background: var(--bg-sunken);
-    padding: var(--size-md);
-    border-radius: var(--radius);
-}
+code { @include code; }
+pre  { @include code-block; }
 			</script>
 		</section>
 

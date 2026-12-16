@@ -72,37 +72,18 @@ i {
 }
 
 small {
-	font-size: var(--text-sm);
+	--font-size: var(--text-inline-small);
+	font-size: var(--font-size);
 	--color-fg: var(--fg-muted);
 	color: var(--color-fg);
 }
 
 code {
-	@include font-mono;
-	@include text-sm;
-	--color-bg: var(--bg-recessed);
-	background-color: var(--color-bg);
-	color: var(--color-fg);
-	padding: var(--size-2xs) var(--size-xs);
-	@include rounded-sm;
+	@include code;
 }
 
 pre {
-	@include font-mono;
-	@include text-sm;
-	--color-bg: var(--bg-recessed);
-	background-color: var(--color-bg);
-	color: var(--color-fg);
-	padding: var(--size-md);
-	@include rounded-md;
-	@include border;
-	@include overflow-x-auto;
-	margin-bottom: var(--size-md);
-
-	code {
-		background: none;
-		padding: 0;
-	}
+	@include code-block;
 }
 
 table {

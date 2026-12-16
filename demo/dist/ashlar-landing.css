@@ -414,11 +414,22 @@ body.ashlar-modal-open {
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace;
   --font-features: "cv02", "cv03", "cv04", "cv11", "tnum";
   --text-xs: 0.75rem;
+  --lh-xs: calc(4 / 3);
   --text-sm: 0.875rem;
+  --lh-sm: calc(10 / 7);
   --text-base: 1rem;
+  --lh-base: 1.5;
   --text-lg: 1.125rem;
+  --lh-lg: calc(14 / 9);
   --text-xl: 1.25rem;
+  --lh-xl: 1.4;
   --text-2xl: 1.5rem;
+  --lh-2xl: calc(4 / 3);
+  --text-inline-code: 0.875em;
+  --lh-inline-code: 1;
+  --code-padding-y: 0.125em;
+  --code-padding-x: 0.3em;
+  --text-inline-small: 0.875em;
   --text-display-lg: 3.75rem;
   --lh-display-lg: 1.1;
   --text-display-md: 3rem;
@@ -3913,7 +3924,7 @@ table > footer {
     --color-fg: var(--fg-muted);
     color: var(--color-fg);
     font-size: var(--text-xs);
-    line-height: 1rem;
+    line-height: var(--lh-xs);
     text-transform: uppercase;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3939,7 +3950,7 @@ table tr.section-header td {
   background: var(--color-bg);
   font-weight: var(--font-semibold);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   --color-fg: var(--fg-muted);
   color: var(--color-fg);
   letter-spacing: 0.3px;
@@ -4024,7 +4035,7 @@ table input[type=checkbox] {
     --color-fg: var(--fg-muted);
     color: var(--color-fg);
     font-size: var(--text-xs);
-    line-height: 1rem;
+    line-height: var(--lh-xs);
     text-transform: uppercase;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4630,7 +4641,7 @@ script,
   --padding-x: var(--size-md);
   padding: var(--padding-y) var(--padding-x);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-medium);
   color: var(--color-fg);
   cursor: pointer;
@@ -5276,7 +5287,7 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -5313,7 +5324,7 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -5452,7 +5463,7 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   align-items: center;
   justify-content: center;
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-semibold);
   background-color: color-mix(in srgb, var(--color-accent) 15%, transparent);
   color: var(--color-accent);
@@ -5462,7 +5473,7 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   display: flex;
   flex-direction: column;
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-medium);
   color: var(--color-fg);
   text-align: left;
@@ -5470,7 +5481,7 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
 }
 .avatar span small {
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-normal);
   --color-fg: var(--fg-subtle);
   color: var(--color-fg);

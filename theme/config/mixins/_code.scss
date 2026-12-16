@@ -1,0 +1,50 @@
+@use 'display' as *;
+@use 'typography' as *;
+@use 'borders' as *;
+@use 'position' as *;
+
+@mixin code {
+	@include font-mono;
+	--font-size: var(--text-inline-code);
+	font-size: var(--font-size);
+	--line-height: var(--lh-inline-code);
+	line-height: var(--line-height);
+	--color-bg: var(--bg-recessed);
+	background-color: var(--color-bg);
+	color: var(--color-fg);
+	--padding-y: var(--code-padding-y);
+	--padding-x: var(--code-padding-x);
+	padding-block: var(--padding-y);
+	padding-inline: var(--padding-x);
+	--radius: var(--radius-sm);
+	border-radius: var(--radius);
+}
+
+@mixin code-block {
+	@include font-mono;
+	@include typography(body-sm);
+	--color-bg: var(--bg-recessed);
+	background-color: var(--color-bg);
+	color: var(--color-fg);
+	--padding-y: var(--size-md);
+	--padding-x: var(--size-md);
+	padding-block: var(--padding-y);
+	padding-inline: var(--padding-x);
+	--radius: var(--radius-md);
+	border-radius: var(--radius);
+	@include border;
+	@include overflow-x-auto;
+	--margin-block: var(--size-md);
+	margin-block-end: var(--margin-block);
+
+	code {
+		--font-size: 1em;
+		font-size: inherit;
+		--line-height: inherit;
+		line-height: inherit;
+		background-color: transparent;
+		color: inherit;
+		padding: 0;
+		border-radius: 0;
+	}
+}

@@ -415,11 +415,22 @@ body.ashlar-modal-open {
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace;
   --font-features: "cv02", "cv03", "cv04", "cv11", "tnum";
   --text-xs: 0.75rem;
+  --lh-xs: calc(4 / 3);
   --text-sm: 0.875rem;
+  --lh-sm: calc(10 / 7);
   --text-base: 1rem;
+  --lh-base: 1.5;
   --text-lg: 1.125rem;
+  --lh-lg: calc(14 / 9);
   --text-xl: 1.25rem;
+  --lh-xl: 1.4;
   --text-2xl: 1.5rem;
+  --lh-2xl: calc(4 / 3);
+  --text-inline-code: 0.875em;
+  --lh-inline-code: 1;
+  --code-padding-y: 0.125em;
+  --code-padding-x: 0.3em;
+  --text-inline-small: 0.875em;
   --text-display-lg: 3.75rem;
   --lh-display-lg: 1.1;
   --text-display-md: 3rem;
@@ -1424,31 +1435,44 @@ i {
 }
 
 small {
-  font-size: var(--text-sm);
+  --font-size: var(--text-inline-small);
+  font-size: var(--font-size);
   --color-fg: var(--fg-muted);
   color: var(--color-fg);
 }
 
 code {
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  line-height: 1.25rem;
+  --font-size: var(--text-inline-code);
+  font-size: var(--font-size);
+  --line-height: var(--lh-inline-code);
+  line-height: var(--line-height);
   --color-bg: var(--bg-recessed);
   background-color: var(--color-bg);
   color: var(--color-fg);
-  padding: var(--size-2xs) var(--size-xs);
-  border-radius: var(--radius-sm);
+  --padding-y: var(--code-padding-y);
+  --padding-x: var(--code-padding-x);
+  padding-block: var(--padding-y);
+  padding-inline: var(--padding-x);
+  --radius: var(--radius-sm);
+  border-radius: var(--radius);
 }
 
 pre {
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  line-height: 1.25rem;
+  --font-size: var(--text-body-sm);
+  font-size: var(--font-size);
+  --line-height: var(--lh-body-sm);
+  line-height: var(--line-height);
   --color-bg: var(--bg-recessed);
   background-color: var(--color-bg);
   color: var(--color-fg);
-  padding: var(--size-md);
-  border-radius: var(--radius-md);
+  --padding-y: var(--size-md);
+  --padding-x: var(--size-md);
+  padding-block: var(--padding-y);
+  padding-inline: var(--padding-x);
+  --radius: var(--radius-md);
+  border-radius: var(--radius);
   border-block-start: var(--border-block-start, var(--border-width) solid var(--color-border));
   border-block-end: var(--border-block-end, var(--border-width) solid var(--color-border));
   border-inline-start: var(--border-inline-start, var(--border-width) solid var(--color-border));
@@ -1456,11 +1480,18 @@ pre {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-  margin-bottom: var(--size-md);
+  --margin-block: var(--size-md);
+  margin-block-end: var(--margin-block);
 }
 pre code {
-  background: none;
+  --font-size: 1em;
+  font-size: inherit;
+  --line-height: inherit;
+  line-height: inherit;
+  background-color: transparent;
+  color: inherit;
   padding: 0;
+  border-radius: 0;
 }
 
 table {
@@ -2361,7 +2392,7 @@ legend {
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -2453,7 +2484,7 @@ legend {
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -2511,7 +2542,7 @@ legend {
   gap: var(--size-sm);
   cursor: pointer;
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-medium);
   color: var(--color-fg);
   margin-bottom: 0;
@@ -2592,7 +2623,7 @@ legend {
   border-radius: calc(var(--radius) - 2px);
   cursor: pointer;
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-medium);
   color: var(--fg-muted);
   transition: all var(--transition-base);
@@ -2636,7 +2667,7 @@ legend {
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -2695,7 +2726,7 @@ legend {
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -2726,7 +2757,7 @@ legend {
   gap: var(--size-sm);
   cursor: pointer;
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-medium);
   color: var(--color-fg);
   margin-bottom: 0;
@@ -3404,7 +3435,7 @@ table > footer {
     --color-fg: var(--fg-muted);
     color: var(--color-fg);
     font-size: var(--text-xs);
-    line-height: 1rem;
+    line-height: var(--lh-xs);
     text-transform: uppercase;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3430,7 +3461,7 @@ table tr.section-header td {
   background: var(--color-bg);
   font-weight: var(--font-semibold);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   --color-fg: var(--fg-muted);
   color: var(--color-fg);
   letter-spacing: 0.3px;
@@ -3515,7 +3546,7 @@ table input[type=checkbox] {
     --color-fg: var(--fg-muted);
     color: var(--color-fg);
     font-size: var(--text-xs);
-    line-height: 1rem;
+    line-height: var(--lh-xs);
     text-transform: uppercase;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3771,7 +3802,7 @@ th:hover [data-ashlar-sort] {
   --padding-x: var(--size-md);
   padding: var(--padding-y) var(--padding-x);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-medium);
   color: var(--color-fg);
   cursor: pointer;
@@ -4430,7 +4461,7 @@ script,
 }
 .card .field .label {
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-semibold);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
@@ -4440,7 +4471,7 @@ script,
 }
 .card .field .value {
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-medium);
   color: var(--color-fg);
   text-align: right;
@@ -4450,7 +4481,7 @@ script,
   --color-fg: var(--fg-subtle);
   color: var(--color-fg);
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-style: normal;
   font-weight: normal;
 }
@@ -4738,7 +4769,7 @@ script,
 }
 .section > header :is(h1, h2, h3, h4, h5, h6) {
   font-size: var(--text-xl);
-  line-height: 1.75rem;
+  line-height: var(--lh-xl);
   font-weight: var(--font-bold);
   color: var(--color-fg);
   margin: 0;
@@ -4812,7 +4843,7 @@ nav:has(> ul[data-ashlar-nav]) a > data,
   text-align: center;
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-semibold);
   font-variant-numeric: tabular-nums;
   background: color-mix(in srgb, var(--color-fg) 12%, transparent);
@@ -4832,7 +4863,7 @@ nav:has(> ul[data-ashlar-nav]) .nav-section,
   padding-block: var(--padding-y);
   padding-inline: var(--padding-x);
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-semibold);
   color: var(--color-fg);
   text-transform: uppercase;
@@ -4931,7 +4962,7 @@ nav:has(> ul[data-ashlar-nav]) a:is(.active, [aria-current=page]),
 }
 .sidebar > header > .app-name {
   font-size: var(--text-lg);
-  line-height: 1.75rem;
+  line-height: var(--lh-lg);
   font-weight: var(--font-bold);
   letter-spacing: var(--tracking-tight);
   color: var(--color-fg);
@@ -5110,7 +5141,7 @@ nav:has(> ul[data-ashlar-nav]) a:is(.active, [aria-current=page]),
 }
 .app-sidebar > header > .app-name {
   font-size: var(--text-lg);
-  line-height: 1.75rem;
+  line-height: var(--lh-lg);
   font-weight: var(--font-bold);
   letter-spacing: var(--tracking-tight);
   color: var(--color-fg);
@@ -5291,7 +5322,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
 }
 .header-left h1 {
   font-size: var(--text-xl);
-  line-height: 1.75rem;
+  line-height: var(--lh-xl);
   font-weight: var(--font-bold);
   color: var(--color-fg);
   margin: 0;
@@ -5373,7 +5404,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   --btn-line-height: 1.25;
   min-height: 0;
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-medium);
   border-radius: var(--radius);
 }
@@ -5400,7 +5431,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   text-align: center;
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-semibold);
   font-variant-numeric: tabular-nums;
   background: color-mix(in srgb, var(--color-fg) 12%, transparent);
@@ -5555,7 +5586,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   align-items: center;
   justify-content: center;
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-semibold);
   background-color: color-mix(in srgb, var(--color-accent) 15%, transparent);
   color: var(--color-accent);
@@ -5565,7 +5596,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   display: flex;
   flex-direction: column;
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-medium);
   color: var(--color-fg);
   text-align: left;
@@ -5573,7 +5604,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
 }
 .avatar span small {
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-normal);
   --color-fg: var(--fg-subtle);
   color: var(--color-fg);
@@ -5688,7 +5719,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   padding: var(--padding-y) var(--padding-x);
   border-radius: var(--radius);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   border: var(--border-width) solid color-mix(in srgb, var(--color-accent) 22%, transparent);
   border-inline-start: 3px solid var(--color-accent);
   background-color: hsl(var(--color-primary)/0.08);
@@ -6285,31 +6316,17 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
 }
 .prose code {
   --color-bg: var(--bg-sunken);
-  background: var(--color-bg);
-  --padding-x: var(--size-xs-up);
-  padding-inline: var(--padding-x);
-  --padding-y: var(--size-2xs);
-  padding-block: var(--padding-y);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  --font-size: var(--text-body-sm);
-  font-size: var(--font-size);
-  --line-height: var(--lh-body-sm);
-  line-height: var(--line-height);
-  color: var(--color-accent);
+  --color-fg: var(--color-accent);
+  background-color: var(--color-bg);
+  color: var(--color-fg);
 }
 .prose pre {
   --color-bg: var(--bg-sunken);
-  background: var(--color-bg);
-  --padding-y: var(--size-md);
-  --padding-x: var(--size-md);
-  padding: var(--padding-y) var(--padding-x);
-  border-radius: var(--radius-md);
-  overflow-x: auto;
+  background-color: var(--color-bg);
+  color: var(--color-fg);
 }
 .prose pre code {
-  background: none;
-  padding: 0;
+  background-color: transparent;
   color: inherit;
 }
 .prose img {
@@ -6486,31 +6503,17 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
 }
 [data-ashlar-editor] > .ashlar-editor__surface code {
   --color-bg: var(--bg-sunken);
-  background: var(--color-bg);
-  --padding-x: var(--size-xs-up);
-  padding-inline: var(--padding-x);
-  --padding-y: var(--size-2xs);
-  padding-block: var(--padding-y);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  --font-size: var(--text-body-sm);
-  font-size: var(--font-size);
-  --line-height: var(--lh-body-sm);
-  line-height: var(--line-height);
-  color: var(--color-accent);
+  --color-fg: var(--color-accent);
+  background-color: var(--color-bg);
+  color: var(--color-fg);
 }
 [data-ashlar-editor] > .ashlar-editor__surface pre {
   --color-bg: var(--bg-sunken);
-  background: var(--color-bg);
-  --padding-y: var(--size-md);
-  --padding-x: var(--size-md);
-  padding: var(--padding-y) var(--padding-x);
-  border-radius: var(--radius-md);
-  overflow-x: auto;
+  background-color: var(--color-bg);
+  color: var(--color-fg);
 }
 [data-ashlar-editor] > .ashlar-editor__surface pre code {
-  background: none;
-  padding: 0;
+  background-color: transparent;
   color: inherit;
 }
 [data-ashlar-editor] > .ashlar-editor__surface img {
@@ -6920,7 +6923,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -6957,7 +6960,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -7117,7 +7120,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -7150,7 +7153,7 @@ aside[data-ashlar-toggle=open] ~ .app-scrim {
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -7385,7 +7388,7 @@ tr[data-ashlar-link],
   border-block-start: var(--border-block-start, var(--border-width) solid var(--color-border));
   border-inline-end: var(--border-inline-end, var(--border-width) solid var(--color-border));
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   --color-fg: var(--fg-muted);
   color: var(--color-fg);
   border-radius: var(--radius-sm);
@@ -7439,7 +7442,7 @@ tr[data-ashlar-link],
 [data-ashlar-circular-progress] .ashlar-circular-progress__label {
   position: absolute;
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-semibold);
   color: var(--color-fg);
 }
@@ -7459,7 +7462,7 @@ tr[data-ashlar-link],
 }
 [data-ashlar-circular-progress].lg .ashlar-circular-progress__label {
   font-size: var(--text-base);
-  line-height: 1.5rem;
+  line-height: var(--lh-base);
 }
 
 [data-ashlar-circular-progress].xl {
@@ -7468,7 +7471,7 @@ tr[data-ashlar-link],
 }
 [data-ashlar-circular-progress].xl .ashlar-circular-progress__label {
   font-size: var(--text-xl);
-  line-height: 1.75rem;
+  line-height: var(--lh-xl);
 }
 
 [data-ashlar-circular-progress].success .ashlar-circular-progress__fill {
@@ -8269,7 +8272,7 @@ script,
 [data-ashlar-toast] .title {
   font-weight: var(--font-bold);
   font-size: var(--text-base);
-  line-height: 1.5rem;
+  line-height: var(--lh-base);
   color: var(--color-fg);
   line-height: 1.25;
 }
@@ -8291,7 +8294,7 @@ script,
   --padding-x: var(--size-md-up);
   padding-left: var(--padding-x);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
 }
 [data-ashlar-toast] .body li + li {
   --margin-block: var(--size-xs);
@@ -8475,7 +8478,7 @@ script,
   cursor: pointer;
   transition: all var(--transition-base);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   line-height: var(--control-line-height);
   font-weight: var(--font-medium);
   margin-bottom: 0;
@@ -9141,7 +9144,7 @@ button[data-ashlar-translations-lang=id]::before {
   gap: var(--gap);
   padding-inline: var(--size-lg) var(--size-xs);
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-semibold);
   border-radius: var(--radius-sm);
   background-color: hsl(var(--color-primary)/0.08);
@@ -9171,7 +9174,7 @@ button[data-ashlar-translations-lang=id]::before {
   min-height: 0;
   cursor: pointer;
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-bold);
   color: inherit;
   line-height: 1;
@@ -9571,7 +9574,7 @@ button[data-ashlar-translations-lang=id]::before {
 
 .ashlar-table__timing {
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   --color-fg: var(--fg-subtle);
   color: var(--color-fg);
   font-family: var(--font-mono);
@@ -9599,7 +9602,7 @@ button[data-ashlar-translations-lang=id]::before {
 }
 .ashlar-table__filters fieldset legend {
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-medium);
   --color-fg: var(--fg-subtle);
   color: var(--color-fg);
@@ -9616,7 +9619,7 @@ button[data-ashlar-translations-lang=id]::before {
   --btn-padding-y: var(--size-2xs);
   --btn-padding-x: var(--size-sm);
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-medium);
   border-radius: var(--radius-full);
   transition: all var(--transition-fast);
@@ -9658,7 +9661,7 @@ button[data-ashlar-translations-lang=id]::before {
   padding: var(--padding-y) var(--padding-x);
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   background-color: hsl(var(--color-primary)/0.1);
   color: hsl(var(--color-primary));
 }
@@ -9671,7 +9674,7 @@ button[data-ashlar-translations-lang=id]::before {
   color: var(--color-accent);
   cursor: pointer;
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   font-weight: var(--font-bold);
   line-height: 1;
   --btn-padding-y: 0;
@@ -9685,7 +9688,7 @@ button[data-ashlar-translations-lang=id]::before {
 
 .ashlar-table__clear-all {
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-medium);
   --color-fg: var(--fg-subtle);
   color: var(--color-fg);
@@ -9713,7 +9716,7 @@ button[data-ashlar-translations-lang=id]::before {
 }
 .ashlar-table__empty-state h3 {
   font-size: var(--text-lg);
-  line-height: 1.75rem;
+  line-height: var(--lh-lg);
   font-weight: var(--font-semibold);
   color: var(--color-fg);
   --margin-block: var(--size-sm);
@@ -9721,7 +9724,7 @@ button[data-ashlar-translations-lang=id]::before {
 }
 .ashlar-table__empty-state p {
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--lh-sm);
   --color-fg: var(--fg-muted);
   color: var(--color-fg);
   --margin-block: var(--size-lg);
@@ -10180,7 +10183,7 @@ button[data-ashlar-translations-lang=id]::before {
 }
 [data-ashlar-skin=enterprise-edge] [data-ashlar-stat-card] > [data-ashlar-stat-label] {
   font-size: var(--text-xs);
-  line-height: 1rem;
+  line-height: var(--lh-xs);
   font-weight: var(--font-semibold);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
