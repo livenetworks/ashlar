@@ -92,74 +92,40 @@ Pass `data-ashlar-theme-config` on `<script>` (or `<html>`) when your applicatio
 
 ### Wiring a Light, Dark, and System mode switcher
 
-`theme` handles the early read before first paint; a thin project coordinator (20–30 lines) handles clicks when the user changes their preference in your settings menu.
+`theme` handles the early read before first paint; `persist` (`data-ashlar-persist`) handles button clicks and `localStorage` persistence declaratively without custom JavaScript.
 
-**Story:** The user clicks **Light**, **Dark**, or **System** in an appearance group. Picking **Light** or **Dark** sets `data-ashlar-mode` on `<html>` immediately and saves that string under `ashlar-mode` in `localStorage`. Picking **System** removes `data-ashlar-mode` from `<html>` and deletes `ashlar-mode` from `localStorage` so CSS follows the OS preference again. Active buttons carry `aria-current="true"`.
-
-**Plain pseudo-code:**
-
-```text
-On page ready and after each mode click:
-  read current data-ashlar-mode on <html> (or "system" when absent)
-  mark the matching [data-mode-option] button with aria-current="true"
-
-When a [data-mode-option] button is clicked:
-  if value is "light" or "dark":
-    set data-ashlar-mode on <html>
-    save value to localStorage under "ashlar-mode"
-  if value is "system":
-    remove data-ashlar-mode from <html>
-    remove "ashlar-mode" from localStorage
-  refresh aria-current on the buttons
-```
-
-**Real JavaScript + HTML:**
+### Mode (`data-ashlar-mode`)
 
 ```html
-<ul aria-label="Color scheme">
-	<li><button type="button" class="btn btn-ghost btn-sm" data-mode-option="light">Light</button></li>
-	<li><button type="button" class="btn btn-ghost btn-sm" data-mode-option="dark">Dark</button></li>
-	<li><button type="button" class="btn btn-ghost btn-sm" data-mode-option="system">System</button></li>
+<ul aria-label="Color mode">
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-mode" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-mode" data-ashlar-value="light">Light</button></li>
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-mode" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-mode" data-ashlar-value="dark">Dark</button></li>
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-mode" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-mode" data-ashlar-value="">System</button></li>
 </ul>
+```
 
-<script>
-(function () {
-	const KEY = 'ashlar-mode';
-	const root = document.documentElement;
+### Skin (`data-ashlar-skin`)
 
-	function syncActive() {
-		const active = root.getAttribute('data-ashlar-mode') || 'system';
-		document.querySelectorAll('[data-mode-option]').forEach(function (btn) {
-			if (btn.getAttribute('data-mode-option') === active) {
-				btn.setAttribute('aria-current', 'true');
-			} else {
-				btn.removeAttribute('aria-current');
-			}
-		});
-	}
+```html
+<ul aria-label="Structural skin">
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-skin" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-skin" data-ashlar-value="">Base</button></li>
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-skin" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-skin" data-ashlar-value="glass">Glass</button></li>
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-skin" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-skin" data-ashlar-value="outline">Outline</button></li>
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-skin" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-skin" data-ashlar-value="hairline">Hairline</button></li>
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-skin" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-skin" data-ashlar-value="enterprise-edge">Enterprise Edge</button></li>
+</ul>
+```
 
-	document.addEventListener('click', function (e) {
-		const btn = e.target.closest && e.target.closest('[data-mode-option]');
-		if (!btn) return;
-		const choice = btn.getAttribute('data-mode-option');
+### Theme (`data-ashlar-theme`)
 
-		if (choice === 'light' || choice === 'dark') {
-			root.setAttribute('data-ashlar-mode', choice);
-			try { localStorage.setItem(KEY, choice); } catch (err) { /* storage disabled */ }
-		} else if (choice === 'system') {
-			root.removeAttribute('data-ashlar-mode');
-			try { localStorage.removeItem(KEY); } catch (err) { /* storage disabled */ }
-		}
-		syncActive();
-	});
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', syncActive);
-	} else {
-		syncActive();
-	}
-})();
-</script>
+```html
+<ul aria-label="Color theme">
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-theme" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-theme" data-ashlar-value="">Default</button></li>
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-theme" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-theme" data-ashlar-value="ocean">Ocean</button></li>
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-theme" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-theme" data-ashlar-value="sunset">Sunset</button></li>
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-theme" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-theme" data-ashlar-value="midnight">Midnight</button></li>
+	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-theme" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-theme" data-ashlar-value="aurora">Aurora</button></li>
+</ul>
 ```
 
 ## Contract
