@@ -120,6 +120,7 @@
     "flag-icons": "^7.5.0",
     "marked": "^18.4.1",
     "puppeteer-core": "^25.1.0",
+    "sass": "^1.109.0",
     "sass-embedded": "^1.83.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.15",

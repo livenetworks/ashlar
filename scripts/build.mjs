@@ -1,7 +1,7 @@
 import { build } from 'vite';
 import { resolve, join } from 'path';
 import fs from 'fs';
-import * as sass from 'sass-embedded';
+import * as sass from 'sass';
 
 const __dirname = resolve();
 const componentsDir = resolve(__dirname, 'components');
