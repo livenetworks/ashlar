@@ -120,7 +120,8 @@ Styling values flow through four strictly defined layers. A brand token, a scale
 3. Vocabulary Tokens     ->  --bg-base, --bg-elevated, --bg-sunken, --bg-recessed,
                              --fg-default, --fg-muted, --border-subtle, --shadow-resting,
                              --text-title-md, --lh-title-md
-                             (Named semantic design intent; rebound at theme :root, [data-ashlar-skin], [data-ashlar-mode], or [data-ashlar-theme])
+                             (Named semantic design intent; colour roles rebound at theme :root, [data-ashlar-mode], or [data-ashlar-theme];
+                              [data-ashlar-skin] rebinds only structural vocabulary: radii, shadows, motion)
             ↓ primitives declared in the base-defaults block at
             ↓ :root, [data-ashlar-mode], [data-ashlar-theme], [data-ashlar-skin]
             ↓ (ashlar-color-chain separately derives --color-primary/-secondary
@@ -136,12 +137,12 @@ Styling values flow through four strictly defined layers. A brand token, a scale
 ### B. The Rebind Contract (Read vs. Write Boundaries)
 - **Mixins:** Mixin bodies read **primitives only** (`--color-bg`, `--color-fg`, `--color-border`, `--shadow`, `--padding-x`, `--padding-y`, `--gap`, `--radius`, `--font-size`, `--line-height`). They NEVER read vocabulary tokens or raw scale tokens directly. Note the two groups differ in where they compute — see the layer diagram above.
 - **Components:** Component instances and custom selectors write/rebind **primitives** on their local scope to select a vocabulary role (e.g. `.sunken-card { --color-bg: var(--bg-sunken); }`). Components NEVER rebind `--bg-*` vocabulary tokens.
-- **Themes, Modes, and Skins:** These axes rebind **vocabulary tokens** at the theme root scope (`:root`, `[data-ashlar-mode]`, `[data-ashlar-theme]`, `[data-ashlar-skin]`). They change global polarity, palette, and structure without rewriting component mixins.
+- **Themes, Modes, and Skins:** These axes rebind **vocabulary tokens** at the theme root scope (`:root`, `[data-ashlar-mode]`, `[data-ashlar-theme]`, `[data-ashlar-skin]`) without rewriting component mixins. Mode changes polarity, theme changes palette, and skin changes structure only — a skin never changes the colour scheme (Invariant 9).
 - **Density Tiers:** Density modes (`[data-ashlar-density="compact"]`) rebind geometric primitives and vocabulary (`--padding-y`, `--gap`, `--text-{role}`, `--lh-{role}`), never color semantics.
 
 ### C. Architectural Invariants
 1. **Primitives Invariant:** Mixins read primitives only, never vocabulary (`--bg-*`, `--fg-*`) and never raw scales (`--size-*`, `--color-neutral-*`).
-2. **Rebind Scoping Invariant:** Vocabulary is rebound at theme `:root`, `[data-ashlar-mode]`, `[data-ashlar-theme]`, and `[data-ashlar-skin]` scopes; primitives are rebound on component-local scopes.
+2. **Rebind Scoping Invariant:** Vocabulary is rebound at theme `:root`, `[data-ashlar-mode]`, `[data-ashlar-theme]`, and `[data-ashlar-skin]` scopes (a skin rebinds structural vocabulary only, per Invariant 9); primitives are rebound on component-local scopes.
 3. **Semantic Role Invariant:** A theme may change absolute color/shadow values but must preserve semantic relationships across roles.
 4. **Density Invariant:** Density modifies spatial and typographic geometry, never color or surface semantics.
 5. **Visibility Invariant:** `hidden` (attribute or `.hidden` in tabs) is the sole hiding mechanism; there is no `.ashlar-hidden` or ad-hoc display override class.
@@ -162,6 +163,7 @@ Styling values flow through four strictly defined layers. A brand token, a scale
    `--radius: var(--radius-md)` sits in the base-defaults block, so
    `[data-ashlar-skin="glass"]`'s `--radius-md: 0` reaches a scoped skin island; at `:root`
    alone it did not.
+9. **Skin Color Independence Invariant:** A skin preserves the active semantic colour vocabulary and the component surface roles in every mode, theme, and scoped island; changing `data-ashlar-skin` never changes the colour scheme. A skin declares no `--bg-*`, `--fg-*`, border-colour, `--tint-*`, `--panel-header-bg`, `--page-header-bg`, `--color-accent*`, brand, neutral, or status tokens, computes no colours, sets no `background` / `color` / `border-color` on components, swaps no border or surface role, and carries no density values. Full axis ownership, rules, and examples: [`theming`](../css/theming.md#skin-color-independence-invariant).
 
 ### D. Anti-Patterns & Pitfalls
 > [!CAUTION]

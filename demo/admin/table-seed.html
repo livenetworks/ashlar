@@ -19,7 +19,7 @@
 	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<!-- UI state bootstrap (mode, skin, theme, density) — runs synchronously before first paint to prevent FOUC.
 	     Explicit JSON config maps ashlar-demo-* keys and excludes sidebar-only "navy" from root <html>. -->
-	<script src="../dist/ashlar-theme.iife.js?v=3.2.0" data-ashlar-theme-config='[{"key":"ashlar-demo-mode","attr":"data-ashlar-mode","valid":["light","dark"]},{"key":"ashlar-demo-skin","attr":"data-ashlar-skin","valid":["glass","outline","hairline","enterprise-edge"]},{"key":"ashlar-demo-theme","attr":"data-ashlar-theme","valid":["ocean","sunset","midnight","glass","aurora","violet","cyber"]},{"key":"ashlar-demo-density","attr":"data-ashlar-density","valid":["compact","comfortable","spacious"]}]'></script>
+	<script src="../dist/ashlar-theme.iife.js?v=3.2.1" data-ashlar-theme-config='[{"key":"ashlar-demo-mode","attr":"data-ashlar-mode","valid":["light","dark"]},{"key":"ashlar-demo-skin","attr":"data-ashlar-skin","valid":["glass","outline","hairline","enterprise-edge"]},{"key":"ashlar-demo-theme","attr":"data-ashlar-theme","valid":["ocean","sunset","midnight","glass","aurora","violet","cyber"]},{"key":"ashlar-demo-density","attr":"data-ashlar-density","valid":["compact","comfortable","spacious"]}]'></script>
 	<!-- CSS engine — the stored choice is written as a parser-inserted <link>: first paint waits for it
 	     and no other engine bundle is fetched. A pick preloads the next bundle (media="not all") and swaps
 	     it in one task, so no frame shows zero or two engine sheets. -->
@@ -27,9 +27,9 @@
 	(function () {
 		var KEY = 'ashlar-demo-engine';
 		var HREF = {
-			ashlar: 'dist/admin.css?v=3.2.0',
-			tailwind: 'dist/admin-tailwind.css?v=3.2.0',
-			relaxed: 'dist/admin-relaxed.css?v=3.2.0'
+			ashlar: 'dist/admin.css?v=3.2.1',
+			tailwind: 'dist/admin-tailwind.css?v=3.2.1',
+			relaxed: 'dist/admin-relaxed.css?v=3.2.1'
 		};
 		var root = document.documentElement;
 		var engine = 'ashlar';
@@ -82,8 +82,8 @@
 		document.addEventListener('DOMContentLoaded', markActive);
 	})();
 	</script>
-	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.2.0">
-	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.2.0">
+	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.2.1">
+	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.2.1">
 		<script src="../dist/ashlar.iife.js" defer></script>
 	<script src="dist/demo.js" defer></script>
 </head>
@@ -297,7 +297,7 @@
 			</main>
 
 			<footer>
-				<small>ashlar-gui v3.2.0</small>
+				<small>ashlar-gui v3.2.1</small>
 			</footer>
 		</aside>
 		<script>
@@ -606,7 +606,7 @@
 		<!-- Footer -->
 		<footer class="app-footer">
 			<span>ashlar-gui &copy; 2026 LiveNetworks</span>
-			<span>Ashlar v3.2.0</span>
+			<span>Ashlar v3.2.1</span>
 		</footer>
 		</main>
 	</div><!-- /.app-wrapper -->

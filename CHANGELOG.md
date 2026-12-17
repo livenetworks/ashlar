@@ -7,6 +7,31 @@ For GitHub releases and individual release pages, see [GitHub Releases](https://
 
 ---
 
+## [v3.2.1](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.2.1.md) — December 17, 2026
+
+> **Summary:** Enforces the Skin Color Independence Invariant across `data-ashlar-skin` presets (`enterprise-edge` and `outline` now declare structure only—zero colour, surface, border-colour, tint, or density tokens), replaces custom JS theme switcher snippets with declarative `data-ashlar-persist` examples in documentation, and uses pure-JS `sass` to prevent `sass-embedded` protobuf crashes on CI.
+
+### Overview
+
+**1. Skin Color Independence Invariant (`theme/config/_theme.scss`, `theme/components/_enterprise-edge.scss`, `demo/themes/enterprise-edge.css`).**
+- Enforced strict orthogonality between `data-ashlar-skin` (structure: radii, border widths, shadows, geometry, motion), `data-ashlar-mode` / `data-ashlar-theme` (polarity and brand palette), and `data-ashlar-density` (spacing and typography rhythm).
+- Removed `--border-subtle` rebinding from `[data-ashlar-skin="outline"]` and stripped `--bg-sunken`, `--border-subtle`, `--btn-*`, `--panel-header-bg`, `--tint-*`, surface/foreground overrides, and compact density overrides from `[data-ashlar-skin="enterprise-edge"]` in both SCSS and `demo/themes/enterprise-edge.css`.
+- Updated `tests/enterprise-edge.test.js` to assert structure-only root tokens and zero skin-level density overrides across all bundles.
+
+**2. Documentation & Declarative Theme Switcher Examples (`docs-mcp/`, `docs-guide/`, `components/theme/`).**
+- Documented the Skin Color Independence Invariant across `docs-mcp/css/theming.md`, `docs-mcp/patterns/workspace-shell.md`, `docs-mcp/doctrine/scss-architecture.md`, `docs-mcp/doctrine/presentation.md`, `docs-mcp/component-router.md`, `docs/architecture/reference.md`, `PRESENTATION-DOCTRINE.md`, and `scripts/sync-css-tokens.mjs`.
+- Replaced custom JS theme switcher snippets with declarative `data-ashlar-persist` examples in `components/theme/README.md`, `docs-mcp/components/theme.md`, and `docs-guide/components/theme.md`.
+
+**3. CI Build Reliability (`package.json`, `scripts/build.mjs`).**
+- Switched SCSS compilation to pure-JS `sass` instead of `sass-embedded` to avoid native protobuf crashes in CI environments.
+
+### Upgrading
+
+- **No breaking public JS API changes.**
+- **Using `enterprise-edge` with compact density:** Because `data-ashlar-skin="enterprise-edge"` no longer overrides density tokens, author `data-ashlar-density="compact"` explicitly on `<html>` when compact rhythm is desired.
+
+---
+
 ## [v3.2.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.2.0.md) — December 16, 2026
 
 > **Summary:** Introduces the standalone pre-paint `ashlar-theme` bootstrapper (`dist/ashlar-theme.iife.js` / `@livenetworks/ashlar/theme-init.js`) to prevent Flash of Unstyled Content (FOUC) and dark-to-light theme flicker across page loads and navigations, migrates `demo/admin` to the reusable component, enriches IDE and MCP attribute schemas with typed enum values for all four theming axes (`mode`, `skin`, `theme`, `density`), and expands both MCP and human guide documentation.

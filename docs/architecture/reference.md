@@ -293,9 +293,65 @@ Theming in Ashlar is divided into three orthogonal axes:
 - **Skins** (e.g. `[data-ashlar-skin="glass"]`) provide the **structural layer**
   (geometry, shadows, radii).
 
-Modes, themes, and skins override colors and geometry via token rebinds at
-their respective `:root` scopes. They do NOT redeclare component structure
-(`background`, `color`, `border-color`, hover/active blocks).
+Modes, themes, and skins rebind tokens at their respective `:root` scopes:
+modes and themes rebind colour, skins rebind structure only. They do NOT
+redeclare component structure (`background`, `color`, `border-color`,
+hover/active blocks).
+
+### Rule — a skin never changes the colour scheme (Skin Color Independence Invariant)
+
+A structural skin preserves the active semantic colour vocabulary and the
+component surface roles across all modes, themes, and scoped theme islands.
+Changing `data-ashlar-skin` never changes the colour scheme.
+
+| Axis | Attribute | Owns |
+|---|---|---|
+| Mode | `data-ashlar-mode` | Light/dark polarity: `--bg-*` / `--fg-*` base values and `color-scheme` |
+| Theme | `data-ashlar-theme` | Brand palette, neutral ramp, semantic colours |
+| Skin | `data-ashlar-skin` | Geometry and structure: radius, border width and style, shadows and elevation, layout geometry (full-bleed, flush panes, split layout, sticky), motion, backdrop filters, and structural marks (dividers, rings, inset accent bars) coloured with an unmodified existing token |
+| Density | `data-ashlar-density` | Spacing, sizing, and typography rhythm. Set only through `data-ashlar-density` |
+
+Rules for authoring a skin. A skin MUST NOT:
+
+- declare `--bg-*`, `--fg-*`, `--border-subtle`, `--border-strong`, `--color-border`, `--tint-*`, `--panel-header-bg`, `--page-header-bg`, `--color-accent*`, or any brand, neutral, or status token;
+- compute colours (`color-mix()`, `hsl()`);
+- set `background`, `color`, or `border-color` on components;
+- swap a component's border or surface role (for example `--border-subtle` to `--border-strong`, or `--bg-base` to `--bg-sunken`);
+- carry density values.
+
+```scss
+// RIGHT — structure only, existing tokens left unmodified
+[data-ashlar-skin="x"] {
+	--radius-md: 0.25rem;
+	--shadow-resting: none;
+
+	.card {
+		border-block-end: var(--border-width) solid var(--color-border);
+	}
+
+	.app-sidebar :is(.nav, [data-ashlar-nav]) a:is(.active, [aria-current="page"]) {
+		box-shadow: inset 3px 0 0 var(--color-accent);
+	}
+}
+
+// WRONG — each line moves colour, a surface role, or density
+[data-ashlar-skin="x"] {
+	--bg-sunken: color-mix(in srgb, hsl(var(--color-neutral-900)) 5%, var(--bg-base));
+	--color-border: var(--border-strong);
+
+	.card > header { background: var(--bg-sunken); }
+
+	// a density block inside a skin selector
+}
+```
+
+**Existing deviation.** `glass` and `outline` rebind `--btn-*` button chrome
+(Glass: accent border with a translucent accent fill; Outline: transparent fill
+with a strong or primary border). All other skin declarations in every skin
+comply. The Glass button rebinds in the next section illustrate the rebind
+mechanics; they are this deviation, not a pattern for new skins.
+
+The same rule in the MCP corpus: [`docs-mcp/css/theming.md`](../../docs-mcp/css/theming.md#skin-color-independence-invariant).
 
 ### Rule — themes and skins rebind at their respective `:root`, never via descendant selectors
 
@@ -421,7 +477,8 @@ at `:root` alone it did not.
 
 ### What NOT to do (themes)
 
-- Do not write `[data-ashlar-theme="..."] .selector { ... }` or `[data-ashlar-skin="..."] .selector { ... }`. Rebind tokens at skin/theme `:root` instead.
+- Do not write `[data-ashlar-theme="..."] .selector { ... }` or `[data-ashlar-skin="..."] .selector { ... }` to override colours or surfaces. Rebind tokens at skin/theme `:root` instead. A skin's structural marks that the token surface cannot express (dividers, rings, inset accent bars) live in its component binding file (for example `theme/components/_enterprise-edge.scss`) and use an unmodified existing token.
+- Do not declare colour, surface-role, border-colour, tint, or density values in a skin (see the Skin Color Independence Invariant above).
 - Do not duplicate `&:hover`/`&:active` blocks in theme overrides — the library's base mixin handles them via `*-hover` companion tokens.
 - Do not introduce `--btn-accent-*` or any other per-component-surface companion at `:root`. Use cross-cutting `--color-accent-*` companions read via fallback inside the mixin.
 

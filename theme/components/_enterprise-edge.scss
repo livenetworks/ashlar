@@ -11,15 +11,12 @@
 [data-ashlar-skin="enterprise-edge"] {
 
 	// ─── App Shell Chrome (Header, Sidebar Rail, Workspace, Footer) ─────────
-	.app-wrapper {
-		background: var(--bg-base);
-	}
+
 
 	.app-header {
-		background: var(--bg-base);
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
-		border-block-end: var(--border-width) solid var(--border-strong);
+		border-block-end: var(--border-width) solid var(--color-border);
 		box-shadow: none;
 		padding-inline: var(--card-padding-x, var(--size-md));
 
@@ -36,9 +33,7 @@
 		}
 
 		.header-actions :is(button, a):where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
-			--btn-bg: var(--bg-sunken);
-			--btn-border: var(--border-strong);
-			--btn-bg-hover: var(--bg-hover);
+
 			--btn-padding-y: var(--size-xs-up);
 			--btn-padding-x: var(--size-sm-up);
 			border-radius: var(--radius-sm);
@@ -48,14 +43,10 @@
 
 	.app-sidebar {
 		--padding-x: var(--size-md);
-		--color-bg: var(--bg-recessed);
-		background: var(--color-bg);
-		color: var(--color-fg);
-		border-inline-end: var(--border-width) solid var(--border-strong);
+		border-inline-end: var(--border-width) solid var(--color-border);
 
 		>header {
-			background: var(--bg-sunken);
-			border-block-end: var(--border-width) solid var(--border-subtle);
+			border-block-end: var(--border-width) solid var(--color-border);
 			box-shadow: none;
 			padding-block: var(--size-sm-up);
 
@@ -66,8 +57,7 @@
 			}
 
 			>search:has(> input[type="search"]) {
-				--color-bg: var(--bg-base);
-				background: var(--color-bg);
+
 				border-radius: var(--radius-sm);
 			}
 		}
@@ -89,24 +79,12 @@
 				padding-inline: var(--size-sm);
 				@include typography(label-md);
 
-				&:hover {
-					background-color: var(--bg-hover);
-					--color-fg: var(--fg-default);
-					color: var(--color-fg);
-				}
+
 
 				&:is(.active, [aria-current="page"]) {
-					background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), var(--bg-base));
-					border-color: color-mix(in srgb, var(--color-accent) 22%, var(--border-subtle));
 					box-shadow: inset 3px 0 0 var(--color-accent);
-					--color-fg: var(--fg-default);
-					color: var(--color-fg);
 					@include font-semibold;
 
-					>.ashlar-icon,
-					.nav-icon {
-						color: var(--color-accent);
-					}
 				}
 			}
 
@@ -121,21 +99,19 @@
 				padding-inline: var(--size-sm);
 				padding-block: var(--size-xs-up) var(--size-2xs);
 				margin-block-start: var(--size-sm);
-				margin-block-end: var(--size-2xs);
-				border-block-start: var(--border-width) solid var(--border-subtle);
+margin-block-end: var(--size-2xs);
+				border-block-start: var(--border-width) solid var(--color-border);
 			}
 		}
 
 		>footer {
-			background: var(--bg-sunken);
-			border-block-start: var(--border-width) solid var(--border-subtle);
+			border-block-start: var(--border-width) solid var(--color-border);
 			font-size: var(--text-xs);
 		}
 	}
 
 	.app-footer {
-		background: var(--bg-sunken);
-		border-block-start: var(--border-width) solid var(--border-strong);
+		border-block-start: var(--border-width) solid var(--color-border);
 		padding-inline: var(--card-padding-x, var(--size-md));
 		font-size: var(--text-xs);
 	}
@@ -156,11 +132,10 @@
 
 	// ─── Title & Section Header Bands ───────────────────────────────────────
 	.page-header {
-		background: var(--bg-sunken);
 		padding: var(--card-padding-y, var(--size-md)) var(--card-padding-x, var(--size-lg));
 		--gap: var(--size-sm);
 		margin-block: 0;
-		border-block-end: var(--border-width) solid var(--border-strong);
+		border-block-end: var(--border-width) solid var(--color-border);
 
 		h1 {
 			@include typography(heading-sm);
@@ -186,8 +161,7 @@
 		margin-block-end: 0;
 
 		>header {
-			background: var(--bg-sunken);
-			border-block-end: var(--border-width) solid var(--border-subtle);
+			border-block-end: var(--border-width) solid var(--color-border);
 			padding: var(--size-sm) var(--card-padding-x, var(--size-lg));
 			margin-block-end: 0;
 			gap: var(--size-sm);
@@ -200,7 +174,6 @@
 
 				>p {
 					@include typography(body-sm);
-					color: var(--fg-muted);
 					margin: 0;
 				}
 			}
@@ -209,7 +182,6 @@
 
 	// Nested .section inside an already-padded card/panel body: prevent double inset
 	.section-card>main .section>header {
-		background: transparent;
 		padding-inline: 0;
 		margin-block-end: var(--size-sm);
 	}
@@ -239,20 +211,18 @@
 
 		>nav {
 			padding: 0 var(--card-padding-x, var(--size-lg));
-			background: var(--color-bg);
-			border-block-end: var(--border-width) solid var(--border-subtle);
+			border-block-end: var(--border-width) solid var(--color-border);
 		}
 	}
 
 	// ─── Technical Tables, Controls, Forms, Badges & Cards ──────────────────
 	table {
 		thead>tr>th {
-			background: var(--bg-sunken);
-			border-block-end: var(--border-width) solid var(--border-strong);
+			border-block-end: var(--border-width) solid var(--border-subtle);
 			font-size: 0.6875rem;
 			font-weight: var(--font-semibold);
 			letter-spacing: 0.06em;
-			color: var(--fg-muted);
+
 
 			+th {
 				border-inline-start: var(--border-width) solid var(--border-subtle);
@@ -295,13 +265,13 @@
 		@include typography(label-sm);
 		@include font-semibold;
 		letter-spacing: 0.02em;
-		color: var(--fg-muted);
+
 	}
 
 	// Crisp rectangular status badges, chips & filter pills
 	.badge {
 		border-radius: var(--radius-xs);
-		border-color: color-mix(in srgb, var(--color-accent) 32%, transparent);
+
 		font-weight: var(--font-semibold);
 		letter-spacing: 0.02em;
 		font-variant-numeric: tabular-nums;
@@ -313,7 +283,7 @@
 
 	.ashlar-chip {
 		border-radius: var(--radius-xs);
-		border: var(--border-width) solid var(--border-subtle);
+border: var(--border-width) solid var(--color-border);
 		font-weight: var(--font-medium);
 	}
 
@@ -325,7 +295,6 @@
 	[data-ashlar-stat-card] {
 		--padding-y: var(--card-padding-y, var(--size-sm-up));
 		--padding-x: var(--card-padding-x, var(--size-md));
-		--color-border: var(--border-strong);
 		border-radius: var(--radius-md);
 
 		>[data-ashlar-stat-label] {
@@ -342,16 +311,11 @@
 
 	// Inner cards, accordions, alerts, and modal panels
 	.card {
-		--color-border: var(--border-strong);
 		border-radius: var(--radius-md);
 
-		>header {
-			background: var(--bg-sunken);
-		}
 	}
 
 	[data-ashlar-accordion] {
-		--color-border: var(--border-strong);
 		border-radius: var(--radius-md);
 
 		>li>[data-ashlar-toggle-for] {
@@ -359,10 +323,6 @@
 			--padding-x: var(--card-padding-x, var(--size-md));
 			@include font-semibold;
 
-			&:hover,
-			&[aria-expanded="true"] {
-				background: var(--bg-sunken);
-			}
 		}
 	}
 
@@ -375,14 +335,7 @@
 		}
 	}
 
-	dialog[data-ashlar-modal]> :is(form, section, article, div) {
-		--color-border: var(--border-strong);
 
-		>header,
-		>footer {
-			background: var(--bg-sunken);
-		}
-	}
 
 	// ─── Joined Edge-to-Edge Section Cards & Flush Tables ───────────────────
 	:is(.app-content-wrapper, .split-layout) {
@@ -396,13 +349,12 @@
 			margin-block-end: 0;
 			border-inline: none;
 			border-block-start: none;
-			border-block-end: var(--border-width) solid var(--border-strong);
+border-block-end: var(--border-width) solid var(--color-border);
 
 			>header {
 				--btn-padding-y: var(--size-xs-up);
 				--btn-padding-x: var(--size-sm-up);
-				background: var(--bg-sunken);
-				border-block-end: var(--border-width) solid var(--border-subtle);
+				border-block-end: var(--border-width) solid var(--color-border);
 				padding: var(--size-sm-up) var(--card-padding-x, var(--size-lg));
 				gap: var(--size-sm);
 				min-height: 0;
@@ -414,7 +366,7 @@
 
 			// Nested .section-card inside a panel body keeps a crisp bordered frame
 			>main .section-card {
-				border: var(--border-width) solid var(--border-strong);
+border: var(--border-width) solid var(--color-border);
 				border-radius: var(--radius-md);
 			}
 
@@ -484,13 +436,13 @@
 				}
 
 				// Visible content followed by a flush table/toolbar gets a crisp 1px top divider
-				> :not(template, script, [hidden])+ :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], .ashlar-table__toolbar, table) {
-					border-block-start: var(--border-width) solid var(--border-subtle);
+				> :not(template, script, [hidden])+ :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], .ashlar-table__toolbar,table) {
+					border-block-start: var(--border-width) solid var(--color-border);
 				}
 
 				// Flush table/wrapper followed by trailing prose gets a crisp bottom divider & spacing
-				> :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], table):has(+ :not(template, script, [hidden], .ashlar-table__footer)) {
-					border-block-end: var(--border-width) solid var(--border-subtle);
+				> :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], table):has(+ :not(template, script,[hidden], .ashlar-table__footer)) {
+					border-block-end: var(--border-width) solid var(--color-border);
 					margin-block-end: var(--size-sm);
 				}
 
@@ -566,9 +518,8 @@
 		.ashlar-table__toolbar {
 			border-inline: none;
 			border-block-end: var(--border-width) solid var(--border-subtle);
-			border-radius: 0;
-			background: var(--bg-sunken);
-		}
+		border-radius: 0;
+	}
 
 		.ashlar-table__filters,
 		.ashlar-table__chips {
@@ -577,10 +528,10 @@
 
 		.ashlar-table__footer {
 			border-inline: none;
-			border-block-start: var(--border-width) solid var(--border-strong);
+			border-block-start: var(--border-width)solid var(--border-subtle);
 			border-block-end: none;
 			border-radius: 0;
-			background: var(--bg-sunken);
+
 			font-size: var(--text-xs);
 			font-variant-numeric: tabular-nums;
 		}
@@ -700,14 +651,13 @@
 
 		// Plain pane hosting a flush table + direct <header>: inset the header while table stays edge-to-edge.
 		> :not(.section-card, .section):has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator]))>header:not(.ashlar-table__toolbar) {
-			background: var(--bg-sunken);
-			border-block-end: var(--border-width) solid var(--border-subtle);
+			border-block-end: var(--border-width) solid var(--color-border);
 			padding: var(--size-sm) var(--card-padding-x, var(--size-md));
 		}
 
 		// Stacked divider below medium container width (switched to vertical divider at medium+)
 		> :first-child {
-			border-block-end: var(--border-width) solid var(--border-subtle);
+			border-block-end: var(--border-width) solid var(--color-border);
 
 			>.section-card:last-child {
 				border-block-end: none;
@@ -736,7 +686,7 @@
 		.split-layout {
 			> :first-child {
 				border-block-end: none;
-				border-inline-end: var(--border-width) solid var(--border-subtle);
+border-inline-end: var(--border-width) solid var(--color-border);
 			}
 
 			>.section-card,

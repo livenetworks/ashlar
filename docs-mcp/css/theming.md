@@ -27,9 +27,58 @@ The Ashlar theming system enables Dark Mode, custom client branding (`brand.css`
   1. Root level override: `<html data-ashlar-mode="dark">`, `<html data-ashlar-theme="glass">`, or `<html data-ashlar-skin="glass">`.
   2. Scoped island: `<header data-ashlar-mode="dark">` or `<section data-ashlar-theme="sunset">`.
   3. Automatic system preference: `@media (prefers-color-scheme: dark)` when no explicit root polarity attribute is set.
-  4. Structural activation: `<html data-ashlar-skin="glass">`, `<html data-ashlar-skin="outline">`, `<html data-ashlar-skin="hairline">`, or `<html data-ashlar-skin="enterprise-edge">` globally applies structural overrides like flatter radii, shadows, motion, and container width. A skin can also be scoped to an island (`<section data-ashlar-skin="glass">`): `[data-ashlar-skin]` is one of the four axes in the base-defaults block, so `--radius` and the colour primitives re-derive there. Root-level scales the skin rebinds directly (`--radius-*`, `--shadow-*`) still resolve on the skin element itself — see R6 for what does and does not follow an island.
+  4. Structural activation: `<html data-ashlar-skin="glass">`, `<html data-ashlar-skin="outline">`, `<html data-ashlar-skin="hairline">`, or `<html data-ashlar-skin="enterprise-edge">` globally applies structural overrides like flatter radii, shadows, motion, and container width; a skin never changes the colour scheme (see the Skin Color Independence Invariant below). A skin can also be scoped to an island (`<section data-ashlar-skin="glass">`): `[data-ashlar-skin]` is one of the four axes in the base-defaults block, so `--radius` and the colour primitives re-derive there. Root-level scales the skin rebinds directly (`--radius-*`, `--shadow-*`) still resolve on the skin element itself — see R6 for what does and does not follow an island.
 - **Brand.css Integration:** Custom brand tokens are injected by declaring bare HSL triplets on `:root` in a client stylesheet, without editing library sources. Brand is polarity-free — one declaration serves both modes.
 - **Dual CSS Engine (Tailwind v4 Integration):** All design tokens, theme palettes, and dark mode surfaces map directly into Tailwind CSS v4 via `@theme` bindings in `theme/tailwind/theme.css` (output bundle: `dist/ashlar-tailwind.css`).
+
+### Skin Color Independence Invariant
+
+A structural skin preserves the active semantic colour vocabulary and the component surface roles across all modes, themes, and scoped theme islands. Changing `data-ashlar-skin` never changes the colour scheme. This is the canonical statement of the rule; other documents link here.
+
+**Axis ownership**
+
+| Axis | Attribute | Owns |
+|---|---|---|
+| Mode | `data-ashlar-mode` | Light/dark polarity: `--bg-*` / `--fg-*` base values and `color-scheme` |
+| Theme | `data-ashlar-theme` | Brand palette, neutral ramp, semantic colours |
+| Skin | `data-ashlar-skin` | Geometry and structure: radius, border width and style, shadows and elevation, layout geometry (full-bleed, flush panes, split layout, sticky), motion, backdrop filters, and structural marks (dividers, rings, inset accent bars) coloured with an unmodified existing token |
+| Density | `data-ashlar-density` | Spacing, sizing, and typography rhythm. Set only through `data-ashlar-density` |
+
+**A skin MUST NOT:**
+
+- declare `--bg-*`, `--fg-*`, `--border-subtle`, `--border-strong`, `--color-border`, `--tint-*`, `--panel-header-bg`, `--page-header-bg`, `--color-accent*`, or any brand, neutral, or status token;
+- compute colours (`color-mix()`, `hsl()`);
+- set `background`, `color`, or `border-color` on components;
+- swap a component's border or surface role (for example `--border-subtle` to `--border-strong`, or `--bg-base` to `--bg-sunken`);
+- carry density values.
+
+```scss
+// Correct — structure only, existing tokens left unmodified
+[data-ashlar-skin="x"] {
+	--radius-md: 0.25rem;
+	--shadow-resting: none;
+
+	.card {
+		border-block-end: var(--border-width) solid var(--color-border);
+	}
+
+	.app-sidebar :is(.nav, [data-ashlar-nav]) a:is(.active, [aria-current="page"]) {
+		box-shadow: inset 3px 0 0 var(--color-accent);
+	}
+}
+
+// Wrong — each line moves colour, a surface role, or density
+[data-ashlar-skin="x"] {
+	--bg-sunken: color-mix(in srgb, hsl(var(--color-neutral-900)) 5%, var(--bg-base));
+	--color-border: var(--border-strong);
+
+	.card > header { background: var(--bg-sunken); }
+
+	// a density block inside a skin selector
+}
+```
+
+**Existing deviation.** `glass` and `outline` rebind `--btn-*` button chrome: Glass uses an accent border with a translucent accent fill; Outline uses a transparent fill with a strong or primary border. All other skin declarations in every skin comply.
 
 ---
 
@@ -85,10 +134,10 @@ The Ashlar theming system enables Dark Mode, custom client branding (`brand.css`
 
 ### Variant 4: Enterprise Edge Structural Skin
 
-Redefines any standard Ashlar interface into a sharp, high-density technical enterprise UI using existing tokens and markup — combining crisp `2–6px` radii, boosted `--bg-sunken` / `--border-subtle` contrast, flat resting panels with tactile bordered controls, preserved floating overlay shadows (`popover` / `modal`), and automatic compact proportions (overridable by `data-ashlar-density="comfortable|spacious"`). Defined in [`theme/config/_theme.scss`](../../theme/config/_theme.scss) and [`theme/components/_enterprise-edge.scss`](../../theme/components/_enterprise-edge.scss), and mirrored with standalone fallbacks in `demo/themes/enterprise-edge.css`:
+Redefines the standard Ashlar interface as a sharp, technical enterprise UI using existing tokens and markup. It is structure only, per the Skin Color Independence Invariant above: full-bleed workspace, sharp radii, flat resting panels (overlays keep their floating shadows), flush section cards and tables, a split layout with independently scrolling panes, sticky table headers, structural dividers that use each component's own border role, inset accent bars on active nav items and selected rows, technical typography, and snappy motion. It does not paint sunken header, `thead`, or footer bands, does not swap the canvas and sidebar surfaces, does not raise border colours, does not set its own tint strengths, and does not set a density. For compact proportions, set `data-ashlar-density="compact"` explicitly. Defined in [`theme/config/_theme.scss`](../../theme/config/_theme.scss) and [`theme/components/_enterprise-edge.scss`](../../theme/components/_enterprise-edge.scss):
 
-- **Token & Rhythm Contract (`theme/config/_theme.scss`):** Sets `--max-w-container: 100%`, sharp technical radii (`2px` `--radius-xs`, `3px` `--radius-sm`, `4px` `--radius-md`, `6px` `--radius-lg`), polarity-agnostic `color-mix()` contrast boosts on `--bg-sunken` and `--border-subtle`, flat panels (`--shadow-sm: none; --shadow-resting: none`) while retaining `--shadow-xs` for tactile buttons/inputs and `--shadow-md`/`--shadow-xl` for overlays, `--btn-border: var(--border-strong)`, snappy `0.08s–0.2s` transitions, and default compact proportions via `[data-ashlar-skin="enterprise-edge"]:not([data-ashlar-density="comfortable"]):not([data-ashlar-density="spacious"])`.
-- **App Shell, Tables & Component Chrome (`theme/components/_enterprise-edge.scss` & `demo/themes/enterprise-edge.css`):** Layers a technical enterprise treatment directly onto standard [`app-shell`](./app-shell.md) markup without HTML changes — opaque `.app-header` (no frosted-glass blur), recessed `.app-sidebar` rail (`--bg-recessed`) with tight `2px`-radius nav items and a `3px` leading accent bar on active items, edge-to-edge joined `.section-card`s with `12px × 24px` sunken header bands (while nested `.section-card`s inside `main` keep a crisp bordered frame), sunken column-divided `thead > tr > th` cells, rectangular `.badge` and `.ashlar-chip` tags, uppercase `[data-ashlar-stat-card]` KPI labels, flush sticky-header tables and `.alert.banner` strips, and `overflow: clip; max-block-size: none` on `.section-card`, `.table-container`, and `main:has(> table)` so `<thead>` sticks to `.app-main > section` (while virtual/windowed `[data-ashlar-table]` keeps its bounded scrollport).
+- **Token Contract (`theme/config/_theme.scss`):** Sets `--max-w-container` and `--max-w-container-expanded` to `100%`; the radius scale from `2px` (`--radius-xs`) through `10px` (`--radius-2xl`), with `4px` `--radius-md` for controls and `6px` `--radius-lg` / `--panel-radius` for cards and modals; flat resting panels (`--shadow-sm: none; --shadow-resting: none; --surface-highlight: inset 0 0 0 0 transparent`) while `--shadow-floating: var(--shadow-md)` and `--shadow-overlay: var(--shadow-xl)` keep overlays elevated; flush split layout (`--split-layout-gap: 0px; --split-layout-inset: 0px`); and snappy `0.08s` / `0.14s` / `0.2s` transitions with `--transition` rebound. It declares no colour, surface, border-colour, tint, button-chrome, or density values.
+- **App Shell, Tables & Component Structure (`theme/components/_enterprise-edge.scss`):** Layers the structure directly onto standard [`app-shell`](./app-shell.md) markup without HTML changes — `.app-header` without a backdrop filter and with a `--color-border` bottom edge, `.app-sidebar` with tight `--radius-xs` nav items and a `3px` inset `--color-accent` bar on the active item, edge-to-edge joined `.section-card`s whose headers carry a `--color-border` divider (nested `.section-card`s inside `main` keep a bordered `--radius-md` frame), `thead > tr > th` cells with `--border-subtle` column dividers and small wide-tracked labels, rectangular `.badge` and `.ashlar-chip` tags, uppercase `[data-ashlar-stat-card]` KPI labels, `--shadow-xs` on bordered buttons, flush sticky-header tables and `.alert.banner` strips, a `3px` inset `--color-accent` bar on the first cell of selected table rows, and `overflow: clip; max-block-size: none` on `.table-container`, `[data-ashlar-table]`, and `.section-card > main:has(> table)` so `<thead>` sticks to `.app-main > section` (while virtual/windowed `[data-ashlar-table]` keeps its bounded scrollport).
 
 ```html
 <html lang="en" data-ashlar-mode="light" data-ashlar-skin="enterprise-edge" data-ashlar-density="compact">
@@ -106,7 +155,7 @@ Inside a standard `app-shell`, `enterprise-edge` upgrades the canonical `split-l
 
 - **Default skins stay auto-height:** Other skins render `.split-layout` as an auto-height two-column grid (no viewport lock or inner pane scrollbars).
 - **Bounded scrollable panes (`enterprise-edge` only):** `theme/components/_enterprise-edge.scss` applies `@include split-layout-panes` to `.split-layout`, plus the wrapper height and sticky-header lock rules, making both panes viewport-bound and independently scrollable.
-- **Flush geometry & skin-only edges:** `[data-ashlar-skin="enterprise-edge"]` in `theme/config/_theme.scss` sets `--split-layout-gap: 0px` and `--split-layout-inset: 0px` so the panes sit flush, while `theme/components/_enterprise-edge.scss` adds a `1px` vertical divider (`border-inline-end: var(--border-width) solid var(--border-subtle)`) on `.split-layout > :first-child` and removes `border-block-end` on direct or wrapped `.section-card` panes.
+- **Flush geometry & skin-only edges:** `[data-ashlar-skin="enterprise-edge"]` in `theme/config/_theme.scss` sets `--split-layout-gap: 0px` and `--split-layout-inset: 0px` so the panes sit flush, while `theme/components/_enterprise-edge.scss` adds a `1px` vertical divider (`border-inline-end: var(--border-width) solid var(--color-border)`) on `.split-layout > :first-child` and removes `border-block-end` on direct or wrapped `.section-card` panes.
 
 **Consumer markup & SCSS:**
 
@@ -158,10 +207,10 @@ When an application lets users override light/dark polarity, skin, palette, or d
 | `data-ashlar-theme="midnight"` | attribute | — | Midnight deep purple brand palette preset (`--brand-primary: 265 70% 50%`; lifts to `75%` with `data-ashlar-mode="dark"`, pairing ink text) |
 | `data-ashlar-theme="glass"` | attribute | — | Glass luminous blue brand palette preset (`--brand-primary: 218 95% 71%`, ink text in both polarities) |
 | `data-ashlar-theme="navy"` | attribute | — | Dark navy brand region; always paired with `data-ashlar-mode="dark"` (`<aside data-ashlar-mode="dark" data-ashlar-theme="navy">`). Re-seats the dark neutral ramp on navy and lifts the accent (`--brand-primary: 199 89% 64%`, ink text) |
-| `data-ashlar-skin="glass"` | attribute | — | Glass structural preset — flat radius/shadow, translucent button chrome, accent nav/menu rebinds. Polarity-agnostic |
-| `data-ashlar-skin="outline"` | attribute | — | Outline structural preset — zero shadows, stronger subtle borders (`neutral-300`), transparent outlined button chrome. Polarity-agnostic |
+| `data-ashlar-skin="glass"` | attribute | — | Glass structural preset — flat radius/shadow, accent nav ring and menu dividers; rebinds `--btn-*` button chrome (accent border, translucent accent fill). Polarity-agnostic |
+| `data-ashlar-skin="outline"` | attribute | — | Outline structural preset — zero shadows, structural borders; rebinds `--btn-*` button chrome (transparent fill, strong/primary border). Polarity-agnostic |
 | `data-ashlar-skin="hairline"` | attribute | — | Hairline structural preset — zero shadows across all layers, fast cubic-bezier transitions with `--transition` rebound. Polarity-agnostic |
-| `data-ashlar-skin="enterprise-edge"` | attribute | — | Technical enterprise structural preset (`theme/config/_theme.scss`, `theme/components/_enterprise-edge.scss`, and `demo/themes/enterprise-edge.css`) — full-bleed `--max-w-container: 100%`, sharp 2–10px radii (`--radius-md: 4px`, `--radius-lg: 6px`), boosted `--bg-sunken` and `--border-subtle` contrast, flat resting panels (`--shadow-sm/resting: none`) with tactile `--shadow-xs` controls and preserved floating/overlay shadows (`--shadow-md/xl`), `--btn-border: var(--border-strong)`, opaque `.app-header`, recessed `.app-sidebar` rail, rectangular `.badge`/`.ashlar-chip`, edge-to-edge sunken header bands, flush sticky-header tables & banners, snappy transitions, and automatic compact proportions (overridable via `data-ashlar-density`). Polarity-agnostic |
+| `data-ashlar-skin="enterprise-edge"` | attribute | — | Technical enterprise structural preset (`theme/config/_theme.scss` and `theme/components/_enterprise-edge.scss`) — full-bleed `--max-w-container: 100%`, sharp 2–10px radii (`--radius-md: 4px`, `--radius-lg: 6px`), flat resting panels (`--shadow-sm/resting: none`) with `--shadow-xs` on bordered controls and preserved floating/overlay shadows (`--shadow-md/xl`), flush section cards and tables, split layout with independently scrolling panes, sticky table headers, structural dividers in each component's own border role, inset accent bars on active nav items and selected rows, technical typography, and snappy transitions. Declares no colour, surface, border-colour, tint, or density values. Polarity-agnostic |
 | `--brand-primary` | token | `201 96% 32%` | Primary brand color bare HSL triplet (sky blue; lifts to `199 89% 64%` with an ink label on dark surfaces outside a `[data-ashlar-theme]`) |
 | `--brand-secondary` | token | `160 84% 36%` | Secondary brand color bare HSL triplet |
 | `--bg-base` | token | `hsl(var(--color-white)) (light) / hsl(var(--color-neutral-100)) (dark)` | Base canvas background |
@@ -203,7 +252,7 @@ When an application lets users override light/dark polarity, skin, palette, or d
 >    - Setting only `--shadow-resting: none` leaves form controls shadowed because `input`, `textarea`, `select`, and `[data-ashlar-date-field]` read `--shadow-xs` directly; and nested `[data-ashlar-theme]` islands re-evaluate `--shadow-resting: var(--shadow-sm)`. Zero `--shadow-sm: none; --shadow-resting: none;` (plus `--surface-highlight: inset 0 0 0 0 transparent`) to flatten resting panels while preserving `--shadow-md` / `--shadow-xl` for popovers and modals; zero `--shadow-xs: none` as well when controls should be completely flat (`glass`, `outline`, `hairline`), or retain `--shadow-xs` for tactile controls (`enterprise-edge`).
 >    - Whenever a skin rebinds `--transition-base`, it must also rebind `--transition: var(--transition-base);` on the same `[data-ashlar-skin]` rule. Otherwise `:root`-frozen consumers (`.app-main`, `.app-sidebar`, `.app-content-wrapper`, `.ashlar-chevron`, `.ashlar-modal::backdrop`) retain the default duration.
 >    - Never set `--gap: 0` on layout wrappers (such as `.app-main > section` or `.app-content-wrapper`) to collapse outer stack spacing — `--gap` is an inherited custom property and will zero out flex/grid gaps inside descendant button groups (`.section-actions`), `.alert` rows, and panel footers. Set `gap: 0` directly on the wrapper instead.
->    - Skins govern visual tokens and surface/edge rules (radii, shadows, borders, tints, motion, `--panel-header-bg`, and edge-to-edge flush overrides as in `theme/components/_enterprise-edge.scss`); changing macro shell topology (such as a 3-column full-height workspace without a global top header) still requires dedicated layout markup (see [`workspace-shell`](../patterns/workspace-shell.md)).
+>    - Skins govern structure — radii, border width, shadows, motion, and edge-to-edge flush geometry as in `theme/components/_enterprise-edge.scss` — and never colour, surface roles, border colours, tints, `--panel-header-bg`, or density (see the Skin Color Independence Invariant in section 1). Changing macro shell topology (such as a 3-column full-height workspace without a global top header) still requires dedicated layout markup (see [`workspace-shell`](../patterns/workspace-shell.md)).
 
 ### Contrast Budget for a Custom Brand
 

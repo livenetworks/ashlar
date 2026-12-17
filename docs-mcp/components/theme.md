@@ -120,7 +120,7 @@ theme emits and listens to no custom ashlar-* events.
 
 ## 4. CSS Styling & Behavioral Concept
 
-Setting `data-ashlar-mode`, `data-ashlar-skin`, `data-ashlar-theme`, and `data-ashlar-density` on `<html>` activates Ashlar's CSS vocabulary token rebinds (`--bg-*`, `--fg-*`, `--color-accent`, `--radius-*`, `--space-*`) synchronously before first paint.
+Setting `data-ashlar-mode`, `data-ashlar-skin`, `data-ashlar-theme`, and `data-ashlar-density` on `<html>` activates Ashlar's CSS vocabulary token rebinds (`--bg-*`, `--fg-*`, `--color-accent`, `--radius-*`, `--space-*`) synchronously before first paint. Colour comes from `data-ashlar-mode` and `data-ashlar-theme`; `data-ashlar-skin` rebinds structure only (radius, shadows, geometry, motion) and never changes the colour scheme — see the [Skin Color Independence Invariant](../css/theming.md#skin-color-independence-invariant).
 
 When a storage key is absent, the corresponding attribute is left off `document.documentElement`, so `@media (prefers-color-scheme: dark)` represents "auto / system `prefers-color-scheme`" without needing a stored value.
 

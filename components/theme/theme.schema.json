@@ -7,7 +7,6 @@
 			"direction": null,
 			"sources": [
 				"../../theme/config/_density.scss",
-				"../../theme/config/_theme.scss",
 				"src/theme-model.js",
 				"src/theme.js"
 			],

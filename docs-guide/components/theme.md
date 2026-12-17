@@ -106,6 +106,8 @@ Pass `data-ashlar-theme-config` on `<script>` (or `<html>`) when your applicatio
 
 ### Skin (`data-ashlar-skin`)
 
+A skin changes structure only: radius, border width, shadows, layout geometry, and motion. Switching it never changes the colour scheme (colours come from the mode and theme axes; `glass` and `outline` still restyle button chrome) and never changes density, so add `data-ashlar-density="compact"` when you want compact proportions with `enterprise-edge`.
+
 ```html
 <ul aria-label="Structural skin">
 	<li><button type="button" class="btn btn-ghost btn-sm" data-ashlar-persist="ashlar-skin" data-ashlar-persist-target="html" data-ashlar-persist-attr="data-ashlar-skin" data-ashlar-value="">Base</button></li>
@@ -139,7 +141,7 @@ The canonical distribution file is `dist/ashlar-theme.iife.js` (exported in `pac
 | `data-ashlar-theme-config` *(author)* | `<script>` or `<html>` | JSON array of `{ key, attr, valid }` | Default 4 axes | Custom storage-to-attribute rules (`attr` must match `data-*`, `valid` must be a non-empty string array). Malformed JSON falls back to defaults; a valid array with zero accepted entries (`[]`) performs a deliberate no-op. |
 | `data-ashlar-theme-prefix` *(author)* | `<script>` or `<html>` | Non-empty string | `"ashlar"` | Prefix used for the four default `localStorage` keys (`{prefix}-mode`, `{prefix}-skin`, `{prefix}-theme`, `{prefix}-density`). Trailing hyphens are stripped automatically. |
 | `data-ashlar-mode` *(author / runtime on `<html>`)* | `<html>` or scoped island | `"light"` \| `"dark"` | Absent (follows OS) | Color polarity and native `color-scheme` (`ashlar-mode` key by default). |
-| `data-ashlar-skin` *(author / runtime on `<html>`)* | `<html>` or scoped island | `"glass"` \| `"outline"` \| `"hairline"` \| `"enterprise-edge"` | Absent (base skin) | Structural geometry, border, and shadow preset (`ashlar-skin` key by default). |
+| `data-ashlar-skin` *(author / runtime on `<html>`)* | `<html>` or scoped island | `"glass"` \| `"outline"` \| `"hairline"` \| `"enterprise-edge"` | Absent (base skin) | Structural geometry, border, shadow, and motion preset; it never changes the colour scheme (`ashlar-skin` key by default). |
 | `data-ashlar-theme` *(author / runtime on `<html>`)* | `<html>` or scoped island | `"ocean"` \| `"sunset"` \| `"midnight"` \| `"glass"` \| `"aurora"` \| `"violet"` \| `"cyber"` \| `"navy"` | Absent (default brand) | Brand color palette preset (`ashlar-theme` key by default; `navy` is intended for dark regions paired with `data-ashlar-mode="dark"`). |
 | `data-ashlar-density` *(author / runtime on `<html>`)* | `<html>` or scoped element | `"compact"` \| `"comfortable"` \| `"spacious"` | Absent (`comfortable`) | Spatial rhythm, typography, and control-height tier (`ashlar-density` key by default). |
 

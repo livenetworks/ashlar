@@ -4,6 +4,10 @@ A chronological index of releases for the Ashlar UI framework. Each release incl
 
 ---
 
+### [v3.2.1](./v3.2.1.md) — December 17, 2026
+Enforces the Skin Color Independence Invariant across `data-ashlar-skin` presets (`enterprise-edge` and `outline` declare structure only with zero colour, surface, tint, or density tokens), replaces custom JS theme switcher examples with declarative `data-ashlar-persist` markup, and switches CI builds to pure-JS `sass`.  
+👉 [Read full v3.2.1 release notes](./v3.2.1.md)
+
 ### [v3.2.0](./v3.2.0.md) — December 16, 2026
 New standalone pre-paint `ashlar-theme` bootstrapper (`dist/ashlar-theme.iife.js` / `@livenetworks/ashlar/theme-init.js`) eliminating dark/light FOUC on page load and navigation via `data-ashlar-theme-prefix` and `data-ashlar-theme-config`, `demo/admin` shell migration, typed enum schemas for all four theming axes (`mode`, `skin`, `theme`, `density`), and full MCP + `docs-guide/` human documentation.  
 👉 [Read full v3.2.0 release notes](./v3.2.0.md)

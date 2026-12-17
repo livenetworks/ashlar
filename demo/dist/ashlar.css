@@ -1018,7 +1018,6 @@ body.ashlar-modal-open {
   --shadow-2xl: none;
   --shadow-resting: none;
   --shadow-floating: none;
-  --border-subtle: hsl(var(--color-neutral-300));
   --btn-bg: transparent;
   --btn-bg-hover: var(--bg-hover);
   --btn-border: var(--border-strong);
@@ -1061,20 +1060,12 @@ body.ashlar-modal-open {
   --radius-full: 9999px;
   --radius: var(--radius-md);
   --panel-radius: var(--radius-lg);
-  --bg-sunken: color-mix(in srgb, hsl(var(--color-neutral-900)) 5%, var(--bg-base));
-  --border-subtle: color-mix(in srgb, hsl(var(--color-neutral-300)) 70%, hsl(var(--color-neutral-200)));
-  --color-border: var(--border-subtle);
   --shadow-sm: none;
   --shadow-resting: none;
   --shadow-floating: var(--shadow-md);
   --shadow-overlay: var(--shadow-xl);
   --shadow: var(--shadow-resting);
   --surface-highlight: inset 0 0 0 0 transparent;
-  --btn-bg: var(--bg-base);
-  --btn-border: var(--border-strong);
-  --btn-bg-hover: var(--bg-hover);
-  --btn-border-hover: var(--border-strong-hover);
-  --panel-header-bg: var(--bg-sunken);
   --split-layout-gap: 0px;
   --split-layout-inset: 0px;
   --transition-fast: 0.08s cubic-bezier(0.2, 0, 0, 1);
@@ -1082,49 +1073,6 @@ body.ashlar-modal-open {
   --transition-slow: 0.2s cubic-bezier(0.2, 0, 0, 1);
   --transition: var(--transition-base);
   --easing-spring: var(--easing-standard);
-  --tint-hover: 6%;
-  --tint-selected: 10%;
-  --tint-active: 14%;
-}
-
-[data-ashlar-skin=enterprise-edge]:not([data-ashlar-density=comfortable]):not([data-ashlar-density=spacious]) {
-  --padding-y: var(--size-xs-up);
-  --gap: var(--size-xs-up);
-  --text-body-md: 0.875rem;
-  --lh-body-md: 1.5;
-  --text-body-sm: 0.8125rem;
-  --lh-body-sm: 1.45;
-  --font-size: var(--text-body-md);
-  --line-height: var(--lh-body-md);
-  --text-label-md: 0.8125rem;
-  --lh-label-md: 1.4;
-  --text-label-sm: 0.75rem;
-  --lh-label-sm: 1.4;
-  --text-caption: 0.75rem;
-  --lh-caption: 1.4;
-  --text-title-md: 1rem;
-  --lh-title-md: 1.3;
-  --text-title-sm: 0.875rem;
-  --lh-title-sm: 1.3;
-  --text-heading-sm: 1.125rem;
-  --lh-heading-sm: 1.25;
-  --text-heading-md: 1.25rem;
-  --lh-heading-md: 1.2;
-  --text-heading-lg: 1.5rem;
-  --lh-heading-lg: 1.15;
-  --text-display-sm: 1.625rem;
-  --lh-display-sm: 1.15;
-  --app-header-height: 3rem;
-  --app-sidebar-width: 14.5rem;
-  --density-row-h: 2.25rem;
-  --control-line-height: 1.25rem;
-  --btn-padding-y: var(--size-sm);
-  --btn-padding-x: var(--size-md);
-  --input-padding-y: var(--size-sm);
-  --card-padding-y: var(--size-md);
-  --card-padding-x: var(--size-lg);
-  --table-cell-padding-y: var(--size-sm);
-  --table-cell-padding-x: var(--size-lg);
 }
 
 svg.ashlar-icon {
@@ -9889,14 +9837,10 @@ button[data-ashlar-translations-lang=id]::before {
     transform: translate(-50%, -50%) rotate(360deg);
   }
 }
-[data-ashlar-skin=enterprise-edge] .app-wrapper {
-  background: var(--bg-base);
-}
 [data-ashlar-skin=enterprise-edge] .app-header {
-  background: var(--bg-base);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border-block-end: var(--border-width) solid var(--border-strong);
+  border-block-end: var(--border-width) solid var(--color-border);
   box-shadow: none;
   padding-inline: var(--card-padding-x, var(--size-md));
 }
@@ -9917,9 +9861,6 @@ button[data-ashlar-translations-lang=id]::before {
   --gap: var(--size-xs-up);
 }
 [data-ashlar-skin=enterprise-edge] .app-header .header-actions :is(button, a):where(:not(.btn, .btn-soft, .btn-ghost, .btn-outline, .btn-link)) {
-  --btn-bg: var(--bg-sunken);
-  --btn-border: var(--border-strong);
-  --btn-bg-hover: var(--bg-hover);
   --btn-padding-y: var(--size-xs-up);
   --btn-padding-x: var(--size-sm-up);
   border-radius: var(--radius-sm);
@@ -9927,14 +9868,10 @@ button[data-ashlar-translations-lang=id]::before {
 }
 [data-ashlar-skin=enterprise-edge] .app-sidebar {
   --padding-x: var(--size-md);
-  --color-bg: var(--bg-recessed);
-  background: var(--color-bg);
-  color: var(--color-fg);
-  border-inline-end: var(--border-width) solid var(--border-strong);
+  border-inline-end: var(--border-width) solid var(--color-border);
 }
 [data-ashlar-skin=enterprise-edge] .app-sidebar > header {
-  background: var(--bg-sunken);
-  border-block-end: var(--border-width) solid var(--border-subtle);
+  border-block-end: var(--border-width) solid var(--color-border);
   box-shadow: none;
   padding-block: var(--size-sm-up);
 }
@@ -9947,8 +9884,6 @@ button[data-ashlar-translations-lang=id]::before {
   letter-spacing: var(--tracking-tight);
 }
 [data-ashlar-skin=enterprise-edge] .app-sidebar > header > search:has(> input[type=search]) {
-  --color-bg: var(--bg-base);
-  background: var(--color-bg);
   border-radius: var(--radius-sm);
 }
 [data-ashlar-skin=enterprise-edge] .app-sidebar > main {
@@ -9968,22 +9903,9 @@ button[data-ashlar-translations-lang=id]::before {
   --line-height: var(--lh-label-md);
   line-height: var(--line-height);
 }
-[data-ashlar-skin=enterprise-edge] .app-sidebar :is(.nav, [data-ashlar-nav]) a:hover {
-  background-color: var(--bg-hover);
-  --color-fg: var(--fg-default);
-  color: var(--color-fg);
-}
 [data-ashlar-skin=enterprise-edge] .app-sidebar :is(.nav, [data-ashlar-nav]) a:is(.active, [aria-current=page]) {
-  background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), var(--bg-base));
-  border-color: color-mix(in srgb, var(--color-accent) 22%, var(--border-subtle));
   box-shadow: inset 3px 0 0 var(--color-accent);
-  --color-fg: var(--fg-default);
-  color: var(--color-fg);
   font-weight: var(--font-semibold);
-}
-[data-ashlar-skin=enterprise-edge] .app-sidebar :is(.nav, [data-ashlar-nav]) a:is(.active, [aria-current=page]) > .ashlar-icon,
-[data-ashlar-skin=enterprise-edge] .app-sidebar :is(.nav, [data-ashlar-nav]) a:is(.active, [aria-current=page]) .nav-icon {
-  color: var(--color-accent);
 }
 [data-ashlar-skin=enterprise-edge] .app-sidebar :is(.nav, [data-ashlar-nav]) .nav-icon,
 [data-ashlar-skin=enterprise-edge] .app-sidebar :is(.nav, [data-ashlar-nav]) a > .ashlar-icon {
@@ -9997,16 +9919,14 @@ button[data-ashlar-translations-lang=id]::before {
   padding-block: var(--size-xs-up) var(--size-2xs);
   margin-block-start: var(--size-sm);
   margin-block-end: var(--size-2xs);
-  border-block-start: var(--border-width) solid var(--border-subtle);
+  border-block-start: var(--border-width) solid var(--color-border);
 }
 [data-ashlar-skin=enterprise-edge] .app-sidebar > footer {
-  background: var(--bg-sunken);
-  border-block-start: var(--border-width) solid var(--border-subtle);
+  border-block-start: var(--border-width) solid var(--color-border);
   font-size: var(--text-xs);
 }
 [data-ashlar-skin=enterprise-edge] .app-footer {
-  background: var(--bg-sunken);
-  border-block-start: var(--border-width) solid var(--border-strong);
+  border-block-start: var(--border-width) solid var(--color-border);
   padding-inline: var(--card-padding-x, var(--size-md));
   font-size: var(--text-xs);
 }
@@ -10022,11 +9942,10 @@ button[data-ashlar-translations-lang=id]::before {
   margin-block-end: 0;
 }
 [data-ashlar-skin=enterprise-edge] .page-header {
-  background: var(--bg-sunken);
   padding: var(--card-padding-y, var(--size-md)) var(--card-padding-x, var(--size-lg));
   --gap: var(--size-sm);
   margin-block: 0;
-  border-block-end: var(--border-width) solid var(--border-strong);
+  border-block-end: var(--border-width) solid var(--color-border);
 }
 [data-ashlar-skin=enterprise-edge] .page-header h1 {
   --font-size: var(--text-heading-sm);
@@ -10053,8 +9972,7 @@ button[data-ashlar-translations-lang=id]::before {
   margin-block-end: 0;
 }
 [data-ashlar-skin=enterprise-edge] .section > header {
-  background: var(--bg-sunken);
-  border-block-end: var(--border-width) solid var(--border-subtle);
+  border-block-end: var(--border-width) solid var(--color-border);
   padding: var(--size-sm) var(--card-padding-x, var(--size-lg));
   margin-block-end: 0;
   gap: var(--size-sm);
@@ -10071,11 +9989,9 @@ button[data-ashlar-translations-lang=id]::before {
   font-size: var(--font-size);
   --line-height: var(--lh-body-sm);
   line-height: var(--line-height);
-  color: var(--fg-muted);
   margin: 0;
 }
 [data-ashlar-skin=enterprise-edge] .section-card > main .section > header {
-  background: transparent;
   padding-inline: 0;
   margin-block-end: var(--size-sm);
 }
@@ -10109,16 +10025,13 @@ button[data-ashlar-translations-lang=id]::before {
 }
 [data-ashlar-skin=enterprise-edge] .app-content-wrapper > nav {
   padding: 0 var(--card-padding-x, var(--size-lg));
-  background: var(--color-bg);
-  border-block-end: var(--border-width) solid var(--border-subtle);
+  border-block-end: var(--border-width) solid var(--color-border);
 }
 [data-ashlar-skin=enterprise-edge] table thead > tr > th {
-  background: var(--bg-sunken);
-  border-block-end: var(--border-width) solid var(--border-strong);
+  border-block-end: var(--border-width) solid var(--border-subtle);
   font-size: 0.6875rem;
   font-weight: var(--font-semibold);
   letter-spacing: 0.06em;
-  color: var(--fg-muted);
 }
 [data-ashlar-skin=enterprise-edge] table thead > tr > th + th {
   border-inline-start: var(--border-width) solid var(--border-subtle);
@@ -10155,11 +10068,9 @@ button[data-ashlar-translations-lang=id]::before {
   line-height: var(--line-height);
   font-weight: var(--font-semibold);
   letter-spacing: 0.02em;
-  color: var(--fg-muted);
 }
 [data-ashlar-skin=enterprise-edge] .badge {
   border-radius: var(--radius-xs);
-  border-color: color-mix(in srgb, var(--color-accent) 32%, transparent);
   font-weight: var(--font-semibold);
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
@@ -10169,7 +10080,7 @@ button[data-ashlar-translations-lang=id]::before {
 }
 [data-ashlar-skin=enterprise-edge] .ashlar-chip {
   border-radius: var(--radius-xs);
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--color-border);
   font-weight: var(--font-medium);
 }
 [data-ashlar-skin=enterprise-edge] .pills label {
@@ -10178,7 +10089,6 @@ button[data-ashlar-translations-lang=id]::before {
 [data-ashlar-skin=enterprise-edge] [data-ashlar-stat-card] {
   --padding-y: var(--card-padding-y, var(--size-sm-up));
   --padding-x: var(--card-padding-x, var(--size-md));
-  --color-border: var(--border-strong);
   border-radius: var(--radius-md);
 }
 [data-ashlar-skin=enterprise-edge] [data-ashlar-stat-card] > [data-ashlar-stat-label] {
@@ -10192,14 +10102,9 @@ button[data-ashlar-translations-lang=id]::before {
   border-radius: var(--radius-sm);
 }
 [data-ashlar-skin=enterprise-edge] .card {
-  --color-border: var(--border-strong);
   border-radius: var(--radius-md);
 }
-[data-ashlar-skin=enterprise-edge] .card > header {
-  background: var(--bg-sunken);
-}
 [data-ashlar-skin=enterprise-edge] [data-ashlar-accordion] {
-  --color-border: var(--border-strong);
   border-radius: var(--radius-md);
 }
 [data-ashlar-skin=enterprise-edge] [data-ashlar-accordion] > li > [data-ashlar-toggle-for] {
@@ -10207,22 +10112,12 @@ button[data-ashlar-translations-lang=id]::before {
   --padding-x: var(--card-padding-x, var(--size-md));
   font-weight: var(--font-semibold);
 }
-[data-ashlar-skin=enterprise-edge] [data-ashlar-accordion] > li > [data-ashlar-toggle-for]:hover, [data-ashlar-skin=enterprise-edge] [data-ashlar-accordion] > li > [data-ashlar-toggle-for][aria-expanded=true] {
-  background: var(--bg-sunken);
-}
 [data-ashlar-skin=enterprise-edge] .alert:not(.banner) {
   border-radius: var(--radius-sm);
   border-inline-start: 3px solid var(--color-accent);
 }
 [data-ashlar-skin=enterprise-edge] .alert:not(.banner) + .alert:not(.banner) {
   margin-block-start: var(--size-sm);
-}
-[data-ashlar-skin=enterprise-edge] dialog[data-ashlar-modal] > :is(form, section, article, div) {
-  --color-border: var(--border-strong);
-}
-[data-ashlar-skin=enterprise-edge] dialog[data-ashlar-modal] > :is(form, section, article, div) > header,
-[data-ashlar-skin=enterprise-edge] dialog[data-ashlar-modal] > :is(form, section, article, div) > footer {
-  background: var(--bg-sunken);
 }
 [data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card {
   --panel-radius: 0;
@@ -10233,13 +10128,12 @@ button[data-ashlar-translations-lang=id]::before {
   margin-block-end: 0;
   border-inline: none;
   border-block-start: none;
-  border-block-end: var(--border-width) solid var(--border-strong);
+  border-block-end: var(--border-width) solid var(--color-border);
 }
 [data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > header {
   --btn-padding-y: var(--size-xs-up);
   --btn-padding-x: var(--size-sm-up);
-  background: var(--bg-sunken);
-  border-block-end: var(--border-width) solid var(--border-subtle);
+  border-block-end: var(--border-width) solid var(--color-border);
   padding: var(--size-sm-up) var(--card-padding-x, var(--size-lg));
   gap: var(--size-sm);
   min-height: 0;
@@ -10248,7 +10142,7 @@ button[data-ashlar-translations-lang=id]::before {
   letter-spacing: -0.01em;
 }
 [data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main .section-card {
-  border: var(--border-width) solid var(--border-strong);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
 }
 [data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main .flat-stack > .section-card {
@@ -10303,10 +10197,10 @@ script,
   padding-block-end: 0;
 }
 [data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main > :not(template, script, [hidden]) + :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], .ashlar-table__toolbar, table) {
-  border-block-start: var(--border-width) solid var(--border-subtle);
+  border-block-start: var(--border-width) solid var(--color-border);
 }
 [data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator], table):has(+ :not(template, script, [hidden], .ashlar-table__footer)) {
-  border-block-end: var(--border-width) solid var(--border-subtle);
+  border-block-end: var(--border-width) solid var(--color-border);
   margin-block-end: var(--size-sm);
 }
 [data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .section-card > main > :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator]) {
@@ -10369,7 +10263,6 @@ script,
   border-inline: none;
   border-block-end: var(--border-width) solid var(--border-subtle);
   border-radius: 0;
-  background: var(--bg-sunken);
 }
 [data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .ashlar-table__filters,
 [data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .ashlar-table__chips {
@@ -10377,10 +10270,9 @@ script,
 }
 [data-ashlar-skin=enterprise-edge] :is(.app-content-wrapper, .split-layout) .ashlar-table__footer {
   border-inline: none;
-  border-block-start: var(--border-width) solid var(--border-strong);
+  border-block-start: var(--border-width) solid var(--border-subtle);
   border-block-end: none;
   border-radius: 0;
-  background: var(--bg-sunken);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -10578,12 +10470,11 @@ script,
   padding: 0;
 }
 [data-ashlar-skin=enterprise-edge] .split-layout > :not(.section-card, .section):has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])) > header:not(.ashlar-table__toolbar) {
-  background: var(--bg-sunken);
-  border-block-end: var(--border-width) solid var(--border-subtle);
+  border-block-end: var(--border-width) solid var(--color-border);
   padding: var(--size-sm) var(--card-padding-x, var(--size-md));
 }
 [data-ashlar-skin=enterprise-edge] .split-layout > :first-child {
-  border-block-end: var(--border-width) solid var(--border-subtle);
+  border-block-end: var(--border-width) solid var(--color-border);
 }
 [data-ashlar-skin=enterprise-edge] .split-layout > :first-child > .section-card:last-child {
   border-block-end: none;
@@ -10605,7 +10496,7 @@ script,
 @container content (min-width: 880px) {
   [data-ashlar-skin=enterprise-edge] .split-layout > :first-child {
     border-block-end: none;
-    border-inline-end: var(--border-width) solid var(--border-subtle);
+    border-inline-end: var(--border-width) solid var(--color-border);
   }
   [data-ashlar-skin=enterprise-edge] .split-layout > .section-card,
   [data-ashlar-skin=enterprise-edge] .split-layout > * > .section-card:last-child {
