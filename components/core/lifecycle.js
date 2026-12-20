@@ -473,9 +473,20 @@ export function observeAttributes(names, handler) {
  * @param {Object} entry - { query: string, onInit?: function(Element):void, onSubtreeChange?: function(Element, MutationRecord):void, onDestroy?: function(Element):void }
  * @returns {function():void} disposer (idempotent)
  */
+function _lifecycleDisposers() {
+	window.Ashlar = window.Ashlar || {};
+	const map = window.Ashlar._lifecycleDisposers = window.Ashlar._lifecycleDisposers || new WeakMap();
+	return map;
+}
+
 export function observeLifecycle(entry) {
 	if (!entry || !entry.query) throw new Error('[ashlar-core] observeLifecycle requires a "query" selector');
 	const lifecycleReg = _lifecycleRegistry();
+	const disposers = _lifecycleDisposers();
+	if (lifecycleReg.indexOf(entry) !== -1 && disposers.has(entry)) {
+		_ensureLifecycleObserver();
+		return disposers.get(entry);
+	}
 	if (lifecycleReg.indexOf(entry) === -1) {
 		delete entry._ashlarDisposed;
 		lifecycleReg.push(entry);
@@ -485,9 +496,10 @@ export function observeLifecycle(entry) {
 	}
 	_ensureLifecycleObserver();
 	let done = false;
-	return function dispose() {
+	function dispose() {
 		if (done) return;
 		done = true;
+		if (disposers.get(entry) === dispose) disposers.delete(entry);
 		entry._ashlarDisposed = true;
 		const lr = _lifecycleRegistry();
 		const li = lr.indexOf(entry);
@@ -495,7 +507,9 @@ export function observeLifecycle(entry) {
 		const sr = _subtreeRegistry();
 		const si = sr.indexOf(entry);
 		if (si !== -1) sr.splice(si, 1);
-	};
+	}
+	disposers.set(entry, dispose);
+	return dispose;
 }
 
 // ─── Component Registration ───────────────────────────────

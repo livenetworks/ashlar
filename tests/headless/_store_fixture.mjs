@@ -26,7 +26,7 @@ window.until = async (test, ms = 5000) => {
 };
 // Everything in IndexedDB, bypassing the component.
 window.raw = name => new Promise((resolve, reject) => {
-	const open = indexedDB.open('ashlar_app_cache');
+	const open = indexedDB.open('ashlar_data_store');
 	open.onerror = () => reject(open.error);
 	open.onsuccess = () => {
 		const db = open.result;
@@ -76,7 +76,7 @@ export async function open(page, { markup, before = '', script = '' }) {
 	current = { markup, before, script };
 	await page.goto(BLANK_URL, { waitUntil: 'load' });
 	await page.evaluate(() => new Promise(resolve => {
-		const request = indexedDB.deleteDatabase('ashlar_app_cache');
+		const request = indexedDB.deleteDatabase('ashlar_data_store');
 		request.onsuccess = request.onerror = request.onblocked = () => resolve();
 	}));
 	await page.goto(PAGE_URL, { waitUntil: 'load' });

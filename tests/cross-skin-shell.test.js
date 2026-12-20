@@ -269,3 +269,53 @@ test('ui-coordinator: dismisses keep-region dropdowns, popovers, and mobile draw
 		globalThis.CustomEvent = saved.CustomEvent;
 	}
 });
+
+test('Popover & dropdown visual clarity: subtle non-blocking backdrop, opaque surface, roving focus-visible, structured popover, and .app-header ghost trigger border safety', () => {
+	const twCss = readFile('dist/ashlar-tailwind.css');
+	for (const file of [...THEME_BUNDLES, 'dist/ashlar-tailwind.css']) {
+		const css = readFile(file);
+
+		// Subtle non-blocking ::backdrop + nested suppression
+		assert.match(css, /::backdrop\s*\{[^}]*pointer-events\s*:\s*none/, `${file} must declare pointer-events: none on floating ::backdrop`);
+		assert.match(
+			css,
+			/:is\(\s*dialog\s*,\s*\[data-ashlar-popover\]\s*,\s*\[data-ashlar-dropdown-menu\]\s*\)[^}]*::backdrop\s*\{\s*background-color\s*:\s*(?:transparent|rgba\(0,\s*0,\s*0,\s*0\)|#0000)/,
+			`${file} must suppress nested floating ::backdrop inside dialog, popover, and dropdown-menu`
+		);
+
+		// Keyboard focus-visible indicator on menu items
+		assert.match(css, /:focus-visible[^{]*\{[^}]*outline\s*:\s*2px\s+solid/, `${file} must provide visible 2px focus-visible outline on floating menu items`);
+
+		// Corrected compact menu selector & structured dialog popover support
+		assert.match(css, /:has\(\s*>\s*ul\s*,\s*>\s*nav\s*>\s*ul\s*\)/, `${file} must use :has(> ul, > nav > ul) for compact menu/filter popovers`);
+		assert.match(css, /:has\(\s*>\s*main\s*,\s*>\s*form:only-child\s*>\s*main\s*\)/, `${file} must support structured <header>/<main>/<footer> popovers`);
+
+		// No frosted-glass blur left on floating panels
+		assert.doesNotMatch(
+			css,
+			/\[data-ashlar-popover\][^{]*\{[^}]*backdrop-filter\s*:\s*blur\(10px\)/,
+			`${file} popovers must use an opaque elevated surface without blur(10px)`
+		);
+	}
+
+	// Theme bundles only: light & dark --color-scrim-subtle, --shadow-floating: var(--shadow-lg), and .app-header ghost trigger border safety
+	for (const file of THEME_BUNDLES) {
+		const css = readFile(file);
+		const scrimMatches = css.match(/--color-scrim-subtle\s*:/g) || [];
+		assert.ok(scrimMatches.length >= 2, `${file} must define --color-scrim-subtle in both light and dark modes (found ${scrimMatches.length})`);
+		assert.match(css, /--shadow-floating\s*:\s*var\(--shadow-lg\)/, `${file} base defaults must promote --shadow-floating to var(--shadow-lg)`);
+		assert.match(
+			css,
+			/\.app-header\s+\[data-ashlar-dropdown\][^}]*--btn-border\s*:\s*(?:transparent|rgba\(0,\s*0,\s*0,\s*0\))/,
+			`${file} must keep --btn-border: transparent for expanded ghost dropdown triggers in .app-header`
+		);
+		assert.match(
+			css,
+			/\.app-header\s+\[data-ashlar-popover-for\][^}]*--btn-border\s*:\s*(?:transparent|rgba\(0,\s*0,\s*0,\s*0\))/,
+			`${file} must keep --btn-border: transparent for expanded ghost popover triggers in .app-header`
+		);
+	}
+
+	// Ensure Tailwind bundle stayed free of broken selectors
+	assert.match(twCss, /\[data-ashlar-popover\]::backdrop/, 'dist/ashlar-tailwind.css must declare [data-ashlar-popover]::backdrop');
+});

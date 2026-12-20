@@ -109,3 +109,12 @@ test('schemas: docs-mcp/schemas/ashlar-attributes-schema.json covers all compone
 	assert.ok(data.components['data-store'].attributes['data-ashlar-data-store-db']);
 });
 
+test('docs-mcp/components/core.md documents every symbol exported by components/core/index.js', async () => {
+	const coreModule = await import('../components/core/index.js');
+	const exportedSymbols = Object.keys(coreModule);
+	const coreDocPath = path.join(root, 'docs-mcp', 'components', 'core.md');
+	const coreDoc = fs.readFileSync(coreDocPath, 'utf8');
+	const missing = exportedSymbols.filter(sym => !coreDoc.includes(sym));
+	assert.deepEqual(missing, [], `Missing exports in docs-mcp/components/core.md: ${missing.join(', ')}`);
+});
+

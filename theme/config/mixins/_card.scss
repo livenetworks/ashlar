@@ -10,6 +10,7 @@
 @use 'breakpoints' as *;
 @use 'layout' as *;
 @use 'focus' as *;
+@use 'motion' as *;
 
 // Card & Section — composite mixins
 
@@ -482,19 +483,45 @@
 
 @mixin floating-panel {
 	--color-bg:     var(--bg-elevated);
-	--color-border: var(--border-subtle);
+	--color-fg:     var(--fg-default);
+	--color-border: color-mix(in srgb, var(--border-strong) 55%, var(--border-subtle));
 	--shadow:       var(--shadow-floating), var(--surface-highlight, inset 0 0 0 0 transparent);
 	background: var(--color-bg);
+	color: var(--color-fg);
 	border-block-start:  var(--border-block-start,  var(--border-width) solid var(--color-border));
 	border-block-end:    var(--border-block-end,    var(--border-width) solid var(--color-border));
 	border-inline-start: var(--border-inline-start, var(--border-width) solid var(--color-border));
 	border-inline-end:   var(--border-inline-end,   var(--border-width) solid var(--color-border));
-	border-radius: var(--radius);
+	border-radius: var(--floating-radius, var(--radius));
 	box-shadow: var(--shadow);
-	@include frosted-glass(0.92, 10px);
 	// z-index is the caller's responsibility: top-layer consumers (dropdown,
 	// popover, tooltip portal) don't need one; standalone consumers do —
 	// see [data-ashlar-table] .column-filter-dropdown in components/_filter.scss.
+}
+
+// Subtle top-layer veil for non-modal floating overlays (popover, dropdown menu).
+// Non-blocking (pointer-events: none); entry fade-in only; suppressed when nested.
+@mixin floating-backdrop {
+	&::backdrop {
+		background-color: var(--floating-backdrop, var(--color-scrim-subtle));
+		pointer-events: none;
+		opacity: 1;
+
+		@include motion-safe {
+			transition: opacity var(--transition-fast);
+		}
+
+		@starting-style {
+			opacity: 0;
+		}
+	}
+
+	// Suppress stacked double-dim when nested inside a dialog, parent popover, or dropdown menu.
+	// CSS cannot distinguish modal vs. non-modal <dialog> on descendants (:modal matches only the
+	// dialog itself); in Ashlar all <dialog data-ashlar-modal> elements open via showModal().
+	:is(dialog, [data-ashlar-popover], [data-ashlar-dropdown-menu]) &::backdrop {
+		background-color: transparent;
+	}
 }
 
 // ─── Card field list (label/value rows) ────────────────

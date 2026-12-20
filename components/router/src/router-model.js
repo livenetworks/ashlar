@@ -133,3 +133,44 @@ export function toAbsoluteUrl(relPath, base) {
 
 	return absPath + queryString + hash;
 }
+
+/**
+ * Validates and normalizes a navigation target against the current origin.
+ * Rejects non-HTTP schemes, unsafe schemes, opaque ("null") origins, and cross-origin URLs,
+ * returning a clean origin-relative path+search+hash string safe for route matching and history.pushState.
+ *
+ * @param {string} fullPath
+ * @param {string} [currentOrigin]
+ * @returns {{ ok: boolean, relativeUrl?: string, reason?: 'unsafe'|'non-http'|'cross-origin' }}
+ */
+export function resolveNavigationTarget(fullPath, currentOrigin) {
+	if (typeof fullPath !== 'string') return { ok: false, reason: 'unsafe' };
+	const trimmed = fullPath.trim();
+	const cleaned = fullPath.replace(/[\u0000-\u0020\u007f]+/g, '');
+	if (!cleaned) return { ok: true, relativeUrl: '/' };
+
+	if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(cleaned)) {
+		if (/^(?:mailto|tel):/i.test(cleaned)) return { ok: false, reason: 'non-http' };
+		if (!/^https?:/i.test(cleaned)) return { ok: false, reason: 'unsafe' };
+	}
+
+	if (!currentOrigin || currentOrigin === 'null') {
+		if (/^https?:/i.test(cleaned) || /^\/\//.test(cleaned)) {
+			return { ok: false, reason: 'cross-origin' };
+		}
+		return { ok: true, relativeUrl: trimmed.startsWith('/') ? trimmed : '/' + trimmed };
+	}
+
+	try {
+		const u = new URL(trimmed, currentOrigin);
+		if (u.origin === 'null' || (u.protocol !== 'http:' && u.protocol !== 'https:')) {
+			return { ok: false, reason: 'unsafe' };
+		}
+		if (u.origin !== currentOrigin) {
+			return { ok: false, reason: 'cross-origin' };
+		}
+		return { ok: true, relativeUrl: u.pathname + u.search + u.hash };
+	} catch (_) {
+		return { ok: false, reason: 'unsafe' };
+	}
+}

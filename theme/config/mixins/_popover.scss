@@ -9,24 +9,99 @@
 
 @mixin popover {
 	@include floating-panel;
+	@include floating-backdrop;
 	display: none;
 	position: fixed;
 	inset: auto;
 	margin: 0;
-	min-width: 14rem;
-	max-width: 24rem;
-	padding: var(--padding-y);
+	min-inline-size: var(--popover-min-width, 14rem);
+	max-inline-size: min(var(--popover-max-width, 24rem), calc(100vw - 2 * var(--size-md)));
+	--_popover-pad-y: var(--card-padding-y);
+	--_popover-pad-x: var(--card-padding-x);
+	--_menu-bleed-x:  var(--_popover-pad-x);
+	padding: var(--_popover-pad-y) var(--_popover-pad-x);
+	transform-origin: top center;
+
+	&[data-ashlar-popover-placement^="top"]   { transform-origin: bottom center; }
+	&[data-ashlar-popover-placement^="left"]  { transform-origin: center right; }
+	&[data-ashlar-popover-placement^="right"] { transform-origin: center left; }
 
 	&[data-ashlar-popover="open"] {
 		display: block;
-
-		@include motion-safe {
-			animation: ashlar-popover-fade var(--transition-fast);
-		}
+		@include enter-scale-fade;
 	}
 
 	&:focus {
 		outline: none;
+	}
+
+	// Mode 2 — Compact menu / filter list popover (natural cascade over base card padding)
+	&:has(> ul, > nav > ul) {
+		--_popover-pad-y: var(--padding-y);
+		--_popover-pad-x: var(--padding-y);
+		--_menu-bleed-x:  var(--padding-y);
+	}
+
+	// Mode 3 — Structured dialog/filter popover (<header> + <main> + <footer>, direct or inside > form:only-child)
+	&:has(> main, > form:only-child > main) {
+		max-inline-size: min(var(--popover-dialog-max-width, 32rem), calc(100vw - 2 * var(--size-md)));
+		--_popover-pad-y: 0px;
+		--_popover-pad-x: 0px;
+		--_menu-bleed-x:  0px;
+		padding: 0;
+
+		&[data-ashlar-popover="open"] {
+			display: flex;
+			flex-direction: column;
+			max-block-size: min(80dvh, 36rem);
+		}
+	}
+
+	> form:only-child:has(> main) {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-block-size: 0;
+		margin: 0;
+		border-radius: inherit;
+	}
+
+	> header,
+	> form:only-child:has(> main) > header {
+		@include panel-header;
+		flex-shrink: 0;
+		border-start-start-radius: inherit;
+		border-start-end-radius: inherit;
+	}
+
+	> main,
+	> form:only-child > main {
+		@include panel-body;
+		display: flex;
+		flex-direction: column;
+		gap: var(--size-sm-up);
+		flex: 1 1 auto;
+		min-block-size: 0;
+		overflow-y: auto;
+		overflow-x: clip;
+		overscroll-behavior: contain;
+		--nested-card-bg: var(--bg-sunken);
+	}
+
+	> footer,
+	> form:only-child:has(> main) > footer {
+		@include panel-footer;
+		flex-shrink: 0;
+		border-end-start-radius: inherit;
+		border-end-end-radius: inherit;
+	}
+
+	> p:first-child {
+		margin-block-start: 0;
+	}
+
+	> p:last-child {
+		margin-block-end: 0;
 	}
 
 	// Filter popover content: optional search + checkbox/radio option list
@@ -34,13 +109,12 @@
 
 	hr {
 		border: none;
-		border-top: var(--border-width) solid var(--color-border);
-		margin: var(--size-xs) 0;
+		border-block-start: var(--border-width) solid var(--color-border);
+		margin-block: var(--size-xs);
+		margin-inline: calc(-1 * var(--_menu-bleed-x, 0px));
 	}
 
-	// Menu popover caption (profile menu: <p> + <hr> + <nav><ul>) — sits on
-	// the item labels' inline grid instead of the bare panel inset. An item
-	// may sit in a <form> (POST/DELETE action), as @mixin menu-items allows.
+	// Menu popover caption (profile menu: <p> + <hr> + <nav><ul>)
 	&:has(
 		> ul > li > :is(a, button),
 		> ul > li > form > button,
@@ -52,7 +126,6 @@
 		@include typography(body-sm);
 	}
 
-	// `nav > ul` is the canonical profile-menu shape (see ashlar-popover markup).
 	> ul,
 	> nav > ul {
 		list-style: none;
@@ -82,11 +155,9 @@
 		}
 
 		li + li {
-			margin-top: var(--size-2xs);
+			margin-block-start: var(--size-2xs);
 		}
 
-		// When containing interactive actions/buttons (menus, pickers),
-		// directly or inside a <form> (POST/DELETE action).
 		&:has(
 			> li > :is(a, button, input[type="submit"], input[type="reset"], input[type="button"]),
 			> li > form > :is(button, input[type="submit"], input[type="reset"], input[type="button"])
@@ -94,7 +165,6 @@
 			@include menu-items;
 		}
 
-		// When containing checkbox/radio filter options
 		&:has(> li > label) {
 			@include check-list-nav;
 		}

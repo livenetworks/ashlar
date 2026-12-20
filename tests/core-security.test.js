@@ -152,6 +152,36 @@ test('shouldInterceptLink refuses javascript:, vbscript:, and data: hrefs', () =
 	}
 });
 
+test('shouldInterceptLink enforces case-insensitive non-HTTP, target, and full-origin checks', () => {
+	const origWin = globalThis.window;
+	globalThis.window = {
+		location: {
+			origin: 'http://localhost',
+			href: 'http://localhost/app/page',
+			hostname: 'localhost'
+		}
+	};
+	try {
+		const clickEvent = { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false };
+		for (const href of ['MAILTO:info@example.com', ' mailto:info@example.com', 'TEL:+38970123456']) {
+			assert.equal(shouldInterceptLink(clickEvent, makeEl({ href })), false, `should not intercept ${href}`);
+		}
+		for (const target of ['_blank', '_BLANK', '_top', '_parent', 'preview-frame']) {
+			assert.equal(shouldInterceptLink(clickEvent, makeEl({ href: '/users/1', target })), false, `should not intercept target=${target}`);
+		}
+		for (const target of ['_self', '_SELF']) {
+			assert.equal(shouldInterceptLink(clickEvent, makeEl({ href: '/users/1', target })), true, `should intercept target=${target}`);
+		}
+		for (const href of ['//evil.com/path', 'https://localhost/path', 'http://localhost:8080/path']) {
+			assert.equal(shouldInterceptLink(clickEvent, makeEl({ href })), false, `should not intercept cross-origin ${href}`);
+		}
+		assert.equal(shouldInterceptLink(clickEvent, makeEl({ href: '/users/1' })), true);
+		assert.equal(shouldInterceptLink(clickEvent, makeEl({ href: 'http://localhost/users/1' })), true);
+	} finally {
+		globalThis.window = origWin;
+	}
+});
+
 test('fill() blocks on* and srcdoc attributes and strips unsafe URLs in data-ashlar-attr', () => {
 	const origWin = globalThis.window;
 	const origWarn = console.warn;

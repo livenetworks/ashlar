@@ -124,18 +124,35 @@ export function isSafeUrl(value, attrName) {
  * @returns {boolean}
  */
 export function shouldInterceptLink(event, anchor) {
-	if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) {
+	if (!event || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) {
 		return false;
 	}
 	if (!anchor) return false;
-	const href = anchor.getAttribute('href');
-	if (!href) return false;
-	if (!isSafeUrl(href, 'href')) return false;
-	if (anchor.getAttribute('target') === '_blank') return false;
+	const rawHref = anchor.getAttribute('href');
+	if (!rawHref) return false;
+	const href = rawHref.trim();
+	if (!href || !isSafeUrl(href, 'href')) return false;
+	const target = anchor.getAttribute('target');
+	if (target && target.trim().toLowerCase() !== '_self') return false;
 	if (anchor.hasAttribute('download')) return false;
-	if (href.startsWith('mailto:') || href.startsWith('tel:')) return false;
+	const cleaned = href.replace(/[\u0000-\u0020\u007f]+/g, '');
+	if (/^(?:mailto|tel):/i.test(cleaned)) return false;
 	if (href === '#' || href.startsWith('#')) return false;
-	if (anchor.hostname && anchor.hostname !== window.location.hostname) return false;
+	const loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
+	if (loc && loc.origin && loc.origin !== 'null') {
+		try {
+			const resolved = new URL(href, loc.href || loc.origin);
+			if (resolved.origin === 'null' || (resolved.protocol !== 'http:' && resolved.protocol !== 'https:')) {
+				return false;
+			}
+			if (resolved.origin !== loc.origin) return false;
+		} catch (_) {
+			return false;
+		}
+	} else {
+		if (/^\/\//.test(cleaned)) return false;
+		if (loc && anchor.hostname && anchor.hostname !== loc.hostname) return false;
+	}
 	return true;
 }
 

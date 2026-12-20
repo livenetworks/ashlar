@@ -158,7 +158,11 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 		// click doesn't immediately close).
 		const self = this;
 		this._boundDocClick = function (e) {
-			if (self.dom.contains(e.target)) return;
+			if (self.dom.contains(e.target)) {
+				if (e.target !== self.dom || !e.isTrusted || !(e.detail > 0)) return;
+				const r = self.dom.getBoundingClientRect();
+				if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+			}
 			if (self.trigger && self.trigger.contains(e.target)) return;
 			self.close();
 		};

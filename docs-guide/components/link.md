@@ -1,6 +1,6 @@
 ---
 title: Link
-summary: Makes entire table rows or cards clickable by delegating to a primary anchor inside each item while keeping buttons, inputs, and text selection working.
+summary: Makes entire table rows or cards clickable by delegating to the first anchor inside each item while keeping embedded links, buttons, and inputs independently clickable.
 since: 3.0
 category: UI Components
 order: 22
@@ -36,21 +36,21 @@ Put `data-ashlar-link` on a container (`<tbody>` or `<section>`) holding items t
 
 `link` handles row containers (`<table>`, `<tbody>`, or generic containers with children) as well as standalone row elements (`<tr data-ashlar-link>` or `[data-ashlar-link]` cards). When initialized, it attaches a `MutationObserver` on container elements so dynamically inserted rows (for example from [`table`](./table.md) or [`list`](./list.md)) automatically receive row-link behavior.
 
-For each row, `link` finds the target anchor—preferring an element marked `[data-ashlar-link-primary]`, or otherwise the first `a[href]`. Links with unsafe URI schemes (`javascript:`, `vbscript:`, unsafe `data:`) are rejected before navigation or `window.open()`. On click, it ignores events inside `<a>`, `<button>`, `<input>`, `<select>`, `<textarea>`, `mousedown`-to-click text selections (`window.getSelection()`), or clicks already handled via `defaultPrevented`.
+For each row or item, `link` resolves the first `<a>` in document order (`row.querySelector('a')`), rejects unsafe URI schemes (`javascript:`, `vbscript:`, unsafe `data:`, `blob:`) before navigation or `window.open()`, and ignores clicks originating inside nested interactive elements (`<a>`, `<button>`, `<input>`, `<select>`, `<textarea>`).
 
 When triggered normally, `link` emits a cancelable `ashlar-link:navigate` event and calls `link.click()`. When clicked with `Ctrl`, `Meta`, or middle mouse button, it opens the URL via `window.open(href, '_blank', 'noopener,noreferrer')`. On pointer hover, it displays a fixed bottom-left status preview (`.ashlar-link-status`) showing the target URL, matching standard browser link behavior.
 
 ## Examples
 
-### Designating a primary link with `data-ashlar-link-primary`
+### Cards with secondary actions and links
 
-When a row contains multiple links (for example an avatar author link before the item title), mark the intended destination with `data-ashlar-link-primary`:
+When an item contains multiple controls, place the primary destination `<a>` first in document order so row clicks navigate there. Secondary `<a>` links and `<button>` controls remain independently clickable without triggering row delegation:
 
 ```html
 <div class="stack" data-ashlar-link>
 	<article class="card">
+		<h3><a href="/posts/88">Quarterly Architecture Notes</a></h3>
 		<a href="/users/elena">@elena</a>
-		<h3><a href="/posts/88" data-ashlar-link-primary>Quarterly Architecture Notes</a></h3>
 		<button type="button" class="btn btn-sm btn-outline">Bookmark</button>
 	</article>
 </div>
@@ -78,7 +78,6 @@ Cancel `ashlar-link:navigate` when a row click should open a drawer or route cli
 | Attribute | Element | Values | Default | Description |
 |---|---|---|---|---|
 | `data-ashlar-link` *(author)* | Container (`<table>`, `<tbody>`, `<div>`, `<ul>`) or individual row (`<tr>`, `<article>`) | Presence (optional value unused) | — | Activates row-click delegation across descendant items (container) or directly on the element (single row/card). |
-| `data-ashlar-link-primary` *(author)* | `<a>` inside a row | Presence | — | Overrides the default "first `<a>` in the row" rule as the row's click destination. |
 
 ### Events
 
@@ -99,12 +98,11 @@ Static utility attached at `window.Ashlar.ashlarLink` (container nodes receive `
 
 - Row clicks always rely on a real `<a href>` element inside the row, so keyboard navigation (`Tab`), screen-reader link lists, and context menus continue to work natively.
 - Keep descriptive text inside the primary `<a>` element rather than relying only on sibling cells for accessible naming.
-- Note that selecting text inside a clickable row automatically aborts navigation so users can still copy cell text.
 
 ## Common mistakes
 
 - Putting `data-ashlar-link` on a row that has no `<a href>` inside it → clicking the row does nothing → include at least one `<a>` element per clickable row.
-- Relying on a button's secondary `<a>` appearing earlier in DOM order than the title link → clicking the row navigates to the first `<a>` → add `data-ashlar-link-primary` to the main destination anchor.
+- Relying on a secondary `<a>` appearing earlier in DOM order than the title link → clicking the row navigates to the first `<a>` → place the primary destination `<a>` first in DOM order inside the row, or handle secondary actions with `<button>` / by intercepting `ashlar-link:navigate`.
 
 ## Related
 

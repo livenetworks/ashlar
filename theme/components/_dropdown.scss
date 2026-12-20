@@ -16,13 +16,11 @@
 	@include menu-items;
 }
 
-@keyframes ashlar-dropdown-in {
-	from {
-		opacity: 0;
-		transform: translateY(-4px) scale(0.98);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0) scale(1);
+[data-ashlar-dropdown] > [data-ashlar-toggle-for][aria-expanded="true"]:where(:not([type="submit"], .btn, .btn-soft, .btn-ghost, .btn-link)) {
+	--btn-bg: var(--bg-active);
+	--btn-border: color-mix(in srgb, var(--color-accent) 40%, var(--border-strong));
+
+	.app-header &:where(:not(.btn-outline, .header-actions *)) {
+		--btn-border: transparent;
 	}
 }

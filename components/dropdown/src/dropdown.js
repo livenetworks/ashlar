@@ -209,8 +209,12 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		if (this._boundDocClick) return;
 		const self = this;
 		this._boundDocClick = function (e) {
-			if (self.dom.contains(e.target)) return;
-			if (self.toggleEl && self.toggleEl.contains(e.target)) return;
+			if (self.dom.contains(e.target) && e.target !== self.toggleEl) return;
+			if (self.toggleEl && self.toggleEl.contains(e.target)) {
+				if (e.target !== self.toggleEl || !e.isTrusted || !(e.detail > 0)) return;
+				const r = self.toggleEl.getBoundingClientRect();
+				if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+			}
 			if (self.toggleEl && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open') {
 				self.toggleEl.setAttribute('data-ashlar-toggle', 'close');
 			}

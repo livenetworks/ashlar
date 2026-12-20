@@ -137,7 +137,7 @@ Rather than parsing raw string expressions out of inline `<script data-ashlar-ma
   ```
   ```html
   <!-- CSP Compliant: No inline evaluation occurs -->
-  <ul id="documents-module" data-ashlar-data-coordinator data-ashlar-data-mapper="documents-mapper" hidden>
+  <ul id="documents-module" data-ashlar-data-coordinator data-ashlar-data-coordinator-mapper="documents-mapper" hidden>
        <li id="documents" data-ashlar-data-store></li>
   </ul>
   ```
@@ -228,11 +228,11 @@ document.addEventListener('ashlar-router:navigated', (e) => {
 ### Trust Model & CDN Endpoints
 By default, `ashlar-icon` loads icons from a pinned version of the Tabler Icons library hosted on jsDelivr:
 - Default: `https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline/{name}.svg`
-- Custom prefix (`#ashlar-icon-custom-`): configurable via `window.LN_ICONS_CUSTOM_CDN`
-- Primary override: configurable via `window.LN_ICONS_CDN`
+- Custom prefix (`#ashlar-icon-custom-`): configurable via `window.Ashlar.iconCustomCdn`
+- Primary override: configurable via `window.Ashlar.iconCdn`
 
 ### `localStorage` Cache: Persistence Vector
-Fetched SVG strings are cached in `localStorage` under keys `lni:{id}` to prevent repeated network round-trips. When a cache hit occurs, the cached SVG payload rehydrates through the same symbol injection pipeline.
+Fetched SVG strings are cached in `localStorage` under keys `ashlar_icon:{id}` to prevent repeated network round-trips. When a cache hit occurs, the cached SVG payload rehydrates through the same symbol injection pipeline.
 > [!NOTE]
 > `localStorage` acts as a **persistence and escalation vector**, not an initial entry point (an attacker would already require arbitrary script execution on the origin to write to `localStorage`).
 
@@ -240,8 +240,8 @@ Fetched SVG strings are cached in `localStorage` under keys `lni:{id}` to preven
 For enterprise or air-gapped systems requiring strict origin isolation, configure a same-origin or self-hosted CDN URL before initializing `ashlar-icon`:
 ```javascript
 // Point to self-hosted same-origin icon assets
-window.LN_ICONS_CDN = '/assets/icons/tabler';
-window.LN_ICONS_CUSTOM_CDN = '/assets/icons/custom';
+window.Ashlar.iconCdn = '/assets/icons/tabler';
+window.Ashlar.iconCustomCdn = '/assets/icons/custom';
 ```
 
 ### Content Security Policy (CSP) Directives
@@ -253,7 +253,7 @@ Content-Security-Policy: default-src 'self'; connect-src 'self' https://cdn.jsde
 ### Fully Offline Alternative (Zero Network Fetch)
 If dynamic runtime fetching is forbidden entirely, compile an SVG sprite sheet and reference symbols directly via native SVG markup:
 ```html
-<svg class="icon" aria-hidden="true">
+<svg class="ashlar-icon" aria-hidden="true">
     <use href="/assets/icons.svg#icon-name"></use>
 </svg>
 ```

@@ -6,7 +6,7 @@ import { run, assert } from './_harness.mjs';
 // the other rewrites its href. Runs the built standalone files on a blank page.
 
 const PAGE_URL = 'http://localhost/ln-load-order-probe.html';
-const COMPONENTS = ['ashlar-external-links', 'ashlar-obfuscator'];
+const COMPONENTS = ['external-links', 'obfuscator'];
 const HINT = '(opens in new tab)';
 
 const script = name => '<script>'

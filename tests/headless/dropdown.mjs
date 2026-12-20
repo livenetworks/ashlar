@@ -267,4 +267,67 @@ run('demo/admin/dropdown.html', async ({ page }) => {
 	await expectActive(MENUS.start, 'Action 3', 'End');
 	await page.keyboard.press('Escape');
 	await expectClosed(MENUS.start, 'Escape');
+
+	// ─── Real pointer backdrop click-through & JS safety net ───
+	section('Real pointer backdrop click-through & JS safety net');
+	await bringIntoView(MENUS.start);
+	await page.click(trigger(MENUS.start));
+	await expectOpen(MENUS.start, 'Open before real mouse outside click');
+	const outsidePt = await page.evaluate(sel => {
+		const r = document.querySelector(sel).getBoundingClientRect();
+		return {
+			x: r.right + 40 < window.innerWidth ? r.right + 40 : Math.max(10, r.left - 40),
+			y: Math.max(80, Math.min(window.innerHeight - 20, r.top + 20))
+		};
+	}, menuSel(MENUS.start));
+	await page.mouse.click(outsidePt.x, outsidePt.y);
+	await expectClosed(MENUS.start, 'Real mouse click outside closes dropdown');
+
+	// Single real click on sibling trigger switches menus
+	await page.click(trigger(MENUS.start));
+	await expectOpen(MENUS.start, 'Open start before sibling mouse click');
+	const endCenter = await page.evaluate(sel => {
+		const r = document.querySelector(sel).getBoundingClientRect();
+		return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+	}, trigger(MENUS.end));
+	await page.mouse.click(endCenter.x, endCenter.y);
+	await expectClosed(MENUS.start, 'Single real click closes first dropdown');
+	await expectOpen(MENUS.end, 'Single real click opens second dropdown');
+	await page.keyboard.press('Escape');
+	await page.focus(trigger(MENUS.end));
+	await page.keyboard.press('Escape');
+	await expectClosed(MENUS.end, 'Escape cleanup after sibling switch');
+
+	// Force pointer-events: auto on ::backdrop to verify the JS getBoundingClientRect() safety net
+	await page.evaluate(() => {
+		const style = document.createElement('style');
+		style.id = 'test-force-backdrop';
+		style.textContent = '[data-ashlar-popover]::backdrop,[data-ashlar-dropdown-menu]::backdrop{pointer-events:auto !important}';
+		document.head.appendChild(style);
+	});
+	try {
+		await bringIntoView(MENUS.basic);
+		await page.click(trigger(MENUS.basic));
+		await expectOpen(MENUS.basic, 'Open with forced pointer-events:auto backdrop');
+		const pts = await page.evaluate(sel => {
+			const r = document.querySelector(sel).getBoundingClientRect();
+			return {
+				inX: r.left + 3,
+				inY: r.top + 3,
+				outX: r.right + 40 < window.innerWidth ? r.right + 40 : Math.max(10, r.left - 40),
+				outY: Math.max(80, Math.min(window.innerHeight - 20, r.top + 20))
+			};
+		}, menuSel(MENUS.basic));
+		await page.mouse.click(pts.inX, pts.inY);
+		await new Promise(r => setTimeout(r, 80));
+		assert((await state(MENUS.basic)).toggle === 'open', 'safety net: click inside menu padding keeps dropdown open');
+
+		await page.mouse.click(pts.outX, pts.outY);
+		await expectClosed(MENUS.basic, 'safety net: retargeted ::backdrop click outside closes dropdown');
+	} finally {
+		await page.evaluate(() => {
+			const s = document.getElementById('test-force-backdrop');
+			if (s) s.remove();
+		});
+	}
 });

@@ -285,14 +285,15 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 
 	AshlarEditor.prototype._setSurfaceHTML = function (html) {
 		const removed = [];
-		const clean = _sanitizeHTML(html == null ? '' : String(html), removed);
+		const meta = { mutated: false };
+		const clean = _sanitizeHTML(html == null ? '' : String(html), removed, meta);
 		if (this._surface.innerHTML !== clean) {
 			this._surface.innerHTML = clean;
 		}
 		if (removed.length && isDevMode(this.dom)) {
 			warn('[ashlar-editor] Sanitizer removed: ' + removed.join(', '), this.dom);
 		}
-		return removed.length > 0;
+		return removed.length > 0 || meta.mutated;
 	};
 
 	AshlarEditor.prototype._syncToTextarea = function () {
@@ -565,14 +566,14 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 	/**
 	 * Inertly parse and recursively sanitize an HTML string, keeping only allowed tags.
 	 */
-	function _sanitizeHTML(html, removed) {
+	function _sanitizeHTML(html, removed, meta) {
 		const t = document.createElement('template');
 		t.innerHTML = html;
-		_walkAndSanitize(t.content, removed);
+		_walkAndSanitize(t.content, removed, meta);
 		return t.innerHTML;
 	}
 
-	function _walkAndSanitize(node, removed) {
+	function _walkAndSanitize(node, removed, meta) {
 		const children = Array.from(node.childNodes);
 		for (let i = 0; i < children.length; i++) {
 			const child = children[i];
@@ -582,6 +583,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 
 			// Remove non-element nodes (comments, etc.)
 			if (child.nodeType !== 1) {
+				if (meta) meta.mutated = true;
 				node.removeChild(child);
 				continue;
 			}
@@ -591,14 +593,16 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 
 			if (child.namespaceURI !== 'http://www.w3.org/1999/xhtml' || DROP_TAGS[tagName]) {
 				_recordRemoved(removed, lowerTag);
+				if (meta) meta.mutated = true;
 				node.removeChild(child);
 				continue;
 			}
 
 			if (!ALLOWED_TAGS[tagName]) {
 				// Sanitize descendants before unwrapping so nested unsafe markup cannot bypass
-				_walkAndSanitize(child, removed);
+				_walkAndSanitize(child, removed, meta);
 				_recordRemoved(removed, lowerTag);
+				if (meta) meta.mutated = true;
 				while (child.firstChild) {
 					node.insertBefore(child.firstChild, child);
 				}
@@ -613,23 +617,34 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 						const href = child.getAttribute('href') || '';
 						if (!_isSafeHref(href)) {
 							_recordRemoved(removed, 'a[href]');
+							if (meta) meta.mutated = true;
 							child.removeAttribute('href');
+						} else {
+							const cleanHref = href.replace(/[\u0000-\u001f\u007f]+/g, '').trim();
+							if (cleanHref !== href) {
+								child.setAttribute('href', cleanHref);
+								if (meta) meta.mutated = true;
+							}
 						}
 					} else if (tagName === 'A' && attrName === 'rel' && child.getAttribute('rel') === 'noopener noreferrer') {
 						continue;
 					} else {
 						_recordRemoved(removed, lowerTag + '[' + attrName + ']');
+						if (meta) meta.mutated = true;
 						child.removeAttribute(attrName);
 					}
 				}
 
 				// Ensure links open safely
 				if (tagName === 'A') {
-					child.setAttribute('rel', 'noopener noreferrer');
+					if (child.getAttribute('rel') !== 'noopener noreferrer') {
+						child.setAttribute('rel', 'noopener noreferrer');
+						if (meta) meta.mutated = true;
+					}
 				}
 
 				// Recurse
-				_walkAndSanitize(child, removed);
+				_walkAndSanitize(child, removed, meta);
 			}
 		}
 	}
@@ -710,7 +725,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		}
 
 		function _apply() {
-			const url = input.value.trim();
+			const url = input.value.replace(/[\u0000-\u001f\u007f]+/g, '').trim();
 			_cleanupPopover();
 
 			_restoreSelection();

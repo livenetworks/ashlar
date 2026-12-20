@@ -16,3 +16,14 @@
 		display: block;
 	}
 }
+
+[data-ashlar-popover-for] .ashlar-chevron {
+	flex-shrink: 0;
+	@media (prefers-reduced-motion: no-preference) {
+		transition: transform 200ms ease;
+	}
+}
+
+[data-ashlar-popover-for][aria-expanded="true"] .ashlar-chevron {
+	transform: rotate(180deg);
+}

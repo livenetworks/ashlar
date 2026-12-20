@@ -225,6 +225,7 @@ test('observeLifecycle: registering the same entry object twice is a no-op and r
 		const d1 = observeLifecycle(entry);
 		const d2 = observeLifecycle(entry);
 
+		assert.equal(d1, d2, 'duplicate registration returns the active disposer');
 		assert.equal(globalThis.window.Ashlar._lifecycleRegistry.length, 1);
 		assert.equal(globalThis.window.Ashlar._subtreeRegistry.length, 1);
 
@@ -233,7 +234,6 @@ test('observeLifecycle: registering the same entry object twice is a no-op and r
 		assert.equal(initCount, 1);
 
 		d1();
-		d2();
 		assert.equal(globalThis.window.Ashlar._lifecycleRegistry.length, 0);
 		assert.equal(globalThis.window.Ashlar._subtreeRegistry.length, 0);
 
@@ -242,6 +242,7 @@ test('observeLifecycle: registering the same entry object twice is a no-op and r
 		env.fire([{ type: 'childList', target: null, addedNodes: [node], removedNodes: [] }]);
 		assert.equal(initCount, 2);
 		d1(); // old disposer must not affect new registration
+		d2(); // duplicate old disposer must not affect new registration
 		env.fire([{ type: 'childList', target: null, addedNodes: [node], removedNodes: [] }]);
 		assert.equal(initCount, 3);
 		d3();

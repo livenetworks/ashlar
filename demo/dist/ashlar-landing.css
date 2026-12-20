@@ -168,6 +168,19 @@ body.ashlar-modal-open {
   display: block;
 }
 
+[data-ashlar-popover-for] .ashlar-chevron {
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ashlar-popover-for] .ashlar-chevron {
+    transition: transform 200ms ease;
+  }
+}
+
+[data-ashlar-popover-for][aria-expanded=true] .ashlar-chevron {
+  transform: rotate(180deg);
+}
+
 [data-ashlar-repeater-list] {
   list-style: none;
   margin: 0;
@@ -648,7 +661,7 @@ body.ashlar-modal-open {
 :where([data-ashlar-theme]),
 :where([data-ashlar-skin]) {
   --shadow-resting: var(--shadow-sm);
-  --shadow-floating: var(--shadow-md);
+  --shadow-floating: var(--shadow-lg);
   --shadow-overlay: var(--shadow-xl);
   --color-bg: var(--bg-base);
   --color-fg: var(--fg-default);
@@ -720,7 +733,7 @@ body.ashlar-modal-open {
   --shadow-xs: 0 1px 2px hsl(215 40% 20% / 0.04);
   --shadow-sm: 0 2px 6px hsl(215 40% 20% / 0.05);
   --shadow-md: 0 4px 16px -4px hsl(215 40% 20% / 0.10);
-  --shadow-lg: 0 12px 32px -8px hsl(215 40% 20% / 0.14);
+  --shadow-lg: 0 16px 36px -8px hsl(215 40% 16% / 0.18), 0 4px 12px -2px hsl(215 40% 16% / 0.08);
   --shadow-xl: 0 24px 48px -12px hsl(215 40% 20% / 0.18);
   --shadow-2xl: 0 32px 64px -16px hsl(215 40% 20% / 0.22);
   --shadow-inner:
@@ -741,6 +754,7 @@ body.ashlar-modal-open {
   --border-ui: hsl(215 20% 58%);
   --accent-hover-shift: -8;
   --color-scrim: hsl(var(--color-neutral-900) / 0.5);
+  --color-scrim-subtle: hsl(var(--color-neutral-900) / 0.10);
   --app-scrim-bg: hsl(var(--color-neutral-900) / 0.4);
   color-scheme: light;
 }
@@ -773,6 +787,7 @@ body.ashlar-modal-open {
   --border-ui: hsl(var(--color-neutral-400));
   --accent-hover-shift: 8;
   --color-scrim: hsl(0 0% 0% / 0.6);
+  --color-scrim-subtle: hsl(0 0% 0% / 0.26);
   --app-scrim-bg: hsl(0 0% 0% / 0.4);
   --color-success: 142 69% 48%;
   --color-warning: 38 92% 55%;
@@ -797,8 +812,8 @@ body.ashlar-modal-open {
   	0 4px 6px -1px hsl(0 0% 0% / 0.45),
   	0 2px 4px -2px hsl(0 0% 0% / 0.30);
   --shadow-lg:
-  	0 10px 15px -3px hsl(0 0% 0% / 0.50),
-  	0 4px 6px -4px hsl(0 0% 0% / 0.35);
+  	0 16px 32px -6px hsl(0 0% 0% / 0.55),
+  	0 6px 12px -4px hsl(0 0% 0% / 0.38);
   --shadow-xl:
   	0 20px 25px -5px hsl(0 0% 0% / 0.60),
   	0 8px 10px -6px hsl(0 0% 0% / 0.40);
@@ -839,6 +854,7 @@ body.ashlar-modal-open {
     --border-ui: hsl(var(--color-neutral-400));
     --accent-hover-shift: 8;
     --color-scrim: hsl(0 0% 0% / 0.6);
+    --color-scrim-subtle: hsl(0 0% 0% / 0.26);
     --app-scrim-bg: hsl(0 0% 0% / 0.4);
     --color-success: 142 69% 48%;
     --color-warning: 38 92% 55%;
@@ -863,8 +879,8 @@ body.ashlar-modal-open {
     	0 4px 6px -1px hsl(0 0% 0% / 0.45),
     	0 2px 4px -2px hsl(0 0% 0% / 0.30);
     --shadow-lg:
-    	0 10px 15px -3px hsl(0 0% 0% / 0.50),
-    	0 4px 6px -4px hsl(0 0% 0% / 0.35);
+    	0 16px 32px -6px hsl(0 0% 0% / 0.55),
+    	0 6px 12px -4px hsl(0 0% 0% / 0.38);
     --shadow-xl:
     	0 20px 25px -5px hsl(0 0% 0% / 0.60),
     	0 8px 10px -6px hsl(0 0% 0% / 0.40);
@@ -4776,22 +4792,60 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
 [data-ashlar-dropdown-menu],
 .dropdown {
   --color-bg: var(--bg-elevated);
-  --color-border: var(--border-subtle);
+  --color-fg: var(--fg-default);
+  --color-border: color-mix(in srgb, var(--border-strong) 55%, var(--border-subtle));
   --shadow: var(--shadow-floating), var(--surface-highlight, inset 0 0 0 0 transparent);
   background: var(--color-bg);
+  color: var(--color-fg);
   border-block-start: var(--border-block-start, var(--border-width) solid var(--color-border));
   border-block-end: var(--border-block-end, var(--border-width) solid var(--color-border));
   border-inline-start: var(--border-inline-start, var(--border-width) solid var(--color-border));
   border-inline-end: var(--border-inline-end, var(--border-width) solid var(--color-border));
-  border-radius: var(--radius);
+  border-radius: var(--floating-radius, var(--radius));
   box-shadow: var(--shadow);
-  background-color: color-mix(in srgb, var(--color-bg) calc(0.92 * 100%), transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+}
+[data-ashlar-dropdown-menu]::backdrop,
+.dropdown::backdrop {
+  background-color: var(--floating-backdrop, var(--color-scrim-subtle));
+  pointer-events: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ashlar-dropdown-menu]::backdrop,
+  .dropdown::backdrop {
+    transition: opacity var(--transition-fast);
+  }
+}
+@starting-style {
+  [data-ashlar-dropdown-menu]::backdrop,
+  .dropdown::backdrop {
+    opacity: 0;
+  }
+}
+:is(dialog, [data-ashlar-popover], [data-ashlar-dropdown-menu]) [data-ashlar-dropdown-menu]::backdrop,
+:is(dialog, [data-ashlar-popover], [data-ashlar-dropdown-menu]) .dropdown::backdrop {
+  background-color: transparent;
+}
+[data-ashlar-dropdown-menu],
+.dropdown {
   position: fixed;
   inset: auto;
   margin: 0;
-  min-width: var(--dropdown-min-width, 14rem);
+  min-inline-size: var(--dropdown-min-width, 14rem);
+  max-inline-size: min(var(--dropdown-max-width, 22rem), 100vw - 2 * var(--size-md));
+  transform-origin: top center;
+}
+[data-ashlar-dropdown-menu][data-ashlar-dropdown-placement^=top],
+.dropdown[data-ashlar-dropdown-placement^=top] {
+  transform-origin: bottom center;
+}
+[data-ashlar-dropdown-menu][data-ashlar-dropdown-placement^=left],
+.dropdown[data-ashlar-dropdown-placement^=left] {
+  transform-origin: center right;
+}
+[data-ashlar-dropdown-menu][data-ashlar-dropdown-placement^=right],
+.dropdown[data-ashlar-dropdown-placement^=right] {
+  transform-origin: center left;
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-ashlar-dropdown-menu],
@@ -4878,7 +4932,7 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   justify-content: flex-start;
   gap: var(--gap);
   padding: var(--padding-y) var(--padding-x);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: transparent;
   border: none;
   outline: none;
@@ -4896,15 +4950,40 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   color: var(--color-fg);
   transition: background-color 120ms ease, color 120ms ease;
 }
+[data-ashlar-dropdown-menu] :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]) > .ashlar-icon,
+.dropdown :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]) > .ashlar-icon {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+  transition: color 120ms ease;
+}
 [data-ashlar-dropdown-menu] :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):is(.success, .error, .warning, .info),
 .dropdown :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):is(.success, .error, .warning, .info) {
   --color-accent: hsl(var(--color-primary));
   --color-fg: var(--color-accent);
 }
+[data-ashlar-dropdown-menu] :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):is(.success, .error, .warning, .info) > .ashlar-icon,
+.dropdown :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):is(.success, .error, .warning, .info) > .ashlar-icon {
+  color: currentColor;
+}
 [data-ashlar-dropdown-menu] :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):hover:not(:disabled),
 .dropdown :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
   color: var(--color-fg);
+}
+[data-ashlar-dropdown-menu] :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):hover:not(:disabled) > .ashlar-icon,
+.dropdown :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):hover:not(:disabled) > .ashlar-icon {
+  color: currentColor;
+}
+[data-ashlar-dropdown-menu] :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):focus-visible:not(:disabled),
+.dropdown :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):focus-visible:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
+  color: var(--color-fg);
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  outline-offset: -2px;
+}
+[data-ashlar-dropdown-menu] :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):focus-visible:not(:disabled) > .ashlar-icon,
+.dropdown :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):focus-visible:not(:disabled) > .ashlar-icon {
+  color: currentColor;
 }
 [data-ashlar-dropdown-menu] :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):active:not(:disabled),
 .dropdown :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):active:not(:disabled) {
@@ -4918,14 +4997,21 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   color: var(--color-accent);
   font-weight: var(--font-medium);
 }
+[data-ashlar-dropdown-menu] :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button])[aria-current=true] > .ashlar-icon, [data-ashlar-dropdown-menu] :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]).active > .ashlar-icon,
+.dropdown :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button])[aria-current=true] > .ashlar-icon,
+.dropdown :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]).active > .ashlar-icon {
+  color: currentColor;
+}
 [data-ashlar-dropdown-menu] hr,
 .dropdown hr {
   border: none;
-  border-top: var(--border-width) solid var(--color-border);
-  margin: var(--size-xs) 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+  margin-block: var(--size-xs);
+  margin-inline: calc(-1 * var(--_menu-bleed-x, 0px));
 }
 [data-ashlar-dropdown-menu],
 .dropdown {
+  --_menu-bleed-x: var(--padding-y);
   padding: var(--padding-y);
 }
 
@@ -4965,7 +5051,7 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   justify-content: flex-start;
   gap: var(--gap);
   padding: var(--padding-y) var(--padding-x);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: transparent;
   border: none;
   outline: none;
@@ -4983,13 +5069,33 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   color: var(--color-fg);
   transition: background-color 120ms ease, color 120ms ease;
 }
+.menu-items :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]) > .ashlar-icon {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+  transition: color 120ms ease;
+}
 .menu-items :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):is(.success, .error, .warning, .info) {
   --color-accent: hsl(var(--color-primary));
   --color-fg: var(--color-accent);
 }
+.menu-items :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):is(.success, .error, .warning, .info) > .ashlar-icon {
+  color: currentColor;
+}
 .menu-items :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
   color: var(--color-fg);
+}
+.menu-items :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):hover:not(:disabled) > .ashlar-icon {
+  color: currentColor;
+}
+.menu-items :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):focus-visible:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
+  color: var(--color-fg);
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  outline-offset: -2px;
+}
+.menu-items :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):focus-visible:not(:disabled) > .ashlar-icon {
+  color: currentColor;
 }
 .menu-items :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):active:not(:disabled) {
   background-color: color-mix(in srgb, var(--color-accent) var(--tint-active), transparent);
@@ -5000,54 +5106,522 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   color: var(--color-accent);
   font-weight: var(--font-medium);
 }
+.menu-items :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button])[aria-current=true] > .ashlar-icon, .menu-items :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]).active > .ashlar-icon {
+  color: currentColor;
+}
 .menu-items hr {
   border: none;
-  border-top: var(--border-width) solid var(--color-border);
-  margin: var(--size-xs) 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+  margin-block: var(--size-xs);
+  margin-inline: calc(-1 * var(--_menu-bleed-x, 0px));
 }
 
-@keyframes ashlar-dropdown-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+[data-ashlar-dropdown] > [data-ashlar-toggle-for][aria-expanded=true]:where(:not([type=submit], .btn, .btn-soft, .btn-ghost, .btn-link)) {
+  --btn-bg: var(--bg-active);
+  --btn-border: color-mix(in srgb, var(--color-accent) 40%, var(--border-strong));
 }
+.app-header [data-ashlar-dropdown] > [data-ashlar-toggle-for][aria-expanded=true]:where(:not([type=submit], .btn, .btn-soft, .btn-ghost, .btn-link)):where(:not(.btn-outline, .header-actions *)) {
+  --btn-border: transparent;
+}
+
 [data-ashlar-popover] {
   --color-bg: var(--bg-elevated);
-  --color-border: var(--border-subtle);
+  --color-fg: var(--fg-default);
+  --color-border: color-mix(in srgb, var(--border-strong) 55%, var(--border-subtle));
   --shadow: var(--shadow-floating), var(--surface-highlight, inset 0 0 0 0 transparent);
   background: var(--color-bg);
+  color: var(--color-fg);
   border-block-start: var(--border-block-start, var(--border-width) solid var(--color-border));
   border-block-end: var(--border-block-end, var(--border-width) solid var(--color-border));
   border-inline-start: var(--border-inline-start, var(--border-width) solid var(--color-border));
   border-inline-end: var(--border-inline-end, var(--border-width) solid var(--color-border));
-  border-radius: var(--radius);
+  border-radius: var(--floating-radius, var(--radius));
   box-shadow: var(--shadow);
-  background-color: color-mix(in srgb, var(--color-bg) calc(0.92 * 100%), transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+}
+[data-ashlar-popover]::backdrop {
+  background-color: var(--floating-backdrop, var(--color-scrim-subtle));
+  pointer-events: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ashlar-popover]::backdrop {
+    transition: opacity var(--transition-fast);
+  }
+}
+@starting-style {
+  [data-ashlar-popover]::backdrop {
+    opacity: 0;
+  }
+}
+:is(dialog, [data-ashlar-popover], [data-ashlar-dropdown-menu]) [data-ashlar-popover]::backdrop {
+  background-color: transparent;
+}
+[data-ashlar-popover] {
   display: none;
   position: fixed;
   inset: auto;
   margin: 0;
-  min-width: 14rem;
-  max-width: 24rem;
-  padding: var(--padding-y);
+  min-inline-size: var(--popover-min-width, 14rem);
+  max-inline-size: min(var(--popover-max-width, 24rem), 100vw - 2 * var(--size-md));
+  --_popover-pad-y: var(--card-padding-y);
+  --_popover-pad-x: var(--card-padding-x);
+  --_menu-bleed-x: var(--_popover-pad-x);
+  padding: var(--_popover-pad-y) var(--_popover-pad-x);
+  transform-origin: top center;
+}
+[data-ashlar-popover][data-ashlar-popover-placement^=top] {
+  transform-origin: bottom center;
+}
+[data-ashlar-popover][data-ashlar-popover-placement^=left] {
+  transform-origin: center right;
+}
+[data-ashlar-popover][data-ashlar-popover-placement^=right] {
+  transform-origin: center left;
 }
 [data-ashlar-popover][data-ashlar-popover=open] {
   display: block;
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-ashlar-popover][data-ashlar-popover=open] {
-    animation: ashlar-popover-fade var(--transition-fast);
+    animation: ashlar-scale-in var(--transition-fast) cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
 [data-ashlar-popover]:focus {
   outline: none;
+}
+[data-ashlar-popover]:has(> ul, > nav > ul) {
+  --_popover-pad-y: var(--padding-y);
+  --_popover-pad-x: var(--padding-y);
+  --_menu-bleed-x: var(--padding-y);
+}
+[data-ashlar-popover]:has(> main, > form:only-child > main) {
+  max-inline-size: min(var(--popover-dialog-max-width, 32rem), 100vw - 2 * var(--size-md));
+  --_popover-pad-y: 0px;
+  --_popover-pad-x: 0px;
+  --_menu-bleed-x: 0px;
+  padding: 0;
+}
+[data-ashlar-popover]:has(> main, > form:only-child > main)[data-ashlar-popover=open] {
+  display: flex;
+  flex-direction: column;
+  max-block-size: min(80dvh, 36rem);
+}
+[data-ashlar-popover] > form:only-child:has(> main) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  margin: 0;
+  border-radius: inherit;
+}
+[data-ashlar-popover] > header,
+[data-ashlar-popover] > form:only-child:has(> main) > header {
+  --btn-font-size: var(--text-xs);
+  --btn-line-height: 1.25;
+  --btn-gap: var(--size-xs);
+  --btn-icon-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--card-padding-y) - var(--size-xs-up)) var(--card-padding-x);
+  min-height: calc(var(--control-line-height) + 2 * var(--card-padding-y) - var(--size-2xs));
+  border-block-end: var(--border-block-end, var(--border-width) solid var(--color-border));
+  background: var(--panel-header-bg, var(--color-bg));
+  transition: all var(--transition-base);
+  margin-bottom: 0;
+}
+[data-ashlar-popover] > header :is(h1, h2, h3, h4, h5, h6),
+[data-ashlar-popover] > form:only-child:has(> main) > header :is(h1, h2, h3, h4, h5, h6) {
+  --font-size: var(--text-title-sm);
+  font-size: var(--font-size);
+  --line-height: var(--lh-title-sm);
+  line-height: var(--line-height);
+  font-weight: var(--font-semibold);
+  color: var(--color-fg);
+  margin: 0;
+}
+[data-ashlar-popover] > header hgroup,
+[data-ashlar-popover] > form:only-child:has(> main) > header hgroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2xs);
+  min-inline-size: 0;
+  margin: 0;
+}
+[data-ashlar-popover] > header hgroup > p,
+[data-ashlar-popover] > form:only-child:has(> main) > header hgroup > p {
+  --font-size: var(--text-caption);
+  font-size: var(--font-size);
+  --line-height: var(--lh-caption);
+  line-height: var(--line-height);
+  color: var(--fg-muted);
+  margin: 0;
+}
+[data-ashlar-popover] > header ul:where(:not([role=tablist],
+[role=menu],
+[data-ashlar-dropdown-menu],
+.dropdown,
+[data-ashlar-dropdown] ul,
+[data-ashlar-popover] ul,
+[data-ashlar-translations-active])),
+[data-ashlar-popover] > form:only-child:has(> main) > header ul:where(:not([role=tablist],
+[role=menu],
+[data-ashlar-dropdown-menu],
+.dropdown,
+[data-ashlar-dropdown] ul,
+[data-ashlar-popover] ul,
+[data-ashlar-translations-active])) {
+  display: flex;
+  align-items: center;
+  gap: var(--size-sm);
+}
+[data-ashlar-popover] > header ul:where(:not([role=tablist],
+[role=menu],
+[data-ashlar-dropdown-menu],
+.dropdown,
+[data-ashlar-dropdown] ul,
+[data-ashlar-popover] ul,
+[data-ashlar-translations-active])) > li,
+[data-ashlar-popover] > form:only-child:has(> main) > header ul:where(:not([role=tablist],
+[role=menu],
+[data-ashlar-dropdown-menu],
+.dropdown,
+[data-ashlar-dropdown] ul,
+[data-ashlar-popover] ul,
+[data-ashlar-translations-active])) > li {
+  display: inline-flex;
+  align-items: center;
+}
+[data-ashlar-popover] > header button[data-ashlar-modal-close],
+[data-ashlar-popover] > header button[aria-label=Close],
+[data-ashlar-popover] > header button[data-ashlar-toggle],
+[data-ashlar-popover] > form:only-child:has(> main) > header button[data-ashlar-modal-close],
+[data-ashlar-popover] > form:only-child:has(> main) > header button[aria-label=Close],
+[data-ashlar-popover] > form:only-child:has(> main) > header button[data-ashlar-toggle] {
+  --btn-padding-y: var(--size-2xs);
+  --btn-padding-x: var(--size-2xs);
+  --shadow: none;
+  min-height: 0;
+  height: 1.75rem;
+  width: 1.75rem;
+}
+[data-ashlar-popover] > header:has(> nav[role=tablist]),
+[data-ashlar-popover] > form:only-child:has(> main) > header:has(> nav[role=tablist]) {
+  padding-block: 0;
+  min-height: 0;
+}
+[data-ashlar-popover] > header:has(> nav[role=tablist]) > nav[role=tablist],
+[data-ashlar-popover] > form:only-child:has(> main) > header:has(> nav[role=tablist]) > nav[role=tablist] {
+  border-bottom: none;
+}
+[data-ashlar-popover] > header,
+[data-ashlar-popover] > form:only-child:has(> main) > header {
+  flex-shrink: 0;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+[data-ashlar-popover] > main,
+[data-ashlar-popover] > form:only-child > main {
+  padding: var(--card-padding-y) var(--card-padding-x);
+  --nested-card-bg: var(--bg-elevated);
+  --nested-card-shadow: none;
+}
+[data-ashlar-popover] > main:has(> :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator])),
+[data-ashlar-popover] > form:only-child > main:has(> :is(.table-container, [data-ashlar-table], [data-ashlar-table-coordinator])) {
+  overflow-x: clip;
+  max-width: 100%;
+}
+[data-ashlar-popover] > main:has(> table),
+[data-ashlar-popover] > form:only-child > main:has(> table) {
+  container-type: inline-size;
+  container-name: table;
+  overflow: clip;
+  max-inline-size: 100%;
+  max-block-size: none;
+}
+[data-ashlar-popover] > main:has(> .ashlar-table__toolbar ~ table),
+[data-ashlar-popover] > form:only-child > main:has(> .ashlar-table__toolbar ~ table) {
+  gap: 0;
+}
+[data-ashlar-popover] > main table,
+[data-ashlar-popover] > form:only-child > main table {
+  min-width: var(--table-min-width, 0);
+}
+[data-ashlar-popover] > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))),
+[data-ashlar-popover] > form:only-child > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) {
+  padding: 0;
+}
+[data-ashlar-popover] > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > table,
+[data-ashlar-popover] > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > .table-container,
+[data-ashlar-popover] > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > .table-container > table,
+[data-ashlar-popover] > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > [data-ashlar-table],
+[data-ashlar-popover] > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > [data-ashlar-table] > table,
+[data-ashlar-popover] > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > [data-ashlar-table-coordinator] [data-ashlar-table],
+[data-ashlar-popover] > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > [data-ashlar-table-coordinator] table,
+[data-ashlar-popover] > form:only-child > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > table,
+[data-ashlar-popover] > form:only-child > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > .table-container,
+[data-ashlar-popover] > form:only-child > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > .table-container > table,
+[data-ashlar-popover] > form:only-child > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > [data-ashlar-table],
+[data-ashlar-popover] > form:only-child > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > [data-ashlar-table] > table,
+[data-ashlar-popover] > form:only-child > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > [data-ashlar-table-coordinator] [data-ashlar-table],
+[data-ashlar-popover] > form:only-child > main:has(> :is(table, .table-container, [data-ashlar-table], [data-ashlar-table-coordinator])):not(:has(> :not(table,
+.table-container,
+[data-ashlar-table],
+[data-ashlar-table-coordinator],
+.ashlar-table__toolbar,
+.ashlar-table__footer,
+.ashlar-table__filters,
+.ashlar-table__chips,
+[data-ashlar-table-empty],
+[data-ashlar-popover],
+template,
+script,
+[hidden]))) > [data-ashlar-table-coordinator] table {
+  --_table-radius: 0px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin-block: 0;
+}
+[data-ashlar-popover] > main > .alert.banner,
+[data-ashlar-popover] > form:only-child > main > .alert.banner {
+  margin-inline: calc(-1 * var(--card-padding-x));
+  width: auto;
+}
+[data-ashlar-popover] > main > .alert.banner:first-child,
+[data-ashlar-popover] > form:only-child > main > .alert.banner:first-child {
+  margin-block-start: calc(-1 * var(--card-padding-y));
+}
+[data-ashlar-popover] > main > .alert.banner:has(+ :not(.alert.banner, template, script, [hidden])),
+[data-ashlar-popover] > form:only-child > main > .alert.banner:has(+ :not(.alert.banner, template, script, [hidden])) {
+  margin-block-end: var(--card-padding-y);
+}
+[data-ashlar-popover] > main:has(> .alert.banner):not(:has(> :not(.alert.banner, template, script, [hidden]))),
+[data-ashlar-popover] > form:only-child > main:has(> .alert.banner):not(:has(> :not(.alert.banner, template, script, [hidden]))) {
+  padding: 0;
+}
+[data-ashlar-popover] > main:has(> .alert.banner):not(:has(> :not(.alert.banner, template, script, [hidden]))) > .alert.banner,
+[data-ashlar-popover] > form:only-child > main:has(> .alert.banner):not(:has(> :not(.alert.banner, template, script, [hidden]))) > .alert.banner {
+  margin: 0;
+  width: 100%;
+}
+[data-ashlar-popover] > main:has(> .alert.banner):not(:has(> :not(.alert.banner, template, script, [hidden]))) > .alert.banner:not([data-ashlar-toggle=close]):not(:has(~ .alert.banner:not([data-ashlar-toggle=close]))),
+[data-ashlar-popover] > form:only-child > main:has(> .alert.banner):not(:has(> :not(.alert.banner, template, script, [hidden]))) > .alert.banner:not([data-ashlar-toggle=close]):not(:has(~ .alert.banner:not([data-ashlar-toggle=close]))) {
+  border-block-end: none;
+}
+[data-ashlar-popover] > main > :is(table, .table-container, [data-ashlar-table], .ashlar-table__footer):last-child,
+[data-ashlar-popover] > form:only-child > main > :is(table, .table-container, [data-ashlar-table], .ashlar-table__footer):last-child {
+  margin-block-end: 0;
+}
+[data-ashlar-popover] > main,
+[data-ashlar-popover] > form:only-child > main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-sm-up);
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior: contain;
+  --nested-card-bg: var(--bg-sunken);
+}
+[data-ashlar-popover] > footer,
+[data-ashlar-popover] > form:only-child:has(> main) > footer {
+  padding: var(--card-padding-y) var(--card-padding-x);
+  border-block-start: var(--border-block-start, var(--border-width) solid var(--color-border));
+  background: var(--panel-footer-bg, var(--color-bg));
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap);
+  flex-shrink: 0;
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+[data-ashlar-popover] > p:first-child {
+  margin-block-start: 0;
+}
+[data-ashlar-popover] > p:last-child {
+  margin-block-end: 0;
 }
 [data-ashlar-popover] > search:has(> input[type=search]) {
   display: flex;
@@ -5064,8 +5638,9 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
 }
 [data-ashlar-popover] hr {
   border: none;
-  border-top: var(--border-width) solid var(--color-border);
-  margin: var(--size-xs) 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+  margin-block: var(--size-xs);
+  margin-inline: calc(-1 * var(--_menu-bleed-x, 0px));
 }
 [data-ashlar-popover]:has(> ul > li > :is(a, button),
 > ul > li > form > button,
@@ -5110,7 +5685,7 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
 }
 [data-ashlar-popover] > ul li + li,
 [data-ashlar-popover] > nav > ul li + li {
-  margin-top: var(--size-2xs);
+  margin-block-start: var(--size-2xs);
 }
 [data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
 > li > form > :is(button, input[type=submit], input[type=reset], input[type=button])),
@@ -5166,7 +5741,7 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   justify-content: flex-start;
   gap: var(--gap);
   padding: var(--padding-y) var(--padding-x);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: transparent;
   border: none;
   outline: none;
@@ -5185,6 +5760,14 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   transition: background-color 120ms ease, color 120ms ease;
 }
 [data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]) > .ashlar-icon,
+[data-ashlar-popover] > nav > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]) > .ashlar-icon {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+  transition: color 120ms ease;
+}
+[data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
 > li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):is(.success, .error, .warning, .info),
 [data-ashlar-popover] > nav > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
 > li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):is(.success, .error, .warning, .info) {
@@ -5192,11 +5775,38 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   --color-fg: var(--color-accent);
 }
 [data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):is(.success, .error, .warning, .info) > .ashlar-icon,
+[data-ashlar-popover] > nav > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):is(.success, .error, .warning, .info) > .ashlar-icon {
+  color: currentColor;
+}
+[data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
 > li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):hover:not(:disabled),
 [data-ashlar-popover] > nav > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
 > li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
   color: var(--color-fg);
+}
+[data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):hover:not(:disabled) > .ashlar-icon,
+[data-ashlar-popover] > nav > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):hover:not(:disabled) > .ashlar-icon {
+  color: currentColor;
+}
+[data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):focus-visible:not(:disabled),
+[data-ashlar-popover] > nav > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):focus-visible:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
+  color: var(--color-fg);
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  outline-offset: -2px;
+}
+[data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):focus-visible:not(:disabled) > .ashlar-icon,
+[data-ashlar-popover] > nav > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):focus-visible:not(:disabled) > .ashlar-icon {
+  color: currentColor;
 }
 [data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
 > li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]):active:not(:disabled),
@@ -5217,12 +5827,22 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   font-weight: var(--font-medium);
 }
 [data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button])[aria-current=true] > .ashlar-icon, [data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]).active > .ashlar-icon,
+[data-ashlar-popover] > nav > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button])[aria-current=true] > .ashlar-icon,
+[data-ashlar-popover] > nav > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
+> li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) :is(li, form) > :is(a, button, input[type=submit], input[type=reset], input[type=button]).active > .ashlar-icon {
+  color: currentColor;
+}
+[data-ashlar-popover] > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
 > li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) hr,
 [data-ashlar-popover] > nav > ul:has(> li > :is(a, button, input[type=submit], input[type=reset], input[type=button]),
 > li > form > :is(button, input[type=submit], input[type=reset], input[type=button])) hr {
   border: none;
-  border-top: var(--border-width) solid var(--color-border);
-  margin: var(--size-xs) 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+  margin-block: var(--size-xs);
+  margin-inline: calc(-1 * var(--_menu-bleed-x, 0px));
 }
 [data-ashlar-popover] > ul:has(> li > label) li label,
 [data-ashlar-popover] > nav > ul:has(> li > label) li label {
@@ -5341,10 +5961,16 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   border: none;
   --padding-y: var(--size-xs-up);
   padding: var(--padding-y) var(--padding-x);
+  border-radius: var(--radius-sm);
 }
 [data-ashlar-popover] > ul:has(> li > label) li label:hover,
 [data-ashlar-popover] > nav > ul:has(> li > label) li label:hover {
   background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
+}
+[data-ashlar-popover] > ul:has(> li > label) li label:has(> input:focus-visible),
+[data-ashlar-popover] > nav > ul:has(> li > label) li label:has(> input:focus-visible) {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  outline-offset: -2px;
 }
 [data-ashlar-popover] > ul:has(> li > label) li label:has(> input:checked),
 [data-ashlar-popover] > nav > ul:has(> li > label) li label:has(> input:checked) {
@@ -5357,16 +5983,14 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   background-color: var(--color-accent-tint-strong);
 }
 
-@keyframes ashlar-popover-fade {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+[data-ashlar-popover-for][aria-expanded=true]:where(:not([type=submit], .btn, .btn-soft, .btn-ghost, .btn-link)) {
+  --btn-bg: var(--bg-active);
+  --btn-border: color-mix(in srgb, var(--color-accent) 40%, var(--border-strong));
 }
+.app-header [data-ashlar-popover-for][aria-expanded=true]:where(:not([type=submit], .btn, .btn-soft, .btn-ghost, .btn-link)):where(:not(.btn-outline, .header-actions *)) {
+  --btn-border: transparent;
+}
+
 .avatar {
   display: inline-flex;
   align-items: center;

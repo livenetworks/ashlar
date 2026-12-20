@@ -179,8 +179,8 @@ Source: [theme/config/mixins/_dropdown.scss](../../theme/config/mixins/_dropdown
 | Mixin | What it gives |
 |---|---|
 | `dropdown` | The wrapper: `position: relative`. |
-| `dropdown-menu` | The floating panel (`floating-panel`, `position: fixed`, enter animation, panel inset), plus `panel-search` and `menu-items`. |
-| `menu-items` | The item rows, shared with `popover` menus. `<a>`, `<button>` and `<input type="submit\|reset\|button">`, directly in an `<li>` or inside an `<li><form>` (a POST/DELETE action), render as one identical row. Rows take `--padding-*`, `--gap` and `--color-fg` from the list, so button-only rebinds (the `<button>` padding tokens, the ghost buttons of `@mixin app-header`) do not leak in. States: hover and active wash, `aria-current="true"` / `.active` for the selected item. A semantic class on an item (`.error`, `.success`, `.warning`, `.info`) tints its text and wash. |
+| `dropdown-menu` | The floating panel (`floating-panel`, `floating-backdrop`, `position: fixed`, placement-aware `enter-scale-fade`, panel inset, `--_menu-bleed-x`), plus `panel-search` and `menu-items`. |
+| `menu-items` | The item rows, shared with `popover` menus. `<a>`, `<button>` and `<input type="submit\|reset\|button">`, directly in an `<li>` or inside an `<li><form>` (a POST/DELETE action), render as one identical row with concentric `--radius-sm` corners and leading `.ashlar-icon` color syncing. Rows take `--padding-*`, `--gap` and `--color-fg` from the list, so button-only rebinds (the `<button>` padding tokens, the ghost buttons of `@mixin app-header`) do not leak in. States: hover, keyboard `:focus-visible` highlight + inset accent outline, active wash, `aria-current="true"` / `.active` for the selected item, and full-bleed `<hr>` dividers via `--_menu-bleed-x`. A semantic class on an item (`.error`, `.success`, `.warning`, `.info`) tints its text, icon, and wash. |
 
 ### SCSS Component Selector Bindings
 ```scss
@@ -203,10 +203,10 @@ Source: [theme/config/mixins/_dropdown.scss](../../theme/config/mixins/_dropdown
 
 ### Behavioral Concept
 
-1. **Top-Layer Promotion (`showPopover()`):** To avoid parent clipping problems (such as `overflow: hidden` on a table cell or card container), the coordinator promotes the menu into the browser's top layer on open via the native Popover API (`popover="manual"`). No DOM move happens — the element stays exactly where it was authored.
+1. **Top-Layer Promotion (`showPopover()`):** To avoid parent clipping problems (such as `overflow: hidden` on a table cell or card container), the coordinator promotes the menu into the browser's top layer on open via the native Popover API (`popover="manual"`). No DOM move happens — the element stays exactly where it was authored. Open menus render an opaque elevated surface (`--bg-elevated` + `--fg-default` + dual-layer `--shadow-floating` via `--shadow-lg`) and a subtle non-blocking `::backdrop` (`--color-scrim-subtle`, overridable via `--floating-backdrop`, suppressed to `transparent` when nested inside `dialog`, `[data-ashlar-popover]`, or `[data-ashlar-dropdown-menu]`). The backdrop is a **visual cue only** (`pointer-events: none`) so outside clicks pass through; use [`modal`](./modal.md) when blocking modal inertia is required.
 2. **Fixed Positioning (`computePlacement`):** When open, the menu gets `position: fixed` via the `dropdown-menu` mixin's `@include fixed;`. The coordinator queries the trigger button dimensions using `getBoundingClientRect()` and measures the hidden menu via `measureHidden`. It then computes position offset utilizing `computePlacement` from `core`, defaulting to `bottom-end` placement.
 3. **Gap Resolution:** The offset gap is parsed dynamically from the document's `--size-xs` CSS variable (converted to px), falling back to `4px` if not found.
-4. **Transition Animations:** Visibility is handled via `display: none` by default. When the `.open` class is appended by `toggle`, the styles turn into `display: block` and run a subtle keyframe animation `ashlar-dropdown-in` (translate Y, scale, and opacity).
+4. **Transition Animations:** Visibility is handled via `display: none` by default. When open, the menu enters with `@include enter-scale-fade` and placement-aware `transform-origin` derived from `data-ashlar-dropdown-placement`, closing immediately (`display: none`) for deterministic dismissal. Neutral triggers show active state styling when `[aria-expanded="true"]` (keeping transparent borders inside `.app-header`).
 
 ---
 

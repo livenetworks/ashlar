@@ -53,7 +53,7 @@
 	--shadow-xs:  0 1px 2px hsl(215 40% 20% / 0.04);
 	--shadow-sm:  0 2px 6px hsl(215 40% 20% / 0.05);
 	--shadow-md:  0 4px 16px -4px hsl(215 40% 20% / 0.10);
-	--shadow-lg:  0 12px 32px -8px hsl(215 40% 20% / 0.14);
+	--shadow-lg:  0 16px 36px -8px hsl(215 40% 16% / 0.18), 0 4px 12px -2px hsl(215 40% 16% / 0.08);
 	--shadow-xl:  0 24px 48px -12px hsl(215 40% 20% / 0.18);
 	--shadow-2xl: 0 32px 64px -16px hsl(215 40% 20% / 0.22);
 
@@ -91,6 +91,7 @@
 	--accent-hover-shift: -8;
 
 	--color-scrim:  hsl(var(--color-neutral-900) / 0.5);
+	--color-scrim-subtle: hsl(var(--color-neutral-900) / 0.10);
 
 	// Per-polarity, not derived in the chain: the chain re-evaluates at
 	// [data-ashlar-mode], where neutral-900 inverts to near-white and the scrim would
@@ -145,6 +146,7 @@
 	// Scrims — anchored to black, not the ramp: dark --color-neutral-900 is
 	// near-white, so binding either to it would need an index flip.
 	--color-scrim:  hsl(0 0% 0% / 0.6);
+	--color-scrim-subtle: hsl(0 0% 0% / 0.26);
 	--app-scrim-bg: hsl(0 0% 0% / 0.4);
 
 	// Status tones — brighter on dark surfaces
@@ -178,8 +180,8 @@
 		0 4px 6px -1px hsl(0 0% 0% / 0.45),
 		0 2px 4px -2px hsl(0 0% 0% / 0.30);
 	--shadow-lg:
-		0 10px 15px -3px hsl(0 0% 0% / 0.50),
-		0 4px 6px -4px hsl(0 0% 0% / 0.35);
+		0 16px 32px -6px hsl(0 0% 0% / 0.55),
+		0 6px 12px -4px hsl(0 0% 0% / 0.38);
 	--shadow-xl:
 		0 20px 25px -5px hsl(0 0% 0% / 0.60),
 		0 8px 10px -6px hsl(0 0% 0% / 0.40);
@@ -231,7 +233,7 @@
 :where([data-ashlar-skin]) {
 	// shadow roles
 	--shadow-resting:  var(--shadow-sm);
-	--shadow-floating: var(--shadow-md);
+	--shadow-floating: var(--shadow-lg);
 	--shadow-overlay:  var(--shadow-xl);
 
 	// primitives — what mixin bodies read

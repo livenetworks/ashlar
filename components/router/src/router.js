@@ -1,7 +1,7 @@
 import {
 	registerComponent, dispatch, dispatchCancelable, guardBody, findElements, shouldInterceptLink, isSafeUrl, warn
 } from '../../core';
-import { planRegions, normalizeBase, stripBase, toAbsoluteUrl } from './router-model.js';
+import { planRegions, normalizeBase, stripBase, toAbsoluteUrl, resolveNavigationTarget } from './router-model.js';
 
 function _getBase() {
 	if (typeof document === 'undefined') return '';
@@ -293,13 +293,17 @@ function _navigate(fullPath, opts = {}) {
 		warn('[ashlar-router] Refusing unsafe navigation URL:', fullPath);
 		return;
 	}
-	const cleanedPath = fullPath.replace(/[\u0000-\u0020\u007f]+/g, '');
-	if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(cleanedPath) && !/^https?:/i.test(cleanedPath)) {
-		warn('[ashlar-router] Refusing non-HTTP navigation URL:', fullPath);
+	const origin = (typeof window !== 'undefined' && window.location) ? window.location.origin : '';
+	const targetUrl = resolveNavigationTarget(fullPath, origin);
+	if (!targetUrl.ok) {
+		const label = targetUrl.reason === 'cross-origin'
+			? 'cross-origin'
+			: (targetUrl.reason === 'non-http' ? 'non-HTTP' : 'unsafe');
+		warn(`[ashlar-router] Refusing ${label} navigation URL:`, fullPath);
 		return;
 	}
-	const { path, query, base } = _normalizePath(fullPath);
-	const historyPath = toAbsoluteUrl(fullPath, base);
+	const { path, query, base } = _normalizePath(targetUrl.relativeUrl);
+	const historyPath = toAbsoluteUrl(targetUrl.relativeUrl, base);
 
 	// 1. Per-region match
 	const regionMatches = new Map();
@@ -479,12 +483,15 @@ function _onClick(e) {
 	const anchor = e.target.closest('a');
 	if (!anchor || !shouldInterceptLink(e, anchor)) return;
 
-	const fullPath = anchor.getAttribute('href');
-	const { path } = _normalizePath(fullPath);
+	const rawHref = anchor.getAttribute('href');
+	const origin = (typeof window !== 'undefined' && window.location) ? window.location.origin : '';
+	const targetUrl = resolveNavigationTarget(rawHref, origin);
+	if (!targetUrl.ok) return;
+	const { path } = _normalizePath(targetUrl.relativeUrl);
 	for (const regionData of regionRegistry.values()) {
 		if (_matchRouteInRegion(path, regionData.sorted)) {
 			e.preventDefault();
-			_navigate(fullPath, { historyAction: 'push' });
+			_navigate(targetUrl.relativeUrl, { historyAction: 'push' });
 			return;
 		}
 	}

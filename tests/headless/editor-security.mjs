@@ -476,6 +476,30 @@ run('demo/admin/editor.html (security)', async ({ page }) => {
 		assert(!hasAnchor, 'no <a> added when popover receives javascript: URL');
 	});
 
+	// 16. Initial load syncs rel="noopener noreferrer" to textarea without false sanitizer warning
+	await check('16. Initial link syncs rel="noopener noreferrer" to textarea without dev warning', async () => {
+		const prevDebug = await page.evaluate(() => {
+			const prev = window.Ashlar && window.Ashlar.debug;
+			window.Ashlar = window.Ashlar || {};
+			window.Ashlar.debug = true;
+			return prev;
+		});
+		try {
+			editorWarnings.length = 0;
+			await mount('sec-rel-sync', '<p><a href="https://example.com">Example</a></p>');
+			await sleep(50);
+			const res = await getSurfaceAndTextarea('sec-rel-sync');
+			await unmount('sec-rel-sync');
+			assert(res.surface.includes('rel="noopener noreferrer"'), 'surface has rel="noopener noreferrer"');
+			assert(res.textarea.includes('rel="noopener noreferrer"'), 'textarea synced with rel="noopener noreferrer"');
+			assert(!editorWarnings.some(w => w.includes('Sanitizer removed:')), 'no false Sanitizer removed warning emitted');
+		} finally {
+			await page.evaluate((prev) => {
+				if (window.Ashlar) window.Ashlar.debug = prev;
+			}, prevDebug);
+		}
+	});
+
 	console.log('');
 	if (failures.length > 0) {
 		console.error('Failed sections:');

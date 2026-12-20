@@ -1,6 +1,6 @@
 {
   "name": "@livenetworks/ashlar",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "description": "Zero-dependency frontend architecture and standards-based component runtime for building maintainable, scalable, and long-lived enterprise web applications",
   "license": "GPL-3.0-or-later",
   "author": "Live Networks",

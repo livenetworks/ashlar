@@ -72,7 +72,7 @@
 		justify-content: flex-start;
 		gap: var(--gap);
 		padding: var(--padding-y) var(--padding-x);
-		border-radius: var(--radius);
+		border-radius: var(--radius-sm);
 		background: transparent;
 		border: none;
 		outline: none;
@@ -87,16 +87,41 @@
 		color: var(--color-fg);
 		transition: background-color 120ms ease, color 120ms ease;
 
+		> .ashlar-icon {
+			flex-shrink: 0;
+			color: var(--fg-muted);
+			transition: color 120ms ease;
+		}
+
 		// Semantic item (e.g. a destructive "Delete"): ink and wash both
 		// follow the status color. Same shape as btn-ghost / btn-outline.
 		&:is(.success, .error, .warning, .info) {
 			--color-accent: hsl(var(--color-primary));
 			--color-fg:     var(--color-accent);
+
+			> .ashlar-icon {
+				color: currentColor;
+			}
 		}
 
 		&:hover:not(:disabled) {
 			background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
 			color: var(--color-fg);
+
+			> .ashlar-icon {
+				color: currentColor;
+			}
+		}
+
+		&:focus-visible:not(:disabled) {
+			background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
+			color: var(--color-fg);
+			outline: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+			outline-offset: -2px;
+
+			> .ashlar-icon {
+				color: currentColor;
+			}
 		}
 
 		&:active:not(:disabled) {
@@ -110,13 +135,18 @@
 			background-color: color-mix(in srgb, var(--color-accent) var(--tint-selected), transparent);
 			color: var(--color-accent);
 			font-weight: var(--font-medium);
+
+			> .ashlar-icon {
+				color: currentColor;
+			}
 		}
 	}
 
 	hr {
 		border: none;
-		border-top: var(--border-width) solid var(--color-border);
-		margin: var(--size-xs) 0;
+		border-block-start: var(--border-width) solid var(--color-border);
+		margin-block: var(--size-xs);
+		margin-inline: calc(-1 * var(--_menu-bleed-x, 0px));
 	}
 }
 
@@ -159,10 +189,18 @@
 // ─── Dropdown menu — floating panel + menu items ───────
 @mixin dropdown-menu {
 	@include floating-panel;
+	@include floating-backdrop;
 	@include fixed;
 	inset: auto;
 	margin: 0;
-	min-width: var(--dropdown-min-width, 14rem);
+	min-inline-size: var(--dropdown-min-width, 14rem);
+	max-inline-size: min(var(--dropdown-max-width, 22rem), calc(100vw - 2 * var(--size-md)));
+	transform-origin: top center;
+
+	&[data-ashlar-dropdown-placement^="top"]   { transform-origin: bottom center; }
+	&[data-ashlar-dropdown-placement^="left"]  { transform-origin: center right; }
+	&[data-ashlar-dropdown-placement^="right"] { transform-origin: center left; }
+
 	@include enter-scale-fade;
 
 	@include panel-search;
@@ -191,5 +229,6 @@
 	// Panel inset — after menu-items on purpose: the panel IS the <ul>,
 	// and menu-items' list reset (padding: 0) would otherwise zero it,
 	// leaving the item highlight flush against the panel border.
+	--_menu-bleed-x: var(--padding-y);
 	padding: var(--padding-y);
 }

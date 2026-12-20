@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { planRegions, normalizeBase, stripBase, toAbsoluteUrl } from '../components/router/src/router-model.js';
+import { planRegions, normalizeBase, stripBase, toAbsoluteUrl, resolveNavigationTarget } from '../components/router/src/router-model.js';
 
 function makeMatch(templateNode) {
 	return { route: { templateNode }, params: {} };
@@ -150,4 +150,28 @@ test('toAbsoluteUrl: prepends base URL preserving query and hash', () => {
 	assert.equal(toAbsoluteUrl('/packages?sort=name#modal', '/spa'), '/spa/packages?sort=name#modal');
 	assert.equal(toAbsoluteUrl('/packages?sort=name', ''), '/packages?sort=name');
 	assert.equal(toAbsoluteUrl('/packages', ''), '/packages');
+});
+
+test('resolveNavigationTarget: rejects cross-origin, non-HTTP, unsafe, and opaque-origin URLs', () => {
+	assert.deepEqual(resolveNavigationTarget('https://evil.com/users/42', 'http://localhost'), { ok: false, reason: 'cross-origin' });
+	assert.deepEqual(resolveNavigationTarget('//evil.com/users/42', 'http://localhost'), { ok: false, reason: 'cross-origin' });
+	assert.deepEqual(resolveNavigationTarget('/\t/evil.com/users/42', 'http://localhost'), { ok: false, reason: 'cross-origin' });
+	assert.deepEqual(resolveNavigationTarget('http://localhost:8080/users/42', 'http://localhost'), { ok: false, reason: 'cross-origin' });
+	assert.deepEqual(resolveNavigationTarget('https://localhost/users/42', 'http://localhost'), { ok: false, reason: 'cross-origin' });
+	assert.deepEqual(resolveNavigationTarget('https://localhost/users/42', 'null'), { ok: false, reason: 'cross-origin' });
+	assert.deepEqual(resolveNavigationTarget('//evil.com/users/42', 'null'), { ok: false, reason: 'cross-origin' });
+	assert.deepEqual(resolveNavigationTarget('javascript:alert(1)', 'http://localhost'), { ok: false, reason: 'unsafe' });
+	assert.deepEqual(resolveNavigationTarget('MAILTO:user@example.com', 'http://localhost'), { ok: false, reason: 'non-http' });
+	assert.deepEqual(resolveNavigationTarget('TEL:+38970123456', 'http://localhost'), { ok: false, reason: 'non-http' });
+});
+
+test('resolveNavigationTarget: normalizes same-origin absolute and relative URLs safely for toAbsoluteUrl', () => {
+	const abs = resolveNavigationTarget('http://localhost/spa/packages?sort=asc#top', 'http://localhost');
+	assert.deepEqual(abs, { ok: true, relativeUrl: '/spa/packages?sort=asc#top' });
+	assert.equal(toAbsoluteUrl(abs.relativeUrl, '/spa'), '/spa/packages?sort=asc#top');
+
+	assert.deepEqual(resolveNavigationTarget('packages', 'http://localhost'), { ok: true, relativeUrl: '/packages' });
+	assert.deepEqual(resolveNavigationTarget('/packages', 'http://localhost'), { ok: true, relativeUrl: '/packages' });
+	assert.deepEqual(resolveNavigationTarget('', 'http://localhost'), { ok: true, relativeUrl: '/' });
+	assert.deepEqual(resolveNavigationTarget('packages', 'null'), { ok: true, relativeUrl: '/packages' });
 });

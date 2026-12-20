@@ -28,6 +28,7 @@
 			"direction": "author",
 			"sources": [
 				"popover-dev.scss",
+				"popover.scss",
 				"src/popover.js"
 			],
 			"type": "string",

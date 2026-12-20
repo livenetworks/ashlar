@@ -4,8 +4,8 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 // and components/ashlar-popover/src/ashlar-popover.js (+ ashlar-core positioning.js computePlacement).
 
 const PAGE_URL = BASE_URL + 'popover.html';
-const POPOVER_COUNT = 12; // 10 demo popovers (1+4+1+2+1+1) + 2 shell pickers (demo-theme-picker, demo-density-picker)
-const TRIGGER_COUNT = 12; // one trigger per popover
+const POPOVER_COUNT = 13; // 10 demo popovers (1+4+1+2+1+1) + 3 shell pickers (demo-theme-picker, demo-density-picker, demo-engine-picker)
+const TRIGGER_COUNT = 13; // one trigger per popover
 
 run('demo/admin/popover.html', async ({ page }) => {
 
@@ -64,7 +64,7 @@ run('demo/admin/popover.html', async ({ page }) => {
 	await guarded('Initial state', async () => {
 		await load();
 		const ids = await page.evaluate(() => Array.from(document.querySelectorAll('[data-ashlar-popover]')).map(e => e.id));
-		assert(ids.length === POPOVER_COUNT, `${POPOVER_COUNT} popover containers mounted (incl. 2 shell pickers)`);
+		assert(ids.length === POPOVER_COUNT, `${POPOVER_COUNT} popover containers mounted (incl. 3 shell pickers)`);
 		assert(await attr('#demo-account-popover', 'popover') === 'manual', 'popover="manual" written on mount');
 		assert(await attr('#demo-account-popover', 'role') === 'dialog', 'role="dialog" written on mount');
 		assert(await attr('#demo-account-popover', 'tabindex') === '-1', 'tabindex="-1" written on mount');
@@ -251,6 +251,74 @@ run('demo/admin/popover.html', async ({ page }) => {
 		await waitState('demo-aria-popover', 'closed');
 		await page.waitForFunction(() => document.getElementById('demo-aria-value').textContent === 'false', { timeout: 5000 });
 		assert(await valueText() === 'false', 'indicator back to "false" when closed');
+	});
+
+	// ═══ 7. Real pointer backdrop click-through & JS safety net ═══
+	await guarded('7. Real pointer backdrop click-through & JS safety net', async () => {
+		await load();
+
+		// 7a. CSS pointer-events: none lets a real pointer click outside close the popover
+		await clickTrigger(trig('demo-account-popover'));
+		await waitState('demo-account-popover', 'open');
+		const outsidePt = await page.evaluate(() => {
+			const r = document.getElementById('demo-account-popover').getBoundingClientRect();
+			const x = r.right + 40 < window.innerWidth ? r.right + 40 : Math.max(10, r.left - 40);
+			const y = Math.max(80, Math.min(window.innerHeight - 20, r.top + 20));
+			return { x, y };
+		});
+		await page.mouse.click(outsidePt.x, outsidePt.y);
+		await waitState('demo-account-popover', 'closed');
+		assert(!(await visible('demo-account-popover')), 'real mouse click outside closes popover');
+
+		// 7b. Single real click on a second trigger closes popover 1 and opens popover 2
+		await clickTrigger(trig('demo-pos-top'));
+		await waitState('demo-pos-top', 'open');
+		const trig2Center = await page.evaluate(sel => {
+			const r = document.querySelector(sel).getBoundingClientRect();
+			return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+		}, trig('demo-pos-bottom'));
+		await page.mouse.click(trig2Center.x, trig2Center.y);
+		await waitState('demo-pos-top', 'closed');
+		await waitState('demo-pos-bottom', 'open');
+		assert((await visible('demo-pos-bottom')) && !(await visible('demo-pos-top')), 'single real click switches from popover 1 to popover 2');
+		await page.keyboard.press('Escape');
+		await waitState('demo-pos-bottom', 'closed');
+
+		// 7c. Force pointer-events: auto on ::backdrop to verify the JS getBoundingClientRect() safety net
+		await page.evaluate(() => {
+			const style = document.createElement('style');
+			style.id = 'test-force-backdrop';
+			style.textContent = '[data-ashlar-popover]::backdrop,[data-ashlar-dropdown-menu]::backdrop{pointer-events:auto !important}';
+			document.head.appendChild(style);
+		});
+		try {
+			await clickTrigger(trig('demo-account-popover'));
+			await waitState('demo-account-popover', 'open');
+
+			// Click strictly inside padding stays open
+			const pts = await page.evaluate(() => {
+				const r = document.getElementById('demo-account-popover').getBoundingClientRect();
+				return {
+					inX: r.left + 4,
+					inY: r.top + 4,
+					outX: r.right + 40 < window.innerWidth ? r.right + 40 : Math.max(10, r.left - 40),
+					outY: Math.max(80, Math.min(window.innerHeight - 20, r.top + 20))
+				};
+			});
+			await page.mouse.click(pts.inX, pts.inY);
+			await new Promise(r => setTimeout(r, 80));
+			assert(await attr('#demo-account-popover', 'data-ashlar-popover') === 'open', 'safety net: click inside padding keeps popover open');
+
+			// Click outside with retargeted ::backdrop closes popover via rect check
+			await page.mouse.click(pts.outX, pts.outY);
+			await waitState('demo-account-popover', 'closed');
+			assert(!(await visible('demo-account-popover')), 'safety net: retargeted ::backdrop click outside closes popover');
+		} finally {
+			await page.evaluate(() => {
+				const s = document.getElementById('test-force-backdrop');
+				if (s) s.remove();
+			});
+		}
 	});
 
 	if (failures.length) {

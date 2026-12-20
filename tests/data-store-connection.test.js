@@ -354,3 +354,52 @@ test('connection defaults to DEFAULT_DB_NAME when name is omitted or blank', asy
 		}
 	}
 });
+
+test('synchronous throw during upgrade open resolves null and allows retry', async () => {
+	const name = uniqueName();
+	let upgradeCalls = 0;
+	const warnings = [];
+	const tracked = new Set();
+
+	const spyIdb = {
+		open(...args) {
+			if (args.length === 2) {
+				upgradeCalls++;
+				if (upgradeCalls === 1) {
+					throw new Error('Synthetic sync upgrade failure');
+				}
+			}
+			const req = indexedDB.open(...args);
+			req.addEventListener?.('success', () => {
+				if (req.result) tracked.add(req.result);
+			});
+			return req;
+		}
+	};
+
+	const conn = createDbConnection({
+		name,
+		getIdb: () => spyIdb,
+		getRequiredStores: () => ({ items: { indexes: ['status'] } }),
+		metaStore: '_meta',
+		onBlocked: () => {},
+		warn: msg => warnings.push(msg)
+	});
+
+	try {
+		const first = await conn.get();
+		assert.equal(first, null);
+		assert.equal(upgradeCalls, 1);
+		assert.ok(warnings.some(w => w.includes('Database upgrade failed')));
+
+		const second = await conn.get();
+		assert.ok(second, 'retry after sync upgrade throw should succeed');
+		assert.equal(upgradeCalls, 2);
+		assert.ok(second.objectStoreNames.contains('items'));
+	} finally {
+		for (const c of tracked) {
+			try { c.close(); } catch {}
+		}
+		await deleteDb(name);
+	}
+});

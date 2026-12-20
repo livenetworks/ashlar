@@ -64,7 +64,7 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 		assert(bundle.dispatch === 'function', 'window.Ashlar.dispatch is a function');
 		assert(bundle.renders === 1, 'three schedule() calls coalesce into one render');
 		assert(bundle.event && bundle.event.bubbles === true && bundle.event.a === 1, 'dispatch delivers a bubbling CustomEvent with its detail');
-		assert(bundle.observeAttributes === 'undefined', 'observeAttributes is not on window.Ashlar');
+		assert(bundle.observeAttributes === 'function', 'observeAttributes is exposed on window.Ashlar');
 	});
 
 	let nativeOk = false;

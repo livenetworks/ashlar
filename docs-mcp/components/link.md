@@ -89,12 +89,12 @@ Used inside grids to navigate to a record detail view when clicking anywhere on 
 |---|---|---|---|---|
 | `ashlar-link:navigate` | Emits | Yes | Fires on the host element before initiating redirection. | `{ target: HTMLElement, href: String, link: HTMLAnchorElement }` |
 
-### Programmatic JS API (via `window.ashlarLink`)
+### Programmatic JS API (via `window.Ashlar.ashlarLink`)
 
 | Helper | Signature | Returns | Description |
 |---|---|---|---|
-| `window.ashlarLink.init` | `(domRoot: HTMLElement)` | `void` | Scans and initializes `data-ashlar-link` behaviors inside a container. |
-| `window.ashlarLink.destroy` | `(container: HTMLElement)` | `void` | Deconstructs handlers and unregisters listeners for a given container. |
+| `window.Ashlar.ashlarLink.init` | `(domRoot: HTMLElement)` | `void` | Scans and initializes `data-ashlar-link` behaviors inside a container. |
+| `window.Ashlar.ashlarLink.destroy` | `(container: HTMLElement)` | `void` | Deconstructs handlers and unregisters listeners for a given container. |
 
 ---
 

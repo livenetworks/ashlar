@@ -242,19 +242,28 @@ run('Security boundaries (fill, templates, table, list, link, router)', async ({
 		assert(res.jsExec === 0, 'javascript: href never executed');
 	});
 
-	await check('5. ashlar-router refuses javascript: and mailto: in router.navigate()', async () => {
+	await check('5. ashlar-router refuses javascript:, mailto:, and cross-origin URLs in router.navigate()', async () => {
 		const res = await page.evaluate(() => {
 			const before = location.href;
-			window.Ashlar.router.navigate('javascript:alert(1)');
-			window.Ashlar.router.navigate(' \tJaVaScRiPt:alert(1)');
-			window.Ashlar.router.navigate('mailto:test@example.com');
+			let threw = null;
+			try {
+				window.Ashlar.router.navigate('javascript:alert(1)');
+				window.Ashlar.router.navigate(' \tJaVaScRiPt:alert(1)');
+				window.Ashlar.router.navigate('mailto:test@example.com');
+				window.Ashlar.router.navigate('https://evil.example/phish');
+				window.Ashlar.router.navigate('//evil.example/phish');
+			} catch (err) {
+				threw = String(err);
+			}
 			return {
 				before,
 				after: location.href,
-				current: window.Ashlar.router.current()
+				current: window.Ashlar.router.current(),
+				threw
 			};
 		});
 
+		assert(res.threw === null, `router.navigate() threw unexpectedly: ${res.threw}`);
 		assert(res.before === res.after, 'location.href unchanged after unsafe router.navigate()');
 		assert(res.current === null, 'router.current() remains null (no routes mounted / no navigation occurred)');
 	});

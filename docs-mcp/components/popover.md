@@ -159,31 +159,20 @@ The visual layer is separated from JavaScript logic. Custom styles are provided 
 ```
 
 ### SCSS Mixins Reference
-```scss
-// In theme/config/mixins/_popover.scss
-@mixin popover {
-    @include floating-panel;
-    display: none;
-    position: fixed;
-    min-width: 14rem;
-    max-width: 24rem;
-    padding: var(--size-sm);
-    z-index: var(--z-dropdown);
-    outline: none;
 
-    &[data-ashlar-popover="open"] {
-        display: block;
-        animation: ashlar-popover-fade var(--transition-fast);
-    }
-}
-```
+Source: [theme/config/mixins/_popover.scss](../../theme/config/mixins/_popover.scss). Shared floating chrome and backdrop live in [theme/config/mixins/_card.scss](../../theme/config/mixins/_card.scss) (`floating-panel` and `floating-backdrop`).
+
+- **Surface & elevation:** Opaque elevated surface (`--bg-elevated` + `--fg-default`), a mixed border ring (`--border-strong` / `--border-subtle`), and dual-layer `--shadow-floating` (via `--shadow-lg`).
+- **Subtle backdrop (`::backdrop`):** Renders `--color-scrim-subtle` via `var(--floating-backdrop, var(--color-scrim-subtle))` with entry fade-in only (`@starting-style`). Nested overlays inside `dialog`, `[data-ashlar-popover]`, or `[data-ashlar-dropdown-menu]` suppress their backdrop to `transparent`. The backdrop is a **visual cue only** (`pointer-events: none`) so outside clicks pass through; use [`modal`](./modal.md) when blocking modal inertia is required.
+- **Adaptive padding & structured anatomy:** Base prose/card popovers use `--card-padding-y` × `--card-padding-x`; compact list/menu/filter popovers (`:has(> ul, > nav > ul)`) use `--padding-y`; structured dialog/filter popovers (`:has(> main, > form:only-child > main)`) expand to `--popover-dialog-max-width` (`32rem` default) with zero outer padding, `panel-header`, scrollable `panel-body`, and `panel-footer`.
 
 ### Behavioral Concept
 
-1. **Top-Layer Promotion:** On open, `showPopover()` is invoked to natively elevate the element to the browser's top layer.
+1. **Top-Layer Promotion:** On open, `showPopover()` is invoked to natively elevate the element to the browser's top layer with a non-blocking subtle `::backdrop` (`pointer-events: none`).
 2. **Fixed Positioning:** Coordinates are computed dynamically in relation to the trigger's `getBoundingClientRect()` with an **8px** gap offset via `computePlacement`.
 3. **Passive Repositioning:** While open, window `scroll` and `resize` listeners automatically recalculate coordinates to keep the panel pinned.
-4. **Transition Animations:** The panel fades in smoothly using keyframe animation `@keyframes ashlar-popover-fade`.
+4. **Transition Animations:** The panel enters with `@include enter-scale-fade` and placement-aware `transform-origin` derived from `data-ashlar-popover-placement`, closing immediately (`display: none`) for deterministic dismissal.
+5. **Active Trigger Feedback:** Neutral triggers display an active state when `[aria-expanded="true"]` (keeping transparent borders inside `.app-header`), and `.ashlar-chevron` rotates 180° while open.
 
 ---
 
