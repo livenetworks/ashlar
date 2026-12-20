@@ -1,293 +1,311 @@
-[data-ln-popover]                                  ×235
-  section > ul > li > button                       ×884
-  ul > li > button                                 ×408
-  section > h4                                     ×272
-  ul[data-ln-filter][data-ln-search][data-ln-search-items] > li > label > input[data-ln-filter-key][data-ln-filter-value] ×46
-  ul[data-ln-filter][data-ln-query] > li > label > input[data-ln-filter-key][data-ln-filter-value] ×31
-  ul[data-ln-filter] > li > label > input[data-ln-filter-key][data-ln-filter-value] ×18
-  ul[data-ln-search][data-ln-search-items] > li > label > input ×13
-  ul[data-ln-filter][data-ln-query] > li > label > input[data-ln-filter-key][data-ln-filter-reset] ×8
-  search > svg.ln-icon > use                       ×7
-  search > input[data-ln-search-for]               ×7
-  search > button[data-ln-search-clear] > svg.ln-icon > use ×7
+[data-ashlar-popover]                              ×243
+  div > section > ul > li                          ×1224
+  ul > li > button                                 ×432
+  div > section > h4                               ×288
+  ul[data-ashlar-filter][data-ashlar-search][data-ashlar-search-items] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×46
+  ul[data-ashlar-filter][data-ashlar-query] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×21
+  ul[data-ashlar-filter] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×18
+  ul[data-ashlar-search][data-ashlar-search-items] > li > label > input ×13
+  search > svg.ashlar-icon > use                   ×7
+  search > input[data-ashlar-search-for]           ×7
+  search > button[data-ashlar-search-clear] > svg.ashlar-icon > use ×7
   p > strong                                       ×7
-  ul[data-ln-filter][data-ln-query][data-ln-search][data-ln-search-items] > li > label > input[data-ln-filter-key][data-ln-filter-value] ×7
-  ul[data-ln-filter][data-ln-search][data-ln-search-items] > li > label > input[data-ln-filter-key][data-ln-filter-reset] ×5
-  ul[data-ln-filter] > li > label > input[data-ln-filter-key][data-ln-filter-reset] ×5
+  ul[data-ashlar-filter][data-ashlar-query][data-ashlar-search][data-ashlar-search-items] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×7
+  ul[data-ashlar-filter][data-ashlar-search][data-ashlar-search-items] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-reset] ×5
+  ul[data-ashlar-filter] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-reset] ×5
+  ul[data-ashlar-filter][data-ashlar-query] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-reset] ×4
 
-[data-ln-search]                                   ×100
-  ul > li > a > svg.ln-icon                        ×4624
-  ul > li > a > span.nav-label                     ×4624
-  tbody > tr > td                                  ×152
-  h2.nav-section                                   ×136
-  li                                               ×56
-  li > label > input[data-ln-filter-key][data-ln-filter-value] ×53
-  section.section-card > main > div.icon-grid > div.icon-cell ×47
-  tbody > tr > td.numeric[data-ln-value][data-ln-number] ×40
-  li > label > input                               ×34
-  tbody > tr > td > span.badge.success             ×13
-  section > ul > li.icon-cell                      ×11
-  section.section-card > header > h3               ×7
-  li > label > input[data-ln-filter-key][data-ln-filter-reset] ×6
-  label > input[data-ln-filter-key][data-ln-filter-value] ×6
-  thead > tr > th[data-ln-table-filter-col] > button[data-ln-table-col-filter][data-ln-popover-for] ×5
-
-[data-ln-toggle]                                   ×100
-  main > nav.nav[data-ln-nav][data-ln-search][data-ln-search-items][data-ln-persist] > ul > li ×4624
-  main > nav.nav[data-ln-nav][data-ln-search][data-ln-search-items][data-ln-persist] > h2.nav-section ×136
-  header > button[data-ln-toggle-for][data-ln-toggle-action] > svg.ln-icon > use ×69
-  header > span.app-name                           ×69
-  header > img.logo.logo-dark                      ×68
-  header > img.logo.logo-light                     ×68
-  header > search > svg.ln-icon > use              ×68
-  header > search > input[data-ln-search-for]      ×68
-  header > search > button[data-ln-search-clear] > svg.ln-icon ×68
-  footer > small                                   ×68
+[data-ashlar-toggle]                               ×106
+  main > nav.nav[data-ashlar-nav][data-ashlar-search][data-ashlar-search-items][data-ashlar-persist] > ul > li ×5184
+  main > nav.nav[data-ashlar-nav][data-ashlar-search][data-ashlar-search-items][data-ashlar-persist] > h2.nav-section ×144
+  header > button[data-ashlar-toggle-for][data-ashlar-toggle-action] > svg.ashlar-icon > use ×72
+  header > img.logo.logo-dark                      ×72
+  header > img.logo.logo-light                     ×72
+  header > span.app-name                           ×72
+  header > search > svg.ashlar-icon > use          ×72
+  header > search > input[data-ashlar-search-for]  ×72
+  header > search > button[data-ashlar-search-clear] > svg.ashlar-icon ×72
+  footer > small                                   ×72
   article.collapsible-body.prose > ul > li > a     ×14
   article.collapsible-body > p                     ×13
   li > button                                      ×9
   article.collapsible-body > p > code              ×8
-  svg.ln-icon > use                                ×5
+  svg.ashlar-icon > use                            ×5
   состојби: [open]  .open
 
-[data-ln-persist]                                  ×84
-  ul > li > a > svg.ln-icon                        ×4624
-  ul > li > a > span.nav-label                     ×4624
-  tbody > tr > td                                  ×152
-  h2.nav-section                                   ×136
-  tbody > tr > td.numeric[data-ln-value][data-ln-number] ×40
-  li > button[data-ln-sort-dir] > svg.ln-icon > use ×15
-  tbody > tr > td > span.badge.success             ×13
-  nav > button[data-ln-tab]                        ×6
+[data-ashlar-search]                               ×101
+  ul > li > a > svg.ashlar-icon                    ×5184
+  ul > li > a > span.nav-label                     ×5184
+  tbody > tr > td[data-ashlar-label]               ×152
+  h2.nav-section                                   ×144
+  li                                               ×56
+  li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×53
+  section.section-card > main > div.icon-grid > div.icon-cell ×47
+  table > tbody[data-ashlar-table-body] > tr > td  ×40
+  tbody > tr > td.numeric[data-ashlar-label][data-ashlar-value][data-ashlar-number] ×40
+  li > label > input                               ×34
+  tbody > tr > td[data-ashlar-label] > span.badge.success ×13
+  section > ul > li.icon-cell                      ×11
+  section.section-card > header > h3               ×7
+  li > label > input[data-ashlar-filter-key][data-ashlar-filter-reset] ×6
+  label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×6
+
+[data-ashlar-persist]                              ×88
+  ul > li > a > svg.ashlar-icon                    ×5184
+  ul > li > a > span.nav-label                     ×5184
+  tbody > tr > td[data-ashlar-label]               ×152
+  h2.nav-section                                   ×144
+  tbody > tr > td.numeric[data-ashlar-label][data-ashlar-value][data-ashlar-number] ×40
+  li > button[data-ashlar-sort-dir] > svg.ashlar-icon > use ×15
+  tbody > tr > td[data-ashlar-label] > span.badge.success ×13
+  nav > button[data-ashlar-tab]                    ×6
   article.collapsible-body > p                     ×5
   article.collapsible-body > p > code              ×5
-  thead > tr > th[data-ln-table-filter-col] > button[data-ln-table-col-filter][data-ln-popover-for] ×5
-  section.hidden[data-ln-panel] > h4               ×4
-  ul > li > label > input[data-ln-filter-key][data-ln-filter-value] ×3
-  thead > tr > th[data-ln-table-filter-col] > ul[data-ln-sort] ×3
-  tbody > tr > td > span.badge.error               ×3
+  thead > tr > th[data-ashlar-table-filter-col] > button[data-ashlar-table-col-filter][data-ashlar-popover-for] ×5
+  section.hidden[data-ashlar-panel] > h4           ×4
+  ul > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×3
+  thead > tr > th[data-ashlar-table-filter-col] > ul[data-ashlar-sort] ×3
+  tbody > tr > td[data-ashlar-label] > span.badge.error ×3
 
-[data-ln-nav]                                      ×74
-  ul > li > a > svg.ln-icon                        ×4627
-  ul > li > a > span.nav-label                     ×4627
-  h2.nav-section                                   ×136
+[data-ashlar-nav]                                  ×76
+  ul > li > a > svg.ashlar-icon                    ×5184
+  ul > li > a > span.nav-label                     ×5184
+  h2.nav-section                                   ×144
   a                                                ×12
-  ul > li > a > svg.ln-icon.nav-icon               ×3
 
-[data-ln-number]                                   ×73
+[data-ashlar-toast]                                ×73
+  template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > div.icon > ul ×72
+  template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > section.content > header ×72
+  template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > section.content > main.body[data-ashlar-field] ×72
+  li.success[data-ashlar-toast-item] > div.icon > svg.ashlar-icon > use ×1
+  li.success[data-ashlar-toast-item] > section.content > header > strong.title ×1
+  li.success[data-ashlar-toast-item] > section.content > header > button[data-ashlar-toast-close] ×1
+  li.success[data-ashlar-toast-item] > section.content > main.body > p ×1
+  li.error[data-ashlar-toast-item][data-ashlar-toast-timeout] > div.icon > svg.ashlar-icon > use ×1
+  li.error[data-ashlar-toast-item][data-ashlar-toast-timeout] > section.content > header > strong.title ×1
+  li.error[data-ashlar-toast-item][data-ashlar-toast-timeout] > section.content > header > button[data-ashlar-toast-close] ×1
+  li.error[data-ashlar-toast-item][data-ashlar-toast-timeout] > section.content > main.body > p ×1
 
-[data-ln-toast]                                    ×71
-  template[data-ln-template] > li[data-ln-toast-item][data-ln-attr] > div.icon > ul ×70
-  template[data-ln-template] > li[data-ln-toast-item][data-ln-attr] > section.content > header ×70
-  template[data-ln-template] > li[data-ln-toast-item][data-ln-attr] > section.content > main.body[data-ln-field] ×69
-  li.success[data-ln-toast-item] > div.icon > svg.ln-icon > use ×1
-  li.success[data-ln-toast-item] > section.content > header > strong.title ×1
-  li.success[data-ln-toast-item] > section.content > header > button[data-ln-toast-close] ×1
-  li.success[data-ln-toast-item] > section.content > main.body > p ×1
-  li.error[data-ln-toast-item][data-ln-toast-timeout] > div.icon > svg.ln-icon > use ×1
-  li.error[data-ln-toast-item][data-ln-toast-timeout] > section.content > header > strong.title ×1
-  li.error[data-ln-toast-item][data-ln-toast-timeout] > section.content > header > button[data-ln-toast-close] ×1
-  li.error[data-ln-toast-item][data-ln-toast-timeout] > section.content > main.body > p ×1
-  template[data-ln-template] > li[data-ln-toast-item][data-ln-attr] > section.content > p.message[data-ln-field] ×1
+[data-ashlar-debug]                                ×72
+  div.app-wrapper > main.app-main > footer.app-footer > span ×142
+  ul[data-ashlar-toast] > template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > div.icon ×72
+  ul[data-ashlar-toast] > template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > section.content ×72
+  div.app-wrapper > header.app-header > div.header-left > button.menu-toggle[data-ashlar-toggle-for] ×72
+  div.app-wrapper > header.app-header > div.header-left > h1 ×72
+  div.app-wrapper > header.app-header > div.header-right > div.header-actions ×72
+  div.app-wrapper > main.app-main > [data-ashlar-toggle] > header ×72
+  div.app-wrapper > main.app-main > [data-ashlar-toggle] > main ×72
+  div.app-wrapper > main.app-main > [data-ashlar-toggle] > footer ×72
+  div.app-wrapper > main.app-main > div.app-scrim  ×72
+  div.app-wrapper > main.app-main > section > div.app-content-wrapper ×72
 
-[data-ln-debug]                                    ×68
-  div.app-wrapper > main.app-main > footer.app-footer > span ×132
-  ul[data-ln-toast] > template[data-ln-template] > li[data-ln-toast-item][data-ln-attr] > div.icon ×68
-  ul[data-ln-toast] > template[data-ln-template] > li[data-ln-toast-item][data-ln-attr] > section.content ×68
-  div.app-wrapper > header.app-header > div.header-left > button.menu-toggle[data-ln-toggle-for] ×68
-  div.app-wrapper > header.app-header > div.header-left > h1 ×68
-  div.app-wrapper > header.app-header > div.header-right > div.header-actions ×68
-  div.app-wrapper > main.app-main > [data-ln-toggle] > header ×68
-  div.app-wrapper > main.app-main > [data-ln-toggle] > main ×68
-  div.app-wrapper > main.app-main > [data-ln-toggle] > footer ×68
-  div.app-wrapper > main.app-main > div.app-scrim  ×68
-  div.app-wrapper > main.app-main > section > div.app-content-wrapper ×68
+[data-ashlar-number]                               ×68
 
-[data-ln-sort]                                     ×61
-  li > button[data-ln-sort-dir] > svg.ln-icon > use ×183
+[data-ashlar-sort]                                 ×44
+  li > button[data-ashlar-sort-dir] > svg.ashlar-icon > use ×132
 
-[data-ln-progress]                                 ×32
+[data-ashlar-progress]                             ×31
 
-[data-ln-filter]                                   ×30
-  li > label > input[data-ln-filter-key][data-ln-filter-value] ×102
-  ul > li > label > input[data-ln-filter-key][data-ln-filter-value] ×25
-  li > label > input[data-ln-filter-key][data-ln-filter-reset] ×19
-  label > input[data-ln-filter-key][data-ln-filter-value] ×15
-  ul > li > label > input[data-ln-filter-key][data-ln-filter-reset] ×7
-  label > input[data-ln-filter-key][data-ln-filter-reset] ×4
-  состојби: .ln-filter-active
+[data-ashlar-filter]                               ×26
+  li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×92
+  ul > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×25
+  li > label > input[data-ashlar-filter-key][data-ashlar-filter-reset] ×15
+  label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×15
+  ul > li > label > input[data-ashlar-filter-key][data-ashlar-filter-reset] ×7
+  label > input[data-ashlar-filter-key][data-ashlar-filter-reset] ×4
+  состојби: .ashlar-filter-active
 
-[data-ln-confirm]                                  ×26
-  svg.ln-icon > use                                ×17
-  span[data-ln-confirm-idle] > svg.ln-icon > use   ×2
-  span[data-ln-confirm-active][hidden]             ×2
-  span[data-ln-confirm-idle] > span                ×1
-  span[data-ln-table-selected]                     ×1
+[data-ashlar-date]                                 ×22
 
-[data-ln-modal]                                    ×21
-  [data-ln-form] > main > div.form-element > label ×37
+[data-ashlar-confirm]                              ×21
+  svg.ashlar-icon > use                            ×12
+  span[data-ashlar-confirm-idle] > svg.ashlar-icon > use ×2
+  span[data-ashlar-confirm-active][hidden]         ×2
+  span[data-ashlar-confirm-idle] > span            ×1
+
+[data-ashlar-modal]                                ×19
+  [data-ashlar-form] > main > div.form-element > label ×19
   form > main > div.form-element > label           ×15
-  [data-ln-form] > header > h3[data-ln-fillable] > span[data-ln-modal-when] ×12
   form > main > div.form-element > input           ×12
-  [data-ln-form] > header > button[data-ln-modal-close] > svg.ln-icon ×11
-  [data-ln-form] > main > div.form-element > input ×11
-  [data-ln-form] > main > div.form-element > input[data-ln-fill-as] ×11
+  [data-ashlar-form] > header > h3 > span[data-ashlar-modal-when] ×10
   form > header > h3                               ×10
-  form > header > button[data-ln-modal-close] > svg.ln-icon ×10
+  form > header > button[data-ashlar-modal-close] > svg.ashlar-icon ×10
+  [data-ashlar-form] > header > button[data-ashlar-modal-close] > svg.ashlar-icon ×9
   form > main > p                                  ×8
-  [data-ln-form] > main > input                    ×7
-  [data-ln-form] > main > div.form-element > select ×7
-  [data-ln-form] > header > h3 > span[data-ln-modal-when] ×6
-  [data-ln-form] > main > fieldset > legend        ×6
-  [data-ln-form] > footer.form-actions > button[data-ln-modal-close] ×5
-  состојби: .ln-modal-open  .ln-out  .ln-enter  [open]
-
-[data-ln-tooltip]                                  ×21
-  svg.ln-icon > use                                ×7
-
-[data-ln-validate]                                 ×21
-  option                                           ×7
-  состојби: .is-loading
-
-[data-ln-form]                                     ×20
-  main > div.form-element > label                  ×32
-  div.form-element > label                         ×30
-  main > div.form-element > select > option        ×30
-  main > fieldset > div.form-grid > div.form-element ×16
-  header > button[data-ln-modal-close] > svg.ln-icon > use ×11
-  main > div.form-element > input                  ×11
-  main > div.form-element > input[data-ln-fill-as] ×11
-  fieldset > div.form-grid > div.form-element > label ×11
-  div.form-element > output                        ×10
-  div.form-element > select > option               ×9
-  main > input                                     ×7
-  div.form-element > input                         ×7
-  header > h3 > span[data-ln-modal-when]           ×6
-  div.form-element > ul[data-ln-validate-errors] > li.hidden[data-ln-validate-error] ×6
-  header > h3[data-ln-fillable] > span[data-ln-modal-when] ×6
-  состојби: .is-loading
-
-[data-ln-table]                                    ×17
-  table > thead > tr > th[data-ln-table-col]       ×42
-  template[data-ln-template] > tr[data-ln-table-row] > td ×39
-  table > tbody > tr > td                          ×27
-  table > thead > tr > th                          ×26
-  table > thead > tr > th[data-ln-table-col][data-ln-table-filter-col] ×14
-  table > tbody > tr > td[data-ln-value]           ×14
-  table > tbody[data-ln-table-body]                ×13
-  template[data-ln-template] > tr > td > article.ln-table__empty-state ×11
-  header.ln-table__toolbar > search > svg.ln-icon > use ×7
-  header.ln-table__toolbar > search > button[data-ln-search-clear] > svg.ln-icon ×7
-  template[data-ln-template] > tr[data-ln-table-row] > td > ul.row-actions ×7
-  header.ln-table__toolbar > search > input[data-ln-search-for] ×5
-  header.ln-table__toolbar > button.btn[data-ln-modal-for][data-ln-fill-form] > svg.ln-icon > use ×5
-  table > thead > tr > th[data-ln-table-col-select] ×5
-  template[data-ln-template][data-ln-table-row] > tr[data-ln-table-row][data-ln-table-row-id] > td ×5
-  состојби: .ln-row-selected  .ln-row-focused  .ln-table--loading
-
-[data-ln-circular-progress]                        ×16
-  состојби: .ln-circular-progress__track  .ln-circular-progress__fill  .ln-circular-progress__label
-
-[data-ln-data-coordinator]                         ×15
-  div[data-ln-api-connector][data-ln-api-base-url][data-ln-api-path] ×11
-  div[data-ln-data-store][data-ln-data-store-stale][data-ln-data-store-indexes][data-ln-data-store-search-fields][data-ln-search] ×6
-  ul[data-ln-data-coordinator-dict][hidden] > li[data-ln-data-coordinator-dict] ×4
-  div[data-ln-data-store]                          ×2
-  li[data-ln-api-connector][data-ln-api-base-url][data-ln-api-path] ×2
-  li[data-ln-data-store]                           ×2
-  li[data-ln-websocket-connector][data-ln-websocket-connector-url] ×2
-  div[data-ln-api-queue]                           ×1
-  div[data-ln-data-store][data-ln-data-store-indexes][data-ln-data-store-search-fields][data-ln-search] ×1
-  div[data-ln-data-store][data-ln-data-store-stale][data-ln-data-store-indexes][data-ln-data-store-search-fields] ×1
-  li[data-ln-data-store][data-ln-data-store-indexes][data-ln-data-store-search-fields][data-ln-search] ×1
-
-[data-ln-api-connector]                            ×14
-
-[data-ln-date]                                     ×14
-
-[data-ln-data-store]                               ×13
-
-[data-ln-table-coordinator]                        ×12
-  main > table[data-ln-search][data-ln-search-items][data-ln-persist] > tbody > tr ×38
-  main > div[data-ln-popover] > ul[data-ln-filter][data-ln-search][data-ln-search-items] > li ×27
-  div[data-ln-popover] > ul[data-ln-filter][data-ln-search][data-ln-search-items] > li > label ×24
-  [data-ln-table] > template[data-ln-template] > tr[data-ln-table-row] > td ×23
-  div[data-ln-popover] > ul[data-ln-filter][data-ln-query] > li > label ×19
-  div[data-ln-popover] > ul[data-ln-filter] > li > label ×15
-  section.section-card > main > [data-ln-table] > template[data-ln-template] ×9
-  div[data-ln-popover] > ul[data-ln-filter][data-ln-query][data-ln-search][data-ln-search-items] > li > label ×8
-  section.section-card > header > h3               ×6
-  section.section-card > main > [data-ln-table] > table ×6
-  section.section-card > main > [data-ln-table] > footer.ln-table__footer ×6
-  section.section-card > main > p > code           ×5
-  section.section-card > main > [data-ln-table] > header.ln-table__toolbar ×4
-  div[data-ln-popover] > search > svg.ln-icon > use ×4
-  div[data-ln-popover] > search > input[data-ln-search-for] ×4
-
-[data-ln-ui-coordinator]                           ×11
-  [data-ln-form] > main > div.form-element > label ×8
-  form > main > div.form-element > label           ×8
-  form > header > h3                               ×6
-  form > header > button[data-ln-modal-close] > svg.ln-icon ×6
-  [data-ln-form] > header > h3[data-ln-fillable] > span[data-ln-modal-when] ×6
-  form > main > div.form-element > input           ×6
-  [data-ln-form] > main > fieldset > legend        ×6
-  [data-ln-form] > header > button[data-ln-modal-close] > svg.ln-icon ×5
-  [data-ln-form] > main > div.form-element > input ×5
-  [data-ln-form] > main > fieldset > div.form-grid ×5
-  form > main > p                                  ×4
+  [data-ashlar-form] > main > div.form-element > input ×6
+  [data-ashlar-form] > main > div.form-element > select ×6
+  [data-ashlar-form] > header > h3[data-ashlar-fillable] > span[data-ashlar-modal-when] ×6
+  [data-ashlar-form] > main > div.form-element > ul[data-ashlar-validate-errors] ×5
+  [data-ashlar-form] > footer > button[data-ashlar-modal-close] ×4
+  [data-ashlar-form] > footer > button             ×4
   form > main > p > code                           ×4
-  [data-ln-form] > input                           ×3
-  form > footer > button.btn[data-ln-modal-close]  ×3
-  [data-ln-form] > main > div.form-element > select ×2
+  состојби: .ashlar-modal-open  .ashlar-out  .ashlar-enter  [open]
 
-[data-ln-tabs]                                     ×10
-  nav > button[data-ln-tab]                        ×15
-  section.hidden[data-ln-panel] > h4               ×14
-  nav > a[data-ln-tab]                             ×11
-  section.hidden[data-ln-panel] > p > code         ×11
-  section[data-ln-panel] > h4                      ×7
-  section[data-ln-panel] > p > code                ×7
-  section.hidden[data-ln-panel] > p                ×4
-  section[data-ln-panel] > p                       ×3
-  div.hidden[data-ln-panel] > form > div.form-element > label ×2
-  header > nav > button[data-ln-tab]               ×2
-  section.hidden[data-ln-panel] > label > select > option ×2
-  section.hidden[data-ln-panel] > div.table-container > table > thead ×2
-  section.hidden[data-ln-panel] > div.table-container > table > tbody ×2
-  div[data-ln-panel] > p > strong                  ×1
-  div[data-ln-panel] > p > code                    ×1
+[data-ashlar-form]                                 ×17
+  div.form-element > label                         ×30
+  main > div.form-element > select > option        ×27
+  main > div.form-element > label                  ×19
+  header > h3 > span[data-ashlar-modal-when]       ×10
+  div.form-element > output                        ×10
+  header > button[data-ashlar-modal-close] > svg.ashlar-icon > use ×9
+  div.form-element > select > option               ×9
+  main > div.form-element > ul[data-ashlar-validate-errors] > li.hidden[data-ashlar-validate-error] ×9
+  div.form-element > input                         ×7
+  main > div.form-element > input                  ×6
+  div.form-element > ul[data-ashlar-validate-errors] > li.hidden[data-ashlar-validate-error] ×6
+  div.form-element > input[data-ashlar-date]       ×6
+  div.form-actions > button                        ×4
+  div.form-element > div[data-ashlar-editor] > div > ul ×4
+  footer > button[data-ashlar-modal-close]         ×4
+  состојби: .is-loading
 
-[data-ln-key]                                      ×8
-  kbd                                              ×13
-  svg.ln-icon > use                                ×3
-  option                                           ×3
+[data-ashlar-tooltip]                              ×17
+  svg.ashlar-icon > use                            ×3
 
-[data-ln-stat]                                     ×8
+[data-ashlar-circular-progress]                    ×16
+  состојби: .ashlar-circular-progress__track  .ashlar-circular-progress__fill  .ashlar-circular-progress__label
 
-[data-ln-dropdown]                                 ×7
-  [data-ln-toggle] > li > button                   ×9
-  button.btn[data-ln-toggle-for]                   ×4
-  [data-ln-toggle] > li > a                        ×3
-  button[data-ln-translations-add][data-ln-toggle-for] > svg.ln-icon > use ×3
-  [data-ln-toggle]                                 ×3
-  [data-ln-toggle] > li > button.error             ×1
+[data-ashlar-validate]                             ×15
+  option                                           ×8
+  состојби: .is-loading
+
+[data-ashlar-table]                                ×14
+  table > tbody[data-ashlar-table-body] > tr > td  ×40
+  table > thead > tr > th[data-ashlar-table-col]   ×30
+  table > thead > tr > th                          ×22
+  table > tbody > tr > td[data-ashlar-label]       ×21
+  template[data-ashlar-template] > tr[data-ashlar-table-row] > td[data-ashlar-label] ×14
+  table > tbody > tr > td[data-ashlar-label][data-ashlar-value] ×14
+  table > thead > tr > th[data-ashlar-table-col][data-ashlar-table-filter-col] ×10
+  template[data-ashlar-template] > tr[data-ashlar-table-row] > td ×10
+  table > tbody[data-ashlar-table-body]            ×9
+  template[data-ashlar-template] > tr > td > article.ashlar-table__empty-state ×7
+  table > tbody > tr > td                          ×6
+  template[data-ashlar-template][data-ashlar-table-row] > tr[data-ashlar-table-row][data-ashlar-table-row-id] > td[data-ashlar-label] ×5
+  footer.ashlar-table__footer > p > span.hidden > span[data-ashlar-table-filtered][data-ashlar-number] ×4
+  footer.ashlar-table__footer > p > span[data-ashlar-table-total][data-ashlar-number] ×4
+  table > thead > tr > th[data-ashlar-table-col-select] ×4
+  состојби: .ashlar-row-selected  .ashlar-row-focused  .ashlar-table--loading
+
+[data-ashlar-data-coordinator]                     ×11
+  div[data-ashlar-api-connector][data-ashlar-api-base-url][data-ashlar-api-path] ×7
+  ul[data-ashlar-data-coordinator-dict][hidden] > li[data-ashlar-data-coordinator-dict] ×4
+  div[data-ashlar-data-store]                      ×2
+  div[data-ashlar-data-store][data-ashlar-data-store-stale][data-ashlar-data-store-indexes][data-ashlar-data-store-search-fields][data-ashlar-search] ×2
+  li[data-ashlar-api-connector][data-ashlar-api-base-url][data-ashlar-api-path] ×2
+  li[data-ashlar-data-store]                       ×2
+  li[data-ashlar-websocket-connector][data-ashlar-websocket-connector-url] ×2
+  div[data-ashlar-api-queue]                       ×1
+  div[data-ashlar-data-store][data-ashlar-data-store-indexes][data-ashlar-data-store-search-fields][data-ashlar-search] ×1
+  div[data-ashlar-data-store][data-ashlar-data-store-stale][data-ashlar-data-store-indexes][data-ashlar-data-store-search-fields] ×1
+  li[data-ashlar-data-store][data-ashlar-data-store-indexes][data-ashlar-data-store-search-fields][data-ashlar-search] ×1
+
+[data-ashlar-api-connector]                        ×10
+
+[data-ashlar-dropdown]                             ×10
+  [data-ashlar-toggle] > li > button               ×9
+  button[data-ashlar-translations-add][data-ashlar-toggle-for] > svg.ashlar-icon > use ×6
+  [data-ashlar-toggle]                             ×6
+  button.btn[data-ashlar-toggle-for]               ×4
+  [data-ashlar-toggle] > li > a                    ×3
+  [data-ashlar-toggle] > li > button.error         ×1
   состојби: [open]  .open
 
-[data-ln-time]                                     ×6
+[data-ashlar-tabs]                                 ×10
+  nav > button[data-ashlar-tab]                    ×15
+  section.hidden[data-ashlar-panel] > h4           ×14
+  nav > a[data-ashlar-tab]                         ×11
+  section.hidden[data-ashlar-panel] > p > code     ×11
+  section[data-ashlar-panel] > h4                  ×7
+  section[data-ashlar-panel] > p > code            ×7
+  section.hidden[data-ashlar-panel] > p            ×4
+  section[data-ashlar-panel] > p                   ×3
+  div.hidden[data-ashlar-panel] > form > div.form-element > label ×2
+  header > nav > button[data-ashlar-tab]           ×2
+  section.hidden[data-ashlar-panel] > label > select > option ×2
+  section.hidden[data-ashlar-panel] > div.table-container > table > thead ×2
+  section.hidden[data-ashlar-panel] > div.table-container > table > tbody ×2
+  div[data-ashlar-panel] > p > strong              ×1
+  div[data-ashlar-panel] > p > code                ×1
 
-[data-ln-accordion]                                ×5
-  li > header[data-ln-toggle-for] > svg.ln-icon.ln-chevron > use ×13
-  li > [data-ln-toggle] > article.collapsible-body > p ×13
-  li > header[data-ln-toggle-for] > strong         ×7
-  li > header[data-ln-toggle-for] > h4             ×3
-  li > [data-ln-toggle] > article.collapsible-body.prose > ul ×3
-  li > [data-ln-toggle] > article.collapsible-body > pre ×1
-  li > [data-ln-toggle] > article.collapsible-body > [data-ln-accordion] ×1
+[data-ashlar-data-store]                           ×9
+
+[data-ashlar-ui-coordinator]                       ×9
+  form > main > div.form-element > label           ×8
+  [data-ashlar-form] > main > div.form-element > label ×7
+  form > header > h3                               ×6
+  form > header > button[data-ashlar-modal-close] > svg.ashlar-icon ×6
+  form > main > div.form-element > input           ×6
+  form > main > p                                  ×4
+  [data-ashlar-form] > header > h3[data-ashlar-fillable] > span[data-ashlar-modal-when] ×4
+  form > main > p > code                           ×4
+  [data-ashlar-form] > input                       ×3
+  [data-ashlar-form] > header > button[data-ashlar-modal-close] > svg.ashlar-icon ×3
+  [data-ashlar-form] > main > div.form-element > ul[data-ashlar-validate-errors] ×3
+  form > footer > button.btn[data-ashlar-modal-close] ×3
+  [data-ashlar-form] > main > div.form-element > input ×3
+  [data-ashlar-form] > main > div.form-element > input[data-ashlar-validate] ×2
+  [data-ashlar-form] > footer > button.btn.btn-secondary[data-ashlar-modal-close] ×2
+
+[data-ashlar-key]                                  ×8
+  kbd                                              ×13
+  svg.ashlar-icon > use                            ×3
+  option                                           ×3
+
+[data-ashlar-table-coordinator]                    ×8
+  main > table[data-ashlar-search][data-ashlar-search-items][data-ashlar-persist] > tbody > tr ×38
+  main > div[data-ashlar-popover] > ul[data-ashlar-filter][data-ashlar-search][data-ashlar-search-items] > li ×27
+  div[data-ashlar-popover] > ul[data-ashlar-filter][data-ashlar-search][data-ashlar-search-items] > li > label ×24
+  div[data-ashlar-popover] > ul[data-ashlar-filter] > li > label ×15
+  section.section-card > main > [data-ashlar-table] > template[data-ashlar-template] ×9
+  div[data-ashlar-popover] > ul[data-ashlar-filter][data-ashlar-query][data-ashlar-search][data-ashlar-search-items] > li > label ×8
+  section.section-card > header > h3               ×6
+  section.section-card > main > [data-ashlar-table] > table ×6
+  section.section-card > main > [data-ashlar-table] > footer.ashlar-table__footer ×6
+  section.section-card > main > p > code           ×5
+  div[data-ashlar-popover] > ul[data-ashlar-filter][data-ashlar-query] > li > label ×5
+  section.section-card > main > [data-ashlar-table] > header.ashlar-table__toolbar ×4
+  div[data-ashlar-popover] > search > svg.ashlar-icon > use ×4
+  div[data-ashlar-popover] > search > input[data-ashlar-search-for] ×4
+  div[data-ashlar-popover] > search > button[data-ashlar-search-clear] > svg.ashlar-icon ×4
+
+[data-ashlar-sortable]                             ×7
+  li > span.sortable-handle[data-ashlar-sortable-handle] > svg.ashlar-icon > use ×12
+  li > span                                        ×12
+  li                                               ×5
+  состојби: .ashlar-sortable--dragging  .ashlar-sortable--drop-before  .ashlar-sortable--drop-after
+
+[data-ashlar-time]                                 ×6
+
+[data-ashlar-translations]                         ×6
+  main > div.form-element[data-ashlar-translatable] > label ×7
+  header > div.actions > ul[data-ashlar-translations-active] ×6
+  header > div.actions > div[data-ashlar-dropdown] > button[data-ashlar-translations-add][data-ashlar-toggle-for] ×6
+  header > div.actions > div[data-ashlar-dropdown] > [data-ashlar-toggle] ×6
+  header > h3 > span[data-ashlar-modal-when]       ×4
+  main > div.form-element[data-ashlar-translatable] > input ×4
+  main > div.form-element > label                  ×3
+  header > h3                                      ×3
+  main > div.form-element[data-ashlar-translatable] > textarea ×3
+  main > div.form-element[data-ashlar-translatable][data-ashlar-translations-prefix] > label ×3
+  main > div.form-element[data-ashlar-translatable][data-ashlar-translations-prefix] > input ×3
+  header > button[data-ashlar-modal-close] > svg.ashlar-icon > use ×2
+  footer > button[data-ashlar-modal-close]         ×2
+  footer > button                                  ×2
+  main > div.form-element > input                  ×2
+
+[data-ashlar-accordion]                            ×5
+  li > header[data-ashlar-toggle-for] > svg.ashlar-icon.ashlar-chevron > use ×13
+  li > [data-ashlar-toggle] > article.collapsible-body > p ×13
+  li > header[data-ashlar-toggle-for] > strong     ×7
+  li > header[data-ashlar-toggle-for] > h4         ×3
+  li > [data-ashlar-toggle] > article.collapsible-body.prose > ul ×3
+  li > [data-ashlar-toggle] > article.collapsible-body > pre ×1
+  li > [data-ashlar-toggle] > article.collapsible-body > [data-ashlar-accordion] ×1
   состојби: [open]
 
-[data-ln-editor]                                   ×5
-  div > ul > li > button[data-ln-editor-action]    ×31
+[data-ashlar-editor]                               ×5
+  div > ul > li > button[data-ashlar-editor-action] ×31
   textarea                                         ×4
   textarea > ul > li                               ×3
   textarea > p > em                                ×2
@@ -295,107 +313,103 @@
   textarea > p > strong                            ×1
   textarea > h3                                    ×1
   textarea > blockquote                            ×1
-  состојби: .ln-editor-active
+  состојби: .ashlar-editor-active
 
-[data-ln-obfuscator]                               ×5
+[data-ashlar-obfuscator]                           ×5
   strong                                           ×1
   em                                               ×1
   code                                             ×1
 
-[data-ln-include]                                  ×4
+[data-ashlar-include]                              ×4
 
-[data-ln-options]                                  ×4
-  option                                           ×4
+[data-ashlar-repeater]                             ×4
+  template[data-ashlar-template] > li[data-ashlar-repeater-item] > button[data-ashlar-repeater-remove] > svg.ashlar-icon ×4
+  button[data-ashlar-repeater-add] > svg.ashlar-icon > use ×3
+  template[data-ashlar-template] > li[data-ashlar-repeater-item] > input ×3
+  ul[data-ashlar-repeater-list][data-ashlar-sortable] ×3
+  template[data-ashlar-template] > li[data-ashlar-repeater-item] > span[data-ashlar-sortable-handle] > svg.ashlar-icon ×3
+  template[data-ashlar-template] > li[data-ashlar-repeater-item] > select > option ×3
+  template[data-ashlar-template] > li[data-ashlar-repeater-item] > div[data-ashlar-translatable][data-ashlar-translations-prefix] > input ×2
+  ul[data-ashlar-repeater-list]                    ×1
 
-[data-ln-sortable]                                 ×4
-  li > span.sortable-handle[data-ln-sortable-handle] > svg.ln-icon > use ×12
-  li > span                                        ×12
-  li                                               ×5
-  состојби: .ln-sortable--dragging  .ln-sortable--drop-before  .ln-sortable--drop-after
-
-[data-ln-upload]                                   ×4
-  ul[hidden] > li[data-ln-upload-dict]             ×6
-  template[data-ln-template] > li[data-ln-upload-item] > span[data-ln-field] ×4
-  ul[data-ln-upload-list] > li[data-ln-upload-item][data-ln-upload-id][data-ln-upload-ext][data-ln-upload-size] > span[data-ln-field] ×4
+[data-ashlar-upload]                               ×4
+  ul[hidden] > li[data-ashlar-upload-dict]         ×6
+  template[data-ashlar-template] > li[data-ashlar-upload-item] > span[data-ashlar-field] ×4
+  ul[data-ashlar-upload-list] > li[data-ashlar-upload-item][data-ashlar-upload-id][data-ashlar-upload-ext][data-ashlar-upload-size] > span[data-ashlar-field] ×4
   input[hidden]                                    ×3
-  template[data-ln-template] > li[data-ln-upload-item] > button[data-ln-upload-action][data-ln-attr] > svg.ln-icon ×3
-  template[data-ln-template] > li[data-ln-upload-item] > div[data-ln-upload-progress] > div[data-ln-progress] ×3
-  div[data-ln-upload-zone] > span                  ×3
-  template[data-ln-template] > li[data-ln-upload-item] > svg.ln-icon > use ×2
-  ul[data-ln-upload-list]                          ×2
+  template[data-ashlar-template] > li[data-ashlar-upload-item] > button[data-ashlar-upload-action][data-ashlar-attr] > svg.ashlar-icon ×3
+  template[data-ashlar-template] > li[data-ashlar-upload-item] > div[data-ashlar-upload-progress] > div[data-ashlar-progress] ×3
+  div[data-ashlar-upload-zone] > span              ×3
+  template[data-ashlar-template] > li[data-ashlar-upload-item] > svg.ashlar-icon > use ×2
+  ul[data-ashlar-upload-list]                      ×2
   input                                            ×2
-  ul[data-ln-upload-list] > li[data-ln-upload-item][data-ln-upload-id][data-ln-upload-ext][data-ln-upload-size] > svg.ln-icon > use ×2
-  ul[data-ln-upload-list] > li[data-ln-upload-item][data-ln-upload-id][data-ln-upload-ext][data-ln-upload-size] > button[data-ln-upload-action] > svg.ln-icon ×2
-  ul[data-ln-upload-list] > li[data-ln-upload-item][data-ln-upload-id][data-ln-upload-ext][data-ln-upload-size] > div[data-ln-upload-progress] > div[data-ln-progress] ×2
-  div.ln-upload__zone > span                       ×1
-  div.ln-upload__zone > small                      ×1
+  ul[data-ashlar-upload-list] > li[data-ashlar-upload-item][data-ashlar-upload-id][data-ashlar-upload-ext][data-ashlar-upload-size] > svg.ashlar-icon > use ×2
+  ul[data-ashlar-upload-list] > li[data-ashlar-upload-item][data-ashlar-upload-id][data-ashlar-upload-ext][data-ashlar-upload-size] > button[data-ashlar-upload-action] > svg.ashlar-icon ×2
+  ul[data-ashlar-upload-list] > li[data-ashlar-upload-item][data-ashlar-upload-id][data-ashlar-upload-ext][data-ashlar-upload-size] > div[data-ashlar-upload-progress] > div[data-ashlar-progress] ×2
+  div.ashlar-upload__zone > span                   ×1
+  div.ashlar-upload__zone > small                  ×1
 
-[data-ln-link]                                     ×3
-  tbody > tr > td > a                              ×6
-  tbody > tr > td                                  ×6
+[data-ashlar-link]                                 ×3
   thead > tr > th                                  ×5
-  tbody > tr > td > span.badge.success             ×2
+  tbody > tr > td[data-ashlar-label] > a           ×4
+  tbody > tr > td[data-ashlar-label]               ×4
+  tbody > tr > td[data-ashlar-label] > span.badge.success ×2
+  tbody > tr > td > a                              ×2
+  tbody > tr > td                                  ×2
   tbody > tr > td.center > button.btn.error        ×2
-  tbody > tr > td > span.badge.error               ×1
-  tbody > tr > td > span.badge.warning             ×1
+  tbody > tr > td[data-ashlar-label] > span.badge.error ×1
+  tbody > tr > td[data-ashlar-label] > span.badge.warning ×1
   thead > tr > th.center                           ×1
   h4 > a                                           ×1
   p                                                ×1
-  состојби: .ln-link-status--visible
+  состојби: .ashlar-link-status--visible
 
-[data-ln-translations]                             ×3
-  header > h3                                      ×3
-  header > div.actions > ul[data-ln-translations-active] ×3
-  header > div.actions > div[data-ln-dropdown] > button[data-ln-translations-add][data-ln-toggle-for] ×3
-  header > div.actions > div[data-ln-dropdown] > [data-ln-toggle] ×3
-  main > article[data-ln-translatable][data-ln-translations-prefix] > label > input ×3
-  main > p > label > input                         ×2
-  main > p[data-ln-translatable] > label > textarea ×2
-  main > p[data-ln-translatable] > label > input   ×2
-  main > p[data-ln-translatable] > input[data-ln-translatable-lang] ×1
-  main > p[data-ln-translatable] > textarea[data-ln-translatable-lang] ×1
+[data-ashlar-stat]                                 ×2
 
-[data-ln-websocket-connector]                      ×2
+[data-ashlar-websocket-connector]                  ×2
 
-[data-ln-ajax]                                     ×1
-  main > div.form-element > ul[data-ln-validate-errors] > li.hidden[data-ln-validate-error] ×3
+[data-ashlar-ajax]                                 ×1
+  main > div.form-element > ul[data-ashlar-validate-errors] > li.hidden[data-ashlar-validate-error] ×3
   main > div.form-element > label                  ×2
-  header > h3[data-ln-fillable] > span[data-ln-modal-when] ×1
-  header > h3[data-ln-fillable] > span[data-ln-modal-when] > span[data-ln-field] ×1
-  header > button[data-ln-modal-close] > svg.ln-icon > use ×1
-  main > div.form-element > input[data-ln-validate] ×1
-  main > div.form-element > input[data-ln-validate][data-ln-fill-as] ×1
-  footer > button[data-ln-modal-close]             ×1
+  header > h3[data-ashlar-fillable] > span[data-ashlar-modal-when] ×1
+  header > h3[data-ashlar-fillable] > span[data-ashlar-modal-when] > span[data-ashlar-field] ×1
+  header > button[data-ashlar-modal-close] > svg.ashlar-icon > use ×1
+  main > div.form-element > input[data-ashlar-validate] ×1
+  main > div.form-element > input[data-ashlar-validate][data-ashlar-fill-as] ×1
+  footer > button[data-ashlar-modal-close]         ×1
   footer > button                                  ×1
-  состојби: .ln-ajax--loading
+  состојби: .ashlar-ajax--loading
 
-[data-ln-api-queue]                                ×1
+[data-ashlar-api-queue]                            ×1
 
-[data-ln-autosave]                                 ×1
+[data-ashlar-autosave]                             ×1
   div.form-element > label                         ×7
   fieldset > ul > li > label                       ×6
   div.form-element > select > option               ×5
   div.form-element > input                         ×4
   fieldset > legend                                ×2
   ul.form-actions > li > button                    ×2
-  div.form-element > input[data-ln-autosave-exclude] ×1
+  div.form-element > input[data-ashlar-autosave-exclude] ×1
   div.form-element > textarea                      ×1
-  ul.form-actions > li > button[data-ln-autosave-clear] ×1
+  ul.form-actions > li > button[data-ashlar-autosave-clear] ×1
 
-[data-ln-couchdb-connector]                        ×1
+[data-ashlar-couchdb-connector]                    ×1
 
-[data-ln-list]                                     ×1
-  li[data-ln-item][data-ln-item-id] > header.card-tile-top > input[data-ln-item-select] ×100
-  li[data-ln-item][data-ln-item-id] > header.card-tile-top > span.badge[data-ln-list-field] ×100
-  li[data-ln-item][data-ln-item-id] > strong.card-tile-title[data-ln-list-field] ×100
-  li[data-ln-item][data-ln-item-id] > span.card-tile-author > span[data-ln-list-field] ×100
-  li[data-ln-item][data-ln-item-id] > footer.card-tile-actions > button.btn[data-ln-item-action] ×100
-  состојби: .ln-item-selected  .ln-list--loading
+[data-ashlar-list]                                 ×1
+  li[data-ashlar-item][data-ashlar-item-id] > header.card-tile-top > input[data-ashlar-item-select] ×100
+  li[data-ashlar-item][data-ashlar-item-id] > header.card-tile-top > span.badge[data-ashlar-list-field] ×100
+  li[data-ashlar-item][data-ashlar-item-id] > strong.card-tile-title[data-ashlar-list-field] ×100
+  li[data-ashlar-item][data-ashlar-item-id] > span.card-tile-author > span[data-ashlar-list-field] ×100
+  li[data-ashlar-item][data-ashlar-item-id] > footer.card-tile-actions > button.btn[data-ashlar-item-action] ×100
+  состојби: .ashlar-item-selected  .ashlar-list--loading
 
-[data-ln-picklist]                                 ×1
-  section > ul[data-ln-picklist-list][data-ln-search] > li > label ×21
+[data-ashlar-options]                              ×1
+  option                                           ×1
+
+[data-ashlar-picklist]                             ×1
+  section > ul[data-ashlar-picklist-list][data-ashlar-search] > li > label ×21
   section > header > h4                            ×2
-  section > search > svg.ln-icon > use             ×2
-  section > search > input[data-ln-search-for]     ×2
-  section > search > button[data-ln-search-clear] > svg.ln-icon ×2
-  section > ul[data-ln-picklist-list][data-ln-search] ×1
+  section > search > svg.ashlar-icon > use         ×2
+  section > search > input[data-ashlar-search-for] ×2
+  section > search > button[data-ashlar-search-clear] > svg.ashlar-icon ×2
+  section > ul[data-ashlar-picklist-list][data-ashlar-search] ×1

@@ -72,6 +72,7 @@ wrapper.ashlarDropdown.destroy();
 - `data-ashlar-dropdown`: Placed on the wrapper element to create the coordinator.
 - `data-ashlar-dropdown-position`: Placed on the wrapper element to configure target placement (e.g. `"bottom-start"`, `"bottom-end"`, default: `"bottom-end"`).
 - `data-ashlar-dropdown-placement`: Dynamically set on the menu element by JS with the computed winning placement.
+- `data-ashlar-floating-stacked`: Dynamically set on the menu element by the shared floating overlay stack when stacked above another open overlay to suppress duplicate top-layer `::backdrop` scrims.
 - `data-ashlar-toggle-for="id"`: Placed on trigger referencing the menu ID.
 - `data-ashlar-toggle`: Placed on the menu element. Value `"open"` = open; anything else = closed.
 
@@ -102,12 +103,13 @@ document.addEventListener('ashlar-dropdown:open', (e) => {
 - **Top-Layer Promotion**: On open, the menu is shown via the native Popover API (`showPopover()`), which renders it in the browser's top layer — escaping ancestor `overflow: hidden` clipping and stacking contexts without moving it in the DOM. `popover="manual"` keeps dismissal entirely under `dropdown`'s own control (no native light-dismiss).
 - **Positioning**: Reads `data-ashlar-dropdown-position` (default: `"bottom-end"`). It opens aligned to the trigger, automatically flips if space is constrained, and reflects the winning placement in `data-ashlar-dropdown-placement`.
 - **Scroll & Resize Tracking**: Repositions automatically on every scroll to track the trigger. A window viewport resize closes the menu to prevent layout misalignments.
-- **ARIA Semantics & Structure**: `role="menu"` is set on the `<ul>`, `role="none"` on each `<li>` to strip list semantics, and `role="menuitem"` with roving `tabindex` (`0` on active/first, `-1` on siblings) on inner `<button>` and `<a href>` elements. All of this is injected and managed dynamically by JS — authors do not need to annotate children manually.
-- **ARIA APG Keyboard Navigation**:
-  - `ArrowDown` / `ArrowUp` on the trigger opens the menu and focuses the first/last menu item.
-  - Inside the menu, `ArrowDown` and `ArrowUp` rove focus cyclically across interactive items (`<button>`, `<a href>`).
-  - `Home` / `End` immediately jump to the first / last menu item.
-  - `Escape` closes the menu (`data-ashlar-toggle="close"`), stops propagation, and returns focus to the trigger button.
+- **Native Popover Toggle Sync**: Listens for the menu's native `toggle` event (`e.newState === 'closed'`) so browser-initiated `hidePopover()` calls immediately synchronize `data-ashlar-toggle="close"`.
+- **ARIA Semantics & Structure**: `role="menu"` is set on the `<ul>`, `role="none"` on each `<li>` owned by this menu, and `role="menuitem"` with roving `tabindex` (`0` on active/first, `-1` on siblings) on inner `<button>` and `<a href>` elements scoped strictly to the owning menu (`!el.closest('[data-ashlar-popover]')`). All of this is injected and managed dynamically by JS — authors do not need to annotate children manually.
+- **ARIA APG Keyboard Navigation** (filtered to visible items via `isVisible`):
+  - `ArrowDown` / `ArrowUp` on the trigger opens the menu and focuses the first/last visible menu item.
+  - Inside the menu, `ArrowDown` and `ArrowUp` rove focus cyclically across visible interactive items (`<button>`, `<a href>`).
+  - `Home` / `End` immediately jump to the first / last visible menu item.
+  - `Escape` is handled by the shared LIFO floating overlay stack (`core/floating-stack.js`), closing the top-most active overlay (`data-ashlar-toggle="close"`), respecting inner `e.preventDefault()` and any `dialog:modal` opened above it, and returning focus to the trigger button (whereas outside clicks, resize-close, ancestor cascade, and `destroy()` never yank focus).
   - `Tab` returns focus to the trigger button and closes the menu, allowing the native Tab flow to advance to the next page element seamlessly.
 
 ---
@@ -134,7 +136,7 @@ document.addEventListener('ashlar-dropdown:open', (e) => {
 
 ## 🔧 Internals
 
-Source: `components/dropdown/dropdown.js`. Each `[data-ashlar-dropdown]` gets an `AshlarDropdown` instance at `element.ashlarDropdown` (`dom` the wrapper, `toggleEl` the menu, `triggerBtn`, plus the bound outside-click / scroll-reposition / resize-close / keydown handles, cleared on close and destroy).
+Source: `components/dropdown/src/dropdown.js` + shared internal stack `components/core/floating-stack.js`. Each `[data-ashlar-dropdown]` gets an `AshlarDropdown` instance at `element.ashlarDropdown` (`dom` the wrapper, `toggleEl` the menu, `triggerBtn`, `_overlayEntry`, plus the bound outside-click / scroll-reposition / resize-close / keydown / native `toggle` handles, cleared on close and destroy).
 
 ### Dependency on toggle
 
@@ -142,14 +144,14 @@ Dropdown does not manage open/close state itself — it listens for `ashlar-togg
 
 ### Top-layer + placement
 
-The menu carries `popover="manual"` (set at construction). On `ashlar-toggle:open`: `showPopover()` promotes it to the browser's top layer — escaping ancestor `overflow: hidden` clips and stacking contexts without moving it in the DOM — then `_reposition()` measures and places it. On `ashlar-toggle:close`: the inline `top`/`left` and `data-ashlar-dropdown-placement` are cleared and `hidePopover()` retracts it (guarded by `:popover-open`, since a menu opened at boot via persisted/static state was never shown through `showPopover()`).
+The menu carries `popover="manual"` (set at construction). On `ashlar-toggle:open`: `showPopover()` promotes it to the browser's top layer — escaping ancestor `overflow: hidden` clips and stacking contexts without moving it in the DOM — then `_reposition()` measures and places it. On `ashlar-toggle:close`: open descendant overlays cascade closed innermost-first (`closeDescendantOverlays`), the inline `top`/`left` and `data-ashlar-dropdown-placement` are cleared, and `hidePopover()` retracts it (guarded by `:popover-open`, since a menu opened at boot via persisted/static state was never shown through `showPopover()`).
 
 `_reposition()` reads the trigger's bounding rect, measures the menu via `measureHidden` (core's hidden-safe dimension read), and calls `computePlacement(rect, size, position, gap)` — `gap` from the `--size-xs` token, `position` from `data-ashlar-dropdown-position` (default `'bottom-end'`). `computePlacement` flips if there's no room (alignment preserved through the flip) and clamps to the viewport.
 
 ### Listener lifecycle
 
-`ashlar-toggle:open`/`ashlar-toggle:close` and `keydown` are bound at construction and removed at `destroy()`. On open only: an outside-click listener on `document` (deferred one tick via `setTimeout(0)` so the opening click itself doesn't immediately close the menu), a `scroll` listener on `window` (reposition), and a `resize` listener on `window` (close — resize makes fixed-position coordinates stale). All three are removed on close.
+`ashlar-toggle:open`/`ashlar-toggle:close`, native `toggle` (syncing `e.newState === 'closed'` back to `data-ashlar-toggle="close"`), and `keydown` (`Tab` and arrow/`Home`/`End` menu navigation) are bound at construction and removed at `destroy()`. On open only: an outside-click listener on `document` (deferred one tick via `setTimeout(0)` checking wrapper containment, `isPointInsideOverlay`, and `isEventInDescendantOverlay`), a rAF-throttled `scroll` listener on `window` (reposition), a `resize` listener on `window` (close — resize makes fixed-position coordinates stale), and registration on the shared floating overlay stack (`pushFloatingOverlay` / `removeFloatingOverlay`) for LIFO `Escape`, `closeDescendantOverlays` cascade, and `data-ashlar-floating-stacked` backdrop marker syncing. All open-phase listeners and stack membership are removed on close.
 
-### MutationObserver
+### Registration & lifecycle
 
-One global observer on `document.body`: `childList` (subtree) auto-initializes new `[data-ashlar-dropdown]` wrappers; `attributes` on `data-ashlar-dropdown` initializes on attribute addition.
+Registered via `core`'s shared `registerComponent` lifecycle observer (`data-ashlar-dropdown` → `ashlarDropdown`), which handles auto-initialization on subtree additions, declared attribute contract tracking, and `destroy()` teardown on removal.

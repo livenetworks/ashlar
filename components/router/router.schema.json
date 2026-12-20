@@ -61,7 +61,7 @@
 				"src/router.js"
 			],
 			"type": "string",
-			"description": "Base URL prefix for subdirectory routing (e.g. "
+			"description": "Base URL prefix for subdirectory routing (e.g. \"/spa\")"
 		},
 		"data-ashlar-router-hydrate": {
 			"direction": "author",

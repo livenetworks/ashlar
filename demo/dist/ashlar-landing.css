@@ -4826,6 +4826,11 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
 :is(dialog, [data-ashlar-popover], [data-ashlar-dropdown-menu]) .dropdown::backdrop {
   background-color: transparent;
 }
+[data-ashlar-dropdown-menu][data-ashlar-floating-stacked]::backdrop, :root:has(dialog:modal) [data-ashlar-dropdown-menu]::backdrop,
+.dropdown[data-ashlar-floating-stacked]::backdrop,
+:root:has(dialog:modal) .dropdown::backdrop {
+  background-color: transparent;
+}
 [data-ashlar-dropdown-menu],
 .dropdown {
   position: fixed;
@@ -5154,6 +5159,9 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   }
 }
 :is(dialog, [data-ashlar-popover], [data-ashlar-dropdown-menu]) [data-ashlar-popover]::backdrop {
+  background-color: transparent;
+}
+[data-ashlar-popover][data-ashlar-floating-stacked]::backdrop, :root:has(dialog:modal) [data-ashlar-popover]::backdrop {
   background-color: transparent;
 }
 [data-ashlar-popover] {

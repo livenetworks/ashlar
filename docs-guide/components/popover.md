@@ -40,9 +40,9 @@ Clicking a trigger records itself as `trigger` and toggles `data-ashlar-popover`
 1. It emits cancelable `ashlar-popover:before-open`.
 2. Calls `showPopover()` to promote the panel into the browser's top layer, escaping ancestor clipping and `z-index` stacking contexts.
 3. Measures dimensions with `measureHidden` and calculates `top`/`left` via `computePlacement` (using `data-ashlar-popover-position` with an `8px` gap), setting `data-ashlar-popover-placement` to the winning side (`"top"`, `"bottom"`, `"left"`, or `"right"`).
-4. Focuses the first visible interactive child (or the popover container itself), pushes itself onto the global LIFO `Escape` stack, binds outside-click dismissal, and tracks scroll/resize with `requestAnimationFrame` repositioning before emitting `ashlar-popover:open`.
+4. Focuses the first visible interactive child owned by this popover (or the popover container itself), pushes itself onto the shared LIFO `Escape` stack (shared across `Popover` and `Dropdown`, respecting inner `preventDefault()` and any modal `<dialog>` opened above it), binds outside-click dismissal, and tracks scroll/resize with `requestAnimationFrame` repositioning before emitting `ashlar-popover:open`.
 
-Closing (`Escape`, outside click, or setting `data-ashlar-popover="closed"`) emits cancelable `ashlar-popover:before-close`, calls `hidePopover()`, clears inline `top`/`left`, restores focus to the trigger when closed via `Escape` (outside clicks keep user focus where clicked), and emits `ashlar-popover:close`.
+Closing (`Escape`, outside click, ancestor cascade, or setting `data-ashlar-popover="closed"`) emits cancelable `ashlar-popover:before-close`, cascades close to any open child overlays triggered from inside it, calls `hidePopover()`, clears inline `top`/`left`, restores focus to the trigger when closed via `Escape` or from inside (outside clicks, ancestor cascade, and `destroy()` keep user focus where clicked), and emits `ashlar-popover:close`. If the browser closes the popover directly via native `hidePopover()`, the native `toggle` listener syncs `data-ashlar-popover="closed"` automatically.
 
 > [!NOTE]
 > While the attribute schema enum declares `"open"` and `"close"`, the runtime implementation writes `"closed"` when closing and checks `=== "open"` when opening. Author either `"closed"` or omit the value for initially closed panels, and prefer `"closed"` in custom CSS/JS checks.
@@ -91,6 +91,7 @@ Pass a custom anchor `trigger` via `ashlar-popover:request-open` so non-trigger 
 | `data-ashlar-popover-for` *(author)* | Trigger element | Target popover `id` string | — | Connects a clickable button to toggle the target panel. |
 | `data-ashlar-popover-position` *(author)* | Panel container | `"top"`, `"bottom"`, `"left"`, `"right"` with optional `"-start"` or `"-end"` | `"bottom"` | Preferred placement relative to the trigger before viewport collision fallback. |
 | `data-ashlar-popover-placement` *(runtime)* | Panel container | `"top"` \| `"bottom"` \| `"left"` \| `"right"` | — | Written at runtime to reflect the winning placement side (`measureHidden` + `computePlacement`), cleared on close. |
+| `data-ashlar-floating-stacked` *(runtime)* | Panel container | Presence | — | Applied at runtime to overlays stacked above the first open overlay so CSS suppresses duplicate top-layer `::backdrop` scrims. |
 | `popover` *(author or runtime)* | Panel container | Native HTML popover mode | `"manual"` | Set to `"manual"` if omitted so Ashlar owns open/close/Escape order. |
 
 ### Events

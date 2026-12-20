@@ -226,7 +226,7 @@
 		},
 		{
 			"name": "data-ashlar-confirm-state",
-			"description": "Active confirmation state marker on button (",
+			"description": "Active confirmation state marker on button (\"confirming\")",
 			"values": [
 				{
 					"name": "confirming"
@@ -697,6 +697,11 @@
 		{
 			"name": "data-ashlar-filter-values",
 			"description": "Encoded active filter values"
+		},
+		{
+			"name": "data-ashlar-floating-stacked",
+			"description": "Runtime marker applied to stacked floating overlays to suppress duplicate top-layer backdrops",
+			"valueSet": "v"
 		},
 		{
 			"name": "data-ashlar-fluid",
@@ -1231,7 +1236,7 @@
 		},
 		{
 			"name": "data-ashlar-router-base",
-			"description": "Base URL prefix for subdirectory routing (e.g. "
+			"description": "Base URL prefix for subdirectory routing (e.g. \"/spa\")"
 		},
 		{
 			"name": "data-ashlar-router-hydrate",
@@ -1278,7 +1283,7 @@
 		},
 		{
 			"name": "data-ashlar-scroll-focus",
-			"description": "CSS selector of element to focus after scroll, or "
+			"description": "CSS selector of element to focus after scroll, or \"false\" to disable"
 		},
 		{
 			"name": "data-ashlar-scroll-set",
@@ -1583,7 +1588,7 @@
 		},
 		{
 			"name": "data-ashlar-table-sticky",
-			"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set ",
+			"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set \"false\" to opt out)",
 			"valueSet": "b"
 		},
 		{

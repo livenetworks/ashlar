@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json.schemastore.org/web-types",
 	"name": "@livenetworks/ashlar",
-	"version": "3.2.1",
+	"version": "3.2.2",
 	"framework": "html",
 	"contributions": {
 		"html": {
@@ -354,7 +354,7 @@
 				},
 				{
 					"name": "data-ashlar-confirm-state",
-					"description": "Active confirmation state marker on button (",
+					"description": "Active confirmation state marker on button (\"confirming\")",
 					"value": {
 						"type": "enum",
 						"items": [
@@ -896,6 +896,13 @@
 					"description": "Encoded active filter values",
 					"value": {
 						"type": "string"
+					}
+				},
+				{
+					"name": "data-ashlar-floating-stacked",
+					"description": "Runtime marker applied to stacked floating overlays to suppress duplicate top-layer backdrops",
+					"value": {
+						"type": "boolean"
 					}
 				},
 				{
@@ -1567,7 +1574,7 @@
 				},
 				{
 					"name": "data-ashlar-router-base",
-					"description": "Base URL prefix for subdirectory routing (e.g. ",
+					"description": "Base URL prefix for subdirectory routing (e.g. \"/spa\")",
 					"value": {
 						"type": "string"
 					}
@@ -1619,7 +1626,7 @@
 				},
 				{
 					"name": "data-ashlar-scroll-focus",
-					"description": "CSS selector of element to focus after scroll, or ",
+					"description": "CSS selector of element to focus after scroll, or \"false\" to disable",
 					"value": {
 						"type": "string"
 					}
@@ -2069,7 +2076,7 @@
 				},
 				{
 					"name": "data-ashlar-table-sticky",
-					"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set ",
+					"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set \"false\" to opt out)",
 					"value": {
 						"type": "boolean"
 					}

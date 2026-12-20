@@ -232,6 +232,14 @@ function walk(dir, exts, acc = []) {
 	return acc;
 }
 
+function matchQuotedProp(body, propName) {
+	const re = new RegExp(`\\b${propName}\\s*:\\s*(?:'((?:\\\\.|[^'\\\\])*)'|"((?:\\\\.|[^"\\\\])*)")`);
+	const m = body.match(re);
+	if (!m) return null;
+	const raw = m[1] !== undefined ? m[1] : m[2];
+	return raw.replace(/\\(['"\\])/g, '$1');
+}
+
 /**
  * Екстрахира ATTRIBUTES дефиниции од кодот со brace matching.
  * Ги фаќа сите `const [A-Za-z0-9_]*ATTRIBUTES = { ... }`
@@ -325,25 +333,26 @@ export function extractAttributeTables(cleaned) {
 			const entryBody = tableBody.slice(entryOpenIdx + 1, eCloseIdx);
 			const meta = {};
 
-			const typeM = entryBody.match(/\btype\s*:\s*['"]([a-z]+)['"]/);
-			if (typeM) meta.type = typeM[1];
+			const typeVal = matchQuotedProp(entryBody, 'type');
+			if (typeVal) meta.type = typeVal;
 
 			const valuesM = entryBody.match(/\bvalues\s*:\s*\[([^\]]*)\]/);
 			if (valuesM) {
 				const rawVals = valuesM[1];
 				const items = [];
-				const itemRegex = /['"]([^'"]+)['"]/g;
+				const itemRegex = /(?:'((?:\\.|[^'\\])+)'|"((?:\\.|[^"\\])+)")/g;
 				let im;
 				while ((im = itemRegex.exec(rawVals)) !== null) {
-					items.push(im[1]);
+					const rawItem = im[1] !== undefined ? im[1] : im[2];
+					items.push(rawItem.replace(/\\(['"\\])/g, '$1'));
 				}
 				if (items.length) meta.values = items;
 			}
 
-			const fallbackStrM = entryBody.match(/\bfallback\s*:\s*['"]([^'"]*)['"]/);
+			const fallbackStr = matchQuotedProp(entryBody, 'fallback');
 			const fallbackNumM = entryBody.match(/\bfallback\s*:\s*(-?\d+(?:\.\d+)?)/);
 			const fallbackBoolM = entryBody.match(/\bfallback\s*:\s*(true|false)/);
-			if (fallbackStrM) meta.fallback = fallbackStrM[1];
+			if (fallbackStr !== null) meta.fallback = fallbackStr;
 			else if (fallbackNumM) meta.fallback = Number(fallbackNumM[1]);
 			else if (fallbackBoolM) meta.fallback = fallbackBoolM[1] === 'true';
 
@@ -352,8 +361,8 @@ export function extractAttributeTables(cleaned) {
 			const maxM = entryBody.match(/\bmax\s*:\s*(-?\d+(?:\.\d+)?)/);
 			if (maxM) meta.max = Number(maxM[1]);
 
-			const descM = entryBody.match(/\bdescription\s*:\s*['"]([^'"]*)['"]/);
-			if (descM) meta.description = descM[1];
+			const descVal = matchQuotedProp(entryBody, 'description');
+			if (descVal !== null) meta.description = descVal;
 
 			result[attrName] = meta;
 		}
@@ -911,6 +920,23 @@ function main() {
 			}
 		}
 
+		// Прочитај постоечки фајл ако има (пред globalAttrMetadata за да се пропагираат зачуваните метаподатоци)
+		const schemaPath = path.join(compPath, `${comp}.schema.json`);
+		let existingObj = null;
+		let previousContent = null;
+		if (fs.existsSync(schemaPath)) {
+			try {
+				const raw = fs.readFileSync(schemaPath, 'utf8');
+				previousContent = raw.replace(/\r\n/g, '\n');
+				existingObj = JSON.parse(raw);
+			} catch {
+				existingObj = null;
+			}
+		}
+		const existingAttrs = (existingObj && typeof existingObj.attributes === 'object' && existingObj.attributes !== null)
+			? existingObj.attributes
+			: {};
+
 		// Изгради атрибути за шемата
 		const scannedAttrs = {};
 		const sortedAttrNames = [...compAttrs.keys()].sort();
@@ -922,6 +948,16 @@ function main() {
 			else if (!read && written) direction = 'runtime';
 
 			const meta = compAttrMetadata[name] || {};
+			const existingAttr = (typeof existingAttrs[name] === 'object' && existingAttrs[name] !== null)
+				? existingAttrs[name]
+				: {};
+			const effType = meta.type || existingAttr.type || null;
+			const effValues = meta.values || (Array.isArray(existingAttr.values) && existingAttr.values.length ? existingAttr.values : null);
+			const effFallback = meta.fallback !== undefined ? meta.fallback : (existingAttr.fallback !== undefined ? existingAttr.fallback : null);
+			const effMin = meta.min !== undefined ? meta.min : (existingAttr.min !== undefined ? existingAttr.min : null);
+			const effMax = meta.max !== undefined ? meta.max : (existingAttr.max !== undefined ? existingAttr.max : null);
+			const effDesc = meta.description || existingAttr.description || null;
+
 			scannedAttrs[name] = {
 				direction,
 				sources: [...sources].sort(),
@@ -935,58 +971,44 @@ function main() {
 
 			if (!globalAttrMetadata.has(name)) {
 				globalAttrMetadata.set(name, {
-					type: meta.type || null,
-					values: new Set(meta.values || []),
-					fallback: meta.fallback !== undefined ? meta.fallback : null,
-					min: meta.min !== undefined ? meta.min : null,
-					max: meta.max !== undefined ? meta.max : null,
+					type: effType,
+					values: new Set(effValues || []),
+					fallback: effFallback,
+					min: effMin,
+					max: effMax,
 					descriptions: new Map(),
 					components: new Set()
 				});
 			}
 			const g = globalAttrMetadata.get(name);
 			g.components.add(comp);
-			if (meta.description) {
-				g.descriptions.set(comp, meta.description);
+			if (effDesc) {
+				g.descriptions.set(comp, effDesc);
 			}
-			if (meta.values) {
-				for (const v of meta.values) g.values.add(v);
+			if (effValues) {
+				for (const v of effValues) g.values.add(v);
 			}
-			if (meta.type) {
+			if (effType) {
 				if (!g.type) {
-					g.type = meta.type;
-				} else if (g.type !== meta.type) {
+					g.type = effType;
+				} else if (g.type !== effType) {
 					// Type reconciliation: widen to string if incompatible
-					if ((g.type === 'marker' && meta.type === 'string') || (g.type === 'string' && meta.type === 'marker')) {
+					if ((g.type === 'marker' && effType === 'string') || (g.type === 'string' && effType === 'marker')) {
 						g.type = 'string';
 					} else {
-						console.warn(`sync-schemas: reconciliation on ${name}: [${[...g.components].join(',')}] has type '${g.type}' vs [${comp}] has type '${meta.type}'. Widening to 'string'.`);
+						console.warn(`sync-schemas: reconciliation on ${name}: [${[...g.components].join(',')}] has type '${g.type}' vs [${comp}] has type '${effType}'. Widening to 'string'.`);
 						g.type = 'string';
 					}
 				}
 			}
-			if (meta.fallback !== undefined && meta.fallback !== null && g.fallback === null) {
-				g.fallback = meta.fallback;
+			if (effFallback !== undefined && effFallback !== null && g.fallback === null) {
+				g.fallback = effFallback;
 			}
-			if (meta.min !== undefined && meta.min !== null) {
-				g.min = g.min !== null ? Math.min(g.min, meta.min) : meta.min;
+			if (effMin !== undefined && effMin !== null) {
+				g.min = g.min !== null ? Math.min(g.min, effMin) : effMin;
 			}
-			if (meta.max !== undefined && meta.max !== null) {
-				g.max = g.max !== null ? Math.max(g.max, meta.max) : meta.max;
-			}
-		}
-
-		// Прочитај постоечки фајл ако има
-		const schemaPath = path.join(compPath, `${comp}.schema.json`);
-		let existingObj = null;
-		let previousContent = null;
-		if (fs.existsSync(schemaPath)) {
-			try {
-				const raw = fs.readFileSync(schemaPath, 'utf8');
-				previousContent = raw.replace(/\r\n/g, '\n');
-				existingObj = JSON.parse(raw);
-			} catch {
-				existingObj = null;
+			if (effMax !== undefined && effMax !== null) {
+				g.max = g.max !== null ? Math.max(g.max, effMax) : effMax;
 			}
 		}
 

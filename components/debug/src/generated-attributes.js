@@ -115,6 +115,7 @@ export const VALID_ATTRIBUTES = new Set([
 	'data-ashlar-filter-target',
 	'data-ashlar-filter-value',
 	'data-ashlar-filter-values',
+	'data-ashlar-floating-stacked',
 	'data-ashlar-fluid',
 	'data-ashlar-form',
 	'data-ashlar-form-action-edit',

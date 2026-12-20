@@ -94,7 +94,7 @@ Key responsibilities:
 
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
-| `data-ashlar-theme-config` | `<script>` or `<html>` | `JSON` array of `{ key, attr, valid }` | Default 4 axes | Custom storage-to-attribute bootstrap rules. Invalid JSON or non-arrays fall back to defaults. |
+| `data-ashlar-theme-config` | `<script>` or `<html>` | `JSON` array of `{ key, attr, valid }` | Default 4 axes | Custom storage-to-attribute bootstrap rules. Invalid JSON or non-arrays fall back to defaults. Duplicate `key` or `attr` entries resolve deterministically via first-valid-wins without overwriting earlier entries (invalid entries do not claim a key or attribute). |
 | `data-ashlar-theme-prefix` | `<script>` or `<html>` | `String` | `"ashlar"` | Storage key prefix for default axes (`{prefix}-mode`, `{prefix}-skin`, `{prefix}-theme`, `{prefix}-density`). |
 | `data-ashlar-mode` | `<html>` / scoped island | `"light"` \| `"dark"` | Absent (system) | Color scheme polarity on root or scoped island. |
 | `data-ashlar-skin` | `<html>` / scoped island | `"glass"` \| `"outline"` \| `"hairline"` \| `"enterprise-edge"` | Absent (base) | Structural skin preset on root or scoped island. |

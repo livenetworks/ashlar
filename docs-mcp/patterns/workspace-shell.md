@@ -1,7 +1,7 @@
 ---
 name: workspace-shell
 classification: pattern
-status: draft
+status: stable
 domain: frontend
 summary: Three-column full-height split workspace (navigation sidebar, flush grouped issue list/board, collapsible detail inspector) using the enterprise-edge skin and Ashlar primitives.
 source:

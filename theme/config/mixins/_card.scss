@@ -516,10 +516,16 @@
 		}
 	}
 
-	// Suppress stacked double-dim when nested inside a dialog, parent popover, or dropdown menu.
+	// Suppress stacked double-dim when nested inside a dialog, parent popover, or dropdown menu,
+	// when marked stacked via the shared floating overlay stack, or while any modal <dialog> is open.
 	// CSS cannot distinguish modal vs. non-modal <dialog> on descendants (:modal matches only the
 	// dialog itself); in Ashlar all <dialog data-ashlar-modal> elements open via showModal().
 	:is(dialog, [data-ashlar-popover], [data-ashlar-dropdown-menu]) &::backdrop {
+		background-color: transparent;
+	}
+
+	&[data-ashlar-floating-stacked]::backdrop,
+	:root:has(dialog:modal) &::backdrop {
 		background-color: transparent;
 	}
 }

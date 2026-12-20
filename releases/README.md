@@ -4,6 +4,10 @@ A chronological index of releases for the Ashlar UI framework. Each release incl
 
 ---
 
+### [v3.2.2](./v3.2.2.md) — December 20, 2026
+Stabilizes nested popovers/dropdowns with a shared modal-aware LIFO `Escape` stack and `data-ashlar-floating-stacked` backdrop suppression, hardens `ashlar-theme` deduplication and global guards, unifies remaining tooling onto pure-JS `sass`, fixes `sync-schemas.mjs` / `web-types.json` synchronization, and aligns `ROADMAP.md`.  
+👉 [Read full v3.2.2 release notes](./v3.2.2.md)
+
 ### [v3.2.1](./v3.2.1.md) — December 17, 2026
 Enforces the Skin Color Independence Invariant across `data-ashlar-skin` presets (`enterprise-edge` and `outline` declare structure only with zero colour, surface, tint, or density tokens), replaces custom JS theme switcher examples with declarative `data-ashlar-persist` markup, and switches CI builds to pure-JS `sass`.  
 👉 [Read full v3.2.1 release notes](./v3.2.1.md)

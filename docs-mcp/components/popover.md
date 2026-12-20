@@ -26,7 +26,7 @@ The JavaScript source is located at [popover.js](../../components/popover/src/po
 Key responsibilities include:
 - **Top-Layer Promotion:** Automatically setting `popover="manual"` on initialization and calling `showPopover()` / `hidePopover()` to natively display the panel on the browser's top layer. This completely bypasses parent overflow clipping and z-index contexts.
 - **Dynamic Positioning:** Computing exact absolute viewport coordinates relative to the trigger using `computePlacement` and `measureHidden`, aligning the popover appropriately with support for auto-flip (reversing directions when edge collisions occur).
-- **LIFO ESC Management:** Maintaining a Last-In-First-Out (LIFO) open stack in JavaScript to ensure that pressing `Escape` dismisses the top-most active popover sequentially.
+- **LIFO ESC Management:** Shares a unified Last-In-First-Out (LIFO) floating overlay stack (`core/floating-stack.js`) with `dropdown` so pressing `Escape` respects inner `e.preventDefault()`, `e.isComposing`, and any `dialog:modal` opened above the overlay, dismisses only the top-most active overlay sequentially, and cascades close innermost-first to descendant overlays (both DOM-nested and sibling trigger-nested).
 - **Initial Focus:** Focusing the first visible interactive input/button inside the popover on open, falling back to the popover panel itself.
 - **Outside Click Dismissal & Native Toggle Sync:** Listening for document clicks outside the popover and trigger elements to automatically close the active popover. Additionally, listens for the browser's native `toggle` event (`e.newState === 'closed'`) to instantly synchronize internal state and DOM attributes if dismissed directly by the browser's Popover API.
 
@@ -115,6 +115,7 @@ Opening a popover from within another popover is supported. The ESC key dismisse
 | `data-ashlar-popover-for` | Trigger | target popover `id` | Required | Binds a trigger element to toggle the popover on click. |
 | `data-ashlar-popover-position`| Container | Position String | `"bottom"` | Preferred placement (e.g. `top`, `bottom`, `left`, `right` and alignments `-start`, `-end`). |
 | `data-ashlar-popover-placement`| Container | Value | Added by JS | Viewport-clamped side that won after placement calculation. |
+| `data-ashlar-floating-stacked`| Container | Presence | Added by JS | Runtime marker applied to floating overlays stacked above the first open overlay to suppress duplicate top-layer `::backdrop` scrims. |
 
 ### Programmatic JS API
 
@@ -163,7 +164,7 @@ The visual layer is separated from JavaScript logic. Custom styles are provided 
 Source: [theme/config/mixins/_popover.scss](../../theme/config/mixins/_popover.scss). Shared floating chrome and backdrop live in [theme/config/mixins/_card.scss](../../theme/config/mixins/_card.scss) (`floating-panel` and `floating-backdrop`).
 
 - **Surface & elevation:** Opaque elevated surface (`--bg-elevated` + `--fg-default`), a mixed border ring (`--border-strong` / `--border-subtle`), and dual-layer `--shadow-floating` (via `--shadow-lg`).
-- **Subtle backdrop (`::backdrop`):** Renders `--color-scrim-subtle` via `var(--floating-backdrop, var(--color-scrim-subtle))` with entry fade-in only (`@starting-style`). Nested overlays inside `dialog`, `[data-ashlar-popover]`, or `[data-ashlar-dropdown-menu]` suppress their backdrop to `transparent`. The backdrop is a **visual cue only** (`pointer-events: none`) so outside clicks pass through; use [`modal`](./modal.md) when blocking modal inertia is required.
+- **Subtle backdrop (`::backdrop`):** Renders `--color-scrim-subtle` via `var(--floating-backdrop, var(--color-scrim-subtle))` with entry fade-in only (`@starting-style`). Nested overlays inside `dialog`, `[data-ashlar-popover]`, or `[data-ashlar-dropdown-menu]`, stacked overlays marked with `[data-ashlar-floating-stacked]`, and overlays open while a modal dialog is active (`:root:has(dialog:modal)`) suppress their backdrop to `transparent`. The backdrop is a **visual cue only** (`pointer-events: none`) so outside clicks pass through; use [`modal`](./modal.md) when blocking modal inertia is required.
 - **Adaptive padding & structured anatomy:** Base prose/card popovers use `--card-padding-y` × `--card-padding-x`; compact list/menu/filter popovers (`:has(> ul, > nav > ul)`) use `--padding-y`; structured dialog/filter popovers (`:has(> main, > form:only-child > main)`) expand to `--popover-dialog-max-width` (`32rem` default) with zero outer padding, `panel-header`, scrollable `panel-body`, and `panel-footer`.
 
 ### Behavioral Concept

@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
-const ROOTS = ['README.md', 'DOCTRINE.md', 'PRESENTATION-DOCTRINE.md', 'CLAUDE.md', '.agents/AGENTS.md', '.cursorrules', 'llms.txt', 'docs', 'docs-mcp', 'docs-guide', 'components'];
+const ROOTS = ['README.md', 'DOCTRINE.md', 'PRESENTATION-DOCTRINE.md', 'ROADMAP.md', 'CLAUDE.md', '.agents/AGENTS.md', '.cursorrules', 'llms.txt', 'docs', 'docs-mcp', 'docs-guide', 'components'];
 const SKIP_DIRS = new Set(['node_modules', '.git']);
 const SKIP_PREFIXES = ['docs-mcp/_templates', 'docs-guide/_templates'];
 

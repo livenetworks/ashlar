@@ -186,14 +186,41 @@ run('demo/admin/popover.html', async ({ page }) => {
 		assert(await isOpenNative('demo-nested-a') && await isOpenNative('demo-nested-b'), 'A and B both :popover-open');
 		assert(await visible('demo-nested-a') && await visible('demo-nested-b'), 'A and B both visible');
 
+		// Click inside B keeps both A and B open
+		await page.evaluate(() => document.querySelector('#demo-nested-b p').click());
+		await new Promise(r => setTimeout(r, 50));
+		assert(await attr('#demo-nested-a', 'data-ashlar-popover') === 'open' && await attr('#demo-nested-b', 'data-ashlar-popover') === 'open', 'click inside B keeps both A and B open');
+
+		// Double-dim backdrop suppression: A keeps scrim, B is marked stacked and transparent
+		const backdrops = await page.evaluate(() => ({
+			aStacked: document.getElementById('demo-nested-a').hasAttribute('data-ashlar-floating-stacked'),
+			bStacked: document.getElementById('demo-nested-b').hasAttribute('data-ashlar-floating-stacked'),
+			aBg: getComputedStyle(document.getElementById('demo-nested-a'), '::backdrop').backgroundColor,
+			bBg: getComputedStyle(document.getElementById('demo-nested-b'), '::backdrop').backgroundColor
+		}));
+		assert(!backdrops.aStacked && backdrops.bStacked, 'B carries data-ashlar-floating-stacked while A does not');
+		assert(backdrops.aBg !== 'rgba(0, 0, 0, 0)' && backdrops.bBg === 'rgba(0, 0, 0, 0)', `A keeps scrim (${backdrops.aBg}) while B backdrop is transparent (${backdrops.bBg})`);
+
 		await page.keyboard.press('Escape');
 		await waitState('demo-nested-b', 'closed');
 		assert(await attr('#demo-nested-a', 'data-ashlar-popover') === 'open', 'Escape #1 closes B only; A still open');
 		assert(!(await visible('demo-nested-b')), 'B hidden after first Escape');
+		assert(await page.evaluate(s => document.activeElement === document.querySelector(s), trig('demo-nested-b')), 'Escape #1 restores focus to B trigger');
 
 		await page.keyboard.press('Escape');
 		await waitState('demo-nested-a', 'closed');
 		assert(!(await visible('demo-nested-a')), 'Escape #2 closes A');
+		assert(await page.evaluate(s => document.activeElement === document.querySelector(s), trig('demo-nested-a')), 'Escape #2 restores focus to A trigger');
+
+		// Closing A directly cascades close to B
+		await clickTrigger(trig('demo-nested-a'));
+		await waitState('demo-nested-a', 'open');
+		await page.click(trig('demo-nested-b'));
+		await waitState('demo-nested-b', 'open');
+		await page.evaluate(() => document.getElementById('demo-nested-a').setAttribute('data-ashlar-popover', 'closed'));
+		await waitState('demo-nested-a', 'closed');
+		await waitState('demo-nested-b', 'closed');
+		assert(!(await isOpenNative('demo-nested-b')), 'closing A cascades close to B');
 	});
 
 	// ═══ 5. Form inside popover ═══════════════════════════════

@@ -45,7 +45,7 @@
 			"values": [
 				"confirming"
 			],
-			"description": "Active confirmation state marker on button ("
+			"description": "Active confirmation state marker on button (\"confirming\")"
 		},
 		"data-ashlar-confirm-timeout": {
 			"direction": null,

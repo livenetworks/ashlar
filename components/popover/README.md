@@ -69,6 +69,7 @@ popover.ashlarPopover.isOpen; // Returns true/false
 - `data-ashlar-popover-for="id"`: Placed on triggers referencing the popover ID.
 - `data-ashlar-popover-position="top|bottom|left|right"`: Preferred placement side. Default: `bottom`.
 - `data-ashlar-popover-placement`: Set automatically by JS to indicate the *actual* active side after auto-flip is resolved.
+- `data-ashlar-floating-stacked`: Set automatically by the shared floating overlay stack on overlays stacked above the first open overlay to suppress duplicate top-layer `::backdrop` scrims.
 
 ---
 
@@ -135,23 +136,27 @@ Opening B from inside A leaves A open. Pressing `ESC` once closes B first, and t
 
 ## 🔧 Internals
 
-Source: `components/popover/popover.js`.
+Source: `components/popover/src/popover.js` + shared internal stack `components/core/floating-stack.js`.
 
-### Open-stack
+### Shared Floating Overlay Stack (`floating-stack.js`)
 
-A module-level `openStack` array tracks all currently-open instances. It drives two behaviors: a single `document` `keydown` listener, registered only while the stack is non-empty, pops the top entry and calls `.close()` on it (LIFO Escape); and nested popovers stay independent because each owns its own outside-click listener scoped to its own subtree.
+A window-level `Symbol.for('ashlar.floatingStack')` LIFO stack shared by `popover` and `dropdown` (intentionally not re-exported from `components/core/index.js`). It coordinates:
+1. A single `document` `keydown` `Escape` listener (registered only while the stack is non-empty) that ignores `e.defaultPrevented`, `e.isComposing`, and any `dialog:modal` opened after the top overlay (`modalsAtOpen`), then closes only the top-most overlay in LIFO order.
+2. Transitive descendant ownership (`getDescendantOverlays` / `isEventInDescendantOverlay`) covering both DOM-nested overlays and sibling/ID-paired overlays triggered from inside an open overlay.
+3. Innermost-first cascading close (`closeDescendantOverlays`) when an ancestor overlay closes.
+4. Runtime `data-ashlar-floating-stacked` marker syncing (`syncFloatingBackdrops`) on stacked overlays beyond index `0` so CSS suppresses duplicate top-layer `::backdrop` scrims without inline styles.
 
 ### `_applyOpen(trigger)` — after the cancelable `before-open` passes
 
-Set `isOpen = true`, store `trigger` (`null` if opened via direct attribute mutation) and `document.activeElement` (for focus restore) → promotes the element to the top layer via `showPopover()` (so `position: fixed` coordinates are reliable regardless of ancestor `transform`, `contain`, or `overflow: hidden`) → `measureHidden(dom)` for dimensions even if `display: none` → `computePlacement(triggerRect, size, preferred, 8)` writes `top`/`left` inline (unavoidable for floating UI) and `data-ashlar-popover-placement` → `aria-expanded="true"` on trigger → focus the first focusable child, or the container itself → outside-click listener registered one tick later via `setTimeout` (so the opening click itself doesn't immediately close it) → scroll/resize listeners for repositioning while open → push onto `openStack`, ensure ESC listener → dispatch `ashlar-popover:open`.
+Sets `isOpen = true`, resets `_dismissReason = null`, stores `trigger` (`null` if opened via direct attribute mutation) and `_previousFocus` (`document.activeElement`) → promotes the element to the top layer via `showPopover()` (guarded by `isConnected` and `:popover-open`, so `position: fixed` coordinates are reliable regardless of ancestor `transform`, `contain`, or `overflow: hidden`) → `measureHidden(dom)` for dimensions even if `display: none` → `computePlacement(rect, size, preferred, 8)` writes `top`/`left` inline (unavoidable for floating UI) and `data-ashlar-popover-placement` → `aria-expanded="true"` on trigger → focuses the first visible focusable descendant owned directly by this popover (`el.closest('[data-ashlar-popover]') === self.dom && isVisible(el)`), or the container itself → binds deferred outside-click listener via `setTimeout(0)` checking `isPointInsideOverlay`, `self.trigger`, and `isEventInDescendantOverlay` → binds rAF-throttled `scroll`/`resize` listeners for repositioning while open → calls `pushFloatingOverlay(this._overlayEntry)` → dispatches `ashlar-popover:open`.
 
 ### `_applyClose()` — mirror of `_applyOpen`
 
-Clears `isOpen`, removes the outside-click/scroll/resize listeners, clears inline `top`/`left` and the placement attribute, sets `aria-expanded="false"`, exits the top layer via `hidePopover()`, splices itself from `openStack` (removing the ESC listener if the stack is now empty), then restores focus to the trigger **only if** the trigger was the previously-focused element (click→Escape, click→programmatic close) or `activeElement === document.body` (Escape from inside the popover, outside-click on inert whitespace) — an outside-click landing on another focusable element keeps that element's focus. Dispatches `ashlar-popover:close`.
+Captures and resets `_dismissReason`, sets `isOpen = false`, cascades close to open descendant overlays via `closeDescendantOverlays(this._overlayEntry)`, cancels pending `requestAnimationFrame` and `setTimeout` handles, removes outside-click/scroll/resize listeners, clears inline `top`/`left` and `data-ashlar-popover-placement`, sets `aria-expanded="false"`, exits the top layer via `hidePopover()`, removes the entry via `removeFloatingOverlay(this._overlayEntry)` (re-syncing remaining backdrops and detaching the `Escape` listener if empty), then restores focus to `trigger` (falling back to `_previousFocus`) **only if** not `_destroying`, `reason !== 'outside'`, `reason !== 'ancestor'`, and either `reason === 'escape'` or focus was inside the popover prior to closing — outside clicks, ancestor cascade, and `destroy()` never yank focus. Dispatches `ashlar-popover:close`.
 
 ### Native Popover API Light Dismiss Synchronization
 
-The component attaches a native `toggle` event listener to the popover element. When the browser closes the popover via native light dismiss (`e.newState === 'closed'`), `popover` detects this change and immediately runs `_applyClose()` and updates `data-ashlar-popover="closed"`. This prevents state desynchronization without firing an impossible cancelable `before-close` event (the browser has already completed the closing operation).
+The component attaches a native `toggle` event listener to the popover element. When `e.target === self.dom` and the browser closes the popover via native light dismiss or `hidePopover()` (`e.newState === 'closed'`), `popover` detects this change and immediately runs `_applyClose()` and updates `data-ashlar-popover="closed"`. This prevents state desynchronization without firing an impossible cancelable `before-close` event (the browser has already completed the closing operation).
 
 ### Focus management
 
@@ -159,10 +164,10 @@ A disclosure pattern, not a modal — no Tab trap. Because the popover is promot
 
 ### Nested popovers
 
-Outside-click tests `self.dom.contains(e.target)`, so a click inside A's subtree (including a button that opens B) never triggers A's close path. Both popovers land on `openStack`; LIFO Escape closes B first, then A on the next press. There is no "close all."
+Outside-click checks `isPointInsideOverlay(self.dom, e)`, `self.trigger.contains(e.target)`, and `isEventInDescendantOverlay(self._overlayEntry, e)`, so interacting inside A's subtree or inside a child overlay B (DOM-nested or sibling/ID-paired) never triggers A's close path. Both overlays join the shared floating stack: LIFO `Escape` closes B first, then A on the next press, while closing A cascades close to B innermost-first via `closeDescendantOverlays`.
 
 ### Observer & registration
 
-Two separate `registerComponent` calls wire popover elements (`el.ashlarPopover`) and trigger elements (`el.ashlarPopoverTrigger`) independently — `registerComponent` handles DOM discovery and lifecycle. On attribute mutations to `data-ashlar-popover`, `registerComponent`'s `onAttributeChange` callback evaluates open/closed transitions and dispatches `before-open` / `before-close` events. Trigger init sets `aria-haspopup="dialog"`, `aria-expanded="false"`, and `aria-controls` once on attach.
+Two separate `registerComponent` calls wire popover elements (`el.ashlarPopover`) and trigger elements (`el.ashlarPopoverTrigger`) independently — `registerComponent` handles DOM discovery and lifecycle. Attribute reactions on `data-ashlar-popover` evaluate open/closed transitions, dispatch cancelable `before-open` / `before-close` events, and reset `_dismissReason` when `before-close` is canceled. Trigger init sets `aria-haspopup="dialog"`, `aria-expanded="false"`, and `aria-controls` once on attach.
 
-`destroy()` on a popover instance closes it if open, removes its listeners, and splices it from `openStack`. Trigger `destroy` is independent and only removes the trigger's click handler.
+`destroy()` sets `_destroying = true`, removes request and native `toggle` listeners, closes the popover if open (or calls `removeFloatingOverlay` directly if closed), and deletes `dom.ashlarPopover`. Trigger `destroy()` is independent and only removes the trigger's click handler.

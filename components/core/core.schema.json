@@ -47,6 +47,12 @@
 				"query.js"
 			]
 		},
+		"data-ashlar-floating-stacked": {
+			"direction": "both",
+			"sources": [
+				"floating-stack.js"
+			]
+		},
 		"data-ashlar-form": {
 			"direction": "author",
 			"sources": [

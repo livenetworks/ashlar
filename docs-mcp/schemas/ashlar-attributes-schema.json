@@ -498,7 +498,7 @@
 					"read_by": "confirm (SCSS), table (SCSS)",
 					"consumed_by": "both",
 					"role": "state",
-					"description": "Active confirmation state marker on button ("
+					"description": "Active confirmation state marker on button (\"confirming\")"
 				},
 				"data-ashlar-confirm-timeout": {
 					"type": "float",
@@ -572,6 +572,14 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "data-ashlar-filter attribute"
+				},
+				"data-ashlar-floating-stacked": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "core",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-floating-stacked attribute"
 				},
 				"data-ashlar-form": {
 					"type": "string",
@@ -1180,7 +1188,7 @@
 				},
 				"data-ashlar-dropdown-menu": {
 					"type": "marker",
-					"direction": "runtime",
+					"direction": "both",
 					"read_by": "dropdown",
 					"consumed_by": "both",
 					"role": "marker",
@@ -1228,6 +1236,21 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "Preferred positioning anchor"
+				},
+				"data-ashlar-floating-stacked": {
+					"type": "marker",
+					"read_by": "dropdown",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Runtime marker applied to stacked floating overlays to suppress duplicate top-layer backdrops"
+				},
+				"data-ashlar-popover": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "dropdown",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-popover attribute"
 				},
 				"data-ashlar-toggle": {
 					"type": "string",
@@ -2234,6 +2257,13 @@
 				"note": "Positioned popover container element."
 			},
 			"attributes": {
+				"data-ashlar-floating-stacked": {
+					"type": "marker",
+					"read_by": "popover",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Runtime marker applied to stacked floating overlays to suppress duplicate top-layer backdrops"
+				},
 				"data-ashlar-popover": {
 					"type": "enum",
 					"enum": [
@@ -2528,7 +2558,7 @@
 					"read_by": "router",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Base URL prefix for subdirectory routing (e.g. "
+					"description": "Base URL prefix for subdirectory routing (e.g. \"/spa\")"
 				},
 				"data-ashlar-router-hydrate": {
 					"type": "boolean",
@@ -2599,7 +2629,7 @@
 					"read_by": "scroll",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "CSS selector of element to focus after scroll, or "
+					"description": "CSS selector of element to focus after scroll, or \"false\" to disable"
 				},
 				"data-ashlar-scroll-set": {
 					"type": "string",
@@ -3149,7 +3179,7 @@
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set "
+					"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set \"false\" to opt out)"
 				},
 				"data-ashlar-table-total": {
 					"type": "string",

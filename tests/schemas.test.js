@@ -118,3 +118,35 @@ test('docs-mcp/components/core.md documents every symbol exported by components/
 	assert.deepEqual(missing, [], `Missing exports in docs-mcp/components/core.md: ${missing.join(', ')}`);
 });
 
+test('schemas: web-types.json version, enum parity, and untruncated descriptions match source schemas', () => {
+	const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+	const wt = JSON.parse(fs.readFileSync(path.join(root, 'web-types.json'), 'utf8'));
+	assert.equal(wt.version, pkg.version, `web-types.json version (${wt.version}) must match package.json (${pkg.version})`);
+
+	const wtMap = new Map(wt.contributions.html.attributes.map((a) => [a.name, a]));
+	const compRoot = path.join(root, 'components');
+	const compDirs = fs.readdirSync(compRoot).filter((name) => {
+		const full = path.join(compRoot, name);
+		return fs.statSync(full).isDirectory() && name !== 'assets';
+	});
+
+	for (const comp of compDirs) {
+		const schemaPath = path.join(compRoot, comp, `${comp}.schema.json`);
+		if (!fs.existsSync(schemaPath)) continue;
+		const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+		for (const [attrName, meta] of Object.entries(schema.attributes || {})) {
+			if (meta.type === 'enum' && Array.isArray(meta.values) && meta.values.length > 0) {
+				const wtAttr = wtMap.get(attrName);
+				assert.ok(wtAttr, `Missing enum attribute in web-types.json: ${attrName}`);
+				assert.equal(wtAttr.value.type, 'enum', `${attrName} must have value.type === 'enum' in web-types.json`);
+				for (const val of meta.values) {
+					assert.ok(wtAttr.value.items.includes(val), `${attrName} missing enum value "${val}" in web-types.json`);
+				}
+			}
+		}
+	}
+
+	assert.ok(wtMap.get('data-ashlar-scroll-focus').description.includes('"false"'), 'data-ashlar-scroll-focus description must not truncate at embedded quotes');
+	assert.ok(wtMap.get('data-ashlar-table-sticky').description.includes('"false"'), 'data-ashlar-table-sticky description must not truncate at embedded quotes');
+});
+

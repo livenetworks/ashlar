@@ -20,7 +20,7 @@
 			"description": "Initializes the dropdown container"
 		},
 		"data-ashlar-dropdown-menu": {
-			"direction": "runtime",
+			"direction": "both",
 			"sources": [
 				"dropdown.scss",
 				"src/dropdown.js"
@@ -71,6 +71,20 @@
 				"right-end"
 			],
 			"description": "Preferred positioning anchor"
+		},
+		"data-ashlar-floating-stacked": {
+			"direction": null,
+			"sources": [
+				"src/dropdown.js"
+			],
+			"type": "marker",
+			"description": "Runtime marker applied to stacked floating overlays to suppress duplicate top-layer backdrops"
+		},
+		"data-ashlar-popover": {
+			"direction": "author",
+			"sources": [
+				"src/dropdown.js"
+			]
 		},
 		"data-ashlar-toggle": {
 			"direction": "both",

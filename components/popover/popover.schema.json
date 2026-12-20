@@ -9,6 +9,14 @@
 				"popover-dev.scss"
 			]
 		},
+		"data-ashlar-floating-stacked": {
+			"direction": null,
+			"sources": [
+				"src/popover.js"
+			],
+			"type": "marker",
+			"description": "Runtime marker applied to stacked floating overlays to suppress duplicate top-layer backdrops"
+		},
 		"data-ashlar-popover": {
 			"direction": "both",
 			"sources": [

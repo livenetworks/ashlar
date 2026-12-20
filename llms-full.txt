@@ -1940,6 +1940,7 @@ The dropdown menu can accommodate avatars, dividers (`<hr>`), and complex action
 | `data-ashlar-dropdown` | Wrapper (`<div>`) | Presence | Required | Initializes the dropdown coordinator on the wrapper element. |
 | `data-ashlar-dropdown-position` | Wrapper (`<div>`) | Placement String | `"bottom-end"` | Configuration attribute for target placement (`"bottom-start"`, `"bottom-end"`, `"top-start"`, `"top-end"`, etc.). |
 | `data-ashlar-dropdown-placement` | Menu (`<ul>`) | Placement String (auto) | — | Dynamically written by JS with the computed winning placement for CSS styling hooks. |
+| `data-ashlar-floating-stacked` | Menu (`<ul>`) | Presence | Added by JS | Runtime marker applied to floating overlays stacked above the first open overlay to suppress duplicate top-layer `::backdrop` scrims. |
 | `data-ashlar-toggle-for` | Trigger (`<button>`) | Target Menu `id` | Required | Binds the trigger button to the target dropdown menu. |
 | `data-ashlar-toggle` | Menu (`<ul>`) | `"open"` \| `"close"` | `"close"` | The primary state indicator. Set to `"open"` to show the menu. |
 | `data-ashlar-dropdown-menu`| Menu (`<ul>`) | Attribute | Added by JS | Automatically applied by JS to bind base dropdown layout styles. |
@@ -4046,6 +4047,7 @@ Opening a popover from within another popover is supported. The ESC key dismisse
 | `data-ashlar-popover-for` | Trigger | target popover `id` | Required | Binds a trigger element to toggle the popover on click. |
 | `data-ashlar-popover-position`| Container | Position String | `"bottom"` | Preferred placement (e.g. `top`, `bottom`, `left`, `right` and alignments `-start`, `-end`). |
 | `data-ashlar-popover-placement`| Container | Value | Added by JS | Viewport-clamped side that won after placement calculation. |
+| `data-ashlar-floating-stacked`| Container | Presence | Added by JS | Runtime marker applied to floating overlays stacked above the first open overlay to suppress duplicate top-layer `::backdrop` scrims. |
 
 ### Programmatic JS API
 
@@ -5892,7 +5894,7 @@ The initialized instance is accessible via `dom.ashlarTabs`.
 
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
-| `data-ashlar-theme-config` | `<script>` or `<html>` | `JSON` array of `{ key, attr, valid }` | Default 4 axes | Custom storage-to-attribute bootstrap rules. Invalid JSON or non-arrays fall back to defaults. |
+| `data-ashlar-theme-config` | `<script>` or `<html>` | `JSON` array of `{ key, attr, valid }` | Default 4 axes | Custom storage-to-attribute bootstrap rules. Invalid JSON or non-arrays fall back to defaults. Duplicate `key` or `attr` entries resolve deterministically via first-valid-wins without overwriting earlier entries (invalid entries do not claim a key or attribute). |
 | `data-ashlar-theme-prefix` | `<script>` or `<html>` | `String` | `"ashlar"` | Storage key prefix for default axes (`{prefix}-mode`, `{prefix}-skin`, `{prefix}-theme`, `{prefix}-density`). |
 | `data-ashlar-mode` | `<html>` / scoped island | `"light"` \| `"dark"` | Absent (system) | Color scheme polarity on root or scoped island. |
 | `data-ashlar-skin` | `<html>` / scoped island | `"glass"` \| `"outline"` \| `"hairline"` \| `"enterprise-edge"` | Absent (base) | Structural skin preset on root or scoped island. |

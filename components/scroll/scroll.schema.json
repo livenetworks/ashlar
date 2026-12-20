@@ -55,7 +55,7 @@
 				"src/scroll.js"
 			],
 			"type": "string",
-			"description": "CSS selector of element to focus after scroll, or "
+			"description": "CSS selector of element to focus after scroll, or \"false\" to disable"
 		},
 		"data-ashlar-scroll-set": {
 			"direction": "author",

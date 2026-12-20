@@ -2,7 +2,23 @@ import { normalizeThemeConfig, resolveStoredAttributes } from './theme-model.js'
 
 (function () {
 	if (typeof window === 'undefined' || typeof document === 'undefined') return;
-	if (window.Ashlar && window.Ashlar._themeBound) return;
+
+	const BOUND_KEY = typeof Symbol === 'function' ? Symbol.for('ashlar.theme.bound') : '__ashlarThemeBound__';
+	const hasOwn = function (obj, prop) {
+		return Boolean(obj) && Object.prototype.hasOwnProperty.call(obj, prop);
+	};
+	const isObjectOrFn = function (val) {
+		return (typeof val === 'object' && val !== null) || typeof val === 'function';
+	};
+
+	const existingAshlar = window.Ashlar;
+	const alreadyBound = Boolean(window[BOUND_KEY]) || (
+		isObjectOrFn(existingAshlar) && (
+			(hasOwn(existingAshlar, '_themeBound') && existingAshlar._themeBound === true) ||
+			(hasOwn(existingAshlar, 'ashlarTheme') && isObjectOrFn(existingAshlar.ashlarTheme) && typeof existingAshlar.ashlarTheme.apply === 'function')
+		)
+	);
+	if (alreadyBound) return;
 
 	const capturedScript = document.currentScript || null;
 
@@ -50,9 +66,29 @@ import { normalizeThemeConfig, resolveStoredAttributes } from './theme-model.js'
 		return resolved;
 	}
 
-	window.Ashlar = window.Ashlar || {};
-	window.Ashlar._themeBound = true;
-	window.Ashlar.ashlarTheme = { apply: apply };
+	const api = { apply: apply };
+	try {
+		window[BOUND_KEY] = api;
+	} catch (e) { /* ignore non-extensible window */ }
+
+	if (window.Ashlar == null) {
+		try {
+			window.Ashlar = {};
+		} catch (e) { /* ignore */ }
+	}
+
+	if (isObjectOrFn(window.Ashlar)) {
+		if (!hasOwn(window.Ashlar, 'ashlarTheme') || window.Ashlar.ashlarTheme == null) {
+			try {
+				window.Ashlar.ashlarTheme = api;
+			} catch (e) { /* ignore frozen namespace */ }
+		}
+		if (!hasOwn(window.Ashlar, '_themeBound')) {
+			try {
+				window.Ashlar._themeBound = true;
+			} catch (e) { /* ignore frozen namespace */ }
+		}
+	}
 
 	apply();
 })();

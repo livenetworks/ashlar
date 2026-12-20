@@ -6,10 +6,13 @@ Zero-dependency frontend architecture — standards-based SCSS design system + v
 
 | Location | What | For whom |
 |----------|------|----------|
-| `CLAUDE.md` (root) | Project AI Core Rules & Pre-Code Checklist | AI — loaded every session |
-| `docs/README.md` | This file — documentation index | Humans |
-| `docs-mcp/css/*.md` | CSS architecture per topic (tokens, mixins, cards, forms, etc.) | Humans + AI on-demand |
+| `DOCTRINE.md` & `PRESENTATION-DOCTRINE.md` (root) | Engineering & presentational doctrines | Humans + AI |
+| `CLAUDE.md` & `.agents/AGENTS.md` | Project AI core rules & pre-code checklists | AI — loaded every session |
+| `docs-guide/` | Human documentation & progressive tutorial (`docs.ashlar.software`) | Humans |
+| `docs-mcp/` | Schema-validated AI / MCP corpus (`components/`, `css/`, `patterns/`, `guides/`, `doctrine/`, `skills/`) | AI via MCP + humans on-demand |
+| `llms.txt` & `llms-full.txt` (root) | Consolidated AI entry index and single-file reference bundle | AI |
 | `components/*/README.md` | Per-component usage guide (attributes, API, HTML, events) plus architecture reference (internal state, render flow, design decisions) | Humans |
+| `docs/README.md` & `docs/architecture/*.md` | Repository documentation index & deep-dive architecture specs | Humans |
 
 ---
 
@@ -35,10 +38,12 @@ Zero-dependency frontend architecture — standards-based SCSS design system + v
 | Topic | Source | Docs |
 |-------|--------|------|
 | Alert | `theme/components/_alert.scss` | [alert.md](../docs-mcp/css/alert.md) |
+| App Shell | `theme/components/_app-shell.scss` | [app-shell.md](../docs-mcp/css/app-shell.md) |
 | Avatar | `theme/components/_avatar.scss` | [avatar.md](../docs-mcp/css/avatar.md) |
 | Breadcrumbs | `theme/components/_breadcrumbs.scss` | [breadcrumbs.md](../docs-mcp/css/breadcrumbs.md) |
 | Cards | `theme/components/_card.scss` | [cards.md](../docs-mcp/css/cards.md) |
 | Chip | `theme/components/_chip.scss` | [chip.md](../docs-mcp/css/chip.md) |
+| Count | `theme/config/mixins/_count.scss` | [count.md](../docs-mcp/css/count.md) |
 | Empty State | `theme/components/_empty-state.scss` | [empty-state.md](../docs-mcp/css/empty-state.md) |
 | Forms | `theme/components/_form.scss` | [forms.md](../docs-mcp/css/forms.md) |
 | Kbd | `theme/config/mixins/_kbd.scss` | [kbd.md](../docs-mcp/css/kbd.md) |
@@ -105,6 +110,27 @@ Each component ships one file — usage guide plus architecture reference
 | Reveal | `data-ashlar-reveal` | [components/reveal/README.md](../components/reveal/README.md) |
 | Scrollspy | `data-ashlar-scrollspy` | [components/scrollspy/README.md](../components/scrollspy/README.md) |
 | Typewriter | `data-ashlar-typewriter` | [components/typewriter/README.md](../components/typewriter/README.md) |
+| API Connector | `data-ashlar-api-connector` | [components/api-connector/README.md](../components/api-connector/README.md) |
+| API Queue | `data-ashlar-api-queue` | [components/api-queue/README.md](../components/api-queue/README.md) |
+| Chart | `data-ashlar-chart` | [components/chart/README.md](../components/chart/README.md) |
+| CouchDB Connector | `data-ashlar-couchdb-connector` | [components/couchdb-connector/README.md](../components/couchdb-connector/README.md) |
+| Date | `data-ashlar-date` | [components/date/README.md](../components/date/README.md) |
+| Editor | `data-ashlar-editor` | [components/editor/README.md](../components/editor/README.md) |
+| Fill | `data-ashlar-fill-form` | [components/fill/README.md](../components/fill/README.md) |
+| Include | `data-ashlar-include` | [components/include/README.md](../components/include/README.md) |
+| Key | `data-ashlar-key` | [components/key/README.md](../components/key/README.md) |
+| Number | `data-ashlar-number` | [components/number/README.md](../components/number/README.md) |
+| Obfuscator | `data-ashlar-obfuscator` | [components/obfuscator/README.md](../components/obfuscator/README.md) |
+| Options | `data-ashlar-options` | [components/options/README.md](../components/options/README.md) |
+| Persist | `data-ashlar-persist` | [components/persist/README.md](../components/persist/README.md) |
+| Picklist | `data-ashlar-picklist` | [components/picklist/README.md](../components/picklist/README.md) |
+| Scroll | `data-ashlar-scroll` | [components/scroll/README.md](../components/scroll/README.md) |
+| Slug | `data-ashlar-slug-from` | [components/slug/README.md](../components/slug/README.md) |
+| Stat | `data-ashlar-stat` | [components/stat/README.md](../components/stat/README.md) |
+| Table Coordinator | `data-ashlar-table-coordinator` | [components/table-coordinator/README.md](../components/table-coordinator/README.md) |
+| Theme | `data-ashlar-theme-config` / `<head>` script | [components/theme/README.md](../components/theme/README.md) |
+| UI Coordinator | `data-ashlar-ui-coordinator` (auto-init) | [components/ui-coordinator/README.md](../components/ui-coordinator/README.md) |
+| WebSocket Connector | `data-ashlar-websocket-connector` | [components/websocket-connector/README.md](../components/websocket-connector/README.md) |
 
 ---
 
@@ -124,5 +150,13 @@ Each component ships one file — usage guide plus architecture reference
 | Core Component & Styling Specs | [architecture/reference.md](architecture/reference.md) |
 | Security Architecture & Best Practices | [architecture/security.md](architecture/security.md) |
 | Dev Diagnostics & DOM Linter | [architecture/diagnostics.md](architecture/diagnostics.md) |
+| Library Mindset | [architecture/mindset.md](architecture/mindset.md) |
+| Architecture Philosophy & Comparison Matrix | [architecture/philosophy.md](architecture/philosophy.md) |
+| Component Refactoring Blueprint | [architecture/component-refactoring-blueprint.md](architecture/component-refactoring-blueprint.md) |
+| Data Store Architecture | [architecture/data-store-architecture.md](architecture/data-store-architecture.md) |
+| Data Layer Wiring | [architecture/data-layer-wiring.md](architecture/data-layer-wiring.md) |
+| Hash State Codec | [architecture/hash-state.md](architecture/hash-state.md) |
+| Shared Query State | [architecture/shared-query.md](architecture/shared-query.md) |
+| Reactive Showcase Walkthrough | [reactive-showcase.md](reactive-showcase.md) |
 
 

@@ -406,3 +406,130 @@ test('admin demo: shell.html and theme.html source showcase ashlar-theme with va
 	const pageSpecsRaw = fs.readFileSync(path.join(REPO_ROOT, 'tests/headless/_page_specs.mjs'), 'utf8');
 	assert.ok(pageSpecsRaw.includes("'theme': {"), 'PAGE_SPECS.theme must be registered in tests/headless/_page_specs.mjs');
 });
+
+test('theme-model: deterministic first-valid-wins deduplication for duplicate keys, attrs, case variants, and invalid entries', () => {
+	// Duplicate key (same and different attr): first valid wins
+	const dupKey = normalizeThemeConfig([
+		{ key: 'shared-key', attr: 'data-ashlar-mode', valid: ['light', 'dark'] },
+		{ key: 'shared-key', attr: 'data-ashlar-theme', valid: ['ocean', 'sunset'] }
+	]);
+	assert.deepEqual(dupKey, [
+		{ key: 'shared-key', attr: 'data-ashlar-mode', valid: ['light', 'dark'] }
+	]);
+
+	// Duplicate attr (including mixed case): first valid wins, canonicalized lowercase
+	const dupAttr = normalizeThemeConfig([
+		{ key: 'k-first', attr: 'DATA-ASHLAR-MODE', valid: ['light', 'dark', 'dark'] },
+		{ key: 'k-second', attr: 'data-ashlar-mode', valid: ['dark'] }
+	]);
+	assert.deepEqual(dupAttr, [
+		{ key: 'k-first', attr: 'data-ashlar-mode', valid: ['light', 'dark'] }
+	]);
+
+	// Invalid entries before valid entry must NOT claim key or attr
+	const invalidFirst = normalizeThemeConfig([
+		null,
+		'string-entry',
+		[],
+		{ key: 'k-mode', attr: 'onload', valid: ['dark'] },
+		{ key: 'k-mode', attr: 'data-ashlar-mode', valid: [] },
+		{ key: 'k-mode', attr: 'DATA-ASHLAR-MODE', valid: ['', 42] },
+		{ key: '  k-mode  ', attr: 'DATA-ASHLAR-MODE', valid: ['dark', 'light', 'dark'] }
+	]);
+	assert.deepEqual(invalidFirst, [
+		{ key: 'k-mode', attr: 'data-ashlar-mode', valid: ['dark', 'light'] }
+	]);
+
+	// First-valid-wins claims attr even if first key is unset in storage (second key must NOT overwrite)
+	const resolvedUnsetFirst = resolveStoredAttributes([
+		{ key: 'k-empty', attr: 'data-ashlar-mode', valid: ['light', 'dark'] },
+		{ key: 'k-set', attr: 'data-ashlar-mode', valid: ['dark'] }
+	], (k) => (k === 'k-set' ? 'dark' : null));
+	assert.deepEqual(resolvedUnsetFirst, []);
+
+	// Direct resolveStoredAttributes with raw invalid/duplicate entries
+	const resolvedDirect = resolveStoredAttributes([
+		{ key: 'k1', attr: 'onload', valid: ['dark'] },
+		{ key: 'k1', attr: 'data-ashlar-mode', valid: ['light', 'dark'] },
+		{ key: 'k1', attr: 'data-ashlar-skin', valid: ['glass'] },
+		{ key: 'k2', attr: 'DATA-ASHLAR-MODE', valid: ['light'] }
+	], (k) => (k === 'k1' ? 'dark' : 'light'));
+	assert.deepEqual(resolvedDirect, [
+		{ key: 'k1', attr: 'data-ashlar-mode', value: 'dark' }
+	]);
+});
+
+test('theme runtime: isolated Symbol guard resists prototype pollution, foreign flags, frozen and primitive globals', async () => {
+	const boundSym = Symbol.for('ashlar.theme.bound');
+
+	// 1. Object.prototype._themeBound pollution must not block bootstrapper
+	Object.prototype._themeBound = true;
+	try {
+		await withMockDom({
+			storage: { 'ashlar-mode': 'dark' }
+		}, async ({ win, rootEl }) => {
+			await import(`../components/theme/src/theme.js?case=proto-pollution-${Date.now()}`);
+			assert.equal(rootEl.getAttribute('data-ashlar-mode'), 'dark');
+			assert.equal(typeof win[boundSym]?.apply, 'function');
+			assert.equal(typeof win.Ashlar?.ashlarTheme?.apply, 'function');
+		});
+	} finally {
+		delete Object.prototype._themeBound;
+	}
+
+	// 2. Pre-existing window.Ashlar with non-boolean _themeBound preserves unrelated props and still binds
+	await withMockDom({
+		initialAshlar: { debug: true, customProp: 'keep', _themeBound: 'foreign-string' },
+		storage: { 'ashlar-skin': 'outline' }
+	}, async ({ win, rootEl }) => {
+		await import(`../components/theme/src/theme.js?case=foreign-flag-${Date.now()}`);
+		assert.equal(win.Ashlar.debug, true);
+		assert.equal(win.Ashlar.customProp, 'keep');
+		assert.equal(win.Ashlar._themeBound, 'foreign-string');
+		assert.equal(typeof win.Ashlar.ashlarTheme?.apply, 'function');
+		assert.equal(typeof win[boundSym]?.apply, 'function');
+		assert.equal(rootEl.getAttribute('data-ashlar-skin'), 'outline');
+	});
+
+	// 3. Pre-registered ashlarTheme without _themeBound preserves first registrant and skips apply
+	const sentinelApply = () => 'existing-api';
+	await withMockDom({
+		initialAshlar: { ashlarTheme: { apply: sentinelApply } },
+		storage: { 'ashlar-mode': 'dark' }
+	}, async ({ win, rootEl }) => {
+		await import(`../components/theme/src/theme.js?case=preregistered-api-${Date.now()}`);
+		assert.equal(win.Ashlar.ashlarTheme.apply, sentinelApply);
+		assert.equal(rootEl.hasAttribute('data-ashlar-mode'), false);
+	});
+
+	// 4. Frozen window.Ashlar does not throw, still applies pre-paint, and prevents re-init on second load
+	const frozen = Object.freeze({ existing: 1 });
+	await withMockDom({
+		initialAshlar: frozen,
+		storage: { 'ashlar-theme': 'midnight' }
+	}, async ({ win, rootEl }) => {
+		await import(`../components/theme/src/theme.js?case=frozen-ns-${Date.now()}-1`);
+		assert.equal(rootEl.getAttribute('data-ashlar-theme'), 'midnight');
+		assert.equal(win.Ashlar, frozen);
+		assert.equal(typeof win[boundSym]?.apply, 'function');
+
+		rootEl._attrs.clear();
+		await import(`../components/theme/src/theme.js?case=frozen-ns-${Date.now()}-2`);
+		assert.equal(rootEl.hasAttribute('data-ashlar-theme'), false);
+	});
+
+	// 5. Primitive window.Ashlar does not throw, still applies pre-paint, and prevents re-init on second load
+	await withMockDom({
+		initialAshlar: 'primitive-value',
+		storage: { 'ashlar-density': 'compact' }
+	}, async ({ win, rootEl }) => {
+		await import(`../components/theme/src/theme.js?case=primitive-ns-${Date.now()}-1`);
+		assert.equal(rootEl.getAttribute('data-ashlar-density'), 'compact');
+		assert.equal(win.Ashlar, 'primitive-value');
+		assert.equal(typeof win[boundSym]?.apply, 'function');
+
+		rootEl._attrs.clear();
+		await import(`../components/theme/src/theme.js?case=primitive-ns-${Date.now()}-2`);
+		assert.equal(rootEl.hasAttribute('data-ashlar-density'), false);
+	});
+});

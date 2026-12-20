@@ -41,7 +41,7 @@ Define routes outside `<main data-ashlar-outlet>` and let standard `<a>` links d
 
 Every `<template data-ashlar-route="<pattern>">` registers a route into either the primary region (`__primary__`, resolved to `[data-ashlar-outlet]` or `<main>`) or an auxiliary region identified by element `id` via `data-ashlar-route-target`. Within each region, routes rank by specificity: static segments outrank `:param` segments, which outrank wildcards (`*`).
 
-On click of a qualifying same-origin HTTP(S) link (unsafe schemes such as `javascript:` or non-HTTP links like `mailto:` are never intercepted) or on browser `popstate` (skipping hash-only `popstate` changes) or programmatic `router.navigate(path)`:
+On click of a qualifying same-origin HTTP(S) link (unsafe schemes such as `javascript:` or non-HTTP links like `mailto:` are never intercepted) or on browser `popstate` (skipping hash-only `popstate` changes) or programmatic `router.navigate(path)` / `router.replace(path)` (both validated against the current origin, rejecting cross-origin, non-HTTP, and unsafe URLs):
 1. Path matching runs across every region independently. Base path prefixes (`data-ashlar-router-base` on the outlet or `<base href>`) are stripped before matching and prepended automatically to `history.pushState` / `replaceState`.
 2. If **no** region matches, `ashlar-router:not-found` fires on `document.body` without clearing existing DOM.
 3. Otherwise, `ashlar-router:before-navigate` (cancelable) fires once on the primary outlet (or `document.body`). Canceling aborts navigation across all regions.
@@ -120,8 +120,8 @@ Singleton attached at `window.Ashlar.router` (plus per-template `el.ashlarRoute`
 
 | Member | Description |
 |---|---|
-| `Ashlar.router.navigate(fullPath)` | Navigates programmatically using `history.pushState`. |
-| `Ashlar.router.replace(fullPath)` | Navigates programmatically using `history.replaceState`. |
+| `Ashlar.router.navigate(fullPath)` | Navigates programmatically using `history.pushState` after validating the target against the current origin (rejects cross-origin, non-HTTP, and unsafe URLs). |
+| `Ashlar.router.replace(fullPath)` | Navigates programmatically using `history.replaceState` after validating the target against the current origin (rejects cross-origin, non-HTTP, and unsafe URLs). |
 | `Ashlar.router.current()` | Returns `{ path, fullPath, base, params, query, route, regions }` or `null` before first boot navigation. |
 | `Ashlar.router.base()` | Returns normalized active base prefix (e.g. `"/spa"` or `""`). |
 | `Ashlar.router.toUrl(relPath)` | Converts a route-relative path into a base-prefixed URL string. |

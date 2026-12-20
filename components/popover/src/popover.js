@@ -1,4 +1,11 @@
 import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisible, registerComponent } from '../../core';
+import {
+	pushFloatingOverlay,
+	removeFloatingOverlay,
+	isPointInsideOverlay,
+	isEventInDescendantOverlay,
+	closeDescendantOverlays
+} from '../../core/floating-stack.js';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-popover';
@@ -13,31 +20,9 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 		'data-ashlar-popover':           { type: 'enum', values: ['open', 'close'], fallback: 'close', effect: _syncAttribute, description: 'Control state of the popover' },
 		'data-ashlar-popover-for':       { type: 'string', description: 'Target element ID that this trigger controls' },
 		'data-ashlar-popover-position':  { type: 'enum', values: ['top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end', 'right', 'right-start', 'right-end'], fallback: 'bottom', description: 'Preferred positioning anchor' },
-		'data-ashlar-popover-placement': { type: 'enum', values: ['top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end', 'right', 'right-start', 'right-end'], description: 'Active calculated placement applied at runtime' }
+		'data-ashlar-popover-placement': { type: 'enum', values: ['top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end', 'right', 'right-start', 'right-end'], description: 'Active calculated placement applied at runtime' },
+		'data-ashlar-floating-stacked':  { type: 'marker', description: 'Runtime marker applied to stacked floating overlays to suppress duplicate top-layer backdrops' }
 	};
-
-	// ─── Open-stack (Escape closes top of stack) ───────────────
-
-	const openStack = [];
-	let escListener = null;
-
-	function _ensureEscListener() {
-		if (escListener) return;
-		escListener = function (e) {
-			if (e.key !== 'Escape') return;
-			if (openStack.length === 0) return;
-			const top = openStack[openStack.length - 1];
-			top.close();
-		};
-		document.addEventListener('keydown', escListener);
-	}
-
-	function _maybeRemoveEscListener() {
-		if (openStack.length > 0) return;
-		if (!escListener) return;
-		document.removeEventListener('keydown', escListener);
-		escListener = null;
-	}
 
 	// ─── Component ─────────────────────────────────────────────
 
@@ -49,8 +34,23 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 		this._boundDocClick = null;
 		this._docClickTimeout = null;
 		this._boundReposition = null;
+		this._dismissReason = null;
+		this._destroying = false;
 
 		const self = this;
+		this._overlayEntry = {
+			panel: dom,
+			host: dom,
+			getTrigger: function () { return self.trigger; },
+			onEscape: function () {
+				self._dismissReason = 'escape';
+				self.close();
+			},
+			onAncestorClose: function () {
+				self._dismissReason = 'ancestor';
+				self.close();
+			}
+		};
 		this._onRequestOpen = function (e) {
 			const trigger = e.detail && e.detail.trigger ? e.detail.trigger : null;
 			self.open(trigger);
@@ -64,6 +64,7 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 		};
 
 		this._onNativeToggle = function (e) {
+			if (e.target !== self.dom) return;
 			if (e.newState === 'closed' && self.isOpen) {
 				self._applyClose();
 				self.dom.setAttribute(DOM_SELECTOR, 'closed');
@@ -120,12 +121,15 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 
 	AshlarPopover.prototype._applyOpen = function (trigger) {
 		this.isOpen = true;
+		this._dismissReason = null;
 		if (trigger) this.trigger = trigger;
 		this._previousFocus = document.activeElement;
 
 		// Promote to the top layer so position:fixed coordinates are reliable
 		// regardless of any ancestor with `transform`, `contain`, or `overflow: hidden`.
-		if (typeof this.dom.showPopover === 'function') this.dom.showPopover();
+		if (typeof this.dom.showPopover === 'function' && this.dom.isConnected && !this.dom.matches(':popover-open')) {
+			this.dom.showPopover();
+		}
 
 		// Measure (works even though it just got `display: block` by the
 		// attribute switch — measureHidden is safe either way).
@@ -145,9 +149,12 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 			this.trigger.setAttribute('aria-expanded', 'true');
 		}
 
-		// Focus management — first visible focusable, or popover itself.
+		// Focus management — first visible focusable owned by this popover, or popover itself.
+		const self = this;
 		const allFocusable = this.dom.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
-		const focusable = Array.prototype.find.call(allFocusable, isVisible);
+		const focusable = Array.prototype.find.call(allFocusable, function (el) {
+			return el.closest('[data-ashlar-popover]') === self.dom && isVisible(el);
+		});
 		if (focusable) {
 			focusable.focus();
 		} else {
@@ -156,14 +163,11 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 
 		// Outside-click listener (delayed by one tick so the opening
 		// click doesn't immediately close).
-		const self = this;
 		this._boundDocClick = function (e) {
-			if (self.dom.contains(e.target)) {
-				if (e.target !== self.dom || !e.isTrusted || !(e.detail > 0)) return;
-				const r = self.dom.getBoundingClientRect();
-				if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
-			}
+			if (isPointInsideOverlay(self.dom, e)) return;
 			if (self.trigger && self.trigger.contains(e.target)) return;
+			if (isEventInDescendantOverlay(self._overlayEntry, e)) return;
+			self._dismissReason = 'outside';
 			self.close();
 		};
 		self._docClickTimeout = setTimeout(function () {
@@ -197,8 +201,7 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 		window.addEventListener('scroll', this._boundReposition, { passive: true, capture: true });
 		window.addEventListener('resize', this._boundReposition);
 
-		openStack.push(this);
-		_ensureEscListener();
+		pushFloatingOverlay(this._overlayEntry);
 
 		dispatch(this.dom, 'ashlar-popover:open', {
 			popoverId: this.dom.id,
@@ -208,7 +211,12 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 	};
 
 	AshlarPopover.prototype._applyClose = function () {
+		const reason = this._dismissReason;
+		this._dismissReason = null;
+		const activeBeforeHide = typeof document !== 'undefined' ? document.activeElement : null;
 		this.isOpen = false;
+
+		closeDescendantOverlays(this._overlayEntry);
 
 		if (this._repositionRaf) {
 			cancelAnimationFrame(this._repositionRaf);
@@ -238,23 +246,26 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 			this.trigger.setAttribute('aria-expanded', 'false');
 		}
 
+		const focusWasInside = Boolean(activeBeforeHide && (this.dom.contains(activeBeforeHide) || activeBeforeHide === document.body));
+
 		// Exit the top layer.
 		if (typeof this.dom.hidePopover === 'function' && this.dom.matches(':popover-open')) {
 			this.dom.hidePopover();
 		}
 
-		// Remove from open stack.
-		const idx = openStack.indexOf(this);
-		if (idx !== -1) openStack.splice(idx, 1);
-		_maybeRemoveEscListener();
+		// Remove from shared floating overlay stack and re-sync backdrops.
+		removeFloatingOverlay(this._overlayEntry);
 
-		// Restore focus to trigger if Escape closed it; on outside-click
-		// we deliberately don't yank focus.
-		if (this._previousFocus && this.trigger && this._previousFocus === this.trigger) {
-			this.trigger.focus();
-		} else if (this.trigger && document.activeElement === document.body) {
-			// User dismissed via Escape — focus was inside popover; return it.
-			this.trigger.focus();
+		// Restore focus on Escape or programmatic close from inside; never yank
+		// focus on outside-click, ancestor cascade, or destroy().
+		if (!this._destroying && reason !== 'outside' && reason !== 'ancestor') {
+			if (reason === 'escape' || focusWasInside) {
+				if (this.trigger && this.trigger.isConnected && isVisible(this.trigger)) {
+					this.trigger.focus();
+				} else if (this._previousFocus && this._previousFocus.isConnected && isVisible(this._previousFocus)) {
+					this._previousFocus.focus();
+				}
+			}
 		}
 		this._previousFocus = null;
 
@@ -268,11 +279,13 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 
 	AshlarPopover.prototype.destroy = function () {
 		if (!this.dom[DOM_ATTRIBUTE]) return;
+		this._destroying = true;
 		this.dom.removeEventListener('ashlar-popover:request-open', this._onRequestOpen);
 		this.dom.removeEventListener('ashlar-popover:request-close', this._onRequestClose);
 		this.dom.removeEventListener('ashlar-popover:request-toggle', this._onRequestToggle);
 		this.dom.removeEventListener('toggle', this._onNativeToggle);
 		if (this.isOpen) this._applyClose();
+		else removeFloatingOverlay(this._overlayEntry);
 		delete this.dom[DOM_ATTRIBUTE];
 	};
 
@@ -335,6 +348,7 @@ import { dispatch, dispatchCancelable, computePlacement, measureHidden, isVisibl
 				trigger: instance.trigger
 			});
 			if (before.defaultPrevented) {
+				instance._dismissReason = null;
 				el.setAttribute(DOM_SELECTOR, 'open');
 				return;
 			}

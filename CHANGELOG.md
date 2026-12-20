@@ -7,6 +7,40 @@ For GitHub releases and individual release pages, see [GitHub Releases](https://
 
 ---
 
+## [v3.2.2](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.2.2.md) — December 20, 2026
+
+> **Summary:** Stabilizes floating overlays and nested popovers/dropdowns (single-scrim `::backdrop` suppression, modal-aware LIFO `Escape`, cascading close, non-yanking focus handling, and native `hidePopover()` sync), hardens `ashlar-theme` bootstrapper configuration and global guards, unifies remaining build/test tooling onto pure-JS `sass`, fixes quote-aware schema extraction for `web-types.json`, and aligns `ROADMAP.md` and release metadata.
+
+### Overview
+
+**1. Floating Overlays, Nested Coordination & Backdrop Suppression (`popover`, `dropdown`, `core/floating-stack.js`, `theme/`, `theme/tailwind/components.css`).**
+- Added internal shared module `components/core/floating-stack.js` (not re-exported from `components/core/index.js`) coordinating LIFO `Escape` handling, modal-above-overlay awareness via `dialog:modal`, inner `preventDefault()` respect, transitive descendant containment (both DOM-nested and sibling/trigger-nested), and innermost-first cascading close.
+- Replaced inline backdrop styling with the runtime `data-ashlar-floating-stacked` attribute and `:root:has(dialog:modal)` CSS rules in `theme/config/mixins/_card.scss` and `theme/tailwind/components.css` so stacked overlays and overlays open alongside a modal `<dialog>` suppress duplicate scrims while preserving non-blocking `pointer-events: none` and non-modal `dialog.show()` scrims.
+- Fixed focus restoration across `popover` and `dropdown` (preventing outside-click focus yanking and stale `_dismissReason` leakage on canceled `before-close`), added native `toggle` (`hidePopover()`) sync to `dropdown`, removed duplicate Escape handling from `popover` and `dropdown`, and scoped keyboard/ARIA queries away from nested overlays.
+- Updated floating panel styling with opaque elevated surfaces (`--shadow-floating: var(--shadow-lg)`), `--color-scrim-subtle`, structured `<header>`/`<main>`/`<footer>` popovers, `:focus-visible` outlines, `.ashlar-chevron` rotation, and `.app-header` ghost trigger border safety.
+
+**2. Theme Bootstrapper Hardening (`components/theme/`).**
+- Enforced deterministic first-valid-wins deduplication in `normalizeArray()` and `resolveStoredAttributes()` for duplicate `key` / `attr` entries (with lowercase attribute canonicalization, plain-object checks, and deduplicated `valid` arrays), preventing silent overwrites while ensuring invalid entries never claim a key or attribute.
+- Added an isolated `Symbol.for('ashlar.theme.bound')` guard alongside own-property checks on `window.Ashlar` so prototype pollution, non-boolean `_themeBound` collisions, frozen namespaces, and primitive globals cannot break or throw during synchronous pre-paint initialization.
+
+**3. Router, Link, Editor & Data-Store Hardening (`router`, `core`, `editor`, `data-store`).**
+- Added `resolveNavigationTarget()` in `components/router/src/router-model.js` and hardened `shouldInterceptLink()` in `components/core/dom.js` with full origin, scheme, and `target` validation.
+- Updated `editor` sanitization to track non-removal DOM mutations (`meta.mutated`) and strip control characters before URL checks.
+- Wrapped `data-store` IndexedDB `probe.onsuccess` upgrade handling with cleanup on failure and deduplicated `observeLifecycle()` disposers via `WeakMap`.
+
+**4. Build, Schema & Documentation Synchronization (`sass`, `scripts/sync-schemas.mjs`, `scripts/check-doc-links.mjs`, `web-types.json`, `ROADMAP.md`).**
+- Replaced the remaining 7 `sass-embedded` imports (`scripts/docs/build.mjs`, `spa-starter/build.mjs`, and 5 test files) with pure-JS `sass` and removed `sass-embedded` from `devDependencies`.
+- Fixed quote-pair matching in `scripts/sync-schemas.mjs` so descriptions containing embedded quotes (such as `data-ashlar-scroll-focus` and `data-ashlar-table-sticky`) are no longer truncated, propagated preserved component schema metadata before generating `web-types.json` / `ashlar.html-data.json`, and regenerated `web-types.json` at version `3.2.2`.
+- Expanded `scripts/check-doc-links.mjs` to cover `PRESENTATION-DOCTRINE.md`, `.agents/AGENTS.md`, `docs-guide/`, and `ROADMAP.md`; cleaned `ROADMAP.md` to remove legacy `ln-*` identifiers, completed v2.x items, and obsolete session history; consolidated documentation across `popover`/`dropdown` shared floating-stack internals and backdrop docs, completed the `docs/README.md` index, regenerated `docs/manifest.txt`, stamped `docs-guide/_state.json`, and removed obsolete handoff/todo files.
+
+### Upgrading
+
+- **No breaking public JS API changes.** Existing component attributes, events, and `dist/ashlar-theme.iife.js` exports remain backward-compatible.
+- **Popovers & dropdowns:** Pressing `Escape` now respects inner `preventDefault()` handlers, `dialog:modal` stacking order, and shared LIFO order across `popover` and `dropdown`; outside clicks never yank focus back to the trigger.
+- **Build tooling:** Pure-JS `sass` is now used consistently across library, docs, starter, and test builds; run `npm ci` / `npm install` when updating environments to drop the removed `sass-embedded` dev dependency.
+
+---
+
 ## [v3.2.1](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.2.1.md) — December 17, 2026
 
 > **Summary:** Enforces the Skin Color Independence Invariant across `data-ashlar-skin` presets (`enterprise-edge` and `outline` now declare structure only—zero colour, surface, border-colour, tint, or density tokens), replaces custom JS theme switcher snippets with declarative `data-ashlar-persist` examples in documentation, and uses pure-JS `sass` to prevent `sass-embedded` protobuf crashes on CI.

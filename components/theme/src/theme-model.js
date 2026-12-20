@@ -25,16 +25,30 @@ function buildDefaultEntries(cleanPrefix) {
 
 function normalizeArray(arr) {
 	const out = [];
+	const seenKeys = new Set();
+	const seenAttrs = new Set();
 	for (let i = 0; i < arr.length; i++) {
 		const entry = arr[i];
-		if (!entry || typeof entry !== 'object') continue;
+		if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
 		const key = typeof entry.key === 'string' ? entry.key.trim() : '';
 		if (!key) continue;
-		const attr = typeof entry.attr === 'string' ? entry.attr.trim() : '';
-		if (!isSafeThemeAttr(attr)) continue;
+		const rawAttr = typeof entry.attr === 'string' ? entry.attr.trim() : '';
+		if (!isSafeThemeAttr(rawAttr)) continue;
+		const attr = rawAttr.toLowerCase();
 		if (!Array.isArray(entry.valid)) continue;
-		const valid = entry.valid.filter((v) => typeof v === 'string' && v.length > 0);
+		const valid = [];
+		const seenValues = new Set();
+		for (let j = 0; j < entry.valid.length; j++) {
+			const v = entry.valid[j];
+			if (typeof v === 'string' && v.length > 0 && !seenValues.has(v)) {
+				seenValues.add(v);
+				valid.push(v);
+			}
+		}
 		if (valid.length === 0) continue;
+		if (seenKeys.has(key) || seenAttrs.has(attr)) continue;
+		seenKeys.add(key);
+		seenAttrs.add(attr);
 		out.push({ key, attr, valid });
 	}
 	return out;
@@ -61,10 +75,10 @@ export function isValidThemeValue(entry, value) {
 
 export function resolveStoredAttributes(entries, readStorage) {
 	if (!Array.isArray(entries) || typeof readStorage !== 'function') return [];
+	const normalized = normalizeArray(entries);
 	const applied = [];
-	for (let i = 0; i < entries.length; i++) {
-		const entry = entries[i];
-		if (!entry || typeof entry.key !== 'string' || !isSafeThemeAttr(entry.attr)) continue;
+	for (let i = 0; i < normalized.length; i++) {
+		const entry = normalized[i];
 		let stored;
 		try {
 			stored = readStorage(entry.key);

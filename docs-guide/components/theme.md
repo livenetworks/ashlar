@@ -138,7 +138,7 @@ The canonical distribution file is `dist/ashlar-theme.iife.js` (exported in `pac
 
 | Attribute | Element | Values | Default | Description |
 |---|---|---|---|---|
-| `data-ashlar-theme-config` *(author)* | `<script>` or `<html>` | JSON array of `{ key, attr, valid }` | Default 4 axes | Custom storage-to-attribute rules (`attr` must match `data-*`, `valid` must be a non-empty string array). Malformed JSON falls back to defaults; a valid array with zero accepted entries (`[]`) performs a deliberate no-op. |
+| `data-ashlar-theme-config` *(author)* | `<script>` or `<html>` | JSON array of `{ key, attr, valid }` | Default 4 axes | Custom storage-to-attribute rules (`attr` must match `data-*`, `valid` must be a non-empty string array). Malformed JSON falls back to defaults; a valid array with zero accepted entries (`[]`) performs a deliberate no-op. Duplicate `key` or `attr` entries resolve deterministically via first-valid-wins without overwriting earlier entries (invalid entries do not claim a key or attribute). |
 | `data-ashlar-theme-prefix` *(author)* | `<script>` or `<html>` | Non-empty string | `"ashlar"` | Prefix used for the four default `localStorage` keys (`{prefix}-mode`, `{prefix}-skin`, `{prefix}-theme`, `{prefix}-density`). Trailing hyphens are stripped automatically. |
 | `data-ashlar-mode` *(author / runtime on `<html>`)* | `<html>` or scoped island | `"light"` \| `"dark"` | Absent (follows OS) | Color polarity and native `color-scheme` (`ashlar-mode` key by default). |
 | `data-ashlar-skin` *(author / runtime on `<html>`)* | `<html>` or scoped island | `"glass"` \| `"outline"` \| `"hairline"` \| `"enterprise-edge"` | Absent (base skin) | Structural geometry, border, shadow, and motion preset; it never changes the colour scheme (`ashlar-skin` key by default). |
@@ -151,7 +151,7 @@ None. `theme` emits and listens to no DOM events.
 
 ### JavaScript API
 
-`window.Ashlar._themeBound` prevents duplicate execution if the script tag is accidentally included twice.
+`theme` guards against duplicate execution using an isolated `Symbol.for('ashlar.theme.bound')` marker alongside own-property checks on `window.Ashlar._themeBound` and `window.Ashlar.ashlarTheme` (pre-existing registrations are preserved and duplicate loads no-op without throwing on frozen or foreign `window.Ashlar` values).
 
 | Member | Description |
 |---|---|

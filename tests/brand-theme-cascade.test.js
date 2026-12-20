@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as sass from 'sass-embedded';
+import * as sass from 'sass';
 import { requireVar, parseTokenSources, stripComments, extractCssVariables } from '../scripts/sync-css-tokens.mjs';
 
 const __filename = fileURLToPath(import.meta.url);

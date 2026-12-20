@@ -1,4 +1,11 @@
-import { dispatch, computePlacement, measureHidden, registerComponent, defineAttrs, attrSpec, attrStr } from '../../core';
+import { dispatch, computePlacement, measureHidden, isVisible, registerComponent, defineAttrs, attrSpec, attrStr } from '../../core';
+import {
+	pushFloatingOverlay,
+	removeFloatingOverlay,
+	isPointInsideOverlay,
+	isEventInDescendantOverlay,
+	closeDescendantOverlays
+} from '../../core/floating-stack.js';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-dropdown';
@@ -12,7 +19,8 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		'data-ashlar-dropdown':           { type: 'marker', description: 'Initializes the dropdown container' },
 		'data-ashlar-dropdown-position':  { prop: 'position', type: 'enum', values: ['top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end', 'right', 'right-start', 'right-end'], fallback: DEFAULT_POSITION, description: 'Preferred positioning anchor' },
 		'data-ashlar-dropdown-placement': { type: 'enum', values: ['top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end', 'right', 'right-start', 'right-end'], description: 'Active calculated placement applied at runtime' },
-		'data-ashlar-dropdown-menu':      { type: 'marker', description: 'Dropdown menu element containing items' }
+		'data-ashlar-dropdown-menu':      { type: 'marker', description: 'Dropdown menu element containing items' },
+		'data-ashlar-floating-stacked':   { type: 'marker', description: 'Runtime marker applied to stacked floating overlays to suppress duplicate top-layer backdrops' }
 	};
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
@@ -26,6 +34,8 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		this._docClickTimeout = null;
 		this._boundScrollReposition = null;
 		this._boundResizeClose = null;
+		this._dismissReason = null;
+		this._destroying = false;
 
 		if (this.toggleEl) {
 			this.toggleEl.setAttribute('data-ashlar-dropdown-menu', '');
@@ -42,6 +52,33 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		}
 
 		const self = this;
+		this._overlayEntry = this.toggleEl ? {
+			panel: this.toggleEl,
+			host: dom,
+			getTrigger: function () { return self.triggerBtn; },
+			onEscape: function () {
+				if (self.toggleEl && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open') {
+					self._dismissReason = 'escape';
+					self.toggleEl.setAttribute('data-ashlar-toggle', 'close');
+					queueMicrotask(function () {
+						if (self.toggleEl && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open') {
+							self._dismissReason = null;
+						}
+					});
+				}
+			},
+			onAncestorClose: function () {
+				if (self.toggleEl && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open') {
+					self._dismissReason = 'ancestor';
+					self.toggleEl.setAttribute('data-ashlar-toggle', 'close');
+					queueMicrotask(function () {
+						if (self.toggleEl && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open') {
+							self._dismissReason = null;
+						}
+					});
+				}
+			}
+		} : null;
 
 		this._onRequestOpen = function () {
 			if (self.toggleEl) self.toggleEl.setAttribute('data-ashlar-toggle', 'open');
@@ -57,18 +94,9 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		};
 
 		// ─── Keyboard Navigation (ARIA APG menu pattern) ───────────
+		// Escape is handled solely by the shared LIFO floating overlay stack.
 		this._onKeydown = function (e) {
 			const isOpen = self.toggleEl && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open';
-
-			if (e.key === 'Escape') {
-				if (isOpen) {
-					e.preventDefault();
-					e.stopPropagation();
-					self.toggleEl.setAttribute('data-ashlar-toggle', 'close');
-					if (self.triggerBtn) self.triggerBtn.focus();
-				}
-				return;
-			}
 
 			if (e.key === 'Tab') {
 				if (isOpen) {
@@ -79,7 +107,7 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 				return;
 			}
 
-			const items = self._getMenuItems();
+			const items = self._getMenuItems().filter(isVisible);
 			if (items.length === 0) return;
 
 			// Open from trigger on ArrowDown or ArrowUp
@@ -88,7 +116,7 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 				self.toggleEl.setAttribute('data-ashlar-toggle', 'open');
 				// Macrotask deferral: ensures ashlar-toggle's MutationObserver microtask has finished opening and showing the popover before moving focus
 				setTimeout(function () {
-					const freshItems = self._getMenuItems();
+					const freshItems = self._getMenuItems().filter(isVisible);
 					if (freshItems.length > 0) {
 						self._focusItem(freshItems, e.key === 'ArrowDown' ? 0 : freshItems.length - 1);
 					}
@@ -122,20 +150,37 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		this.dom.addEventListener('ashlar-dropdown:request-toggle', this._onRequestToggle);
 		this.dom.addEventListener('keydown', this._onKeydown);
 
+		this._onNativeToggle = function (e) {
+			if (e.target !== self.toggleEl) return;
+			if (e.newState === 'closed' && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open') {
+				self.toggleEl.setAttribute('data-ashlar-toggle', 'close');
+			}
+		};
+
 		this._onToggleOpen = function (e) {
 			if (!e.detail || e.detail.target !== self.toggleEl) return;
+			self._dismissReason = null;
 			if (self.triggerBtn) self.triggerBtn.setAttribute('aria-expanded', 'true');
-			if (typeof self.toggleEl.showPopover === 'function') self.toggleEl.showPopover();
+			if (typeof self.toggleEl.showPopover === 'function' && self.toggleEl.isConnected && !self.toggleEl.matches(':popover-open')) {
+				self.toggleEl.showPopover();
+			}
 			self._initMenuAria();
 			self._reposition();
 			self._addOutsideClickListener();
 			self._addScrollRepositionListener();
 			self._addResizeCloseListener();
+			pushFloatingOverlay(self._overlayEntry);
 			dispatch(dom, 'ashlar-dropdown:open', { target: e.detail.target });
 		};
 
 		this._onToggleClose = function (e) {
 			if (!e.detail || e.detail.target !== self.toggleEl) return;
+			const reason = self._dismissReason;
+			self._dismissReason = null;
+			const activeBeforeHide = typeof document !== 'undefined' ? document.activeElement : null;
+			closeDescendantOverlays(self._overlayEntry);
+			const focusWasInside = Boolean(activeBeforeHide && ((self.toggleEl && self.toggleEl.contains(activeBeforeHide)) || activeBeforeHide === document.body));
+
 			if (self.triggerBtn) self.triggerBtn.setAttribute('aria-expanded', 'false');
 			self._removeOutsideClickListener();
 			self._removeScrollRepositionListener();
@@ -145,12 +190,20 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 			self.toggleEl.removeAttribute('data-ashlar-dropdown-placement');
 			// :popover-open guard — a boot-opened menu (persist/static "open") was never shown via showPopover()
 			if (typeof self.toggleEl.hidePopover === 'function' && self.toggleEl.matches(':popover-open')) self.toggleEl.hidePopover();
+			removeFloatingOverlay(self._overlayEntry);
+
+			if (!self._destroying && reason !== 'outside' && reason !== 'ancestor' && reason !== 'resize') {
+				if ((reason === 'escape' || focusWasInside) && self.triggerBtn && self.triggerBtn.isConnected && isVisible(self.triggerBtn)) {
+					self.triggerBtn.focus();
+				}
+			}
 			dispatch(dom, 'ashlar-dropdown:close', { target: e.detail.target });
 		};
 
 		if (this.toggleEl) {
 			this.toggleEl.addEventListener('ashlar-toggle:open', this._onToggleOpen);
 			this.toggleEl.addEventListener('ashlar-toggle:close', this._onToggleClose);
+			this.toggleEl.addEventListener('toggle', this._onNativeToggle);
 		}
 
 		return this;
@@ -162,7 +215,9 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		if (!this.toggleEl) return;
 		const listItems = this.toggleEl.querySelectorAll('li');
 		for (const li of listItems) {
-			li.setAttribute('role', 'none');
+			if (li.closest('[data-ashlar-dropdown-menu]') === this.toggleEl && !li.closest('[data-ashlar-popover]')) {
+				li.setAttribute('role', 'none');
+			}
 		}
 		const items = this._getMenuItems();
 		for (let i = 0; i < items.length; i++) {
@@ -173,7 +228,10 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 
 	AshlarDropdown.prototype._getMenuItems = function () {
 		if (!this.toggleEl) return [];
-		return Array.from(this.toggleEl.querySelectorAll('a[href], button:not([disabled]), [role="menuitem"]:not([disabled])'));
+		const toggleEl = this.toggleEl;
+		return Array.from(toggleEl.querySelectorAll('a[href], button:not([disabled]), [role="menuitem"]:not([disabled])')).filter(function (el) {
+			return el.closest('[data-ashlar-dropdown-menu]') === toggleEl && !el.closest('[data-ashlar-popover]');
+		});
 	};
 
 	AshlarDropdown.prototype._focusItem = function (items, index) {
@@ -209,14 +267,17 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		if (this._boundDocClick) return;
 		const self = this;
 		this._boundDocClick = function (e) {
-			if (self.dom.contains(e.target) && e.target !== self.toggleEl) return;
-			if (self.toggleEl && self.toggleEl.contains(e.target)) {
-				if (e.target !== self.toggleEl || !e.isTrusted || !(e.detail > 0)) return;
-				const r = self.toggleEl.getBoundingClientRect();
-				if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
-			}
+			if (self.dom.contains(e.target) && e.target !== self.toggleEl && !(self.toggleEl && self.toggleEl.contains(e.target))) return;
+			if (isPointInsideOverlay(self.toggleEl, e)) return;
+			if (isEventInDescendantOverlay(self._overlayEntry, e)) return;
 			if (self.toggleEl && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open') {
+				self._dismissReason = 'outside';
 				self.toggleEl.setAttribute('data-ashlar-toggle', 'close');
+				queueMicrotask(function () {
+					if (self.toggleEl && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open') {
+						self._dismissReason = null;
+					}
+				});
 			}
 		};
 		self._docClickTimeout = setTimeout(function () {
@@ -268,7 +329,13 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		const self = this;
 		this._boundResizeClose = function () {
 			if (self.toggleEl && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open') {
+				self._dismissReason = 'resize';
 				self.toggleEl.setAttribute('data-ashlar-toggle', 'close');
+				queueMicrotask(function () {
+					if (self.toggleEl && self.toggleEl.getAttribute('data-ashlar-toggle') === 'open') {
+						self._dismissReason = null;
+					}
+				});
 			}
 		};
 		window.addEventListener('resize', this._boundResizeClose);
@@ -278,6 +345,8 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		if (this._boundResizeClose) {
 			window.removeEventListener('resize', this._boundResizeClose);
 			this._boundResizeClose = null;
+		this._dismissReason = null;
+		this._destroying = false;
 		}
 	};
 
@@ -285,6 +354,7 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 
 	AshlarDropdown.prototype.destroy = function () {
 		if (!this.dom[DOM_ATTRIBUTE]) return;
+		this._destroying = true;
 		this.dom.removeEventListener('ashlar-dropdown:request-open', this._onRequestOpen);
 		this.dom.removeEventListener('ashlar-dropdown:request-close', this._onRequestClose);
 		this.dom.removeEventListener('ashlar-dropdown:request-toggle', this._onRequestToggle);
@@ -292,6 +362,7 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 		this._removeOutsideClickListener();
 		this._removeScrollRepositionListener();
 		this._removeResizeCloseListener();
+		if (this._overlayEntry) removeFloatingOverlay(this._overlayEntry);
 		if (this.toggleEl && typeof this.toggleEl.hidePopover === 'function' && this.toggleEl.matches(':popover-open')) {
 			this.toggleEl.hidePopover();
 		}
@@ -299,6 +370,7 @@ import { dispatch, computePlacement, measureHidden, registerComponent, defineAtt
 			this.toggleEl.removeAttribute('data-ashlar-dropdown-placement');
 			this.toggleEl.removeEventListener('ashlar-toggle:open', this._onToggleOpen);
 			this.toggleEl.removeEventListener('ashlar-toggle:close', this._onToggleClose);
+			this.toggleEl.removeEventListener('toggle', this._onNativeToggle);
 		}
 		delete this.dom[DOM_ATTRIBUTE];
 	};

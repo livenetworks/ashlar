@@ -202,7 +202,7 @@
 			],
 			"type": "boolean",
 			"fallback": true,
-			"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set "
+			"description": "Controls sticky positioning of table header, toolbar, and footer (default true; set \"false\" to opt out)"
 		},
 		"data-ashlar-table-total": {
 			"direction": "author",

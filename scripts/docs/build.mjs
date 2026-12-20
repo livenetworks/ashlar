@@ -2,7 +2,7 @@
 // Versioned docs build: node scripts/docs/build.mjs [--working]   (--working: only the working copy, as /next/)
 import fs from 'node:fs';
 import path from 'node:path';
-import * as sass from 'sass-embedded';
+import * as sass from 'sass';
 import { CACHE, OUT, ROOT, esc, pageUrl, titleOf, write } from './lib.mjs';
 import { resolveVersions } from './resolve-versions.mjs';
 import { collect } from './collect.mjs';

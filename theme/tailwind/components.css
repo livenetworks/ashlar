@@ -2086,6 +2086,11 @@ ul[data-ashlar-toast] li[data-ashlar-toast-item],
 	background-color: transparent;
 }
 
+:is([data-ashlar-popover], [data-ashlar-dropdown-menu])[data-ashlar-floating-stacked]::backdrop,
+:root:has(dialog:modal) :is([data-ashlar-popover], [data-ashlar-dropdown-menu])::backdrop {
+	background-color: transparent;
+}
+
 [data-ashlar-mode="dark"] [data-ashlar-popover],
 [data-ashlar-mode="dark"] [data-ashlar-dropdown-menu] {
 	background-color: var(--bg-elevated, #0f172a);

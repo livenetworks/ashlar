@@ -43,8 +43,8 @@ order: 11
 `dropdown` coordinates a child [Toggle](./toggle.md) menu (`[data-ashlar-toggle]`) and trigger (`[data-ashlar-toggle-for]`):
 
 - On init, it marks the menu with `data-ashlar-dropdown-menu`, `role="menu"`, and `popover="manual"`, assigns `role="none"` to `<li>` items and `role="menuitem"` with roving `tabindex` to interactive items, and sets `aria-haspopup="menu"` / `aria-expanded="false"` on the trigger.
-- When the inner toggle opens (`ashlar-toggle:open`), `dropdown` calls `showPopover()`, measures the menu via [Positioning](./positioning.md), writes inline `top`/`left` and `data-ashlar-dropdown-placement`, binds outside-click, scroll reposition, and resize-close listeners, and emits `ashlar-dropdown:open`.
-- On outside click, window resize, <kbd>Escape</kbd>, or <kbd>Tab</kbd>, it sets `data-ashlar-toggle="close"` on the menu, which closes the popover and cleans up listeners.
+- When the inner toggle opens (`ashlar-toggle:open`), `dropdown` calls `showPopover()`, measures the menu via [Positioning](./positioning.md), writes inline `top`/`left` and `data-ashlar-dropdown-placement`, binds outside-click, scroll reposition, and resize-close listeners, joins the shared floating overlay stack (for LIFO `Escape`, child-overlay cascade close, and `data-ashlar-floating-stacked` single-scrim backdrop suppression), and emits `ashlar-dropdown:open`.
+- On outside click, window resize, <kbd>Escape</kbd>, or <kbd>Tab</kbd>, it sets `data-ashlar-toggle="close"` on the menu, which closes the popover, cascades close to open child overlays, and cleans up listeners. Native `hidePopover()` calls also sync `data-ashlar-toggle="close"` via the `toggle` event. Focus returns to the trigger on <kbd>Escape</kbd> / <kbd>Tab</kbd> (or closing from inside), without yanking focus on outside clicks or window resize.
 
 It exposes no `.open()` / `.close()` JS methods — state always flows through `data-ashlar-toggle` or the request events.
 
@@ -77,6 +77,7 @@ Use `data-ashlar-dropdown-position` to request an anchor side (default `bottom-e
 | `data-ashlar-dropdown-position` | wrapper | `top` \| `top-start` \| `top-end` \| `bottom` \| `bottom-start` \| `bottom-end` \| `left` \| `left-start` \| `left-end` \| `right` \| `right-start` \| `right-end` (author) | `bottom-end` | Preferred anchor position relative to the trigger. |
 | `data-ashlar-dropdown-menu` | menu (`<ul>`) | presence (runtime) | — | Added to the inner `[data-ashlar-toggle]` at init to attach panel styling. |
 | `data-ashlar-dropdown-placement` | menu (`<ul>`) | placement enum (runtime) | — | Active computed placement after viewport collision checks; removed on close. |
+| `data-ashlar-floating-stacked` | menu (`<ul>`) | presence (runtime) | — | Applied at runtime to overlays stacked above the first open overlay so CSS suppresses duplicate top-layer `::backdrop` scrims. |
 
 Trigger (`data-ashlar-toggle-for`) and menu state (`data-ashlar-toggle`) follow the [Toggle](./toggle.md) contract.
 

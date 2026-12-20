@@ -26,7 +26,7 @@ The JavaScript source is located at [dropdown.js](../../components/dropdown/src/
 Key responsibilities include:
 - **Top-Layer Promotion:** Promoting the active menu into the browser's top layer via the native Popover API (`popover="manual"`, `showPopover()`) when opened to prevent clipping by parents with `overflow: hidden` or `z-index` stacking context rules.
 - **Dynamic Positioning:** Computing exact absolute coordinates to align the menu beneath the trigger button using the system helpers `computePlacement` and `measureHidden`.
-- **Event Listeners Coordination:** Registering event listeners for click-outside dismissal, resize dismissal, and scroll-repositioning, and removing them on close.
+- **Event Listeners & Floating Stack Coordination:** Registering event listeners for click-outside dismissal, resize dismissal, and scroll-repositioning (removing them on close), joining the shared LIFO floating overlay stack (`core/floating-stack.js`) for `Escape` handling, nested overlay containment/cascade, and single-scrim `::backdrop` stacking, and listening for native `toggle` (`e.newState === 'closed'`) events to keep `data-ashlar-toggle` synchronized after browser-initiated `hidePopover()`.
 - **ARIA Enrichment:** Automatically setting screen-reader semantic roles and attributes on initialization and state changes.
 
 > [!IMPORTANT]
@@ -120,6 +120,7 @@ The dropdown menu can accommodate avatars, dividers (`<hr>`), and complex action
 | `data-ashlar-dropdown` | Wrapper (`<div>`) | Presence | Required | Initializes the dropdown coordinator on the wrapper element. |
 | `data-ashlar-dropdown-position` | Wrapper (`<div>`) | Placement String | `"bottom-end"` | Configuration attribute for target placement (`"bottom-start"`, `"bottom-end"`, `"top-start"`, `"top-end"`, etc.). |
 | `data-ashlar-dropdown-placement` | Menu (`<ul>`) | Placement String (auto) | — | Dynamically written by JS with the computed winning placement for CSS styling hooks. |
+| `data-ashlar-floating-stacked` | Menu (`<ul>`) | Presence | Added by JS | Runtime marker applied to floating overlays stacked above the first open overlay to suppress duplicate top-layer `::backdrop` scrims. |
 | `data-ashlar-toggle-for` | Trigger (`<button>`) | Target Menu `id` | Required | Binds the trigger button to the target dropdown menu. |
 | `data-ashlar-toggle` | Menu (`<ul>`) | `"open"` \| `"close"` | `"close"` | The primary state indicator. Set to `"open"` to show the menu. |
 | `data-ashlar-dropdown-menu`| Menu (`<ul>`) | Attribute | Added by JS | Automatically applied by JS to bind base dropdown layout styles. |
@@ -203,7 +204,7 @@ Source: [theme/config/mixins/_dropdown.scss](../../theme/config/mixins/_dropdown
 
 ### Behavioral Concept
 
-1. **Top-Layer Promotion (`showPopover()`):** To avoid parent clipping problems (such as `overflow: hidden` on a table cell or card container), the coordinator promotes the menu into the browser's top layer on open via the native Popover API (`popover="manual"`). No DOM move happens — the element stays exactly where it was authored. Open menus render an opaque elevated surface (`--bg-elevated` + `--fg-default` + dual-layer `--shadow-floating` via `--shadow-lg`) and a subtle non-blocking `::backdrop` (`--color-scrim-subtle`, overridable via `--floating-backdrop`, suppressed to `transparent` when nested inside `dialog`, `[data-ashlar-popover]`, or `[data-ashlar-dropdown-menu]`). The backdrop is a **visual cue only** (`pointer-events: none`) so outside clicks pass through; use [`modal`](./modal.md) when blocking modal inertia is required.
+1. **Top-Layer Promotion (`showPopover()`):** To avoid parent clipping problems (such as `overflow: hidden` on a table cell or card container), the coordinator promotes the menu into the browser's top layer on open via the native Popover API (`popover="manual"`). No DOM move happens — the element stays exactly where it was authored. Open menus render an opaque elevated surface (`--bg-elevated` + `--fg-default` + dual-layer `--shadow-floating` via `--shadow-lg`) and a subtle non-blocking `::backdrop` (`--color-scrim-subtle`, overridable via `--floating-backdrop`, suppressed to `transparent` when nested inside `dialog`, `[data-ashlar-popover]`, or `[data-ashlar-dropdown-menu]`, when marked `[data-ashlar-floating-stacked]`, or when a modal dialog is open via `:root:has(dialog:modal)`). The backdrop is a **visual cue only** (`pointer-events: none`) so outside clicks pass through; use [`modal`](./modal.md) when blocking modal inertia is required.
 2. **Fixed Positioning (`computePlacement`):** When open, the menu gets `position: fixed` via the `dropdown-menu` mixin's `@include fixed;`. The coordinator queries the trigger button dimensions using `getBoundingClientRect()` and measures the hidden menu via `measureHidden`. It then computes position offset utilizing `computePlacement` from `core`, defaulting to `bottom-end` placement.
 3. **Gap Resolution:** The offset gap is parsed dynamically from the document's `--size-xs` CSS variable (converted to px), falling back to `4px` if not found.
 4. **Transition Animations:** Visibility is handled via `display: none` by default. When open, the menu enters with `@include enter-scale-fade` and placement-aware `transform-origin` derived from `data-ashlar-dropdown-placement`, closing immediately (`display: none`) for deterministic dismissal. Neutral triggers show active state styling when `[aria-expanded="true"]` (keeping transparent borders inside `.app-header`).
@@ -230,7 +231,7 @@ Source: [theme/config/mixins/_dropdown.scss](../../theme/config/mixins/_dropdown
   - `ArrowUp`: Moves focus to the previous menu item (with cyclic wrap-around).
   - `Home`: Jumps focus directly to the first menu item.
   - `End`: Jumps focus directly to the last menu item.
-  - `Escape`: Closes the dropdown (`data-ashlar-toggle="close"`), calls `e.stopPropagation()`, and returns focus to the trigger button.
+  - `Escape`: Handled by the shared LIFO floating overlay stack (`data-ashlar-toggle="close"`), respecting inner `e.preventDefault()` and any `dialog:modal` opened above it, and returning focus to the trigger button (while outside clicks, window resize, ancestor cascade, and `destroy()` never yank focus).
   - `Tab`: Closes the dropdown gracefully and allows native focus movement to the next page element.
 
 ### Common Pitfalls & Anti-patterns
