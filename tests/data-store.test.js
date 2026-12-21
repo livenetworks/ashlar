@@ -124,3 +124,51 @@ test('seed uses typed IndexedDB order and the last record per key', () => {
 	assert.equal(parseSeedRecords('[{"id":2},{}]'), null);
 	assert.equal(parseSeedRecords('[null]'), null);
 });
+
+const RANGE_RECORDS = [
+	{ id: 1, size: 100, pages: '12.5', updated_at: 1767614400, tags: ['3', '7'], status: 'Approved', title: 'Alpha' },
+	{ id: 2, size: 200, pages: 4, updated_at: 1768219200, tags: ['7'], status: 'Draft', title: 'Beta' },
+	{ id: 3, size: '', pages: null, updated_at: 1768910400, tags: [], status: 'Approved', title: 'Gamma' },
+	{ id: 4, size: 300, pages: 'n/a', updated_at: 1769601600, tags: ['9'], status: 'Approved', title: 'Delta' },
+	{ id: 5, pages: '  ', tags: ['3'], status: 'Draft', title: 'Alpha two' },
+	{ id: 6, size: 0, pages: -3, updated_at: 1767225600, tags: ['7', '9'], status: 'Draft', title: 'Zero' }
+];
+
+test('filterRecords range bounds and any-of arrays', () => {
+	const ids = r => r.map(x => x.id);
+	const cases = [
+		[{'size[min]':['200']}, [2, 4]],
+		[{'size[max]':['200']}, [1, 2, 6]],
+		[{'size[min]':['100'],'size[max]':['200']}, [1, 2]],
+		[{'size[min]':['0']}, [1, 2, 4, 6]],
+		[{'pages[min]':['10']}, [1]],
+		[{'pages[max]':['100']}, [1, 2, 6]],
+		[{'pages[max]':['-1']}, [6]],
+		[{'pages[min]':['-5'],'pages[max]':['0']}, [6]],
+		[{'updated_at[min]':['1768219200']}, [2, 3, 4]],
+		[{'updated_at[max]':['1767614400']}, [1, 6]],
+		[{'size[min]':['abc']}, []],
+		[{'size[min]':['']}, []],
+		[{'size[min]':['   ']}, []],
+		[{'size[max]':['Infinity']}, []],
+		[{}, [1, 2, 3, 4, 5, 6]],
+		[{tags:['3']}, [1, 5]],
+		[{tags:['3','9']}, [1, 4, 5, 6]],
+		[{tags:['7'], status:['Approved']}, [1]],
+		[{tags:['3'], 'size[max]':['150']}, [1]]
+	];
+	for (const [filters, expected] of cases) {
+		assert.deepEqual(ids(filterRecords(RANGE_RECORDS, filters)), expected, JSON.stringify(filters));
+	}
+});
+
+test('queryRecords applies any-of filters before search and sort', () => {
+	const result = queryRecords(
+		RANGE_RECORDS,
+		{ filters: { tags: ['3'] }, search: 'alpha', sort: { field: 'id', direction: 'desc' } },
+		['title']
+	);
+	assert.equal(result.filtered, 2);
+	assert.equal(result.total, 6);
+	assert.deepEqual(result.records.map(x => x.id), [5, 1]);
+});

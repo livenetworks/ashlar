@@ -57,6 +57,7 @@ Core maintains **one** shared `childList` observer and **one** shared body-level
 - **Single Source of Truth (`defineAttrs`)** defines live getter-only properties on `this` that read directly from DOM attributes, rejecting writes in strict mode so JS never holds stale copies.
 - **Data-prefix vs. Ashlar-prefix effects:** declared `effects` fire for their exact `data-*` attribute name (supporting project prefixes like `data-app-*`), while an unscoped `onAttrChange` without `attributes` receives `data-ashlar-*` mutations only.
 - **Dev warning gate & URL/attribute guards:** Library warnings use `core`'s `warn()` helper, which logs only when dev mode is active (`window.Ashlar.debug === true` or `[data-ashlar-debug]`); Ashlar does not intercept `console.warn`. `fill()`, `fillTemplate()`, `applyTokens()`, and `shouldInterceptLink()` also block `on*`/`srcdoc` attribute writes and unsafe URL schemes (`javascript:`, `vbscript:`, unsafe `data:`/`blob:`).
+- **Floating overlay stack (internal):** [Popover](./popover.md) and [Dropdown](./dropdown.md) share one internal module, `core/floating-stack.js`, for the last-opened-first-closed <kbd>Escape</kbd> order, for closing child overlays together with their parent, and for marking every overlay above the first open one with `data-ashlar-floating-stacked` so CSS shows a single backdrop. It is not part of the public API (it is not exported from `components/core/index.js`).
 
 It does **not** issue HTTP requests ([HTTP](./http.md)) or persist application records ([Data Store](./data-store.md)).
 
@@ -100,6 +101,7 @@ Core itself does not initialize a widget attribute. It handles shared binding, s
 | `data-ashlar-show` | descendant | property key (author) | — | Toggles `.hidden` based on `!data[prop]` during `fill()`. |
 | `data-ashlar-class` | descendant | `cls:prop, ...` (author) | — | Toggles CSS class `cls` based on `!!data[prop]` during `fill()`. |
 | `data-ashlar-render-key` | list row | key string (runtime) | — | Written by `renderList()` to track row identity across updates. |
+| `data-ashlar-floating-stacked` | open popover or dropdown menu | presence (runtime) | — | Written by the internal floating overlay stack on every overlay stacked above the first open one, so CSS suppresses duplicate `::backdrop` scrims. |
 | `data-ashlar-value` | element | raw string (author / runtime) | — | Machine value read by `readValue()` and mirrored by formatters. |
 | `data-ashlar-fill-as` | form control | property key (author) | — | Alternate property name matched by `populateForm()`. |
 | `data-ashlar-debug` | `<body>` or subtree | presence (author) | — | Enables `[ashlar-*]` console warnings and attribute validation. |
@@ -127,7 +129,8 @@ Selected exports from `components/core/index.js` (also partially attached to `wi
 | `dispatch` / `dispatchCancelable` / `warn` / `requestData` / `staleDelivery` | Bubbling `CustomEvent` helpers, dev-gated warnings, and query generation guards. |
 | `isUnsafeAttrName` / `isUrlAttr` / `isSafeUrl` / `shouldInterceptLink` | Attribute-name (`on*`, `srcdoc`) and URL-scheme security guards shared across template bindings, links, tables, and routing. |
 | `serializeForm` / `populateForm` / `resolveFormMethod` / `interceptValueProperty` / `readValue` | Form serialization/hydration and machine-value extraction. |
-| `parseDateInput` / `formatDateToISO` / `getSeparators` / `cleanNumericString` / `parseNumber` / `formatNumber` / `calculateProgress` / `compareValues` / `detectValueType` / `prefersReducedMotion` | Shared date, number, progress, sorting, search-matching, and reduced-motion utilities. |
+| `parseDateInput` / `formatDateToISO` / `getSeparators` / `cleanNumericString` / `parseNumber` / `formatNumber` / `calculateProgress` / `compareValues` / `detectValueType` / `prefersReducedMotion` | Shared date, number, progress, sorting, and reduced-motion utilities. |
+| `normalizeSearchTerm` / `tokenizeSearchQuery` / `parseSearchFields` / `matchesSearchTokens` / `collapseSearchParts` / `matchesFilterValues` / `parseRangeFilterKey` | Shared search and filter matching (`matching.js`). `matchesFilterValues(value, values)` is a trimmed, case-insensitive exact match against any of `values`; an array `value` matches when any of its elements matches. `parseRangeFilterKey('updated_at[min]')` returns `{ field: 'updated_at', bound: 'min' }`, and `null` for any key that is not a range bound. |
 | `createBatcher` / `createWindowCache` / `createVirtualScroll` / `computePlacement` / `hash*` / `query*` / `encryptData` / `decryptData` | Re-exported runtime primitives documented in their dedicated pages. |
 
 ## Accessibility

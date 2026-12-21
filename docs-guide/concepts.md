@@ -91,7 +91,7 @@ Components in Ashlar never import one another. Instead, they communicate over st
 | `ashlar-<name>:before-<action>` | **Yes** | Veto or intercept a change | `ashlar-modal:before-close`, `ashlar-tabs:before-change` |
 | `ashlar-<name>:<action>` | No | React after a change finishes | `ashlar-modal:open`, `ashlar-toggle:open`, `ashlar-data-store:created` |
 
-Query controls ([Search](./components/search.md), [Filter](./components/filter.md), [Sort](./components/sort.md)) also emit cancelable intent events (`ashlar-search:change`, `ashlar-filter:change`, `ashlar-sort:change`). On a simple list, they filter DOM items directly; when placed inside a [Table](./components/table.md) or [Data Coordinator](./components/data-coordinator.md), the parent calls `e.preventDefault()` and runs a store or server query instead.
+Query controls ([Search](./components/search.md), [Filter](./components/filter.md), [Sort](./components/sort.md)) also emit cancelable intent events (`ashlar-search:change`, `ashlar-filter:change`, `ashlar-sort:change`). On a simple list, they filter DOM items directly; when they point at a [Table](./components/table.md), or at a store inside a [Data Coordinator](./components/data-coordinator.md), that receiver calls `e.preventDefault()` and runs its own local, store or server query instead.
 
 ## 5. Coordinators: making independent components work together
 

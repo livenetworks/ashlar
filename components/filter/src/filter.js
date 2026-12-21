@@ -1,5 +1,5 @@
-import { attrSpec, attrStr, createBatcher, defineAttrs, dispatch, dispatchCancelable, hashFilterDecode, hashFilterEncode, hashGet, hashSet, queryFilterDecode, queryFilterEncode, queryGet, querySet, resolveQueryParam, matchesFilterValues, queueBoot, readValue, registerComponent, resolveHashNamespace } from '../../core';
-import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValues, evaluateRowFilters, resolveColumnIndex } from './filter-model.js';
+import { attrSpec, attrStr, createBatcher, defineAttrs, dispatch, dispatchCancelable, hashFilterDecode, hashFilterEncode, hashGet, hashSet, parseRangeFilterKey, queryFilterDecode, queryFilterEncode, queryGet, querySet, resolveQueryParam, matchesFilterValues, queueBoot, readValue, registerComponent, resolveHashNamespace, warn } from '../../core';
+import { arraysDiffer, decodeFilterValues, decodeRangeValues, deriveActiveFilters, diffRangeState, encodeFilterValues, encodeRangeValues, evaluateRowFilters, rangeToRecordBounds, resolveColumnIndex } from './filter-model.js';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-filter';
@@ -13,24 +13,36 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 	const QUERY_ATTR = 'data-ashlar-query';
 	const VALUES_ATTR = 'data-ashlar-filter-values';
 	const TARGET_ATTR = 'data-ashlar-filter-target';
+	const RANGE_ATTR = 'data-ashlar-filter-range';
+	const UNIT_ATTR = 'data-ashlar-filter-unit';
+	const SCALE_ATTR = 'data-ashlar-filter-scale';
 
 	// Shared column filter state per plain table (AND across columns, OR within column)
 	const _tableFilters = new WeakMap();
 
 	if (typeof window !== 'undefined' && window.Ashlar && window.Ashlar[DOM_ATTRIBUTE] !== undefined) return;
 
+	// rangeType is null on a checkbox root; a bare or unknown value reads as 'number' (validateAttrValue still warns on unknown values).
+	function _readRangeType(el, name) {
+		if (!el.hasAttribute(name)) return null;
+		return el.getAttribute(name) === 'date' ? 'date' : 'number';
+	}
+
 	// ─── Attribute Contract (SSOT) ──────────────────────────
 	const ATTRIBUTES = {
 		'data-ashlar-filter':        { prop: 'targetId', type: 'string', read: attrStr, fallback: null, effect: _syncAttribute, description: 'Target table or list element ID to filter' },
 		'data-ashlar-hash':          { type: 'string', effect: _syncAttribute, description: 'URL hash routing key for filter state persistence' },
 		'data-ashlar-query':         { type: 'string', effect: _syncAttribute, description: 'URL query parameter name for filter state synchronization' },
-		'data-ashlar-filter-values': { type: 'string', effect: _syncAttribute, description: 'Encoded active filter values' },
+		'data-ashlar-filter-values': { type: 'string', effect: _syncAttribute, description: 'Encoded active filter values, present only while the root is active (checkbox root: comma-joined; range root: min..max in typed units)' },
 		'data-ashlar-filter-col':    { type: 'string', description: 'Column name or index filter specifier' },
 		'data-ashlar-filter-key':    { type: 'string', description: 'Field key for filter matching' },
 		'data-ashlar-filter-reset':  { type: 'trigger', description: 'Filter reset button or option trigger' },
 		'data-ashlar-filter-value':  { type: 'string', description: 'Value to match for this filter input' },
 		'data-ashlar-filter-hide':   { type: 'enum', values: ['collapse', 'none'], fallback: 'collapse', description: 'CSS hiding strategy for non-matching rows' },
-		'data-ashlar-filter-target': { type: 'marker', description: 'Marker on target container or table observed by ashlar-filter' }
+		'data-ashlar-filter-target': { type: 'marker', description: 'Marker on target container or table observed by ashlar-filter' },
+		'data-ashlar-filter-range': { prop: 'rangeType', type: 'enum', values: ['number', 'date'], fallback: 'number', read: _readRangeType, effect: _syncAttribute, description: 'Marks a range root whose two inputs are named field[min] and field[max]; value sets how typed bounds are read' },
+		'data-ashlar-filter-unit':  { prop: 'rangeUnit', type: 'enum', values: ['s', 'ms'], fallback: 's', effect: _syncAttribute, description: 'Timestamp unit of the record field for a date range' },
+		'data-ashlar-filter-scale': { prop: 'rangeScale', type: 'float', fallback: 1, effect: _syncAttribute, description: 'Multiplier from typed value to record value for a number range (1048576 for MB to bytes)' }
 	};
 
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
@@ -46,6 +58,8 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 			const key = keyEl.getAttribute(KEY_ATTR);
 			if (key && key.trim() !== '') return key.trim();
 		}
+		const rangeField = _readRange(dom).field;
+		if (rangeField) return rangeField;
 		return resolveQueryParam(dom, 'filter');
 	}
 
@@ -81,6 +95,41 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 			} else {
 				input.checked = false;
 			}
+		}
+	}
+
+	// A range root reaches its bounds through the inputs' names (field[min] / field[max]). ashlar-date and
+	// ashlar-number move the name onto the hidden input that holds the canonical value, so the named
+	// control is the canonical one with or without enhancement, and a value write reformats the display.
+	// The first field found wins: one field per range root.
+	function _rangeControls(dom) {
+		const found = { field: null, min: null, max: null };
+		const named = dom.querySelectorAll('[name]');
+		for (let i = 0; i < named.length; i++) {
+			const parsed = parseRangeFilterKey(named[i].getAttribute('name'));
+			if (!parsed) continue;
+			if (found.field === null) found.field = parsed.field;
+			if (parsed.field === found.field) found[parsed.bound] = named[i];
+		}
+		return found;
+	}
+
+	function _readRange(dom) {
+		const found = _rangeControls(dom);
+		const read = el => (el ? String(el.value || '').trim() : '');
+		return { field: found.field, min: read(found.min), max: read(found.max) };
+	}
+
+	// The date / number setters dispatch change / input synchronously; the flag keeps those echoes of our own
+	// write out of _onDomChange / _onDomInput, so restores render only where the caller renders (or queueBoot).
+	function _writeRange(instance, values) {
+		const found = _rangeControls(instance.dom);
+		instance._writingRange = true;
+		try {
+			if (found.min && found.min.value !== values.min) found.min.value = values.min;
+			if (found.max && found.max.value !== values.max) found.max.value = values.max;
+		} finally {
+			instance._writingRange = false;
 		}
 	}
 
@@ -144,6 +193,11 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 		// Hash change listener
 		this._onHashChange = function () {
 			if (self._destroyed || !self.hashEnabled) return;
+			if (self.dom.hasAttribute(RANGE_ATTR)) {
+				_writeRange(self, decodeRangeValues(hashGet(self.nsKey)));
+				self._render();
+				return;
+			}
 			const hashVal = hashGet(self.nsKey);
 			const decoded = hashFilterDecode(hashVal);
 			if (decoded && decoded.key && decoded.values.length > 0) {
@@ -157,6 +211,11 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 		// PopState listener
 		this._onPopState = function () {
 			if (self._destroyed || !self.queryEnabled) return;
+			if (self.dom.hasAttribute(RANGE_ATTR)) {
+				_writeRange(self, decodeRangeValues(queryGet(self.queryParam)));
+				self._render();
+				return;
+			}
 			const queryVal = queryGet(self.queryParam);
 			const values = queryFilterDecode(queryVal);
 			const keyEl = self.dom.querySelector('[' + KEY_ATTR + ']');
@@ -170,6 +229,20 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 		}
 		if (this.queryEnabled) {
 			window.addEventListener('popstate', this._onPopState);
+		}
+
+		if (dom.hasAttribute(RANGE_ATTR)) {
+			let restoredRange = decodeRangeValues(this.hashEnabled ? hashGet(this.nsKey) : (this.queryEnabled ? queryGet(this.queryParam) : null));
+			if (!restoredRange.min && !restoredRange.max) restoredRange = decodeRangeValues(dom.getAttribute(VALUES_ATTR));
+			if (restoredRange.min || restoredRange.max) _writeRange(this, restoredRange);
+			const current = _readRange(dom);
+			// Also when only the state attribute is present: the boot render reconciles a malformed or empty value away.
+			if (current.min || current.max || dom.hasAttribute(VALUES_ATTR)) {
+				queueBoot(function () {
+					if (!self._destroyed) self._render();
+				});
+			}
+			return this;
 		}
 
 		// ─── Restore State on Boot ─────────────────────────────────
@@ -225,9 +298,19 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 						if (self._destroyed) return;
 						self._render();
 					});
+					restored = true;
 					break;
 				}
 			}
+		}
+
+		// data-ashlar-filter-values is present only while a value is active (CSS reads it for the trigger's
+		// active look). An authored or persisted value that restored nothing ('' or no key input) is dropped
+		// without an event: the snapshot is primed as empty first, so the attribute echo renders nothing.
+		if (!restored && dom.hasAttribute(VALUES_ATTR)) {
+			const idle = _deriveActive(this);
+			this._lastSnapshot = { key: idle.key, values: idle.values.slice() };
+			dom.removeAttribute(VALUES_ATTR);
 		}
 
 		return this;
@@ -239,6 +322,10 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 		const self = this;
 
 		this._onDomChange = function (e) {
+			if (self.dom.hasAttribute(RANGE_ATTR)) {
+				if (!self._writingRange) self._queueRender();
+				return;
+			}
 			const input = e.target;
 			if (!input || !input.hasAttribute || !input.hasAttribute(KEY_ATTR)) return;
 
@@ -294,14 +381,32 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 			self._queueRender();
 		};
 
+		this._onDomInput = function () {
+			if (self.dom.hasAttribute(RANGE_ATTR) && !self._writingRange) self._queueRender();
+		};
+
 		this.dom.addEventListener('change', this._onDomChange);
+		this.dom.addEventListener('input', this._onDomInput);
 	};
 
 	// ─── Render ────────────────────────────────────────────────
 
 	AshlarFilter.prototype._render = function () {
+		if (this.dom.hasAttribute(RANGE_ATTR)) {
+			this._renderRange();
+			return;
+		}
 		const self = this;
 		const active = _deriveActive(this);
+		// data-ashlar-filter-values is present only while a value is active (CSS reads it for the trigger's active
+		// look). Reconciled before the change check, so a stale or foreign value goes away even when the selection
+		// did not change; written only when it differs, so it does not echo through _syncAttribute.
+		const encoded = encodeFilterValues(active.values);
+		if (encoded) {
+			if (this.dom.getAttribute(VALUES_ATTR) !== encoded) this.dom.setAttribute(VALUES_ATTR, encoded);
+		} else if (this.dom.hasAttribute(VALUES_ATTR)) {
+			this.dom.removeAttribute(VALUES_ATTR);
+		}
 		const prev = this._lastSnapshot;
 		const changed = !prev
 			|| prev.key !== active.key
@@ -340,10 +445,6 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 
 		this._lastSnapshot = { key: active.key, values: active.values.slice() };
 
-		const encoded = encodeFilterValues(active.values);
-		if (encoded) this.dom.setAttribute(VALUES_ATTR, encoded);
-		else this.dom.removeAttribute(VALUES_ATTR);
-
 		if (this.hashEnabled) {
 			const encoded = hashFilterEncode(active.key, active.values);
 			hashSet(this.nsKey, encoded);
@@ -358,6 +459,52 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 		this._delegated = defaultPrevented;
 		if (defaultPrevented) return;
 		self._applyDomFilter(target);
+	};
+
+	AshlarFilter.prototype._renderRange = function () {
+		const range = _readRange(this.dom);
+		const bounds = rangeToRecordBounds(range.min, range.max, this.rangeType, this.rangeUnit, this.rangeScale);
+		// Only a typed bound that parses is state. The hidden input of ashlar-date / ashlar-number keeps a raw
+		// restored string it cannot parse ('foo..bar' from a URL or persist), which filters nothing and must not
+		// light the trigger. A bound swap happens only when both parse, so bounds.min / .max map to min / max here.
+		const state = encodeRangeValues(bounds.min === '' ? '' : range.min, bounds.max === '' ? '' : range.max);
+		// The state attribute is present only while a bound is set (CSS reads it for the trigger's active look)
+		// and is never '..'. Reconciled before the early returns, so a malformed or emptied value goes away
+		// without an event; written only when it differs, so it does not echo through _syncAttribute.
+		if (state === null) {
+			if (this.dom.hasAttribute(VALUES_ATTR)) this.dom.removeAttribute(VALUES_ATTR);
+		} else if (this.dom.getAttribute(VALUES_ATTR) !== state) {
+			this.dom.setAttribute(VALUES_ATTR, state);
+		}
+		if (!range.field) return;
+		const values = [bounds.min, bounds.max];
+		const diff = diffRangeState(this._lastSnapshot, range.field, values, state);
+		if (!diff.changed) return;
+		this._lastSnapshot = { key: range.field, values: values, state: state };
+
+		if (diff.boundsChanged) {
+			const target = document.getElementById(this.targetId);
+			const external = target && target !== this.dom;
+			let claimed = false;
+			const pairs = [['min', bounds.min], ['max', bounds.max]];
+			for (let i = 0; i < pairs.length; i++) {
+				const detail = { key: range.field + '[' + pairs[i][0] + ']', values: pairs[i][1] === '' ? [] : [pairs[i][1]], targetId: this.targetId };
+				dispatch(this.dom, 'ashlar-filter:change', detail);
+				if (external && dispatchCancelable(target, 'ashlar-filter:change', detail).defaultPrevented) claimed = true;
+			}
+			if (diff.reset) {
+				const resetDetail = { targetId: this.targetId };
+				dispatch(this.dom, 'ashlar-filter:reset', resetDetail);
+				if (external) dispatch(target, 'ashlar-filter:reset', resetDetail);
+			}
+			if (external && !claimed && !this._rangeWarned) {
+				this._rangeWarned = true;
+				warn('[ashlar-filter] Range filter "' + range.field + '" needs a data-store source bound to an ashlar-data-coordinator; "' + this.targetId + '" did not claim it.', this.dom);
+			}
+		}
+
+		if (this.hashEnabled) hashSet(this.nsKey, state);
+		else if (this.queryEnabled) querySet(this.queryParam, state);
 	};
 
 	AshlarFilter.prototype._applyDomFilter = function (targetOverride) {
@@ -461,7 +608,7 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 		const target = document.getElementById(this.targetId);
 		if (target) {
 			const table = target.tagName === 'TABLE' ? target : (target.querySelector ? target.querySelector('table') : null);
-			if (table && _tableFilters.has(table)) {
+			if (table && !this.dom.hasAttribute(RANGE_ATTR) && _tableFilters.has(table)) {
 				const filters = _tableFilters.get(table);
 				const resolvedCol = resolveColumnIndex(table, this.dom, this.dom.getAttribute('data-ashlar-filter-key'), this.colIndex);
 				const key = this.dom.getAttribute('data-ashlar-filter-key') || (resolvedCol !== null ? 'col' + resolvedCol : (this.colIndex !== null ? 'col' + this.colIndex : null));
@@ -483,6 +630,11 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 		if (this._onDomChange) {
 			this.dom.removeEventListener('change', this._onDomChange);
 			delete this._onDomChange;
+		}
+
+		if (this._onDomInput) {
+			this.dom.removeEventListener('input', this._onDomInput);
+			delete this._onDomInput;
 		}
 
 		if (this.hashEnabled && this._onHashChange) {
@@ -521,13 +673,22 @@ import { arraysDiffer, decodeFilterValues, deriveActiveFilters, encodeFilterValu
 				window.addEventListener('popstate', instance._onPopState);
 			}
 		} else if (attrName === VALUES_ATTR) {
+			if (el.hasAttribute(RANGE_ATTR)) {
+				_writeRange(instance, decodeRangeValues(el.getAttribute(VALUES_ATTR)));
+				instance._render();
+				return;
+			}
 			const values = decodeFilterValues(el.getAttribute(VALUES_ATTR));
 			const keyEl = el.querySelector('[' + KEY_ATTR + ']');
 			const key = keyEl ? keyEl.getAttribute(KEY_ATTR) : null;
 			if (key) {
 				_applyInputValues(el, key, values);
 				instance._render();
+			} else if (el.hasAttribute(VALUES_ATTR)) {
+				el.removeAttribute(VALUES_ATTR);
 			}
+		} else if (attrName === RANGE_ATTR || attrName === UNIT_ATTR || attrName === SCALE_ATTR) {
+			instance._render();
 		} else if (attrName === DOM_SELECTOR) {
 			instance.targetId = el.getAttribute(DOM_SELECTOR) || null;
 			instance._ensureTargetMarked();

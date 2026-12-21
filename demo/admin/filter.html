@@ -369,6 +369,11 @@
 									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-filter-col</code></td><td data-ashlar-label="On element">Component root</td><td data-ashlar-label="Description">Column index (0-based) for table row filtering. Reads <code>&lt;td&gt;</code> text at column N.</td></tr>
 									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-hash</code></td><td data-ashlar-label="On element">Component root</td><td data-ashlar-label="Description">Opt-in. Synchronizes active filters to URL hash fragment (e.g. <code>#users-filter:dept:design</code>).</td></tr>
 									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-query</code></td><td data-ashlar-label="On element">Component root</td><td data-ashlar-label="Description">Opt-in. Synchronizes active filter values to URL query parameter (e.g. <code>?category=design,dev</code>).</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-filter-range="number|date"</code></td><td data-ashlar-label="On element">range root (<code>&lt;fieldset&gt;</code>)</td><td data-ashlar-label="Description">Marks a range root; its two inputs are named <code>field[min]</code> / <code>field[max]</code>. Data-store source only</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-filter-unit="s|ms"</code></td><td data-ashlar-label="On element">range root</td><td data-ashlar-label="Description">Timestamp unit of the record field for a date range</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-filter-scale="1048576"</code></td><td data-ashlar-label="On element">range root</td><td data-ashlar-label="Description">Multiplier from the typed value to the record value for a number range (MB to bytes)</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>name="field[min]"</code> / <code>name="field[max]"</code></td><td data-ashlar-label="On element">inputs of a range root</td><td data-ashlar-label="Description">Declares the field and the bound</td></tr>
+									<tr><td data-ashlar-label="Attribute"><code>data-ashlar-filter-values</code></td><td data-ashlar-label="On element">Component root</td><td data-ashlar-label="Description">State, present only while the root is active; CSS lights the trigger whose popover follows it</td></tr>
 							</tbody>
 						</table>
 						</div>
@@ -735,6 +740,170 @@ table {
 							<li data-category="design">Elena Ristova — UX Designer</li>
 							<li data-category="qa">Toni Angelov — QA Lead</li>
 						</ul>
+					</main>
+				</section>
+
+				<!-- Range and any-of filters on a data-store source -->
+				<section class="section-card" data-demo-html>
+					<header><h3>Range and any-of filters on a data-store source</h3></header>
+					<main>
+						<section data-ashlar-table-coordinator>
+							<ul data-ashlar-data-coordinator="range-docs" id="range-docs-coordinator" hidden>
+								<li data-ashlar-data-store="range-docs" data-ashlar-data-store-indexes="status" data-ashlar-data-store-search-fields="title,status,tags_display" data-ashlar-search="" id="range-docs">
+									<script type="application/json">
+[{"id":1,"title":"Security policy","status":"Approved","tags":["security"],"tags_display":"security","pages":12,"size_bytes":262144,"size_display":"0.25 MB","updated_at":1767614400,"updated_display":"2026-01-05"},
+{"id":2,"title":"Privacy plan","status":"Draft","tags":["legal"],"tags_display":"legal","pages":4,"size_bytes":838861,"size_display":"0.8 MB","updated_at":1768219200,"updated_display":"2026-01-12"},
+{"id":3,"title":"Audit report","status":"Approved","tags":["audit","security"],"tags_display":"audit, security","pages":48,"size_bytes":4718592,"size_display":"4.5 MB","updated_at":1768910400,"updated_display":"2026-01-20"},
+{"id":4,"title":"Budget 2026","status":"Pending","tags":["finance"],"tags_display":"finance","pages":30,"size_bytes":2097152,"size_display":"2 MB","updated_at":1769601600,"updated_display":"2026-01-28"},
+{"id":5,"title":"Fleet register","status":"Approved","tags":["finance","it"],"tags_display":"finance, it","pages":9,"size_bytes":1572864,"size_display":"1.5 MB","updated_at":1770120000,"updated_display":"2026-02-03"},
+{"id":6,"title":"Risk register","status":"Draft","tags":["security","audit"],"tags_display":"security, audit","pages":22,"size_bytes":3355443,"size_display":"3.2 MB","updated_at":1770724800,"updated_display":"2026-02-10"},
+{"id":7,"title":"Training plan","status":"Approved","tags":["hr"],"tags_display":"hr","pages":"","size_bytes":6291456,"size_display":"6 MB","updated_at":1771329600,"updated_display":"2026-02-17"},
+{"id":8,"title":"Board minutes","status":"Pending","tags":["legal"],"tags_display":"legal","pages":6,"size_display":"—","updated_at":1771934400,"updated_display":"2026-02-24"},
+{"id":9,"title":"Network diagram","status":"Approved","tags":["it","security"],"tags_display":"it, security","pages":3,"size_bytes":8388608,"size_display":"8 MB","updated_at":1772539200,"updated_display":"2026-03-03"},
+{"id":10,"title":"Supplier contract","status":"Draft","tags":["legal","finance"],"tags_display":"legal, finance","pages":17,"size_bytes":10485760,"size_display":"10 MB","updated_at":1773144000,"updated_display":"2026-03-10"},
+{"id":11,"title":"Incident log","status":"Approved","tags":["it","audit"],"tags_display":"it, audit","pages":65,"size_bytes":12582912,"size_display":"12 MB","updated_at":1773748800,"updated_display":"2026-03-17"},
+{"id":12,"title":"Payroll export","status":"Pending","tags":["hr","finance"],"tags_display":"hr, finance","pages":"14","size_bytes":524288,"size_display":"0.5 MB","updated_at":1774353600,"updated_display":"2026-03-24"}]
+									</script>
+								</li>
+							</ul>
+
+							<section data-ashlar-table="range-docs" data-ashlar-table-source="range-docs" id="range-table">
+								<header class="ashlar-table__toolbar">
+									<search aria-label="Search documents">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+										<input type="search" placeholder="Search documents..." data-ashlar-search-for="range-docs" data-ashlar-query="q">
+										<button type="button" data-ashlar-search-clear aria-label="Clear search"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+									</search>
+									<button type="button" class="btn btn-outline" data-ashlar-popover-for="range-docs-advanced">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+										Advanced filters
+									</button>
+									<div data-ashlar-popover id="range-docs-advanced" data-ashlar-popover-position="bottom-end" aria-label="Advanced filters">
+										<h4 id="range-docs-tags-title">Tags</h4>
+										<ul data-ashlar-filter="range-docs" data-ashlar-query="tags" aria-labelledby="range-docs-tags-title">
+											<li><label><input type="checkbox" data-ashlar-filter-key="tags" data-ashlar-filter-reset checked> All</label></li>
+											<li><label><input type="checkbox" data-ashlar-filter-key="tags" data-ashlar-filter-value="security"> security</label></li>
+											<li><label><input type="checkbox" data-ashlar-filter-key="tags" data-ashlar-filter-value="audit"> audit</label></li>
+											<li><label><input type="checkbox" data-ashlar-filter-key="tags" data-ashlar-filter-value="finance"> finance</label></li>
+											<li><label><input type="checkbox" data-ashlar-filter-key="tags" data-ashlar-filter-value="hr"> hr</label></li>
+											<li><label><input type="checkbox" data-ashlar-filter-key="tags" data-ashlar-filter-value="it"> it</label></li>
+											<li><label><input type="checkbox" data-ashlar-filter-key="tags" data-ashlar-filter-value="legal"> legal</label></li>
+										</ul>
+										<hr>
+										<fieldset data-ashlar-filter="range-docs" data-ashlar-filter-range="number" data-ashlar-query="pages">
+											<legend>Pages</legend>
+											<div class="form-element">
+												<label for="range-docs-pages-min">Min</label>
+												<input type="number" id="range-docs-pages-min" name="pages[min]" min="0">
+											</div>
+											<div class="form-element">
+												<label for="range-docs-pages-max">Max</label>
+												<input type="number" id="range-docs-pages-max" name="pages[max]" min="0">
+											</div>
+										</fieldset>
+										<hr>
+										<fieldset data-ashlar-filter="range-docs" data-ashlar-filter-range="number" data-ashlar-filter-scale="1048576" data-ashlar-query="size">
+											<legend>Size (MB)</legend>
+											<div class="form-element">
+												<label for="range-docs-size-min">Min</label>
+												<input type="number" id="range-docs-size-min" name="size_bytes[min]" data-ashlar-number data-ashlar-number-decimals="2">
+											</div>
+											<div class="form-element">
+												<label for="range-docs-size-max">Max</label>
+												<input type="number" id="range-docs-size-max" name="size_bytes[max]" data-ashlar-number data-ashlar-number-decimals="2">
+											</div>
+										</fieldset>
+									</div>
+									<button type="button" class="btn" data-ashlar-table-clear>Clear filters</button>
+								</header>
+								<table>
+									<thead>
+										<tr>
+											<th data-ashlar-table-col="title">
+												Title
+												<ul data-ashlar-sort="range-docs" data-ashlar-sort-field="title" data-ashlar-sort-state="none">
+													<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+													<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+													<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+												</ul>
+											</th>
+											<th data-ashlar-table-col="status" data-ashlar-table-filter-col="status">
+												Status
+												<ul data-ashlar-sort="range-docs" data-ashlar-sort-field="status" data-ashlar-sort-state="none">
+													<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+													<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+													<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+												</ul>
+												<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="range-docs-status" aria-label="Filter status">
+													<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+												</button>
+												<div data-ashlar-popover id="range-docs-status">
+													<ul data-ashlar-filter="range-docs" data-ashlar-query="status">
+														<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+														<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved"> Approved</label></li>
+														<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label></li>
+														<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending"> Pending</label></li>
+													</ul>
+												</div>
+											</th>
+											<th data-ashlar-table-col="tags">Tags</th>
+											<th data-ashlar-table-col="pages" class="numeric">Pages</th>
+											<th data-ashlar-table-col="size_bytes" class="numeric">Size</th>
+											<th data-ashlar-table-col="updated_at" data-ashlar-table-filter-col="updated_at">
+												Updated
+												<ul data-ashlar-sort="range-docs" data-ashlar-sort-field="updated_at" data-ashlar-sort-state="none">
+													<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+													<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+													<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+												</ul>
+												<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="range-docs-updated" aria-label="Filter updated">
+													<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+												</button>
+												<div data-ashlar-popover id="range-docs-updated">
+													<fieldset data-ashlar-filter="range-docs" data-ashlar-filter-range="date" data-ashlar-query="updated">
+														<legend>Updated</legend>
+														<div class="form-element">
+															<label for="range-docs-updated-from">From</label>
+															<input type="date" id="range-docs-updated-from" name="updated_at[min]" data-ashlar-date>
+														</div>
+														<div class="form-element">
+															<label for="range-docs-updated-to">To</label>
+															<input type="date" id="range-docs-updated-to" name="updated_at[max]" data-ashlar-date>
+														</div>
+													</fieldset>
+												</div>
+											</th>
+										</tr>
+									</thead>
+									<tbody data-ashlar-table-body></tbody>
+								</table>
+								<footer class="ashlar-table__footer">
+									<p>
+										<span class="hidden"><span data-ashlar-table-filtered data-ashlar-number></span> / </span>
+										<span data-ashlar-table-total data-ashlar-number></span> documents
+									</p>
+								</footer>
+								<template data-ashlar-template="range-docs-row" data-ashlar-table-row>
+									<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
+										<td data-ashlar-label="Title"><strong>{{ title }}</strong></td>
+										<td data-ashlar-label="Status">{{ status }}</td>
+										<td data-ashlar-label="Tags">{{ tags_display }}</td>
+										<td data-ashlar-label="Pages" class="numeric">{{ pages }}</td>
+										<td data-ashlar-label="Size" class="numeric" data-ashlar-value="{{ size_bytes }}">{{ size_display }}</td>
+										<td data-ashlar-label="Updated" data-ashlar-value="{{ updated_at }}"><time datetime="{{ updated_at }}" data-ashlar-date="short">{{ updated_display }}</time></td>
+									</tr>
+								</template>
+								<template data-ashlar-table-empty>
+									<section data-ashlar-empty-state="no-results">
+										<svg class="ashlar-icon ashlar-icon--xl" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+										<h3>No matching documents</h3>
+										<p>Change the search or the filters.</p>
+										<button type="button" data-ashlar-table-clear-all class="btn">Clear filters</button>
+									</section>
+								</template>
+							</section>
+							<p>Record 7 has no pages and record 8 has no size, so an active pages or size range excludes them. Record 12 holds its pages as a string, which still counts as a number. Tags is an array field matched "any of": a record matches when at least one of its tags is selected. All filters combine (AND) with search and sort, and the footer shows filtered / total. A funnel or the Advanced filters button shows the active look while one of its filters holds values.</p>
+						</section>
 					</main>
 				</section>
 

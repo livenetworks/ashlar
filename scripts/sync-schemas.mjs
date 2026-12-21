@@ -40,7 +40,8 @@ export const KNOWN_CSS_ONLY_ATTRS = new Set([
 	'data-ashlar-stat-value',
 	'data-ashlar-step',
 	'data-ashlar-step-label',
-	'data-ashlar-stepper'
+	'data-ashlar-stepper',
+	'data-ashlar-table-col-filter'
 ]);
 
 /**

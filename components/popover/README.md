@@ -112,6 +112,13 @@ Opening B from inside A leaves A open. Pressing `ESC` once closes B first, and t
 <div data-ashlar-popover id="popover-b">...</div>
 ```
 
+### C. Long content — viewport block-size cap
+`@mixin popover` never lets the panel grow past the viewport: it caps the block size at `min(var(--popover-max-height, 100dvh), calc(100dvh - 2 * var(--size-md)))` and scrolls inside (`overflow-y: auto`, `overscroll-behavior: contain`). Placement measures that capped size, so a popover with many filter groups opens fully inside the viewport and every group stays reachable. Direct `> ul` / `> nav > ul` lists keep their own `--filter-options-max-height` (`15rem`) cap. Structured popovers (`> header` / `> main` / `> footer`) keep `min(80dvh, 36rem)`, never above the viewport cap, and scroll only `<main>`; `--popover-max-height` does not apply to them.
+```scss
+// Tighter cap for one popover — a length; the viewport cap still applies
+#advanced-filters { --popover-max-height: 30rem; }
+```
+
 ---
 
 ## 6. Integration & Source Files
@@ -148,7 +155,7 @@ A window-level `Symbol.for('ashlar.floatingStack')` LIFO stack shared by `popove
 
 ### `_applyOpen(trigger)` — after the cancelable `before-open` passes
 
-Sets `isOpen = true`, resets `_dismissReason = null`, stores `trigger` (`null` if opened via direct attribute mutation) and `_previousFocus` (`document.activeElement`) → promotes the element to the top layer via `showPopover()` (guarded by `isConnected` and `:popover-open`, so `position: fixed` coordinates are reliable regardless of ancestor `transform`, `contain`, or `overflow: hidden`) → `measureHidden(dom)` for dimensions even if `display: none` → `computePlacement(rect, size, preferred, 8)` writes `top`/`left` inline (unavoidable for floating UI) and `data-ashlar-popover-placement` → `aria-expanded="true"` on trigger → focuses the first visible focusable descendant owned directly by this popover (`el.closest('[data-ashlar-popover]') === self.dom && isVisible(el)`), or the container itself → binds deferred outside-click listener via `setTimeout(0)` checking `isPointInsideOverlay`, `self.trigger`, and `isEventInDescendantOverlay` → binds rAF-throttled `scroll`/`resize` listeners for repositioning while open → calls `pushFloatingOverlay(this._overlayEntry)` → dispatches `ashlar-popover:open`.
+Sets `isOpen = true`, resets `_dismissReason = null`, stores `trigger` (`null` if opened via direct attribute mutation) and `_previousFocus` (`document.activeElement`) → promotes the element to the top layer via `showPopover()` (guarded by `isConnected` and `:popover-open`, so `position: fixed` coordinates are reliable regardless of ancestor `transform`, `contain`, or `overflow: hidden`) → `measureHidden(dom)` for dimensions even if `display: none` (it reads the CSS block-size cap, so the measured panel is never taller than the viewport) → `computePlacement(rect, size, preferred, 8)` writes `top`/`left` inline (unavoidable for floating UI) and `data-ashlar-popover-placement` → `aria-expanded="true"` on trigger → focuses the first visible focusable descendant owned directly by this popover (`el.closest('[data-ashlar-popover]') === self.dom && isVisible(el)`), or the container itself → binds deferred outside-click listener via `setTimeout(0)` checking `isPointInsideOverlay`, `self.trigger`, and `isEventInDescendantOverlay` → binds rAF-throttled `scroll`/`resize` listeners for repositioning while open → calls `pushFloatingOverlay(this._overlayEntry)` → dispatches `ashlar-popover:open`.
 
 ### `_applyClose()` — mirror of `_applyOpen`
 

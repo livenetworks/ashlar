@@ -94,6 +94,13 @@ Now that `#users-coordinator` ([Data Coordinator](../components/data-coordinator
 							aria-label="Filter by status">
 							Filter
 						</button>
+						<div id="status-filter-pop" data-ashlar-popover>
+							<ul data-ashlar-filter="users-table">
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="active"> Active</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="invited"> Invited</label></li>
+							</ul>
+						</div>
 					</th>
 					<th data-ashlar-table-col="joined">
 						<span>Joined</span>
@@ -148,15 +155,6 @@ Now that `#users-coordinator` ([Data Coordinator](../components/data-coordinator
 			<span data-ashlar-table-loading class="hidden">Syncing…</span>
 		</footer>
 	</div>
-
-	<!-- Keep filter popovers inside data-ashlar-table-coordinator so events bubble through it -->
-	<div id="status-filter-pop" data-ashlar-popover>
-		<ul data-ashlar-filter="users-table">
-			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All statuses</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="active"> Active</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="invited"> Invited</label></li>
-		</ul>
-	</div>
 </section>
 ```
 
@@ -189,7 +187,7 @@ Because Data-Driven rows already hold the full record object in memory, `data-as
 **Expected result:**
 
 - **In-place DOM updates:** Editing Ada's role updates only the changed cell inside `<tr data-ashlar-table-row-id="1">` rather than rebuilding `<tbody>`, keeping focus and checkboxes intact.
-- **Coordinated filtering:** Pressing <kbd>/</kbd> focuses the search box; filtering by **Invited** highlights the **Status** filter button (`.ashlar-filter-active`) and shows `(1 matching)` in the footer; clicking **Reset filters** clears both search and status filters together.
+- **Coordinated filtering:** Pressing <kbd>/</kbd> focuses the search box; filtering by **Invited** lights the **Status** funnel (CSS reads the filter's `data-ashlar-filter-values`) and shows `(1 matching)` in the footer; clicking **Reset filters** clears both search and status filters together.
 
 *(For every table, filter, and sort attribute option, see the [Table](../components/table.md), [Filter](../components/filter.md), and [Sort](../components/sort.md) references.)*
 

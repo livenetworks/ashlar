@@ -564,6 +564,12 @@ Every `ashlar-ajax:start` is followed by exactly one of `ashlar-ajax:complete` o
 | `ashlar-api-connector:error` | Emits | No | Dispatched upon HTTP or network errors (silent on AbortError). A failed page query carries the request's `meta` (including `kind` and `offset`). | `{ action: String, error: String, status: Int, conflictData?: Object, meta: Object }` |
 | `ashlar-api-connector:config-changed` | Emits | No | Dispatched whenever `refreshConfig()` reloads URL, path, and header configuration (including on init). | `{ baseUrl: String, path: String, headers: Object, paramKeys: Object }` |
 
+### Remote Filter Contract
+
+- `filters` become `key=v1,v2` query parameters.
+- Range bounds arrive as `field[min]=<record units>&field[max]=…` (Laravel: `$request->input('updated_at.min')`). Both are inclusive, and a missing bound is open. The server must apply the same semantics as the data-store.
+- For an array column the server must apply "any of" to `tags=3,7`.
+
 ---
 
 ---
@@ -1098,8 +1104,10 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `isUnsafeAttrName` | `(name: String)` | `Boolean` | Returns `true` for inline `on*` event handler attribute names and `srcdoc`. |
 | `isUrlAttr` | `(name: String)` | `Boolean` | Returns `true` for URL-bearing attributes (`href`, `src`, `action`, `formaction`, `xlink:href`, `poster`, `data`). |
 | `isSafeUrl` | `(value: unknown, attrName?: String)` | `Boolean` | Rejects `javascript:`, `vbscript:`, `blob:`, and unsafe `data:` schemes (allowing empty/relative paths, `http:`, `https:`, `mailto:`, `tel:`, and raster `data:image/*` on `src`/`poster`). |
+| `compareDocumentOrder` | `(a: Node, b: Node)` | `Number` | `Array.prototype.sort` comparator for document (tree) order (`FOLLOWING` → `-1`, `PRECEDING` → `1`, same node → `0`). |
 | `readValue` | `(el: HTMLElement)` | `String` | Reads native `value` if present, then `data-ashlar-value`, then `datetime` on `<time>`, else returns trimmed `textContent`. Single path for machine value extraction. |
 | `interceptValueProperty` | `(dom: HTMLElement, descriptor: PropertyDescriptor, callbacks: { get?: Function, set?: Function })` | `void` | Intercepts programmatic `value` getter/setter on inputs to sync custom formatting. |
+| `bindFormReset` | `(control: Element, callback: Function)` | `{ cancel: Function, dispose: Function }` | Runs `callback` one macrotask after a native `reset` of the control's owning form restores control values — once per burst of resets, only if at least one reset was not cancelled, never after `cancel()`/`dispose()` or while `control` is disconnected. Owner is resolved at each reset (`control.form` or `closest('form')`). `cancel()` drops a pending callback superseded by a newer write; `dispose()` is idempotent. |
 | `coerceBool` | `(value: unknown)` | `Boolean` | Coerces form strings (`'false'`, `'0'`, `''`, `'off'`, `'no'`) to `false` and other truthy values to `true`. |
 | `serializeForm` | `(form: HTMLFormElement, opts?: { typed?: Boolean, exclude?: String })` | `Object` | Serializes form inputs into a plain JavaScript object. Option `typed: true` converts numbers to `Number` and single checkboxes to booleans. |
 | `populateForm` | `(form: HTMLFormElement, data: Object)` | `Array<HTMLElement>` | Populates form elements matching field names or `data-ashlar-fill-as` overrides. |
@@ -1152,7 +1160,8 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `parseSearchFields` | `(rawFields: unknown)` | `Array<String>\|null` | Parses comma-separated search field selectors into trimmed field names. |
 | `matchesSearchTokens` | `(text: String, tokens: Array<String>)` | `Boolean` | Evaluates case-insensitive AND matching of tokens across text content. |
 | `collapseSearchParts` | `(parts: Array<String>)` | `String` | Joins and normalizes collected text parts into lowercase searchable text. |
-| `matchesFilterValues` | `(text: String, values: Array<String>)` | `Boolean` | Evaluates case-insensitive OR matching of active filter values. |
+| `matchesFilterValues` | `(text: String \| Array, values: Array<String>)` | `Boolean` | Evaluates case-insensitive OR matching of active filter values. An array value matches when any element matches. |
+| `parseRangeFilterKey` | `(key: String)` | `{ field, bound } \| null` | Splits a range filter key (`field[min]` / `field[max]`) into field and bound. |
 | `prefersReducedMotion` | `()` | `Boolean` | Returns `true` when `(prefers-reduced-motion: reduce)` matches. Read live on every call for JS-driven motion components (`motion.js`). |
 
 ### Events API
@@ -2305,7 +2314,8 @@ Coordinators (e.g. [`ui-coordinator`](./ui-coordinator.md)) call `window.Ashlar.
 > Applied to a `<nav data-ashlar-filter="targetId">` control containing `<input type="checkbox">` filters with `data-ashlar-filter-value`
 > and a `data-ashlar-filter-reset` sentinel. On checkbox `change`, it updates active values and keeps the sentinel in sync. It evaluates
 > items on the target container or table by dataset attributes or column index, sets `data-ashlar-filter-hide` and `.hidden` on non-matching
-> elements, and emits a cancelable `ashlar-filter:change` CustomEvent.
+> elements, and emits a cancelable `ashlar-filter:change` CustomEvent. A `<fieldset data-ashlar-filter-range>` with two inputs named
+> `field[min]` / `field[max]` is a range root (data-store path only).
 
 #### Minimal HTML Markup & Usage:
 ### Base HTML Markup (Generic List Filtering)
@@ -2396,15 +2406,57 @@ The canonical composition for table per-column filters. `filter` dispatches even
           aria-label="Filter department">
     <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
   </button>
+  <!-- Popover authored immediately after its trigger (adjacency contract) -->
+  <div data-ashlar-popover id="filter-dept-popover">
+    <ul id="filter-dept-list" data-ashlar-filter="my-table">
+      <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
+      <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
+      <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Design"> Design</label></li>
+    </ul>
+  </div>
+</th>
+```
+
+### Variant 3: Range filter on a data-store source
+
+A range root is a `<fieldset>` whose two inputs are named `field[min]` / `field[max]`. It works only on a data-store source bound to an `ashlar-data-coordinator` (see [data-store.md](./data-store.md) and [data-coordinator.md](./data-coordinator.md)); date and number inputs may be enhanced with [date.md](./date.md) / [number.md](./number.md).
+
+```html
+<th data-ashlar-table-col="updated_at" data-ashlar-table-filter-col="updated_at">
+  Updated
+  <ul data-ashlar-sort="docs" data-ashlar-sort-field="updated_at"><!-- sort buttons --></ul>
+  <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-docs-updated" aria-label="Filter updated">
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+  </button>
+  <div data-ashlar-popover id="filter-docs-updated">
+    <fieldset data-ashlar-filter="docs" data-ashlar-filter-range="date" data-ashlar-query="updated">
+      <legend>Updated</legend>
+      <div class="form-element">
+        <label for="filter-docs-updated-from">From</label>
+        <input type="date" id="filter-docs-updated-from" name="updated_at[min]" data-ashlar-date>
+      </div>
+      <div class="form-element">
+        <label for="filter-docs-updated-to">To</label>
+        <input type="date" id="filter-docs-updated-to" name="updated_at[max]" data-ashlar-date>
+      </div>
+    </fieldset>
+  </div>
 </th>
 
-<!-- Popover container outside of the table -->
-<div data-ashlar-popover id="filter-dept-popover">
-  <ul id="filter-dept-list" data-ashlar-filter="my-table">
-    <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
-    <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
-    <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Design"> Design</label></li>
-  </ul>
+<!-- Toolbar: button, then its popover. One popover may hold several roots. -->
+<button type="button" class="btn btn-outline" data-ashlar-popover-for="filter-docs-advanced">Advanced filters</button>
+<div data-ashlar-popover id="filter-docs-advanced">
+  <fieldset data-ashlar-filter="docs" data-ashlar-filter-range="number" data-ashlar-query="pages">
+    <legend>Pages</legend>
+    <div class="form-element"><label for="pages-min">Min</label><input type="number" id="pages-min" name="pages[min]" min="0"></div>
+    <div class="form-element"><label for="pages-max">Max</label><input type="number" id="pages-max" name="pages[max]" min="0"></div>
+  </fieldset>
+  <!-- Size typed in MB, records hold bytes -->
+  <fieldset data-ashlar-filter="docs" data-ashlar-filter-range="number" data-ashlar-filter-scale="1048576" data-ashlar-query="size">
+    <legend>Size (MB)</legend>
+    <div class="form-element"><label for="size-min">Min</label><input type="number" id="size-min" name="size_bytes[min]" data-ashlar-number data-ashlar-number-decimals="2"></div>
+    <div class="form-element"><label for="size-max">Max</label><input type="number" id="size-max" name="size_bytes[max]" data-ashlar-number data-ashlar-number-decimals="2"></div>
+  </fieldset>
 </div>
 ```
 
@@ -2424,7 +2476,11 @@ The canonical composition for table per-column filters. `filter` dispatches even
 | `data-ashlar-persist-scope` | Container root | `"page"` | Absent (global) | Opt-in, independent attribute. Scopes the persisted key to the current URL pathname. |
 | `data-ashlar-hash` | Container root | Flag \| `String` | — | Opt-in. Synchronizes active filters to URL hash fragment (e.g. `#users-filter:status:active,pending`). Value is custom namespace; if empty defaults to `[targetId]-filter`. |
 | `data-ashlar-query` | Container root | Flag \| `String` | — | Opt-in. Synchronizes active filters to URL query parameter (e.g. `?category=design,dev` or `?status=active`). Value specifies parameter name (defaults to column name or filter key). Interoperable with browser back/forward history (`popstate`). |
-| `data-ashlar-filter-values` | Container root | `String` | — | Component-written state attribute: the comma-joined, percent-encoded list of currently active filter values. Read by `persist` for restore/save. |
+| `data-ashlar-filter-values` | Container root | `String` | — | Component-written state attribute, present only while the root is active (never empty). Checkbox root: comma-joined, percent-encoded active values. Range root: `min..max` in typed units. Read by `persist` for restore/save. |
+| `data-ashlar-filter-range` | Range root (`<fieldset>`) | `number` \| `date` | `number` | Marks a range root; sets how typed bounds are read. Data-store path only. |
+| `data-ashlar-filter-unit` | Range root | `s` \| `ms` | `s` | Timestamp unit of the record field for a `date` range. |
+| `data-ashlar-filter-scale` | Range root | `Number` (> 0) | `1` | Multiplier from typed value to record value for a `number` range (`1048576` for MB to bytes). |
+| `name="field[min]"` / `name="field[max]"` | Inputs of a range root | `String` | — | Declares the field and the bound. Either one may be absent. |
 | `data-ashlar-filter-hide` | Target children / rows | `"true"` | — | Written by the component on elements that fail the active filters. |
 | `data-ashlar-table-empty` | Table rows | `Marker` | - | Rows carrying this attribute are skipped when filtering plain-table rows. ashlar-table writes it on its empty and loading placeholder row; author it on a hand-written placeholder row in a plain table. |
 
@@ -2439,6 +2495,9 @@ The canonical composition for table per-column filters. `filter` dispatches even
 | `element.ashlarFilter.colIndex` | `Number \| null` | Column index for plain table row filtering, or `null`. |
 | `element.ashlarFilter.nsKey` | `String \| null` | The resolved hash namespace, or `null` if hash sync is not enabled. |
 | `element.ashlarFilter.hashEnabled` | `Boolean` | True if URL hash synchronization is active on this instance. |
+| `element.ashlarFilter.rangeType` | `'number' \| 'date' \| null` | Range type, or `null` on a checkbox root. |
+| `element.ashlarFilter.rangeUnit` | `'s' \| 'ms'` | Timestamp unit of a date range. |
+| `element.ashlarFilter.rangeScale` | `Number` | Scale of a number range (the attribute as parsed; non-positive values are treated as `1` in the conversion). |
 | `element.ashlarFilter.destroy()` | `Function` | Removes listeners, cleans up plain table filter entries, and tears down the instance. |
 
 
@@ -2446,7 +2505,7 @@ The canonical composition for table per-column filters. `filter` dispatches even
 
 | Event | Direction | Cancelable | Description | `detail` Object |
 |---|---|---|---|---|
-| `ashlar-filter:change` | Emits | Yes (`preventDefault`) | Fired on both the filter root and target whenever the filter selection changes. Consumers calling `preventDefault()` claim filtration and prevent default DOM item hiding. | `{ key: String, values: String[], targetId: String }` |
+| `ashlar-filter:change` | Emits | Yes (`preventDefault`) | Fired on both the filter root and target whenever the filter selection changes. Consumers calling `preventDefault()` claim filtration and prevent default DOM item hiding. | `{ key: String, values: String[], targetId: String }`. A range root emits two events per change, with keys `field[min]` / `field[max]` and values in record units (`[]` removes that bound). |
 | `ashlar-filter:reset` | Emits | No | Fired only when transitioning from an active filter state back to the reset sentinel ("All"). | `{ targetId: String }` |
 
 ---
@@ -5244,7 +5303,7 @@ Counts a subset of data by specifying field-value constraints:
 - **Summary:** A wrapper coordinator component that encapsulates and coordinates child search, filter popovers, and table primitives on the page without requiring named scopes or explicit target IDs.
 
 > **Classification:** 🟡 Coordinator Component  
-> Applied to a wrapper element (`<div data-ashlar-table-coordinator>`) enclosing a table, search controls, and filter popovers. It listens for `ashlar-filter:change` within its host to toggle `.ashlar-filter-active` classes on header `<th>` buttons, intercepts `click` on `[data-ashlar-table-clear]` to reset search inputs and uncheck filter checkboxes, and captures page `'/'` `keydown` to focus the search input. It acts strictly as a Layer 2 mediator, never rendering table rows or holding query caches.
+> Applied to a wrapper element (`<div data-ashlar-table-coordinator>`) enclosing a table, search controls, and filter popovers. It listens for `ashlar-filter:change` within its host to resync the plain-table empty state, intercepts `click` on `[data-ashlar-table-clear]` to reset search inputs and uncheck filter checkboxes, and captures page `'/'` `keydown` to focus the search input. It acts strictly as a Layer 2 mediator, never rendering table rows or holding query caches.
 
 #### Minimal HTML Markup & Usage:
 ### Base HTML Markup (Wrapper Coordinator Pattern)
@@ -5296,20 +5355,34 @@ Below is the canonical production pattern where `data-ashlar-table-coordinator` 
                     </th>
                     <th data-ashlar-table-filter-col="dept">
                         <span>Department</span>
-                        <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-dept-popover" aria-label="Filter department">
-                            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
-                        </button>
                         <ul data-ashlar-sort="employee-table" data-ashlar-sort-state="none">
                             <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
                             <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
                             <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
                         </ul>
+                        <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-dept-popover" aria-label="Filter department">
+                            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+                        </button>
+                        <div data-ashlar-popover id="filter-dept-popover">
+                            <ul data-ashlar-filter="employee-table">
+                                <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-reset checked> All Departments</label></li>
+                                <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Design"> Design</label></li>
+                                <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Engineering"> Engineering</label></li>
+                            </ul>
+                        </div>
                     </th>
                     <th data-ashlar-table-filter-col="status">
                         <span>Status</span>
                         <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-status-popover" aria-label="Filter status">
                             <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                         </button>
+                        <div data-ashlar-popover id="filter-status-popover">
+                            <ul data-ashlar-filter="employee-table">
+                                <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All Statuses</label></li>
+                                <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+                                <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="On Leave"> On Leave</label></li>
+                            </ul>
+                        </div>
                     </th>
                 </tr>
             </thead>
@@ -5328,22 +5401,6 @@ Below is the canonical production pattern where `data-ashlar-table-coordinator` 
         </table>
     </div>
 
-    <!-- Filter Popovers nested inside the coordinator wrapper -->
-    <div data-ashlar-popover id="filter-dept-popover">
-        <ul data-ashlar-filter="employee-table">
-            <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-reset checked> All Departments</label></li>
-            <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Design"> Design</label></li>
-            <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Engineering"> Engineering</label></li>
-        </ul>
-    </div>
-
-    <div data-ashlar-popover id="filter-status-popover">
-        <ul data-ashlar-filter="employee-table">
-            <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All Statuses</label></li>
-            <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
-            <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="On Leave"> On Leave</label></li>
-        </ul>
-    </div>
 </section>
 ```
 
@@ -5380,6 +5437,12 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
                     <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-cat" aria-label="Filter category">
                         <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                     </button>
+                    <div data-ashlar-popover id="filter-cat">
+                        <ul data-ashlar-filter="my-table">
+                            <li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-reset checked> All</label></li>
+                            <li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-value="engineering"> Engineering</label></li>
+                        </ul>
+                    </div>
                 </th>
             </tr>
         </thead>
@@ -5387,14 +5450,6 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
             <tr data-category="engineering"><td>Engineering</td></tr>
         </tbody>
     </table>
-
-    <!-- Filter Popover -->
-    <div data-ashlar-popover id="filter-cat">
-        <ul data-ashlar-filter="my-table">
-            <li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-reset checked> All</label></li>
-            <li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-value="engineering"> Engineering</label></li>
-        </ul>
-    </div>
 </section>
 ```
 
@@ -5410,8 +5465,8 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
 | `data-ashlar-filter` | `<ul>` / Form | Table / Target ID | Required | Filter popover/form coordinated by the parent wrapper. |
 | `data-ashlar-table-clear` | Button | Flag | — | Button trigger that resets search and filters for the child table inside the wrapper. |
 | `data-ashlar-table-clear-all` | Button | Flag | — | Button trigger that resets search and filters globally across all tables. |
-| `data-ashlar-table-filter-col` | `<th>` | Key String | Required | Identifies the table header column matching a filter key string. |
-| `data-ashlar-table-col-filter` | Button | Flag | — | Filter button inside `<th>` that receives `.ashlar-filter-active` when active. |
+| `data-ashlar-table-filter-col` | `<th>` | Key String | Required | Maps a `<th>` to a filter key. Read by `ashlar-table` (SSR column filters) and by the filter's plain-table path, not by this coordinator. |
+| `data-ashlar-table-col-filter` | Button | Flag | — | Funnel button inside `<th>`; its popover follows it immediately; active look is CSS (§4). |
 | `data-ashlar-filter-key` | Checkbox | Key String | Required | Specifies the filter field key for checkbox inputs inside `[data-ashlar-filter]`. |
 | `data-ashlar-filter-value` | Checkbox | Value String | Required | Specifies the filter field value matched against table dataset rows. |
 | `data-ashlar-filter-reset` | Checkbox | Flag | — | Checkbox marked `checked` when all filter options for a column are cleared. |
@@ -5420,7 +5475,7 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
 
 | Event | Direction | Cancelable | Description | `detail` Object |
 |---|---|---|---|---|
-| `ashlar-filter:change` | Listens | No | Caught on `data-ashlar-filter` inside the wrapper container to update header indicators. | `{ key: String, values: Array, targetId: String }` |
+| `ashlar-filter:change` | Listens | No | Caught inside the wrapper to resync the plain-table empty state. | `{ key: String, values: Array, targetId: String }` |
 | `click` | Listens | No | Caught on `[data-ashlar-table-clear]` / `[data-ashlar-table-clear-all]` inside wrapper. | Native MouseEvent |
 | `keydown` | Listens | No | Caught on `document` to focus search inside active wrapper on `'/'`. | Native KeyboardEvent |
 | `ashlar-table:request-clear-filters` | Emits | No | Dispatched to child SSR `[data-ashlar-table]` element on clear button click. | `{ table: String }` |
@@ -5661,7 +5716,7 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `data-ashlar-table-count` | Root container | `Integer` (min 0) | - | Declared unfiltered grand total for a windowed table seeded with resident rows. |
 | `data-ashlar-table-col` | `<th>` | `String` | - | Maps a table header to a JSON payload field. |
 | `data-ashlar-value` | `<td>` | `String` | - | Raw machine-readable value used for sorting and filtering in place of formatted cell text (read via `readValue()` in `core`). |
-| `data-ashlar-table-col-filter` | `<button>` | - | - | Receives `.ashlar-filter-active` styling when filters are active on the column. |
+| `data-ashlar-table-col-filter` | `<button>` | - | - | Funnel button in `<th>`. Its active look is CSS: `[data-ashlar-table-col-filter]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])` (`@mixin table-filter` → `table-filter-active`). Author the filter popover immediately after it, inside the `<th>`. |
 | `data-ashlar-table-col-select` | `<th>` | - | - | Marks a header column containing the global "Select All" checkbox. |
 | `data-ashlar-table-row` | `<tr>` | - | - | Identifies the row element inside a row template. |
 | `data-ashlar-table-row-id` | `<tr>` | `String` | - | Rendered unique ID of the row, populated from record. |
@@ -6726,8 +6781,8 @@ All events bubble up (`bubbles: true`).
 
 > **Classification:** 🟢 Simple component / Validity State Adapter  
 > Applied to form controls (`<input data-ashlar-validate>`, `<select>`, `<textarea>`); messages are read from the nearest ancestor that directly contains `[data-ashlar-validate-errors]`, and the list is optional.
-> On initialization, it injects `novalidate` on the parent `<form>` and intercepts the form `submit` event.
-> On field `blur` or `input` (after touched), it checks native `input.validity`, toggles the `.hidden` class on matching
+> On initialization, each validated control reconciles `novalidate` on its `<form>` from live `form.elements` (via a `WeakSet` `_novalidate` tracking only injected `novalidate` attributes); three shared `document` listeners handle `submit` (capture), `ashlar-validate:request-validate` (bubble), and `reset` (bubble) across all forms.
+> On field `input` (text-like controls) or `change`, it checks native `input.validity`, toggles the `.hidden` class on matching
 > `[data-ashlar-validate-error="rule"]` elements, and sets `aria-invalid`; on submit with errors, it calls `e.preventDefault()` and focuses the first invalid field.
 
 #### Minimal HTML Markup & Usage:
@@ -6824,10 +6879,10 @@ To support validation errors returned from the backend (e.g. "username taken").
 |---|---|---|---|---|
 | `ashlar-validate:valid` | Emits | No | Dispatched when the field transitions to a valid state. | `{ target: HTMLElement, field: String }` |
 | `ashlar-validate:invalid` | Emits | No | Dispatched when the field transitions to an invalid state. | `{ target: HTMLElement, field: String }` |
-| `ashlar-validate:set-custom` | Listens | No | Sets a manual custom error key on the input. | `{ error: String }` |
-| `ashlar-validate:clear-custom` | Listens | No | Clears a custom error key. | `{ error?: String }` |
-| `ashlar-validate:request-validate` | Emits | No | The submit gate — the first `data-ashlar-validate` field to initialize on a form injects `novalidate` and attaches a form-level `submit` listener that dispatches this event on the form to collect invalid fields before allowing submission. | `{ invalidFields: Array<HTMLElement> }` |
-| `ashlar-validate:request-validate` | Listens | No | Every `data-ashlar-validate` field instance listens for this event on its parent form; when received, it marks itself touched, runs `validate()`, and pushes itself into `invalidFields` if invalid. | `{ invalidFields: Array<HTMLElement> }` |
+| `ashlar-validate:set-custom` | Listens | No | Sets a manual custom error key silently (updates CSS classes, error visibility, and `aria-invalid` without emitting `:invalid`). | `{ error: String }` |
+| `ashlar-validate:clear-custom` | Listens | No | Clears one or all custom error keys; revalidates immediately outside an active submit `request-validate` dispatch. | `{ error?: String }` |
+| `ashlar-validate:request-validate` | Emits | No | Dispatched on the `<form>` by the shared capture-phase submit gate so external listeners in any phase may call `set-custom` / `clear-custom` or contribute live `invalidFields` before the gate validates `form.elements` once. | `{ invalidFields: Array<HTMLElement> }` |
+| `ashlar-validate:request-validate` | Listens | No | One shared bubble-phase `document` listener answers direct (non-submit) `request-validate` dispatches immediately by hydrating unmounted `[data-ashlar-validate]` controls, validating each live control in `form.elements` once, and appending invalid elements to `invalidFields`. Submit-originated dispatches are finalized by the submit handler after all listeners run. | `{ invalidFields: Array<HTMLElement> }` |
 
 ---
 

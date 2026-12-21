@@ -1,5 +1,6 @@
 export { cloneTemplate, cloneTemplateScoped, dispatch, dispatchCancelable, requestData, fill, ashlarFill, fillTemplate, renderList, buildDict, guardBody, findElements, isVisible, shouldIgnoreClick, isTargetDisabled, isUsableTarget, isEditableTarget, coerceBool, serializeForm, populateForm, resolveFormMethod, getLocale, readValue, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, shouldInterceptLink, buildUrl, getHeaders, parseHeaders, registerDataMapper, getDataMapper, interceptValueProperty, registerLocaleFallback, getLocaleFallback, holdInit, releaseInit, pendingCount, queueBoot, ensureLocaleObserver, observeAttributes, observeLifecycle, withoutLifecycle, setDebugSink, setPersistSink, isDevMode, hasActiveDebug, warn } from './helpers.js';
-export { isUnsafeAttrName, isUrlAttr, isSafeUrl } from './dom.js';
+export { isUnsafeAttrName, isUrlAttr, isSafeUrl, compareDocumentOrder } from './dom.js';
+export { bindFormReset } from './form.js';
 export { createBatcher } from './reactive.js';
 export { staleDelivery } from './events.js';
 export { createWindowCache } from './window-cache.js';
@@ -14,5 +15,5 @@ export { compileTokens, applyTokens, warnDuplicateKeys, createKeyPool, htmlRecor
 export { prefersReducedMotion } from './motion.js';
 export { parseDateInput, formatDateToISO } from './date.js';
 export { getSeparators, cleanNumericString, parseNumber, formatNumber } from './number.js';
-export { normalizeSearchTerm, tokenizeSearchQuery, parseSearchFields, matchesSearchTokens, collapseSearchParts, matchesFilterValues } from './matching.js';
+export { normalizeSearchTerm, tokenizeSearchQuery, parseSearchFields, matchesSearchTokens, collapseSearchParts, matchesFilterValues, parseRangeFilterKey } from './matching.js';
 export { attrStr, attrInt, attrBool, attrList, attrEnum, attrFloat, attrJson, validateAttrValue, defineAttrs, attrSpec, attrEffects } from './attrs.js';

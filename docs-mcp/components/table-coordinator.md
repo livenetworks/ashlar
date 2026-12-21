@@ -11,7 +11,7 @@ tags: [table, coordinator, search, filter, keyboard-shortcuts]
 # 🧭 ashlar-table-coordinator
 
 > **Classification:** 🟡 Coordinator Component  
-> Applied to a wrapper element (`<div data-ashlar-table-coordinator>`) enclosing a table, search controls, and filter popovers. It listens for `ashlar-filter:change` within its host to toggle `.ashlar-filter-active` classes on header `<th>` buttons, intercepts `click` on `[data-ashlar-table-clear]` to reset search inputs and uncheck filter checkboxes, and captures page `'/'` `keydown` to focus the search input. It acts strictly as a Layer 2 mediator, never rendering table rows or holding query caches.
+> Applied to a wrapper element (`<div data-ashlar-table-coordinator>`) enclosing a table, search controls, and filter popovers. It listens for `ashlar-filter:change` within its host to resync the plain-table empty state, intercepts `click` on `[data-ashlar-table-clear]` to reset search inputs and uncheck filter checkboxes, and captures page `'/'` `keydown` to focus the search input. It acts strictly as a Layer 2 mediator, never rendering table rows or holding query caches.
 
 ---
 
@@ -24,8 +24,8 @@ The JavaScript source is located at [ashlar-table-coordinator.js](../../componen
 Key responsibilities include:
 - **Child Component Coordination:** Coordinating child search inputs, filter popovers, and table primitives enclosed within the wrapper container.
 - **Multiple Coordinators Per Page:** Allowing multiple `data-ashlar-table-coordinator` wrappers to coexist independently on the exact same page without ID collisions or cross-table interference.
-- **Filter Indicator Mediation:** Catching `ashlar-filter:change` events within the wrapper and toggling `.ashlar-filter-active` visual indicator classes on header filter buttons (`<th>`).
-- **Clear Actions Handler:** Intercepting clicks on `[data-ashlar-table-clear]` and `[data-ashlar-table-clear-all]` inside the wrapper, symmetrically resetting linked search inputs and `data-ashlar-search` state host attributes, checking filter reset checkboxes, removing `.ashlar-filter-active` indicator classes, and dispatching `ashlar-table:request-clear-filters` to an SSR table.
+- **Empty-state resync:** Catches `ashlar-filter:change` in the wrapper and resyncs the plain-table empty state; the funnel's active look is CSS (§4).
+- **Clear Actions Handler:** Intercepting clicks on `[data-ashlar-table-clear]` and `[data-ashlar-table-clear-all]` inside the wrapper, symmetrically resetting linked search inputs and `data-ashlar-search` state host attributes, checking filter reset checkboxes, removing `data-ashlar-filter-values` from range roots, and dispatching `ashlar-table:request-clear-filters` to an SSR table.
 - **Keyboard Shortcut:** Capturing keydown `'/'` to focus the search input inside the active wrapper container (safely ignored when focus is inside an `<input>`, `<textarea>`, or `contenteditable` surface like `editor`).
 
 > [!IMPORTANT]
@@ -86,20 +86,34 @@ Below is the canonical production pattern where `data-ashlar-table-coordinator` 
                     </th>
                     <th data-ashlar-table-filter-col="dept">
                         <span>Department</span>
-                        <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-dept-popover" aria-label="Filter department">
-                            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
-                        </button>
                         <ul data-ashlar-sort="employee-table" data-ashlar-sort-state="none">
                             <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
                             <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
                             <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
                         </ul>
+                        <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-dept-popover" aria-label="Filter department">
+                            <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+                        </button>
+                        <div data-ashlar-popover id="filter-dept-popover">
+                            <ul data-ashlar-filter="employee-table">
+                                <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-reset checked> All Departments</label></li>
+                                <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Design"> Design</label></li>
+                                <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Engineering"> Engineering</label></li>
+                            </ul>
+                        </div>
                     </th>
                     <th data-ashlar-table-filter-col="status">
                         <span>Status</span>
                         <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-status-popover" aria-label="Filter status">
                             <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                         </button>
+                        <div data-ashlar-popover id="filter-status-popover">
+                            <ul data-ashlar-filter="employee-table">
+                                <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All Statuses</label></li>
+                                <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+                                <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="On Leave"> On Leave</label></li>
+                            </ul>
+                        </div>
                     </th>
                 </tr>
             </thead>
@@ -118,22 +132,6 @@ Below is the canonical production pattern where `data-ashlar-table-coordinator` 
         </table>
     </div>
 
-    <!-- Filter Popovers nested inside the coordinator wrapper -->
-    <div data-ashlar-popover id="filter-dept-popover">
-        <ul data-ashlar-filter="employee-table">
-            <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-reset checked> All Departments</label></li>
-            <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Design"> Design</label></li>
-            <li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Engineering"> Engineering</label></li>
-        </ul>
-    </div>
-
-    <div data-ashlar-popover id="filter-status-popover">
-        <ul data-ashlar-filter="employee-table">
-            <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All Statuses</label></li>
-            <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
-            <li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="On Leave"> On Leave</label></li>
-        </ul>
-    </div>
 </section>
 ```
 
@@ -170,6 +168,12 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
                     <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-cat" aria-label="Filter category">
                         <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
                     </button>
+                    <div data-ashlar-popover id="filter-cat">
+                        <ul data-ashlar-filter="my-table">
+                            <li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-reset checked> All</label></li>
+                            <li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-value="engineering"> Engineering</label></li>
+                        </ul>
+                    </div>
                 </th>
             </tr>
         </thead>
@@ -177,14 +181,6 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
             <tr data-category="engineering"><td>Engineering</td></tr>
         </tbody>
     </table>
-
-    <!-- Filter Popover -->
-    <div data-ashlar-popover id="filter-cat">
-        <ul data-ashlar-filter="my-table">
-            <li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-reset checked> All</label></li>
-            <li><label><input type="checkbox" data-ashlar-filter-key="category" data-ashlar-filter-value="engineering"> Engineering</label></li>
-        </ul>
-    </div>
 </section>
 ```
 
@@ -201,8 +197,8 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
 | `data-ashlar-filter` | `<ul>` / Form | Table / Target ID | Required | Filter popover/form coordinated by the parent wrapper. |
 | `data-ashlar-table-clear` | Button | Flag | — | Button trigger that resets search and filters for the child table inside the wrapper. |
 | `data-ashlar-table-clear-all` | Button | Flag | — | Button trigger that resets search and filters globally across all tables. |
-| `data-ashlar-table-filter-col` | `<th>` | Key String | Required | Identifies the table header column matching a filter key string. |
-| `data-ashlar-table-col-filter` | Button | Flag | — | Filter button inside `<th>` that receives `.ashlar-filter-active` when active. |
+| `data-ashlar-table-filter-col` | `<th>` | Key String | Required | Maps a `<th>` to a filter key. Read by `ashlar-table` (SSR column filters) and by the filter's plain-table path, not by this coordinator. |
+| `data-ashlar-table-col-filter` | Button | Flag | — | Funnel button inside `<th>`; its popover follows it immediately; active look is CSS (§4). |
 | `data-ashlar-filter-key` | Checkbox | Key String | Required | Specifies the filter field key for checkbox inputs inside `[data-ashlar-filter]`. |
 | `data-ashlar-filter-value` | Checkbox | Value String | Required | Specifies the filter field value matched against table dataset rows. |
 | `data-ashlar-filter-reset` | Checkbox | Flag | — | Checkbox marked `checked` when all filter options for a column are cleared. |
@@ -211,7 +207,7 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
 
 | Event | Direction | Cancelable | Description | `detail` Object |
 |---|---|---|---|---|
-| `ashlar-filter:change` | Listens | No | Caught on `data-ashlar-filter` inside the wrapper container to update header indicators. | `{ key: String, values: Array, targetId: String }` |
+| `ashlar-filter:change` | Listens | No | Caught inside the wrapper to resync the plain-table empty state. | `{ key: String, values: Array, targetId: String }` |
 | `click` | Listens | No | Caught on `[data-ashlar-table-clear]` / `[data-ashlar-table-clear-all]` inside wrapper. | Native MouseEvent |
 | `keydown` | Listens | No | Caught on `document` to focus search inside active wrapper on `'/'`. | Native KeyboardEvent |
 | `ashlar-table:request-clear-filters` | Emits | No | Dispatched to child SSR `[data-ashlar-table]` element on clear button click. | `{ table: String }` |
@@ -220,7 +216,7 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
 
 ## 4. CSS Styling & Behavioral Concept
 
-The `ashlar-table-coordinator` component is completely unstyled and contains no layout CSS. It dynamically toggles the visual CSS class `.ashlar-filter-active` on `[data-ashlar-table-col-filter]` buttons inside `<th>` headers when a column filter carries non-empty selection values.
+The `ashlar-table-coordinator` component is completely unstyled and contains no layout CSS. The funnel's active look is pure CSS: `[data-ashlar-table-col-filter]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])`, applied by `@mixin table-filter` → `table-filter-active`. Author the filter popover immediately after the funnel button, inside the `<th>`. The coordinator writes no indicator.
 
 ---
 
@@ -234,9 +230,11 @@ The `ashlar-table-coordinator` component is completely unstyled and contains no 
 ### Common Pitfalls & Anti-patterns
 
 > [!CAUTION]
-> 1. **Omitting Wrapper Container:** Always place `data-ashlar-table-coordinator` on the parent container wrapping your `data-ashlar-table` and `data-ashlar-filter` popovers so header indicators and clear actions are coordinated automatically without ID conflicts.
+> 1. **Omitting Wrapper Container:** Always place `data-ashlar-table-coordinator` on the parent container wrapping your `data-ashlar-table` and `data-ashlar-filter` popovers so clear actions are coordinated automatically without ID conflicts.
 > 2. **Missing `ul/li` Wrap:** Filter options inside popovers MUST be wrapped in `<ul>/<li>` containers according to project DOM rules (`<ul data-ashlar-filter><li><label><input type="checkbox"...></label></li></ul>`).
-> 3. **Clear Button Composition:** For detached or data-driven layouts, reset buttons can compose both table and search clear triggers: `<button type="button" data-ashlar-table-clear data-ashlar-search-clear-for="storeId">Reset All</button>`.
+> 3. **Popover Placement:** A popover that does not follow the funnel button immediately never makes the funnel show the active look.
+> 4. **`/` Shortcut Order:** Author the toolbar search before the table: a column filter popover's option search sits inside the `<th>`, so it would otherwise be the first match.
+> 5. **Clear Button Composition:** For detached or data-driven layouts, reset buttons can compose both table and search clear triggers: `<button type="button" data-ashlar-table-clear data-ashlar-search-clear-for="storeId">Reset All</button>`.
 
 ---
 
@@ -252,7 +250,7 @@ sequenceDiagram
 
     User->>FilterPopover: Select Checkbox
     FilterPopover->>Coord: Emit ashlar-filter:change { key, values, targetId }
-    Coord->>Coord: Toggle .ashlar-filter-active on matching <th> [data-ashlar-table-col-filter]
+    Coord->>Coord: Resync plain-table empty state
     FilterPopover->>Table: dispatchCancelable ashlar-filter:change { key, values, targetId }
     Table->>Table: Re-filter dataset & re-render view
 ```

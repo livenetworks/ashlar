@@ -15,6 +15,12 @@
 				"form-dev.scss"
 			]
 		},
+		"data-ashlar-fill-as": {
+			"direction": "author",
+			"sources": [
+				"src/form.js"
+			]
+		},
 		"data-ashlar-form": {
 			"direction": null,
 			"sources": [
@@ -46,12 +52,6 @@
 			],
 			"fallback": "PUT",
 			"description": "HTTP method used when submitting edit action"
-		},
-		"data-ashlar-initial-value": {
-			"direction": "both",
-			"sources": [
-				"src/form.js"
-			]
 		}
 	}
 }

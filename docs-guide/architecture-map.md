@@ -87,7 +87,7 @@ order: 3
 | [Table](./components/table.md) | Sortable, filterable, selectable tables (server-rendered HTML or data-driven templates with virtual/windowed scrolling) |
 | [List](./components/list.md) | Repeating cards, feeds, or grids with search, sort, filter, selection, and virtual/windowed scrolling |
 | [Search](./components/search.md) | Real-time text search box driving a list, plain table, [Table](./components/table.md), or [Data Coordinator](./components/data-coordinator.md) |
-| [Filter](./components/filter.md) | Checkbox filter groups with an "All" sentinel, URL sync, and table/list filtering |
+| [Filter](./components/filter.md) | Checkbox filter groups with an "All" sentinel, numeric/date range filters on a data-store source, URL sync, and table/list filtering |
 | [Sort](./components/sort.md) | Three-state (`none` → `asc` → `desc`) sort controls for table headers or custom lists |
 | [Sortable](./components/sortable.md) | Pointer-based drag-and-drop item reordering |
 | [Chart](./components/chart.md) | Zero-dependency responsive SVG line and area charts |

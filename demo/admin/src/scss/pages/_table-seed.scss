@@ -1,0 +1,31 @@
+@use '../../../../../theme/config/mixins' as *;
+
+// ─── Injected seed grid: details panel (table-seed.html) ───────────
+// Opening the panel narrows the grid; below the medium container width the grid hides Priority and
+// Owner, so ashlar-table measures its column lock again on open and on close.
+
+#seed-workspace {
+	@include split-layout(minmax(0, 1fr));
+
+	&:has(> #seed-details[data-ashlar-toggle="open"]) {
+		--split-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+	}
+}
+
+// @mixin card already lays out > header (panel-header) and > main (panel-body).
+#seed-details {
+	@include card;
+
+	&:not([data-ashlar-toggle="open"]) {
+		@include hidden;
+	}
+}
+
+#seed-table {
+	@include cq-down(medium, ashlar-table) {
+		> table > thead > tr:last-child > th:is(:nth-child(5), :nth-child(6)),
+		> table > tbody > tr[data-ashlar-table-row] > td:is(:nth-child(5), :nth-child(6)) {
+			@include hidden;
+		}
+	}
+}

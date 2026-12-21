@@ -694,16 +694,23 @@ function E() {
 }
 function Y(t, e) {
   if (!document.contains(t))
-    if (e.attribute) {
-      const a = t[e.attribute];
-      if (a && typeof a.destroy == "function")
-        try {
-          a.destroy();
-        } catch (r) {
-          console.error("[" + e.attribute + "] destroy failed", t, r);
-        }
-      delete t[e.attribute];
-    } else e.onDestroy && e.onDestroy(t);
+    for (let a = 0; a < e.length; a++) {
+      const r = e[a];
+      if (!r._ashlarDisposed) {
+        if (r.attribute) {
+          const l = t[r.attribute];
+          if (!l) continue;
+          if (typeof l.destroy == "function")
+            try {
+              l.destroy();
+            } catch (o) {
+              console.error("[" + r.attribute + "] destroy failed", t, o);
+            }
+          if (delete t[r.attribute], document.contains(t)) return;
+        } else if (r.onDestroy && r.query && t.matches && t.matches(r.query) && (r.onDestroy(t), document.contains(t)))
+          return;
+      }
+    }
 }
 function Dt(t) {
   const e = x();
@@ -739,16 +746,9 @@ function Dt(t) {
   }
   for (let s = 0; s < t.removedNodes.length; s++) {
     const i = t.removedNodes[s];
-    if (i.nodeType !== 1 || document.contains(i)) continue;
-    const n = !!(i.firstElementChild || i.children && i.children.length);
-    for (let d = 0; d < r.length; d++) {
-      const c = r[d];
-      if (c._ashlarDisposed) continue;
-      const u = c.query;
-      if (u && (i.matches && i.matches(u) && Y(i, c), n && i.querySelectorAll)) {
-        const f = i.querySelectorAll(u);
-        for (let h = 0; h < f.length; h++) Y(f[h], c);
-      }
+    if (!(i.nodeType !== 1 || document.contains(i)) && (Y(i, r), (i.firstElementChild || i.children && i.children.length) && i.querySelectorAll)) {
+      const n = i.querySelectorAll("*");
+      for (let d = 0; d < n.length; d++) Y(n[d], r);
     }
   }
 }
@@ -1151,9 +1151,12 @@ const G = /* @__PURE__ */ new Set([
   "data-ashlar-filter-hide",
   "data-ashlar-filter-key",
   "data-ashlar-filter-options",
+  "data-ashlar-filter-range",
   "data-ashlar-filter-reset",
+  "data-ashlar-filter-scale",
   "data-ashlar-filter-search",
   "data-ashlar-filter-target",
+  "data-ashlar-filter-unit",
   "data-ashlar-filter-value",
   "data-ashlar-filter-values",
   "data-ashlar-floating-stacked",
@@ -1163,7 +1166,6 @@ const G = /* @__PURE__ */ new Set([
   "data-ashlar-form-action-method",
   "data-ashlar-hash",
   "data-ashlar-include",
-  "data-ashlar-initial-value",
   "data-ashlar-item",
   "data-ashlar-item-action",
   "data-ashlar-item-id",

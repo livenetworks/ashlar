@@ -582,7 +582,7 @@ Notice the three teardown guarantees:
 
 Verify custom coordinators against the real Ashlar bundle in headless Chrome (`tests/headless/_harness.mjs`), testing user-level interactions and DOM state rather than mocking `core`.
 
-A complete coordinator test suite ([tests/headless/task-coordinator.mjs](../tests/headless/task-coordinator.mjs) and [tests/headless/reactive-workspace.mjs](../tests/headless/reactive-workspace.mjs)) covers eight scenarios:
+A complete coordinator test suite (`tests/headless/task-coordinator.mjs` and `tests/headless/reactive-workspace.mjs`) covers eight scenarios:
 
 1. **Initialization:** Store hydrates its 24 inline seed records; `ashlarTaskCoordinator` and all five consumer instances (`ashlarTaskList`, `ashlarTaskDetails`, `ashlarTaskForm`, `ashlarTaskStatistics`, `ashlarTaskActivity`) mount automatically and render consistent initial counts (`24` rows, `24` shown, `4` overdue).
 2. **Multiple consumers:** Selecting a row updates `data-ashlar-task-coordinator-selected` on the host, mirrors `data-ashlar-task-*-task` to list/details/form, marks `aria-current="true"` on the row, fills details, and prefills the edit form.

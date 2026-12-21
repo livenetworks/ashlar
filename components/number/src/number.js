@@ -1,4 +1,4 @@
-import { cleanNumericString, dispatch, ensureLocaleObserver, formatNumber, getLocale, getSeparators, interceptValueProperty, parseNumber, registerComponent } from '../../core';
+import { bindFormReset, cleanNumericString, dispatch, ensureLocaleObserver, formatNumber, getLocale, getSeparators, interceptValueProperty, parseNumber, registerComponent } from '../../core';
 import { calculateCursorPosition } from './number-model.js';
 
 (function () {
@@ -88,13 +88,29 @@ import { calculateCursorPosition } from './number-model.js';
 		dom.insertAdjacentElement('afterend', hidden);
 		this._hidden = hidden;
 
+		// Form reset: reformat the restored default; programmatic writes below cancel a pending one.
+		this._formReset = bindFormReset(dom, function () {
+			const def = dom.defaultValue;
+			if (def !== '') {
+				const num = parseFloat(def);
+				if (!isNaN(num)) {
+					const maxDecimals = dom.getAttribute('data-ashlar-number-decimals');
+					self._setHiddenRaw(num);
+					self._setDisplayRaw(formatNumber(num, getLocale(dom), { maxDecimals }));
+					dom.dispatchEvent(new Event('input', { bubbles: true }));
+					return;
+				}
+			}
+			self._setHiddenRaw('');
+			self._setDisplayRaw('');
+			dom.dispatchEvent(new Event('input', { bubbles: true }));
+		});
+
 		// ── Intercept programmatic value sets on hidden input ──
-		Object.defineProperty(hidden, 'value', {
-			get: function () {
-				return _inputValueDesc.get.call(hidden);
-			},
-			set: function (val) {
-				_inputValueDesc.set.call(hidden, val);
+		interceptValueProperty(hidden, _inputValueDesc, {
+			set: function (val, originalSet) {
+				self._formReset.cancel(); // a newer write supersedes a pending form reset
+				originalSet(val);
 				if (val !== '' && !isNaN(parseFloat(val))) {
 					const maxDecimals = self.dom.getAttribute('data-ashlar-number-decimals');
 					self._setDisplayRaw(formatNumber(parseFloat(val), getLocale(self.dom), { maxDecimals }));
@@ -111,6 +127,7 @@ import { calculateCursorPosition } from './number-model.js';
 				return _inputValueDesc.get.call(dom);
 			},
 			set: function (val) {
+				self._formReset.cancel();
 				if (val === '') {
 					self._setDisplayRaw('');
 					self._setHiddenRaw('');
@@ -178,29 +195,6 @@ import { calculateCursorPosition } from './number-model.js';
 				this._setDisplayRaw(formatNumber(num, getLocale(dom), { maxDecimals }));
 				dom.dispatchEvent(new Event('input', { bubbles: true }));
 			}
-		}
-
-		// ── Form reset listener ───────────────────────────
-		if (dom.form) {
-			this._onFormReset = function () {
-				setTimeout(function () {
-					const def = dom.defaultValue;
-					if (def !== '') {
-						const num = parseFloat(def);
-						if (!isNaN(num)) {
-							const maxDecimals = dom.getAttribute('data-ashlar-number-decimals');
-							self._setHiddenRaw(num);
-							self._setDisplayRaw(formatNumber(num, getLocale(dom), { maxDecimals }));
-							dom.dispatchEvent(new Event('input', { bubbles: true }));
-							return;
-						}
-					}
-					self._setHiddenRaw('');
-					self._setDisplayRaw('');
-					dom.dispatchEvent(new Event('input', { bubbles: true }));
-				}, 0);
-			};
-			dom.form.addEventListener('reset', this._onFormReset);
 		}
 
 		return this;
@@ -415,6 +409,7 @@ import { calculateCursorPosition } from './number-model.js';
 				return;
 			}
 
+			this._formReset.cancel();
 			if (isNaN(num)) {
 				this._setDisplayRaw('');
 				this._setHiddenRaw('');
@@ -438,7 +433,7 @@ import { calculateCursorPosition } from './number-model.js';
 	});
 
 	AshlarNumber.prototype.destroy = function () {
-		if (!this.dom[DOM_ATTRIBUTE]) return;
+		if (this.dom[DOM_ATTRIBUTE] !== this) return;
 		_instances.delete(this);
 		if (this._onLocaleChange) {
 			document.removeEventListener('ashlar-core:locale-change', this._onLocaleChange);
@@ -447,18 +442,20 @@ import { calculateCursorPosition } from './number-model.js';
 			this.dom.removeEventListener('ashlar-count:start', this._onCountStart);
 			this.dom.removeEventListener('ashlar-count:done', this._onCountDone);
 		} else {
-			if (this._onFormReset && this.dom.form) {
-				this.dom.form.removeEventListener('reset', this._onFormReset);
-			}
+			this._formReset.dispose();
 			this.dom.removeEventListener('input', this._onInput);
 			this.dom.removeEventListener('keydown', this._onKeyDown);
 			this.dom.removeEventListener('paste', this._onPaste);
+			const rawVal = this._hidden ? _inputValueDesc.get.call(this._hidden) : '';
 			if (this._hidden) {
 				this.dom.name = this._hidden.name;
 				this._hidden.remove();
+				this._hidden = null;
 			}
+			delete this.dom.value;
 			this.dom.type = 'number';
 			this.dom.removeAttribute('inputmode');
+			this.dom.value = rawVal;
 		}
 		delete this.dom[DOM_ATTRIBUTE];
 	};

@@ -14,61 +14,56 @@ import { populateForm, registerComponent, defineAttrs, attrSpec, attrStr } from 
 	};
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
+	function _onReset(e) {
+		const inst = e.target && e.target[DOM_ATTRIBUTE];
+		if (!inst || e.defaultPrevented) return;
+		inst._applyActionMode(null);
+		inst._hiddens.forEach(function (val, el) {
+			if (el.form === inst.dom) el.value = val;
+			else inst._hiddens.delete(el);
+		});
+	}
+
 	// ─── Component ─────────────────────────────────────────────
 
 	function AshlarForm(form) {
 		this.dom = form;
 		defineAttrs(this, form, ATTR_SPEC);
 		this._baseAction = form.getAttribute('action') || '';
+		this._hiddens = new Map();
 
 		const self = this;
-
-		function _captureHiddens() {
-			const hiddens = self.dom.querySelectorAll('input[type="hidden"]:not([name="_method"])');
-			for (let i = 0; i < hiddens.length; i++) {
-				if (!hiddens[i].hasAttribute('data-ashlar-initial-value')) {
-					hiddens[i].setAttribute('data-ashlar-initial-value', hiddens[i].getAttribute('value') || '');
-				}
-			}
-		}
-
-		function _resetHiddens() {
-			const hiddens = self.dom.querySelectorAll('input[type="hidden"]:not([name="_method"])');
-			for (let i = 0; i < hiddens.length; i++) {
-				hiddens[i].value = hiddens[i].getAttribute('data-ashlar-initial-value') || '';
-			}
-		}
-
-		_captureHiddens();
 
 		this._onLnFill = function (e) {
 			// Guard: only handle direct dispatches at this form, not bubbled
 			// events from [data-ashlar-fillable] children inside the form.
 			if (e.target !== self.dom) return;
 			if (e.detail) {
-				_captureHiddens();
 				self.fill(e.detail);
 				self._applyActionMode(e.detail);
 			} else {
 				// Null record = "new" mode. Native reset fires the 'reset'
-				// event, which restores the base action below.
+				// event, which restores the base action and filled hiddens below.
 				self.dom.reset();
-				_resetHiddens();
 			}
 		};
 
-		this._onReset = function () {
-			self._applyActionMode(null);
-			_resetHiddens();
-		};
-
 		form.addEventListener('ashlar-fill', this._onLnFill);
-		form.addEventListener('reset', this._onReset);
 
 		return this;
 	}
 
 	AshlarForm.prototype.fill = function (data) {
+		if (data && typeof data === 'object') {
+			const elements = this.dom.elements;
+			for (let i = 0; i < elements.length; i++) {
+				const el = elements[i];
+				if (el.type === 'hidden' && el.name !== '_method' && !Object.prototype.hasOwnProperty.call(el, 'value') && !this._hiddens.has(el)) {
+					const key = el.getAttribute('data-ashlar-fill-as') || el.name;
+					if (key && key in data) this._hiddens.set(el, el.value);
+				}
+			}
+		}
 		const filled = populateForm(this.dom, data);
 
 		// Trigger events so reactive consumers (e.g. ashlar-validate, ashlar-slug)
@@ -83,13 +78,6 @@ import { populateForm, registerComponent, defineAttrs, attrSpec, attrStr } from 
 
 	AshlarForm.prototype.reset = function () {
 		this.dom.reset();
-		this._applyActionMode(null);
-		const elements = this.dom.elements;
-		for (let k = 0; k < elements.length; k++) {
-			const el = elements[k];
-			const isChangeBased = el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'radio';
-			el.dispatchEvent(new Event(isChangeBased ? 'change' : 'input', { bubbles: true }));
-		}
 	};
 
 	AshlarForm.prototype._ensureMethodInput = function () {
@@ -127,11 +115,15 @@ import { populateForm, registerComponent, defineAttrs, attrSpec, attrStr } from 
 	AshlarForm.prototype.destroy = function () {
 		if (!this.dom[DOM_ATTRIBUTE]) return;
 		this.dom.removeEventListener('ashlar-fill', this._onLnFill);
-		this.dom.removeEventListener('reset', this._onReset);
+		this._hiddens.clear();
 		delete this.dom[DOM_ATTRIBUTE];
 	};
 
 	// ─── Init ──────────────────────────────────────────────────
+
+	if (typeof document !== 'undefined') {
+		document.addEventListener('reset', _onReset);
+	}
 
 	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarForm, 'ashlar-form', {
 		attributes: ATTRIBUTES

@@ -493,12 +493,6 @@
 							</th>
 							<th data-ashlar-table-col="department" data-ashlar-table-filter-col="department">
 								Department
-								<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-hybrid-dept"
-									aria-label="Filter department">
-									<svg class="ashlar-icon" aria-hidden="true">
-										<use href="#ashlar-icon-filter"></use>
-									</svg>
-								</button>
 								<ul data-ashlar-sort="hybrid-docs" data-ashlar-sort-field="department" data-ashlar-sort-state="none"
 									data-ashlar-query="sort">
 									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg
@@ -514,15 +508,45 @@
 												<use href="#ashlar-icon-arrow-down"></use>
 											</svg></button></li>
 								</ul>
-							</th>
-							<th data-ashlar-table-col="status" data-ashlar-table-filter-col="status">
-								Status
-								<button type="button" data-ashlar-table-col-filter
-									data-ashlar-popover-for="filter-hybrid-status" aria-label="Filter status">
+								<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-hybrid-dept"
+									aria-label="Filter department">
 									<svg class="ashlar-icon" aria-hidden="true">
 										<use href="#ashlar-icon-filter"></use>
 									</svg>
 								</button>
+								<div data-ashlar-popover id="filter-hybrid-dept">
+									<search aria-label="Filter departments">
+										<svg class="ashlar-icon" aria-hidden="true">
+											<use href="#ashlar-icon-search"></use>
+										</svg>
+										<input type="search" placeholder="Search..." data-ashlar-search-for="filter-hybrid-dept-list">
+										<button type="button" data-ashlar-search-clear data-ashlar-search-clear-for="filter-hybrid-dept-list" aria-label="Clear search">
+											<svg class="ashlar-icon" aria-hidden="true">
+												<use href="#ashlar-icon-x"></use>
+											</svg>
+										</button>
+									</search>
+									<ul id="filter-hybrid-dept-list" data-ashlar-filter="hybrid-docs" data-ashlar-query="department" data-ashlar-search=""
+										data-ashlar-search-items="label">
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label>
+										</li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering">
+												Engineering</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Finance">
+												Finance</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="HR"> HR</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="IT"> IT</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal">
+												Legal</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Marketing">
+												Marketing</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Operations">
+												Operations</label></li>
+									</ul>
+								</div>
+							</th>
+							<th data-ashlar-table-col="status" data-ashlar-table-filter-col="status">
+								Status
 								<ul data-ashlar-sort="hybrid-docs" data-ashlar-sort-field="status" data-ashlar-sort-state="none"
 									data-ashlar-query="sort">
 									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg
@@ -538,6 +562,25 @@
 												<use href="#ashlar-icon-arrow-down"></use>
 											</svg></button></li>
 								</ul>
+								<button type="button" data-ashlar-table-col-filter
+									data-ashlar-popover-for="filter-hybrid-status" aria-label="Filter status">
+									<svg class="ashlar-icon" aria-hidden="true">
+										<use href="#ashlar-icon-filter"></use>
+									</svg>
+								</button>
+								<div data-ashlar-popover id="filter-hybrid-status">
+									<ul id="filter-hybrid-status-list" data-ashlar-filter="hybrid-docs" data-ashlar-query="status">
+										<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved">
+												Approved</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label>
+										</li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending">
+												Pending</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Archived">
+												Archived</label></li>
+									</ul>
+								</div>
 							</th>
 							<th data-ashlar-table-col="priority">
 								Priority
@@ -658,52 +701,6 @@
 		</main>
 	</section>
 
-	<!-- Department filter popover -->
-	<div data-ashlar-popover id="filter-hybrid-dept">
-		<search aria-label="Filter departments">
-			<svg class="ashlar-icon" aria-hidden="true">
-				<use href="#ashlar-icon-search"></use>
-			</svg>
-			<input type="search" placeholder="Search..." data-ashlar-search-for="filter-hybrid-dept-list">
-			<button type="button" data-ashlar-search-clear aria-label="Clear search">
-				<svg class="ashlar-icon" aria-hidden="true">
-					<use href="#ashlar-icon-x"></use>
-				</svg>
-			</button>
-		</search>
-		<ul id="filter-hybrid-dept-list" data-ashlar-filter="hybrid-docs" data-ashlar-query="department" data-ashlar-search=""
-			data-ashlar-search-items="label">
-			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label>
-			</li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering">
-					Engineering</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Finance">
-					Finance</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="HR"> HR</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="IT"> IT</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal">
-					Legal</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Marketing">
-					Marketing</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Operations">
-					Operations</label></li>
-		</ul>
-	</div>
-
-	<!-- Status filter popover -->
-	<div data-ashlar-popover id="filter-hybrid-status">
-		<ul id="filter-hybrid-status-list" data-ashlar-filter="hybrid-docs" data-ashlar-query="status">
-			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved">
-					Approved</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label>
-			</li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending">
-					Pending</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Archived">
-					Archived</label></li>
-		</ul>
-	</div>
 </section>
 
 <script>

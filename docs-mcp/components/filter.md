@@ -14,7 +14,8 @@ tags: [filter, list, table, accessibility, persistent]
 > Applied to a `<nav data-ashlar-filter="targetId">` control containing `<input type="checkbox">` filters with `data-ashlar-filter-value`
 > and a `data-ashlar-filter-reset` sentinel. On checkbox `change`, it updates active values and keeps the sentinel in sync. It evaluates
 > items on the target container or table by dataset attributes or column index, sets `data-ashlar-filter-hide` and `.hidden` on non-matching
-> elements, and emits a cancelable `ashlar-filter:change` CustomEvent.
+> elements, and emits a cancelable `ashlar-filter:change` CustomEvent. A `<fieldset data-ashlar-filter-range>` with two inputs named
+> `field[min]` / `field[max]` is a range root (data-store path only).
 
 ---
 
@@ -29,6 +30,7 @@ Key responsibilities include:
 - **Client-side Filtering:** Automatically filters target elements (cards/lists) by matching child attributes (`data-[key]`) and toggling `data-ashlar-filter-hide="true"`.
 - **Plain Table Filtering:** Filters plain `<table>` rows by scanning column cell text using a 0-based column index (`data-ashlar-filter-col`).
 - **State Persistence:** Saves and restores selected filter values in `localStorage` across page reloads when opted-in (`data-ashlar-persist`).
+- **Range Root (data-store path only):** A `<fieldset data-ashlar-filter-range>` with two inputs named `field[min]` / `field[max]` dispatches one `ashlar-filter:change` per bound, in record units.
 - **Two-Host Bridge Notification:** Emits cancelable `ashlar-filter:change` events with `{ bubbles: true }` on both the filter container (for UI coordinators) and the target element (for data presenters/stores).
 
 > [!IMPORTANT]
@@ -130,15 +132,57 @@ The canonical composition for table per-column filters. `filter` dispatches even
           aria-label="Filter department">
     <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
   </button>
+  <!-- Popover authored immediately after its trigger (adjacency contract) -->
+  <div data-ashlar-popover id="filter-dept-popover">
+    <ul id="filter-dept-list" data-ashlar-filter="my-table">
+      <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
+      <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
+      <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Design"> Design</label></li>
+    </ul>
+  </div>
+</th>
+```
+
+### Variant 3: Range filter on a data-store source
+
+A range root is a `<fieldset>` whose two inputs are named `field[min]` / `field[max]`. It works only on a data-store source bound to an `ashlar-data-coordinator` (see [data-store.md](./data-store.md) and [data-coordinator.md](./data-coordinator.md)); date and number inputs may be enhanced with [date.md](./date.md) / [number.md](./number.md).
+
+```html
+<th data-ashlar-table-col="updated_at" data-ashlar-table-filter-col="updated_at">
+  Updated
+  <ul data-ashlar-sort="docs" data-ashlar-sort-field="updated_at"><!-- sort buttons --></ul>
+  <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-docs-updated" aria-label="Filter updated">
+    <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+  </button>
+  <div data-ashlar-popover id="filter-docs-updated">
+    <fieldset data-ashlar-filter="docs" data-ashlar-filter-range="date" data-ashlar-query="updated">
+      <legend>Updated</legend>
+      <div class="form-element">
+        <label for="filter-docs-updated-from">From</label>
+        <input type="date" id="filter-docs-updated-from" name="updated_at[min]" data-ashlar-date>
+      </div>
+      <div class="form-element">
+        <label for="filter-docs-updated-to">To</label>
+        <input type="date" id="filter-docs-updated-to" name="updated_at[max]" data-ashlar-date>
+      </div>
+    </fieldset>
+  </div>
 </th>
 
-<!-- Popover container outside of the table -->
-<div data-ashlar-popover id="filter-dept-popover">
-  <ul id="filter-dept-list" data-ashlar-filter="my-table">
-    <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
-    <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
-    <li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Design"> Design</label></li>
-  </ul>
+<!-- Toolbar: button, then its popover. One popover may hold several roots. -->
+<button type="button" class="btn btn-outline" data-ashlar-popover-for="filter-docs-advanced">Advanced filters</button>
+<div data-ashlar-popover id="filter-docs-advanced">
+  <fieldset data-ashlar-filter="docs" data-ashlar-filter-range="number" data-ashlar-query="pages">
+    <legend>Pages</legend>
+    <div class="form-element"><label for="pages-min">Min</label><input type="number" id="pages-min" name="pages[min]" min="0"></div>
+    <div class="form-element"><label for="pages-max">Max</label><input type="number" id="pages-max" name="pages[max]" min="0"></div>
+  </fieldset>
+  <!-- Size typed in MB, records hold bytes -->
+  <fieldset data-ashlar-filter="docs" data-ashlar-filter-range="number" data-ashlar-filter-scale="1048576" data-ashlar-query="size">
+    <legend>Size (MB)</legend>
+    <div class="form-element"><label for="size-min">Min</label><input type="number" id="size-min" name="size_bytes[min]" data-ashlar-number data-ashlar-number-decimals="2"></div>
+    <div class="form-element"><label for="size-max">Max</label><input type="number" id="size-max" name="size_bytes[max]" data-ashlar-number data-ashlar-number-decimals="2"></div>
+  </fieldset>
 </div>
 ```
 
@@ -159,7 +203,11 @@ The canonical composition for table per-column filters. `filter` dispatches even
 | `data-ashlar-persist-scope` | Container root | `"page"` | Absent (global) | Opt-in, independent attribute. Scopes the persisted key to the current URL pathname. |
 | `data-ashlar-hash` | Container root | Flag \| `String` | — | Opt-in. Synchronizes active filters to URL hash fragment (e.g. `#users-filter:status:active,pending`). Value is custom namespace; if empty defaults to `[targetId]-filter`. |
 | `data-ashlar-query` | Container root | Flag \| `String` | — | Opt-in. Synchronizes active filters to URL query parameter (e.g. `?category=design,dev` or `?status=active`). Value specifies parameter name (defaults to column name or filter key). Interoperable with browser back/forward history (`popstate`). |
-| `data-ashlar-filter-values` | Container root | `String` | — | Component-written state attribute: the comma-joined, percent-encoded list of currently active filter values. Read by `persist` for restore/save. |
+| `data-ashlar-filter-values` | Container root | `String` | — | Component-written state attribute, present only while the root is active (never empty). Checkbox root: comma-joined, percent-encoded active values. Range root: `min..max` in typed units. Read by `persist` for restore/save. |
+| `data-ashlar-filter-range` | Range root (`<fieldset>`) | `number` \| `date` | `number` | Marks a range root; sets how typed bounds are read. Data-store path only. |
+| `data-ashlar-filter-unit` | Range root | `s` \| `ms` | `s` | Timestamp unit of the record field for a `date` range. |
+| `data-ashlar-filter-scale` | Range root | `Number` (> 0) | `1` | Multiplier from typed value to record value for a `number` range (`1048576` for MB to bytes). |
+| `name="field[min]"` / `name="field[max]"` | Inputs of a range root | `String` | — | Declares the field and the bound. Either one may be absent. |
 | `data-ashlar-filter-hide` | Target children / rows | `"true"` | — | Written by the component on elements that fail the active filters. |
 | `data-ashlar-table-empty` | Table rows | `Marker` | - | Rows carrying this attribute are skipped when filtering plain-table rows. ashlar-table writes it on its empty and loading placeholder row; author it on a hand-written placeholder row in a plain table. |
 
@@ -174,6 +222,9 @@ The canonical composition for table per-column filters. `filter` dispatches even
 | `element.ashlarFilter.colIndex` | `Number \| null` | Column index for plain table row filtering, or `null`. |
 | `element.ashlarFilter.nsKey` | `String \| null` | The resolved hash namespace, or `null` if hash sync is not enabled. |
 | `element.ashlarFilter.hashEnabled` | `Boolean` | True if URL hash synchronization is active on this instance. |
+| `element.ashlarFilter.rangeType` | `'number' \| 'date' \| null` | Range type, or `null` on a checkbox root. |
+| `element.ashlarFilter.rangeUnit` | `'s' \| 'ms'` | Timestamp unit of a date range. |
+| `element.ashlarFilter.rangeScale` | `Number` | Scale of a number range (the attribute as parsed; non-positive values are treated as `1` in the conversion). |
 | `element.ashlarFilter.destroy()` | `Function` | Removes listeners, cleans up plain table filter entries, and tears down the instance. |
 
 
@@ -181,7 +232,7 @@ The canonical composition for table per-column filters. `filter` dispatches even
 
 | Event | Direction | Cancelable | Description | `detail` Object |
 |---|---|---|---|---|
-| `ashlar-filter:change` | Emits | Yes (`preventDefault`) | Fired on both the filter root and target whenever the filter selection changes. Consumers calling `preventDefault()` claim filtration and prevent default DOM item hiding. | `{ key: String, values: String[], targetId: String }` |
+| `ashlar-filter:change` | Emits | Yes (`preventDefault`) | Fired on both the filter root and target whenever the filter selection changes. Consumers calling `preventDefault()` claim filtration and prevent default DOM item hiding. | `{ key: String, values: String[], targetId: String }`. A range root emits two events per change, with keys `field[min]` / `field[max]` and values in record units (`[]` removes that bound). |
 | `ashlar-filter:reset` | Emits | No | Fired only when transitioning from an active filter state back to the reset sentinel ("All"). | `{ targetId: String }` |
 
 ---
@@ -202,6 +253,14 @@ Visual pills/chips variants for lists of filter checkboxes are supported using f
 - `.pills` / `.pills-outline` / `.pills-segmented` / `.pills-switch` applied to `<ul>` list groups.
 - `.pill` / `.pill-outline` for single checkbox item labels.
 
+### Range Conversion
+
+Bounds are swapped in typed units first (a reversed range is corrected, the inputs keep what was typed), then a `date` range becomes the start of the first local day to the end of the last local day (in seconds, or milliseconds with `data-ashlar-filter-unit="ms"`), then a `number` range is multiplied by `data-ashlar-filter-scale`.
+
+### Active-filter indicator (CSS only)
+
+While this root holds values it carries `data-ashlar-filter-values`; without values the attribute is absent (never empty). A trigger whose popover is authored immediately after it lights up through `@mixin filter-active-state`: the column funnel gets `table-filter-active`, and any other `[data-ashlar-popover-for]` gets `filter-trigger-active` (an accent dot in the corner). No JS writes an indicator class. Mixins: `theme/config/mixins/_filter.scss`; generic binding: `theme/components/_filter.scss`. One popover may hold several roots (an "Advanced filters" toolbar popover); its trigger is active while any of them is.
+
 ### Sentinel Logic (Reset Rules)
 
 The reset sentinel checkbox acts as an automatic coordinator:
@@ -221,7 +280,7 @@ The reset sentinel checkbox acts as an automatic coordinator:
 ### ARIA & Keyboard Navigation
 - **Semantic Inputs:** The component relies on native `<input type="checkbox">` elements, which naturally support `Tab` focusing and `Space` toggling.
 - **Labels:** Ensure every checkbox input is wrapped in a `<label>` or linked via `aria-label` / `aria-labelledby`.
-- **Popover Trigger:** When housed in a popover, the filter trigger button must contain a `data-ashlar-popover-for="<id>"` and appropriate `aria-label="Filter..."`.
+- **Popover Trigger:** When housed in a popover, the filter trigger button must contain a `data-ashlar-popover-for="<id>"` and appropriate `aria-label="Filter..."`. Author the popover immediately after its trigger (adjacency contract).
 
 ### Common Pitfalls (Anti-Patterns)
 
@@ -241,6 +300,18 @@ The reset sentinel checkbox acts as an automatic coordinator:
 > **3. Incorrectly using `data-ashlar-filter-col` with `ashlar-table`**
 > The `data-ashlar-filter-col` attribute is strictly for plain HTML tables. Do not use it when targeting an `ashlar-table` component. For `ashlar-table`, use `data-ashlar-filter="<tableId>"` on the filter `<ul>` and `data-ashlar-table-filter-col="<columnName>"` on the `<th>`.
 
+> [!WARNING]
+> **4. Range filters on unsupported paths**
+> SSR `ashlar-table`, SSR `list` and plain DOM / plain-table targets ignore range keys and warn once in dev mode. Range inputs also need their `field[min]` / `field[max]` `name`.
+
+> [!NOTE]
+> **5. Popover not immediately after its trigger**
+> The filter still works, but the trigger never shows the active look.
+
+> [!WARNING]
+> **6. `data-ashlar-hash` on a number range**
+> It writes `location.hash` on every keystroke, because number ranges also filter on `input`, so each keystroke adds a history entry. Prefer `data-ashlar-query`, which uses `replaceState`.
+
 ---
 
 ## 6. Flow Diagram & Lifecycle
@@ -255,8 +326,8 @@ sequenceDiagram
 
     User->>Filter: Clicks on a filter checkbox
     Note over Filter: Processes Sentinel ("All") logic and<br/>schedules asynchronous rendering (_queueRender)
-    Filter->>Coord: dispatch 'ashlar-filter:change' (Two-Host Bridge for .ashlar-filter-active)
-    Coord->>Coord: Toggles .ashlar-filter-active on matching <th>
+    Filter->>Filter: writes data-ashlar-filter-values (CSS lights the trigger)
+    Filter->>Coord: dispatch 'ashlar-filter:change' (root copy; coordinator resyncs the empty state)
 
     Filter->>Target: dispatchCancelable 'ashlar-filter:change' { key, values, targetId }
 
@@ -277,7 +348,11 @@ sequenceDiagram
 ## 7. Related Components
 
 - [table.md](./table.md) — Table component that consumes `ashlar-filter:change`.
-- [table-coordinator.md](./table-coordinator.md) — Coordinator managing header indicator states.
+- [table-coordinator.md](./table-coordinator.md) — Coordinator for clear actions, `/` search focus and plain-table empty states.
+- [date.md](./date.md) — Date input enhancement used by date range roots.
+- [number.md](./number.md) — Number input enhancement used by number range roots.
+- [data-store.md](./data-store.md) — Query engine that evaluates range and any-of filters.
+- [data-coordinator.md](./data-coordinator.md) — Carries the range keys into the store query.
 - [search.md](./search.md) — Search input primitive that works orthogonally alongside `filter`.
 - [popover.md](./popover.md) — Popover container used to host column filter dropdowns.
 - [toggle.md](./toggle.md) — Simple state toggler.

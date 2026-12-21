@@ -97,6 +97,12 @@ tags: [network, REST, sync, fetch, debounce]
 | `ashlar-api-connector:error` | Emits | No | Dispatched upon HTTP or network errors (silent on AbortError). A failed page query carries the request's `meta` (including `kind` and `offset`). | `{ action: String, error: String, status: Int, conflictData?: Object, meta: Object }` |
 | `ashlar-api-connector:config-changed` | Emits | No | Dispatched whenever `refreshConfig()` reloads URL, path, and header configuration (including on init). | `{ baseUrl: String, path: String, headers: Object, paramKeys: Object }` |
 
+### Remote Filter Contract
+
+- `filters` become `key=v1,v2` query parameters.
+- Range bounds arrive as `field[min]=<record units>&field[max]=…` (Laravel: `$request->input('updated_at.min')`). Both are inclusive, and a missing bound is open. The server must apply the same semantics as the data-store.
+- For an array column the server must apply "any of" to `tags=3,7`.
+
 ---
 
 ## 4. CSS Styling & Behavioral Concept

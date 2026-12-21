@@ -58,8 +58,22 @@ export function collapseSearchParts(parts) {
 	return parts.join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
+const RANGE_KEY_RE = /^(.+)\[(min|max)\]$/;
+
+/**
+ * Splits a range filter key (`field[min]` / `field[max]`) into field and bound.
+ * @param {unknown} key
+ * @returns {{ field: string, bound: 'min'|'max' } | null}
+ */
+export function parseRangeFilterKey(key) {
+	if (typeof key !== 'string') return null;
+	const match = RANGE_KEY_RE.exec(key);
+	return match ? { field: match[1], bound: match[2] } : null;
+}
+
 /**
  * Evaluates whether a cell or attribute value matches any of the filter's values (OR logic).
+ * An array value matches when any of its elements matches.
  * @param {unknown} value
  * @param {string[]} filterValues
  * @returns {boolean}
@@ -67,6 +81,7 @@ export function collapseSearchParts(parts) {
 export function matchesFilterValues(value, filterValues) {
 	if (!filterValues || filterValues.length === 0) return true;
 	if (value === null || value === undefined) return false;
+	if (Array.isArray(value)) return value.some(item => matchesFilterValues(item, filterValues));
 
 	const lowerVal = String(value).trim().toLowerCase();
 	for (let i = 0; i < filterValues.length; i++) {

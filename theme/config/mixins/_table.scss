@@ -12,6 +12,7 @@
 @use 'form' as *;
 @use 'btn' as *;
 @use 'card' as *;
+@use 'filter' as *;
 
 // ─── Base table ─────────────────────────────────────────────────
 
@@ -127,6 +128,19 @@
 			[data-ashlar-sort] {
 				right: calc(var(--padding-x, var(--size-md)) + 1.75rem);
 			}
+		}
+
+		// A filter popover is authored right after its trigger, so it sits inside
+		// this <th> and would inherit header typography. Restore body text; color
+		// comes from floating-panel.
+		> [data-ashlar-popover] {
+			@include typography(body-md);
+			@include font-normal;
+			@include normal-case;
+			@include tracking-normal;
+			text-align: start;
+			text-wrap: wrap;
+			white-space: normal;
 		}
 	}
 
@@ -400,23 +414,15 @@
 	vertical-align: middle;
 	position: relative;
 
-	&.ashlar-filter-active { @include table-filter-active; }
+	// Lit by CSS state, not a class — see @mixin filter-active-state (_filter.scss).
+	@include filter-active-state { @include table-filter-active; }
 }
 
+// Column funnel look while its filter is active: full opacity, accent icon, corner dot.
 @mixin table-filter-active {
 	opacity: 1;
 	color: var(--color-accent);
-
-	&::after {
-		content: '';
-		@include absolute;
-		top: 0;
-		right: 0;
-		width: 0.375rem;
-		height: 0.375rem;
-		border-radius: var(--radius-full);
-		background: var(--color-accent);
-	}
+	@include filter-active-dot;
 }
 
 

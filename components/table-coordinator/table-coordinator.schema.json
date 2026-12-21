@@ -15,19 +15,7 @@
 				"src/table-coordinator.js"
 			]
 		},
-		"data-ashlar-field": {
-			"direction": "author",
-			"sources": [
-				"src/table-coordinator.js"
-			]
-		},
 		"data-ashlar-filter": {
-			"direction": "author",
-			"sources": [
-				"src/table-coordinator.js"
-			]
-		},
-		"data-ashlar-filter-col": {
 			"direction": "author",
 			"sources": [
 				"src/table-coordinator.js"
@@ -39,7 +27,7 @@
 				"src/table-coordinator.js"
 			]
 		},
-		"data-ashlar-filter-key": {
+		"data-ashlar-filter-range": {
 			"direction": "author",
 			"sources": [
 				"src/table-coordinator.js"
@@ -47,6 +35,12 @@
 		},
 		"data-ashlar-filter-reset": {
 			"direction": "author",
+			"sources": [
+				"src/table-coordinator.js"
+			]
+		},
+		"data-ashlar-filter-values": {
+			"direction": "runtime",
 			"sources": [
 				"src/table-coordinator.js"
 			]
@@ -87,12 +81,6 @@
 				"src/table-coordinator.js"
 			]
 		},
-		"data-ashlar-table-col-filter": {
-			"direction": "author",
-			"sources": [
-				"src/table-coordinator.js"
-			]
-		},
 		"data-ashlar-table-coordinator": {
 			"direction": "author",
 			"sources": [
@@ -103,12 +91,6 @@
 		},
 		"data-ashlar-table-empty": {
 			"direction": "both",
-			"sources": [
-				"src/table-coordinator.js"
-			]
-		},
-		"data-ashlar-table-filter-col": {
-			"direction": "author",
 			"sources": [
 				"src/table-coordinator.js"
 			]

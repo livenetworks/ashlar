@@ -6,6 +6,7 @@ import {
 	matchesFilterValues,
 	matchesSearchTokens,
 	normalizeSearchTerm,
+	parseRangeFilterKey,
 	parseSearchFields,
 	tokenizeSearchQuery
 } from '../components/core/matching.js';
@@ -60,4 +61,23 @@ test('matchesFilterValues evaluates value against filter array using case-insens
 	assert.equal(matchesFilterValues('archived', ['pending', 'active']), false);
 	assert.equal(matchesFilterValues(null, ['active']), false);
 	assert.equal(matchesFilterValues(undefined, ['active']), false);
+});
+
+test('parseRangeFilterKey splits field[min] / field[max] keys and rejects everything else', () => {
+	assert.deepEqual(parseRangeFilterKey('created_at[min]'), { field: 'created_at', bound: 'min' });
+	assert.deepEqual(parseRangeFilterKey('a[b][max]'), { field: 'a[b]', bound: 'max' });
+	for (const key of ['created_at', 'created_at[mid]', '[min]', '', null, 42]) {
+		assert.equal(parseRangeFilterKey(key), null);
+	}
+});
+
+test('matchesFilterValues matches an array value when any element matches', () => {
+	assert.equal(matchesFilterValues(['3', '7'], ['3']), true);
+	assert.equal(matchesFilterValues(['3', '7'], ['9', '7']), true);
+	assert.equal(matchesFilterValues(['3', '7'], ['9']), false);
+	assert.equal(matchesFilterValues([3, 7], ['3']), true);
+	assert.equal(matchesFilterValues([' Foo '], ['foo']), true);
+	assert.equal(matchesFilterValues([], ['3']), false);
+	assert.equal(matchesFilterValues([null, '3'], ['3']), true);
+	assert.equal(matchesFilterValues([], []), true);
 });

@@ -25,7 +25,7 @@ Key responsibilities include:
 - **Template System (`cloneTemplate`, `cloneTemplateScoped`, `fillTemplate`):** Clones HTML `<template>` tags safely and interpolates text nodes and attribute placeholders (`{{ prop }}`).
 - **Declarative DOM Binding (`fill`, `ashlarFill`):** Maps Javascript objects directly onto DOM elements via `data-ashlar-field`, `data-ashlar-attr`, `data-ashlar-show`, and `data-ashlar-class`, and broadcasts `ashlar-fill` events across form and display containers.
 - **Event Dispatch & Request Primitives (`dispatch`, `dispatchCancelable`, `requestData`):** Emits custom events with standard `bubbles: true` settings and handles cancelable lifecycle hooks and table/list pagination data requests.
-- **Form & Input Processing (`serializeForm`, `populateForm`, `resolveFormMethod`, `interceptValueProperty`, `readValue`):** Serializes typed inputs (booleans, numbers, multi-selects), populates HTML forms, intercepts value properties, and reads raw `data-ashlar-value` machine values.
+- **Form & Input Processing (`serializeForm`, `populateForm`, `resolveFormMethod`, `interceptValueProperty`, `bindFormReset`, `readValue`):** Serializes typed inputs (booleans, numbers, multi-selects), populates HTML forms, intercepts value properties, binds deferred coalesced form-reset callbacks, and reads raw `data-ashlar-value` machine values.
 - **Network, Headers & Mapping (`shouldInterceptLink`, `buildUrl`, `getHeaders`, `parseHeaders`, `registerDataMapper`, `getDataMapper`):** Standardizes URL path join math, link interception, JSON headers, and domain record ingress/egress mappers.
 - **Sub-module Aggregation:** Re-exports the render batcher (`reactive`), window caches (`window-cache`), persistence (`persist`), hash state (`hash`), floating UI math (`positioning`), and encryption (`crypto`).
 
@@ -123,8 +123,10 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `isUnsafeAttrName` | `(name: String)` | `Boolean` | Returns `true` for inline `on*` event handler attribute names and `srcdoc`. |
 | `isUrlAttr` | `(name: String)` | `Boolean` | Returns `true` for URL-bearing attributes (`href`, `src`, `action`, `formaction`, `xlink:href`, `poster`, `data`). |
 | `isSafeUrl` | `(value: unknown, attrName?: String)` | `Boolean` | Rejects `javascript:`, `vbscript:`, `blob:`, and unsafe `data:` schemes (allowing empty/relative paths, `http:`, `https:`, `mailto:`, `tel:`, and raster `data:image/*` on `src`/`poster`). |
+| `compareDocumentOrder` | `(a: Node, b: Node)` | `Number` | `Array.prototype.sort` comparator for document (tree) order (`FOLLOWING` → `-1`, `PRECEDING` → `1`, same node → `0`). |
 | `readValue` | `(el: HTMLElement)` | `String` | Reads native `value` if present, then `data-ashlar-value`, then `datetime` on `<time>`, else returns trimmed `textContent`. Single path for machine value extraction. |
 | `interceptValueProperty` | `(dom: HTMLElement, descriptor: PropertyDescriptor, callbacks: { get?: Function, set?: Function })` | `void` | Intercepts programmatic `value` getter/setter on inputs to sync custom formatting. |
+| `bindFormReset` | `(control: Element, callback: Function)` | `{ cancel: Function, dispose: Function }` | Runs `callback` one macrotask after a native `reset` of the control's owning form restores control values — once per burst of resets, only if at least one reset was not cancelled, never after `cancel()`/`dispose()` or while `control` is disconnected. Owner is resolved at each reset (`control.form` or `closest('form')`). `cancel()` drops a pending callback superseded by a newer write; `dispose()` is idempotent. |
 | `coerceBool` | `(value: unknown)` | `Boolean` | Coerces form strings (`'false'`, `'0'`, `''`, `'off'`, `'no'`) to `false` and other truthy values to `true`. |
 | `serializeForm` | `(form: HTMLFormElement, opts?: { typed?: Boolean, exclude?: String })` | `Object` | Serializes form inputs into a plain JavaScript object. Option `typed: true` converts numbers to `Number` and single checkboxes to booleans. |
 | `populateForm` | `(form: HTMLFormElement, data: Object)` | `Array<HTMLElement>` | Populates form elements matching field names or `data-ashlar-fill-as` overrides. |
@@ -177,7 +179,8 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `parseSearchFields` | `(rawFields: unknown)` | `Array<String>\|null` | Parses comma-separated search field selectors into trimmed field names. |
 | `matchesSearchTokens` | `(text: String, tokens: Array<String>)` | `Boolean` | Evaluates case-insensitive AND matching of tokens across text content. |
 | `collapseSearchParts` | `(parts: Array<String>)` | `String` | Joins and normalizes collected text parts into lowercase searchable text. |
-| `matchesFilterValues` | `(text: String, values: Array<String>)` | `Boolean` | Evaluates case-insensitive OR matching of active filter values. |
+| `matchesFilterValues` | `(text: String \| Array, values: Array<String>)` | `Boolean` | Evaluates case-insensitive OR matching of active filter values. An array value matches when any element matches. |
+| `parseRangeFilterKey` | `(key: String)` | `{ field, bound } \| null` | Splits a range filter key (`field[min]` / `field[max]`) into field and bound. |
 | `prefersReducedMotion` | `()` | `Boolean` | Returns `true` when `(prefers-reduced-motion: reduce)` matches. Read live on every call for JS-driven motion components (`motion.js`). |
 
 ### Events API
@@ -201,7 +204,8 @@ This service module exposes no declarative HTML attributes directly on itself.
 - [`positioning`](./positioning.md) — `computePlacement`, `measureHidden`
 - [`crypto`](./crypto.md) — `setCryptoKey`, `getCryptoKey`, `clearCryptoKey`, `hasCryptoKey`, `deriveCryptoKey`, `encryptData`, `decryptData`, `uint8ToBase64`, `base64ToUint8`, `uuid`
 - **`attrs.js`** — `attrStr`, `attrInt`, `attrBool`, `attrList`, `attrEnum`, `attrFloat`, `attrJson`, `validateAttrValue`, `defineAttrs`, `attrSpec`, `attrEffects`
-- **`dom.js`** — `guardBody`, `isVisible`, `shouldIgnoreClick`, `isTargetDisabled`, `isUsableTarget`, `isEditableTarget`, `shouldInterceptLink`, `readValue`, `setHidden`, `restoreHidden`, `isUnsafeAttrName`, `isUrlAttr`, `isSafeUrl`
+- **`dom.js`** — `guardBody`, `isVisible`, `shouldIgnoreClick`, `isTargetDisabled`, `isUsableTarget`, `isEditableTarget`, `shouldInterceptLink`, `readValue`, `setHidden`, `restoreHidden`, `isUnsafeAttrName`, `isUrlAttr`, `isSafeUrl`, `compareDocumentOrder`
+- **`form.js`** — `coerceBool`, `resolveFormMethod`, `serializeForm`, `populateForm`, `interceptValueProperty`, `bindFormReset`
 - **`events.js`** — `dispatch`, `dispatchCancelable`, `requestData`, `staleDelivery`, `warn`, `isDevMode`, `hasActiveDebug`, `setDebugSink`, `setPersistSink`
 - **`virtual-scroll.js`** — `VIRTUAL_THRESHOLD`, `BUFFER_ROWS`, `calculateVirtualWindow`, `createVirtualScroll`, `keepScrollPosition`
 - **`reorder.js`** — `reorderChildren`
@@ -209,7 +213,7 @@ This service module exposes no declarative HTML attributes directly on itself.
 - **`date.js`** — `parseDateInput`, `formatDateToISO`
 - **`number.js`** — `getSeparators`, `cleanNumericString`, `parseNumber`, `formatNumber`
 - **`progress.js`** — `calculateProgress`
-- **`matching.js`** — `normalizeSearchTerm`, `tokenizeSearchQuery`, `parseSearchFields`, `matchesSearchTokens`, `collapseSearchParts`, `matchesFilterValues`
+- **`matching.js`** — `normalizeSearchTerm`, `tokenizeSearchQuery`, `parseSearchFields`, `matchesSearchTokens`, `collapseSearchParts`, `matchesFilterValues`, `parseRangeFilterKey`
 - **`compare.js`** — `detectValueType`, `compareValues`
 - **`motion.js`** — `prefersReducedMotion`
 

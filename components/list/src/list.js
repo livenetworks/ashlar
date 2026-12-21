@@ -1,4 +1,4 @@
-import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, registerComponent, readValue, setHidden, restoreHidden, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, BUFFER_ROWS } from '../../core';
+import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, registerComponent, readValue, setHidden, restoreHidden, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, BUFFER_ROWS, parseRangeFilterKey, warn } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-list';
@@ -457,6 +457,13 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 				const key = e.detail.key;
 				const values = e.detail.values || [];
 				if (!key) return;
+				if (parseRangeFilterKey(key)) {
+					if (!self._rangeFilterWarned) {
+						self._rangeFilterWarned = true;
+						warn('[ashlar-list] Range filter "' + key + '" ignored: range filters need a data-store source (data-ashlar-list-source).', dom);
+					}
+					return;
+				}
 
 				if (values.length === 0) {
 					delete self._filters[key];

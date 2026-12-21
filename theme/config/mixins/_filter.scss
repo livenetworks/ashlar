@@ -3,6 +3,7 @@
 @use 'interaction' as *;
 @use 'transitions' as *;
 @use 'form' as *;
+@use 'position' as *;
 
 // ─── Filter dropdown — content chrome only ─────────────────────────
 // The floating shell (chrome, fixed positioning, min-width, show/hide)
@@ -44,4 +45,46 @@
 
 		li { padding: var(--filter-dropdown-item-pad-y, var(--size-3xs)) 0; }
 	}
+}
+
+// ─── Active-filter indicator ───────────────────────────────────────
+// State lives on the filter root: [data-ashlar-filter-values] is present only
+// while a filter (<ul> checkbox list or <fieldset> range) holds values. A
+// trigger shows it when the popover authored immediately after it contains
+// such a root (markup contract). No JS writes an indicator.
+
+// Condition — single source of the state selector. Applies @content to the
+// trigger (&) while its popover holds an active filter:
+//   #my-trigger { @include filter-active-state { @include filter-trigger-active; } }
+@mixin filter-active-state {
+	&:has(+ [data-ashlar-popover] [data-ashlar-filter-values]) {
+		@content;
+	}
+}
+
+// Accent dot in the block-start / inline-end corner. The caller provides the
+// positioned containing block.
+// Geometric — $inset is the dot's offset from the corner, not spacing rhythm.
+@mixin filter-active-dot($inset: 0) {
+	&::after {
+		content: '';
+		@include absolute;
+		inset-block-start: $inset;
+		inset-inline-end: $inset;
+		inline-size: 0.375rem;
+		block-size: 0.375rem;
+		border-radius: var(--radius-full);
+		background: var(--color-accent);
+	}
+}
+
+// Generic trigger look (e.g. an "Advanced filters" .btn-outline): the corner
+// dot only. No tint, so it never reads as the open-trigger look
+// ([aria-expanded="true"] in theme/components/_popover.scss). Meant for
+// neutral, outline or ghost triggers: the accent dot is not visible on a solid
+// accent button, so use a different look there.
+@mixin filter-trigger-active {
+	@include relative;
+	// Geometric — keeps the dot clear of the button's rounded corner, not spacing rhythm.
+	@include filter-active-dot(var(--size-xs));
 }

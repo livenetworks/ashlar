@@ -1475,7 +1475,7 @@
 					"name": "ashlar-filter:change",
 					"cancelable": false,
 					"description": "Fired on both the filter root and target whenever the filter selection changes. Consumers calling `preventDefault()` claim filtration and prevent default DOM item hiding.",
-					"detail": "{ key: String, values: String[], targetId: String }",
+					"detail": "{ key: String, values: String[], targetId: String }`. A range root emits two events per change, with keys `field[min]` / `field[max]` and values in record units (`[]` removes that bound).",
 					"source": "static"
 				},
 				{
@@ -2482,7 +2482,7 @@
 				{
 					"name": "ashlar-filter:change",
 					"cancelable": false,
-					"description": "Caught on `data-ashlar-filter` inside the wrapper container to update header indicators.",
+					"description": "Caught inside the wrapper to resync the plain-table empty state.",
 					"detail": "{ key: String, values: Array, targetId: String }",
 					"source": "static"
 				}
@@ -2896,7 +2896,7 @@
 				{
 					"name": "ashlar-validate:request-validate",
 					"cancelable": false,
-					"description": "The submit gate — the first `data-ashlar-validate` field to initialize on a form injects `novalidate` and attaches a form-level `submit` listener that dispatches this event on the form to collect invalid fields before allowing submission.",
+					"description": "Dispatched on the `<form>` by the shared capture-phase submit gate so external listeners in any phase may call `set-custom` / `clear-custom` or contribute live `invalidFields` before the gate validates `form.elements` once.",
 					"detail": "{ invalidFields: Array<HTMLElement> }",
 					"source": "static"
 				},
@@ -2912,21 +2912,21 @@
 				{
 					"name": "ashlar-validate:clear-custom",
 					"cancelable": false,
-					"description": "Clears a custom error key.",
+					"description": "Clears one or all custom error keys; revalidates immediately outside an active submit `request-validate` dispatch.",
 					"detail": "{ error?: String }",
 					"source": "static"
 				},
 				{
 					"name": "ashlar-validate:request-validate",
 					"cancelable": false,
-					"description": "Every `data-ashlar-validate` field instance listens for this event on its parent form; when received, it marks itself touched, runs `validate()`, and pushes itself into `invalidFields` if invalid.",
+					"description": "One shared bubble-phase `document` listener answers direct (non-submit) `request-validate` dispatches immediately by hydrating unmounted `[data-ashlar-validate]` controls, validating each live control in `form.elements` once, and appending invalid elements to `invalidFields`. Submit-originated dispatches are finalized by the submit handler after all listeners run.",
 					"detail": "{ invalidFields: Array<HTMLElement> }",
 					"source": "static"
 				},
 				{
 					"name": "ashlar-validate:set-custom",
 					"cancelable": false,
-					"description": "Sets a manual custom error key on the input.",
+					"description": "Sets a manual custom error key silently (updates CSS classes, error visibility, and `aria-invalid` without emitting `:invalid`).",
 					"detail": "{ error: String }",
 					"source": "static"
 				}

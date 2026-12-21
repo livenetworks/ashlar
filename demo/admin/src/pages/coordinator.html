@@ -140,8 +140,38 @@
 							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
 							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
 							<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
-						</ul> <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-demo-table-dept" aria-label="Filter department"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button></th>
-						<th data-ashlar-table-col="status" data-ashlar-table-filter-col="status">Status <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-demo-table-status" aria-label="Filter status"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button></th>
+						</ul> <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-demo-table-dept" aria-label="Filter department"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div data-ashlar-popover id="filter-demo-table-dept">
+								<search aria-label="Filter departments">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+									<input type="search" placeholder="Search..." data-ashlar-search-for="filter-demo-table-dept-list">
+									<button type="button" data-ashlar-search-clear data-ashlar-search-clear-for="filter-demo-table-dept-list" aria-label="Clear search">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+									</button>
+								</search>
+								<ul id="filter-demo-table-dept-list" data-ashlar-filter="demo-docs" data-ashlar-search="" data-ashlar-search-items="label">
+									<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Finance"> Finance</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="HR"> HR</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="IT"> IT</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal"> Legal</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Marketing"> Marketing</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Operations"> Operations</label></li>
+								</ul>
+							</div>
+						</th>
+						<th data-ashlar-table-col="status" data-ashlar-table-filter-col="status">Status <button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-demo-table-status" aria-label="Filter status"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg></button>
+							<div data-ashlar-popover id="filter-demo-table-status">
+								<ul id="filter-demo-table-status-list" data-ashlar-filter="demo-docs">
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending"> Pending</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved"> Approved</label></li>
+									<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Archived"> Archived</label></li>
+								</ul>
+							</div>
+						</th>
 						<th data-ashlar-table-col="file_size">Size</th>
 						<th data-ashlar-table-col="author_name">Author</th>
 						<th data-ashlar-table-col="updated_at">Last Updated <ul data-ashlar-sort="demo-docs" data-ashlar-sort-field="updated_at">
@@ -211,37 +241,6 @@
 	</main>
 </section>
 
-<!-- Department filter popover -->
-<div data-ashlar-popover id="filter-demo-table-dept">
-	<search aria-label="Filter departments">
-		<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
-		<input type="search" placeholder="Search..." data-ashlar-search-for="filter-demo-table-dept-list">
-		<button type="button" data-ashlar-search-clear aria-label="Clear search">
-			<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
-		</button>
-	</search>
-	<ul id="filter-demo-table-dept-list" data-ashlar-filter="demo-docs" data-ashlar-search="" data-ashlar-search-items="label">
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Finance"> Finance</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="HR"> HR</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="IT"> IT</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal"> Legal</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Marketing"> Marketing</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Operations"> Operations</label></li>
-	</ul>
-</div>
-
-<!-- Status filter popover -->
-<div data-ashlar-popover id="filter-demo-table-status">
-	<ul id="filter-demo-table-status-list" data-ashlar-filter="demo-docs">
-		<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending"> Pending</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved"> Approved</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Archived"> Archived</label></li>
-	</ul>
-</div>
 </section>
 
 <!-- Modal Document Form -->

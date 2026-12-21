@@ -40,8 +40,8 @@ A custom component reaches the core by one of two supported routes:
 `helpers.js` serves as the centralized, backward-compatible named barrel re-exporting the specialized domain submodules:
 - `template.js` — template cloning, declarative DOM binding (`fill`, `ashlarFill`, `fillTemplate`, `renderList`, `buildDict`).
 - `events.js` — CustomEvent dispatchers (`dispatch`, `dispatchCancelable`, `requestData`), debug sinks, dev mode checks, and dev-only warning helper (`warn`).
-- `dom.js` — DOM guard and interactive target predicates (`guardBody`, `isVisible`, `shouldIgnoreClick`, `isUsableTarget`, etc.).
-- `form.js` — form method resolution, serialization, population, and `interceptValueProperty`.
+- `dom.js` — DOM guard and interactive target predicates (`guardBody`, `isVisible`, `shouldIgnoreClick`, `isUsableTarget`, etc.) and `compareDocumentOrder`.
+- `form.js` — form method resolution, serialization, population, `interceptValueProperty`, and `bindFormReset`.
 - `http.js` — URL assembly, HTTP headers compilation/parsing, and data mapper registry.
 - `locale.js` — locale detection (`getLocale`), observer, and locale fallback registry.
 - `lifecycle.js` — component registration (`registerComponent`), element scanning (`findElements`), and shared MutationObservers.
@@ -369,6 +369,25 @@ populated.forEach(function (el) { dispatch(el, 'input'); });
 - Single checkbox + scalar → boolean coercion: `"false"/"0"/"off"/"no"/""` → unchecked; anything else → checked.
 - Radio → `checked` if value matches.
 - `<select multiple>` + array → marks matching options selected.
+
+### bindFormReset(control, callback)
+
+Runs `callback` after a native `reset` of the control's owning form has restored control values. Because `reset` fires before defaults are restored and is cancelable, `bindFormReset` defers execution by one macrotask, coalesces repeated resets in a burst into a single callback, and skips execution if every reset in the burst was cancelled or `control` is disconnected.
+
+```js
+this._formReset = bindFormReset(dom, function () {
+    self.sync();
+});
+
+// In a programmatic setter whose write the callback would overwrite:
+this._formReset.cancel();
+
+// In destroy():
+this._formReset.dispose();
+```
+
+- Shares a single delegated `document` capture listener backed by a `WeakMap` so detached controls cannot leak and each `reset` only inspects the resetting form's controls (`form.elements` / descendants). Resolves the owning `<form>` when each `reset` fires (`control.form` for listed controls including `form="id"`, otherwise `control.closest('form')`), so reparenting and `form="id"` changes need no rebinding.
+- Returns `{ cancel, dispose }`: `cancel()` drops a pending callback superseded by a newer write; `dispose()` is idempotent, cancels any pending macrotask, and removes the binding from the `WeakMap` cleanly.
 
 ### getLocale(el)
 
@@ -1043,7 +1062,11 @@ Evaluates whether text contains all search tokens (case-insensitive AND match).
 
 ### matchesFilterValues(text, values)
 
-Evaluates whether text matches any of the active filter values (case-insensitive OR match).
+Evaluates whether text matches any of the active filter values (case-insensitive OR match). An array value matches when any element matches (`[]` never matches).
+
+### parseRangeFilterKey(key)
+
+Splits a range filter key (`field[min]` / `field[max]`) into `{ field, bound }`; returns `null` for any other key.
 
 ---
 

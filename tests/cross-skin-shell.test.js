@@ -319,3 +319,76 @@ test('Popover & dropdown visual clarity: subtle non-blocking backdrop, opaque su
 	// Ensure Tailwind bundle stayed free of broken selectors
 	assert.match(twCss, /\[data-ashlar-popover\]::backdrop/, 'dist/ashlar-tailwind.css must declare [data-ashlar-popover]::backdrop');
 });
+
+test('Popover viewport block-size cap: panel never outgrows the viewport and scrolls inside; structured popovers stay under the same guard', () => {
+	// Dart Sass emits `calc(100dvh - 2 * var(--size-md))` inside min() as `100dvh - 2*var(--size-md)`;
+	// the Tailwind bundle (Lightning CSS) may keep or drop the inner `calc(`. Theme bundles must use the
+	// --size-md token gutter, the Tailwind bundle its literal 2rem gutter.
+	const guardFor = (gutter) => String.raw`(?:calc\(\s*)?100dvh\s*-\s*` + gutter + String.raw`(?:\s*\))?`;
+	const engines = [
+		...THEME_BUNDLES.map((file) => ({ file, gutter: String.raw`2\s*\*\s*var\(\s*--size-md\s*\)` })),
+		{ file: 'dist/ashlar-tailwind.css', gutter: '2rem' }
+	];
+
+	for (const { file, gutter } of engines) {
+		const css = readFile(file);
+		const guard = guardFor(gutter);
+
+		// Base rule: the standalone `[data-ashlar-popover] { … }` block that carries the knob.
+		// Lightning CSS reorders declarations inside a block (e.g. overscroll-behavior first,
+		// overflow last), so each declaration is checked separately inside that one block.
+		const baseBlocks = [...css.matchAll(/(?<=^|\})\s*\[data-ashlar-popover\]\s*\{([^}]*)\}/g)].map((m) => m[1]);
+		const capBlock = baseBlocks.find((body) => /--popover-max-height/.test(body));
+		assert.ok(capBlock, `${file} must have a [data-ashlar-popover] rule that reads --popover-max-height`);
+		assert.match(
+			capBlock,
+			new RegExp(String.raw`max-block-size\s*:\s*min\(\s*var\(\s*--popover-max-height\s*,\s*100dvh\s*\)\s*,\s*` + guard + String.raw`\s*\)`),
+			`${file} must cap [data-ashlar-popover] at min(var(--popover-max-height, 100dvh), 100dvh minus the engine's gutter)`
+		);
+		assert.match(capBlock, /overflow-y\s*:\s*auto/, `${file} [data-ashlar-popover] must scroll inside (overflow-y: auto)`);
+		assert.match(capBlock, /overscroll-behavior\s*:\s*contain/, `${file} [data-ashlar-popover] must contain overscroll`);
+
+		// Mode 3 (structured) open rule keeps min(80dvh, 36rem) under the same viewport guard.
+		assert.match(
+			css,
+			new RegExp(
+				String.raw`:has\(\s*>\s*main\s*,\s*>\s*form:only-child\s*>\s*main\s*\)\[data-ashlar-popover="?open"?\]\s*\{[^}]*max-block-size\s*:\s*min\(\s*80dvh\s*,\s*36rem\s*,\s*`
+				+ guard
+				+ String.raw`\s*\)`
+			),
+			`${file} structured popovers must keep min(80dvh, 36rem) under the viewport guard on the open Mode 3 rule`
+		);
+		assert.doesNotMatch(css, /max-block-size\s*:\s*min\(\s*80dvh\s*,\s*36rem\s*\)/, `${file} must not ship the unguarded two-term structured cap`);
+	}
+});
+
+test('Active filter indicator: CSS state from [data-ashlar-filter-values] in the popover right after the trigger; .ashlar-filter-active is gone', () => {
+	// Sass/Tailwind minify `:has(+ [data-ashlar-popover] [data-ashlar-filter-values])` to `:has(+[data-ashlar-popover] [data-ashlar-filter-values])`.
+	const STATE = String.raw`:has\(\s*\+\s*\[data-ashlar-popover\]\s+\[data-ashlar-filter-values\]\s*\)`;
+	const FUNNEL = String.raw`\[data-ashlar-table-col-filter\]` + STATE;
+	const TRIGGER = String.raw`\[data-ashlar-popover-for\]:where\(\s*:not\(\s*\[data-ashlar-table-col-filter\]\s*\)\s*\)` + STATE;
+	// Lightning CSS (Tailwind --minify) emits `::after` as `:after`; Dart Sass keeps `::after`.
+	const AFTER = String.raw`::?after`;
+	// Bodies of every rule whose selector list contains `sel` in any position (`sel` must be followed by `,` or `{`,
+	// so FUNNEL never matches FUNNEL:after); declarations are checked per body (Lightning CSS reorders them).
+	const bodies = (css, sel) => [...css.matchAll(new RegExp(sel + String.raw`(?:\s*,\s*[^{}]*)?\s*\{([^}]*)\}`, 'g'))].map((m) => m[1]);
+
+	for (const file of [...THEME_BUNDLES, 'dist/ashlar-tailwind.css']) {
+		const css = readFile(file);
+		assert.ok(bodies(css, FUNNEL).some((b) => /opacity\s*:\s*1\b/.test(b) && /color\s*:/.test(b)), `${file} must light the column funnel (opacity 1 + accent color) from the filter state`);
+		assert.ok(bodies(css, FUNNEL + AFTER).some((b) => /content\s*:/.test(b) && /position\s*:\s*absolute/.test(b)), `${file} must draw the funnel dot from the filter state`);
+		assert.ok(bodies(css, TRIGGER).some((b) => /position\s*:\s*relative/.test(b)), `${file} must give other popover triggers a containing block while their filter is active`);
+		assert.ok(bodies(css, TRIGGER + AFTER).some((b) => /content\s*:/.test(b)), `${file} must draw the generic trigger dot from the filter state`);
+		const thPopover = String.raw`th\s*>\s*\[data-ashlar-popover\]`;
+		assert.ok(bodies(css, thPopover).some((b) => /text-transform\s*:\s*none/.test(b)), `${file} must reset header typography on popovers inside <th>`);
+	}
+
+	// The removed class must not survive in any shipped or demo stylesheet (`npm run build` regenerates all of them).
+	const shipped = ['dist', 'demo/dist'].flatMap((dir) => fs.readdirSync(path.join(REPO_ROOT, dir))
+		.filter((name) => name.endsWith('.css'))
+		.map((name) => `${dir}/${name}`));
+	for (const file of shipped) {
+		const hits = (readFile(file).match(/ashlar-filter-active/g) || []).length;
+		assert.equal(hits, 0, `${file} must not reference .ashlar-filter-active (found ${hits})`);
+	}
+});

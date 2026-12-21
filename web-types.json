@@ -864,10 +864,28 @@
 					}
 				},
 				{
+					"name": "data-ashlar-filter-range",
+					"description": "Marks a range root whose two inputs are named field[min] and field[max]; value sets how typed bounds are read",
+					"value": {
+						"type": "enum",
+						"items": [
+							"date",
+							"number"
+						]
+					}
+				},
+				{
 					"name": "data-ashlar-filter-reset",
 					"description": "Filter reset button or option trigger",
 					"value": {
 						"type": "string"
+					}
+				},
+				{
+					"name": "data-ashlar-filter-scale",
+					"description": "Multiplier from typed value to record value for a number range (1048576 for MB to bytes)",
+					"value": {
+						"type": "number"
 					}
 				},
 				{
@@ -885,6 +903,17 @@
 					}
 				},
 				{
+					"name": "data-ashlar-filter-unit",
+					"description": "Timestamp unit of the record field for a date range",
+					"value": {
+						"type": "enum",
+						"items": [
+							"ms",
+							"s"
+						]
+					}
+				},
+				{
 					"name": "data-ashlar-filter-value",
 					"description": "Value to match for this filter input",
 					"value": {
@@ -893,7 +922,7 @@
 				},
 				{
 					"name": "data-ashlar-filter-values",
-					"description": "Encoded active filter values",
+					"description": "Encoded active filter values, present only while the root is active (checkbox root: comma-joined; range root: min..max in typed units)",
 					"value": {
 						"type": "string"
 					}
@@ -948,13 +977,6 @@
 				{
 					"name": "data-ashlar-include",
 					"description": "URL of external HTML template to fetch and include",
-					"value": {
-						"type": "string"
-					}
-				},
-				{
-					"name": "data-ashlar-initial-value",
-					"description": "data-ashlar-initial-value attribute",
 					"value": {
 						"type": "string"
 					}
@@ -1936,9 +1958,9 @@
 				},
 				{
 					"name": "data-ashlar-table-col-filter",
-					"description": "data-ashlar-table-col-filter attribute",
+					"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/components/_filter.scss, theme/components/_table.scss, theme/config/mixins/_table.scss)",
 					"value": {
-						"type": "string"
+						"type": "boolean"
 					}
 				},
 				{

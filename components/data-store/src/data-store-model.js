@@ -1,5 +1,5 @@
 import { compareValues, detectValueType } from '../../core/compare.js';
-import { matchesFilterValues, matchesSearchTokens, tokenizeSearchQuery } from '../../core/matching.js';
+import { matchesFilterValues, matchesSearchTokens, parseRangeFilterKey, tokenizeSearchQuery } from '../../core/matching.js';
 
 /**
  * Sorts an array of record objects by field and direction using pure core comparison.
@@ -26,9 +26,17 @@ export function sortRecords(records, sort, collator) {
 	});
 }
 
+// A finite number from a number or a non-blank numeric string; NaN otherwise ('' and whitespace are not 0).
+function _finiteNumber(value) {
+	const num = typeof value === 'number' ? value : (typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN);
+	return Number.isFinite(num) ? num : NaN;
+}
+
 /**
  * Filters an array of records against a dictionary of active filter arrays.
- * Reuses matchesFilterValues from ashlar-core/matching (AND across fields, OR within field).
+ * Reuses matchesFilterValues from ashlar-core/matching (AND across keys, OR within a key; an array field
+ * matches any of). `field[min]` / `field[max]` keys are inclusive numeric bounds on the first value
+ * (a blank or non-numeric limit matches nothing).
  * @param {Array<Record<string, any>>} records
  * @param {Record<string, Array<any>>} filters
  * @returns {Array<Record<string, any>>}
@@ -39,10 +47,18 @@ export function filterRecords(records, filters) {
 	const keys = Object.keys(filters).filter(k => Array.isArray(filters[k]) && filters[k].length > 0);
 	if (!keys.length) return records;
 
-	return records.filter(record => {
-		if (!record) return false;
-		return keys.every(field => matchesFilterValues(record[field], filters[field]));
+	const tests = keys.map(key => {
+		const range = parseRangeFilterKey(key);
+		if (!range) return record => matchesFilterValues(record[key], filters[key]);
+		// Inclusive bound on the first value. A blank, non-numeric or non-finite limit matches nothing, and
+		// while a bound is active a record without a finite number in the field does not match (NaN compares false).
+		const limit = _finiteNumber(filters[key][0]);
+		if (Number.isNaN(limit)) return () => false;
+		return range.bound === 'min'
+			? record => _finiteNumber(record[range.field]) >= limit
+			: record => _finiteNumber(record[range.field]) <= limit;
 	});
+	return records.filter(record => !!record && tests.every(test => test(record)));
 }
 
 /**

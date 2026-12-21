@@ -1,4 +1,4 @@
-import { registerComponent, dispatch, dispatchCancelable, warn } from '../../core';
+import { bindFormReset, registerComponent, dispatch, dispatchCancelable, warn } from '../../core';
 
 (function () {
 	'use strict';
@@ -25,6 +25,8 @@ import { registerComponent, dispatch, dispatchCancelable, warn } from '../../cor
 	// Hence no hidden inputs, no state attribute and no JS mirror.
 
 	function AshlarPicklist(dom) {
+		if (dom[DOM_ATTRIBUTE]) return dom[DOM_ATTRIBUTE];
+		dom[DOM_ATTRIBUTE] = this;
 		this.dom = dom;
 		this.isEnabled = dom.getAttribute(DOM_SELECTOR) !== 'disabled';
 		this.max = _readMax(dom);
@@ -53,11 +55,14 @@ import { registerComponent, dispatch, dispatchCancelable, warn } from '../../cor
 		// Initial sync: transfer checked items to selected, unchecked to available.
 		this.sync();
 
-		this._form = dom.closest('form');
-		if (this._form) {
-			this._onFormReset = this._onFormReset.bind(this);
-			this._form.addEventListener('reset', this._onFormReset);
-		}
+		// Resetting a form restores every control to its default SILENTLY — the
+		// spec fires no `change` and no `input` for them, only `reset` on the form
+		// itself. Re-syncing in recorded order rebuilds both lists according to
+		// defaultChecked. sync() re-derives from live checkbox state, so newer writes need no cancel().
+		const self = this;
+		this._formReset = bindFormReset(dom, function () {
+			self.sync();
+		});
 
 		return this;
 	}
@@ -65,10 +70,9 @@ import { registerComponent, dispatch, dispatchCancelable, warn } from '../../cor
 	// ─── Lifecycle ─────────────────────────────────────────────
 
 	AshlarPicklist.prototype.destroy = function () {
-		if (!this.dom[DOM_ATTRIBUTE]) return;
-		this._destroyed = true;
+		if (this.dom[DOM_ATTRIBUTE] !== this) return;
 		if (this._onChange) this.dom.removeEventListener('change', this._onChange);
-		if (this._form) this._form.removeEventListener('reset', this._onFormReset);
+		if (this._formReset) this._formReset.dispose();
 		delete this.dom[DOM_ATTRIBUTE];
 	};
 
@@ -114,25 +118,6 @@ import { registerComponent, dispatch, dispatchCancelable, warn } from '../../cor
 			}
 			targetList.appendChild(item);
 		}
-	};
-
-	// ─── Form Reset ────────────────────────────────────────────
-	//
-	// Resetting a form restores every control to its default SILENTLY — the
-	// spec fires no `change` and no `input` for them, only `reset` on the form
-	// itself. Re-syncing in recorded order rebuilds both lists according to
-	// defaultChecked.
-
-	AshlarPicklist.prototype._onFormReset = function (e) {
-		const self = this;
-
-		// `reset` fires BEFORE the controls are restored, and it is cancelable,
-		// so the work is deferred and re-checked — the same shape ashlar-editor
-		// uses to re-read its textarea.
-		setTimeout(function () {
-			if (self._destroyed || e.defaultPrevented) return;
-			self.sync();
-		}, 0);
 	};
 
 	// ─── Change Handler ────────────────────────────────────────

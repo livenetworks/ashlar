@@ -181,30 +181,11 @@ import { registerComponent, dispatch } from '../../core';
 			// Query state is not forwarded here. The source owns search/filter/sort
 			// (docs/architecture/shared-query.md) and ashlar-data-coordinator re-serves
 			// every view bound to it — a second forwarder would fetch twice for one
-			// user change. What is left is the header indicator, which is Layer 2
-			// policy: ashlar-table never sets this class itself.
+			// user change. The header funnel is not touched either: its active look is
+			// CSS on the filter root's own data-ashlar-filter-values, read through the
+			// trigger + popover adjacency. What is left is the plain-table empty state.
 			filter: function (e) {
-				if (!e.detail) return;
-				const table = _resolveTable(e);
-				if (!table) return;
-
-				const key = e.detail.key;
-				const values = e.detail.values || [];
-
-				const ths = table.querySelectorAll('th');
-				for (let i = 0; i < ths.length; i++) {
-					const colKey = ths[i].getAttribute('data-ashlar-table-filter-col') ||
-					               ths[i].getAttribute('data-ashlar-filter-col') ||
-					               ths[i].getAttribute('data-ashlar-filter-key') ||
-					               ths[i].getAttribute('data-ashlar-field');
-					if (colKey === key) {
-						const btn = ths[i].querySelector('[data-ashlar-table-col-filter]');
-						if (btn) btn.classList.toggle('ashlar-filter-active', values.length > 0);
-						break;
-					}
-				}
-
-				_syncEmptyState(self);
+				if (e.detail && _resolveTable(e)) _syncEmptyState(self);
 			},
 
 			// Clear-all has no ID binding of its own — resolve structurally,
@@ -217,12 +198,6 @@ import { registerComponent, dispatch } from '../../core';
 				if (!table) return;
 
 				const name = (table.ashlarTable && table.ashlarTable.name) || table.id;
-
-				const ths = table.querySelectorAll('th');
-				for (let i = 0; i < ths.length; i++) {
-					const filterBtn = ths[i].querySelector('[data-ashlar-table-col-filter]');
-					if (filterBtn) filterBtn.classList.remove('ashlar-filter-active');
-				}
 
 				// Query controls address the source (docs/architecture/shared-query.md);
 				// only an SSR table is its own source.
@@ -247,6 +222,11 @@ import { registerComponent, dispatch } from '../../core';
 
 				const filterEls = _findFilterElements(dom, sourceId);
 				for (let i = 0; i < filterEls.length; i++) {
+					if (filterEls[i].hasAttribute('data-ashlar-filter-range')) {
+						// The range root owns its inputs: clearing its state attribute resets them and emits the empty bounds.
+						filterEls[i].removeAttribute('data-ashlar-filter-values');
+						continue;
+					}
 					const resetInput = filterEls[i].querySelector('[data-ashlar-filter-reset]');
 					if (!resetInput) continue;
 					const hasActiveValues = filterEls[i].querySelectorAll('input:not([data-ashlar-filter-reset]):checked').length > 0;

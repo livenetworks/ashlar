@@ -1,4 +1,5 @@
 import {
+	bindFormReset,
 	buildDict,
 	dispatch,
 	ensureLocaleObserver,
@@ -8,7 +9,8 @@ import {
 	interceptValueProperty,
 	parseDateInput,
 	registerComponent,
-	registerLocaleFallback
+	registerLocaleFallback,
+	withoutLifecycle
 } from '../../core';
 
 import {
@@ -60,6 +62,7 @@ import {
 	}
 
 	function _updateState(self, iso, date, formattedText) {
+		self._formReset.cancel(); // a newer write supersedes a pending form reset
 		self._setHiddenRaw(iso);
 		_inputValueDesc.set.call(self._picker, iso);
 		self._lastISO = iso;
@@ -74,6 +77,7 @@ import {
 	}
 
 	function _clearState(self) {
+		self._formReset.cancel(); // a newer write supersedes a pending form reset
 		self._setHiddenRaw('');
 		_inputValueDesc.set.call(self._picker, '');
 		self._isFormatting = true;
@@ -109,6 +113,8 @@ import {
 		dom[DOM_ATTRIBUTE] = this;
 
 		this.dom = dom;
+		// re-entrancy guard: withoutLifecycle() below drains pending lifecycle records synchronously
+		this._destroyed = false;
 		const self = this;
 		_instances.add(this);
 		_ensureLocaleListener();
@@ -185,13 +191,24 @@ import {
 		this._btn = btn;
 		this._lastISO = '';
 
+		// Handle form reset
+		this._formReset = bindFormReset(dom, function () {
+			const val = self.dom.value;
+			if (val) {
+				const date = parseDateInput(val) || parseTypedDate(val);
+				if (date) {
+					const iso = formatDateToISO(date);
+					_updateState(self, iso, date);
+					return;
+				}
+			}
+			_clearState(self);
+		});
+
 		// Intercept programmatic value sets on hidden input
-		Object.defineProperty(hidden, 'value', {
-			get: function () {
-				return _inputValueDesc.get.call(hidden);
-			},
-			set: function (val) {
-				_inputValueDesc.set.call(hidden, val);
+		interceptValueProperty(hidden, _inputValueDesc, {
+			set: function (val, originalSet) {
+				originalSet(val);
 				if (val && val !== '') {
 					const date = parseDateInput(val);
 					if (date) _updateState(self, val, date);
@@ -282,27 +299,6 @@ import {
 			self._openPicker();
 		};
 		btn.addEventListener('click', this._onBtnClick);
-
-		// Handle form reset
-		const form = dom.form;
-		if (form) {
-			this._form = form;
-			this._onFormReset = function () {
-				setTimeout(function () {
-					const val = self.dom.value;
-					if (val) {
-						const date = parseDateInput(val) || parseTypedDate(val);
-						if (date) {
-							const iso = formatDateToISO(date);
-							_updateState(self, iso, date);
-							return;
-						}
-					}
-					_clearState(self);
-				}, 0);
-			};
-			form.addEventListener('reset', this._onFormReset);
-		}
 
 		// Handle initial pre-filled value
 		if (initialValue && initialValue !== '') {
@@ -476,7 +472,8 @@ import {
 	});
 
 	AshlarDate.prototype.destroy = function () {
-		if (!this.dom[DOM_ATTRIBUTE]) return;
+		if (this.dom[DOM_ATTRIBUTE] !== this || this._destroyed) return;
+		this._destroyed = true;
 		_instances.delete(this);
 		if (this._onLocaleChange) {
 			document.removeEventListener('ashlar-core:locale-change', this._onLocaleChange);
@@ -485,22 +482,28 @@ import {
 			delete this.dom[DOM_ATTRIBUTE];
 			return;
 		}
-		if (this._form && this._onFormReset) {
-			this._form.removeEventListener('reset', this._onFormReset);
-		}
+		this._formReset.dispose();
 		this._picker.removeEventListener('change', this._onPickerChange);
 		this.dom.removeEventListener('blur', this._onBlur);
 		this._btn.removeEventListener('click', this._onBtnClick);
 		const isoVal = this.value;
+		const hiddenName = this._hidden.name;
 		this._hidden.remove();
 		this._picker.remove();
 		this._btn.remove();
-		if (this._wrapper && this._wrapper.parentNode) {
-			this._wrapper.parentNode.insertBefore(this.dom, this._wrapper);
-			this._wrapper.remove();
+		if (this._wrapper) {
+			const wrapper = this._wrapper;
+			const dom = this.dom;
+			this._wrapper = null;
+			withoutLifecycle(function () {
+				if (wrapper.contains(dom) && wrapper.parentNode) {
+					wrapper.parentNode.insertBefore(dom, wrapper);
+				}
+				wrapper.remove();
+			});
 		}
 		delete this.dom.value;
-		this.dom.name = this._hidden.name;
+		this.dom.name = hiddenName;
 		this.dom.type = 'date';
 		if (isoVal) this.dom.value = isoVal;
 		delete this.dom[DOM_ATTRIBUTE];

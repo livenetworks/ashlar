@@ -94,14 +94,17 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 		const depts = Array.from(poolRows).slice(0, 5).map(r => r.cells[2]?.textContent);
 		const filterBtn = table.querySelector('th[data-ashlar-table-col="department"] [data-ashlar-table-col-filter]');
 
+		const popover = filterBtn ? filterBtn.nextElementSibling : null;
+		const root = popover && popover.matches('[data-ashlar-popover]') ? popover.querySelector('[data-ashlar-filter]') : null;
+
 		return {
 			filtered: filteredEl?.textContent?.replace(/\D/g, ''),
-			hasActiveIndicator: filterBtn?.classList.contains('ashlar-filter-active'),
+			hasActiveIndicator: root ? root.hasAttribute('data-ashlar-filter-values') : null,
 			depts
 		};
 	});
 
-	assert(filterResult.hasActiveIndicator, 'Department filter funnel button toggles .ashlar-filter-active');
+	assert(filterResult.hasActiveIndicator === true, 'Department filter root holds data-ashlar-filter-values (funnel lit by CSS)');
 	assert(filterResult.depts.every(d => d === 'Legal'), `All filtered rows belong to Legal department (sample: ${filterResult.depts.join(', ')})`);
 
 	// Reset Department filter

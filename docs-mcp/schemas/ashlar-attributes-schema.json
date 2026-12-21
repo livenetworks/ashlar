@@ -1451,6 +1451,19 @@
 					"role": "input",
 					"description": "Field key for filter matching"
 				},
+				"data-ashlar-filter-range": {
+					"type": "enum",
+					"enum": [
+						"number",
+						"date"
+					],
+					"fallback": "number",
+					"direction": "author",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Marks a range root whose two inputs are named field[min] and field[max]; value sets how typed bounds are read"
+				},
 				"data-ashlar-filter-reset": {
 					"type": "trigger",
 					"direction": "author",
@@ -1459,6 +1472,14 @@
 					"role": "input",
 					"description": "Filter reset button or option trigger"
 				},
+				"data-ashlar-filter-scale": {
+					"type": "float",
+					"fallback": 1,
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Multiplier from typed value to record value for a number range (1048576 for MB to bytes)"
+				},
 				"data-ashlar-filter-target": {
 					"type": "marker",
 					"direction": "both",
@@ -1466,6 +1487,18 @@
 					"consumed_by": "js",
 					"role": "marker",
 					"description": "Marker on target container or table observed by ashlar-filter"
+				},
+				"data-ashlar-filter-unit": {
+					"type": "enum",
+					"enum": [
+						"s",
+						"ms"
+					],
+					"fallback": "s",
+					"read_by": "filter",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Timestamp unit of the record field for a date range"
 				},
 				"data-ashlar-filter-value": {
 					"type": "string",
@@ -1481,7 +1514,7 @@
 					"read_by": "filter",
 					"consumed_by": "js",
 					"role": "state",
-					"description": "Encoded active filter values"
+					"description": "Encoded active filter values, present only while the root is active (checkbox root: comma-joined; range root: min..max in typed units)"
 				},
 				"data-ashlar-hash": {
 					"type": "string",
@@ -1584,6 +1617,14 @@
 					"role": "input",
 					"description": "Opt-in local-first write routing scope matching a target data-coordinator entity namespace."
 				},
+				"data-ashlar-fill-as": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "form",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-fill-as attribute"
+				},
 				"data-ashlar-form": {
 					"type": "marker",
 					"read_by": "form",
@@ -1612,14 +1653,6 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "HTTP method used when submitting edit action"
-				},
-				"data-ashlar-initial-value": {
-					"type": "string",
-					"direction": "both",
-					"read_by": "form",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "data-ashlar-initial-value attribute"
 				}
 			}
 		},
@@ -3294,6 +3327,14 @@
 					"role": "input",
 					"description": "data-ashlar-filter-key attribute"
 				},
+				"data-ashlar-filter-range": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-filter-range attribute"
+				},
 				"data-ashlar-filter-reset": {
 					"type": "string",
 					"direction": "author",
@@ -3301,6 +3342,14 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "data-ashlar-filter-reset attribute"
+				},
+				"data-ashlar-filter-values": {
+					"type": "string",
+					"direction": "runtime",
+					"read_by": "table-coordinator",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "data-ashlar-filter-values attribute"
 				},
 				"data-ashlar-search": {
 					"type": "string",
@@ -3611,6 +3660,13 @@
 					"consumed_by": "css",
 					"role": "input",
 					"description": "Visual / CSS styling attribute (theme/components/_stepper.scss)"
+				},
+				"data-ashlar-table-col-filter": {
+					"type": "string",
+					"read_by": "theme (SCSS)",
+					"consumed_by": "css",
+					"role": "input",
+					"description": "Visual / CSS styling attribute (theme/components/_enterprise-edge.scss, theme/components/_table.scss, theme/config/mixins/_table.scss)"
 				},
 				"data-ashlar-theme": {
 					"type": "enum",
@@ -4306,6 +4362,7 @@
 				},
 				"data-ashlar-validate": {
 					"type": "marker",
+					"direction": "author",
 					"read_by": "validate",
 					"consumed_by": "both",
 					"role": "marker",

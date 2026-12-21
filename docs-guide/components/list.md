@@ -155,7 +155,7 @@ Add `data-ashlar-list-window` to fetch only the slices near the viewport while c
 | `ashlar-list:request-invalidate` | Listens | No | — | Drops windowed cache pages and requests fresh data from the source. |
 | `ashlar-list:set-search` | Listens | No | `{ query }` (or `{ term }`) | Applies search in Data-Driven (`ashlar-list:search` + request) or SSR mode. |
 | `ashlar-search:change` | Listens | Yes | `{ query }` / `{ term }` | Handled directly by `list` to update search term (`preventDefault()` stops propagation). |
-| `ashlar-filter:change` | Listens | Yes | `{ key, values }` | SSR mode: filters records locally by field value list. |
+| `ashlar-filter:change` | Listens | Yes | `{ key, values }` | SSR mode: filters records locally by field value list. Range keys (`field[min]` / `field[max]`) are ignored with a one-time dev warning; range filters need `data-ashlar-list-source`. |
 | `ashlar-sort:change` | Listens | Yes | `{ field, direction }` | Data-Driven: updates `currentSort` and emits `ashlar-list:request-data`. SSR: sorts records locally. |
 | `ashlar-list:request-clear-filters` | Listens | No | — | Resets search/filters (and SSR sort) and refreshes the list. |
 | `ashlar-list:request-clear-selection` | Listens | No | — | Clears `selectedIds`, unchecks checkboxes, updates footer, and emits `select`. |
@@ -198,6 +198,7 @@ Instance attached at `el.ashlarList`.
 - Putting variable-height cards into a list with more than 200 items → virtual scroll measures the first item height and multiplies it across all items, leaving blank gaps or jumpy scrollbars → keep card heights uniform (clamp multi-line text) when lists exceed 200 items.
 - Placing `<span data-ashlar-list-filtered>` directly inside the `[data-ashlar-list]` root without a wrapper element → `list` hides `_filteredSpan.parentElement` only when it differs from the root → wrap `[data-ashlar-list-filtered]` and `[data-ashlar-list-selected]` in their own label `<span>` or `<p>`.
 - Naming a row template `template[data-ashlar-template="row"]` when `data-ashlar-list="members"` is set → named templates must be prefixed with `<name>-row` (`members-row`) or use un-named `<template data-ashlar-item>`.
+- Pointing a [Filter](./filter.md) range at a server-rendered list → the range keys are ignored and a dev warning appears once → feed the list from a [Data Coordinator](./data-coordinator.md) (`data-ashlar-list-source`).
 
 ## Related
 

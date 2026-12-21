@@ -1,5 +1,5 @@
-import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, warn, isUnsafeAttrName, isUrlAttr, isSafeUrl } from '../../core';
-import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './table-model.js';
+import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, warn, parseRangeFilterKey, isUnsafeAttrName, isUrlAttr, isSafeUrl } from '../../core';
+import { calculateSelectionState, toggleRowSelection, toggleSelectAll, columnLock, isColumnLockStale } from './table-model.js';
 
 const UNSAFE_URL_SENTINEL = {};
 
@@ -177,6 +177,10 @@ const UNSAFE_URL_SENTINEL = {};
 		return temp.firstElementChild;
 	}
 
+	function _offsetWidth(el) {
+		return el.offsetWidth;
+	}
+
 	function _spacerRow(colSpan) {
 		const tr = document.createElement('tr');
 		tr.className = 'ashlar-table__spacer';
@@ -242,6 +246,7 @@ const UNSAFE_URL_SENTINEL = {};
 		this._vTop = 0;
 		this._scroll = null;
 		this._colgroup = null;
+		this._lockedFor = null;
 		this._rowPool = null;
 		this._topSpacer = null;
 		this._topTd = null;
@@ -280,6 +285,9 @@ const UNSAFE_URL_SENTINEL = {};
 		dom.addEventListener('ashlar-table:set-search', this._onSetSearch);
 
 		this._onSearchChange = function (e) {
+			// Only a search addressed to this table (its root, or its own <table>) counts. A search host nested inside
+			// it (the option list of a column filter popover in a <th>) bubbles its own ashlar-search:change through here.
+			if (e.target !== dom && e.target !== self.table) return;
 			e.preventDefault();
 			self._onSetSearch(e);
 		};
@@ -564,11 +572,20 @@ const UNSAFE_URL_SENTINEL = {};
 			dom.addEventListener('ashlar-sort:change', this._onSort);
 
 			this._onFilterChange = function (e) {
+				// The filter dispatches a separate copy on its target (this root); a filter root inside this table (a popover in a <th>) also bubbles its own notification through here.
+				if (e.target !== dom && e.target !== self.table) return;
 				e.preventDefault();
 				if (!e.detail) return;
 				const key = e.detail.key;
 				const values = e.detail.values || [];
 				if (!key) return;
+				if (parseRangeFilterKey(key)) {
+					if (!self._rangeFilterWarned) {
+						self._rangeFilterWarned = true;
+						warn('[ashlar-table] Range filter "' + key + '" ignored: range filters need a data-store source (data-ashlar-table-source).', dom);
+					}
+					return;
+				}
 
 				if (values.length === 0) {
 					delete self._columnFilters[key];
@@ -806,39 +823,51 @@ const UNSAFE_URL_SENTINEL = {};
 
 	// ─── Column width locking ──────────────────────────────────
 
+	// Rows swapped in and out while scrolling must not move the columns: an owned <colgroup> with one <col> per
+	// column-header cell that has a box, plus inline fixed layout. An authored <colgroup> (an empty one too) or CSS
+	// fixed layout opts out.
 	AshlarTable.prototype._lockColumnWidths = function () {
 		if (!this.table || !this.thead || this._colgroup) return;
-		// Respect consumer-authored <colgroup> or CSS fixed layout without overwriting column widths.
 		const existingColgroup = this.table.querySelector(':scope > colgroup');
 		if (existingColgroup) {
 			this._colgroup = existingColgroup;
 			return;
 		}
 		if (getComputedStyle(this.table).tableLayout === 'fixed') return;
-		// Header row has no box (card mode, hidden ancestor): don't lock 0px columns; retried on resize.
-		if (this.ths.length && !this.ths[0].offsetWidth) return;
-
-		const hostWidth = this.dom ? this.dom.clientWidth : 0;
-		const widths = this.ths.map(function (th) { return th.offsetWidth; });
-		const totalWidth = widths.reduce(function (sum, w) { return sum + w; }, 0);
-		// Use fluid percentages when the table fits its host so sidebar/window resizes
-		// shrink smoothly without triggering a spurious horizontal scrollbar; keep px
-		// when the table naturally overflows so wide columns remain readable and scroll.
-		const fitsHost = hostWidth > 0 && totalWidth > 0 && totalWidth <= hostWidth + 1;
+		// No header cell has a box (card mode, hidden ancestor): don't lock 0px columns; retried on resize.
+		const lock = columnLock(this.ths.map(_offsetWidth), this.dom.clientWidth);
+		if (!lock) return;
 
 		const colgroup = document.createElement('colgroup');
-		this.ths.forEach(function (th, i) {
+		lock.cols.forEach(function (width) {
 			const col = document.createElement('col');
-			col.style.width = fitsHost
-				? ((widths[i] / totalWidth) * 100).toFixed(3) + '%'
-				: widths[i] + 'px';
+			col.style.width = width;
 			colgroup.appendChild(col);
 		});
-
 		this.table.insertBefore(colgroup, this.table.firstChild);
 		this.table.style.tableLayout = 'fixed';
 		this._colgroup = colgroup;
-		this._colgroupOwned = true;
+		// Read with the lock in place, so a host whose width follows the table does not take our own lock for a change.
+		this._lockedFor = { width: this.dom.clientWidth, columns: lock.columns };
+	};
+
+	// Drops an owned lock; an authored <colgroup> stays.
+	AshlarTable.prototype._unlockColumnWidths = function () {
+		if (!this._lockedFor) return;
+		this._colgroup.remove();
+		this._colgroup = null;
+		this._lockedFor = null;
+		this.table.style.tableLayout = '';
+	};
+
+	// Once per virtual-scroll frame: when the host's width or the set of header cells with a box changed since the
+	// owned lock was measured, measure the natural widths and lock again. One synchronous pass, so nothing is painted
+	// in between. Returns true when it locked again.
+	AshlarTable.prototype._relockColumnWidths = function () {
+		if (!this._lockedFor || !isColumnLockStale(this._lockedFor, this.dom.clientWidth, this.ths.map(_offsetWidth))) return false;
+		this._unlockColumnWidths();
+		this._lockColumnWidths();
+		return true;
 	};
 
 	// ─── Render ────────────────────────────────────────────────
@@ -966,10 +995,12 @@ const UNSAFE_URL_SENTINEL = {};
 			host: this.dom,
 			body: this.tbody,
 			from: this.table.parentElement,
+			// onResize runs first in a frame whose width changed; a column hidden or shown by CSS needs no resize.
 			onFrame: function () {
+				if (self._relockColumnWidths()) self._vResized = true;
 				self._windowed ? self._renderWindowed() : self._renderVirtual();
 			},
-			// A lock deferred while the header row had no box happens here, before the re-measure.
+			// A lock deferred while no header cell had a box happens here; onFrame measures a stale one again.
 			onResize: function () {
 				self._lockColumnWidths();
 				self._vResized = true;
@@ -990,6 +1021,8 @@ const UNSAFE_URL_SENTINEL = {};
 		this._topTd = null;
 		this._bottomSpacer = null;
 		this._bottomTd = null;
+		// A data-driven table with every row in the DOM has no frame left to measure a lock again.
+		if (this.isDataDriven) this._unlockColumnWidths();
 	};
 
 	// ─── Row Pool (Cheetah / Glide style DOM Recycling) ────────
@@ -1278,6 +1311,9 @@ const UNSAFE_URL_SENTINEL = {};
 				}
 			}
 		}
+
+		// First rows on screen: lock the column widths (no-op once locked).
+		this._lockColumnWidths();
 
 		if (this._selectable) {
 			if (serverRows) this._restoreSelection();
@@ -1926,12 +1962,8 @@ const UNSAFE_URL_SENTINEL = {};
 			if (this._createdSelectAll) this._selectAllCheckbox.remove();
 		}
 
-		if (this._colgroup) {
-			if (this._colgroupOwned) this._colgroup.remove();
-			this._colgroup = null;
-			this._colgroupOwned = false;
-		}
-		if (this.table) this.table.style.tableLayout = '';
+		this._unlockColumnWidths();
+		this._colgroup = null;
 		if (this._windowed) this._teardownWindow();
 		this.dom.classList.remove('ashlar-table--loading');
 		this.dom.removeAttribute('aria-busy');

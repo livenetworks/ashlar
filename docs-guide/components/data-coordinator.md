@@ -81,7 +81,7 @@ If the server rejects the request instead (for example with a `500` or `422` err
 
 ### 3. Shared search, filtering, and sorting
 
-When [Search](./search.md), [Filter](./filter.md), or [Sort](./sort.md) controls point at the coordinator, typing or clicking a filter updates `data-ashlar-data-coordinator-search`, `-filters`, `-sort-field`, and `-sort-direction` on the coordinator element and refreshes all bound views together in one batched pass.
+When [Search](./search.md), [Filter](./filter.md), or [Sort](./sort.md) controls point at the coordinator, typing or clicking a filter updates `data-ashlar-data-coordinator-search`, `-filters`, `-sort-field`, and `-sort-direction` on the coordinator element and refreshes all bound views together in one batched pass. Each [Filter](./filter.md) control sends one key. A range filter sends one key per bound (`updated_at[min]`, `updated_at[max]`), and both are stored in `data-ashlar-data-coordinator-filters` like any other key (`updated_at%5Bmin%5D=1767225600`). A bound that is cleared removes its key.
 
 ### 4. Offline survival and conflict handling
 

@@ -126,6 +126,14 @@ connector.cancel('query'); // or connector.cancel(targetEl)
 
 ---
 
+## Filter parameters (remote contract)
+
+- `filters` become `key=v1,v2` query parameters.
+- Range bounds arrive as `field[min]=<record units>&field[max]=…` (Laravel: `$request->input('updated_at.min')`). Both are inclusive, and a missing bound is open.
+- For an array column the server must apply "any of" to `tags=3,7`.
+
+---
+
 ## Query Debounce
 
 Remote query requests (`ashlar-api-connector:request-query`) are debounced per key using a **leading-edge-then-coalesce** strategy:

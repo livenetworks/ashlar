@@ -1,4 +1,4 @@
-import { registerComponent, defineAttrs, attrSpec, attrStr, interceptValueProperty, warn } from '../../core';
+import { bindFormReset, registerComponent, defineAttrs, attrSpec, attrStr, interceptValueProperty, warn } from '../../core';
 import { generateSlug } from './slug-model.js';
 
 (function () {
@@ -15,6 +15,12 @@ import { generateSlug } from './slug-model.js';
 	const _inputValueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 
 	function AshlarSlug(dom) {
+		if (dom[DOM_ATTRIBUTE]) return dom[DOM_ATTRIBUTE];
+		dom[DOM_ATTRIBUTE] = this;
+		this.dom = dom;
+		this.form = null;
+		this.source = null;
+
 		if (dom.tagName !== 'INPUT') {
 			warn('[ashlar-slug] Can only be applied to <input>, got:', dom.tagName);
 			return this;
@@ -35,67 +41,54 @@ import { generateSlug } from './slug-model.js';
 			return this;
 		}
 
-		this.dom = dom;
+		const self = this;
 		this.form = form;
 		this.source = source;
 		this._pristine = dom.value === '';
 		this._mirroring = false;
-
-		const self = this;
+		this._formReset = bindFormReset(dom, function () {
+			self._pristine = dom.value === '';
+		});
 
 		interceptValueProperty(dom, _inputValueDesc, {
-			get: function () {
-				return _inputValueDesc.get.call(dom);
-			},
+			get: function () { return _inputValueDesc.get.call(dom); },
 			set: function (val) {
+				self._formReset.cancel(); // a newer write (including a mirror) supersedes a pending form reset
 				_inputValueDesc.set.call(dom, val);
-				if (!self._mirroring) {
-					self._pristine = (val === '' || val === null || val === undefined);
-				}
+				if (!self._mirroring) self._pristine = (val === '' || val === null || val === undefined);
 			}
 		});
 
-		this._onSource = function () {
-			if (!self._pristine) return;
-			self._mirror();
-		};
-		this._onSlug = function () {
-			if (self._mirroring) return;
-			self._pristine = (self.dom.value === '');
-		};
-		this._onFormReset = function () {
-			setTimeout(function () {
-				self._pristine = (self.dom.value === '');
-			}, 0);
-		};
-
+		this._onSource = function () { if (self._pristine) self._mirror(); };
+		this._onSlug = function () { if (!self._mirroring) self._pristine = dom.value === ''; };
 		source.addEventListener('input', this._onSource);
 		dom.addEventListener('input', this._onSlug);
-		form.addEventListener('reset', this._onFormReset);
 
 		// Initial check — if source field already has text and slug is pristine, mirror immediately
-		if (this._pristine && source.value && source.value.trim() !== '') {
-			this._mirror();
-		}
-
+		if (this._pristine && source.value.trim() !== '') this._mirror();
 		return this;
 	}
 
 	AshlarSlug.prototype._mirror = function () {
 		this._mirroring = true;
-		this.dom.value = generateSlug(this.source.value);
-		this.dom.dispatchEvent(new Event('input', { bubbles: true }));
-		this._mirroring = false;
+		try {
+			this.dom.value = generateSlug(this.source.value);
+			this.dom.dispatchEvent(new Event('input', { bubbles: true }));
+		} finally {
+			this._mirroring = false;
+		}
 	};
 
 	AshlarSlug.prototype.destroy = function () {
-		if (!this.dom[DOM_ATTRIBUTE]) return;
-		this.source.removeEventListener('input', this._onSource);
-		this.dom.removeEventListener('input', this._onSlug);
-		if (this._onFormReset && this.form) {
-			this.form.removeEventListener('reset', this._onFormReset);
+		if (this.dom[DOM_ATTRIBUTE] !== this) return;
+		if (this.source) {
+			this.source.removeEventListener('input', this._onSource);
+			this.dom.removeEventListener('input', this._onSlug);
+			this._formReset.dispose();
+			delete this.dom.value;
 		}
-		Object.defineProperty(this.dom, 'value', _inputValueDesc);
+		this.form = null;
+		this.source = null;
 		delete this.dom[DOM_ATTRIBUTE];
 	};
 

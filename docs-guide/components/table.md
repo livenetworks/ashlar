@@ -70,7 +70,7 @@ Adding `data-ashlar-value="120000"` on a formatted cell lets the table sort nume
 When `data-ashlar-table-source` is absent, `Table` works directly with the `<tr>` elements already inside `<tbody>`:
 
 - Reads each row's cells (preferring `data-ashlar-value` when present, and ignoring action columns during text search).
-- Locks column widths with a `<colgroup>` so headers stay stable while filtering or scrolling.
+- Locks column widths with a `<colgroup>` it creates (plus inline `table-layout: fixed`) so headers stay stable while filtering or scrolling. An authored `<colgroup>` (even an empty one) or CSS `table-layout: fixed` opts out.
 - Intercepts [Search](./search.md), [Filter](./filter.md), and [Sort](./sort.md) events targeting the table and filters or re-sorts rows locally in the browser using locale-aware text and number comparison.
 
 ### Mode 2: Data-Driven mode (`data-ashlar-table-source`)
@@ -85,12 +85,13 @@ Adding `data-ashlar-table-source="orders"` switches the table to render records 
 
 - **Automatic virtual scrolling (> 200 rows):** Once a table holds more than 200 rows, Ashlar automatically mounts only the rows near the visible viewport and uses spacer rows above and below so scrolling thousands of rows stays smooth (*virtual scrolling*).
 - **Server sliding-window paging (`data-ashlar-table-window`):** When a dataset has 50,000 rows on the server and should not be downloaded all at once, adding `data-ashlar-table-window="1000"` fetches aligned 200-row pages on demand as the user scrolls and discards distant pages from memory (*sliding-window paging*, powered by [Window Cache](./window-cache.md)). Instead of traditional "Page 1, 2, 3" links, users scroll one continuous table while memory stays bounded.
+- **Column widths while virtual scrolling:** a virtual or windowed table locks its columns on its first rendered rows. On each scroll frame it checks whether its own width, or the set of visible header cells, has changed (a side panel narrows it, a container query hides a column). If either changed, it measures and locks again in the same frame, so nothing flashes. A column hidden without any change to the table's size is picked up on the next scroll or resize. A data-driven table that drops back to 200 rows or fewer (or to no results) returns to automatic layout; a server-rendered table that is not virtual-scrolling keeps the lock it took when its rows were parsed.
 
 ## Examples
 
 ### Scenario 1: Server-rendered table with search, column filter, and reset
 
-Wrap the toolbar, table, and filter popover in [Table Coordinator](./table-coordinator.md) so active filter badges, `/` search focus, and "Reset" buttons work together:
+Wrap the toolbar, table, and filter popover in [Table Coordinator](./table-coordinator.md) so `/` search focus and Reset buttons work together:
 
 ```html
 <section class="section-card" data-ashlar-table-coordinator>
@@ -109,6 +110,13 @@ Wrap the toolbar, table, and filter popover in [Table Coordinator](./table-coord
 					<th data-ashlar-table-filter-col="role">
 						<span>Role</span>
 						<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="role-pop" aria-label="Filter role">Filter</button>
+						<div id="role-pop" data-ashlar-popover>
+							<ul data-ashlar-filter="team-table">
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-reset checked> All</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Admin"> Admin</label></li>
+								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Editor"> Editor</label></li>
+							</ul>
+						</div>
 					</th>
 				</tr>
 			</thead>
@@ -117,14 +125,6 @@ Wrap the toolbar, table, and filter popover in [Table Coordinator](./table-coord
 				<tr><td>Marko Iliev</td><td>Editor</td></tr>
 			</tbody>
 		</table>
-	</div>
-
-	<div id="role-pop" data-ashlar-popover>
-		<ul data-ashlar-filter="team-table">
-			<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-reset checked> All</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Admin"> Admin</label></li>
-			<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Editor"> Editor</label></li>
-		</ul>
 	</div>
 </section>
 ```
@@ -225,8 +225,8 @@ Add `data-ashlar-table-window` in Data-Driven mode to keep at most `1000` rows i
 |---|---|---|---|---|
 | `data-ashlar-table-body` | `<tbody>` | presence (author) | first `<tbody>` | Target `<tbody>` where rows and virtual spacers render. |
 | `data-ashlar-table-col` | `<th>` | field name (author) | — | Maps a column to a record property name. |
-| `data-ashlar-table-filter-col` | `<th>` | filter key (author) | falls back to `-table-col` | Maps a column header to [Filter](./filter.md) keys. |
-| `data-ashlar-table-col-filter` | `<button>` in `<th>` | presence (author) | — | Styled filter button; receives `.ashlar-filter-active` from [Table Coordinator](./table-coordinator.md). |
+| `data-ashlar-table-filter-col` | `<th>` | filter key (author) | falls back to `data-ashlar-filter-col`, `data-ashlar-filter-key`, then `data-ashlar-table-col` | Maps a column header to [Filter](./filter.md) keys. |
+| `data-ashlar-table-col-filter` | `<button>` in `<th>` | presence (author) | — | Styled filter button; its active look is CSS on the filter's `data-ashlar-filter-values` — author its popover right after it. |
 | `data-ashlar-table-col-select` | `<th>` or checkbox | presence (author) | — | Header select-all slot (auto-appends a checkbox if placed on `<th>`). |
 | `data-ashlar-table-row` | `<tr>` | presence (author) | — | Marks a data row in templates or hydrated HTML. |
 | `data-ashlar-table-row-id` | `[data-ashlar-table-row]` | record ID (author / runtime) | `record.id` | Unique key used for in-place DOM reuse and row selection. |
@@ -252,7 +252,7 @@ Add `data-ashlar-table-window` in Data-Driven mode to keep at most `1000` rows i
 | `ashlar-table:set-search` | listens | no | `{ query }` (or `{ term }`) | Applies a search query programmatically. |
 | `ashlar-table:request-clear-filters` | listens | no | — | Clears active search and column filters. |
 | `ashlar-table:request-clear-selection` | listens | no | — | Unchecks all selected rows and clears `selectedIds`. |
-| `ashlar-search:change` / `ashlar-filter:change` / `ashlar-sort:change` | listens | cancels default | query detail | Intercepted (`preventDefault()`) so `Table` handles local or Data-Driven querying. |
+| `ashlar-search:change` / `ashlar-filter:change` / `ashlar-sort:change` | listens | cancels default | query detail | Intercepted (`preventDefault()`) so `Table` handles local or Data-Driven querying (`ashlar-filter:change` in SSR mode only). Search and filter events count only when dispatched on the table root or its own `<table>`, so the bubbled copy from a host nested inside the table (an option search in a column popover) is ignored; a column filter still works because it also dispatches on its target. SSR mode ignores range keys (`field[min]` / `field[max]`) with a one-time dev warning. |
 | `ashlar-table:request-data` | emits | no | `{ table, sort, filters, search, queryGen, offset?, limit? }` | Requests records or a windowed slice from the data source. |
 | `ashlar-table:ready` | emits | no | `{ total }` | Fired after initial SSR parsing or seed hydration completes. |
 | `ashlar-table:rendered` | emits | no | `{ table, total, visible }` | Fired after Data-Driven rows render. |
@@ -275,7 +275,7 @@ Available on the wrapper element as `el.ashlarTable`.
 | `totalCount`, `visibleCount` | Unfiltered total and currently matching row counts. |
 | `selectedIds`, `selectedCount` | `Set` of selected row ID strings and its size (`selectedCount`). |
 | `currentSort`, `currentFilters`, `currentSearch` | Active Data-Driven query state. |
-| `destroy()` | Tears down virtual/windowed scroll, restores `<colgroup>` and visibility, removes listeners, and detaches `el.ashlarTable`. |
+| `destroy()` | Tears down virtual/windowed scroll, removes the `<colgroup>` it created (an authored `<colgroup>` and your own inline `table-layout` stay), restores visibility, removes listeners, and detaches `el.ashlarTable`. |
 
 ## Accessibility
 
@@ -288,6 +288,8 @@ Available on the wrapper element as `el.ashlarTable`.
 - Omitting `data-ashlar-sort-field` on `<ul data-ashlar-sort>` in Data-Driven mode → Data-Driven queries sort records by field name rather than DOM column index → always specify `data-ashlar-sort-field="fieldName"` when `data-ashlar-table-source` is set.
 - Placing `<span data-ashlar-table-filtered>` directly inside the `[data-ashlar-table]` root without an outer wrapper `<span>` → the table hides the counter's parent element when unfiltered → wrap filtered and selected counters in their own `<span>` as shown in Scenario 2.
 - Putting both `data-ashlar-table` and `data-ashlar-search` on the same element for a simple text-only filter → use plain `<table data-ashlar-search data-ashlar-search-items="tbody tr">` when you only want simple row hiding.
+- Giving the option search inside a column filter popover a bare `data-ashlar-search-clear` button → inside the table it resolves to the table's own search, so the clear button empties the table search instead of the option list → add `data-ashlar-search-clear-for="<option list id>"`.
+- Pointing a [Filter](./filter.md) range at a server-rendered table → the range keys are ignored and a dev warning appears once → use Data-Driven mode with a [Data Store](./data-store.md).
 
 ## Related
 

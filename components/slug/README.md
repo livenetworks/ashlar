@@ -110,4 +110,4 @@ The constructor warns and bails (returns `this` without attaching listeners) whe
 
 ### Destroy
 
-`destroy()` removes `_onSource` from the source field and `_onSlug` from the slug field, then deletes `dom[DOM_ATTRIBUTE]`. Guarded by `if (!this.dom[DOM_ATTRIBUTE]) return`, making it idempotent.
+`destroy()` removes `_onSource` from the source field and `_onSlug` from the slug field, disposes the `bindFormReset` binding, deletes the own `value` property, and deletes `dom[DOM_ATTRIBUTE]`. Guarded by instance identity (`this.dom[DOM_ATTRIBUTE] === this`), making it idempotent and safe against stale references.

@@ -3785,6 +3785,18 @@ table th:has([data-ashlar-sort]):has([data-ashlar-table-col-filter]) {
 table th:has([data-ashlar-sort]):has([data-ashlar-table-col-filter]) [data-ashlar-sort] {
   right: calc(var(--padding-x, var(--size-md)) + 1.75rem);
 }
+table th > [data-ashlar-popover] {
+  --font-size: var(--text-body-md);
+  font-size: var(--font-size);
+  --line-height: var(--lh-body-md);
+  line-height: var(--line-height);
+  font-weight: var(--font-normal);
+  text-transform: none;
+  letter-spacing: var(--tracking-normal);
+  text-align: start;
+  text-wrap: wrap;
+  white-space: normal;
+}
 table th[data-ashlar-table-col-select] {
   inline-size: 3rem;
 }
@@ -4074,17 +4086,17 @@ table.table-fixed td {
   vertical-align: middle;
   position: relative;
 }
-[data-ashlar-table-col-filter].ashlar-filter-active {
+[data-ashlar-table-col-filter]:has(+ [data-ashlar-popover] [data-ashlar-filter-values]) {
   opacity: 1;
   color: var(--color-accent);
 }
-[data-ashlar-table-col-filter].ashlar-filter-active::after {
+[data-ashlar-table-col-filter]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])::after {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 0.375rem;
-  height: 0.375rem;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
   border-radius: var(--radius-full);
   background: var(--color-accent);
 }
@@ -5171,6 +5183,9 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   margin: 0;
   min-inline-size: var(--popover-min-width, 14rem);
   max-inline-size: min(var(--popover-max-width, 24rem), 100vw - 2 * var(--size-md));
+  max-block-size: min(var(--popover-max-height, 100dvh), 100dvh - 2 * var(--size-md));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   --_popover-pad-y: var(--card-padding-y);
   --_popover-pad-x: var(--card-padding-x);
   --_menu-bleed-x: var(--_popover-pad-x);
@@ -5212,7 +5227,7 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
 [data-ashlar-popover]:has(> main, > form:only-child > main)[data-ashlar-popover=open] {
   display: flex;
   flex-direction: column;
-  max-block-size: min(80dvh, 36rem);
+  max-block-size: min(80dvh, 36rem, 100dvh - 2 * var(--size-md));
 }
 [data-ashlar-popover] > form:only-child:has(> main) {
   display: flex;

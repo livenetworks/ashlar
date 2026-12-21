@@ -166,11 +166,12 @@ Source: [theme/config/mixins/_popover.scss](../../theme/config/mixins/_popover.s
 - **Surface & elevation:** Opaque elevated surface (`--bg-elevated` + `--fg-default`), a mixed border ring (`--border-strong` / `--border-subtle`), and dual-layer `--shadow-floating` (via `--shadow-lg`).
 - **Subtle backdrop (`::backdrop`):** Renders `--color-scrim-subtle` via `var(--floating-backdrop, var(--color-scrim-subtle))` with entry fade-in only (`@starting-style`). Nested overlays inside `dialog`, `[data-ashlar-popover]`, or `[data-ashlar-dropdown-menu]`, stacked overlays marked with `[data-ashlar-floating-stacked]`, and overlays open while a modal dialog is active (`:root:has(dialog:modal)`) suppress their backdrop to `transparent`. The backdrop is a **visual cue only** (`pointer-events: none`) so outside clicks pass through; use [`modal`](./modal.md) when blocking modal inertia is required.
 - **Adaptive padding & structured anatomy:** Base prose/card popovers use `--card-padding-y` × `--card-padding-x`; compact list/menu/filter popovers (`:has(> ul, > nav > ul)`) use `--padding-y`; structured dialog/filter popovers (`:has(> main, > form:only-child > main)`) expand to `--popover-dialog-max-width` (`32rem` default) with zero outer padding, `panel-header`, scrollable `panel-body`, and `panel-footer`.
+- **Viewport block-size cap:** Every popover is capped at `min(var(--popover-max-height, 100dvh), calc(100dvh - 2 * var(--size-md)))` and scrolls inside (`overflow-y: auto`, `overscroll-behavior: contain`), mirroring the `--popover-max-width` inline cap. Direct `> ul` / `> nav > ul` lists keep their own `--filter-options-max-height` (`15rem`) scroll cap. Structured popovers keep `min(80dvh, 36rem)` under the same viewport guard and scroll only `<main>`; `--popover-max-height` does not apply to them, as `--popover-max-width` does not.
 
 ### Behavioral Concept
 
 1. **Top-Layer Promotion:** On open, `showPopover()` is invoked to natively elevate the element to the browser's top layer with a non-blocking subtle `::backdrop` (`pointer-events: none`).
-2. **Fixed Positioning:** Coordinates are computed dynamically in relation to the trigger's `getBoundingClientRect()` with an **8px** gap offset via `computePlacement`.
+2. **Fixed Positioning:** Coordinates are computed dynamically in relation to the trigger's `getBoundingClientRect()` with an **8px** gap offset via `computePlacement`. `measureHidden` reads the CSS-capped size, so the panel always fits the viewport and is clamped fully inside it when no side has room.
 3. **Passive Repositioning:** While open, window `scroll` and `resize` listeners automatically recalculate coordinates to keep the panel pinned.
 4. **Transition Animations:** The panel enters with `@include enter-scale-fade` and placement-aware `transform-origin` derived from `data-ashlar-popover-placement`, closing immediately (`display: none`) for deterministic dismissal.
 5. **Active Trigger Feedback:** Neutral triggers display an active state when `[aria-expanded="true"]` (keeping transparent borders inside `.app-header`), and `.ashlar-chevron` rotates 180° while open.
@@ -192,6 +193,8 @@ Source: [theme/config/mixins/_popover.scss](../../theme/config/mixins/_popover.s
 > 1. **Focus Traps:** Never block Tab navigation inside a popover.
 > 2. **Mismatching IDs:** The trigger's `data-ashlar-popover-for="abc"` must match the popover's `id="abc"` exactly.
 > 3. **Manual Stencil Placement:** Avoid inline positioning in HTML markup. The engine computes coordinates dynamically.
+> 4. **Removing the Block-Size Cap:** Never set `max-block-size: none` or `overflow: visible` on a popover — content taller than the viewport is pinned to the top edge and its end becomes unreachable. Tighten the cap with `--popover-max-height` instead.
+> 5. **Filter popover placement:** author a filter popover immediately after its trigger; otherwise the trigger never shows the active-filter look.
 
 ---
 

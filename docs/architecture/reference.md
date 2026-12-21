@@ -855,8 +855,9 @@ See [components/core/README.md](../../components/core/README.md) for the reactiv
 ```html
 <!-- th: data-ashlar-table-filter-col maps the filter key to this column         -->
 <!-- button: data-ashlar-popover-for opens the popover                           -->
-<!--         data-ashlar-table-col-filter is the JS hook                         -->
-<!-- .ashlar-filter-active on button = filter is active (JS-toggled; SCSS dot)   -->
+<!--         data-ashlar-table-col-filter is the JS hook and the styling hook    -->
+<!-- popover: authored IMMEDIATELY after its button — the active-filter look     -->
+<!--          is pure CSS: button:has(+ [data-ashlar-popover] [data-ashlar-filter-values]) -->
 <th data-ashlar-table-filter-col="department">
 	Department
 	<button type="button"
@@ -865,23 +866,21 @@ See [components/core/README.md](../../components/core/README.md) for the reactiv
 	        aria-label="Filter department">
 		<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 	</button>
+	<!-- showPopover() renders it in the top layer: no teleport, no overflow clipping -->
+	<div data-ashlar-popover id="filter-my-table-dept">
+		<!-- Optional: search control points at the OPTIONS UL id, NOT the table id -->
+		<!-- Pointing it at the table id would trigger whole-table search instead   -->
+		<input type="search" placeholder="Search..."
+		       data-ashlar-search-for="filter-my-table-dept-list">
+		<!-- The state attribute and the item selector live on the target -->
+		<ul id="filter-my-table-dept-list" data-ashlar-filter="my-table" data-ashlar-search="" data-ashlar-search-items="label">
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
+			<!-- Domain enum options — include zero-record options -->
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal"> Legal</label></li>
+		</ul>
+	</div>
 </th>
-
-<!-- Popover: placed as a sibling to [data-ashlar-table], NOT inside it          -->
-<!-- popover teleports this to <body> on open — escapes overflow clipping -->
-<div data-ashlar-popover id="filter-my-table-dept">
-	<!-- Optional: search control points at the OPTIONS UL id, NOT the table id -->
-	<!-- Pointing it at the table id would trigger whole-table search instead   -->
-	<input type="search" placeholder="Search..."
-	       data-ashlar-search-for="filter-my-table-dept-list">
-	<!-- The state attribute and the item selector live on the target -->
-	<ul id="filter-my-table-dept-list" data-ashlar-filter="my-table" data-ashlar-search="" data-ashlar-search-items="label">
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
-		<!-- Domain enum options — include zero-record options -->
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal"> Legal</label></li>
-	</ul>
-</div>
 ```
 
 ### Event Flow
@@ -895,12 +894,12 @@ User checks a checkbox
   → ashlar-table in SSR mode / data-store receives the event with preventDefault()
   → SSR: _applyFilterAndSort() + _render() + _updateFooter()
   → data-driven: data-store query-changed → coordinator re-serves data
-  → ashlar-table-coordinator toggles .ashlar-filter-active on the button
+  → filter keeps data-ashlar-filter-values on its root while values are set → CSS lights the button (no JS indicator)
 ```
 
-### Teleport Safety
+### Top-Layer Rendering (No Teleport)
 
-`popover` teleports the entire popover block to `<body>` on open (`components/popover/src/popover.js:91`). The search input and options `<ul>` travel together, so all `id` references remain valid. `filter` binds `change` directly on inputs at init time — post-teleport DOM position does not affect event wiring. `filter` dispatches on `getElementById(targetId)`, a document-global lookup, not a relative DOM traversal. Teleport is transparent to the event flow.
+`popover` never moves the element. On open it calls `showPopover()` on its `popover="manual"` container, which renders the panel in the browser's top layer. A popover authored inside `<th>` right after its button therefore escapes the table's overflow and stacking context while keeping the DOM position that the CSS indicator reads (`+` adjacency). `filter` binds `change` on its own root and dispatches on `getElementById(targetId)`, a document-global lookup, so DOM position never affects the event flow.
 
 ### The Two Distinct `search` Targets
 
@@ -913,9 +912,9 @@ The control always carries `data-ashlar-search-for`. The target carries `data-as
 
 ### Indicator Convention
 
-`.ashlar-filter-active` class on the filter `<button>` (the element with `data-ashlar-table-col-filter`). `@mixin table-filter-active` in `theme/config/mixins/_table.scss` styles the button: accent color + `::after` dot. JS toggles the class; SCSS owns the visual output.
+The active look is CSS only — no JS writes an indicator. A filter root (`<ul>` checkbox list or range `<fieldset>`) carries `data-ashlar-filter-values` only while it holds values, and its popover is authored immediately after the trigger. `@mixin filter-active-state` (`theme/config/mixins/_filter.scss`) is the single source of that condition: `&:has(+ [data-ashlar-popover] [data-ashlar-filter-values])`. Defaults: `@mixin table-filter` applies `table-filter-active` (full opacity, accent icon, corner `filter-active-dot`) to `[data-ashlar-table-col-filter]`; `theme/components/_filter.scss` applies `filter-trigger-active` (corner dot, no tint) to every other `[data-ashlar-popover-for]`. A consumer applies either look to any trigger: `#x { @include filter-active-state { @include filter-trigger-active; } }`. The corner dot is meant for neutral, outline or ghost triggers; on a solid accent button it is not visible, so a consumer picks a different look there.
 
-`[data-ashlar-table-col-filter]` may remain as a JS identification hook for finding the button. It must never be used as a CSS styling selector (CSS/JS hook boundary doctrine).
+`[data-ashlar-table-col-filter]` is both the JS hook and a styling hook, like every `data-ashlar-*` attribute (see "Styling `data-ashlar-*` Attributes" above).
 
 **Option rendering:** Filter options inside `[data-ashlar-popover]` render as filled accent pills via `@mixin pill` scoped to popover `> ul li label`. The checkbox input is visually hidden (clip-path pattern) but remains keyboard-focusable; `label:has(> input:checked)` delivers the accent fill; `label:has(> input:focus-visible)` delivers the focus ring.
 
@@ -925,7 +924,8 @@ The control always carries `data-ashlar-search-for`. The target carries `data-as
 
 | Attribute / Pattern | Replacement |
 |---|---|
-| `data-ashlar-table-filter-active` on `<th>` | `.ashlar-filter-active` on the `<button>` |
+| `data-ashlar-table-filter-active` on `<th>` | CSS state: `[data-ashlar-filter-values]` in the popover authored after the button |
+| `.ashlar-filter-active` on the filter `<button>` (removed in 3.3.0) | CSS state via `@mixin filter-active-state` — no JS indicator |
 | `data-ashlar-table-col-filter` as dropdown trigger | JS id hook only — pairs with `data-ashlar-popover-for` |
 | `data-ashlar-table-filter-options` JSON attribute | Removed — options are authored static HTML |
 | `<template data-ashlar-template="column-filter">` | Removed — markup is static |

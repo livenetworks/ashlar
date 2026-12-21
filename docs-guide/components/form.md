@@ -41,7 +41,7 @@ order: 30
 1. **Filling fields from a record (`ashlar-fill` with an object):**
    When you click a `[data-ashlar-fill-form]` button or call `window.Ashlar.ashlarFill(form, record)`, `form` matches each property in `record` against inputs by `name` (or `data-ashlar-fill-as`) across text inputs, hidden fields, `<select>` menus, checkboxes, and radio buttons. After writing each value, it fires standard `input` or `change` events so sibling behaviors like [Validate](./validate.md) and [Slug](./slug.md) react just as if a user typed.
 2. **Resetting cleanly (`ashlar-fill` with `null` or native `reset`):**
-   Clears user inputs, restores any default values that hidden inputs originally had when the page loaded (`data-ashlar-initial-value`), and returns `action` and `_method` back to "Create" mode.
+   Clears user inputs, restores any authored hidden inputs populated via `fill()`, and returns `action` and `_method` back to "Create" mode.
 3. **Switching between Create and Edit endpoints:**
    When `data-ashlar-form-action-edit` is set and the incoming record has a non-empty `id`, `form` rewrites `action` (replacing `:id` in the template, or appending `/<id>` to the base `action`) and writes a hidden `<input type="hidden" name="_method" value="PUT">` field (*method spoofing*, recognized by server frameworks like Laravel/Rails as well as [Data Coordinator](./data-coordinator.md)).
 
@@ -95,7 +95,6 @@ Clicking **Edit Ada (#42)** fills `id="42"` and `email="ada@example.com"`, chang
 | `data-ashlar-form-action-edit` | `<form>` | URL template \| presence (author) | `""` | Edit endpoint pattern; `:id` is replaced with `record.id` (or `/<id>` is appended to `action` if left blank). |
 | `data-ashlar-form-action-method` | `<form>` | `PUT` \| `POST` \| `PATCH` (author) | `PUT` | HTTP method written into `<input type="hidden" name="_method">` in edit mode. |
 | `data-ashlar-fill-as` | form control | property key (author) | — | Matches a different property key on the record instead of the input's `name`. |
-| `data-ashlar-initial-value` | hidden `<input>` | string (runtime) | initial `value` | Saved by runtime on non-`_method` hidden inputs so resets restore authored hidden values. |
 
 ### Events
 
@@ -110,7 +109,7 @@ Available on the `<form>` element as `form.ashlarForm`.
 | Member | Description |
 |---|---|
 | `fill(data)` | Populates controls via `populateForm()` and dispatches synthetic `input`/`change` events. |
-| `reset()` | Resets fields, restores initial hidden inputs and base `action`/`_method`, and notifies controls. |
+| `reset()` | Resets fields and restores authored hidden inputs and base `action`/`_method`. |
 | `destroy()` | Removes form listeners and detaches `form.ashlarForm`. |
 
 ## Accessibility

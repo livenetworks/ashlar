@@ -147,9 +147,12 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		'ul[data-ashlar-filter="' + id + '"] input[data-ashlar-filter-key="' + k + '"]:checked'))
 		.map(i => i.hasAttribute('data-ashlar-filter-reset') ? '*' : i.getAttribute('data-ashlar-filter-value')), TABLE, key);
 
-	const filterIndicator = key => page.evaluate((id, k) => document
-		.querySelector('#' + id + ' thead th[data-ashlar-table-filter-col="' + k + '"] button[data-ashlar-table-col-filter]')
-		.classList.contains('ashlar-filter-active'), TABLE, key);
+	const filterIndicator = key => page.evaluate((id, k) => {
+		const btn = document.querySelector('#' + id + ' thead th[data-ashlar-table-filter-col="' + k + '"] button[data-ashlar-table-col-filter]');
+		const popover = btn ? btn.nextElementSibling : null;
+		const root = popover && popover.matches('[data-ashlar-popover]') ? popover.querySelector('[data-ashlar-filter]') : null;
+		return root ? root.hasAttribute('data-ashlar-filter-values') : null;
+	}, TABLE, key);
 
 	async function openPopover(id) {
 		await page.click('button[data-ashlar-popover-for="' + id + '"]');
@@ -174,7 +177,7 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		}
 		for (const key of ['dept', 'role', 'status']) {
 			assert(same(await checkedValues(key), ['*']), `${key} filter starts on "All"`);
-			assert(await filterIndicator(key) === false, `${key} header button is not marked ashlar-filter-active`);
+			assert(await filterIndicator(key) === false, `${key} filter root has no data-ashlar-filter-values`);
 		}
 		assert((await searchState()).input === '', 'search input starts empty');
 	});
@@ -295,7 +298,7 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 			.map(tr => [tr.cells[0].textContent.trim(), tr.getAttribute('data-ashlar-filter-hide')]), TABLE);
 		assert(hide.every(([n, v]) => (v === 'true') === !ENGINEERING.includes(n)),
 			'non-matching rows carry data-ashlar-filter-hide="true", matching rows do not');
-		assert(await filterIndicator('dept') === true, 'ashlar-table-coordinator marks the dept header button ashlar-filter-active');
+		assert(await filterIndicator('dept') === true, 'dept filter root holds data-ashlar-filter-values');
 		assert(await filterIndicator('status') === false, 'status header button is not marked');
 	});
 
@@ -332,11 +335,11 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 		await clickFilter('status', 'Inactive');
 		await clickFilter('status', 'On Leave');
 		await expectVisible(['Elena Ristova', 'Aleksandar Naumov'], 'status On Leave');
-		assert(await filterIndicator('status') === true, 'status header button marked ashlar-filter-active');
+		assert(await filterIndicator('status') === true, 'status filter root holds data-ashlar-filter-values');
 		await clickFilter('status', null);
 		await clickFilter('role', 'QA Lead');
 		await expectVisible(['Jovana Milosevska'], 'role QA Lead');
-		assert(await filterIndicator('role') === true, 'role header button marked ashlar-filter-active');
+		assert(await filterIndicator('role') === true, 'role filter root holds data-ashlar-filter-values');
 	});
 
 	await section('Filters AND across columns', async () => {
@@ -362,7 +365,7 @@ run('demo/admin/table-filter.html', async ({ page }) => {
 			.querySelector('#filter-dept input[data-ashlar-filter-value="Finance"]').closest('label'));
 		await label.asElement().click();
 		await expectVisible(['Kristina Gjorgjevska', 'Darko Mitevski', 'Teodora Angelova'], 'clicking the "Finance" label filters the table');
-		assert(await filterIndicator('dept') === true, 'header button marked ashlar-filter-active');
+		assert(await filterIndicator('dept') === true, 'filter root holds data-ashlar-filter-values');
 		await closePopover('filter-dept');
 		const closed = await page.evaluate(() => document.getElementById('filter-dept').matches(':popover-open'));
 		assert(closed === false, 'Escape closes the popover (no longer :popover-open, aria-expanded="false")');

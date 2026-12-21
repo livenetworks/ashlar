@@ -1,3 +1,4 @@
+import { parseDateInput } from '../../core/date.js';
 import { matchesFilterValues } from '../../core/matching.js';
 
 /**
@@ -182,4 +183,104 @@ export function decodeFilterValues(raw) {
 		try { return decodeURIComponent(v); }
 		catch (e) { return v; }
 	}).filter(Boolean);
+}
+
+const RANGE_SEPARATOR = '..';
+
+// Trimmed text of a typed bound; null / undefined / whitespace are '' (open), a numeric 0 stays '0'.
+function _boundText(value) {
+	return value === null || value === undefined ? '' : String(value).trim();
+}
+
+/**
+ * Range state in typed units: 'min..max', either side may be empty; null when both are.
+ * @param {unknown} min
+ * @param {unknown} max
+ * @returns {string | null}
+ */
+export function encodeRangeValues(min, max) {
+	const low = _boundText(min);
+	const high = _boundText(max);
+	if (!low && !high) return null;
+	return low + RANGE_SEPARATOR + high;
+}
+
+/**
+ * Reverses encodeRangeValues; anything malformed reads as an empty range.
+ * @param {unknown} raw
+ * @returns {{ min: string, max: string }}
+ */
+export function decodeRangeValues(raw) {
+	const empty = { min: '', max: '' };
+	if (!raw || typeof raw !== 'string') return empty;
+	const parts = raw.split(RANGE_SEPARATOR);
+	if (parts.length !== 2) return empty;
+	return { min: parts[0].trim(), max: parts[1].trim() };
+}
+
+function _typedNumber(value, type) {
+	const text = _boundText(value);
+	if (!text) return null;
+	if (type === 'date') {
+		const date = parseDateInput(text);
+		return date ? new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() : null;
+	}
+	const num = Number(text);
+	return Number.isFinite(num) ? num : null;
+}
+
+/**
+ * Typed bounds to record-unit bound strings ('' = open). Bounds are swapped in typed units, before the
+ * date conversion: swapping converted values would cut off both edge days. A date range runs from local
+ * midnight of the first day to one unit before local midnight after the last day (DST-safe).
+ * @param {unknown} min
+ * @param {unknown} max
+ * @param {'date'|'number'} type
+ * @param {'s'|'ms'} unit
+ * @param {number} scale
+ * @returns {{ min: string, max: string }}
+ */
+export function rangeToRecordBounds(min, max, type, unit, scale) {
+	let low = _typedNumber(min, type);
+	let high = _typedNumber(max, type);
+	if (low !== null && high !== null && low > high) {
+		const swap = low;
+		low = high;
+		high = swap;
+	}
+	if (type === 'date') {
+		const perUnit = unit === 'ms' ? 1 : 1000;
+		let end = '';
+		if (high !== null) {
+			const last = new Date(high);
+			const next = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1).getTime();
+			end = String(Math.floor(next / perUnit) - 1);
+		}
+		return { min: low === null ? '' : String(Math.floor(low / perUnit)), max: end };
+	}
+	// A 0, negative or non-finite scale would collapse or reverse the bounds; 15 significant digits drop float noise.
+	const factor = Number.isFinite(scale) && scale > 0 ? scale : 1;
+	const toRecord = value => value === null ? '' : String(Number((value * factor).toPrecision(15)));
+	return { min: toRecord(low), max: toRecord(high) };
+}
+
+/**
+ * Compares a range render with the previous one ({ key, values, state } or null). No previous render
+ * counts as an empty range, so an untouched root never emits. `reset` marks the move from a set bound
+ * to both bounds open.
+ * @param {{ key: string, values: string[], state: string | null } | null} prev
+ * @param {string} field
+ * @param {string[]} values
+ * @param {string | null} state
+ * @returns {{ changed: boolean, boundsChanged: boolean, reset: boolean }}
+ */
+export function diffRangeState(prev, field, values, state) {
+	const base = prev || { key: field, values: ['', ''], state: null };
+	const boundsChanged = base.key !== field || arraysDiffer(base.values, values);
+	const wasActive = base.values[0] !== '' || base.values[1] !== '';
+	return {
+		changed: boundsChanged || base.state !== state,
+		boundsChanged: boundsChanged,
+		reset: boundsChanged && wasActive && values[0] === '' && values[1] === ''
+	};
 }

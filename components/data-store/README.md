@@ -106,7 +106,13 @@ const { data, total, filtered } = await store.getAll({
 ```
 
 - **Natural Sorting:** Sorting uses `Intl.Collator` configured with `{ numeric: true, sensitivity: 'base' }` for natural alphabetical/numeric ordering. `null` and `undefined` values are correctly sorted to the end of the collection (or the beginning if sorting descending).
-- **Filtering:** Filters perform exact string matches against arrays of values.
+- **Filtering:** Exact, case-insensitive match, OR within a key, AND across keys. An array field matches if any element matches. `field[min]` / `field[max]` keys are inclusive numeric bounds on the first value (numbers or non-blank numeric strings; a blank or non-numeric limit matches nothing), and records without a finite number in that field are excluded while the bound is active.
+
+```javascript
+const { data } = await store.getAll({
+	filters: { status: ['Approved'], 'updated_at[min]': ['1767225600'] }
+});
+```
 - **Text Search:** Compares the lowercase query string against the lowercase values of fields declared under `data-ashlar-data-store-search-fields`.
 
 ### 2. Presenters / Decorators

@@ -1,0 +1,14 @@
+{
+	"storeId": "seed-docs",
+	"sizeUnits": {
+		"kilobyte": "KB",
+		"megabyte": "MB"
+	},
+	"statusBadges": {
+		"Approved": "success",
+		"Draft": "info",
+		"Pending": "warning",
+		"Rejected": "danger"
+	},
+	"defaultBadge": "secondary"
+}

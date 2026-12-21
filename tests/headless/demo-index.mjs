@@ -11,9 +11,7 @@ const PAGE_URL = new URL('http://ln-ashlar.test/index.html').href;
 
 // [source] demo/index.html, one entry per <a class="demo-card">, in document order.
 const CARDS = [
-	{ href: 'reactive-showcase/', title: 'Ashlar Reactive Workspace', badge: 'Reactive 3.0', icon: 'ashlar-icon-bolt' },
 	{ href: 'admin/index.html', title: 'Admin Dashboard', badge: 'Component Suite', icon: 'ashlar-icon-chart-bar' },
-	{ href: 'spa/', title: 'DocuFlow SPA', badge: 'Enterprise Edge', icon: 'ashlar-icon-files' },
 	{ href: 'landing/index.html', title: 'Presentation, Corporate & Motion', badge: 'Unified Showcase', icon: 'ashlar-icon-sparkles' },
 	{ href: 'scoped-theme.html', title: 'Scoped Theming', badge: 'Feature Demo', icon: 'ashlar-icon-palette' }
 ];

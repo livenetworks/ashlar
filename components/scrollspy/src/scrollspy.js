@@ -1,4 +1,4 @@
-import { dispatch, dispatchCancelable, registerComponent } from '../../core';
+import { compareDocumentOrder, dispatch, dispatchCancelable, registerComponent } from '../../core';
 import { fragmentId, pickActiveSection } from './scrollspy-model.js';
 
 // ==========================================================================
@@ -32,6 +32,8 @@ import { fragmentId, pickActiveSection } from './scrollspy-model.js';
 	// ─── Component ─────────────────────────────────────────────
 
 	function AshlarScrollspy(dom) {
+		if (dom[DOM_ATTRIBUTE]) return dom[DOM_ATTRIBUTE];
+		dom[DOM_ATTRIBUTE] = this;
 		this.dom = dom;
 		this._links = new Map();      // id → [a, a…]
 		this._geometry = new Map();   // id → { inZone, fullyVisible }
@@ -50,9 +52,7 @@ import { fragmentId, pickActiveSection } from './scrollspy-model.js';
 			}
 			this._links.get(id).push(anchors[i]);
 		}
-		this._sections.sort(function (a, b) {
-			return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-		});
+		this._sections.sort(compareDocumentOrder);
 
 		_mark(this, this._committed, true);
 		if (!this._sections.length) return this;
@@ -90,7 +90,7 @@ import { fragmentId, pickActiveSection } from './scrollspy-model.js';
 	};
 
 	AshlarScrollspy.prototype.destroy = function () {
-		if (!this.dom[DOM_ATTRIBUTE]) return;
+		if (this.dom[DOM_ATTRIBUTE] !== this) return;
 		if (this._zone) this._zone.disconnect();
 		if (this._end) this._end.disconnect();
 		_mark(this, this._committed, false);

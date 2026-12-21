@@ -265,7 +265,7 @@ Column filters use static authored markup — a `[data-ashlar-popover]` block co
 
 - **SSR Mode (`!this.isDataDriven`)**: `ashlar-table` listens for `ashlar-filter:change` directly on its root element. It calls `e.preventDefault()` (preventing `filter`'s default child-hiding DOM mutation), updates its in-memory `_columnFilters[key]`, runs `_applyFilterAndSort()`, `_render()`, and `_updateFooter()`, and dispatches `ashlar-table:filter`.
 - **Data-Driven Mode (`this.isDataDriven`)**: `ashlar-table` does not filter locally — `data-store` intercepts `ashlar-filter:change` on the shared store, updates `query.filters[key]`, and `data-coordinator` re-serves updated datasets to the table via `ashlar-table:set-data`.
-- **Header Indicator**: `ashlar-table-coordinator` receives the bubbled `ashlar-filter:change` from the popover, maps `e.detail.key` to a column via `data-ashlar-table-filter-col` on `<th>`, and toggles `.ashlar-filter-active` on the funnel `<button>` (the dot indicator).
+- **Header Indicator**: The funnel's active look is pure CSS: `[data-ashlar-table-col-filter]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])`, applied by `@mixin table-filter` → `table-filter-active`. Author the filter popover immediately after the funnel button, inside the `<th>`.
 - **URL Query Synchronization (`data-ashlar-query`)**: Adding `data-ashlar-query` to the search input (`data-ashlar-query="search"` or `q`), sort controls (`data-ashlar-query="sort"`), or column filter lists (`data-ashlar-query="department"`) synchronizes the table's state to browser URL search parameters (`?search=...&department=...&sort=...`) via `history.replaceState`. Works out-of-the-box in both SSR and Data-Driven modes without custom page coordinators.
 
 ### What ashlar-table does NOT do
@@ -286,19 +286,18 @@ Column filters use static authored markup — a `[data-ashlar-popover]` block co
 	        aria-label="Filter department">
 		<svg class="icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 	</button>
+	<!-- Popover: immediately after its trigger, inside the <th> (native top layer: never moved, never clipped) -->
+	<div data-ashlar-popover id="filter-dept">
+		<search aria-label="Filter departments">
+			<input type="search" data-ashlar-search-for="filter-dept-list" placeholder="Search...">
+			<button type="button" data-ashlar-search-clear data-ashlar-search-clear-for="filter-dept-list" aria-label="Clear search"><svg class="icon"><use href="#ashlar-icon-x"></use></svg></button>
+		</search>
+		<ul id="filter-dept-list" data-ashlar-search="" data-ashlar-filter="my-table" data-ashlar-search-items="label">
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
+			<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
+		</ul>
+	</div>
 </th>
-
-<!-- Popover: sibling to [data-ashlar-table], not inside it -->
-<div data-ashlar-popover id="filter-dept">
-	<search aria-label="Filter departments">
-		<input type="search" data-ashlar-search-for="filter-dept-list" placeholder="Search...">
-		<button type="button" data-ashlar-search-clear aria-label="Clear search"><svg class="icon"><use href="#ashlar-icon-x"></use></svg></button>
-	</search>
-	<ul id="filter-dept-list" data-ashlar-search="" data-ashlar-filter="my-table" data-ashlar-search-items="label">
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
-		<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Engineering"> Engineering</label></li>
-	</ul>
-</div>
 ```
 
 Options come from the domain (backend enum or lookup), never derived from the dataset. Include options that may have zero matches — they represent valid domain states.
@@ -307,7 +306,7 @@ Options come from the domain (backend enum or lookup), never derived from the da
 
 **SSR mode:** `data-ashlar-table-clear` on a button inside the table wrapper. Clears search term and all `[data-ashlar-filter]` containers targeting this table.
 
-**Data-driven mode:** `data-ashlar-table-clear-all` on a button. Resets `currentFilters`, clears visual indicators on all filter buttons, and calls `_requestData()`.
+**Data-driven mode:** `data-ashlar-table-clear-all` on a button. Resets `currentFilters`, resets the search and the filter controls (including range roots), and calls `_requestData()`. The funnel's active look disappears because the filter removes `data-ashlar-filter-values`; no class is involved.
 
 ---
 
@@ -340,7 +339,6 @@ Source: `components/table/table.js`. Sort is a separate, co-loaded component —
 | `set-loading` (subsequent) | `.ashlar-table--loading` on wrapper, toggles `[data-ashlar-table-loading]` in footer, sets `aria-busy` |
 | `set-data` / sort / filter / search | data-driven: rows are matched to records by id and updated/reused in place, new records get a cloned template (or parsed `record.html`) row, rows of records that left are removed, `reorderChildren` moves only rows that changed place; SSR: authored `<tr>` elements reordered via `reorderChildren`; footer counters (`data-ashlar-table-total` / `-filtered` / `-selected`) updated; `[data-ashlar-table-loading]` hidden |
 | sort click | `data-ashlar-sort-state` on the `[data-ashlar-sort]` element, owned entirely by `sort` — `ashlar-table` never touches it |
-| filter change | `.ashlar-filter-active` toggled on the column's filter button |
 
 ### Row reuse
 
@@ -376,7 +374,7 @@ wrapper — see `components/sort/README.md`).
 
 ### Search integration (`search`)
 
-SSR mode also self-binds `ashlar-search:change` directly on itself, mirroring `ashlar-sort:change` above — an SSR table with a `[data-ashlar-search-for="<its own id>"]` input works standalone, no coordinator required. Data-driven mode relies on `ashlar-table-coordinator` translating `ashlar-search:change` into `ashlar-table:set-search` — do not wrap an SSR table in `[data-ashlar-table-coordinator]`, it will double-process search.
+SSR mode also self-binds `ashlar-search:change` directly on itself, mirroring `ashlar-sort:change` above — an SSR table with a `[data-ashlar-search-for="<its own id>"]` input works standalone, no coordinator required. Only events dispatched on the table root (or on its own `<table>`) count: a search or filter host nested inside the table (a column filter popover's option list in a `<th>`) bubbles its own `ashlar-search:change` / `ashlar-filter:change` through the table, and the table ignores those. Give the option search's clear button `data-ashlar-search-clear-for="<option list id>"`: a bare `data-ashlar-search-clear` inside the table resolves to the table's own search. Data-driven mode relies on `ashlar-table-coordinator` translating `ashlar-search:change` into `ashlar-table:set-search` — do not wrap an SSR table in `[data-ashlar-table-coordinator]`, it will double-process search.
 
 **Search-only SSR tables skip `ashlar-table` entirely.** If the table has no
 sort, no column filters, and no `data-ashlar-table-source` — just pre-rendered
@@ -399,7 +397,11 @@ A single observer on `document.body`: new `data-ashlar-table` root injected → 
 
 `_rowHeight` is measured once, from the first rows that exist (`_parseRows`, else `_enableVirtualScroll`). While virtual scrolling is active, a window `resize` and a change of the component's own width (a sidebar that opens, a hidden panel that is shown) set a flag in the same animation frame as scroll. The next `_renderVirtual` re-measures the pitch of the rendered block (first to last pool row) before it writes anything. If the pitch changed, for example because a media query turned rows into stacked cards, the window is recomputed and the scroll position moves so the record at the top of the viewport stays there. `calculateVirtualWindow` still assumes uniform rows, so the pitch is an average.
 
-Column widths are locked once (`<colgroup>` + inline `table-layout: fixed`), from the column-header row, and only while that row has a box. A header that is hidden at bootstrap (stacked-card mode, or a hidden ancestor) defers the lock. A virtual table retries it on each window `resize` and each change of its own width until it succeeds. A non-virtual table stays on automatic layout.
+Column widths are locked so the rows swapped in and out while scrolling cannot move the columns: an owned `<colgroup>` with one `<col>` per column-header cell that has a box, plus inline `table-layout: fixed`. The widths are percentages when the measured cells fit the host and pixels when they overflow it. Server-rendered rows are locked when they are parsed, whatever their count (an SSR table, or the first rows of a data-driven table); a virtual or windowed table locks on its first rendered rows. A header row without a box (stacked cards, a hidden ancestor) defers the lock; a virtual or windowed table retries it on each width change and each newly rendered window.
+
+While a table virtual-scrolls (more than 200 rows, or windowed), every animation frame compares the host's width and which column-header cells have a box with what the lock was measured for. When either changed (a side panel narrows the table, a container query hides a column), the lock is dropped, the natural widths of the rendered rows are measured and the columns are locked again in the same frame, before the pitch re-measure above, so nothing flashes. The width is read after the lock is in place, so a host whose width follows the table does not take its own lock for a change. A column hidden without any change to the table's size is picked up on the next scroll or resize. An SSR table that is not virtual-scrolling keeps its lock as it was taken. A data-driven table without server-rendered rows that renders 200 rows or fewer stays on automatic layout; one hydrated from server-rendered rows keeps the lock taken in `_parseRows`, and one that leaves virtual scrolling (200 rows or fewer, no results) drops its lock.
+
+**Opting out.** An authored `<colgroup>`, even an empty one, is adopted as is: `ashlar-table` never locks, measures again or removes it, and the table keeps the layout its CSS gives. CSS `table-layout: fixed` (`table.table-fixed`, `--table-layout: fixed`) also skips the lock.
 
 ### Windowed cache mechanics
 

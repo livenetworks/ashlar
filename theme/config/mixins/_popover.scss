@@ -16,6 +16,13 @@
 	margin: 0;
 	min-inline-size: var(--popover-min-width, 14rem);
 	max-inline-size: min(var(--popover-max-width, 24rem), calc(100vw - 2 * var(--size-md)));
+	// Viewport-edge offset — never taller than the viewport minus a --size-md gutter
+	// per edge (mirrors max-inline-size); content scrolls inside. Stateless, so
+	// measureHidden() reads the capped size and computePlacement() always fits it.
+	// --popover-max-height (a length) can only tighten the cap.
+	max-block-size: min(var(--popover-max-height, 100dvh), calc(100dvh - 2 * var(--size-md)));
+	overflow-y: auto;
+	overscroll-behavior: contain;
 	--_popover-pad-y: var(--card-padding-y);
 	--_popover-pad-x: var(--card-padding-x);
 	--_menu-bleed-x:  var(--_popover-pad-x);
@@ -53,7 +60,9 @@
 		&[data-ashlar-popover="open"] {
 			display: flex;
 			flex-direction: column;
-			max-block-size: min(80dvh, 36rem);
+			// > main scrolls; the third term keeps this cap at or below the
+			// base viewport cap on any viewport height.
+			max-block-size: min(80dvh, 36rem, calc(100dvh - 2 * var(--size-md)));
 		}
 	}
 

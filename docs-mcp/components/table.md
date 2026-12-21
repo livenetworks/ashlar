@@ -261,7 +261,7 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `data-ashlar-table-count` | Root container | `Integer` (min 0) | - | Declared unfiltered grand total for a windowed table seeded with resident rows. |
 | `data-ashlar-table-col` | `<th>` | `String` | - | Maps a table header to a JSON payload field. |
 | `data-ashlar-value` | `<td>` | `String` | - | Raw machine-readable value used for sorting and filtering in place of formatted cell text (read via `readValue()` in `core`). |
-| `data-ashlar-table-col-filter` | `<button>` | - | - | Receives `.ashlar-filter-active` styling when filters are active on the column. |
+| `data-ashlar-table-col-filter` | `<button>` | - | - | Funnel button in `<th>`. Its active look is CSS: `[data-ashlar-table-col-filter]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])` (`@mixin table-filter` → `table-filter-active`). Author the filter popover immediately after it, inside the `<th>`. |
 | `data-ashlar-table-col-select` | `<th>` | - | - | Marks a header column containing the global "Select All" checkbox. |
 | `data-ashlar-table-row` | `<tr>` | - | - | Identifies the row element inside a row template. |
 | `data-ashlar-table-row-id` | `<tr>` | `String` | - | Rendered unique ID of the row, populated from record. |
@@ -354,7 +354,9 @@ Automatically activates when rows exceed `VIRTUAL_THRESHOLD = 200`.
 ```
 
 #### 2. Width Locking (`_lockColumnWidths`)
-To prevent column width adjustments as virtual scrolling swaps rows in and out of the viewport, `ashlar-table` generates a `<colgroup>` on initial render: when the table naturally fits inside its host (`totalWidth <= hostWidth`), columns are locked with fluid percentages (`%`) so resizing the window or toggling a sidebar shrinks columns smoothly without triggering a spurious horizontal scrollbar; when the table naturally overflows its host, columns are locked in pixels (`px`) so wide columns remain readable and scroll horizontally. Any consumer-authored `<colgroup>` or explicit `table-layout: fixed` (`.table-fixed` / `--table-layout: fixed`) is respected without overwriting column widths.
+To stop columns moving as virtual scrolling swaps rows in and out, `ashlar-table` writes an owned `<colgroup>` with one `<col>` per column-header cell that has a box, plus inline `table-layout: fixed`: fluid percentages (`%`) when the measured cells fit the host, pixels (`px`) when they overflow it. Server-rendered rows are locked when parsed (any count), a virtual or windowed table on its first rendered rows; a header row without a box (stacked cards, hidden ancestor) defers it (retried on each width change and newly rendered window).
+* **Re-lock:** while the table virtual-scrolls or is windowed, each animation frame compares the host's width and which header cells have a box with what the lock was measured for. On a change (a side panel narrows the table, a container query hides a column) the lock is dropped, natural widths are measured and the columns are locked again in the same frame — no flash, no work while only scrolling. A column hidden with no size change is picked up on the next scroll or resize. An SSR table that is not virtual-scrolling keeps its lock as taken; a data-driven table that leaves virtual scrolling (≤ 200 rows, no results) drops it and returns to automatic layout.
+* **Opt-out:** an authored `<colgroup>` (even an empty one) is adopted as is — never locked, re-measured or removed. CSS `table-layout: fixed` (`.table-fixed` / `--table-layout: fixed`) also skips the lock.
 
 #### 3. Locale-Aware Sorting
 Text comparisons utilize `Intl.Collator` read from the document `<html lang>` tag (case-insensitive, ignoring diacritics). Status counters in the footer are localized via `Intl.NumberFormat`.
@@ -377,6 +379,7 @@ Text comparisons utilize `Intl.Collator` read from the document `<html lang>` ta
 > 1. **Missing `<ul data-ashlar-sort>` in header:** Column sorting is provided entirely by [`sort`](./sort.md), composed inside the `<th>` (see markup above). `ashlar-table` never renders a sort control itself — an `<th>` without a `data-ashlar-sort` descendant is simply not sortable; no diagnostic is raised.
 > 2. **Manual DOM Injection:** In Data-Driven mode, do not append table rows manually. Modifying dataset collections must go through the coordinator via `ashlar-table:set-data` events to preserve virtual scrolling and selected states.
 > 3. **Unformatted SSR Sort:** Column sorting on dates or formatted currencies will fail if done via raw text. Always define `data-ashlar-value` attributes with raw values on `<td>` cells for proper sorting.
+> 4. **Nested search / filter hosts:** Only events dispatched on the table root (or on its own `<table>`) count: a search or filter host nested inside the table (a column filter popover's option list in a `<th>`) bubbles its own `ashlar-search:change` / `ashlar-filter:change` through the table, and the table ignores those. Give the option search's clear button `data-ashlar-search-clear-for="<option list id>"`: a bare `data-ashlar-search-clear` inside the table resolves to the table's own search.
 
 
 ---

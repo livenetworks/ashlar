@@ -25,7 +25,6 @@ const KNOWN_STATE_CLASSES = [
 	'ashlar-item-selected',
 	'ashlar-table--loading',
 	'ashlar-list--loading',
-	'ashlar-filter-active',
 	'ashlar-editor-active',
 	'ashlar-sortable--dragging',
 	'ashlar-sortable--drop-before',
@@ -48,7 +47,7 @@ const COMPONENT_STATE_MAPPING = {
 	'modal': ['.ashlar-modal-open', '.ashlar-out', '.ashlar-enter', '[open]'],
 	'table': ['.ashlar-row-selected', '.ashlar-row-focused', '.ashlar-table--loading'],
 	'list': ['.ashlar-item-selected', '.ashlar-list--loading'],
-	'filter': ['.ashlar-filter-active'],
+	'filter': ['[data-ashlar-filter-values]'],
 	'editor': ['.ashlar-editor-active'],
 	'sortable': ['.ashlar-sortable--dragging', '.ashlar-sortable--drop-before', '.ashlar-sortable--drop-after'],
 	'ajax': ['.ashlar-ajax--loading'],
@@ -108,7 +107,6 @@ function parseArgs() {
 	if (options.htmlDirs.length === 0) {
 		options.htmlDirs = [
 			path.join(REPO_ROOT, 'demo', 'admin'),
-			path.join(REPO_ROOT, 'demo', 'spa'),
 			path.join(REPO_ROOT, 'demo', 'docuflow')
 		];
 	}
@@ -445,10 +443,18 @@ function buildTreePaths(node, currentDepth, maxDepth) {
 }
 
 /**
- * Парсира и извлекува сите компоненти и нивните хиерархиски структури
+ * Парсира и извлекува сите компоненти и нивните хиерархиски структури,
+ * плус бројот на појавувања на секој атрибут деклариран во шемите, на кој било елемент
  */
-function extractManifestData(htmlFiles, schemaMap, maxDepth) {
+export function extractManifestData(htmlSources, schemaMap, maxDepth) {
 	const componentMap = new Map(); // componentRootSelector -> { totalCount: 0, pathCounts: Map<pathStr, count>, states: Set }
+	const attrCounts = new Map(); // attrName -> број на елементи што го носат
+	const declaredAttrs = new Set();
+	for (const schema of schemaMap.values()) {
+		for (const attr of schema.attrs) {
+			declaredAttrs.add(attr);
+		}
+	}
 
 	// Иницијализирај компоненти од шемите
 	for (const [compName, schema] of schemaMap.entries()) {
@@ -464,6 +470,12 @@ function extractManifestData(htmlFiles, schemaMap, maxDepth) {
 
 	function traverse(node) {
 		const attrs = node.attributes || {};
+
+		for (const name of Object.keys(attrs)) {
+			if (declaredAttrs.has(name)) {
+				attrCounts.set(name, (attrCounts.get(name) || 0) + 1);
+			}
+		}
 
 		// Провери за секоја позната компонента
 		for (const [compName, schema] of schemaMap.entries()) {
@@ -502,19 +514,17 @@ function extractManifestData(htmlFiles, schemaMap, maxDepth) {
 		}
 	}
 
-	for (const file of htmlFiles) {
-		const content = fs.readFileSync(file, 'utf8');
-		const domTree = parseHTML(content);
-		traverse(domTree);
+	for (const html of htmlSources) {
+		traverse(parseHTML(html));
 	}
 
-	return componentMap;
+	return { componentMap, attrCounts };
 }
 
 /**
  * Го форматира манифестот во чист текстуален приказ со вгнездени броеви
  */
-function renderTextManifest(componentMap) {
+export function renderTextManifest(componentMap, attrCounts = new Map()) {
 	const outputLines = [];
 
 	const sortedEntries = [...componentMap.entries()]
@@ -540,6 +550,15 @@ function renderTextManifest(componentMap) {
 			outputLines.push(`  состојби: ${statesStr}`);
 		}
 
+		outputLines.push('');
+	}
+
+	if (attrCounts.size > 0) {
+		outputLines.push('атрибути од шемите');
+		const sortedAttrs = [...attrCounts.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+		for (const [name, count] of sortedAttrs) {
+			outputLines.push(`${`  ${name}`.padEnd(50)} ×${count}`);
+		}
 		outputLines.push('');
 	}
 
@@ -745,9 +764,10 @@ function main() {
 	console.log(`[extract-manifest] Пронајдени ${htmlFiles.length} компајлирани HTML фајлови.`);
 
 	console.log(`[extract-manifest] Анализирам маркап и содржина на <template> елементи...`);
-	const componentMap = extractManifestData(htmlFiles, schemaMap, options.maxDepth);
+	const htmlSources = htmlFiles.map((file) => fs.readFileSync(file, 'utf8'));
+	const { componentMap, attrCounts } = extractManifestData(htmlSources, schemaMap, options.maxDepth);
 
-	const textOutput = renderTextManifest(componentMap);
+	const textOutput = renderTextManifest(componentMap, attrCounts);
 
 	if (options.check) {
 		const targetPathRel = path.relative(REPO_ROOT, options.targetPath).replace(/\\/g, '/') || options.targetPath;
@@ -783,4 +803,6 @@ function main() {
 	}
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+	main();
+}

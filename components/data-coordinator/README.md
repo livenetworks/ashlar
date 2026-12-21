@@ -185,7 +185,7 @@ sort, is not a query change and does nothing.
 
 `ashlar-filter:change` carries **one key** per control, so the attribute accumulates keys across
 however many filter controls are bound. An empty `values` array removes that key; when the
-last key goes, the attribute is removed rather than left as an empty string. `ashlar-sort:change`
+last key goes, the attribute is removed rather than left as an empty string. A range control sends one event per bound (`field[min]`, `field[max]`), and both land as ordinary keys in `data-ashlar-data-coordinator-filters` (`updated_at%5Bmin%5D=…`). `ashlar-sort:change`
 emits `direction: 'none'` to mean "sort removed", and `field` is `null` for a column-index
 sort — both are treated as "no sort", since neither is a meaningful server sort key.
 

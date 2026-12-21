@@ -322,7 +322,7 @@
 <section class="section-card">
 	<header><h3>Overview &amp; How It Works</h3></header>
 	<main>
-		<p>The <code>ashlar-table-coordinator</code> component is applied to a container element via <code>&lt;section data-ashlar-table-coordinator&gt;</code> enclosing an <code>ashlar-table</code>, search controls, and filter popovers. It acts as a Layer 2 mediator: listening for bubbling <code>ashlar-filter:change</code> events to toggle active indicator classes (<code>.ashlar-filter-active</code>) on column header buttons, and capturing the page <kbd>/</kbd> hotkey to instantly focus the search input.</p>
+		<p>The <code>ashlar-table-coordinator</code> component is applied to a container element via <code>&lt;section data-ashlar-table-coordinator&gt;</code> enclosing an <code>ashlar-table</code>, search controls, and filter popovers. It acts as a Layer 2 mediator: listening for bubbling <code>ashlar-filter:change</code> events to keep plain-table empty states in sync, and capturing the page <kbd>/</kbd> hotkey to instantly focus the search input. The funnel's active look is CSS on the filter's own <code>data-ashlar-filter-values</code>, read through the popover that follows the button.</p>
 		<p>When a user clicks a clear action (<code>[data-ashlar-table-clear]</code>), the coordinator resets search fields and unchecks active filter checkboxes in one coordinated step. It never manipulates or renders table rows directly, leaving data indexing to <code>ashlar-table</code> and filter logic to <code>ashlar-filter</code>.</p>
 	</main>
 </section>
@@ -361,36 +361,93 @@
 									</th>
 									<th data-ashlar-table-filter-col="dept">
 										Department
+										<ul data-ashlar-sort="employee-table">
+											<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+										</ul>
 										<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-dept" aria-label="Filter department">
 											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 										</button>
-										<ul data-ashlar-sort="employee-table">
-											<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-											<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-											<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
-										</ul>
+										<div data-ashlar-popover id="filter-dept">
+											<search aria-label="Filter departments">
+												<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+												<input type="search" placeholder="Search..." data-ashlar-search-for="filter-dept-list">
+												<button type="button" data-ashlar-search-clear data-ashlar-search-clear-for="filter-dept-list" aria-label="Clear search">
+													<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+												</button>
+											</search>
+											<ul id="filter-dept-list" data-ashlar-filter="employee-table" data-ashlar-search="" data-ashlar-search-items="label">
+												<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-reset checked> All</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Design"> Design</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Engineering"> Engineering</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Finance"> Finance</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="HR"> HR</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Marketing"> Marketing</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Product"> Product</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="QA"> QA</label></li>
+											</ul>
+										</div>
 									</th>
 									<th data-ashlar-table-filter-col="role">
 										Role
+										<ul data-ashlar-sort="employee-table">
+											<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+											<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+										</ul>
 										<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-role" aria-label="Filter role">
 											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
 										</button>
-										<ul data-ashlar-sort="employee-table">
-											<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-											<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-											<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
-										</ul>
+										<div data-ashlar-popover id="filter-role">
+											<search aria-label="Filter roles">
+												<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+												<input type="search" placeholder="Search..." data-ashlar-search-for="filter-role-list">
+												<button type="button" data-ashlar-search-clear data-ashlar-search-clear-for="filter-role-list" aria-label="Clear search">
+													<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+												</button>
+											</search>
+											<ul id="filter-role-list" data-ashlar-filter="employee-table" data-ashlar-search="" data-ashlar-search-items="label">
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-reset checked> All</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Accountant"> Accountant</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Backend Developer"> Backend Developer</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Budget Analyst"> Budget Analyst</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Content Lead"> Content Lead</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="DevOps Engineer"> DevOps Engineer</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Financial Analyst"> Financial Analyst</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Frontend Developer"> Frontend Developer</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="HR Manager"> HR Manager</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="HR Specialist"> HR Specialist</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Motion Designer"> Motion Designer</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="QA Engineer"> QA Engineer</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="QA Lead"> QA Lead</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="SEO Specialist"> SEO Specialist</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Security Engineer"> Security Engineer</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Senior Developer"> Senior Developer</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="System Admin"> System Admin</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="UI Designer"> UI Designer</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="UX Researcher"> UX Researcher</label></li>
+											</ul>
+										</div>
 									</th>
 									<th data-ashlar-table-filter-col="status">
 										Status
-										<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-status" aria-label="Filter status">
-											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
-										</button>
 										<ul data-ashlar-sort="employee-table">
 											<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
 											<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
 											<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 										</ul>
+										<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-status" aria-label="Filter status">
+											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+										</button>
+										<div data-ashlar-popover id="filter-status">
+											<ul id="filter-status-list" data-ashlar-filter="employee-table">
+												<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Inactive"> Inactive</label></li>
+												<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="On Leave"> On Leave</label></li>
+											</ul>
+										</div>
 									</th>
 									<th>
 										Location
@@ -532,68 +589,6 @@
 							</tbody>
 						</table>
 
-						<!-- Department popover -->
-						<div data-ashlar-popover id="filter-dept">
-							<search aria-label="Filter departments">
-								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
-								<input type="search" placeholder="Search..." data-ashlar-search-for="filter-dept-list">
-								<button type="button" data-ashlar-search-clear aria-label="Clear search">
-									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
-								</button>
-							</search>
-							<ul id="filter-dept-list" data-ashlar-filter="employee-table" data-ashlar-search="" data-ashlar-search-items="label">
-								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-reset checked> All</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Design"> Design</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Engineering"> Engineering</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Finance"> Finance</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="HR"> HR</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Marketing"> Marketing</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Product"> Product</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="QA"> QA</label></li>
-							</ul>
-						</div>
-
-						<!-- Role popover -->
-						<div data-ashlar-popover id="filter-role">
-							<search aria-label="Filter roles">
-								<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
-								<input type="search" placeholder="Search..." data-ashlar-search-for="filter-role-list">
-								<button type="button" data-ashlar-search-clear aria-label="Clear search">
-									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
-								</button>
-							</search>
-							<ul id="filter-role-list" data-ashlar-filter="employee-table" data-ashlar-search="" data-ashlar-search-items="label">
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-reset checked> All</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Accountant"> Accountant</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Backend Developer"> Backend Developer</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Budget Analyst"> Budget Analyst</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Content Lead"> Content Lead</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="DevOps Engineer"> DevOps Engineer</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Financial Analyst"> Financial Analyst</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Frontend Developer"> Frontend Developer</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="HR Manager"> HR Manager</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="HR Specialist"> HR Specialist</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Motion Designer"> Motion Designer</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="QA Engineer"> QA Engineer</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="QA Lead"> QA Lead</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="SEO Specialist"> SEO Specialist</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Security Engineer"> Security Engineer</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="Senior Developer"> Senior Developer</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="System Admin"> System Admin</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="UI Designer"> UI Designer</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="role" data-ashlar-filter-value="UX Researcher"> UX Researcher</label></li>
-							</ul>
-						</div>
-
-						<!-- Status popover -->
-						<div data-ashlar-popover id="filter-status">
-							<ul id="filter-status-list" data-ashlar-filter="employee-table">
-								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Active"> Active</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Inactive"> Inactive</label></li>
-								<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="On Leave"> On Leave</label></li>
-							</ul>
-						</div>
 					</main>
 					<script type="text/plain" data-demo-scss>
 // Filter button/bar styling in table:
@@ -609,7 +604,7 @@
 					<main class="prose">
 						<ul>
 							<li><strong>Global search</strong> — <code>ashlar-search</code> dispatches <code>ashlar-search:change</code> on the <code>data-ashlar-table</code> wrapper. <code>ashlar-table</code> intercepts and filters rows in-memory — no custom script needed.</li>
-							<li><strong>Per-column filters</strong> — <code>ashlar-filter</code> dispatches <code>ashlar-filter:change</code> on the table wrapper. <code>ashlar-table</code> maps filter keys to columns via <code>data-ashlar-table-filter-col</code> on <code>&lt;th&gt;</code>. Multiple columns combine with AND; within a column, values use OR. When active, <code>.ashlar-filter-active</code> is toggled on the filter <code>&lt;button&gt;</code> — the funnel icon turns accent color.</li>
+							<li><strong>Per-column filters</strong> — <code>ashlar-filter</code> dispatches <code>ashlar-filter:change</code> on the table wrapper. <code>ashlar-table</code> maps filter keys to columns via <code>data-ashlar-table-filter-col</code> on <code>&lt;th&gt;</code>. Multiple columns combine with AND; within a column, values use OR. Each popover sits right after its funnel button inside the <code>&lt;th&gt;</code>; while the filter holds values its root carries <code>data-ashlar-filter-values</code>, and CSS turns the funnel accent.</li>
 							<li><strong>Popover pattern (canonical)</strong> — All columns use <code>ashlar-popover</code> with static authored checkboxes in <code>&lt;ul&gt;/&lt;li&gt;</code>. Each popover's <code>data-ashlar-filter</code> targets the table wrapper ID. Options come from the domain enum — including zero-record options like "Product".</li>
 							<li><strong>Sort</strong> — via <code>data-ashlar-sort</code> on a <code>&lt;ul&gt;</code> inside <code>&lt;th&gt;</code>. Click cycles ascending → descending → unsorted; the cycle order is CSS-driven, not JS.</li>
 						</ul>
@@ -630,22 +625,20 @@
             aria-label="Filter department"&gt;
         &lt;svg class="ashlar-icon" aria-hidden="true"&gt;&lt;use href="#ashlar-icon-filter"&gt;&lt;/use&gt;&lt;/svg&gt;
     &lt;/button&gt;
-&lt;/th&gt;
-
-&lt;!-- Popover: sibling to [data-ashlar-table], NOT inside it --&gt;
-&lt;!-- ashlar-popover teleports this to body on open — escapes overflow clipping --&gt;
-&lt;div data-ashlar-popover id="filter-dept"&gt;
-    &lt;!-- Optional search targets the OPTIONS UL id, never the table id --&gt;
-    &lt;input type="search" placeholder="Search..."
-           data-ashlar-search-for="filter-dept-list"&gt;
-    &lt;ul id="filter-dept-list" data-ashlar-filter="my-table" data-ashlar-search="" data-ashlar-search-items="label"&gt;
-        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-reset checked&gt; All&lt;/label&gt;&lt;/li&gt;
-        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="IT"&gt; IT&lt;/label&gt;&lt;/li&gt;
-        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="HR"&gt; HR&lt;/label&gt;&lt;/li&gt;
-        &lt;!-- Domain enum options — include zero-record options (e.g. Legal if no Legal rows exist) --&gt;
-        &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Legal"&gt; Legal&lt;/label&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-&lt;/div&gt;</code></pre>
+    &lt;!-- Popover: immediately after its trigger, inside the &lt;th&gt;. Native top layer: never moved, never clipped. --&gt;
+    &lt;div data-ashlar-popover id="filter-dept"&gt;
+        &lt;!-- Optional search targets the OPTIONS UL id, never the table id --&gt;
+        &lt;input type="search" placeholder="Search..."
+               data-ashlar-search-for="filter-dept-list"&gt;
+        &lt;ul id="filter-dept-list" data-ashlar-filter="my-table" data-ashlar-search="" data-ashlar-search-items="label"&gt;
+            &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-reset checked&gt; All&lt;/label&gt;&lt;/li&gt;
+            &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="IT"&gt; IT&lt;/label&gt;&lt;/li&gt;
+            &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="HR"&gt; HR&lt;/label&gt;&lt;/li&gt;
+            &lt;!-- Domain enum options — include zero-record options (e.g. Legal if no Legal rows exist) --&gt;
+            &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" data-ashlar-filter-key="dept" data-ashlar-filter-value="Legal"&gt; Legal&lt;/label&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+    &lt;/div&gt;
+&lt;/th&gt;</code></pre>
 					</main>
 				</section>
 

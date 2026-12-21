@@ -285,11 +285,15 @@ function _subtreeRegistry() {
 	return registry;
 }
 
-function _destroyItem(item, entry) {
-	if (!document.contains(item)) {
+function _destroyNode(item, entries) {
+	if (document.contains(item)) return;
+	for (let r = 0; r < entries.length; r++) {
+		const entry = entries[r];
+		if (entry._ashlarDisposed) continue;
 		if (entry.attribute) {
 			const inst = item[entry.attribute];
-			if (inst && typeof inst.destroy === 'function') {
+			if (!inst) continue;
+			if (typeof inst.destroy === 'function') {
 				try {
 					inst.destroy();
 				} catch (err) {
@@ -297,8 +301,10 @@ function _destroyItem(item, entry) {
 				}
 			}
 			delete item[entry.attribute];
-		} else if (entry.onDestroy) {
+			if (document.contains(item)) return;
+		} else if (entry.onDestroy && entry.query && item.matches && item.matches(entry.query)) {
 			entry.onDestroy(item);
+			if (document.contains(item)) return;
 		}
 	}
 }
@@ -357,17 +363,10 @@ function _handleChildListMutation(mutation) {
 	for (let j = 0; j < mutation.removedNodes.length; j++) {
 		const node = mutation.removedNodes[j];
 		if (node.nodeType !== 1 || document.contains(node)) continue;
-		const hasDesc = !!(node.firstElementChild || (node.children && node.children.length));
-		for (let r = 0; r < entriesSnap.length; r++) {
-			const entry = entriesSnap[r];
-			if (entry._ashlarDisposed) continue;
-			const q = entry.query;
-			if (!q) continue;
-			if (node.matches && node.matches(q)) _destroyItem(node, entry);
-			if (hasDesc && node.querySelectorAll) {
-				const items = node.querySelectorAll(q);
-				for (let k = 0; k < items.length; k++) _destroyItem(items[k], entry);
-			}
+		_destroyNode(node, entriesSnap);
+		if ((node.firstElementChild || (node.children && node.children.length)) && node.querySelectorAll) {
+			const items = node.querySelectorAll('*');
+			for (let k = 0; k < items.length; k++) _destroyNode(items[k], entriesSnap);
 		}
 	}
 }

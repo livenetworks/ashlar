@@ -372,6 +372,10 @@ run('demo/admin/forms.html', async ({ page }) => {
 		await page.click('#demo-reset-btn');
 		await waitFor(() => document.getElementById('demo-fname').value === '', undefined, 1500).catch(() => {});
 		assert(await val('#demo-fname') === '', 'Reset button clears the form');
+		const afterReset = await classes('#demo-fname');
+		assert(!afterReset.includes('ashlar-validate-valid') && !afterReset.includes('ashlar-validate-invalid'),
+			'form.ashlarForm.reset() clears valid/invalid classes');
+		assert(await attr('#demo-fname', 'aria-invalid') === null, 'form.ashlarForm.reset() removes aria-invalid');
 	});
 
 	// ─── 10. Autoresize (Native CSS field-sizing) ─────────────

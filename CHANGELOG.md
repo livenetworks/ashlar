@@ -7,6 +7,51 @@ For GitHub releases and individual release pages, see [GitHub Releases](https://
 
 ---
 
+## [v3.3.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.3.0.md) — December 21, 2026
+
+> **Summary:** Adds numeric and date range filters on the data-store path, "any of" matching for multiselect record values, a pure-CSS active-filter indicator that replaces `.ashlar-filter-active`, column-width re-locking for owned table colgroups, a viewport-safe popover block-size cap, and an event guard on `ashlar-table`.
+
+### Overview
+
+**1. Numeric and Date Range Filters (`filter`, `data-store`, `core`).**
+- A `<fieldset data-ashlar-filter data-ashlar-filter-range="number|date">` holds inputs named `field[min]` / `field[max]`. New attributes `data-ashlar-filter-unit` (`s|ms`) and `data-ashlar-filter-scale` (for example MB to bytes).
+- Bounds travel as the filter keys `field[min]` / `field[max]` and are inclusive and numeric in the data-store; missing or non-numeric values do not match. Dates use local start/end of day (DST-safe); `min > max` is swapped on typed values; number ranges also filter on `input`.
+- State `data-ashlar-filter-values="min..max"` is in typed units and drives URL, hash and persist. Remote servers receive `field[min]=...&field[max]=...`.
+- Ranges are supported on the data-store path only; SSR tables, SSR lists and the filter's own DOM path (plain lists and tables) ignore them and warn once in dev mode. New core export `parseRangeFilterKey`; new read-only getters `rangeType`, `rangeUnit` and `rangeScale` on `el.ashlarFilter`.
+
+**2. Multiselect "Any Of" Matching (`core/matching`).**
+- On the data-store path, an array record value matches if any element matches; this covers column filters on multiselect fields of data-driven tables and lists.
+
+**3. Active-Filter Indicator Is Pure CSS (`filter`, `table-coordinator`, `theme`).**
+- `data-ashlar-filter-values` is present only while a filter root is active (the checkbox consistency fixes are included). The rule is `[data-ashlar-popover-for]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])`.
+- New mixins: `filter-active-state`, `filter-active-dot`, and `filter-trigger-active` (a corner dot for neutral, outline or ghost triggers). The funnel keeps `table-filter-active`. `th > [data-ashlar-popover]` resets the inherited header text styling.
+- `ashlar-table-coordinator` no longer writes a class.
+
+**4. Table Column Widths Re-Lock (`table`).**
+- An owned colgroup is re-measured inside the virtual-scroll frame when the host width or the set of visible columns changes. A data-driven virtual table locks on its first rendered frame. A data-driven table drops its lock when it leaves virtual mode (200 rows or fewer, or no results); a server-rendered table keeps its lock.
+- Hidden columns get no `<col>`. The consumer `<colgroup>` opt-out is now documented. `destroy()` no longer clears a consumer's inline `table-layout`.
+
+**5. Popover Block-Size Cap (`popover`, `theme`).**
+- `max-block-size: min(var(--popover-max-height, 100dvh), calc(100dvh - 2 * var(--size-md)))`, scrolling inside. Structured popovers keep `min(80dvh, 36rem)` under the same viewport guard. Tailwind uses a 2rem margin. Placement measures the capped size.
+
+**6. Table Event Guard (`table`).**
+- `ashlar-table` reacts only to `ashlar-search:change` / `ashlar-filter:change` dispatched on its own root or its own `<table>`.
+
+**7. Demos & Docs.**
+- Popovers now follow their triggers in the admin demos; a range demo is on `filter.html`; `table-seed.html` has a side panel; `popover.html` has a long-content section; READMEs, `docs-mcp` and `docs-guide` are updated.
+
+### Upgrading
+
+- **`.ashlar-filter-active` is removed.** `ashlar-table-coordinator` no longer toggles it, and no other component writes it. The active-filter look comes from the filter's own state: CSS reads `data-ashlar-filter-values` through the trigger, `[data-ashlar-popover-for]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])`. Delete project CSS that targets `.ashlar-filter-active` and move each filter popover directly after its trigger (inside the `<th>`, in the order label, sort, funnel button, popover; in a toolbar right after the button). A popover that does not follow its trigger still filters, but its trigger never shows the active look. `@include table-filter-active` still works as a look mixin.
+- **Option-search clear buttons in a `<th>`:** after moving a column filter popover into its `<th>`, give its option-search clear button `data-ashlar-search-clear-for="<option list id>"`. A bare `data-ashlar-search-clear` inside the table resolves to the table's own search.
+- **`/` shortcut:** author the toolbar search before the table. An option search inside a `<th>` would otherwise be the first `[data-ashlar-search-for]` the shortcut finds.
+- **Table events:** `ashlar-table` now ignores `ashlar-search:change` / `ashlar-filter:change` that are not dispatched on its own root or its own `<table>`.
+- **Popovers scroll internally:** panels are capped to the viewport; tune with `--popover-max-height`, which can only make a panel shorter. Structured popovers (`<header>` / `<main>` / `<footer>`) keep `min(80dvh, 36rem)`, scroll `<main>` and ignore `--popover-max-height`.
+- **Table layout:** a data-driven table showing 200 rows or fewer (or no results) uses automatic layout: leaving virtual scrolling drops its owned `<colgroup>`, and it locks again on its next virtual render. Server-rendered rows still lock when they are parsed: an SSR table always, and a hydrated data-driven table until it first leaves virtual scrolling. An authored `<colgroup>` or CSS `table-layout: fixed` opts out.
+- **New attributes are additive:** `data-ashlar-filter-range`, `data-ashlar-filter-unit` and `data-ashlar-filter-scale` change nothing for existing markup.
+
+---
+
 ## [v3.2.2](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.2.2.md) — December 20, 2026
 
 > **Summary:** Stabilizes floating overlays and nested popovers/dropdowns (single-scrim `::backdrop` suppression, modal-aware LIFO `Escape`, cascading close, non-yanking focus handling, and native `hidePopover()` sync), hardens `ashlar-theme` bootstrapper configuration and global guards, unifies remaining build/test tooling onto pure-JS `sass`, fixes quote-aware schema extraction for `web-types.json`, and aligns `ROADMAP.md` and release metadata.

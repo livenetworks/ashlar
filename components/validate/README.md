@@ -1,8 +1,8 @@
 # validate
 
 > Applied to form controls (`<input data-ashlar-validate>`, `<select>`, `<textarea>`); messages are read from the nearest ancestor that directly contains `[data-ashlar-validate-errors]`, and the list is optional.
-> On initialization, it injects `novalidate` on the parent `<form>` and intercepts the form `submit` event.
-> On field `blur` or `input` (after touched), it checks native `input.validity`, toggles the `.hidden` class on matching
+> On initialization, each validated control reconciles `novalidate` on its owning `<form>` from live `form.elements` (via a module-scoped `WeakSet` tracking only injected `novalidate` attributes, removing `novalidate` when the last control leaves only if `validate` added it), while three shared `document` listeners handle `submit` (capture), `ashlar-validate:request-validate` (bubble), and `reset` (bubble) for every form.
+> On field `input` (text-like controls) or `change`, it checks native `input.validity`, toggles the `.hidden` class on matching
 > `[data-ashlar-validate-error="rule"]` elements, and sets `aria-invalid`; on submit with errors, it calls `e.preventDefault()` and focuses the first invalid field.
 
 ---
@@ -13,21 +13,16 @@
 2. **The Touch Gate:** To prevent annoying page-load errors, validation is completely visual-silent until a field receives its first user interaction (`input` or `change`), setting its internal state `_touched = true`.
 3. **The Custom Escape Hatch:** Validation rules the browser cannot express (such as checking if an email is taken via a server lookup, or confirming passwords match) are routed through asynchronous `set-custom` / `clear-custom` events.
 4. **Owns Browser Validation:** The moment a form contains at least one
-   `data-ashlar-validate` field, that field's constructor injects
-   `novalidate` on the host `<form>` (via `field.form`, so `form="id"`
-   attribute association works too). Authors never write `novalidate`
-   by hand. A form with zero `data-ashlar-validate` fields is untouched and
-   keeps native browser validation as the default. The injection is
-   idempotent and one-way — it is never removed on field `destroy()`,
-   since other validated fields on the same form may still own the
-   gate.
-5. **Owns the Submit Gate:** The same field that injects `novalidate`
-   also attaches (once per form) a `submit` listener: on submit, it
-   dispatches `ashlar-validate:request-validate` to collect invalid fields;
-   if any exist, it calls `preventDefault()`, sorts them by document
-   position, and focuses the first one. Runs on every HTTP method — GET
-   included, exactly like the native validation it replaces. `form`
-   has no role in this at all.
+   `data-ashlar-validate` field, that field acquires the form's shared gate,
+   which injects `novalidate` on the host `<form>` (via `field.form`, so
+   `form="id"` attribute association works too). Authors never write
+   `novalidate` by hand. A form with zero `data-ashlar-validate` fields is
+   untouched and keeps native browser validation as the default. When the
+   last validated control leaves the form (or is destroyed), the gate removes
+   its listeners and removes `novalidate` **only if** `validate` itself added
+   it — author-authored `novalidate` is preserved.
+5. **Owns the Submit Gate:** Three shared `document` listeners handle `submit` (capture), `ashlar-validate:request-validate` (bubble), and `reset` (bubble) across all forms — zero listeners are attached to `<form>` elements. On submit, it walks `form.elements` and silently hydrates any unmounted `[data-ashlar-validate]` control on demand (eliminating the `MutationObserver` timing window), skips forms with no validated controls, and dispatches `ashlar-validate:request-validate` so external listeners in any phase can call `set-custom` / `clear-custom` or contribute `invalidFields`. Only after all listeners finish does it walk a snapshot of `form.elements` once (hydrating any newly inserted `[data-ashlar-validate]` controls and skipping controls that left the form), validate each validated control once, and then drop entries detached meanwhile. If any control is invalid, it calls `preventDefault()`, sorts `invalidFields` in document order via `compareDocumentOrder`, and focuses the first one. Runs on every HTTP method — GET included, exactly like the native validation it replaces. `form` has no role in this at all.
+6. **Native Reset:** The shared bubble-phase `document` `reset` listener (`_onReset`) runs synchronously after form/ancestor listeners, so `e.defaultPrevented` is settled. If uncancelled, it resets every validated control owned by that form (`_touched`, `_customErrors`, classes, `aria-invalid`, and error items) before `form.reset()` returns — so any immediate post-reset `fill()` or `validate()` starts clean without inheriting stale custom errors. Cancelled resets change nothing.
 
 ---
 
@@ -105,8 +100,8 @@ input.ashlarValidate.destroy();
 
 | Event | Bubbles | Payload | Description |
 | :--- | :--- | :--- | :--- |
-| `ashlar-validate:valid` | Yes | `{ target, field }` | Dispatched after every validation pass that succeeds. |
-| `ashlar-validate:invalid` | Yes | `{ target, field }` | Dispatched after every validation pass that fails. |
+| `ashlar-validate:valid` | Yes | `{ target, field, errors }` | Dispatched after every validation pass that succeeds. |
+| `ashlar-validate:invalid` | Yes | `{ target, field, errors }` | Dispatched after every validation pass that fails. |
 
 ### Received
 
@@ -114,7 +109,7 @@ input.ashlarValidate.destroy();
 | :--- | :--- | :--- |
 | `ashlar-validate:set-custom` | `{ error: String }` | Injects a custom error key, highlights the field as invalid. |
 | `ashlar-validate:clear-custom` | `{ error: String }` / `{}` | Clears a specific custom error, or all custom errors at once. |
-| `ashlar-validate:request-validate` | `{ invalidFields: Array }` | Dispatched by `validate`'s own submit gate (see Philosophy §5). Forces validation (sets `_touched = true`, calls `validate()`) and pushes the field element to the `invalidFields` array if invalid. |
+| `ashlar-validate:request-validate` | `{ invalidFields: Array }` | Dispatched by `validate`'s submit gate (or directly by external callers). During submit, external listeners in any phase may inject/clear custom errors or push live elements into `invalidFields`; fields are evaluated once after dispatch completes. Direct dispatches outside submit are answered immediately by validating each live control in `form.elements`. |
 
 ---
 
@@ -122,7 +117,7 @@ input.ashlarValidate.destroy();
 
 - **Error list placement:** `validate` locates sibling error elements relative to the nearest ancestor that directly contains `[data-ashlar-validate-errors]`. If you place `[data-ashlar-validate-errors]` outside that ancestor, no error lists will be toggled.
 - **Relying on Native browser CSS (`:invalid`):** The browser applies `:invalid` to empty required fields on page load. **Always** use our custom classes `.ashlar-validate-valid` and `.ashlar-validate-invalid` for visual borders and focus states.
-- **Injecting custom errors without validating:** Dispatching `ashlar-validate:set-custom` updates visual classes, but it **does not** bubble an `:invalid` event. If you need form-level coordinators (`form`) to react immediately, call `input.ashlarValidate.validate()` right after injecting.
+- **Injecting custom errors without validating:** Dispatching `ashlar-validate:set-custom` updates classes, error item visibility, and `aria-invalid` silently and emits no `:invalid`. Listeners of `:valid`/`:invalid` learn about it only on the next `validate()`. Submit blocking needs no extra call, because the gate validates every field after the `request-validate` listeners finish.
 - **Expecting `novalidate` in your own markup:** Don't write it by hand
   — `validate` injects it on the host form as soon as one field
   initializes. Writing it yourself is harmless (the injection checks
@@ -132,11 +127,11 @@ input.ashlarValidate.destroy();
 
 ## 🔧 Internals
 
-Source: `components/validate/validate.js` (~160 lines). Imports only `dispatch`/`registerComponent` from `core` — no sibling-component imports.
+Source: `components/validate/src/validate.js`. Imports `compareDocumentOrder`, `dispatch`, `observeAttributes`, `observeLifecycle`, and `registerComponent` from `core` — no sibling-component imports.
 
 ### State & Constructor Initialization
 
-Internal instance state (`dom.ashlarValidate`): `dom`, `_touched` (bool), `_customErrors` (Set), and lazily cached `_errorItems`. No debounce — every `validate()` call checks `dom.validity` and updates matching error elements. Scoped to the field's wrapper and validity checks are microsecond-fast.
+Internal instance state (`dom.ashlarValidate`): `dom`, `_touched` (bool), `_customErrors` (Set), `_form` (teardown hint for detached forms not in `document.forms`), and lazily cached `_errorItems`. No debounce — every `validate()` call checks `dom.validity` and updates matching error elements. Scoped to the field's wrapper and validity checks are microsecond-fast.
 
 **Initial Value Instantiation Check:** Upon component construction, if an input field already contains a non-empty value (`dom.value` is non-empty or `dom.checked`), `validate` immediately marks `_touched = true` and invokes `this.validate()` to synchronize its visual state and error elements in the DOM without requiring initial user interaction. Pristine empty fields remain `_touched = false`.
 
@@ -146,37 +141,41 @@ Internal instance state (`dom.ashlarValidate`): `dom`, `_touched` (bool), `_cust
 
 ### `validate()` flow
 
-1. `nativeValid = dom.checkValidity()`; `isValid = nativeValid && _customErrors.size === 0`.
-2. Walks the field ancestor's `[data-ashlar-validate-error]` `<li>`s; keys present in `ERROR_MAP` (`required`/`typeMismatch`/`tooShort`/`tooLong`/`patternMismatch`/`rangeUnderflow`/`rangeOverflow`) toggle `hidden` off `validity[prop]`; keys NOT in the map are skipped — that's the mechanism that lets native and custom errors share one `<ul>` without conflict.
-3. Toggles `.ashlar-validate-valid`/`.ashlar-validate-invalid`, dispatches `:valid`/`:invalid` `{ target, field: dom.name }`.
+1. `isValid = isFieldValid(dom.validity, _customErrors.size)` — reads `dom.validity.valid` and never calls `checkValidity()`.
+2. Computes active keys via `resolveActiveErrorKeys(validity, _customErrors)` (native `ERROR_MAP` keys plus active custom keys). Each cached `[data-ashlar-validate-error]` item is shown iff its key is active.
+3. Toggles `.ashlar-validate-valid`/`.ashlar-validate-invalid`, dispatches `:valid`/`:invalid` `{ target, field: dom.name, errors }`.
 4. If the field has no ancestor containing `[data-ashlar-validate-errors]`, error rendering is skipped but the class toggle and dispatch still run.
 
 `validate()` never reads `_touched` — it always renders. `_touched` instead gates whether the *listener handlers* call it, so the submit gate can force-validate an untouched field on demand.
 
 ### Custom-error asymmetry
 
-`set-custom` (`_onSetCustom`) adds to `_customErrors`, unhides the matching `<li>`, flips classes to invalid — but does **not** call `validate()` or dispatch `:invalid`. The caller already knows the field is invalid; a coordinator that needs `form`'s submit gate to react must call `instance.validate()` itself afterwards.
+`set-custom` (`_onSetCustom`) adds to `_customErrors`, unhides the matching `<li>`, and flips classes to invalid — but does **not** call `validate()` or dispatch `:invalid`. Listeners of `:valid`/`:invalid` learn about it only on the next `validate()`. Submit blocking needs no extra call, because the gate validates every field after the `request-validate` listeners finish.
 
-`clear-custom` (`_onClearCustom`) is the counterweight: clear-one or clear-all, then `if (_touched) validate()` — removing one custom error can leave others active, leave native errors active, or leave the field fully valid, and only `validate()` can recompute which.
+`clear-custom` (`_onClearCustom`) is the counterweight: clear-one or clear-all, then (when outside an active submit `request-validate` dispatch, checked via live `dom.form !== _submitForm`) `if (_touched) validate()` — removing one custom error can leave others active, leave native errors active, or leave the field fully valid, and only `validate()` can recompute which. During an active submit dispatch, the gate defers validation until all listeners have finished so each field emits at most one finalized event.
 
 ### The submit gate
 
-The first `data-ashlar-validate` field on a form injects `novalidate` (idempotent, one-way, never removed on `destroy()`) and attaches one `submit` listener to the form, guarded by a `form._ashlarValidateGateBound` marker so N fields produce exactly one listener. On submit: dispatches `ashlar-validate:request-validate`; every field's own handler force-validates and pushes itself into `invalidFields` if invalid; if any exist, `preventDefault()`, sort by document position, focus the first. Runs on every HTTP method, exactly like the native validation it replaces. `form` has no involvement — it never listens for `submit`. `data-coordinator`'s own method gate reads `e.defaultPrevented` first, so it never claims a submit this gate already blocked.
+Zero listeners are attached to `<form>` elements: three shared `document` listeners handle `submit` (capture), `ashlar-validate:request-validate` (bubble), and `reset` (bubble) across all forms. A module-scoped `WeakSet` (`_novalidate`) records only forms where `validate` injected `novalidate`, so author-authored `novalidate` is never removed. `_syncForm` / `_syncForms` reconcile `novalidate` idempotently directly from live `form.elements` without ref-counting.
+
+- **On submit (capture phase):** sets `_submitForm` / `_submitDetail`, dispatches `ashlar-validate:request-validate` so external listeners in any phase may update custom errors or contribute `invalidFields`, restores `_submitForm` / `_submitDetail`, walks a snapshot of `form.elements` once (re-checking `el.form === form` per item so DOM mutations during `:valid`/`:invalid` cannot shift the walk or validate controls that left the form), then drops entries detached meanwhile and deduplicates `invalidFields`. If any remain, it calls `e.preventDefault()`, sorts `invalidFields` with `compareDocumentOrder`, and focuses the first. Because capture phase runs before bubble-phase `ajax` and `data-coordinator` handlers, invalid submits are blocked before either can claim the request.
+- **On direct `request-validate` (outside submit):** answers immediately by walking a snapshot of `form.elements` once and appending invalid owned controls to `detail.invalidFields`.
+- **On ownership change or teardown:** `destroy()` deletes `dom.ashlarValidate` before calling `_syncForms(prev, curr)`, so `_syncForm` immediately observes that the control is no longer mounted (even for detached forms via the cached `_form` hint). When no mounted validated control belongs to a form whose `novalidate` was added by `validate`, `novalidate` is removed and deleted from `_novalidate`. `registerComponent` passes `extraAttributes: ['form']`, `onAttributeChange: _resync`, and `onInit: _resync` to drop cached `_errorItems` and reconcile forms on `form=""` changes and DOM reparenting. Form-side changes (adding/removing/replacing a `<form>` or changing a `<form>`'s `id`) also trigger `_syncForms` via `observeLifecycle({ query: 'form' })` and `observeAttributes(['id'])`, keeping `novalidate` synchronized even when external `form="id"` fields mount before their target form.
 
 ### `isValid` getter
 
-Pure read (`dom.checkValidity() && _customErrors.size === 0`) — no side effects, no rendering, no `_touched` mutation. For "is this field currently valid?" checks that shouldn't trigger the render pipeline.
+Pure read (`isFieldValid(dom.validity, _customErrors.size)`) — no side effects, no rendering, no `_touched` mutation. For "is this field currently valid?" checks that shouldn't trigger the render pipeline.
 
 ### `reset()` / `destroy()`
 
-`reset()`: `_touched = false`, clears `_customErrors`, removes valid/invalid classes, hides every `[data-ashlar-validate-error]` (native and custom alike). Does NOT dispatch `:valid`/`:invalid` (the field is "untouched," not "newly valid") and does NOT touch `dom.value` — the form element owns that; `form.reset()` calls the native `dom.reset()` first, then dispatches synthetic `input`/`change` per field, then calls `instance.reset()`.
+`reset()`: `_touched = false`, clears `_customErrors`, removes valid/invalid classes, hides every `[data-ashlar-validate-error]` (native and custom alike). Does NOT dispatch `:valid`/`:invalid` (the field is "untouched," not "newly valid") and does NOT touch `dom.value` — the form element owns that. On native form resets, one shared bubble-phase `document` listener (`_onReset`) skips cancelled resets (`e.defaultPrevented`) and calls `inst.reset()` synchronously for each validated control owned by the reset form.
 
-`destroy()` removes the four listeners (`input`, `change`, `set-custom`, `clear-custom`), removes the CSS classes (but leaves error `<li>` visibility as-is — a different intent than `reset()`), deletes the instance. Idempotent via a `DOM_ATTRIBUTE` guard.
+`destroy()` removes the four listeners (`input`, `change`, `set-custom`, `clear-custom`), releases the form gate, removes the CSS classes and `aria-invalid` (leaving error `<li>` visibility as-is — a different intent than `reset()`), clears `_errorItems`, and deletes the instance claim. Acts only while `dom.ashlarValidate === this` — idempotent, and a stale reference cannot tear down a remounted instance.
 
 ### MutationObserver
 
-`registerComponent` wires the shared observer: `childList` upgrades newly-inserted `[data-ashlar-validate]` fields, `attributes` (filtered to `data-ashlar-validate`) upgrades the attribute added to an existing element. Removal is not observed — call `instance.destroy()` before detaching. Changes to `data-ashlar-validate-error`/`-errors` are not observed either (typically static server-rendered markup) — a manual `instance.validate()` call re-renders if that markup changes at runtime.
+`registerComponent` wires the shared observers: the lifecycle observer upgrades newly-inserted `[data-ashlar-validate]` fields and destroys removed ones automatically, and on re-insertion/move runs `_resync` to reconcile forms and drop cached `_errorItems`. The attribute observer watches `data-ashlar-validate` and `form` (calling `_resync` on `form` changes). Separately, `observeLifecycle({ query: 'form', onInit: _syncForms, onDestroy: _syncForms })` and `observeAttributes(['id'], ...)` reconcile forms when a `<form>` is added, removed, replaced, or has its `id` changed — covering external `form="id"` fields whose own attributes never mutated. Error markup (`data-ashlar-validate-error`/`-errors`) edited in place is not observed and stays cached — a manual `validate()` call does not refresh it; it is refreshed only on re-insertion/move or remount.
 
 ### Cross-component contract
 
-`form` listens for bubbling `:valid`/`:invalid` to re-evaluate submit-button state, and dispatches synthetic `input`/`change` on `fill()`/`reset()` using the identical listener discriminator; `autosave` does the same on restore. None of these components import each other — the wiring is pure platform event flow, so keeping the discriminator in sync across all three files is a manual invariant, not a compile-time one.
+`form` dispatches synthetic `input`/`change` on `fill()`/`reset()` using the identical listener discriminator; `autosave` does the same on restore. None of these components import each other — the wiring is pure platform event flow, so keeping the discriminator in sync across all three files is a manual invariant, not a compile-time one.

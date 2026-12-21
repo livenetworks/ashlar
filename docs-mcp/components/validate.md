@@ -12,8 +12,8 @@ tags: [forms, validation, accessibility]
 
 > **Classification:** 🟢 Simple component / Validity State Adapter  
 > Applied to form controls (`<input data-ashlar-validate>`, `<select>`, `<textarea>`); messages are read from the nearest ancestor that directly contains `[data-ashlar-validate-errors]`, and the list is optional.
-> On initialization, it injects `novalidate` on the parent `<form>` and intercepts the form `submit` event.
-> On field `blur` or `input` (after touched), it checks native `input.validity`, toggles the `.hidden` class on matching
+> On initialization, each validated control reconciles `novalidate` on its `<form>` from live `form.elements` (via a `WeakSet` `_novalidate` tracking only injected `novalidate` attributes); three shared `document` listeners handle `submit` (capture), `ashlar-validate:request-validate` (bubble), and `reset` (bubble) across all forms.
+> On field `input` (text-like controls) or `change`, it checks native `input.validity`, toggles the `.hidden` class on matching
 > `[data-ashlar-validate-error="rule"]` elements, and sets `aria-invalid`; on submit with errors, it calls `e.preventDefault()` and focuses the first invalid field.
 
 ---
@@ -22,7 +22,7 @@ tags: [forms, validation, accessibility]
 
 - Wraps the native HTML5 `ValidityState` API of form elements to control visual error states in the DOM.
 - Implements a **touched gate** policy: pristine empty fields hide errors on initial page load, but pre-filled inputs containing a value upon instantiation automatically execute validation immediately to synchronize DOM state.
-- Registers a submit validation gate: if a form has at least one validated field, submit attempts are intercepted, all fields validated, and the first invalid field focused.
+- Uses three shared `document` listeners (`submit` capture, `ashlar-validate:request-validate` bubble, and `reset` bubble) instead of per-form listeners; `_novalidate` (`WeakSet`) tracks only forms where `validate` injected `novalidate`, and `_syncForm` / `_syncForms` reconcile `novalidate` idempotently directly from live `form.elements` without ref-counting. Form-side mutations (`observeLifecycle({ query: 'form' })` and `observeAttributes(['id'])`) keep `novalidate` synchronized even when external `form="id"` fields mount before their target form, a form's `id` changes, or a form is replaced. On submit (and direct `request-validate`), unmounted `[data-ashlar-validate]` controls in `form.elements` are hydrated silently on demand so synchronous submission before `MutationObserver` runs can never bypass validation. Fields are evaluated once from a snapshot of `form.elements` after all `request-validate` listeners run in any phase, invalid fields are sorted in document order via `compareDocumentOrder`, and the first invalid field is focused. `novalidate` is removed when the last validated control leaves, only if `validate` added it.
 - Located in [`components/validate/src/validate.js`](../../components/validate/src/validate.js).
 
 > [!IMPORTANT]
@@ -129,10 +129,10 @@ To support validation errors returned from the backend (e.g. "username taken").
 |---|---|---|---|---|
 | `ashlar-validate:valid` | Emits | No | Dispatched when the field transitions to a valid state. | `{ target: HTMLElement, field: String }` |
 | `ashlar-validate:invalid` | Emits | No | Dispatched when the field transitions to an invalid state. | `{ target: HTMLElement, field: String }` |
-| `ashlar-validate:set-custom` | Listens | No | Sets a manual custom error key on the input. | `{ error: String }` |
-| `ashlar-validate:clear-custom` | Listens | No | Clears a custom error key. | `{ error?: String }` |
-| `ashlar-validate:request-validate` | Emits | No | The submit gate — the first `data-ashlar-validate` field to initialize on a form injects `novalidate` and attaches a form-level `submit` listener that dispatches this event on the form to collect invalid fields before allowing submission. | `{ invalidFields: Array<HTMLElement> }` |
-| `ashlar-validate:request-validate` | Listens | No | Every `data-ashlar-validate` field instance listens for this event on its parent form; when received, it marks itself touched, runs `validate()`, and pushes itself into `invalidFields` if invalid. | `{ invalidFields: Array<HTMLElement> }` |
+| `ashlar-validate:set-custom` | Listens | No | Sets a manual custom error key silently (updates CSS classes, error visibility, and `aria-invalid` without emitting `:invalid`). | `{ error: String }` |
+| `ashlar-validate:clear-custom` | Listens | No | Clears one or all custom error keys; revalidates immediately outside an active submit `request-validate` dispatch. | `{ error?: String }` |
+| `ashlar-validate:request-validate` | Emits | No | Dispatched on the `<form>` by the shared capture-phase submit gate so external listeners in any phase may call `set-custom` / `clear-custom` or contribute live `invalidFields` before the gate validates `form.elements` once. | `{ invalidFields: Array<HTMLElement> }` |
+| `ashlar-validate:request-validate` | Listens | No | One shared bubble-phase `document` listener answers direct (non-submit) `request-validate` dispatches immediately by hydrating unmounted `[data-ashlar-validate]` controls, validating each live control in `form.elements` once, and appending invalid elements to `invalidFields`. Submit-originated dispatches are finalized by the submit handler after all listeners run. | `{ invalidFields: Array<HTMLElement> }` |
 
 ---
 
@@ -143,7 +143,7 @@ To support validation errors returned from the backend (e.g. "username taken").
   - `ashlar-validate-invalid`: Applied to invalid inputs once touched or custom error set.
   - `hidden`: Used to hide inactive error elements (`display: none;`).
 - **Reset Hook Integration:**
-  The component listens to the native `reset` event on the form (`dom.form`). When triggered, the field's state, custom errors, and visual markers are automatically cleared.
+  One shared bubble-phase `document` `reset` listener runs synchronously after form/ancestor listeners: if uncancelled (`!e.defaultPrevented`), it clears state, custom errors, and visual markers on every validated control owned by that form before `form.reset()` returns; cancelled resets change nothing.
 
 ---
 

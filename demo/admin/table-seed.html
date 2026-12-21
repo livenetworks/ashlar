@@ -392,7 +392,7 @@
 <section data-ashlar-table-coordinator>
 	<section class="section-card" data-demo-html>
 		<header><h3>Interactive Grid — 10,000 Records with Instant Search, Sort &amp; Filter</h3></header>
-		<main>
+		<main id="seed-workspace">
 			<!-- Declarative Injected Data Layer (NO API CONNECTOR) -->
 			<ul data-ashlar-data-coordinator="seed-docs" id="seed-table-coordinator" hidden>
 				<li data-ashlar-data-store="seed-docs"
@@ -428,6 +428,10 @@
 											<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
 										</button>
 									</search>
+									<button type="button" data-ashlar-toggle-for="seed-details" aria-controls="seed-details">
+										<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg>
+										Details
+									</button>
 								</div>
 							</th>
 						</tr>
@@ -443,25 +447,46 @@
 							</th>
 							<th data-ashlar-table-col="department" data-ashlar-table-filter-col="department">
 								Department
-								<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-seed-dept" aria-label="Filter department">
-									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
-								</button>
 								<ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="department" data-ashlar-sort-state="none" data-ashlar-query="sort">
 									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
 									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
 									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 								</ul>
+								<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-seed-dept" aria-label="Filter department">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+								</button>
+								<div data-ashlar-popover id="filter-seed-dept">
+									<ul id="filter-seed-dept-list" data-ashlar-filter="seed-docs" data-ashlar-query="department">
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="IT"> IT</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Finance"> Finance</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal"> Legal</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Marketing"> Marketing</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="HR"> HR</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Sales"> Sales</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Operations"> Operations</label></li>
+									</ul>
+								</div>
 							</th>
 							<th data-ashlar-table-col="status" data-ashlar-table-filter-col="status">
 								Status
-								<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-seed-status" aria-label="Filter status">
-									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
-								</button>
 								<ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="status" data-ashlar-sort-state="none" data-ashlar-query="sort">
 									<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
 									<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
 									<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 								</ul>
+								<button type="button" data-ashlar-table-col-filter data-ashlar-popover-for="filter-seed-status" aria-label="Filter status">
+									<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg>
+								</button>
+								<div data-ashlar-popover id="filter-seed-status">
+									<ul id="filter-seed-status-list" data-ashlar-filter="seed-docs" data-ashlar-query="status">
+										<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved"> Approved</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending"> Pending</label></li>
+										<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Archived"> Archived</label></li>
+									</ul>
+								</div>
 							</th>
 							<th data-ashlar-table-col="priority">
 								Priority
@@ -535,30 +560,19 @@
 				</template>
 			</section>
 
-			<!-- Department filter popover -->
-			<div data-ashlar-popover id="filter-seed-dept">
-				<ul id="filter-seed-dept-list" data-ashlar-filter="seed-docs" data-ashlar-query="department">
-					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-reset checked> All</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="IT"> IT</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Finance"> Finance</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Legal"> Legal</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Marketing"> Marketing</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="HR"> HR</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Sales"> Sales</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="department" data-ashlar-filter-value="Operations"> Operations</label></li>
-				</ul>
-			</div>
+			<!-- Details panel: narrows the grid, which then hides Priority and Owner; column widths are measured again on open and close -->
+			<aside id="seed-details" data-ashlar-toggle="close" aria-labelledby="seed-details-title">
+				<header>
+					<h4 id="seed-details-title">Document details</h4>
+					<button type="button" data-ashlar-toggle-for="seed-details" data-ashlar-toggle-action="close" aria-label="Close details">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+					</button>
+				</header>
+				<main>
+					<p>This panel narrows the grid. Below the medium container width the grid hides Priority and Owner, and the column widths are measured again on open and on close. Scroll the grid with the panel open and closed: columns stay put.</p>
+				</main>
+			</aside>
 
-			<!-- Status filter popover -->
-			<div data-ashlar-popover id="filter-seed-status">
-				<ul id="filter-seed-status-list" data-ashlar-filter="seed-docs" data-ashlar-query="status">
-					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-reset checked> All</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Approved"> Approved</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Draft"> Draft</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Pending"> Pending</label></li>
-					<li><label><input type="checkbox" data-ashlar-filter-key="status" data-ashlar-filter-value="Archived"> Archived</label></li>
-				</ul>
-			</div>
 		</main>
 	</section>
 </section>

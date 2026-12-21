@@ -49,7 +49,7 @@ Why does theme flicker happen during navigation in multi-page applications? When
 `theme` prevents that intermediate frame by running synchronously while `<head>` is being parsed:
 
 1. **Configuration lookup:** It captures its own `<script>` element (`document.currentScript`) at load time and checks for `data-ashlar-theme-config` or `data-ashlar-theme-prefix` on that `<script>` tag first, falling back to `<html>` (`document.documentElement`).
-2. **Default or custom rules:** Without attributes, it maps four standard axes (`{prefix}-mode`, `{prefix}-skin`, `{prefix}-theme`, `{prefix}-density` with default prefix `"ashlar"`). With `data-ashlar-theme-config`, it parses your JSON array of `{ key, attr, valid }` rules (falling back safely to the defaults if the JSON is malformed).
+2. **Default or custom rules:** Without attributes, it maps four standard axes (`{prefix}-mode`, `{prefix}-skin`, `{prefix}-theme`, `{prefix}-density` with default prefix `"ashlar"`). With `data-ashlar-theme-config`, it parses your JSON array of `{ key, attr, valid }` rules (falling back safely to the defaults if the JSON is malformed or is not an array).
 3. **Fault-isolated `localStorage` reads:** Each key is read inside its own `try / catch`, so disabled cookies, private browsing restrictions, or sandboxed `iframe` rules never throw or block page rendering.
 4. **Allowlist and attribute safety:** A stored value is applied only if the target attribute name matches `^data-[a-z0-9-]+$` (blocking `style`, `class`, or `on*` event attributes) and the stored string appears in that rule's `valid` array.
 5. **System fallback when unset:** If a key is absent from `localStorage` (for example, the user has not pinned light or dark mode), `theme` writes nothing for that axis, allowing CSS `@media (prefers-color-scheme: dark)` to follow the operating system naturally.
@@ -57,7 +57,7 @@ Why does theme flicker happen during navigation in multi-page applications? When
 What `theme` deliberately does **not** do:
 
 - It does **not** render picker UI, attach a `MutationObserver` to `<html>`, or introduce a JavaScript theme store. `<html>`'s `data-ashlar-*` attributes remain the **UI control state** on the DOM.
-- It imports nothing from [Core](./core.md), keeping the synchronous `<head>` file around `2.3 KB` (or ready to inline directly into `<head>` on pages with strict zero-blocking-request budgets).
+- It imports nothing from [Core](./core.md), keeping the synchronous `<head>` file around `3 KB` (or ready to inline directly into `<head>` on pages with strict zero-blocking-request budgets).
 - Serving it as an external file trades one small cacheable request for strict Content Security Policy compatibility (`script-src 'self'` without `'unsafe-inline'` or per-page script hashes).
 
 ## Examples
@@ -138,7 +138,7 @@ The canonical distribution file is `dist/ashlar-theme.iife.js` (exported in `pac
 
 | Attribute | Element | Values | Default | Description |
 |---|---|---|---|---|
-| `data-ashlar-theme-config` *(author)* | `<script>` or `<html>` | JSON array of `{ key, attr, valid }` | Default 4 axes | Custom storage-to-attribute rules (`attr` must match `data-*`, `valid` must be a non-empty string array). Malformed JSON falls back to defaults; a valid array with zero accepted entries (`[]`) performs a deliberate no-op. Duplicate `key` or `attr` entries resolve deterministically via first-valid-wins without overwriting earlier entries (invalid entries do not claim a key or attribute). |
+| `data-ashlar-theme-config` *(author)* | `<script>` or `<html>` | JSON array of `{ key, attr, valid }` | Default 4 axes | Custom storage-to-attribute rules (`attr` must match `data-*` and is lower-cased; `valid` must hold at least one non-empty string, and duplicates are dropped). Malformed or non-array JSON falls back to defaults; a valid array with zero accepted entries (`[]`) performs a deliberate no-op. Duplicate `key` or `attr` entries resolve deterministically via first-valid-wins without overwriting earlier entries (invalid entries do not claim a key or attribute). |
 | `data-ashlar-theme-prefix` *(author)* | `<script>` or `<html>` | Non-empty string | `"ashlar"` | Prefix used for the four default `localStorage` keys (`{prefix}-mode`, `{prefix}-skin`, `{prefix}-theme`, `{prefix}-density`). Trailing hyphens are stripped automatically. |
 | `data-ashlar-mode` *(author / runtime on `<html>`)* | `<html>` or scoped island | `"light"` \| `"dark"` | Absent (follows OS) | Color polarity and native `color-scheme` (`ashlar-mode` key by default). |
 | `data-ashlar-skin` *(author / runtime on `<html>`)* | `<html>` or scoped island | `"glass"` \| `"outline"` \| `"hairline"` \| `"enterprise-edge"` | Absent (base skin) | Structural geometry, border, shadow, and motion preset; it never changes the colour scheme (`ashlar-skin` key by default). |

@@ -24,6 +24,7 @@ tags: [data, store, database, indexeddb, offline-first]
 - **Optimistic Mutations:** Updates the local IndexedDB database immediately on mutation request events and triggers instant UI updates, bypassing network latency.
 - **At-Rest Encryption:** Secures cached data payload using AES-GCM encryption if a storage key is set, keeping only the primary `id` in plain text.
 - **Dynamic Schema Discovery:** Auto-registers database tables and indexes based on elements declared in the HTML markup.
+- **Query Engine Semantics:** Filters are exact and case-insensitive: OR within a key, AND across keys. An array field matches when any of its elements matches ("any of"). Keys named `field[min]` / `field[max]` are inclusive numeric bounds on the first value (a number or a non-blank numeric string); a blank or non-numeric limit matches nothing, and records without a finite number in that field are excluded while the bound is active.
 - Source path: [data-store.js](../../components/data-store/src/data-store.js)
 
 > [!IMPORTANT]

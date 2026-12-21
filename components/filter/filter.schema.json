@@ -63,6 +63,19 @@
 			"type": "string",
 			"description": "Field key for filter matching"
 		},
+		"data-ashlar-filter-range": {
+			"direction": "author",
+			"sources": [
+				"src/filter.js"
+			],
+			"type": "enum",
+			"values": [
+				"number",
+				"date"
+			],
+			"fallback": "number",
+			"description": "Marks a range root whose two inputs are named field[min] and field[max]; value sets how typed bounds are read"
+		},
 		"data-ashlar-filter-reset": {
 			"direction": "author",
 			"sources": [
@@ -71,6 +84,15 @@
 			"type": "trigger",
 			"description": "Filter reset button or option trigger"
 		},
+		"data-ashlar-filter-scale": {
+			"direction": null,
+			"sources": [
+				"src/filter.js"
+			],
+			"type": "float",
+			"fallback": 1,
+			"description": "Multiplier from typed value to record value for a number range (1048576 for MB to bytes)"
+		},
 		"data-ashlar-filter-target": {
 			"direction": "both",
 			"sources": [
@@ -78,6 +100,19 @@
 			],
 			"type": "marker",
 			"description": "Marker on target container or table observed by ashlar-filter"
+		},
+		"data-ashlar-filter-unit": {
+			"direction": null,
+			"sources": [
+				"src/filter.js"
+			],
+			"type": "enum",
+			"values": [
+				"s",
+				"ms"
+			],
+			"fallback": "s",
+			"description": "Timestamp unit of the record field for a date range"
 		},
 		"data-ashlar-filter-value": {
 			"direction": "author",
@@ -93,7 +128,7 @@
 				"src/filter.js"
 			],
 			"type": "string",
-			"description": "Encoded active filter values"
+			"description": "Encoded active filter values, present only while the root is active (checkbox root: comma-joined; range root: min..max in typed units)"
 		},
 		"data-ashlar-hash": {
 			"direction": null,

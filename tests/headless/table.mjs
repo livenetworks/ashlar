@@ -129,9 +129,12 @@ run('demo/admin/table.html', async ({ page }) => {
 		'ul[data-ashlar-filter="demo-table"] input[data-ashlar-filter-key="' + k + '"]:checked'))
 		.map(i => i.hasAttribute('data-ashlar-filter-reset') ? '*' : i.getAttribute('data-ashlar-filter-value')), key);
 
-	const filterIndicator = key => page.evaluate(k => document
-		.querySelector('#demo-table thead th[data-ashlar-table-filter-col="' + k + '"] button[data-ashlar-popover-for]')
-		.classList.contains('ashlar-filter-active'), key);
+	const filterIndicator = key => page.evaluate(k => {
+		const btn = document.querySelector('#demo-table thead th[data-ashlar-table-filter-col="' + k + '"] button[data-ashlar-popover-for]');
+		const popover = btn ? btn.nextElementSibling : null;
+		const root = popover && popover.matches('[data-ashlar-popover]') ? popover.querySelector('[data-ashlar-filter]') : null;
+		return root ? root.hasAttribute('data-ashlar-filter-values') : null;
+	}, key);
 
 	// ═══ 0. Initial state ═════════════════════════════════════
 
@@ -264,7 +267,7 @@ run('demo/admin/table.html', async ({ page }) => {
 		.map(tr => tr.getAttribute('data-ashlar-filter-hide')));
 	assert(filterHide.every((v, i) => (v === 'true') === ![1, 5].includes(i + 1)),
 		'non-matching rows carry data-ashlar-filter-hide="true", matching rows do not');
-	assert(await filterIndicator('category') === true, 'ashlar-table-coordinator marks the category header button ashlar-filter-active');
+	assert(await filterIndicator('category') === true, 'category filter root holds data-ashlar-filter-values');
 	assert(await filterIndicator('status') === false, 'status header button is not marked');
 
 	section('Filter values OR within a column, "All" resets');
@@ -316,7 +319,7 @@ run('demo/admin/table.html', async ({ page }) => {
 		.querySelector('#filter-category input[data-ashlar-filter-value="Storage"]').closest('label'));
 	await label.asElement().click();
 	await expectVisible([9, 18], 'clicking the "Storage" label filters the table');
-	assert(await filterIndicator('category') === true, 'header button marked ashlar-filter-active');
+	assert(await filterIndicator('category') === true, 'filter root holds data-ashlar-filter-values');
 	await page.keyboard.press('Escape');
 	await page.waitForFunction(() => document.querySelector('button[data-ashlar-popover-for="filter-category"]')
 		.getAttribute('aria-expanded') === 'false', { timeout: 5000 });

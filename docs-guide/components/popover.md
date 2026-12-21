@@ -44,6 +44,8 @@ Clicking a trigger records itself as `trigger` and toggles `data-ashlar-popover`
 
 Closing (`Escape`, outside click, ancestor cascade, or setting `data-ashlar-popover="closed"`) emits cancelable `ashlar-popover:before-close`, cascades close to any open child overlays triggered from inside it, calls `hidePopover()`, clears inline `top`/`left`, restores focus to the trigger when closed via `Escape` or from inside (outside clicks, ancestor cascade, and `destroy()` keep user focus where clicked), and emits `ashlar-popover:close`. If the browser closes the popover directly via native `hidePopover()`, the native `toggle` listener syncs `data-ashlar-popover="closed"` automatically.
 
+**Height cap.** A popover never grows taller than the viewport. Its block size is capped at `min(var(--popover-max-height, 100dvh), calc(100dvh - 2 * var(--size-md)))`, and longer content scrolls inside the panel. Placement measures the capped size, so the panel always opens fully on screen. Set `--popover-max-height` on one popover to make it shorter; it can only tighten the cap. Lists placed directly in the popover (`> ul`, `> nav > ul`) keep their own `--filter-options-max-height` (`15rem`) scroll cap. A structured popover (`<header>` / `<main>` / `<footer>`) keeps `min(80dvh, 36rem)`, never above the viewport cap, scrolls only `<main>`, and ignores `--popover-max-height`.
+
 > [!NOTE]
 > While the attribute schema enum declares `"open"` and `"close"`, the runtime implementation writes `"closed"` when closing and checks `=== "open"` when opening. Author either `"closed"` or omit the value for initially closed panels, and prefer `"closed"` in custom CSS/JS checks.
 
@@ -79,6 +81,14 @@ Pass a custom anchor `trigger` via `ashlar-popover:request-open` so non-trigger 
 		detail: { trigger: anchorBtn }
 	}));
 </script>
+```
+
+### A shorter cap for one popover
+
+`--popover-max-height` takes a length and can only make the panel shorter; the viewport cap still applies.
+
+```scss
+#filters-popover { --popover-max-height: 30rem; }
 ```
 
 ## Contract
@@ -128,6 +138,8 @@ Panels expose `el.ashlarPopover`; triggers expose `triggerEl.ashlarPopoverTrigge
 - Setting manual inline `style="top: ...; left: ..."` on `[data-ashlar-popover]` → overwritten on open and cleared on close → set preferred side via `data-ashlar-popover-position` instead.
 - Mismatching `data-ashlar-popover-for="filters"` with `id="filter-panel"` → trigger clicks silently do nothing → verify exact ID match.
 - Using `popover` for confirmation dialogs that must block background clicks → `popover` is non-modal and closes on outside click → use [`modal`](./modal.md).
+- Setting `max-block-size: none` or `overflow: visible` on a popover → content taller than the viewport is pinned to the top edge and its end becomes unreachable → tighten the cap with `--popover-max-height` instead.
+- Authoring a filter popover away from its trigger → it still opens and filters, but the trigger never shows the active-filter look (CSS reads the popover right after the trigger) → place the popover immediately after its button (see [Filter](./filter.md)).
 
 ## Related
 

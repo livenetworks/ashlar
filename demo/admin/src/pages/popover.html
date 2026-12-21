@@ -190,6 +190,80 @@
 					</script>
 				</section>
 
+				<!-- 7. Long content — viewport block-size cap -->
+				<section class="section-card" data-demo-html>
+					<header><h3>7. Long content — viewport block-size cap</h3></header>
+					<main>
+						<p>Four filter groups are taller than most viewports. The panel caps its height at the viewport height minus two <code>--size-md</code> gutters, opens fully inside the viewport, and scrolls inside; each option list keeps its own <code>--filter-options-max-height</code> cap. Shrink the window to about 800&nbsp;px tall to see it.</p>
+						<nav class="demo-actions">
+							<button type="button" class="btn" data-ashlar-popover-for="demo-long-popover">Advanced filters</button>
+						</nav>
+
+						<div data-ashlar-popover id="demo-long-popover" data-ashlar-popover-position="bottom-start" aria-label="Advanced filters">
+							<h4 id="demo-long-status">Status</h4>
+							<ul aria-labelledby="demo-long-status">
+								<li><label><input type="checkbox" checked> All</label></li>
+								<li><label><input type="checkbox"> Draft</label></li>
+								<li><label><input type="checkbox"> In review</label></li>
+								<li><label><input type="checkbox"> Approved</label></li>
+								<li><label><input type="checkbox"> Archived</label></li>
+							</ul>
+							<hr>
+							<h4 id="demo-long-department">Department</h4>
+							<ul aria-labelledby="demo-long-department">
+								<li><label><input type="checkbox" checked> All</label></li>
+								<li><label><input type="checkbox"> Finance</label></li>
+								<li><label><input type="checkbox"> Human resources</label></li>
+								<li><label><input type="checkbox"> Legal</label></li>
+								<li><label><input type="checkbox"> Procurement</label></li>
+								<li><label><input type="checkbox"> Operations</label></li>
+								<li><label><input type="checkbox"> Maintenance</label></li>
+								<li><label><input type="checkbox"> IT</label></li>
+								<li><label><input type="checkbox"> Security</label></li>
+								<li><label><input type="checkbox"> Logistics</label></li>
+								<li><label><input type="checkbox"> Communications</label></li>
+								<li><label><input type="checkbox"> Quality</label></li>
+							</ul>
+							<hr>
+							<h4 id="demo-long-region">Region</h4>
+							<ul aria-labelledby="demo-long-region">
+								<li><label><input type="checkbox" checked> All</label></li>
+								<li><label><input type="checkbox"> North</label></li>
+								<li><label><input type="checkbox"> North-east</label></li>
+								<li><label><input type="checkbox"> East</label></li>
+								<li><label><input type="checkbox"> South-east</label></li>
+								<li><label><input type="checkbox"> South</label></li>
+								<li><label><input type="checkbox"> South-west</label></li>
+								<li><label><input type="checkbox"> West</label></li>
+								<li><label><input type="checkbox"> North-west</label></li>
+								<li><label><input type="checkbox"> Central</label></li>
+							</ul>
+							<hr>
+							<h4 id="demo-long-type">Document type</h4>
+							<ul aria-labelledby="demo-long-type">
+								<li><label><input type="checkbox" checked> All</label></li>
+								<li><label><input type="checkbox"> Policy</label></li>
+								<li><label><input type="checkbox"> Procedure</label></li>
+								<li><label><input type="checkbox"> Instruction</label></li>
+								<li><label><input type="checkbox"> Form</label></li>
+								<li><label><input type="checkbox"> Report</label></li>
+								<li><label><input type="checkbox"> Contract</label></li>
+								<li><label><input type="checkbox"> Decision</label></li>
+								<li><label><input type="checkbox"> Minutes</label></li>
+								<li><label><input type="checkbox"> Plan</label></li>
+							</ul>
+						</div>
+					</main>
+					<script type="text/plain" data-demo-scss>
+					[data-ashlar-popover] {
+						@include popover; // block size capped to the viewport, scrolls inside
+					}
+
+					// Optional, per popover: a tighter cap (a length; the viewport cap still applies)
+					// #demo-long-popover { --popover-max-height: 30rem; }
+					</script>
+				</section>
+
 <script>
 	(function () {
 		// 6 — aria-expanded live indicator

@@ -16,7 +16,7 @@
 			]
 		},
 		"data-ashlar-validate": {
-			"direction": null,
+			"direction": "author",
 			"sources": [
 				"src/validate.js",
 				"validate-dev.scss"

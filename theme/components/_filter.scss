@@ -24,3 +24,12 @@
 	min-width: 14rem;
 	padding: var(--size-sm);
 }
+
+// Active-filter indicator on any popover trigger other than a column funnel
+// (the funnel gets table-filter-active through @mixin table-filter). :not()
+// keeps the looks exclusive: this one sets position: relative, which must not
+// override the funnel's position in the th button stack. :where() keeps the
+// default at (0,3,0) so a consumer's class-level override wins.
+[data-ashlar-popover-for]:where(:not([data-ashlar-table-col-filter])) {
+	@include filter-active-state { @include filter-trigger-active; }
+}

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
 	calculateSelectionState,
+	columnLock,
+	isColumnLockStale,
 	parseTableSeed,
 	toggleRowSelection,
 	toggleSelectAll
@@ -64,4 +66,33 @@ test('parseTableSeed parses valid JSON records array and handles invalid values'
 	assert.equal(parseTableSeed(null), null);
 	assert.equal(parseTableSeed('{"not": "array"}'), null);
 	assert.equal(parseTableSeed('not json'), null);
+});
+
+test('columnLock locks fitting columns in percentages and overflowing ones in pixels', () => {
+	assert.deepEqual(columnLock([100, 300], 500), { columns: '11', cols: ['25.000%', '75.000%'] });
+	assert.deepEqual(columnLock([400, 300], 500), { columns: '11', cols: ['400px', '300px'] });
+	// One pixel of rounding still fits.
+	assert.deepEqual(columnLock([250, 251], 500).cols, ['49.900%', '50.100%']);
+	// A host without a width cannot be fitted.
+	assert.deepEqual(columnLock([100, 300], 0).cols, ['100px', '300px']);
+});
+
+test('columnLock gives a col only to header cells that have a box', () => {
+	assert.deepEqual(columnLock([100, 0, 300], 500), { columns: '101', cols: ['25.000%', '75.000%'] });
+	assert.equal(columnLock([0, 0, 0], 500), null);
+	assert.equal(columnLock([], 500), null);
+});
+
+test('isColumnLockStale asks for a new lock when the host width or the visible columns change', () => {
+	const lockedFor = { width: 800, columns: '111' };
+	assert.equal(isColumnLockStale(lockedFor, 800, [200, 300, 300]), false);
+	// Narrower host.
+	assert.equal(isColumnLockStale(lockedFor, 600, [200, 300, 100]), true);
+	// A column hidden by CSS at the same width, and shown again.
+	assert.equal(isColumnLockStale(lockedFor, 800, [200, 0, 600]), true);
+	assert.equal(isColumnLockStale({ width: 800, columns: '101' }, 800, [200, 300, 300]), true);
+	// Widths alone do not count: the lock sets them.
+	assert.equal(isColumnLockStale(lockedFor, 800, [100, 100, 600]), false);
+	// No header cell has a box (stacked cards): the lock stays.
+	assert.equal(isColumnLockStale(lockedFor, 400, [0, 0, 0]), false);
 });

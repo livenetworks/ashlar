@@ -84,3 +84,42 @@ export function toggleSelectAll(selectedSet, allIds, selectAll) {
 	}
 	return next;
 }
+
+// '1' for each column-header cell that has a box, '0' for one hidden by CSS.
+function _shownColumns(widths) {
+	return widths.map(function (w) { return w > 0 ? '1' : '0'; }).join('');
+}
+
+/**
+ * The <col> widths that lock a table's columns where they are now, one per column-header cell that has a box.
+ * Percentages when the cells fit the host, so a narrower host shrinks them without a horizontal scrollbar;
+ * pixels when they overflow it, so wide columns stay readable and scroll.
+ * @param {number[]} widths - offsetWidth of each column-header cell; 0 for a cell hidden by CSS
+ * @param {number} hostWidth - clientWidth of the table's host
+ * @returns {{ columns: string, cols: string[] } | null} which cells have a box, and their widths; null when none has one
+ */
+export function columnLock(widths, hostWidth) {
+	const shown = widths.filter(function (w) { return w > 0; });
+	if (!shown.length) return null;
+	const total = shown.reduce(function (sum, w) { return sum + w; }, 0);
+	const fitsHost = hostWidth > 0 && total <= hostWidth + 1;
+	return {
+		columns: _shownColumns(widths),
+		cols: shown.map(function (w) { return fitsHost ? ((w / total) * 100).toFixed(3) + '%' : w + 'px'; })
+	};
+}
+
+/**
+ * Whether a lock no longer fits: the host's width or the set of column-header cells with a box changed since it
+ * was measured. The widths themselves do not count, because the lock sets them.
+ * @param {{ width: number, columns: string }} lockedFor - what the lock was measured for
+ * @param {number} hostWidth - clientWidth of the table's host now
+ * @param {number[]} widths - offsetWidth of each column-header cell now
+ * @returns {boolean}
+ */
+export function isColumnLockStale(lockedFor, hostWidth, widths) {
+	const columns = _shownColumns(widths);
+	// No cell has a box (stacked cards): nothing to measure, the lock stays until they are back.
+	if (columns.indexOf('1') === -1) return false;
+	return hostWidth !== lockedFor.width || columns !== lockedFor.columns;
+}

@@ -1,8 +1,8 @@
 # ashlar-table-coordinator
 
-> Applied to a wrapper element (`<div data-ashlar-table-coordinator>`) enclosing a table, search controls, and filter popovers. It listens for `ashlar-filter:change` within its host to toggle `.ashlar-filter-active` classes on header `<th>` buttons, intercepts `click` on `[data-ashlar-table-clear]` to reset search inputs and uncheck filter checkboxes, and captures page `'/'` `keydown` to focus the search input. It acts strictly as a Layer 2 mediator, never rendering table rows or holding query caches.
+> Applied to a wrapper element (`<div data-ashlar-table-coordinator>`) enclosing a table, search controls, and filter popovers. It listens for `ashlar-filter:change` within its host to resync the plain-table empty state, intercepts `click` on `[data-ashlar-table-clear]` to reset search inputs and uncheck filter checkboxes, and captures page `'/'` `keydown` to focus the search input. It acts strictly as a Layer 2 mediator, never rendering table rows or holding query caches.
 
-A zero-dependency, per-instance, host-scoped coordinator component that wires external search hosts (`search`), column filter popovers (`filter`), header filter indicators, and clear button triggers to a single `ashlar-table`.
+A zero-dependency, per-instance, host-scoped coordinator component that wires external search hosts (`search`), column filter popovers (`filter`), and clear button triggers to a single `ashlar-table`.
 
 `ashlar-table` itself is a Layer 1 primitive: it manages internal data state, virtual scroll rendering, pagination/windowing cache, row template cloning, cell formatting, and selection DOM state. `ashlar-table-coordinator` is the Layer 2 policy and mediator that wires external UI controls to `ashlar-table`.
 
@@ -22,8 +22,8 @@ A zero-dependency, per-instance, host-scoped coordinator component that wires ex
 
 | Target / Trigger | Event / Trigger | Behavior |
 | :--- | :--- | :--- |
-| `[data-ashlar-filter="tableId"]` (delivered by `filter`) | `ashlar-filter:change` | Resolves target table in host, toggles `.ashlar-filter-active` indicator on header filter button. |
-| `[data-ashlar-table-clear]`, `[data-ashlar-table-clear-all]` | `click` | Resolves the table structurally within this host, symmetrically clears the linked search input and `data-ashlar-search` source attribute, checks filter reset checkboxes, removes `.ashlar-filter-active` visual classes, and dispatches `ashlar-table:request-clear-filters` to SSR tables. |
+| `[data-ashlar-filter="tableId"]` (delivered by `filter`) | `ashlar-filter:change` | Resolves the target table in the host and resyncs the plain-table empty state; the funnel's look is CSS (see below). |
+| `[data-ashlar-table-clear]`, `[data-ashlar-table-clear-all]` | `click` | Resolves the table structurally within this host, symmetrically clears the linked search input and `data-ashlar-search` source attribute, checks filter reset checkboxes, removes `data-ashlar-filter-values` from range roots (which resets their inputs), and dispatches `ashlar-table:request-clear-filters` to SSR tables. |
 | Document | `keydown` (`'/'`) | Focuses the search input inside the active coordinator wrapper on the page (or the first `[data-ashlar-search-for]` if none). Safely ignored when focus is in an input, textarea, or `isContentEditable` surface. |
 
 ---
@@ -46,15 +46,15 @@ Source: `components/table-coordinator/src/table-coordinator.js`. This is a real 
 
 ### Column-filter indicator
 
-`filter` dispatches `ashlar-filter:change` on both its own `<ul data-ashlar-filter>` root and on the target element. The coordinator catches the event within its host, finds the `th[data-ashlar-table-filter-col="key"]`, and toggles `.ashlar-filter-active` on that header's `[data-ashlar-table-col-filter]` button based on `values.length > 0`. This header-indicator class is Layer-2 policy — which is why `ashlar-table` itself never sets it.
+The funnel's active look is pure CSS: `[data-ashlar-table-col-filter]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])`, applied by `@mixin table-filter` → `table-filter-active`. Author the filter popover immediately after the funnel button, inside the `<th>`. The coordinator writes nothing on the button.
 
 ### Clear
 
-A `click` on `[data-ashlar-table-clear]` / `[data-ashlar-table-clear-all]` resolves the table structurally: `clearBtn.closest('[data-ashlar-table]')`, falling back to `dom.querySelector('[data-ashlar-table]')` — always scoped to this host. It then runs: (1) strip `.ashlar-filter-active` off every filter button in the table, (2) blank the linked search input and set `data-ashlar-search=""` on the source host, (3) check each linked filter popover's `[data-ashlar-filter-reset]` and fire a bubbling `change`, (4) dispatch `ashlar-table:request-clear-filters` if the table is an SSR table.
+A `click` on `[data-ashlar-table-clear]` / `[data-ashlar-table-clear-all]` resolves the table structurally: `clearBtn.closest('[data-ashlar-table]')`, falling back to `dom.querySelector('[data-ashlar-table]')` — always scoped to this host. It then runs: (1) blank the linked search input and set `data-ashlar-search=""` on the source host, (2) check each linked filter popover's `[data-ashlar-filter-reset]` and fire a bubbling `change` (range roots lose `data-ashlar-filter-values` instead, which resets their inputs and emits the empty bounds), (3) dispatch `ashlar-table:request-clear-filters` if the table is an SSR table.
 
 ### `/` focus shortcut
 
-The sole deliberate exception to host-scoping. It remains a single `document`-level `keydown` listener registered once at module scope (outside `AshlarTableCoordinator`/`_bindEvents`) — a page-level keyboard affordance, not coordination between a host and its children. Registering it per-instance would fire it once per coordinator on the page. It focuses the search input inside the active `[data-ashlar-table-coordinator]` wrapper, or the first `[data-ashlar-search]` on the page if none. Ignored when focus is already in an `INPUT`/`TEXTAREA`, `isContentEditable` surface (e.g. `editor`), or when the event was already `defaultPrevented`.
+The sole deliberate exception to host-scoping. It remains a single `document`-level `keydown` listener registered once at module scope (outside `AshlarTableCoordinator`/`_bindEvents`) — a page-level keyboard affordance, not coordination between a host and its children. Registering it per-instance would fire it once per coordinator on the page. It focuses the search input inside the active `[data-ashlar-table-coordinator]` wrapper, or the first `[data-ashlar-search]` on the page if none. Author the toolbar search before the table: a column filter popover's option search sits inside the `<th>`, so it would otherwise be the first match. Ignored when focus is already in an `INPUT`/`TEXTAREA`, `isContentEditable` surface (e.g. `editor`), or when the event was already `defaultPrevented`.
 
 ### Multi-coordinator isolation
 

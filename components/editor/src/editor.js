@@ -1,4 +1,4 @@
-import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, isDevMode, warn } from '../../core';
+import { bindFormReset, dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, isDevMode, warn } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-editor';
@@ -70,6 +70,8 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 
 	// ─── Component ────────────────────────────────────────────
 	function AshlarEditor(dom) {
+		if (dom[DOM_ATTRIBUTE]) return dom[DOM_ATTRIBUTE];
+		dom[DOM_ATTRIBUTE] = this;
 		this.dom = dom;
 		const self = this;
 
@@ -261,22 +263,16 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		};
 		dom.addEventListener('ashlar-editor:set-content', this._onSetContent);
 
-		// Handle parent form reset
-		const form = this._textarea.form;
-		if (form) {
-			this._onFormReset = function () {
-				setTimeout(function () {
-					if (self._setSurfaceHTML(self._textarea.value)) {
-						self._syncToTextarea();
-					}
-					dispatch(dom, 'ashlar-editor:changed', {
-						html: self._surface.innerHTML,
-						target: dom
-					});
-				}, 0);
-			};
-			form.addEventListener('reset', this._onFormReset);
-		}
+		// Handle parent form reset — re-derives from the live textarea value, so newer writes need no cancel().
+		this._formReset = bindFormReset(this._textarea, function () {
+			if (self._setSurfaceHTML(self._textarea.value)) {
+				self._syncToTextarea();
+			}
+			dispatch(dom, 'ashlar-editor:changed', {
+				html: self._surface.innerHTML,
+				target: dom
+			});
+		});
 
 		return this;
 	}
@@ -425,7 +421,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 	};
 
 	AshlarEditor.prototype.destroy = function () {
-		if (!this.dom[DOM_ATTRIBUTE]) return;
+		if (this.dom[DOM_ATTRIBUTE] !== this) return;
 
 		// Remove event listeners
 		if (this._surface) {
@@ -452,10 +448,7 @@ import { dispatch, dispatchCancelable, registerComponent, cloneTemplateScoped, i
 		}
 		this.dom.removeEventListener('ashlar-editor:set-content', this._onSetContent);
 
-		const form = this._textarea ? this._textarea.form : null;
-		if (form && this._onFormReset) {
-			form.removeEventListener('reset', this._onFormReset);
-		}
+		if (this._formReset) this._formReset.dispose();
 
 		// Restore textarea visibility and remove input listener
 		if (this._textarea) {

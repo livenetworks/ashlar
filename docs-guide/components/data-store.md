@@ -33,7 +33,7 @@ In most applications, place this element inside a [Data Coordinator](./data-coor
 ## How it works
 
 1. **Automatic database setup:** The element's `id` becomes the IndexedDB object-store name inside the configured database (`ashlar_data_store` by default, or the name set via `data-ashlar-data-store-db`). On page load, Ashlar checks all `[data-ashlar-data-store]` elements and creates any missing stores or `data-ashlar-data-store-indexes` automatically. Once opened, `id`, `-indexes`, and `-db` are fixed for that session (changing them later sets `data-ashlar-data-store-frozen` as a dev warning). All stores on a page share one database name; if a later store declares a different `-db`, it warns in dev mode and shares the active connection.
-2. **Instant local reads:** Views query the store via events or `getAll({ filters, search, sort, offset, limit })`, `getById(id)`, `count()`, and `aggregate()`. Any computed display fields registered via `setPresenters()` are attached on read.
+2. **Instant local reads:** Views query the store via events or `getAll({ filters, search, sort, offset, limit })`, `getById(id)`, `count()`, and `aggregate()`. Any computed display fields registered via `setPresenters()` are attached on read. Filters compare exactly and ignore case: the values inside one key are alternatives (OR), different keys must all match (AND), and an array field (such as `tags`) matches when any of its elements matches. A key written `field[min]` or `field[max]` is an inclusive numeric bound on `field`, and only its first value is used. While a bound is active, records without a number in that field are left out, and a blank or non-numeric limit matches nothing.
 3. **Ordered writes (`store.settled`):** Local creates, updates, deletes, and server sync merges run one after another in an internal queue so concurrent edits never overwrite each other out of order. Reading `store.settled` returns a `Promise` that resolves once all currently queued writes finish.
 4. **Optional encryption at rest:** If your application sets a runtime key via `window.Ashlar.setStorageKey(secret)`, record payloads are encrypted in IndexedDB using 256-bit AES-GCM ([Crypto](./crypto.md)), leaving only `id` unencrypted as the lookup key.
 
@@ -53,6 +53,21 @@ If your server renders the initial dataset inside a `<script type="application/j
 	</script>
 </ul>
 ```
+
+### Querying with filters and a range
+
+Read from the store after `ready` resolves. For records shaped like `{ id, name, plan, created_at }` (with `created_at` in Unix seconds), this returns Pro or Enterprise tenants created on or after 1 January 2026 (UTC):
+
+```js
+const store = document.getElementById('tenants').ashlarDataStore;
+await store.ready;
+const { data, filtered } = await store.getAll({
+	filters: { plan: ['pro', 'enterprise'], 'created_at[min]': ['1767225600'] },
+	sort: { field: 'name', direction: 'asc' }
+});
+```
+
+A [Filter](./filter.md) range root produces exactly these `field[min]` / `field[max]` keys, so you rarely write them by hand.
 
 ## Contract
 
@@ -107,7 +122,7 @@ Available on the element as `el.ashlarDataStore`, plus static helpers on `window
 | `isLoaded` / `canServe` / `isInitialized` / `hasCache` / `isSyncing` / `lastSyncedAt` / `totalCount` / `initializationError` / `noLocalQuery` | Read-only runtime status flags and counters. |
 | `getAll(options?)` | Queries `{ filters, search, sort, offset, limit }`; resolves `{ data, total, filtered }`. |
 | `getById(id)` | Resolves one record (with any registered presenters applied) or `null`. |
-| `count(filters?)` | Resolves total or filtered record count. |
+| `count(filters?)` | Resolves the total, or the number of records matching `filters` (same rules as `getAll`). |
 | `aggregate(field, fn)` | Computes `'count'`, `'sum'`, or `'avg'`. |
 | `setPresenters(presenters)` | Registers `{ computed: { fieldName: (rec) => val } }` display decorators. |
 | `applySync(upserted, deletedIds, syncedAt, meta?)` | Merges server delta records and deletions into IndexedDB. |

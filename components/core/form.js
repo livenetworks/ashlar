@@ -138,6 +138,97 @@ export function interceptValueProperty(dom, descriptor, { get, set }) {
 	});
 }
 
+// ─── Deferred Form Reset ───────────────────────────────────
+
+// The form a native reset restores `control` with: listed controls use their native
+// `form` (including form="id"); other elements use their closest <form>.
+function _resetOwner(control) {
+	return control.form !== undefined ? control.form : (control.closest ? control.closest('form') : null);
+}
+
+const _resetBindings = new WeakMap();
+const _resetDocs = new WeakSet();
+let _nonListedResets = 0;
+
+function _triggerReset(el, form, e) {
+	const set = _resetBindings.get(el);
+	if (!set || _resetOwner(el) !== form) return;
+	set.forEach(function (b) { b.queue(e); });
+}
+
+function _onDocReset(e) {
+	const form = e.target;
+	if (!form) return;
+	_triggerReset(form, form, e);
+	if (form.elements) {
+		for (let i = 0; i < form.elements.length; i++) _triggerReset(form.elements[i], form, e);
+	}
+	if (_nonListedResets > 0 && form.querySelectorAll) {
+		const all = form.querySelectorAll('*');
+		for (let i = 0; i < all.length; i++) _triggerReset(all[i], form, e);
+	}
+}
+
+/**
+ * Runs `callback` after a native reset of the control's owning form has restored
+ * control values. `reset` fires BEFORE the browser restores defaults and is cancelable,
+ * so the callback runs one macrotask later — once per burst of resets, and only if at
+ * least one reset in the burst was not cancelled. Never runs after cancel()/dispose()
+ * or while `control` is disconnected. Uses a single shared delegated `document` capture
+ * listener backed by a WeakMap so detached controls cannot leak and each reset only
+ * inspects the resetting form's controls. The owner is resolved when each reset fires,
+ * so reparenting and form="id" changes need no rebinding.
+ * Call cancel() when the component writes newer state the pending callback would overwrite.
+ * @param {Element} control
+ * @param {function():void} callback
+ * @returns {{cancel: function():void, dispose: function():void}} dispose is idempotent
+ */
+export function bindFormReset(control, callback) {
+	if (!_resetDocs.has(document)) {
+		_resetDocs.add(document);
+		document.addEventListener('reset', _onDocReset, true);
+	}
+	const nonListed = control.form === undefined;
+	if (nonListed) _nonListedResets++;
+
+	let resets = [];
+	let timer = null;
+	function cancel() {
+		clearTimeout(timer);
+		timer = null;
+		resets = [];
+	}
+	function flush() {
+		const applied = resets.some(function (e) { return !e.defaultPrevented; });
+		cancel();
+		if (applied && control.isConnected) callback();
+	}
+	const entry = {
+		queue: function (e) {
+			if (resets[resets.length - 1] === e) return;
+			resets.push(e);
+			if (timer === null) timer = setTimeout(flush, 0);
+		}
+	};
+	let set = _resetBindings.get(control);
+	if (!set) {
+		set = new Set();
+		_resetBindings.set(control, set);
+	}
+	set.add(entry);
+
+	return {
+		cancel: cancel,
+		dispose: function () {
+			cancel();
+			if (set.delete(entry)) {
+				if (!set.size) _resetBindings.delete(control);
+				if (nonListed) _nonListedResets--;
+			}
+		}
+	};
+}
+
 if (typeof window !== 'undefined') {
 	window.Ashlar = window.Ashlar || {};
 	window.Ashlar.coerceBool = coerceBool;

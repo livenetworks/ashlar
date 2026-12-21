@@ -362,6 +362,60 @@ test('registerComponent lifecycle: single shared observer, destroy cleanup with 
 		assert.equal(loggedErrors.length, 0, 'attribute mutation handler must not throw or log errors');
 		assert.equal(destroyedCount, destroyCountBefore, 'attribute removal must NOT invoke destroy()');
 		assert.equal(testEl.ashlarTestComp, instBeforeAttrChange, 'instance remains bound to DOM element');
+
+		// 8. Removing a detached element whose marker attribute was already removed MUST still invoke destroy()
+		testEl._inDoc = false;
+		registeredObserverCallback([
+			{
+				type: 'childList',
+				addedNodes: [],
+				removedNodes: [testEl]
+			}
+		]);
+		assert.equal(destroyedCount, destroyCountBefore + 1, 'destroy() must run even when marker attribute was removed before el.remove()');
+		assert.equal(testEl.ashlarTestComp, undefined, 'instance reference deleted even without marker attribute');
+
+		// 9. Removing a parent container whose descendant lost its marker attribute MUST still invoke destroy() on the descendant
+		const childEl = {
+			nodeType: 1,
+			_inDoc: true,
+			hasAttribute: (name) => name === 'data-ashlar-test-comp',
+			getAttribute: (name) => name === 'data-ashlar-test-comp' ? '' : null,
+			matches: (q) => q === '[data-ashlar-test-comp]',
+			querySelectorAll: () => []
+		};
+		registeredObserverCallback([
+			{
+				type: 'childList',
+				addedNodes: [childEl],
+				removedNodes: []
+			}
+		]);
+		assert.ok(childEl.ashlarTestComp, 'child component mounted');
+
+		// Strip marker attribute while keeping instance attached
+		childEl.hasAttribute = () => false;
+		childEl.getAttribute = () => null;
+		childEl.matches = () => false;
+
+		const parentEl = {
+			nodeType: 1,
+			_inDoc: false,
+			firstElementChild: childEl,
+			matches: () => false,
+			querySelectorAll: (sel) => sel === '*' ? [childEl] : []
+		};
+		childEl._inDoc = false;
+		const destroyBeforeParentRemove = destroyedCount;
+		registeredObserverCallback([
+			{
+				type: 'childList',
+				addedNodes: [],
+				removedNodes: [parentEl]
+			}
+		]);
+		assert.equal(destroyedCount, destroyBeforeParentRemove + 1, 'descendant destroy() must run when parent is removed after marker attribute removal');
+		assert.equal(childEl.ashlarTestComp, undefined, 'descendant instance reference deleted');
 	} finally {
 		globalThis.window = savedWindow;
 		globalThis.document = savedDoc;

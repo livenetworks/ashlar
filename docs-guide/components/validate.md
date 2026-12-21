@@ -10,7 +10,7 @@ order: 31
 
 > Inline constraint validation for individual form controls, keeping error state in native validity and custom error sets rather than external state objects.
 
-Validate suppresses the browser's built-in validation bubbles by setting `novalidate` on the parent `<form>`, reveals matching `[data-ashlar-validate-error]` messages next to each control, updates `aria-invalid`, and prevents form submission until every validated field inside the form passes.
+Validate suppresses the browser's built-in validation bubbles by adding `novalidate` to the parent `<form>` while at least one validated control belongs to it (removing it when the last control leaves, only if `validate` added it), reveals matching `[data-ashlar-validate-error]` messages next to each control, updates `aria-invalid`, and prevents form submission in capture phase until every validated field passes.
 
 ## When to use it
 
@@ -57,12 +57,12 @@ When a user leaves an invalid field or submits the form, the matching message re
 
 ## How it works
 
-1. On mount, each `[data-ashlar-validate]` control sets `novalidate` on its parent `form` and registers a single shared submit gate (`form._ashlarValidateGateBound`) per form.
+1. On mount, each `[data-ashlar-validate]` control reconciles `novalidate` on its owning `<form>` directly from live `form.elements` without ref-counting (a module-scoped `WeakSet` tracks only injected `novalidate` attributes, removing `novalidate` when the last validated control leaves and preserving author-authored `novalidate`). Shared observers for `<form>` lifecycle and `id` changes keep `novalidate` synchronized even when external `form="id"` fields mount before their target form, a form's `id` changes, or a form is replaced. Zero listeners are attached to `<form>` elements: three shared `document` listeners handle `submit` (capture), `ashlar-validate:request-validate` (bubble), and `reset` (bubble) across all forms.
 2. Empty untouched fields are not marked invalid on page load. If a field already has an initial value or checked state at mount, `validate` evaluates it immediately.
-3. Thereafter, text inputs validate on `blur` and `input`; `<select>`, checkboxes, and radio buttons validate on `change`.
+3. Thereafter, text inputs validate on `input`; `<select>`, checkboxes, and radio buttons validate on `change`.
 4. To locate messages, `validate` climbs to the nearest ancestor matching `:has(> [data-ashlar-validate-errors])` and checks every child `[data-ashlar-validate-error="<key>"]` element.
 5. Error keys map directly from HTML5 `ValidityState` properties (`valueMissing`, `typeMismatch`, `tooShort`, `tooLong`, `patternMismatch`, `rangeUnderflow`, `rangeOverflow`) plus any custom error keys added by events.
-6. On form submission, the submit gate dispatches `ashlar-validate:request-validate` with `{ invalidFields: [] }` on the `<form>`. Each participating field evaluates itself and pushes itself into `invalidFields` if invalid. If `invalidFields.length > 0`, submission is canceled, fields are sorted in DOM order, and the first invalid control is focused.
+6. On form submission, the shared capture-phase `document` submit listener walks `form.elements`, silently hydrates any unmounted `[data-ashlar-validate]` controls on demand (so synchronous submission before `MutationObserver` runs can never bypass validation), and skips forms with no validated controls. It then dispatches `ashlar-validate:request-validate` with `{ invalidFields: [] }` on the `<form>` so external listeners in any phase can call `set-custom` / `clear-custom` or push live elements into `invalidFields`. After all listeners run, it evaluates every validated control in `form.elements` once (hydrating any controls inserted during `request-validate`), keeps live unique entries, and if any are invalid cancels submission, sorts `invalidFields` in document order (`compareDocumentOrder`), and focuses the first invalid control. Direct `request-validate` dispatches outside submit are answered immediately by the shared `document` listener.
 
 ## Examples
 
@@ -118,8 +118,8 @@ Call `reset()` on validated fields (or use [Form](./form.md) reset flows) to str
 | Event | Cancelable | `detail` | When it fires |
 |---|---|---|---|
 | `ashlar-validate:request-validate` | No *(inbound on `<form>`)* | `{ invalidFields: HTMLElement[] }` | Dispatched on parent `form` at submit to validate every participating control and collect invalid fields. |
-| `ashlar-validate:set-custom` | No *(inbound on field)* | `{ error: string }` | Adds a custom error key, toggles matching `[data-ashlar-validate-error]`, and emits `ashlar-validate:invalid`. |
-| `ashlar-validate:clear-custom` | No *(inbound on field)* | `{ error?: string }` | Removes one custom error key (or all if omitted) and re-validates the control. |
+| `ashlar-validate:set-custom` | No *(inbound on field)* | `{ error: string }` | Adds a custom error key silently (toggles matching `[data-ashlar-validate-error]`, classes, and `aria-invalid` without emitting `:invalid`). |
+| `ashlar-validate:clear-custom` | No *(inbound on field)* | `{ error?: string }` | Removes one custom error key (or all if omitted) and re-validates immediately outside an active submit `request-validate` dispatch. |
 | `ashlar-validate:valid` | No *(outbound, bubbles)* | `{ target, field, errors: [] }` | Fires after validation when the control passes all native and custom checks. |
 | `ashlar-validate:invalid` | No *(outbound, bubbles)* | `{ target, field, errors: string[] }` | Fires after validation fails; `errors` lists the active failure keys. |
 

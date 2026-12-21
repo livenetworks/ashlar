@@ -194,3 +194,18 @@ export function restoreHidden(saved, el) {
 	if (state.legacyHidden) el.classList.add('hidden');
 	saved.delete(el);
 }
+
+// ─── Document Order Comparator ──────────────────────────────
+
+/**
+ * Array.prototype.sort comparator for document (tree) order.
+ * a.compareDocumentPosition(b) describes b relative to a:
+ * FOLLOWING → a sorts first (-1); PRECEDING → a sorts after (1); same node → 0.
+ */
+export function compareDocumentOrder(a, b) {
+	if (a === b) return 0;
+	const pos = a.compareDocumentPosition(b);
+	if (pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+	if (pos & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+	return 0;
+}

@@ -194,9 +194,12 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		'ul[data-ashlar-filter="documents"] input[data-ashlar-filter-key="' + k + '"]:checked'))
 		.map(i => i.hasAttribute('data-ashlar-filter-reset') ? '*' : i.getAttribute('data-ashlar-filter-value')), key);
 
-	const filterIndicator = key => page.evaluate(k => document
-		.querySelector('#documents-table th[data-ashlar-table-filter-col="' + k + '"] button[data-ashlar-table-col-filter]')
-		.classList.contains('ashlar-filter-active'), key);
+	const filterIndicator = key => page.evaluate(k => {
+		const btn = document.querySelector('#documents-table th[data-ashlar-table-filter-col="' + k + '"] button[data-ashlar-table-col-filter]');
+		const popover = btn ? btn.nextElementSibling : null;
+		const root = popover && popover.matches('[data-ashlar-popover]') ? popover.querySelector('[data-ashlar-filter]') : null;
+		return root ? root.hasAttribute('data-ashlar-filter-values') : null;
+	}, key);
 
 	const clickClearAll = () => page.evaluate(() => document.querySelector('#documents-table [data-ashlar-table-clear-all]').click());
 
@@ -349,7 +352,7 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		const rows = await rendered();
 		assert(rows.length > 0 && rows.every(r => r.department === 'Finance'), 'every rendered row is Finance');
 		assert(same(await checkedValues('department'), ['Finance']), '"All" unchecked, only Finance checked');
-		assert(await filterIndicator('department') === true, 'ashlar-table-coordinator marks the department header button ashlar-filter-active');
+		assert(await filterIndicator('department') === true, 'department filter root holds data-ashlar-filter-values');
 		assert(await filterIndicator('status') === false, 'status header button is not marked');
 		const coord = await page.evaluate(() => document.getElementById('documents-coordinator').getAttribute('data-ashlar-data-coordinator-filters'));
 		assert(coord === 'department=Finance', `coordinator holds the encoded filter ("${coord}")`);
@@ -401,7 +404,7 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 			.querySelector('#filter-documents-table-dept-list input[data-ashlar-filter-value="Finance"]').closest('label'));
 		await label.asElement().click();
 		await expectFooter(SEED_TOTAL, FINANCE, 'clicking the "Finance" label');
-		assert(await filterIndicator('department') === true, 'header button marked ashlar-filter-active');
+		assert(await filterIndicator('department') === true, 'filter root holds data-ashlar-filter-values');
 		await page.keyboard.press('Escape');
 		await settle(() => document.querySelector('button[data-ashlar-popover-for="filter-documents-table-dept"]').getAttribute('aria-expanded') === 'false', 5000);
 		const closed = await page.evaluate(() => document.getElementById('filter-documents-table-dept').matches(':popover-open'));
