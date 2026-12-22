@@ -135,13 +135,13 @@ function Vt(t, e) {
 }
 typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.coerceBool = lt, window.Ashlar.populateForm = Vt, window.Ashlar.serializeForm = Wt, window.Ashlar.resolveFormMethod = jt);
 const ot = {};
-function Ht(t, e) {
+function zt(t, e) {
   ot[t] = e;
 }
-function zt(t) {
+function Ht(t) {
   return ot[t] || { ingress: (e) => e, egress: (e) => e };
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.registerDataMapper = Ht, window.Ashlar.getDataMapper = zt);
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.registerDataMapper = zt, window.Ashlar.getDataMapper = Ht);
 function Qt() {
   typeof window > "u" || (window.Ashlar = window.Ashlar || {}, !window.Ashlar._localeObserverBound && (window.Ashlar._localeObserverBound = !0, v(function() {
     new MutationObserver(function() {
@@ -228,9 +228,9 @@ function Zt(t, e) {
   let a = _.has(t) ? _.get(t).deref() : void 0;
   return (!a || !a.isConnected || a.getAttribute("data-ashlar-template") !== t) && (a = document.querySelector('[data-ashlar-template="' + t + '"]'), a ? _.set(t, new WeakRef(a)) : _.delete(t)), a ? a.content.cloneNode(!0) : (p("[" + (e || "ashlar-core") + '] Template "' + t + '" not found'), null);
 }
-const H = "[data-ashlar-fillable], [data-ashlar-render-key]";
+const z = "[data-ashlar-fillable], [data-ashlar-render-key]";
 function A(t, e) {
-  const a = e.parentElement, r = a ? a.closest(H) : null;
+  const a = e.parentElement, r = a ? a.closest(z) : null;
   return r !== null && r !== t && t.contains(r);
 }
 function dt(t, e) {
@@ -239,7 +239,7 @@ function dt(t, e) {
 }
 function ct(t, e) {
   if (!t || !e) return t;
-  const a = t.querySelector(H) !== null, r = t.querySelectorAll("[data-ashlar-field]");
+  const a = t.querySelector(z) !== null, r = t.querySelectorAll("[data-ashlar-field]");
   for (let i = 0; i < r.length; i++) {
     const n = r[i], d = e[n.getAttribute("data-ashlar-field")];
     d === void 0 || a && A(t, n) || dt(n, d);
@@ -302,7 +302,7 @@ typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar._fill
     if (t.detail)
       ct(t.target, t.detail);
     else {
-      const e = t.target, a = e.querySelector(H) !== null, r = e.querySelectorAll("[data-ashlar-field]");
+      const e = t.target, a = e.querySelector(z) !== null, r = e.querySelectorAll("[data-ashlar-field]");
       for (let l = 0; l < r.length; l++)
         a && A(e, r[l]) || dt(r[l], null);
     }
@@ -607,7 +607,7 @@ function kt(t) {
       for (const l of r)
         e.byReactive.has(l) || e.byReactive.set(l, []), e.byReactive.get(l).push(t);
   }
-  t.persist && e.persist.push(t), z();
+  t.persist && e.persist.push(t), H();
 }
 function Ct() {
   if (V()) return null;
@@ -639,7 +639,7 @@ function ie() {
   const a = Ct(), r = { attributes: !0, subtree: !0, attributeOldValue: !0 };
   a && (r.attributeFilter = a), t.observe(document.body, r), e.length && xt(e);
 }
-function z() {
+function H() {
   typeof window > "u" || !window.Ashlar || !window.Ashlar._attrObserver || window.Ashlar._attrFilterRefreshQueued || (window.Ashlar._attrFilterRefreshQueued = !0, queueMicrotask(ie));
 }
 function Z(t, e, a, r, l) {
@@ -675,7 +675,7 @@ function de(t, e) {
   }
 }
 function Et() {
-  window.Ashlar = window.Ashlar || {}, !window.Ashlar._attrObserverBound && (window.Ashlar._attrObserverBound = !0, window.Ashlar._refreshAttrFilter = z, v(function() {
+  window.Ashlar = window.Ashlar || {}, !window.Ashlar._attrObserverBound && (window.Ashlar._attrObserverBound = !0, window.Ashlar._refreshAttrFilter = H, v(function() {
     const t = new MutationObserver(xt);
     window.Ashlar._attrObserver = t;
     const e = Ct(), a = {
@@ -811,7 +811,7 @@ function It(t, e) {
         c !== -1 && d.splice(c, 1), d.length || s.byAttr.delete(n);
       }
     }
-    z();
+    H();
   };
 }
 function ue() {
@@ -1291,6 +1291,9 @@ const G = /* @__PURE__ */ new Set([
   "data-ashlar-table-clear-all",
   "data-ashlar-table-col",
   "data-ashlar-table-col-filter",
+  "data-ashlar-table-col-max",
+  "data-ashlar-table-col-min",
+  "data-ashlar-table-col-resize",
   "data-ashlar-table-col-select",
   "data-ashlar-table-col-sort",
   "data-ashlar-table-coordinator",
@@ -1301,6 +1304,7 @@ const G = /* @__PURE__ */ new Set([
   "data-ashlar-table-filter-col",
   "data-ashlar-table-filtered",
   "data-ashlar-table-loading",
+  "data-ashlar-table-resize",
   "data-ashlar-table-row",
   "data-ashlar-table-row-action",
   "data-ashlar-table-row-id",
@@ -1312,6 +1316,7 @@ const G = /* @__PURE__ */ new Set([
   "data-ashlar-table-source",
   "data-ashlar-table-sticky",
   "data-ashlar-table-total",
+  "data-ashlar-table-widths",
   "data-ashlar-table-window",
   "data-ashlar-table-window-page",
   "data-ashlar-table-window-threshold",

@@ -1,0 +1,180 @@
+<!-- ashlar-page: title="Table — Column Resize — Ashlar" h1="Table — Column Resize" -->
+
+<section class="section-card" data-demo-html>
+	<header><h3>Independent Mode (Persisted)</h3></header>
+	<main>
+		<p>Mode: <code>independent</code> (the table width follows column widths and scrolls inside its host when wider). Persisted via <code>data-ashlar-persist</code> using <code>id="resize-independent"</code>. Department sets <code>min="120"</code> and <code>max="280"</code>; Code sets equal min and max (<code>100</code>) so no handle is added; Name includes a sort control alongside its handle.</p>
+
+		<div id="resize-independent" data-ashlar-table data-ashlar-table-resize="independent" data-ashlar-persist>
+			<table>
+				<thead>
+					<tr>
+						<th>
+							Name
+							<ul data-ashlar-sort="resize-independent">
+								<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+								<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+								<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+							</ul>
+						</th>
+						<th data-ashlar-table-col-min="120" data-ashlar-table-col-max="280">Department</th>
+						<th data-ashlar-table-col-min="100" data-ashlar-table-col-max="100">Code</th>
+						<th>Status</th>
+						<th>Location</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td data-ashlar-label="Name">Ana Petrova</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Code">ENG-01</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+						<td data-ashlar-label="Location">Skopje</td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Nikolov</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Code">DES-02</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+						<td data-ashlar-label="Location">Skopje</td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Stojanovski</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Code">ENG-03</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+						<td data-ashlar-label="Location">Bitola</td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Dimitrova</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Code">MKT-04</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+						<td data-ashlar-label="Location">Skopje</td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Ristova</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Code">DES-05</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+						<td data-ashlar-label="Location">Ohrid</td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Angelov</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Code">QAA-06</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+						<td data-ashlar-label="Location">Skopje</td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Ilievski</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Code">ENG-07</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+						<td data-ashlar-label="Location">Skopje</td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Gjorgjevska</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Code">FIN-08</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+						<td data-ashlar-label="Location">Bitola</td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Mitevski</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Code">FIN-09</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+						<td data-ashlar-label="Location">Skopje</td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Kostadinova</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Code">HRR-10</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+						<td data-ashlar-label="Location">Skopje</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</main>
+</section>
+
+<section class="section-card" data-demo-html>
+	<header><h3>Adjacent Mode (Authored Widths, Not Persisted)</h3></header>
+	<main>
+		<p>Mode: <code>adjacent</code> (dragging moves space between a column and its right neighbour; total table width stays equal to the host and the last column has no handle). Seeded with authored <code>data-ashlar-table-widths="180,220,140,140,120"</code> and no persistence. Project sets <code>min="120"</code>; Owner sets <code>min="100"</code>.</p>
+
+		<div id="resize-adjacent" data-ashlar-table data-ashlar-table-resize="adjacent" data-ashlar-table-widths="180,220,140,140,120">
+			<table>
+				<thead>
+					<tr>
+						<th data-ashlar-table-col-min="120">Project</th>
+						<th data-ashlar-table-col-min="100">Owner</th>
+						<th>Phase</th>
+						<th>Budget</th>
+						<th>Due</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td data-ashlar-label="Project">Portal Redesign</td>
+						<td data-ashlar-label="Owner">Ana Petrova</td>
+						<td data-ashlar-label="Phase">Build</td>
+						<td data-ashlar-label="Budget"><data value="42000">42,000</data></td>
+						<td data-ashlar-label="Due"><time datetime="2026-03-15">2026-03-15</time></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Project">Billing API</td>
+						<td data-ashlar-label="Owner">Ivan Stojanovski</td>
+						<td data-ashlar-label="Phase">Review</td>
+						<td data-ashlar-label="Budget"><data value="28500">28,500</data></td>
+						<td data-ashlar-label="Due"><time datetime="2026-04-01">2026-04-01</time></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Project">Design Tokens</td>
+						<td data-ashlar-label="Owner">Marko Nikolov</td>
+						<td data-ashlar-label="Phase">Done</td>
+						<td data-ashlar-label="Budget"><data value="15000">15,000</data></td>
+						<td data-ashlar-label="Due"><time datetime="2026-02-20">2026-02-20</time></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Project">Audit Trail</td>
+						<td data-ashlar-label="Owner">Boris Ilievski</td>
+						<td data-ashlar-label="Phase">Planning</td>
+						<td data-ashlar-label="Budget"><data value="64000">64,000</data></td>
+						<td data-ashlar-label="Due"><time datetime="2026-05-12">2026-05-12</time></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Project">QA Automation</td>
+						<td data-ashlar-label="Owner">Toni Angelov</td>
+						<td data-ashlar-label="Phase">Build</td>
+						<td data-ashlar-label="Budget"><data value="31000">31,000</data></td>
+						<td data-ashlar-label="Due"><time datetime="2026-04-18">2026-04-18</time></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Project">Docs Refresh</td>
+						<td data-ashlar-label="Owner">Sara Dimitrova</td>
+						<td data-ashlar-label="Phase">Review</td>
+						<td data-ashlar-label="Budget"><data value="12000">12,000</data></td>
+						<td data-ashlar-label="Due"><time datetime="2026-03-28">2026-03-28</time></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Project">Quarterly Forecast</td>
+						<td data-ashlar-label="Owner">Kristina Gjorgjevska</td>
+						<td data-ashlar-label="Phase">Build</td>
+						<td data-ashlar-label="Budget"><data value="19500">19,500</data></td>
+						<td data-ashlar-label="Due"><time datetime="2026-04-30">2026-04-30</time></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Project">Onboarding Flow</td>
+						<td data-ashlar-label="Owner">Maja Kostadinova</td>
+						<td data-ashlar-label="Phase">Planning</td>
+						<td data-ashlar-label="Budget"><data value="22000">22,000</data></td>
+						<td data-ashlar-label="Due"><time datetime="2026-06-05">2026-06-05</time></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</main>
+</section>

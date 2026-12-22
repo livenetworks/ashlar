@@ -2084,7 +2084,7 @@
 				"repeater"
 			],
 			"cancelable": false,
-			"description": "Dispatched upon pointer release ONLY if the DOM index changed.",
+			"description": "Dispatched on pointer release, only when the item's DOM index changed (`oldIndex` is the index at drag start).",
 			"detail": "{ item: HTMLElement, oldIndex: number, newIndex: number }",
 			"source": "static"
 		},

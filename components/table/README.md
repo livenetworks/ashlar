@@ -207,6 +207,11 @@ When the table has no row template, it parses `record.html` as application marku
 | `data-ashlar-table-window-page` | Root wrapper | Rows requested per page in windowed mode (default 200). |
 | `data-ashlar-table-window-threshold` | Root wrapper | Prefetch margin in rows before an unloaded page boundary (default 25). |
 | `data-ashlar-table-count` | Root wrapper | Declared unfiltered grand total for a windowed table. |
+| `data-ashlar-table-resize` | Root wrapper | Opt-in column resize: `"independent"` (table width follows) or `"adjacent"` (next column gives or takes the difference). Absent, bare, or invalid leaves resize off. |
+| `data-ashlar-table-widths` | Root wrapper | Comma-separated pixel widths, one per column-header cell; written once when a drag ends, persistable via `data-ashlar-persist`. |
+| `data-ashlar-table-col-min` | `<th>` | Minimum width in pixels of a resizable column (default `max(40, computed CSS min-width)`). |
+| `data-ashlar-table-col-max` | `<th>` | Maximum width in pixels of a resizable column (default none). |
+| `data-ashlar-table-col-resize` | `<span>` inside `<th>` | Resize handle written into each resizable `<th>` by the table (`role="separator"`, `aria-orientation="vertical"`). |
 | ~~`data-ashlar-table-search`~~ | — | **Removed.** Drive the search input with `data-ashlar-search-for="<tableId>"` — `ashlar-table` consumes `ashlar-search:change` directly in SSR mode only; data-driven mode relies on `ashlar-table-coordinator` to translate it into `ashlar-table:set-search`. |
 | `data-ashlar-table-col="field"` | `<th>` | Maps column header to data object field keys. |
 | `data-ashlar-value` | `<td>` | Raw machine value behind a formatted cell — sorting/filtering operate on this, not the displayed text. Read via `core.readValue`. |
@@ -310,6 +315,21 @@ Options come from the domain (backend enum or lookup), never derived from the da
 
 ---
 
+## Column Resize
+
+Opt in with `data-ashlar-table-resize="independent"` or `data-ashlar-table-resize="adjacent"` on the table host. Absent, bare, or invalid values leave resize off (invalid values emit a dev warning).
+
+- **Modes:**
+  - `independent` — `<col>` widths are written in `px` and `table.style.width` follows their sum; the table may be narrower or wider than its host. The host switches to `overflow-x: auto` (trade-off: a non-virtual independent table's sticky header sticks to the host, not the page).
+  - `adjacent` — `<col>` widths are percentages of their sum and table width stays untouched, so total width follows the host. The last column has no handle.
+- **Widths attribute (`data-ashlar-table-widths`):** Comma-separated positive pixel numbers, one per column-header cell, indexed into the last `thead` row (`this.ths`). A wrong count, non-number, or value `<= 0` ignores the whole attribute without rewriting it. The attribute is written once at drag end, never per frame; columns without a box at commit keep their previous stored value, else their resolved minimum. Reordering columns invalidates positional widths.
+- **Handles & min/max:** Every `<th>` in the last `thead` row gets a handle except `colSpan > 1`, `min >= max`, and the last cell in `adjacent` mode. Grouped upper `thead` rows get no handles; a `thead` whose last row has fewer `<th>` than columns (due to upper `rowspan`) is outside the contract. Default min is `max(40, computed CSS min-width)` so buttons are never squeezed out; default max is none.
+- **Authored `<colgroup>`:** Adopted and written with `col.style.width` when resize is on; requires exactly one `<col>` per `<th>`, else warns and skips resize for that table. On `destroy()`, authored `<col>` widths stay.
+- **Persistence:** Add `data-ashlar-persist` on the table host (requires an `id` or `data-ashlar-persist="key"`). Stored value beats an authored attribute; clamping happens only when applied.
+- **Card mode:** `@mixin table-responsive` resets both `table-layout: auto !important` and `width: auto !important`.
+
+---
+
 ## Virtual Scrolling & Large Datasets
 
 For large datasets, `ashlar-table` automatically activates DOM row virtualization (`calculateVirtualWindow`) when the row count exceeds `VIRTUAL_THRESHOLD` (200 rows). It mounts top/bottom spacer elements and maintains a recycled pool of ~35–50 rows in the DOM corresponding to the active scroll viewport, providing smooth 60fps scrolling over tens of thousands of records. A data change matches the pool to the records by `id`, so rows keep their element, focus, typed text and component instances; scrolling recycles pool rows by position.
@@ -392,6 +412,13 @@ the same target: `ashlar-table` calls `preventDefault()` unconditionally on
 ### MutationObserver flow (`ashlar-table.js`)
 
 A single observer on `document.body`: new `data-ashlar-table` root injected → `new ashlarTable(node)`; elements injected inside a live root → local rescan (no full re-init); `data-ashlar-table-window`, `-window-page`, `-window-threshold` and `-count` changes on a live table are applied through the shared attribute observer (see Windowed cache mechanics).
+
+### Column resize
+
+The existing column width lock remains the only writer of an owned `<colgroup>`. When resize is on and `data-ashlar-table-widths` is valid, `_lockColumnWidths` builds `<col>` elements from `storedColumnLock(...)` instead of natural measurements, so relocks re-apply user widths and `_disableVirtualScroll` keeps the lock while stored widths exist.
+
+- **Drag flow:** `createResize` (from `core/resize.js`) → `_startColumnDrag` (locks if needed, measures, computes `adjacentLimits` in adjacent mode) → `_moveColumnDrag` (rAF-batched `_paintColumnWidths`, inline `<col>` / `table.style.width` only) → `_endColumnDrag` (writes `data-ashlar-table-widths` once on commit; canceled drag restores start widths).
+- **No events by design:** The committed `data-ashlar-table-widths` attribute is the observable state surface (`persist` and coordinators observe it directly); in-progress dragging is private runtime state shown only via `:active`.
 
 ### Virtual scroll row height
 

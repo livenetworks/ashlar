@@ -9,7 +9,6 @@
 
 	> * {
 		&.ashlar-sortable--dragging {
-			will-change: transform, opacity;
 			opacity: 0.4;
 		}
 	}

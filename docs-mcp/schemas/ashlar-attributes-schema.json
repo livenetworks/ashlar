@@ -3064,6 +3064,28 @@
 					"role": "input",
 					"description": "Column filter popover trigger button inside <th>."
 				},
+				"data-ashlar-table-col-max": {
+					"type": "float",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Maximum width in pixels of a resizable column (on its <th>)"
+				},
+				"data-ashlar-table-col-min": {
+					"type": "float",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Minimum width in pixels of a resizable column (on its <th>)"
+				},
+				"data-ashlar-table-col-resize": {
+					"type": "marker",
+					"direction": "runtime",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Resize handle written into a resizable <th> by the table"
+				},
 				"data-ashlar-table-col-select": {
 					"type": "trigger",
 					"direction": "author",
@@ -3134,6 +3156,18 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "data-ashlar-table-loading attribute"
+				},
+				"data-ashlar-table-resize": {
+					"type": "enum",
+					"enum": [
+						"independent",
+						"adjacent"
+					],
+					"fallback": "",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Opt-in column resize: independent (the table width follows) or adjacent (the next column gives or takes the difference)"
 				},
 				"data-ashlar-table-row": {
 					"type": "marker",
@@ -3221,6 +3255,15 @@
 					"consumed_by": "js",
 					"role": "marker",
 					"description": "Footer element to display total record count."
+				},
+				"data-ashlar-table-widths": {
+					"type": "string",
+					"fallback": "",
+					"direction": "runtime",
+					"read_by": "table",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
 				},
 				"data-ashlar-table-window": {
 					"type": "integer",

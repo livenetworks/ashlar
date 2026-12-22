@@ -16,6 +16,7 @@ core exposes helpers in these categories:
 - **Reactivity & Batching** — microtask-coalesced render batcher (`createBatcher`) and development-only runaway-loop diagnostics (`loop-watch.js`)
 - **Windowing** — sliding-window sparse cache for server-side virtualization (`createWindowCache`)
 - **Virtual scroll** — which elements scroll the rows, which part of them is visible, and which records belong in the DOM (`createVirtualScroll`, `calculateVirtualWindow`, `keepScrollPosition`) (`virtual-scroll.js`)
+- **Resize** — dragging one edge of an element: pointer lifecycle, clamped size, axis and edge (RTL aware), one update per frame (`createResize`) (`resize.js`)
 - **Layout & Positioning** — viewport-aware positioning (`computePlacement`), measurement (`measureHidden`)
 - **Hash codec** — namespaced URL fragment state (`hashParse`, `hashGet`, `hashSet`, `hashSortEncode`, `hashSortDecode`, `hashFilterEncode`, `hashFilterDecode`, `resolveHashNamespace`)
 - **Query codec** — URL search query parameter state (`queryParse`, `queryGet`, `querySet`, `querySortEncode`, `querySortDecode`, `queryFilterEncode`, `queryFilterDecode`, `resolveQueryParam`) (`query.js`)
@@ -832,6 +833,35 @@ Pure math: `{ start, end, topPadding, bottomPadding }`, the range of records to 
 Runs `write()` and puts every scroller of `el` back where it was. For renders outside virtual scrolling, where scroll anchoring is on and the browser would follow a row to its new place.
 
 `VIRTUAL_THRESHOLD` (200) is the number of records above which a component renders only the rows near the visible area. `BUFFER_ROWS` (15) is the number of rows kept on each side of it.
+
+---
+
+## resize.js
+
+### createResize(handle, config)
+
+Dragging one edge of an element: owns the pointer lifecycle, clamping and animation-frame batching. What is resized and how a size is applied stay in the caller.
+
+**Config:**
+
+| Key | Default | Purpose |
+|---|---|---|
+| `axis` | `'x'` | `'x'` reads `clientX`; `'y'` reads `clientY`. |
+| `edge` | `'end'` | `'end'` or `'start'` edge of the resized element. On `'x'`, `'end'` follows writing direction (right in LTR, left in RTL). |
+| `onStart()` | required | Called on `pointerdown`; returns `{ size, min, max }` or `false` to refuse the drag. |
+| `onResize(size)` | required | Called with the clamped size, at most once per animation frame, only when it changed. |
+| `onEnd(info)` | optional | Called once with `{ size, canceled }`; a canceled drag reports its start size. |
+
+**Returns:** `{ destroy }` — removes listeners, releases capture and cancels any pending frame silently.
+
+- Pointer capture stays on `handle`; no listeners are attached to `document` or `window`.
+- Accepted `pointerdown` calls `preventDefault()` so dragging does not select text or move focus.
+- `onStart()` returning `false` refuses the drag with no capture or listeners.
+- Size is clamped to `{ min, max }` returned by `onStart()`.
+- At most one `onResize` runs per animation frame; `pointerup` flushes a pending position before `onEnd`.
+- `pointercancel` reports the start size with `canceled: true`.
+- `destroy()` is silent: no callback runs after it.
+- The helper never writes styles or storage.
 
 ---
 

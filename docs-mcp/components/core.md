@@ -149,6 +149,7 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `calculateVirtualWindow` | `(offset: Number, viewportHeight: Number, rowHeight: Number, totalCount: Number, bufferRows?: Number, columns?: Number)` | `Object` | Computes `{ start, end, topPadding, bottomPadding }` for the visible slice. |
 | `keepScrollPosition` | `(el: HTMLElement, write: Function)` | `void` | Runs `write()` and restores ancestor/document scroll positions (`behavior: 'instant'`). |
 | `createVirtualScroll` | `(config: { host: HTMLElement, body: HTMLElement, from?: HTMLElement, onFrame: Function, onResize: Function })` | `Object` | Tracks scrollport/resize observers and returns `{ metrics, scrollBy, destroy }`. |
+| `createResize` | `(handle: HTMLElement, config: { axis?: 'x'\|'y', edge?: 'end'\|'start', onStart: Function, onResize: Function, onEnd?: Function })` | `Object` | Manages edge-drag pointer capture, clamping, RTL-aware axis/edge sign, and rAF batching; returns `{ destroy }`. |
 | `queryParse` | `(searchStr?: String)` | `Object` | Parses `location.search` (or `searchStr`) into a key-value map. |
 | `queryGet` | `(key: String)` | `String\|null` | Reads a single query parameter from `window.location.search`. |
 | `querySet` | `(key: String, value: String\|null)` | `void` | Updates or deletes a URL query parameter via `history.replaceState` without reloading. |
@@ -208,6 +209,7 @@ This service module exposes no declarative HTML attributes directly on itself.
 - **`form.js`** — `coerceBool`, `resolveFormMethod`, `serializeForm`, `populateForm`, `interceptValueProperty`, `bindFormReset`
 - **`events.js`** — `dispatch`, `dispatchCancelable`, `requestData`, `staleDelivery`, `warn`, `isDevMode`, `hasActiveDebug`, `setDebugSink`, `setPersistSink`
 - **`virtual-scroll.js`** — `VIRTUAL_THRESHOLD`, `BUFFER_ROWS`, `calculateVirtualWindow`, `createVirtualScroll`, `keepScrollPosition`
+- **`resize.js`** — `createResize`
 - **`reorder.js`** — `reorderChildren`
 - **`template.js`** — `cloneTemplate`, `cloneTemplateScoped`, `fill`, `ashlarFill`, `fillTemplate`, `compileTokens`, `applyTokens`, `warnDuplicateKeys`, `createKeyPool`, `htmlRecordKey`, `renderList`, `buildDict`
 - **`date.js`** — `parseDateInput`, `formatDateToISO`

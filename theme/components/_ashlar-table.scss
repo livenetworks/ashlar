@@ -4,6 +4,10 @@
 	@include ashlar-table;
 }
 
+[data-ashlar-table-col-resize] {
+	@include ashlar-table-col-resize;
+}
+
 // In-thead toolbar — first thead row's colspan th.
 [data-ashlar-table] thead > tr:first-child:has(> th[colspan]) > th {
 	@include ashlar-table-thead-toolbar;

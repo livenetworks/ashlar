@@ -19,7 +19,7 @@
 	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<!-- UI state bootstrap (mode, skin, theme, density) — runs synchronously before first paint to prevent FOUC.
 	     Explicit JSON config maps ashlar-demo-* keys and excludes sidebar-only "navy" from root <html>. -->
-	<script src="../dist/ashlar-theme.iife.js?v=3.3.0" data-ashlar-theme-config='[{"key":"ashlar-demo-mode","attr":"data-ashlar-mode","valid":["light","dark"]},{"key":"ashlar-demo-skin","attr":"data-ashlar-skin","valid":["glass","outline","hairline","enterprise-edge"]},{"key":"ashlar-demo-theme","attr":"data-ashlar-theme","valid":["ocean","sunset","midnight","glass","aurora","violet","cyber"]},{"key":"ashlar-demo-density","attr":"data-ashlar-density","valid":["compact","comfortable","spacious"]}]'></script>
+	<script src="../dist/ashlar-theme.iife.js?v=3.4.0" data-ashlar-theme-config='[{"key":"ashlar-demo-mode","attr":"data-ashlar-mode","valid":["light","dark"]},{"key":"ashlar-demo-skin","attr":"data-ashlar-skin","valid":["glass","outline","hairline","enterprise-edge"]},{"key":"ashlar-demo-theme","attr":"data-ashlar-theme","valid":["ocean","sunset","midnight","glass","aurora","violet","cyber"]},{"key":"ashlar-demo-density","attr":"data-ashlar-density","valid":["compact","comfortable","spacious"]}]'></script>
 	<!-- CSS engine — the stored choice is written as a parser-inserted <link>: first paint waits for it
 	     and no other engine bundle is fetched. A pick preloads the next bundle (media="not all") and swaps
 	     it in one task, so no frame shows zero or two engine sheets. -->
@@ -27,9 +27,9 @@
 	(function () {
 		var KEY = 'ashlar-demo-engine';
 		var HREF = {
-			ashlar: 'dist/admin.css?v=3.3.0',
-			tailwind: 'dist/admin-tailwind.css?v=3.3.0',
-			relaxed: 'dist/admin-relaxed.css?v=3.3.0'
+			ashlar: 'dist/admin.css?v=3.4.0',
+			tailwind: 'dist/admin-tailwind.css?v=3.4.0',
+			relaxed: 'dist/admin-relaxed.css?v=3.4.0'
 		};
 		var root = document.documentElement;
 		var engine = 'ashlar';
@@ -82,8 +82,8 @@
 		document.addEventListener('DOMContentLoaded', markActive);
 	})();
 	</script>
-	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.3.0">
-	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.3.0">
+	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.4.0">
+	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.4.0">
 		<script src="../dist/ashlar.iife.js" defer></script>
 	<script src="dist/demo.js" defer></script>
 </head>
@@ -281,6 +281,7 @@
 						<li><a href="table-api.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-share"></use></svg><span class="nav-label">Table 2: Remote API Sync</span></a></li>
 						<li><a href="table-seed.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Table 3: Injected JSON Seed</span></a></li>
 						<li><a href="table-filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
+						<li><a href="table-resize.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Column Resize</span></a></li>
 						<li><a href="table-full.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
 						<li><a href="tabs.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
 						<li><a href="theme.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg><span class="nav-label">Theme</span></a></li>
@@ -297,7 +298,7 @@
 			</main>
 
 			<footer>
-				<small>ashlar-gui v3.3.0</small>
+				<small>ashlar-gui v3.4.0</small>
 			</footer>
 		</aside>
 		<script>
@@ -322,7 +323,7 @@
 				<section class="section-card">
 					<header><h3>Overview &amp; Philosophy</h3></header>
 					<main class="prose">
-						<p><strong><code>ashlar-sortable</code></strong> is applied to list containers via <code>&lt;ul data-ashlar-sortable&gt;</code> or <code>&lt;ol data-ashlar-sortable&gt;</code>. Built on high-performance native Pointer Events, it listens for pointer interactions on list items or dedicated drag handles (<code>[data-ashlar-sortable-handle]</code>). During drag operations, it assigns <code>.ashlar-sortable--dragging</code>, inserts an interactive placeholder, and dynamically reorders items in the DOM via <code>insertBefore</code>. Upon release, it cleans up placeholders and dispatches an <code>ashlar-sortable:change</code> CustomEvent with the reordered DOM sequence.</p>
+						<p><strong><code>ashlar-sortable</code></strong> is applied to list containers via <code>&lt;ul data-ashlar-sortable&gt;</code> or <code>&lt;ol data-ashlar-sortable&gt;</code>. Built on high-performance native Pointer Events, it listens for pointer interactions on list items or dedicated drag handles (<code>[data-ashlar-sortable-handle]</code>). During a drag the list reorders in the DOM and the neighbouring items slide out of the way; on release the component dispatches <code>ashlar-sortable:reordered</code> with <code>oldIndex</code> and <code>newIndex</code>.</p>
 
 						<p>In Ashlar, this zero-dependency primitive handles drag-and-drop reordering natively across mouse and touch devices without heavy third-party libraries.</p>
 
@@ -438,6 +439,48 @@
 					</script>
 				</section>
 
+				<!-- Variable Heights -->
+				<section class="section-card" data-demo-html>
+					<header><h3>Variable Heights</h3></header>
+					<main>
+						<p>Items with different content heights reorder cleanly without oscillation.</p>
+						<ol id="sortable-tall" data-ashlar-sortable>
+							<li>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
+								<article><strong>Alpha</strong></article>
+							</li>
+							<li>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
+								<article>
+									<strong>Bravo</strong>
+									<p>First line of supporting copy describing a taller list entry.</p>
+									<p>Second line of supporting copy to keep this row noticeably taller.</p>
+									<p>Third line of supporting copy for multi-line height variation.</p>
+								</article>
+							</li>
+							<li>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
+								<article>
+									<strong>Charlie</strong>
+									<p>Single line of supporting copy for a medium-height row.</p>
+								</article>
+							</li>
+							<li>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
+								<article>
+									<strong>Delta</strong>
+									<p>First line of supporting copy for a two-paragraph item.</p>
+									<p>Second line of supporting copy adding vertical height.</p>
+								</article>
+							</li>
+							<li>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
+								<article><strong>Echo</strong></article>
+							</li>
+						</ol>
+					</main>
+				</section>
+
 				<!-- Enable/Disable -->
 				<section class="section-card" data-demo-html>
 					<header><h3>Enable / Disable</h3></header>
@@ -518,9 +561,7 @@
 							<thead><tr><th>Class</th><th>On</th><th>When</th></tr></thead>
 							<tbody>
 								<tr><td><code>.ashlar-sortable--active</code></td><td>container</td><td>While drag is in progress</td></tr>
-								<tr><td><code>.ashlar-sortable--dragging</code></td><td>dragged element</td><td>While being dragged</td></tr>
-								<tr><td><code>.ashlar-sortable--drop-before</code></td><td>target element</td><td>Pointer in top half</td></tr>
-								<tr><td><code>.ashlar-sortable--drop-after</code></td><td>target element</td><td>Pointer in bottom half</td></tr>
+								<tr><td><code>.ashlar-sortable--dragging</code></td><td>dragged element</td><td>The dragged item; it keeps its slot while the others move around it.</td></tr>
 							</tbody>
 						</table>
 						</div>
@@ -622,7 +663,7 @@ window.Ashlar.ashlarSortable(container);</code></pre>
 		<!-- Footer -->
 		<footer class="app-footer">
 			<span>ashlar-gui &copy; 2026 LiveNetworks</span>
-			<span>Ashlar v3.3.0</span>
+			<span>Ashlar v3.4.0</span>
 		</footer>
 		</main>
 	</div><!-- /.app-wrapper -->

@@ -74,6 +74,11 @@
 		}
 	}
 
+	// A table wider than its host scrolls inside it (sticky header sticks to the host, not the page).
+	&[data-ashlar-table-resize="independent"] {
+		overflow-x: auto;
+	}
+
 	// Table overrides inside component
 	table {
 		--_table-radius: 0px;
@@ -455,6 +460,28 @@
 		border: none !important;
 		background: var(--bg-sunken);
 		overflow-anchor: none;
+	}
+}
+
+// ─── Column resize handle ─────────────────────────────────
+
+@mixin ashlar-table-col-resize {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	inline-size: 0.375rem;
+	cursor: col-resize;
+	touch-action: none;
+	user-select: none;
+	background: transparent;
+	border-inline-end: var(--border-width-strong) solid transparent;
+
+	&:hover {
+		border-inline-end-color: hsl(var(--color-primary) / 0.45);
+	}
+
+	&:active {
+		border-inline-end-color: hsl(var(--color-primary));
 	}
 }
 

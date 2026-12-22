@@ -211,7 +211,6 @@ body.ashlar-modal-open {
   user-select: none;
 }
 [data-ashlar-sortable] > *.ashlar-sortable--dragging {
-  will-change: transform, opacity;
   opacity: 0.4;
 }
 

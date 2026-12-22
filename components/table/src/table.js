@@ -1,5 +1,5 @@
-import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrBool, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, warn, parseRangeFilterKey, isUnsafeAttrName, isUrlAttr, isSafeUrl } from '../../core';
-import { calculateSelectionState, toggleRowSelection, toggleSelectAll, columnLock, isColumnLockStale } from './table-model.js';
+import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrBool, attrFloat, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, createResize, VIRTUAL_THRESHOLD, warn, parseRangeFilterKey, isUnsafeAttrName, isUrlAttr, isSafeUrl } from '../../core';
+import { calculateSelectionState, toggleRowSelection, toggleSelectAll, columnLock, isColumnLockStale, parseColumnWidths, formatColumnWidths, adjacentLimits, storedColumnLock } from './table-model.js';
 
 const UNSAFE_URL_SENTINEL = {};
 
@@ -10,6 +10,8 @@ const UNSAFE_URL_SENTINEL = {};
 	const WINDOW_PAGE = 200;
 	const WINDOW_THRESHOLD = 25;
 	const FETCH_DEBOUNCE = 120;
+	const RESIZE_MIN_WIDTH = 40;
+	const WIDTHS_ATTR = 'data-ashlar-table-widths';
 
 	if (typeof window !== 'undefined' && window.Ashlar && window.Ashlar[DOM_ATTRIBUTE] !== undefined) return;
 
@@ -63,6 +65,14 @@ const UNSAFE_URL_SENTINEL = {};
 		inst._cache.setGrandTotal(inst._declaredTotal);
 	}
 
+	function _applyResize(el) {
+		el[DOM_ATTRIBUTE]?._syncResize();
+	}
+
+	function _applyWidths(el) {
+		el[DOM_ATTRIBUTE]?._syncColumnWidths();
+	}
+
 	// ─── Attribute Contract (SSOT) ──────────────────────────
 	const ATTRIBUTES = {
 		'data-ashlar-table':                  { prop: 'name', type: 'string', read: attrStr, fallback: '', description: 'Table instance name or identifier' },
@@ -80,7 +90,12 @@ const UNSAFE_URL_SENTINEL = {};
 		'data-ashlar-table-window':           { prop: '_windowSize',      type: 'integer', fallback: WINDOW_DEFAULT,   min: 10, effect: _applyWindow,          description: 'Opt-in server-side sliding window (data-driven mode); value is the resident-row cap' },
 		'data-ashlar-table-window-page':      { prop: '_windowPage',      type: 'integer', fallback: WINDOW_PAGE,      min: 5,  effect: _applyWindowPage,      description: 'Rows requested per page in windowed mode' },
 		'data-ashlar-table-window-threshold': { prop: '_windowThreshold', type: 'integer', fallback: WINDOW_THRESHOLD, min: 0,  effect: _applyWindowThreshold, description: 'Prefetch margin in rows before an unloaded page boundary in windowed mode' },
-		'data-ashlar-table-count':            { prop: '_declaredTotal',   type: 'integer', min: 0, effect: _applyCount,                                         description: 'Declared unfiltered grand total for a windowed table' }
+		'data-ashlar-table-count':            { prop: '_declaredTotal',   type: 'integer', min: 0, effect: _applyCount,                                         description: 'Declared unfiltered grand total for a windowed table' },
+		'data-ashlar-table-resize':           { prop: '_resizeMode', type: 'enum', values: ['independent', 'adjacent'], fallback: '', effect: _applyResize, description: 'Opt-in column resize: independent (the table width follows) or adjacent (the next column gives or takes the difference)' },
+		'data-ashlar-table-widths':           { prop: '_widths', type: 'string', fallback: '', effect: _applyWidths, description: 'Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable' },
+		'data-ashlar-table-col-min':          { type: 'float', description: 'Minimum width in pixels of a resizable column (on its <th>)' },
+		'data-ashlar-table-col-max':          { type: 'float', description: 'Maximum width in pixels of a resizable column (on its <th>)' },
+		'data-ashlar-table-col-resize':       { type: 'marker', description: 'Resize handle written into a resizable <th> by the table' }
 	};
 
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
@@ -252,6 +267,8 @@ const UNSAFE_URL_SENTINEL = {};
 		this._topTd = null;
 		this._bottomSpacer = null;
 		this._bottomTd = null;
+		this._resizeHandles = [];
+		this._drag = null;
 
 		const self = this;
 
@@ -333,6 +350,7 @@ const UNSAFE_URL_SENTINEL = {};
 
 		if (this.isDataDriven) this._authoredRows = this.tbody ? Array.from(this.tbody.rows) : [];
 		this._bindSourceMode(true);
+		if (this._resizeMode) this._syncResize();
 		return this;
 	}
 
@@ -831,11 +849,16 @@ const UNSAFE_URL_SENTINEL = {};
 		const existingColgroup = this.table.querySelector(':scope > colgroup');
 		if (existingColgroup) {
 			this._colgroup = existingColgroup;
+			this._writeAuthoredCols();
 			return;
 		}
-		if (getComputedStyle(this.table).tableLayout === 'fixed') return;
+		if (!this._resizeMode && getComputedStyle(this.table).tableLayout === 'fixed') return;
 		// No header cell has a box (card mode, hidden ancestor): don't lock 0px columns; retried on resize.
-		const lock = columnLock(this.ths.map(_offsetWidth), this.dom.clientWidth);
+		const stored = this._storedWidths();
+		const natural = this.ths.map(_offsetWidth);
+		const lock = stored
+			? storedColumnLock(stored, natural, this._resizeMode, this._columnLimits())
+			: columnLock(natural, this.dom.clientWidth);
 		if (!lock) return;
 
 		const colgroup = document.createElement('colgroup');
@@ -846,6 +869,7 @@ const UNSAFE_URL_SENTINEL = {};
 		});
 		this.table.insertBefore(colgroup, this.table.firstChild);
 		this.table.style.tableLayout = 'fixed';
+		if (lock.tableWidth) this.table.style.width = lock.tableWidth;
 		this._colgroup = colgroup;
 		// Read with the lock in place, so a host whose width follows the table does not take our own lock for a change.
 		this._lockedFor = { width: this.dom.clientWidth, columns: lock.columns };
@@ -858,6 +882,7 @@ const UNSAFE_URL_SENTINEL = {};
 		this._colgroup = null;
 		this._lockedFor = null;
 		this.table.style.tableLayout = '';
+		if (this._resizeMode) this.table.style.width = '';
 	};
 
 	// Once per virtual-scroll frame: when the host's width or the set of header cells with a box changed since the
@@ -868,6 +893,140 @@ const UNSAFE_URL_SENTINEL = {};
 		this._unlockColumnWidths();
 		this._lockColumnWidths();
 		return true;
+	};
+
+	// ─── Column resize ─────────────────────────────────────────
+
+	// Per cell: author attributes, else the cell's own CSS min-width (it reserves room for its sort and filter
+	// buttons), else the floor.
+	AshlarTable.prototype._columnLimits = function () {
+		return this.ths.map(function (th) {
+			const css = parseFloat(getComputedStyle(th).minWidth) || 0;
+			const min = attrFloat(th, 'data-ashlar-table-col-min', Math.max(RESIZE_MIN_WIDTH, css));
+			return { min: min, max: Math.max(min, attrFloat(th, 'data-ashlar-table-col-max', Infinity)) };
+		});
+	};
+
+	// The user's widths, or null: resize off, no attribute, or an invalid value (ignored, never rewritten).
+	AshlarTable.prototype._storedWidths = function () {
+		return this._resizeMode ? parseColumnWidths(this._widths, this.ths.length) : null;
+	};
+
+	// One <col> per cell is required in an authored colgroup, so the widths line up with the cells.
+	AshlarTable.prototype._authoredColsMatch = function () {
+		if (this._colgroup.children.length === this.ths.length) return true;
+		warn('[ashlar-table] Column resize needs one <col> per column-header cell in the authored <colgroup>.', this._colgroup);
+		return false;
+	};
+
+	// Writes the stored widths into an adopted authored <colgroup>.
+	AshlarTable.prototype._writeAuthoredCols = function () {
+		const stored = this._storedWidths();
+		if (!stored || !this._authoredColsMatch()) return;
+		const lock = storedColumnLock(stored, this.ths.map(function () { return 1; }), this._resizeMode, this._columnLimits());
+		const cols = this._colgroup.children;
+		lock.cols.forEach(function (width, i) { cols[i].style.width = width; });
+		this.table.style.tableLayout = 'fixed';
+		this.table.style.width = lock.tableWidth;
+	};
+
+	// The widths attribute changed (author, persist, a coordinator, or our own commit): apply it.
+	AshlarTable.prototype._syncColumnWidths = function () {
+		if (!this._resizeMode) return;
+		this._unlockColumnWidths();
+		if (this._colgroup) this._writeAuthoredCols();
+		else if (this._storedWidths() || this._virtual || (!this.isDataDriven && this._data.length)) this._lockColumnWidths();
+	};
+
+	// The mode attribute changed, or first run: rebuild the handles and apply the widths.
+	AshlarTable.prototype._syncResize = function () {
+		this._disposeResizeHandles();
+		const mode = this._resizeMode;
+		if (!mode) {
+			this._unlockColumnWidths();
+			this.table.style.width = '';
+			if (this._virtual || (!this.isDataDriven && this._data.length)) this._lockColumnWidths();
+			return;
+		}
+		if (this._widths && !this._storedWidths()) {
+			warn('[ashlar-table] Ignoring column widths "' + this._widths + '": expected ' + this.ths.length + ' positive numbers, comma-separated.', this.dom);
+		}
+		this._syncColumnWidths();
+		const self = this;
+		const limits = this._columnLimits();
+		this.ths.forEach(function (th, i) {
+			if (th.colSpan > 1 || limits[i].min >= limits[i].max) return;
+			if (mode === 'adjacent' && i === self.ths.length - 1) return;
+			const handle = document.createElement('span');
+			handle.setAttribute('data-ashlar-table-col-resize', '');
+			handle.setAttribute('role', 'separator');
+			handle.setAttribute('aria-orientation', 'vertical');
+			th.appendChild(handle);
+			self._resizeHandles.push({
+				el: handle,
+				resize: createResize(handle, {
+					onStart: function () { return self._startColumnDrag(i); },
+					onResize: function (size) { self._moveColumnDrag(size); },
+					onEnd: function (end) { self._endColumnDrag(end); }
+				})
+			});
+		});
+	};
+
+	AshlarTable.prototype._disposeResizeHandles = function () {
+		this._resizeHandles.forEach(function (h) { h.resize.destroy(); h.el.remove(); });
+		this._resizeHandles = [];
+		this._drag = null;
+	};
+
+	// pointerdown on a handle: lock if nothing locked yet (the rows as they are now), measure, derive the limits.
+	AshlarTable.prototype._startColumnDrag = function (i) {
+		this._lockColumnWidths();
+		if (!this._colgroup) return false;
+		if (!this._lockedFor && !this._authoredColsMatch()) return false;
+		const limits = this._columnLimits();
+		const start = this.ths.map(_offsetWidth);
+		let j = -1;
+		if (this._resizeMode === 'adjacent') {
+			for (let k = i + 1; k < start.length && j === -1; k++) if (start[k] > 0) j = k;
+			if (j === -1) return false;
+		}
+		const range = j === -1 ? limits[i] : adjacentLimits(start[i], start[j], limits[i], limits[j]);
+		this._drag = { i: i, j: j, start: start, limits: limits, live: null };
+		return { size: start[i], min: range.min, max: range.max };
+	};
+
+	AshlarTable.prototype._moveColumnDrag = function (size) {
+		const d = this._drag;
+		const live = d.start.slice();
+		live[d.i] = size;
+		if (d.j !== -1) live[d.j] = d.start[d.i] + d.start[d.j] - size;
+		d.live = live;
+		this._paintColumnWidths(live, d.start, d.limits);
+	};
+
+	// Live widths during a drag: only the <col>s and the table width change; the attribute waits for the end.
+	AshlarTable.prototype._paintColumnWidths = function (widths, natural, limits) {
+		const basis = this._lockedFor ? natural : this.ths.map(function () { return 1; });
+		const lock = storedColumnLock(widths, basis, this._resizeMode, limits);
+		const cols = this._colgroup.children;
+		lock.cols.forEach(function (width, k) { if (cols[k].style.width !== width) cols[k].style.width = width; });
+		this.table.style.width = lock.tableWidth;
+	};
+
+	AshlarTable.prototype._endColumnDrag = function (end) {
+		const d = this._drag;
+		this._drag = null;
+		if (end.canceled) {
+			this._paintColumnWidths(d.start, d.start, d.limits);
+			return;
+		}
+		if (!d.live) return;
+		const stored = this._storedWidths();
+		// A cell without a box keeps its stored width, else its minimum, so its slot in the list stays meaningful.
+		const widths = d.live.map(function (w, k) { return d.start[k] > 0 ? w : (stored ? stored[k] : d.limits[k].min); });
+		const value = formatColumnWidths(widths);
+		if (value !== this._widths) this.dom.setAttribute(WIDTHS_ATTR, value);
 	};
 
 	// ─── Render ────────────────────────────────────────────────
@@ -1021,8 +1180,8 @@ const UNSAFE_URL_SENTINEL = {};
 		this._topTd = null;
 		this._bottomSpacer = null;
 		this._bottomTd = null;
-		// A data-driven table with every row in the DOM has no frame left to measure a lock again.
-		if (this.isDataDriven) this._unlockColumnWidths();
+		// A data-driven table with every row in the DOM has no frame left to measure a lock again, unless the user's widths own the lock.
+		if (this.isDataDriven && !this._storedWidths()) this._unlockColumnWidths();
 	};
 
 	// ─── Row Pool (Cheetah / Glide style DOM Recycling) ────────
@@ -1962,8 +2121,10 @@ const UNSAFE_URL_SENTINEL = {};
 			if (this._createdSelectAll) this._selectAllCheckbox.remove();
 		}
 
+		this._disposeResizeHandles();
 		this._unlockColumnWidths();
 		this._colgroup = null;
+		if (this._resizeMode) this.table.style.width = '';
 		if (this._windowed) this._teardownWindow();
 		this.dom.classList.remove('ashlar-table--loading');
 		this.dom.removeAttribute('aria-busy');
@@ -1977,6 +2138,7 @@ const UNSAFE_URL_SENTINEL = {};
 	// ─── Init ──────────────────────────────────────────────────
 
 	registerComponent(DOM_SELECTOR, DOM_ATTRIBUTE, AshlarTable, 'ashlar-table', {
-		attributes: ATTRIBUTES
+		attributes: ATTRIBUTES,
+		persist: { attr: WIDTHS_ATTR, hashActive: null }
 	});
 })();

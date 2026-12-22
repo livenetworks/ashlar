@@ -1,4 +1,4 @@
-import { registerComponent, dispatch, dispatchCancelable } from '../../core';
+import { registerComponent, dispatch, dispatchCancelable, prefersReducedMotion } from '../../core';
 
 (function () {
 	'use strict';
@@ -6,6 +6,8 @@ import { registerComponent, dispatch, dispatchCancelable } from '../../core';
 	const DOM_SELECTOR = 'data-ashlar-sortable';
 	const DOM_ATTRIBUTE = 'ashlarSortable';
 	const HANDLE_ATTR = 'data-ashlar-sortable-handle';
+	const FLIP_DURATION = 180;
+	const FLIP_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
 
 	if (typeof window !== 'undefined' && window.Ashlar && window.Ashlar[DOM_ATTRIBUTE] !== undefined) return;
 
@@ -21,6 +23,14 @@ import { registerComponent, dispatch, dispatchCancelable } from '../../core';
 		this.dom = dom;
 		this.isEnabled = dom.getAttribute(DOM_SELECTOR) !== 'disabled';
 		this._dragging = null;
+		this._handle = null;
+		this._pointerId = null;
+		this._startIndex = -1;
+		this._raf = 0;
+		this._lastEvent = null;
+		this._rects = null;
+		this._listTop = 0;
+		this._animations = new Set();
 
 		dom.setAttribute('aria-roledescription', 'sortable list');
 
@@ -45,6 +55,17 @@ import { registerComponent, dispatch, dispatchCancelable } from '../../core';
 		};
 		dom.addEventListener('click', this._onHandleClick, true);
 
+		this._onPointerMove = function (ev) {
+			self._lastEvent = ev;
+			if (self._raf) return;
+			self._raf = requestAnimationFrame(function () {
+				self._raf = 0;
+				self._handlePointerMove(self._lastEvent);
+			});
+		};
+		this._onPointerUp = function (ev) { self._handlePointerEnd(ev, true); };
+		this._onPointerCancel = function (ev) { self._handlePointerEnd(ev, false); };
+
 		return this;
 	}
 
@@ -52,8 +73,14 @@ import { registerComponent, dispatch, dispatchCancelable } from '../../core';
 
 	AshlarSortable.prototype.destroy = function () {
 		if (!this.dom[DOM_ATTRIBUTE]) return;
+		if (this._dragging) {
+			this._placeAt(this._startIndex, false);
+			this._endDrag();
+		}
+		this._cancelAnimations();
 		this.dom.removeEventListener('pointerdown', this._onPointerDown);
 		this.dom.removeEventListener('click', this._onHandleClick, true);
+		this.dom.removeAttribute('aria-roledescription');
 		delete this.dom[DOM_ATTRIBUTE];
 	};
 
@@ -94,7 +121,11 @@ import { registerComponent, dispatch, dispatchCancelable } from '../../core';
 		e.stopImmediatePropagation();
 		handle.setPointerCapture(e.pointerId);
 
+		this._cancelAnimations();
 		this._dragging = item;
+		this._handle = handle;
+		this._pointerId = e.pointerId;
+		this._startIndex = index;
 
 		item.classList.add('ashlar-sortable--dragging');
 		item.setAttribute('aria-grabbed', 'true');
@@ -105,149 +136,141 @@ import { registerComponent, dispatch, dispatchCancelable } from '../../core';
 			index: index
 		});
 
-		const self = this;
-		let rafMove = null;
-		let lastEvent = null;
+		this._cacheLayout(Array.from(this.dom.children));
 
-		const onMove = function (ev) {
-			lastEvent = ev;
-			if (rafMove) return;
-			rafMove = requestAnimationFrame(function () {
-				rafMove = null;
-				if (lastEvent) self._handlePointerMove(lastEvent);
-			});
-		};
-		const onEnd = function (ev) {
-			if (rafMove) {
-				cancelAnimationFrame(rafMove);
-				rafMove = null;
-			}
-			self._handlePointerEnd(ev);
-			handle.removeEventListener('pointermove', onMove);
-			handle.removeEventListener('pointerup', onEnd);
-			handle.removeEventListener('pointercancel', onEnd);
-		};
-
-		handle.addEventListener('pointermove', onMove);
-		handle.addEventListener('pointerup', onEnd);
-		handle.addEventListener('pointercancel', onEnd);
+		handle.addEventListener('pointermove', this._onPointerMove);
+		handle.addEventListener('pointerup', this._onPointerUp);
+		handle.addEventListener('pointercancel', this._onPointerCancel);
 	};
 
 	AshlarSortable.prototype._handlePointerMove = function (e) {
 		if (!this._dragging) return;
-		if (e) {
-			e.preventDefault();
-			e.stopPropagation();
-			e.stopImmediatePropagation();
-		}
+		e.preventDefault();
+		e.stopPropagation();
+		e.stopImmediatePropagation();
+		this._applyPointer(e.clientY);
+	};
 
-		const children = Array.from(this.dom.children);
+	AshlarSortable.prototype._applyPointer = function (clientY) {
 		const dragging = this._dragging;
+		const children = Array.from(this.dom.children);
+		const shift = this.dom.getBoundingClientRect().top - this._listTop;
 
-		let targetChild = null;
-		let targetPos = null;
-
+		let n = 0;
+		let p = null;
 		for (let i = 0; i < children.length; i++) {
 			const child = children[i];
 			if (child === dragging) continue;
+			const r = this._rects.get(child);
+			const top = r.top + shift;
+			const mid = top + r.height / 2;
+			if (clientY >= top && clientY < mid) { p = n; break; }
+			if (clientY >= mid && clientY <= top + r.height) { p = n + 1; break; }
+			n++;
+		}
+		if (p === null) return;
+		this._placeAt(p, true);
+	};
 
-			const rect = child.getBoundingClientRect();
-			const mid = rect.top + rect.height / 2;
+	AshlarSortable.prototype._placeAt = function (p, flip) {
+		const dragging = this._dragging;
+		const dom = this.dom;
+		const children = Array.from(dom.children);
+		const cur = children.indexOf(dragging);
+		if (p === cur) return;
 
-			if (e.clientY >= rect.top && e.clientY < mid) {
-				targetChild = child;
-				targetPos = 'before';
-				break;
-			} else if (e.clientY >= mid && e.clientY <= rect.bottom) {
-				targetChild = child;
-				targetPos = 'after';
-				break;
-			}
+		const motion = flip && typeof dragging.animate === 'function' && !prefersReducedMotion();
+		const first = motion ? this._readRects(children) : null;
+
+		this._cancelAnimations();
+		if (p > cur) {
+			// siblings cur+1..p are after the dragged item and must end up before it
+			for (let i = cur + 1; i <= p; i++) dom.insertBefore(children[i], dragging);
+		} else {
+			// siblings p..cur-1 are before it and must end up after it, in order
+			const ref = dragging.nextElementSibling;
+			for (let i = p; i < cur; i++) dom.insertBefore(children[i], ref);
 		}
 
-		if (this._lastDropTarget === targetChild && this._lastDropPos === targetPos) {
-			return;
-		}
+		if (!flip) return;
+		const last = this._cacheLayout(children);
+		if (motion) this._flip(children, first, last);
+	};
 
-		if (this._lastDropTarget && this._lastDropTarget !== targetChild) {
-			this._lastDropTarget.classList.remove('ashlar-sortable--drop-before', 'ashlar-sortable--drop-after');
-		}
+	AshlarSortable.prototype._readRects = function (children) {
+		const rects = new Map();
+		for (let i = 0; i < children.length; i++) rects.set(children[i], children[i].getBoundingClientRect());
+		return rects;
+	};
 
-		this._lastDropTarget = targetChild;
-		this._lastDropPos = targetPos;
+	AshlarSortable.prototype._cacheLayout = function (children) {
+		this._rects = this._readRects(children);
+		this._listTop = this.dom.getBoundingClientRect().top;
+		return this._rects;
+	};
 
+	AshlarSortable.prototype._flip = function (children, first, last) {
+		const self = this;
 		for (let i = 0; i < children.length; i++) {
-			const child = children[i];
-			if (child !== targetChild) {
-				if (child.classList.contains('ashlar-sortable--drop-before')) child.classList.remove('ashlar-sortable--drop-before');
-				if (child.classList.contains('ashlar-sortable--drop-after')) child.classList.remove('ashlar-sortable--drop-after');
-			}
-		}
-
-		if (targetChild) {
-			const cls = targetPos === 'before' ? 'ashlar-sortable--drop-before' : 'ashlar-sortable--drop-after';
-			const otherCls = targetPos === 'before' ? 'ashlar-sortable--drop-after' : 'ashlar-sortable--drop-before';
-			if (targetChild.classList.contains(otherCls)) targetChild.classList.remove(otherCls);
-			if (!targetChild.classList.contains(cls)) targetChild.classList.add(cls);
+			const el = children[i];
+			const dy = first.get(el).top - last.get(el).top;
+			if (dy === 0) continue;
+			const anim = el.animate(
+				[{ translate: '0 ' + dy + 'px' }, { translate: '0 0' }],
+				{ duration: FLIP_DURATION, easing: FLIP_EASING }
+			);
+			this._animations.add(anim);
+			anim.onfinish = function () { self._animations.delete(anim); };
 		}
 	};
 
-	AshlarSortable.prototype._handlePointerEnd = function (e) {
+	AshlarSortable.prototype._cancelAnimations = function () {
+		this._animations.forEach(function (a) { a.cancel(); });
+		this._animations.clear();
+	};
+
+	AshlarSortable.prototype._handlePointerEnd = function (e, commit) {
 		if (!this._dragging) return;
-		if (e) {
-			e.preventDefault();
-			e.stopPropagation();
-			e.stopImmediatePropagation();
-		}
+		e.preventDefault();
+		e.stopPropagation();
+		e.stopImmediatePropagation();
 
 		const item = this._dragging;
-		const children = Array.from(this.dom.children);
-		const oldIndex = children.indexOf(item);
+		const oldIndex = this._startIndex;
 
-		let dropTarget = null;
-		let dropPosition = null;
+		if (commit) this._applyPointer(e.clientY);
+		else this._placeAt(oldIndex, true);
 
-		for (const child of children) {
-			if (child.classList.contains('ashlar-sortable--drop-before')) {
-				dropTarget = child;
-				dropPosition = 'before';
-				break;
-			}
-			if (child.classList.contains('ashlar-sortable--drop-after')) {
-				dropTarget = child;
-				dropPosition = 'after';
-				break;
-			}
-		}
+		const newIndex = Array.from(this.dom.children).indexOf(item);
+		this._endDrag();
 
-		this._lastDropTarget = null;
-		this._lastDropPos = null;
-
-		for (const child of children) {
-			child.classList.remove('ashlar-sortable--drop-before', 'ashlar-sortable--drop-after');
-		}
-		item.classList.remove('ashlar-sortable--dragging');
-		item.removeAttribute('aria-grabbed');
-		this.dom.classList.remove('ashlar-sortable--active');
-
-		if (dropTarget && dropTarget !== item) {
-			if (dropPosition === 'before') {
-				this.dom.insertBefore(item, dropTarget);
-			} else {
-				this.dom.insertBefore(item, dropTarget.nextElementSibling);
-			}
-
-			const newChildren = Array.from(this.dom.children);
-			const newIndex = newChildren.indexOf(item);
-
+		if (commit && newIndex !== oldIndex) {
 			dispatch(this.dom, 'ashlar-sortable:reordered', {
 				item: item,
 				oldIndex: oldIndex,
 				newIndex: newIndex
 			});
 		}
+	};
 
+	AshlarSortable.prototype._endDrag = function () {
+		const item = this._dragging;
+		const handle = this._handle;
+		if (this._raf) {
+			cancelAnimationFrame(this._raf);
+			this._raf = 0;
+		}
+		handle.removeEventListener('pointermove', this._onPointerMove);
+		handle.removeEventListener('pointerup', this._onPointerUp);
+		handle.removeEventListener('pointercancel', this._onPointerCancel);
+		if (handle.hasPointerCapture(this._pointerId)) handle.releasePointerCapture(this._pointerId);
+		item.classList.remove('ashlar-sortable--dragging');
+		item.removeAttribute('aria-grabbed');
+		this.dom.classList.remove('ashlar-sortable--active');
 		this._dragging = null;
+		this._handle = null;
+		this._rects = null;
+		this._lastEvent = null;
 	};
 
 	// ─── Attribute Sync ────────────────────────────────────────

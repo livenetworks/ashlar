@@ -40,8 +40,8 @@ Add `data-ashlar-sortable` to any list (include `[data-ashlar-sortable-handle]` 
 When `pointerdown` starts on a `[data-ashlar-sortable-handle]` (or anywhere inside a direct child when no handle exists inside the list):
 1. It emits cancelable `ashlar-sortable:before-drag` (`{ item, index }`).
 2. Acquires `setPointerCapture` on the handle, adds `.ashlar-sortable--active` to the container and `.ashlar-sortable--dragging` + `aria-grabbed="true"` to the dragged item, and emits `ashlar-sortable:drag-start`.
-3. During `pointermove` (throttled per animation frame), it compares `clientY` against each sibling's vertical midpoint (`rect.top + rect.height / 2`) and toggles `.ashlar-sortable--drop-before` or `.ashlar-sortable--drop-after` on the hovered sibling.
-4. On `pointerup` / `pointercancel`, it cleans up drag classes and `aria-grabbed`, moves the item via `insertBefore` if a drop position is active, and emits `ashlar-sortable:reordered` (`{ item, oldIndex, newIndex }`). Capture-phase `click` suppression prevents dragging a handle nested inside an `<a>` from triggering link navigation.
+3. During `pointermove` (throttled per animation frame), it compares `clientY` against cached sibling layout midpoints shifted by the list's scroll delta (refreshed after each reorder, without reading animated positions). Crossing into another slot moves the siblings between the dragged item and the target slot via `insertBefore` (keeping the dragged node in place so pointer capture holds) and slides displaced items with the Web Animations API on `translate` (skipped under `prefers-reduced-motion` or without `Element.animate`).
+4. On `pointerup`, it applies the release pointer position, cleans up drag classes and `aria-grabbed`, and emits `ashlar-sortable:reordered` (`{ item, oldIndex, newIndex }`) once when the item's index changed from drag start. On `pointercancel`, it restores the original order with a slide and emits nothing. Capture-phase `click` suppression prevents dragging a handle nested inside an `<a>` from triggering link navigation.
 
 Writing `data-ashlar-sortable="disabled"` blocks future drags and emits `ashlar-sortable:disabled`. Note that vertical midpoint detection targets stacked vertical lists/rows rather than multi-column horizontal grids.
 
@@ -108,7 +108,7 @@ Toggle `data-ashlar-sortable` between `"disabled"` and `"enabled"` (or `""`):
 |---|---|---|---|
 | `ashlar-sortable:before-drag` | Yes | `{ item, index }` | On `pointerdown` before acquiring capture; `preventDefault()` aborts drag. |
 | `ashlar-sortable:drag-start` | No | `{ item, index }` | After drag starts and `.ashlar-sortable--dragging` is applied. |
-| `ashlar-sortable:reordered` | No | `{ item, oldIndex, newIndex }` | On drop when `insertBefore` changes the item's DOM placement. |
+| `ashlar-sortable:reordered` | No | `{ item, oldIndex, newIndex }` | On release when the item's index changed. |
 | `ashlar-sortable:enabled` | No | `{ target }` | When `data-ashlar-sortable` transitions away from `"disabled"`. |
 | `ashlar-sortable:disabled` | No | `{ target }` | When `data-ashlar-sortable` changes to `"disabled"`. |
 
@@ -119,7 +119,7 @@ Instance attached at `el.ashlarSortable`.
 | Member | Description |
 |---|---|
 | `isEnabled` | Read-only boolean reflecting active vs `"disabled"` state. |
-| `destroy()` | Removes pointer and capture-click listeners and cleans up `el.ashlarSortable`. |
+| `destroy()` | Restores an in-progress drag without animation, cancels running slides, removes pointer and capture-click listeners, removes `aria-roledescription`, and cleans up `el.ashlarSortable`. |
 
 ## Accessibility
 
@@ -132,6 +132,7 @@ Instance attached at `el.ashlarSortable`.
 - Omitting `[data-ashlar-sortable-handle]` inside items that contain inputs, `<select>`, links, or buttons → `pointerdown` intercepts clicks on controls and begins dragging instead → always add `[data-ashlar-sortable-handle]` when items have interactive children.
 - Removing `touch-action: none` from `[data-ashlar-sortable-handle]` on touch screens → mobile browsers hijack vertical touches to pan the page and immediately trigger `pointercancel` → keep Ashlar's `sortable.scss` loaded.
 - Placing `[data-ashlar-sortable]` on a multi-column card grid expecting 2D horizontal+vertical reordering → midpoint collision uses `rect.top` and `clientY` only → use vertical lists/rows or handle 2D grids with custom controls.
+- Setting `translate` on the items → the slide replaces it while it runs → keep the item's own offset in margin/padding or a wrapper.
 
 ## Related
 

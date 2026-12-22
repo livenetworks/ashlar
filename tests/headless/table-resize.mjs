@@ -1,0 +1,280 @@
+import { run, assert, BASE_URL } from './_harness.mjs';
+
+// Every fact below is read from demo/admin/src/pages/table-resize.html and the components it mounts:
+// ashlar-table (#resize-independent with 5 cols, col 0 has ashlar-sort, col 1 min=120 max=280, col 2 min=100 max=100,
+// data-ashlar-persist; #resize-adjacent with 5 cols, col 0 min=120, col 1 min=100, authored widths
+// "180,220,140,140,120", no persist), ashlar-sort, ashlar-persist.
+
+const PAGE_URL = BASE_URL + 'table-resize.html';
+const IND = '#resize-independent';
+const ADJ = '#resize-adjacent';
+const IND_KEY = 'ashlar:resize-independent:data-ashlar-table-widths';
+
+const near = (a, b, tol = 2) => Math.abs(a - b) <= tol;
+
+run('demo/admin/table-resize.html', async ({ page }) => {
+
+	const failures = [];
+
+	async function section(title, fn) {
+		console.log(`\n--- ${title} ---`);
+		try {
+			await fn();
+		} catch (err) {
+			failures.push(`${title}: ${err.message}`);
+			console.error(`  [SECTION FAILED] ${title}`);
+		}
+	}
+
+	async function ready() {
+		await page.waitForFunction((ind, adj) => {
+			const a = document.querySelector(ind);
+			const b = document.querySelector(adj);
+			const sort = document.querySelector('ul[data-ashlar-sort="resize-independent"]');
+			return !!(a && a.ashlarTable && b && b.ashlarTable && sort && sort.ashlarSort);
+		}, { timeout: 10000 }, IND, ADJ);
+	}
+
+	async function load() {
+		await page.goto(PAGE_URL, { waitUntil: 'load' });
+		await page.evaluate(() => localStorage.clear());
+		await page.reload({ waitUntil: 'load' });
+		await ready();
+	}
+
+	const measure = (sel) => page.evaluate((s) => {
+		const host = document.querySelector(s);
+		const table = host.querySelector('table');
+		const ths = Array.from(host.querySelectorAll('thead tr:last-child th'));
+		const cols = Array.from(table.querySelectorAll(':scope > colgroup > col'));
+		return {
+			attr: host.getAttribute('data-ashlar-table-widths'),
+			tableWidth: table.getBoundingClientRect().width,
+			inlineWidth: table.style.width,
+			inlineLayout: table.style.tableLayout,
+			thWidths: ths.map((th) => th.getBoundingClientRect().width),
+			colWidths: cols.map((col) => col.style.width),
+			handles: ths.map((th) => !!th.querySelector(':scope > [data-ashlar-table-col-resize]'))
+		};
+	}, sel);
+
+	async function dragHandle(sel, colIndex, dx, observeMutations = false) {
+		const box = await page.evaluate((s, idx) => {
+			const th = document.querySelectorAll(s + ' thead tr:last-child th')[idx];
+			const handle = th.querySelector(':scope > [data-ashlar-table-col-resize]');
+			if (!handle) return null;
+			handle.scrollIntoView({ block: 'center', inline: 'center' });
+			const r = handle.getBoundingClientRect();
+			return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+		}, sel, colIndex);
+		assert(box !== null, `handle exists for ${sel} col ${colIndex}`);
+
+		if (observeMutations) {
+			await page.evaluate((s) => {
+				window.__resizeMutations = [];
+				const el = document.querySelector(s);
+				window.__resizeObs = new MutationObserver((list) => {
+					for (const m of list) {
+						if (m.attributeName === 'data-ashlar-table-widths') {
+							window.__resizeMutations.push(el.getAttribute('data-ashlar-table-widths'));
+						}
+					}
+				});
+				window.__resizeObs.observe(el, { attributes: true, attributeFilter: ['data-ashlar-table-widths'] });
+			}, sel);
+		}
+
+		await page.mouse.move(box.x, box.y);
+		await page.mouse.down();
+		await page.mouse.move(box.x + dx, box.y, { steps: 5 });
+		await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+		let midMutations = null;
+		if (observeMutations) {
+			midMutations = await page.evaluate(() => window.__resizeMutations.length);
+		}
+
+		await page.mouse.up();
+		await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+		let endMutations = null;
+		if (observeMutations) {
+			endMutations = await page.evaluate(() => {
+				window.__resizeObs.disconnect();
+				return window.__resizeMutations.length;
+			});
+		}
+		return { midMutations, endMutations };
+	}
+
+	await section('Handle placement and ARIA', async () => {
+		await load();
+		const ind = await measure(IND);
+		const adj = await measure(ADJ);
+		assert(ind.handles.filter(Boolean).length === 4 && ind.handles[2] === false,
+			'independent has 4 handles and equal min/max col 2 has none');
+		assert(adj.handles.filter(Boolean).length === 4 && adj.handles[4] === false,
+			'adjacent has 4 handles and last col 4 has none');
+
+		const ariaCheck = await page.evaluate(() => {
+			const handles = Array.from(document.querySelectorAll('[data-ashlar-table-col-resize]'));
+			return handles.every((h) =>
+				h.getAttribute('role') === 'separator' &&
+				h.getAttribute('aria-orientation') === 'vertical' &&
+				!h.closest('[data-ashlar-sort]')
+			);
+		});
+		assert(ariaCheck, 'every handle has role="separator", aria-orientation="vertical", and sits outside [data-ashlar-sort]');
+	});
+
+	await section('Independent drag +60 px writes attribute once on pointerup', async () => {
+		await load();
+		const before = await measure(IND);
+		const mut = await dragHandle(IND, 0, 60, true);
+		const after = await measure(IND);
+
+		assert(near(after.thWidths[0], before.thWidths[0] + 60, 3),
+			`col 0 grew ~60px (${before.thWidths[0]} -> ${after.thWidths[0]})`);
+		for (const i of [1, 3, 4]) {
+			assert(near(after.thWidths[i], before.thWidths[i], 2),
+				`col ${i} unchanged (${before.thWidths[i]} -> ${after.thWidths[i]})`);
+		}
+		// Col 2 declares min=max=100, so the first drag clamps it from its auto-layout width to 100.
+		assert(near(after.thWidths[2], 100, 2),
+			`col 2 clamped to max 100 (${before.thWidths[2]} -> ${after.thWidths[2]})`);
+		assert(mut.midMutations === 0, `attribute not written during drag (got ${mut.midMutations})`);
+		assert(mut.endMutations === 1, `attribute written once on pointerup (got ${mut.endMutations})`);
+		assert(after.attr && after.attr.split(',').length === 5, `widths attribute has 5 entries (${after.attr})`);
+
+		// Once every column satisfies its limits, dragging col 0 grows only col 0 and the table width by +40.
+		const before2 = after;
+		await dragHandle(IND, 0, 40);
+		const after2 = await measure(IND);
+		assert(near(after2.thWidths[0], before2.thWidths[0] + 40, 3),
+			`second drag grew col 0 ~40px (${before2.thWidths[0]} -> ${after2.thWidths[0]})`);
+		for (let i = 1; i < 5; i++) {
+			assert(near(after2.thWidths[i], before2.thWidths[i], 2),
+				`second drag left col ${i} unchanged (${before2.thWidths[i]} -> ${after2.thWidths[i]})`);
+		}
+		assert(near(after2.tableWidth, before2.tableWidth + 40, 3),
+			`table grew ~40px (${before2.tableWidth} -> ${after2.tableWidth})`);
+	});
+
+	await section('Min and max clamp on independent column', async () => {
+		await load();
+		await dragHandle(IND, 1, -500);
+		let m = await measure(IND);
+		assert(near(m.thWidths[1], 120, 2), `col 1 clamped to min 120 (got ${m.thWidths[1]})`);
+
+		await dragHandle(IND, 1, 600);
+		m = await measure(IND);
+		assert(near(m.thWidths[1], 280, 2), `col 1 clamped to max 280 (got ${m.thWidths[1]})`);
+	});
+
+	await section('Adjacent drag trades width with neighbour and clamps by neighbour min', async () => {
+		await load();
+		const before = await measure(ADJ);
+		await dragHandle(ADJ, 0, 40);
+		const after = await measure(ADJ);
+
+		assert(near(after.thWidths[0], before.thWidths[0] + 40, 3),
+			`col 0 grew ~40px (${before.thWidths[0]} -> ${after.thWidths[0]})`);
+		assert(near(after.thWidths[1], before.thWidths[1] - 40, 3),
+			`col 1 shrank ~40px (${before.thWidths[1]} -> ${after.thWidths[1]})`);
+		assert(near(after.tableWidth, before.tableWidth, 2),
+			`adjacent table width unchanged (${before.tableWidth} -> ${after.tableWidth})`);
+
+		await dragHandle(ADJ, 0, 500);
+		const clamped = await measure(ADJ);
+		assert(near(clamped.thWidths[1], 100, 3),
+			`neighbour col 1 clamped at min 100 (got ${clamped.thWidths[1]})`);
+	});
+
+	await section('Clicking handle without moving writes no attribute and leaves sort unchanged', async () => {
+		await load();
+		const beforeSort = await page.evaluate(() =>
+			document.querySelector('ul[data-ashlar-sort="resize-independent"]').getAttribute('data-ashlar-sort-state')
+		);
+		await dragHandle(IND, 0, 0);
+		const after = await measure(IND);
+		const afterSort = await page.evaluate(() =>
+			document.querySelector('ul[data-ashlar-sort="resize-independent"]').getAttribute('data-ashlar-sort-state')
+		);
+		assert(after.attr === null, `no widths attribute written on click without move (got ${after.attr})`);
+		assert(afterSort === beforeSort, `sort state unchanged (${beforeSort} -> ${afterSort})`);
+	});
+
+	await section('Persist restores widths, ignores invalid string, and clamps stored values', async () => {
+		await load();
+		await dragHandle(IND, 0, 50);
+		const saved = await page.waitForFunction((k) => localStorage.getItem(k), { timeout: 5000 }, IND_KEY)
+			.then((h) => h.jsonValue());
+		const beforeReload = await measure(IND);
+
+		await page.reload({ waitUntil: 'load' });
+		await ready();
+		const afterReload = await measure(IND);
+		assert(afterReload.attr === saved, `attribute restored (${afterReload.attr})`);
+		assert(JSON.stringify(afterReload.colWidths) === JSON.stringify(beforeReload.colWidths),
+			`col widths restored (${JSON.stringify(afterReload.colWidths)})`);
+
+		// Invalid stored value is ignored and not rewritten.
+		await page.evaluate((k) => localStorage.setItem(k, 'x,y'), IND_KEY);
+		await page.reload({ waitUntil: 'load' });
+		await ready();
+		const invalid = await measure(IND);
+		assert(invalid.attr === 'x,y', `invalid stored attribute left untouched (${invalid.attr})`);
+		assert(invalid.colWidths.length === 5, 'table still locked using natural widths');
+
+		// Clamping: '1,1,1,1,1' clamps each column to its min while keeping the attribute intact.
+		await page.evaluate((k) => localStorage.setItem(k, '1,1,1,1,1'), IND_KEY);
+		await page.reload({ waitUntil: 'load' });
+		await ready();
+		const clamped = await measure(IND);
+		assert(clamped.attr === '1,1,1,1,1', `attribute keeps stored string until next drag (${clamped.attr})`);
+		assert(near(clamped.thWidths[1], 120, 2) && near(clamped.thWidths[2], 100, 2),
+			`stored widths clamped to mins (col1=${clamped.thWidths[1]}, col2=${clamped.thWidths[2]})`);
+		assert(clamped.thWidths.every((w) => w >= 39), `every column >= floor min (${clamped.thWidths.join(',')})`);
+	});
+
+	await section('Two tables resize independently', async () => {
+		await load();
+		const adjBefore = await measure(ADJ);
+		await dragHandle(IND, 0, 50);
+		const adjAfter = await measure(ADJ);
+		assert(adjAfter.attr === adjBefore.attr, 'adjacent attribute untouched when independent is dragged');
+		assert(JSON.stringify(adjAfter.colWidths) === JSON.stringify(adjBefore.colWidths),
+			'adjacent col widths untouched when independent is dragged');
+	});
+
+	await section('destroy() removes handles, owned colgroup, and inline layout/width while keeping attribute', async () => {
+		await load();
+		await dragHandle(IND, 0, 40);
+		const before = await measure(IND);
+		assert(before.attr !== null, 'widths attribute present before destroy');
+
+		const after = await page.evaluate((sel) => {
+			const el = document.querySelector(sel);
+			el.ashlarTable.destroy();
+			const table = el.querySelector('table');
+			return {
+				handles: el.querySelectorAll('[data-ashlar-table-col-resize]').length,
+				colgroup: table.querySelectorAll(':scope > colgroup').length,
+				tableLayout: table.style.tableLayout,
+				width: table.style.width,
+				attr: el.getAttribute('data-ashlar-table-widths')
+			};
+		}, IND);
+
+		assert(after.handles === 0, 'all resize handles removed');
+		assert(after.colgroup === 0, 'owned colgroup removed');
+		assert(after.tableLayout === '' && after.width === '', 'inline table-layout and width cleared');
+		assert(after.attr === before.attr, 'data-ashlar-table-widths preserved');
+	});
+
+	if (failures.length > 0) {
+		console.error(`\n${failures.length} section(s) failed:`);
+		for (const f of failures) console.error('  - ' + f);
+		throw new Error(`${failures.length} section(s) failed`);
+	}
+});

@@ -246,10 +246,11 @@
 
 @mixin table-responsive {
 	// Drop column geometry: wrapper min-widths, row-height clamp, and
-	// ashlar-table's inline fixed layout + locked colgroup.
+	// ashlar-table's inline fixed layout + locked colgroup + resized table width.
 	--table-min-width: 0px;
 	--density-row-h: auto;
 	table-layout: auto !important;
+	width: auto !important;
 
 	// Column-header row only: an in-thead toolbar row (first row) stays.
 	> colgroup,

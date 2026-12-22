@@ -2,6 +2,7 @@
 
 #sortable-simple,
 #sortable-handle,
+#sortable-tall,
 #sortable-toggle,
 #sortable-events {
 	list-style: none;
@@ -19,18 +20,6 @@
 		@include bg-primary;
 		@include transition;
 		user-select: none;
-
-		&.ashlar-sortable--dragging {
-			opacity: 0.4;
-		}
-
-		&.ashlar-sortable--drop-before {
-			box-shadow: inset 0 2px 0 0 hsl(var(--color-primary));
-		}
-
-		&.ashlar-sortable--drop-after {
-			box-shadow: inset 0 -2px 0 0 hsl(var(--color-primary));
-		}
 	}
 }
 

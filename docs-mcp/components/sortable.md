@@ -13,9 +13,10 @@ tags: [interactions, drag-and-drop, sorting, list]
 > **Classification:** 🟢 Simple Component / Drag & Drop Reordering Primitive  
 > Applied to a `<ul data-ashlar-sortable>` or `<ol data-ashlar-sortable>` list (or `<div>` container). It listens for `pointerdown`,
 > `pointermove`, and `pointerup` events on direct children (or `[data-ashlar-sortable-handle]`), applies `.ashlar-sortable--dragging`
-> to the dragged item and `.ashlar-sortable--drop-before`/`.ashlar-sortable--drop-after` to the hovered sibling, and on release
-> repositions via `insertBefore`, cleans up classes/ARIA, and emits `ashlar-sortable:reordered` (`{ item, oldIndex, newIndex }`).
-> State is governed strictly by the `data-ashlar-sortable` attribute; it makes zero network requests (persist order via a thin coordinator using [`http`](./http.md) `ashlar-http:request` with a deduplication `key`).
+> to the dragged item, reorders siblings in the DOM as the pointer crosses their midpoints, and slides them with the Web Animations API
+> on `translate`. On release, it cleans up classes/ARIA and emits `ashlar-sortable:reordered` (`{ item, oldIndex, newIndex }`) once when
+> the index changed. State is governed strictly by the `data-ashlar-sortable` attribute; it makes zero network requests (persist order
+> via a thin coordinator using [`http`](./http.md) `ashlar-http:request` with a deduplication `key`).
 
 ---
 
@@ -28,7 +29,7 @@ tags: [interactions, drag-and-drop, sorting, list]
 > [!IMPORTANT]
 > **What the component does NOT do (Orthogonality Doctrine):**
 > - **Does NOT persist order to the backend** — `sortable` only updates the visual/DOM hierarchy (`insertBefore`). Saving the new order is delegated to a thin project coordinator listening for `ashlar-sortable:reordered` and dispatching [`http`](./http.md) Path B (`ashlar-http:request` with an explicit `key` to abort superseded in-flight reorder POSTs).
-> - **Does NOT inject inline styles** — It avoids inline visual changes (such as `transform` or `position: absolute`). State transformations are applied via CSS classes (`.ashlar-sortable--dragging`, `.ashlar-sortable--drop-before`, `.ashlar-sortable--drop-after`, `.ashlar-sortable--active`) and ARIA attributes.
+> - **Does NOT write inline `style` attributes** — State is applied via CSS classes (`.ashlar-sortable--dragging`, `.ashlar-sortable--active`) and ARIA attributes. Sibling movement runs through Web Animations API `translate` animations, leaving inline `style` untouched.
 > - **Does NOT implement domain business logic** — It maintains strict component isolation, managing only coordinates and child DOM reordering.
 
 ---
@@ -239,7 +240,7 @@ All events bubble from the parent container (`this.dom`):
 |---|---|---|---|---|
 | `ashlar-sortable:before-drag` | Emits | Yes | Dispatched on `pointerdown` before starting a drag. If canceled, dragging is aborted. | `{ item: HTMLElement, index: number }` |
 | `ashlar-sortable:drag-start` | Emits | No | Dispatched when dragging commences and pointer capture is acquired. | `{ item: HTMLElement, index: number }` |
-| `ashlar-sortable:reordered` | Emits | No | Dispatched upon pointer release ONLY if the DOM index changed. | `{ item: HTMLElement, oldIndex: number, newIndex: number }` |
+| `ashlar-sortable:reordered` | Emits | No | Dispatched on pointer release, only when the item's DOM index changed (`oldIndex` is the index at drag start). | `{ item: HTMLElement, oldIndex: number, newIndex: number }` |
 | `ashlar-sortable:enabled` | Emits | No | Dispatched when transitioning from `"disabled"` to active. | `{ target: HTMLElement }` |
 | `ashlar-sortable:disabled` | Emits | No | Dispatched when `data-ashlar-sortable` changes to `"disabled"`. | `{ target: HTMLElement }` |
 
@@ -252,9 +253,7 @@ All events bubble from the parent container (`this.dom`):
 | CSS Class | Target Element | Description |
 |---|---|---|
 | `.ashlar-sortable--active` | Container | Active while a drag session is in progress. Used to suppress text selection. |
-| `.ashlar-sortable--dragging` | Dragged Item | Active on the item being moved. Usually lowers opacity (e.g., `opacity: 0.4`). |
-| `.ashlar-sortable--drop-before` | Sibling Item | Applied to a sibling when the pointer is hovering in its top half. Displays top drop indicators. |
-| `.ashlar-sortable--drop-after` | Sibling Item | Applied to a sibling when the pointer is hovering in its bottom half. Displays bottom drop indicators. |
+| `.ashlar-sortable--dragging` | Dragged Item | Active on the item being dragged; it keeps its slot while the others move around it. Usually lowers opacity (e.g., `opacity: 0.4`). |
 
 ### Recommended SCSS Styles
 
@@ -270,18 +269,11 @@ All events bubble from the parent container (`this.dom`):
 
     > li, > div {
         user-select: none;
-        transition: box-shadow 0.15s ease, opacity 0.15s ease;
 
         &.ashlar-sortable--dragging {
             opacity: 0.4;
-        }
-
-        &.ashlar-sortable--drop-before {
-            box-shadow: inset 0 2px 0 0 hsl(var(--color-primary));
-        }
-
-        &.ashlar-sortable--drop-after {
-            box-shadow: inset 0 -2px 0 0 hsl(var(--color-primary));
+            outline: var(--border-width-strong) dashed var(--color-accent);
+            outline-offset: calc(-1 * var(--border-width-strong));
         }
     }
 }
@@ -300,7 +292,8 @@ All events bubble from the parent container (`this.dom`):
 ### Behavioral Concept (Pointer Capture & Midpoint Collision)
 
 - **Pointer Capture:** On `pointerdown`, the handle obtains pointer capture (`setPointerCapture`). This prevents drag interruption if the mouse/finger moves outside the viewport or off the list items during rapid movement.
-- **Midpoint Collision:** During movement, the component measures the center line of surrounding elements (`rect.top + rect.height / 2`). Hovering in the top half triggers `.ashlar-sortable--drop-before`, and the bottom half triggers `.ashlar-sortable--drop-after`.
+- **Live Midpoint Collision & FLIP Slides:** During movement, `clientY` is hit-tested against a cached snapshot of sibling layout rects shifted by the list's scroll delta (never read from animated rects). Crossing a sibling's midpoint moves the siblings between the dragged item and the target slot via `insertBefore` (leaving the dragged node in place so capture holds) and runs a WAAPI `translate` FLIP slide (skipped under `prefers-reduced-motion` or without `Element.animate`).
+- **Cancel & Destroy Restore:** `pointercancel` restores the original order with a slide and emits nothing; `destroy()` restores without animation, cancels running slides, and cleans up listeners and capture.
 
 ---
 
@@ -322,6 +315,8 @@ All events bubble from the parent container (`this.dom`):
 >    `data-ashlar-sortable-handle` elements must reside within a direct child element of the `data-ashlar-sortable` container. If placed outside, the sorting engine cannot associate the target gesture with a list item.
 > 4. **Drags Triggered on Form Elements:**
 >    If no handle is defined, clicking links, buttons, or input text inside items starts a drag action. For lists with interactive controls, **always define a `data-ashlar-sortable-handle`**.
+> 5. **Author `translate` on Items:**
+>    Author `translate` on items is replaced during the slide. Keep item offsets in margin, padding, or an inner wrapper.
 
 ---
 
@@ -349,15 +344,19 @@ sequenceDiagram
         loop Dragging Session
             User->>DOM: PointerMove
             DOM->>JS: event: pointermove
-            JS->>DOM: Calculate collision midpoints, toggle --drop-before / --drop-after
+            JS->>DOM: Hit-test cached layout, move siblings, FLIP slide
         end
 
-        User->>DOM: PointerUp / PointerCancel
-        DOM->>JS: event: pointerup
-        JS->>DOM: Perform DOM insertion (insertBefore)
-        JS->>DOM: Clean up CSS classes & aria-grabbed
-        JS->>DOM: Emit 'ashlar-sortable:reordered' { item, oldIndex, newIndex }
-        DOM->>Coord: Dispatch ashlar-http:request (keyed POST, aborts prior in-flight reorder)
+        alt PointerUp
+            User->>DOM: PointerUp
+            DOM->>JS: event: pointerup
+            JS->>DOM: Commit live order, clean classes, emit reordered only if index changed
+            DOM->>Coord: Dispatch ashlar-http:request (keyed POST, aborts prior in-flight reorder)
+        else PointerCancel / destroy
+            User->>DOM: PointerCancel / destroy()
+            DOM->>JS: cancel or teardown
+            JS->>DOM: Restore original order, no event
+        end
     end
 ```
 

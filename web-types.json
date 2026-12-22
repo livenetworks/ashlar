@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json.schemastore.org/web-types",
 	"name": "@livenetworks/ashlar",
-	"version": "3.3.0",
+	"version": "3.4.0",
 	"framework": "html",
 	"contributions": {
 		"html": {
@@ -1964,6 +1964,27 @@
 					}
 				},
 				{
+					"name": "data-ashlar-table-col-max",
+					"description": "Maximum width in pixels of a resizable column (on its <th>)",
+					"value": {
+						"type": "number"
+					}
+				},
+				{
+					"name": "data-ashlar-table-col-min",
+					"description": "Minimum width in pixels of a resizable column (on its <th>)",
+					"value": {
+						"type": "number"
+					}
+				},
+				{
+					"name": "data-ashlar-table-col-resize",
+					"description": "Resize handle written into a resizable <th> by the table",
+					"value": {
+						"type": "boolean"
+					}
+				},
+				{
 					"name": "data-ashlar-table-col-select",
 					"description": "Header select-all checkbox trigger",
 					"value": {
@@ -2031,6 +2052,17 @@
 					"description": "data-ashlar-table-loading attribute",
 					"value": {
 						"type": "string"
+					}
+				},
+				{
+					"name": "data-ashlar-table-resize",
+					"description": "Opt-in column resize: independent (the table width follows) or adjacent (the next column gives or takes the difference)",
+					"value": {
+						"type": "enum",
+						"items": [
+							"adjacent",
+							"independent"
+						]
 					}
 				},
 				{
@@ -2106,6 +2138,13 @@
 				{
 					"name": "data-ashlar-table-total",
 					"description": "data-ashlar-table-total attribute",
+					"value": {
+						"type": "string"
+					}
+				},
+				{
+					"name": "data-ashlar-table-widths",
+					"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable",
 					"value": {
 						"type": "string"
 					}

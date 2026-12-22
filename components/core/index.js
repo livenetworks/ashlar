@@ -5,6 +5,7 @@ export { createBatcher } from './reactive.js';
 export { staleDelivery } from './events.js';
 export { createWindowCache } from './window-cache.js';
 export { VIRTUAL_THRESHOLD, BUFFER_ROWS, calculateVirtualWindow, createVirtualScroll, keepScrollPosition } from './virtual-scroll.js';
+export { createResize } from './resize.js';
 export { hashParse, hashGet, hashSet, hashLinkClick, resolveHashNamespace, hashSortEncode, hashSortDecode, hashFilterEncode, hashFilterDecode } from './hash.js';
 export { queryParse, queryGet, querySet, resolveQueryParam, querySortEncode, querySortDecode, queryFilterEncode, queryFilterDecode } from './query.js';
 export { computePlacement, measureHidden } from './positioning.js';

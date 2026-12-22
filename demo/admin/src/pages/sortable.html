@@ -4,7 +4,7 @@
 				<section class="section-card">
 					<header><h3>Overview &amp; Philosophy</h3></header>
 					<main class="prose">
-						<p><strong><code>ashlar-sortable</code></strong> is applied to list containers via <code>&lt;ul data-ashlar-sortable&gt;</code> or <code>&lt;ol data-ashlar-sortable&gt;</code>. Built on high-performance native Pointer Events, it listens for pointer interactions on list items or dedicated drag handles (<code>[data-ashlar-sortable-handle]</code>). During drag operations, it assigns <code>.ashlar-sortable--dragging</code>, inserts an interactive placeholder, and dynamically reorders items in the DOM via <code>insertBefore</code>. Upon release, it cleans up placeholders and dispatches an <code>ashlar-sortable:change</code> CustomEvent with the reordered DOM sequence.</p>
+						<p><strong><code>ashlar-sortable</code></strong> is applied to list containers via <code>&lt;ul data-ashlar-sortable&gt;</code> or <code>&lt;ol data-ashlar-sortable&gt;</code>. Built on high-performance native Pointer Events, it listens for pointer interactions on list items or dedicated drag handles (<code>[data-ashlar-sortable-handle]</code>). During a drag the list reorders in the DOM and the neighbouring items slide out of the way; on release the component dispatches <code>ashlar-sortable:reordered</code> with <code>oldIndex</code> and <code>newIndex</code>.</p>
 
 						<p>In Ashlar, this zero-dependency primitive handles drag-and-drop reordering natively across mouse and touch devices without heavy third-party libraries.</p>
 
@@ -120,6 +120,48 @@
 					</script>
 				</section>
 
+				<!-- Variable Heights -->
+				<section class="section-card" data-demo-html>
+					<header><h3>Variable Heights</h3></header>
+					<main>
+						<p>Items with different content heights reorder cleanly without oscillation.</p>
+						<ol id="sortable-tall" data-ashlar-sortable>
+							<li>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
+								<article><strong>Alpha</strong></article>
+							</li>
+							<li>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
+								<article>
+									<strong>Bravo</strong>
+									<p>First line of supporting copy describing a taller list entry.</p>
+									<p>Second line of supporting copy to keep this row noticeably taller.</p>
+									<p>Third line of supporting copy for multi-line height variation.</p>
+								</article>
+							</li>
+							<li>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
+								<article>
+									<strong>Charlie</strong>
+									<p>Single line of supporting copy for a medium-height row.</p>
+								</article>
+							</li>
+							<li>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
+								<article>
+									<strong>Delta</strong>
+									<p>First line of supporting copy for a two-paragraph item.</p>
+									<p>Second line of supporting copy adding vertical height.</p>
+								</article>
+							</li>
+							<li>
+								<span class="sortable-handle" data-ashlar-sortable-handle><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg></span>
+								<article><strong>Echo</strong></article>
+							</li>
+						</ol>
+					</main>
+				</section>
+
 				<!-- Enable/Disable -->
 				<section class="section-card" data-demo-html>
 					<header><h3>Enable / Disable</h3></header>
@@ -200,9 +242,7 @@
 							<thead><tr><th>Class</th><th>On</th><th>When</th></tr></thead>
 							<tbody>
 								<tr><td><code>.ashlar-sortable--active</code></td><td>container</td><td>While drag is in progress</td></tr>
-								<tr><td><code>.ashlar-sortable--dragging</code></td><td>dragged element</td><td>While being dragged</td></tr>
-								<tr><td><code>.ashlar-sortable--drop-before</code></td><td>target element</td><td>Pointer in top half</td></tr>
-								<tr><td><code>.ashlar-sortable--drop-after</code></td><td>target element</td><td>Pointer in bottom half</td></tr>
+								<tr><td><code>.ashlar-sortable--dragging</code></td><td>dragged element</td><td>The dragged item; it keeps its slot while the others move around it.</td></tr>
 							</tbody>
 						</table>
 						</div>

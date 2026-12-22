@@ -19,7 +19,7 @@
 	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<!-- UI state bootstrap (mode, skin, theme, density) — runs synchronously before first paint to prevent FOUC.
 	     Explicit JSON config maps ashlar-demo-* keys and excludes sidebar-only "navy" from root <html>. -->
-	<script src="../dist/ashlar-theme.iife.js?v=3.3.0" data-ashlar-theme-config='[{"key":"ashlar-demo-mode","attr":"data-ashlar-mode","valid":["light","dark"]},{"key":"ashlar-demo-skin","attr":"data-ashlar-skin","valid":["glass","outline","hairline","enterprise-edge"]},{"key":"ashlar-demo-theme","attr":"data-ashlar-theme","valid":["ocean","sunset","midnight","glass","aurora","violet","cyber"]},{"key":"ashlar-demo-density","attr":"data-ashlar-density","valid":["compact","comfortable","spacious"]}]'></script>
+	<script src="../dist/ashlar-theme.iife.js?v=3.4.0" data-ashlar-theme-config='[{"key":"ashlar-demo-mode","attr":"data-ashlar-mode","valid":["light","dark"]},{"key":"ashlar-demo-skin","attr":"data-ashlar-skin","valid":["glass","outline","hairline","enterprise-edge"]},{"key":"ashlar-demo-theme","attr":"data-ashlar-theme","valid":["ocean","sunset","midnight","glass","aurora","violet","cyber"]},{"key":"ashlar-demo-density","attr":"data-ashlar-density","valid":["compact","comfortable","spacious"]}]'></script>
 	<!-- CSS engine — the stored choice is written as a parser-inserted <link>: first paint waits for it
 	     and no other engine bundle is fetched. A pick preloads the next bundle (media="not all") and swaps
 	     it in one task, so no frame shows zero or two engine sheets. -->
@@ -27,9 +27,9 @@
 	(function () {
 		var KEY = 'ashlar-demo-engine';
 		var HREF = {
-			ashlar: 'dist/admin.css?v=3.3.0',
-			tailwind: 'dist/admin-tailwind.css?v=3.3.0',
-			relaxed: 'dist/admin-relaxed.css?v=3.3.0'
+			ashlar: 'dist/admin.css?v=3.4.0',
+			tailwind: 'dist/admin-tailwind.css?v=3.4.0',
+			relaxed: 'dist/admin-relaxed.css?v=3.4.0'
 		};
 		var root = document.documentElement;
 		var engine = 'ashlar';
@@ -82,8 +82,8 @@
 		document.addEventListener('DOMContentLoaded', markActive);
 	})();
 	</script>
-	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.3.0">
-	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.3.0">
+	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.4.0">
+	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.4.0">
 		<script src="../dist/ashlar.iife.js" defer></script>
 	<script src="dist/demo.js" defer></script>
 </head>
@@ -281,6 +281,7 @@
 						<li><a href="table-api.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-share"></use></svg><span class="nav-label">Table 2: Remote API Sync</span></a></li>
 						<li><a href="table-seed.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Table 3: Injected JSON Seed</span></a></li>
 						<li><a href="table-filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
+						<li><a href="table-resize.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Column Resize</span></a></li>
 						<li><a href="table-full.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
 						<li><a href="tabs.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
 						<li><a href="theme.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg><span class="nav-label">Theme</span></a></li>
@@ -297,7 +298,7 @@
 			</main>
 
 			<footer>
-				<small>ashlar-gui v3.3.0</small>
+				<small>ashlar-gui v3.4.0</small>
 			</footer>
 		</aside>
 		<script>
@@ -734,7 +735,7 @@ window.Ashlar.ashlarDataStore.init(el)                // manual init</code></pre
 		<!-- Footer -->
 		<footer class="app-footer">
 			<span>ashlar-gui &copy; 2026 LiveNetworks</span>
-			<span>Ashlar v3.3.0</span>
+			<span>Ashlar v3.4.0</span>
 		</footer>
 		</main>
 	</div><!-- /.app-wrapper -->

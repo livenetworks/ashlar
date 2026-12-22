@@ -29,10 +29,10 @@ The JavaScript source is located at [persist.js](../../components/persist/src/pe
 
 **`data-ashlar-persist` only has an effect on an element owned by a component
 that declares `options.persist` — currently `toggle`, `tabs`,
-`sort`, `search`, `filter`. On any other element the attribute is a
+`sort`, `search`, `filter`, `table`. On any other element the attribute is a
 silent no-op** — there is no bare, hand-wired usage; `persist` never
 reads or writes an element that isn't already an instance of one of those
-five components.
+six components.
 
 Key responsibilities include:
 - **Namespaced Key Generation (`_resolveKey`):** Formats key names using the
@@ -60,7 +60,7 @@ Key responsibilities include:
 
 ### Base HTML Markup
 
-Any of the five owning components opts in by adding `data-ashlar-persist` to the
+Any of the six owning components opts in by adding `data-ashlar-persist` to the
 element that already carries its own marker attribute:
 
 ```html
@@ -112,7 +112,7 @@ There is no Programmatic JS API. `persistGet`/`persistSet`/`persistRemove`/
 component's own state attribute directly, which drives that component's
 existing attribute-sync pipeline and event dispatch — see the owning
 component's own doc (`toggle.md`, `tabs.md`, `sort.md`,
-`search.md`, `filter.md`) for the resulting event sequence.
+`search.md`, `filter.md`, `table.md`) for the resulting event sequence.
 
 ---
 
@@ -139,7 +139,7 @@ ashlar:{id}:{pathname}:{attr}
   slash stripped, falls back to `/`.
 - **`{attr}`:** The owning component's declared `persist.attr` (e.g.
   `data-ashlar-toggle`, `data-ashlar-tabs-active`, `data-ashlar-sort-state`,
-  `data-ashlar-search`, `data-ashlar-filter-values`).
+  `data-ashlar-search`, `data-ashlar-filter-values`, `data-ashlar-table-widths`).
 
 #### Example Key
 `ashlar:name-sort:/admin/orders:data-ashlar-sort-state`
@@ -163,9 +163,14 @@ authoritative, never double-written to both hash and `localStorage`.
   `[persist] Element requires id or data-ashlar-persist="key"` and skips
   persistence for that element.
 - **Common Pitfall — Not owned by a persist-declaring component:** adding
-  `data-ashlar-persist` to any element other than one of the five owning
+  `data-ashlar-persist` to any element other than one of the six owning
   components' host elements is a silent no-op — `persist` never inspects
   arbitrary elements.
+- **Table column widths (`data-ashlar-table-widths`):**
+  - Stored value beats an authored `data-ashlar-table-widths` (`persist` restores before the constructor).
+  - A stored value with the wrong column count or a non-number is ignored by the table and is neither rewritten nor removed.
+  - Stored widths are clamped to the current min/max only when applied (the attribute keeps the stored string until the next drag ends).
+  - The table host needs an `id` or `data-ashlar-persist="key"`; without `data-ashlar-persist`, nothing is stored.
 - **Common Pitfall — Storage Quota Exceeded:** the save handler silently
   catches `localStorage` write failures (quota, private mode), preventing
   application crashes.
@@ -204,4 +209,5 @@ sequenceDiagram
 - [`sort`](./sort.md) — Declares `persist` for `data-ashlar-sort-state`, hash-gated.
 - [`search`](./search.md) — Declares `persist` for `data-ashlar-search`, hash-gated.
 - [`filter`](./filter.md) — Declares `persist` for `data-ashlar-filter-values`, hash-gated.
+- [`table`](./table.md) — Declares `persist: { attr: data-ashlar-table-widths, hashActive: null }`.
 - [`autosave`](./autosave.md) — Independent form draft storage using `ashlar-autosave:` keys.

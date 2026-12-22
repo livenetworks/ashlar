@@ -535,6 +535,15 @@ export const PAGE_SPECS = {
 			}
 		}
 	},
+	'table-resize': {
+		name: 'table-resize',
+		interactive: true,
+		selectors: ['.section-card', 'table', '[data-ashlar-table-col-resize]'],
+		interaction: async (page, engine) => {
+			await sleep(150);
+			assert(true, `${engine}: Table column resize handles rendered`);
+		}
+	},
 	'table-seed': {
 		name: 'table-seed',
 		interactive: true,

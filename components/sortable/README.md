@@ -1,14 +1,14 @@
 # sortable
 
 > Applied to a `<ul data-ashlar-sortable>` or `<ol data-ashlar-sortable>` list (or `<div>` container). It listens for `pointerdown`, `pointermove`, and `pointerup` events
-> on list items (or `[data-ashlar-sortable-handle]`). On drag, it adds `.ashlar-sortable--dragging` and toggles `.ashlar-sortable--drop-before`/`.ashlar-sortable--drop-after` on the hovered sibling. On release, it repositions via `insertBefore`, removes drag classes, and emits `ashlar-sortable:reordered` (`{ item, oldIndex, newIndex }`) — zero network requests.
+> on list items (or `[data-ashlar-sortable-handle]`). On drag, it adds `.ashlar-sortable--dragging`, reorders siblings in the DOM as the pointer crosses their midpoints, and slides them with the Web Animations API. On release, it removes drag classes and emits `ashlar-sortable:reordered` (`{ item, oldIndex, newIndex }`) once when the index changed — zero network requests.
 
 ---
 
 ## 🧭 Philosophy & Architecture
 
 1. **Pointer Concurrency:** Built natively on Pointer Events APIs (`pointerdown`, `pointermove`, `pointerup`). It replaces heavy HTML5 Drag & Drop frameworks, offering high-performance dragging and layout shifts across desktop, mobile, and hybrid touch displays.
-2. **Visual Isolation:** The primitive does not import or inject inline styles or layout rules. Instead, it exposes CSS state hooks (e.g. `.ashlar-sortable--dragging`) on active elements, leaving transitions and placeholders fully to the stylesheet.
+2. **Visual Isolation:** The primitive writes no inline `style` attribute and exposes CSS state hooks (e.g. `.ashlar-sortable--dragging`) on active elements. Sibling movement runs through `Element.animate()` on `translate`, so an author-set `translate` on items is replaced for the duration of the slide.
 3. **HTML Attribute as Single Source of Truth:** Component states are governed entirely by the `data-ashlar-sortable` attribute. Writing the attribute is the only way to enable or disable the component; the write is observed via `MutationObserver` to coordinate internals.
 
 ---
@@ -62,9 +62,7 @@ The component toggles these visual state classes at runtime:
 | Class | Element | Description |
 | :--- | :--- | :--- |
 | `.ashlar-sortable--active` | Container | Drag session in progress. Pointer events on text selection are locked. |
-| `.ashlar-sortable--dragging` | Dragged item | The item currently being dragged. Typically styled with reduced opacity. |
-| `.ashlar-sortable--drop-before` | Neighbor item | Target item top-half placeholder. Highlight top border. |
-| `.ashlar-sortable--drop-after` | Neighbor item | Target item bottom-half placeholder. Highlight bottom border. |
+| `.ashlar-sortable--dragging` | Dragged item | The item being dragged. It keeps its slot while the other items move around it. |
 
 ---
 
@@ -82,8 +80,10 @@ Fired right after a drag is committed (after `before-drag` passes, capture is se
 - **Payload (`detail`)**: `{ item: HTMLElement, index: number }`
 
 ### `ashlar-sortable:reordered`
-Fired when an item drop successfully changes the DOM index order.
+Fired once on release when the item's index changed; `oldIndex` is the index at drag start.
 - **Payload (`detail`)**: `{ item: HTMLElement, oldIndex: number, newIndex: number }`
+
+**Cancel:** `pointercancel` and `destroy()` during a drag restore the original order and do not fire `ashlar-sortable:reordered`.
 
 ### `ashlar-sortable:enabled` / `ashlar-sortable:disabled`
 Fired when `data-ashlar-sortable` toggles between enabled and `"disabled"` — written directly on the host and picked up by the shared `MutationObserver`.
@@ -112,7 +112,7 @@ Fired when `data-ashlar-sortable` toggles between enabled and `"disabled"` — w
 
 ## 🔧 Internals
 
-Source: `components/sortable/src/sortable.js`. Each `[data-ashlar-sortable]` container gets an `AshlarSortable` instance at `element.ashlarSortable` (`dom`, `isEnabled`, `_dragging` — the child currently being dragged, or `null` — and the bound `pointerdown` handler).
+Source: `components/sortable/src/sortable.js`. Each `[data-ashlar-sortable]` container gets an `AshlarSortable` instance at `element.ashlarSortable` (`dom`, `isEnabled`, `_dragging`, `_handle`, `_startIndex`, `_rects`, `_animations`).
 
 ### Handle resolution
 
@@ -122,9 +122,9 @@ On `pointerdown`: if the target (or an ancestor) carries `data-ashlar-sortable-h
 
 `pointerdown` → resolve item → dispatch cancelable `ashlar-sortable:before-drag` (abort on `preventDefault()`, before any class or capture is applied) → `setPointerCapture` on the handle → set `_dragging`, apply `.ashlar-sortable--active`/`--dragging`, `aria-grabbed` → attach `pointermove`/`pointerup`/`pointercancel` on the handle.
 
-`pointermove` (repeated): clear all `--drop-before`/`--drop-after` classes, then for each sibling (skipping the dragged element) compare `clientY` to the sibling's vertical midpoint — upper half gets `--drop-before`, lower half gets `--drop-after`. Loop breaks after the first match, so only one sibling ever carries a drop indicator.
+`pointermove` (throttled per animation frame): hit-test `clientY` against the cached layout-rect midpoints shifted by the list's scroll delta (layout rects are refreshed after every reorder and never read from animated siblings). When the pointer crosses into a different slot, `_placeAt` moves the siblings between the dragged item's slot and the target slot via `insertBefore` (the dragged node is never moved, so pointer capture holds) and slides displaced elements via FLIP using `Element.animate()` on `translate` (skipped under `prefers-reduced-motion` or without `Element.animate`).
 
-`pointerup`/`pointercancel`: find the sibling still carrying a drop class, strip all classes + `aria-grabbed`, and if a valid drop target exists, reorder with a single `insertBefore` (`container.insertBefore(item, dropTarget)` for `--drop-before`, or before `dropTarget.nextElementSibling` for `--drop-after`) then dispatch `ashlar-sortable:reordered`. This is pure DOM manipulation — no data model is touched; the event is the only signal for consumers to persist order.
+`pointerup`/`pointercancel`: `pointerup` applies its own `clientY`, cleans up classes, `aria-grabbed`, listeners, and capture, and dispatches `ashlar-sortable:reordered` once when the index changed from drag start. `pointercancel` restores the original order with a FLIP slide and dispatches nothing. `destroy()` restores the original order without animation, cancels running animations, removes listeners, releases capture, and removes `aria-roledescription`. This is pure DOM manipulation — no data model is touched; the event is the only signal for consumers to persist order.
 
 ### Attribute-driven enable/disable
 
@@ -132,4 +132,4 @@ On `pointerdown`: if the target (or an ancestor) carries `data-ashlar-sortable-h
 
 ### MutationObserver
 
-One global observer on `document.body`: `childList` (subtree) auto-initializes new `[data-ashlar-sortable]` containers; `attributes` on `data-ashlar-sortable` re-syncs `isEnabled` on existing instances.
+One global observer on `document.body`: `childList` (subtree) auto-initializes `[data-ashlar-sortable]` containers; `attributes` on `data-ashlar-sortable` re-syncs `isEnabled` on existing instances. Moving siblings during a drag produces the same one-removal-one-addition mutation as any `insertBefore`; the lifecycle observer skips `destroy()` for nodes that are back in the document and `_initElement` is idempotent.

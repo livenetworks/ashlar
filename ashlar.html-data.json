@@ -1533,6 +1533,19 @@
 			"valueSet": "v"
 		},
 		{
+			"name": "data-ashlar-table-col-max",
+			"description": "Maximum width in pixels of a resizable column (on its <th>)"
+		},
+		{
+			"name": "data-ashlar-table-col-min",
+			"description": "Minimum width in pixels of a resizable column (on its <th>)"
+		},
+		{
+			"name": "data-ashlar-table-col-resize",
+			"description": "Resize handle written into a resizable <th> by the table",
+			"valueSet": "v"
+		},
+		{
 			"name": "data-ashlar-table-col-select",
 			"description": "Header select-all checkbox trigger"
 		},
@@ -1572,6 +1585,18 @@
 		{
 			"name": "data-ashlar-table-loading",
 			"description": "data-ashlar-table-loading attribute"
+		},
+		{
+			"name": "data-ashlar-table-resize",
+			"description": "Opt-in column resize: independent (the table width follows) or adjacent (the next column gives or takes the difference)",
+			"values": [
+				{
+					"name": "adjacent"
+				},
+				{
+					"name": "independent"
+				}
+			]
 		},
 		{
 			"name": "data-ashlar-table-row",
@@ -1619,6 +1644,10 @@
 		{
 			"name": "data-ashlar-table-total",
 			"description": "data-ashlar-table-total attribute"
+		},
+		{
+			"name": "data-ashlar-table-widths",
+			"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
 		},
 		{
 			"name": "data-ashlar-table-window",

@@ -211,7 +211,6 @@ body.ashlar-modal-open {
   user-select: none;
 }
 [data-ashlar-sortable] > *.ashlar-sortable--dragging {
-  will-change: transform, opacity;
   opacity: 0.4;
 }
 
@@ -3858,6 +3857,7 @@ table > footer {
     --table-min-width: 0px;
     --density-row-h: auto;
     table-layout: auto !important;
+    width: auto !important;
   }
   table > colgroup,
   table > thead > tr:last-child {
@@ -3969,6 +3969,7 @@ table input[type=checkbox] {
     --table-min-width: 0px;
     --density-row-h: auto;
     table-layout: auto !important;
+    width: auto !important;
   }
   .table-container table > colgroup,
   .table-container table > thead > tr:last-child {

@@ -1100,6 +1100,30 @@ table {
 	max-block-size: none;
 }
 
+[data-ashlar-table][data-ashlar-table-resize="independent"] {
+	overflow-x: auto;
+}
+
+[data-ashlar-table-col-resize] {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	inline-size: 0.375rem;
+	cursor: col-resize;
+	touch-action: none;
+	user-select: none;
+	background: transparent;
+	border-inline-end: 2px solid transparent;
+}
+
+[data-ashlar-table-col-resize]:hover {
+	border-inline-end-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+[data-ashlar-table-col-resize]:active {
+	border-inline-end-color: var(--color-accent);
+}
+
 [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {
 	--sticky-offset: 0px;
 	--_sticky-section-header-h: 0px;

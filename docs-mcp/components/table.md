@@ -259,6 +259,11 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `data-ashlar-table-window-page` | Root container | `Integer` (min 5) | `200` | Rows requested per page in windowed mode. |
 | `data-ashlar-table-window-threshold` | Root container | `Integer` (min 0) | `25` | Prefetch margin in rows before an unloaded page boundary in windowed mode. |
 | `data-ashlar-table-count` | Root container | `Integer` (min 0) | - | Declared unfiltered grand total for a windowed table seeded with resident rows. |
+| `data-ashlar-table-resize` | Root container | `'independent'\|'adjacent'` | `""` (off) | Opt-in column resize: `independent` (table width follows column widths) or `adjacent` (next column gives or takes the difference). |
+| `data-ashlar-table-widths` | Root container | `String` | `""` | Comma-separated pixel widths, one per column-header cell; written once when a drag ends, persistable via `data-ashlar-persist`. |
+| `data-ashlar-table-col-min` | `<th>` | `Float` | `max(40, CSS min-width)` | Minimum width in pixels of a resizable column. |
+| `data-ashlar-table-col-max` | `<th>` | `Float` | `Infinity` | Maximum width in pixels of a resizable column. |
+| `data-ashlar-table-col-resize` | `<span>` inside `<th>` | `Marker` | — | Resize handle injected by the table into each resizable `<th>` (`role="separator"`, `aria-orientation="vertical"`). |
 | `data-ashlar-table-col` | `<th>` | `String` | - | Maps a table header to a JSON payload field. |
 | `data-ashlar-value` | `<td>` | `String` | - | Raw machine-readable value used for sorting and filtering in place of formatted cell text (read via `readValue()` in `core`). |
 | `data-ashlar-table-col-filter` | `<button>` | - | - | Funnel button in `<th>`. Its active look is CSS: `[data-ashlar-table-col-filter]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])` (`@mixin table-filter` → `table-filter-active`). Author the filter popover immediately after it, inside the `<th>`. |
@@ -361,6 +366,13 @@ To stop columns moving as virtual scrolling swaps rows in and out, `ashlar-table
 #### 3. Locale-Aware Sorting
 Text comparisons utilize `Intl.Collator` read from the document `<html lang>` tag (case-insensitive, ignoring diacritics). Status counters in the footer are localized via `Intl.NumberFormat`.
 
+#### 4. Column Resize
+Opt in via `data-ashlar-table-resize="independent|adjacent"` on the table host (absent, bare, or invalid leaves resize off).
+* **Modes:** `independent` sets `<col>` widths in `px` and sets inline `table.style.width` to their sum (host gets `overflow-x: auto`; trade-off: a non-virtual independent table's sticky header sticks to the host, not the page). `adjacent` sets `<col>` widths as `%` of their sum and leaves table width to CSS; the last column has no handle.
+* **Widths attribute:** `data-ashlar-table-widths` stores comma-separated positive pixel numbers, one per column-header cell (index into the last `thead` row). Invalid values (wrong count, non-number, `<= 0`) are ignored and never rewritten. Written once at drag end, never per frame; no events are emitted.
+* **Handles & limits:** Injected into each `<th>` of the last `thead` row except `colSpan > 1`, `min >= max`, and the last column in `adjacent` mode. Default min is `max(40, computed CSS min-width)`; default max is none. Authored `<colgroup>` is adopted and requires one `<col>` per `<th>`. Card mode (`@mixin table-responsive`) resets both `table-layout: auto !important` and `width: auto !important`.
+* **Persistence:** Add `data-ashlar-persist` (with an `id` or explicit key) to save and restore `data-ashlar-table-widths` in `localStorage`. Stored value beats an authored attribute; clamping happens only when applied.
+
 ---
 
 ## 5. Accessibility (ARIA) & Common Pitfalls
@@ -380,6 +392,9 @@ Text comparisons utilize `Intl.Collator` read from the document `<html lang>` ta
 > 2. **Manual DOM Injection:** In Data-Driven mode, do not append table rows manually. Modifying dataset collections must go through the coordinator via `ashlar-table:set-data` events to preserve virtual scrolling and selected states.
 > 3. **Unformatted SSR Sort:** Column sorting on dates or formatted currencies will fail if done via raw text. Always define `data-ashlar-value` attributes with raw values on `<td>` cells for proper sorting.
 > 4. **Nested search / filter hosts:** Only events dispatched on the table root (or on its own `<table>`) count: a search or filter host nested inside the table (a column filter popover's option list in a `<th>`) bubbles its own `ashlar-search:change` / `ashlar-filter:change` through the table, and the table ignores those. Give the option search's clear button `data-ashlar-search-clear-for="<option list id>"`: a bare `data-ashlar-search-clear` inside the table resolves to the table's own search.
+> 5. **Resize persistence requires a key:** `data-ashlar-persist` needs an `id` or `data-ashlar-persist="key"` on the table host; without either, widths are not saved.
+> 6. **Authored `<colgroup>` count:** With column resize enabled, an authored `<colgroup>` must contain exactly one `<col>` per `<th>` in the last `thead` row, or resize warns and does not run for that table.
+> 7. **Positional widths:** `data-ashlar-table-widths` maps by index into the last `thead` row (`this.ths`). Reordering columns or inserting/removing a header cell invalidates stored widths; a `rowspan` from an upper `thead` row that leaves fewer `<th>` in the last row is outside the contract.
 
 
 ---
