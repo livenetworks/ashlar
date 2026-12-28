@@ -839,6 +839,24 @@ function main() {
 		return fs.statSync(p).isDirectory() && f !== 'assets';
 	}).sort();
 
+	// Sub-components live one level down: components/<parent>/<sub>/src/<parent>-<sub>.js is the component "<parent>-<sub>".
+	const nestedUnits = [];
+	for (const parent of compDirs) {
+		const parentPath = path.join(compDir, parent);
+		for (const entry of fs.readdirSync(parentPath, { withFileTypes: true })) {
+			if (!entry.isDirectory() || entry.name === 'src') continue;
+			const name = `${parent}-${entry.name}`;
+			if (fs.existsSync(path.join(parentPath, entry.name, 'src', `${name}.js`))) {
+				nestedUnits.push({ comp: name, compPath: path.join(parentPath, entry.name) });
+			}
+		}
+	}
+	nestedUnits.sort((a, b) => a.comp.localeCompare(b.comp));
+	const units = [
+		...compDirs.map((comp) => ({ comp, compPath: path.join(compDir, comp) })),
+		...nestedUnits
+	];
+
 	const constructedTokens = new Set();
 	let totalBundlesSkipped = 0;
 	const allComponentAttrs = new Set();
@@ -864,8 +882,7 @@ function main() {
 		}
 	}
 
-	for (const comp of compDirs) {
-		const compPath = path.join(compDir, comp);
+	for (const { comp, compPath } of units) {
 		const srcPath = path.join(compPath, 'src');
 		const hasSrc = fs.existsSync(srcPath) && fs.statSync(srcPath).isDirectory();
 
@@ -874,7 +891,8 @@ function main() {
 
 		if (hasSrc) {
 			const jsFiles = walk(srcPath, ['.js']).filter((f) => !path.basename(f).startsWith('generated-'));
-			const scssFiles = walk(compPath, ['.scss']);
+			const nestedPaths = nestedUnits.map((n) => n.compPath).filter((p) => p.startsWith(compPath + path.sep));
+			const scssFiles = walk(compPath, ['.scss']).filter((f) => !nestedPaths.some((p) => f.startsWith(p + path.sep)));
 			filesToScan = [...jsFiles, ...scssFiles];
 
 			const topJs = fs.readdirSync(compPath).filter((f) =>
@@ -1130,7 +1148,7 @@ function main() {
 	const knownCssOnly = unplaced.filter((u) => KNOWN_CSS_ONLY_ATTRS.has(u.attr));
 	const unknownCssOnly = unplaced.filter((u) => !KNOWN_CSS_ONLY_ATTRS.has(u.attr));
 	console.log(`sync-schemas: root: ${root}`);
-	console.log(`  обработени папки: ${compDirs.length}`);
+	console.log(`  обработени папки: ${units.length}`);
 	console.log(`  прескокнати папки: 0`);
 	console.log(`  прескокнати compiled bundles: ${totalBundlesSkipped}`);
 	console.log(`  атрибути во компонентите: ${allComponentAttrs.size}`);

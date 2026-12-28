@@ -4,6 +4,10 @@ A chronological index of releases for the Ashlar UI framework. Each release incl
 
 ---
 
+### [v3.5.0](./v3.5.0.md) — December 28, 2026
+Splits table column resizing, column visibility, and row selection into modular opt-in sub-components (`table-resize`, `table-columns`, `table-select`) sharing the `data-ashlar-table` host, lifts `columnLock` / `shownColumns` / `columnHeaderCells` / `setNumberValue` into `core`, extends build & sync scripts for sub-components, fixes `data-coordinator` stale-check, init-error, and optimistic-payload bugs, and adds the `table-columns.html` admin demo and full test coverage.  
+👉 [Read full v3.5.0 release notes](./v3.5.0.md)
+
 ### [v3.2.2](./v3.2.2.md) — December 20, 2026
 Stabilizes nested popovers/dropdowns with a shared modal-aware LIFO `Escape` stack and `data-ashlar-floating-stacked` backdrop suppression, hardens `ashlar-theme` deduplication and global guards, unifies remaining tooling onto pure-JS `sass`, fixes `sync-schemas.mjs` / `web-types.json` synchronization, and aligns `ROADMAP.md`.  
 👉 [Read full v3.2.2 release notes](./v3.2.2.md)

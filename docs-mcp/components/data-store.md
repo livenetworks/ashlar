@@ -109,7 +109,7 @@ Use when backend pre-populates dataset into the initial page response. The seed 
 | `data-ashlar-data-store` | Root | Flag / Valueless | *Required* | Activates the store. The store name is defined by the element's `id`. |
 | `data-ashlar-data-store-db` | Root | `String` | `"ashlar_data_store"` | IndexedDB database name (namespace). All data-store elements on a page must use the same value. |
 | `data-ashlar-data-store-seed` | Root | `String` | *Optional* | Selector or element ID of an external seed script block. |
-| `data-ashlar-data-store-stale` | Root | `Integer` \| `"never"` \| `-1` | `300` | Seconds before data is considered stale. |
+| `data-ashlar-data-store-stale` | Root | `Integer` \| `"never"` \| `-1` | `300` | Seconds before data is considered stale. `0` = always stale; `never` / `-1` = never stale. |
 | `data-ashlar-data-store-indexes` | Root | `String` | `""` | Comma-separated IndexedDB index fields. |
 | `data-ashlar-data-store-search-fields` | Root | `String` | `""` | Comma-separated list of text fields for search. |
 | `data-ashlar-data-store-no-local-query` | Root | Flag / Valueless | *Absent* | Opts out of answering reads from the local cache; queries wait for the server. |

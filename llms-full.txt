@@ -106,7 +106,10 @@ Before writing or editing HTML, SCSS, or JS code, verify:
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `table` (`data-ashlar-table`) | Any tabular data. Sorting, filtering, search, selection, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids → `list` |
+| `table` (`data-ashlar-table`) | Any tabular data. Sorting, filtering, search, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids → `list` |
+| `table-select` (`data-ashlar-table-select`) | Opt-in row selection on a `table`: row checkboxes, select-all, selected count | Selection in card lists → `list`; two-list picking → `picklist` |
+| `table-resize` (`data-ashlar-table-resize`) | Opt-in column resizing on a `table` by dragging header handles | Showing or hiding columns → `table-columns` |
+| `table-columns` (`data-ashlar-table-columns`) | Opt-in column visibility on a `table`, driven by checkboxes | Hiding rows → `filter` / `search` |
 | `list` | Repeating cards, rows, or grids with virtual scrolling, search, filter, sort, and selection | Tabular column grids → `table`; dynamic editable form rows → `repeater` |
 | `stat` | Metric count display resolved from a `data-coordinator` / `data-store` via events | Static KPI cards with server-rendered numbers → CSS `stat-card` |
 | `chart` | Ordered numeric datasets shown as responsive line/area SVG, SSR shell or coordinator-backed | Multi-series analytical dashboards or highly interactive charting |
@@ -945,7 +948,7 @@ Recommended for complex button layouts (with icons, badges, or rich HTML). Isola
         data-ashlar-confirm-timeout="4">
     <span data-ashlar-confirm-idle>
         <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
-        Delete Item (<span data-ashlar-table-selected>3</span>)
+        Delete Item (<span data-ashlar-table-select-count>3</span>)
     </span>
     <span data-ashlar-confirm-active hidden>
         Are you sure?
@@ -1106,6 +1109,8 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `isSafeUrl` | `(value: unknown, attrName?: String)` | `Boolean` | Rejects `javascript:`, `vbscript:`, `blob:`, and unsafe `data:` schemes (allowing empty/relative paths, `http:`, `https:`, `mailto:`, `tel:`, and raster `data:image/*` on `src`/`poster`). |
 | `compareDocumentOrder` | `(a: Node, b: Node)` | `Number` | `Array.prototype.sort` comparator for document (tree) order (`FOLLOWING` → `-1`, `PRECEDING` → `1`, same node → `0`). |
 | `readValue` | `(el: HTMLElement)` | `String` | Reads native `value` if present, then `data-ashlar-value`, then `datetime` on `<time>`, else returns trimmed `textContent`. Single path for machine value extraction. |
+| `setNumberValue` | `(el: HTMLElement\|null, val: Number\|null)` | `void` | Writes the raw number into `data-ashlar-value` (and `<data>` `.value`), and updates `el.ashlarNumber.value` or `textContent`. `null` or `NaN` clears all three. |
+| `columnHeaderCells` | `(host: HTMLElement)` | `HTMLTableCellElement[]` | Returns the `<th>` elements of the last `<tr>` of the host's `<thead>` as an array, or `[]` when there is no `<thead>` or row. |
 | `interceptValueProperty` | `(dom: HTMLElement, descriptor: PropertyDescriptor, callbacks: { get?: Function, set?: Function })` | `void` | Intercepts programmatic `value` getter/setter on inputs to sync custom formatting. |
 | `bindFormReset` | `(control: Element, callback: Function)` | `{ cancel: Function, dispose: Function }` | Runs `callback` one macrotask after a native `reset` of the control's owning form restores control values — once per burst of resets, only if at least one reset was not cancelled, never after `cancel()`/`dispose()` or while `control` is disconnected. Owner is resolved at each reset (`control.form` or `closest('form')`). `cancel()` drops a pending callback superseded by a newer write; `dispose()` is idempotent. |
 | `coerceBool` | `(value: unknown)` | `Boolean` | Coerces form strings (`'false'`, `'0'`, `''`, `'off'`, `'no'`) to `false` and other truthy values to `true`. |
@@ -1143,6 +1148,8 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `uint8ToBase64` | `(bytes: Uint8Array)` | `String` | Encodes a `Uint8Array` into Base64 in 32 KB chunks. |
 | `base64ToUint8` | `(base64: String)` | `Uint8Array` | Decodes a Base64 string into a `Uint8Array`. |
 | `calculateProgress` | `(rawValue: unknown, rawMax?: unknown, min?: Number)` | `Object` | Computes `{ value, min, max, clampedValue, percentage }` with numerical clamping. |
+| `columnLock` | `(widths: Number[], hostWidth: Number)` | `Object\|null` | Computes the `<col>` widths `{ columns, cols }` that lock a table's columns: percentages when the header cells fit the host, pixels when they overflow it, one per cell that has a box; `null` when none has one. |
+| `shownColumns` | `(widths: Number[])` | `String` | Returns `'1'` for each column-header cell that has a box and `'0'` for one hidden by CSS; the `columns` value of a lock. |
 | `parseDateInput` | `(raw: unknown)` | `Date\|null` | Parses ISO strings, Unix timestamps (seconds or ms), or Date objects into a valid `Date` or `null`. A date-only `YYYY-MM-DD` is local midnight of that day (not UTC), so it round-trips through `formatDateToISO` in every timezone; a non-existent calendar date returns `null`. |
 | `formatDateToISO` | `(date: Date)` | `String` | Formats a Date object to standard `YYYY-MM-DD` string. |
 | `getSeparators` | `(locale?: String)` | `Object` | Extracts localized grouping and decimal separators (`{ groupSep, decimalSep, fmt }`). |
@@ -1429,7 +1436,7 @@ When users type, filter, or sort, `search`/`filter`/`sort` update the URL parame
 | `data-ashlar-data-coordinator` | Wrapper | `String` | the store child's `id` | Activates the coordinator. Its value is the coordinator's **name** — the address every view and query control binds to; without a value, the store child's `id` is used, and with no store child it owns no view. |
 | `data-ashlar-data-coordinator-mapper` | Wrapper | `String` | — | Optional custom data mapper function key name. |
 | `data-ashlar-data-coordinator-scope` | `<form>` | `String` | — | Opts an external form into this coordinator's write intake loop. |
-| `data-ashlar-data-coordinator-stale` | Wrapper | `Number` | `300` | Stale cache window in seconds. Falls back to store rules. |
+| `data-ashlar-data-coordinator-stale` | Wrapper | `Number` | `300` | Stale cache window in seconds. `0` = always stale; `-1` / `never` = never stale. Falls back to `data-ashlar-data-store-stale`. |
 | `data-ashlar-data-coordinator-no-autosync` | Wrapper | Flag | — | Disables automatic sync on visibility or online recovery events. |
 | `data-ashlar-data-coordinator-search` | Wrapper | `String` | — | Current search term. Read live; author-seedable. |
 | `data-ashlar-data-coordinator-filters` | Wrapper | `String` (URL query) | — | Active filters as a URL query string, parsed with `URLSearchParams`. A multi-value filter is a **repeated key**: `status=open&status=pending&type=invoice`. |
@@ -1607,7 +1614,7 @@ Use when backend pre-populates dataset into the initial page response. The seed 
 | `data-ashlar-data-store` | Root | Flag / Valueless | *Required* | Activates the store. The store name is defined by the element's `id`. |
 | `data-ashlar-data-store-db` | Root | `String` | `"ashlar_data_store"` | IndexedDB database name (namespace). All data-store elements on a page must use the same value. |
 | `data-ashlar-data-store-seed` | Root | `String` | *Optional* | Selector or element ID of an external seed script block. |
-| `data-ashlar-data-store-stale` | Root | `Integer` \| `"never"` \| `-1` | `300` | Seconds before data is considered stale. |
+| `data-ashlar-data-store-stale` | Root | `Integer` \| `"never"` \| `-1` | `300` | Seconds before data is considered stale. `0` = always stale; `never` / `-1` = never stale. |
 | `data-ashlar-data-store-indexes` | Root | `String` | `""` | Comma-separated IndexedDB index fields. |
 | `data-ashlar-data-store-search-fields` | Root | `String` | `""` | Comma-separated list of text fields for search. |
 | `data-ashlar-data-store-no-local-query` | Root | Flag / Valueless | *Absent* | Opts out of answering reads from the local cache; queries wait for the server. |
@@ -3829,7 +3836,7 @@ Overrides target record keys using `data-ashlar-options-value` and `data-ashlar-
 #### Minimal HTML Markup & Usage:
 ### Base HTML Markup
 
-Any of the six owning components opts in by adding `data-ashlar-persist` to the
+Any of the seven owning components opts in by adding `data-ashlar-persist` to the
 element that already carries its own marker attribute:
 
 ```html
@@ -3880,7 +3887,7 @@ There is no Programmatic JS API. `persistGet`/`persistSet`/`persistRemove`/
 component's own state attribute directly, which drives that component's
 existing attribute-sync pipeline and event dispatch — see the owning
 component's own doc (`toggle.md`, `tabs.md`, `sort.md`,
-`search.md`, `filter.md`, `table.md`) for the resulting event sequence.
+`search.md`, `filter.md`, `table-resize.md`, `table-columns.md`) for the resulting event sequence.
 
 ---
 
@@ -5300,6 +5307,144 @@ Counts a subset of data by specifying field-value constraints:
 
 ---
 
+### table-columns
+- **Classification:** `simple` | **Status:** `stable`
+- **Summary:** Opt-in column visibility for a table host: toggle checkboxes write a hidden-column list attribute, and the header and body cells of those columns are hidden.
+
+> **Classification:** 🟢 Simple sub-component of [`table`](./table.md) (same `data-ashlar-table` host)  
+> Opt in with `data-ashlar-table-columns` on a `data-ashlar-table` host.
+> Hides and shows columns using native `hidden` on `<th>` and matching `<td>` cells by header position, driven by `data-ashlar-table-columns-hidden`.
+
+#### Minimal HTML Markup & Usage:
+### Base HTML Markup
+
+*(SSR persisted table with popover column picker)*
+
+```html
+<div id="cols-ssr" data-ashlar-table data-ashlar-table-columns data-ashlar-persist>
+	<header>
+		<button type="button" data-ashlar-popover-for="cols-ssr-popover" aria-label="Choose columns">
+			<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-settings"></use></svg>
+		</button>
+		<div data-ashlar-popover id="cols-ssr-popover">
+			<search aria-label="Search columns">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+				<input type="search" placeholder="Search..." data-ashlar-search-for="cols-ssr-list">
+				<button type="button" data-ashlar-search-clear data-ashlar-search-clear-for="cols-ssr-list" aria-label="Clear search">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+				</button>
+			</search>
+			<ul id="cols-ssr-list" aria-label="Columns" data-ashlar-search="" data-ashlar-search-items="label">
+				<li><label><input type="checkbox" data-ashlar-table-columns-toggle="name" checked disabled> Name</label></li>
+				<li><label><input type="checkbox" data-ashlar-table-columns-toggle="email" checked> Email</label></li>
+				<li><label><input type="checkbox" data-ashlar-table-columns-toggle="phone" checked> Phone</label></li>
+				<li><label><input type="checkbox" data-ashlar-table-columns-toggle="department" checked> Department</label></li>
+				<li><label><input type="checkbox" data-ashlar-table-columns-toggle="status" checked> Status</label></li>
+			</ul>
+		</div>
+	</header>
+	<table>
+		<thead>
+			<tr>
+				<th data-ashlar-table-col="name">Name</th>
+				<th data-ashlar-table-col="email">Email</th>
+				<th data-ashlar-table-col="phone">Phone</th>
+				<th data-ashlar-table-col="department">Department</th>
+				<th data-ashlar-table-col="status">Status</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td data-ashlar-label="Name">Ana Petrova</td>
+				<td data-ashlar-label="Email">ana.petrova@example.com</td>
+				<td data-ashlar-label="Phone">+389 70 100 401</td>
+				<td data-ashlar-label="Department">Engineering</td>
+				<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+			</tr>
+			<tr>
+				<td data-ashlar-label="Name">Marko Nikolov</td>
+				<td data-ashlar-label="Email">marko.nikolov@example.com</td>
+				<td data-ashlar-label="Phone">+389 70 100 402</td>
+				<td data-ashlar-label="Department">Design</td>
+				<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+```
+
+### Variant 1: Required Column and Virtual / Data-Driven Host
+
+Author required column checkboxes as `checked disabled`. On virtual or data-driven tables, set `data-ashlar-table-columns` on the same host (with an optional initial `data-ashlar-table-columns-hidden`); recycled rows are re-marked whenever `ashlar-table:rows-rendered` fires.
+
+#### HTML Markup
+```html
+<div id="cols-virtual" data-ashlar-table data-ashlar-table-columns>
+	<header>
+		<button type="button" data-ashlar-popover-for="cols-virtual-popover" aria-label="Choose columns">
+			<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-settings"></use></svg>
+		</button>
+		<div data-ashlar-popover id="cols-virtual-popover">
+			<search aria-label="Search columns">
+				<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+				<input type="search" placeholder="Search..." data-ashlar-search-for="cols-virtual-list">
+				<button type="button" data-ashlar-search-clear data-ashlar-search-clear-for="cols-virtual-list" aria-label="Clear search">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+				</button>
+			</search>
+			<ul id="cols-virtual-list" aria-label="Columns" data-ashlar-search="" data-ashlar-search-items="label">
+				<li><label><input type="checkbox" data-ashlar-table-columns-toggle="name" checked disabled> Name</label></li>
+				<li><label><input type="checkbox" data-ashlar-table-columns-toggle="email" checked> Email</label></li>
+				<li><label><input type="checkbox" data-ashlar-table-columns-toggle="phone" checked> Phone</label></li>
+			</ul>
+		</div>
+	</header>
+	<table>
+		<thead>
+			<tr>
+				<th data-ashlar-table-col="name">Name</th>
+				<th data-ashlar-table-col="email">Email</th>
+				<th data-ashlar-table-col="phone">Phone</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- 240+ authored rows or data-driven template rows -->
+		</tbody>
+	</table>
+</div>
+```
+
+---
+
+#### Declarative API Contract (Attributes & Events):
+### Attributes Table
+
+| Attribute | Element | Type / Values | Default | Description |
+|---|---|---|---|---|
+| `data-ashlar-table-columns` | Table host | `Marker` | Absent | Opt-in column visibility on a table host; removing it destroys the component. |
+| `data-ashlar-table-columns-hidden` | Table host | `List` | Absent (all visible) | Comma-separated `data-ashlar-table-col` names of hidden columns; persistable via `data-ashlar-persist`. |
+| `data-ashlar-table-columns-toggle` | `<input type="checkbox">` | `String` | — | Column name toggled by this checkbox (`checked` = visible). |
+| `data-ashlar-table-col` | `<th>` | `String` | — | Column name, read from [`table`](./table.md). Headers without it are never hidden. |
+| `data-ashlar-persist` | Table host | Presence \| `String` (key) | Absent | Opt-in persistence for `data-ashlar-table-columns-hidden`. Uses `el.id` when bare or the attribute value as key. |
+| `data-ashlar-persist-scope` | Table host | `"page"` | Absent (global) | Scopes the persisted key to the current URL pathname. |
+
+### Programmatic JS API (`element.ashlarTableColumns`)
+
+| Property / Method | Type | Description |
+|---|---|---|
+| `element.ashlarTableColumns.destroy()` | `Function` | Removes event listeners, clears `hidden` on cells currently in the DOM, and deletes `element.ashlarTableColumns`. |
+
+### Events API
+
+| Event | Direction | Cancelable | Description | `detail` Object |
+|---|---|---|---|---|
+| `ashlar-table:rows-rendered` | Listens | No | Fired by [`table`](./table.md) after rewriting rows in `<tbody>`; re-marks every rendered row in both directions without requesting a relock. | *(no payload)* |
+| `ashlar-table:request-relock` | Emits | No | Requests [`table`](./table.md) to measure and apply the column-width lock after an attribute apply when `table > colgroup` exists. | *(no payload)* |
+
+---
+
+---
+
 ### table-coordinator
 - **Classification:** `coordinator` | **Status:** `stable`
 - **Summary:** A wrapper coordinator component that encapsulates and coordinates child search, filter popovers, and table primitives on the page without requiring named scopes or explicit target IDs.
@@ -5486,6 +5631,232 @@ Multiple `data-ashlar-table-coordinator` wrappers can safely exist on the same p
 
 ---
 
+### table-resize
+- **Classification:** `simple` | **Status:** `stable`
+- **Summary:** Opt-in column resize for a table host: drag handles in the header cells, widths stored in an attribute and applied through the table's column lock.
+
+> **Classification:** 🟢 Simple sub-component of [`table`](./table.md) (same `data-ashlar-table` host)  
+> Opt in with `data-ashlar-table-resize="independent"` or `"adjacent"` on a `data-ashlar-table` host.
+> Injects drag handles into resizable `<th>` elements, paints inline `<col>` widths while dragging, and commits comma-separated pixel widths to `data-ashlar-table-resize-widths` when a drag ends.
+> It supplies widths through `ashlar-table:lock-columns` and requests relocks through `ashlar-table:request-relock`; the table owns the `<colgroup>` lock.
+
+#### Minimal HTML Markup & Usage:
+### Base HTML Markup
+
+*(Independent mode with persistence)*
+
+```html
+<div id="resize-independent" data-ashlar-table data-ashlar-table-resize="independent" data-ashlar-persist>
+	<table>
+		<thead>
+			<tr>
+				<th>
+					Name
+					<ul data-ashlar-sort="resize-independent">
+						<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+						<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+						<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+					</ul>
+				</th>
+				<th data-ashlar-table-resize-min="120" data-ashlar-table-resize-max="280">Department</th>
+				<th data-ashlar-table-resize-min="100" data-ashlar-table-resize-max="100">Code</th>
+				<th>Status</th>
+				<th>Location</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td data-ashlar-label="Name">Ana Petrova</td>
+				<td data-ashlar-label="Department">Engineering</td>
+				<td data-ashlar-label="Code">ENG-01</td>
+				<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+				<td data-ashlar-label="Location">Skopje</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+```
+
+### Variant 1: Adjacent Mode with Authored Widths and Limits
+
+Space is traded between a column and its right neighbor while the table width follows its host.
+
+#### HTML Markup
+```html
+<div id="resize-adjacent" data-ashlar-table data-ashlar-table-resize="adjacent" data-ashlar-table-resize-widths="180,220,140,140,120">
+	<table>
+		<thead>
+			<tr>
+				<th data-ashlar-table-resize-min="120">Project</th>
+				<th data-ashlar-table-resize-min="100">Owner</th>
+				<th>Phase</th>
+				<th>Budget</th>
+				<th>Due</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td data-ashlar-label="Project">Portal Redesign</td>
+				<td data-ashlar-label="Owner">Ana Petrova</td>
+				<td data-ashlar-label="Phase">Build</td>
+				<td data-ashlar-label="Budget"><data value="42000">42,000</data></td>
+				<td data-ashlar-label="Due"><time datetime="2026-03-15">2026-03-15</time></td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+```
+
+---
+
+#### Declarative API Contract (Attributes & Events):
+### Attributes Table
+
+| Attribute | Element | Type / Values | Default | Description |
+|---|---|---|---|---|
+| `data-ashlar-table-resize` | Table host | `'independent'\|'adjacent'` | `""` (off) | Opt-in column resize mode: `independent` (table width follows) or `adjacent` (next column gives or takes the difference). |
+| `data-ashlar-table-resize-widths` | Table host | `String` | `""` | Comma-separated positive pixel widths, one per column-header cell; written once when a drag ends, persistable via `data-ashlar-persist`. |
+| `data-ashlar-table-resize-min` | `<th>` | `Float` | `max(40, CSS min-width)` | Minimum width in pixels of a resizable column. |
+| `data-ashlar-table-resize-max` | `<th>` | `Float` | `Infinity` | Maximum width in pixels of a resizable column. |
+| `data-ashlar-table-resize-handle` | `<span>` inside `<th>` | `Marker` | — | Resize handle injected into each resizable `<th>` (`role="separator"`, `aria-orientation="vertical"`). |
+| `data-ashlar-persist` | Table host | Presence \| `String` (key) | Absent | Opt-in persistence for `data-ashlar-table-resize-widths`. Uses `el.id` when bare or the attribute value as key. |
+| `data-ashlar-persist-scope` | Table host | `"page"` | Absent (global) | Scopes the persisted key to the current URL pathname. |
+
+### Programmatic JS API (`element.ashlarTableResize`)
+
+| Property / Method | Type | Description |
+|---|---|---|
+| `element.ashlarTableResize.destroy()` | `Function` | Removes the `ashlar-table:lock-columns` listener, disposes resize handles, and deletes `element.ashlarTableResize`. |
+
+### Events API
+
+| Event | Direction | Cancelable | Description | `detail` Object |
+|---|---|---|---|---|
+| `ashlar-table:lock-columns` | Listens | No | Fired by [`table`](./table.md) before every owned or adopted column-width lock. Sets `detail.lock` to supply column widths. | `{ natural: Number[], hostWidth: Number, adopted: Boolean, lock: Object\|null }` |
+| `ashlar-table:request-relock` | Emits | No | Requests [`table`](./table.md) to measure and apply the column-width lock. | *(no payload)* |
+
+---
+
+---
+
+### table-select
+- **Classification:** `simple` | **Status:** `stable`
+- **Summary:** Opt-in row selection for a table host: row checkboxes, a select-all checkbox and a footer counter; selected rows carry a state attribute and the selected ids are readable on the instance.
+
+> **Classification:** 🟢 Simple sub-component of [`table`](./table.md) (same `data-ashlar-table` host)  
+> Opt in with `data-ashlar-table-select` on a `data-ashlar-table` host.
+> Tracks selected row ids in `selectedIds`, marks selected rows with `data-ashlar-table-select-checked`, manages the header select-all control and footer count, and re-applies state on `ashlar-table:rows-rendered`.
+
+#### Minimal HTML Markup & Usage:
+### Base HTML Markup
+
+*(SSR table with created select-all checkbox and footer counter)*
+
+```html
+<div id="employees-table" data-ashlar-table data-ashlar-table-select>
+	<table>
+		<thead>
+			<tr>
+				<th data-ashlar-table-select-all></th>
+				<th>Name</th>
+				<th>Salary</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr data-ashlar-table-row data-ashlar-table-row-id="1">
+				<td><input type="checkbox" data-ashlar-table-select-row aria-label="Select row"></td>
+				<td>Dalibor Sojic</td>
+				<td data-ashlar-value="120000">$120,000</td>
+			</tr>
+		</tbody>
+	</table>
+	<footer>
+		<p>
+			<span class="hidden">(<span data-ashlar-table-select-count data-ashlar-number></span> selected)</span>
+		</p>
+	</footer>
+</div>
+```
+
+### Variant 1: Data-Driven Row Template and Windowed Host
+
+Combine `data-ashlar-table-select` with `data-ashlar-table-source` and `data-ashlar-table-window`. The select-all checkbox is hidden while both attributes are present; per-row selection survives page eviction.
+
+#### HTML Markup
+
+```html
+<section id="docs-table"
+         data-ashlar-table="docs"
+         data-ashlar-table-source="docs"
+         data-ashlar-table-select
+         data-ashlar-table-select-all-label="Select all documents"
+         data-ashlar-table-window="1000"
+         data-ashlar-table-window-page="200">
+	<table>
+		<thead>
+			<tr>
+				<th data-ashlar-table-select-all></th>
+				<th data-ashlar-table-col="title">Title</th>
+			</tr>
+		</thead>
+		<tbody data-ashlar-table-body></tbody>
+	</table>
+	<footer class="ashlar-table__footer">
+		<p>
+			<span class="hidden">(<span data-ashlar-table-select-count data-ashlar-number></span> selected)</span>
+		</p>
+	</footer>
+	<template data-ashlar-template="docs-row">
+		<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
+			<td><input type="checkbox" data-ashlar-table-select-row aria-label="Select row"></td>
+			<td>{{ title }}</td>
+		</tr>
+	</template>
+</section>
+```
+
+---
+
+#### Declarative API Contract (Attributes & Events):
+### Attributes Table
+
+| Attribute | Element | Type / Values | Default | Description |
+|---|---|---|---|---|
+| `data-ashlar-table-select` | Table host | `Marker` | Absent | Opt-in row selection on a table host; removing it destroys the component. |
+| `data-ashlar-table-select-row` | `<input type="checkbox">` | `Trigger` | — | Row selection checkbox inside a `[data-ashlar-table-row]` element. |
+| `data-ashlar-table-select-all` | `<th>` or checkbox | `Trigger` | — | Header cell or checkbox that selects every rendered row. |
+| `data-ashlar-table-select-all-label` | Table host | `String` | `"Select all"` | Accessibility label of the checkbox created inside a `<th data-ashlar-table-select-all>`. |
+| `data-ashlar-table-select-count` | Footer element | `Marker` | — | Footer element showing the selected row count; its parent element hides at `0`. |
+| `data-ashlar-table-select-checked` | `<tr>` | `Marker` | Absent | Written by the component on each selected row. |
+| `data-ashlar-table` | Table host | `String` | `""` | Read from [`table`](./table.md); echoed as `detail.table` on emitted events. |
+| `data-ashlar-table-body` | `<tbody>` | `Marker` | First `<tbody>` | Read from [`table`](./table.md); scopes row queries and the `change` listener. |
+| `data-ashlar-table-row` | `<tr>` | `Marker` | — | Read from [`table`](./table.md); identifies selectable rows. |
+| `data-ashlar-table-row-id` | `<tr>` | `String` | — | Read from [`table`](./table.md); string key stored in `selectedIds`. |
+| `data-ashlar-table-source` | Table host | `String` | Absent | Read from [`table`](./table.md); changing it clears selection without an event and updates select-all visibility. |
+| `data-ashlar-table-window` | Table host | `String` | Absent | Read from [`table`](./table.md); hides select-all when present with `data-ashlar-table-source`. |
+
+### Programmatic JS API (`element.ashlarTableSelect`)
+
+| Property / Method | Type | Description |
+|---|---|---|
+| `element.ashlarTableSelect.selectedIds` | `Set<string>` | Selected row id strings. |
+| `element.ashlarTableSelect.selectedCount` | `Number` (read only) | Size of `selectedIds`. |
+| `element.ashlarTableSelect.destroy()` | `Function` | Removes listeners, restores or removes the select-all control, resets its rows (including those the table keeps out of the DOM) and the footer counter, and releases `element.ashlarTableSelect`. |
+
+### Events API
+
+| Event | Direction | Cancelable | Description | `detail` Object |
+|---|---|---|---|---|
+| `ashlar-table:collect-rows` | Emits | No | Dispatched on the table host at construction and on `destroy()`; [`table`](./table.md) sets `detail.rows` to the server-written rows, including those outside the DOM. | `{ rows: HTMLTableRowElement[]\|null }` |
+| `ashlar-table:rows-rendered` | Listens | No | Fired by [`table`](./table.md) after rewriting rows in `<tbody>`; re-marks every rendered row and refreshes select-all. | *(no payload)* |
+| `ashlar-table-select:request-clear` | Listens | No | Clears `selectedIds`, unchecks rendered row checkboxes and select-all, updates the counter, and emits `ashlar-table-select:change` with `count: 0`. | *(no payload)* |
+| `ashlar-table-select:change` | Emits | No | Dispatched on the table host after a row toggle, select-all toggle, or `ashlar-table-select:request-clear`. | `{ table: String, selectedIds: Set, count: Number }` |
+| `ashlar-table-select:all` | Emits | No | Dispatched on the table host when the header select-all control changes, before `ashlar-table-select:change`. | `{ table: String, selected: Boolean }` |
+
+---
+
+---
+
 ### table
 - **Classification:** `simple` | **Status:** `stable`
 - **Summary:** A high-performance table component supporting server-side rendering (SSR), data-driven templates, virtual scrolling, sorting, and row selection.
@@ -5653,14 +6024,14 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
   <!-- Table Viewport with Recycled DOM Row Pool -->
   <section data-ashlar-table="seed-docs"
            data-ashlar-table-source="seed-docs"
-           data-ashlar-table-selectable
+           data-ashlar-table-select
            id="seed-table"
            class="data-table-demo"
            style="max-height: 540px; overflow-y: auto;">
     <table>
       <thead>
         <tr>
-          <th data-ashlar-table-col-select style="width: 40px;"></th>
+          <th data-ashlar-table-select-all style="width: 40px;"></th>
           <th data-ashlar-table-col="title">
             <span>Title</span>
             <ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="title" data-ashlar-sort-state="none" data-ashlar-query="sort">
@@ -5692,7 +6063,7 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
     <!-- Row Template Cloned Once for the Pool (~38 rows total) -->
     <template data-ashlar-template="seed-docs-row" data-ashlar-table-row>
       <tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
-        <td><input type="checkbox" data-ashlar-table-row-select></td>
+        <td><input type="checkbox" data-ashlar-table-select-row></td>
         <td><strong>{{ title }}</strong></td>
         <td>{{ department }}</td>
       </tr>
@@ -5710,28 +6081,22 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 |---|---|---|---|---|
 | `data-ashlar-table` | Root container | `String` | - | Identifies the table. The value names generated events. Must have a unique `id`. |
 | `data-ashlar-table-source` | Root container | `String` | - | Enables Data-Driven mode. Value maps to the target data store ID. |
-| `data-ashlar-table-selectable` | Root container | `Boolean` | `false` | Enables row multi-selection and checkboxes. |
+| `data-ashlar-table-select` | Root container | Presence | Absent | Opt-in row selection, provided by the [`table-select`](./table-select.md) sub-component (row, select-all, count and state attributes are documented there). |
 | `data-ashlar-table-sticky` | Root container or `<table>` | `Boolean` | `true` | Keeps `<thead>`, toolbar, and bounded `<footer>` sticky by default; set `"false"` to opt out (`position: static`). |
-| `data-ashlar-table-window` | Root container | `Integer` (min 10) | `1000` (bare attribute) | Opt-in server-side sliding window (Data-Driven mode only; ignored on an SSR table). Value is the resident-row cap: the table requests pages by position and evicts rows that leave the window. Header select-all is hidden (`hidden`); per-row selection survives eviction. |
+| `data-ashlar-table-window` | Root container | `Integer` (min 10) | `1000` (bare attribute) | Opt-in server-side sliding window (Data-Driven mode only; ignored on an SSR table). Value is the resident-row cap: the table requests pages by position and evicts rows that leave the window. The [`table-select`](./table-select.md) select-all checkbox is hidden; selection survives eviction. |
 | `data-ashlar-table-window-page` | Root container | `Integer` (min 5) | `200` | Rows requested per page in windowed mode. |
 | `data-ashlar-table-window-threshold` | Root container | `Integer` (min 0) | `25` | Prefetch margin in rows before an unloaded page boundary in windowed mode. |
 | `data-ashlar-table-count` | Root container | `Integer` (min 0) | - | Declared unfiltered grand total for a windowed table seeded with resident rows. |
-| `data-ashlar-table-resize` | Root container | `'independent'\|'adjacent'` | `""` (off) | Opt-in column resize: `independent` (table width follows column widths) or `adjacent` (next column gives or takes the difference). |
-| `data-ashlar-table-widths` | Root container | `String` | `""` | Comma-separated pixel widths, one per column-header cell; written once when a drag ends, persistable via `data-ashlar-persist`. |
-| `data-ashlar-table-col-min` | `<th>` | `Float` | `max(40, CSS min-width)` | Minimum width in pixels of a resizable column. |
-| `data-ashlar-table-col-max` | `<th>` | `Float` | `Infinity` | Maximum width in pixels of a resizable column. |
-| `data-ashlar-table-col-resize` | `<span>` inside `<th>` | `Marker` | — | Resize handle injected by the table into each resizable `<th>` (`role="separator"`, `aria-orientation="vertical"`). |
+| `data-ashlar-table-resize` | Root container | `'independent'\|'adjacent'` | `""` (off) | Opt-in column resize, provided by the [`table-resize`](./table-resize.md) sub-component (mode, widths, min/max and handle attributes are documented there). |
+| `data-ashlar-table-columns` | Root container | Presence | Absent | Opt-in column visibility, provided by the [`table-columns`](./table-columns.md) sub-component (hidden-list and toggle attributes are documented there). |
 | `data-ashlar-table-col` | `<th>` | `String` | - | Maps a table header to a JSON payload field. |
 | `data-ashlar-value` | `<td>` | `String` | - | Raw machine-readable value used for sorting and filtering in place of formatted cell text (read via `readValue()` in `core`). |
 | `data-ashlar-table-col-filter` | `<button>` | - | - | Funnel button in `<th>`. Its active look is CSS: `[data-ashlar-table-col-filter]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])` (`@mixin table-filter` → `table-filter-active`). Author the filter popover immediately after it, inside the `<th>`. |
-| `data-ashlar-table-col-select` | `<th>` | - | - | Marks a header column containing the global "Select All" checkbox. |
 | `data-ashlar-table-row` | `<tr>` | - | - | Identifies the row element inside a row template. |
 | `data-ashlar-table-row-id` | `<tr>` | `String` | - | Rendered unique ID of the row, populated from record. |
-| `data-ashlar-table-row-select` | `<input>` | - | - | Local selection checkbox in the row template. |
 | `data-ashlar-table-row-action` | `<button>` | `String` | - | Trigger button for actions. Click bubbles to `ashlar-table:row-action` and stops propagation to select/row clicks. |
 | `data-ashlar-table-total` | `<span>`, `<data>` | - | - | Holds total count in footer, setting machine-readable `data-ashlar-value` and delegating formatting to `data-ashlar-number`. |
 | `data-ashlar-table-filtered` | `<span>`, `<data>` | - | - | Holds filtered count in footer, setting machine-readable `data-ashlar-value` and delegating formatting to `data-ashlar-number`. The immediate parent element is automatically shown/hidden based on active filters. |
-| `data-ashlar-table-selected` | `<span>`, `<data>` | - | - | Holds selection count in footer, setting machine-readable `data-ashlar-value` and delegating formatting to `data-ashlar-number`. The immediate parent element is automatically shown/hidden when selection > 0. |
 | `data-ashlar-table-filter-col` | `<th>` | `String` | - | Maps column header to a filter key. Required for column filtering. |
 | `data-ashlar-table-loading` | Indicator element (in footer) / Template | `Marker` | - | Marks a background loading indicator element (automatically toggled during re-fetch) or a generic loading template (`template[data-ashlar-table-loading]`). |
 | `data-ashlar-table-empty` | `<tr>` / Template | `Marker` | - | Written by ashlar-table on the rendered empty and loading placeholder row. sort and filter skip rows that carry it. Author it on a hand-written placeholder row in a plain table. On a `<template>` it holds the empty-state content. |
@@ -5739,8 +6104,6 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `data-ashlar-table-clear-all` | `<button>` | - | - | Resets all active filters and triggers a new data request in Data-Driven mode. |
 | `data-ashlar-table-cell-attr` | Template element | `String` | - | Comma-separated `field:attribute` mappings for row template attribute binding, compiled and diff-written directly by `ashlar-table`. |
 | `data-ashlar-table-empty-when` | Template element | `initial`\|`search` | - | Targets empty state variant to show based on search vs initial load. |
-| `data-ashlar-table-select-all-label` | Root container | `String` | `"Select all"` | Accessible `aria-label` for the select-all header checkbox. |
-| `data-ashlar-table-dict` | Hidden `<li>` | `"select-all"` | - | Translatable dictionary key for table UI strings (fallback before `"Select all"`). |
 
 ---
 
@@ -5755,12 +6118,14 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `ashlar-table:page-failed` | Listens | No | Windowed mode only. Sent by [`data-coordinator`](./data-coordinator.md) when a page query failed at the connector: the table releases that offset from its window cache's in-flight set so a later scroll pass can request it again; there is no automatic retry. | `{ offset: Number }` |
 | `ashlar-table:set-search` | Listens | No | Applies a search term. Data-Driven mode emits `ashlar-table:search` and requests fresh data; SSR mode filters in memory and emits `ashlar-table:filter`. | `{ query: String }` (`term` is read when `query` is absent) |
 | `ashlar-table:request-clear-filters` | Listens | No | Resets active filters and search term. In Data-Driven mode, emits `ashlar-table:clear-filters` and requests fresh data; in SSR mode, clears local search and column filters. | *(no payload)* |
-| `ashlar-table:request-clear-selection` | Listens | No | Clears `selectedIds`, unchecks rendered row checkboxes and the header select-all control, updates footer counters, and emits `ashlar-table:select` with `count: 0`. | *(no payload)* |
+| `ashlar-table:request-relock` | Listens | No | Drops an owned column-width lock and measures and locks again; an authored `<colgroup>` is adopted again. Sent by sub-components such as [`table-resize`](./table-resize.md). | *(no payload)* |
+| `ashlar-table:collect-rows` | Listens | No | Pull request for the rows the server wrote. The table sets `detail.rows` to every such `<tr>`, including those outside the DOM; `rows` stays `null` for a windowed table and once a `set-data` delivery replaced them. Sent by [`table-select`](./table-select.md). | `{ rows: HTMLTableRowElement[]\|null }` |
 | `ashlar-search:change` | Listens | Yes (`preventDefault`) | Consumed directly on itself in SSR mode only, triggering local in-memory search matching. In Data-Driven mode `ashlar-table-coordinator` intercepts this event on the search input's target and dispatches `ashlar-table:set-search` instead. | `{ term: String }` |
 | `ashlar-filter:change` | Listens | Yes (`preventDefault`) | Consumed directly on itself in SSR mode only (`!this.isDataDriven`), applying column filters to the in-memory `_data` cache. | `{ key: String, values: Array, targetId: String }` |
 | `ashlar-sort:change` | Listens | No | Column sort intent from [`sort`](./sort.md). SSR mode re-orders in-memory rows locally and dispatches `ashlar-table:sorted`; Data-Driven mode sets `currentSort` and dispatches a fresh `ashlar-table:request-data`. `ashlar-table` always calls `preventDefault()`, superseding `sort`'s own default DOM-reorder fallback. | `{ field: String\|null, column: Number\|null, direction: 'asc'\|'desc'\|'none', targetId: String }` |
 | `ashlar-table:ready` | Emits | No | Fired once after initial row hydration/parsing completes (SSR and Data-Driven modes). | `{ total: Number }` |
 | `ashlar-table:rendered` | Emits | No | Fired after `ashlar-table:set-data` finishes rendering (Data-Driven mode). | `{ table: String, total: Number, visible: Number }` |
+| `ashlar-table:rows-rendered` | Emits | No | Fired after the table rewrote the rows in `<tbody>` (SSR and data-driven renders, virtual-scroll frames whose window changed, windowed renders); not for the empty or loading state. Sub-components such as [`table-columns`](./table-columns.md) re-mark every rendered row. | *(no payload)* |
 | `ashlar-table:request-data` | Emits | No | Requests a fresh data payload from the coordinator whenever sort/filter/search state changes, including the initial mount (Data-Driven mode). Windowed mode emits one request per page. | `{ table: String, sort: Object\|null, filters: Object, search: String }`; windowed: also `{ offset: Number, limit: Number, queryGen: Number }` |
 | `ashlar-table:sorted` | Emits | No | Emitted after applying a local sort (SSR mode). | `{ column: Number, direction: String\|null, matched: Number, total: Number }` |
 | `ashlar-table:filter` | Emits | No | Emitted after applying search, column filter, or clear actions locally (SSR mode). | `{ term: String, matched: Number, total: Number }` |
@@ -5768,9 +6133,8 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `ashlar-table:clear-filters` | Emits | No | Emitted on clear-all button click, before requesting fresh data (Data-Driven mode). | `{ table: String }` |
 | `ashlar-table:row-click` | Emits | No | Emitted on row left-click or `Enter` keypress (Data-Driven mode). | `{ table: String, id: String, record: Object }` |
 | `ashlar-table:row-action` | Emits | No | Emitted on a row action button click (Data-Driven mode). | `{ table: String, id: String, action: String, record: Object }` |
-| `ashlar-table:select` | Emits | No | Emitted on individual row selection toggle and after select-all (SSR and Data-Driven modes). | `{ table: String, selectedIds: Set, count: Number }` |
-| `ashlar-table:select-all` | Emits | No | Emitted when the header "select all" checkbox is toggled (SSR and Data-Driven modes). | `{ table: String, selected: Boolean }` |
 | `ashlar-table:empty` | Emits | No | Emitted when the empty-state template is rendered (SSR and Data-Driven modes). | `{ term: String, total: Number }` |
+| `ashlar-table:lock-columns` | Emits | No | Fired every time the table builds or adopts a column-width lock. A listener sets `detail.lock` to supply the widths; the table uses it when set, else the measured natural widths. | `{ natural: Number[], hostWidth: Number, adopted: Boolean, lock: Object\|null }` (`lock`: `{ columns: String, cols: String[], tableWidth: String }`) |
 
 ---
 
@@ -7084,7 +7448,7 @@ Ashlar styles are organized in a two-layer structure:
 High-performance enterprise applications require data tables that deliver dynamic client-side filtering, sorting, searching, and background synchronization for large datasets without full page reloads.
 
 The `data-table-sync` pattern coordinates:
-- **`ashlar-table`:** View presenter managing virtualized sliding-window row rendering via templates, selection, and keyboard navigation.
+- **`ashlar-table`:** View presenter managing virtualized sliding-window row rendering via templates. Row selection is the opt-in [`table-select`](../components/table-select.md) sub-component.
 - **`data-store`:** IndexedDB / in-memory store maintaining local state and delta synchronization.
 - **`ashlar-table-coordinator` / `data-coordinator`:** Mediator bridging search inputs, filter panels, and sort buttons to table and remote API fetches.
 

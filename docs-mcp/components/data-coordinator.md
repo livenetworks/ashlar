@@ -113,7 +113,7 @@ When users type, filter, or sort, `search`/`filter`/`sort` update the URL parame
 | `data-ashlar-data-coordinator` | Wrapper | `String` | the store child's `id` | Activates the coordinator. Its value is the coordinator's **name** — the address every view and query control binds to; without a value, the store child's `id` is used, and with no store child it owns no view. |
 | `data-ashlar-data-coordinator-mapper` | Wrapper | `String` | — | Optional custom data mapper function key name. |
 | `data-ashlar-data-coordinator-scope` | `<form>` | `String` | — | Opts an external form into this coordinator's write intake loop. |
-| `data-ashlar-data-coordinator-stale` | Wrapper | `Number` | `300` | Stale cache window in seconds. Falls back to store rules. |
+| `data-ashlar-data-coordinator-stale` | Wrapper | `Number` | `300` | Stale cache window in seconds. `0` = always stale; `-1` / `never` = never stale. Falls back to `data-ashlar-data-store-stale`. |
 | `data-ashlar-data-coordinator-no-autosync` | Wrapper | Flag | — | Disables automatic sync on visibility or online recovery events. |
 | `data-ashlar-data-coordinator-search` | Wrapper | `String` | — | Current search term. Read live; author-seedable. |
 | `data-ashlar-data-coordinator-filters` | Wrapper | `String` (URL query) | — | Active filters as a URL query string, parsed with `URLSearchParams`. A multi-value filter is a **repeated key**: `status=open&status=pending&type=invoice`. |

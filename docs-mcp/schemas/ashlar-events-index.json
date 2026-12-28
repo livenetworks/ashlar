@@ -2112,6 +2112,36 @@
 			"detail": "{ count: Number }",
 			"source": "static"
 		},
+		"ashlar-table-select:all": {
+			"emitted_by": [
+				"table-select"
+			],
+			"listened_by": [],
+			"cancelable": false,
+			"description": "Dispatched on the table host when the header select-all control changes, before `ashlar-table-select:change`.",
+			"detail": "{ table: String, selected: Boolean }",
+			"source": "static"
+		},
+		"ashlar-table-select:change": {
+			"emitted_by": [
+				"table-select"
+			],
+			"listened_by": [],
+			"cancelable": false,
+			"description": "Dispatched on the table host after a row toggle, select-all toggle, or `ashlar-table-select:request-clear`.",
+			"detail": "{ table: String, selectedIds: Set, count: Number }",
+			"source": "static"
+		},
+		"ashlar-table-select:request-clear": {
+			"emitted_by": [],
+			"listened_by": [
+				"table-select"
+			],
+			"cancelable": false,
+			"description": "Clears `selectedIds`, unchecks rendered row checkboxes and select-all, updates the counter, and emits `ashlar-table-select:change` with `count: 0`.",
+			"detail": "*(no payload)*",
+			"source": "static"
+		},
 		"ashlar-table:clear-filters": {
 			"emitted_by": [
 				"table"
@@ -2120,6 +2150,18 @@
 			"cancelable": false,
 			"description": "Emitted on clear-all button click, before requesting fresh data (Data-Driven mode).",
 			"detail": "{ table: String }",
+			"source": "static"
+		},
+		"ashlar-table:collect-rows": {
+			"emitted_by": [
+				"table-select"
+			],
+			"listened_by": [
+				"table"
+			],
+			"cancelable": false,
+			"description": "Pull request for the rows the server wrote. The table sets `detail.rows` to every such `<tr>`, including those outside the DOM; `rows` stays `null` for a windowed table and once a `set-data` delivery replaced them. Sent by [`table-select`](./table-select.md).",
+			"detail": "{ rows: HTMLTableRowElement[]|null }",
 			"source": "static"
 		},
 		"ashlar-table:empty": {
@@ -2140,6 +2182,18 @@
 			"cancelable": false,
 			"description": "Emitted after applying search, column filter, or clear actions locally (SSR mode).",
 			"detail": "{ term: String, matched: Number, total: Number }",
+			"source": "static"
+		},
+		"ashlar-table:lock-columns": {
+			"emitted_by": [
+				"table"
+			],
+			"listened_by": [
+				"table-resize"
+			],
+			"cancelable": false,
+			"description": "Fired every time the table builds or adopts a column-width lock. A listener sets `detail.lock` to supply the widths; the table uses it when set, else the measured natural widths.",
+			"detail": "{ natural: Number[], hostWidth: Number, adopted: Boolean, lock: Object|null }` (`lock`: `{ columns: String, cols: String[], tableWidth: String }`)",
 			"source": "static"
 		},
 		"ashlar-table:page-failed": {
@@ -2186,16 +2240,6 @@
 			"detail": "*(no payload)*",
 			"source": "static"
 		},
-		"ashlar-table:request-clear-selection": {
-			"emitted_by": [],
-			"listened_by": [
-				"table"
-			],
-			"cancelable": false,
-			"description": "Clears `selectedIds`, unchecks rendered row checkboxes and the header select-all control, updates footer counters, and emits `ashlar-table:select` with `count: 0`.",
-			"detail": "*(no payload)*",
-			"source": "static"
-		},
 		"ashlar-table:request-data": {
 			"emitted_by": [
 				"table"
@@ -2219,6 +2263,19 @@
 			"description": "Windowed mode only. Sent by [`data-coordinator`](./data-coordinator.md) on a query change: the window restarts at page 0 under a new `queryGen`; current rows stay visible until the first accepted page.",
 			"detail": "{ query: Object }",
 			"source": "mixed"
+		},
+		"ashlar-table:request-relock": {
+			"emitted_by": [
+				"table-columns",
+				"table-resize"
+			],
+			"listened_by": [
+				"table"
+			],
+			"cancelable": false,
+			"description": "Drops an owned column-width lock and measures and locks again; an authored `<colgroup>` is adopted again. Sent by sub-components such as [`table-resize`](./table-resize.md).",
+			"detail": "*(no payload)*",
+			"source": "static"
 		},
 		"ashlar-table:request-revalidate": {
 			"emitted_by": [
@@ -2252,6 +2309,19 @@
 			"detail": "{ table: String, id: String, record: Object }",
 			"source": "static"
 		},
+		"ashlar-table:rows-rendered": {
+			"emitted_by": [
+				"table"
+			],
+			"listened_by": [
+				"table-columns",
+				"table-select"
+			],
+			"cancelable": false,
+			"description": "Fired after the table rewrote the rows in `<tbody>` (SSR and data-driven renders, virtual-scroll frames whose window changed, windowed renders); not for the empty or loading state. Sub-components such as [`table-columns`](./table-columns.md) re-mark every rendered row.",
+			"detail": "*(no payload)*",
+			"source": "static"
+		},
 		"ashlar-table:search": {
 			"emitted_by": [
 				"table"
@@ -2260,26 +2330,6 @@
 			"cancelable": false,
 			"description": "Emitted when receiving an `ashlar-table:set-search` command (dispatched by `ashlar-table-coordinator` in response to `ashlar-search:change`), before requesting fresh data (Data-Driven mode).",
 			"detail": "{ table: String, query: String }",
-			"source": "static"
-		},
-		"ashlar-table:select": {
-			"emitted_by": [
-				"table"
-			],
-			"listened_by": [],
-			"cancelable": false,
-			"description": "Emitted on individual row selection toggle and after select-all (SSR and Data-Driven modes).",
-			"detail": "{ table: String, selectedIds: Set, count: Number }",
-			"source": "static"
-		},
-		"ashlar-table:select-all": {
-			"emitted_by": [
-				"table"
-			],
-			"listened_by": [],
-			"cancelable": false,
-			"description": "Emitted when the header \"select all\" checkbox is toggled (SSR and Data-Driven modes).",
-			"detail": "{ table: String, selected: Boolean }",
 			"source": "static"
 		},
 		"ashlar-table:set-data": {

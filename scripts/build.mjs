@@ -176,6 +176,19 @@ async function run() {
 		}
 	}
 
+	// Sub-components live one level down: components/<parent>/<sub>/src/<parent>-<sub>.js is the bundle components/<parent>/<sub>/<parent>-<sub>.js.
+	for (const parent of components) {
+		const parentDir = join(componentsDir, parent);
+		for (const entry of fs.readdirSync(parentDir, { withFileTypes: true })) {
+			if (!entry.isDirectory() || entry.name === 'src') continue;
+			const name = `${parent}-${entry.name}`;
+			const srcPath = join(parentDir, entry.name, 'src', `${name}.js`);
+			if (fs.existsSync(srcPath)) {
+				entriesToBuild.push({ entryName: `${parent}/${entry.name}/${name}`, srcPath });
+			}
+		}
+	}
+
 	console.log(`Found ${entriesToBuild.length} components to compile.`);
 
 	// Build them one by one

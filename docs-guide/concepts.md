@@ -178,7 +178,7 @@ Notice how closely an actual project coordinator matches the pseudo-code — no 
 When writing your own project coordinators, follow two simple rules (**Command & Query Separation**):
 
 - **To change another component (Commands):** Write its `data-ashlar-*` attribute or dispatch a documented request event (`ashlar-modal:request-close`, `ashlar-fill`). Never call internal mutation methods directly across components.
-- **To read state (Queries):** Read `data-ashlar-*` DOM attributes or **documented public read-only properties** listed in the component's *Contract → JavaScript API* table (such as `modal.ashlarModal.isOpen`, `tableEl.ashlarTable.selectedIds`, or `store.ashlarDataStore.settled`). Never depend on `_`-prefixed fields or undocumented internal structures — those are private runtime mechanics and may change between releases.
+- **To read state (Queries):** Read `data-ashlar-*` DOM attributes or **documented public read-only properties** listed in the component's *Contract → JavaScript API* table (such as `modal.ashlarModal.isOpen`, `tableEl.ashlarTableSelect.selectedIds`, or `store.ashlarDataStore.settled`). Never depend on `_`-prefixed fields or undocumented internal structures — those are private runtime mechanics and may change between releases.
 
 ### Built-in coordinators vs. project coordinators
 

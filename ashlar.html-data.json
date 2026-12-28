@@ -1533,25 +1533,21 @@
 			"valueSet": "v"
 		},
 		{
-			"name": "data-ashlar-table-col-max",
-			"description": "Maximum width in pixels of a resizable column (on its <th>)"
+			"name": "data-ashlar-table-col-sort",
+			"description": "data-ashlar-table-col-sort attribute"
 		},
 		{
-			"name": "data-ashlar-table-col-min",
-			"description": "Minimum width in pixels of a resizable column (on its <th>)"
-		},
-		{
-			"name": "data-ashlar-table-col-resize",
-			"description": "Resize handle written into a resizable <th> by the table",
+			"name": "data-ashlar-table-columns",
+			"description": "Opt-in column visibility on a table host; removing it destroys the component",
 			"valueSet": "v"
 		},
 		{
-			"name": "data-ashlar-table-col-select",
-			"description": "Header select-all checkbox trigger"
+			"name": "data-ashlar-table-columns-hidden",
+			"description": "Names of the hidden columns (data-ashlar-table-col of the header cells), comma-separated; absent = all visible; persistable"
 		},
 		{
-			"name": "data-ashlar-table-col-sort",
-			"description": "data-ashlar-table-col-sort attribute"
+			"name": "data-ashlar-table-columns-toggle",
+			"description": "Checkbox that shows or hides the column of that name"
 		},
 		{
 			"name": "data-ashlar-table-coordinator",
@@ -1561,10 +1557,6 @@
 		{
 			"name": "data-ashlar-table-count",
 			"description": "Declared unfiltered grand total for a windowed table"
-		},
-		{
-			"name": "data-ashlar-table-dict",
-			"description": "data-ashlar-table-dict attribute"
 		},
 		{
 			"name": "data-ashlar-table-empty",
@@ -1599,6 +1591,23 @@
 			]
 		},
 		{
+			"name": "data-ashlar-table-resize-handle",
+			"description": "Resize handle written into a resizable <th> by the component",
+			"valueSet": "v"
+		},
+		{
+			"name": "data-ashlar-table-resize-max",
+			"description": "Maximum width in pixels of a resizable column (on its <th>)"
+		},
+		{
+			"name": "data-ashlar-table-resize-min",
+			"description": "Minimum width in pixels of a resizable column (on its <th>)"
+		},
+		{
+			"name": "data-ashlar-table-resize-widths",
+			"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
+		},
+		{
 			"name": "data-ashlar-table-row",
 			"description": "Table row template element",
 			"valueSet": "v"
@@ -1612,21 +1621,31 @@
 			"description": "Record identifier on row element"
 		},
 		{
-			"name": "data-ashlar-table-row-select",
-			"description": "Row selection checkbox trigger"
+			"name": "data-ashlar-table-select",
+			"description": "Opt-in row selection on a table host; removing it destroys the component",
+			"valueSet": "v"
+		},
+		{
+			"name": "data-ashlar-table-select-all",
+			"description": "Header cell or checkbox that selects every rendered row"
 		},
 		{
 			"name": "data-ashlar-table-select-all-label",
-			"description": "Accessibility label for select-all header trigger"
+			"description": "Accessibility label of the select-all checkbox the component creates in a header cell"
 		},
 		{
-			"name": "data-ashlar-table-selectable",
-			"description": "Enables row selection check controls",
-			"valueSet": "b"
+			"name": "data-ashlar-table-select-checked",
+			"description": "Written on each selected row by the component",
+			"valueSet": "v"
 		},
 		{
-			"name": "data-ashlar-table-selected",
-			"description": "data-ashlar-table-selected attribute"
+			"name": "data-ashlar-table-select-count",
+			"description": "Footer element that shows the number of selected rows",
+			"valueSet": "v"
+		},
+		{
+			"name": "data-ashlar-table-select-row",
+			"description": "Row selection checkbox"
 		},
 		{
 			"name": "data-ashlar-table-sort",
@@ -1634,7 +1653,7 @@
 		},
 		{
 			"name": "data-ashlar-table-source",
-			"description": "Source store or coordinator addressing"
+			"description": "Source store or coordinator addressing Read from the table: a change of the source clears the selection"
 		},
 		{
 			"name": "data-ashlar-table-sticky",
@@ -1646,12 +1665,8 @@
 			"description": "data-ashlar-table-total attribute"
 		},
 		{
-			"name": "data-ashlar-table-widths",
-			"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
-		},
-		{
 			"name": "data-ashlar-table-window",
-			"description": "Opt-in server-side sliding window (data-driven mode); value is the resident-row cap"
+			"description": "Opt-in server-side sliding window (data-driven mode); value is the resident-row cap Read from the table: windowed mode hides the select-all checkbox"
 		},
 		{
 			"name": "data-ashlar-table-window-page",

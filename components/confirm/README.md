@@ -40,7 +40,7 @@ On click, the text replaces with the confirmation prompt in-place, and the butto
   <!-- Idle state -->
   <span data-ashlar-confirm-idle>
     <svg class="icon"><use href="#ashlar-icon-trash"></use></svg>
-    Delete Selected (<span data-ashlar-table-selected></span>)
+    Delete Selected (<span data-ashlar-table-select-count></span>)
   </span>
   <!-- Active (Confirming) state -->
   <span data-ashlar-confirm-active hidden>

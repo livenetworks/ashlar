@@ -465,7 +465,7 @@
 
 // ─── Column resize handle ─────────────────────────────────
 
-@mixin ashlar-table-col-resize {
+@mixin ashlar-table-resize-handle {
 	position: absolute;
 	inset-block: 0;
 	inset-inline-end: 0;

@@ -1,0 +1,53 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "table-resize",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-table-resize": {
+			"direction": "author",
+			"sources": [
+				"src/table-resize.js"
+			],
+			"type": "enum",
+			"values": [
+				"independent",
+				"adjacent"
+			],
+			"fallback": "",
+			"description": "Opt-in column resize: independent (the table width follows) or adjacent (the next column gives or takes the difference)"
+		},
+		"data-ashlar-table-resize-handle": {
+			"direction": "runtime",
+			"sources": [
+				"src/table-resize.js"
+			],
+			"type": "marker",
+			"description": "Resize handle written into a resizable <th> by the component"
+		},
+		"data-ashlar-table-resize-max": {
+			"direction": null,
+			"sources": [
+				"src/table-resize.js"
+			],
+			"type": "float",
+			"description": "Maximum width in pixels of a resizable column (on its <th>)"
+		},
+		"data-ashlar-table-resize-min": {
+			"direction": null,
+			"sources": [
+				"src/table-resize.js"
+			],
+			"type": "float",
+			"description": "Minimum width in pixels of a resizable column (on its <th>)"
+		},
+		"data-ashlar-table-resize-widths": {
+			"direction": "runtime",
+			"sources": [
+				"src/table-resize.js"
+			],
+			"type": "string",
+			"fallback": "",
+			"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
+		}
+	}
+}

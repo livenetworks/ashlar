@@ -51,7 +51,7 @@ If the seed cannot be stored (IndexedDB unavailable, quota, transaction error), 
 | `data-ashlar-data-store` | Marker attribute to declare the component. | *Required* |
 | `data-ashlar-data-store-db="…"` | IndexedDB database name (namespace). All data-store elements on a page must use the same value. | `"ashlar_data_store"` |
 | `data-ashlar-data-store-seed="…"` | Selector or element ID of an external seed script block containing an initial JSON records array. | *Optional* |
-| `data-ashlar-data-store-stale="N"` | Seconds before cache is considered stale. Set to `never` or `-1` to disable staleness. | `300` |
+| `data-ashlar-data-store-stale="N"` | Seconds before cache is considered stale. `0` = always stale. Set to `never` or `-1` to disable staleness. | `300` |
 | `data-ashlar-data-store-indexes="…"` | Comma-separated list of IndexedDB index fields. | `""` |
 | `data-ashlar-data-store-search-fields="…"` | Comma-separated list of text-search fields for local query search matching. | `""` |
 | `data-ashlar-data-store-no-local-query` | Leave queries to the server: the store stops answering reads from its own records. Read live, so it can be flipped per situation. | *Absent* |

@@ -108,6 +108,8 @@ npm run generate:llms:check # Report llms.txt / llms-full.txt drift without writ
 `sync:schemas` scans each component's `src/**/*.js` and co-located `*.scss` for
 `data-ashlar-*` attributes and writes both the per-component schema (`components/<name>/<name>.schema.json`) and `docs-mcp/schemas/ashlar-attributes-schema.json`. Compiled bundles at
 `components/<name>/<name>.js` are deliberately skipped, so build order does not affect the result.
+Sub-components live one level down and follow the same rules:
+`components/<parent>/<sub>/src/<parent>-<sub>.js` (e.g. `components/table/select/`).
 
 It is **non-destructive**: it owns only the keys it generates (`$comment`, `component`,
 `generator`, and each attribute's `direction` and `sources`) and preserves every other

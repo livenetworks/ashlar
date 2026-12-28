@@ -1,31 +1,31 @@
-[data-ashlar-popover]                              ×250
-  div > section > ul > li                          ×1241
-  ul > li > button                                 ×438
-  div > section > h4                               ×292
+[data-ashlar-popover]                              ×255
+  div > section > ul > li                          ×1258
+  ul > li > button                                 ×444
+  div > section > h4                               ×296
   ul[data-ashlar-filter][data-ashlar-search][data-ashlar-search-items] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×46
   ul > li > label > input                          ×37
   ul[data-ashlar-filter][data-ashlar-query] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×30
   ul[data-ashlar-filter] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×18
   ul[data-ashlar-search][data-ashlar-search-items] > li > label > input ×13
-  search > svg.ashlar-icon > use                   ×7
-  search > input[data-ashlar-search-for]           ×7
+  search > svg.ashlar-icon > use                   ×9
+  search > input[data-ashlar-search-for]           ×9
+  search > button[data-ashlar-search-clear][data-ashlar-search-clear-for] > svg.ashlar-icon > use ×8
+  ul[data-ashlar-search][data-ashlar-search-items] > li > label > input[data-ashlar-table-columns-toggle] ×8
   p > strong                                       ×7
   ul[data-ashlar-filter][data-ashlar-query][data-ashlar-search][data-ashlar-search-items] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×7
-  search > button[data-ashlar-search-clear][data-ashlar-search-clear-for] > svg.ashlar-icon > use ×6
   ul[data-ashlar-filter][data-ashlar-query] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-reset] ×6
-  ul[data-ashlar-filter][data-ashlar-search][data-ashlar-search-items] > li > label > input[data-ashlar-filter-key][data-ashlar-filter-reset] ×5
 
-[data-ashlar-toggle]                               ×108
-  main > nav.nav[data-ashlar-nav][data-ashlar-search][data-ashlar-search-items][data-ashlar-persist] > ul > li ×5329
-  main > nav.nav[data-ashlar-nav][data-ashlar-search][data-ashlar-search-items][data-ashlar-persist] > h2.nav-section ×146
-  header > button[data-ashlar-toggle-for][data-ashlar-toggle-action] > svg.ashlar-icon > use ×74
-  header > img.logo.logo-dark                      ×73
-  header > img.logo.logo-light                     ×73
-  header > span.app-name                           ×73
-  header > search > svg.ashlar-icon > use          ×73
-  header > search > input[data-ashlar-search-for]  ×73
-  header > search > button[data-ashlar-search-clear] > svg.ashlar-icon ×73
-  footer > small                                   ×73
+[data-ashlar-toggle]                               ×109
+  main > nav.nav[data-ashlar-nav][data-ashlar-search][data-ashlar-search-items][data-ashlar-persist] > ul > li ×5476
+  main > nav.nav[data-ashlar-nav][data-ashlar-search][data-ashlar-search-items][data-ashlar-persist] > h2.nav-section ×148
+  header > button[data-ashlar-toggle-for][data-ashlar-toggle-action] > svg.ashlar-icon > use ×75
+  header > img.logo.logo-dark                      ×74
+  header > img.logo.logo-light                     ×74
+  header > span.app-name                           ×74
+  header > search > svg.ashlar-icon > use          ×74
+  header > search > input[data-ashlar-search-for]  ×74
+  header > search > button[data-ashlar-search-clear] > svg.ashlar-icon ×74
+  footer > small                                   ×74
   article.collapsible-body.prose > ul > li > a     ×14
   article.collapsible-body > p                     ×13
   li > button                                      ×9
@@ -33,11 +33,11 @@
   svg.ashlar-icon > use                            ×5
   состојби: [open]  .open
 
-[data-ashlar-search]                               ×103
-  ul > li > a > svg.ashlar-icon                    ×5329
-  ul > li > a > span.nav-label                     ×5329
+[data-ashlar-search]                               ×106
+  ul > li > a > svg.ashlar-icon                    ×5476
+  ul > li > a > span.nav-label                     ×5476
   tbody > tr > td[data-ashlar-label]               ×152
-  h2.nav-section                                   ×146
+  h2.nav-section                                   ×148
   li                                               ×56
   li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×53
   section.section-card > main > div.icon-grid > div.icon-cell ×47
@@ -46,37 +46,37 @@
   li > label > input                               ×34
   tbody > tr > td[data-ashlar-label] > span.badge.success ×13
   section > ul > li.icon-cell                      ×11
+  li > label > input[data-ashlar-table-columns-toggle] ×8
   section.section-card > header > h3               ×7
   li > label > input[data-ashlar-filter-key][data-ashlar-filter-reset] ×6
-  label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×6
 
-[data-ashlar-persist]                              ×90
-  ul > li > a > svg.ashlar-icon                    ×5329
-  ul > li > a > span.nav-label                     ×5329
+[data-ashlar-persist]                              ×92
+  ul > li > a > svg.ashlar-icon                    ×5476
+  ul > li > a > span.nav-label                     ×5476
   tbody > tr > td[data-ashlar-label]               ×152
-  h2.nav-section                                   ×146
-  table > tbody > tr > td[data-ashlar-label]       ×50
+  h2.nav-section                                   ×148
+  table > tbody > tr > td[data-ashlar-label]       ×110
   tbody > tr > td.numeric[data-ashlar-label][data-ashlar-value][data-ashlar-number] ×40
   li > button[data-ashlar-sort-dir] > svg.ashlar-icon > use ×15
   tbody > tr > td[data-ashlar-label] > span.badge.success ×13
   nav > button[data-ashlar-tab]                    ×6
   article.collapsible-body > p                     ×5
   article.collapsible-body > p > code              ×5
+  header > div[data-ashlar-popover] > ul[data-ashlar-search][data-ashlar-search-items] > li ×5
+  table > thead > tr > th[data-ashlar-table-col]   ×5
   thead > tr > th[data-ashlar-table-filter-col] > button[data-ashlar-table-col-filter][data-ashlar-popover-for] ×5
   thead > tr > th[data-ashlar-table-filter-col] > div[data-ashlar-popover] ×5
-  section.hidden[data-ashlar-panel] > h4           ×4
-  ul > li > label > input[data-ashlar-filter-key][data-ashlar-filter-value] ×3
 
-[data-ashlar-nav]                                  ×77
-  ul > li > a > svg.ashlar-icon                    ×5329
-  ul > li > a > span.nav-label                     ×5329
-  h2.nav-section                                   ×146
+[data-ashlar-nav]                                  ×78
+  ul > li > a > svg.ashlar-icon                    ×5476
+  ul > li > a > span.nav-label                     ×5476
+  h2.nav-section                                   ×148
   a                                                ×12
 
-[data-ashlar-toast]                                ×74
-  template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > div.icon > ul ×73
-  template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > section.content > header ×73
-  template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > section.content > main.body[data-ashlar-field] ×73
+[data-ashlar-toast]                                ×75
+  template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > div.icon > ul ×74
+  template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > section.content > header ×74
+  template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > section.content > main.body[data-ashlar-field] ×74
   li.success[data-ashlar-toast-item] > div.icon > svg.ashlar-icon > use ×1
   li.success[data-ashlar-toast-item] > section.content > header > strong.title ×1
   li.success[data-ashlar-toast-item] > section.content > header > button[data-ashlar-toast-close] ×1
@@ -86,18 +86,18 @@
   li.error[data-ashlar-toast-item][data-ashlar-toast-timeout] > section.content > header > button[data-ashlar-toast-close] ×1
   li.error[data-ashlar-toast-item][data-ashlar-toast-timeout] > section.content > main.body > p ×1
 
-[data-ashlar-debug]                                ×73
-  div.app-wrapper > main.app-main > footer.app-footer > span ×144
-  ul[data-ashlar-toast] > template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > div.icon ×73
-  ul[data-ashlar-toast] > template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > section.content ×73
-  div.app-wrapper > header.app-header > div.header-left > button.menu-toggle[data-ashlar-toggle-for] ×73
-  div.app-wrapper > header.app-header > div.header-left > h1 ×73
-  div.app-wrapper > header.app-header > div.header-right > div.header-actions ×73
-  div.app-wrapper > main.app-main > [data-ashlar-toggle] > header ×73
-  div.app-wrapper > main.app-main > [data-ashlar-toggle] > main ×73
-  div.app-wrapper > main.app-main > [data-ashlar-toggle] > footer ×73
-  div.app-wrapper > main.app-main > div.app-scrim  ×73
-  div.app-wrapper > main.app-main > section > div.app-content-wrapper ×73
+[data-ashlar-debug]                                ×74
+  div.app-wrapper > main.app-main > footer.app-footer > span ×146
+  ul[data-ashlar-toast] > template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > div.icon ×74
+  ul[data-ashlar-toast] > template[data-ashlar-template] > li[data-ashlar-toast-item][data-ashlar-attr] > section.content ×74
+  div.app-wrapper > header.app-header > div.header-left > button.menu-toggle[data-ashlar-toggle-for] ×74
+  div.app-wrapper > header.app-header > div.header-left > h1 ×74
+  div.app-wrapper > header.app-header > div.header-right > div.header-actions ×74
+  div.app-wrapper > main.app-main > [data-ashlar-toggle] > header ×74
+  div.app-wrapper > main.app-main > [data-ashlar-toggle] > main ×74
+  div.app-wrapper > main.app-main > [data-ashlar-toggle] > footer ×74
+  div.app-wrapper > main.app-main > div.app-scrim  ×74
+  div.app-wrapper > main.app-main > section > div.app-content-wrapper ×74
 
 [data-ashlar-number]                               ×72
 
@@ -146,6 +146,24 @@
   form > main > p > code                           ×4
   состојби: .ashlar-modal-open  .ashlar-out  .ashlar-enter  [open]
 
+[data-ashlar-table]                                ×19
+  table > tbody > tr > td[data-ashlar-label]       ×1371
+  table > thead > tr > th[data-ashlar-table-col]   ×42
+  table > tbody[data-ashlar-table-body] > tr > td  ×40
+  table > thead > tr > th                          ×28
+  template[data-ashlar-template] > tr[data-ashlar-table-row] > td[data-ashlar-label] ×14
+  table > tbody > tr > td[data-ashlar-label][data-ashlar-value] ×14
+  table > thead > tr > th[data-ashlar-table-col][data-ashlar-table-filter-col] ×12
+  table > tbody[data-ashlar-table-body]            ×10
+  header > div[data-ashlar-popover] > ul[data-ashlar-search][data-ashlar-search-items] > li ×10
+  template[data-ashlar-template] > tr[data-ashlar-table-row] > td ×10
+  template[data-ashlar-template] > tr > td > article.ashlar-table__empty-state ×7
+  header.ashlar-table__toolbar > div[data-ashlar-popover][data-ashlar-popover-position] > ul[data-ashlar-filter][data-ashlar-query] > li ×7
+  template[data-ashlar-template][data-ashlar-table-row] > tr[data-ashlar-table-row][data-ashlar-table-row-id] > td[data-ashlar-label] ×7
+  table > tbody > tr > td                          ×6
+  footer.ashlar-table__footer > p > span.hidden > span[data-ashlar-table-filtered][data-ashlar-number] ×5
+  состојби: .ashlar-row-focused  .ashlar-table--loading
+
 [data-ashlar-form]                                 ×17
   div.form-element > label                         ×30
   main > div.form-element > select > option        ×27
@@ -163,24 +181,6 @@
   div.form-element > div[data-ashlar-editor] > div > ul ×4
   footer > button[data-ashlar-modal-close]         ×4
   состојби: .is-loading
-
-[data-ashlar-table]                                ×17
-  table > tbody > tr > td[data-ashlar-label]       ×111
-  table > tbody[data-ashlar-table-body] > tr > td  ×40
-  table > thead > tr > th[data-ashlar-table-col]   ×32
-  table > thead > tr > th                          ×28
-  template[data-ashlar-template] > tr[data-ashlar-table-row] > td[data-ashlar-label] ×14
-  table > tbody > tr > td[data-ashlar-label][data-ashlar-value] ×14
-  table > thead > tr > th[data-ashlar-table-col][data-ashlar-table-filter-col] ×12
-  table > tbody[data-ashlar-table-body]            ×10
-  template[data-ashlar-template] > tr[data-ashlar-table-row] > td ×10
-  template[data-ashlar-template] > tr > td > article.ashlar-table__empty-state ×7
-  header.ashlar-table__toolbar > div[data-ashlar-popover][data-ashlar-popover-position] > ul[data-ashlar-filter][data-ashlar-query] > li ×7
-  template[data-ashlar-template][data-ashlar-table-row] > tr[data-ashlar-table-row][data-ashlar-table-row-id] > td[data-ashlar-label] ×7
-  table > tbody > tr > td                          ×6
-  footer.ashlar-table__footer > p > span.hidden > span[data-ashlar-table-filtered][data-ashlar-number] ×5
-  footer.ashlar-table__footer > p > span[data-ashlar-table-total][data-ashlar-number] ×5
-  состојби: .ashlar-row-selected  .ashlar-row-focused  .ashlar-table--loading
 
 [data-ashlar-tooltip]                              ×17
   svg.ashlar-icon > use                            ×3
@@ -339,6 +339,24 @@
   template[data-ashlar-template] > li[data-ashlar-repeater-item] > div[data-ashlar-translatable][data-ashlar-translations-prefix] > input ×2
   ul[data-ashlar-repeater-list]                    ×1
 
+[data-ashlar-table-select]                         ×4
+  table > thead > tr > th[data-ashlar-table-col]   ×17
+  table > thead > tr > th[data-ashlar-table-col][data-ashlar-table-filter-col] ×6
+  template[data-ashlar-template][data-ashlar-table-row] > tr[data-ashlar-table-row][data-ashlar-table-row-id] > td[data-ashlar-label] ×5
+  table > thead > tr > th[data-ashlar-table-select-all] ×4
+  table > tbody[data-ashlar-table-body]            ×4
+  template[data-ashlar-template][data-ashlar-include] ×3
+  table > thead > tr > th                          ×3
+  template[data-ashlar-template] > tr[data-ashlar-table-row] > td[data-ashlar-label] ×3
+  template[data-ashlar-template][data-ashlar-table-row] > tr[data-ashlar-table-row][data-ashlar-table-row-id] > td[data-ashlar-label] > span ×3
+  header.ashlar-table__toolbar > search > svg.ashlar-icon > use ×2
+  header.ashlar-table__toolbar > search > input[data-ashlar-search-for] ×2
+  header.ashlar-table__toolbar > search > button[data-ashlar-search-clear] > svg.ashlar-icon ×2
+  footer.ashlar-table__footer > p > span.hidden > span[data-ashlar-table-filtered] ×2
+  footer.ashlar-table__footer > p > span[data-ashlar-table-total] ×2
+  template[data-ashlar-template] > tr > td > article.ashlar-table__empty-state ×2
+  состојби: [data-ashlar-table-select-checked]
+
 [data-ashlar-upload]                               ×4
   ul[hidden] > li[data-ashlar-upload-dict]         ×6
   template[data-ashlar-template] > li[data-ashlar-upload-item] > span[data-ashlar-field] ×4
@@ -372,6 +390,21 @@
   состојби: .ashlar-link-status--visible
 
 [data-ashlar-stat]                                 ×2
+
+[data-ashlar-table-columns]                        ×2
+  table > tbody > tr > td[data-ashlar-label]       ×1260
+  header > div[data-ashlar-popover] > ul[data-ashlar-search][data-ashlar-search-items] > li ×10
+  table > thead > tr > th[data-ashlar-table-col]   ×10
+  header > button[data-ashlar-popover-for] > svg.ashlar-icon > use ×2
+  header > div[data-ashlar-popover] > search > svg.ashlar-icon ×2
+  header > div[data-ashlar-popover] > search > input[data-ashlar-search-for] ×2
+  header > div[data-ashlar-popover] > search > button[data-ashlar-search-clear][data-ashlar-search-clear-for] ×2
+
+[data-ashlar-table-resize]                         ×2
+  table > tbody > tr > td[data-ashlar-label]       ×90
+  table > thead > tr > th                          ×6
+  table > thead > tr > th[data-ashlar-table-resize-min][data-ashlar-table-resize-max] ×2
+  table > thead > tr > th[data-ashlar-table-resize-min] ×2
 
 [data-ashlar-websocket-connector]                  ×2
 
@@ -429,7 +462,7 @@
   data-ashlar-api-headers                          ×1
   data-ashlar-api-path                             ×10
   data-ashlar-api-queue                            ×1
-  data-ashlar-attr                                 ×77
+  data-ashlar-attr                                 ×78
   data-ashlar-autoresize                           ×7
   data-ashlar-autosave                             ×1
   data-ashlar-autosave-clear                       ×1
@@ -456,7 +489,7 @@
   data-ashlar-date-dict                            ×1
   data-ashlar-date-dict-key                        ×2
   data-ashlar-date-label                           ×1
-  data-ashlar-debug                                ×73
+  data-ashlar-debug                                ×74
   data-ashlar-dropdown                             ×10
   data-ashlar-dropdown-menu                        ×6
   data-ashlar-dropdown-position                    ×2
@@ -464,7 +497,7 @@
   data-ashlar-editor-action                        ×33
   data-ashlar-external-link                        ×1
   data-ashlar-external-links-label                 ×3
-  data-ashlar-field                                ×159
+  data-ashlar-field                                ×161
   data-ashlar-fill-as                              ×5
   data-ashlar-fill-form                            ×21
   data-ashlar-fill-id                              ×12
@@ -506,7 +539,7 @@
   data-ashlar-modal-for                            ×28
   data-ashlar-modal-mode                           ×16
   data-ashlar-modal-when                           ×16
-  data-ashlar-nav                                  ×77
+  data-ashlar-nav                                  ×78
   data-ashlar-nav-exact                            ×1
   data-ashlar-number                               ×72
   data-ashlar-number-decimals                      ×5
@@ -520,13 +553,13 @@
   data-ashlar-options-value                        ×1
   data-ashlar-outlet                               ×1
   data-ashlar-panel                                ×28
-  data-ashlar-persist                              ×90
+  data-ashlar-persist                              ×92
   data-ashlar-persist-scope                        ×5
   data-ashlar-picklist                             ×1
   data-ashlar-picklist-list                        ×2
-  data-ashlar-popover                              ×250
-  data-ashlar-popover-for                          ×250
-  data-ashlar-popover-position                     ×80
+  data-ashlar-popover                              ×255
+  data-ashlar-popover-for                          ×255
+  data-ashlar-popover-position                     ×81
   data-ashlar-progress                             ×31
   data-ashlar-progress-max                         ×8
   data-ashlar-query                                ×35
@@ -544,12 +577,12 @@
   data-ashlar-route-target                         ×4
   data-ashlar-route-title                          ×4
   data-ashlar-router-hydrate                       ×1
-  data-ashlar-search                               ×103
-  data-ashlar-search-clear                         ×98
-  data-ashlar-search-clear-for                     ×7
+  data-ashlar-search                               ×106
+  data-ashlar-search-clear                         ×101
+  data-ashlar-search-clear-for                     ×9
   data-ashlar-search-exclude                       ×2
-  data-ashlar-search-for                           ×103
-  data-ashlar-search-items                         ×85
+  data-ashlar-search-for                           ×106
+  data-ashlar-search-items                         ×88
   data-ashlar-slug-from                            ×2
   data-ashlar-sort                                 ×48
   data-ashlar-sort-dir                             ×144
@@ -560,44 +593,46 @@
   data-ashlar-stat                                 ×2
   data-ashlar-stat-filter                          ×1
   data-ashlar-tab                                  ×28
-  data-ashlar-table                                ×17
+  data-ashlar-table                                ×19
   data-ashlar-table-body                           ×11
   data-ashlar-table-clear                          ×3
   data-ashlar-table-clear-all                      ×6
-  data-ashlar-table-col                            ×46
-  data-ashlar-table-col-max                        ×2
-  data-ashlar-table-col-min                        ×4
-  data-ashlar-table-col-select                     ×4
+  data-ashlar-table-col                            ×56
+  data-ashlar-table-columns                        ×2
+  data-ashlar-table-columns-toggle                 ×10
   data-ashlar-table-coordinator                    ×9
   data-ashlar-table-empty                          ×5
   data-ashlar-table-empty-when                     ×2
   data-ashlar-table-filter-col                     ×17
   data-ashlar-table-filtered                       ×9
   data-ashlar-table-resize                         ×2
+  data-ashlar-table-resize-max                     ×2
+  data-ashlar-table-resize-min                     ×4
+  data-ashlar-table-resize-widths                  ×1
   data-ashlar-table-row                            ×13
   data-ashlar-table-row-action                     ×5
   data-ashlar-table-row-id                         ×3
-  data-ashlar-table-row-select                     ×4
-  data-ashlar-table-selectable                     ×4
-  data-ashlar-table-selected                       ×3
+  data-ashlar-table-select                         ×4
+  data-ashlar-table-select-all                     ×4
+  data-ashlar-table-select-count                   ×3
+  data-ashlar-table-select-row                     ×4
   data-ashlar-table-source                         ×10
   data-ashlar-table-total                          ×9
-  data-ashlar-table-widths                         ×1
   data-ashlar-table-window                         ×1
   data-ashlar-table-window-page                    ×1
   data-ashlar-tabs                                 ×10
   data-ashlar-tabs-default                         ×10
-  data-ashlar-template                             ×109
-  data-ashlar-theme-config                         ×73
+  data-ashlar-template                             ×110
+  data-ashlar-theme-config                         ×74
   data-ashlar-time                                 ×6
-  data-ashlar-toast                                ×74
-  data-ashlar-toast-close                          ×75
-  data-ashlar-toast-item                           ×75
+  data-ashlar-toast                                ×75
+  data-ashlar-toast-close                          ×76
+  data-ashlar-toast-item                           ×76
   data-ashlar-toast-timeout                        ×2
-  data-ashlar-toast-when                           ×292
-  data-ashlar-toggle                               ×108
-  data-ashlar-toggle-action                        ×79
-  data-ashlar-toggle-for                           ×182
+  data-ashlar-toast-when                           ×296
+  data-ashlar-toggle                               ×109
+  data-ashlar-toggle-action                        ×80
+  data-ashlar-toggle-for                           ×184
   data-ashlar-tooltip                              ×17
   data-ashlar-tooltip-enhance                      ×6
   data-ashlar-tooltip-position                     ×7

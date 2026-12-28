@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Table — Column Visibility — Ashlar</title>
+	<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+	<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-dark-32x32.png?v=2" media="(prefers-color-scheme: dark)">
+	<link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-dark-16x16.png?v=2" media="(prefers-color-scheme: dark)">
+	<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-light-32x32.png?v=2" media="(prefers-color-scheme: light)">
+	<link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-light-16x16.png?v=2" media="(prefers-color-scheme: light)">
+	<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png?v=2">
+	<link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16x16.png?v=2">
+	<link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=2">
+	<link rel="manifest" href="../site.webmanifest?v=2">
+	<link rel="shortcut icon" href="favicon.ico?v=2">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<!-- UI state bootstrap (mode, skin, theme, density) — runs synchronously before first paint to prevent FOUC.
+	     Explicit JSON config maps ashlar-demo-* keys and excludes sidebar-only "navy" from root <html>. -->
+	<script src="../dist/ashlar-theme.iife.js?v=3.5.0" data-ashlar-theme-config='[{"key":"ashlar-demo-mode","attr":"data-ashlar-mode","valid":["light","dark"]},{"key":"ashlar-demo-skin","attr":"data-ashlar-skin","valid":["glass","outline","hairline","enterprise-edge"]},{"key":"ashlar-demo-theme","attr":"data-ashlar-theme","valid":["ocean","sunset","midnight","glass","aurora","violet","cyber"]},{"key":"ashlar-demo-density","attr":"data-ashlar-density","valid":["compact","comfortable","spacious"]}]'></script>
+	<!-- CSS engine — the stored choice is written as a parser-inserted <link>: first paint waits for it
+	     and no other engine bundle is fetched. A pick preloads the next bundle (media="not all") and swaps
+	     it in one task, so no frame shows zero or two engine sheets. -->
+	<script>
+	(function () {
+		var KEY = 'ashlar-demo-engine';
+		var HREF = {
+			ashlar: 'dist/admin.css?v=3.5.0',
+			tailwind: 'dist/admin-tailwind.css?v=3.5.0',
+			relaxed: 'dist/admin-relaxed.css?v=3.5.0'
+		};
+		var root = document.documentElement;
+		var engine = 'ashlar';
+		try {
+			var stored = localStorage.getItem(KEY);
+			if (stored && HREF.hasOwnProperty(stored)) engine = stored;
+		} catch (e) { /* localStorage unavailable */ }
+		root.setAttribute('data-css-engine', engine);
+		document.write('<link rel="stylesheet" id="theme-engine" href="' + HREF[engine] + '">');
+
+		function markActive() {
+			var current = root.getAttribute('data-css-engine');
+			document.querySelectorAll('[data-demo-engine]').forEach(function (btn) {
+				if (btn.getAttribute('data-demo-engine') === current) {
+					btn.setAttribute('aria-current', 'true');
+				} else {
+					btn.removeAttribute('aria-current');
+				}
+			});
+		}
+
+		document.addEventListener('click', function (e) {
+			var btn = e.target.closest('[data-demo-engine]');
+			if (!btn) return;
+			var value = btn.getAttribute('data-demo-engine');
+			if (!HREF.hasOwnProperty(value)) return;
+
+			var popover = document.getElementById('demo-engine-picker');
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
+			}
+			try { localStorage.setItem(KEY, value); } catch (err) { /* ignore */ }
+			if (value === root.getAttribute('data-css-engine')) return;
+
+			var current = document.getElementById('theme-engine');
+			var next = document.createElement('link');
+			next.rel = 'stylesheet';
+			next.media = 'not all';
+			next.href = HREF[value];
+			next.addEventListener('load', function () {
+				next.media = 'all';
+				next.id = 'theme-engine';
+				current.remove();
+				root.setAttribute('data-css-engine', value);
+				markActive();
+			});
+			current.after(next);
+		});
+
+		document.addEventListener('DOMContentLoaded', markActive);
+	})();
+	</script>
+	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.5.0">
+	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.5.0">
+		<script src="../dist/ashlar.iife.js" defer></script>
+	<script src="dist/demo.js" defer></script>
+</head>
+<body data-ashlar-debug>
+	<!-- Toast container -->
+	<ul data-ashlar-toast>
+		<template data-ashlar-template="ashlar-toast-item">
+		<li data-ashlar-toast-item data-ashlar-attr="class:type">
+			<div class="icon">
+				<ul>
+					<li data-ashlar-toast-when="success"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg></li>
+					<li data-ashlar-toast-when="error"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-x"></use></svg></li>
+					<li data-ashlar-toast-when="warn"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-alert-triangle"></use></svg></li>
+					<li data-ashlar-toast-when="info"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-info-circle"></use></svg></li>
+				</ul>
+			</div>
+			<section class="content">
+				<header>
+					<strong class="title" data-ashlar-field="title"></strong>
+					<button type="button" data-ashlar-toast-close aria-label="Close"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+				</header>
+				<main class="body" data-ashlar-field="message"></main>
+			</section>
+		</li>
+		</template>
+	</ul>
+
+	<div class="app-wrapper">
+		<!-- Header -->
+		<header class="app-header">
+			<div class="header-left">
+				<button class="menu-toggle" data-ashlar-toggle-for="demo-sidebar" aria-label="Open menu">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu"></use></svg>
+				</button>
+				<h1>Table — Column Visibility</h1>
+			</div>
+			<div class="header-right">
+				<div class="header-actions">
+					<button type="button" id="demo-theme-trigger" data-ashlar-popover-for="demo-theme-picker" aria-label="Appearance">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg>
+					</button>
+					<div class="demo-theme-picker" data-ashlar-popover data-ashlar-popover-position="bottom-end" id="demo-theme-picker">
+						<div>
+							<section>
+								<h4>Mode</h4>
+								<ul>
+									<li><button type="button" data-demo-mode="light"><span class="demo-theme-swatch" data-preset="light" aria-hidden="true"></span>Light</button></li>
+									<li><button type="button" data-demo-mode="dark"><span class="demo-theme-swatch" data-preset="dark" aria-hidden="true"></span>Dark</button></li>
+								</ul>
+							</section>
+							<section>
+								<h4>Skin</h4>
+								<ul>
+									<li><button type="button" data-demo-skin="default"><span class="demo-theme-swatch" data-preset="solid" aria-hidden="true"></span>Solid</button></li>
+									<li><button type="button" data-demo-skin="outline"><span class="demo-theme-swatch" data-preset="outline" aria-hidden="true"></span>Outline</button></li>
+									<li><button type="button" data-demo-skin="hairline"><span class="demo-theme-swatch" data-preset="hairline" aria-hidden="true"></span>Hairline</button></li>
+									<li><button type="button" data-demo-skin="enterprise-edge"><span class="demo-theme-swatch" data-preset="enterprise-edge" aria-hidden="true"></span>Enterprise Edge</button></li>
+									<li><button type="button" data-demo-skin="glass"><span class="demo-theme-swatch" data-preset="skin-glass" aria-hidden="true"></span>Glass</button></li>
+								</ul>
+							</section>
+							<section>
+								<h4>Theme</h4>
+								<ul>
+									<li><button type="button" data-demo-theme="default"><span class="demo-theme-swatch" data-preset="default" aria-hidden="true"></span>Default</button></li>
+									<li><button type="button" data-demo-theme="ocean"><span class="demo-theme-swatch" data-preset="ocean" aria-hidden="true"></span>Ocean</button></li>
+									<li><button type="button" data-demo-theme="sunset"><span class="demo-theme-swatch" data-preset="sunset" aria-hidden="true"></span>Sunset</button></li>
+									<li><button type="button" data-demo-theme="midnight"><span class="demo-theme-swatch" data-preset="midnight" aria-hidden="true"></span>Midnight</button></li>
+									<li><button type="button" data-demo-theme="glass"><span class="demo-theme-swatch" data-preset="glass" aria-hidden="true"></span>Glass</button></li>
+									<li><button type="button" data-demo-theme="aurora"><span class="demo-theme-swatch" data-preset="aurora" aria-hidden="true"></span>Aurora</button></li>
+									<li><button type="button" data-demo-theme="violet"><span class="demo-theme-swatch" data-preset="violet" aria-hidden="true"></span>Violet</button></li>
+									<li><button type="button" data-demo-theme="cyber"><span class="demo-theme-swatch" data-preset="cyber" aria-hidden="true"></span>Cyber</button></li>
+								</ul>
+							</section>
+							<section>
+								<h4>Sidebar</h4>
+								<ul>
+									<li><button type="button" data-demo-sidebar="light"><span class="demo-theme-swatch" data-preset="sidebar-light" aria-hidden="true"></span>Light</button></li>
+									<li><button type="button" data-demo-sidebar="navy"><span class="demo-theme-swatch" data-preset="navy" aria-hidden="true"></span>Navy</button></li>
+								</ul>
+							</section>
+						</div>
+					</div>
+					<button type="button" id="demo-density-trigger" data-ashlar-popover-for="demo-density-picker" aria-label="Choose density">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-adjustments-horizontal"></use></svg>
+					</button>
+					<div class="demo-density-picker" data-ashlar-popover id="demo-density-picker">
+						<ul>
+							<li><button type="button" data-demo-density="compact">Compact</button></li>
+							<li><button type="button" data-demo-density="comfortable">Comfortable</button></li>
+							<li><button type="button" data-demo-density="spacious">Spacious</button></li>
+						</ul>
+					</div>
+					<button type="button" id="demo-engine-trigger" data-ashlar-popover-for="demo-engine-picker" aria-label="Choose CSS Engine" title="Choose CSS Engine">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-adjustments-alt"></use></svg>
+					</button>
+					<div class="demo-engine-picker" data-ashlar-popover id="demo-engine-picker">
+						<ul>
+							<li><button type="button" data-demo-engine="ashlar">Ashlar SCSS</button></li>
+							<li><button type="button" data-demo-engine="tailwind">Tailwind v4</button></li>
+							<li><button type="button" data-demo-engine="relaxed">Relaxed</button></li>
+						</ul>
+					</div>
+					<button type="button" onclick="window.dispatchEvent(new CustomEvent('ashlar-toast:enqueue', {detail:{type:'info', title:'Info', message:'This is a demo notification.'}}))">
+						<span>Test Toast</span>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<!-- App Body -->
+		<main class="app-main">
+		<!-- Sidebar -->
+		<aside class="app-sidebar" id="demo-sidebar" data-ashlar-toggle="open">
+			<header>
+				<button data-ashlar-toggle-for="demo-sidebar" data-ashlar-toggle-action="close" aria-label="Close sidebar"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+				<img class="logo logo-dark" src="ashlar-logo.svg#dark" alt="Ashlar">
+				<img class="logo logo-light" src="ashlar-logo.svg#light" alt="Ashlar">
+				<span class="app-name">ashlar-gui</span>
+				<search aria-label="Filter menu">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+					<input type="search" placeholder="Filter menu…" aria-label="Filter menu" data-ashlar-search-for="demo-nav">
+					<button type="button" data-ashlar-search-clear aria-label="Clear search"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg></button>
+				</search>
+			</header>
+
+			<main>
+				<nav class="nav" id="demo-nav" data-ashlar-nav="active" data-ashlar-search="" data-ashlar-search-items="li" data-ashlar-persist>
+					<ul>
+						<li><a href="index.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-home"></use></svg><span class="nav-label">Dashboard</span></a></li>
+						<li><a href="getting-started.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-rocket"></use></svg><span class="nav-label">Getting started</span></a></li>
+					</ul>
+
+					<h2 class="nav-section">CSS Components</h2>
+					<ul>
+						<li><a href="typography.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-typography"></use></svg><span class="nav-label">Typography</span></a></li>
+						<li><a href="cards.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-cards"></use></svg><span class="nav-label">Cards</span></a></li>
+						<li><a href="chip.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tag"></use></svg><span class="nav-label">Chip</span></a></li>
+						<li><a href="density.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-rows"></use></svg><span class="nav-label">Density</span></a></li>
+						<li><a href="tables.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table"></use></svg><span class="nav-label">Tables</span></a></li>
+						<li><a href="forms.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-forms"></use></svg><span class="nav-label">Forms &amp; Buttons</span></a></li>
+						<li><a href="layout.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-grid"></use></svg><span class="nav-label">Layout &amp; Grid</span></a></li>
+						<li><a href="split-layout.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-grid"></use></svg><span class="nav-label">Split Layout</span></a></li>
+						<li><a href="sections.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-list"></use></svg><span class="nav-label">Sections</span></a></li>
+						<li><a href="icons.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-icons"></use></svg><span class="nav-label">Icons</span></a></li>
+						<li><a href="utilities.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tool"></use></svg><span class="nav-label">Utilities</span></a></li>
+						<li><a href="mixins.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-code"></use></svg><span class="nav-label">Mixins Reference</span></a></li>
+						<li><a href="page-header.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-heading"></use></svg><span class="nav-label">Page Header</span></a></li>
+						<li><a href="prose.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-article"></use></svg><span class="nav-label">Prose</span></a></li>
+						<li><a href="stat-card.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chart-bar"></use></svg><span class="nav-label">Stat Card</span></a></li>
+						<li><a href="status-badge.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-badge"></use></svg><span class="nav-label">Status Badge</span></a></li>
+						<li><a href="stepper.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-numbers"></use></svg><span class="nav-label">Stepper</span></a></li>
+						<li><a href="timeline.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-timeline"></use></svg><span class="nav-label">Timeline</span></a></li>
+						<li><a href="empty-state.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-mood-empty"></use></svg><span class="nav-label">Empty State</span></a></li>
+					</ul>
+
+					<h2 class="nav-section">JS Components</h2>
+					<ul>
+						<li><a href="accordion.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-bottombar-expand"></use></svg><span class="nav-label">Accordion</span></a></li>
+						<li><a href="ajax.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-bolt"></use></svg><span class="nav-label">AJAX</span></a></li>
+						<li><a href="autoresize.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-vertical"></use></svg><span class="nav-label">Autoresize</span></a></li>
+						<li><a href="autosave.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-device-floppy"></use></svg><span class="nav-label">Autosave</span></a></li>
+						<li><a href="circular-progress.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-chart-donut"></use></svg><span class="nav-label">Circular Progress</span></a></li>
+						<li><a href="confirm.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-circle-check"></use></svg><span class="nav-label">Confirm</span></a></li>
+						<li><a href="dropdown.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-selector"></use></svg><span class="nav-label">Dropdown</span></a></li>
+						<li><a href="editor.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-pencil"></use></svg><span class="nav-label">Editor</span></a></li>
+						<li><a href="external-links.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-external-link"></use></svg><span class="nav-label">External Links</span></a></li>
+						<li><a href="filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-filter"></use></svg><span class="nav-label">Filter</span></a></li>
+						<li><a href="http.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-world"></use></svg><span class="nav-label">HTTP</span></a></li>
+						<li><a href="include.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-file-import"></use></svg><span class="nav-label">Include</span></a></li>
+						<li><a href="kbd.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-keyboard"></use></svg><span class="nav-label">Key (Shortcuts)</span></a></li>
+						<li><a href="link.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-link"></use></svg><span class="nav-label">Link</span></a></li>
+						<li><a href="localization.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-language"></use></svg><span class="nav-label">Localization (Date &amp; Number)</span></a></li>
+						<li><a href="modal.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-app-window"></use></svg><span class="nav-label">Modal</span></a></li>
+						<li><a href="nav.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-menu-2"></use></svg><span class="nav-label">Nav</span></a></li>
+						<li><a href="obfuscator.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-shield-check"></use></svg><span class="nav-label">Obfuscator</span></a></li>
+						<li><a href="persist.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Persist</span></a></li>
+						<li><a href="picklist.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-details"></use></svg><span class="nav-label">Picklist</span></a></li>
+						<li><a href="popover.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-message-2"></use></svg><span class="nav-label">Popover</span></a></li>
+						<li><a href="progress.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-progress"></use></svg><span class="nav-label">Progress</span></a></li>
+						<li><a href="repeater.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stack-2"></use></svg><span class="nav-label">Repeater</span></a></li>
+						<li><a href="router.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-route"></use></svg><span class="nav-label">Router</span></a></li>
+						<li><a href="search.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg><span class="nav-label">Search</span></a></li>
+						<li><a href="slug.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-link"></use></svg><span class="nav-label">Slug</span></a></li>
+						<li><a href="sortable.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg><span class="nav-label">Sortable</span></a></li>
+						<li><a href="store.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-cog"></use></svg><span class="nav-label">Store</span></a></li>
+						<li><a href="store-usecase.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-share"></use></svg><span class="nav-label">Store — Usecase</span></a></li>
+						<li><a href="list.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-list-details"></use></svg><span class="nav-label">List &amp; Card Grid</span></a></li>
+						<li><a href="coordinator.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-git-merge"></use></svg><span class="nav-label">Data Coordinator</span></a></li>
+						<li><a href="api-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug"></use></svg><span class="nav-label">API Connector</span></a></li>
+						<li><a href="couchdb-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug-connected"></use></svg><span class="nav-label">CouchDB Connector</span></a></li>
+						<li><a href="websocket-connector.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-plug-connected"></use></svg><span class="nav-label">WebSocket Connector</span></a></li>
+						<li><a href="api-queue.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stack-2"></use></svg><span class="nav-label">API Queue</span></a></li>
+						<li><a href="write-workflow.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-right-bar"></use></svg><span class="nav-label">Write Workflow (Form → Data)</span></a></li>
+						<li><a href="table.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table 1: SSR Pre-Rendered</span></a></li>
+						<li><a href="table-api.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database-share"></use></svg><span class="nav-label">Table 2: Remote API Sync</span></a></li>
+						<li><a href="table-seed.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Table 3: Injected JSON Seed</span></a></li>
+						<li><a href="table-filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
+						<li><a href="table-resize.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Column Resize</span></a></li>
+						<li><a href="table-columns.html" aria-current="page"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Column Visibility</span></a></li>
+						<li><a href="table-full.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
+						<li><a href="tabs.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
+						<li><a href="theme.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg><span class="nav-label">Theme</span></a></li>
+						<li><a href="time.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-clock"></use></svg><span class="nav-label">Time</span></a></li>
+						<li><a href="toast.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-notification"></use></svg><span class="nav-label">Toast</span></a></li>
+						<li><a href="toggle.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-toggle-left"></use></svg><span class="nav-label">Toggle</span></a></li>
+						<li><a href="tooltip.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-tooltip"></use></svg><span class="nav-label">Tooltip</span></a></li>
+						<li><a href="translations.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-language"></use></svg><span class="nav-label">Translations</span></a></li>
+						<li><a href="upload.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-upload"></use></svg><span class="nav-label">Upload</span></a></li>
+						<li><a href="validate.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-shield-check"></use></svg><span class="nav-label">Validate</span></a></li>
+						<li><a href="diagnostics.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-stethoscope"></use></svg><span class="nav-label">Diagnostics (DOM Linter)</span></a></li>
+					</ul>
+				</nav>
+			</main>
+
+			<footer>
+				<small>ashlar-gui v3.5.0</small>
+			</footer>
+		</aside>
+		<script>
+		// Sidebar tone bootstrap — applied before first paint. The default is the
+		// light sidebar; navy is a dark-polarity brand region.
+		(function () {
+			try {
+				if (localStorage.getItem('ashlar-demo-sidebar') === 'navy') {
+					var sidebar = document.getElementById('demo-sidebar');
+					sidebar.setAttribute('data-ashlar-mode', 'dark');
+					sidebar.setAttribute('data-ashlar-theme', 'navy');
+				}
+			} catch (e) { /* localStorage unavailable */ }
+		})();
+		</script>
+		<div class="app-scrim"></div>
+
+		<!-- Content -->
+		<section>
+			<div class="app-content-wrapper">
+<section class="section-card" data-demo-html>
+	<header><h3>SSR Table (Persisted)</h3></header>
+	<main>
+		<p>Column visibility is driven by <code>data-ashlar-table-columns</code> and stored in <code>data-ashlar-table-columns-hidden</code>. Name is authored <code>checked disabled</code> (required). The choice persists via <code>data-ashlar-persist</code> under <code>id="cols-ssr"</code>, and hidden columns remain in the row model so search, sort, and filter continue to match their text.</p>
+
+		<div id="cols-ssr" data-ashlar-table data-ashlar-table-columns data-ashlar-persist>
+			<header>
+				<button type="button" data-ashlar-popover-for="cols-ssr-popover" aria-label="Choose columns">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-settings"></use></svg>
+				</button>
+				<div data-ashlar-popover id="cols-ssr-popover">
+					<search aria-label="Search columns">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+						<input type="search" placeholder="Search..." data-ashlar-search-for="cols-ssr-list">
+						<button type="button" data-ashlar-search-clear data-ashlar-search-clear-for="cols-ssr-list" aria-label="Clear search">
+							<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+						</button>
+					</search>
+					<ul id="cols-ssr-list" aria-label="Columns" data-ashlar-search="" data-ashlar-search-items="label">
+						<li><label><input type="checkbox" data-ashlar-table-columns-toggle="name" checked disabled> Name</label></li>
+						<li><label><input type="checkbox" data-ashlar-table-columns-toggle="email" checked> Email</label></li>
+						<li><label><input type="checkbox" data-ashlar-table-columns-toggle="phone" checked> Phone</label></li>
+						<li><label><input type="checkbox" data-ashlar-table-columns-toggle="department" checked> Department</label></li>
+						<li><label><input type="checkbox" data-ashlar-table-columns-toggle="status" checked> Status</label></li>
+					</ul>
+				</div>
+			</header>
+			<table>
+				<thead>
+					<tr>
+						<th data-ashlar-table-col="name">Name</th>
+						<th data-ashlar-table-col="email">Email</th>
+						<th data-ashlar-table-col="phone">Phone</th>
+						<th data-ashlar-table-col="department">Department</th>
+						<th data-ashlar-table-col="status">Status</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td data-ashlar-label="Name">Ana Petrova</td>
+						<td data-ashlar-label="Email">ana.petrova@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 401</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Nikolov</td>
+						<td data-ashlar-label="Email">marko.nikolov@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 402</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Stojanovski</td>
+						<td data-ashlar-label="Email">ivan.stojanovski@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 403</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Dimitrova</td>
+						<td data-ashlar-label="Email">sara.dimitrova@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 404</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Ristova</td>
+						<td data-ashlar-label="Email">elena.ristova@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 405</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Angelov</td>
+						<td data-ashlar-label="Email">toni.angelov@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 406</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Ilievski</td>
+						<td data-ashlar-label="Email">boris.ilievski@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 407</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Gjorgjevska</td>
+						<td data-ashlar-label="Email">kristina.gjorgjevska@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 408</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Mitevski</td>
+						<td data-ashlar-label="Email">darko.mitevski@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 409</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Kostadinova</td>
+						<td data-ashlar-label="Email">maja.kostadinova@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 410</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Petrova</td>
+						<td data-ashlar-label="Email">luka.petrova@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 411</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Nikolov</td>
+						<td data-ashlar-label="Email">teodora.nikolov@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 412</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</main>
+</section>
+
+<section class="section-card" data-demo-html>
+	<header><h3>Virtual-Scroll Table (240 Rows)</h3></header>
+	<main>
+		<p>240 authored rows exceed <code>VIRTUAL_THRESHOLD</code> (200), so the table virtual-scrolls inside its own bounded scrollport. Recycled rows are re-marked on <code>ashlar-table:rows-rendered</code> so hidden columns stay hidden while scrolling. Not persisted.</p>
+
+		<div id="cols-virtual" data-ashlar-table data-ashlar-table-columns>
+			<header>
+				<button type="button" data-ashlar-popover-for="cols-virtual-popover" aria-label="Choose columns">
+					<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-settings"></use></svg>
+				</button>
+				<div data-ashlar-popover id="cols-virtual-popover">
+					<search aria-label="Search columns">
+						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-search"></use></svg>
+						<input type="search" placeholder="Search..." data-ashlar-search-for="cols-virtual-list">
+						<button type="button" data-ashlar-search-clear data-ashlar-search-clear-for="cols-virtual-list" aria-label="Clear search">
+							<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-x"></use></svg>
+						</button>
+					</search>
+					<ul id="cols-virtual-list" aria-label="Columns" data-ashlar-search="" data-ashlar-search-items="label">
+						<li><label><input type="checkbox" data-ashlar-table-columns-toggle="name" checked disabled> Name</label></li>
+						<li><label><input type="checkbox" data-ashlar-table-columns-toggle="email" checked> Email</label></li>
+						<li><label><input type="checkbox" data-ashlar-table-columns-toggle="phone" checked> Phone</label></li>
+						<li><label><input type="checkbox" data-ashlar-table-columns-toggle="department" checked> Department</label></li>
+						<li><label><input type="checkbox" data-ashlar-table-columns-toggle="status" checked> Status</label></li>
+					</ul>
+				</div>
+			</header>
+			<table>
+				<thead>
+					<tr>
+						<th data-ashlar-table-col="name">Name</th>
+						<th data-ashlar-table-col="email">Email</th>
+						<th data-ashlar-table-col="phone">Phone</th>
+						<th data-ashlar-table-col="department">Department</th>
+						<th data-ashlar-table-col="status">Status</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td data-ashlar-label="Name">Ana Petrova 13</td>
+						<td data-ashlar-label="Email">ana.petrova13@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 413</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Nikolov 14</td>
+						<td data-ashlar-label="Email">marko.nikolov14@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 414</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Stojanovski 15</td>
+						<td data-ashlar-label="Email">ivan.stojanovski15@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 415</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Dimitrova 16</td>
+						<td data-ashlar-label="Email">sara.dimitrova16@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 416</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Ristova 17</td>
+						<td data-ashlar-label="Email">elena.ristova17@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 417</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Angelov 18</td>
+						<td data-ashlar-label="Email">toni.angelov18@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 418</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Ilievski 19</td>
+						<td data-ashlar-label="Email">boris.ilievski19@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 419</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Gjorgjevska 20</td>
+						<td data-ashlar-label="Email">kristina.gjorgjevska20@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 420</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Mitevski 21</td>
+						<td data-ashlar-label="Email">darko.mitevski21@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 421</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Kostadinova 22</td>
+						<td data-ashlar-label="Email">maja.kostadinova22@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 422</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Petrova 23</td>
+						<td data-ashlar-label="Email">luka.petrova23@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 423</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Nikolov 24</td>
+						<td data-ashlar-label="Email">teodora.nikolov24@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 424</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Stefan Stojanovski 25</td>
+						<td data-ashlar-label="Email">stefan.stojanovski25@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 425</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivana Dimitrova 26</td>
+						<td data-ashlar-label="Email">ivana.dimitrova26@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 426</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Nikola Ristova 27</td>
+						<td data-ashlar-label="Email">nikola.ristova27@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 427</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sofija Angelov 28</td>
+						<td data-ashlar-label="Email">sofija.angelov28@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 428</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Aleksandar Ilievski 29</td>
+						<td data-ashlar-label="Email">aleksandar.ilievski29@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 429</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Milena Gjorgjevska 30</td>
+						<td data-ashlar-label="Email">milena.gjorgjevska30@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 430</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Viktor Mitevski 31</td>
+						<td data-ashlar-label="Email">viktor.mitevski31@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 431</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Jovana Kostadinova 32</td>
+						<td data-ashlar-label="Email">jovana.kostadinova32@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 432</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Filip Petrova 33</td>
+						<td data-ashlar-label="Email">filip.petrova33@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 433</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Tamara Nikolov 34</td>
+						<td data-ashlar-label="Email">tamara.nikolov34@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 434</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Goran Stojanovski 35</td>
+						<td data-ashlar-label="Email">goran.stojanovski35@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 435</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Dragana Dimitrova 36</td>
+						<td data-ashlar-label="Email">dragana.dimitrova36@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 436</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ana Ristova 37</td>
+						<td data-ashlar-label="Email">ana.ristova37@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 437</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Angelov 38</td>
+						<td data-ashlar-label="Email">marko.angelov38@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 438</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Ilievski 39</td>
+						<td data-ashlar-label="Email">ivan.ilievski39@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 439</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Gjorgjevska 40</td>
+						<td data-ashlar-label="Email">sara.gjorgjevska40@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 440</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Mitevski 41</td>
+						<td data-ashlar-label="Email">elena.mitevski41@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 441</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Kostadinova 42</td>
+						<td data-ashlar-label="Email">toni.kostadinova42@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 442</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Petrova 43</td>
+						<td data-ashlar-label="Email">boris.petrova43@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 443</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Nikolov 44</td>
+						<td data-ashlar-label="Email">kristina.nikolov44@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 444</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Stojanovski 45</td>
+						<td data-ashlar-label="Email">darko.stojanovski45@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 445</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Dimitrova 46</td>
+						<td data-ashlar-label="Email">maja.dimitrova46@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 446</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Ristova 47</td>
+						<td data-ashlar-label="Email">luka.ristova47@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 447</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Angelov 48</td>
+						<td data-ashlar-label="Email">teodora.angelov48@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 448</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Stefan Ilievski 49</td>
+						<td data-ashlar-label="Email">stefan.ilievski49@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 449</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivana Gjorgjevska 50</td>
+						<td data-ashlar-label="Email">ivana.gjorgjevska50@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 450</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Nikola Mitevski 51</td>
+						<td data-ashlar-label="Email">nikola.mitevski51@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 451</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sofija Kostadinova 52</td>
+						<td data-ashlar-label="Email">sofija.kostadinova52@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 452</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Aleksandar Petrova 53</td>
+						<td data-ashlar-label="Email">aleksandar.petrova53@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 453</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Milena Nikolov 54</td>
+						<td data-ashlar-label="Email">milena.nikolov54@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 454</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Viktor Stojanovski 55</td>
+						<td data-ashlar-label="Email">viktor.stojanovski55@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 455</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Jovana Dimitrova 56</td>
+						<td data-ashlar-label="Email">jovana.dimitrova56@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 456</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Filip Ristova 57</td>
+						<td data-ashlar-label="Email">filip.ristova57@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 457</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Tamara Angelov 58</td>
+						<td data-ashlar-label="Email">tamara.angelov58@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 458</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Goran Ilievski 59</td>
+						<td data-ashlar-label="Email">goran.ilievski59@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 459</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Dragana Gjorgjevska 60</td>
+						<td data-ashlar-label="Email">dragana.gjorgjevska60@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 460</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ana Mitevski 61</td>
+						<td data-ashlar-label="Email">ana.mitevski61@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 461</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Kostadinova 62</td>
+						<td data-ashlar-label="Email">marko.kostadinova62@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 462</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Petrova 63</td>
+						<td data-ashlar-label="Email">ivan.petrova63@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 463</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Nikolov 64</td>
+						<td data-ashlar-label="Email">sara.nikolov64@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 464</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Stojanovski 65</td>
+						<td data-ashlar-label="Email">elena.stojanovski65@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 465</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Dimitrova 66</td>
+						<td data-ashlar-label="Email">toni.dimitrova66@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 466</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Ristova 67</td>
+						<td data-ashlar-label="Email">boris.ristova67@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 467</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Angelov 68</td>
+						<td data-ashlar-label="Email">kristina.angelov68@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 468</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Ilievski 69</td>
+						<td data-ashlar-label="Email">darko.ilievski69@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 469</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Gjorgjevska 70</td>
+						<td data-ashlar-label="Email">maja.gjorgjevska70@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 470</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Mitevski 71</td>
+						<td data-ashlar-label="Email">luka.mitevski71@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 471</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Kostadinova 72</td>
+						<td data-ashlar-label="Email">teodora.kostadinova72@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 472</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Stefan Petrova 73</td>
+						<td data-ashlar-label="Email">stefan.petrova73@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 473</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivana Nikolov 74</td>
+						<td data-ashlar-label="Email">ivana.nikolov74@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 474</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Nikola Stojanovski 75</td>
+						<td data-ashlar-label="Email">nikola.stojanovski75@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 475</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sofija Dimitrova 76</td>
+						<td data-ashlar-label="Email">sofija.dimitrova76@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 476</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Aleksandar Ristova 77</td>
+						<td data-ashlar-label="Email">aleksandar.ristova77@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 477</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Milena Angelov 78</td>
+						<td data-ashlar-label="Email">milena.angelov78@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 478</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Viktor Ilievski 79</td>
+						<td data-ashlar-label="Email">viktor.ilievski79@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 479</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Jovana Gjorgjevska 80</td>
+						<td data-ashlar-label="Email">jovana.gjorgjevska80@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 480</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Filip Mitevski 81</td>
+						<td data-ashlar-label="Email">filip.mitevski81@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 481</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Tamara Kostadinova 82</td>
+						<td data-ashlar-label="Email">tamara.kostadinova82@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 482</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Goran Petrova 83</td>
+						<td data-ashlar-label="Email">goran.petrova83@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 483</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Dragana Nikolov 84</td>
+						<td data-ashlar-label="Email">dragana.nikolov84@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 484</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ana Stojanovski 85</td>
+						<td data-ashlar-label="Email">ana.stojanovski85@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 485</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Dimitrova 86</td>
+						<td data-ashlar-label="Email">marko.dimitrova86@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 486</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Ristova 87</td>
+						<td data-ashlar-label="Email">ivan.ristova87@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 487</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Angelov 88</td>
+						<td data-ashlar-label="Email">sara.angelov88@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 488</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Ilievski 89</td>
+						<td data-ashlar-label="Email">elena.ilievski89@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 489</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Gjorgjevska 90</td>
+						<td data-ashlar-label="Email">toni.gjorgjevska90@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 490</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Mitevski 91</td>
+						<td data-ashlar-label="Email">boris.mitevski91@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 491</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Kostadinova 92</td>
+						<td data-ashlar-label="Email">kristina.kostadinova92@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 492</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Petrova 93</td>
+						<td data-ashlar-label="Email">darko.petrova93@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 493</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Nikolov 94</td>
+						<td data-ashlar-label="Email">maja.nikolov94@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 494</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Stojanovski 95</td>
+						<td data-ashlar-label="Email">luka.stojanovski95@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 495</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Dimitrova 96</td>
+						<td data-ashlar-label="Email">teodora.dimitrova96@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 496</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Stefan Ristova 97</td>
+						<td data-ashlar-label="Email">stefan.ristova97@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 497</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivana Angelov 98</td>
+						<td data-ashlar-label="Email">ivana.angelov98@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 498</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Nikola Ilievski 99</td>
+						<td data-ashlar-label="Email">nikola.ilievski99@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 499</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sofija Gjorgjevska 100</td>
+						<td data-ashlar-label="Email">sofija.gjorgjevska100@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 500</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Aleksandar Mitevski 101</td>
+						<td data-ashlar-label="Email">aleksandar.mitevski101@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 501</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Milena Kostadinova 102</td>
+						<td data-ashlar-label="Email">milena.kostadinova102@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 502</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Viktor Petrova 103</td>
+						<td data-ashlar-label="Email">viktor.petrova103@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 503</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Jovana Nikolov 104</td>
+						<td data-ashlar-label="Email">jovana.nikolov104@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 504</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Filip Stojanovski 105</td>
+						<td data-ashlar-label="Email">filip.stojanovski105@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 505</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Tamara Dimitrova 106</td>
+						<td data-ashlar-label="Email">tamara.dimitrova106@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 506</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Goran Ristova 107</td>
+						<td data-ashlar-label="Email">goran.ristova107@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 507</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Dragana Angelov 108</td>
+						<td data-ashlar-label="Email">dragana.angelov108@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 508</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ana Ilievski 109</td>
+						<td data-ashlar-label="Email">ana.ilievski109@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 509</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Gjorgjevska 110</td>
+						<td data-ashlar-label="Email">marko.gjorgjevska110@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 510</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Mitevski 111</td>
+						<td data-ashlar-label="Email">ivan.mitevski111@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 511</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Kostadinova 112</td>
+						<td data-ashlar-label="Email">sara.kostadinova112@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 512</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Petrova 113</td>
+						<td data-ashlar-label="Email">elena.petrova113@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 513</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Nikolov 114</td>
+						<td data-ashlar-label="Email">toni.nikolov114@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 514</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Stojanovski 115</td>
+						<td data-ashlar-label="Email">boris.stojanovski115@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 515</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Dimitrova 116</td>
+						<td data-ashlar-label="Email">kristina.dimitrova116@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 516</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Ristova 117</td>
+						<td data-ashlar-label="Email">darko.ristova117@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 517</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Angelov 118</td>
+						<td data-ashlar-label="Email">maja.angelov118@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 518</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Ilievski 119</td>
+						<td data-ashlar-label="Email">luka.ilievski119@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 519</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Gjorgjevska 120</td>
+						<td data-ashlar-label="Email">teodora.gjorgjevska120@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 520</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Stefan Mitevski 121</td>
+						<td data-ashlar-label="Email">stefan.mitevski121@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 521</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivana Kostadinova 122</td>
+						<td data-ashlar-label="Email">ivana.kostadinova122@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 522</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Nikola Petrova 123</td>
+						<td data-ashlar-label="Email">nikola.petrova123@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 523</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sofija Nikolov 124</td>
+						<td data-ashlar-label="Email">sofija.nikolov124@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 524</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Aleksandar Stojanovski 125</td>
+						<td data-ashlar-label="Email">aleksandar.stojanovski125@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 525</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Milena Dimitrova 126</td>
+						<td data-ashlar-label="Email">milena.dimitrova126@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 526</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Viktor Ristova 127</td>
+						<td data-ashlar-label="Email">viktor.ristova127@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 527</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Jovana Angelov 128</td>
+						<td data-ashlar-label="Email">jovana.angelov128@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 528</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Filip Ilievski 129</td>
+						<td data-ashlar-label="Email">filip.ilievski129@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 529</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Tamara Gjorgjevska 130</td>
+						<td data-ashlar-label="Email">tamara.gjorgjevska130@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 530</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Goran Mitevski 131</td>
+						<td data-ashlar-label="Email">goran.mitevski131@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 531</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Dragana Kostadinova 132</td>
+						<td data-ashlar-label="Email">dragana.kostadinova132@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 532</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ana Petrova 133</td>
+						<td data-ashlar-label="Email">ana.petrova133@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 533</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Nikolov 134</td>
+						<td data-ashlar-label="Email">marko.nikolov134@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 534</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Stojanovski 135</td>
+						<td data-ashlar-label="Email">ivan.stojanovski135@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 535</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Dimitrova 136</td>
+						<td data-ashlar-label="Email">sara.dimitrova136@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 536</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Ristova 137</td>
+						<td data-ashlar-label="Email">elena.ristova137@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 537</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Angelov 138</td>
+						<td data-ashlar-label="Email">toni.angelov138@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 538</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Ilievski 139</td>
+						<td data-ashlar-label="Email">boris.ilievski139@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 539</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Gjorgjevska 140</td>
+						<td data-ashlar-label="Email">kristina.gjorgjevska140@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 540</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Mitevski 141</td>
+						<td data-ashlar-label="Email">darko.mitevski141@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 541</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Kostadinova 142</td>
+						<td data-ashlar-label="Email">maja.kostadinova142@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 542</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Petrova 143</td>
+						<td data-ashlar-label="Email">luka.petrova143@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 543</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Nikolov 144</td>
+						<td data-ashlar-label="Email">teodora.nikolov144@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 544</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Stefan Stojanovski 145</td>
+						<td data-ashlar-label="Email">stefan.stojanovski145@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 545</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivana Dimitrova 146</td>
+						<td data-ashlar-label="Email">ivana.dimitrova146@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 546</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Nikola Ristova 147</td>
+						<td data-ashlar-label="Email">nikola.ristova147@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 547</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sofija Angelov 148</td>
+						<td data-ashlar-label="Email">sofija.angelov148@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 548</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Aleksandar Ilievski 149</td>
+						<td data-ashlar-label="Email">aleksandar.ilievski149@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 549</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Milena Gjorgjevska 150</td>
+						<td data-ashlar-label="Email">milena.gjorgjevska150@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 550</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Viktor Mitevski 151</td>
+						<td data-ashlar-label="Email">viktor.mitevski151@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 551</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Jovana Kostadinova 152</td>
+						<td data-ashlar-label="Email">jovana.kostadinova152@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 552</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Filip Petrova 153</td>
+						<td data-ashlar-label="Email">filip.petrova153@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 553</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Tamara Nikolov 154</td>
+						<td data-ashlar-label="Email">tamara.nikolov154@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 554</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Goran Stojanovski 155</td>
+						<td data-ashlar-label="Email">goran.stojanovski155@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 555</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Dragana Dimitrova 156</td>
+						<td data-ashlar-label="Email">dragana.dimitrova156@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 556</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ana Ristova 157</td>
+						<td data-ashlar-label="Email">ana.ristova157@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 557</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Angelov 158</td>
+						<td data-ashlar-label="Email">marko.angelov158@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 558</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Ilievski 159</td>
+						<td data-ashlar-label="Email">ivan.ilievski159@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 559</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Gjorgjevska 160</td>
+						<td data-ashlar-label="Email">sara.gjorgjevska160@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 560</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Mitevski 161</td>
+						<td data-ashlar-label="Email">elena.mitevski161@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 561</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Kostadinova 162</td>
+						<td data-ashlar-label="Email">toni.kostadinova162@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 562</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Petrova 163</td>
+						<td data-ashlar-label="Email">boris.petrova163@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 563</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Nikolov 164</td>
+						<td data-ashlar-label="Email">kristina.nikolov164@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 564</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Stojanovski 165</td>
+						<td data-ashlar-label="Email">darko.stojanovski165@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 565</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Dimitrova 166</td>
+						<td data-ashlar-label="Email">maja.dimitrova166@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 566</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Ristova 167</td>
+						<td data-ashlar-label="Email">luka.ristova167@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 567</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Angelov 168</td>
+						<td data-ashlar-label="Email">teodora.angelov168@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 568</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Stefan Ilievski 169</td>
+						<td data-ashlar-label="Email">stefan.ilievski169@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 569</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivana Gjorgjevska 170</td>
+						<td data-ashlar-label="Email">ivana.gjorgjevska170@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 570</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Nikola Mitevski 171</td>
+						<td data-ashlar-label="Email">nikola.mitevski171@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 571</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sofija Kostadinova 172</td>
+						<td data-ashlar-label="Email">sofija.kostadinova172@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 572</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Aleksandar Petrova 173</td>
+						<td data-ashlar-label="Email">aleksandar.petrova173@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 573</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Milena Nikolov 174</td>
+						<td data-ashlar-label="Email">milena.nikolov174@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 574</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Viktor Stojanovski 175</td>
+						<td data-ashlar-label="Email">viktor.stojanovski175@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 575</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Jovana Dimitrova 176</td>
+						<td data-ashlar-label="Email">jovana.dimitrova176@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 576</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Filip Ristova 177</td>
+						<td data-ashlar-label="Email">filip.ristova177@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 577</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Tamara Angelov 178</td>
+						<td data-ashlar-label="Email">tamara.angelov178@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 578</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Goran Ilievski 179</td>
+						<td data-ashlar-label="Email">goran.ilievski179@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 579</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Dragana Gjorgjevska 180</td>
+						<td data-ashlar-label="Email">dragana.gjorgjevska180@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 580</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ana Mitevski 181</td>
+						<td data-ashlar-label="Email">ana.mitevski181@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 581</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Kostadinova 182</td>
+						<td data-ashlar-label="Email">marko.kostadinova182@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 582</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Petrova 183</td>
+						<td data-ashlar-label="Email">ivan.petrova183@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 583</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Nikolov 184</td>
+						<td data-ashlar-label="Email">sara.nikolov184@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 584</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Stojanovski 185</td>
+						<td data-ashlar-label="Email">elena.stojanovski185@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 585</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Dimitrova 186</td>
+						<td data-ashlar-label="Email">toni.dimitrova186@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 586</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Ristova 187</td>
+						<td data-ashlar-label="Email">boris.ristova187@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 587</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Angelov 188</td>
+						<td data-ashlar-label="Email">kristina.angelov188@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 588</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Ilievski 189</td>
+						<td data-ashlar-label="Email">darko.ilievski189@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 589</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Gjorgjevska 190</td>
+						<td data-ashlar-label="Email">maja.gjorgjevska190@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 590</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Mitevski 191</td>
+						<td data-ashlar-label="Email">luka.mitevski191@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 591</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Kostadinova 192</td>
+						<td data-ashlar-label="Email">teodora.kostadinova192@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 592</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Stefan Petrova 193</td>
+						<td data-ashlar-label="Email">stefan.petrova193@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 593</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivana Nikolov 194</td>
+						<td data-ashlar-label="Email">ivana.nikolov194@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 594</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Nikola Stojanovski 195</td>
+						<td data-ashlar-label="Email">nikola.stojanovski195@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 595</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sofija Dimitrova 196</td>
+						<td data-ashlar-label="Email">sofija.dimitrova196@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 596</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Aleksandar Ristova 197</td>
+						<td data-ashlar-label="Email">aleksandar.ristova197@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 597</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Milena Angelov 198</td>
+						<td data-ashlar-label="Email">milena.angelov198@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 598</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Viktor Ilievski 199</td>
+						<td data-ashlar-label="Email">viktor.ilievski199@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 599</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Jovana Gjorgjevska 200</td>
+						<td data-ashlar-label="Email">jovana.gjorgjevska200@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 600</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Filip Mitevski 201</td>
+						<td data-ashlar-label="Email">filip.mitevski201@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 601</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Tamara Kostadinova 202</td>
+						<td data-ashlar-label="Email">tamara.kostadinova202@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 602</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Goran Petrova 203</td>
+						<td data-ashlar-label="Email">goran.petrova203@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 603</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Dragana Nikolov 204</td>
+						<td data-ashlar-label="Email">dragana.nikolov204@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 604</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ana Stojanovski 205</td>
+						<td data-ashlar-label="Email">ana.stojanovski205@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 605</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Dimitrova 206</td>
+						<td data-ashlar-label="Email">marko.dimitrova206@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 606</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Ristova 207</td>
+						<td data-ashlar-label="Email">ivan.ristova207@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 607</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Angelov 208</td>
+						<td data-ashlar-label="Email">sara.angelov208@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 608</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Ilievski 209</td>
+						<td data-ashlar-label="Email">elena.ilievski209@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 609</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Gjorgjevska 210</td>
+						<td data-ashlar-label="Email">toni.gjorgjevska210@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 610</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Mitevski 211</td>
+						<td data-ashlar-label="Email">boris.mitevski211@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 611</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Kostadinova 212</td>
+						<td data-ashlar-label="Email">kristina.kostadinova212@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 612</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Petrova 213</td>
+						<td data-ashlar-label="Email">darko.petrova213@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 613</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Nikolov 214</td>
+						<td data-ashlar-label="Email">maja.nikolov214@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 614</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Stojanovski 215</td>
+						<td data-ashlar-label="Email">luka.stojanovski215@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 615</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Dimitrova 216</td>
+						<td data-ashlar-label="Email">teodora.dimitrova216@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 616</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Stefan Ristova 217</td>
+						<td data-ashlar-label="Email">stefan.ristova217@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 617</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivana Angelov 218</td>
+						<td data-ashlar-label="Email">ivana.angelov218@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 618</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Nikola Ilievski 219</td>
+						<td data-ashlar-label="Email">nikola.ilievski219@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 619</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sofija Gjorgjevska 220</td>
+						<td data-ashlar-label="Email">sofija.gjorgjevska220@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 620</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Aleksandar Mitevski 221</td>
+						<td data-ashlar-label="Email">aleksandar.mitevski221@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 621</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Milena Kostadinova 222</td>
+						<td data-ashlar-label="Email">milena.kostadinova222@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 622</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Viktor Petrova 223</td>
+						<td data-ashlar-label="Email">viktor.petrova223@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 623</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Jovana Nikolov 224</td>
+						<td data-ashlar-label="Email">jovana.nikolov224@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 624</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Filip Stojanovski 225</td>
+						<td data-ashlar-label="Email">filip.stojanovski225@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 625</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Tamara Dimitrova 226</td>
+						<td data-ashlar-label="Email">tamara.dimitrova226@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 626</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Goran Ristova 227</td>
+						<td data-ashlar-label="Email">goran.ristova227@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 627</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Dragana Angelov 228</td>
+						<td data-ashlar-label="Email">dragana.angelov228@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 628</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ana Ilievski 229</td>
+						<td data-ashlar-label="Email">ana.ilievski229@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 629</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Marko Gjorgjevska 230</td>
+						<td data-ashlar-label="Email">marko.gjorgjevska230@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 630</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivan Mitevski 231</td>
+						<td data-ashlar-label="Email">ivan.mitevski231@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 631</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sara Kostadinova 232</td>
+						<td data-ashlar-label="Email">sara.kostadinova232@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 632</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Elena Petrova 233</td>
+						<td data-ashlar-label="Email">elena.petrova233@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 633</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Toni Nikolov 234</td>
+						<td data-ashlar-label="Email">toni.nikolov234@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 634</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Boris Stojanovski 235</td>
+						<td data-ashlar-label="Email">boris.stojanovski235@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 635</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Kristina Dimitrova 236</td>
+						<td data-ashlar-label="Email">kristina.dimitrova236@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 636</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Darko Ristova 237</td>
+						<td data-ashlar-label="Email">darko.ristova237@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 637</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Maja Angelov 238</td>
+						<td data-ashlar-label="Email">maja.angelov238@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 638</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Luka Ilievski 239</td>
+						<td data-ashlar-label="Email">luka.ilievski239@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 639</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Teodora Gjorgjevska 240</td>
+						<td data-ashlar-label="Email">teodora.gjorgjevska240@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 640</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Stefan Mitevski 241</td>
+						<td data-ashlar-label="Email">stefan.mitevski241@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 641</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Ivana Kostadinova 242</td>
+						<td data-ashlar-label="Email">ivana.kostadinova242@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 642</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Nikola Petrova 243</td>
+						<td data-ashlar-label="Email">nikola.petrova243@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 643</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Sofija Nikolov 244</td>
+						<td data-ashlar-label="Email">sofija.nikolov244@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 644</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Aleksandar Stojanovski 245</td>
+						<td data-ashlar-label="Email">aleksandar.stojanovski245@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 645</td>
+						<td data-ashlar-label="Department">Engineering</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Milena Dimitrova 246</td>
+						<td data-ashlar-label="Email">milena.dimitrova246@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 646</td>
+						<td data-ashlar-label="Department">Design</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Viktor Ristova 247</td>
+						<td data-ashlar-label="Email">viktor.ristova247@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 647</td>
+						<td data-ashlar-label="Department">Marketing</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Jovana Angelov 248</td>
+						<td data-ashlar-label="Email">jovana.angelov248@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 648</td>
+						<td data-ashlar-label="Department">Finance</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Filip Ilievski 249</td>
+						<td data-ashlar-label="Email">filip.ilievski249@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 649</td>
+						<td data-ashlar-label="Department">HR</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Tamara Gjorgjevska 250</td>
+						<td data-ashlar-label="Email">tamara.gjorgjevska250@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 650</td>
+						<td data-ashlar-label="Department">QA</td>
+						<td data-ashlar-label="Status"><span class="badge success">Active</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Goran Mitevski 251</td>
+						<td data-ashlar-label="Email">goran.mitevski251@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 651</td>
+						<td data-ashlar-label="Department">Product</td>
+						<td data-ashlar-label="Status"><span class="badge error">Inactive</span></td>
+					</tr>
+					<tr>
+						<td data-ashlar-label="Name">Dragana Kostadinova 252</td>
+						<td data-ashlar-label="Email">dragana.kostadinova252@example.com</td>
+						<td data-ashlar-label="Phone">+389 70 100 652</td>
+						<td data-ashlar-label="Department">Operations</td>
+						<td data-ashlar-label="Status"><span class="badge warning">On Leave</span></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</main>
+</section>
+			</div>
+		</section>
+
+		<!-- Footer -->
+		<footer class="app-footer">
+			<span>ashlar-gui &copy; 2026 LiveNetworks</span>
+			<span>Ashlar v3.5.0</span>
+		</footer>
+		</main>
+	</div><!-- /.app-wrapper -->
+
+	<script>
+	(function () {
+		const KEY = 'ashlar-demo-mode';
+		const VALID = ['light', 'dark'];
+		const root = document.documentElement;
+
+		function markActive() {
+			const current = root.getAttribute('data-ashlar-mode') || 'light';
+			document.querySelectorAll('[data-demo-mode]').forEach(function (btn) {
+				if (btn.getAttribute('data-demo-mode') === current) {
+					btn.setAttribute('aria-current', 'true');
+				} else {
+					btn.removeAttribute('aria-current');
+				}
+			});
+		}
+
+		document.addEventListener('click', function (e) {
+			const btn = e.target.closest('[data-demo-mode]');
+			if (!btn) return;
+			const value = btn.getAttribute('data-demo-mode');
+			if (VALID.indexOf(value) === -1) return;
+			root.setAttribute('data-ashlar-mode', value);
+			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
+			markActive();
+			const popover = document.getElementById('demo-theme-picker');
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
+			}
+		});
+
+		document.addEventListener('DOMContentLoaded', markActive);
+		if (document.readyState !== 'loading') markActive();
+	})();
+
+	(function () {
+		const KEY = 'ashlar-demo-skin';
+		const VALID = ['glass', 'outline', 'hairline', 'enterprise-edge'];
+		const root = document.documentElement;
+
+		function markActive() {
+			const current = root.getAttribute('data-ashlar-skin') || 'default';
+			document.querySelectorAll('[data-demo-skin]').forEach(function (btn) {
+				if (btn.getAttribute('data-demo-skin') === current) {
+					btn.setAttribute('aria-current', 'true');
+				} else {
+					btn.removeAttribute('aria-current');
+				}
+			});
+		}
+
+		document.addEventListener('click', function (e) {
+			const btn = e.target.closest('[data-demo-skin]');
+			if (!btn) return;
+			const value = btn.getAttribute('data-demo-skin');
+			if (value === 'default') {
+				root.removeAttribute('data-ashlar-skin');
+				try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+			} else if (VALID.indexOf(value) !== -1) {
+				root.setAttribute('data-ashlar-skin', value);
+				try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
+			} else {
+				return;
+			}
+			markActive();
+			const popover = document.getElementById('demo-theme-picker');
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
+			}
+		});
+
+		document.addEventListener('DOMContentLoaded', markActive);
+		if (document.readyState !== 'loading') markActive();
+	})();
+
+	(function () {
+		const KEY = 'ashlar-demo-theme';
+		const VALID = ['ocean', 'sunset', 'midnight', 'glass', 'aurora', 'violet', 'cyber'];
+		const root = document.documentElement;
+
+		function markActive() {
+			const current = root.getAttribute('data-ashlar-theme') || 'default';
+			document.querySelectorAll('[data-demo-theme]').forEach(function (btn) {
+				if (btn.getAttribute('data-demo-theme') === current) {
+					btn.setAttribute('aria-current', 'true');
+				} else {
+					btn.removeAttribute('aria-current');
+				}
+			});
+		}
+
+		document.addEventListener('click', function (e) {
+			const btn = e.target.closest('[data-demo-theme]');
+			if (!btn) return;
+			const value = btn.getAttribute('data-demo-theme');
+			if (value === 'default') {
+				root.removeAttribute('data-ashlar-theme');
+				try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+			} else if (VALID.indexOf(value) !== -1) {
+				root.setAttribute('data-ashlar-theme', value);
+				try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
+			} else {
+				return;
+			}
+			markActive();
+			const popover = document.getElementById('demo-theme-picker');
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
+			}
+		});
+
+		document.addEventListener('DOMContentLoaded', markActive);
+		if (document.readyState !== 'loading') markActive();
+	})();
+
+	(function () {
+		const root = document.documentElement;
+
+		function markActive() {
+			const btn = document.querySelector('[data-demo-preset="glass-legacy"]');
+			if (!btn) return;
+			const isActive = root.getAttribute('data-ashlar-skin') === 'glass'
+				&& root.getAttribute('data-ashlar-theme') === 'glass'
+				&& root.getAttribute('data-ashlar-mode') === 'dark';
+			if (isActive) {
+				btn.setAttribute('aria-current', 'true');
+			} else {
+				btn.removeAttribute('aria-current');
+			}
+		}
+
+		document.addEventListener('click', function (e) {
+			const btn = e.target.closest('[data-demo-preset="glass-legacy"]');
+			if (!btn) return;
+			root.setAttribute('data-ashlar-skin', 'glass');
+			root.setAttribute('data-ashlar-theme', 'glass');
+			root.setAttribute('data-ashlar-mode', 'dark');
+			try {
+				localStorage.setItem('ashlar-demo-skin', 'glass');
+				localStorage.setItem('ashlar-demo-theme', 'glass');
+				localStorage.setItem('ashlar-demo-mode', 'dark');
+			} catch (e) { /* ignore */ }
+			document.querySelectorAll('[data-demo-mode],[data-demo-skin],[data-demo-theme]').forEach(function (b) {
+				b.removeAttribute('aria-current');
+			});
+			const modeDark = document.querySelector('[data-demo-mode="dark"]');
+			const skinGlass = document.querySelector('[data-demo-skin="glass"]');
+			const themeGlass = document.querySelector('[data-demo-theme="glass"]');
+			if (modeDark) modeDark.setAttribute('aria-current', 'true');
+			if (skinGlass) skinGlass.setAttribute('aria-current', 'true');
+			if (themeGlass) themeGlass.setAttribute('aria-current', 'true');
+			markActive();
+			const popover = document.getElementById('demo-theme-picker');
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
+			}
+		});
+
+		document.addEventListener('DOMContentLoaded', markActive);
+		if (document.readyState !== 'loading') markActive();
+	})();
+
+	(function () {
+		const KEY = 'ashlar-demo-density';
+		const VALID = ['compact', 'comfortable', 'spacious'];
+		const root = document.documentElement;
+
+		function markActive() {
+			const current = root.getAttribute('data-ashlar-density') || 'comfortable';
+			document.querySelectorAll('[data-demo-density]').forEach(function (btn) {
+				if (btn.getAttribute('data-demo-density') === current) {
+					btn.setAttribute('aria-current', 'true');
+				} else {
+					btn.removeAttribute('aria-current');
+				}
+			});
+		}
+
+		document.addEventListener('click', function (e) {
+			const btn = e.target.closest('[data-demo-density]');
+			if (!btn) return;
+			const value = btn.getAttribute('data-demo-density');
+			if (VALID.indexOf(value) === -1) return;
+			root.setAttribute('data-ashlar-density', value);
+			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
+			markActive();
+			const popover = document.getElementById('demo-density-picker');
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
+			}
+		});
+
+		document.addEventListener('DOMContentLoaded', markActive);
+		if (document.readyState !== 'loading') markActive();
+	})();
+
+
+	(function () {
+		const KEY = 'ashlar-demo-sidebar';
+		const VALID = ['light', 'navy'];
+		const sidebar = document.getElementById('demo-sidebar');
+
+		function markActive() {
+			const current = sidebar && sidebar.getAttribute('data-ashlar-theme') === 'navy' ? 'navy' : 'light';
+			document.querySelectorAll('[data-demo-sidebar]').forEach(function (btn) {
+				if (btn.getAttribute('data-demo-sidebar') === current) {
+					btn.setAttribute('aria-current', 'true');
+				} else {
+					btn.removeAttribute('aria-current');
+				}
+			});
+		}
+
+		document.addEventListener('click', function (e) {
+			const btn = e.target.closest('[data-demo-sidebar]');
+			if (!btn || !sidebar) return;
+			const value = btn.getAttribute('data-demo-sidebar');
+			if (VALID.indexOf(value) === -1) return;
+			if (value === 'navy') {
+				sidebar.setAttribute('data-ashlar-mode', 'dark');
+				sidebar.setAttribute('data-ashlar-theme', 'navy');
+			} else {
+				sidebar.removeAttribute('data-ashlar-mode');
+				sidebar.removeAttribute('data-ashlar-theme');
+			}
+			try { localStorage.setItem(KEY, value); } catch (e) { /* ignore */ }
+			markActive();
+			const popover = document.getElementById('demo-theme-picker');
+			if (popover && popover.ashlarPopover && popover.ashlarPopover.close) {
+				popover.ashlarPopover.close();
+			}
+		});
+
+		document.addEventListener('DOMContentLoaded', markActive);
+		if (document.readyState !== 'loading') markActive();
+	})();
+	</script>
+</body>
+</html>

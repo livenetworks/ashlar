@@ -61,9 +61,9 @@ test('generated catalogs have strict schemas, shape preservation, and accurate p
 	assert.equal(index.$schema, 'http://json-schema.org/draft-07/schema#');
 
 	const eventNames = Object.keys(index.events);
-	assert.equal(eventNames.length, 268, 'Flat index event count must be exactly 268');
+	assert.equal(eventNames.length, 272, 'Flat index event count must be exactly 272');
 	assert.ok(index.events['ashlar-list:request-clear-selection'].listened_by.includes('list'));
-	assert.ok(index.events['ashlar-table:request-clear-selection'].listened_by.includes('table'));
+	assert.ok(index.events['ashlar-table-select:request-clear'].listened_by.includes('table-select'));
 	for (const action of ['force-sync', 'apply-sync', 'apply-query']) {
 		const command = index.events['ashlar-data-store:request-' + action];
 		assert.ok(command.emitted_by.includes('data-coordinator'));
@@ -122,7 +122,7 @@ test('generated catalogs have strict schemas, shape preservation, and accurate p
 
 	// 60 allowlist entries across by-component (29 dc emits + 18 dc listens + 8 ds listens + 5 fill)
 	assert.equal(dynamicAllowlistCount, 60, 'by-component dynamic-allowlist entries count must be exactly 60');
-	assert.equal(staticCount, 327, 'by-component static entries count must be exactly 327');
+	assert.equal(staticCount, 337, 'by-component static entries count must be exactly 337');
 	assert.ok(index.events['ashlar-router:navigated'].listened_by.includes('ui-coordinator'));
 	assert.ok(index.events['ashlar-modal:open'].listened_by.includes('ui-coordinator'));
 	assert.ok(index.events['ashlar-dropdown:request-close'].emitted_by.includes('ui-coordinator'));

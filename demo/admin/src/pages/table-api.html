@@ -127,7 +127,7 @@
 					id="hybrid-table-connector"></li>
 			</ul>
 
-			<section data-ashlar-table="hybrid-docs" data-ashlar-table-source="hybrid-docs" data-ashlar-table-selectable
+			<section data-ashlar-table="hybrid-docs" data-ashlar-table-source="hybrid-docs" data-ashlar-table-select
 				data-ashlar-table-window="1000" data-ashlar-table-window-page="200" id="hybrid-table" class="data-table-demo">
 				<table>
 					<thead>
@@ -153,7 +153,7 @@
 							</th>
 						</tr>
 						<tr>
-							<th data-ashlar-table-col-select></th>
+							<th data-ashlar-table-select-all></th>
 							<th data-ashlar-table-col="title">
 								Title
 								<ul data-ashlar-sort="hybrid-docs" data-ashlar-sort-field="title" data-ashlar-sort-state="none"
@@ -345,14 +345,14 @@
 					<p>
 						<span class="hidden"><span data-ashlar-table-filtered data-ashlar-number></span> / </span>
 						<span data-ashlar-table-total data-ashlar-number></span> items
-						<span class="hidden">(<span data-ashlar-table-selected data-ashlar-number></span> selected)</span>
+						<span class="hidden">(<span data-ashlar-table-select-count data-ashlar-number></span> selected)</span>
 					</p>
 				</footer>
 
 				<!-- Row Template -->
 				<template data-ashlar-template="hybrid-docs-row" data-ashlar-table-row>
 					<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
-						<td><input type="checkbox" data-ashlar-table-row-select></td>
+						<td><input type="checkbox" data-ashlar-table-select-row></td>
 						<td data-ashlar-label="Title">{{ title }}</td>
 						<td data-ashlar-label="Department">{{ department }}</td>
 						<td data-ashlar-label="Status">{{ status }}</td>
@@ -438,8 +438,8 @@
 			log(`ashlar-table:filter -> search term: "${e.detail.term}", matched: ${e.detail.matched} / ${e.detail.total}`, 'var(--color-info)');
 		});
 
-		tableEl.addEventListener('ashlar-table:select', function (e) {
-			log(`ashlar-table:select -> ${e.detail.count} rows selected`, 'var(--color-warning)');
+		tableEl.addEventListener('ashlar-table-select:change', function (e) {
+			log(`ashlar-table-select:change -> ${e.detail.count} rows selected`, 'var(--color-warning)');
 		});
 	})();
 </script>

@@ -281,7 +281,7 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		assert(await filterIndicator('department') === false && await filterIndicator('status') === false, 'no header filter indicator is active');
 		const s = await searchState();
 		assert(s.input === '' && !s.coordAttr, 'search input is empty and the coordinator has no search term');
-		const bulk = await page.evaluate(() => document.getElementById('bulk-delete-btn').classList.contains('hidden'));
+		const bulk = await page.evaluate(() => document.getElementById('bulk-delete-btn').hidden);
 		assert(bulk, 'bulk-delete button is hidden while nothing is selected');
 	});
 
@@ -532,15 +532,15 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 
 	await check('Bulk delete: selection, confirm modal, cancel keeps data, confirm removes both', async () => {
 		await reload();
-		const selectRow = idx => page.evaluate(i => document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row] input[data-ashlar-table-row-select]')[i].click(), idx);
+		const selectRow = idx => page.evaluate(i => document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row] input[data-ashlar-table-select-row]')[i].click(), idx);
 		const bulk = () => page.evaluate(() => ({
 			hidden: document.getElementById('bulk-delete-btn').classList.contains('hidden'),
-			count: document.querySelector('#documents-table [data-ashlar-table-selected]').textContent,
-			selectedRows: document.querySelectorAll('#documents-table tbody tr.ashlar-row-selected').length
+			count: document.querySelector('#documents-table [data-ashlar-table-select-count]').textContent,
+			selectedRows: document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-select-checked]').length
 		}));
 		await selectRow(0);
 		let b = await bulk();
-		assert(!b.hidden && b.count === '1' && b.selectedRows === 1, `one row selected: button visible, count "${b.count}", ashlar-row-selected rows ${b.selectedRows}`);
+		assert(!b.hidden && b.count === '1' && b.selectedRows === 1, `one row selected: button visible, count "${b.count}", data-ashlar-table-select-checked rows ${b.selectedRows}`);
 		await page.evaluate(() => document.getElementById('bulk-delete-btn').click());
 		await waitModal('confirm-delete-modal', true);
 		let msg = await page.evaluate(() => document.getElementById('confirm-delete-message').textContent);

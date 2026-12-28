@@ -79,7 +79,7 @@ A [Filter](./filter.md) range root produces exactly these `field[min]` / `field[
 | `data-ashlar-data-store-db` | store element | non-empty string (author) | `"ashlar_data_store"` | Sets the page-wide IndexedDB database name (useful when multiple apps share one origin). |
 | `data-ashlar-data-store-indexes` | store element | comma-separated field names (author) | `""` | IndexedDB indexes created during database upgrade. |
 | `data-ashlar-data-store-seed` | store element | element `id` or CSS selector (author) | — | Points to an external `<script type="application/json">` seed array. |
-| `data-ashlar-data-store-stale` | store element | integer seconds \| `"never"` \| `"-1"` (author) | `300` | Staleness threshold in seconds read by [Data Coordinator](./data-coordinator.md). |
+| `data-ashlar-data-store-stale` | store element | integer seconds \| `"never"` \| `"-1"` (author) | `300` | Staleness threshold in seconds read by [Data Coordinator](./data-coordinator.md). `0` = always stale; `"never"` or `"-1"` = never stale. |
 | `data-ashlar-data-store-search-fields` | store element | comma-separated field names (author) | `""` | Record fields scanned during local `search` queries. |
 | `data-ashlar-data-store-no-local-query` | store element | presence \| boolean (author) | `false` | Declines local query serving so the coordinator fetches from the remote connector. |
 | `data-ashlar-data-store-frozen` | store element | attribute name (runtime) | — | Set by runtime if `data-ashlar-data-store`, `-db`, or `-indexes` is mutated after init. |

@@ -79,7 +79,7 @@ registerDataMapper('documents', {
 
 Binding is declared in HTML using the mapping reference (where the coordinator itself is a hidden `<ul>` and its headless configuration children are `<li>` elements):
 ```html
-<ul data-ashlar-data-coordinator data-ashlar-data-mapper="documents" id="documents-coordinator" hidden>
+<ul data-ashlar-data-coordinator data-ashlar-data-coordinator-mapper="documents" id="documents-coordinator" hidden>
     <li data-ashlar-data-store data-ashlar-store-indexes="status" id="documents"></li>
     <li data-ashlar-rest-connector data-ashlar-rest-base-url="/api" data-ashlar-rest-path="/documents"></li>
 </ul>
@@ -109,9 +109,9 @@ Submit Form ──> Document-level Native Submit Intercept (preventDefault)
 ```
 
 ### A. Direct Pipeline (Queue Absent)
-1. **Submit Intake:** `data-coordinator` claims the native submit of forms opted in via `data-ashlar-data-coordinator-scope` (bubble phase, document level, `preventDefault()`), serializes inputs, and applies egress mapping.
+1. **Submit Intake:** `data-coordinator` claims the native submit of forms opted in via `data-ashlar-data-coordinator-scope` (bubble phase, document level, `preventDefault()`), and serializes inputs.
 2. **Optimistic Mutation:** The coordinator dispatches `ashlar-data-store:request-create` (or `request-update`/`request-delete`) to the store. The store updates IndexedDB with a temporary ID (`_temp_<uuid>`). Bound view components refresh instantly.
-3. **API Submission:** The coordinator dispatches `ashlar-api-connector:request-create` directly to the connector carrying the payload.
+3. **API Submission:** The coordinator dispatches `ashlar-api-connector:request-create` directly to the connector carrying the egress-mapped payload.
 4. **Reconciliation (2xx/409):** 
    - On success (`2xx`), the connector returns the server record. The coordinator dispatches `ashlar-data-store:request-update` to swap the temporary ID with the permanent database ID.
    - On conflict (`409` on update), the server wins; the coordinator forces the server's remote record into the cache.

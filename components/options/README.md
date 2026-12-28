@@ -65,4 +65,4 @@ The coordinator's `_serveOptions` handles `ashlar-options:request-data`: reads `
 
 ### `<option>` creation
 
-The one sanctioned `document.createElement` case in the library (mirrors `ashlar-table`'s select-all checkbox) — a native `<option>` carries only `value` + text, so a `<template>` would add ceremony for two string assignments.
+The one sanctioned `document.createElement` case in the library (mirrors the select-all checkbox of `ashlar-table-select`) — a native `<option>` carries only `value` + text, so a `<template>` would add ceremony for two string assignments.

@@ -7,7 +7,7 @@
 
 `data-ashlar-persist` only has an effect on an element owned by a component that
 declares `options.persist` — currently `toggle`, `tabs`, `sort`,
-`search`, `filter`, `table`. On any other element the attribute is a silent
+`search`, `filter`, `table-resize`, `table-columns`. On any other element the attribute is a silent
 no-op.
 
 ---
@@ -57,7 +57,7 @@ ashlar:{id}:{pagePath}:{attr}
   both → `console.warn('[persist] Element requires id or data-ashlar-persist="key"', el)`, persistence skipped.
 - `attr` — the owning component's declared `persist.attr` (e.g.
   `data-ashlar-toggle`, `data-ashlar-tabs-active`, `data-ashlar-sort-state`,
-  `data-ashlar-search`, `data-ashlar-filter-values`, `data-ashlar-table-widths`).
+  `data-ashlar-search`, `data-ashlar-filter-values`, `data-ashlar-table-resize-widths`, `data-ashlar-table-columns-hidden`).
 - `pagePath` — `location.pathname`, lowercase, trailing slash stripped, or
   `/` for root.
 
@@ -92,12 +92,19 @@ restore.
 - **Expecting a composite persisted value.** Every owner persists exactly one
   attribute's string value now, not an object.
 
-### Table column widths (`data-ashlar-table-widths`)
+### Table column widths (`data-ashlar-table-resize-widths`)
 
-- A stored value beats an authored `data-ashlar-table-widths` (restore runs before the constructor).
-- A stored value with the wrong column count or a non-number is ignored by the table and is neither rewritten nor removed.
+- A stored value beats an authored `data-ashlar-table-resize-widths` (restore runs before the constructor).
+- A stored value with the wrong column count or a non-number is ignored by `table-resize` and is neither rewritten nor removed.
 - Stored widths are clamped to the current min/max only when applied (the attribute keeps the stored string until the next drag ends).
 - The table host needs an `id` or `data-ashlar-persist="key"`; without `data-ashlar-persist`, nothing is stored.
+
+### Table column visibility (`data-ashlar-table-columns-hidden`)
+
+- A stored value beats an authored `data-ashlar-table-columns-hidden` (restore runs before the constructor).
+- A name in the stored list that matches no `data-ashlar-table-col` header is ignored by `table-columns`.
+- An empty list removes the attribute and the stored key.
+- The table host needs an `id` or `data-ashlar-persist="key"`; without `data-ashlar-persist`, nothing is stored. The same host can persist `data-ashlar-table-resize-widths` too: each attribute has its own key.
 
 ---
 

@@ -538,10 +538,19 @@ export const PAGE_SPECS = {
 	'table-resize': {
 		name: 'table-resize',
 		interactive: true,
-		selectors: ['.section-card', 'table', '[data-ashlar-table-col-resize]'],
+		selectors: ['.section-card', 'table', '[data-ashlar-table-resize-handle]'],
 		interaction: async (page, engine) => {
 			await sleep(150);
 			assert(true, `${engine}: Table column resize handles rendered`);
+		}
+	},
+	'table-columns': {
+		name: 'table-columns',
+		interactive: true,
+		selectors: ['.section-card', 'table', '[data-ashlar-table-columns-toggle]'],
+		interaction: async (page, engine) => {
+			await sleep(150);
+			assert(true, `${engine}: Table column toggles rendered`);
 		}
 	},
 	'table-seed': {

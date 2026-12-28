@@ -1,0 +1,43 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "table-columns",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-table-body": {
+			"direction": "author",
+			"sources": [
+				"src/table-columns.js"
+			]
+		},
+		"data-ashlar-table-col": {
+			"direction": "author",
+			"sources": [
+				"src/table-columns.js"
+			]
+		},
+		"data-ashlar-table-columns": {
+			"direction": "author",
+			"sources": [
+				"src/table-columns.js"
+			],
+			"type": "marker",
+			"description": "Opt-in column visibility on a table host; removing it destroys the component"
+		},
+		"data-ashlar-table-columns-hidden": {
+			"direction": "runtime",
+			"sources": [
+				"src/table-columns.js"
+			],
+			"type": "list",
+			"description": "Names of the hidden columns (data-ashlar-table-col of the header cells), comma-separated; absent = all visible; persistable"
+		},
+		"data-ashlar-table-columns-toggle": {
+			"direction": "author",
+			"sources": [
+				"src/table-columns.js"
+			],
+			"type": "string",
+			"description": "Checkbox that shows or hides the column of that name"
+		}
+	}
+}

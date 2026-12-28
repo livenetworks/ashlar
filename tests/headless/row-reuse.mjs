@@ -62,8 +62,9 @@ function pageDriver(cfg) {
 
 	const rr = { kind, ROW, ID, view, make, wait, clone, pristine, baseline };
 	rr.inst = () => view[NAME];
+	rr.sel = () => kind === 'list' ? view.ashlarList : view.ashlarTableSelect;
 	rr.settle = async () => { await wait(SETTLE); await frame(); await wait(30); };
-	rr.ready = async () => { while (!rr.inst()) await wait(10); await rr.settle(); };
+	rr.ready = async () => { while (!rr.inst() || !rr.sel()) await wait(10); await rr.settle(); };
 	rr.rows = () => Array.from(view.querySelectorAll(ROW)).filter(row => row.style.display !== 'none');
 	rr.ids = () => rr.rows().map(row => row.getAttribute(ID));
 	rr.row = id => rr.rows().find(row => row.getAttribute(ID) === String(id));
@@ -157,7 +158,7 @@ const LIST_ROW = '<li data-ashlar-item>'
 	+ '</li>';
 
 const TABLE_ROW = '<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}" data-ashlar-table-cell-attr="tag:data-tag">'
-	+ '<td><input class="sel" type="checkbox" data-ashlar-table-row-select aria-label="select"></td>'
+	+ '<td><input class="sel" type="checkbox" data-ashlar-table-select-row aria-label="select"></td>'
 	+ '<td><input class="nm" type="text" value="{{ name }}" aria-label="name"></td>'
 	+ '<td><input class="nt" type="text" value="{{ note }}" aria-label="note"></td>'
 	+ '<td class="idx">{{ id }}</td>'
@@ -177,8 +178,8 @@ function listMarkup(mode) {
 
 function tableMarkup(mode) {
 	const win = mode === 'windowed' ? ' data-ashlar-table-window="120" data-ashlar-table-window-page="60"' : '';
-	return CSS + '<div id="scroll"><section id="v" data-ashlar-table="rr" data-ashlar-table-source="rr" data-ashlar-table-selectable' + win + '>'
-		+ '<table><thead><tr><th data-ashlar-table-col-select></th><th data-ashlar-table-col="name">name</th><th data-ashlar-table-col="note">note</th>'
+	return CSS + '<div id="scroll"><section id="v" data-ashlar-table="rr" data-ashlar-table-source="rr" data-ashlar-table-select' + win + '>'
+		+ '<table><thead><tr><th data-ashlar-table-select-all></th><th data-ashlar-table-col="name">name</th><th data-ashlar-table-col="note">note</th>'
 		+ '<th data-ashlar-table-col="id">id</th><th data-ashlar-table-col="qty">qty</th><th data-ashlar-table-col="due">due</th><th data-ashlar-table-col="flag">flag</th></tr></thead><tbody></tbody></table>'
 		+ '<template data-ashlar-template="rr-row">' + TABLE_ROW + '</template>'
 		+ '<template data-ashlar-template="rr-empty"><tr><td colspan="7">nothing</td></tr></template>'
@@ -196,7 +197,6 @@ async function section(title, fn) {
 // Everything one kind in one mode must do. Each case ends with the page in a state the next one can start from.
 async function matrix(page, kind, mode) {
 	const N = mode === 'plain' ? 50 : 10000;
-	const SEL = kind === 'list' ? 'ashlar-item-selected' : 'ashlar-row-selected';
 	await open(page, { markup: markupOf(kind, mode), script: driver({ kind, mode, n: N }) });
 	await page.evaluate(() => rr.ready());
 
@@ -337,25 +337,26 @@ async function matrix(page, kind, mode) {
 	assert(fmt.same && fmt.quiet === 0, 'unchanged formatted cells get no mutation (' + fmt.quiet + ' ' + fmt.first + ')');
 
 	// 8. selection, both directions
-	const sel = await page.evaluate(async (SEL) => {
+	const sel = await page.evaluate(async (kind) => {
+		const isSel = (row) => kind === 'list' ? row.classList.contains('ashlar-item-selected') : row.hasAttribute('data-ashlar-table-select-checked');
 		const ids = rr.ids();
 		const a = ids[2];
 		const b = ids[4];
 		const row = rr.row(a);
 		row.querySelector('.sel').click();
-		const s1 = { cls: row.classList.contains(SEL), set: rr.inst().selectedIds.has(a) };
+		const s1 = { cls: isSel(row), set: rr.sel().selectedIds.has(a) };
 		await rr.push(rr.data());
-		const s2 = { cls: rr.row(a).classList.contains(SEL), cb: rr.row(a).querySelector('.sel').checked, same: rr.row(a) === row };
-		rr.inst().selectedIds.clear();
+		const s2 = { cls: isSel(rr.row(a)), cb: rr.row(a).querySelector('.sel').checked, same: rr.row(a) === row };
+		rr.sel().selectedIds.clear();
 		await rr.push(rr.data());
-		const s3 = { cls: rr.row(a).classList.contains(SEL), cb: rr.row(a).querySelector('.sel').checked };
-		rr.inst().selectedIds.add(b);
+		const s3 = { cls: isSel(rr.row(a)), cb: rr.row(a).querySelector('.sel').checked };
+		rr.sel().selectedIds.add(b);
 		await rr.push(rr.data());
-		const s4 = { cls: rr.row(b).classList.contains(SEL), cb: rr.row(b).querySelector('.sel').checked };
-		rr.inst().selectedIds.clear();
+		const s4 = { cls: isSel(rr.row(b)), cb: rr.row(b).querySelector('.sel').checked };
+		rr.sel().selectedIds.clear();
 		await rr.push(rr.data());
 		return { s1, s2, s3, s4 };
-	}, SEL);
+	}, kind);
 	assert(sel.s1.cls && sel.s1.set, 'selection: click selects the row');
 	assert(sel.s2.cls && sel.s2.cb && sel.s2.same, 'selection survives a delivery on the same row');
 	assert(!sel.s3.cls && !sel.s3.cb, 'selection: a row no longer in selectedIds is unselected');
@@ -579,21 +580,21 @@ run('ashlar-list and ashlar-table update rows in place (real components, real bu
 				const win = mode === 'windowed' ? ' data-ashlar-' + kind + '-window="120" data-ashlar-' + kind + '-window-page="60"' : '';
 				const markup = kind === 'list'
 					? CSS + '<div id="scroll"><section id="v" data-ashlar-list="hr" data-ashlar-list-source="hr" data-ashlar-list-selectable' + win + '><ul data-ashlar-list-body></ul></section></div>'
-					: CSS + '<div id="scroll"><section id="v" data-ashlar-table="hr" data-ashlar-table-source="hr" data-ashlar-table-selectable' + win + '><table><thead><tr><th data-ashlar-table-col-select></th><th data-ashlar-table-col="name">Name</th></tr></thead><tbody></tbody></table></section></div>';
+					: CSS + '<div id="scroll"><section id="v" data-ashlar-table="hr" data-ashlar-table-source="hr" data-ashlar-table-select' + win + '><table><thead><tr><th data-ashlar-table-select-all></th><th data-ashlar-table-col="name">Name</th></tr></thead><tbody></tbody></table></section></div>';
 				await open(page, { markup });
 				const res = await page.evaluate(async ({ kind, mode, N }) => {
 					const EVT = 'ashlar-' + kind;
 					const NAME = kind === 'list' ? 'ashlarList' : 'ashlarTable';
 					const ROW = kind === 'list' ? '[data-ashlar-item]' : 'tbody tr[data-ashlar-table-row]';
 					const ID = kind === 'list' ? 'data-ashlar-item-id' : 'data-ashlar-table-row-id';
-					const SEL = kind === 'list' ? 'ashlar-item-selected' : 'ashlar-row-selected';
+					const isSel = (row) => kind === 'list' ? row.classList.contains('ashlar-item-selected') : row.hasAttribute('data-ashlar-table-select-checked');
 					const view = document.getElementById('v');
 					const wait = ms => new Promise(r => setTimeout(r, ms));
 					const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 					const settle = async () => { await wait(mode === 'windowed' ? 450 : 80); await frame(); await wait(30); };
 					const rowHtml = (id, label, embeddedOnly) => {
 						const attr = embeddedOnly ? ' ' + ID + '="' + id + '"' : '';
-						const inner = '<input class="sel" type="checkbox" ' + (kind === 'list' ? 'data-ashlar-item-select' : 'data-ashlar-table-row-select') + ' aria-label="sel">'
+						const inner = '<input class="sel" type="checkbox" ' + (kind === 'list' ? 'data-ashlar-item-select' : 'data-ashlar-table-select-row') + ' aria-label="sel">'
 							+ '<span class="lbl">' + label + '</span>'
 							+ '<input class="nt" type="text" value="init ' + id + '" aria-label="note">'
 							+ '<span class="bar" data-ashlar-progress="' + (Number(id) * 10) + '"></span>';
@@ -642,7 +643,7 @@ run('ashlar-list and ashlar-table update rows in place (real components, real bu
 					const unaffectedSame = rows().filter(r => r.getAttribute(ID) !== '4').every(r => beforeUpdate.get(r.getAttribute(ID)) === r);
 					const updatedText = rowOf(4).querySelector('.lbl').textContent === 'Item 4 EDITED';
 					const focusKept = document.activeElement === nt2 && nt2.value === 'draft 2' && nt2.selectionStart === 1 && nt2.selectionEnd === 5;
-					const selKept = rowOf(2).classList.contains(SEL) && rowOf(2).querySelector('.sel').checked;
+					const selKept = isSel(rowOf(2)) && rowOf(2).querySelector('.sel').checked;
 					const barKept = rowOf(2).querySelector('.bar').ashlarProgress === bar2;
 
 					// 2. Reorder rows 1..6: all visible rows keep their exact DOM element
@@ -722,10 +723,10 @@ run('ashlar-list and ashlar-table update rows in place (real components, real bu
 					+ '<li data-ashlar-item data-ashlar-item-id="2" data-group="b"><input type="checkbox" data-ashlar-item-select><span data-ashlar-list-field="name">Alpha</span><input class="nt" value="n2"><span class="bar" data-ashlar-progress="40"></span></li>'
 					+ '<li data-ashlar-item data-ashlar-item-id="3" data-group="a"><input type="checkbox" data-ashlar-item-select><span data-ashlar-list-field="name">Bravo</span><input class="nt" value="n3"><span class="bar" data-ashlar-progress="60"></span></li>'
 					+ '</ul></section>'
-				: CSS + '<section id="v" data-ashlar-table="ssr" data-ashlar-table-selectable><table><thead><tr><th data-ashlar-table-col-select></th><th data-ashlar-table-col="name">Name</th></tr></thead><tbody>'
-					+ '<tr data-ashlar-table-row data-ashlar-table-row-id="1" data-group="a"><td><input type="checkbox" data-ashlar-table-row-select></td><td>Charlie <input class="nt" value="n1"><span class="bar" data-ashlar-progress="20"></span></td></tr>'
-					+ '<tr data-ashlar-table-row data-ashlar-table-row-id="2" data-group="b"><td><input type="checkbox" data-ashlar-table-row-select></td><td>Alpha <input class="nt" value="n2"><span class="bar" data-ashlar-progress="40"></span></td></tr>'
-					+ '<tr data-ashlar-table-row data-ashlar-table-row-id="3" data-group="a"><td><input type="checkbox" data-ashlar-table-row-select></td><td>Bravo <input class="nt" value="n3"><span class="bar" data-ashlar-progress="60"></span></td></tr>'
+				: CSS + '<section id="v" data-ashlar-table="ssr" data-ashlar-table-select><table><thead><tr><th data-ashlar-table-select-all></th><th data-ashlar-table-col="name">Name</th></tr></thead><tbody>'
+					+ '<tr data-ashlar-table-row data-ashlar-table-row-id="1" data-group="a"><td><input type="checkbox" data-ashlar-table-select-row></td><td>Charlie <input class="nt" value="n1"><span class="bar" data-ashlar-progress="20"></span></td></tr>'
+					+ '<tr data-ashlar-table-row data-ashlar-table-row-id="2" data-group="b"><td><input type="checkbox" data-ashlar-table-select-row></td><td>Alpha <input class="nt" value="n2"><span class="bar" data-ashlar-progress="40"></span></td></tr>'
+					+ '<tr data-ashlar-table-row data-ashlar-table-row-id="3" data-group="a"><td><input type="checkbox" data-ashlar-table-select-row></td><td>Bravo <input class="nt" value="n3"><span class="bar" data-ashlar-progress="60"></span></td></tr>'
 					+ '</tbody></table></section>';
 			// Capture exact pre-init DOM references in `before` script before Ashlar boots
 			const before = `document.addEventListener('readystatechange', () => {}); window.__preBoot = Array.from(document.querySelectorAll('${kind === 'list' ? '[data-ashlar-item]' : 'tbody tr'}'));`;

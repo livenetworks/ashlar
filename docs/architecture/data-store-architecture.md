@@ -111,7 +111,7 @@ All transport-specific connection properties (base URLs, endpoints, and path con
 ### Scenario A: REST API Resource Coordinator
 ```html
 <!-- Parent Coordinator: encapsulates documents domain, no gateway or path attributes -->
-<ul id="documents-module" data-ashlar-data-coordinator data-ashlar-data-mapper="demo-docs" hidden>
+<ul id="documents-module" data-ashlar-data-coordinator data-ashlar-data-coordinator-mapper="demo-docs" hidden>
 
     <!-- Child 1: Storage Layer (IndexedDB Database Cache - pure and blind) -->
     <li id="documents" data-ashlar-data-store
@@ -169,7 +169,7 @@ connector directly; when it is absent, the coordinator's queue-absent path
 (direct connector call) behaves exactly as in Scenarios A-C.
 
 ```html
-<ul id="documents-module" data-ashlar-data-coordinator data-ashlar-data-mapper="documents" hidden>
+<ul id="documents-module" data-ashlar-data-coordinator data-ashlar-data-coordinator-mapper="documents" hidden>
 
     <!-- Child 1: Storage Cache -->
     <li id="documents" data-ashlar-data-store
@@ -230,7 +230,7 @@ registerDataMapper('documents', {
 
 This mapper is then bound cleanly and safely in HTML via a reference attribute:
 ```html
-<ul id="documents-module" data-ashlar-data-coordinator data-ashlar-data-mapper="documents" hidden>
+<ul id="documents-module" data-ashlar-data-coordinator data-ashlar-data-coordinator-mapper="documents" hidden>
     <!-- Child 1: Database Store Cache -->
     <li id="documents" data-ashlar-data-store data-ashlar-data-store-indexes="department,status"></li>
 
@@ -344,7 +344,7 @@ function _resolveMapper(self) {
   }
 
   // 2. Resolve to registered external mapper
-  const mapperName = self.dom.getAttribute('data-ashlar-data-mapper') || self.dom.getAttribute('data-ashlar-data-coordinator');
+  const mapperName = self.dom.getAttribute('data-ashlar-data-coordinator-mapper') || self.dom.id;
   if (mapperName) {
     return window.Ashlar.getDataMapper(mapperName);
   }

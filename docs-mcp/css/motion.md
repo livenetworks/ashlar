@@ -68,7 +68,7 @@ The `motion` system (`theme/config/mixins/_motion.scss` and `theme/config/_token
 | `--easing-standard` | token | `cubic-bezier(0.4, 0, 0.2, 1)` | Standard symmetrical easing curve |
 | `--easing-decelerate` | token | `cubic-bezier(0, 0, 0.2, 1)` | Deceleration curve for entering elements |
 | `--easing-accelerate` | token | `cubic-bezier(0.4, 0, 1, 1)` | Acceleration curve for exiting elements |
-| `--easing-spring` | token | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Elastic bouncy easing for emphasis/success |
+| `--easing-spring` | token | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Overshoot easing, reserved for the active bar of `nav-links-border-grow` |
 
 ---
 

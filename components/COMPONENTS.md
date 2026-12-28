@@ -1023,6 +1023,9 @@ The component calls `_ensureDefaultItemTemplate()` at the top of `_initUpload()`
 | filter | Instance | `data-ashlar-filter` | Generic filter (data attribute filter) |
 | sort | Instance | `data-ashlar-sort` | Sort control primitive — 3-trigger cycle (none→asc→desc→none), search-precedent cancelable event; targets ashlar-table, list, or plain lists |
 | ashlar-table | Instance | `data-ashlar-table` | Data table (search, filter, sort, and viewport row virtualization) |
+| ashlar-table-select | Instance | `data-ashlar-table-select` | Opt-in row selection on an `ashlar-table` host |
+| ashlar-table-resize | Instance | `data-ashlar-table-resize` | Opt-in column resizing on an `ashlar-table` host |
+| ashlar-table-columns | Instance | `data-ashlar-table-columns` | Opt-in column visibility on an `ashlar-table` host |
 | chart | Instance | `data-ashlar-chart` | SVG line/area dataset renderer with `data-coordinator` binding |
 | sortable | Instance | `data-ashlar-sortable` | Drag & drop reorder |
 | picklist | Instance | `data-ashlar-picklist` | Two-list checkbox selection |

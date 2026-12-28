@@ -355,7 +355,7 @@ When a view's markup is already driven by standard Ashlar primitives (`data-ashl
 		if (!btn) return;
 
 		const table = document.getElementById('tenants-table');
-		const ids = Array.from((table && table.ashlarTable && table.ashlarTable.selectedIds) || []).map(Number);
+		const ids = Array.from((table && table.ashlarTableSelect && table.ashlarTableSelect.selectedIds) || []).map(Number);
 		if (!ids.length) return;
 
 		const coord = document.getElementById('tenants-coordinator');

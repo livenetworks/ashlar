@@ -125,6 +125,8 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `isSafeUrl` | `(value: unknown, attrName?: String)` | `Boolean` | Rejects `javascript:`, `vbscript:`, `blob:`, and unsafe `data:` schemes (allowing empty/relative paths, `http:`, `https:`, `mailto:`, `tel:`, and raster `data:image/*` on `src`/`poster`). |
 | `compareDocumentOrder` | `(a: Node, b: Node)` | `Number` | `Array.prototype.sort` comparator for document (tree) order (`FOLLOWING` → `-1`, `PRECEDING` → `1`, same node → `0`). |
 | `readValue` | `(el: HTMLElement)` | `String` | Reads native `value` if present, then `data-ashlar-value`, then `datetime` on `<time>`, else returns trimmed `textContent`. Single path for machine value extraction. |
+| `setNumberValue` | `(el: HTMLElement\|null, val: Number\|null)` | `void` | Writes the raw number into `data-ashlar-value` (and `<data>` `.value`), and updates `el.ashlarNumber.value` or `textContent`. `null` or `NaN` clears all three. |
+| `columnHeaderCells` | `(host: HTMLElement)` | `HTMLTableCellElement[]` | Returns the `<th>` elements of the last `<tr>` of the host's `<thead>` as an array, or `[]` when there is no `<thead>` or row. |
 | `interceptValueProperty` | `(dom: HTMLElement, descriptor: PropertyDescriptor, callbacks: { get?: Function, set?: Function })` | `void` | Intercepts programmatic `value` getter/setter on inputs to sync custom formatting. |
 | `bindFormReset` | `(control: Element, callback: Function)` | `{ cancel: Function, dispose: Function }` | Runs `callback` one macrotask after a native `reset` of the control's owning form restores control values — once per burst of resets, only if at least one reset was not cancelled, never after `cancel()`/`dispose()` or while `control` is disconnected. Owner is resolved at each reset (`control.form` or `closest('form')`). `cancel()` drops a pending callback superseded by a newer write; `dispose()` is idempotent. |
 | `coerceBool` | `(value: unknown)` | `Boolean` | Coerces form strings (`'false'`, `'0'`, `''`, `'off'`, `'no'`) to `false` and other truthy values to `true`. |
@@ -162,6 +164,8 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `uint8ToBase64` | `(bytes: Uint8Array)` | `String` | Encodes a `Uint8Array` into Base64 in 32 KB chunks. |
 | `base64ToUint8` | `(base64: String)` | `Uint8Array` | Decodes a Base64 string into a `Uint8Array`. |
 | `calculateProgress` | `(rawValue: unknown, rawMax?: unknown, min?: Number)` | `Object` | Computes `{ value, min, max, clampedValue, percentage }` with numerical clamping. |
+| `columnLock` | `(widths: Number[], hostWidth: Number)` | `Object\|null` | Computes the `<col>` widths `{ columns, cols }` that lock a table's columns: percentages when the header cells fit the host, pixels when they overflow it, one per cell that has a box; `null` when none has one. |
+| `shownColumns` | `(widths: Number[])` | `String` | Returns `'1'` for each column-header cell that has a box and `'0'` for one hidden by CSS; the `columns` value of a lock. |
 | `parseDateInput` | `(raw: unknown)` | `Date\|null` | Parses ISO strings, Unix timestamps (seconds or ms), or Date objects into a valid `Date` or `null`. A date-only `YYYY-MM-DD` is local midnight of that day (not UTC), so it round-trips through `formatDateToISO` in every timezone; a non-existent calendar date returns `null`. |
 | `formatDateToISO` | `(date: Date)` | `String` | Formats a Date object to standard `YYYY-MM-DD` string. |
 | `getSeparators` | `(locale?: String)` | `Object` | Extracts localized grouping and decimal separators (`{ groupSep, decimalSep, fmt }`). |
@@ -205,7 +209,7 @@ This service module exposes no declarative HTML attributes directly on itself.
 - [`positioning`](./positioning.md) — `computePlacement`, `measureHidden`
 - [`crypto`](./crypto.md) — `setCryptoKey`, `getCryptoKey`, `clearCryptoKey`, `hasCryptoKey`, `deriveCryptoKey`, `encryptData`, `decryptData`, `uint8ToBase64`, `base64ToUint8`, `uuid`
 - **`attrs.js`** — `attrStr`, `attrInt`, `attrBool`, `attrList`, `attrEnum`, `attrFloat`, `attrJson`, `validateAttrValue`, `defineAttrs`, `attrSpec`, `attrEffects`
-- **`dom.js`** — `guardBody`, `isVisible`, `shouldIgnoreClick`, `isTargetDisabled`, `isUsableTarget`, `isEditableTarget`, `shouldInterceptLink`, `readValue`, `setHidden`, `restoreHidden`, `isUnsafeAttrName`, `isUrlAttr`, `isSafeUrl`, `compareDocumentOrder`
+- **`dom.js`** — `guardBody`, `isVisible`, `shouldIgnoreClick`, `isTargetDisabled`, `isUsableTarget`, `isEditableTarget`, `shouldInterceptLink`, `readValue`, `setHidden`, `restoreHidden`, `isUnsafeAttrName`, `isUrlAttr`, `isSafeUrl`, `compareDocumentOrder`, `columnHeaderCells`, `setNumberValue`
 - **`form.js`** — `coerceBool`, `resolveFormMethod`, `serializeForm`, `populateForm`, `interceptValueProperty`, `bindFormReset`
 - **`events.js`** — `dispatch`, `dispatchCancelable`, `requestData`, `staleDelivery`, `warn`, `isDevMode`, `hasActiveDebug`, `setDebugSink`, `setPersistSink`
 - **`virtual-scroll.js`** — `VIRTUAL_THRESHOLD`, `BUFFER_ROWS`, `calculateVirtualWindow`, `createVirtualScroll`, `keepScrollPosition`
@@ -215,6 +219,7 @@ This service module exposes no declarative HTML attributes directly on itself.
 - **`date.js`** — `parseDateInput`, `formatDateToISO`
 - **`number.js`** — `getSeparators`, `cleanNumericString`, `parseNumber`, `formatNumber`
 - **`progress.js`** — `calculateProgress`
+- **`column-lock.js`** — `columnLock`, `shownColumns`
 - **`matching.js`** — `normalizeSearchTerm`, `tokenizeSearchQuery`, `parseSearchFields`, `matchesSearchTokens`, `collapseSearchParts`, `matchesFilterValues`, `parseRangeFilterKey`
 - **`compare.js`** — `detectValueType`, `compareValues`
 - **`motion.js`** — `prefersReducedMotion`

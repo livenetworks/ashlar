@@ -96,15 +96,15 @@ const show = (page, kind, markup) => open(page, { markup: CSS + markup, before: 
 
 // A table of 300 rows from the server, as the browser writes such a row back.
 const serverRow = i => `<tr data-ashlar-table-row="" data-ashlar-table-row-id="${i}" data-group="${i % 6 ? 'a' : 'b'}" aria-label="Row ${i}" class="${i % 2 ? 'odd' : 'even'}">`
-	+ `<td><input type="checkbox" data-ashlar-table-row-select="" aria-label="Select"></td><td>Record ${String(i).padStart(5, '0')}</td></tr>`;
+	+ `<td><input type="checkbox" data-ashlar-table-select-row="" aria-label="Select"></td><td>Record ${String(i).padStart(5, '0')}</td></tr>`;
 const SERVER_ROWS = Array.from({ length: 300 }, (_, i) => serverRow(i));
-const serverTable = (host = '', template = '') => `<section id="v" class="box" data-ashlar-table="v" data-ashlar-table-selectable ${host}><table><thead><tr><th data-ashlar-table-col-select></th><th data-ashlar-table-col="name">Name</th></tr></thead>`
+const serverTable = (host = '', template = '') => `<section id="v" class="box" data-ashlar-table="v" data-ashlar-table-select ${host}><table><thead><tr><th data-ashlar-table-select-all></th><th data-ashlar-table-col="name">Name</th></tr></thead>`
 	+ `<tbody>${SERVER_ROWS.join('')}</tbody></table>${template}</section>`;
 
 // The rows in the DOM that differ from what the server wrote, the selection aside.
 const foreignRows = page => page.evaluate(written => [...document.querySelectorAll('#v tbody tr:not(.ashlar-table__spacer)')].filter(row => {
 	const copy = row.cloneNode(true);
-	copy.classList.remove('ashlar-row-selected');
+	copy.removeAttribute('data-ashlar-table-select-checked');
 	return copy.outerHTML !== written[row.getAttribute('data-ashlar-table-row-id')];
 }).length, SERVER_ROWS);
 
@@ -348,8 +348,8 @@ run('virtual scroll of ashlar-list and ashlar-table in every layout', async ({ p
 			const shown = [...document.querySelectorAll('#v tbody [data-ashlar-table-row]')];
 			const all = document.querySelector('#v thead input');
 			const on = shown.filter(row => row.querySelector('input').checked).map(row => row.getAttribute('data-ashlar-table-row-id'));
-			const marked = shown.filter(row => row.classList.contains('ashlar-row-selected')).map(row => row.getAttribute('data-ashlar-table-row-id'));
-			return { on: on.join(), marked: marked.join(), shown: shown.length, count: vs.inst().selectedCount, all: all.checked, some: all.indeterminate };
+			const marked = shown.filter(row => row.hasAttribute('data-ashlar-table-select-checked')).map(row => row.getAttribute('data-ashlar-table-row-id'));
+			return { on: on.join(), marked: marked.join(), shown: shown.length, count: document.getElementById('v').ashlarTableSelect.selectedCount, all: all.checked, some: all.indeterminate };
 		});
 		const click = selector => page.evaluate(s => document.querySelector(s).click(), selector);
 

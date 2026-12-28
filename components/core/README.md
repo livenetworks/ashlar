@@ -418,6 +418,31 @@ const raw = readValue(td); // '42' from value on <data>, '1250.50' from data-ash
 - Otherwise falls back to `el.textContent.trim()`.
 - Used by `ashlar-table` and `sort` for sort/filter.
 
+### setNumberValue(el, val)
+
+Writes a number into a footer or cell display element: the raw value in `data-ashlar-value` (and `.value` on a `<data>` element), and the visible display through its `ashlar-number` instance when present, else `textContent`. Passing `null` or `NaN` clears all three.
+
+```js
+setNumberValue(totalEl, 42);
+setNumberValue(filteredEl, null);
+```
+
+- Safe no-op when `el` is `null` or falsy.
+- Delegates locale formatting to `el.ashlarNumber` when mounted on the element.
+- Used by `ashlar-table` (total, filtered) and `table-select` (selected count).
+
+### columnHeaderCells(host)
+
+Returns the `<th>` elements of the last `<tr>` of the host's `<thead>` as an array, or `[]` when there is no `<thead>` or row.
+
+```js
+const ths = columnHeaderCells(this.dom);
+```
+
+- Scoped to the last `<tr>` inside `thead`.
+- Returns a fresh `Array` (or `[]` if absent).
+- Used by `ashlar-table`, `table-resize` and `table-columns`; one header row is the supported shape.
+
 ### registerComponent(selector, attribute, ComponentFn, componentTag, options)
 
 End-to-end component registration. Replaces the hand-rolled IIFE
@@ -1124,6 +1149,20 @@ Pure mathematical clamping and progress calculations.
 ### calculateProgress(rawValue, rawMax, min = 0)
 
 Computes `{ value, min, max, clampedValue, percentage }` where percentage is bounded between 0% and 100%.
+
+---
+
+## column-lock.js
+
+Pure column-width lock math for tables.
+
+### columnLock(widths, hostWidth)
+
+Returns the `<col>` widths that lock a table's columns at their current rendered widths, as `{ columns, cols }`, one entry per column-header cell that has a box. `widths` is the `offsetWidth` of each column-header cell (0 for a cell hidden by CSS); `hostWidth` is the `clientWidth` of the table's host. `cols` are percentages when the cells fit the host (a narrower host shrinks them without a horizontal scrollbar) and pixels when they overflow it. Returns `null` when no cell has a box.
+
+### shownColumns(widths)
+
+Returns a string with `'1'` for each column-header cell that has a box and `'0'` for one hidden by CSS. It is the `columns` value of a lock, compared by the table to detect a changed set of visible columns.
 
 ---
 

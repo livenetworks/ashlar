@@ -93,7 +93,7 @@ const patternDocs = collectDocs('patterns');
 // Group components by domain/layer (any unlisted file is appended automatically)
 const componentGroups = [
   ['Overlays & Dialogs', ['modal', 'popover', 'tooltip', 'confirm']],
-  ['Data Display & Tables', ['table', 'list', 'chart', 'progress', 'circular-progress', 'stat']],
+  ['Data Display & Tables', ['table', 'table-resize', 'table-columns', 'table-select', 'list', 'chart', 'progress', 'circular-progress', 'stat']],
   ['Forms, Inputs & Validation', ['form', 'fill', 'validate', 'upload', 'autosave', 'autoresize', 'picklist', 'repeater', 'options', 'date', 'number', 'editor', 'slug']],
   ['Navigation & State', ['nav', 'tabs', 'router', 'scroll', 'scrollspy', 'link', 'external-links']],
   ['Presentation & Motion', ['count', 'marquee', 'reveal', 'typewriter']],

@@ -1104,7 +1104,7 @@ table {
 	overflow-x: auto;
 }
 
-[data-ashlar-table-col-resize] {
+[data-ashlar-table-resize-handle] {
 	position: absolute;
 	inset-block: 0;
 	inset-inline-end: 0;
@@ -1116,11 +1116,11 @@ table {
 	border-inline-end: 2px solid transparent;
 }
 
-[data-ashlar-table-col-resize]:hover {
+[data-ashlar-table-resize-handle]:hover {
 	border-inline-end-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
-[data-ashlar-table-col-resize]:active {
+[data-ashlar-table-resize-handle]:active {
 	border-inline-end-color: var(--color-accent);
 }
 
@@ -1426,19 +1426,19 @@ table input[type="checkbox"],
 }
 
 table tbody tr.selected td,
-table tbody tr.ashlar-row-selected td,
+table tbody tr[data-ashlar-table-select-checked] td,
 table tbody tr:has(input[type="checkbox"]:checked) td,
 [data-ashlar-table] tbody tr.selected td,
-[data-ashlar-table] tbody tr.ashlar-row-selected td,
+[data-ashlar-table] tbody tr[data-ashlar-table-select-checked] td,
 [data-ashlar-table] tbody tr:has(input[type="checkbox"]:checked) td {
 	background-color: rgba(79, 70, 229, 0.08);
 }
 
 [data-ashlar-mode="dark"] table tbody tr.selected td,
-[data-ashlar-mode="dark"] table tbody tr.ashlar-row-selected td,
+[data-ashlar-mode="dark"] table tbody tr[data-ashlar-table-select-checked] td,
 [data-ashlar-mode="dark"] table tbody tr:has(input[type="checkbox"]:checked) td,
 [data-ashlar-mode="dark"] [data-ashlar-table] tbody tr.selected td,
-[data-ashlar-mode="dark"] [data-ashlar-table] tbody tr.ashlar-row-selected td,
+[data-ashlar-mode="dark"] [data-ashlar-table] tbody tr[data-ashlar-table-select-checked] td,
 [data-ashlar-mode="dark"] [data-ashlar-table] tbody tr:has(input[type="checkbox"]:checked) td {
 	background-color: rgba(129, 140, 248, 0.15);
 }

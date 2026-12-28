@@ -53,7 +53,7 @@ Recommended for complex button layouts (with icons, badges, or rich HTML). Isola
         data-ashlar-confirm-timeout="4">
     <span data-ashlar-confirm-idle>
         <svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
-        Delete Item (<span data-ashlar-table-selected>3</span>)
+        Delete Item (<span data-ashlar-table-select-count>3</span>)
     </span>
     <span data-ashlar-confirm-active hidden>
         Are you sure?

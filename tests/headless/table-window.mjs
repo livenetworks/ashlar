@@ -84,16 +84,16 @@ run('windowed ashlar-table (data-ashlar-table-window)', async ({ page }) => {
 			t.id = 'win-table';
 			t.setAttribute('data-ashlar-table', 'wintbl');
 			t.setAttribute('data-ashlar-table-source', 'wintbl');
-			t.setAttribute('data-ashlar-table-selectable', '');
+			t.setAttribute('data-ashlar-table-select', '');
 			t.setAttribute('data-ashlar-table-window', String(win));
 			t.setAttribute('data-ashlar-table-window-page', String(pg));
 			t.setAttribute('data-ashlar-table-window-threshold', '10');
 			t.style.cssText = 'max-height:400px;overflow-y:auto';
-			t.innerHTML = '<table><thead><tr><th data-ashlar-table-col-select></th><th data-ashlar-table-col="title">Title</th><th data-ashlar-table-col="department">Department</th></tr></thead>'
+			t.innerHTML = '<table><thead><tr><th data-ashlar-table-select-all></th><th data-ashlar-table-col="title">Title</th><th data-ashlar-table-col="department">Department</th></tr></thead>'
 				+ '<tbody data-ashlar-table-body></tbody></table>'
 				+ '<footer><span class="hidden"><span data-ashlar-table-filtered></span> / </span><span data-ashlar-table-total></span> items'
-				+ ' <span class="hidden"><span data-ashlar-table-selected></span> selected</span></footer>'
-				+ '<template data-ashlar-template="wintbl-row"><tr data-ashlar-table-row><td><input type="checkbox" data-ashlar-table-row-select></td><td>{{ title }}</td><td>{{ department }}</td></tr></template>';
+				+ ' <span class="hidden"><span data-ashlar-table-select-count></span> selected</span></footer>'
+				+ '<template data-ashlar-template="wintbl-row"><tr data-ashlar-table-row><td><input type="checkbox" data-ashlar-table-select-row></td><td>{{ title }}</td><td>{{ department }}</td></tr></template>';
 			document.body.append(t);
 		}, WINDOW, PAGE);
 		await settled();
@@ -211,9 +211,9 @@ run('windowed ashlar-table (data-ashlar-table-window)', async ({ page }) => {
 
 	await section('Selection survives eviction; select-all hidden', async () => {
 		await load();
-		assert(await page.evaluate(sel => document.querySelector(sel + ' [data-ashlar-table-col-select] input').hidden === true, TABLE), 'header select-all is hidden in windowed mode');
-		await page.evaluate(sel => document.querySelector(sel + ' tbody tr[data-ashlar-table-row-id="1"] input[data-ashlar-table-row-select]').click(), TABLE);
-		assert((await label('#win-table [data-ashlar-table-selected]')) === '1', 'selected count 1');
+		assert(await page.evaluate(sel => document.querySelector(sel + ' [data-ashlar-table-select-all] input').hidden === true, TABLE), 'header select-all is hidden in windowed mode');
+		await page.evaluate(sel => document.querySelector(sel + ' tbody tr[data-ashlar-table-row-id="1"] input[data-ashlar-table-select-row]').click(), TABLE);
+		assert((await label('#win-table [data-ashlar-table-select-count]')) === '1', 'selected count 1');
 		for (const f of [0.3, 0.6, 0.9]) {
 			await scrollFraction(f);
 			await settled();
@@ -222,10 +222,10 @@ run('windowed ashlar-table (data-ashlar-table-window)', async ({ page }) => {
 		await settled();
 		const checked = await page.evaluate(sel => {
 			const tr = document.querySelector(sel + ' tbody tr[data-ashlar-table-row-id="1"]');
-			return !!tr && tr.querySelector('input[data-ashlar-table-row-select]').checked && tr.classList.contains('ashlar-row-selected');
+			return !!tr && tr.querySelector('input[data-ashlar-table-select-row]').checked && tr.hasAttribute('data-ashlar-table-select-checked');
 		}, TABLE);
 		assert(checked, 'row 1 is still selected after its page was evicted and re-fetched');
-		assert((await label('#win-table [data-ashlar-table-selected]')) === '1', 'selected count still 1');
+		assert((await label('#win-table [data-ashlar-table-select-count]')) === '1', 'selected count still 1');
 	});
 
 	await section('Live: removing then re-adding data-ashlar-table-window', async () => {
@@ -235,7 +235,7 @@ run('windowed ashlar-table (data-ashlar-table-window)', async ({ page }) => {
 		assert(await wait(n => window.__reqs.length > n, before), 'removing the attribute re-issues request-data');
 		const q = (await reqs())[before];
 		assert(q.offset === undefined && q.limit === undefined, 'that request carries no offset/limit (non-windowed)');
-		assert(await page.evaluate(sel => document.querySelector(sel + ' [data-ashlar-table-col-select] input').hidden === false, TABLE), 'select-all is visible again');
+		assert(await page.evaluate(sel => document.querySelector(sel + ' [data-ashlar-table-select-all] input').hidden === false, TABLE), 'select-all is visible again');
 		assert(await wait(sel => !document.querySelector(sel).ashlarTable._windowed && document.querySelector(sel).ashlarTable._cache === null, TABLE), 'cache destroyed');
 		assert(await wait(sel => document.querySelectorAll(sel + ' tbody tr[data-ashlar-table-row]').length > 0, TABLE, 30000), 'dense render of the full answer');
 		const mark = (await reqs()).length;

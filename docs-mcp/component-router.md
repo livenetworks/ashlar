@@ -25,7 +25,10 @@
 
 | Component | Use for | Don't use for |
 |---|---|---|
-| `table` (`data-ashlar-table`) | Any tabular data. Sorting, filtering, search, selection, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids → `list` |
+| `table` (`data-ashlar-table`) | Any tabular data. Sorting, filtering, search, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids → `list` |
+| `table-select` (`data-ashlar-table-select`) | Opt-in row selection on a `table`: row checkboxes, select-all, selected count | Selection in card lists → `list`; two-list picking → `picklist` |
+| `table-resize` (`data-ashlar-table-resize`) | Opt-in column resizing on a `table` by dragging header handles | Showing or hiding columns → `table-columns` |
+| `table-columns` (`data-ashlar-table-columns`) | Opt-in column visibility on a `table`, driven by checkboxes | Hiding rows → `filter` / `search` |
 | `list` | Repeating cards, rows, or grids with virtual scrolling, search, filter, sort, and selection | Tabular column grids → `table`; dynamic editable form rows → `repeater` |
 | `stat` | Metric count display resolved from a `data-coordinator` / `data-store` via events | Static KPI cards with server-rendered numbers → CSS `stat-card` |
 | `chart` | Ordered numeric datasets shown as responsive line/area SVG, SSR shell or coordinator-backed | Multi-series analytical dashboards or highly interactive charting |

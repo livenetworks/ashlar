@@ -25,7 +25,7 @@ tags: [tables, data-grid, virtual-scrolling, sorting, selection]
 1. **Server-Rendered (SSR) Seed Mode (0ms Boot Lag):** Instead of emitting thousands of bulky HTML `<tr><td>` tags from the server, the backend injects an authoritative JSON array inside `<script type="application/json">` (or pairs with a seeded `data-store`). `ashlar-table` parses the seed instantly with zero network latency.
 2. **Cheetah / Glide Style DOM Row Recycling Pool:** Instead of destroying and recreating DOM rows during scroll, `ashlar-table` maintains a bounded pool of `<tr>` elements sized to the visible scrollport height, measured row height, and `BUFFER_ROWS = 15` (typically ~35–50 rows in a standard viewport), updating compiled binding descriptors in place. Scrolling recycles rows by position, while a data change matches rows by `id` first and recycles only the rest.
 3. **Legacy SSR Markup Mode:** Hydrates pre-existing markup in `<tbody>` sent from the server. It retains each authored `<tr>` element (`entry.el`) and enables instant client-side sorting, column filtering, search, and virtual scrolling on the existing DOM elements without HTML re-parsing.
-4. **Data-Driven Mode:** Functions as a dynamic template engine. When provided with a dataset, it clones a specified row template (`<template data-ashlar-template="...-row">`), performs safe XSS interpolation using double curly braces (`{{ field }}`), `data-ashlar-table-cell-attr`, or `<th data-ashlar-table-col>` column mappings (or renders keyed `record.html` rows when no row `<template>` is authored), manages active row selections, and updates stats counters in the footer. Rows are matched to records by `id`: a record that is still shown keeps its row, so focus, typed text, listeners, and nested components survive, and only changed values are written. See [Row reuse](../../components/table/README.md#row-reuse).
+4. **Data-Driven Mode:** Functions as a dynamic template engine. When provided with a dataset, it clones a specified row template (`<template data-ashlar-template="...-row">`), performs safe XSS interpolation using double curly braces (`{{ field }}`), `data-ashlar-table-cell-attr`, or `<th data-ashlar-table-col>` column mappings (or renders keyed `record.html` rows when no row `<template>` is authored), and updates stats counters in the footer. Rows are matched to records by `id`: a record that is still shown keeps its row, so focus, typed text, listeners, and nested components survive, and only changed values are written. See [Row reuse](../../components/table/README.md#row-reuse).
 
 The JavaScript source is located at [ashlar-table.js](../../components/table/src/table.js). Column sorting is delegated entirely to [`sort`](./sort.md) — `ashlar-table` never renders or owns a sort trigger button itself; it only listens for `ashlar-sort:change` on its own root and reacts (see §3 Events API).
 
@@ -195,14 +195,14 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
   <!-- Table Viewport with Recycled DOM Row Pool -->
   <section data-ashlar-table="seed-docs"
            data-ashlar-table-source="seed-docs"
-           data-ashlar-table-selectable
+           data-ashlar-table-select
            id="seed-table"
            class="data-table-demo"
            style="max-height: 540px; overflow-y: auto;">
     <table>
       <thead>
         <tr>
-          <th data-ashlar-table-col-select style="width: 40px;"></th>
+          <th data-ashlar-table-select-all style="width: 40px;"></th>
           <th data-ashlar-table-col="title">
             <span>Title</span>
             <ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="title" data-ashlar-sort-state="none" data-ashlar-query="sort">
@@ -234,7 +234,7 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
     <!-- Row Template Cloned Once for the Pool (~38 rows total) -->
     <template data-ashlar-template="seed-docs-row" data-ashlar-table-row>
       <tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
-        <td><input type="checkbox" data-ashlar-table-row-select></td>
+        <td><input type="checkbox" data-ashlar-table-select-row></td>
         <td><strong>{{ title }}</strong></td>
         <td>{{ department }}</td>
       </tr>
@@ -253,28 +253,22 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 |---|---|---|---|---|
 | `data-ashlar-table` | Root container | `String` | - | Identifies the table. The value names generated events. Must have a unique `id`. |
 | `data-ashlar-table-source` | Root container | `String` | - | Enables Data-Driven mode. Value maps to the target data store ID. |
-| `data-ashlar-table-selectable` | Root container | `Boolean` | `false` | Enables row multi-selection and checkboxes. |
+| `data-ashlar-table-select` | Root container | Presence | Absent | Opt-in row selection, provided by the [`table-select`](./table-select.md) sub-component (row, select-all, count and state attributes are documented there). |
 | `data-ashlar-table-sticky` | Root container or `<table>` | `Boolean` | `true` | Keeps `<thead>`, toolbar, and bounded `<footer>` sticky by default; set `"false"` to opt out (`position: static`). |
-| `data-ashlar-table-window` | Root container | `Integer` (min 10) | `1000` (bare attribute) | Opt-in server-side sliding window (Data-Driven mode only; ignored on an SSR table). Value is the resident-row cap: the table requests pages by position and evicts rows that leave the window. Header select-all is hidden (`hidden`); per-row selection survives eviction. |
+| `data-ashlar-table-window` | Root container | `Integer` (min 10) | `1000` (bare attribute) | Opt-in server-side sliding window (Data-Driven mode only; ignored on an SSR table). Value is the resident-row cap: the table requests pages by position and evicts rows that leave the window. The [`table-select`](./table-select.md) select-all checkbox is hidden; selection survives eviction. |
 | `data-ashlar-table-window-page` | Root container | `Integer` (min 5) | `200` | Rows requested per page in windowed mode. |
 | `data-ashlar-table-window-threshold` | Root container | `Integer` (min 0) | `25` | Prefetch margin in rows before an unloaded page boundary in windowed mode. |
 | `data-ashlar-table-count` | Root container | `Integer` (min 0) | - | Declared unfiltered grand total for a windowed table seeded with resident rows. |
-| `data-ashlar-table-resize` | Root container | `'independent'\|'adjacent'` | `""` (off) | Opt-in column resize: `independent` (table width follows column widths) or `adjacent` (next column gives or takes the difference). |
-| `data-ashlar-table-widths` | Root container | `String` | `""` | Comma-separated pixel widths, one per column-header cell; written once when a drag ends, persistable via `data-ashlar-persist`. |
-| `data-ashlar-table-col-min` | `<th>` | `Float` | `max(40, CSS min-width)` | Minimum width in pixels of a resizable column. |
-| `data-ashlar-table-col-max` | `<th>` | `Float` | `Infinity` | Maximum width in pixels of a resizable column. |
-| `data-ashlar-table-col-resize` | `<span>` inside `<th>` | `Marker` | — | Resize handle injected by the table into each resizable `<th>` (`role="separator"`, `aria-orientation="vertical"`). |
+| `data-ashlar-table-resize` | Root container | `'independent'\|'adjacent'` | `""` (off) | Opt-in column resize, provided by the [`table-resize`](./table-resize.md) sub-component (mode, widths, min/max and handle attributes are documented there). |
+| `data-ashlar-table-columns` | Root container | Presence | Absent | Opt-in column visibility, provided by the [`table-columns`](./table-columns.md) sub-component (hidden-list and toggle attributes are documented there). |
 | `data-ashlar-table-col` | `<th>` | `String` | - | Maps a table header to a JSON payload field. |
 | `data-ashlar-value` | `<td>` | `String` | - | Raw machine-readable value used for sorting and filtering in place of formatted cell text (read via `readValue()` in `core`). |
 | `data-ashlar-table-col-filter` | `<button>` | - | - | Funnel button in `<th>`. Its active look is CSS: `[data-ashlar-table-col-filter]:has(+ [data-ashlar-popover] [data-ashlar-filter-values])` (`@mixin table-filter` → `table-filter-active`). Author the filter popover immediately after it, inside the `<th>`. |
-| `data-ashlar-table-col-select` | `<th>` | - | - | Marks a header column containing the global "Select All" checkbox. |
 | `data-ashlar-table-row` | `<tr>` | - | - | Identifies the row element inside a row template. |
 | `data-ashlar-table-row-id` | `<tr>` | `String` | - | Rendered unique ID of the row, populated from record. |
-| `data-ashlar-table-row-select` | `<input>` | - | - | Local selection checkbox in the row template. |
 | `data-ashlar-table-row-action` | `<button>` | `String` | - | Trigger button for actions. Click bubbles to `ashlar-table:row-action` and stops propagation to select/row clicks. |
 | `data-ashlar-table-total` | `<span>`, `<data>` | - | - | Holds total count in footer, setting machine-readable `data-ashlar-value` and delegating formatting to `data-ashlar-number`. |
 | `data-ashlar-table-filtered` | `<span>`, `<data>` | - | - | Holds filtered count in footer, setting machine-readable `data-ashlar-value` and delegating formatting to `data-ashlar-number`. The immediate parent element is automatically shown/hidden based on active filters. |
-| `data-ashlar-table-selected` | `<span>`, `<data>` | - | - | Holds selection count in footer, setting machine-readable `data-ashlar-value` and delegating formatting to `data-ashlar-number`. The immediate parent element is automatically shown/hidden when selection > 0. |
 | `data-ashlar-table-filter-col` | `<th>` | `String` | - | Maps column header to a filter key. Required for column filtering. |
 | `data-ashlar-table-loading` | Indicator element (in footer) / Template | `Marker` | - | Marks a background loading indicator element (automatically toggled during re-fetch) or a generic loading template (`template[data-ashlar-table-loading]`). |
 | `data-ashlar-table-empty` | `<tr>` / Template | `Marker` | - | Written by ashlar-table on the rendered empty and loading placeholder row. sort and filter skip rows that carry it. Author it on a hand-written placeholder row in a plain table. On a `<template>` it holds the empty-state content. |
@@ -282,8 +276,6 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `data-ashlar-table-clear-all` | `<button>` | - | - | Resets all active filters and triggers a new data request in Data-Driven mode. |
 | `data-ashlar-table-cell-attr` | Template element | `String` | - | Comma-separated `field:attribute` mappings for row template attribute binding, compiled and diff-written directly by `ashlar-table`. |
 | `data-ashlar-table-empty-when` | Template element | `initial`\|`search` | - | Targets empty state variant to show based on search vs initial load. |
-| `data-ashlar-table-select-all-label` | Root container | `String` | `"Select all"` | Accessible `aria-label` for the select-all header checkbox. |
-| `data-ashlar-table-dict` | Hidden `<li>` | `"select-all"` | - | Translatable dictionary key for table UI strings (fallback before `"Select all"`). |
 
 ---
 
@@ -298,12 +290,14 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `ashlar-table:page-failed` | Listens | No | Windowed mode only. Sent by [`data-coordinator`](./data-coordinator.md) when a page query failed at the connector: the table releases that offset from its window cache's in-flight set so a later scroll pass can request it again; there is no automatic retry. | `{ offset: Number }` |
 | `ashlar-table:set-search` | Listens | No | Applies a search term. Data-Driven mode emits `ashlar-table:search` and requests fresh data; SSR mode filters in memory and emits `ashlar-table:filter`. | `{ query: String }` (`term` is read when `query` is absent) |
 | `ashlar-table:request-clear-filters` | Listens | No | Resets active filters and search term. In Data-Driven mode, emits `ashlar-table:clear-filters` and requests fresh data; in SSR mode, clears local search and column filters. | *(no payload)* |
-| `ashlar-table:request-clear-selection` | Listens | No | Clears `selectedIds`, unchecks rendered row checkboxes and the header select-all control, updates footer counters, and emits `ashlar-table:select` with `count: 0`. | *(no payload)* |
+| `ashlar-table:request-relock` | Listens | No | Drops an owned column-width lock and measures and locks again; an authored `<colgroup>` is adopted again. Sent by sub-components such as [`table-resize`](./table-resize.md). | *(no payload)* |
+| `ashlar-table:collect-rows` | Listens | No | Pull request for the rows the server wrote. The table sets `detail.rows` to every such `<tr>`, including those outside the DOM; `rows` stays `null` for a windowed table and once a `set-data` delivery replaced them. Sent by [`table-select`](./table-select.md). | `{ rows: HTMLTableRowElement[]\|null }` |
 | `ashlar-search:change` | Listens | Yes (`preventDefault`) | Consumed directly on itself in SSR mode only, triggering local in-memory search matching. In Data-Driven mode `ashlar-table-coordinator` intercepts this event on the search input's target and dispatches `ashlar-table:set-search` instead. | `{ term: String }` |
 | `ashlar-filter:change` | Listens | Yes (`preventDefault`) | Consumed directly on itself in SSR mode only (`!this.isDataDriven`), applying column filters to the in-memory `_data` cache. | `{ key: String, values: Array, targetId: String }` |
 | `ashlar-sort:change` | Listens | No | Column sort intent from [`sort`](./sort.md). SSR mode re-orders in-memory rows locally and dispatches `ashlar-table:sorted`; Data-Driven mode sets `currentSort` and dispatches a fresh `ashlar-table:request-data`. `ashlar-table` always calls `preventDefault()`, superseding `sort`'s own default DOM-reorder fallback. | `{ field: String\|null, column: Number\|null, direction: 'asc'\|'desc'\|'none', targetId: String }` |
 | `ashlar-table:ready` | Emits | No | Fired once after initial row hydration/parsing completes (SSR and Data-Driven modes). | `{ total: Number }` |
 | `ashlar-table:rendered` | Emits | No | Fired after `ashlar-table:set-data` finishes rendering (Data-Driven mode). | `{ table: String, total: Number, visible: Number }` |
+| `ashlar-table:rows-rendered` | Emits | No | Fired after the table rewrote the rows in `<tbody>` (SSR and data-driven renders, virtual-scroll frames whose window changed, windowed renders); not for the empty or loading state. Sub-components such as [`table-columns`](./table-columns.md) re-mark every rendered row. | *(no payload)* |
 | `ashlar-table:request-data` | Emits | No | Requests a fresh data payload from the coordinator whenever sort/filter/search state changes, including the initial mount (Data-Driven mode). Windowed mode emits one request per page. | `{ table: String, sort: Object\|null, filters: Object, search: String }`; windowed: also `{ offset: Number, limit: Number, queryGen: Number }` |
 | `ashlar-table:sorted` | Emits | No | Emitted after applying a local sort (SSR mode). | `{ column: Number, direction: String\|null, matched: Number, total: Number }` |
 | `ashlar-table:filter` | Emits | No | Emitted after applying search, column filter, or clear actions locally (SSR mode). | `{ term: String, matched: Number, total: Number }` |
@@ -311,9 +305,8 @@ Use when the backend embeds the entire dataset (e.g. 10,000 records) into `<scri
 | `ashlar-table:clear-filters` | Emits | No | Emitted on clear-all button click, before requesting fresh data (Data-Driven mode). | `{ table: String }` |
 | `ashlar-table:row-click` | Emits | No | Emitted on row left-click or `Enter` keypress (Data-Driven mode). | `{ table: String, id: String, record: Object }` |
 | `ashlar-table:row-action` | Emits | No | Emitted on a row action button click (Data-Driven mode). | `{ table: String, id: String, action: String, record: Object }` |
-| `ashlar-table:select` | Emits | No | Emitted on individual row selection toggle and after select-all (SSR and Data-Driven modes). | `{ table: String, selectedIds: Set, count: Number }` |
-| `ashlar-table:select-all` | Emits | No | Emitted when the header "select all" checkbox is toggled (SSR and Data-Driven modes). | `{ table: String, selected: Boolean }` |
 | `ashlar-table:empty` | Emits | No | Emitted when the empty-state template is rendered (SSR and Data-Driven modes). | `{ term: String, total: Number }` |
+| `ashlar-table:lock-columns` | Emits | No | Fired every time the table builds or adopts a column-width lock. A listener sets `detail.lock` to supply the widths; the table uses it when set, else the measured natural widths. | `{ natural: Number[], hostWidth: Number, adopted: Boolean, lock: Object\|null }` (`lock`: `{ columns: String, cols: String[], tableWidth: String }`) |
 
 ---
 
@@ -361,17 +354,19 @@ Automatically activates when rows exceed `VIRTUAL_THRESHOLD = 200`.
 #### 2. Width Locking (`_lockColumnWidths`)
 To stop columns moving as virtual scrolling swaps rows in and out, `ashlar-table` writes an owned `<colgroup>` with one `<col>` per column-header cell that has a box, plus inline `table-layout: fixed`: fluid percentages (`%`) when the measured cells fit the host, pixels (`px`) when they overflow it. Server-rendered rows are locked when parsed (any count), a virtual or windowed table on its first rendered rows; a header row without a box (stacked cards, hidden ancestor) defers it (retried on each width change and newly rendered window).
 * **Re-lock:** while the table virtual-scrolls or is windowed, each animation frame compares the host's width and which header cells have a box with what the lock was measured for. On a change (a side panel narrows the table, a container query hides a column) the lock is dropped, natural widths are measured and the columns are locked again in the same frame — no flash, no work while only scrolling. A column hidden with no size change is picked up on the next scroll or resize. An SSR table that is not virtual-scrolling keeps its lock as taken; a data-driven table that leaves virtual scrolling (≤ 200 rows, no results) drops it and returns to automatic layout.
-* **Opt-out:** an authored `<colgroup>` (even an empty one) is adopted as is — never locked, re-measured or removed. CSS `table-layout: fixed` (`.table-fixed` / `--table-layout: fixed`) also skips the lock.
+* **Opt-out:** an authored `<colgroup>` (even an empty one) is adopted as is — never locked, re-measured or removed. CSS `table-layout: fixed` (`.table-fixed` / `--table-layout: fixed`) also skips the lock. The table asks `ashlar-table:lock-columns` before every lock and writes a supplied lock into an adopted `<colgroup>`'s `<col>` elements.
 
 #### 3. Locale-Aware Sorting
 Text comparisons utilize `Intl.Collator` read from the document `<html lang>` tag (case-insensitive, ignoring diacritics). Status counters in the footer are localized via `Intl.NumberFormat`.
 
 #### 4. Column Resize
-Opt in via `data-ashlar-table-resize="independent|adjacent"` on the table host (absent, bare, or invalid leaves resize off).
-* **Modes:** `independent` sets `<col>` widths in `px` and sets inline `table.style.width` to their sum (host gets `overflow-x: auto`; trade-off: a non-virtual independent table's sticky header sticks to the host, not the page). `adjacent` sets `<col>` widths as `%` of their sum and leaves table width to CSS; the last column has no handle.
-* **Widths attribute:** `data-ashlar-table-widths` stores comma-separated positive pixel numbers, one per column-header cell (index into the last `thead` row). Invalid values (wrong count, non-number, `<= 0`) are ignored and never rewritten. Written once at drag end, never per frame; no events are emitted.
-* **Handles & limits:** Injected into each `<th>` of the last `thead` row except `colSpan > 1`, `min >= max`, and the last column in `adjacent` mode. Default min is `max(40, computed CSS min-width)`; default max is none. Authored `<colgroup>` is adopted and requires one `<col>` per `<th>`. Card mode (`@mixin table-responsive`) resets both `table-layout: auto !important` and `width: auto !important`.
-* **Persistence:** Add `data-ashlar-persist` (with an `id` or explicit key) to save and restore `data-ashlar-table-widths` in `localStorage`. Stored value beats an authored attribute; clamping happens only when applied.
+Column resize is provided by the [`table-resize`](./table-resize.md) sub-component; it supplies widths through `ashlar-table:lock-columns` and asks for a new lock through `ashlar-table:request-relock`.
+
+#### 5. Column Visibility
+Column visibility is provided by the [`table-columns`](./table-columns.md) sub-component; it re-marks rows on `ashlar-table:rows-rendered` and asks for a new lock through `ashlar-table:request-relock` when a `<colgroup>` exists.
+
+#### 6. Row Selection
+Row selection is provided by the [`table-select`](./table-select.md) sub-component; it re-marks rows on `ashlar-table:rows-rendered` and emits `ashlar-table-select:change`.
 
 ---
 
@@ -392,9 +387,6 @@ Opt in via `data-ashlar-table-resize="independent|adjacent"` on the table host (
 > 2. **Manual DOM Injection:** In Data-Driven mode, do not append table rows manually. Modifying dataset collections must go through the coordinator via `ashlar-table:set-data` events to preserve virtual scrolling and selected states.
 > 3. **Unformatted SSR Sort:** Column sorting on dates or formatted currencies will fail if done via raw text. Always define `data-ashlar-value` attributes with raw values on `<td>` cells for proper sorting.
 > 4. **Nested search / filter hosts:** Only events dispatched on the table root (or on its own `<table>`) count: a search or filter host nested inside the table (a column filter popover's option list in a `<th>`) bubbles its own `ashlar-search:change` / `ashlar-filter:change` through the table, and the table ignores those. Give the option search's clear button `data-ashlar-search-clear-for="<option list id>"`: a bare `data-ashlar-search-clear` inside the table resolves to the table's own search.
-> 5. **Resize persistence requires a key:** `data-ashlar-persist` needs an `id` or `data-ashlar-persist="key"` on the table host; without either, widths are not saved.
-> 6. **Authored `<colgroup>` count:** With column resize enabled, an authored `<colgroup>` must contain exactly one `<col>` per `<th>` in the last `thead` row, or resize warns and does not run for that table.
-> 7. **Positional widths:** `data-ashlar-table-widths` maps by index into the last `thead` row (`this.ths`). Reordering columns or inserting/removing a header cell invalidates stored widths; a `rowspan` from an upper `thead` row that leaves fewer `<th>` in the last row is outside the contract.
 
 
 ---
@@ -496,3 +488,6 @@ stateDiagram-v2
 * [`sort`](./sort.md) — provides the column sort trigger buttons and dispatches `ashlar-sort:change`, which `ashlar-table` intercepts to reorder or re-request data.
 * [`data-coordinator`](./data-coordinator.md) — generic coordinator bridging store datasets and connectors to `ashlar-table` inputs.
 * [`data-store`](./data-store.md) — caches query collections and updates views.
+* [`table-resize`](./table-resize.md) — column resize sub-component; supplies column widths through `ashlar-table:lock-columns`.
+* [`table-columns`](./table-columns.md) — column visibility sub-component; re-marks rows on `ashlar-table:rows-rendered`.
+* [`table-select`](./table-select.md) — row selection sub-component; re-marks rows on `ashlar-table:rows-rendered`.

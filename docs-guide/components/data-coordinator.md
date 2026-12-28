@@ -101,10 +101,17 @@ Add `data-ashlar-data-coordinator-scope="users"` to the `<form>` so the coordina
 
 <form data-ashlar-form data-ashlar-data-coordinator-scope="users" action="/api/users" method="post">
 	<div class="form-element">
-		<label for="user-name">Name</label>
-		<input id="user-name" name="name" type="text" required data-ashlar-validate>
+		<label for="user-first-name">First name</label>
+		<input id="user-first-name" name="firstName" type="text" required data-ashlar-validate>
 		<div data-ashlar-validate-errors>
-			<p class="error hidden" data-ashlar-validate-error="valueMissing">Name is required.</p>
+			<p class="error hidden" data-ashlar-validate-error="valueMissing">First name is required.</p>
+		</div>
+	</div>
+	<div class="form-element">
+		<label for="user-last-name">Last name</label>
+		<input id="user-last-name" name="lastName" type="text" required data-ashlar-validate>
+		<div data-ashlar-validate-errors>
+			<p class="error hidden" data-ashlar-validate-error="valueMissing">Last name is required.</p>
 		</div>
 	</div>
 	<button type="submit" class="btn">Create user</button>
@@ -113,12 +120,14 @@ Add `data-ashlar-data-coordinator-scope="users"` to the `<form>` so the coordina
 
 ### Reshaping data between your API and UI (optional mapper)
 
-If your server returns field names that differ from what your templates or forms use, register a **mapper** (`ingress` transforms incoming API rows; `egress` transforms outgoing form data):
+If your server returns field names that differ from what your templates or forms use, register a **mapper** (`ingress` transforms incoming API rows; `egress` transforms outgoing form data).
+
+Form field names are the local record's field names (what `ingress` returns), and `egress` converts that local shape into the server payload:
 
 ```js
 window.Ashlar.registerDataMapper('users', {
-	ingress: (row) => ({ ...row, fullName: `${row.first_name} ${row.last_name}` }),
-	egress: (formData) => ({ first_name: formData.first, last_name: formData.last })
+	ingress: (row) => ({ id: row.id, firstName: row.first_name, lastName: row.last_name }),
+	egress: (record) => ({ first_name: record.firstName, last_name: record.lastName })
 });
 ```
 
@@ -132,7 +141,7 @@ window.Ashlar.registerDataMapper('users', {
 | `data-ashlar-data-coordinator-scope` | `<form>` | coordinator name \| presence (author) | — | Claims `POST`/`PUT`/`PATCH` form submissions for the matching coordinator. |
 | `data-ashlar-data-coordinator-connector` | wrapper | CSS selector or element `id` (author) | auto-detected child | Explicitly points to the connector element if not placed inside the wrapper. |
 | `data-ashlar-data-coordinator-mapper` | wrapper | mapper name (author) | `dom.id` | Selects a mapper registered with `registerDataMapper()`. |
-| `data-ashlar-data-coordinator-stale` | wrapper | integer seconds \| `"never"` \| `"-1"` (author) | store setting or `300` | Cache age in seconds before an initial background sync runs. |
+| `data-ashlar-data-coordinator-stale` | wrapper | integer seconds \| `"never"` \| `"-1"` (author) | store setting or `300` | Cache age in seconds before an initial background sync runs. `0` syncs on every start; `"never"` or `"-1"` never treats the cache as stale. |
 | `data-ashlar-data-coordinator-no-autosync` | wrapper | presence (author) | — | Disables automatic startup and WebSocket-reconnect syncing. |
 | `data-ashlar-data-coordinator-search` | wrapper | string (author / runtime) | `""` | Active coordinator search term. |
 | `data-ashlar-data-coordinator-filters` | wrapper | URL query string (author / runtime) | `""` | Active filters serialized as query pairs (`status=open&status=pending`). |

@@ -7,6 +7,42 @@ For GitHub releases and individual release pages, see [GitHub Releases](https://
 
 ---
 
+## [v3.5.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.5.0.md) — December 28, 2026
+
+> **Summary:** Splits table column resizing, column visibility, and row selection into modular opt-in sub-components (`table-resize`, `table-columns`, `table-select`) sharing the `data-ashlar-table` host, lifts shared `columnLock` / `shownColumns` / `columnHeaderCells` / `setNumberValue` helpers into `core`, extends `scripts/build.mjs` for nested sub-component bundles, fixes `data-coordinator` stale-check, initialization-error, and optimistic-payload bugs, and adds the `table-columns.html` admin demo and full test coverage.
+
+### Overview
+
+**1. Modular Table Sub-Components (`table-resize`, `table-columns`, `table-select`).**
+- Extracted three opt-in sub-components that attach directly to a `data-ashlar-table` host and communicate via DOM attributes and table host events:
+  - **`table-resize`** (`components/table/resize/src/table-resize.js`): opt in with `data-ashlar-table-resize="independent|adjacent"`. Injects drag handles (`role="separator"`, `aria-orientation="vertical"`), paints live inline `<col>` widths while dragging, and commits comma-separated widths to `data-ashlar-table-resize-widths` on pointerup. Integrates via `ashlar-table:lock-columns` and `ashlar-table:request-relock`.
+  - **`table-columns`** (`components/table/columns/src/table-columns.js`): opt in with `data-ashlar-table-columns`. Drives native `hidden` on `<th>` and matching `<td>` cells from `data-ashlar-table-columns-hidden`, re-applies idempotently on `ashlar-table:rows-rendered`, and requests a relock only when `table > colgroup` exists.
+  - **`table-select`** (`components/table/select/src/table-select.js`): opt in with `data-ashlar-table-select`. Tracks selected `data-ashlar-table-row-id` keys in `selectedIds`, marks rows with `data-ashlar-table-select-checked`, manages header select-all (hiding it automatically when both `data-ashlar-table-window` and `data-ashlar-table-source` are present), owns `[data-ashlar-table-select-count]`, clears silently on source change, and handles `ashlar-table-select:request-clear`.
+- Slimmed `components/table/src/table.js` and `components/table/src/table-model.js` by delegating these concerns out of the core table module.
+- Extended `scripts/build.mjs` and schema/event/manifest sync scripts to discover and compile nested sub-component bundles under `components/<parent>/<sub>/src/<parent>-<sub>.js`.
+
+**2. Core Helpers Lifted (`core`).**
+- Added `components/core/column-lock.js` exporting `columnLock(widths, hostWidth)` and `shownColumns(widths)`.
+- Added `columnHeaderCells(host)` and `setNumberValue(el, val)` to `components/core/dom.js` and re-exported them from `components/core/index.js`.
+
+**3. Data Coordinator Fixes (`data-coordinator`).**
+- `stale="0"` now explicitly skips the age check (avoiding false freshness when whole-second server clocks are ahead of the client clock).
+- Skips initial auto-sync when `store.initializationError` is set so failed stores do not trigger a redundant force sync.
+- Dispatches raw `data` (rather than the egress-mapped remote `payload`) to optimistic `ashlar-data-store:request-create` and `ashlar-data-store:request-update` events so local records stay in the store's domain shape.
+
+**4. Demos, Docs & Tests.**
+- Added `demo/admin/src/pages/table-columns.html` (and built `demo/admin/table-columns.html`), wired into `demo/admin/src/shell.html`.
+- Added MCP docs for `table-columns`, `table-resize`, and `table-select`, updated `docs-guide/`, `components/COMPONENTS.md`, schemas, `web-types.json`, `ashlar.html-data.json`, `llms.txt`, and `docs/manifest.txt`.
+- Added unit tests (`tests/table-columns.test.js`, `tests/table-resize.test.js`, `tests/table-select.test.js`) and headless tests (`tests/headless/table-columns.mjs`, `tests/headless/table-select.mjs`), and expanded `tests/core-helpers.test.js`, `tests/data-coordinator.test.js`, and existing table headless specs.
+
+### Upgrading
+
+- **No breaking change for tables that already declare `data-ashlar-table-resize`, `data-ashlar-table-columns`, or `data-ashlar-table-select` when using the full `ashlar.js` bundle:** `components/index.js` imports all three sub-components automatically.
+- **Per-component imports:** if importing individual component bundles directly, import the corresponding sub-component bundle (`components/table/resize/table-resize.js`, `components/table/columns/table-columns.js`, `components/table/select/table-select.js`) alongside `components/table/table.js`.
+- **Optimistic `data-coordinator` writes:** listeners inspecting `ashlar-data-store:request-create` / `request-update` now receive the original unmapped `data` object locally while remote requests continue to send the `mapper.egress(data)` payload.
+
+---
+
 ## [v3.3.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.3.0.md) — December 21, 2026
 
 > **Summary:** Adds numeric and date range filters on the data-store path, "any of" matching for multiselect record values, a pure-CSS active-filter indicator that replaces `.ashlar-filter-active`, column-width re-locking for owned table colgroups, a viewport-safe popover block-size cap, and an event guard on `ashlar-table`.

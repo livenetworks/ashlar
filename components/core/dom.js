@@ -209,3 +209,46 @@ export function compareDocumentOrder(a, b) {
 	if (pos & Node.DOCUMENT_POSITION_PRECEDING) return 1;
 	return 0;
 }
+
+// ─── Table Column Headers ───────────────────────────────────
+
+/**
+ * The column-header cells of a table host: the <th> of the last <tr> of its <thead>.
+ * @param {Element} host - element that contains the table
+ * @returns {HTMLTableCellElement[]}
+ */
+export function columnHeaderCells(host) {
+	const thead = host.querySelector('thead');
+	const row = thead ? thead.querySelector('tr:last-child') : null;
+	return row ? Array.from(row.querySelectorAll('th')) : [];
+}
+
+// ─── Number Value Writer ────────────────────────────────────
+
+/**
+ * Writes a number into a display element: the raw value in data-ashlar-value (and the value of a <data>), the
+ * display through its ashlar-number instance when it has one, else as text. null or NaN clears all three.
+ * @param {Element|null} el
+ * @param {number|null} val
+ */
+export function setNumberValue(el, val) {
+	if (!el) return;
+	if (val == null || isNaN(val)) {
+		el.removeAttribute('data-ashlar-value');
+		if ('value' in el && el.tagName === 'DATA') el.value = '';
+		if (el.ashlarNumber) {
+			el.ashlarNumber.value = NaN;
+		} else {
+			el.textContent = '';
+		}
+		return;
+	}
+	const s = String(val);
+	el.setAttribute('data-ashlar-value', s);
+	if ('value' in el && el.tagName === 'DATA') el.value = s;
+	if (el.ashlarNumber) {
+		el.ashlarNumber.value = val;
+	} else {
+		el.textContent = s;
+	}
+}

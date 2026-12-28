@@ -61,13 +61,13 @@ table.table-fixed {
 
 
 
-// ─── Data Table JS-State Classes ───────────────────────────────
-// JS-added state classes only. Row chrome (clickable cursor/hover, action
+// ─── Data Table JS-State Classes and Attributes ──────────────────
+// JS-added state classes and attributes only. Row chrome (clickable cursor/hover, action
 // buttons) is a CONSUMER concern — applied via semantic selectors in project
 // SCSS, never keyed off the data-ashlar-* JS hooks. The sticky header is library
 // default (table-base).
 
-.ashlar-row-selected {
+[data-ashlar-table-select-checked] {
 	@include table-row-selected;
 }
 

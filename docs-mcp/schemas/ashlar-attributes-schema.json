@@ -3064,36 +3064,6 @@
 					"role": "input",
 					"description": "Column filter popover trigger button inside <th>."
 				},
-				"data-ashlar-table-col-max": {
-					"type": "float",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Maximum width in pixels of a resizable column (on its <th>)"
-				},
-				"data-ashlar-table-col-min": {
-					"type": "float",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Minimum width in pixels of a resizable column (on its <th>)"
-				},
-				"data-ashlar-table-col-resize": {
-					"type": "marker",
-					"direction": "runtime",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "state",
-					"description": "Resize handle written into a resizable <th> by the table"
-				},
-				"data-ashlar-table-col-select": {
-					"type": "trigger",
-					"direction": "author",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Header select-all checkbox trigger"
-				},
 				"data-ashlar-table-col-sort": {
 					"type": "string",
 					"read_by": "table (SCSS)",
@@ -3108,14 +3078,6 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "Declared unfiltered grand total for a windowed table"
-				},
-				"data-ashlar-table-dict": {
-					"type": "string",
-					"direction": "author",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Selector for hidden i18n dictionary strings in table."
 				},
 				"data-ashlar-table-empty": {
 					"type": "string",
@@ -3193,36 +3155,13 @@
 					"role": "state",
 					"description": "Record identifier on row element"
 				},
-				"data-ashlar-table-row-select": {
-					"type": "trigger",
-					"direction": "author",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Row selection checkbox trigger"
-				},
-				"data-ashlar-table-select-all-label": {
+				"data-ashlar-table-select-row": {
 					"type": "string",
 					"direction": "author",
 					"read_by": "table",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Accessibility label for select-all header trigger"
-				},
-				"data-ashlar-table-selectable": {
-					"type": "boolean",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "input",
-					"description": "Enables row selection check controls"
-				},
-				"data-ashlar-table-selected": {
-					"type": "string",
-					"direction": "author",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "marker",
-					"description": "Footer element to display selected count."
+					"description": "data-ashlar-table-select-row attribute"
 				},
 				"data-ashlar-table-sort": {
 					"type": "string",
@@ -3255,15 +3194,6 @@
 					"consumed_by": "js",
 					"role": "marker",
 					"description": "Footer element to display total record count."
-				},
-				"data-ashlar-table-widths": {
-					"type": "string",
-					"fallback": "",
-					"direction": "runtime",
-					"read_by": "table",
-					"consumed_by": "js",
-					"role": "state",
-					"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
 				},
 				"data-ashlar-table-window": {
 					"type": "integer",
@@ -3304,6 +3234,54 @@
 					"consumed_by": "js",
 					"role": "state",
 					"description": "data-ashlar-value attribute"
+				}
+			}
+		},
+		"table-columns": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-table-body": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-columns",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-body attribute"
+				},
+				"data-ashlar-table-col": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-columns",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-col attribute"
+				},
+				"data-ashlar-table-columns": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "table-columns",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Opt-in column visibility on a table host; removing it destroys the component"
+				},
+				"data-ashlar-table-columns-hidden": {
+					"type": "list",
+					"direction": "runtime",
+					"read_by": "table-columns",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Names of the hidden columns (data-ashlar-table-col of the header cells), comma-separated; absent = all visible; persistable"
+				},
+				"data-ashlar-table-columns-toggle": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-columns",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Checkbox that shows or hides the column of that name"
 				}
 			}
 		},
@@ -3481,6 +3459,159 @@
 					"consumed_by": "js",
 					"role": "input",
 					"description": "data-ashlar-table-source attribute"
+				}
+			}
+		},
+		"table-resize": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-table-resize": {
+					"type": "enum",
+					"enum": [
+						"independent",
+						"adjacent"
+					],
+					"fallback": "",
+					"direction": "author",
+					"read_by": "table-resize",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Opt-in column resize: independent (the table width follows) or adjacent (the next column gives or takes the difference)"
+				},
+				"data-ashlar-table-resize-handle": {
+					"type": "marker",
+					"direction": "runtime",
+					"read_by": "table-resize",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Resize handle written into a resizable <th> by the component"
+				},
+				"data-ashlar-table-resize-max": {
+					"type": "float",
+					"read_by": "table-resize",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Maximum width in pixels of a resizable column (on its <th>)"
+				},
+				"data-ashlar-table-resize-min": {
+					"type": "float",
+					"read_by": "table-resize",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Minimum width in pixels of a resizable column (on its <th>)"
+				},
+				"data-ashlar-table-resize-widths": {
+					"type": "string",
+					"fallback": "",
+					"direction": "runtime",
+					"read_by": "table-resize",
+					"consumed_by": "js",
+					"role": "state",
+					"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
+				}
+			}
+		},
+		"table-select": {
+			"element": {
+				"recommended_tag": "any",
+				"tag_enforced": false
+			},
+			"attributes": {
+				"data-ashlar-table": {
+					"type": "string",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table attribute"
+				},
+				"data-ashlar-table-body": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-body attribute"
+				},
+				"data-ashlar-table-row": {
+					"type": "string",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-row attribute"
+				},
+				"data-ashlar-table-row-id": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "data-ashlar-table-row-id attribute"
+				},
+				"data-ashlar-table-select": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Opt-in row selection on a table host; removing it destroys the component"
+				},
+				"data-ashlar-table-select-all": {
+					"type": "trigger",
+					"direction": "author",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Header cell or checkbox that selects every rendered row"
+				},
+				"data-ashlar-table-select-all-label": {
+					"type": "string",
+					"direction": "both",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Accessibility label of the select-all checkbox the component creates in a header cell"
+				},
+				"data-ashlar-table-select-checked": {
+					"type": "marker",
+					"direction": "both",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Written on each selected row by the component"
+				},
+				"data-ashlar-table-select-count": {
+					"type": "marker",
+					"direction": "author",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "marker",
+					"description": "Footer element that shows the number of selected rows"
+				},
+				"data-ashlar-table-select-row": {
+					"type": "trigger",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Row selection checkbox"
+				},
+				"data-ashlar-table-source": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Read from the table: a change of the source clears the selection"
+				},
+				"data-ashlar-table-window": {
+					"type": "integer",
+					"direction": "author",
+					"read_by": "table-select",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Read from the table: windowed mode hides the select-all checkbox"
 				}
 			}
 		},

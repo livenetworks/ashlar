@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const TIMEOUT_MS = 150000;
+// virtual-scroll walks every layout for list and table and runs ~151s on its own.
+const TIMEOUT_OVERRIDES_MS = { 'virtual-scroll': 240000 };
 
 let names = readdirSync(dir)
 	.filter((f) => f.endsWith('.mjs') && !f.startsWith('_') && f !== 'run-all.mjs')
@@ -25,7 +27,7 @@ const runOne = (name) => new Promise((resolve) => {
 	const timer = setTimeout(() => {
 		timedOut = true;
 		try { process.kill(child.pid); } catch {}
-	}, TIMEOUT_MS);
+	}, TIMEOUT_OVERRIDES_MS[name] || TIMEOUT_MS);
 	child.stdout.on('data', (d) => { out += d; });
 	child.stderr.on('data', (d) => { out += d; });
 	child.on('close', (code) => {

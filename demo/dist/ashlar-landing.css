@@ -3796,7 +3796,7 @@ table th > [data-ashlar-popover] {
   text-wrap: wrap;
   white-space: normal;
 }
-table th[data-ashlar-table-col-select] {
+table th[data-ashlar-table-select-all] {
   inline-size: 3rem;
 }
 table tbody tr {
@@ -4102,7 +4102,7 @@ table.table-fixed td {
   background: var(--color-accent);
 }
 
-.ashlar-row-selected {
+[data-ashlar-table-select-checked] {
   background: var(--color-accent-tint);
 }
 

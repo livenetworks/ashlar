@@ -86,7 +86,9 @@ import { MutationReceipts } from './mutation-receipts';
 	AshlarDataCoordinator.prototype._isStale = function (c) {
 		const s = this.dom.getAttribute('data-ashlar-data-coordinator-stale') || c.storeEl?.getAttribute('data-ashlar-data-store-stale');
 		if (s === 'never' || s === '-1') return false;
-		return !c.store?.lastSyncedAt || ((Date.now() / 1000) - c.store.lastSyncedAt) > (parseInt(s, 10) || 300);
+		const parsed = parseInt(s, 10), seconds = isNaN(parsed) ? 300 : parsed;
+		// 0 skips the age check: lastSyncedAt is whole seconds and may come from a server clock ahead of this one.
+		return !c.store?.lastSyncedAt || seconds === 0 || ((Date.now() / 1000) - c.store.lastSyncedAt) > seconds;
 	};
 
 	AshlarDataCoordinator.prototype._checkInitialSync = function () {
@@ -95,7 +97,7 @@ import { MutationReceipts } from './mutation-receipts';
 		Promise.resolve(c.store.ready).then(() => {
 			if (self._destroyed) return;
 			const cur = self.findChildren();
-			if (cur.store && cur.connector && !self._noAutosync(cur) && !cur.store.isSyncing && (!cur.store.hasCache || self._isStale(cur))) {
+			if (cur.store && !cur.store.initializationError && cur.connector && !self._noAutosync(cur) && !cur.store.isSyncing && (!cur.store.hasCache || self._isStale(cur))) {
 				dispatch(cur.storeEl, 'ashlar-data-store:request-force-sync');
 			}
 		}).catch(err => self._reportError('store-initialize', err, null));
@@ -122,7 +124,7 @@ import { MutationReceipts } from './mutation-receipts';
 
 	AshlarDataCoordinator.prototype._fanOutCreate = function (c, data, action) {
 		const tempId = '_temp_' + uuid(), payload = this.mapper.egress(data);
-		if (c.storeEl) dispatch(c.storeEl, 'ashlar-data-store:request-create', { tempId, data: payload });
+		if (c.storeEl) dispatch(c.storeEl, 'ashlar-data-store:request-create', { tempId, data });
 		this._fanOutRemote(c, 'create', { chainKey: tempId, op: 'create', targetId: null, payload, expectedVersion: null, meta: { tempId, action } }, { data: payload, url: action, meta: { entryId: uuid(), queued: false, op: 'create', tempId } });
 	};
 
@@ -131,7 +133,7 @@ import { MutationReceipts } from './mutation-receipts';
 		const apply = snapshot => {
 			if (self._destroyed) return;
 			const payload = self.mapper.egress(data);
-			if (c.storeEl) dispatch(c.storeEl, 'ashlar-data-store:request-update', { id, data: payload });
+			if (c.storeEl) dispatch(c.storeEl, 'ashlar-data-store:request-update', { id, data });
 			self._fanOutRemote(c, 'update', { chainKey: id, op: 'update', targetId: id, payload, expectedVersion: v, meta: { id, action, snapshot } }, { id, data: payload, expected_version: v, url: action, meta: { entryId: uuid(), queued: false, op: 'update', id, snapshot } });
 		};
 		if (c.store && typeof c.store.getById === 'function') {

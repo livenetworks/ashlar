@@ -19,7 +19,7 @@
 	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<!-- UI state bootstrap (mode, skin, theme, density) — runs synchronously before first paint to prevent FOUC.
 	     Explicit JSON config maps ashlar-demo-* keys and excludes sidebar-only "navy" from root <html>. -->
-	<script src="../dist/ashlar-theme.iife.js?v=3.4.0" data-ashlar-theme-config='[{"key":"ashlar-demo-mode","attr":"data-ashlar-mode","valid":["light","dark"]},{"key":"ashlar-demo-skin","attr":"data-ashlar-skin","valid":["glass","outline","hairline","enterprise-edge"]},{"key":"ashlar-demo-theme","attr":"data-ashlar-theme","valid":["ocean","sunset","midnight","glass","aurora","violet","cyber"]},{"key":"ashlar-demo-density","attr":"data-ashlar-density","valid":["compact","comfortable","spacious"]}]'></script>
+	<script src="../dist/ashlar-theme.iife.js?v=3.5.0" data-ashlar-theme-config='[{"key":"ashlar-demo-mode","attr":"data-ashlar-mode","valid":["light","dark"]},{"key":"ashlar-demo-skin","attr":"data-ashlar-skin","valid":["glass","outline","hairline","enterprise-edge"]},{"key":"ashlar-demo-theme","attr":"data-ashlar-theme","valid":["ocean","sunset","midnight","glass","aurora","violet","cyber"]},{"key":"ashlar-demo-density","attr":"data-ashlar-density","valid":["compact","comfortable","spacious"]}]'></script>
 	<!-- CSS engine — the stored choice is written as a parser-inserted <link>: first paint waits for it
 	     and no other engine bundle is fetched. A pick preloads the next bundle (media="not all") and swaps
 	     it in one task, so no frame shows zero or two engine sheets. -->
@@ -27,9 +27,9 @@
 	(function () {
 		var KEY = 'ashlar-demo-engine';
 		var HREF = {
-			ashlar: 'dist/admin.css?v=3.4.0',
-			tailwind: 'dist/admin-tailwind.css?v=3.4.0',
-			relaxed: 'dist/admin-relaxed.css?v=3.4.0'
+			ashlar: 'dist/admin.css?v=3.5.0',
+			tailwind: 'dist/admin-tailwind.css?v=3.5.0',
+			relaxed: 'dist/admin-relaxed.css?v=3.5.0'
 		};
 		var root = document.documentElement;
 		var engine = 'ashlar';
@@ -82,8 +82,8 @@
 		document.addEventListener('DOMContentLoaded', markActive);
 	})();
 	</script>
-	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.4.0">
-	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.4.0">
+	<link rel="stylesheet" href="../themes/enterprise-edge.css?v=3.5.0">
+	<link rel="stylesheet" href="../dist/ashlar-dev.css?v=3.5.0">
 		<script src="../dist/ashlar.iife.js" defer></script>
 	<script src="dist/demo.js" defer></script>
 </head>
@@ -282,6 +282,7 @@
 						<li><a href="table-seed.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-database"></use></svg><span class="nav-label">Table 3: Injected JSON Seed</span></a></li>
 						<li><a href="table-filter.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Advanced Filters</span></a></li>
 						<li><a href="table-resize.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Column Resize</span></a></li>
+						<li><a href="table-columns.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-column"></use></svg><span class="nav-label">Table — Column Visibility</span></a></li>
 						<li><a href="table-full.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-table-options"></use></svg><span class="nav-label">Table — Full-Page Audit</span></a></li>
 						<li><a href="tabs.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-layout-navbar"></use></svg><span class="nav-label">Tabs</span></a></li>
 						<li><a href="theme.html"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-palette"></use></svg><span class="nav-label">Theme</span></a></li>
@@ -298,7 +299,7 @@
 			</main>
 
 			<footer>
-				<small>ashlar-gui v3.4.0</small>
+				<small>ashlar-gui v3.5.0</small>
 			</footer>
 		</aside>
 		<script>
@@ -401,13 +402,13 @@
 <section class="section-card" data-demo-html>
 	<header><h3>Live Usecase Demo — Documents Manager</h3></header>
 	<main>
-		<section data-ashlar-table="documents" data-ashlar-table-source="documents" data-ashlar-table-selectable id="documents-table" class="data-table-demo">
+		<section data-ashlar-table="documents" data-ashlar-table-source="documents" data-ashlar-table-select id="documents-table" class="data-table-demo">
 			<header class="ashlar-table__toolbar">
 				<div>
 					<h3>Documents</h3>
 					<button id="bulk-delete-btn" class="btn hidden" style="--color-primary: var(--color-error)">
 						<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-trash"></use></svg>
-						Delete selected (<span data-ashlar-table-selected></span>)
+						Delete selected (<span data-ashlar-table-select-count></span>)
 					</button>
 				</div>
 				<search aria-label="Search documents">
@@ -426,7 +427,7 @@
 			<table>
 				<thead>
 					<tr>
-						<th data-ashlar-table-col-select></th>
+						<th data-ashlar-table-select-all></th>
 						<th data-ashlar-table-col="title">Title <ul data-ashlar-sort="documents" data-ashlar-sort-field="title">
 							<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
 							<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
@@ -489,7 +490,7 @@
 
 			<template data-ashlar-template="documents-row">
 				<tr data-ashlar-table-row>
-					<td><input type="checkbox" data-ashlar-table-row-select></td>
+					<td><input type="checkbox" data-ashlar-table-select-row></td>
 					<td data-ashlar-label="Title">{{ title }}</td>
 					<td data-ashlar-label="Department">{{ department }}</td>
 					<td data-ashlar-label="Status">{{ status }}</td>
@@ -637,7 +638,7 @@
 	document.addEventListener('click', e => {
 		const btn = e.target.closest('#bulk-delete-btn');
 		if (!btn) return;
-		const ids = Array.from(tableEl.ashlarTable.selectedIds).map(Number);
+		const ids = Array.from(tableEl.ashlarTableSelect.selectedIds).map(Number);
 		if (!ids.length) return;
 		pendingDelete = { ids };
 		const confirmForm = document.querySelector('#confirm-delete-form');
@@ -819,7 +820,7 @@
 		<!-- Footer -->
 		<footer class="app-footer">
 			<span>ashlar-gui &copy; 2026 LiveNetworks</span>
-			<span>Ashlar v3.4.0</span>
+			<span>Ashlar v3.5.0</span>
 		</footer>
 		</main>
 	</div><!-- /.app-wrapper -->

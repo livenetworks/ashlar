@@ -186,6 +186,12 @@ test('no console.warn = assignment or _warnBound guard remains in component sour
 		if (!entry.isDirectory() || entry.name === 'core') continue;
 		const srcDir = path.join(root, entry.name, 'src');
 		if (fs.existsSync(srcDir)) scanDir(srcDir);
+		// Sub-components live one level down: <parent>/<sub>/src.
+		for (const sub of fs.readdirSync(path.join(root, entry.name), { withFileTypes: true })) {
+			if (!sub.isDirectory() || sub.name === 'src') continue;
+			const subSrc = path.join(root, entry.name, sub.name, 'src');
+			if (fs.existsSync(subSrc)) scanDir(subSrc);
+		}
 	}
 
 	assert.deepEqual(offenders, []);

@@ -59,18 +59,26 @@ Sharp link, full-width = CORRECT:
 
 ---
 
-## 2. Shadow + Border: Pick One
+## 2. Depth: Shadow or Border — the Skin Decides
 
-Shadows imply **elevation** (lifts off the page). Borders imply **containment** (bounded on a flat surface). Both together usually cancel each other visually.
+Shadows imply **elevation** (lifts off the page). Borders imply **containment** (bounded on a flat surface). Ashlar supports both. Which one carries depth depends on the type of design, and the skin (`data-ashlar-skin`) owns that choice — not the component, not the page.
+
+| Design type | Depth signal for cards and panels | Skin |
+|---|---|---|
+| Elevated | Shadow, optionally with a subtle border | default (no `data-ashlar-skin`) |
+| Outlined | Border; no elevation shadows | `outline`, `hairline`, `glass` (zero radius) |
+| Flat panels, floating overlays | Border on resting panels; shadow only on floating layers | `enterprise-edge` |
+
+Rules that hold in every skin:
 
 | Context | Use | Reason |
 |---|---|---|
-| Cards, panels, modals | Shadow (optionally with subtle border) | They sit above the surface |
 | Inputs, selects | Border only | They sit on the surface |
 | Focused inputs | Focus indicator | Functional signal, not elevation |
-| Active/hover cards | Shadow increases | They lift further |
+| Hover | Surface or border color change — never added elevation (§ 7) | Hover signals availability, not lift |
 
-**Exception:** A very subtle border alongside a subtle shadow is acceptable — it reinforces the card edge on screens where shadows wash out.
+- **One primary signal per design.** Don't stack a strong border on a strong shadow. A very subtle border alongside a subtle shadow is acceptable — it reinforces the card edge on screens where shadows wash out.
+- **Markup and components never choose the signal.** They read the depth tokens (`--shadow-*`, `--color-border`, `--bg-*`); the skin rebinds them.
 
 ---
 
@@ -121,7 +129,7 @@ Color communicates state, not style.
 
 - **One font family** for all UI text. No decorative fonts, no mixing.
 - **Four weights:** 400 (body), 500 (labels/medium), 600 (headings/semibold), 700 (bold KPIs)
-- **Uppercase only for:** labels inside components (nav section headings, table column indicators). Never for body text or headings.
+- **Uppercase only for:** short labels inside components (table column headers, nav section labels, card field labels), applied by the component's CSS. Never for body text, headings, buttons, or links (see § 16 — Capitalization).
 - **Line-height for UI vs reading:** UI elements (buttons, nav, labels) = tight (~1.1). Body text = generous (~1.5–1.75). Never apply reading line-height to UI elements — it creates visible extra space above/below.
 
 ---
@@ -146,17 +154,19 @@ All interactive elements must behave consistently:
 
 ## 8. Radius Scale
 
-Use the token scale consistently. Pick one radius for most elements and one for pills — don't mix arbitrary radius values.
+Radius follows the element's **role**: the larger the surface, the larger the radius. Each role has one token.
 
-| Context | Typical radius |
-|---|---|
-| Buttons, inputs, small elements | Standard (e.g., 8px) |
-| Cards, panels, modals | Same standard |
-| Badges, pills, tags | Full (`9999px`) |
-| Dropdown menus | Same standard |
-| Tooltips | Smaller |
+| Role | Token | Default |
+|---|---|---|
+| Small parts and tooltips — menu items, inline code, `kbd` | `--radius-sm` | 6px |
+| Controls — buttons, inputs, nav links; also dropdown menus and popovers | `--radius` (→ `--radius-md`) | 10px |
+| Panels — cards, section cards, tables | `--panel-radius` (→ `--radius-lg`) | 16px |
+| Modals | `--radius-lg` | 16px |
+| Badges, pills, chips | `--radius-full` | 9999px |
 
-**Never mix radius scales within the same design.** If buttons use one radius, everything else should use the same — except pills which use full rounding.
+**Same role, same radius.** Two buttons never differ, and neither do two cards. A button (10px) inside a card (16px) is correct, not a mismatch.
+
+**Never write a literal radius.** To make a design sharper or rounder, rebind the scale in a skin or theme so every role moves together; do not adjust one component.
 
 ---
 
@@ -276,7 +286,7 @@ These apply to bar indicators specifically. Background fill and color-only use s
 
 **Duration:** 150–220ms. Hover feedback at the faster end (150ms), active state transition at the slower end (200–220ms). Navigation is high-frequency — anything over 250ms starts to feel like the interface is catching up to the user.
 
-**Easing:** Standard ease-out for color and opacity. Spring easing (`cubic-bezier(0.34, 1.56, 0.64, 1)`) only for the grow-from-center bar, and only on the active state — not on hover. The "snap" feeling of spring overshoot should be reserved for the decisive navigation action.
+**Easing:** Standard ease-out for color and opacity. Spring easing (`--easing-spring`) only for the grow-from-center bar, and only on the active state — not on hover. This is the only use of spring in the system (see § 17); the `hairline` and `enterprise-edge` skins rebind the token to `--easing-standard`, which removes the overshoot. The "snap" feeling of spring overshoot should be reserved for the decisive navigation action.
 
 **What does not animate:** The link text, the link container, and any surrounding layout. Only the indicator element (background or bar) transitions. No `translateY`, no scale on the link itself, no shadow appearing on hover — those are marketing-page patterns (see § 7).
 
@@ -1070,7 +1080,7 @@ When text overflows its container, truncation must preserve meaning. Where the t
 
 ### Capitalization
 
-**Sentence case for everything.** First word capitalized, rest lowercase (except proper nouns). This applies to headings, button labels, menu items, column headers, tab labels, toast messages, and error text.
+**Sentence case for everything.** First word capitalized, rest lowercase (except proper nouns). This is how text is written in markup and data, everywhere: headings, button labels, menu items, column headers, tab labels, toast messages, and error text.
 
 ```
   Sentence case:     "Create new invoice"      ← natural, easy to read
@@ -1078,7 +1088,9 @@ When text overflows its container, truncation must preserve meaning. Where the t
   ALL CAPS:          "CREATE NEW INVOICE"       ← visual shouting
 ```
 
-**ALL CAPS is never appropriate for UI text.** Uppercase text is harder to read (words lose their shape silhouette), takes more horizontal space, and reads as aggressive. The convention of uppercase labels in some design systems (section headings, overlines) is a legacy of print design that does not translate well to interactive UI — it creates visual noise at the exact points where the user needs orientation.
+**Never type text in ALL CAPS.** Uppercase text is harder to read (words lose their shape silhouette), takes more horizontal space, and reads as aggressive.
+
+**One exception, owned by CSS:** the short component labels listed in § 6 are displayed in uppercase with `text-transform`, at a small size, in muted color. Their source text stays in sentence case. The treatment separates a label from the content it describes; it does not extend to headings, buttons, links, messages, or anything longer than a few words.
 
 **Title Case** is acceptable only for proper nouns and product names. Never for action labels, navigation items, or headings.
 
@@ -1200,7 +1212,7 @@ Do not substitute reduced motion with "slightly less motion." If the user has re
 
 ### What not to animate
 
-**Bounce / elastic / spring** — easing curves that overshoot and rebound. These imply playfulness and imprecision. In a business interface, they read as unfinished or inappropriate. Use `ease-out` instead.
+**Bounce / elastic / spring** — easing curves that overshoot and rebound. These imply playfulness and imprecision. In a business interface, they read as unfinished or inappropriate. Use `ease-out` instead. **One exception:** the grow-from-center navigation bar may use `--easing-spring` when a link becomes active (see § 9 — Motion principles). It is a 3px indicator that moves once per navigation, never on hover.
 
 **Hover size changes** — scaling an element on hover signals interactivity through geometry change. This is covered in § 9: hover communicates through opacity, not size. A button that grows on hover is visually unstable — it shifts surrounding content and creates a jittery experience when the cursor is near the edge.
 

@@ -251,7 +251,7 @@
 	border-inline-start: var(--border-width, 1px) solid var(--color-border, hsl(213 27% 84%));
 }
 
-[data-ashlar-skin="enterprise-edge"] table tbody > tr:is([aria-selected="true"], :has(input[data-ashlar-table-row-select]:checked)) > td:first-child {
+[data-ashlar-skin="enterprise-edge"] table tbody > tr:is([aria-selected="true"], :has(input[data-ashlar-table-select-row]:checked)) > td:first-child {
 	box-shadow: inset 3px 0 0 var(--color-accent, hsl(201 96% 32%));
 }
 

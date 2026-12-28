@@ -17,7 +17,7 @@ tags: [patterns, table, data-store, coordinator, search, sort, filter]
 High-performance enterprise applications require data tables that deliver dynamic client-side filtering, sorting, searching, and background synchronization for large datasets without full page reloads.
 
 The `data-table-sync` pattern coordinates:
-- **`ashlar-table`:** View presenter managing virtualized sliding-window row rendering via templates, selection, and keyboard navigation.
+- **`ashlar-table`:** View presenter managing virtualized sliding-window row rendering via templates. Row selection is the opt-in [`table-select`](../components/table-select.md) sub-component.
 - **`data-store`:** IndexedDB / in-memory store maintaining local state and delta synchronization.
 - **`ashlar-table-coordinator` / `data-coordinator`:** Mediator bridging search inputs, filter panels, and sort buttons to table and remote API fetches.
 

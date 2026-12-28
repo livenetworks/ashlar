@@ -43,7 +43,7 @@ Now that `#users-coordinator` ([Data Coordinator](../components/data-coordinator
 **Replace** the entire `<section class="section-card">` table block from Parts 1–2 with this [Table Coordinator](../components/table-coordinator.md) section. It connects five components around `"users"`:
 
 - [Search](../components/search.md) (`data-ashlar-search-for="users-table"`, plus <kbd>/</kbd> keyboard focus from `Table Coordinator`).
-- Data-Driven [Table](../components/table.md) (`data-ashlar-table="users" data-ashlar-table-source="users" data-ashlar-table-selectable data-ashlar-search=""`).
+- Data-Driven [Table](../components/table.md) (`data-ashlar-table="users" data-ashlar-table-source="users" data-ashlar-table-select data-ashlar-search=""`).
 - Column [Sort](../components/sort.md) controls (`data-ashlar-sort-field="name"` and `"joined"`).
 - A [Popover](../components/popover.md) checkbox [Filter](../components/filter.md) on the **Status** column.
 
@@ -70,12 +70,12 @@ Now that `#users-coordinator` ([Data Coordinator](../components/data-coordinator
 		id="users-table"
 		data-ashlar-table="users"
 		data-ashlar-table-source="users"
-		data-ashlar-table-selectable
+		data-ashlar-table-select
 		data-ashlar-search="">
 		<table>
 			<thead>
 				<tr>
-					<th data-ashlar-table-col-select></th>
+					<th data-ashlar-table-select-all></th>
 					<th data-ashlar-table-col="name">
 						<span>Name</span>
 						<ul data-ashlar-sort="users-table" data-ashlar-sort-field="name" data-ashlar-sort-state="none">
@@ -118,7 +118,7 @@ Now that `#users-coordinator` ([Data Coordinator](../components/data-coordinator
 
 		<template data-ashlar-template="users-row">
 			<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
-				<td><input type="checkbox" data-ashlar-table-row-select aria-label="Select user"></td>
+				<td><input type="checkbox" data-ashlar-table-select-row aria-label="Select user"></td>
 				<td>
 					<strong>{{ name }}</strong><br>
 					<small>{{ email }}</small>
@@ -151,7 +151,7 @@ Now that `#users-coordinator` ([Data Coordinator](../components/data-coordinator
 		<footer class="ashlar-table__footer">
 			<span><span data-ashlar-table-total data-ashlar-number>0</span> members</span>
 			<span class="hidden">(<span data-ashlar-table-filtered data-ashlar-number>0</span> matching)</span>
-			<span class="hidden">(<span data-ashlar-table-selected data-ashlar-number>0</span> selected)</span>
+			<span class="hidden">(<span data-ashlar-table-select-count data-ashlar-number>0</span> selected)</span>
 			<span data-ashlar-table-loading class="hidden">Syncing…</span>
 		</footer>
 	</div>

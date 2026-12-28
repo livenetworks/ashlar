@@ -4,8 +4,8 @@
 	@include ashlar-table;
 }
 
-[data-ashlar-table-col-resize] {
-	@include ashlar-table-col-resize;
+[data-ashlar-table-resize-handle] {
+	@include ashlar-table-resize-handle;
 }
 
 // In-thead toolbar — first thead row's colspan th.

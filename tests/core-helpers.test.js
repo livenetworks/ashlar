@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
 	calculateProgress,
+	columnHeaderCells,
+	columnLock,
 	compareValues,
 	detectValueType,
 	isEditableTarget,
@@ -14,6 +16,7 @@ import {
 	findElements,
 	readValue,
 	setHidden,
+	setNumberValue,
 	restoreHidden,
 	fill,
 	renderList,
@@ -647,6 +650,81 @@ test('htmlRecordKey resolves explicit record.id, root-tag id attributes, and unk
 	assert.equal(htmlRecordKey({ html: '<li data-other-id="fake">No key</li>' }, 'data-ashlar-item-id'), null);
 	assert.equal(htmlRecordKey({ html: '<li>Unkeyed</li>' }, 'data-ashlar-item-id'), null);
 	assert.equal(htmlRecordKey(null, 'data-ashlar-item-id'), null);
+});
+
+test('columnLock locks fitting columns in percentages and overflowing ones in pixels', () => {
+	assert.deepEqual(columnLock([100, 300], 500), { columns: '11', cols: ['25.000%', '75.000%'] });
+	assert.deepEqual(columnLock([400, 300], 500), { columns: '11', cols: ['400px', '300px'] });
+	// One pixel of rounding still fits.
+	assert.deepEqual(columnLock([250, 251], 500).cols, ['49.900%', '50.100%']);
+	// A host without a width cannot be fitted.
+	assert.deepEqual(columnLock([100, 300], 0).cols, ['100px', '300px']);
+});
+
+test('columnLock gives a col only to header cells that have a box', () => {
+	assert.deepEqual(columnLock([100, 0, 300], 500), { columns: '101', cols: ['25.000%', '75.000%'] });
+	assert.equal(columnLock([0, 0, 0], 500), null);
+	assert.equal(columnLock([], 500), null);
+});
+
+test('columnHeaderCells returns the th of the last thead row, or [] without one', () => {
+	const a = { id: 'a' };
+	const b = { id: 'b' };
+	const hostWithHeaders = {
+		querySelector: (sel) => sel === 'thead' ? {
+			querySelector: (q) => q === 'tr:last-child' ? {
+				querySelectorAll: (t) => t === 'th' ? [a, b] : []
+			} : null
+		} : null
+	};
+	assert.deepEqual(columnHeaderCells(hostWithHeaders), [a, b]);
+	assert.deepEqual(columnHeaderCells({ querySelector: () => null }), []);
+	assert.deepEqual(columnHeaderCells({ querySelector: () => ({ querySelector: () => null }) }), []);
+});
+
+test('setNumberValue writes the raw value and the display, and clears both on null or NaN', () => {
+	const attrs = {};
+	const spanEl = {
+		tagName: 'SPAN',
+		textContent: '',
+		setAttribute: (k, v) => { attrs[k] = v; },
+		removeAttribute: (k) => { delete attrs[k]; }
+	};
+	setNumberValue(spanEl, 5);
+	assert.equal(attrs['data-ashlar-value'], '5');
+	assert.equal(spanEl.textContent, '5');
+	setNumberValue(spanEl, null);
+	assert.equal('data-ashlar-value' in attrs, false);
+	assert.equal(spanEl.textContent, '');
+
+	const numAttrs = {};
+	const numEl = {
+		tagName: 'SPAN',
+		textContent: 'untouched',
+		ashlarNumber: { value: 0 },
+		setAttribute: (k, v) => { numAttrs[k] = v; },
+		removeAttribute: (k) => { delete numAttrs[k]; }
+	};
+	setNumberValue(numEl, 7);
+	assert.equal(numEl.ashlarNumber.value, 7);
+	assert.equal(numEl.textContent, 'untouched');
+	setNumberValue(numEl, NaN);
+	assert.equal(Number.isNaN(numEl.ashlarNumber.value), true);
+
+	const dataAttrs = {};
+	const dataEl = {
+		tagName: 'DATA',
+		value: '',
+		textContent: '',
+		setAttribute: (k, v) => { dataAttrs[k] = v; },
+		removeAttribute: (k) => { delete dataAttrs[k]; }
+	};
+	setNumberValue(dataEl, 9);
+	assert.equal(dataEl.value, '9');
+	setNumberValue(dataEl, null);
+	assert.equal(dataEl.value, '');
+
+	assert.doesNotThrow(() => setNumberValue(null, 1));
 });
 
 

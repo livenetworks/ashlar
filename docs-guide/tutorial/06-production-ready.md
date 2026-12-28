@@ -78,7 +78,7 @@ Compared with Parts 3–5, we are adding four small event blocks to `users-coord
 
 - **Keep from Parts 3–5:** Modal close on local commit (`ashlar-data-store:created` / `:updated`), verified success toasts on server confirmation (`ashlar-api-connector:created` / `:updated` / `:deleted`), and single-row `edit` / `delete` handling.
 - **Add in Part 6:**
-  1. Show/hide `#bulk-delete-btn` as checkboxes change (`ashlar-table:select`) and submit `ashlar-data-coordinator:request-bulk-delete` from `#bulk-delete-form` (plus toast on `ashlar-api-connector:bulk-deleted`).
+  1. Show/hide `#bulk-delete-btn` as checkboxes change (`ashlar-table-select:change`) and submit `ashlar-data-coordinator:request-bulk-delete` from `#bulk-delete-form` (plus toast on `ashlar-api-connector:bulk-deleted`).
   2. Update `#sync-status` whenever queued offline writes change (`ashlar-api-queue:pending-count`).
   3. Catch HTTP `422` conflicts on `ashlar-api-connector:error` (`e.detail.status === 422`), re-open `#user-modal`, and highlight `#user-email` via `ashlar-validate:set-custom`.
   4. Catch remaining connector, store, or exhausted-queue failures (`ashlar-data-coordinator:error`) and show a persistent error toast (`timeout: 0`).
@@ -134,7 +134,7 @@ Compared with Parts 3–5, we are adding four small event blocks to `users-coord
 	});
 
 	// 2. Bulk selection & modal-confirmed bulk delete (new in Part 6)
-	document.addEventListener('ashlar-table:select', (e) => {
+	document.addEventListener('ashlar-table-select:change', (e) => {
 		if (!e.detail || e.detail.table !== 'users' || !bulkBtn) return;
 		bulkBtn.classList.toggle('hidden', e.detail.count === 0);
 		if (bulkCount) bulkCount.textContent = String(e.detail.count);
@@ -143,13 +143,13 @@ Compared with Parts 3–5, we are adding four small event blocks to `users-coord
 	if (bulkForm) {
 		bulkForm.addEventListener('submit', (e) => {
 			e.preventDefault();
-			const ids = Array.from(tableEl.ashlarTable?.selectedIds || []);
+			const ids = Array.from(tableEl.ashlarTableSelect?.selectedIds || []);
 			if (!ids.length) return;
 
 			coordinator.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-bulk-delete', {
 				detail: { ids }
 			}));
-			tableEl.dispatchEvent(new CustomEvent('ashlar-table:request-clear-selection'));
+			tableEl.dispatchEvent(new CustomEvent('ashlar-table-select:request-clear'));
 			if (bulkModal) bulkModal.setAttribute('data-ashlar-modal', 'close');
 		});
 	}

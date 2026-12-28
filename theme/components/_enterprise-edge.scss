@@ -229,7 +229,7 @@ margin-block-end: var(--size-2xs);
 			}
 		}
 
-		tbody>tr:is([aria-selected="true"], :has(input[data-ashlar-table-row-select]:checked))>td:first-child {
+		tbody>tr:is([aria-selected="true"], :has(input[data-ashlar-table-select-row]:checked))>td:first-child {
 			box-shadow: inset 3px 0 0 var(--color-accent);
 		}
 	}

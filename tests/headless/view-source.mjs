@@ -9,10 +9,10 @@ run('list and table switch sources and reject old deliveries', async ({ page }) 
 				<li data-ashlar-item data-ashlar-item-id="42">authored</li>
 				<template data-ashlar-item><li data-ashlar-item data-ashlar-item-id="template"><span data-ashlar-field="name"></span><button data-ashlar-item-action="inspect"></button><input type="checkbox" data-ashlar-item-select></li></template>
 			</ul>`
-			: `<div id="view" data-ashlar-table="probe" data-ashlar-table-selectable>
-				<table><thead><tr><th data-ashlar-table-col="name">Name</th><th data-ashlar-table-col-select><input type="checkbox" class="hidden" hidden="until-found" checked></th></tr></thead>
+			: `<div id="view" data-ashlar-table="probe" data-ashlar-table-select>
+				<table><thead><tr><th data-ashlar-table-col="name">Name</th><th data-ashlar-table-select-all><input type="checkbox" class="hidden" hidden="until-found" checked></th></tr></thead>
 				<tbody><tr data-ashlar-table-row data-ashlar-table-row-id="42"><td>authored</td></tr></tbody></table>
-				<template data-ashlar-table-row><tr data-ashlar-table-row data-ashlar-table-row-id="template"><td>fallback</td><td><button data-ashlar-table-row-action="inspect"></button><input type="checkbox" data-ashlar-table-row-select></td></tr></template>
+				<template data-ashlar-table-row><tr data-ashlar-table-row data-ashlar-table-row-id="template"><td>fallback</td><td><button data-ashlar-table-row-action="inspect"></button><input type="checkbox" data-ashlar-table-select-row></td></tr></template>
 			</div>`;
 		await open(page, { markup });
 		const result = await page.evaluate(async kind => {
@@ -45,9 +45,10 @@ run('list and table switch sources and reject old deliveries', async ({ page }) 
 			row().querySelector('button').click();
 			row().firstElementChild.click();
 			row().querySelector('input').click();
-			const firstSelected = view[name].selectedIds.has('0');
-			send('request-clear-selection', {});
-			const clearedSelection = view[name].selectedIds.size === 0 && !row().querySelector('input').checked;
+			const firstSelected = (kind === 'list' ? view[name] : view.ashlarTableSelect).selectedIds.has('0');
+			if (kind === 'list') send('request-clear-selection', {});
+			else view.dispatchEvent(new CustomEvent('ashlar-table-select:request-clear', { detail: {} }));
+			const clearedSelection = (kind === 'list' ? view[name] : view.ashlarTableSelect).selectedIds.size === 0 && !row().querySelector('input').checked;
 			const emptyTerms = [];
 			view.addEventListener(namespace + ':empty', e => emptyTerms.push(e.detail.term));
 			send('set-data', { ...first, data: [], total: 5, filtered: 0, search: 'narrowed' });
@@ -64,7 +65,7 @@ run('list and table switch sources and reject old deliveries', async ({ page }) 
 			row().firstElementChild.click();
 			row().querySelector('input').click();
 			const idless = text() === 'current' && !row().hasAttribute(prefix + '-id')
-				&& !row().querySelector('input').checked && view[name].selectedIds.size === 0;
+				&& !row().querySelector('input').checked && (kind === 'list' ? view[name] : view.ashlarTableSelect).selectedIds.size === 0;
 
 			view.removeAttribute(sourceAttr);
 			await until(() => !view[name].isDataDriven);
@@ -82,6 +83,7 @@ run('list and table switch sources and reject old deliveries', async ({ page }) 
 			setData(second, [{ name: 'stale' }]);
 			await until(() => text() === 'window');
 			const nativeHidden = !selectAll || (selectAll.hidden === true && !selectAll.classList.contains('hidden'));
+			if (kind === 'table') view.ashlarTableSelect?.destroy();
 			view[name].destroy();
 			await wait(30);
 			const restoredCheckbox = !selectAll || (selectAll.checked && selectAll.getAttribute('hidden') === 'until-found' && selectAll.classList.contains('hidden'));
@@ -98,9 +100,9 @@ run('list and table switch sources and reject old deliveries', async ({ page }) 
 
 	await open(page, { markup: `
 		<style>#scroll { height: 240px; overflow: auto } tbody td { height: 50px }</style>
-		<div id="scroll"><div id="view" data-ashlar-table="probe" data-ashlar-table-source="source" data-ashlar-table-selectable>
+		<div id="scroll"><div id="view" data-ashlar-table="probe" data-ashlar-table-source="source" data-ashlar-table-select>
 			<table><thead><tr><th data-ashlar-table-col="name">Name</th><th>Actions</th></tr></thead><tbody></tbody></table>
-			<template data-ashlar-table-row><tr data-ashlar-table-row><td><em>fallback</em></td><td><button data-ashlar-table-row-action="inspect"></button><input type="checkbox" data-ashlar-table-row-select></td></tr></template>
+			<template data-ashlar-table-row><tr data-ashlar-table-row><td><em>fallback</em></td><td><button data-ashlar-table-row-action="inspect"></button><input type="checkbox" data-ashlar-table-select-row></td></tr></template>
 		</div></div>` });
 	const recycled = await page.evaluate(async () => {
 		const view = document.querySelector('#view');
@@ -117,13 +119,13 @@ run('list and table switch sources and reject old deliveries', async ({ page }) 
 		send(Array.from({ length: 300 }, () => ({})));
 		const current = find();
 		current.querySelector('button').click();
-		view.removeAttribute('data-ashlar-table-selectable');
-		await until(() => !view.ashlarTable._selectableActive);
-		view.setAttribute('data-ashlar-table-selectable', '');
-		await until(() => view.ashlarTable._selectableActive);
+		view.removeAttribute('data-ashlar-table-select');
+		await until(() => !view.ashlarTableSelect);
+		view.setAttribute('data-ashlar-table-select', '');
+		await until(() => view.ashlarTableSelect);
 		return view.ashlarTable._virtual && current === original && literalFallback && current.querySelector('td em')?.textContent === 'fallback'
 			&& !current.hasAttribute('data-ashlar-table-row-id') && !current.querySelector('input').checked
-			&& !current.classList.contains('ashlar-row-selected') && action?.id === null && action.record.id === undefined;
+			&& !current.hasAttribute('data-ashlar-table-select-checked') && action?.id === null && action.record.id === undefined;
 	});
 	assert(recycled, 'virtual table reuses the node and resets its ID, text, checkbox, and action');
 });

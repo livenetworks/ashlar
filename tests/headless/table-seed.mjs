@@ -163,13 +163,13 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 	console.log('\n--- 6. Row Selection ---');
 	const selection = await page.evaluate(async () => {
 		const table = document.getElementById('seed-table');
-		const firstCb = table.querySelector('tbody tr:not(.ashlar-table__spacer) input[data-ashlar-table-row-select]');
+		const firstCb = table.querySelector('tbody tr:not(.ashlar-table__spacer) input[data-ashlar-table-select-row]');
 		firstCb.click();
 		await new Promise(r => setTimeout(r, 100));
 
-		const selectedSpan = table.querySelector('[data-ashlar-table-selected]');
+		const selectedSpan = table.querySelector('[data-ashlar-table-select-count]');
 		const selectedCount = selectedSpan?.textContent;
-		const isRowSelected = firstCb.closest('tr')?.classList.contains('ashlar-row-selected');
+		const isRowSelected = firstCb.closest('tr')?.hasAttribute('data-ashlar-table-select-checked');
 
 		return {
 			selectedCount,
@@ -178,7 +178,7 @@ run('Table Seed Injected Mode (table-seed.html) — Functional Verification', as
 	});
 
 	assert(selection.selectedCount === '1', `Selection count updated to 1 (got ${selection.selectedCount})`);
-	assert(selection.isRowSelected, 'Selected row receives .ashlar-row-selected class');
+	assert(selection.isRowSelected, 'Selected row receives data-ashlar-table-select-checked');
 
 	console.log('\n✓ ALL TABLE SEED FUNCTIONAL TESTS PASSED!');
 });

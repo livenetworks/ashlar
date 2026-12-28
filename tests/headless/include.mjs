@@ -116,13 +116,13 @@ run('demo/admin/include.html', async ({ page }) => {
 			instance: !!t.ashlarInclude,
 			children: t.content.childElementCount
 		})));
-		assert(state.length === 2, 'Two include templates exist in #documents-table');
+		assert(state.length === 3, 'Three include templates exist in #documents-table');
 		assert(state.every(s => s.instance), 'Each include template has an ashlar-include instance');
 		assert(state.every(s => s.children === 1), 'Each include template content holds exactly one injected root element');
 
 		const rowTpl = await page.evaluate(() => {
 			const tr = document.querySelector('#documents-table template[data-ashlar-template="documents-row"]').content.firstElementChild;
-			return { tag: tr.tagName, hasMarker: tr.hasAttribute('data-ashlar-table-row'), cells: tr.cells.length, checkbox: !!tr.querySelector('td input[type="checkbox"][data-ashlar-table-row-select]') };
+			return { tag: tr.tagName, hasMarker: tr.hasAttribute('data-ashlar-table-row'), cells: tr.cells.length, checkbox: !!tr.querySelector('td input[type="checkbox"][data-ashlar-table-select-row]') };
 		});
 		assert(rowTpl.tag === 'TR' && rowTpl.hasMarker, 'Row template injected as a <tr data-ashlar-table-row> (table elements survive parsing)');
 		assert(rowTpl.cells === 5 && rowTpl.checkbox, 'Row template has 5 cells including the row-select checkbox');
@@ -304,33 +304,33 @@ run('demo/admin/include.html', async ({ page }) => {
 		await load();
 		await page.evaluate(() => {
 			window.__sel = [];
-			document.getElementById('documents-table').addEventListener('ashlar-table:select', e => window.__sel.push(e.detail.count));
+			document.getElementById('documents-table').addEventListener('ashlar-table-select:change', e => window.__sel.push(e.detail.count));
 		});
-		await page.click('#documents-table tbody tr[data-ashlar-table-row] input[data-ashlar-table-row-select]');
+		await page.click('#documents-table tbody tr[data-ashlar-table-row] input[data-ashlar-table-select-row]');
 		await page.waitForFunction(() => window.__sel.length === 1, { timeout: 5000 });
 		const one = await page.evaluate(() => ({
-			count: document.getElementById('documents-table').ashlarTable.selectedIds.size,
-			cls: document.querySelector('#documents-table tbody tr[data-ashlar-table-row]').classList.contains('ashlar-row-selected'),
+			count: document.getElementById('documents-table').ashlarTableSelect.selectedIds.size,
+			cls: document.querySelector('#documents-table tbody tr[data-ashlar-table-row]').hasAttribute('data-ashlar-table-select-checked'),
 			evt: window.__sel[0]
 		}));
-		assert(one.count === 1 && one.evt === 1, 'One row selected; ashlar-table:select count = 1');
-		assert(one.cls, 'Selected row has ashlar-row-selected');
+		assert(one.count === 1 && one.evt === 1, 'One row selected; ashlar-table-select:change count = 1');
+		assert(one.cls, 'Selected row has data-ashlar-table-select-checked');
 
-		await page.click('#documents-table th[data-ashlar-table-col-select] input[type="checkbox"]');
+		await page.click('#documents-table th[data-ashlar-table-select-all] input[type="checkbox"]');
 		await page.waitForFunction(() => {
 			const rows = document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]');
-			return rows.length > 0 && Array.from(rows).every(r => r.querySelector('input[data-ashlar-table-row-select]').checked);
+			return rows.length > 0 && Array.from(rows).every(r => r.querySelector('input[data-ashlar-table-select-row]').checked);
 		}, { timeout: 5000 });
 		const all = await page.evaluate(() => ({
 			rows: document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]').length,
-			sel: document.getElementById('documents-table').ashlarTable.selectedIds.size
+			sel: document.getElementById('documents-table').ashlarTableSelect.selectedIds.size
 		}));
 		assert(all.sel === all.rows, `Select-all selects every rendered row (${all.rows})`);
 
-		await page.click('#documents-table th[data-ashlar-table-col-select] input[type="checkbox"]');
-		await page.waitForFunction(() => document.getElementById('documents-table').ashlarTable.selectedIds.size === 0, { timeout: 5000 });
-		const none = await page.evaluate(() => document.querySelectorAll('#documents-table tbody tr.ashlar-row-selected').length);
-		assert(none === 0, 'Unchecking select-all clears selection and row classes');
+		await page.click('#documents-table th[data-ashlar-table-select-all] input[type="checkbox"]');
+		await page.waitForFunction(() => document.getElementById('documents-table').ashlarTableSelect.selectedIds.size === 0, { timeout: 5000 });
+		const none = await page.evaluate(() => document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-select-checked]').length);
+		assert(none === 0, 'Unchecking select-all clears selection and row attributes');
 	});
 
 	await check('Trust boundary: included script inert, trusted markup preserved', async () => {

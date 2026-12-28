@@ -494,7 +494,7 @@ view reads use the remote source directly.
 
 | Attribute | Description |
 |---|---|
-| `data-ashlar-data-coordinator-stale` | Seconds threshold before the store is considered stale; falls back to the store's own `data-ashlar-data-store-stale`; default 300; `-1` / `never` = never stale. |
+| `data-ashlar-data-coordinator-stale` | Seconds threshold before the store is considered stale; falls back to the store's own `data-ashlar-data-store-stale`; default 300; `0` = always stale (syncs on every start); `-1` / `never` = never stale. |
 | `data-ashlar-data-coordinator-no-autosync` | Presence opts the coordinator out of automatic synchronization; falls back to the store's own `data-ashlar-data-store-no-autosync`. |
 
 ---

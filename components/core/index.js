@@ -1,5 +1,5 @@
 export { cloneTemplate, cloneTemplateScoped, dispatch, dispatchCancelable, requestData, fill, ashlarFill, fillTemplate, renderList, buildDict, guardBody, findElements, isVisible, shouldIgnoreClick, isTargetDisabled, isUsableTarget, isEditableTarget, coerceBool, serializeForm, populateForm, resolveFormMethod, getLocale, readValue, setHidden, restoreHidden, detectValueType, compareValues, registerComponent, shouldInterceptLink, buildUrl, getHeaders, parseHeaders, registerDataMapper, getDataMapper, interceptValueProperty, registerLocaleFallback, getLocaleFallback, holdInit, releaseInit, pendingCount, queueBoot, ensureLocaleObserver, observeAttributes, observeLifecycle, withoutLifecycle, setDebugSink, setPersistSink, isDevMode, hasActiveDebug, warn } from './helpers.js';
-export { isUnsafeAttrName, isUrlAttr, isSafeUrl, compareDocumentOrder } from './dom.js';
+export { isUnsafeAttrName, isUrlAttr, isSafeUrl, compareDocumentOrder, columnHeaderCells, setNumberValue } from './dom.js';
 export { bindFormReset } from './form.js';
 export { createBatcher } from './reactive.js';
 export { staleDelivery } from './events.js';
@@ -11,6 +11,7 @@ export { queryParse, queryGet, querySet, resolveQueryParam, querySortEncode, que
 export { computePlacement, measureHidden } from './positioning.js';
 export { setCryptoKey, getCryptoKey, clearCryptoKey, hasCryptoKey, deriveCryptoKey, encryptData, decryptData, uint8ToBase64, base64ToUint8, uuid } from './crypto.js';
 export { calculateProgress } from './progress.js';
+export { columnLock, shownColumns } from './column-lock.js';
 export { reorderChildren } from './reorder.js';
 export { compileTokens, applyTokens, warnDuplicateKeys, createKeyPool, htmlRecordKey } from './template.js';
 export { prefersReducedMotion } from './motion.js';

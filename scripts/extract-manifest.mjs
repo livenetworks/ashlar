@@ -20,7 +20,6 @@ const KNOWN_STATE_CLASSES = [
 	'ashlar-modal-open',
 	'ashlar-out',
 	'ashlar-enter',
-	'ashlar-row-selected',
 	'ashlar-row-focused',
 	'ashlar-item-selected',
 	'ashlar-table--loading',
@@ -43,7 +42,8 @@ const KNOWN_STATE_CLASSES = [
 // Мапирање на состојбени класи и атрибути по компонента
 const COMPONENT_STATE_MAPPING = {
 	'modal': ['.ashlar-modal-open', '.ashlar-out', '.ashlar-enter', '[open]'],
-	'table': ['.ashlar-row-selected', '.ashlar-row-focused', '.ashlar-table--loading'],
+	'table': ['.ashlar-row-focused', '.ashlar-table--loading'],
+	'table-select': ['[data-ashlar-table-select-checked]'],
 	'list': ['.ashlar-item-selected', '.ashlar-list--loading'],
 	'filter': ['[data-ashlar-filter-values]'],
 	'editor': ['.ashlar-editor-active'],
@@ -120,15 +120,26 @@ function loadSchemas(schemasDir) {
 
 	if (!fs.existsSync(schemasDir)) return schemaMap;
 
-	const entries = fs.readdirSync(schemasDir, { withFileTypes: true });
-	for (const entry of entries) {
+	const candidates = [];
+	for (const entry of fs.readdirSync(schemasDir, { withFileTypes: true })) {
 		if (!entry.isDirectory()) continue;
-		const schemaPath = path.join(schemasDir, entry.name, `${entry.name}.schema.json`);
+		const parentDir = path.join(schemasDir, entry.name);
+		candidates.push({ name: entry.name, dir: parentDir });
+		// Sub-components live one level down: <parent>/<sub>/<parent>-<sub>.schema.json is the component "<parent>-<sub>".
+		for (const sub of fs.readdirSync(parentDir, { withFileTypes: true })) {
+			if (sub.isDirectory() && sub.name !== 'src') {
+				candidates.push({ name: `${entry.name}-${sub.name}`, dir: path.join(parentDir, sub.name) });
+			}
+		}
+	}
+
+	for (const { name, dir } of candidates) {
+		const schemaPath = path.join(dir, `${name}.schema.json`);
 		if (fs.existsSync(schemaPath)) {
 			try {
 				const content = fs.readFileSync(schemaPath, 'utf8');
 				const json = JSON.parse(content);
-				const compName = json.component || entry.name;
+				const compName = json.component || name;
 				const rootAttr = `data-ashlar-${compName}`;
 				const attrs = new Set(Object.keys(json.attributes || {}));
 

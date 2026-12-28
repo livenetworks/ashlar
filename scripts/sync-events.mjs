@@ -448,6 +448,24 @@ export function getComponentFiles(root) {
 			filesToScan.push({ comp, file: f, rel: path.relative(compDir, f).replace(/\\/g, '/') });
 		}
 	}
+
+	// Sub-components live one level down: components/<parent>/<sub>/src/<parent>-<sub>.js is the component "<parent>-<sub>".
+	const topLevel = compDirs.slice();
+	for (const parent of topLevel) {
+		const parentPath = path.join(compDir, parent);
+		for (const entry of fs.readdirSync(parentPath, { withFileTypes: true })) {
+			if (!entry.isDirectory() || entry.name === 'src') continue;
+			const name = `${parent}-${entry.name}`;
+			const srcPath = path.join(parentPath, entry.name, 'src');
+			if (!fs.existsSync(path.join(srcPath, `${name}.js`))) continue;
+			compDirs.push(name);
+			for (const f of walk(srcPath, ['.js'])) {
+				filesToScan.push({ comp: name, file: f, rel: path.relative(compDir, f).replace(/\\/g, '/') });
+			}
+		}
+	}
+	compDirs.sort();
+
 	return { compDirs, filesToScan };
 }
 

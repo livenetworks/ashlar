@@ -67,38 +67,6 @@
 			"type": "string",
 			"description": "Column header identifier or field mapping"
 		},
-		"data-ashlar-table-col-max": {
-			"direction": null,
-			"sources": [
-				"src/table.js"
-			],
-			"type": "float",
-			"description": "Maximum width in pixels of a resizable column (on its <th>)"
-		},
-		"data-ashlar-table-col-min": {
-			"direction": null,
-			"sources": [
-				"src/table.js"
-			],
-			"type": "float",
-			"description": "Minimum width in pixels of a resizable column (on its <th>)"
-		},
-		"data-ashlar-table-col-resize": {
-			"direction": "runtime",
-			"sources": [
-				"src/table.js"
-			],
-			"type": "marker",
-			"description": "Resize handle written into a resizable <th> by the table"
-		},
-		"data-ashlar-table-col-select": {
-			"direction": "author",
-			"sources": [
-				"src/table.js"
-			],
-			"type": "trigger",
-			"description": "Header select-all checkbox trigger"
-		},
 		"data-ashlar-table-col-sort": {
 			"direction": null,
 			"sources": [
@@ -113,12 +81,6 @@
 			"type": "integer",
 			"min": 0,
 			"description": "Declared unfiltered grand total for a windowed table"
-		},
-		"data-ashlar-table-dict": {
-			"direction": "author",
-			"sources": [
-				"src/table.js"
-			]
 		},
 		"data-ashlar-table-empty": {
 			"direction": "both",
@@ -150,19 +112,6 @@
 				"src/table.js"
 			]
 		},
-		"data-ashlar-table-resize": {
-			"direction": null,
-			"sources": [
-				"src/table.js"
-			],
-			"type": "enum",
-			"values": [
-				"independent",
-				"adjacent"
-			],
-			"fallback": "",
-			"description": "Opt-in column resize: independent (the table width follows) or adjacent (the next column gives or takes the difference)"
-		},
 		"data-ashlar-table-row": {
 			"direction": "author",
 			"sources": [
@@ -187,31 +136,7 @@
 			"type": "string",
 			"description": "Record identifier on row element"
 		},
-		"data-ashlar-table-row-select": {
-			"direction": "author",
-			"sources": [
-				"src/table.js"
-			],
-			"type": "trigger",
-			"description": "Row selection checkbox trigger"
-		},
-		"data-ashlar-table-select-all-label": {
-			"direction": "author",
-			"sources": [
-				"src/table.js"
-			],
-			"type": "string",
-			"description": "Accessibility label for select-all header trigger"
-		},
-		"data-ashlar-table-selectable": {
-			"direction": null,
-			"sources": [
-				"src/table.js"
-			],
-			"type": "boolean",
-			"description": "Enables row selection check controls"
-		},
-		"data-ashlar-table-selected": {
+		"data-ashlar-table-select-row": {
 			"direction": "author",
 			"sources": [
 				"src/table.js"
@@ -247,15 +172,6 @@
 				"src/table.js"
 			]
 		},
-		"data-ashlar-table-widths": {
-			"direction": "runtime",
-			"sources": [
-				"src/table.js"
-			],
-			"type": "string",
-			"fallback": "",
-			"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
-		},
 		"data-ashlar-table-window": {
 			"direction": "author",
 			"sources": [
@@ -285,12 +201,6 @@
 		},
 		"data-ashlar-template": {
 			"direction": null,
-			"sources": [
-				"src/table.js"
-			]
-		},
-		"data-ashlar-value": {
-			"direction": "runtime",
 			"sources": [
 				"src/table.js"
 			]

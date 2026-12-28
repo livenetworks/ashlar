@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { setupAttrObserver } from './_attr-observer-env.js';
 
 import {
 	normalizeDataQuery,
@@ -123,4 +125,126 @@ test('MutationReceipts correlates wait, resolve, reject, and close lifecycle', a
 	const p3 = receipts.wait('req-3');
 	receipts.close(new Error('Coordinator destroyed'));
 	await assert.rejects(p3, /Coordinator destroyed/);
+});
+
+// ─── Coordinator instance ──────────────────────────────
+
+// The source uses bundler-style specifiers that Node does not resolve on its own.
+registerHooks({
+	resolve(specifier, context, nextResolve) {
+		if (specifier === '../../core') return nextResolve('../../core/index.js', context);
+		if (specifier === './data-read-policy' || specifier === './mutation-receipts') return nextResolve(specifier + '.js', context);
+		return nextResolve(specifier, context);
+	}
+});
+
+setupAttrObserver();
+Object.assign(globalThis.document, { removeEventListener: () => {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null });
+await import('../components/data-coordinator/src/data-coordinator.js');
+
+const STORE_SELECTOR = '[data-ashlar-data-store]';
+const QUEUE_SELECTOR = '[data-ashlar-api-queue]';
+const CONNECTOR_SELECTOR = '[data-ashlar-connector], [data-ashlar-api-connector], [data-ashlar-couchdb-connector], [data-ashlar-websocket-connector]';
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+function makeNode(attrs = {}, children = {}) {
+	return Object.assign(new EventTarget(), {
+		nodeType: 1,
+		id: attrs.id || '',
+		attributes: Object.keys(attrs).map(name => ({ name })),
+		getAttribute: name => (name in attrs ? attrs[name] : null),
+		hasAttribute: name => name in attrs,
+		matches: selector => selector.slice(1, -1) in attrs,
+		querySelector: selector => children[selector] || null,
+		querySelectorAll: () => [],
+		closest: () => null,
+		ownerDocument: globalThis.document
+	});
+}
+
+function record(target, type) {
+	const seen = [];
+	target.addEventListener(type, e => seen.push(e.detail));
+	return seen;
+}
+
+function mount({ attrs = {}, store = {}, storeAttrs = {}, queue = false } = {}) {
+	const storeEl = makeNode({ 'data-ashlar-data-store': '', ...storeAttrs });
+	storeEl.ashlarDataStore = { ready: Promise.resolve(), hasCache: true, isSyncing: false, initializationError: null, lastSyncedAt: Math.floor(Date.now() / 1000), getById: async id => ({ id }), ...store };
+	const connectorEl = makeNode({ 'data-ashlar-api-connector': '' });
+	connectorEl.ashlarConnector = {};
+	const children = { [STORE_SELECTOR]: storeEl, [CONNECTOR_SELECTOR]: connectorEl };
+	const queueEl = queue ? makeNode({ 'data-ashlar-api-queue': '' }) : null;
+	if (queueEl) {
+		queueEl.ashlarApiQueue = {};
+		children[QUEUE_SELECTOR] = queueEl;
+	}
+	const host = makeNode({ 'data-ashlar-data-coordinator': 'people', ...attrs }, children);
+	const forced = record(storeEl, 'ashlar-data-store:request-force-sync');
+	window.Ashlar.ashlarDataCoordinator(host);
+	return { host, storeEl, connectorEl, queueEl, forced, coordinator: host.ashlarDataCoordinator };
+}
+
+window.Ashlar.registerDataMapper('mapped', {
+	egress: local => ({ server_name: local.name })
+});
+
+async function write(view, action, detail) {
+	view.host.dispatchEvent(new CustomEvent('ashlar-data-coordinator:request-' + action, { detail }));
+	await flush();
+}
+
+for (const queue of [false, true]) {
+	test(`with a mapper, the store gets the local shape and the ${queue ? 'queue' : 'connector'} gets the egress shape`, async () => {
+		const view = mount({ attrs: { 'data-ashlar-data-coordinator-mapper': 'mapped' }, queue });
+		const created = record(view.storeEl, 'ashlar-data-store:request-create');
+		const updated = record(view.storeEl, 'ashlar-data-store:request-update');
+		const sentCreate = queue
+			? record(view.queueEl, 'ashlar-api-queue:request-enqueue')
+			: record(view.connectorEl, 'ashlar-api-connector:request-create');
+		const sentUpdate = queue ? sentCreate : record(view.connectorEl, 'ashlar-api-connector:request-update');
+		const field = queue ? 'payload' : 'data';
+
+		await write(view, 'create', { data: { name: 'Ana' } });
+		await write(view, 'update', { id: 5, data: { name: 'Bo' } });
+
+		assert.deepEqual(created[0].data, { name: 'Ana' });
+		assert.deepEqual(updated[0].data, { name: 'Bo' });
+		assert.deepEqual(sentCreate[0][field], { server_name: 'Ana' });
+		assert.deepEqual(sentUpdate.at(-1)[field], { server_name: 'Bo' });
+		view.coordinator.destroy();
+	});
+}
+
+const NOW = 1_000_000_000;
+const STALE_CASES = [
+	['coordinator 0 within the sync second', { 'data-ashlar-data-coordinator-stale': '0' }, {}, 0, 1],
+	['coordinator 0 with a server clock ahead', { 'data-ashlar-data-coordinator-stale': '0' }, {}, -5, 1],
+	['store 0', {}, { 'data-ashlar-data-store-stale': '0' }, 0, 1],
+	['missing, 299s old', {}, {}, 299, 0],
+	['missing, 301s old', {}, {}, 301, 1],
+	['non-numeric, 299s old', { 'data-ashlar-data-coordinator-stale': 'soon' }, {}, 299, 0],
+	['non-numeric, 301s old', { 'data-ashlar-data-coordinator-stale': 'soon' }, {}, 301, 1],
+	['never', { 'data-ashlar-data-coordinator-stale': 'never' }, {}, 100000, 0],
+	['-1', { 'data-ashlar-data-coordinator-stale': '-1' }, {}, 100000, 0]
+];
+
+for (const [name, attrs, storeAttrs, age, expected] of STALE_CASES) {
+	test(`initial sync by staleness: ${name}`, async t => {
+		t.mock.method(Date, 'now', () => NOW * 1000);
+		const view = mount({ attrs, storeAttrs, store: { lastSyncedAt: NOW - age } });
+		await flush();
+		assert.equal(view.forced.length, expected);
+		view.coordinator.destroy();
+	});
+}
+
+test('no initial sync is requested when the store failed to initialize', async () => {
+	const failed = mount({ store: { hasCache: false, lastSyncedAt: null, initializationError: new Error('IDB failed'), ready: Promise.resolve({ ok: false }) } });
+	const healthy = mount({ store: { hasCache: false, lastSyncedAt: null } });
+	await flush();
+	assert.equal(failed.forced.length, 0);
+	assert.equal(healthy.forced.length, 1);
+	failed.coordinator.destroy();
+	healthy.coordinator.destroy();
 });

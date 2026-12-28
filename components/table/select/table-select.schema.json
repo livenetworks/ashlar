@@ -1,0 +1,95 @@
+{
+	"$comment": "This file is partly generated. The $comment, component, generator, and each attribute's direction, sources, type, values, fallback, and description keys are owned by the generator and synchronized from JS source code. All other keys are preserved and safe to hand-author. Regenerate with `npm run sync:schemas`.",
+	"component": "table-select",
+	"generator": "scripts/sync-schemas.mjs",
+	"attributes": {
+		"data-ashlar-table": {
+			"direction": null,
+			"sources": [
+				"src/table-select.js"
+			]
+		},
+		"data-ashlar-table-body": {
+			"direction": "author",
+			"sources": [
+				"src/table-select.js"
+			]
+		},
+		"data-ashlar-table-row": {
+			"direction": null,
+			"sources": [
+				"src/table-select.js"
+			]
+		},
+		"data-ashlar-table-row-id": {
+			"direction": "author",
+			"sources": [
+				"src/table-select.js"
+			]
+		},
+		"data-ashlar-table-select": {
+			"direction": "author",
+			"sources": [
+				"src/table-select.js"
+			],
+			"type": "marker",
+			"description": "Opt-in row selection on a table host; removing it destroys the component"
+		},
+		"data-ashlar-table-select-all": {
+			"direction": "author",
+			"sources": [
+				"src/table-select.js"
+			],
+			"type": "trigger",
+			"description": "Header cell or checkbox that selects every rendered row"
+		},
+		"data-ashlar-table-select-all-label": {
+			"direction": "both",
+			"sources": [
+				"src/table-select.js"
+			],
+			"type": "string",
+			"description": "Accessibility label of the select-all checkbox the component creates in a header cell"
+		},
+		"data-ashlar-table-select-checked": {
+			"direction": "both",
+			"sources": [
+				"src/table-select.js"
+			],
+			"type": "marker",
+			"description": "Written on each selected row by the component"
+		},
+		"data-ashlar-table-select-count": {
+			"direction": "author",
+			"sources": [
+				"src/table-select.js"
+			],
+			"type": "marker",
+			"description": "Footer element that shows the number of selected rows"
+		},
+		"data-ashlar-table-select-row": {
+			"direction": null,
+			"sources": [
+				"src/table-select.js"
+			],
+			"type": "trigger",
+			"description": "Row selection checkbox"
+		},
+		"data-ashlar-table-source": {
+			"direction": "author",
+			"sources": [
+				"src/table-select.js"
+			],
+			"type": "string",
+			"description": "Read from the table: a change of the source clears the selection"
+		},
+		"data-ashlar-table-window": {
+			"direction": "author",
+			"sources": [
+				"src/table-select.js"
+			],
+			"type": "integer",
+			"description": "Read from the table: windowed mode hides the select-all checkbox"
+		}
+	}
+}

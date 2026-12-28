@@ -8,7 +8,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 const PAGE_URL = BASE_URL + 'table-resize.html';
 const IND = '#resize-independent';
 const ADJ = '#resize-adjacent';
-const IND_KEY = 'ashlar:resize-independent:data-ashlar-table-widths';
+const IND_KEY = 'ashlar:resize-independent:data-ashlar-table-resize-widths';
 
 const near = (a, b, tol = 2) => Math.abs(a - b) <= tol;
 
@@ -31,7 +31,7 @@ run('demo/admin/table-resize.html', async ({ page }) => {
 			const a = document.querySelector(ind);
 			const b = document.querySelector(adj);
 			const sort = document.querySelector('ul[data-ashlar-sort="resize-independent"]');
-			return !!(a && a.ashlarTable && b && b.ashlarTable && sort && sort.ashlarSort);
+			return !!(a && a.ashlarTable && a.ashlarTableResize && b && b.ashlarTable && b.ashlarTableResize && sort && sort.ashlarSort);
 		}, { timeout: 10000 }, IND, ADJ);
 	}
 
@@ -48,20 +48,20 @@ run('demo/admin/table-resize.html', async ({ page }) => {
 		const ths = Array.from(host.querySelectorAll('thead tr:last-child th'));
 		const cols = Array.from(table.querySelectorAll(':scope > colgroup > col'));
 		return {
-			attr: host.getAttribute('data-ashlar-table-widths'),
+			attr: host.getAttribute('data-ashlar-table-resize-widths'),
 			tableWidth: table.getBoundingClientRect().width,
 			inlineWidth: table.style.width,
 			inlineLayout: table.style.tableLayout,
 			thWidths: ths.map((th) => th.getBoundingClientRect().width),
 			colWidths: cols.map((col) => col.style.width),
-			handles: ths.map((th) => !!th.querySelector(':scope > [data-ashlar-table-col-resize]'))
+			handles: ths.map((th) => !!th.querySelector(':scope > [data-ashlar-table-resize-handle]'))
 		};
 	}, sel);
 
 	async function dragHandle(sel, colIndex, dx, observeMutations = false) {
 		const box = await page.evaluate((s, idx) => {
 			const th = document.querySelectorAll(s + ' thead tr:last-child th')[idx];
-			const handle = th.querySelector(':scope > [data-ashlar-table-col-resize]');
+			const handle = th.querySelector(':scope > [data-ashlar-table-resize-handle]');
 			if (!handle) return null;
 			handle.scrollIntoView({ block: 'center', inline: 'center' });
 			const r = handle.getBoundingClientRect();
@@ -75,12 +75,12 @@ run('demo/admin/table-resize.html', async ({ page }) => {
 				const el = document.querySelector(s);
 				window.__resizeObs = new MutationObserver((list) => {
 					for (const m of list) {
-						if (m.attributeName === 'data-ashlar-table-widths') {
-							window.__resizeMutations.push(el.getAttribute('data-ashlar-table-widths'));
+						if (m.attributeName === 'data-ashlar-table-resize-widths') {
+							window.__resizeMutations.push(el.getAttribute('data-ashlar-table-resize-widths'));
 						}
 					}
 				});
-				window.__resizeObs.observe(el, { attributes: true, attributeFilter: ['data-ashlar-table-widths'] });
+				window.__resizeObs.observe(el, { attributes: true, attributeFilter: ['data-ashlar-table-resize-widths'] });
 			}, sel);
 		}
 
@@ -117,7 +117,7 @@ run('demo/admin/table-resize.html', async ({ page }) => {
 			'adjacent has 4 handles and last col 4 has none');
 
 		const ariaCheck = await page.evaluate(() => {
-			const handles = Array.from(document.querySelectorAll('[data-ashlar-table-col-resize]'));
+			const handles = Array.from(document.querySelectorAll('[data-ashlar-table-resize-handle]'));
 			return handles.every((h) =>
 				h.getAttribute('role') === 'separator' &&
 				h.getAttribute('aria-orientation') === 'vertical' &&
@@ -247,7 +247,7 @@ run('demo/admin/table-resize.html', async ({ page }) => {
 			'adjacent col widths untouched when independent is dragged');
 	});
 
-	await section('destroy() removes handles, owned colgroup, and inline layout/width while keeping attribute', async () => {
+	await section('destroy() of table-resize and table removes handles, owned colgroup, and inline layout/width while keeping attribute', async () => {
 		await load();
 		await dragHandle(IND, 0, 40);
 		const before = await measure(IND);
@@ -255,21 +255,34 @@ run('demo/admin/table-resize.html', async ({ page }) => {
 
 		const after = await page.evaluate((sel) => {
 			const el = document.querySelector(sel);
+			el.ashlarTableResize.destroy();
 			el.ashlarTable.destroy();
 			const table = el.querySelector('table');
 			return {
-				handles: el.querySelectorAll('[data-ashlar-table-col-resize]').length,
+				handles: el.querySelectorAll('[data-ashlar-table-resize-handle]').length,
 				colgroup: table.querySelectorAll(':scope > colgroup').length,
 				tableLayout: table.style.tableLayout,
 				width: table.style.width,
-				attr: el.getAttribute('data-ashlar-table-widths')
+				attr: el.getAttribute('data-ashlar-table-resize-widths')
 			};
 		}, IND);
 
 		assert(after.handles === 0, 'all resize handles removed');
 		assert(after.colgroup === 0, 'owned colgroup removed');
 		assert(after.tableLayout === '' && after.width === '', 'inline table-layout and width cleared');
-		assert(after.attr === before.attr, 'data-ashlar-table-widths preserved');
+		assert(after.attr === before.attr, 'data-ashlar-table-resize-widths preserved');
+	});
+
+	await section('removing data-ashlar-table-resize destroys table-resize and removes its handles', async () => {
+		await load();
+		const before = await page.evaluate((sel) => document.querySelector(sel).querySelectorAll('[data-ashlar-table-resize-handle]').length, IND);
+		assert(before > 0, 'handles exist before the attribute is removed');
+
+		await page.evaluate((sel) => document.querySelector(sel).removeAttribute('data-ashlar-table-resize'), IND);
+		await page.waitForFunction((sel) => !document.querySelector(sel).ashlarTableResize, { timeout: 5000 }, IND);
+
+		const handles = await page.evaluate((sel) => document.querySelector(sel).querySelectorAll('[data-ashlar-table-resize-handle]').length, IND);
+		assert(handles === 0, 'all resize handles removed after the attribute is removed');
 	});
 
 	if (failures.length > 0) {

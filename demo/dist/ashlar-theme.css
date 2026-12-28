@@ -2921,7 +2921,7 @@ table th > [data-ashlar-popover] {
   text-wrap: wrap;
   white-space: normal;
 }
-table th[data-ashlar-table-col-select] {
+table th[data-ashlar-table-select-all] {
   inline-size: 3rem;
 }
 table tbody tr {
@@ -3227,7 +3227,7 @@ table.table-fixed td {
   background: var(--color-accent);
 }
 
-.ashlar-row-selected {
+[data-ashlar-table-select-checked] {
   background: var(--color-accent-tint);
 }
 
@@ -9513,7 +9513,7 @@ button[data-ashlar-translations-lang=id]::before {
   }
 }
 
-[data-ashlar-table-col-resize] {
+[data-ashlar-table-resize-handle] {
   position: absolute;
   inset-block: 0;
   inset-inline-end: 0;
@@ -9524,10 +9524,10 @@ button[data-ashlar-translations-lang=id]::before {
   background: transparent;
   border-inline-end: var(--border-width-strong) solid transparent;
 }
-[data-ashlar-table-col-resize]:hover {
+[data-ashlar-table-resize-handle]:hover {
   border-inline-end-color: hsl(var(--color-primary)/0.45);
 }
-[data-ashlar-table-col-resize]:active {
+[data-ashlar-table-resize-handle]:active {
   border-inline-end-color: hsl(var(--color-primary));
 }
 
@@ -10331,7 +10331,7 @@ button[data-ashlar-translations-lang=id]::before {
 [data-ashlar-skin=enterprise-edge] table thead > tr > th + th {
   border-inline-start: var(--border-width) solid var(--border-subtle);
 }
-[data-ashlar-skin=enterprise-edge] table tbody > tr:is([aria-selected=true], :has(input[data-ashlar-table-row-select]:checked)) > td:first-child {
+[data-ashlar-skin=enterprise-edge] table tbody > tr:is([aria-selected=true], :has(input[data-ashlar-table-select-row]:checked)) > td:first-child {
   box-shadow: inset 3px 0 0 var(--color-accent);
 }
 [data-ashlar-skin=enterprise-edge] :where(button, input[type=submit], input[type=reset], input[type=button], .btn, .btn-outline):not(.btn-ghost,

@@ -91,7 +91,7 @@
 
 			<section data-ashlar-table="seed-docs"
 			         data-ashlar-table-source="seed-docs"
-			         data-ashlar-table-selectable
+			         data-ashlar-table-select
 			         id="seed-table"
 			         class="data-table-demo"
 			         style="max-height: 540px; overflow-y: auto;">
@@ -118,7 +118,7 @@
 							</th>
 						</tr>
 						<tr>
-							<th data-ashlar-table-col-select></th>
+							<th data-ashlar-table-select-all></th>
 							<th data-ashlar-table-col="title">
 								Title
 								<ul data-ashlar-sort="seed-docs" data-ashlar-sort-field="title" data-ashlar-sort-state="none" data-ashlar-query="sort">
@@ -212,7 +212,7 @@
 					<p>
 						<span class="hidden"><span data-ashlar-table-filtered data-ashlar-number></span> / </span>
 						<span data-ashlar-table-total data-ashlar-number></span> items
-						<span class="hidden">(<span data-ashlar-table-selected data-ashlar-number></span> selected)</span>
+						<span class="hidden">(<span data-ashlar-table-select-count data-ashlar-number></span> selected)</span>
 					</p>
 					<span class="badge success">0ms In-Memory Engine</span>
 				</footer>
@@ -220,7 +220,7 @@
 				<!-- Row Template for Pool -->
 				<template data-ashlar-template="seed-docs-row" data-ashlar-table-row>
 					<tr data-ashlar-table-row data-ashlar-table-row-id="{{ id }}">
-						<td><input type="checkbox" data-ashlar-table-row-select></td>
+						<td><input type="checkbox" data-ashlar-table-select-row></td>
 						<td data-ashlar-label="Title"><strong>{{ title }}</strong></td>
 						<td data-ashlar-label="Department"><span>{{ department }}</span></td>
 						<td data-ashlar-label="Status"><span class="badge {{ status_badge }}">{{ status }}</span></td>
