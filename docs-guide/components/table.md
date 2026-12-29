@@ -54,8 +54,8 @@ If your server already renders `<tbody>` rows, wrap the `<table>` and drop [Sort
 			</tr>
 		</thead>
 		<tbody>
-			<tr><td>John Doe</td><td data-ashlar-value="120000">$120,000</td></tr>
-			<tr><td>Jane Smith</td><td data-ashlar-value="85000">$85,000</td></tr>
+			<tr><td>John Doe</td><td data-ashlar-value="120000">$<data value="120000" data-ashlar-number>120,000</data></td></tr>
+			<tr><td>Jane Smith</td><td data-ashlar-value="85000">$<data value="85000" data-ashlar-number>85,000</data></td></tr>
 		</tbody>
 	</table>
 </div>

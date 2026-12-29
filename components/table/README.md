@@ -56,7 +56,7 @@ External UI controls (`search`, `filter`, filter header buttons, clear buttons, 
     <tbody>
       <tr>
         <td>Dalibor Sojic</td>
-        <td data-ashlar-value="120000">$120,000</td>
+        <td data-ashlar-value="120000">$<data value="120000" data-ashlar-number>120,000</data></td>
       </tr>
     </tbody>
   </table>

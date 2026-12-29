@@ -60,7 +60,7 @@ tags: [table, selection, checkbox, select-all]
 			<tr data-ashlar-table-row data-ashlar-table-row-id="1">
 				<td><input type="checkbox" data-ashlar-table-select-row aria-label="Select row"></td>
 				<td>Dalibor Sojic</td>
-				<td data-ashlar-value="120000">$120,000</td>
+				<td data-ashlar-value="120000">$<data value="120000" data-ashlar-number>120,000</data></td>
 			</tr>
 		</tbody>
 	</table>

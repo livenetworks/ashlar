@@ -155,7 +155,7 @@ Locale is detected by walking up the DOM tree to find the nearest `[lang]` attri
 <time datetime="2026-07-25" data-ashlar-date="medium">2026-07-25</time>
 
 <!-- Table cell with explicit raw machine value -->
-<td data-ashlar-value="2026-07-25" data-ashlar-date="dd.MM.yyyy">2026-07-25</td>
+<td data-ashlar-value="2026-07-25" data-ashlar-date data-ashlar-date-format="dd.MM.yyyy">2026-07-25</td>
 ```
 
 ## Integration with form

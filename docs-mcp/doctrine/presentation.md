@@ -85,7 +85,7 @@ The presentation layer strictly enforces semantic HTML5 landmarks and structural
 3. **Native Semantic Child Elements:**  
    Child elements are selected and styled via their native HTML5 semantics:
    - **Quotes & Reviews:** MUST use `<blockquote>`, `<p>`, `<footer>`, `<cite>`, `<span>`.
-   - **Metrics & Numbers:** MUST use `<strong data-ashlar-number="...">` or `<data value="...">`, `<span>` (label), `<p>` (description).
+   - **Metrics & Numbers:** MUST use `<data value="..." data-ashlar-number>` (inside `<strong>` for emphasis; units stay outside `<data>`), `<span>` (label), `<p>` (description).
    - **Feature Items:** MUST use `<li>`, `<div>` or `<figure>` (icon), `<h3>` (title), `<p>` (body).
    - **Pricing Tiers:** MUST use `<li>` (with `data-ashlar-popular` for highlighted plans), `<span data-ashlar-badge>` (badge), `<h3>`, `<p>`, `<data value="..." class="pricing-amount">`, nested `<ul>` (features), `<footer>` (action).
    - **Actions & Navigation:** MUST use `<nav>`, `<footer>`, `<button>`, `<a>`.
@@ -123,12 +123,12 @@ The presentation layer strictly enforces semantic HTML5 landmarks and structural
 <section id="stats" class="landing-section-sm">
     <ul id="stats-list">
         <li>
-            <strong class="text-gradient" data-ashlar-number="99.9%">99.9%</strong>
+            <strong class="text-gradient"><data value="99.9" data-ashlar-number>99.9</data>%</strong>
             <span>Infrastructure Uptime</span>
             <p>Reliable global edge delivery</p>
         </li>
         <li>
-            <strong class="text-gradient" data-ashlar-number="50ms">&lt; 50ms</strong>
+            <strong class="text-gradient">&lt; <data value="50" data-ashlar-number>50</data>ms</strong>
             <span>Interaction Latency</span>
             <p>Near-instantaneous UI response</p>
         </li>

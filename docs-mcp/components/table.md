@@ -72,21 +72,38 @@ In SSR mode, the table is functional immediately with the server-rendered markup
             <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
           </ul>
         </th>
+        <th>
+          <span>Hired</span>
+          <ul data-ashlar-sort="employees-table" data-ashlar-sort-state="none">
+            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+          </ul>
+        </th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td>John Doe</td>
-        <td data-ashlar-value="120000">$120,000</td>
+        <td data-ashlar-value="120000">$<data value="120000" data-ashlar-number>120,000</data></td>
+        <td data-ashlar-value="1798492800"><time datetime="2026-12-28" data-ashlar-date>28.12.2026</time></td>
       </tr>
       <tr>
         <td>Joanna Doe</td>
-        <td data-ashlar-value="85000">$85,000</td>
+        <td data-ashlar-value="85000">$<data value="85000" data-ashlar-number>85,000</data></td>
+        <td data-ashlar-value="1710504000"><time datetime="2024-03-15" data-ashlar-date>15.03.2024</time></td>
       </tr>
     </tbody>
   </table>
 </div>
 ```
+
+On a formatted cell, `data-ashlar-value` on the `<td>` holds the raw value used for sorting and filtering, and an inner semantic element displays it:
+
+- **Numbers:** `<data value="…">` with [`data-ashlar-number`](./number.md). The formatter replaces the whole text of its element, so keep a currency symbol or unit outside the `<data>`.
+- **Calendar dates:** `<time datetime="YYYY-MM-DD">` with [`data-ashlar-date`](./date.md). For a moment in time ("2 hours ago"), use [`data-ashlar-time`](./time.md) instead. `data-ashlar-value` on the `<td>` is an integer Unix timestamp in seconds.
+
+Both raw values are needed: sorting and filtering read the `<td>`, the formatter reads the inner element.
 
 > [!NOTE]
 > **Search-only SSR tables skip `ashlar-table` entirely.** If the table has no

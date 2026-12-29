@@ -1749,7 +1749,7 @@ Registers custom translation strings for Macedonian locale to act as fallback tr
 <!-- Output in mk/de: 25 јул 2026 / 25.07.2026 | Output in en-US: Jul 25, 2026 -->
 
 <!-- Custom pattern on table cell (data-ashlar-value acts as raw machine value) -->
-<td data-ashlar-value="2026-07-25" data-ashlar-date="dd.MM.yyyy">2026-07-25</td>
+<td data-ashlar-value="2026-07-25" data-ashlar-date data-ashlar-date-format="dd.MM.yyyy">2026-07-25</td>
 <!-- Output: 25.07.2026 -->
 ```
 
@@ -3583,8 +3583,8 @@ An input field configured for basic real-time formatting:
 <!-- Output in mk/de: 1.234.567,89 | Output in en-US: 1,234,567.89 -->
 
 <!-- Explicit value & decimals configuration -->
-<td data-ashlar-number="5000" data-ashlar-number-decimals="2">5000</td>
-<!-- Output in mk/de: 5.000,00 | Output in en-US: 5,000.00 -->
+<td data-ashlar-number="1234.567" data-ashlar-number-decimals="2">1234.567</td>
+<!-- Output in mk/de: 1.234,57 | Output in en-US: 1,234.57 (a maximum: 5000 stays 5,000, no zeros are added) -->
 ```
 
 > [!NOTE]
@@ -3665,8 +3665,8 @@ When initialized with a server-rendered value, the raw value is automatically pa
 
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
-| `data-ashlar-number` | `<input>` | Flag | — | Initializes the numeric formatting behaviors on the target control. |
-| `data-ashlar-number-decimals` | `<input>` | `Number` | — | Caps the number of decimal places allowed. |
+| `data-ashlar-number` | `<input>` or text element (`<data>`, `<td>`, `<strong>`) | Flag or numeric string | — | Initializes numeric formatting. On a text element, a numeric value supplies the raw number when `data-ashlar-value` (or `value` on `<data>`) is absent. |
+| `data-ashlar-number-decimals` | `<input>` or text element | `Number` | — | Caps the number of decimal places allowed. |
 | `data-ashlar-number-min` | `<input>` | `Number` | — | Minimum value clamp. Inputs falling below this value are restricted. |
 | `data-ashlar-number-max` | `<input>` | `Number` | — | Maximum value clamp. Inputs exceeding this value are blocked. |
 | `data-ashlar-fill-as` | `<input>` | `String` | — | Ported automatically to the hidden field to allow targeting by data filling systems. |
@@ -5766,7 +5766,7 @@ Space is traded between a column and its right neighbor while the table width fo
 			<tr data-ashlar-table-row data-ashlar-table-row-id="1">
 				<td><input type="checkbox" data-ashlar-table-select-row aria-label="Select row"></td>
 				<td>Dalibor Sojic</td>
-				<td data-ashlar-value="120000">$120,000</td>
+				<td data-ashlar-value="120000">$<data value="120000" data-ashlar-number>120,000</data></td>
 			</tr>
 		</tbody>
 	</table>
@@ -5901,21 +5901,38 @@ In SSR mode, the table is functional immediately with the server-rendered markup
             <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
           </ul>
         </th>
+        <th>
+          <span>Hired</span>
+          <ul data-ashlar-sort="employees-table" data-ashlar-sort-state="none">
+            <li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+            <li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+          </ul>
+        </th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td>John Doe</td>
-        <td data-ashlar-value="120000">$120,000</td>
+        <td data-ashlar-value="120000">$<data value="120000" data-ashlar-number>120,000</data></td>
+        <td data-ashlar-value="1798492800"><time datetime="2026-12-28" data-ashlar-date>28.12.2026</time></td>
       </tr>
       <tr>
         <td>Joanna Doe</td>
-        <td data-ashlar-value="85000">$85,000</td>
+        <td data-ashlar-value="85000">$<data value="85000" data-ashlar-number>85,000</data></td>
+        <td data-ashlar-value="1710504000"><time datetime="2024-03-15" data-ashlar-date>15.03.2024</time></td>
       </tr>
     </tbody>
   </table>
 </div>
 ```
+
+On a formatted cell, `data-ashlar-value` on the `<td>` holds the raw value used for sorting and filtering, and an inner semantic element displays it:
+
+- **Numbers:** `<data value="…">` with [`data-ashlar-number`](./number.md). The formatter replaces the whole text of its element, so keep a currency symbol or unit outside the `<data>`.
+- **Calendar dates:** `<time datetime="YYYY-MM-DD">` with [`data-ashlar-date`](./date.md). For a moment in time ("2 hours ago"), use [`data-ashlar-time`](./time.md) instead. `data-ashlar-value` on the `<td>` is an integer Unix timestamp in seconds.
+
+Both raw values are needed: sorting and filtering read the `<td>`, the formatter reads the inner element.
 
 > [!NOTE]
 > **Search-only SSR tables skip `ashlar-table` entirely.** If the table has no

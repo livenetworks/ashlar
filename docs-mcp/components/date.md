@@ -103,7 +103,7 @@ Registers custom translation strings for Macedonian locale to act as fallback tr
 <!-- Output in mk/de: 25 јул 2026 / 25.07.2026 | Output in en-US: Jul 25, 2026 -->
 
 <!-- Custom pattern on table cell (data-ashlar-value acts as raw machine value) -->
-<td data-ashlar-value="2026-07-25" data-ashlar-date="dd.MM.yyyy">2026-07-25</td>
+<td data-ashlar-value="2026-07-25" data-ashlar-date data-ashlar-date-format="dd.MM.yyyy">2026-07-25</td>
 <!-- Output: 25.07.2026 -->
 ```
 
@@ -191,7 +191,7 @@ The component relies on styling wrappers matching form input group fields:
 ### Common Pitfalls & Anti-patterns
 
 > [!CAUTION]
-> 1. **Applying to non-input elements:** `data-ashlar-date` belongs strictly on `<input>` elements. Placing it on a `<div>` or `<span>` causes console warning checks.
+> 1. **Custom pattern on a text element:** On `<time>` or `<td>`, put a custom pattern in `data-ashlar-date-format`. `data-ashlar-date="dd.MM.yyyy"` works only on `<input>`; on a text element the pattern is ignored and the date shows in the `medium` style.
 
 > [!WARNING]
 > 2. **Accessing element.name directly after init:** Since the original `name` is moved to the hidden input during initialization, form serialization should target the hidden input or read the value via `element.ashlarDate.value`.

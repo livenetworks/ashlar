@@ -174,7 +174,6 @@
 		transition: box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
 
 		&:hover {
-			box-shadow: inset 2px 0 0 color-mix(in srgb, var(--color-accent) 30%, transparent);
 			background-color: color-mix(in srgb, var(--color-accent) var(--tint-hover), transparent);
 		}
 

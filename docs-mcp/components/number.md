@@ -72,8 +72,8 @@ An input field configured for basic real-time formatting:
 <!-- Output in mk/de: 1.234.567,89 | Output in en-US: 1,234,567.89 -->
 
 <!-- Explicit value & decimals configuration -->
-<td data-ashlar-number="5000" data-ashlar-number-decimals="2">5000</td>
-<!-- Output in mk/de: 5.000,00 | Output in en-US: 5,000.00 -->
+<td data-ashlar-number="1234.567" data-ashlar-number-decimals="2">1234.567</td>
+<!-- Output in mk/de: 1.234,57 | Output in en-US: 1,234.57 (a maximum: 5000 stays 5,000, no zeros are added) -->
 ```
 
 > [!NOTE]
@@ -155,8 +155,8 @@ When initialized with a server-rendered value, the raw value is automatically pa
 
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
-| `data-ashlar-number` | `<input>` | Flag | — | Initializes the numeric formatting behaviors on the target control. |
-| `data-ashlar-number-decimals` | `<input>` | `Number` | — | Caps the number of decimal places allowed. |
+| `data-ashlar-number` | `<input>` or text element (`<data>`, `<td>`, `<strong>`) | Flag or numeric string | — | Initializes numeric formatting. On a text element, a numeric value supplies the raw number when `data-ashlar-value` (or `value` on `<data>`) is absent. |
+| `data-ashlar-number-decimals` | `<input>` or text element | `Number` | — | Caps the number of decimal places allowed. |
 | `data-ashlar-number-min` | `<input>` | `Number` | — | Minimum value clamp. Inputs falling below this value are restricted. |
 | `data-ashlar-number-max` | `<input>` | `Number` | — | Maximum value clamp. Inputs exceeding this value are blocked. |
 | `data-ashlar-fill-as` | `<input>` | `String` | — | Ported automatically to the hidden field to allow targeting by data filling systems. |
@@ -215,8 +215,8 @@ input[data-ashlar-number] {
 ### Common Pitfalls & Anti-patterns
 
 > [!CAUTION]
-> 1. **Targeting Non-Input Elements:**
->    `number` works strictly on `<input>` elements. Placing `data-ashlar-number` on a `<div>` or `<span>` triggers console warnings and aborts initialization.
+> 1. **Units Inside a Text Element:**
+>    On a text element, `number` replaces the whole text with the formatted number, so `$`, `%` or `ms` inside it is lost. Keep the unit outside: `<strong><data value="99.9" data-ashlar-number>99.9</data>%</strong>`.
 > 2. **Reading Name Attributes in Scripts:**
 >    Because the `name` attribute is moved to the hidden input, querying `visibleInput.name` returns empty. Use form serialization or reference the hidden element's value.
 > 3. **Setting Formatted Strings Programmatically:**
