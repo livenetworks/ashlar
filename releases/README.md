@@ -4,9 +4,21 @@ A chronological index of releases for the Ashlar UI framework. Each release incl
 
 ---
 
+### [v3.6.0](./v3.6.0.md) — January 2, 2027
+Select-all in `table-select` and `list` covers every row that passes the filter, including rows outside the DOM, so bulk actions in virtual tables act on all filtered rows. Column resize handles work with the keyboard and announce their width, virtual tables measure their row height again after a column change, and `table-columns` cleans up rows outside the DOM. Also fixes arrow keys on `dropdown` triggers, absolute URLs in `api-connector`, patterns on `date` text elements, tooltip wrapping, `stepper` label colors, and cards in nested color modes.  
+👉 [Read full v3.6.0 release notes](./v3.6.0.md)
+
 ### [v3.5.0](./v3.5.0.md) — December 28, 2026
-Splits table column resizing, column visibility, and row selection into modular opt-in sub-components (`table-resize`, `table-columns`, `table-select`) sharing the `data-ashlar-table` host, lifts `columnLock` / `shownColumns` / `columnHeaderCells` / `setNumberValue` into `core`, extends build & sync scripts for sub-components, fixes `data-coordinator` stale-check, init-error, and optimistic-payload bugs, and adds the `table-columns.html` admin demo and full test coverage.  
+**Breaking for tables with row selection or column resizing:** splits table column resizing, column visibility, and row selection into modular opt-in sub-components (`table-resize`, `table-columns`, `table-select`) sharing the `data-ashlar-table` host, lifts `columnLock` / `shownColumns` / `columnHeaderCells` / `setNumberValue` into `core`, extends build & sync scripts for sub-components, fixes `data-coordinator` stale-check, init-error, and optimistic-payload bugs, and adds the `table-columns.html` admin demo and full test coverage.  
 👉 [Read full v3.5.0 release notes](./v3.5.0.md)
+
+### [v3.4.0](./v3.4.0.md) — December 22, 2026
+Adds opt-in, persistable column resizing to `ashlar-table` (`independent` and `adjacent` modes), a shared `createResize` drag helper in `core`, and live reordering with a slide animation in `ashlar-sortable`, which removes the `.ashlar-sortable--drop-before` / `--drop-after` classes.  
+👉 [Read full v3.4.0 release notes](./v3.4.0.md)
+
+### [v3.3.0](./v3.3.0.md) — December 21, 2026
+Adds numeric and date range filters on the data-store path, "any of" matching for multiselect record values, a pure-CSS active-filter indicator that replaces `.ashlar-filter-active`, column-width re-locking for owned table colgroups, a viewport-safe popover block-size cap, and an event guard on `ashlar-table`.  
+👉 [Read full v3.3.0 release notes](./v3.3.0.md)
 
 ### [v3.2.2](./v3.2.2.md) — December 20, 2026
 Stabilizes nested popovers/dropdowns with a shared modal-aware LIFO `Escape` stack and `data-ashlar-floating-stacked` backdrop suppression, hardens `ashlar-theme` deduplication and global guards, unifies remaining tooling onto pure-JS `sass`, fixes `sync-schemas.mjs` / `web-types.json` synchronization, and aligns `ROADMAP.md`.  

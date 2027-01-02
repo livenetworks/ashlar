@@ -24,7 +24,8 @@ import { calculateRelativeTime, resolveDateFormatOptions } from './time-model.js
 	function _getFormatter(locale, options) {
 		const key = (locale || '') + '|' + JSON.stringify(options);
 		if (!_formatters[key]) {
-			_formatters[key] = new Intl.DateTimeFormat(locale, options);
+			const fmt = new Intl.DateTimeFormat(locale, options);
+			_formatters[key] = { fmt, language: fmt.resolvedOptions().locale.toLowerCase().split('-')[0] };
 		}
 		return _formatters[key];
 	}
@@ -67,10 +68,9 @@ import { calculateRelativeTime, resolveDateFormatOptions } from './time-model.js
 	function _formatFull(date, locale) {
 		const fallback = getLocaleFallback(locale);
 		const langPrefix = (locale || '').toLowerCase().split('-')[0];
-		const formatter = _getFormatter(locale, resolveDateFormatOptions('full', date));
-		const resolvedLocale = formatter.resolvedOptions().locale.toLowerCase().split('-')[0];
+		const { fmt, language } = _getFormatter(locale, resolveDateFormatOptions('full', date));
 
-		if (fallback && resolvedLocale !== langPrefix && fallback.monthsLong) {
+		if (fallback && language !== langPrefix && fallback.monthsLong) {
 			const month = fallback.monthsLong[date.getMonth()];
 			const day = date.getDate();
 			const year = date.getFullYear();
@@ -78,31 +78,30 @@ import { calculateRelativeTime, resolveDateFormatOptions } from './time-model.js
 			const mins = String(date.getMinutes()).padStart(2, '0');
 			return `${day} ${month} ${year}, ${hours}:${mins}`;
 		}
-		return formatter.format(date);
+		return fmt.format(date);
 	}
 
 	function _formatShort(date, locale) {
 		const options = resolveDateFormatOptions('short', date);
 		const fallback = getLocaleFallback(locale);
 		const langPrefix = (locale || '').toLowerCase().split('-')[0];
-		const formatter = _getFormatter(locale, options);
-		const resolvedLocale = formatter.resolvedOptions().locale.toLowerCase().split('-')[0];
+		const { fmt, language } = _getFormatter(locale, options);
 
-		if (fallback && resolvedLocale !== langPrefix && fallback.monthsShort) {
+		if (fallback && language !== langPrefix && fallback.monthsShort) {
 			const month = fallback.monthsShort[date.getMonth()];
 			const day = date.getDate();
 			const year = options.year ? ' ' + date.getFullYear() : '';
 			return `${day} ${month}${year}`;
 		}
-		return formatter.format(date);
+		return fmt.format(date);
 	}
 
 	function _formatDate(date, locale) {
-		return _getFormatter(locale, resolveDateFormatOptions('date', date)).format(date);
+		return _getFormatter(locale, resolveDateFormatOptions('date', date)).fmt.format(date);
 	}
 
 	function _formatTime(date, locale) {
-		return _getFormatter(locale, resolveDateFormatOptions('time', date)).format(date);
+		return _getFormatter(locale, resolveDateFormatOptions('time', date)).fmt.format(date);
 	}
 
 	function _formatRelative(date, locale) {

@@ -1,7 +1,8 @@
 import puppeteer from 'puppeteer-core';
 import { existsSync } from 'node:fs';
 
-export const BASE_URL = 'http://localhost/ln-ashlar/demo/admin/';
+// The final address: /demo/admin/ redirects here, and page.goto never resolves on a redirect served from the cache.
+export const BASE_URL = 'http://localhost/ln-ashlar/admin/';
 
 const BROWSER_CANDIDATES = [
 	'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',

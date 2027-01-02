@@ -100,12 +100,13 @@ import { formatHiddenColumns, hiddenColumnIndexes, toggleHiddenColumn } from './
 		}
 	};
 
-	// Only rows with one cell per header cell carry columns; spacer, placeholder, empty and loading rows have one colspan cell.
-	AshlarTableColumns.prototype._markRows = function (hidden) {
+	// Marks `allRows`, else the rows now in the tbody. Only rows with one cell per header cell carry columns; spacer,
+	// placeholder, empty and loading rows have one colspan cell.
+	AshlarTableColumns.prototype._markRows = function (hidden, allRows) {
 		if (!this.tbody) return;
 		const set = hidden || this._hiddenIndexes();
 		const count = this.ths.length;
-		const rows = this.tbody.rows;
+		const rows = allRows || this.tbody.rows;
 		for (let r = 0; r < rows.length; r++) {
 			const cells = rows[r].cells;
 			if (cells.length !== count) continue;
@@ -118,9 +119,12 @@ import { formatHiddenColumns, hiddenColumnIndexes, toggleHiddenColumn } from './
 		if (this.dom[DOM_ATTRIBUTE] !== this) return;
 		this.dom.removeEventListener('ashlar-table:rows-rendered', this._onRowsRendered);
 		this.dom.removeEventListener('change', this._onToggle);
-		// Every hidden flag this component set, on the cells now in the DOM.
+		// Every hidden flag this component set, also on server rows the table keeps out of the DOM. With no answer the
+		// tbody holds all there is.
+		const request = { rows: null };
+		dispatch(this.dom, 'ashlar-table:collect-rows', request);
 		this.ths.forEach(function (th) { _mark(th, false); });
-		this._markRows(new Set());
+		this._markRows(new Set(), request.rows);
 		delete this.dom[DOM_ATTRIBUTE];
 	};
 

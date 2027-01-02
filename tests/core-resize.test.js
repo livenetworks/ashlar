@@ -36,6 +36,7 @@ function makeHandle() {
 	const counts = new Map();
 	const captures = new Set();
 	const captureCalls = [];
+	const hasCaptureCalls = [];
 	const releaseCalls = [];
 	const origAdd = target.addEventListener.bind(target);
 	const origRemove = target.removeEventListener.bind(target);
@@ -54,6 +55,7 @@ function makeHandle() {
 		captureCalls.push(id);
 	};
 	target.hasPointerCapture = function (id) {
+		hasCaptureCalls.push(id);
 		return captures.has(id);
 	};
 	target.releasePointerCapture = function (id) {
@@ -64,12 +66,32 @@ function makeHandle() {
 		return counts.get(type) || 0;
 	};
 	target.captureCalls = captureCalls;
+	target.hasCaptureCalls = hasCaptureCalls;
 	target.releaseCalls = releaseCalls;
 	return target;
 }
 
 function pointerEvent(type, { button = 0, pointerId = 1, clientX = 0, clientY = 0 } = {}) {
 	return Object.assign(new Event(type, { cancelable: true }), { button, pointerId, clientX, clientY });
+}
+
+function keyEvent(type, key, modifiers = {}) {
+	return Object.assign(new Event(type, { cancelable: true }), { key, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false }, modifiers);
+}
+
+function makeKeyResize(handle, config = {}) {
+	const log = { starts: 0, resized: [], ended: [] };
+	log.press = (key, modifiers) => {
+		const ev = keyEvent('keydown', key, modifiers);
+		handle.dispatchEvent(ev);
+		return ev;
+	};
+	log.resize = createResize(handle, Object.assign({
+		onStart: () => { log.starts++; return { size: 100, min: 40, max: 300 }; },
+		onResize: (size) => log.resized.push(size),
+		onEnd: (info) => log.ended.push(info)
+	}, config));
+	return log;
 }
 
 beforeEach(() => {
@@ -335,6 +357,127 @@ test('destroy mid-drag releases capture, cancels frame, removes listeners silent
 	assert.equal(idle.count('pointerdown'), 1);
 	rIdle.destroy();
 	assert.equal(idle.count('pointerdown'), 0);
+});
+
+test('arrow keys move the size 10px per keydown, one onResize per frame, one onEnd on keyup', () => {
+	const handle = makeHandle();
+	const log = makeKeyResize(handle);
+
+	const ev = log.press('ArrowRight');
+	log.press('ArrowRight');
+	assert.equal(ev.defaultPrevented, true);
+	assert.deepEqual(log.resized, []);
+	flushFrames();
+	assert.deepEqual(log.resized, [120]);
+	log.press('ArrowLeft');
+	// keyup applies the last keydown although no frame ran since.
+	handle.dispatchEvent(keyEvent('keyup', 'ArrowLeft'));
+	assert.deepEqual(log.resized, [120, 110]);
+	assert.deepEqual(log.ended, [{ size: 110, canceled: false }]);
+	assert.equal(log.starts, 1);
+	assert.equal(handle.count('keyup'), 0);
+	assert.equal(handle.count('blur'), 0);
+
+	log.resize.destroy();
+	assert.equal(handle.count('keydown'), 0);
+});
+
+test('arrow keys mirror in RTL and use up and down on the y axis', () => {
+	const runCase = (dir, axis, key) => {
+		direction = dir;
+		const handle = makeHandle();
+		const log = makeKeyResize(handle, { axis });
+		log.press(key);
+		handle.dispatchEvent(keyEvent('keyup', key));
+		log.resize.destroy();
+		return log.resized[0];
+	};
+	assert.equal(runCase('rtl', 'x', 'ArrowRight'), 90);
+	assert.equal(runCase('rtl', 'x', 'ArrowLeft'), 110);
+	assert.equal(runCase('ltr', 'y', 'ArrowDown'), 110);
+	assert.equal(runCase('ltr', 'y', 'ArrowRight'), undefined);
+});
+
+test('keydowns past a limit do not add up: one key back leaves the limit', () => {
+	const handle = makeHandle();
+	const log = makeKeyResize(handle, { onStart: () => ({ size: 100, min: 40, max: 115 }) });
+
+	for (let i = 0; i < 6; i++) log.press('ArrowRight');
+	flushFrames();
+	log.press('ArrowLeft');
+	flushFrames();
+	assert.deepEqual(log.resized, [115, 105]);
+
+	log.resize.destroy();
+});
+
+test('Escape cancels a live key resize only; blur ends it', () => {
+	const handle = makeHandle();
+	const log = makeKeyResize(handle);
+
+	assert.equal(log.press('Escape').defaultPrevented, false);
+	log.press('ArrowRight');
+	assert.equal(log.press('Escape').defaultPrevented, true);
+	assert.deepEqual(log.ended, [{ size: 100, canceled: true }]);
+	flushFrames();
+	assert.deepEqual(log.resized, []);
+
+	log.press('ArrowRight');
+	handle.dispatchEvent(new Event('blur'));
+	assert.deepEqual(log.ended[1], { size: 110, canceled: false });
+
+	log.resize.destroy();
+});
+
+test('other keys, arrows with a modifier and a refused start are left to the browser', () => {
+	const handle = makeHandle();
+	const log = makeKeyResize(handle);
+
+	for (const ev of [
+		log.press('Home'), log.press('Enter'), log.press('ArrowUp'),
+		log.press('ArrowRight', { ctrlKey: true }), log.press('ArrowRight', { altKey: true }),
+		log.press('ArrowRight', { shiftKey: true }), log.press('ArrowRight', { metaKey: true })
+	]) assert.equal(ev.defaultPrevented, false);
+	assert.equal(log.starts, 0);
+	log.resize.destroy();
+
+	const refused = makeKeyResize(makeHandle(), { onStart: () => false });
+	assert.equal(refused.press('ArrowRight').defaultPrevented, false);
+	refused.resize.destroy();
+});
+
+test('pointer and keys do not overlap', () => {
+	const handle = makeHandle();
+	const log = makeKeyResize(handle);
+
+	log.press('ArrowRight');
+	handle.dispatchEvent(pointerEvent('pointerdown', { clientX: 50 }));
+	assert.equal(log.starts, 1);
+	assert.deepEqual(handle.captureCalls, []);
+	handle.dispatchEvent(keyEvent('keyup', 'ArrowRight'));
+
+	handle.dispatchEvent(pointerEvent('pointerdown', { clientX: 50 }));
+	assert.equal(log.press('ArrowRight').defaultPrevented, false);
+	assert.equal(log.press('Escape').defaultPrevented, false);
+	handle.dispatchEvent(pointerEvent('pointerup', { clientX: 50 }));
+	assert.equal(log.starts, 2);
+	assert.deepEqual(log.ended, [{ size: 110, canceled: false }, { size: 100, canceled: false }]);
+
+	log.resize.destroy();
+});
+
+test('destroy during a key resize is silent and removes its listeners', () => {
+	const handle = makeHandle();
+	const log = makeKeyResize(handle);
+
+	log.press('ArrowRight');
+	log.resize.destroy();
+	flushFrames();
+	handle.dispatchEvent(keyEvent('keyup', 'ArrowRight'));
+	assert.deepEqual(handle.hasCaptureCalls, []);
+	assert.deepEqual(log.resized, []);
+	assert.deepEqual(log.ended, []);
+	for (const type of ['keydown', 'keyup', 'blur', 'pointerdown']) assert.equal(handle.count(type), 0);
 });
 
 test('onEnd is optional', () => {

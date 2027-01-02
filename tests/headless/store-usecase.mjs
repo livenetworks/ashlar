@@ -62,6 +62,26 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		}
 	}, MOCK_KEY, fixture.slice(0, SEED_TOTAL));
 
+	// Records what a failed modal assertion needs to explain itself; printed only by modalReport().
+	await page.evaluateOnNewDocument(() => {
+		const log = window.__modalLog = { click: null, submits: [], requests: [] };
+		const name = el => el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().replace(/\s+/g, '.') : '');
+		window.addEventListener('click', e => {
+			if (!e.isTrusted) return;
+			const btn = document.getElementById('confirm-delete-btn');
+			const r = btn && btn.getBoundingClientRect();
+			log.click = { at: Math.round(performance.now()), target: name(e.target), x: e.clientX, y: e.clientY, confirmButtonRect: r && [r.x, r.y, r.width, r.height].map(Math.round) };
+		}, true);
+		window.addEventListener('submit', e => {
+			const entry = { at: Math.round(performance.now()), form: name(e.target), defaultPrevented: null };
+			log.submits.push(entry);
+			setTimeout(() => { entry.defaultPrevented = e.defaultPrevented; });
+		}, true);
+		['ashlar-data-coordinator', 'ashlar-data-store'].forEach(ns => ['request-delete', 'request-bulk-delete'].forEach(action => {
+			window.addEventListener(ns + ':' + action, e => log.requests.push({ at: Math.round(performance.now()), event: e.type, detail: JSON.stringify(e.detail) }), true);
+		}));
+	});
+
 	// ─── Helpers ───────────────────────────────────────────────
 
 	function section(title) {
@@ -78,6 +98,35 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 			failures.push(`${title}: ${err.message}`);
 		}
 		console.log(`  (${Math.round((Date.now() - t0) / 1000)} s)`);
+	}
+
+	// The state around a failed modal assertion. Passing runs never print it.
+	async function modalReport() {
+		const report = await page.evaluate(() => {
+			const rect = el => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); };
+			const btn = document.getElementById('confirm-delete-btn');
+			const select = document.getElementById('documents-table').ashlarTableSelect;
+			return {
+				now: Math.round(performance.now()),
+				lastTrustedClick: window.__modalLog.click,
+				confirmSubmits: window.__modalLog.submits.filter(s => s.form === '#confirm-delete-form'),
+				otherSubmits: window.__modalLog.submits.filter(s => s.form !== '#confirm-delete-form'),
+				deleteRequests: window.__modalLog.requests,
+				selectedIds: select ? select.selectedIds.size : null,
+				confirmButton: { rect: rect(btn), disabled: btn.disabled },
+				openDialogs: Array.from(document.querySelectorAll('dialog[open]')).map(d => ({ id: d.id, attr: d.getAttribute('data-ashlar-modal'), rect: rect(d) })),
+				animations: document.getAnimations().filter(a => a.playState !== 'finished').map(a => ({
+					name: a.animationName || a.transitionProperty || a.id, state: a.playState, time: a.currentTime,
+					target: a.effect && a.effect.target ? (a.effect.target.id || a.effect.target.tagName.toLowerCase()) + (a.effect.pseudoElement || '') : null
+				}))
+			};
+		}).catch(err => ({ unavailable: err.message }));
+		console.error('  Modal state: ' + JSON.stringify(report, null, 2).replace(/\n/g, '\n  '));
+	}
+
+	async function assertModal(condition, message) {
+		if (!condition) await modalReport();
+		assert(condition, message);
 	}
 
 	// Waits for observable state; the timeout is swallowed so the assertion that follows
@@ -544,7 +593,7 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		await page.evaluate(() => document.getElementById('bulk-delete-btn').click());
 		await waitModal('confirm-delete-modal', true);
 		let msg = await page.evaluate(() => document.getElementById('confirm-delete-message').textContent);
-		assert(await modalOpen('confirm-delete-modal') && msg === 'Delete 1 document?', `confirm modal opens with "${msg}"`);
+		await assertModal(await modalOpen('confirm-delete-modal') && msg === 'Delete 1 document?', `confirm modal opens with "${msg}"`);
 		await page.click('#confirm-delete-modal footer button[data-ashlar-modal-close]');
 		await waitModal('confirm-delete-modal', false);
 		assert((await footer()).total === SEED_TOTAL && await mockHasId(1), 'Cancel deletes nothing');
@@ -554,10 +603,10 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		await page.evaluate(() => document.getElementById('bulk-delete-btn').click());
 		await waitModal('confirm-delete-modal', true);
 		msg = await page.evaluate(() => document.getElementById('confirm-delete-message').textContent);
-		assert(msg === 'Delete 2 documents?', `message is pluralised ("${msg}")`);
+		await assertModal(msg === 'Delete 2 documents?', `message is pluralised ("${msg}")`);
 		await page.click('#confirm-delete-btn');
 		await waitModal('confirm-delete-modal', false);
-		assert(await modalOpen('confirm-delete-modal') === false, 'confirm modal closes on submit');
+		await assertModal(await modalOpen('confirm-delete-modal') === false, 'confirm modal closes on submit');
 		await expectFooter(AFTER_BULK, null, 'after the bulk delete');
 		await settle((key) => !JSON.parse(localStorage.getItem(key) || '[]').some(r => r.id === 1 || r.id === 2), 15000, MOCK_KEY);
 		assert(!(await mockHasId(1)) && !(await mockHasId(2)), 'the mock backend no longer has ids 1 and 2');
@@ -589,13 +638,13 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 				focus: document.activeElement && document.activeElement.id
 			};
 		});
-		assert(m.open && m.mode === 'new', 'dialog is open, data-ashlar-modal-mode="new"');
+		await assertModal(m.open && m.mode === 'new', 'dialog is open, data-ashlar-modal-mode="new"');
 		assert(m.vis.new === true && m.vis.edit === false, 'title shows "New document", hides "Edit document"');
 		assert(m.id === '' && m.title === '' && m.department === '' && m.status === 'Draft', `form is reset (id "${m.id}", title "${m.title}", dept "${m.department}", status "${m.status}")`);
 		assert(m.focus === 'doc-title', `autofocus lands on the title input (got "${m.focus}")`);
 		await page.click('#document-modal button[data-ashlar-modal-close][type="button"]:not([aria-label])');
 		await waitModal('document-modal', false);
-		assert(await modalOpen('document-modal') === false, 'Cancel closes the modal');
+		await assertModal(await modalOpen('document-modal') === false, 'Cancel closes the modal');
 		assert((await footer()).total === AFTER_BULK, 'cancelling creates nothing');
 	});
 
@@ -633,7 +682,7 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 				status: document.getElementById('doc-status').value
 			};
 		});
-		assert(m.mode === 'edit' && m.vis.edit === true && m.vis.new === false, 'data-ashlar-modal-mode="edit", title shows "Edit document"');
+		await assertModal(m.mode === 'edit' && m.vis.edit === true && m.vis.new === false, 'data-ashlar-modal-mode="edit", title shows "Edit document"');
 		assert(m.id === String(rec.id) && m.title === PROBE && m.department === 'Legal' && m.status === 'Pending',
 			`fields filled from the row (id "${m.id}", "${m.title}", ${m.department}, ${m.status})`);
 		assert(m.version === String(rec.updated_at), `expected_version carries the record's updated_at (${m.version} vs ${rec.updated_at})`);
@@ -650,7 +699,7 @@ run('demo/admin/store-usecase.html', async ({ page }) => {
 		await page.select('#doc-status', 'Archived');
 		await page.click('#document-form button[type="submit"]');
 		await waitModal('document-modal', false);
-		assert(await modalOpen('document-modal') === false, 'modal closes after the update is handed off');
+		await assertModal(await modalOpen('document-modal') === false, 'modal closes after the update is handed off');
 		await settle((key, id, t) => JSON.parse(localStorage.getItem(key) || '[]').some(r => r.id === id && r.title === t), 15000, MOCK_KEY, probeId, RENAMED);
 		const updated = (await mockRecords()).find(r => r.id === probeId);
 		assert(updated && updated.title === RENAMED && updated.status === 'Archived' && updated.department === 'Legal',

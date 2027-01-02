@@ -127,6 +127,137 @@ run('demo/admin/table-resize.html', async ({ page }) => {
 		assert(ariaCheck, 'every handle has role="separator", aria-orientation="vertical", and sits outside [data-ashlar-sort]');
 	});
 
+	const nextFrames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+	const handleState = (sel, colIndex) => page.evaluate((s, idx) => {
+		const th = document.querySelectorAll(s + ' thead tr:last-child th')[idx];
+		const h = th.querySelector(':scope > [data-ashlar-table-resize-handle]');
+		return {
+			width: th.offsetWidth,
+			now: Number(h.getAttribute('aria-valuenow')),
+			min: Number(h.getAttribute('aria-valuemin')),
+			max: Number(h.getAttribute('aria-valuemax')),
+			label: h.getAttribute('aria-label'),
+			tabindex: h.getAttribute('tabindex'),
+			focused: document.activeElement === h,
+			outline: getComputedStyle(h).outlineStyle
+		};
+	}, sel, colIndex);
+
+	const focusHandle = (sel, colIndex) => page.evaluate((s, idx) => {
+		document.querySelectorAll(s + ' thead tr:last-child th')[idx].querySelector(':scope > [data-ashlar-table-resize-handle]').focus();
+	}, sel, colIndex);
+
+	// Counts the writes of the widths attribute from now on.
+	const countWrites = (sel) => page.evaluate((s) => {
+		window.__writes = 0;
+		new MutationObserver((list) => { window.__writes += list.length; })
+			.observe(document.querySelector(s), { attributes: true, attributeFilter: ['data-ashlar-table-resize-widths'] });
+	}, sel);
+	const writes = () => page.evaluate(() => window.__writes);
+
+	await section('Handles are focusable separators with a name, limits and the current width', async () => {
+		await load();
+		const name = await handleState(IND, 0);
+		assert(name.tabindex === '0', 'the handle is in the tab order');
+		assert(name.label === 'Resize column: Name', `the name holds the column (${name.label})`);
+		assert(name.now === name.width, `aria-valuenow is the column width (${name.now}, ${name.width})`);
+		assert(name.max === Number.MAX_SAFE_INTEGER, `a column without a maximum has the largest integer (${name.max})`);
+		const department = await handleState(IND, 1);
+		assert(department.min === 120 && department.max === 280, `authored limits (${department.min}, ${department.max})`);
+		const project = await handleState(ADJ, 0);
+		const owner = await handleState(ADJ, 1);
+		assert(project.min === 120 && near(project.max, project.width + owner.width - 100, 1), `adjacent limits come from the pair (${project.min}, ${project.max})`);
+
+		await page.evaluate((sel) => document.querySelector(sel).setAttribute('data-ashlar-table-resize-widths', '200,150,100,130,140'), IND);
+		await nextFrames();
+		const external = await handleState(IND, 0);
+		assert(near(external.now, 200, 1) && external.now === external.width, `an external width updates the value (${external.now})`);
+
+		await dragHandle(IND, 0, 30);
+		const dragged = await handleState(IND, 0);
+		assert(near(dragged.now, 230, 1) && dragged.now === dragged.width, `a drag updates the value (${dragged.now})`);
+
+		await page.evaluate((sel) => {
+			document.querySelector(sel).setAttribute('data-ashlar-table-resize-label', 'Width');
+		}, IND);
+		await nextFrames();
+		assert((await handleState(IND, 1)).label === 'Width: Department', 'data-ashlar-table-resize-label updates live without changing mode');
+
+		await page.evaluate((sel) => {
+			document.querySelector(sel).setAttribute('data-ashlar-table-resize', 'adjacent');
+		}, IND);
+		await nextFrames();
+		assert((await handleState(IND, 1)).label === 'Width: Department', 'data-ashlar-table-resize-label replaces the label after mode rebuild');
+	});
+
+	await section('Arrow keys resize, commit once on keyup and keep the focus', async () => {
+		await load();
+		await countWrites(IND);
+		const before = await handleState(IND, 0);
+		await focusHandle(IND, 0);
+		for (let i = 0; i < 4; i++) await page.keyboard.down('ArrowRight');
+		await nextFrames();
+		const live = await handleState(IND, 0);
+		assert(live.outline === 'solid', `the focused handle has an outline (${live.outline})`);
+		assert(near(live.width, before.width + 40, 1) && live.now === before.width + 40, `four keydowns add 40px (${before.width} -> ${live.width}, ${live.now})`);
+		assert(await writes() === 0, 'nothing is written while the key is down');
+		await page.keyboard.up('ArrowRight');
+		await nextFrames();
+		const after = await handleState(IND, 0);
+		assert(await writes() === 1, `one write on keyup (${await writes()})`);
+		assert(after.focused, 'the handle keeps the focus after the commit');
+		assert(after.now === after.width && near(after.width, before.width + 40, 1), `value and width agree (${after.now}, ${after.width})`);
+
+		await page.keyboard.press('ArrowLeft');
+		await nextFrames();
+		assert(near((await handleState(IND, 0)).width, before.width + 30, 1) && await writes() === 2, 'the next key goes on from there');
+
+		await page.keyboard.down('Control');
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.up('Control');
+		await nextFrames();
+		assert(await writes() === 2, 'an arrow with a modifier does nothing');
+	});
+
+	await section('Escape puts the widths back; blur commits; adjacent trades with the neighbour', async () => {
+		await load();
+		await countWrites(ADJ);
+		const before = await measure(ADJ);
+		await focusHandle(ADJ, 0);
+		await page.keyboard.down('ArrowRight');
+		await nextFrames();
+		await page.keyboard.press('Escape');
+		await page.keyboard.up('ArrowRight');
+		await nextFrames();
+		const canceled = await measure(ADJ);
+		const state = await handleState(ADJ, 0);
+		assert(near(canceled.thWidths[0], before.thWidths[0], 1) && await writes() === 0, 'Escape restores the width and writes nothing');
+		assert(state.now === state.width, `and the value (${state.now}, ${state.width})`);
+
+		await page.keyboard.down('ArrowRight');
+		await page.evaluate(() => document.activeElement.blur());
+		await page.keyboard.up('ArrowRight');
+		await nextFrames();
+		const after = await measure(ADJ);
+		assert(near(after.thWidths[0], before.thWidths[0] + 10, 2) && near(after.thWidths[1], before.thWidths[1] - 10, 2), 'the neighbour gives the 10px');
+		assert(await writes() === 1, `blur commits once (${await writes()})`);
+	});
+
+	await section('A pointer on another handle does not join a live key resize', async () => {
+		await load();
+		const before = await measure(IND);
+		await focusHandle(IND, 0);
+		await page.keyboard.down('ArrowRight');
+		await nextFrames();
+		await dragHandle(IND, 1, 40);
+		await page.keyboard.up('ArrowRight');
+		await nextFrames();
+		const after = await measure(IND);
+		assert(near(after.thWidths[0], before.thWidths[0] + 10, 2), `the key resize ends as its own (${before.thWidths[0]} -> ${after.thWidths[0]})`);
+		assert(near(after.thWidths[1], before.thWidths[1], 2), `the other column did not move (${before.thWidths[1]} -> ${after.thWidths[1]})`);
+	});
+
 	await section('Independent drag +60 px writes attribute once on pointerup', async () => {
 		await load();
 		const before = await measure(IND);

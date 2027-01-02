@@ -3,7 +3,8 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 
 const ARTIFACT_DIR = 'C:\\Users\\Dalibor Sojic\\.gemini\\antigravity-ide\\brain\\219968ec-984d-46d7-af52-9f1167aedafd\\screenshots';
-const BASE_URL = 'http://localhost/ln-ashlar/demo/admin/';
+// The final address: /demo/admin/ redirects here, and page.goto never resolves on a redirect served from the cache.
+const BASE_URL = 'http://localhost/ln-ashlar/admin/';
 
 const BROWSER_CANDIDATES = [
 	'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',

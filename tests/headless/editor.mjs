@@ -396,6 +396,14 @@ run('demo/admin/editor.html', async ({ page }) => {
 	assert(saved.content === 'Draft', 'submitted content is the editor HTML (textarea synced)');
 
 	section('Form integration: Load record fills title and editor');
+	// The "Saved" toast lies over the button.
+	await page.evaluate(() => window.dispatchEvent(new CustomEvent('ashlar-toast:clear')));
+	await page.waitForFunction(() => {
+		const btn = document.getElementById('demo-form-populate');
+		btn.scrollIntoView({ block: 'center' });
+		const r = btn.getBoundingClientRect();
+		return btn.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+	}, { timeout: 5000 });
 	await page.click('#demo-form-populate');
 	const populated = await page.waitForFunction(() => document.getElementById('demo-title').value === 'Architecture Review: Layer 1 Components', { timeout: 3000 }).then(() => true, () => false);
 	assert(populated, 'Load record sets the title input');

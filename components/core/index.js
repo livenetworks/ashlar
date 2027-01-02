@@ -14,6 +14,7 @@ export { calculateProgress } from './progress.js';
 export { columnLock, shownColumns } from './column-lock.js';
 export { reorderChildren } from './reorder.js';
 export { compileTokens, applyTokens, warnDuplicateKeys, createKeyPool, htmlRecordKey } from './template.js';
+export { calculateSelectionState, toggleRowSelection, toggleSelectAll, recordSelectionId, recordSelectionIds } from './selection.js';
 export { prefersReducedMotion } from './motion.js';
 export { parseDateInput, formatDateToISO } from './date.js';
 export { getSeparators, cleanNumericString, parseNumber, formatNumber } from './number.js';

@@ -66,12 +66,14 @@ run('demo/admin/repeater.html', async ({ page }) => {
 
 	await check('Example 2: ashlar-repeater + ashlar-translations dynamic row composition', async () => {
 		await load();
-		const state = await page.evaluate(() => {
+		const state = await page.evaluate(async () => {
 			const form = document.getElementById('repeater-trans-form');
 			const root = form.querySelector('[data-ashlar-repeater]');
 			form.ashlarTranslations.addLanguage('en');
 			const beforeAdd = root.querySelectorAll('[data-ashlar-translatable-lang="en"]').length;
 			root.querySelector('[data-ashlar-repeater-add]').click();
+			// Translations follow an added row in an observer.
+			await new Promise(r => setTimeout(r, 50));
 			const afterAdd = root.querySelectorAll('[data-ashlar-translatable-lang="en"]').length;
 			const secondNames = Array.from(root.ashlarRepeater.items[1].querySelectorAll('input')).map(i => i.name);
 			return { beforeAdd, afterAdd, secondNames };
@@ -105,8 +107,10 @@ run('demo/admin/repeater.html', async ({ page }) => {
 
 	await check('Example 4: ashlar-fill Edit hydration & Create reset', async () => {
 		await load();
-		const edit = await page.evaluate(() => {
+		const edit = await page.evaluate(async () => {
 			document.querySelector('[data-ashlar-fill-id="10"]').click();
+			// Translations follow the added rows in an observer.
+			await new Promise(r => setTimeout(r, 50));
 			const form = document.getElementById('repeater-modal-form');
 			const root = form.querySelector('[data-ashlar-repeater="options"]');
 			return {
@@ -136,38 +140,48 @@ run('demo/admin/repeater.html', async ({ page }) => {
 	});
 
 	await check('Checkbox string coercion ("false"/"0") & destroy preserving authored disabled state', async () => {
-		await page.evaluate(() => {
-			document.getElementById('repeater-fx')?.remove();
-			document.body.insertAdjacentHTML('beforeend', `
-				<div id="repeater-fx" data-ashlar-repeater="items" data-ashlar-repeater-min="1" data-ashlar-repeater-max="2">
-					<ul data-ashlar-repeater-list>
-						<li data-ashlar-repeater-item>
-							<input type="checkbox" name="items[0][active]" value="1">
-							<button type="button" data-ashlar-repeater-remove disabled aria-disabled="true">Remove</button>
-						</li>
-					</ul>
-					<button type="button" data-ashlar-repeater-add disabled aria-disabled="true">Add</button>
-					<template data-ashlar-template="items">
-						<li data-ashlar-repeater-item>
-							<input type="checkbox" name="items[{index}][active]" value="1">
-							<button type="button" data-ashlar-repeater-remove>Remove</button>
-						</li>
-					</template>
-				</div>
-			`);
-		});
-		await page.waitForFunction(() => !!document.getElementById('repeater-fx')?.ashlarRepeater, { timeout: 5000 });
-		const res = await page.evaluate(() => {
+		const mount = async () => {
+			await page.evaluate(() => {
+				document.getElementById('repeater-fx')?.remove();
+				document.body.insertAdjacentHTML('beforeend', `
+					<div id="repeater-fx" data-ashlar-fillable data-ashlar-repeater="items" data-ashlar-repeater-min="1" data-ashlar-repeater-max="2">
+						<ul data-ashlar-repeater-list>
+							<li data-ashlar-repeater-item>
+								<input type="checkbox" name="items[0][active]" value="1">
+								<button type="button" data-ashlar-repeater-remove disabled aria-disabled="true">Remove</button>
+							</li>
+						</ul>
+						<button type="button" data-ashlar-repeater-add disabled aria-disabled="true">Add</button>
+						<template data-ashlar-template="items">
+							<li data-ashlar-repeater-item>
+								<input type="checkbox" name="items[{index}][active]" value="1">
+								<button type="button" data-ashlar-repeater-remove>Remove</button>
+							</li>
+						</template>
+					</div>
+				`);
+			});
+			await page.waitForFunction(() => !!document.getElementById('repeater-fx')?.ashlarRepeater, { timeout: 5000 });
+		};
+
+		await mount();
+		const checked = await page.evaluate(() => {
 			const fx = document.getElementById('repeater-fx');
 			window.Ashlar.ashlarFill(fx, {
 				items: [{ active: 'false' }, { active: '0' }]
 			});
-			const checkedBeforeDestroy = Array.from(fx.querySelectorAll('input[type="checkbox"]')).map(c => c.checked);
+			return Array.from(fx.querySelectorAll('input[type="checkbox"]')).map(c => c.checked);
+		});
+		assert(same(checked, [false, false]), 'string "false" and "0" coerce to unchecked checkboxes');
+
+		// A fill replaces the authored rows, so destroy is checked on a fresh mount.
+		await mount();
+		const res = await page.evaluate(() => {
+			const fx = document.getElementById('repeater-fx');
 			const addBtn = fx.querySelector('[data-ashlar-repeater-add]');
 			const firstRem = fx.querySelector('[data-ashlar-repeater-remove]');
 			fx.ashlarRepeater.destroy();
 			const out = {
-				checkedBeforeDestroy,
 				addDisabled: addBtn.disabled,
 				addAria: addBtn.getAttribute('aria-disabled'),
 				firstRemDisabled: firstRem.disabled,
@@ -177,7 +191,6 @@ run('demo/admin/repeater.html', async ({ page }) => {
 			fx.remove();
 			return out;
 		});
-		assert(same(res.checkedBeforeDestroy, [false, false]), 'string "false" and "0" coerce to unchecked checkboxes');
 		assert(res.addDisabled === true && res.addAria === 'true', 'authored disabled/aria-disabled preserved on add trigger after destroy');
 		assert(res.firstRemDisabled === true && res.firstRemAria === 'true', 'authored disabled/aria-disabled preserved on remove trigger after destroy');
 		assert(res.hasInstance === false, 'instance deleted on destroy');
@@ -252,6 +265,53 @@ run('demo/admin/repeater.html', async ({ page }) => {
 		assert(state.parentAliveAfterChildDestroy === true, 'destroying child repeater leaves parent intact');
 		assert(state.parentAddDisabled === false, 'parent add trigger remains enabled after child destroy');
 		assert(state.extDisabled === true && state.extAria === 'true', 'retargeted external trigger still restores initial disabled/aria-disabled on parent destroy');
+	});
+
+	await check('A fill syncs the controls once, with the same events', async () => {
+		const r = await page.evaluate(async () => {
+			document.body.insertAdjacentHTML('beforeend', `
+				<div id="fill-fx" data-ashlar-repeater="rows" data-ashlar-repeater-min="2" data-ashlar-repeater-max="20">
+					<ul data-ashlar-repeater-list></ul>
+					<button type="button" data-ashlar-repeater-add>Add</button>
+					<template data-ashlar-template="rows">
+						<li data-ashlar-repeater-item><input name="rows[{index}][label]"><button type="button" data-ashlar-repeater-remove>Remove</button></li>
+					</template>
+				</div>`);
+			const root = document.getElementById('fill-fx');
+			while (!root.ashlarRepeater) await new Promise(resolve => setTimeout(resolve, 10));
+			const repeater = root.ashlarRepeater;
+			const addBtn = root.querySelector('[data-ashlar-repeater-add]');
+			const removeDisabled = () => Array.from(root.querySelectorAll('[data-ashlar-repeater-remove]'), b => b.disabled);
+			const events = [];
+			for (const name of ['before-add', 'added', 'max-reached', 'removed']) {
+				root.addEventListener('ashlar-repeater:' + name, e => events.push([name, e.detail.index, e.detail.count].join(' ')));
+			}
+			let syncs = 0;
+			const original = repeater._syncControls;
+			repeater._syncControls = function () { syncs++; return original.call(this); };
+			const fill = n => {
+				syncs = 0;
+				events.length = 0;
+				root.dispatchEvent(new CustomEvent('ashlar-fill', { detail: n === null ? null : { rows: Array.from({ length: n }, (_, i) => ({ label: 'L' + i })) } }));
+				return { syncs, events: events.slice(), count: repeater.count, addDisabled: addBtn.disabled, removeDisabled: removeDisabled() };
+			};
+			const full = fill(20);
+			const three = fill(3);
+			const one = fill(1);
+			const reset = fill(null);
+			repeater.add({ label: 'x' });
+			const afterAdd = removeDisabled();
+			root.remove();
+			return { full, three, one, reset, afterAdd };
+		});
+		const expected = n => Array.from({ length: n }, (_, i) => ['before-add ' + i + ' ' + i, 'added ' + i + ' ' + (i + 1)]).flat();
+		assert(r.full.count === 20 && same(r.full.events, expected(20)), 'events of a fill of 20 rows: order, index and count');
+		assert(r.full.addDisabled && r.full.removeDisabled.every(d => !d), 'at max: add is disabled, remove is enabled');
+		assert(r.three.count === 3 && !r.three.addDisabled && same(r.three.events, expected(3)), 'a fill with fewer rows enables add again');
+		assert(r.one.count === 2 && r.one.removeDisabled.every(d => d), 'a fill below min seeds the rest and disables remove');
+		assert(r.reset.count === 2 && r.reset.removeDisabled.every(d => d), 'a reset seeds min rows and disables remove');
+		assert(r.afterAdd.length === 3 && r.afterAdd.every(d => !d), 'add() still syncs at once');
+		assert([r.full, r.three, r.one, r.reset].every(x => x.syncs === 1), `one sync per fill (got ${[r.full, r.three, r.one, r.reset].map(x => x.syncs).join(', ')})`);
 	});
 
 	if (failures.length) {

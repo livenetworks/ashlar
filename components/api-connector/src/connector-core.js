@@ -28,6 +28,16 @@ export function joinUrl(...parts) {
 }
 
 /**
+ * A request URL given for one call: an absolute one is used as it is, any other is joined to the base URL.
+ * @param {string} baseUrl
+ * @param {string} url
+ * @returns {string}
+ */
+export function resolveUrl(baseUrl, url) {
+	return joinUrl(/^([a-z][a-z\d+.-]*:)?\/\//i.test(url) ? '' : baseUrl, url);
+}
+
+/**
  * Builds standard URLSearchParams query string from structured query parameters.
  * @param {Object} [queryParams]
  * @param {Object} [paramKeys]

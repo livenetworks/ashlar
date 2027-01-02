@@ -856,5 +856,79 @@ run('ashlar-list and ashlar-table update rows in place (real components, real bu
 		});
 	}
 
+	// Text bindings: a plain element keeps its text node, a formatter's element gets a new one and formats it
+	const TEXT_CELLS = '<b class="plain">{{ name }}</b><b class="opt">{{ flag }}</b><b class="mix">No. {{ id }} of <i>{{ tag }}</i>!</b><b class="late">{{ qty }}</b>'
+		+ '<b class="num" data-ashlar-number>{{ qty }}</b><b class="dt" data-ashlar-date="yyyy-MM-dd">{{ due }}</b>';
+	for (const kind of ['list', 'table']) {
+		await section(kind + ' text bindings', async () => {
+			const markup = (kind === 'list'
+				? listMarkup('virtual').replace('</li></template>', TEXT_CELLS + '</li></template>')
+				: tableMarkup('virtual').replace('</tr></template>', '<td>' + TEXT_CELLS + '</td></tr></template>'))
+				+ '<style>.opt:empty { padding-left: 7px; }</style>';
+			await open(page, { markup, script: driver({ kind, mode: 'virtual', n: 1000 }) });
+			await page.evaluate(() => rr.ready());
+			const r = await page.evaluate(async () => {
+				const cell = (id, name) => rr.row(id).querySelector('.' + name);
+				const text = (id, name) => cell(id, name).textContent;
+				const out = {};
+
+				const plain = cell(2, 'plain');
+				const node = plain.firstChild;
+				await rr.edit(2, { name: 'changed' });
+				out.plain = { text: text(2, 'plain'), sameNode: cell(2, 'plain') === plain && plain.firstChild === node };
+
+				const opt = cell(2, 'opt');
+				const optNode = opt.firstChild;
+				await rr.edit(2, { flag: '' });
+				out.empty = { text: opt.textContent, matches: opt.matches(':empty'), pad: getComputedStyle(opt).paddingLeft };
+				await rr.edit(2, { flag: 'back' });
+				out.back = { text: opt.textContent, sameNode: opt.firstChild === optNode, pad: getComputedStyle(opt).paddingLeft };
+
+				cell(3, 'plain').innerHTML = '<em>by page code</em>';
+				await rr.edit(3, { name: 'after replace' });
+				out.replaced = cell(3, 'plain').innerHTML;
+				await rr.edit(3, { name: 'and again' });
+				out.again = cell(3, 'plain').innerHTML;
+				cell(3, 'plain').textContent = '';
+				await rr.edit(3, { name: 'after clear' });
+				out.cleared = cell(3, 'plain').innerHTML;
+				cell(3, 'plain').append(document.createElement('em'));
+				await rr.edit(3, { name: 'after append' });
+				out.appended = cell(3, 'plain').innerHTML;
+
+				await rr.edit(4, { tag: 'T' });
+				out.mixed = cell(4, 'mix').innerHTML;
+
+				cell(4, 'late').setAttribute('data-ashlar-number', '');
+				await rr.wait(30);
+				await rr.edit(4, { qty: 7654321 });
+				out.late = text(4, 'late');
+				out.num = text(4, 'num');
+				await rr.edit(4, { due: 1735689600 });
+				out.dt = text(4, 'dt');
+
+				document.getElementById('scroll').scrollTop = 20000;
+				await rr.settle();
+				const iso = s => { const d = new Date(s * 1000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+				const wrong = rr.rows().filter(row => {
+					const id = Number(row.getAttribute(rr.ID));
+					const has = (name, value) => row.querySelector('.' + name).textContent === value;
+					return !(has('plain', 'name ' + id) && has('num', (id * 1000).toLocaleString('en')) && has('dt', iso(1700000000 + id * 86400)) && has('mix', 'No. ' + id + ' of t' + (id % 3) + '!'));
+				});
+				out.scrolled = { first: Number(rr.ids()[0]), wrong: wrong.length, sample: wrong[0] && wrong[0].outerHTML };
+				return out;
+			});
+			assert(r.plain.text === 'changed' && r.plain.sameNode, 'a plain element shows the new value in the same text node (' + JSON.stringify(r.plain) + ')');
+			assert(r.empty.text === '' && r.empty.matches && r.empty.pad === '7px', 'an empty value leaves the element :empty (' + JSON.stringify(r.empty) + ')');
+			assert(r.back.text === 'back' && r.back.sameNode && r.back.pad === '0px', 'a value after an empty one uses the same text node (' + JSON.stringify(r.back) + ')');
+			assert(r.replaced === 'after replace' && r.again === 'and again', 'content replaced by page code is still updated (' + r.replaced + ', ' + r.again + ')');
+			assert(r.cleared === 'after clear' && r.appended === 'after append', 'so is content that page code cleared or added to (' + r.cleared + ', ' + r.appended + ')');
+			assert(r.mixed === 'No. 4 of <i>T</i>!', 'text mixed with elements is updated in place (' + r.mixed + ')');
+			assert(r.late === '7,654,321', 'a formatter attribute added after the render keeps its format (' + r.late + ')');
+			assert(r.num === '7,654,321' && r.dt === '2025-01-01', 'number and date read from the text stay formatted (' + r.num + ', ' + r.dt + ')');
+			assert(r.scrolled.first > 100 && r.scrolled.wrong === 0, 'every row shows its own record after a jump to row ' + r.scrolled.first + ' (' + r.scrolled.wrong + ' wrong ' + r.scrolled.sample + ')');
+		});
+	}
+
 	if (failures.length) throw new Error(failures.length + ' section(s) failed:\n  - ' + failures.join('\n  - '));
 });

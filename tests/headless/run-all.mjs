@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 const dir = dirname(fileURLToPath(import.meta.url));
 const TIMEOUT_MS = 150000;
 // virtual-scroll walks every layout for list and table and runs ~151s on its own.
-const TIMEOUT_OVERRIDES_MS = { 'virtual-scroll': 240000 };
+// visual-run and dual-run walk all 68 demo pages in both CSS engines: ~390s.
+const TIMEOUT_OVERRIDES_MS = { 'virtual-scroll': 240000, 'visual-run': 600000, 'dual-run': 600000 };
 
 let names = readdirSync(dir)
 	.filter((f) => f.endsWith('.mjs') && !f.startsWith('_') && f !== 'run-all.mjs')

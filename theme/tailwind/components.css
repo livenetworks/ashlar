@@ -585,7 +585,8 @@ nav.nav a.active,
 /* --------------------------------------------------------------------------
    3. Buttons & Interactive Controls
    -------------------------------------------------------------------------- */
-.btn, button.btn, button[type="button"], button[type="submit"] {
+/* `:where()` keeps the confirm button at zero specificity: any class on it wins. */
+.btn, button.btn, button[type="button"], button[type="submit"], :where(button[data-ashlar-confirm]:not(.btn-soft, .btn-ghost, .btn-outline, .btn-link, [data-ashlar-table-row-action])) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -606,13 +607,14 @@ nav.nav a.active,
 [data-ashlar-mode="dark"] .btn,
 [data-ashlar-mode="dark"] button.btn,
 [data-ashlar-mode="dark"] button[type="button"],
-[data-ashlar-mode="dark"] button[type="submit"] {
+[data-ashlar-mode="dark"] button[type="submit"],
+:where([data-ashlar-mode="dark"] button[data-ashlar-confirm]:not(.btn-soft, .btn-ghost, .btn-outline, .btn-link, [data-ashlar-table-row-action])) {
 	background-color: #1e293b;
 	border-color: #334155;
 	color: #e2e8f0;
 }
 
-.btn:hover, button.btn:hover, button[type="button"]:hover, button[type="submit"]:hover {
+.btn:hover, button.btn:hover, button[type="button"]:hover, button[type="submit"]:hover, :where(button[data-ashlar-confirm]:not(.btn-soft, .btn-ghost, .btn-outline, .btn-link, [data-ashlar-table-row-action])):hover {
 	background-color: #f8fafc;
 	border-color: #94a3b8;
 	color: #0f172a;
@@ -621,7 +623,8 @@ nav.nav a.active,
 [data-ashlar-mode="dark"] .btn:hover,
 [data-ashlar-mode="dark"] button.btn:hover,
 [data-ashlar-mode="dark"] button[type="button"]:hover,
-[data-ashlar-mode="dark"] button[type="submit"]:hover {
+[data-ashlar-mode="dark"] button[type="submit"]:hover,
+:where([data-ashlar-mode="dark"] button[data-ashlar-confirm]:not(.btn-soft, .btn-ghost, .btn-outline, .btn-link, [data-ashlar-table-row-action])):hover {
 	background-color: #334155;
 	color: #ffffff;
 }
@@ -1122,6 +1125,11 @@ table {
 
 [data-ashlar-table-resize-handle]:active {
 	border-inline-end-color: var(--color-accent);
+}
+
+[data-ashlar-table-resize-handle]:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: -1px;
 }
 
 [data-ashlar-table]:is([data-ashlar-table-window], :has(.ashlar-table__spacer)) {

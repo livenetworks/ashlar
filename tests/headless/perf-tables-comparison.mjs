@@ -8,6 +8,33 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 	console.log('   3. Injected JSON Seed & Row Pool (table-seed.html)');
 	console.log('===============================================================\n');
 
+	// The pages carry `data-ashlar-debug`, whose console output would be timed with the tables.
+	await page.evaluateOnNewDocument(() => {
+		new MutationObserver(() => {
+			document.querySelectorAll('[data-ashlar-debug]').forEach(el => el.removeAttribute('data-ashlar-debug'));
+		}).observe(document, { childList: true, subtree: true });
+
+		// Rendering runs in the frame after the scroll event. The first callback is queued ahead of the
+		// component's, the second behind it, so the time between them is the component's frame.
+		window.__timeScrollFrame = (scroller, body, top) => {
+			const firstRow = () => body.querySelector('tr[data-ashlar-table-row]')?.getAttribute('data-ashlar-table-row-id');
+			const before = firstRow();
+			let start;
+			requestAnimationFrame(() => { start = performance.now(); });
+			scroller.scrollTop = top;
+			scroller.dispatchEvent(new Event('scroll'));
+			return new Promise(resolve => requestAnimationFrame(() => {
+				const rendered = performance.now();
+				body.getBoundingClientRect();
+				const end = performance.now();
+				resolve({ total: end - start, js: rendered - start, layout: end - rendered, replaced: firstRow() !== before });
+			}));
+		};
+	});
+
+	const average = (frames, key) => frames.reduce((sum, frame) => sum + frame[key], 0) / frames.length;
+	const breakdown = frames => `render ${average(frames, 'js').toFixed(2)}ms + style and layout ${average(frames, 'layout').toFixed(2)}ms`;
+
 	const benchmarkMetrics = {
 		ssr: {},
 		api: {},
@@ -110,22 +137,18 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 			const totalEl = table.querySelector('[data-ashlar-table-total]');
 			const grandTotal = parseInt(totalEl?.textContent?.replace(/\D/g, '') || '0', 10);
 
-			// Measure Scroll Frame Timings within cached window (0-800px)
-			const scrollTimes = [];
-			const scrollTargets = [100, 250, 450, 650, 300, 50];
+			// Measure Scroll Frame Timings within the cached window. Shorter steps stay inside the rendered rows.
+			const scrollFrames = [];
+			const scrollTargets = [1500, 2300, 3200, 1500, 50, 2300];
 
 			for (const top of scrollTargets) {
-				const start = performance.now();
-				window.scrollTo(0, top);
-				window.dispatchEvent(new Event('scroll'));
-				scrollTimes.push(performance.now() - start);
-				await new Promise(r => requestAnimationFrame(r));
+				scrollFrames.push(await window.__timeScrollFrame(table, tbody, top));
 			}
 
 			// Measure Remote Page Jump (scrolling to uncached window offset)
 			const tJumpStart = performance.now();
-			window.scrollTo(0, 4000);
-			window.dispatchEvent(new Event('scroll'));
+			table.scrollTop = 4000;
+			table.dispatchEvent(new Event('scroll'));
 			await new Promise(r => setTimeout(r, 600));
 			const remoteJumpDuration = performance.now() - tJumpStart;
 
@@ -150,11 +173,13 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 			return {
 				poolSize,
 				grandTotal,
-				avgScrollFrameMs: scrollTimes.reduce((a, b) => a + b, 0) / scrollTimes.length,
+				scrollFrames,
 				searchDuration,
 				sortDuration
 			};
 		});
+
+		apiStats.avgScrollFrameMs = average(apiStats.scrollFrames, 'total');
 
 		page.off('request', requestListener);
 
@@ -170,7 +195,8 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 
 		assert(apiStats.grandTotal >= 1000, `API Table manages ${apiStats.grandTotal} records in dataset`);
 		assert(apiStats.poolSize <= 60, `API Table keeps only ${apiStats.poolSize} DOM rows in viewport (windowed)`);
-		assert(apiStats.avgScrollFrameMs < 16, `API Table scroll execution frame ${apiStats.avgScrollFrameMs.toFixed(2)}ms (< 16ms 60fps budget)`);
+		assert(apiStats.scrollFrames.every(frame => frame.replaced), 'API Table replaced its rows on every scroll step');
+		console.log(`  API Table scroll frame: ${breakdown(apiStats.scrollFrames)}`);
 		console.log(`  ✓ Remote API Table: Dataset ${apiStats.grandTotal} records, DOM Pool ${apiStats.poolSize} rows, Frame ${apiStats.avgScrollFrameMs.toFixed(2)}ms`);
 	}
 
@@ -214,16 +240,12 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 			}
 
 			// 2. Benchmark Rapid Scroll & Verify Zero Element Reallocations (Row Recycling)
-			const scrollDurations = [];
+			const scrollFrames = [];
 			const scrollPositions = [400, 1200, 2500, 5000, 10000, 16000, 22000, 30000, 15000, 0];
 			let maxPoolElementsDetected = 0;
 
 			for (const top of scrollPositions) {
-				const start = performance.now();
-				table.scrollTop = top;
-				table.dispatchEvent(new Event('scroll'));
-				scrollDurations.push(performance.now() - start);
-				await new Promise(r => requestAnimationFrame(r));
+				scrollFrames.push(await window.__timeScrollFrame(table, tbody, top));
 
 				const activeRows = tbody.querySelectorAll('tr:not(.ashlar-table__spacer)').length;
 				if (activeRows > maxPoolElementsDetected) maxPoolElementsDetected = activeRows;
@@ -271,11 +293,13 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 				maxPoolElementsDetected,
 				totalRecords,
 				avgSearchMs: searchDurations.reduce((a, b) => a + b, 0) / searchDurations.length,
-				avgScrollMs: scrollDurations.reduce((a, b) => a + b, 0) / scrollDurations.length,
+				scrollFrames,
 				avgSortMs: sortDurations.reduce((a, b) => a + b, 0) / (sortDurations.length || 1),
 				avgFilterMs: filterDurations.reduce((a, b) => a + b, 0) / (filterDurations.length || 1)
 			};
 		});
+
+		seedStats.avgScrollMs = average(seedStats.scrollFrames, 'total');
 
 		page.off('request', seedRequestListener);
 
@@ -292,7 +316,7 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 		assert(seedStats.totalRecords === 10000, `Injected Seed dataset loaded 10,000 records instantly`);
 		assert(seedNetworkCalls === 0, `Injected Seed made strictly 0 secondary network requests`);
 		assert(seedStats.maxPoolElementsDetected <= 75, `Cheetah/Glide Row Pool strictly confined to ${seedStats.maxPoolElementsDetected} DOM rows for 10,000 records`);
-		assert(seedStats.avgScrollMs < 20, `Virtual scroll frame duration is ${seedStats.avgScrollMs.toFixed(2)}ms (< 20ms frame budget)`);
+		console.log(`  Seed Table scroll frame: ${breakdown(seedStats.scrollFrames)}`);
 		assert(seedStats.avgSearchMs < 50, `In-memory search latency is ${seedStats.avgSearchMs.toFixed(2)}ms (< 50ms)`);
 		console.log(`  ✓ Injected Seed Table: 10,000 records, Pool ${seedStats.initialPoolCount} rows, Scroll ${seedStats.avgScrollMs.toFixed(2)}ms, Search ${seedStats.avgSearchMs.toFixed(2)}ms`);
 	}
@@ -315,6 +339,12 @@ run('Performance & Scalability Benchmark — 3 Table Architectures', async ({ pa
 	console.log(' DOM Reallocation Rate     | 0 (DOM in-place)      | Window slice update   | 0 (Cheetah Pool Reuse)');
 	console.log(' 60 FPS Scroll Rating      | ⚡ Instant            | ⚡ High               | ⚡ Ultra Smooth (60fps)');
 	console.log('========================================================================================\n');
+
+	// Last, so that one table over its budget does not hide the numbers of the other.
+	const apiFrameMs = Number(benchmarkMetrics.api.scrollFrameMs);
+	const seedFrameMs = Number(benchmarkMetrics.seed.scrollFrameMs);
+	assert(apiFrameMs < 16, `API Table scroll frame, render plus forced style and layout, ${apiFrameMs}ms (< 16ms 60fps budget)`);
+	assert(seedFrameMs < 20, `Virtual scroll frame, render plus forced style and layout, is ${seedFrameMs}ms (< 20ms frame budget)`);
 
 	console.log('🎉 ALL 3 TABLE PERFORMANCE BENCHMARKS PASSED SUCCESSFULLY! 🎉\n');
 });

@@ -232,7 +232,17 @@ When the table has no row template, it parses `record.html` as application marku
 - **`ashlar-table:rendered`** `{ table, total, visible }`  
   Fired after a dynamic template render finishes drawing.
 - **`ashlar-table:rows-rendered`**  
-  Fired after the table rewrote the rows in `<tbody>`: every SSR or data-driven render, each virtual-scroll frame whose window changed, and each windowed render. Not fired for the empty or loading state. No payload; sub-components such as [table-columns](columns/README.md) re-mark every rendered row.
+  Fired after the table rewrote the rows in `<tbody>`: every SSR or data-driven render, each virtual-scroll frame whose window changed, each windowed render, and each sample row a windowed table adds to measure its height. Not fired for the empty or loading state. No payload; sub-components such as [table-columns](columns/README.md) re-mark every rendered row.
+- **`ashlar-table:search`** `{ table, query }`  
+  Fired on `ashlar-table:set-search`, before fresh data is requested (Data-Driven mode).
+- **`ashlar-table:clear-filters`** `{ table }`  
+  Fired on `ashlar-table:request-clear-filters`, before fresh data is requested (Data-Driven mode).
+- **`ashlar-table:filter`** `{ term, matched, total }`  
+  Fired after a search, a column filter or a clear was applied locally (SSR mode).
+- **`ashlar-table:sorted`** `{ column, direction, matched, total }`  
+  Fired after a local sort (SSR mode).
+- **`ashlar-table:empty`** `{ term, total }`  
+  Fired when the empty state is rendered (both modes).
 - **`ashlar-table:row-click`** `{ table, id, record }`  
   Fired when clicking on row contents.
 - **`ashlar-table:row-action`** `{ table, id, action, record }`  
@@ -248,6 +258,10 @@ When the table has no row template, it parses `record.html` as application marku
   Applies the payload array and triggers rendering.
 - **`ashlar-table:set-loading`** `{ loading }`  
   Toggles the visual loading dimmed state overlay.
+- **`ashlar-table:set-search`** `{ query }`  
+  Applies a search term (`term` is read when `query` is absent): SSR mode filters in memory, Data-Driven mode requests fresh data.
+- **`ashlar-table:request-clear-filters`**  
+  Clears the search term and the column filters. No payload.
 - **`ashlar-table:request-invalidate`** `{ query }`  
   Sent by `data-coordinator` to windowed tables when the query changed; restarts the window at page 0.
 - **`ashlar-table:request-revalidate`** `{ query }`  
@@ -256,9 +270,9 @@ When the table has no row template, it parses `record.html` as application marku
 - **`ashlar-table:page-failed`** `{ offset }`  
   Sent by `data-coordinator` to windowed tables when a page query failed; releases that offset from the window cache so the next scroll or resize pass can request it again (no automatic retry).
 - **`ashlar-table:request-relock`**  
-  Drops an owned column lock and measures and locks again; an authored `<colgroup>` is adopted again.
-- **`ashlar-table:collect-rows`** `{ rows }`  
-  Pull request for the rows the server wrote. The table sets `detail.rows` to every such `<tr>`, including those outside the DOM; `rows` stays `null` for a windowed table and once a `set-data` delivery replaced them.
+  Drops an owned column lock and measures and locks again; an authored `<colgroup>` is adopted again. A virtual or windowed table also measures its row height again in the next frame.
+- **`ashlar-table:collect-rows`** `{ rows, filteredIds }`  
+  Pull request, unanswered by a windowed table. Each field is filled only when present as a key on `detail`: `detail.rows` gets every `<tr>` the server wrote, including those outside the DOM and whatever the filter (`null` once a `set-data` delivery replaced them); while virtual scrolling is active, `detail.filteredIds` gets the row ids that pass the current filter (otherwise `filteredIds` stays `null` and the `<tbody>` holds all of those rows).
 
 
 ---
@@ -423,15 +437,15 @@ The column-width lock is built from `detail.lock || columnLock(natural, hostWidt
 
 ### Rows-rendered seam
 
-The table dispatches `ashlar-table:rows-rendered` from `_renderAll`, `_renderVirtual` and `_renderWindowed` when rows were rewritten, before `_lockColumnWidths()` in the virtual and windowed paths so the first lock measures columns with the row cells already marked. A sub-component re-applies its per-row marks to every row in the DOM from its handler (idempotent, both directions) and corrects itself once at construction, so the result does not depend on load order. `destroy()` rebuilds the SSR rows through `_renderAll`, which dispatches it once.
+The table dispatches `ashlar-table:rows-rendered` from `_renderAll`, `_renderVirtual` and `_renderWindowed` when rows were rewritten, and from `_measureSampleRow` for its sample row (so a hidden column does not count in the height), before `_lockColumnWidths()` in the virtual and windowed paths so the first lock measures columns with the row cells already marked. A sub-component re-applies its per-row marks to every row in the DOM from its handler (idempotent, both directions) and corrects itself once at construction, so the result does not depend on load order. `destroy()` rebuilds the SSR rows through `_renderAll`, which dispatches it once.
 
 ### Collect-rows seam
 
-`ashlar-table:collect-rows` is answered on the table host only, synchronously, while `_hasInitialSeed` is set and the table is not windowed: `detail.rows` is `record.el` of every `_data` entry, so no element is built. A sub-component that gets no answer reads the `<tbody>`, which then holds every row, so the result does not depend on load order.
+`ashlar-table:collect-rows` is answered on the table host only, synchronously, while the table is not windowed. Each field is populated only when present as a key on `detail`: `detail.rows` is `record.el` of every `_data` entry while `_hasInitialSeed` is set, so no element is built; `detail.filteredIds` is set while `_virtual` is on to the ids of `_filteredData` via `recordSelectionIds` (read from the row element for server rows and through `htmlRecordKey(record, idAttr, false)` for delivered records; records without an id are left out). A sub-component that gets no answer reads the `<tbody>`, which then holds every such row, so the result does not depend on load order.
 
 ### Virtual scroll row height
 
-`_rowHeight` is measured once, from the first rows that exist (`_parseRows`, else `_enableVirtualScroll`). While virtual scrolling is active, a window `resize` and a change of the component's own width (a sidebar that opens, a hidden panel that is shown) set a flag in the same animation frame as scroll. The next `_renderVirtual` re-measures the pitch of the rendered block (first to last pool row) before it writes anything. If the pitch changed, for example because a media query turned rows into stacked cards, the window is recomputed and the scroll position moves so the record at the top of the viewport stays there. `calculateVirtualWindow` still assumes uniform rows, so the pitch is an average.
+`_rowHeight` is measured once, from the first rows that exist (`_parseRows`, else `_enableVirtualScroll`). While virtual scrolling is active, a window `resize` and a change of the component's own width (a sidebar that opens, a hidden panel that is shown) set a flag in the same animation frame as scroll. `ashlar-table:request-relock` sets the same flag and asks `createVirtualScroll` for a frame (`schedule()`), because rows that wrap differently change the size of no observed box. The next `_renderVirtual` re-measures the pitch of the rendered block (first to last pool row) before it writes anything; `_renderWindowed` measures a sample row via `_measureSampleRow`. If the pitch changed, for example because a media query turned rows into stacked cards, the window is recomputed and the scroll position moves so the record at the top of the viewport stays there. `calculateVirtualWindow` still assumes uniform rows, so the pitch is an average.
 
 Column widths are locked so the rows swapped in and out while scrolling cannot move the columns: an owned `<colgroup>` with one `<col>` per column-header cell that has a box, plus inline `table-layout: fixed`. The widths are percentages when the measured cells fit the host and pixels when they overflow it. Server-rendered rows are locked when they are parsed, whatever their count (an SSR table, or the first rows of a data-driven table); a virtual or windowed table locks on its first rendered rows. A header row without a box (stacked cards, a hidden ancestor) defers the lock; a virtual or windowed table retries it on each width change and each newly rendered window.
 

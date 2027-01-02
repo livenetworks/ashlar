@@ -29,7 +29,7 @@ tags: [forms, formatting, inputs, numbers]
 
 > [!IMPORTANT]
 > **What the component does NOT do (Orthogonality Doctrine):**
-> - **Does NOT perform form validation** — Range clamping (`data-ashlar-number-min` and `max`) is enforced during typing, but error output and form blocking are delegated to [`validate`](./validate.md).
+> - **Does NOT perform form validation** — Only `data-ashlar-number-max` is clamped during typing. `data-ashlar-number-min` is a declared minimum: a prefix such as `1` of `10` cannot be blocked. The native `min`, error output and form blocking are delegated to [`validate`](./validate.md).
 > - **Does NOT implement visual spinners or buttons** — Custom increment/decrement buttons are left to global CSS/markup layout.
 
 ---
@@ -96,14 +96,14 @@ Locks the maximum number of decimal places permitted:
 
 ---
 
-### Variant 2: Min / Max Clamping
+### Variant 2: Min / Max Range
 
-Constrains the user input within a specific range:
+The maximum is clamped while typing. The minimum is declared; the native `min` is what [`validate`](./validate.md) checks:
 
 ```html
 <div class="form-element">
     <label for="quantity">Quantity (1 to 1,000,000):</label>
-    <input type="number" id="quantity" name="quantity"
+    <input type="number" id="quantity" name="quantity" min="1"
            data-ashlar-number
            data-ashlar-number-min="1"
            data-ashlar-number-max="1000000" />
@@ -157,7 +157,7 @@ When initialized with a server-rendered value, the raw value is automatically pa
 |---|---|---|---|---|
 | `data-ashlar-number` | `<input>` or text element (`<data>`, `<td>`, `<strong>`) | Flag or numeric string | — | Initializes numeric formatting. On a text element, a numeric value supplies the raw number when `data-ashlar-value` (or `value` on `<data>`) is absent. |
 | `data-ashlar-number-decimals` | `<input>` or text element | `Number` | — | Caps the number of decimal places allowed. |
-| `data-ashlar-number-min` | `<input>` | `Number` | — | Minimum value clamp. Inputs falling below this value are restricted. |
+| `data-ashlar-number-min` | `<input>` | `Number` | — | Declared minimum. Not clamped while typing; pair with the native `min` and `validate`. |
 | `data-ashlar-number-max` | `<input>` | `Number` | — | Maximum value clamp. Inputs exceeding this value are blocked. |
 | `data-ashlar-fill-as` | `<input>` | `String` | — | Ported automatically to the hidden field to allow targeting by data filling systems. |
 

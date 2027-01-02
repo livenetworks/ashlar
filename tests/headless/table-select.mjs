@@ -49,11 +49,11 @@ function dataMarkup(extra = '') {
 		+ '</section>';
 }
 
-function longMarkup(hostAttrs) {
+function longMarkup(hostAttrs, total = 300) {
 	let rows = '';
-	for (let i = 1; i <= 300; i++) {
+	for (let i = 1; i <= total; i++) {
 		const checked = i === 3 || i === 251 ? ' checked' : '';
-		rows += `<tr data-ashlar-table-row data-ashlar-table-row-id="${i}"><td><input type="checkbox" data-ashlar-table-select-row aria-label="Select"${checked}></td><td>Row ${i}</td></tr>`;
+		rows += `<tr data-ashlar-table-row data-ashlar-table-row-id="${i}"><td><input type="checkbox" data-ashlar-table-select-row aria-label="Select"${checked}></td><td>Row ${i} ${i % 2 ? 'odd' : 'even'}</td></tr>`;
 	}
 	return FIXTURE_CSS
 		+ `<section id="v" class="box" ${hostAttrs}>`
@@ -67,6 +67,8 @@ function fixtureBefore() {
 	return (
 		'window.__changes = [];' +
 		'window.__alls = [];' +
+		'window.__collects = 0;' +
+		'document.addEventListener("ashlar-table:collect-rows", function () { window.__collects++; });' +
 		'window.__records = Array.from({ length: 1000 }, function (_, i) {' +
 		' return { id: "r" + i, name: "Record " + String(i).padStart(5, "0") };' +
 		'});' +
@@ -145,6 +147,27 @@ run('table-select sub-component', async ({ page }) => {
 			farMarked: far ? far.hasAttribute('data-ashlar-table-select-checked') : null
 		};
 	});
+
+	const header = () => page.evaluate(() => {
+		const host = document.getElementById('v');
+		const all = host.querySelector('thead input');
+		return {
+			checked: all.checked,
+			some: all.indeterminate,
+			size: host.ashlarTableSelect.selectedIds.size,
+			footer: host.querySelector('[data-ashlar-table-select-count]').textContent,
+			collects: window.__collects
+		};
+	});
+	const clickAll = () => page.evaluate(() => document.querySelector('#v thead input').click());
+	const search = (term) => page.evaluate((t) => {
+		document.getElementById('v').dispatchEvent(new CustomEvent('ashlar-table:set-search', { bubbles: true, detail: { term: t } }));
+	}, term);
+	const deliver = (count) => page.evaluate((n) => {
+		document.getElementById('v').dispatchEvent(new CustomEvent('ashlar-table:set-data', {
+			detail: { data: window.__records.slice(0, n), total: 1000, filtered: n }
+		}));
+	}, count);
 
 	const CREATED_ALL = '<th data-ashlar-table-select-all></th>';
 	const AUTHORED_ALL = '<th data-ashlar-table-select-all><input type="checkbox" checked hidden="until-found"></th>';
@@ -476,6 +499,156 @@ run('table-select sub-component', async ({ page }) => {
 		const far = await state();
 		const inv = await invariant();
 		assert(far.farChecked === true && far.farMarked === true && inv.bad === 0, `far row checked and marked (${JSON.stringify(far)}, ${JSON.stringify(inv)})`);
+	});
+
+	await section('14. select-all covers rows outside the DOM (SSR, 300 rows, table first)', async () => {
+		await open(page, { markup: longMarkup('data-ashlar-table="v"'), before: fixtureBefore() });
+		await page.waitForFunction(() => !!document.getElementById('v')?.ashlarTable, { timeout: 5000 });
+		await nextFrames(page);
+		await page.evaluate(() => document.getElementById('v').setAttribute('data-ashlar-table-select', ''));
+		await page.waitForFunction(() => !!document.getElementById('v')?.ashlarTableSelect, { timeout: 5000 });
+		const start = await header();
+		assert(!start.checked && start.some && start.size === 2, `two authored rows: indeterminate (${JSON.stringify(start)})`);
+
+		await clickAll();
+		const all = await header();
+		const events = await page.evaluate(() => ({ all: window.__alls.at(-1), change: window.__changes.at(-1) }));
+		assert(all.checked && !all.some && all.size === 300 && all.footer === '300', `all 300 rows selected (${JSON.stringify(all)})`);
+		assert(events.all === true && events.change === 300, `events all=true, change=300 (${JSON.stringify(events)})`);
+
+		await scrollToFar();
+		const scrolled = await header();
+		const inv = await invariant();
+		assert(scrolled.checked && !scrolled.some, 'header stays checked after a scroll');
+		assert(scrolled.collects === all.collects, `a scroll asks the table for nothing (${all.collects} -> ${scrolled.collects})`);
+		assert(inv.rows > 0 && inv.marked === inv.rows && inv.bad === 0, `rows brought in by the scroll are marked (${JSON.stringify(inv)})`);
+
+		await page.evaluate(() => document.querySelector('#v tbody tr[data-ashlar-table-row-id="251"] input').click());
+		await page.evaluate(() => { document.getElementById('v').scrollTop = 0; });
+		await page.waitForFunction(() => !document.querySelector('#v tbody tr[data-ashlar-table-row-id="251"]'), { timeout: 5000 });
+		const partial = await header();
+		assert(!partial.checked && partial.some && partial.size === 299, `indeterminate while the unselected row is out of the DOM (${JSON.stringify(partial)})`);
+
+		await clickAll();
+		await clickAll();
+		const none = await header();
+		assert(!none.checked && !none.some && none.size === 0, `select-all, then none (${JSON.stringify(none)})`);
+	});
+
+	await section('15. select-all follows the filter (SSR, 600 rows)', async () => {
+		await open(page, { markup: longMarkup('data-ashlar-table="v" data-ashlar-table-select', 600), before: fixtureBefore() });
+		await waitBoth();
+		await nextFrames(page);
+
+		// 300 rows pass, still virtual; the two authored rows (3, 251) are odd.
+		await search('even');
+		const filtered = await header();
+		assert(!filtered.checked && !filtered.some && filtered.size === 2, `no passing row is selected (${JSON.stringify(filtered)})`);
+		await clickAll();
+		const on = await header();
+		assert(on.checked && !on.some && on.size === 302, `300 passing rows added to the 2 filtered out (${JSON.stringify(on)})`);
+		await page.evaluate(() => { document.getElementById('v').scrollTop = 3000; });
+		await page.waitForFunction(() => !document.querySelector('#v tbody tr[data-ashlar-table-row-id="2"]'), { timeout: 5000 });
+		const scrolled = await header();
+		assert(scrolled.checked && !scrolled.some, 'header stays checked after a scroll');
+		await clickAll();
+		const off = await header();
+		const kept = await state();
+		assert(!off.checked && !off.some && JSON.stringify(kept.ids) === '["251","3"]', `filtered-out ids stay selected (${JSON.stringify(kept.ids)})`);
+
+		// 16 rows pass, not virtual: 25, 125, 225, 250-259, 325, 425, 525.
+		await search('25');
+		const small = await header();
+		assert(!small.checked && small.some, `row 251 passes: indeterminate (${JSON.stringify(small)})`);
+		await clickAll();
+		const smallOn = await header();
+		assert(smallOn.checked && smallOn.size === 17, `16 passing rows plus row 3 (${JSON.stringify(smallOn)})`);
+		await clickAll();
+		const last = await state();
+		assert(JSON.stringify(last.ids) === '["3"]', `only the filtered-out row stays selected (${JSON.stringify(last.ids)})`);
+
+		await search('zzzz');
+		const noneMatch = await header();
+		assert(!noneMatch.checked && !noneMatch.some && noneMatch.size === 1, `no match: unchecked (${JSON.stringify(noneMatch)})`);
+		await clickAll();
+		const noneClick = await header();
+		assert(!noneClick.checked && !noneClick.some && noneClick.size === 1, `click select-all with no match stays unchecked (${JSON.stringify(noneClick)})`);
+
+		await search('');
+		const cleared = await header();
+		assert(!cleared.checked && cleared.some && cleared.size === 1, `filter cleared: indeterminate (${JSON.stringify(cleared)})`);
+	});
+
+	await section('16. select-all covers delivered rows outside the DOM (data fixture, 1000 rows)', async () => {
+		await open(page, { markup: dataMarkup(), before: fixtureBefore() });
+		await waitBoth();
+		await page.waitForFunction(() => /Record/.test(document.querySelector('#v tbody').textContent), { timeout: 5000 });
+		await nextFrames(page);
+		await clickAll();
+		const all = await header();
+		assert(all.checked && !all.some && all.size === 1000, `all 1000 rows selected (${JSON.stringify(all)})`);
+
+		await page.waitForFunction(() => {
+			const host = document.getElementById('v');
+			host.scrollTop = host.scrollHeight;
+			return !!host.querySelector('tbody tr[data-ashlar-table-row-id="r999"]');
+		}, { timeout: 5000 });
+		const bottom = await header();
+		const inv = await invariant();
+		assert(bottom.checked && !bottom.some && bottom.collects === all.collects, `header kept, nothing asked (${JSON.stringify(bottom)})`);
+		assert(inv.rows > 0 && inv.marked === inv.rows && inv.bad === 0, `rows at the bottom are marked (${JSON.stringify(inv)})`);
+
+		// The source answers a filter with fewer records.
+		await deliver(300);
+		const filtered = await header();
+		assert(filtered.checked && filtered.size === 1000, `the 300 passing rows are all selected (${JSON.stringify(filtered)})`);
+		await clickAll();
+		const off = await header();
+		const kept = await page.evaluate(() => {
+			const ids = document.getElementById('v').ashlarTableSelect.selectedIds;
+			return { r0: ids.has('r0'), r299: ids.has('r299'), r300: ids.has('r300'), r999: ids.has('r999') };
+		});
+		assert(!off.checked && !off.some && off.size === 700, `only the 300 passing rows removed (${JSON.stringify(off)})`);
+		assert(!kept.r0 && !kept.r299 && kept.r300 && kept.r999, `filtered-out ids stay selected (${JSON.stringify(kept)})`);
+
+		await deliver(1000);
+		const back = await header();
+		assert(!back.checked && back.some, `all rows again: indeterminate (${JSON.stringify(back)})`);
+	});
+
+	await section('17. a windowed table does not answer (data fixture, windowed)', async () => {
+		await open(page, { markup: dataMarkup(' data-ashlar-table-window="600" data-ashlar-table-window-page="200"'), before: fixtureBefore() });
+		await waitBoth();
+		await page.waitForFunction(() => /Record/.test(document.querySelector('#v tbody').textContent), { timeout: 5000 });
+		await nextFrames(page);
+		const answer = await page.evaluate(() => {
+			const host = document.getElementById('v');
+			const detail = { rows: null, filteredIds: null };
+			host.dispatchEvent(new CustomEvent('ashlar-table:collect-rows', { bubbles: true, detail: detail }));
+			return { rows: detail.rows, filteredIds: detail.filteredIds, hidden: host.querySelector('thead input').hidden };
+		});
+		assert(answer.rows === null && answer.filteredIds === null && answer.hidden === true, `unanswered, select-all hidden (${JSON.stringify(answer)})`);
+		await clickAll();
+		const all = await header();
+		const inv = await invariant();
+		assert(all.size === inv.rows && inv.bad === 0, `a scripted click covers the rows in the DOM, as before (${all.size}/${inv.rows})`);
+	});
+
+	await section('18. select-all before and after the table mounts (SSR, 300 rows, component first)', async () => {
+		await open(page, { markup: longMarkup('data-ashlar-table-select'), before: fixtureBefore() });
+		await page.waitForFunction(() => !!document.getElementById('v')?.ashlarTableSelect, { timeout: 5000 });
+		await clickAll();
+		const before = await header();
+		assert(before.checked && before.size === 300, `no table yet: the tbody is read (${JSON.stringify(before)})`);
+
+		await page.evaluate(() => document.getElementById('v').setAttribute('data-ashlar-table', 'v'));
+		await page.waitForFunction(() => !!document.getElementById('v')?.ashlarTable
+			&& !document.querySelector('#v tbody tr[data-ashlar-table-row-id="251"]'), { timeout: 5000 });
+		const mounted = await header();
+		assert(mounted.checked && !mounted.some && mounted.size === 300, `header kept after the table mounts (${JSON.stringify(mounted)})`);
+		await clickAll();
+		const off = await header();
+		assert(!off.checked && !off.some && off.size === 0, `rows outside the DOM are unselected too (${JSON.stringify(off)})`);
 	});
 
 	if (failures.length > 0) {

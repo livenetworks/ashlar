@@ -38,7 +38,7 @@ The connector has no UI and stores no records locally. It listens on its own ele
 - **Delta sync (`fetchDelta`):** `GET <base>/<path>?since=<cursor>`. Cancels any previous sync for the same view key.
 - **Queries (`query`):** Debounced by `data-ashlar-api-connector-query-debounce` (default `200` ms; `0` runs immediately). Non-paged queries cancel previous in-flight queries per `meta.targetEl`; paged queries (`offset != null`) are tracked per `(targetEl, offset)` so fetching page 2 never aborts page 1.
 - **Filter parameters:** each active filter key becomes one query parameter with its values joined by commas (`status=open,pending`). Keys without values are left out. A [Filter](./filter.md) range sends its bounds as keys of their own, in record units: `updated_at[min]=1767225600&updated_at[max]=1769990399` (sent URL-encoded as `updated_at%5Bmin%5D=…`; Laravel reads it as `$request->input('updated_at.min')`). Your server must apply the same rules as the local [Data Store](./data-store.md): values inside one key are alternatives (OR), keys combine with AND, both bounds are inclusive, a missing bound is open, and a filter on an array column matches when any element matches (`tags=3,7`).
-- **Writes:** `create` sends `POST`, `update` sends `PUT` (including `expected_version` when provided), `delete` sends `DELETE` to `<base>/<path>/<id>`, and `bulk-delete` sends `DELETE` with `{ ids }` to `<base>/<path>/bulk-delete`. An `idempotencyKey` adds an `X-Idempotency-Key` header. Responses wrapped in `{ content, message }` are unwrapped automatically.
+- **Writes:** `create` sends `POST`, `update` sends `PUT` (including `expected_version` when provided), `delete` sends `DELETE` to `<base>/<path>/<id>`, and `bulk-delete` sends `DELETE` with `{ ids }` to `<base>/<path>/bulk-delete`. A `url` passed with a write is the complete URL: nothing is appended to it, and a relative one is joined to the base URL. An `idempotencyKey` adds an `X-Idempotency-Key` header. Responses wrapped in `{ content, message }` are unwrapped automatically.
 
 ## Examples
 
@@ -104,7 +104,7 @@ All emitted events bubble (`bubbles: true`).
 | `ashlar-api-connector:request-create` | listens | no | `{ data, tempId?, url?, idempotencyKey?, meta? }` | Send a `POST` create request. |
 | `ashlar-api-connector:request-update` | listens | no | `{ id, data, expected_version?, url?, idempotencyKey?, meta? }` | Send a `PUT` update request. |
 | `ashlar-api-connector:request-delete` | listens | no | `{ id, url?, idempotencyKey?, meta? }` | Send a `DELETE` request for one record. |
-| `ashlar-api-connector:request-bulk-delete` | listens | no | `{ ids, url?, idempotencyKey?, meta? }` | Send a `DELETE` request with `{ ids }` to `.../bulk-delete`. |
+| `ashlar-api-connector:request-bulk-delete` | listens | no | `{ ids, url?, idempotencyKey?, meta? }` | Send a `DELETE` request with `{ ids }` to `.../bulk-delete`, or to `url` as given. |
 | `ashlar-api-connector:config-changed` | emits | no | `{ baseUrl, path, headers, paramKeys }` | After init or when configuration attributes change. |
 | `ashlar-api-connector:fetched` | emits | no | `{ data, since?, total?, filtered?, offset?, queryGen?, meta }` | After a successful sync or query response. |
 | `ashlar-api-connector:created` | emits | no | `{ record, tempId?, message, meta }` | After a successful create (`2xx`). |
@@ -127,7 +127,7 @@ Available on the element as `el.ashlarApiConnector` (and alias `el.ashlarConnect
 | `create(payload, url, idempotencyKey)` | Returns a `Promise` for `POST`. |
 | `update(id, payload, expectedVersion, url, idempotencyKey)` | Returns a `Promise` for `PUT`. |
 | `delete(id, url, idempotencyKey)` | Returns a `Promise` for `DELETE`. |
-| `bulkDelete(ids, url, idempotencyKey)` | Returns a `Promise` for `DELETE .../bulk-delete`. |
+| `bulkDelete(ids, url, idempotencyKey)` | Returns a `Promise` for `DELETE .../bulk-delete`, or for `url` as given. |
 | `destroy()` | Aborts in-flight requests, clears debounce timers, and removes listeners. |
 
 ## Accessibility

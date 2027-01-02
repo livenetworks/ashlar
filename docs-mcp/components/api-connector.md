@@ -78,6 +78,8 @@ tags: [network, REST, sync, fetch, debounce]
 | `element.ashlarApiConnector.bulkDelete` | `(ids: Array, url?: String, idempotencyKey?: String)` | `Promise` | Sends POST/DELETE bulk request. |
 | `element.ashlarApiConnector.destroy` | `()` | `void` | Aborts in-flight requests and unbinds all listeners. |
 
+Per-call `url`: an absolute one (`https://host/tasks`, `//host/tasks`) is used as it is; any other is joined to `data-ashlar-api-base-url`. It is the complete resource URL: `update` and `delete` do not append the id to it, and `bulkDelete` does not append `bulk-delete`. The same holds for `detail.url` of the request events.
+
 ### Events API
 
 | Event | Direction | Cancelable | Description | `detail` Object |

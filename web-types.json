@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json.schemastore.org/web-types",
 	"name": "@livenetworks/ashlar",
-	"version": "3.5.0",
+	"version": "3.6.0",
 	"framework": "html",
 	"contributions": {
 		"html": {
@@ -2059,6 +2059,13 @@
 					}
 				},
 				{
+					"name": "data-ashlar-table-resize-label",
+					"description": "Accessibility label of the resize handles, followed by the name of the column",
+					"value": {
+						"type": "string"
+					}
+				},
+				{
 					"name": "data-ashlar-table-resize-max",
 					"description": "Maximum width in pixels of a resizable column (on its <th>)",
 					"value": {
@@ -2074,7 +2081,7 @@
 				},
 				{
 					"name": "data-ashlar-table-resize-widths",
-					"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable",
+					"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a resize ends, persistable",
 					"value": {
 						"type": "string"
 					}
@@ -2109,7 +2116,7 @@
 				},
 				{
 					"name": "data-ashlar-table-select-all",
-					"description": "Header cell or checkbox that selects every rendered row",
+					"description": "Header cell or checkbox that selects every row that passes the table filter",
 					"value": {
 						"type": "string"
 					}

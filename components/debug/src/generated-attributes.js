@@ -263,6 +263,7 @@ export const VALID_ATTRIBUTES = new Set([
 	'data-ashlar-table-loading',
 	'data-ashlar-table-resize',
 	'data-ashlar-table-resize-handle',
+	'data-ashlar-table-resize-label',
 	'data-ashlar-table-resize-max',
 	'data-ashlar-table-resize-min',
 	'data-ashlar-table-resize-widths',

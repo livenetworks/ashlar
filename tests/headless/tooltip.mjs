@@ -230,6 +230,8 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 				width: node.getBoundingClientRect().width,
 				height: node.getBoundingClientRect().height,
 				whiteSpace: cs.whiteSpace,
+				scrollWidth: node.scrollWidth,
+				clientWidth: node.clientWidth,
 				left: node.getBoundingClientRect().left,
 				right: node.getBoundingClientRect().right
 			};
@@ -237,10 +239,10 @@ run('demo/admin/tooltip.html', async ({ page }) => {
 		assert(m.maxWidth === `${m.maxPx}px`, `max-width is 20rem (${m.maxWidth})`);
 		assert(m.width <= m.maxPx + 0.5, `Bubble width ${m.width}px <= 20rem (${m.maxPx}px)`);
 		assert(m.right <= 1280 && m.left >= 0, 'Bubble stays inside the viewport horizontally');
-		// [source] tooltip-bubble sets white-space: nowrap and tooltip-element does not override it.
-		assert(m.whiteSpace === 'nowrap', `[source] bubble white-space is ${m.whiteSpace} (mixin tooltip-bubble: nowrap)`);
-		// [prose] page says the text "wraps instead of overflowing"; contradicts the source above.
-		assert(m.height > 40, `[prose] Text wraps onto multiple lines (height ${m.height}px)`);
+		// tooltip-element overrides the nowrap of tooltip-bubble, so long text wraps inside the bubble.
+		assert(m.whiteSpace === 'normal', `Bubble white-space is normal (got ${m.whiteSpace})`);
+		assert(m.scrollWidth <= m.clientWidth, `Text stays inside the bubble (scrollWidth ${m.scrollWidth} <= clientWidth ${m.clientWidth})`);
+		assert(m.height > 40, `Text wraps onto multiple lines (height ${m.height}px)`);
 	});
 
 	// ─── 7. Keyboard focus ────────────────────────────────────────

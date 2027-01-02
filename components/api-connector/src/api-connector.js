@@ -1,5 +1,5 @@
 import { registerComponent, dispatch, getHeaders, parseHeaders, defineAttrs, attrSpec, attrStr } from '../../core';
-import { buildQueryParams, buildQueryUrl, joinUrl, unwrapEnvelope } from './connector-core';
+import { buildQueryParams, buildQueryUrl, joinUrl, resolveUrl, unwrapEnvelope } from './connector-core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-api-connector';
@@ -196,7 +196,7 @@ import { buildQueryParams, buildQueryUrl, joinUrl, unwrapEnvelope } from './conn
 
 	AshlarApiConnector.prototype.create = function (payload, url, idempotencyKey) {
 		const self = this;
-		return window.fetch(joinUrl(self.baseUrl, url || self.path), {
+		return window.fetch(resolveUrl(self.baseUrl, url || self.path), {
 			method: 'POST',
 			headers: self._reqHeaders(idempotencyKey),
 			credentials: self.credentials,
@@ -213,7 +213,7 @@ import { buildQueryParams, buildQueryUrl, joinUrl, unwrapEnvelope } from './conn
 		// An explicit `url` is the COMPLETE resource URL — it already carries the
 		// id (e.g. the form's resolved action `/documents/42`). Do NOT re-append
 		// id, symmetric with create(). Only the path fallback needs id appended.
-		const target = url ? joinUrl(self.baseUrl, url) : joinUrl(self.baseUrl, self.path, id);
+		const target = url ? resolveUrl(self.baseUrl, url) : joinUrl(self.baseUrl, self.path, id);
 		return window.fetch(target, {
 			method: 'PUT',
 			headers: self._reqHeaders(idempotencyKey),
@@ -225,7 +225,8 @@ import { buildQueryParams, buildQueryUrl, joinUrl, unwrapEnvelope } from './conn
 
 	AshlarApiConnector.prototype.delete = function (id, url, idempotencyKey) {
 		const self = this;
-		return window.fetch(joinUrl(self.baseUrl, url || self.path, id), {
+		const target = url ? resolveUrl(self.baseUrl, url) : joinUrl(self.baseUrl, self.path, id);
+		return window.fetch(target, {
 			method: 'DELETE',
 			headers: self._reqHeaders(idempotencyKey),
 			credentials: self.credentials
@@ -235,7 +236,8 @@ import { buildQueryParams, buildQueryUrl, joinUrl, unwrapEnvelope } from './conn
 
 	AshlarApiConnector.prototype.bulkDelete = function (ids, url, idempotencyKey) {
 		const self = this;
-		return window.fetch(joinUrl(self.baseUrl, url || self.path, 'bulk-delete'), {
+		const target = url ? resolveUrl(self.baseUrl, url) : joinUrl(self.baseUrl, self.path, 'bulk-delete');
+		return window.fetch(target, {
 			method: 'DELETE',
 			headers: self._reqHeaders(idempotencyKey),
 			credentials: self.credentials,

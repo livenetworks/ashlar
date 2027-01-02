@@ -148,7 +148,7 @@ All emitted events bubble from the repeater root (`{ bubbles: true }`):
 | `ashlar-repeater:request-remove` | Listens | No | Requests removing a row by element or 0-based position on the repeater root. | `{ item?: HTMLElement, index?: number, focusNeighbor?: boolean }` |
 | `ashlar-fill` | Listens | No | Hydrates rows from `detail[templateName]` (array or JSON array string), or clears and re-seeds `min` rows when `detail` is `null`. | `Object \| null` |
 | `ashlar-repeater:before-add` | Emits | Yes | Fires before a row is cloned and appended. `preventDefault()` aborts the addition. | `{ target: HTMLElement, index: number, count: number }` |
-| `ashlar-repeater:added` | Emits | No | Fires after a row is appended and controls are synced. | `{ target: HTMLElement, item: HTMLElement, index: number, count: number }` |
+| `ashlar-repeater:added` | Emits | No | Fires after a row is appended. Controls are synced, except during an `ashlar-fill`, which syncs them once after the last row. | `{ target: HTMLElement, item: HTMLElement, index: number, count: number }` |
 | `ashlar-repeater:before-remove` | Emits | Yes | Fires before a row is removed. `preventDefault()` aborts the removal. | `{ target: HTMLElement, item: HTMLElement, index: number, count: number }` |
 | `ashlar-repeater:removed` | Emits | No | Fires after a row is removed and controls are synced. | `{ target: HTMLElement, item: HTMLElement, index: number, count: number }` |
 | `ashlar-repeater:reindexed` | Emits | No | Fires after sequential reindexing completes (only when `data-ashlar-repeater-reindex` is active). | `{ target: HTMLElement, count: number }` |

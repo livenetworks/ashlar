@@ -7,9 +7,63 @@ For GitHub releases and individual release pages, see [GitHub Releases](https://
 
 ---
 
+## [v3.6.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.6.0.md) — January 2, 2027
+
+> **Summary:** Select-all in `table-select` and `list` covers every row that passes the filter, including rows outside the DOM (see Upgrading). Column resize handles work with the keyboard and announce their width, and virtual tables measure their row height again when a column is hidden, shown or resized.
+
+### Overview
+
+**1. Select-all Covers the Whole Filtered Set (`table-select`, `list`).**
+- In a virtual table (more than 200 rows) the header checkbox selects every row that passes the current search and filter, also the rows outside the DOM. Before, it selected only the few dozen rows near the visible area. Its checked and indeterminate state follows the same set.
+- Unchecking it removes only those rows; selected rows that the filter hides stay selected.
+- The pull event `ashlar-table:collect-rows` has a new optional field, `detail.filteredIds`: the row ids that pass the filter, set while virtual scrolling is active. `detail.rows` is unchanged.
+- Windowed tables still hide the header checkbox.
+- `list` follows the same rule for `data-ashlar-list-select-all`.
+
+**2. Keyboard Column Resizing (`table-resize`, `core`).**
+- Resize handles are focusable separators. The left and right arrow keys move the column edge 10px per keydown, mirrored in RTL and within the same limits as a drag. Releasing the key or leaving the handle saves the width once; `Escape` while a key is down cancels.
+- Handles carry `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, and a name made of `data-ashlar-table-resize-label` (new, default `Resize column`) and the column name. A focused handle has a visible outline, also in the Tailwind theme.
+- `createResize` handles the arrow keys for any focusable handle, and refuses a second resize while one is live.
+
+**3. Row Height After a Column Change (`table`).**
+- A virtual or windowed table measures its rows again after `ashlar-table:request-relock`. Hiding, showing or resizing a column that changes how text wraps no longer leaves wrong spacer heights, and the record at the top stays in place.
+- `createVirtualScroll` returns `schedule()`, which asks for a frame without a scroll or resize.
+
+**4. Column Cleanup (`table-columns`).**
+- Removing `data-ashlar-table-columns`, or calling `destroy()`, shows the cells of every server-written row, also of rows that virtual scrolling or a filter keeps out of the DOM.
+
+**5. Fixes (`dropdown`, `api-connector`, `date`, theme).**
+- `dropdown`: the up and down arrow keys on the trigger open a closed menu and focus its last or first item.
+- `api-connector`: an absolute request `url`, such as an absolute form action, is used as it is. Before, it was appended to `data-ashlar-api-base-url`.
+- `api-connector`: a `url` given to `delete` or `bulkDelete` is the complete URL, as it already was for `update` (see Upgrading).
+- `date`: a pattern in `data-ashlar-date` (`dd.MM.yyyy`) formats `<time>`, `<td>` and other text elements. Before, only keywords worked there.
+- Tailwind theme: a `<button>` with `data-ashlar-confirm` and no `type` or `.btn` class looks like a button, except in a table row action or with a `.btn-soft`, `.btn-ghost`, `.btn-outline` or `.btn-link` class. Before, it had no padding, border or background.
+- Tooltips enhanced with JavaScript wrap long text at 20rem. Before, the text ran out of the bubble.
+- Labels of complete and current `stepper` steps use the full text color. Before, they were muted like upcoming ones.
+- A card with `data-ashlar-mode="light"` inside a dark section has a light background, and the reverse.
+
+**6. Performance (`table`, `list`, `repeater`, `date`, `time`, theme).**
+- Scrolling the virtual table of the demo page `table-seed.html` (10,000 records, measured without `data-ashlar-debug`) takes 39% less time per frame: 62 ms instead of 102 ms on the same machine, style and layout included.
+- `date` keeps one formatter per locale and format. Before, it built new ones for every cell.
+- `time` keeps the language with its shared formatter. One render takes about half the time: 28 instead of 59 microseconds in `short`, 17 instead of 30 in `full`.
+- The theme has no rule left that selects every child or descendant after a `:has()`. One scroll step restyles 592 elements of that page instead of 1,250. The computed styles of the demo pages compared are the same.
+- `{{ key }}` text in a `table` or `list` row is written into the existing text node when its element has no `data-ashlar-*` attribute (see Upgrading). On `table-seed.html` the script part of a scroll frame takes half the time: 3.9 ms instead of 7.7 ms.
+- `table` and `list` look up the row template once per render pass. Before, it was once or twice per new row.
+- `repeater` syncs its add and remove buttons once per `ashlar-fill`. Filling an empty repeater with 200 rows takes 50 ms instead of 98 ms, and with 1,000 rows 0.5 s instead of 2 s. `add()` still syncs at once.
+
+### Upgrading
+
+- **Bulk actions act on more rows.** After select-all in a virtual table or list (more than 200 rows), `selectedIds` holds every row that passes the filter, not only the rows near the visible area. Check what your bulk actions do with a large selection, and show the number of affected rows (`selectedCount`) in the confirmation before a destructive action.
+- **Resize handles are tab stops.** Each resizable column adds one. Set `data-ashlar-table-resize-label` on the table host when the page is not in English.
+- **`api-connector` no longer adds a suffix to a given `url`.** `delete(id, url)` and `bulkDelete(ids, url)`, and the events `ashlar-api-connector:request-delete` and `ashlar-api-connector:request-bulk-delete` with `detail.url`, appended the id or `bulk-delete` to it. If your code relied on that, pass the complete URL. Calls without a `url` are unchanged.
+- **Page code that watches rows with a `MutationObserver`.** When the text of a plain element inside a `table` or `list` row changes, the observer now gets a `characterData` record, not a `childList` record. Add `characterData: true` to the options of `observe()`. Elements with a `data-ashlar-*` attribute are unchanged.
+- **Listeners for `ashlar-repeater:before-add` and `ashlar-repeater:added`.** During an `ashlar-fill`, the `disabled` state of the add and remove buttons is updated after the last row, not before each event.
+
+---
+
 ## [v3.5.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.5.0.md) — December 28, 2026
 
-> **Summary:** Splits table column resizing, column visibility, and row selection into modular opt-in sub-components (`table-resize`, `table-columns`, `table-select`) sharing the `data-ashlar-table` host, lifts shared `columnLock` / `shownColumns` / `columnHeaderCells` / `setNumberValue` helpers into `core`, extends `scripts/build.mjs` for nested sub-component bundles, fixes `data-coordinator` stale-check, initialization-error, and optimistic-payload bugs, and adds the `table-columns.html` admin demo and full test coverage.
+> **Summary:** **Breaking for tables with row selection or column resizing** (see Upgrading): splits table column resizing, column visibility, and row selection into modular opt-in sub-components (`table-resize`, `table-columns`, `table-select`) sharing the `data-ashlar-table` host, lifts shared `columnLock` / `shownColumns` / `columnHeaderCells` / `setNumberValue` helpers into `core`, extends `scripts/build.mjs` for nested sub-component bundles, fixes `data-coordinator` stale-check, initialization-error, and optimistic-payload bugs, and adds the `table-columns.html` admin demo and full test coverage.
 
 ### Overview
 
@@ -37,9 +91,78 @@ For GitHub releases and individual release pages, see [GitHub Releases](https://
 
 ### Upgrading
 
-- **No breaking change for tables that already declare `data-ashlar-table-resize`, `data-ashlar-table-columns`, or `data-ashlar-table-select` when using the full `ashlar.js` bundle:** `components/index.js` imports all three sub-components automatically.
+**Breaking:** row selection and column resizing moved out of `ashlar-table`, and their public names changed. There are no aliases: an old name is ignored without an error. Tables that use neither feature need no change. Rename everything below in your markup, scripts and styles.
+
+### Row selection (names from 3.3.0 and earlier, and 3.4.0)
+
+| Up to 3.4.0 | 3.5.0 |
+|---|---|
+| `data-ashlar-table-selectable` | `data-ashlar-table-select` |
+| `data-ashlar-table-row-select` | `data-ashlar-table-select-row` |
+| `data-ashlar-table-col-select` | `data-ashlar-table-select-all` |
+| `data-ashlar-table-selected` (footer count) | `data-ashlar-table-select-count` |
+| `data-ashlar-table-dict="select-all"` | `data-ashlar-table-select-all-label` on the table host |
+| `.ashlar-row-selected` (class on a selected row) | `[data-ashlar-table-select-checked]` (attribute) |
+| `ashlar-table:select` | `ashlar-table-select:change` |
+| `ashlar-table:select-all` | `ashlar-table-select:all` |
+| `ashlar-table:request-clear-selection` | `ashlar-table-select:request-clear` |
+| `el.ashlarTable.selectedIds` | `el.ashlarTableSelect.selectedIds` |
+| `el.ashlarTable.selectedCount` | `el.ashlarTableSelect.selectedCount` |
+
+Event payloads are the same. `ashlar-table-select:request-clear` must be dispatched on the `data-ashlar-table` host itself; one that bubbles up from a descendant is ignored.
+
+### Column resizing (names from 3.4.0)
+
+| 3.4.0 | 3.5.0 |
+|---|---|
+| `data-ashlar-table-widths` | `data-ashlar-table-resize-widths` |
+| `data-ashlar-table-col-min` | `data-ashlar-table-resize-min` |
+| `data-ashlar-table-col-max` | `data-ashlar-table-resize-max` |
+| `data-ashlar-table-col-resize` (generated handle) | `data-ashlar-table-resize-handle` |
+| `@mixin ashlar-table-col-resize` | `@mixin ashlar-table-resize-handle` |
+
+- `data-ashlar-table-resize` and its values `independent` / `adjacent` are unchanged.
+- **Saved widths start over.** The `localStorage` key contains the attribute name, so widths saved by 3.4.0 under `ashlar:{id}:data-ashlar-table-widths` are not read. Users set their widths once more.
+- Removing `data-ashlar-table-resize` at runtime removes the handles but leaves the current widths until the table next locks its columns. In 3.4.0 the natural widths came back at once.
+
+### Other changes
+
+- **Deep imports from `components/table/src/table-model.js`:** the selection helpers moved to `components/table/select/src/table-select-model.js`, the width helpers to `components/table/resize/src/table-resize-model.js`, and `columnLock` to `components/core/column-lock.js`.
 - **Per-component imports:** if importing individual component bundles directly, import the corresponding sub-component bundle (`components/table/resize/table-resize.js`, `components/table/columns/table-columns.js`, `components/table/select/table-select.js`) alongside `components/table/table.js`.
 - **Optimistic `data-coordinator` writes:** listeners inspecting `ashlar-data-store:request-create` / `request-update` now receive the original unmapped `data` object locally while remote requests continue to send the `mapper.egress(data)` payload.
+
+---
+
+## [v3.4.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.4.0.md) — December 22, 2026
+
+> **Summary:** Adds opt-in, persistable column resizing to `ashlar-table`, a shared `createResize` drag helper in `core`, and live reordering with a slide animation in `ashlar-sortable`.
+
+### Overview
+
+**1. Column Resizing (`table`).**
+- Opt in with `data-ashlar-table-resize="independent|adjacent"`. In `independent` mode the table width follows the dragged column and the host scrolls horizontally; in `adjacent` mode the next column gives or takes the difference.
+- `data-ashlar-table-widths` holds the column widths as comma-separated pixels, written once when a drag ends. An invalid value is ignored and never rewritten. Widths persist with `data-ashlar-persist`.
+- `data-ashlar-table-col-min` / `data-ashlar-table-col-max` on a `<th>` set its limits. The default minimum is the larger of 40px and the cell's CSS `min-width`.
+- A data-driven table keeps the user's widths when it leaves virtual scrolling. An authored `<colgroup>` needs one `<col>` per column-header cell.
+- New mixin `ashlar-table-col-resize` for the generated drag handle, with matching Tailwind rules. `table-responsive` now also resets `width`.
+
+**2. Shared Resize Helper (`core`).**
+- New `createResize(handle, { axis, edge, onStart, onResize, onEnd })` in `components/core/resize.js`: pointer capture, clamped size, writing-direction support and one update per animation frame.
+
+**3. Live Reordering (`sortable`).**
+- Items change places while dragging, with a 180 ms slide that respects reduced-motion settings.
+- `ashlar-sortable:reordered` fires once on release, and only if the position changed. `oldIndex` is the position at the start of the drag.
+- A canceled pointer, or `destroy()` during a drag, restores the original order and sends no event.
+
+**4. Demos, Docs & Tests.**
+- New `table-resize.html` admin demo, a reworked `sortable.html`, and updated READMEs, `docs-mcp`, `docs-guide` and schemas.
+- New `tests/core-resize.test.js` and `tests/headless/table-resize.mjs`; expanded sortable and table tests.
+
+### Upgrading
+
+- **`.ashlar-sortable--drop-before` and `.ashlar-sortable--drop-after` are removed.** Items now move live, so there is no drop indicator. Delete project CSS that targets these classes.
+- **Canceled drags:** `pointercancel` used to end a sortable drag like a normal release. It now restores the original order without `ashlar-sortable:reordered`.
+- **Going straight to 3.5.0 or later:** the column-resize attributes introduced here were renamed in [v3.5.0](https://github.com/livenetworks/ln-ashlar/blob/main/releases/v3.5.0.md). Use the 3.5.0 names.
 
 ---
 

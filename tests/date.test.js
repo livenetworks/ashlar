@@ -77,3 +77,55 @@ test('formatDateValue formats keywords and custom patterns safely', () => {
 	assert.equal(formatDateValue(null), '');
 	assert.equal(formatDateValue(new Date(NaN)), '');
 });
+
+// The formatting as it was before the formatters were cached: one new formatter per call.
+function uncachedFormat(date, format, locale, fallback) {
+	const options = getIntlDateOptions(format);
+	const resolved = f => f.resolvedOptions().locale.toLowerCase().split('-')[0];
+	const wanted = (locale || '').toLowerCase().split('-')[0];
+	if (options) {
+		try {
+			const formatter = new Intl.DateTimeFormat(locale, options);
+			if (!fallback || resolved(formatter) === wanted) return formatter.format(date);
+		} catch (e) { /* invalid locale */ }
+		format = 'dd.MM.yyyy';
+	}
+	let needed = Boolean(fallback), long = String(date.getMonth() + 1), short = long;
+	try {
+		const formatter = new Intl.DateTimeFormat(locale, { month: 'long' });
+		needed = Boolean(fallback && resolved(formatter) !== wanted);
+		long = formatter.format(date);
+		short = new Intl.DateTimeFormat(locale, { month: 'short' }).format(date);
+	} catch (e) { /* invalid locale */ }
+	if (needed) {
+		long = fallback.monthsLong[date.getMonth()];
+		short = fallback.monthsShort[date.getMonth()];
+	}
+	const two = n => String(n).padStart(2, '0');
+	const tokens = { yyyy: String(date.getFullYear()), MMMM: long, MMM: short, MM: two(date.getMonth() + 1), dd: two(date.getDate()), d: String(date.getDate()), HH: two(date.getHours()), mm: two(date.getMinutes()) };
+	return format.replace(/yyyy|MMMM|MMM|MM|dd|d|HH|mm/g, m => tokens[m]);
+}
+
+test('formatDateValue gives the same text with cached formatters, also for unknown and invalid locales', () => {
+	const fallback = { monthsLong: Array.from({ length: 12 }, (_, i) => 'Long' + i), monthsShort: Array.from({ length: 12 }, (_, i) => 'S' + i) };
+	const dates = [new Date(2026, 0, 5, 9, 7), new Date(2026, 6, 25, 18, 45)];
+	const formats = ['short', 'medium', 'long', 'short datetime', 'medium datetime', 'long datetime', 'dd.MM.yyyy', 'd MMM yyyy', 'dd MMMM yyyy HH:mm'];
+	for (const locale of [undefined, '', 'en-US', 'en-GB', 'de-DE', 'mk-MK', 'sr-Latn', 'ar-EG', 'xx-YY', 'not a locale']) {
+		for (const format of formats) for (const fb of [undefined, fallback]) for (const date of dates) {
+			const expected = uncachedFormat(date, format, locale, fb);
+			assert.equal(formatDateValue(date, format, locale, fb), expected, `${locale} / ${format}`);
+			assert.equal(formatDateValue(date, format, locale, fb), expected, `${locale} / ${format}, second call`);
+		}
+	}
+});
+
+test('formatDateValue builds one formatter per locale and format', t => {
+	const Original = Intl.DateTimeFormat;
+	let built = 0;
+	t.mock.method(Intl, 'DateTimeFormat', function (locale, options) { built++; return new Original(locale, options); });
+	for (let day = 1; day <= 20; day++) {
+		formatDateValue(new Date(2026, 3, day), 'long', 'fr-CA');
+		formatDateValue(new Date(2026, 3, day), 'd MMM yyyy', 'fr-CA');
+	}
+	assert.ok(built <= 3, `20 dates in 2 formats built ${built} formatters`);
+});

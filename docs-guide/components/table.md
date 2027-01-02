@@ -236,6 +236,7 @@ Resizing and column visibility are separate opt-ins, and each works in both SSR 
 ```
 
 - `independent` changes one column at a time and lets the table scroll sideways; `adjacent` trades width with the next column, so the table keeps its width.
+- Column edges also move with the keyboard: <kbd>Tab</kbd> to a handle, then <kbd>←</kbd> / <kbd>→</kbd>. Releasing the key saves the width; <kbd>Escape</kbd> while holding it cancels.
 - [Persist](./persist.md) (`data-ashlar-persist` plus an `id`) remembers both the widths and the hidden columns across reloads.
 - A hidden column still takes part in search, sorting, and filtering.
 
@@ -247,11 +248,12 @@ Resizing and column visibility are separate opt-ins, and each works in both SSR 
 |---|---|---|---|---|
 | `data-ashlar-table` | Root wrapper | string (author) | `""` | Table name and template prefix (`<name>-row`, `<name>-loading`, `<name>-empty`, `<name>-empty-filtered`). |
 | `data-ashlar-table-source` | Root wrapper | coordinator or store `id` (author) | absent (SSR) | Switches the table from SSR mode to Data-Driven mode. |
-| `data-ashlar-table-select` | Root wrapper | presence (author) | — | Opt-in row selection (the `table-select` sub-component): row checkboxes, `data-ashlar-table-select-checked` on selected rows, and `selectedIds`. |
-| `data-ashlar-table-select-all-label` | Root wrapper | string (author) | `"Select all"` | `aria-label` used when auto-creating the header select-all checkbox. |
-| `data-ashlar-table-resize` | Root wrapper | `"independent"` \| `"adjacent"` (author) | absent (off) | Opt-in column resizing (the `table-resize` sub-component). |
-| `data-ashlar-table-resize-widths` | Root wrapper | comma-separated pixel widths, one per column (author / runtime) | — | Current column widths, written once when a drag ends. |
-| `data-ashlar-table-columns` | Root wrapper | presence (author) | — | Opt-in column visibility (the `table-columns` sub-component). |
+| `data-ashlar-table-select` | Root wrapper | presence (author) | — | Opt-in row selection ([Table Select](./table-select.md)): row checkboxes, `data-ashlar-table-select-checked` on selected rows, and `selectedIds`. |
+| `data-ashlar-table-select-all-label` | Root wrapper | string (author) | `"Select all"` | `aria-label` used when auto-creating the header select-all checkbox (live-observed). |
+| `data-ashlar-table-resize` | Root wrapper | `"independent"` \| `"adjacent"` (author) | absent (off) | Opt-in column resizing ([Table Resize](./table-resize.md)). |
+| `data-ashlar-table-resize-widths` | Root wrapper | comma-separated pixel widths, one per column (author / runtime) | — | Current column widths, written once when a drag or key resize ends. |
+| `data-ashlar-table-resize-label` | Root wrapper | string (author) | `"Resize column"` | Label of the resize handles for screen readers; the column name is added to it (live-observed). |
+| `data-ashlar-table-columns` | Root wrapper | presence (author) | — | Opt-in column visibility ([Table Columns](./table-columns.md)). |
 | `data-ashlar-table-columns-hidden` | Root wrapper | comma-separated `data-ashlar-table-col` names (author / runtime) | absent (all visible) | Columns that are currently hidden. |
 | `data-ashlar-table-sticky` | Root wrapper or `<table>` | `"true"` \| `"false"` (author) | `"true"` | Set `"false"` to opt out of sticky `<thead>` and `<tfoot>` positioning. |
 | `data-ashlar-table-window` | Root wrapper | integer `>= 10` (author) | `1000` (if present) | Enables Data-Driven sliding-window server paging and caps cached rows. |
@@ -267,14 +269,16 @@ Resizing and column visibility are separate opt-ins, and each works in both SSR 
 | `data-ashlar-table-col` | `<th>` | field name (author) | — | Maps a column to a record property name. |
 | `data-ashlar-table-filter-col` | `<th>` | filter key (author) | falls back to `data-ashlar-filter-col`, `data-ashlar-filter-key`, then `data-ashlar-table-col` | Maps a column header to [Filter](./filter.md) keys. |
 | `data-ashlar-table-col-filter` | `<button>` in `<th>` | presence (author) | — | Styled filter button; its active look is CSS on the filter's `data-ashlar-filter-values` — author its popover right after it. |
-| `data-ashlar-table-select-all` | `<th>` or checkbox | presence (author) | — | Header select-all slot (auto-appends a checkbox if placed on `<th>`). |
+| `data-ashlar-table-select-all` | `<th>` or checkbox | presence (author) | — | Header select-all slot (auto-appends a checkbox if placed on `<th>`). Selects every row that passes the current filter, including rows outside the DOM; unchecking leaves filtered-out selections alone. Its `checked` and `indeterminate` states follow the filtered set. Hidden in windowed mode. |
 | `data-ashlar-table-row` | `<tr>` | presence (author) | — | Marks a data row in templates or hydrated HTML. |
 | `data-ashlar-table-row-id` | `[data-ashlar-table-row]` | record ID (author / runtime) | `record.id` | Unique key used for in-place DOM reuse and row selection. |
 | `data-ashlar-table-select-row` | checkbox in row | presence (author) | — | Per-row selection checkbox. |
 | `data-ashlar-table-row-action` | button in row | action name (author) | — | Emits `ashlar-table:row-action` on click without triggering `row-click`. |
 | `data-ashlar-table-cell-attr` | node in row template | `field:attr` CSV (author) | — | Binds record fields directly onto safe element attributes (blocks `on*`/`srcdoc` and unsafe URL schemes). |
 | `data-ashlar-value` | `<td>` or counter | raw value (author / runtime) | — | Machine-readable value used for accurate numeric/date sorting and counter formatting. |
-| `data-ashlar-table-resize-min`, `-max` | `<th>` | pixels (author) | `40` or the CSS `min-width`, whichever is larger / no limit | Width limits of a resizable column. Equal values lock the column. |
+| `data-ashlar-table-resize-min` | `<th>` | pixels (author) | `40` or the CSS `min-width`, whichever is larger | Minimum width of a resizable column. |
+| `data-ashlar-table-resize-max` | `<th>` | pixels (author) | no limit | Maximum width of a resizable column. The same value as the minimum locks the column. |
+| `data-ashlar-table-resize-handle` | `<span>` in `<th>` | presence (runtime) | — | Resize handle that `table-resize` adds to each resizable header cell. Use it for styling; do not write it yourself. |
 | `data-ashlar-table-columns-toggle` | checkbox inside the wrapper | column name (author) | — | Shows or hides the column with the matching `data-ashlar-table-col`. |
 | `data-ashlar-table-total`, `-filtered` | footer counter node | presence (author) | — | Displays total and filtered counts; hides the filtered counter's parent wrapper when no filter is active. |
 | `data-ashlar-table-select-count` | footer counter node | presence (author) | — | Displays the selected count; hides its parent wrapper when nothing is selected (`table-select`). |
@@ -298,12 +302,24 @@ Resizing and column visibility are separate opt-ins, and each works in both SSR 
 | `ashlar-table:request-data` | emits | no | `{ table, sort, filters, search, queryGen, offset?, limit? }` | Requests records or a windowed slice from the data source. |
 | `ashlar-table:ready` | emits | no | `{ total }` | Fired after initial SSR parsing or seed hydration completes. |
 | `ashlar-table:rendered` | emits | no | `{ table, total, visible }` | Fired after Data-Driven rows render. |
-| `ashlar-table:search` / `clear-filters` | emits | no | `{ table, query? }` | Fired before re-requesting data on search or filter reset in Data-Driven mode. |
-| `ashlar-table:filter` / `sorted` | emits | no | `{ matched, total, ... }` | Fired after SSR filtering or sorting completes. |
+| `ashlar-table:search` | emits | no | `{ table, query }` | Fired before re-requesting data for a new search in Data-Driven mode. |
+| `ashlar-table:clear-filters` | emits | no | `{ table }` | Fired before re-requesting data after a filter reset in Data-Driven mode. |
+| `ashlar-table:filter` | emits | no | `{ term, matched, total }` | Fired after SSR search, column filtering, or a filter reset completes. |
+| `ashlar-table:sorted` | emits | no | `{ column, direction, matched, total }` | Fired after SSR sorting completes. |
 | `ashlar-table:row-click` | emits | no | `{ table, id, record }` | Fired on Data-Driven row click (ignoring links, buttons, and checkboxes). |
 | `ashlar-table:row-action` | emits | no | `{ table, id, action, record }` | Fired when `[data-ashlar-table-row-action]` is clicked in Data-Driven mode. |
-| `ashlar-table-select:change` / `ashlar-table-select:all` | emits | no | `{ table, selectedIds, count }` / `{ table, selected }` | Fired when row selection or header select-all changes (`table-select`). |
+| `ashlar-table-select:change` | emits | no | `{ table, selectedIds, count }` | Fired when the row selection changes (`table-select`). |
+| `ashlar-table-select:all` | emits | no | `{ table, selected }` | Fired when the header select-all changes, before `ashlar-table-select:change` (`table-select`). |
 | `ashlar-table:empty` | emits | no | `{ term, total }` | Fired when empty-state content mounts in `<tbody>`. |
+
+The table and its sub-components talk to each other through four more events on the wrapper. You need them only when you write your own sub-component:
+
+| Event | Direction | Cancelable | `detail` | When |
+|---|---|---|---|---|
+| `ashlar-table:rows-rendered` | emits | no | — | Fired each time the table rewrites the rows in `<tbody>`, including while scrolling a virtual table. Mark your rows again here. |
+| `ashlar-table:lock-columns` | emits | no | `{ natural, hostWidth, adopted, lock }` | Fired when the table is about to fix its column widths. Set `detail.lock` to supply your own widths. |
+| `ashlar-table:request-relock` | listens | no | — | Measures and fixes the column widths again. Send it after you show, hide, or resize a column. |
+| `ashlar-table:collect-rows` | listens | no | `{ rows, filteredIds }` | Each field is filled only when present as a key on `detail`: `rows` gets every row the server wrote (until delivered data replaces them) and `filteredIds` gets the row ids that pass the filter (while virtual scrolling is active). A field the table does not fill in stays as you sent it: read the `<tbody>` instead. A windowed table does not answer. |
 
 ### JavaScript API
 
@@ -322,6 +338,7 @@ Available on the wrapper element as `el.ashlarTable`.
 ## Accessibility
 
 - Uses native `<table>`, `<thead>`, `<tbody>`, and `<th>` elements with `aria-busy="true"` while loading; virtual spacers and loading placeholders carry `aria-hidden="true"`.
+- Column resize handles are keyboard-operable separators that announce the column and its width. Set `data-ashlar-table-resize-label` in the language of the page.
 - Always confirm multi-row bulk actions (`selectedIds`) through a [Modal](./modal.md) summarizing affected items — never a single-button [Confirm](./confirm.md).
 - Include real `<a href>` links or `<button data-ashlar-table-row-action>` buttons inside cells so every row action is reachable by keyboard (<kbd>Tab</kbd> / <kbd>Enter</kbd>).
 
@@ -335,6 +352,7 @@ Available on the wrapper element as `el.ashlarTable`.
 
 ## Related
 
+- [Table Select](./table-select.md), [Table Resize](./table-resize.md), and [Table Columns](./table-columns.md) — opt-in sub-components sharing the table host.
 - [Tutorial: Building a complete interface](../tutorial/05-complete-interface.md) — builds a full User Management table with search, filters, sorting, and actions.
 - [Table Coordinator](./table-coordinator.md) — connects a table with its search bar, filter popovers, `/` shortcut, and reset buttons.
 - [Data Coordinator](./data-coordinator.md) and [Data Store](./data-store.md) — data pipeline for Data-Driven tables.

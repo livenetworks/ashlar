@@ -1,5 +1,5 @@
-import { attrFloat, attrSpec, columnHeaderCells, columnLock, createResize, defineAttrs, dispatch, registerComponent, warn } from '../../../core';
-import { adjacentLimits, formatColumnWidths, parseColumnWidths, storedColumnLock } from './table-resize-model.js';
+import { attrFloat, attrSpec, columnHeaderCells, columnLock, createBatcher, createResize, defineAttrs, dispatch, registerComponent, warn } from '../../../core';
+import { columnReach, formatColumnWidths, parseColumnWidths, storedColumnLock } from './table-resize-model.js';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-table-resize';
@@ -7,6 +7,7 @@ import { adjacentLimits, formatColumnWidths, parseColumnWidths, storedColumnLock
 	const WIDTHS_ATTR = 'data-ashlar-table-resize-widths';
 	const MIN_ATTR = 'data-ashlar-table-resize-min';
 	const MAX_ATTR = 'data-ashlar-table-resize-max';
+	const LABEL_ATTR = 'data-ashlar-table-resize-label';
 	const RESIZE_MIN_WIDTH = 40;
 
 	if (typeof window !== 'undefined' && window.Ashlar && window.Ashlar[DOM_ATTRIBUTE] !== undefined) return;
@@ -27,18 +28,33 @@ import { adjacentLimits, formatColumnWidths, parseColumnWidths, storedColumnLock
 		el[DOM_ATTRIBUTE]?._syncWidths();
 	}
 
+	function _applyLabel(el) {
+		el[DOM_ATTRIBUTE]?._syncLabels();
+	}
+
 	// ─── Attribute Contract (SSOT) ──────────────────────────
 	const ATTRIBUTES = {
 		'data-ashlar-table-resize':        { prop: '_mode', type: 'enum', values: ['independent', 'adjacent'], fallback: '', effect: _applyResize, description: 'Opt-in column resize: independent (the table width follows) or adjacent (the next column gives or takes the difference)' },
-		'data-ashlar-table-resize-widths': { prop: '_widths', type: 'string', fallback: '', effect: _applyWidths, description: 'Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable' },
+		'data-ashlar-table-resize-widths': { prop: '_widths', type: 'string', fallback: '', effect: _applyWidths, description: 'Column widths in pixels, comma-separated, one per column-header cell; written when a resize ends, persistable' },
 		'data-ashlar-table-resize-min':    { type: 'float', description: 'Minimum width in pixels of a resizable column (on its <th>)' },
 		'data-ashlar-table-resize-max':    { type: 'float', description: 'Maximum width in pixels of a resizable column (on its <th>)' },
+		'data-ashlar-table-resize-label':  { type: 'string', effect: _applyLabel, description: 'Accessibility label of the resize handles, followed by the name of the column' },
 		'data-ashlar-table-resize-handle': { type: 'marker', description: 'Resize handle written into a resizable <th> by the component' }
 	};
 
 	const ATTR_SPEC = attrSpec(ATTRIBUTES);
 
 	// ─── Component ─────────────────────────────────────────────
+
+	// The first text of a header cell names its column; sort and filter controls come after it.
+	function _columnName(th) {
+		const texts = document.createTreeWalker(th, NodeFilter.SHOW_TEXT);
+		while (texts.nextNode()) {
+			const text = texts.currentNode.data.trim();
+			if (text) return text;
+		}
+		return '';
+	}
 
 	function AshlarTableResize(dom) {
 		// Instance identity (DOCTRINE.md:148): claim the host first; a second construction on the same host returns the first instance.
@@ -54,6 +70,7 @@ import { adjacentLimits, formatColumnWidths, parseColumnWidths, storedColumnLock
 		this._adopted = null;
 
 		const self = this;
+		this._scheduleAria = createBatcher(function () { self._syncAria(); });
 
 		// The table asks every time it builds or adopts a lock; answering fills detail.lock.
 		this._onLockColumns = function (e) {
@@ -61,6 +78,8 @@ import { adjacentLimits, formatColumnWidths, parseColumnWidths, storedColumnLock
 			const request = e.detail;
 			self._adopted = request.adopted;
 			if (!self._mode) return;
+			// The lock is in place when the batch runs.
+			self._scheduleAria();
 			const stored = self._storedWidths();
 			if (stored) {
 				if (request.adopted && !self._authoredColsMatch()) return;
@@ -139,15 +158,48 @@ import { adjacentLimits, formatColumnWidths, parseColumnWidths, storedColumnLock
 			handle.setAttribute('data-ashlar-table-resize-handle', '');
 			handle.setAttribute('role', 'separator');
 			handle.setAttribute('aria-orientation', 'vertical');
+			handle.setAttribute('tabindex', '0');
+			// Widths also change without a lock (an automatic layout, a wider host): the values are right when they are read out.
+			handle.addEventListener('focus', function () { self._syncAria(); });
 			th.appendChild(handle);
 			self._handles.push({
 				el: handle,
+				i: i,
 				resize: createResize(handle, {
 					onStart: function () { return self._startDrag(i); },
-					onResize: function (size) { self._moveDrag(size); },
+					onResize: function (size) {
+						self._moveDrag(size);
+						handle.setAttribute('aria-valuenow', Math.round(size));
+					},
 					onEnd: function (end) { self._endDrag(end); }
 				})
 			});
+		});
+		this._syncLabels();
+		this._scheduleAria();
+	};
+
+	AshlarTableResize.prototype._syncLabels = function () {
+		if (!this._handles.length) return;
+		const label = this.dom.getAttribute(LABEL_ATTR) || 'Resize column';
+		const ths = this.ths;
+		this._handles.forEach(function (h) {
+			h.el.setAttribute('aria-label', [label, _columnName(ths[h.i])].filter(Boolean).join(': '));
+		});
+	};
+
+	// The width of each handle's column and how far it can go. No maximum is the largest integer: a missing
+	// aria-valuemax means 100.
+	AshlarTableResize.prototype._syncAria = function () {
+		if (!this._handles.length) return;
+		const mode = this._mode;
+		const widths = this.ths.map(_offsetWidth);
+		const limits = this._limits();
+		this._handles.forEach(function (h) {
+			const reach = columnReach(h.i, widths, limits, mode);
+			h.el.setAttribute('aria-valuemin', Math.round(reach.min));
+			h.el.setAttribute('aria-valuemax', Math.round(Math.min(reach.max, Number.MAX_SAFE_INTEGER)));
+			h.el.setAttribute('aria-valuenow', widths[h.i]);
 		});
 	};
 
@@ -161,22 +213,20 @@ import { adjacentLimits, formatColumnWidths, parseColumnWidths, storedColumnLock
 		return el.offsetWidth;
 	}
 
-	// pointerdown on a handle: lock if nothing locked yet (the rows as they are now), measure, derive the limits.
+	// pointerdown or the first arrow key on a handle: lock if nothing locked yet (the rows as they are now), measure,
+	// derive the limits. One handle at a time.
 	AshlarTableResize.prototype._startDrag = function (i) {
+		if (this._drag) return false;
 		// No colgroup yet, or the table has not asked about its lock yet (_adopted still null): ask it to lock now.
 		if (!this._colgroup() || this._adopted === null) this._requestRelock();
 		if (!this._colgroup() || this._adopted === null) return false;
 		if (this._adopted && !this._authoredColsMatch()) return false;
 		const limits = this._limits();
 		const start = this.ths.map(_offsetWidth);
-		let j = -1;
-		if (this._mode === 'adjacent') {
-			for (let k = i + 1; k < start.length && j === -1; k++) if (start[k] > 0) j = k;
-			if (j === -1) return false;
-		}
-		const range = j === -1 ? limits[i] : adjacentLimits(start[i], start[j], limits[i], limits[j]);
-		this._drag = { i: i, j: j, start: start, limits: limits, live: null, width: this.table.style.width };
-		return { size: start[i], min: range.min, max: range.max };
+		const reach = columnReach(i, start, limits, this._mode);
+		if (this._mode === 'adjacent' && reach.j === -1) return false;
+		this._drag = { i: i, j: reach.j, start: start, limits: limits, live: null, width: this.table.style.width };
+		return { size: start[i], min: reach.min, max: reach.max };
 	};
 
 	AshlarTableResize.prototype._moveDrag = function (size) {
@@ -204,6 +254,7 @@ import { adjacentLimits, formatColumnWidths, parseColumnWidths, storedColumnLock
 			this._paint(d.start, d.start, d.limits);
 			// The drag painted the table width inline; a canceled drag puts back the width it found.
 			this.table.style.width = d.width;
+			this._scheduleAria();
 			return;
 		}
 		if (!d.live) return;

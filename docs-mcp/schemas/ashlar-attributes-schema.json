@@ -3489,6 +3489,14 @@
 					"role": "state",
 					"description": "Resize handle written into a resizable <th> by the component"
 				},
+				"data-ashlar-table-resize-label": {
+					"type": "string",
+					"direction": "author",
+					"read_by": "table-resize",
+					"consumed_by": "js",
+					"role": "input",
+					"description": "Accessibility label of the resize handles, followed by the name of the column"
+				},
 				"data-ashlar-table-resize-max": {
 					"type": "float",
 					"read_by": "table-resize",
@@ -3510,7 +3518,7 @@
 					"read_by": "table-resize",
 					"consumed_by": "js",
 					"role": "state",
-					"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
+					"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a resize ends, persistable"
 				}
 			}
 		},
@@ -3564,7 +3572,7 @@
 					"read_by": "table-select",
 					"consumed_by": "js",
 					"role": "input",
-					"description": "Header cell or checkbox that selects every rendered row"
+					"description": "Header cell or checkbox that selects every row that passes the table filter"
 				},
 				"data-ashlar-table-select-all-label": {
 					"type": "string",

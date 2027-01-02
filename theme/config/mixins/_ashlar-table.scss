@@ -9,6 +9,7 @@
 @use 'breakpoints' as *;
 @use 'transitions' as *;
 @use 'interaction' as *;
+@use 'focus' as *;
 @use 'motion' as *;
 @use 'layout' as *;
 @use 'card' as *;
@@ -30,6 +31,9 @@
 //
 // State-driven CSS (spacer rows, content overflow fix) stays in
 // the co-located JS SCSS file.
+
+// Children of [data-ashlar-table] beside the table. `:where()` adds no specificity.
+$_chrome: ':where(header, footer, section, article, aside, nav, search, form, fieldset, details, div, p, ul, ol, menu, [class])';
 
 @mixin ashlar-table {
 	@include border;
@@ -57,8 +61,9 @@
 		max-block-size: var(--table-max-block-size, min(calc(100dvh - var(--app-header-height, 3.5rem) - 5rem), 44rem));
 
 		// Keep chrome children (toolbar, filters, chips, footer) pinned to the visible
-		// scrollport width during horizontal scroll.
-		> :not(table, template, script, [hidden]) {
+		// scrollport width during horizontal scroll. The tags are named because a universal
+		// subject after `:has()` restyles the whole page on every DOM change.
+		> #{$_chrome}:not(table, template, script, [hidden]) {
 			inline-size: 100cqi;
 			min-inline-size: 0;
 			position: sticky;
@@ -114,7 +119,7 @@
 			overflow: clip;
 			max-block-size: none;
 
-			> :not(table, template, script, [hidden]) {
+			> #{$_chrome}:not(table, template, script, [hidden]) {
 				inline-size: auto;
 			}
 		}
@@ -482,6 +487,11 @@
 
 	&:active {
 		border-inline-end-color: hsl(var(--color-primary));
+	}
+
+	// An outline, not the focus-ring halo: the strip is 6px wide at the edge of its cell.
+	&:focus-visible {
+		@include focus-border-thicken;
 	}
 }
 

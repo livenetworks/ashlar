@@ -98,7 +98,7 @@ When the list has no item template, it parses `record.html` as application marku
 | `data-ashlar-item-id` | `[data-ashlar-item]` | Unique ID of the row item. |
 | `data-ashlar-item-select` | `<input>` | Checkbox inside item template for row selection. |
 | `data-ashlar-item-action="name"` | `<button>` | Item action button (dispatches `ashlar-list:item-action`). |
-| `data-ashlar-list-select-all` | `<input>` | Global select-all checkbox for list items. |
+| `data-ashlar-list-select-all` | `<input>` | Selects every item that passes the current search and filter, including items outside the DOM; unchecking leaves filtered-out selections alone. Its `checked` and `indeterminate` states follow the filtered set. Hidden in windowed mode. |
 | `data-ashlar-list-field="key"` | Sub-element | Maps element value (via `readValue()`) to record property for sorting/filtering. |
 | `data-ashlar-list-total` | `<span>` | Target element to display total record count. |
 | `data-ashlar-list-filtered` | `<span>` | Target element to display filtered count. |

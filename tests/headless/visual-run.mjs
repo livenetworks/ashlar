@@ -107,4 +107,6 @@ const passed = results.filter((r) => r.code === 0).length;
 console.log(`\nVisual Suite Result: ${passed}/${results.length} passed.`);
 if (passed === results.length) {
 	console.log(`✨ All tested pages exhibit consistent visual structure and responsive layout equivalence.\n`);
+} else {
+	process.exit(1);
 }

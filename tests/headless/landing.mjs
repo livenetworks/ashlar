@@ -176,7 +176,8 @@ run('demo/landing/index.html', async ({ page }) => {
 		}
 		const urls = await page.evaluate(() => {
 			const set = new Set();
-			document.querySelectorAll('a[href]:not([href^="#"])').forEach(a => set.add(a.href));
+			// Same-site links only: mailto:, tel: and external hosts are not requested.
+			document.querySelectorAll('a[href]:not([href^="#"])').forEach(a => { if (a.origin === location.origin) set.add(a.href); });
 			document.querySelectorAll('img[src]:not([src^="data:"])').forEach(i => set.add(i.src));
 			document.querySelectorAll('link[href]:not([rel="preconnect"])').forEach(l => {
 				if (l.href.startsWith(location.origin)) set.add(l.href);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { indexedDB, IDBKeyRange } from 'fake-indexeddb';
+import { installBundlerResolve, setupAttrObserver, makeHost } from './_attr-observer-env.js';
 
 import {
 	extractUrl,
@@ -13,6 +14,7 @@ import {
 	buildQueryParams,
 	buildQueryUrl,
 	joinUrl,
+	resolveUrl,
 	unwrapEnvelope,
 	DEFAULT_PARAM_KEYS
 } from '../components/api-connector/src/connector-core.js';
@@ -66,6 +68,57 @@ test('http-core: isIdempotentMethod correctly identifies GET and HEAD only', () 
 });
 
 // ─── ashlar-api-connector / connector-core Tests ─────────────────
+
+test('connector-core: resolveUrl uses an absolute URL as it is', () => {
+	assert.equal(resolveUrl('http://h', 'http://h/tasks'), 'http://h/tasks');
+	assert.equal(resolveUrl('http://h', 'HTTPS://other/tasks/'), 'HTTPS://other/tasks');
+});
+
+test('connector-core: resolveUrl uses a protocol-relative URL as it is', () => {
+	assert.equal(resolveUrl('http://h', '//cdn.h/tasks'), '//cdn.h/tasks');
+});
+
+test('connector-core: resolveUrl joins a relative URL to the base URL', () => {
+	assert.equal(resolveUrl('http://h/api/', '/tasks'), 'http://h/api/tasks');
+	assert.equal(resolveUrl('http://h/api', 'tasks'), 'http://h/api/tasks');
+	assert.equal(resolveUrl('/api', '/go?to=http://x'), '/api/go?to=http://x');
+	assert.equal(resolveUrl('', '/tasks'), '/tasks');
+	assert.equal(resolveUrl('', 'http://h/tasks'), 'http://h/tasks');
+});
+
+const DELETE_URL_CASES = [
+	['no url', undefined, 'http://h/api/tasks/42', 'http://h/api/tasks/bulk-delete'],
+	['a relative url', '/archive/7', 'http://h/api/archive/7', 'http://h/api/archive/7'],
+	['an absolute url', 'https://other/archive/7', 'https://other/archive/7', 'https://other/archive/7']
+];
+
+for (const [name, url, deleteTarget, bulkTarget] of DELETE_URL_CASES) {
+	test(`api-connector: delete and bulkDelete with ${name}`, async () => {
+		installBundlerResolve();
+		const env = setupAttrObserver();
+		try {
+			const requests = [];
+			globalThis.window.fetch = (target, options) => {
+				requests.push([options.method, target]);
+				return Promise.resolve({ ok: true, status: 204 });
+			};
+			await import(`../components/api-connector/src/api-connector.js?case=${encodeURIComponent(name)}`);
+			const host = Object.assign(new EventTarget(), { attributes: [], matches: () => true, querySelectorAll: () => [] }, makeHost({
+				'data-ashlar-api-connector': '',
+				'data-ashlar-api-base-url': 'http://h/api',
+				'data-ashlar-api-path': '/tasks'
+			}));
+			globalThis.window.Ashlar.ashlarApiConnector(host);
+			const connector = host.ashlarApiConnector;
+			await connector.delete(42, url);
+			await connector.bulkDelete([1, 2], url);
+			assert.deepEqual(requests, [['DELETE', deleteTarget], ['DELETE', bulkTarget]]);
+			connector.destroy();
+		} finally {
+			env.restore();
+		}
+	});
+}
 
 test('connector-core: buildQueryParams serializes full query options', () => {
 	const query = {

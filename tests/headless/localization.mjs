@@ -270,11 +270,12 @@ run('demo/admin/localization.html', async ({ page }) => {
 		await expectEq(outText, 'demo-price-raw', 'Raw: —', 'Raw <output> shows dash when empty');
 	});
 
-	await section('ashlar-number: data-ashlar-number-min is enforced (documented contract)', async () => {
-		// ATTRIBUTES: "Minimum allowed numeric value"; page prose: "clamped during input".
+	await section('ashlar-number: data-ashlar-number-min is not clamped while typing', async () => {
+		// docs-mcp/components/number.md: a declared minimum, because a prefix such as "1" of "10" cannot be blocked.
 		await load();
 		await typeInto('demo-qty', '-5');
-		await expectEq(numRaw, 'demo-qty', 0, 'Quantity (min 0): typing -5 is clamped/rejected to >= 0');
+		await expectEq(visible, 'demo-qty', '-5', 'Quantity (min 0): typing -5 stays -5');
+		await expectEq(numRaw, 'demo-qty', -5, 'Quantity (min 0): raw value is -5');
 	});
 
 	// ─── 4. ashlar-date ────────────────────────────────────────────
@@ -384,6 +385,34 @@ run('demo/admin/localization.html', async ({ page }) => {
 			assert(r.before === '25.07.2026' && r.after === expected,
 				`${label}: expected "25.07.2026" -> ${JSON.stringify(expected)}, got ${JSON.stringify(r.before)} -> ${JSON.stringify(r.after)}`);
 		}
+	});
+
+	await section('ashlar-date: data-ashlar-date holds a pattern or a date on text elements', async () => {
+		await load();
+		const mount = (tag, attrs, text) => page.evaluate(async (tag, attrs, text) => {
+			const el = document.createElement(tag);
+			for (const name in attrs) el.setAttribute(name, attrs[name]);
+			el.textContent = text;
+			document.getElementById('demo-localization-scope').appendChild(el);
+			await new Promise(r => setTimeout(r, 50));
+			const out = el.textContent;
+			el.remove();
+			return out;
+		}, tag, attrs, text);
+		const cases = [
+			['pattern on <time>', 'time', { 'data-ashlar-date': 'd MMM yyyy', datetime: '2026-07-25' }, '', '25 Jul 2026'],
+			['pattern on <td>', 'td', { 'data-ashlar-date': 'dd.MM.yyyy', 'data-ashlar-value': '2026-07-25' }, '', '25.07.2026'],
+			['pattern, date in the text', 'td', { 'data-ashlar-date': 'yyyy-MM-dd' }, '07/25/2026', '2026-07-25'],
+			['ISO date', 'td', { 'data-ashlar-date': '2026-07-25' }, '', 'Jul 25, 2026'],
+			['date with a month name', 'td', { 'data-ashlar-date': '25 July 2026' }, '', 'Jul 25, 2026'],
+			['keyword', 'td', { 'data-ashlar-date': 'long', 'data-ashlar-value': '2026-07-25' }, '', 'July 25, 2026']
+		];
+		const failed = [];
+		for (const [label, tag, attrs, text, expected] of cases) {
+			const got = await mount(tag, attrs, text);
+			if (got !== expected) failed.push(`${label}: expected "${expected}", got "${got}"`);
+		}
+		assert(failed.length === 0, `Every pattern and date renders${failed.length ? ' - ' + failed.join('; ') : ''}`);
 	});
 
 	await section('Locale picker: search filter in popover', async () => {

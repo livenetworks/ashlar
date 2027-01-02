@@ -65,7 +65,7 @@ Read the targeted authoritative file for your task instead of scanning the full 
 ## Data Display & Tables
 
 - [table](docs-mcp/components/table.md): A high-performance table component supporting server-side rendering (SSR), data-driven templates, virtual scrolling, sorting, and row selection.
-- [table-resize](docs-mcp/components/table-resize.md): Opt-in column resize for a table host: drag handles in the header cells, widths stored in an attribute and applied through the table's column lock.
+- [table-resize](docs-mcp/components/table-resize.md): Opt-in column resize for a table host: pointer and keyboard handles in the header cells, widths stored in an attribute and applied through the table's column lock.
 - [table-columns](docs-mcp/components/table-columns.md): Opt-in column visibility for a table host: toggle checkboxes write a hidden-column list attribute, and the header and body cells of those columns are hidden.
 - [table-select](docs-mcp/components/table-select.md): Opt-in row selection for a table host: row checkboxes, a select-all checkbox and a footer counter; selected rows carry a state attribute and the selected ids are readable on the instance.
 - [list](docs-mcp/components/list.md): A high-performance presenter component for rendering lists, cards, or grids with virtual scrolling, client-side sorting, filtering, searching, and selection.

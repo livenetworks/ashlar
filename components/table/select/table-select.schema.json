@@ -41,7 +41,7 @@
 				"src/table-select.js"
 			],
 			"type": "trigger",
-			"description": "Header cell or checkbox that selects every rendered row"
+			"description": "Header cell or checkbox that selects every row that passes the table filter"
 		},
 		"data-ashlar-table-select-all-label": {
 			"direction": "both",

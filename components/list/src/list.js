@@ -1,4 +1,4 @@
-import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, registerComponent, readValue, setHidden, restoreHidden, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, BUFFER_ROWS, parseRangeFilterKey, warn } from '../../core';
+import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, registerComponent, readValue, setHidden, restoreHidden, createWindowCache, createBatcher, getLocale, detectValueType, compareValues, attrBool, attrStr, defineAttrs, attrSpec, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, calculateSelectionState, recordSelectionIds, toggleRowSelection, toggleSelectAll, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, VIRTUAL_THRESHOLD, BUFFER_ROWS, parseRangeFilterKey, warn } from '../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-list';
@@ -240,7 +240,7 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		dom.addEventListener('ashlar-list:request-clear-filters', this._onRequestClearFilters);
 		this._onRequestClearSelection = function () {
 			if (!self._selectableActive) return;
-			self.selectedIds.clear();
+			self.selectedIds = new Set();
 			self._restoreSelection();
 			self._updateFooter();
 			dispatch(dom, 'ashlar-list:select', { list: self.name, selectedIds: self.selectedIds, count: 0 });
@@ -524,7 +524,7 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		this._queryGen++;
 		this._data = [];
 		this._filteredData = [];
-		this.selectedIds.clear();
+		this.selectedIds = new Set();
 		this._itemHeight = 0;
 		this._vStart = -1;
 		this._vEnd = -1;
@@ -946,6 +946,7 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		} else {
 			this._mount([], 0, 0);
 		}
+		if (this._selectable) this._updateSelectAll();
 
 		dispatch(this.dom, 'ashlar-list:empty', {
 			term: this.isDataDriven ? this._resultSearch : this._searchTerm,
@@ -953,9 +954,10 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		});
 	};
 
-	AshlarList.prototype._hasRowTemplate = function () {
-		const tplName = '[data-ashlar-template="' + this.name + '-row"]';
-		return !!(this.dom.querySelector(tplName + ', template[data-ashlar-item]') || document.querySelector(tplName));
+	// Looked up once per render pass: a name in the list, then in the document, then the unnamed one.
+	AshlarList.prototype._rowTemplate = function () {
+		const named = '[data-ashlar-template="' + this.name + '-row"]';
+		return this.dom.querySelector(named) || document.querySelector(named) || this.dom.querySelector('template[data-ashlar-item]');
 	};
 
 	AshlarList.prototype._parseHtmlItem = function (html) {
@@ -968,7 +970,7 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 	// Rows for the records, in order. Template rows and generated rows match by id and update in place;
 	// HTML rows (item.html without a template) reuse their DOM node when their key and html string match.
 	AshlarList.prototype._itemsFor = function (records) {
-		const hasTemplate = this._hasRowTemplate();
+		const template = this._rowTemplate();
 		const pool = createKeyPool();
 		const htmlPool = createKeyPool();
 		const unkeyedHtml = new Map();
@@ -993,11 +995,11 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 				items.push(this._buildPlaceholderItem());
 				continue;
 			}
-			if (hasTemplate) {
+			if (template) {
 				const key = _key(record);
 				keys.push(key);
 				const el = pool.take(key);
-				const built = (el && this._reuseItem(el, record)) || this._buildTemplateItem(record);
+				const built = (el && this._reuseItem(el, record)) || this._buildTemplateItem(record, template);
 				if (built) items.push(built);
 			} else if (record && record.html) {
 				const key = htmlRecordKey(record, 'data-ashlar-item-id');
@@ -1056,16 +1058,9 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		return el;
 	};
 
-	AshlarList.prototype._buildTemplateItem = function (item) {
-		let clone = cloneTemplateScoped(this.dom, this.name + '-row', 'ashlar-list');
-		if (!clone) {
-			const genericTpl = this.dom.querySelector('template[data-ashlar-item]');
-			if (genericTpl) {
-				clone = document.importNode(genericTpl.content, true);
-			}
-		}
-
-		const el = clone ? (clone.querySelector('[data-ashlar-item]') || clone.firstElementChild) : null;
+	AshlarList.prototype._buildTemplateItem = function (item, template) {
+		const clone = template.content.cloneNode(true);
+		const el = clone.querySelector('[data-ashlar-item]') || clone.firstElementChild;
 		if (!el) return null;
 		el._ashlarTokens = compileTokens(el);
 		applyTokens(el._ashlarTokens, item);
@@ -1093,8 +1088,9 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 	};
 
 	AshlarList.prototype._buildItem = function (item) {
-		if (this._hasRowTemplate()) {
-			const tplEl = this._buildTemplateItem(item);
+		const template = this._rowTemplate();
+		if (template) {
+			const tplEl = this._buildTemplateItem(item, template);
 			if (tplEl) return tplEl;
 		}
 		if (item && item.html) {
@@ -1173,13 +1169,8 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 				return;
 			}
 
-			if (cb.checked) {
-				self.selectedIds.add(String(id));
-				itemEl.classList.add('ashlar-item-selected');
-			} else {
-				self.selectedIds.delete(String(id));
-				itemEl.classList.remove('ashlar-item-selected');
-			}
+			self.selectedIds = toggleRowSelection(self.selectedIds, String(id), cb.checked);
+			itemEl.classList.toggle('ashlar-item-selected', cb.checked);
 
 			self._updateSelectAll();
 			self._updateFooter();
@@ -1200,24 +1191,11 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 			};
 			this._onSelectAll = function () {
 				const checked = self._selectAllCheckbox.checked;
-				const items = self.tbody.querySelectorAll('[data-ashlar-item]');
-				for (let i = 0; i < items.length; i++) {
-					const itemEl = items[i];
-					const id = itemEl.getAttribute('data-ashlar-item-id');
-					const cb = itemEl.querySelector('[data-ashlar-item-select]');
-					if (id != null) {
-						if (checked) {
-							self.selectedIds.add(String(id));
-							itemEl.classList.add('ashlar-item-selected');
-						} else {
-							self.selectedIds.delete(String(id));
-							itemEl.classList.remove('ashlar-item-selected');
-						}
-						if (cb) cb.checked = checked;
-					}
-				}
+				const ids = recordSelectionIds(self._filteredData, 'data-ashlar-item-id', self._hasInitialSeed);
+				self.selectedIds = toggleSelectAll(self.selectedIds, ids, checked);
+				self._restoreSelection();
 
-				dispatch(self.dom, 'ashlar-list:select-all', { list: self.name, selected: checked });
+				dispatch(self.dom, 'ashlar-list:select-all', { list: self.name, selected: self._selectAllCheckbox.checked });
 				dispatch(self.dom, 'ashlar-list:select', {
 					list: self.name,
 					selectedIds: self.selectedIds,
@@ -1244,7 +1222,7 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 			this._selectAllCheckbox = null;
 		}
 
-		this.selectedIds.clear();
+		this.selectedIds = new Set();
 		if (this.tbody) {
 			const items = this.tbody.querySelectorAll('[data-ashlar-item]');
 			for (let i = 0; i < items.length; i++) {
@@ -1264,21 +1242,15 @@ import { cloneTemplateScoped, dispatch, requestData, staleDelivery, fill, regist
 		this._updateFooter();
 	};
 
+	// Checked/indeterminate follow the items that pass the filter, also those outside the DOM.
 	AshlarList.prototype._updateSelectAll = function () {
-		if (!this._selectAllCheckbox) return;
-		const items = this.tbody.querySelectorAll('[data-ashlar-item]');
-		let allSelected = true;
-		let hasId = false;
-		for (let i = 0; i < items.length; i++) {
-			const id = items[i].getAttribute('data-ashlar-item-id');
-			if (id == null) continue;
-			hasId = true;
-			if (!this.selectedIds.has(id)) {
-				allSelected = false;
-				break;
-			}
-		}
-		this._selectAllCheckbox.checked = hasId && allSelected;
+		if (!this._selectAllCheckbox || this._windowed) return;
+		const state = calculateSelectionState(
+			recordSelectionIds(this._filteredData, 'data-ashlar-item-id', this._hasInitialSeed),
+			this.selectedIds
+		);
+		this._selectAllCheckbox.checked = state.isAllSelected;
+		this._selectAllCheckbox.indeterminate = state.isIndeterminate;
 	};
 
 	AshlarList.prototype._requestData = function () {

@@ -134,7 +134,7 @@ Add `data-ashlar-list-window` to fetch only the slices near the viewport while c
 | `data-ashlar-list-field` *(author)* | Element inside `[data-ashlar-item]` | Property name string | — | Maps element value (via `readValue`) to record properties for SSR filter/sort and seed hydration. |
 | `data-ashlar-field` *(author & runtime)* | Element inside row template | Property name string | — | Populated via `fill()` on Data-Driven renders; also read during SSR parsing. |
 | `data-ashlar-item-select` *(author)* | `<input type="checkbox">` inside row | Marker | — | Toggles selection state for that item. |
-| `data-ashlar-list-select-all` *(author)* | `<input type="checkbox">` inside root | Marker | — | Selects or clears all currently rendered items (hidden in windowed mode). |
+| `data-ashlar-list-select-all` *(author)* | `<input type="checkbox">` inside root | Marker | — | Selects every item that passes the current search and filter, including items outside the DOM; unchecking leaves filtered-out selections alone. Its `checked` and `indeterminate` states follow the filtered set. Hidden in windowed mode. |
 | `data-ashlar-item-action` *(author)* | Button inside row | Action string (e.g. `"delete"`) | — | Emits `ashlar-list:item-action` on click. |
 | `data-ashlar-list-total` *(author)* | Text element | Marker | — | Formatted total count. |
 | `data-ashlar-list-filtered` *(author)* | Text element | Marker | — | Formatted filtered count; parent element hides automatically when unfiltered. |

@@ -1,0 +1,210 @@
+/* Layout of the demo page blocks in Tailwind mode. The SCSS mode has it in ../scss/pages/.
+   scripts/build-tailwind.mjs appends this file to dist/admin-tailwind.css only: it is not part of the published theme. */
+
+/* Banner shared by table.html, table-api.html and table-seed.html */
+#table-modes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	gap: 1rem;
+	margin-top: 1rem;
+}
+
+#table-modes > li {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	background-color: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.75rem;
+	overflow: clip;
+}
+
+[data-ashlar-mode="dark"] #table-modes > li {
+	background-color: #0f172a;
+	border-color: #1e293b;
+}
+
+#table-modes > li[aria-current="page"] {
+	border-top: 3px solid #4f46e5;
+}
+
+#table-modes > li > header {
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid #f1f5f9;
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+
+[data-ashlar-mode="dark"] #table-modes > li > header {
+	border-bottom-color: #1e293b;
+}
+
+#table-modes > li > main {
+	padding: 1rem;
+}
+
+#table-modes > li > main > p {
+	margin: 0 0 0.75rem 0;
+}
+
+/* Add tile & flat card (cards.html) */
+#demo-card-add,
+#demo-card-flat {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1rem;
+	list-style: none;
+	padding: 0;
+	margin: 0.5rem 0 1rem 0;
+}
+
+@media (min-width: 768px) {
+	#demo-card-add,
+	#demo-card-flat {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 1024px) {
+	#demo-card-add {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+#demo-card-add > li,
+#demo-card-flat > li {
+	display: flex;
+}
+
+#demo-card-add article,
+#demo-card-flat article {
+	width: 100%;
+	padding: 1rem;
+	background-color: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.75rem;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+[data-ashlar-mode="dark"] #demo-card-add article,
+[data-ashlar-mode="dark"] #demo-card-flat article {
+	background-color: #0f172a;
+	border-color: #1e293b;
+}
+
+#demo-card-flat > li:last-child > article {
+	box-shadow: none;
+}
+
+#demo-card-add h5,
+#demo-card-flat h5 {
+	margin: 0;
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+
+#demo-card-add p,
+#demo-card-flat p {
+	margin: 0;
+	font-size: 0.8125rem;
+	color: #64748b;
+}
+
+[data-ashlar-mode="dark"] #demo-card-add p,
+[data-ashlar-mode="dark"] #demo-card-flat p {
+	color: #94a3b8;
+}
+
+#demo-card-add > li > button {
+	width: 100%;
+	flex-direction: column;
+	padding: 1rem;
+	background-color: transparent;
+	border-style: dashed;
+	border-radius: 0.75rem;
+	box-shadow: none;
+}
+
+/* Dashboard (index.html) */
+#dashboard-welcome {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1.5rem;
+}
+
+#dashboard-welcome h2 {
+	margin: 0;
+	font-size: 1.875rem;
+	font-weight: 700;
+	line-height: 1.25;
+	letter-spacing: -0.025em;
+}
+
+#dashboard-welcome p {
+	margin: 0.25rem 0 0 0;
+	color: #64748b;
+}
+
+[data-ashlar-mode="dark"] #dashboard-welcome p {
+	color: #94a3b8;
+}
+
+#dashboard-welcome header > p:first-child {
+	margin: 0 0 0.25rem 0;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: #4f46e5;
+}
+
+[data-ashlar-mode="dark"] #dashboard-welcome header > p:first-child {
+	color: #818cf8;
+}
+
+#dashboard-welcome > ul {
+	display: flex;
+	gap: 0.5rem;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+#dashboard-stats > ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	gap: 1.5rem;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+#dashboard-stats > ul > li {
+	display: grid;
+}
+
+#dashboard-main {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.5rem;
+	align-items: start;
+}
+
+/* The side column needs the full content width of a 1440px screen */
+@media (min-width: 1440px) {
+	#dashboard-main {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	}
+}
+
+#dashboard-side {
+	display: grid;
+	gap: 1.5rem;
+}
+
+#dashboard-main > .section-card,
+#dashboard-side > .section-card {
+	margin-bottom: 0;
+}

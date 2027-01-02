@@ -250,9 +250,9 @@ export const PAGE_SPECS = {
 	'index': {
 		name: 'index',
 		interactive: true,
-		selectors: ['.section-card', '#stats li', 'header', 'aside', '#demo-density-trigger'],
+		selectors: ['.section-card', '#dashboard-stats li', 'header', 'aside', '#demo-density-trigger'],
 		interaction: async (page, engine) => {
-			const statCards = await page.$$('#stats li');
+			const statCards = await page.$$('#dashboard-stats li');
 			assert(statCards.length > 0, `${engine}: Dashboard renders stat items`);
 
 			// Test density switching via the dashboard menu popover
@@ -513,6 +513,10 @@ export const PAGE_SPECS = {
 		name: 'table-api',
 		interactive: true,
 		selectors: ['.section-card', 'table', 'th'],
+		// The columns get their widths from the rows, which arrive from the server after the load.
+		setup: async (page) => {
+			await page.waitForSelector('#hybrid-table tr[data-ashlar-table-row]');
+		},
 		interaction: async (page, engine) => {
 			const th = await page.$('th[data-ashlar-sort], th');
 			if (th) {

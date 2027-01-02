@@ -1,8 +1,8 @@
-function Mr() {
+function Br() {
   return typeof window > "u" ? !1 : window.Ashlar && window.Ashlar.debug === !0 ? !0 : !!(window.Ashlar && window.Ashlar._debugSink);
 }
-function He() {
-  return Mr() ? !0 : typeof document < "u" && document.body ? document.body.hasAttribute("data-ashlar-debug") || document.body.querySelector("[data-ashlar-debug]") !== null : !1;
+function We() {
+  return Br() ? !0 : typeof document < "u" && document.body ? document.body.hasAttribute("data-ashlar-debug") || document.body.querySelector("[data-ashlar-debug]") !== null : !1;
 }
 function wt(t) {
   if (typeof window > "u") return !1;
@@ -25,10 +25,10 @@ function K(t, ...e) {
   wt(n) && console.warn(t, ...e);
 }
 typeof window < "u" && (window.Ashlar = window.Ashlar || {});
-function ni(t, e) {
+function ci(t, e) {
   window.Ashlar = window.Ashlar || {}, window.Ashlar._debugSink = t, window.Ashlar._debugIsContained = e || null, window.Ashlar._refreshAttrFilter && window.Ashlar._refreshAttrFilter();
 }
-function ri(t) {
+function di(t) {
   window.Ashlar = window.Ashlar || {}, window.Ashlar._persistSink = t;
 }
 function q(t, e, n) {
@@ -49,7 +49,7 @@ function $(t, e, n) {
   });
   return t.dispatchEvent(o), o;
 }
-function Nr(t, e, n) {
+function Ur(t, e, n) {
   t._applyFilterAndSort(), t._vStart = -1, t._vEnd = -1, t._render(), t._updateFooter(), t._queryGen = (t._queryGen ?? 0) + 1;
   const a = {
     queryGen: t._queryGen,
@@ -75,57 +75,57 @@ function gt(t, e) {
 function pt(t) {
   return !!(t.offsetWidth || t.offsetHeight || t.getClientRects().length);
 }
-function Mt(t) {
+function Ot(t) {
   return !!(!t || t.ctrlKey || t.metaKey || t.shiftKey || t.altKey || typeof t.button == "number" && t.button !== 0);
 }
-function ai(t) {
+function ui(t) {
   if (!t) return !1;
   if (typeof t.closest == "function")
     return !!t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
   const e = String(t.tagName || "").toLowerCase();
   return e === "input" || e === "textarea" || e === "select" || !!t.isContentEditable;
 }
-function In(t) {
+function Mn(t) {
   return !!(!t || t.disabled || typeof t.getAttribute == "function" && t.getAttribute("aria-disabled") === "true" || typeof t.closest == "function" && t.closest("[inert]"));
 }
-function ii(t, e) {
-  return !t || !document.contains(t) || In(t) || e && typeof t[e] != "function" ? !1 : pt(t);
+function hi(t, e) {
+  return !t || !document.contains(t) || Mn(t) || e && typeof t[e] != "function" ? !1 : pt(t);
 }
-const si = /* @__PURE__ */ new Set(["href", "src", "action", "formaction", "xlink:href", "poster", "data"]), oi = /^(?:https?|mailto|tel):/i, li = /^data:image\/(?:png|jpe?g|gif|webp|avif);/i, ci = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-function ze(t) {
+const fi = /* @__PURE__ */ new Set(["href", "src", "action", "formaction", "xlink:href", "poster", "data"]), pi = /^(?:https?|mailto|tel):/i, mi = /^data:image\/(?:png|jpe?g|gif|webp|avif);/i, gi = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+function Ke(t) {
   if (!t || typeof t != "string") return !1;
   const e = t.trim().toLowerCase();
   return e.startsWith("on") || e === "srcdoc";
 }
-function We(t) {
-  return !t || typeof t != "string" ? !1 : si.has(t.trim().toLowerCase());
+function je(t) {
+  return !t || typeof t != "string" ? !1 : fi.has(t.trim().toLowerCase());
 }
-function Ft(t, e) {
+function Mt(t, e) {
   if (t == null) return !0;
   const n = String(t).replace(/[\u0000-\u0020\u007f]+/g, "");
-  if (!n || !ci.test(n) || oi.test(n)) return !0;
+  if (!n || !gi.test(n) || pi.test(n)) return !0;
   const a = e ? String(e).trim().toLowerCase() : "";
-  return !!((a === "src" || a === "poster") && li.test(n));
+  return !!((a === "src" || a === "poster") && mi.test(n));
 }
-function Fr(t, e) {
+function Hr(t, e) {
   if (!t || t.ctrlKey || t.metaKey || t.shiftKey || t.altKey || t.button !== 0 || !e) return !1;
   const n = e.getAttribute("href");
   if (!n) return !1;
   const a = n.trim();
-  if (!a || !Ft(a, "href")) return !1;
+  if (!a || !Mt(a, "href")) return !1;
   const o = e.getAttribute("target");
   if (o && o.trim().toLowerCase() !== "_self" || e.hasAttribute("download")) return !1;
-  const h = a.replace(/[\u0000-\u0020\u007f]+/g, "");
-  if (/^(?:mailto|tel):/i.test(h) || a === "#" || a.startsWith("#")) return !1;
+  const u = a.replace(/[\u0000-\u0020\u007f]+/g, "");
+  if (/^(?:mailto|tel):/i.test(u) || a === "#" || a.startsWith("#")) return !1;
   const i = typeof window < "u" && window.location ? window.location : null;
   if (i && i.origin && i.origin !== "null")
     try {
-      const c = new URL(a, i.href || i.origin);
-      if (c.origin === "null" || c.protocol !== "http:" && c.protocol !== "https:" || c.origin !== i.origin) return !1;
+      const d = new URL(a, i.href || i.origin);
+      if (d.origin === "null" || d.protocol !== "http:" && d.protocol !== "https:" || d.origin !== i.origin) return !1;
     } catch {
       return !1;
     }
-  else if (/^\/\//.test(h) || i && e.hostname && e.hostname !== i.hostname) return !1;
+  else if (/^\/\//.test(u) || i && e.hostname && e.hostname !== i.hostname) return !1;
   return !0;
 }
 function vt(t) {
@@ -140,20 +140,20 @@ function dt(t, e, n) {
     e.hidden = n;
   }
 }
-function qt(t, e) {
+function It(t, e) {
   const n = t.get(e);
   n && (n.hidden === null ? e.removeAttribute("hidden") : e.setAttribute("hidden", n.hidden), n.legacyHidden && e.classList.add("hidden"), t.delete(e));
 }
-function Pr(t, e) {
+function zr(t, e) {
   if (t === e) return 0;
   const n = t.compareDocumentPosition(e);
   return n & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : n & Node.DOCUMENT_POSITION_PRECEDING ? 1 : 0;
 }
-function qn(t) {
+function Nn(t) {
   const e = t.querySelector("thead"), n = e ? e.querySelector("tr:last-child") : null;
   return n ? Array.from(n.querySelectorAll("th")) : [];
 }
-function Ce(t, e) {
+function Re(t, e) {
   if (!t) return;
   if (e == null || isNaN(e)) {
     t.removeAttribute("data-ashlar-value"), "value" in t && t.tagName === "DATA" && (t.value = ""), t.ashlarNumber ? t.ashlarNumber.value = NaN : t.textContent = "";
@@ -162,19 +162,19 @@ function Ce(t, e) {
   const n = String(e);
   t.setAttribute("data-ashlar-value", n), "value" in t && t.tagName === "DATA" && (t.value = n), t.ashlarNumber ? t.ashlarNumber.value = e : t.textContent = n;
 }
-function Br(t) {
+function Wr(t) {
   const e = t.querySelector('input[name="_method"]');
   return ((e && e.value !== "" ? e.value : t.method) || "").toUpperCase();
 }
-function Dn(t, e) {
-  const n = !!(e && e.typed), a = e && e.exclude, o = {}, h = t.elements, i = {};
+function Pn(t, e) {
+  const n = !!(e && e.typed), a = e && e.exclude, o = {}, u = t.elements, i = {};
   if (n)
-    for (let c = 0; c < h.length; c++) {
-      const s = h[c];
+    for (let d = 0; d < u.length; d++) {
+      const s = u[d];
       s.name && s.type === "checkbox" && !s.disabled && (i[s.name] = (i[s.name] || 0) + 1);
     }
-  for (let c = 0; c < h.length; c++) {
-    const s = h[c];
+  for (let d = 0; d < u.length; d++) {
+    const s = u[d];
     if (!(!s.name || s.disabled || s.type === "file" || s.type === "submit" || s.type === "button") && !(a && s.matches && s.matches(a)))
       if (s.type === "checkbox")
         n && i[s.name] === 1 ? o[s.name] = s.checked : (o[s.name] || (o[s.name] = []), s.checked && o[s.name].push(s.value));
@@ -194,23 +194,23 @@ function Dn(t, e) {
   }
   return o;
 }
-function Le(t) {
+function Ie(t) {
   if (typeof t != "string") return !!t;
   const e = t.trim().toLowerCase();
   return e !== "false" && e !== "0" && e !== "" && e !== "off" && e !== "no";
 }
-function On(t, e) {
+function Fn(t, e) {
   const n = t.elements, a = [], o = {};
-  for (let h = 0; h < n.length; h++) {
-    const i = n[h];
+  for (let u = 0; u < n.length; u++) {
+    const i = n[u];
     i.name && i.type === "checkbox" && (o[i.name] = (o[i.name] || 0) + 1);
   }
-  for (let h = 0; h < n.length; h++) {
-    const i = n[h];
+  for (let u = 0; u < n.length; u++) {
+    const i = n[u];
     if (i.type === "file" || i.type === "submit" || i.type === "button") continue;
-    const c = i.getAttribute("data-ashlar-fill-as") || i.name;
-    if (!c || !(c in e)) continue;
-    const s = e[c];
+    const d = i.getAttribute("data-ashlar-fill-as") || i.name;
+    if (!d || !(d in e)) continue;
+    const s = e[d];
     if (i.type === "checkbox") {
       if (Array.isArray(s))
         i.checked = s.indexOf(i.value) !== -1;
@@ -220,7 +220,7 @@ function On(t, e) {
         });
         i.checked = r.indexOf(i.value) !== -1;
       } else
-        i.checked = Le(s);
+        i.checked = Ie(s);
       a.push(i);
     } else if (i.type === "radio")
       i.checked = i.value === String(s), a.push(i);
@@ -234,67 +234,67 @@ function On(t, e) {
   }
   return a;
 }
-function le(t, e, { get: n, set: a }) {
+function oe(t, e, { get: n, set: a }) {
   Object.defineProperty(t, "value", {
     get: function() {
       return n ? n.call(this) : e.get.call(this);
     },
     set: function(o) {
-      a ? a.call(this, o, (h) => e.set.call(this, h)) : e.set.call(this, o);
+      a ? a.call(this, o, (u) => e.set.call(this, u)) : e.set.call(this, o);
     },
     configurable: !0
   });
 }
-function di(t) {
+function _i(t) {
   return t.form !== void 0 ? t.form : t.closest ? t.closest("form") : null;
 }
-const ke = /* @__PURE__ */ new WeakMap(), Yn = /* @__PURE__ */ new WeakSet();
-let dn = 0;
-function Ye(t, e, n) {
-  const a = ke.get(t);
-  !a || di(t) !== e || a.forEach(function(o) {
+const Le = /* @__PURE__ */ new WeakMap(), er = /* @__PURE__ */ new WeakSet();
+let fn = 0;
+function Ze(t, e, n) {
+  const a = Le.get(t);
+  !a || _i(t) !== e || a.forEach(function(o) {
     o.queue(n);
   });
 }
-function ui(t) {
+function yi(t) {
   const e = t.target;
   if (e) {
-    if (Ye(e, e, t), e.elements)
-      for (let n = 0; n < e.elements.length; n++) Ye(e.elements[n], e, t);
-    if (dn > 0 && e.querySelectorAll) {
+    if (Ze(e, e, t), e.elements)
+      for (let n = 0; n < e.elements.length; n++) Ze(e.elements[n], e, t);
+    if (fn > 0 && e.querySelectorAll) {
       const n = e.querySelectorAll("*");
-      for (let a = 0; a < n.length; a++) Ye(n[a], e, t);
+      for (let a = 0; a < n.length; a++) Ze(n[a], e, t);
     }
   }
 }
 function he(t, e) {
-  Yn.has(document) || (Yn.add(document), document.addEventListener("reset", ui, !0));
+  er.has(document) || (er.add(document), document.addEventListener("reset", yi, !0));
   const n = t.form === void 0;
-  n && dn++;
+  n && fn++;
   let a = [], o = null;
-  function h() {
+  function u() {
     clearTimeout(o), o = null, a = [];
   }
   function i() {
     const r = a.some(function(l) {
       return !l.defaultPrevented;
     });
-    h(), r && t.isConnected && e();
+    u(), r && t.isConnected && e();
   }
-  const c = {
+  const d = {
     queue: function(r) {
       a[a.length - 1] !== r && (a.push(r), o === null && (o = setTimeout(i, 0)));
     }
   };
-  let s = ke.get(t);
-  return s || (s = /* @__PURE__ */ new Set(), ke.set(t, s)), s.add(c), {
-    cancel: h,
+  let s = Le.get(t);
+  return s || (s = /* @__PURE__ */ new Set(), Le.set(t, s)), s.add(d), {
+    cancel: u,
     dispose: function() {
-      h(), s.delete(c) && (s.size || ke.delete(t), n && dn--);
+      u(), s.delete(d) && (s.size || Le.delete(t), n && fn--);
     }
   };
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.coerceBool = Le, window.Ashlar.populateForm = On, window.Ashlar.serializeForm = Dn, window.Ashlar.resolveFormMethod = Br);
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.coerceBool = Ie, window.Ashlar.populateForm = Fn, window.Ashlar.serializeForm = Pn, window.Ashlar.resolveFormMethod = Wr);
 function Tt(...t) {
   return t.filter((e) => e != null && e !== "").map((e, n) => n === 0 ? e.replace(/\/+$/, "") : e.replace(/^\/+/, "").replace(/\/+$/, "")).filter(Boolean).join("/");
 }
@@ -304,21 +304,21 @@ function Zt(t, e) {
     Accept: "application/json"
   }, t, e ? { Authorization: e } : null);
 }
-function Ur(t, e = "ashlar-core") {
+function Kr(t, e = "ashlar-core") {
   try {
     return t ? JSON.parse(t) : {};
   } catch (n) {
     return console.error(`[${e}] Invalid headers JSON:`, n), {};
   }
 }
-const Hr = {};
-function hi(t, e) {
-  Hr[t] = e;
+const jr = {};
+function bi(t, e) {
+  jr[t] = e;
 }
-function fi(t) {
-  return Hr[t] || { ingress: (e) => e, egress: (e) => e };
+function wi(t) {
+  return jr[t] || { ingress: (e) => e, egress: (e) => e };
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.registerDataMapper = hi, window.Ashlar.getDataMapper = fi);
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.registerDataMapper = bi, window.Ashlar.getDataMapper = wi);
 function Z(t) {
   const e = t ? t.closest("[lang]") : null, n = (e ? e.getAttribute("lang") || e.lang : null) || (typeof document < "u" && document.documentElement ? document.documentElement.getAttribute("lang") || document.documentElement.lang : null) || (typeof navigator < "u" ? navigator.language : null);
   return n ? n.trim() : "en-US";
@@ -334,36 +334,36 @@ function Yt() {
     });
   }, "ashlar-core")));
 }
-const zr = {};
-function Wr(t, e) {
+const Vr = {};
+function Gr(t, e) {
   if (!t || typeof e != "object") return;
   const n = t.toLowerCase().split("-")[0];
-  zr[n] = e;
+  Vr[n] = e;
 }
-function Rt(t) {
+function xt(t) {
   if (!t) return null;
   const e = t.toLowerCase().split("-")[0];
-  return zr[e] || null;
+  return Vr[e] || null;
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.registerLocaleFallback = Wr, window.Ashlar.getLocaleFallback = Rt, window.Ashlar.ensureLocaleObserver = Yt);
-function pi(t) {
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.registerLocaleFallback = Gr, window.Ashlar.getLocaleFallback = xt, window.Ashlar.ensureLocaleObserver = Yt);
+function vi(t) {
   const e = t.length, n = new Int32Array(e), a = [];
   for (let i = 0; i < e; i++) {
-    const c = t[i];
+    const d = t[i];
     let s = 0, r = a.length;
     for (; s < r; ) {
       const l = s + r >> 1;
-      t[a[l]] < c ? s = l + 1 : r = l;
+      t[a[l]] < d ? s = l + 1 : r = l;
     }
     n[i] = s > 0 ? a[s - 1] : -1, a[s] = i;
   }
   const o = new Array(a.length);
-  let h = a.length ? a[a.length - 1] : -1;
+  let u = a.length ? a[a.length - 1] : -1;
   for (let i = a.length - 1; i >= 0; i--)
-    o[i] = t[h], h = n[h];
+    o[i] = t[u], u = n[u];
   return o;
 }
-function mi(t, e, n) {
+function Ai(t, e, n) {
   t.isConnected && typeof t.moveBefore == "function" ? t.moveBefore(e, n) : t.insertBefore(e, n);
 }
 function _t(t, e) {
@@ -372,113 +372,113 @@ function _t(t, e) {
     n = n.nextSibling, a++;
   if (!n && a === e.length) return;
   const o = /* @__PURE__ */ new Map();
-  for (let d = 0; d < e.length; d++) o.set(e[d], d);
-  const h = [];
-  let i = !0, c = !1;
-  for (let d = t.firstChild; d; d = d.nextSibling) {
-    const p = o.get(d);
-    if (p === void 0) {
-      c = !0;
+  for (let _ = 0; _ < e.length; _++) o.set(e[_], _);
+  const u = [];
+  let i = !0, d = !1;
+  for (let _ = t.firstChild; _; _ = _.nextSibling) {
+    const f = o.get(_);
+    if (f === void 0) {
+      d = !0;
       continue;
     }
-    h.length && p < h[h.length - 1] && (i = !1), h.push(p);
+    u.length && f < u[u.length - 1] && (i = !1), u.push(f);
   }
-  if (c)
-    if (!h.length)
+  if (d)
+    if (!u.length)
       t.textContent = "";
     else
-      for (let d = t.firstChild; d; ) {
-        const p = d.nextSibling;
-        o.has(d) || t.removeChild(d), d = p;
+      for (let _ = t.firstChild; _; ) {
+        const f = _.nextSibling;
+        o.has(_) || t.removeChild(_), _ = f;
       }
-  const s = new Uint8Array(e.length), r = i ? h : pi(h);
-  for (let d = 0; d < r.length; d++) s[r[d]] = 1;
+  const s = new Uint8Array(e.length), r = i ? u : vi(u);
+  for (let _ = 0; _ < r.length; _++) s[r[_]] = 1;
   let l = null, g = null, m = null;
-  for (let d = e.length - 1; d >= 0; d--) {
-    const p = e[d];
-    if (p.parentNode !== t) {
-      g || (g = document.createDocumentFragment()), g.insertBefore(p, g.firstChild), m = p;
+  for (let _ = e.length - 1; _ >= 0; _--) {
+    const f = e[_];
+    if (f.parentNode !== t) {
+      g || (g = document.createDocumentFragment()), g.insertBefore(f, g.firstChild), m = f;
       continue;
     }
-    g && (t.insertBefore(g, l), g = null, l = m), !s[d] && p.nextSibling !== l && mi(t, p, l), l = p;
+    g && (t.insertBefore(g, l), g = null, l = m), !s[_] && f.nextSibling !== l && Ai(t, f, l), l = f;
   }
   g && t.insertBefore(g, l);
 }
-const Jn = {}, ye = /* @__PURE__ */ new Map();
-function xe(t, e) {
-  let n = ye.has(t) ? ye.get(t).deref() : void 0;
-  return (!n || !n.isConnected || n.getAttribute("data-ashlar-template") !== t) && (n = document.querySelector('[data-ashlar-template="' + t + '"]'), n ? ye.set(t, new WeakRef(n)) : ye.delete(t)), n ? n.content.cloneNode(!0) : (K("[" + (e || "ashlar-core") + '] Template "' + t + '" not found'), null);
+const nr = {}, be = /* @__PURE__ */ new Map();
+function qe(t, e) {
+  let n = be.has(t) ? be.get(t).deref() : void 0;
+  return (!n || !n.isConnected || n.getAttribute("data-ashlar-template") !== t) && (n = document.querySelector('[data-ashlar-template="' + t + '"]'), n ? be.set(t, new WeakRef(n)) : be.delete(t)), n ? n.content.cloneNode(!0) : (K("[" + (e || "ashlar-core") + '] Template "' + t + '" not found'), null);
 }
-function at(t, e, n) {
+function it(t, e, n) {
   if (t) {
     const a = t.querySelector('[data-ashlar-template="' + e + '"]');
     if (a) return a.content.cloneNode(!0);
   }
-  return xe(e, n);
+  return qe(e, n);
 }
-const Mn = "[data-ashlar-fillable], [data-ashlar-render-key]";
-function ne(t, e) {
-  const n = e.parentElement, a = n ? n.closest(Mn) : null;
+const Bn = "[data-ashlar-fillable], [data-ashlar-render-key]";
+function ee(t, e) {
+  const n = e.parentElement, a = n ? n.closest(Bn) : null;
   return a !== null && a !== t && t.contains(a);
 }
-function Kr(t, e) {
+function $r(t, e) {
   const n = e === null ? "" : String(e);
   t.textContent !== n && (t.textContent = n);
 }
-function st(t, e) {
+function at(t, e) {
   if (!t || !e) return t;
-  const n = t.querySelector(Mn) !== null, a = t.querySelectorAll("[data-ashlar-field]");
-  for (let c = 0; c < a.length; c++) {
-    const s = a[c], r = e[s.getAttribute("data-ashlar-field")];
-    r === void 0 || n && ne(t, s) || Kr(s, r);
+  const n = t.querySelector(Bn) !== null, a = t.querySelectorAll("[data-ashlar-field]");
+  for (let d = 0; d < a.length; d++) {
+    const s = a[d], r = e[s.getAttribute("data-ashlar-field")];
+    r === void 0 || n && ee(t, s) || $r(s, r);
   }
   const o = t.querySelectorAll("[data-ashlar-attr]");
-  for (let c = 0; c < o.length; c++) {
-    const s = o[c];
-    if (n && ne(t, s)) continue;
+  for (let d = 0; d < o.length; d++) {
+    const s = o[d];
+    if (n && ee(t, s)) continue;
     const r = s.getAttribute("data-ashlar-attr").split(",");
     for (let l = 0; l < r.length; l++) {
       const g = r[l].trim().split(":");
       if (g.length !== 2) continue;
       const m = g[0].trim();
-      if (ze(m)) {
+      if (Ke(m)) {
         K('[ashlar-core] Refusing to bind unsafe attribute "' + m + '" in data-ashlar-attr', s);
         continue;
       }
-      const d = e[g[1].trim()];
-      if (d !== void 0)
-        if (d === null)
+      const _ = e[g[1].trim()];
+      if (_ !== void 0)
+        if (_ === null)
           s.hasAttribute(m) && s.removeAttribute(m), m === "value" && "value" in s && s.value !== "" && (s.value = "");
         else {
-          const p = String(d);
-          if (We(m) && !Ft(p, m)) {
+          const f = String(_);
+          if (je(m) && !Mt(f, m)) {
             K('[ashlar-core] Refusing unsafe URL for "' + m + '" in fill()', s), s.hasAttribute(m) && s.removeAttribute(m);
             continue;
           }
-          s.getAttribute(m) !== p && (s.setAttribute(m, p), m === "value" && "value" in s && (s.value = p));
+          s.getAttribute(m) !== f && (s.setAttribute(m, f), m === "value" && "value" in s && (s.value = f));
         }
     }
   }
-  const h = t.querySelectorAll("[data-ashlar-show]");
-  for (let c = 0; c < h.length; c++) {
-    const s = h[c], r = s.getAttribute("data-ashlar-show");
-    r in e && !(n && ne(t, s)) && s.classList.toggle("hidden", !e[r]);
+  const u = t.querySelectorAll("[data-ashlar-show]");
+  for (let d = 0; d < u.length; d++) {
+    const s = u[d], r = s.getAttribute("data-ashlar-show");
+    r in e && !(n && ee(t, s)) && s.classList.toggle("hidden", !e[r]);
   }
   const i = t.querySelectorAll("[data-ashlar-class]");
-  for (let c = 0; c < i.length; c++) {
-    const s = i[c];
-    if (n && ne(t, s)) continue;
+  for (let d = 0; d < i.length; d++) {
+    const s = i[d];
+    if (n && ee(t, s)) continue;
     const r = s.getAttribute("data-ashlar-class").split(",");
     for (let l = 0; l < r.length; l++) {
       const g = r[l].trim().split(":");
       if (g.length !== 2) continue;
-      const m = g[0].trim(), d = g[1].trim();
-      d in e && s.classList.toggle(m, !!e[d]);
+      const m = g[0].trim(), _ = g[1].trim();
+      _ in e && s.classList.toggle(m, !!e[_]);
     }
   }
   return t;
 }
-function gi(t, e) {
+function Ei(t, e) {
   t.matches && t.matches("[data-ashlar-form], [data-ashlar-fillable]") && (window.Ashlar._debugSink && window.Ashlar._debugSink("event", "ashlar-fill", t, e ?? null), t.dispatchEvent(new CustomEvent("ashlar-fill", { detail: e ?? null, bubbles: !0 })));
   const n = t.querySelectorAll("[data-ashlar-form], [data-ashlar-fillable]");
   for (let a = 0; a < n.length; a++)
@@ -488,40 +488,40 @@ function gi(t, e) {
 typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar._fillBound || (window.Ashlar._fillBound = !0, document.addEventListener("ashlar-fill", function(t) {
   if (!(!t.target.matches || !t.target.matches("[data-ashlar-fillable]")))
     if (t.detail)
-      st(t.target, t.detail);
+      at(t.target, t.detail);
     else {
-      const e = t.target, n = e.querySelector(Mn) !== null, a = e.querySelectorAll("[data-ashlar-field]");
+      const e = t.target, n = e.querySelector(Bn) !== null, a = e.querySelectorAll("[data-ashlar-field]");
       for (let o = 0; o < a.length; o++)
-        n && ne(e, a[o]) || Kr(a[o], null);
+        n && ee(e, a[o]) || $r(a[o], null);
     }
 })));
-function Nn(t, e) {
+function Un(t, e) {
   if (!t || !e) return t;
   const n = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
   for (; n.nextNode(); ) {
-    const h = n.currentNode;
-    h.textContent.indexOf("{{") !== -1 && (h.textContent = h.textContent.replace(
+    const u = n.currentNode;
+    u.textContent.indexOf("{{") !== -1 && (u.textContent = u.textContent.replace(
       /\{\{\s*(\w+)\s*\}\}/g,
-      function(i, c) {
-        return e[c] != null ? e[c] : "";
+      function(i, d) {
+        return e[d] != null ? e[d] : "";
       }
     ));
   }
-  const a = function(h, i) {
+  const a = function(u, i) {
     return e[i] != null ? e[i] : "";
   }, o = Array.from(t.querySelectorAll("*"));
   t.nodeType === 1 && o.push(t);
-  for (let h = 0; h < o.length; h++) {
-    const i = o[h], c = Array.from(i.attributes);
-    for (let s = 0; s < c.length; s++) {
-      const r = c[s];
+  for (let u = 0; u < o.length; u++) {
+    const i = o[u], d = Array.from(i.attributes);
+    for (let s = 0; s < d.length; s++) {
+      const r = d[s];
       if (r.value.indexOf("{{") !== -1) {
-        if (ze(r.name)) {
+        if (Ke(r.name)) {
           K('[ashlar-core] Refusing to interpolate unsafe attribute "' + r.name + '" in fillTemplate()', i);
           continue;
         }
         const l = r.value.replace(/\{\{\s*(\w+)\s*\}\}/g, a);
-        if (We(r.name) && !Ft(l, r.name)) {
+        if (je(r.name) && !Mt(l, r.name)) {
           K('[ashlar-core] Refusing unsafe URL for "' + r.name + '" in fillTemplate()', i), i.removeAttribute(r.name);
           continue;
         }
@@ -531,85 +531,99 @@ function Nn(t, e) {
   }
   return t;
 }
-const _i = /\{\{\s*(\w+)\s*\}\}/g;
-function Zn(t, e) {
-  return t.replace(_i, function(n, a) {
+const Si = /\{\{\s*(\w+)\s*\}\}/g;
+function rr(t, e) {
+  return t.replace(Si, function(n, a) {
     const o = e[a];
     return o ?? "";
   });
 }
-function jr(t) {
+function Qr(t) {
   const e = [], n = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
   for (; n.nextNode(); ) {
-    const h = n.currentNode;
-    if (h.nodeValue.indexOf("{{") === -1) continue;
-    const i = h.parentNode;
-    e.push({ node: h, el: i.childNodes.length === 1 ? i : null, raw: h.nodeValue, last: h.nodeValue });
+    const u = n.currentNode;
+    if (u.nodeValue.indexOf("{{") === -1) continue;
+    const i = u.parentNode;
+    e.push({ node: u, el: i.childNodes.length === 1 ? i : null, raw: u.nodeValue, last: u.nodeValue });
   }
   const a = [], o = Array.from(t.querySelectorAll("*"));
   o.push(t);
-  for (let h = 0; h < o.length; h++) {
-    const i = o[h].attributes;
-    for (let c = 0; c < i.length; c++)
-      if (i[c].value.indexOf("{{") !== -1) {
-        if (ze(i[c].name)) {
-          K('[ashlar-core] Refusing to compile unsafe attribute "' + i[c].name + '" in compileTokens()', o[h]);
+  for (let u = 0; u < o.length; u++) {
+    const i = o[u].attributes;
+    for (let d = 0; d < i.length; d++)
+      if (i[d].value.indexOf("{{") !== -1) {
+        if (Ke(i[d].name)) {
+          K('[ashlar-core] Refusing to compile unsafe attribute "' + i[d].name + '" in compileTokens()', o[u]);
           continue;
         }
-        a.push({ el: o[h], name: i[c].name, raw: i[c].value, last: i[c].value });
+        a.push({ el: o[u], name: i[d].name, raw: i[d].value, last: i[d].value });
       }
   }
   return { texts: e, attrs: a };
 }
-function un(t, e) {
+function Ti(t) {
+  const e = t.attributes;
+  for (let n = 0; n < e.length; n++)
+    if (e[n].name.startsWith("data-ashlar-")) return !0;
+  return !1;
+}
+function ki(t, e) {
+  const n = t.el;
+  if (n.firstChild === t.node && n.lastChild === t.node && !Ti(n)) {
+    t.node.nodeValue = e;
+    return;
+  }
+  n.textContent = e, n.firstChild && (t.node = n.firstChild);
+}
+function pn(t, e) {
   const n = t.texts;
   for (let o = 0; o < n.length; o++) {
-    const h = n[o], i = Zn(h.raw, e);
-    i !== h.last && (h.last = i, h.el ? h.el.textContent = i : h.node.nodeValue = i);
+    const u = n[o], i = rr(u.raw, e);
+    i !== u.last && (u.last = i, u.el ? ki(u, i) : u.node.nodeValue = i);
   }
   const a = t.attrs;
   for (let o = 0; o < a.length; o++) {
-    const h = a[o], i = Zn(h.raw, e);
-    if (We(h.name) && !Ft(i, h.name)) {
-      h.last !== Jn && K('[ashlar-core] Refusing unsafe URL for "' + h.name + '" in applyTokens()', h.el), h.last = Jn, h.el.hasAttribute(h.name) && h.el.removeAttribute(h.name);
+    const u = a[o], i = rr(u.raw, e);
+    if (je(u.name) && !Mt(i, u.name)) {
+      u.last !== nr && K('[ashlar-core] Refusing unsafe URL for "' + u.name + '" in applyTokens()', u.el), u.last = nr, u.el.hasAttribute(u.name) && u.el.removeAttribute(u.name);
       continue;
     }
-    i !== h.last && (h.last = i, h.el.setAttribute(h.name, i), h.name === "value" && "value" in h.el && (h.el.value = i));
+    i !== u.last && (u.last = i, u.el.setAttribute(u.name, i), u.name === "value" && "value" in u.el && (u.el.value = i));
   }
 }
-function Re(t, e, n, a, o) {
-  const h = /* @__PURE__ */ new Set(), i = /* @__PURE__ */ new Set();
+function De(t, e, n, a, o) {
+  const u = /* @__PURE__ */ new Set(), i = /* @__PURE__ */ new Set();
   for (let s = 0; s < n.length; s++) {
     const r = n[s];
-    r !== null && (h.has(r) ? i.add(r) : h.add(r));
+    r !== null && (u.has(r) ? i.add(r) : u.add(r));
   }
   if (!i.size || !wt(a)) return;
-  const c = o ? o + ' "' + e + '"' : '"' + e + '"';
+  const d = o ? o + ' "' + e + '"' : '"' + e + '"';
   K(
-    "[" + (t || "ashlar-core") + "] " + c + ": duplicate keys " + Array.from(i).map(function(s) {
+    "[" + (t || "ashlar-core") + "] " + d + ": duplicate keys " + Array.from(i).map(function(s) {
       return JSON.stringify(s);
     }).join(", "),
     a
   );
 }
-const tr = "data-ashlar-render-key", er = /\s([^\s"'=<>`/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-function nr(t, e) {
+const ar = "data-ashlar-render-key", ir = /\s([^\s"'=<>`/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+function sr(t, e) {
   const n = t.indexOf("<");
   if (n === -1) return null;
   const a = t.indexOf(">", n);
   if (a === -1) return null;
-  const o = t.slice(n, a), h = e.toLowerCase();
-  er.lastIndex = 0;
+  const o = t.slice(n, a), u = e.toLowerCase();
+  ir.lastIndex = 0;
   let i;
-  for (; (i = er.exec(o)) !== null; )
-    if (i[1].toLowerCase() === h) {
-      const c = i[2] !== void 0 ? i[2] : i[3] !== void 0 ? i[3] : i[4] !== void 0 ? i[4] : "";
-      return c !== "" ? c : null;
+  for (; (i = ir.exec(o)) !== null; )
+    if (i[1].toLowerCase() === u) {
+      const d = i[2] !== void 0 ? i[2] : i[3] !== void 0 ? i[3] : i[4] !== void 0 ? i[4] : "";
+      return d !== "" ? d : null;
     }
   return null;
 }
-function Ie(t, e) {
-  return t ? t.id != null ? String(t.id) : typeof t.html == "string" ? e && nr(t.html, e) || nr(t.html, "id") : null : null;
+function le(t, e, n = !0) {
+  return t ? t.id != null ? String(t.id) : typeof t.html == "string" ? e && sr(t.html, e) || (n ? sr(t.html, "id") : null) : null : null;
 }
 function $t() {
   const t = /* @__PURE__ */ new Map();
@@ -628,33 +642,33 @@ function $t() {
     }
   };
 }
-function yi(t, e, n, a, o, h) {
+function Ci(t, e, n, a, o, u) {
   const i = $t();
   for (let r = t.firstChild; r; r = r.nextSibling) {
-    const l = r.nodeType === 1 ? r.getAttribute(tr) : null;
+    const l = r.nodeType === 1 ? r.getAttribute(ar) : null;
     l !== null && i.add(l, r);
   }
-  const c = [], s = [];
+  const d = [], s = [];
   for (let r = 0; r < e.length; r++) {
     const l = e[r], g = String(a(l));
-    c.push(g);
+    d.push(g);
     let m = i.take(g);
     if (!m) {
-      const d = xe(n, h);
-      if (!d || (Nn(d, l), m = d.firstElementChild, !m)) continue;
-      m.setAttribute(tr, g);
+      const _ = qe(n, u);
+      if (!_ || (Un(_, l), m = _.firstElementChild, !m)) continue;
+      m.setAttribute(ar, g);
     }
     o(m, l, r), s.push(m);
   }
-  _t(t, s), Re(h || "ashlar-core", n, c, t, "renderList");
+  _t(t, s), De(u || "ashlar-core", n, d, t, "renderList");
 }
-function Fn(t, e) {
+function Hn(t, e) {
   const n = {}, a = t.querySelectorAll("[" + e + "]");
   for (let o = 0; o < a.length; o++)
     n[a[o].getAttribute(e)] = a[o].textContent, a[o].remove();
   return n;
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.fillTemplate = Nn, window.Ashlar.fill = st, window.Ashlar.ashlarFill = gi, window.Ashlar.renderList = yi);
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.fillTemplate = Un, window.Ashlar.fill = at, window.Ashlar.ashlarFill = Ei, window.Ashlar.renderList = Ci);
 function Q(t, e, n) {
   const a = t.getAttribute(e);
   return a === null ? n : a;
@@ -663,30 +677,30 @@ function Qt(t, e, n) {
   const a = parseInt(t.getAttribute(e), 10);
   return isNaN(a) ? n : a;
 }
-function Pt(t, e, n = !1) {
+function Nt(t, e, n = !1) {
   const a = t.getAttribute(e);
   if (a === null) return !!n;
   const o = a.trim().toLowerCase();
   return !(o === "false" || o === "0");
 }
-function Pn(t, e) {
+function zn(t, e) {
   return (t.getAttribute(e) || "").split(",").map((n) => n.trim()).filter(Boolean);
 }
-const Je = /* @__PURE__ */ new Map();
-function Vr(t, e) {
+const tn = /* @__PURE__ */ new Map();
+function Xr(t, e) {
   const n = (t ? t.join("|") : "") + "::" + e;
-  if (Je.has(n)) return Je.get(n);
-  const a = new Set(t || []), o = function(h, i) {
-    const c = h.getAttribute(i);
-    return c !== null && a.has(c) ? c : e;
+  if (tn.has(n)) return tn.get(n);
+  const a = new Set(t || []), o = function(u, i) {
+    const d = u.getAttribute(i);
+    return d !== null && a.has(d) ? d : e;
   };
-  return Je.set(n, o), o;
+  return tn.set(n, o), o;
 }
-function qe(t, e, n) {
+function Oe(t, e, n) {
   const a = parseFloat(t.getAttribute(e));
   return isNaN(a) ? n : a;
 }
-function Bn(t, e, n) {
+function Wn(t, e, n) {
   const a = t.getAttribute(e);
   if (!a) return n;
   try {
@@ -695,46 +709,46 @@ function Bn(t, e, n) {
     return n;
   }
 }
-function Gr(t, e, n, a, o) {
+function Yr(t, e, n, a, o) {
   if (!t || e === null) return !0;
-  const h = a || "ashlar-component", i = t.type;
+  const u = a || "ashlar-component", i = t.type;
   if (i === "trigger" || i === "marker" || i === "string" || i === "list" || !i || e === "" && t.fallback !== void 0)
     return !0;
-  const c = (s) => {
+  const d = (s) => {
     o ? K(s, o) : K(s);
   };
   if (i === "boolean") {
     const s = e.trim().toLowerCase();
-    return s !== "" && s !== "true" && s !== "false" && s !== "1" && s !== "0" ? (c(`[${h}] Invalid value "${e}" for boolean attribute "${n}". Allowed: "true", "false", or presence-only.`), !1) : !0;
+    return s !== "" && s !== "true" && s !== "false" && s !== "1" && s !== "0" ? (d(`[${u}] Invalid value "${e}" for boolean attribute "${n}". Allowed: "true", "false", or presence-only.`), !1) : !0;
   }
   if (i === "enum") {
     const s = t.values || [];
-    return s.includes(e) ? !0 : (c(`[${h}] Invalid value "${e}" for attribute "${n}". Allowed: ${s.join(", ")}. Fallback: "${t.fallback}".`), !1);
+    return s.includes(e) ? !0 : (d(`[${u}] Invalid value "${e}" for attribute "${n}". Allowed: ${s.join(", ")}. Fallback: "${t.fallback}".`), !1);
   }
   if (i === "integer") {
     if (!/^-?\d+$/.test(e))
-      return c(`[${h}] Invalid integer "${e}" for attribute "${n}". Fallback: ${t.fallback}.`), !1;
+      return d(`[${u}] Invalid integer "${e}" for attribute "${n}". Fallback: ${t.fallback}.`), !1;
     const s = parseInt(e, 10);
-    return t.min !== void 0 && s < t.min ? (c(`[${h}] Value ${s} for attribute "${n}" is less than min (${t.min}).`), !1) : t.max !== void 0 && s > t.max ? (c(`[${h}] Value ${s} for attribute "${n}" is greater than max (${t.max}).`), !1) : !0;
+    return t.min !== void 0 && s < t.min ? (d(`[${u}] Value ${s} for attribute "${n}" is less than min (${t.min}).`), !1) : t.max !== void 0 && s > t.max ? (d(`[${u}] Value ${s} for attribute "${n}" is greater than max (${t.max}).`), !1) : !0;
   }
   if (i === "float")
-    return isNaN(Number(e)) ? (c(`[${h}] Invalid float "${e}" for attribute "${n}". Fallback: ${t.fallback}.`), !1) : !0;
+    return isNaN(Number(e)) ? (d(`[${u}] Invalid float "${e}" for attribute "${n}". Fallback: ${t.fallback}.`), !1) : !0;
   if (i === "json")
     try {
       return JSON.parse(e), !0;
     } catch (s) {
-      return c(`[${h}] Invalid JSON for attribute "${n}": ${s.message}. Fallback: ${t.fallback}.`), !1;
+      return d(`[${u}] Invalid JSON for attribute "${n}": ${s.message}. Fallback: ${t.fallback}.`), !1;
     }
   return !0;
 }
 function Y(t, e, n) {
   for (const a in n) {
-    const [o, h, i] = n[a];
+    const [o, u, i] = n[a];
     Object.defineProperty(t, a, {
       // Getter only, no setter — assignment throws in strict mode (ES
       // modules are strict). Deliberate: it forbids a drifting copy.
       get: function() {
-        return o(e, h, i);
+        return o(e, u, i);
       },
       enumerable: !0,
       configurable: !0
@@ -751,22 +765,22 @@ function J(t) {
     if (!o && a.type)
       switch (a.type) {
         case "enum":
-          o = Vr(a.values, a.fallback);
+          o = Xr(a.values, a.fallback);
           break;
         case "integer":
           o = Qt;
           break;
         case "float":
-          o = qe;
+          o = Oe;
           break;
         case "boolean":
-          o = Pt;
+          o = Nt;
           break;
         case "list":
-          o = Pn;
+          o = zn;
           break;
         case "json":
-          o = Bn;
+          o = Wn;
           break;
         case "string":
         default:
@@ -777,7 +791,7 @@ function J(t) {
   }
   return e;
 }
-function bi(t) {
+function Li(t) {
   const e = {};
   for (const n in t) {
     const a = t[n];
@@ -785,32 +799,32 @@ function bi(t) {
   }
   return Object.keys(e).length ? e : null;
 }
-function wi(t) {
+function xi(t) {
   if (t.onAttrChange && !t.declared) return null;
   const e = /* @__PURE__ */ new Set();
   if (t.effects) for (const n in t.effects) e.add(n);
   if (t.onAttrChange && t.declared) for (const n of t.declared) e.add(n);
   return e;
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.defineAttrs = Y, window.Ashlar.attrSpec = J, window.Ashlar.attrStr = Q, window.Ashlar.attrInt = Qt, window.Ashlar.attrBool = Pt, window.Ashlar.attrList = Pn, window.Ashlar.attrEnum = Vr, window.Ashlar.attrFloat = qe, window.Ashlar.attrJson = Bn);
-const Ze = 100, hn = /* @__PURE__ */ new Map();
-let fn = !1;
-function vi() {
-  hn.clear(), fn = !1;
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.defineAttrs = Y, window.Ashlar.attrSpec = J, window.Ashlar.attrStr = Q, window.Ashlar.attrInt = Qt, window.Ashlar.attrBool = Nt, window.Ashlar.attrList = zn, window.Ashlar.attrEnum = Xr, window.Ashlar.attrFloat = Oe, window.Ashlar.attrJson = Wn);
+const en = 100, mn = /* @__PURE__ */ new Map();
+let gn = !1;
+function Ri() {
+  mn.clear(), gn = !1;
 }
-function $r() {
-  return Mr() ? {} : null;
+function Jr() {
+  return Br() ? {} : null;
 }
-function Qr(t, e, n, a) {
-  let o = hn.get(e);
-  o || hn.set(e, o = /* @__PURE__ */ new Map());
-  let h = o.get(n);
-  h || o.set(n, h = { count: 0, round: null }), h.round !== t && (h.round = t, fn || (fn = !0, setTimeout(vi, 0)), ++h.count === Ze && K(
-    n ? "[ashlar-core] " + a + ': the effect for "' + n + '" ran ' + Ze + " rounds in a row without the browser getting a turn. Likely a loop: an effect that writes its own attribute." : "[ashlar-core] A render function ran " + Ze + " rounds in a row without the browser getting a turn. Likely a loop: a render that schedules itself.",
+function Zr(t, e, n, a) {
+  let o = mn.get(e);
+  o || mn.set(e, o = /* @__PURE__ */ new Map());
+  let u = o.get(n);
+  u || o.set(n, u = { count: 0, round: null }), u.round !== t && (u.round = t, gn || (gn = !0, setTimeout(Ri, 0)), ++u.count === en && K(
+    n ? "[ashlar-core] " + a + ': the effect for "' + n + '" ran ' + en + " rounds in a row without the browser getting a turn. Likely a loop: an effect that writes its own attribute." : "[ashlar-core] A render function ran " + en + " rounds in a row without the browser getting a turn. Likely a loop: a render that schedules itself.",
     e
   ));
 }
-function De(t, e) {
+function Me(t, e) {
   if (!t[e.attribute]) {
     window.Ashlar._persistSink && t.hasAttribute && t.hasAttribute("data-ashlar-persist") && window.Ashlar._persistSink(t, e.selector);
     try {
@@ -820,20 +834,20 @@ function De(t, e) {
     }
   }
 }
-function Xr(t, e, n, a) {
+function ta(t, e, n, a) {
   if (t.nodeType !== 1) return;
-  const h = e.indexOf("[") !== -1 || e.indexOf(".") !== -1 || e.indexOf("#") !== -1 ? e : "[" + e + "]", i = { selector: e, attribute: n, ComponentFn: a };
-  if (t.matches && t.matches(h) && De(t, i), t.querySelectorAll) {
-    const c = t.querySelectorAll(h);
-    for (let s = 0; s < c.length; s++)
-      De(c[s], i);
+  const u = e.indexOf("[") !== -1 || e.indexOf(".") !== -1 || e.indexOf("#") !== -1 ? e : "[" + e + "]", i = { selector: e, attribute: n, ComponentFn: a };
+  if (t.matches && t.matches(u) && Me(t, i), t.querySelectorAll) {
+    const d = t.querySelectorAll(u);
+    for (let s = 0; s < d.length; s++)
+      Me(d[s], i);
   }
 }
 typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar._bootHolds = window.Ashlar._bootHolds || 0, window.Ashlar._bootQueue = window.Ashlar._bootQueue || []);
-function Ai() {
+function Ii() {
   typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar._bootHolds = (window.Ashlar._bootHolds || 0) + 1);
 }
-function tn() {
+function nn() {
   if (typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar._bootHolds = Math.max(0, (window.Ashlar._bootHolds || 0) - 1), window.Ashlar._bootHolds === 0 && window.Ashlar._bootQueue)) {
     const t = window.Ashlar._bootQueue;
     window.Ashlar._bootQueue = [];
@@ -841,19 +855,19 @@ function tn() {
       t[e]();
   }
 }
-function Yr() {
+function ea() {
   return typeof window < "u" && window.Ashlar && window.Ashlar._bootHolds || 0;
 }
 function lt(t) {
   typeof window < "u" ? (window.Ashlar = window.Ashlar || {}, window.Ashlar._bootHolds = window.Ashlar._bootHolds || 0, window.Ashlar._bootQueue = window.Ashlar._bootQueue || [], window.Ashlar._bootHolds > 0 ? window.Ashlar._bootQueue.push(t) : setTimeout(t, 0)) : t();
 }
-function Ke() {
+function Ve() {
   window.Ashlar = window.Ashlar || {};
   const t = window.Ashlar._attrRegistry = window.Ashlar._attrRegistry || { byAttr: /* @__PURE__ */ new Map(), reactive: [], persist: [] };
   return t.byReactive = t.byReactive || /* @__PURE__ */ new Map(), t.reactiveWildcard = t.reactiveWildcard || [], t;
 }
-function Jr(t) {
-  const e = Ke(), n = t.observed || [];
+function na(t) {
+  const e = Ve(), n = t.observed || [];
   for (let a = 0; a < n.length; a++) {
     const o = n[a];
     e.byAttr.has(o) || e.byAttr.set(o, []), e.byAttr.get(o).push(t);
@@ -862,25 +876,25 @@ function Jr(t) {
     for (const a in t.attributes) {
       e.byDeclaredAttr.has(a) || e.byDeclaredAttr.set(a, []);
       const o = e.byDeclaredAttr.get(a);
-      o.some((h) => h.componentTag === t.componentTag) || o.push({
+      o.some((u) => u.componentTag === t.componentTag) || o.push({
         spec: t.attributes[a],
         componentTag: t.componentTag
       });
     }
   if (t.onAttrChange || t.effects) {
     e.reactive.push(t);
-    const a = wi(t);
+    const a = xi(t);
     if (a === null)
       e.reactiveWildcard.push(t);
     else
       for (const o of a)
         e.byReactive.has(o) || e.byReactive.set(o, []), e.byReactive.get(o).push(t);
   }
-  t.persist && e.persist.push(t), Un();
+  t.persist && e.persist.push(t), Kn();
 }
-function Zr() {
-  if (He()) return null;
-  const t = Ke();
+function ra() {
+  if (We()) return null;
+  const t = Ve();
   if (t.reactiveWildcard.length > 0) return null;
   const e = /* @__PURE__ */ new Set();
   for (const n of t.byAttr.keys()) e.add(n);
@@ -889,49 +903,49 @@ function Zr() {
     for (const n of t.byDeclaredAttr.keys()) e.add(n);
   return e.size || e.add("data-ashlar-debug"), Array.from(e);
 }
-function ta(t) {
-  const e = $r();
+function aa(t) {
+  const e = Jr();
   for (let n = 0; n < t.length; n++)
     try {
-      Si(t[n], e);
+      Di(t[n], e);
     } catch (a) {
       console.error("[ashlar-core] mutation handler failed", t[n].target, a);
     }
 }
-function Ei() {
+function qi() {
   if (typeof window > "u" || !window.Ashlar) return;
   window.Ashlar._attrFilterRefreshQueued = !1;
   const t = window.Ashlar._attrObserver;
   if (!t || typeof document > "u" || !document.body) return;
   const e = t.takeRecords ? t.takeRecords() : [];
   t.disconnect();
-  const n = Zr(), a = { attributes: !0, subtree: !0, attributeOldValue: !0 };
-  n && (a.attributeFilter = n), t.observe(document.body, a), e.length && ta(e);
+  const n = ra(), a = { attributes: !0, subtree: !0, attributeOldValue: !0 };
+  n && (a.attributeFilter = n), t.observe(document.body, a), e.length && aa(e);
 }
-function Un() {
-  typeof window > "u" || !window.Ashlar || !window.Ashlar._attrObserver || window.Ashlar._attrFilterRefreshQueued || (window.Ashlar._attrFilterRefreshQueued = !0, queueMicrotask(Ei));
+function Kn() {
+  typeof window > "u" || !window.Ashlar || !window.Ashlar._attrObserver || window.Ashlar._attrFilterRefreshQueued || (window.Ashlar._attrFilterRefreshQueued = !0, queueMicrotask(qi));
 }
-function rr(t, e, n, a, o) {
-  for (let h = 0; h < t.length; h++) {
-    const i = t[h];
+function or(t, e, n, a, o) {
+  for (let u = 0; u < t.length; u++) {
+    const i = t[u];
     if (!e[i.attribute]) continue;
     const s = i.effects && i.effects[n] || (i.onAttrChange && (!i.declared || i.declared.has(n)) ? i.onAttrChange : null);
-    s && (o && Qr(o, e, n, i.componentTag), s(e, n, a));
+    s && (o && Zr(o, e, n, i.componentTag), s(e, n, a));
   }
 }
-function Si(t, e) {
-  const n = t.attributeName, a = n.indexOf("data-ashlar-") === 0, o = Ke(), h = o.byAttr.get(n), i = n.indexOf("data-") === 0 ? o.byReactive.get(n) : void 0, c = !!(o.byDeclaredAttr && o.byDeclaredAttr.has(n));
-  if (!a && !h && !i && !(c && wt(t.target)))
+function Di(t, e) {
+  const n = t.attributeName, a = n.indexOf("data-ashlar-") === 0, o = Ve(), u = o.byAttr.get(n), i = n.indexOf("data-") === 0 ? o.byReactive.get(n) : void 0, d = !!(o.byDeclaredAttr && o.byDeclaredAttr.has(n));
+  if (!a && !u && !i && !(d && wt(t.target)))
     return;
   const s = t.target;
   if (t.oldValue === s.getAttribute(n)) return;
-  if (c && wt(s)) {
+  if (d && wt(s)) {
     const l = o.byDeclaredAttr.get(n), g = s.getAttribute(n);
     for (let m = 0; m < l.length; m++)
-      Gr(l[m].spec, g, n, l[m].componentTag, s);
+      Yr(l[m].spec, g, n, l[m].componentTag, s);
   }
-  if (window.Ashlar._debugSink && (a || h || i) && window.Ashlar._debugSink("attr", n, s, { oldValue: t.oldValue, newValue: s.getAttribute(n) }), i && rr(i, s, n, t.oldValue, e), a && o.reactiveWildcard.length && rr(o.reactiveWildcard, s, n, t.oldValue, e), !h) return;
-  const r = h.length > 1 ? h.slice() : h;
+  if (window.Ashlar._debugSink && (a || u || i) && window.Ashlar._debugSink("attr", n, s, { oldValue: t.oldValue, newValue: s.getAttribute(n) }), i && or(i, s, n, t.oldValue, e), a && o.reactiveWildcard.length && or(o.reactiveWildcard, s, n, t.oldValue, e), !u) return;
+  const r = u.length > 1 ? u.slice() : u;
   for (let l = 0; l < r.length; l++) {
     const g = r[l];
     if (!g._ashlarDisposed) {
@@ -939,15 +953,15 @@ function Si(t, e) {
         g.handler(s, n, t.oldValue);
         continue;
       }
-      g.onAttributeChange && s[g.attribute] ? g.onAttributeChange(s, n) : (Xr(s, g.selector, g.attribute, g.ComponentFn), g.onInit && g.onInit(s));
+      g.onAttributeChange && s[g.attribute] ? g.onAttributeChange(s, n) : (ta(s, g.selector, g.attribute, g.ComponentFn), g.onInit && g.onInit(s));
     }
   }
 }
-function ea() {
-  window.Ashlar = window.Ashlar || {}, !window.Ashlar._attrObserverBound && (window.Ashlar._attrObserverBound = !0, window.Ashlar._refreshAttrFilter = Un, gt(function() {
-    const t = new MutationObserver(ta);
+function ia() {
+  window.Ashlar = window.Ashlar || {}, !window.Ashlar._attrObserverBound && (window.Ashlar._attrObserverBound = !0, window.Ashlar._refreshAttrFilter = Kn, gt(function() {
+    const t = new MutationObserver(aa);
     window.Ashlar._attrObserver = t;
-    const e = Zr(), n = {
+    const e = ra(), n = {
       attributes: !0,
       subtree: !0,
       attributeOldValue: !0
@@ -955,13 +969,13 @@ function ea() {
     e && (n.attributeFilter = e), t.observe(document.body, n);
   }, "ashlar-core"));
 }
-function Oe() {
+function Ne() {
   return window.Ashlar = window.Ashlar || {}, window.Ashlar._lifecycleRegistry = window.Ashlar._lifecycleRegistry || [];
 }
-function Me() {
+function Pe() {
   return window.Ashlar = window.Ashlar || {}, window.Ashlar._subtreeRegistry = window.Ashlar._subtreeRegistry || [];
 }
-function ar(t, e) {
+function lr(t, e) {
   if (!document.contains(t))
     for (let n = 0; n < e.length; n++) {
       const a = e[n];
@@ -972,8 +986,8 @@ function ar(t, e) {
           if (typeof o.destroy == "function")
             try {
               o.destroy();
-            } catch (h) {
-              console.error("[" + a.attribute + "] destroy failed", t, h);
+            } catch (u) {
+              console.error("[" + a.attribute + "] destroy failed", t, u);
             }
           if (delete t[a.attribute], document.contains(t)) return;
         } else if (a.onDestroy && a.query && t.matches && t.matches(a.query) && (a.onDestroy(t), document.contains(t)))
@@ -981,8 +995,8 @@ function ar(t, e) {
       }
     }
 }
-function na(t) {
-  const e = Oe();
+function sa(t) {
+  const e = Ne();
   if (!e.length) return;
   const n = t.target;
   if (n) {
@@ -990,45 +1004,45 @@ function na(t) {
     if (i && (i.isContentEditable || i.closest && i.closest('[contenteditable]:not([contenteditable="false"])')))
       return;
   }
-  const a = e.slice(), o = Me(), h = o.length ? o.slice() : o;
-  if (t.target && h.length)
-    for (let i = 0; i < h.length; i++) {
-      const c = h[i];
-      if (c._ashlarDisposed) continue;
-      const s = c.query, r = t.target.nodeType === 1 ? t.target.matches && t.target.matches(s) ? t.target : t.target.closest ? t.target.closest(s) : null : t.target.parentElement && t.target.parentElement.closest ? t.target.parentElement.closest(s) : null;
-      r && c.onSubtreeChange(r, t);
+  const a = e.slice(), o = Pe(), u = o.length ? o.slice() : o;
+  if (t.target && u.length)
+    for (let i = 0; i < u.length; i++) {
+      const d = u[i];
+      if (d._ashlarDisposed) continue;
+      const s = d.query, r = t.target.nodeType === 1 ? t.target.matches && t.target.matches(s) ? t.target : t.target.closest ? t.target.closest(s) : null : t.target.parentElement && t.target.parentElement.closest ? t.target.parentElement.closest(s) : null;
+      r && d.onSubtreeChange(r, t);
     }
   for (let i = 0; i < t.addedNodes.length; i++) {
-    const c = t.addedNodes[i];
-    if (c.nodeType !== 1) continue;
-    const s = !!(c.firstElementChild || c.children && c.children.length);
+    const d = t.addedNodes[i];
+    if (d.nodeType !== 1) continue;
+    const s = !!(d.firstElementChild || d.children && d.children.length);
     for (let r = 0; r < a.length; r++) {
       const l = a[r];
       if (l._ashlarDisposed) continue;
       const g = l.query;
-      if (g && (c.matches && c.matches(g) && (l.ComponentFn && De(c, l), l.onInit && l.onInit(c)), s && c.querySelectorAll)) {
-        const m = c.querySelectorAll(g);
-        for (let d = 0; d < m.length; d++)
-          l.ComponentFn && De(m[d], l), l.onInit && l.onInit(m[d]);
+      if (g && (d.matches && d.matches(g) && (l.ComponentFn && Me(d, l), l.onInit && l.onInit(d)), s && d.querySelectorAll)) {
+        const m = d.querySelectorAll(g);
+        for (let _ = 0; _ < m.length; _++)
+          l.ComponentFn && Me(m[_], l), l.onInit && l.onInit(m[_]);
       }
     }
   }
   for (let i = 0; i < t.removedNodes.length; i++) {
-    const c = t.removedNodes[i];
-    if (!(c.nodeType !== 1 || document.contains(c)) && (ar(c, a), (c.firstElementChild || c.children && c.children.length) && c.querySelectorAll)) {
-      const s = c.querySelectorAll("*");
-      for (let r = 0; r < s.length; r++) ar(s[r], a);
+    const d = t.removedNodes[i];
+    if (!(d.nodeType !== 1 || document.contains(d)) && (lr(d, a), (d.firstElementChild || d.children && d.children.length) && d.querySelectorAll)) {
+      const s = d.querySelectorAll("*");
+      for (let r = 0; r < s.length; r++) lr(s[r], a);
     }
   }
 }
-function pn() {
+function _n() {
   window.Ashlar = window.Ashlar || {}, !window.Ashlar._lifecycleObserverBound && (window.Ashlar._lifecycleObserverBound = !0, gt(function() {
     const t = new MutationObserver(function(e) {
       for (let n = 0; n < e.length; n++) {
         const a = e[n];
         if (a.type === "childList")
           try {
-            na(a);
+            sa(a);
           } catch (o) {
             console.error("[ashlar-core] lifecycle handler failed", a.target, o);
           }
@@ -1040,7 +1054,7 @@ function pn() {
     });
   }, "ashlar-core"));
 }
-function Hn(t) {
+function jn(t) {
   if (typeof window > "u") return t();
   window.Ashlar = window.Ashlar || {};
   const e = window.Ashlar._lifecycleObserver;
@@ -1050,9 +1064,9 @@ function Hn(t) {
     const o = n[a];
     if (o.type === "childList")
       try {
-        na(o);
-      } catch (h) {
-        console.error("[ashlar-core] lifecycle handler failed", o.target, h);
+        sa(o);
+      } catch (u) {
+        console.error("[ashlar-core] lifecycle handler failed", o.target, u);
       }
   }
   e.disconnect();
@@ -1065,98 +1079,98 @@ function Hn(t) {
     });
   }
 }
-function Bt(t, e) {
+function Pt(t, e) {
   const n = t ? Array.from(t) : [], a = { observed: n, handler: e };
-  Jr(a), ea();
+  na(a), ia();
   let o = !1;
   return function() {
     if (o) return;
     o = !0, a._ashlarDisposed = !0;
-    const i = Ke();
-    for (let c = 0; c < n.length; c++) {
-      const s = n[c], r = i.byAttr.get(s);
+    const i = Ve();
+    for (let d = 0; d < n.length; d++) {
+      const s = n[d], r = i.byAttr.get(s);
       if (r) {
         const l = r.indexOf(a);
         l !== -1 && r.splice(l, 1), r.length || i.byAttr.delete(s);
       }
     }
-    Un();
+    Kn();
   };
 }
-function Ti() {
+function Oi() {
   return window.Ashlar = window.Ashlar || {}, window.Ashlar._lifecycleDisposers = window.Ashlar._lifecycleDisposers || /* @__PURE__ */ new WeakMap();
 }
 function fe(t) {
   if (!t || !t.query) throw new Error('[ashlar-core] observeLifecycle requires a "query" selector');
-  const e = Oe(), n = Ti();
+  const e = Ne(), n = Oi();
   if (e.indexOf(t) !== -1 && n.has(t))
-    return pn(), n.get(t);
-  e.indexOf(t) === -1 && (delete t._ashlarDisposed, e.push(t), t.onSubtreeChange && Me().push(t)), pn();
+    return _n(), n.get(t);
+  e.indexOf(t) === -1 && (delete t._ashlarDisposed, e.push(t), t.onSubtreeChange && Pe().push(t)), _n();
   let a = !1;
   function o() {
     if (a) return;
     a = !0, n.get(t) === o && n.delete(t), t._ashlarDisposed = !0;
-    const h = Oe(), i = h.indexOf(t);
-    i !== -1 && h.splice(i, 1);
-    const c = Me(), s = c.indexOf(t);
-    s !== -1 && c.splice(s, 1);
+    const u = Ne(), i = u.indexOf(t);
+    i !== -1 && u.splice(i, 1);
+    const d = Pe(), s = d.indexOf(t);
+    s !== -1 && d.splice(s, 1);
   }
   return n.set(t, o), o;
 }
 function j(t, e, n, a, o = {}) {
-  const h = o.extraAttributes || [], i = o.onAttributeChange || null, c = o.onSubtreeChange || null, s = o.onInit || null, r = o.onAttrChange || null, l = o.effects || null, g = o.attributes || null, m = g ? bi(g) : l, d = g ? new Set(Object.keys(g)) : null, p = o.persist || null;
-  function b(L) {
-    const w = L || document.body;
-    if (Xr(w, t, e, n), g && He())
+  const u = o.extraAttributes || [], i = o.onAttributeChange || null, d = o.onSubtreeChange || null, s = o.onInit || null, r = o.onAttrChange || null, l = o.effects || null, g = o.attributes || null, m = g ? Li(g) : l, _ = g ? new Set(Object.keys(g)) : null, f = o.persist || null;
+  function y(L) {
+    const A = L || document.body;
+    if (ta(A, t, e, n), g && We())
       for (const v in g) {
-        const y = g[v], A = Array.from(w.querySelectorAll("[" + v + "]"));
-        w.matches && w.matches("[" + v + "]") && A.push(w);
-        for (let S = 0; S < A.length; S++) {
-          const C = A[S];
-          wt(C) && Gr(y, C.getAttribute(v), v, a, C);
+        const w = g[v], b = Array.from(A.querySelectorAll("[" + v + "]"));
+        A.matches && A.matches("[" + v + "]") && b.push(A);
+        for (let S = 0; S < b.length; S++) {
+          const C = b[S];
+          wt(C) && Yr(w, C.getAttribute(v), v, a, C);
         }
       }
-    s && s(w);
+    s && s(A);
   }
-  const f = [];
+  const h = [];
   if (t.indexOf("[") !== -1) {
     const L = /\[([\w-]+)/g;
-    let w;
-    for (; (w = L.exec(t)) !== null; )
-      f.push(w[1]);
+    let A;
+    for (; (A = L.exec(t)) !== null; )
+      h.push(A[1]);
   } else
-    f.push(t);
-  Jr({
+    h.push(t);
+  na({
     selector: t,
     attribute: e,
     componentTag: a,
     attributes: g,
     ComponentFn: n,
     onInit: s,
-    observed: f.concat(h),
+    observed: h.concat(u),
     onAttributeChange: i,
     onAttrChange: r,
     effects: m,
-    declared: d,
-    persist: p
-  }), ea();
-  const u = t.indexOf("[") !== -1 || t.indexOf(".") !== -1 || t.indexOf("#") !== -1, _ = o.subtreeQuery || (u ? t : "[" + t + "]"), E = {
+    declared: _,
+    persist: f
+  }), ia();
+  const c = t.indexOf("[") !== -1 || t.indexOf(".") !== -1 || t.indexOf("#") !== -1, p = o.subtreeQuery || (c ? t : "[" + t + "]"), E = {
     selector: t,
     attribute: e,
     ComponentFn: n,
     onInit: s,
-    onSubtreeChange: c,
-    query: _
+    onSubtreeChange: d,
+    query: p
   };
-  Oe().push(E), c && _ && Me().push(E), pn(), typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar[e] = b, window.Ashlar.registerComponent = j, window.Ashlar.observeLifecycle = fe, window.Ashlar.observeAttributes = Bt, window.Ashlar.withoutLifecycle = Hn);
+  Ne().push(E), d && p && Pe().push(E), _n(), typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar[e] = y, window.Ashlar.registerComponent = j, window.Ashlar.observeLifecycle = fe, window.Ashlar.observeAttributes = Pt, window.Ashlar.withoutLifecycle = jn);
   function T() {
-    Yr() > 0 ? lt(function() {
-      b(document.body);
-    }) : b(document.body);
+    ea() > 0 ? lt(function() {
+      y(document.body);
+    }) : y(document.body);
   }
-  return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", T) : T(), b;
+  return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", T) : T(), y;
 }
-function je(t) {
+function Ge(t) {
   let e = !1;
   for (let n = 0; n < t.length; n++) {
     const a = t[n];
@@ -1165,67 +1179,67 @@ function je(t) {
   }
   return e ? "number" : "string";
 }
-function Ve(t, e, n, a) {
+function $e(t, e, n, a) {
   if (n === "number") {
-    const i = parseFloat(t), c = parseFloat(e);
-    return (isNaN(i) ? 0 : i) - (isNaN(c) ? 0 : c);
+    const i = parseFloat(t), d = parseFloat(e);
+    return (isNaN(i) ? 0 : i) - (isNaN(d) ? 0 : d);
   }
-  const o = t != null ? String(t) : "", h = e != null ? String(e) : "";
-  return a ? a.compare(o, h) : o < h ? -1 : o > h ? 1 : 0;
+  const o = t != null ? String(t) : "", u = e != null ? String(e) : "";
+  return a ? a.compare(o, u) : o < u ? -1 : o > u ? 1 : 0;
 }
-function Nt(t, e) {
+function Ct(t, e) {
   let n = !1;
   return function() {
     n || (n = !0, queueMicrotask(function() {
       n = !1;
-      const o = $r();
-      o && Qr(o, t, ""), t(), e && e();
+      const o = Jr();
+      o && Zr(o, t, ""), t(), e && e();
     }));
   };
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.createBatcher = Nt);
-function ra(t) {
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.createBatcher = Ct);
+function oa(t) {
   t = t || {};
   let e = t.windowSize > 0 ? t.windowSize : 1e3, n = t.pageSize > 0 ? t.pageSize : 200, a = t.threshold != null ? t.threshold : 25, o = t.fetchDebounce != null ? t.fetchDebounce : 120;
-  const h = typeof t.requestPage == "function" ? t.requestPage : function() {
+  const u = typeof t.requestPage == "function" ? t.requestPage : function() {
   }, i = typeof t.onChange == "function" ? t.onChange : function() {
-  }, c = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Set();
-  let l = 0, g = 0, m = t.queryGen ?? 0, d = { sort: null, filters: {}, search: "" }, p = null, b = 0, f = 0, u = 0, _ = !1;
-  function E(y) {
-    s.set(y, ++b);
+  }, d = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Set();
+  let l = 0, g = 0, m = t.queryGen ?? 0, _ = { sort: null, filters: {}, search: "" }, f = null, y = 0, h = 0, c = 0, p = !1;
+  function E(w) {
+    s.set(w, ++y);
   }
   function T() {
-    const y = Math.min(f, l), A = Math.min(u, l);
-    if (A <= y) return [y, y];
-    const S = Math.min(a, Math.floor(Math.max(0, e - (A - y)) / 2)), C = Math.max(0, y - S), I = Math.min(l, A + S);
-    return [C, I];
+    const w = Math.min(h, l), b = Math.min(c, l);
+    if (b <= w) return [w, w];
+    const S = Math.min(a, Math.floor(Math.max(0, e - (b - w)) / 2)), C = Math.max(0, w - S), R = Math.min(l, b + S);
+    return [C, R];
   }
   function L() {
-    return !!(d && (d.search || d.filters && Object.keys(d.filters).length));
+    return !!(_ && (_.search || _.filters && Object.keys(_.filters).length));
   }
-  function w() {
-    const [y, A] = u > f ? T() : [0, Math.min(e, l)], S = Math.max(e, A - y);
-    if (c.size <= S) return;
-    const C = Array.from(c.keys()).sort(function(k, R) {
-      const x = k >= y && k < A, O = R >= y && R < A;
-      return x !== O ? x ? 1 : -1 : (s.get(k) || 0) - (s.get(R) || 0);
+  function A() {
+    const [w, b] = c > h ? T() : [0, Math.min(e, l)], S = Math.max(e, b - w);
+    if (d.size <= S) return;
+    const C = Array.from(d.keys()).sort(function(k, I) {
+      const x = k >= w && k < b, O = I >= w && I < b;
+      return x !== O ? x ? 1 : -1 : (s.get(k) || 0) - (s.get(I) || 0);
     });
-    let I = 0;
-    for (; c.size > S && I < C.length; )
-      c.delete(C[I]), s.delete(C[I]), I++;
+    let R = 0;
+    for (; d.size > S && R < C.length; )
+      d.delete(C[R]), s.delete(C[R]), R++;
   }
-  function v(y, A) {
-    r.add(y), h(d, y, A);
+  function v(w, b) {
+    r.add(w), u(_, w, b);
   }
   return {
-    get: function(y) {
-      return c.get(y);
+    get: function(w) {
+      return d.get(w);
     },
-    has: function(y) {
-      return c.has(y);
+    has: function(w) {
+      return d.has(w);
     },
     peek: function() {
-      return c.size ? c.values().next().value : void 0;
+      return d.size ? d.values().next().value : void 0;
     },
     get logicalTotal() {
       return l;
@@ -1237,108 +1251,108 @@ function ra(t) {
       return m;
     },
     get size() {
-      return c.size;
+      return d.size;
     },
     // Render client hands its visible logical range; stamps in-range resident
     // rows as freshly used, then checks if any page in range (padded by threshold)
     // is missing from cache and needs to be fetched (page-aligned).
-    ensure: function(y, A) {
-      clearTimeout(p), f = y, u = A;
-      for (let x = y; x < A; x++)
-        c.has(x) && E(x);
-      if (w(), l <= 0) return;
+    ensure: function(w, b) {
+      clearTimeout(f), h = w, c = b;
+      for (let x = w; x < b; x++)
+        d.has(x) && E(x);
+      if (A(), l <= 0) return;
       const [S, C] = T();
       if (C <= S) return;
-      const I = Math.floor(S / n), k = Math.floor(Math.max(0, C - 1) / n);
-      let R = -1;
-      for (let x = I; x <= k; x++) {
+      const R = Math.floor(S / n), k = Math.floor(Math.max(0, C - 1) / n);
+      let I = -1;
+      for (let x = R; x <= k; x++) {
         const O = x * n, M = Math.min(n, l - O);
         let N = !1;
         const B = Math.max(O, S), U = Math.min(O + M, C);
         for (let H = B; H < U; H++)
-          if (!c.has(H)) {
+          if (!d.has(H)) {
             N = !0;
             break;
           }
         if (N && !r.has(O)) {
-          R = O;
+          I = O;
           break;
         }
       }
-      R !== -1 && (p = setTimeout(function() {
-        v(R, n);
+      I !== -1 && (f = setTimeout(function() {
+        v(I, n);
       }, o));
     },
     // Splice a fetched page. Stale (superseded-query) responses are dropped.
     // Out-of-order pages splice at their own offset, so order is irrelevant.
     // Returns whether the page counted as an answer — the render client keys
     // its loading affordance off that.
-    ingest: function(y) {
-      if (y = y || {}, y.queryGen != null && y.queryGen !== m) return !1;
-      const A = y.offset || 0, S = y.data || [];
+    ingest: function(w) {
+      if (w = w || {}, w.queryGen != null && w.queryGen !== m) return !1;
+      const b = w.offset || 0, S = w.data || [];
       let C = 0;
-      for (let I = 0; I < S.length; I++)
-        S[I] != null && C++;
-      if (C === 0 && y.filtered > 0)
-        return r.delete(A), !1;
-      _ && (c.clear(), s.clear(), _ = !1), g = y.total != null ? y.total : g, l = y.filtered != null ? y.filtered : y.data ? y.data.length : l;
-      for (let I = 0; I < S.length; I++)
-        S[I] != null && (c.set(A + I, S[I]), E(A + I));
-      return r.delete(A), w(), i(), !0;
+      for (let R = 0; R < S.length; R++)
+        S[R] != null && C++;
+      if (C === 0 && w.filtered > 0)
+        return r.delete(b), !1;
+      p && (d.clear(), s.clear(), p = !1), g = w.total != null ? w.total : g, l = w.filtered != null ? w.filtered : w.data ? w.data.length : l;
+      for (let R = 0; R < S.length; R++)
+        S[R] != null && (d.set(b + R, S[R]), E(b + R));
+      return r.delete(b), A(), i(), !0;
     },
     // First load: fetch page 0 at the current generation (no bump).
-    requestInitial: function(y) {
-      y && (d = y), v(0, n);
+    requestInitial: function(w) {
+      w && (_ = w), v(0, n);
     },
     // Query change: new generation, stale rows stay visible until the first
     // response of the new generation lands in ingest() — no blanking, no
     // placeholder flash (ashlar-table--loading is the refresh affordance).
-    invalidate: function(y) {
-      m++, r.clear(), clearTimeout(p), y && (d = y), _ = !0, v(0, n);
+    invalidate: function(w) {
+      m++, r.clear(), clearTimeout(f), w && (_ = w), p = !0, v(0, n);
     },
     // Post-mutation refresh of a windowed view: same stale-while-revalidate
     // swap as invalidate(), but re-requests the page at the CURRENT scroll
     // position instead of jumping back to page 0.
     revalidate: function() {
-      m++, r.clear(), clearTimeout(p), _ = !0;
-      const y = Math.max(0, Math.floor(f / n) * n);
-      v(y, n);
+      m++, r.clear(), clearTimeout(f), p = !0;
+      const w = Math.max(0, Math.floor(h / n) * n);
+      v(w, n);
     },
     // Failed page fetch: release the offset so the next ensure() (scroll,
     // filter, resize) can re-request it. No onChange(), no auto-retry.
-    release: function(y) {
-      r.delete(y);
+    release: function(w) {
+      r.delete(w);
     },
     destroy: function() {
-      m++, clearTimeout(p), c.clear(), s.clear(), r.clear();
+      m++, clearTimeout(f), d.clear(), s.clear(), r.clear();
     },
-    configure: function(y) {
-      y = y || {};
-      let A = !1;
-      if (y.windowSize != null && y.windowSize > 0 && y.windowSize !== e) {
-        const S = y.windowSize < e;
-        e = y.windowSize, S && w(), A = !0;
+    configure: function(w) {
+      w = w || {};
+      let b = !1;
+      if (w.windowSize != null && w.windowSize > 0 && w.windowSize !== e) {
+        const S = w.windowSize < e;
+        e = w.windowSize, S && A(), b = !0;
       }
-      y.pageSize != null && y.pageSize > 0 && (n = y.pageSize), y.threshold != null && y.threshold >= 0 && (a = y.threshold), y.fetchDebounce != null && y.fetchDebounce >= 0 && (o = y.fetchDebounce), this.ensure(f, u), A && i();
+      w.pageSize != null && w.pageSize > 0 && (n = w.pageSize), w.threshold != null && w.threshold >= 0 && (a = w.threshold), w.fetchDebounce != null && w.fetchDebounce >= 0 && (o = w.fetchDebounce), this.ensure(h, c), b && i();
     },
-    setGrandTotal: function(y) {
-      y == null || isNaN(y) || y < 0 || (g = y, L() || (l = y), i());
+    setGrandTotal: function(w) {
+      w == null || isNaN(w) || w < 0 || (g = w, L() || (l = w), i());
     }
   };
 }
-const Ne = 200, aa = 15;
-function mn(t, e, n, a, o = aa, h = 1) {
+const Fe = 200, la = 15;
+function ca(t, e, n, a, o = la, u = 1) {
   if (a <= 0 || n <= 0)
     return { start: 0, end: 0, topPadding: 0, bottomPadding: 0 };
-  const i = Math.ceil(a / h), c = Math.min(i, Math.floor(Math.max(0, t) / n)), s = Math.max(0, c - o), r = Math.min(i, s + Math.ceil(e / n) + 2 * o);
+  const i = Math.ceil(a / u), d = Math.min(i, Math.floor(Math.max(0, t) / n)), s = Math.max(0, d - o), r = Math.min(i, s + Math.ceil(e / n) + 2 * o);
   return {
-    start: s * h,
-    end: Math.min(a, r * h),
+    start: s * u,
+    end: Math.min(a, r * u),
     topPadding: s * n,
     bottomPadding: (i - r) * n
   };
 }
-function ia(t) {
+function da(t) {
   const e = [];
   for (let n = t; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
     const a = getComputedStyle(n);
@@ -1346,140 +1360,167 @@ function ia(t) {
   }
   return e;
 }
-function Fe(t, e) {
-  const n = ia(t).concat(document.scrollingElement), a = n.map(function(o) {
+function Be(t, e) {
+  const n = da(t).concat(document.scrollingElement), a = n.map(function(o) {
     return o.scrollTop;
   });
-  e(), n.forEach(function(o, h) {
-    o.scrollTo({ top: a[h], behavior: "instant" });
+  e(), n.forEach(function(o, u) {
+    o.scrollTo({ top: a[u], behavior: "instant" });
   });
 }
-function sa({ host: t, body: e, from: n = e, onFrame: a, onResize: o }) {
-  let h = [], i = [], c = t.offsetWidth, s = !1, r = null;
+function ua({ host: t, body: e, from: n = e, onFrame: a, onResize: o }) {
+  let u = [], i = [], d = t.offsetWidth, s = !1, r = null;
   const l = new ResizeObserver(g);
   function g() {
-    r === null && (r = requestAnimationFrame(d));
+    r === null && (r = requestAnimationFrame(_));
   }
   function m() {
     s = !0, g();
   }
-  function d() {
+  function _() {
     r = null;
-    const f = c;
-    c = t.offsetWidth, c && ((s || c !== f) && (s = !1, b(), p(), o()), a());
+    const h = d;
+    d = t.offsetWidth, d && ((s || d !== h) && (s = !1, y(), f(), o()), a());
   }
-  function p() {
-    h = ia(n), h.concat(window).forEach(function(f) {
-      f.addEventListener("scroll", g, { passive: !0 });
-    }), h.concat(t).forEach(function(f) {
-      l.observe(f);
-    }), i = h.filter(function(f) {
-      return f !== t && t.contains(f);
-    }).concat(t).map(function(f) {
-      return { el: f, value: f.style.overflowAnchor };
-    }), i.forEach(function(f) {
-      f.el.style.overflowAnchor = "none";
+  function f() {
+    u = da(n), u.concat(window).forEach(function(h) {
+      h.addEventListener("scroll", g, { passive: !0 });
+    }), u.concat(t).forEach(function(h) {
+      l.observe(h);
+    }), i = u.filter(function(h) {
+      return h !== t && t.contains(h);
+    }).concat(t).map(function(h) {
+      return { el: h, value: h.style.overflowAnchor };
+    }), i.forEach(function(h) {
+      h.el.style.overflowAnchor = "none";
     });
   }
-  function b() {
-    h.concat(window).forEach(function(f) {
-      f.removeEventListener("scroll", g);
-    }), l.disconnect(), i.forEach(function(f) {
-      f.el.style.overflowAnchor = f.value;
+  function y() {
+    u.concat(window).forEach(function(h) {
+      h.removeEventListener("scroll", g);
+    }), l.disconnect(), i.forEach(function(h) {
+      h.el.style.overflowAnchor = h.value;
     });
   }
-  return p(), window.addEventListener("resize", m, { passive: !0 }), {
+  return f(), window.addEventListener("resize", m, { passive: !0 }), {
     // `offset`: how far the first row is scrolled past the top of the visible area; negative while
     // it is below that top. `height`: the height of the visible area.
     metrics: function() {
-      const f = h.map(function(E) {
+      const h = u.map(function(E) {
         return { top: E.getBoundingClientRect().top + E.clientTop, height: E.clientHeight };
       });
-      f.push({ top: 0, height: window.innerHeight });
-      const u = f.reduce(function(E, T) {
-        const L = Math.min(E.height, T.height), w = E.top + E.height - L;
-        return { top: Math.max(E.top, Math.min(T.top, w)), height: L };
-      }), _ = e.getBoundingClientRect().top + e.clientTop - e.scrollTop;
-      return { offset: u.top - _, height: u.height };
+      h.push({ top: 0, height: window.innerHeight });
+      const c = h.reduce(function(E, T) {
+        const L = Math.min(E.height, T.height), A = E.top + E.height - L;
+        return { top: Math.max(E.top, Math.min(T.top, A)), height: L };
+      }), p = e.getBoundingClientRect().top + e.clientTop - e.scrollTop;
+      return { offset: c.top - p, height: c.height };
     },
     // Scrolls the innermost element that has something to scroll.
-    scrollBy: function(f) {
-      (h.find(function(_) {
-        return _.scrollHeight > _.clientHeight;
-      }) || window).scrollBy({ top: f, behavior: "instant" });
+    scrollBy: function(h) {
+      (u.find(function(p) {
+        return p.scrollHeight > p.clientHeight;
+      }) || window).scrollBy({ top: h, behavior: "instant" });
     },
+    // Asks for a frame after a change that neither scrolls nor resizes a box, such as rows with a new height.
+    schedule: g,
     destroy: function() {
-      b(), window.removeEventListener("resize", m), r !== null && cancelAnimationFrame(r);
+      y(), window.removeEventListener("resize", m), r !== null && cancelAnimationFrame(r);
     }
   };
 }
-function ki(t, { axis: e = "x", edge: n = "end", onStart: a, onResize: o, onEnd: h }) {
-  let i = null, c = null, s = null;
-  function r(u) {
-    return e === "y" ? u.clientY : u.clientX;
+const cr = 10;
+function Mi(t, { axis: e = "x", edge: n = "end", onStart: a, onResize: o, onEnd: u }) {
+  const i = e === "y" ? "ArrowUp" : "ArrowLeft", d = e === "y" ? "ArrowDown" : "ArrowRight";
+  let s = null, r = null, l = null;
+  function g(b) {
+    return e === "y" ? b.clientY : b.clientX;
   }
-  function l(u) {
-    const _ = i.size + i.sign * (u - i.origin);
-    return Math.min(i.max, Math.max(i.min, _));
+  function m(b) {
+    return Math.min(s.max, Math.max(s.min, b));
   }
-  function g() {
-    if (c = null, s === null) return;
-    const u = l(s);
-    s = null;
-    const _ = i.reported === null ? i.size : i.reported;
-    u !== _ && (i.reported = u, o(u));
+  function _(b) {
+    return m(s.size + s.sign * (g(b) - s.origin));
   }
-  function m(u) {
-    u.pointerId === i.pointerId && (s = r(u), c === null && (c = requestAnimationFrame(g)));
+  function f() {
+    if (r = null, l === null) return;
+    const b = l;
+    l = null, b !== s.reported && (s.reported = b, o(b));
   }
-  function d() {
-    c !== null && cancelAnimationFrame(c), c = null, s = null, t.removeEventListener("pointermove", m), t.removeEventListener("pointerup", p), t.removeEventListener("pointercancel", b);
+  function y(b) {
+    l = b, r === null && (r = requestAnimationFrame(f));
   }
-  function p(u) {
-    if (u.pointerId !== i.pointerId) return;
-    (s !== null || r(u) !== i.origin) && (s = r(u)), c !== null && (cancelAnimationFrame(c), c = null), g();
-    const _ = i.reported === null ? i.size : i.reported;
-    d(), i = null, h && h({ size: _, canceled: !1 });
+  function h(b, S) {
+    const C = a();
+    if (!C) return !1;
+    const R = e === "x" && getComputedStyle(t).direction === "rtl";
+    return s = {
+      pointerId: b,
+      origin: S,
+      sign: n === "end" !== R ? 1 : -1,
+      size: C.size,
+      min: C.min,
+      max: C.max,
+      reported: C.size
+    }, !0;
   }
-  function b(u) {
-    if (u.pointerId !== i.pointerId) return;
-    const _ = i.size;
-    d(), i = null, h && h({ size: _, canceled: !0 });
+  function c() {
+    r !== null && cancelAnimationFrame(r), r = null, l = null, t.removeEventListener("pointermove", E), t.removeEventListener("pointerup", T), t.removeEventListener("pointercancel", L), t.removeEventListener("keyup", w), t.removeEventListener("blur", w);
   }
-  function f(u) {
-    if (i || u.button !== 0) return;
-    const _ = a();
-    if (!_) return;
-    u.preventDefault(), t.setPointerCapture(u.pointerId);
-    const E = e === "x" && getComputedStyle(t).direction === "rtl";
-    i = {
-      pointerId: u.pointerId,
-      origin: r(u),
-      sign: n === "end" !== E ? 1 : -1,
-      size: _.size,
-      min: _.min,
-      max: _.max,
-      reported: null
-    }, t.addEventListener("pointermove", m), t.addEventListener("pointerup", p), t.addEventListener("pointercancel", b);
+  function p(b) {
+    b || (r !== null && cancelAnimationFrame(r), f());
+    const S = b ? s.size : s.reported;
+    c(), s = null, u && u({ size: S, canceled: b });
   }
-  return t.addEventListener("pointerdown", f), {
+  function E(b) {
+    b.pointerId === s.pointerId && y(_(b));
+  }
+  function T(b) {
+    b.pointerId === s.pointerId && ((l !== null || g(b) !== s.origin) && (l = _(b)), p(!1));
+  }
+  function L(b) {
+    b.pointerId === s.pointerId && p(!0);
+  }
+  function A(b) {
+    s || b.button !== 0 || !h(b.pointerId, g(b)) || (b.preventDefault(), t.setPointerCapture(b.pointerId), t.addEventListener("pointermove", E), t.addEventListener("pointerup", T), t.addEventListener("pointercancel", L));
+  }
+  function v(b) {
+    if (s && s.pointerId !== null) return;
+    if (b.key === "Escape") {
+      if (!s) return;
+      b.preventDefault(), p(!0);
+      return;
+    }
+    if (b.key !== i && b.key !== d || b.ctrlKey || b.altKey || b.shiftKey || b.metaKey) return;
+    if (!s) {
+      if (!h(null, 0)) return;
+      t.addEventListener("keyup", w), t.addEventListener("blur", w);
+    }
+    b.preventDefault();
+    const S = l === null ? s.reported : l;
+    y(m(S + s.sign * (b.key === d ? cr : -cr)));
+  }
+  function w() {
+    p(!1);
+  }
+  return t.addEventListener("pointerdown", A), t.addEventListener("keydown", v), {
     // Silent: no callback runs after destroy.
     destroy: function() {
-      t.removeEventListener("pointerdown", f), i && (t.hasPointerCapture(i.pointerId) && t.releasePointerCapture(i.pointerId), d(), i = null);
+      t.removeEventListener("pointerdown", A), t.removeEventListener("keydown", v), s && (s.pointerId !== null && t.hasPointerCapture(s.pointerId) && t.releasePointerCapture(s.pointerId), c(), s = null);
     }
   };
 }
-function oa(t) {
+function ha(t) {
   return (t || "").replace(/^#/, "");
 }
-function It(t) {
-  const e = t === void 0 ? location.hash : t, n = {}, a = oa(e);
+function Rt(t) {
+  const e = t === void 0 ? location.hash : t, n = {}, a = ha(e);
   if (!a) return n;
   const o = a.split("&");
-  for (let h = 0; h < o.length; h++) {
-    const i = o[h];
+  for (let u = 0; u < o.length; u++) {
+    const i = o[u];
     if (!i) continue;
-    const c = i.indexOf(":"), s = c > -1 ? i.slice(0, c) : i, r = c > -1 ? i.slice(c + 1) : "";
+    const d = i.indexOf(":"), s = d > -1 ? i.slice(0, d) : i, r = d > -1 ? i.slice(d + 1) : "";
     if (s)
       try {
         n[s] = decodeURIComponent(r);
@@ -1489,22 +1530,22 @@ function It(t) {
   }
   return n;
 }
-function it(t) {
+function rt(t) {
   if (!t) return null;
-  const e = It();
+  const e = Rt();
   return t in e ? e[t] : null;
 }
 function ut(t, e) {
   if (!t) return;
-  const n = It();
+  const n = Rt();
   e == null ? delete n[t] : n[t] = String(e);
-  const o = Object.keys(n).map(function(h) {
-    const i = n[h];
-    return i === "" ? h : h + ":" + encodeURIComponent(i);
+  const o = Object.keys(n).map(function(u) {
+    const i = n[u];
+    return i === "" ? u : u + ":" + encodeURIComponent(i);
   }).join("&");
-  oa(location.hash) !== o && (location.hash = o);
+  ha(location.hash) !== o && (location.hash = o);
 }
-function zn(t) {
+function Vn(t) {
   return t.button === 1 || t.ctrlKey || t.metaKey || t.shiftKey ? !1 : (t.preventDefault(), !0);
 }
 function At(t, e) {
@@ -1514,38 +1555,38 @@ function At(t, e) {
   const a = t.getAttribute("data-ashlar-sort") || t.getAttribute("data-ashlar-search-for") || t.getAttribute("data-ashlar-search") || t.getAttribute("data-ashlar-filter") || t.id;
   return a ? e ? a + "-" + e : a : e || null;
 }
-function la(t, e) {
+function fa(t, e) {
   return !e || e === "none" || t === null || t === void 0 ? null : String(t) + "." + e;
 }
-function gn(t) {
+function yn(t) {
   return !t || typeof t != "string" ? null : t.endsWith(".asc") ? { fieldOrColumn: t.slice(0, -4), direction: "asc" } : t.endsWith(".desc") ? { fieldOrColumn: t.slice(0, -5), direction: "desc" } : null;
 }
-function ca(t, e) {
+function pa(t, e) {
   return !t || !Array.isArray(e) || e.length === 0 ? null : t + ":" + e.map(encodeURIComponent).join(",");
 }
-function _n(t) {
+function bn(t) {
   if (!t || typeof t != "string") return null;
   const e = t.indexOf(":");
   if (e === -1) return null;
-  const n = t.slice(0, e), a = t.slice(e + 1), o = a ? a.split(",").map(function(h) {
+  const n = t.slice(0, e), a = t.slice(e + 1), o = a ? a.split(",").map(function(u) {
     try {
-      return decodeURIComponent(h);
+      return decodeURIComponent(u);
     } catch {
-      return h;
+      return u;
     }
   }).filter(Boolean) : [];
   return { key: n, values: o };
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.hashParse = It, window.Ashlar.hashGet = it, window.Ashlar.hashSet = ut, window.Ashlar.hashLinkClick = zn, window.Ashlar.resolveHashNamespace = At, window.Ashlar.hashSortEncode = la, window.Ashlar.hashSortDecode = gn, window.Ashlar.hashFilterEncode = ca, window.Ashlar.hashFilterDecode = _n);
-function Ci(t) {
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.hashParse = Rt, window.Ashlar.hashGet = rt, window.Ashlar.hashSet = ut, window.Ashlar.hashLinkClick = Vn, window.Ashlar.resolveHashNamespace = At, window.Ashlar.hashSortEncode = fa, window.Ashlar.hashSortDecode = yn, window.Ashlar.hashFilterEncode = pa, window.Ashlar.hashFilterDecode = bn);
+function Ni(t) {
   return (t || "").replace(/^\?/, "");
 }
-function yn(t) {
-  const e = t === void 0 ? typeof window < "u" ? window.location.search : "" : t, n = {}, a = Ci(e);
+function wn(t) {
+  const e = t === void 0 ? typeof window < "u" ? window.location.search : "" : t, n = {}, a = Ni(e);
   if (!a) return n;
   const o = new URLSearchParams(a);
-  for (const [h, i] of o.entries())
-    n[h] = i;
+  for (const [u, i] of o.entries())
+    n[u] = i;
   return n;
 }
 function bt(t) {
@@ -1560,17 +1601,17 @@ function ce(t, e) {
   const a = n.pathname + n.search + n.hash;
   window.history.replaceState(window.history.state, "", a);
 }
-function Dt(t, e) {
+function qt(t, e) {
   if (!t || !t.hasAttribute("data-ashlar-query")) return null;
   const n = t.getAttribute("data-ashlar-query");
   if (n && n.trim() !== "") return n.trim();
   const a = t.getAttribute("data-ashlar-sort") || t.getAttribute("data-ashlar-search-for") || t.getAttribute("data-ashlar-search") || t.getAttribute("data-ashlar-filter") || t.id;
   return a ? e ? a + "_" + e : a : e || null;
 }
-function da(t, e) {
+function ma(t, e) {
   return !e || e === "none" || t === null || t === void 0 ? null : String(t) + "." + e;
 }
-function bn(t, e) {
+function vn(t, e) {
   if (t && typeof t == "string") {
     if (t.endsWith(".asc"))
       return { fieldOrColumn: t.slice(0, -4), direction: "asc" };
@@ -1586,10 +1627,10 @@ function bn(t, e) {
   }
   return null;
 }
-function ua(t) {
+function ga(t) {
   return !Array.isArray(t) || t.length === 0 ? null : t.map(encodeURIComponent).join(",");
 }
-function wn(t) {
+function An(t) {
   return !t || typeof t != "string" ? [] : t.split(",").map(function(e) {
     try {
       return decodeURIComponent(e.trim());
@@ -1598,63 +1639,63 @@ function wn(t) {
     }
   }).filter(Boolean);
 }
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.queryParse = yn, window.Ashlar.queryGet = bt, window.Ashlar.querySet = ce, window.Ashlar.resolveQueryParam = Dt, window.Ashlar.querySortEncode = da, window.Ashlar.querySortDecode = bn, window.Ashlar.queryFilterEncode = ua, window.Ashlar.queryFilterDecode = wn);
-function Pe(t, e, n, a) {
-  const o = typeof a == "number" ? a : 4, h = window.innerWidth, i = window.innerHeight, c = e.width, s = e.height, r = (n || "bottom").split("-"), l = r[0], g = r[1] === "start" || r[1] === "end" ? r[1] : "center", m = {
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.queryParse = wn, window.Ashlar.queryGet = bt, window.Ashlar.querySet = ce, window.Ashlar.resolveQueryParam = qt, window.Ashlar.querySortEncode = ma, window.Ashlar.querySortDecode = vn, window.Ashlar.queryFilterEncode = ga, window.Ashlar.queryFilterDecode = An);
+function Ue(t, e, n, a) {
+  const o = typeof a == "number" ? a : 4, u = window.innerWidth, i = window.innerHeight, d = e.width, s = e.height, r = (n || "bottom").split("-"), l = r[0], g = r[1] === "start" || r[1] === "end" ? r[1] : "center", m = {
     top: ["top", "bottom", "right", "left"],
     bottom: ["bottom", "top", "right", "left"],
     left: ["left", "right", "top", "bottom"],
     right: ["right", "left", "top", "bottom"]
-  }, d = m[l] || m.bottom;
-  function p(E) {
-    return E === "top" || E === "bottom" ? g === "start" ? t.left : g === "end" ? t.right - c : t.left + (t.width - c) / 2 : g === "start" ? t.top : g === "end" ? t.bottom - s : t.top + (t.height - s) / 2;
+  }, _ = m[l] || m.bottom;
+  function f(E) {
+    return E === "top" || E === "bottom" ? g === "start" ? t.left : g === "end" ? t.right - d : t.left + (t.width - d) / 2 : g === "start" ? t.top : g === "end" ? t.bottom - s : t.top + (t.height - s) / 2;
   }
-  function b(E) {
-    let T, L, w = !0;
-    return E === "top" ? (T = t.top - o - s, L = p(E), T < 0 && (w = !1)) : E === "bottom" ? (T = t.bottom + o, L = p(E), T + s > i && (w = !1)) : E === "left" ? (T = p(E), L = t.left - o - c, L < 0 && (w = !1)) : (T = p(E), L = t.right + o, L + c > h && (w = !1)), { top: T, left: L, side: E, fits: w };
+  function y(E) {
+    let T, L, A = !0;
+    return E === "top" ? (T = t.top - o - s, L = f(E), T < 0 && (A = !1)) : E === "bottom" ? (T = t.bottom + o, L = f(E), T + s > i && (A = !1)) : E === "left" ? (T = f(E), L = t.left - o - d, L < 0 && (A = !1)) : (T = f(E), L = t.right + o, L + d > u && (A = !1)), { top: T, left: L, side: E, fits: A };
   }
-  let f = null;
-  for (let E = 0; E < d.length; E++) {
-    const T = b(d[E]);
+  let h = null;
+  for (let E = 0; E < _.length; E++) {
+    const T = y(_[E]);
     if (T.fits) {
-      f = T;
+      h = T;
       break;
     }
   }
-  f || (f = b(d[0]));
-  let u = f.top, _ = f.left;
-  return c >= h ? _ = 0 : (_ < 0 && (_ = 0), _ + c > h && (_ = h - c)), s >= i ? u = 0 : (u < 0 && (u = 0), u + s > i && (u = i - s)), { top: u, left: _, placement: f.side };
+  h || (h = y(_[0]));
+  let c = h.top, p = h.left;
+  return d >= u ? p = 0 : (p < 0 && (p = 0), p + d > u && (p = u - d)), s >= i ? c = 0 : (c < 0 && (c = 0), c + s > i && (c = i - s)), { top: c, left: p, placement: h.side };
 }
-function vn(t) {
+function En(t) {
   if (!t) return { width: 0, height: 0 };
   const e = t.style, n = e.visibility, a = e.display, o = e.position;
   e.visibility = "hidden", e.display = "block", e.position = "fixed";
-  const h = t.offsetWidth, i = t.offsetHeight;
-  return e.visibility = n, e.display = a, e.position = o, { width: h, height: i };
+  const u = t.offsetWidth, i = t.offsetHeight;
+  return e.visibility = n, e.display = a, e.position = o, { width: u, height: i };
 }
-let se = null;
-const Li = "ashlar:storage-salt:v1", ir = 32768;
-function sr(t) {
+let ie = null;
+const Pi = "ashlar:storage-salt:v1", dr = 32768;
+function ur(t) {
   let e = "";
   const n = t.byteLength;
-  for (let a = 0; a < n; a += ir)
+  for (let a = 0; a < n; a += dr)
     e += String.fromCharCode.apply(
       null,
-      t.subarray(a, Math.min(a + ir, n))
+      t.subarray(a, Math.min(a + dr, n))
     );
   return btoa(e);
 }
-function or(t) {
+function hr(t) {
   const e = atob(t), n = e.length, a = new Uint8Array(n);
   for (let o = 0; o < n; o++)
     a[o] = e.charCodeAt(o);
   return a;
 }
-function ha(t, e) {
-  let n = se, a = {};
+function _a(t, e) {
+  let n = ie, a = {};
   return typeof CryptoKey < "u" && t instanceof CryptoKey ? n = t : t && typeof t == "object" && (a = t, typeof CryptoKey < "u" && a.key instanceof CryptoKey && (n = a.key)), { key: n, options: a };
 }
-async function xi(t, e = {}) {
+async function Fi(t, e = {}) {
   if (!t)
     throw new Error("[ashlar-crypto] Key derivation failed: Secret string is required");
   const n = e.method || "pbkdf2", a = new TextEncoder();
@@ -1668,7 +1709,7 @@ async function xi(t, e = {}) {
       ["encrypt", "decrypt"]
     );
   }
-  const o = e.salt || Li, h = typeof o == "string" ? a.encode(o) : o, i = e.iterations || 1e5, c = await crypto.subtle.importKey(
+  const o = e.salt || Pi, u = typeof o == "string" ? a.encode(o) : o, i = e.iterations || 1e5, d = await crypto.subtle.importKey(
     "raw",
     a.encode(t),
     "PBKDF2",
@@ -1678,40 +1719,40 @@ async function xi(t, e = {}) {
   return crypto.subtle.deriveKey(
     {
       name: "PBKDF2",
-      salt: h,
+      salt: u,
       iterations: i,
       hash: "SHA-256"
     },
-    c,
+    d,
     { name: "AES-GCM", length: 256 },
     !1,
     ["encrypt", "decrypt"]
   );
 }
-async function lr(t, e = {}) {
+async function fr(t, e = {}) {
   if (!t) {
-    se = null;
+    ie = null;
     return;
   }
   try {
     const n = e.method || "sha256";
-    se = await xi(t, { ...e, method: n });
+    ie = await Fi(t, { ...e, method: n });
   } catch (n) {
-    throw console.error("[ashlar-core/crypto] Key derivation failed:", n), se = null, n;
+    throw console.error("[ashlar-core/crypto] Key derivation failed:", n), ie = null, n;
   }
 }
-function be() {
-  return se;
+function we() {
+  return ie;
 }
-async function Ri(t, e, n) {
-  const { key: a } = ha(e);
+async function Bi(t, e, n) {
+  const { key: a } = _a(e);
   if (t == null)
     return t;
   if (!a)
     throw new Error("[ashlar-crypto] Encryption failed: No active cryptographic key provided");
   try {
-    const o = new TextEncoder(), h = crypto.getRandomValues(new Uint8Array(12)), i = typeof t == "string" ? t : JSON.stringify(t), c = await crypto.subtle.encrypt(
-      { name: "AES-GCM", iv: h },
+    const o = new TextEncoder(), u = crypto.getRandomValues(new Uint8Array(12)), i = typeof t == "string" ? t : JSON.stringify(t), d = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: u },
       a,
       o.encode(i)
     );
@@ -1719,30 +1760,30 @@ async function Ri(t, e, n) {
       v: 1,
       alg: "AES-GCM",
       encrypted: !0,
-      iv: sr(h),
-      data: sr(new Uint8Array(c))
+      iv: ur(u),
+      data: ur(new Uint8Array(d))
     };
   } catch (o) {
     throw console.error("[ashlar-core/crypto] Encryption failed:", o), new Error("[ashlar-crypto] Encryption failed: " + (o && o.message ? o.message : String(o)));
   }
 }
-async function Ii(t, e, n) {
-  const { key: a, options: o } = ha(e), h = o.silent === !0;
+async function Ui(t, e, n) {
+  const { key: a, options: o } = _a(e), u = o.silent === !0;
   if (!t || !t.encrypted)
     return t;
   if (!a) {
-    if (h)
+    if (u)
       return { ...t, decryptionError: !0 };
     throw new Error("[ashlar-crypto] Decryption failed: No active cryptographic key provided");
   }
   if (!t.iv || !t.data) {
-    if (h)
+    if (u)
       return { ...t, decryptionError: !0 };
     throw new Error("[ashlar-crypto] Decryption failed: Malformed envelope (missing iv or data)");
   }
   try {
-    const i = new TextDecoder(), c = or(t.iv), s = or(t.data), r = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: c },
+    const i = new TextDecoder(), d = hr(t.iv), s = hr(t.data), r = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: d },
       a,
       s
     ), l = i.decode(r);
@@ -1752,7 +1793,7 @@ async function Ii(t, e, n) {
       return l;
     }
   } catch (i) {
-    if (h)
+    if (u)
       return { ...t, decryptionError: !0 };
     throw console.error("[ashlar-core/crypto] Decryption failed. Key may be incorrect or payload tampered:", i), new Error("[ashlar-crypto] Decryption failed. Key may be incorrect or payload tampered: " + (i && i.message ? i.message : String(i)));
   }
@@ -1769,41 +1810,79 @@ function ft() {
   return n.slice(0, 8) + "-" + n.slice(8, 12) + "-" + n.slice(12, 16) + "-" + n.slice(16, 20) + "-" + n.slice(20);
 }
 typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.uuid = ft);
-function fa(t, e = 100, n = 0) {
-  const a = parseFloat(String(t)) || 0, o = parseFloat(String(e)) || 100, h = parseFloat(String(n)) || 0, i = Math.max(h, Math.min(a, o)), c = o - h;
+function ya(t, e = 100, n = 0) {
+  const a = parseFloat(String(t)) || 0, o = parseFloat(String(e)) || 100, u = parseFloat(String(n)) || 0, i = Math.max(u, Math.min(a, o)), d = o - u;
   let s = 0;
-  return c > 0 && (s = (i - h) / c * 100), s = Math.max(0, Math.min(100, s)), {
+  return d > 0 && (s = (i - u) / d * 100), s = Math.max(0, Math.min(100, s)), {
     value: a,
-    min: h,
+    min: u,
     max: o,
     clampedValue: i,
     percentage: s
   };
 }
-function Wn(t) {
+function Gn(t) {
   return t.map(function(e) {
     return e > 0 ? "1" : "0";
   }).join("");
 }
-function pa(t, e) {
-  const n = t.filter(function(h) {
-    return h > 0;
+function ba(t, e) {
+  const n = t.filter(function(u) {
+    return u > 0;
   });
   if (!n.length) return null;
-  const a = n.reduce(function(h, i) {
-    return h + i;
+  const a = n.reduce(function(u, i) {
+    return u + i;
   }, 0), o = e > 0 && a <= e + 1;
   return {
-    columns: Wn(t),
-    cols: n.map(function(h) {
-      return o ? (h / a * 100).toFixed(3) + "%" : h + "px";
+    columns: Gn(t),
+    cols: n.map(function(u) {
+      return o ? (u / a * 100).toFixed(3) + "%" : u + "px";
     })
   };
+}
+function Sn(t, e) {
+  const n = Array.isArray(t) ? t.length : 0, a = e instanceof Set ? e : new Set(e || []);
+  let o = 0;
+  if (Array.isArray(t))
+    for (let d = 0; d < t.length; d++)
+      a.has(t[d]) && o++;
+  else
+    o = a.size;
+  const u = n > 0 && o === n, i = o > 0 && o < n;
+  return { totalCount: n, selectedCount: o, isAllSelected: u, isIndeterminate: i };
+}
+function Tn(t, e, n) {
+  const a = new Set(t);
+  return e == null || ((n !== void 0 ? n : !a.has(e)) ? a.add(e) : a.delete(e)), a;
+}
+function wa(t, e, n) {
+  const a = new Set(t);
+  if (!Array.isArray(e)) return a;
+  if (n)
+    for (let o = 0; o < e.length; o++)
+      e[o] != null && a.add(e[o]);
+  else
+    for (let o = 0; o < e.length; o++)
+      a.delete(e[o]);
+  return a;
+}
+function Hi(t, e, n = !1) {
+  return t ? n ? t.el ? t.el.getAttribute(e) : null : le(t, e, !1) : null;
+}
+function kn(t, e, n = !1) {
+  const a = [];
+  if (!Array.isArray(t)) return a;
+  for (let o = 0; o < t.length; o++) {
+    const u = Hi(t[o], e, n);
+    u !== null && a.push(u);
+  }
+  return a;
 }
 function Xt() {
   return typeof window > "u" || typeof window.matchMedia != "function" ? !1 : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-function nt(t) {
+function et(t) {
   if (t == null || t === "") return null;
   if (t instanceof Date)
     return isNaN(t.getTime()) ? null : t;
@@ -1817,15 +1896,15 @@ function nt(t) {
     if (!n) return null;
     const a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(n);
     if (a) {
-      const h = +a[1], i = +a[2], c = +a[3], s = new Date(h, i - 1, c);
-      return s.getFullYear() !== h || s.getMonth() !== i - 1 || s.getDate() !== c ? null : s;
+      const u = +a[1], i = +a[2], d = +a[3], s = new Date(u, i - 1, d);
+      return s.getFullYear() !== u || s.getMonth() !== i - 1 || s.getDate() !== d ? null : s;
     }
     const o = new Date(n);
     return isNaN(o.getTime()) ? null : o;
   }
   return null;
 }
-function Kt(t) {
+function zt(t) {
   if (!t || !(t instanceof Date) || isNaN(t.getTime())) return "";
   const e = t.getFullYear(), n = String(t.getMonth() + 1).padStart(2, "0"), a = String(t.getDate()).padStart(2, "0");
   return e + "-" + n + "-" + a;
@@ -1835,31 +1914,31 @@ function de(t) {
   const e = t || "default";
   if (!yt[e]) {
     const n = new Intl.NumberFormat(t, { useGrouping: !0 }), a = n.formatToParts(1234.5);
-    let o = "", h = ".";
+    let o = "", u = ".";
     for (let i = 0; i < a.length; i++)
-      a[i].type === "group" && (o = a[i].value), a[i].type === "decimal" && (h = a[i].value);
-    yt[e] = { groupSep: o, decimalSep: h, fmt: n };
+      a[i].type === "group" && (o = a[i].value), a[i].type === "decimal" && (u = a[i].value);
+    yt[e] = { groupSep: o, decimalSep: u, fmt: n };
   }
   return yt[e];
 }
-function Kn(t, e, n) {
+function $n(t, e, n) {
   if (t == null || typeof t != "string") return "";
   let a = t.trim();
   return a === "" ? "" : (a = a.replace(/[$€£¥]/g, ""), e && (a = a.split(e).join("")), a = a.replace(/\s/g, ""), n && n !== "." && (a = a.replace(n, ".")), a = a.replace(/[^\d.-]/g, ""), a);
 }
-function qi(t, e) {
+function zi(t, e) {
   if (typeof t == "number") return isNaN(t) ? NaN : t;
   if (t == null || typeof t != "string") return NaN;
   const n = t.trim();
   if (n === "" || n === "-") return NaN;
-  const a = de(e), o = Kn(n, a.groupSep, a.decimalSep);
+  const a = de(e), o = $n(n, a.groupSep, a.decimalSep);
   if (o === "" || o === "-") return NaN;
-  const h = parseFloat(o);
-  return isNaN(h) ? NaN : h;
+  const u = parseFloat(o);
+  return isNaN(u) ? NaN : u;
 }
-function rt(t, e, n = {}) {
+function nt(t, e, n = {}) {
   if (typeof t != "number" || isNaN(t) || !Number.isFinite(t)) return "";
-  const a = e || "default", o = n.maxDecimals != null ? parseInt(n.maxDecimals, 10) : null, h = n.userDecimals != null ? n.userDecimals : null;
+  const a = e || "default", o = n.maxDecimals != null ? parseInt(n.maxDecimals, 10) : null, u = n.userDecimals != null ? n.userDecimals : null;
   if (o !== null) {
     const i = a + "|max:" + o;
     return yt[i] || (yt[i] = new Intl.NumberFormat(e, {
@@ -1868,29 +1947,29 @@ function rt(t, e, n = {}) {
       maximumFractionDigits: o
     })), yt[i].format(t);
   }
-  if (h !== null && h > 0) {
-    const i = a + "|exact:" + h;
+  if (u !== null && u > 0) {
+    const i = a + "|exact:" + u;
     return yt[i] || (yt[i] = new Intl.NumberFormat(e, {
       useGrouping: !0,
-      minimumFractionDigits: h,
-      maximumFractionDigits: h
+      minimumFractionDigits: u,
+      maximumFractionDigits: u
     })), yt[i].format(t);
   }
   return de(e).fmt.format(t);
 }
-function re(t) {
+function ne(t) {
   return String(t || "").trim().toLowerCase();
 }
-function An(t) {
-  const e = re(t);
+function Cn(t) {
+  const e = ne(t);
   return e ? e.split(/\s+/).filter(Boolean) : [];
 }
-function Di(t) {
+function Wi(t) {
   if (t == null) return null;
   const e = String(t).split(",").map((n) => n.trim()).filter(Boolean);
   return e.length ? e : null;
 }
-function ma(t, e) {
+function va(t, e) {
   if (!e || e.length === 0) return !0;
   if (!t) return !1;
   const n = String(t).toLowerCase();
@@ -1898,26 +1977,26 @@ function ma(t, e) {
     if (n.indexOf(e[a]) === -1) return !1;
   return !0;
 }
-function Oi(t) {
+function Ki(t) {
   return !t || t.length === 0 ? "" : t.join(" ").replace(/\s+/g, " ").trim().toLowerCase();
 }
-const Mi = /^(.+)\[(min|max)\]$/;
-function Ge(t) {
+const ji = /^(.+)\[(min|max)\]$/;
+function Qe(t) {
   if (typeof t != "string") return null;
-  const e = Mi.exec(t);
+  const e = ji.exec(t);
   return e ? { field: e[1], bound: e[2] } : null;
 }
-function $e(t, e) {
+function Xe(t, e) {
   if (!e || e.length === 0) return !0;
   if (t == null) return !1;
-  if (Array.isArray(t)) return t.some((a) => $e(a, e));
+  if (Array.isArray(t)) return t.some((a) => Xe(a, e));
   const n = String(t).trim().toLowerCase();
   for (let a = 0; a < e.length; a++)
     if (String(e[a]).trim().toLowerCase() === n)
       return !0;
   return !1;
 }
-function Ni(t) {
+function Vi(t) {
   if (typeof t == "string") return t;
   if (t && typeof t == "object") {
     if (typeof t.href == "string") return t.href;
@@ -1925,31 +2004,31 @@ function Ni(t) {
   }
   return String(t || "");
 }
-function Fi(t, e) {
+function Gi(t, e) {
   return e && e.method ? String(e.method).toUpperCase() : t && typeof t == "object" && t.method ? String(t.method).toUpperCase() : "GET";
 }
-function Pi(t, e) {
+function $i(t, e) {
   return (e || "GET") + " " + (t || "");
 }
-function Bi(t) {
+function Qi(t) {
   const e = (t || "").toUpperCase();
   return e === "GET" || e === "HEAD";
 }
 (function() {
   if (typeof window < "u" && window.Ashlar && window.Ashlar.http) return;
   const t = window.fetch.bind(window), e = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Map();
-  function a(i, c) {
-    c = c || {};
-    const s = Ni(i), r = Fi(i, c), l = Pi(s, r);
-    Bi(r) && e.has(l) && (e.get(l).abort(), e.delete(l));
-    const g = new AbortController(), m = c.signal;
-    let d = null;
-    m && (m.aborted ? g.abort(m.reason) : (d = function() {
+  function a(i, d) {
+    d = d || {};
+    const s = Vi(i), r = Gi(i, d), l = $i(s, r);
+    Qi(r) && e.has(l) && (e.get(l).abort(), e.delete(l));
+    const g = new AbortController(), m = d.signal;
+    let _ = null;
+    m && (m.aborted ? g.abort(m.reason) : (_ = function() {
       g.abort(m.reason);
-    }, m.addEventListener("abort", d, { once: !0 })));
-    const p = Object.assign({}, c, { signal: g.signal });
-    return e.set(l, g), t(i, p).finally(function() {
-      m && d && m.removeEventListener("abort", d), e.get(l) === g && e.delete(l);
+    }, m.addEventListener("abort", _, { once: !0 })));
+    const f = Object.assign({}, d, { signal: g.signal });
+    return e.set(l, g), t(i, f).finally(function() {
+      m && _ && m.removeEventListener("abort", _), e.get(l) === g && e.delete(l);
     });
   }
   a.toString = function() {
@@ -1957,38 +2036,38 @@ function Bi(t) {
   }, window.fetch = a;
   function o(i) {
     if (!i.detail || !i.detail.url) return;
-    const c = i.target, s = (i.detail.method || (i.detail.body ? "POST" : "GET")).toUpperCase(), r = i.detail.key;
+    const d = i.target, s = (i.detail.method || (i.detail.body ? "POST" : "GET")).toUpperCase(), r = i.detail.key;
     r && n.has(r) && (n.get(r).abort(), n.delete(r));
     const l = new AbortController(), g = i.detail.signal;
     let m = null;
     g && (g.aborted ? l.abort(g.reason) : (m = function() {
       l.abort(g.reason);
     }, g.addEventListener("abort", m, { once: !0 }))), r && n.set(r, l);
-    const d = { method: s, signal: l.signal };
-    i.detail.body !== void 0 && (d.body = i.detail.body), window.fetch(i.detail.url, d).then(function(p) {
-      g && m && g.removeEventListener("abort", m), r && n.get(r) === l && n.delete(r), q(c, "ashlar-http:response", {
-        ok: p.ok,
-        status: p.status,
-        response: p
+    const _ = { method: s, signal: l.signal };
+    i.detail.body !== void 0 && (_.body = i.detail.body), window.fetch(i.detail.url, _).then(function(f) {
+      g && m && g.removeEventListener("abort", m), r && n.get(r) === l && n.delete(r), q(d, "ashlar-http:response", {
+        ok: f.ok,
+        status: f.status,
+        response: f
       });
-    }).catch(function(p) {
-      g && m && g.removeEventListener("abort", m), r && n.get(r) === l && n.delete(r), !(p && p.name === "AbortError") && q(c, "ashlar-http:error", {
+    }).catch(function(f) {
+      g && m && g.removeEventListener("abort", m), r && n.get(r) === l && n.delete(r), !(f && f.name === "AbortError") && q(d, "ashlar-http:error", {
         ok: !1,
         status: 0,
-        error: p
+        error: f
       });
     });
   }
-  function h(i) {
-    const c = i.detail || {};
-    c.all ? window.Ashlar.http.cancelAll() : c.key ? window.Ashlar.http.cancelByKey(c.key) : c.url && window.Ashlar.http.cancel(c.url);
+  function u(i) {
+    const d = i.detail || {};
+    d.all ? window.Ashlar.http.cancelAll() : d.key ? window.Ashlar.http.cancelByKey(d.key) : d.url && window.Ashlar.http.cancel(d.url);
   }
-  document.addEventListener("ashlar-http:request", o), document.addEventListener("ashlar-http:cancel", h), window.Ashlar = window.Ashlar || {}, window.Ashlar.http = {
+  document.addEventListener("ashlar-http:request", o), document.addEventListener("ashlar-http:cancel", u), window.Ashlar = window.Ashlar || {}, window.Ashlar.http = {
     cancel: function(i) {
-      let c = !1;
+      let d = !1;
       return e.forEach(function(s, r) {
-        r.endsWith(" " + i) && (s.abort(), e.delete(r), c = !0);
-      }), c;
+        r.endsWith(" " + i) && (s.abort(), e.delete(r), d = !0);
+      }), d;
     },
     cancelByKey: function(i) {
       return n.has(i) ? (n.get(i).abort(), n.delete(i), !0) : !1;
@@ -2002,15 +2081,15 @@ function Bi(t) {
     },
     get inflight() {
       const i = [];
-      return e.forEach(function(c, s) {
+      return e.forEach(function(d, s) {
         const r = s.indexOf(" ");
         i.push({ method: s.slice(0, r), url: s.slice(r + 1) });
-      }), n.forEach(function(c, s) {
+      }), n.forEach(function(d, s) {
         i.push({ key: s });
       }), i;
     },
     destroy: function() {
-      window.Ashlar.http.cancelAll(), document.removeEventListener("ashlar-http:request", o), document.removeEventListener("ashlar-http:cancel", h), window.fetch = t, delete window.Ashlar.http;
+      window.Ashlar.http.cancelAll(), document.removeEventListener("ashlar-http:request", o), document.removeEventListener("ashlar-http:cancel", u), window.fetch = t, delete window.Ashlar.http;
     }
   };
 })();
@@ -2020,11 +2099,11 @@ function Bi(t) {
   const n = {
     "data-ashlar-include": { prop: "url", read: Q, type: "string", fallback: "", description: "URL of external HTML template to fetch and include" }
   }, a = J(n), o = /* @__PURE__ */ new Map();
-  function h(i) {
+  function u(i) {
     if (this.dom = i, Y(this, i, a), this._held = !1, this._destroyed = !1, !this.url)
       return this;
-    Ai(), this._held = !0;
-    const c = this, s = this.url;
+    Ii(), this._held = !0;
+    const d = this, s = this.url;
     let r = o.get(s);
     return r || (r = fetch(s).then(function(l) {
       if (!l.ok)
@@ -2033,16 +2112,16 @@ function Bi(t) {
     }).catch(function(l) {
       throw o.delete(s), l;
     }), o.set(s, r)), r.then(function(l) {
-      if (c._destroyed) return;
+      if (d._destroyed) return;
       const g = document.createElement("template");
-      g.innerHTML = l, c.dom.content.appendChild(g.content), q(c.dom, "ashlar-include:loaded", { target: c.dom, url: c.url }), c._held && (c._held = !1, tn());
+      g.innerHTML = l, d.dom.content.appendChild(g.content), q(d.dom, "ashlar-include:loaded", { target: d.dom, url: d.url }), d._held && (d._held = !1, nn());
     }).catch(function(l) {
-      c._destroyed || (console.error("[ashlar-include] Failed to fetch template from " + c.url + ":", l), q(c.dom, "ashlar-include:error", { target: c.dom, url: c.url, error: l }), c._held && (c._held = !1, tn()));
+      d._destroyed || (console.error("[ashlar-include] Failed to fetch template from " + d.url + ":", l), q(d.dom, "ashlar-include:error", { target: d.dom, url: d.url, error: l }), d._held && (d._held = !1, nn()));
     }), this;
   }
-  h.prototype.destroy = function() {
-    this.dom[e] && (this._destroyed = !0, this._held && (this._held = !1, tn()), delete this.dom[e]);
-  }, j(t, e, h, "ashlar-include", {
+  u.prototype.destroy = function() {
+    this.dom[e] && (this._destroyed = !0, this._held && (this._held = !1, nn()), delete this.dom[e]);
+  }, j(t, e, u, "ashlar-include", {
     attributes: n
   });
 })();
@@ -2055,19 +2134,19 @@ function Bi(t) {
     "data-ashlar-form-action-method": { prop: "_actionMethod", type: "enum", values: ["PUT", "POST", "PATCH"], fallback: "PUT", description: "HTTP method used when submitting edit action" }
   }, a = J(n);
   function o(i) {
-    const c = i.target && i.target[e];
-    !c || i.defaultPrevented || (c._applyActionMode(null), c._hiddens.forEach(function(s, r) {
-      r.form === c.dom ? r.value = s : c._hiddens.delete(r);
+    const d = i.target && i.target[e];
+    !d || i.defaultPrevented || (d._applyActionMode(null), d._hiddens.forEach(function(s, r) {
+      r.form === d.dom ? r.value = s : d._hiddens.delete(r);
     }));
   }
-  function h(i) {
+  function u(i) {
     this.dom = i, Y(this, i, a), this._baseAction = i.getAttribute("action") || "", this._hiddens = /* @__PURE__ */ new Map();
-    const c = this;
+    const d = this;
     return this._onLnFill = function(s) {
-      s.target === c.dom && (s.detail ? (c.fill(s.detail), c._applyActionMode(s.detail)) : c.dom.reset());
+      s.target === d.dom && (s.detail ? (d.fill(s.detail), d._applyActionMode(s.detail)) : d.dom.reset());
     }, i.addEventListener("ashlar-fill", this._onLnFill), this;
   }
-  h.prototype.fill = function(i) {
+  u.prototype.fill = function(i) {
     if (i && typeof i == "object") {
       const s = this.dom.elements;
       for (let r = 0; r < s.length; r++) {
@@ -2078,31 +2157,31 @@ function Bi(t) {
         }
       }
     }
-    const c = On(this.dom, i);
-    for (let s = 0; s < c.length; s++) {
-      const r = c[s], l = r.tagName === "SELECT" || r.type === "checkbox" || r.type === "radio";
+    const d = Fn(this.dom, i);
+    for (let s = 0; s < d.length; s++) {
+      const r = d[s], l = r.tagName === "SELECT" || r.type === "checkbox" || r.type === "radio";
       r.dispatchEvent(new Event(l ? "change" : "input", { bubbles: !0 }));
     }
-  }, h.prototype.reset = function() {
+  }, u.prototype.reset = function() {
     this.dom.reset();
-  }, h.prototype._ensureMethodInput = function() {
+  }, u.prototype._ensureMethodInput = function() {
     let i = this.dom.querySelector('input[name="_method"]');
     return i || (i = document.createElement("input"), i.type = "hidden", i.name = "_method", i.value = "", this.dom.appendChild(i)), i;
-  }, h.prototype._applyActionMode = function(i) {
+  }, u.prototype._applyActionMode = function(i) {
     if (!this.dom.hasAttribute("data-ashlar-form-action-edit")) return;
-    const c = i && i.id != null && i.id !== "" ? i.id : null, s = this._ensureMethodInput();
-    if (c !== null) {
+    const d = i && i.id != null && i.id !== "" ? i.id : null, s = this._ensureMethodInput();
+    if (d !== null) {
       const r = this._actionEdit;
-      r ? this.dom.setAttribute("action", r.replace(":id", encodeURIComponent(c))) : this.dom.setAttribute("action", this._baseAction.replace(/\/$/, "") + "/" + encodeURIComponent(c)), s.value = this._actionMethod || "PUT";
+      r ? this.dom.setAttribute("action", r.replace(":id", encodeURIComponent(d))) : this.dom.setAttribute("action", this._baseAction.replace(/\/$/, "") + "/" + encodeURIComponent(d)), s.value = this._actionMethod || "PUT";
     } else
       this.dom.setAttribute("action", this._baseAction), s.value = "";
-  }, h.prototype.destroy = function() {
+  }, u.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("ashlar-fill", this._onLnFill), this._hiddens.clear(), delete this.dom[e]);
-  }, typeof document < "u" && document.addEventListener("reset", o), j(t, e, h, "ashlar-form", {
+  }, typeof document < "u" && document.addEventListener("reset", o), j(t, e, u, "ashlar-form", {
     attributes: n
   });
 })();
-const cr = {
+const pr = {
   required: "valueMissing",
   typeMismatch: "typeMismatch",
   tooShort: "tooShort",
@@ -2111,19 +2190,19 @@ const cr = {
   rangeUnderflow: "rangeUnderflow",
   rangeOverflow: "rangeOverflow"
 };
-function dr(t, e = 0) {
+function mr(t, e = 0) {
   return t ? !!(t.valid && e === 0) : e === 0;
 }
-function Ui(t) {
+function Xi(t) {
   return t.type === "checkbox" || t.type === "radio" ? !!t.checked : !!(t.value && t.value.trim() !== "");
 }
-function Hi(t, e) {
+function Yi(t, e) {
   const n = [];
   if (t) {
-    const a = Object.keys(cr);
+    const a = Object.keys(pr);
     for (let o = 0; o < a.length; o++) {
-      const h = a[o], i = cr[h];
-      t[i] && n.push(h);
+      const u = a[o], i = pr[u];
+      t[i] && n.push(u);
     }
   }
   if (e) {
@@ -2134,124 +2213,124 @@ function Hi(t, e) {
   return n;
 }
 (function() {
-  const t = "data-ashlar-validate", e = "ashlarValidate", n = "data-ashlar-validate-errors", a = "data-ashlar-validate-error", o = "ashlar-validate-valid", h = "ashlar-validate-invalid";
+  const t = "data-ashlar-validate", e = "ashlarValidate", n = "data-ashlar-validate-errors", a = "data-ashlar-validate-error", o = "ashlar-validate-valid", u = "ashlar-validate-invalid";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const i = {
     "data-ashlar-validate": { type: "marker", description: "Activates validation on form input or field" },
     "data-ashlar-validate-errors": { type: "marker", description: "Container element holding validation error message elements" },
     "data-ashlar-validate-error": { type: "string", description: "Identifies error message template for a specific validation rule" }
-  }, c = /* @__PURE__ */ new WeakSet();
+  }, d = /* @__PURE__ */ new WeakSet();
   let s = null, r = null;
-  function l(_, E) {
+  function l(p, E) {
     const T = [];
-    for (const L of Array.from(_.elements)) {
-      if (L.form !== _) continue;
-      const w = L[e] || (L.hasAttribute(t) ? new u(L, !0) : null);
-      w && (w._touched = !0, w.validate(), T.push(L));
+    for (const L of Array.from(p.elements)) {
+      if (L.form !== p) continue;
+      const A = L[e] || (L.hasAttribute(t) ? new c(L, !0) : null);
+      A && (A._touched = !0, A.validate(), T.push(L));
     }
     for (const L of T) {
-      const w = L[e];
-      w && L.form === _ && !w.isValid && E.indexOf(L) === -1 && E.push(L);
+      const A = L[e];
+      A && L.form === p && !A.isValid && E.indexOf(L) === -1 && E.push(L);
     }
   }
-  function g(_) {
-    const E = _.target;
+  function g(p) {
+    const E = p.target;
     if (!E || !E.elements) return;
     let T = !1;
     for (const S of E.elements)
-      S.form === E && (S[e] || S.hasAttribute(t) && new u(S, !0)) && (T = !0);
+      S.form === E && (S[e] || S.hasAttribute(t) && new c(S, !0)) && (T = !0);
     if (!T) return;
-    const L = { invalidFields: [] }, w = s, v = r;
+    const L = { invalidFields: [] }, A = s, v = r;
     s = E, r = L;
     try {
       q(E, "ashlar-validate:request-validate", L);
     } finally {
-      s = w, r = v;
+      s = A, r = v;
     }
-    const y = L.invalidFields;
-    l(E, y);
-    const A = new Set(y.filter((S) => S && S.isConnected));
-    y.length = 0;
-    for (const S of A) y.push(S);
-    y.length !== 0 && (_.preventDefault(), y.sort(Pr), typeof y[0].focus == "function" && y[0].focus());
+    const w = L.invalidFields;
+    l(E, w);
+    const b = new Set(w.filter((S) => S && S.isConnected));
+    w.length = 0;
+    for (const S of b) w.push(S);
+    w.length !== 0 && (p.preventDefault(), w.sort(zr), typeof w[0].focus == "function" && w[0].focus());
   }
-  function m(_) {
-    const E = _.target;
-    if (!E || !E.elements || _.detail && _.detail === r) return;
-    const T = _.detail && Array.isArray(_.detail.invalidFields) ? _.detail.invalidFields : [];
+  function m(p) {
+    const E = p.target;
+    if (!E || !E.elements || p.detail && p.detail === r) return;
+    const T = p.detail && Array.isArray(p.detail.invalidFields) ? p.detail.invalidFields : [];
     l(E, T);
   }
-  function d(_) {
-    const E = _.target;
-    if (_.defaultPrevented || !E || !E.elements) return;
+  function _(p) {
+    const E = p.target;
+    if (p.defaultPrevented || !E || !E.elements) return;
     const T = E.elements;
     for (let L = 0; L < T.length; L++) {
-      const w = T[L][e];
-      w && T[L].form === E && w.reset();
+      const A = T[L][e];
+      A && T[L].form === E && A.reset();
     }
   }
-  function p(_) {
-    if (!_ || !_.elements) return;
-    const E = c.has(_);
-    if (_.hasAttribute("novalidate") && !E) return;
+  function f(p) {
+    if (!p || !p.elements) return;
+    const E = d.has(p);
+    if (p.hasAttribute("novalidate") && !E) return;
     let T = !1;
-    for (const L of _.elements)
-      if (L.form === _ && L[e]) {
+    for (const L of p.elements)
+      if (L.form === p && L[e]) {
         T = !0;
         break;
       }
-    T && !E ? (_.setAttribute("novalidate", ""), c.add(_)) : !T && E && (_.removeAttribute("novalidate"), c.delete(_));
+    T && !E ? (p.setAttribute("novalidate", ""), d.add(p)) : !T && E && (p.removeAttribute("novalidate"), d.delete(p));
   }
-  function b(_, E) {
-    _ && p(_), E && E !== _ && p(E);
+  function y(p, E) {
+    p && f(p), E && E !== p && f(E);
     const T = typeof document < "u" && document.forms;
     if (T)
-      for (const L of T) L !== _ && L !== E && p(L);
+      for (const L of T) L !== p && L !== E && f(L);
   }
-  function f(_) {
-    const E = _[e];
+  function h(p) {
+    const E = p[e];
     if (!E) return;
     E._errorItems = void 0;
     const T = E._form;
-    E._form = _.form || null, b(T, E._form);
+    E._form = p.form || null, y(T, E._form);
   }
-  function u(_, E) {
-    if (_[e]) return _[e];
-    _[e] = this, this.dom = _, this._touched = !1, this._customErrors = /* @__PURE__ */ new Set(), this._form = _.form || null;
-    const T = this, L = _.tagName, w = _.type, v = L === "SELECT" || w === "checkbox" || w === "radio";
+  function c(p, E) {
+    if (p[e]) return p[e];
+    p[e] = this, this.dom = p, this._touched = !1, this._customErrors = /* @__PURE__ */ new Set(), this._form = p.form || null;
+    const T = this, L = p.tagName, A = p.type, v = L === "SELECT" || A === "checkbox" || A === "radio";
     return this._onInput = function() {
       T._touched = !0, T.validate();
     }, this._onChange = function() {
       T._touched = !0, T.validate();
-    }, this._onSetCustom = function(y) {
-      const A = y.detail && y.detail.error;
-      if (!A) return;
-      T._customErrors.add(A), T._touched = !0;
+    }, this._onSetCustom = function(w) {
+      const b = w.detail && w.detail.error;
+      if (!b) return;
+      T._customErrors.add(b), T._touched = !0;
       const S = T._getErrorItems();
       if (S)
         for (let C = 0; C < S.length; C++)
-          S[C].key === A && S[C].el.classList.remove("hidden");
-      _.classList.remove(o), _.classList.add(h), _.setAttribute("aria-invalid", "true");
-    }, this._onClearCustom = function(y) {
-      const A = y.detail && y.detail.error, S = T._getErrorItems();
-      if (A) {
-        if (T._customErrors.delete(A), S)
+          S[C].key === b && S[C].el.classList.remove("hidden");
+      p.classList.remove(o), p.classList.add(u), p.setAttribute("aria-invalid", "true");
+    }, this._onClearCustom = function(w) {
+      const b = w.detail && w.detail.error, S = T._getErrorItems();
+      if (b) {
+        if (T._customErrors.delete(b), S)
           for (let C = 0; C < S.length; C++)
-            S[C].key === A && S[C].el.classList.add("hidden");
+            S[C].key === b && S[C].el.classList.add("hidden");
       } else {
         if (S)
           for (let C = 0; C < S.length; C++)
             T._customErrors.has(S[C].key) && S[C].el.classList.add("hidden");
         T._customErrors.clear();
       }
-      T._touched && (!s || _.form !== s) && T.validate();
-    }, v || _.addEventListener("input", this._onInput), _.addEventListener("change", this._onChange), _.addEventListener("ashlar-validate:set-custom", this._onSetCustom), _.addEventListener("ashlar-validate:clear-custom", this._onClearCustom), p(this._form), !E && Ui(_) && (this._touched = !0, this.validate()), this;
+      T._touched && (!s || p.form !== s) && T.validate();
+    }, v || p.addEventListener("input", this._onInput), p.addEventListener("change", this._onChange), p.addEventListener("ashlar-validate:set-custom", this._onSetCustom), p.addEventListener("ashlar-validate:clear-custom", this._onClearCustom), f(this._form), !E && Xi(p) && (this._touched = !0, this.validate()), this;
   }
-  u.prototype._getErrorItems = function() {
+  c.prototype._getErrorItems = function() {
     if (this._errorItems !== void 0) return this._errorItems;
-    const _ = this.dom.closest(":has(> [" + n + "])");
-    if (_) {
-      const E = _.querySelector("[" + n + "]");
+    const p = this.dom.closest(":has(> [" + n + "])");
+    if (p) {
+      const E = p.querySelector("[" + n + "]");
       if (E) {
         const T = E.querySelectorAll("[" + a + "]");
         this._errorItems = [];
@@ -2264,196 +2343,196 @@ function Hi(t, e) {
       }
     }
     return this._errorItems = null, null;
-  }, u.prototype.validate = function() {
-    const _ = this.dom, E = _.validity, T = dr(E, this._customErrors.size), L = Hi(E, this._customErrors), w = this._getErrorItems();
-    if (w)
-      for (let A = 0; A < w.length; A++) {
-        const S = !L.includes(w[A].key);
-        w[A].el.classList.contains("hidden") !== S && w[A].el.classList.toggle("hidden", S);
+  }, c.prototype.validate = function() {
+    const p = this.dom, E = p.validity, T = mr(E, this._customErrors.size), L = Yi(E, this._customErrors), A = this._getErrorItems();
+    if (A)
+      for (let b = 0; b < A.length; b++) {
+        const S = !L.includes(A[b].key);
+        A[b].el.classList.contains("hidden") !== S && A[b].el.classList.toggle("hidden", S);
       }
-    _.classList.contains(o) !== T && _.classList.toggle(o, T), _.classList.contains(h) === T && _.classList.toggle(h, !T);
+    p.classList.contains(o) !== T && p.classList.toggle(o, T), p.classList.contains(u) === T && p.classList.toggle(u, !T);
     const v = T ? "false" : "true";
-    return _.getAttribute("aria-invalid") !== v && _.setAttribute("aria-invalid", v), q(_, T ? "ashlar-validate:valid" : "ashlar-validate:invalid", { target: _, field: _.name, errors: L }), T;
-  }, u.prototype.reset = function() {
-    this._touched = !1, this._customErrors.clear(), this.dom.classList.contains(o) && this.dom.classList.remove(o), this.dom.classList.contains(h) && this.dom.classList.remove(h), this.dom.hasAttribute("aria-invalid") && this.dom.removeAttribute("aria-invalid");
-    const _ = this._getErrorItems();
-    if (_)
-      for (let E = 0; E < _.length; E++)
-        _[E].el.classList.contains("hidden") || _[E].el.classList.add("hidden");
-  }, Object.defineProperty(u.prototype, "isValid", {
+    return p.getAttribute("aria-invalid") !== v && p.setAttribute("aria-invalid", v), q(p, T ? "ashlar-validate:valid" : "ashlar-validate:invalid", { target: p, field: p.name, errors: L }), T;
+  }, c.prototype.reset = function() {
+    this._touched = !1, this._customErrors.clear(), this.dom.classList.contains(o) && this.dom.classList.remove(o), this.dom.classList.contains(u) && this.dom.classList.remove(u), this.dom.hasAttribute("aria-invalid") && this.dom.removeAttribute("aria-invalid");
+    const p = this._getErrorItems();
+    if (p)
+      for (let E = 0; E < p.length; E++)
+        p[E].el.classList.contains("hidden") || p[E].el.classList.add("hidden");
+  }, Object.defineProperty(c.prototype, "isValid", {
     get: function() {
-      return dr(this.dom.validity, this._customErrors.size);
+      return mr(this.dom.validity, this._customErrors.size);
     }
-  }), u.prototype.destroy = function() {
+  }), c.prototype.destroy = function() {
     if (this.dom[e] !== this) return;
     this.dom.removeEventListener("input", this._onInput), this.dom.removeEventListener("change", this._onChange), this.dom.removeEventListener("ashlar-validate:set-custom", this._onSetCustom), this.dom.removeEventListener("ashlar-validate:clear-custom", this._onClearCustom);
-    const _ = this._form, E = this.dom.form;
-    this._form = null, this.dom.classList.remove(o, h), this.dom.removeAttribute("aria-invalid"), this._errorItems = null, delete this.dom[e], b(_, E);
-  }, typeof document < "u" && (document.addEventListener("submit", g, !0), document.addEventListener("ashlar-validate:request-validate", m), document.addEventListener("reset", d), fe({ query: "form", onInit: b, onDestroy: b }), Bt(["id"], function(_) {
-    _.tagName === "FORM" && b(_);
-  })), j(t, e, u, "ashlar-validate", {
+    const p = this._form, E = this.dom.form;
+    this._form = null, this.dom.classList.remove(o, u), this.dom.removeAttribute("aria-invalid"), this._errorItems = null, delete this.dom[e], y(p, E);
+  }, typeof document < "u" && (document.addEventListener("submit", g, !0), document.addEventListener("ashlar-validate:request-validate", m), document.addEventListener("reset", _), fe({ query: "form", onInit: y, onDestroy: y }), Pt(["id"], function(p) {
+    p.tagName === "FORM" && y(p);
+  })), j(t, e, c, "ashlar-validate", {
     attributes: i,
     extraAttributes: ["form"],
-    onAttributeChange: f,
-    onInit: f
+    onAttributeChange: h,
+    onInit: h
   });
 })();
 (function() {
   const t = "data-ashlar-ajax", e = "ashlarAjax", n = "data-ashlar-data-coordinator-scope", a = 'button, input, select, textarea, label, summary, [role="button"], [data-ashlar-sortable-handle]';
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   let o = null;
-  const h = {
+  const u = {
     "data-ashlar-ajax": { type: "marker", description: "Enables AJAX interception of form submissions and anchor clicks within container" },
     "data-ashlar-data-coordinator-scope": { type: "string", description: "Excludes form from ashlar-ajax interception to let data coordinator handle submission" }
   };
-  function i(p) {
-    return this.dom = p, c(p), this;
+  function i(f) {
+    return this.dom = f, d(f), this;
   }
   i.prototype.destroy = function() {
     l(this.dom);
   };
-  function c(p) {
-    const b = m(p);
-    s(b.links), r(b.forms);
+  function d(f) {
+    const y = m(f);
+    s(y.links), r(y.forms);
   }
-  function s(p) {
-    for (const b of p) {
-      if (b[e + "Trigger"] || b.hostname && b.hostname !== window.location.hostname) continue;
-      const f = b.getAttribute("href");
-      if (f && f.includes("#")) continue;
-      const u = function(_) {
-        if (!Fr(_, b)) return;
-        const E = _.target.closest(a);
-        if (E && E !== b && b.contains(E)) return;
-        _.preventDefault();
-        const T = b.getAttribute("href");
-        T && g("GET", T, null, b);
+  function s(f) {
+    for (const y of f) {
+      if (y[e + "Trigger"] || y.hostname && y.hostname !== window.location.hostname) continue;
+      const h = y.getAttribute("href");
+      if (h && h.includes("#")) continue;
+      const c = function(p) {
+        if (!Hr(p, y)) return;
+        const E = p.target.closest(a);
+        if (E && E !== y && y.contains(E)) return;
+        p.preventDefault();
+        const T = y.getAttribute("href");
+        T && g("GET", T, null, y);
       };
-      b.addEventListener("click", u), b[e + "Trigger"] = u;
+      y.addEventListener("click", c), y[e + "Trigger"] = c;
     }
   }
-  function r(p) {
-    for (const b of p) {
-      if (b[e + "Trigger"]) continue;
-      if (b.hasAttribute(n)) {
-        b[e + "ScopeWarned"] || (b[e + "ScopeWarned"] = !0, K("[ashlar-ajax] Form has data-ashlar-data-coordinator-scope — the ashlar-data-coordinator write pipeline takes precedence; skipping ajax interception for this form."));
+  function r(f) {
+    for (const y of f) {
+      if (y[e + "Trigger"]) continue;
+      if (y.hasAttribute(n)) {
+        y[e + "ScopeWarned"] || (y[e + "ScopeWarned"] = !0, K("[ashlar-ajax] Form has data-ashlar-data-coordinator-scope — the ashlar-data-coordinator write pipeline takes precedence; skipping ajax interception for this form."));
         continue;
       }
-      const f = function(u) {
-        if (u.defaultPrevented) return;
-        u.preventDefault();
-        const _ = b.method.toUpperCase(), E = b.action, T = new FormData(b);
-        for (const L of b.querySelectorAll('button, input[type="submit"]'))
+      const h = function(c) {
+        if (c.defaultPrevented) return;
+        c.preventDefault();
+        const p = y.method.toUpperCase(), E = y.action, T = new FormData(y);
+        for (const L of y.querySelectorAll('button, input[type="submit"]'))
           L.disabled = !0;
-        g(_, E, T, b, function() {
-          for (const L of b.querySelectorAll('button, input[type="submit"]'))
+        g(p, E, T, y, function() {
+          for (const L of y.querySelectorAll('button, input[type="submit"]'))
             L.disabled = !1;
         });
       };
-      b.addEventListener("submit", f), b[e + "Trigger"] = f;
+      y.addEventListener("submit", h), y[e + "Trigger"] = h;
     }
   }
-  function l(p) {
-    if (!p[e]) return;
-    const b = m(p);
-    for (const f of b.links)
-      f[e + "Trigger"] && (f.removeEventListener("click", f[e + "Trigger"]), delete f[e + "Trigger"]);
-    for (const f of b.forms)
-      f[e + "Trigger"] && (f.removeEventListener("submit", f[e + "Trigger"]), delete f[e + "Trigger"]);
-    delete p[e];
+  function l(f) {
+    if (!f[e]) return;
+    const y = m(f);
+    for (const h of y.links)
+      h[e + "Trigger"] && (h.removeEventListener("click", h[e + "Trigger"]), delete h[e + "Trigger"]);
+    for (const h of y.forms)
+      h[e + "Trigger"] && (h.removeEventListener("submit", h[e + "Trigger"]), delete h[e + "Trigger"]);
+    delete f[e];
   }
-  function g(p, b, f, u, _) {
-    if ($(u, "ashlar-ajax:before-start", { method: p, url: b }).defaultPrevented) return;
-    p === "GET" && o && o(), q(u, "ashlar-ajax:start", { method: p, url: b }), u.classList.add("ashlar-ajax--loading");
+  function g(f, y, h, c, p) {
+    if ($(c, "ashlar-ajax:before-start", { method: f, url: y }).defaultPrevented) return;
+    f === "GET" && o && o(), q(c, "ashlar-ajax:start", { method: f, url: y }), c.classList.add("ashlar-ajax--loading");
     const T = document.createElement("span");
-    T.className = "ashlar-ajax-spinner", u.appendChild(T);
+    T.className = "ashlar-ajax-spinner", c.appendChild(T);
     function L() {
-      u.classList.remove("ashlar-ajax--loading");
-      const C = u.querySelector(".ashlar-ajax-spinner");
-      C && C.remove(), _ && _();
+      c.classList.remove("ashlar-ajax--loading");
+      const C = c.querySelector(".ashlar-ajax-spinner");
+      C && C.remove(), p && p();
     }
-    let w = b;
-    const v = document.querySelector('meta[name="csrf-token"]'), y = v ? v.getAttribute("content") : null;
-    f instanceof FormData && y && f.append("_token", y);
-    const A = {
-      method: p,
+    let A = y;
+    const v = document.querySelector('meta[name="csrf-token"]'), w = v ? v.getAttribute("content") : null;
+    h instanceof FormData && w && h.append("_token", w);
+    const b = {
+      method: f,
       headers: {
         "X-Requested-With": "XMLHttpRequest",
         Accept: "application/json"
       }
     };
-    if (y && (A.headers["X-CSRF-TOKEN"] = y), p === "GET" && f) {
-      const C = new URLSearchParams(f);
-      w = b + (b.includes("?") ? "&" : "?") + C.toString();
-    } else p !== "GET" && f && (A.body = f);
+    if (w && (b.headers["X-CSRF-TOKEN"] = w), f === "GET" && h) {
+      const C = new URLSearchParams(h);
+      A = y + (y.includes("?") ? "&" : "?") + C.toString();
+    } else f !== "GET" && h && (b.body = h);
     let S = null;
-    if (p === "GET") {
+    if (f === "GET") {
       const C = new AbortController();
-      A.signal = C.signal, S = function() {
-        o = null, C.abort(), L(), q(u, "ashlar-ajax:aborted", { method: p, url: w });
+      b.signal = C.signal, S = function() {
+        o = null, C.abort(), L(), q(c, "ashlar-ajax:aborted", { method: f, url: A });
       }, o = S;
     }
-    fetch(w, A).then(function(C) {
-      const I = C.ok, k = C.status;
-      return C.text().then(function(R) {
+    fetch(A, b).then(function(C) {
+      const R = C.ok, k = C.status;
+      return C.text().then(function(I) {
         let x = null, O = null;
-        if (R && R.trim())
+        if (I && I.trim())
           try {
-            x = JSON.parse(R);
+            x = JSON.parse(I);
           } catch (M) {
             O = M;
           }
-        return { ok: I, status: k, data: x, parseError: O };
+        return { ok: R, status: k, data: x, parseError: O };
       });
     }).then(function(C) {
       S && o === S && (o = null);
-      const I = C.status, k = C.data, R = C.parseError;
-      if (C.ok && !R) {
+      const R = C.status, k = C.data, I = C.parseError;
+      if (C.ok && !I) {
         if (k && k.title && (document.title = k.title), k && k.content)
           for (const x in k.content) {
             const O = document.getElementById(x);
             O && (O.innerHTML = k.content[x]);
           }
-        if (u.tagName === "A") {
-          const x = u.getAttribute("href");
+        if (c.tagName === "A") {
+          const x = c.getAttribute("href");
           x && window.history.pushState({ ajax: !0 }, "", x);
-        } else u.tagName === "FORM" && u.method.toUpperCase() === "GET" && window.history.pushState({ ajax: !0 }, "", w);
-        q(u, "ashlar-ajax:success", { method: p, url: w, data: k });
+        } else c.tagName === "FORM" && c.method.toUpperCase() === "GET" && window.history.pushState({ ajax: !0 }, "", A);
+        q(c, "ashlar-ajax:success", { method: f, url: A, data: k });
       } else
-        q(u, "ashlar-ajax:error", {
-          method: p,
-          url: w,
-          status: I,
+        q(c, "ashlar-ajax:error", {
+          method: f,
+          url: A,
+          status: R,
           data: k,
-          error: R || null
+          error: I || null
         });
-      L(), q(u, "ashlar-ajax:complete", { method: p, url: w });
+      L(), q(c, "ashlar-ajax:complete", { method: f, url: A });
     }).catch(function(C) {
-      C && C.name === "AbortError" || (S && o === S && (o = null), q(u, "ashlar-ajax:error", { method: p, url: w, status: 0, data: null, error: C }), L(), q(u, "ashlar-ajax:complete", { method: p, url: w }));
+      C && C.name === "AbortError" || (S && o === S && (o = null), q(c, "ashlar-ajax:error", { method: f, url: A, status: 0, data: null, error: C }), L(), q(c, "ashlar-ajax:complete", { method: f, url: A }));
     });
   }
-  function m(p) {
-    const b = { links: [], forms: [] };
-    return p.tagName === "A" && p.getAttribute(t) !== "false" ? b.links.push(p) : p.tagName === "FORM" && p.getAttribute(t) !== "false" ? b.forms.push(p) : (b.links = Array.from(p.querySelectorAll('a:not([data-ashlar-ajax="false"])')), b.forms = Array.from(p.querySelectorAll('form:not([data-ashlar-ajax="false"])'))), b;
+  function m(f) {
+    const y = { links: [], forms: [] };
+    return f.tagName === "A" && f.getAttribute(t) !== "false" ? y.links.push(f) : f.tagName === "FORM" && f.getAttribute(t) !== "false" ? y.forms.push(f) : (y.links = Array.from(f.querySelectorAll('a:not([data-ashlar-ajax="false"])')), y.forms = Array.from(f.querySelectorAll('form:not([data-ashlar-ajax="false"])'))), y;
   }
-  const d = j(t, e, i, "ashlar-ajax", {
-    attributes: h,
+  const _ = j(t, e, i, "ashlar-ajax", {
+    attributes: u,
     // Links and forms that arrive inside a live root, which is what every swap does.
-    onSubtreeChange: function(p, b) {
-      if (p.getAttribute(t) !== "false")
-        for (const f of b.addedNodes)
-          f.nodeType === 1 && c(f);
+    onSubtreeChange: function(f, y) {
+      if (f.getAttribute(t) !== "false")
+        for (const h of y.addedNodes)
+          h.nodeType === 1 && d(h);
     }
   });
-  d.destroy = l;
+  _.destroy = l;
 })();
-function zi(t, { isHydration: e = !1, hasPrimaryRegion: n = !1, primaryMatch: a = null } = {}) {
-  const o = n ? !a : !t.some((r) => r.match), h = [], i = [];
+function Ji(t, { isHydration: e = !1, hasPrimaryRegion: n = !1, primaryMatch: a = null } = {}) {
+  const o = n ? !a : !t.some((r) => r.match), u = [], i = [];
   for (const r of t)
     if (!(!r.targetEl && !r.isPending)) {
       if (!r.match) {
         const l = e && r.hasHydrate && r.hasChildren;
-        !r.hasKeep && r.hasChildren && !l && r.targetEl && h.push(r);
+        !r.hasKeep && r.hasChildren && !l && r.targetEl && u.push(r);
         continue;
       }
       r.hasKeep && r.mountedTemplate === r.match.route.templateNode || i.push(Object.assign({}, r, {
@@ -2462,23 +2541,23 @@ function zi(t, { isHydration: e = !1, hasPrimaryRegion: n = !1, primaryMatch: a 
     }
   i.sort((r, l) => r.regionKey === "__primary__" ? -1 : l.regionKey === "__primary__" ? 1 : 0);
   const s = i.find((r) => r.regionKey === "__primary__") || i[0] || null;
-  return { notFound: o, clears: h, swaps: i, owner: s };
+  return { notFound: o, clears: u, swaps: i, owner: s };
 }
-function oe(t) {
+function se(t) {
   if (!t || typeof t != "string") return "";
   let e = t.trim().replace(/\/+$/, "");
   return !e || e === "/" ? "" : e.startsWith("/") ? e : "/" + e;
 }
-function Wi(t, e) {
-  const n = oe(e);
+function Zi(t, e) {
+  const n = se(e);
   if (!n) return t && t.replace(/\/+$/, "") || "/";
   const a = (t || "/").replace(/\/+$/, "") || "/";
   return a === n ? "/" : a.startsWith(n + "/") ? a.slice(n.length).replace(/\/+$/, "") || "/" : a;
 }
-function ga(t, e) {
-  const n = oe(e);
+function Aa(t, e) {
+  const n = se(e);
   if (!n) return t || "/";
-  const a = t || "/", o = a.indexOf("#"), h = o !== -1 ? a.slice(0, o) : a, i = o !== -1 ? a.slice(o) : "", c = h.indexOf("?"), s = c !== -1 ? h.slice(0, c) : h, r = c !== -1 ? h.slice(c) : "";
+  const a = t || "/", o = a.indexOf("#"), u = o !== -1 ? a.slice(0, o) : a, i = o !== -1 ? a.slice(o) : "", d = u.indexOf("?"), s = d !== -1 ? u.slice(0, d) : u, r = d !== -1 ? u.slice(d) : "";
   let l;
   if (s === n)
     l = n + "/";
@@ -2490,7 +2569,7 @@ function ga(t, e) {
   }
   return l + r + i;
 }
-function _a(t, e) {
+function Ea(t, e) {
   if (typeof t != "string") return { ok: !1, reason: "unsafe" };
   const n = t.trim(), a = t.replace(/[\u0000-\u0020\u007f]+/g, "");
   if (!a) return { ok: !0, relativeUrl: "/" };
@@ -2507,22 +2586,22 @@ function _a(t, e) {
     return { ok: !1, reason: "unsafe" };
   }
 }
-function En() {
+function Ln() {
   if (typeof document > "u") return "";
   const t = document.querySelector("[data-ashlar-outlet]") || document.querySelector("[data-ashlar-router-base]");
   if (t && t.hasAttribute("data-ashlar-router-base"))
-    return oe(t.getAttribute("data-ashlar-router-base"));
+    return se(t.getAttribute("data-ashlar-router-base"));
   const e = document.querySelector("base[href]");
   if (e)
     try {
       const n = new URL(e.getAttribute("href"), window.location.origin);
-      return oe(n.pathname);
+      return se(n.pathname);
     } catch {
-      return oe(e.getAttribute("href"));
+      return se(e.getAttribute("href"));
     }
   return "";
 }
-const ya = {
+const Sa = {
   navigate: function(t) {
     ue(t, { historyAction: "push" });
   },
@@ -2530,74 +2609,74 @@ const ya = {
     ue(t, { historyAction: "replace" });
   },
   base: function() {
-    return En();
+    return Ln();
   },
   toUrl: function(t) {
-    return ga(t, En());
+    return Aa(t, Ln());
   },
   current: function() {
-    return Be === null ? null : {
-      path: Be,
-      fullPath: va,
-      base: Aa,
-      params: Ea,
-      query: Sa,
-      route: Ta,
-      regions: wa
+    return He === null ? null : {
+      path: He,
+      fullPath: Ca,
+      base: La,
+      params: xa,
+      query: Ra,
+      route: Ia,
+      regions: ka
     };
   }
-}, jn = "data-ashlar-route", ba = "ashlarRoute";
-typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.router = ya);
-function en(t) {
-  Ra(t), xa(t), mt.size > 0 && La();
+}, Qn = "data-ashlar-route", Ta = "ashlarRoute";
+typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.router = Sa);
+function rn(t) {
+  Na(t), Ma(t), mt.size > 0 && Oa();
 }
-const Ki = {
-  "data-ashlar-route": { effect: en, type: "string", description: "URL path pattern matched by this route template" },
-  "data-ashlar-route-target": { effect: en, type: "string", description: "Target outlet element selector where route content is rendered" },
-  "data-ashlar-route-title": { effect: en, type: "string", description: "Document title template set when route is activated" },
+const ts = {
+  "data-ashlar-route": { effect: rn, type: "string", description: "URL path pattern matched by this route template" },
+  "data-ashlar-route-target": { effect: rn, type: "string", description: "Target outlet element selector where route content is rendered" },
+  "data-ashlar-route-title": { effect: rn, type: "string", description: "Document title template set when route is activated" },
   "data-ashlar-route-keep": { type: "boolean", fallback: !1, description: "Preserve mounted DOM nodes in memory instead of rebuilding" },
   "data-ashlar-router-base": { type: "string", description: 'Base URL prefix for subdirectory routing (e.g. "/spa")' },
   "data-ashlar-router-hydrate": { type: "boolean", fallback: !1, description: "Hydrate existing DOM content on initial router boot" }
-}, mt = /* @__PURE__ */ new Map(), nn = /* @__PURE__ */ new WeakMap();
-let wa = /* @__PURE__ */ new Map(), ur = !1, Be = null, va = null, Aa = "", Ea = {}, Sa = {}, Ta = null, Sn = !1;
-function hr(t, e, n) {
-  Sn ? queueMicrotask(function() {
+}, mt = /* @__PURE__ */ new Map(), an = /* @__PURE__ */ new WeakMap();
+let ka = /* @__PURE__ */ new Map(), gr = !1, He = null, Ca = null, La = "", xa = {}, Ra = {}, Ia = null, xn = !1;
+function _r(t, e, n) {
+  xn ? queueMicrotask(function() {
     q(t, e, n);
   }) : q(t, e, n);
 }
-function Vn(t) {
+function Xn(t) {
   try {
-    const c = new URL(t, window.location.origin);
-    t = c.pathname + c.search + c.hash;
+    const d = new URL(t, window.location.origin);
+    t = d.pathname + d.search + d.hash;
   } catch {
   }
   let [e] = t.split("#"), [n, a] = e.split("?");
   const o = {};
   if (a) {
-    const c = new URLSearchParams(a);
-    for (const [s, r] of c.entries())
+    const d = new URLSearchParams(a);
+    for (const [s, r] of d.entries())
       o[s] = r;
   }
-  const h = En();
-  return { path: Wi(n, h), query: o, base: h };
+  const u = Ln();
+  return { path: Zi(n, u), query: o, base: u };
 }
-function ka(t, e) {
+function qa(t, e) {
   if (t.pattern === "*") return 1;
   if (e.pattern === "*") return -1;
   const n = t.segments, a = e.segments, o = Math.max(n.length, a.length);
-  for (let h = 0; h < o; h++) {
-    const i = n[h], c = a[h];
+  for (let u = 0; u < o; u++) {
+    const i = n[u], d = a[u];
     if (i === void 0) return 1;
-    if (c === void 0) return -1;
+    if (d === void 0) return -1;
     if (i === "*") return 1;
-    if (c === "*") return -1;
-    const s = i.startsWith(":"), r = c.startsWith(":");
+    if (d === "*") return -1;
+    const s = i.startsWith(":"), r = d.startsWith(":");
     if (s && !r) return 1;
     if (!s && r) return -1;
   }
   return 0;
 }
-function Ca(t, e) {
+function Da(t, e) {
   const n = t.split("/").filter(Boolean);
   for (const a of e) {
     if (a.pattern === "*")
@@ -2605,13 +2684,13 @@ function Ca(t, e) {
         route: a,
         params: { wildcard: t }
       };
-    const o = a.segments, h = {};
+    const o = a.segments, u = {};
     let i = !0;
     if (!(n.length > o.length && o[o.length - 1] !== "*")) {
-      for (let c = 0; c < o.length; c++) {
-        const s = o[c], r = n[c];
+      for (let d = 0; d < o.length; d++) {
+        const s = o[d], r = n[d];
         if (s === "*") {
-          h.wildcard = n.slice(c).join("/");
+          u.wildcard = n.slice(d).join("/");
           break;
         }
         if (r === void 0) {
@@ -2619,19 +2698,19 @@ function Ca(t, e) {
           break;
         }
         if (s.startsWith(":"))
-          h[s.slice(1)] = decodeURIComponent(r);
+          u[s.slice(1)] = decodeURIComponent(r);
         else if (s !== r) {
           i = !1;
           break;
         }
       }
       if (i && (o.indexOf("*") !== -1 || n.length <= o.length))
-        return { route: a, params: h };
+        return { route: a, params: u };
     }
   }
   return null;
 }
-function Tn(t, e = {}) {
+function Rn(t, e = {}) {
   const n = e.warn !== !1;
   if (t !== "__primary__") {
     const o = document.getElementById(t);
@@ -2640,152 +2719,152 @@ function Tn(t, e = {}) {
   const a = document.querySelector("[data-ashlar-outlet]") || document.querySelector("main");
   return !a && n && K("[ashlar-router] Default outlet (element with [data-ashlar-outlet] or <main>) not found in DOM"), a;
 }
-function fr(t) {
+function yr(t) {
   if (!t) return;
   const e = Array.from(t.querySelectorAll("*")), n = [t].concat(e);
   for (const o of n)
-    for (const h of Object.keys(o))
-      if (h.startsWith("ashlar") && o[h] && typeof o[h].destroy == "function")
+    for (const u of Object.keys(o))
+      if (u.startsWith("ashlar") && o[u] && typeof o[u].destroy == "function")
         try {
-          o[h].destroy();
+          o[u].destroy();
         } catch (i) {
-          console.error(`[ashlar-router] Error destroying component ${h} on element:`, o, i);
+          console.error(`[ashlar-router] Error destroying component ${u} on element:`, o, i);
         }
   const a = document.querySelectorAll('[data-ashlar-popover="open"]');
   for (const o of a) {
-    const h = o.ashlarPopover;
-    if (h && h.trigger && t.contains(h.trigger))
+    const u = o.ashlarPopover;
+    if (u && u.trigger && t.contains(u.trigger))
       try {
-        h.destroy();
+        u.destroy();
       } catch (i) {
         console.error("[ashlar-router] Error destroying open popover:", i);
       }
   }
 }
 function ue(t, e = {}) {
-  if (typeof t != "string" || !Ft(t, "href")) {
+  if (typeof t != "string" || !Mt(t, "href")) {
     K("[ashlar-router] Refusing unsafe navigation URL:", t);
     return;
   }
-  const n = typeof window < "u" && window.location ? window.location.origin : "", a = _a(t, n);
+  const n = typeof window < "u" && window.location ? window.location.origin : "", a = Ea(t, n);
   if (!a.ok) {
-    const u = a.reason === "cross-origin" ? "cross-origin" : a.reason === "non-http" ? "non-HTTP" : "unsafe";
-    K(`[ashlar-router] Refusing ${u} navigation URL:`, t);
+    const c = a.reason === "cross-origin" ? "cross-origin" : a.reason === "non-http" ? "non-HTTP" : "unsafe";
+    K(`[ashlar-router] Refusing ${c} navigation URL:`, t);
     return;
   }
-  const { path: o, query: h, base: i } = Vn(a.relativeUrl), c = ga(a.relativeUrl, i), s = /* @__PURE__ */ new Map();
-  for (const [u, _] of mt)
-    s.set(u, Ca(o, _.sorted));
-  const r = s.get("__primary__") || null, l = Tn("__primary__", { warn: !!r }), g = mt.has("__primary__"), m = [];
-  for (const [u, _] of s) {
-    const E = u === "__primary__" ? l : Tn(u, { warn: !1 }), T = !E && !!(r && r.route && r.route.templateNode && r.route.templateNode.content && r.route.templateNode.content.querySelector("#" + CSS.escape(u)));
-    !E && !T && _ && K(`[ashlar-router] Explicit target element #${u} not found in DOM`), m.push({
-      regionKey: u,
-      match: _,
+  const { path: o, query: u, base: i } = Xn(a.relativeUrl), d = Aa(a.relativeUrl, i), s = /* @__PURE__ */ new Map();
+  for (const [c, p] of mt)
+    s.set(c, Da(o, p.sorted));
+  const r = s.get("__primary__") || null, l = Rn("__primary__", { warn: !!r }), g = mt.has("__primary__"), m = [];
+  for (const [c, p] of s) {
+    const E = c === "__primary__" ? l : Rn(c, { warn: !1 }), T = !E && !!(r && r.route && r.route.templateNode && r.route.templateNode.content && r.route.templateNode.content.querySelector("#" + CSS.escape(c)));
+    !E && !T && p && K(`[ashlar-router] Explicit target element #${c} not found in DOM`), m.push({
+      regionKey: c,
+      match: p,
       targetEl: E,
       isPending: T,
       hasKeep: !!E && E.hasAttribute("data-ashlar-route-keep"),
       hasHydrate: !!E && E.hasAttribute("data-ashlar-router-hydrate"),
       hasChildren: !!E && E.children.length > 0,
-      mountedTemplate: E && nn.get(E) || null
+      mountedTemplate: E && an.get(E) || null
     });
   }
-  const d = zi(m, {
+  const _ = Ji(m, {
     isHydration: !!e.isHydration,
     hasPrimaryRegion: g,
     primaryMatch: r
   });
-  if (d.notFound) {
-    hr(document.body, "ashlar-router:not-found", { path: o });
+  if (_.notFound) {
+    _r(document.body, "ashlar-router:not-found", { path: o });
     return;
   }
   if ($(l || document.body, "ashlar-router:before-navigate", {
-    from: Be,
-    to: c,
+    from: He,
+    to: d,
     path: o,
     params: r ? r.params : {},
-    query: h
+    query: u
   }).defaultPrevented) return;
-  e.historyAction === "push" ? window.history.pushState(null, "", c) : e.historyAction === "replace" && window.history.replaceState(null, "", c);
-  const b = function() {
-    for (const u of d.clears)
-      fr(u.targetEl), u.targetEl.replaceChildren(), nn.delete(u.targetEl);
-    for (const u of d.swaps) {
-      if ((u.isPending || !u.targetEl || !document.contains(u.targetEl)) && (u.targetEl = u.regionKey === "__primary__" ? l : document.getElementById(u.regionKey)), !u.targetEl) {
-        K(`[ashlar-router] Target element #${u.regionKey} could not be resolved`);
+  e.historyAction === "push" ? window.history.pushState(null, "", d) : e.historyAction === "replace" && window.history.replaceState(null, "", d);
+  const y = function() {
+    for (const c of _.clears)
+      yr(c.targetEl), c.targetEl.replaceChildren(), an.delete(c.targetEl);
+    for (const c of _.swaps) {
+      if ((c.isPending || !c.targetEl || !document.contains(c.targetEl)) && (c.targetEl = c.regionKey === "__primary__" ? l : document.getElementById(c.regionKey)), !c.targetEl) {
+        K(`[ashlar-router] Target element #${c.regionKey} could not be resolved`);
         continue;
       }
-      if (u.skipMount || (fr(u.targetEl), u.targetEl.replaceChildren(u.match.route.templateNode.content.cloneNode(!0))), nn.set(u.targetEl, u.match.route.templateNode), d.owner && u.regionKey === d.owner.regionKey) {
-        if (u.match.route.title) {
-          let _ = u.match.route.title;
-          if (u.match.params)
-            for (const [E, T] of Object.entries(u.match.params))
-              _ = _.replace(new RegExp("\\{\\{\\s*" + E + "\\s*\\}\\}", "g"), T);
-          document.title = _;
+      if (c.skipMount || (yr(c.targetEl), c.targetEl.replaceChildren(c.match.route.templateNode.content.cloneNode(!0))), an.set(c.targetEl, c.match.route.templateNode), _.owner && c.regionKey === _.owner.regionKey) {
+        if (c.match.route.title) {
+          let p = c.match.route.title;
+          if (c.match.params)
+            for (const [E, T] of Object.entries(c.match.params))
+              p = p.replace(new RegExp("\\{\\{\\s*" + E + "\\s*\\}\\}", "g"), T);
+          document.title = p;
         }
         if (!e.isHydration) {
-          u.targetEl.hasAttribute("tabindex") || u.targetEl.setAttribute("tabindex", "-1");
-          const _ = u.targetEl.querySelector("h1, h2, h3, h4, h5, h6");
-          _ ? (_.setAttribute("tabindex", "-1"), _.focus()) : u.targetEl.focus(), u.regionKey === "__primary__" && u.targetEl.scrollIntoView({ block: "start", behavior: "instant" });
+          c.targetEl.hasAttribute("tabindex") || c.targetEl.setAttribute("tabindex", "-1");
+          const p = c.targetEl.querySelector("h1, h2, h3, h4, h5, h6");
+          p ? (p.setAttribute("tabindex", "-1"), p.focus()) : c.targetEl.focus(), c.regionKey === "__primary__" && c.targetEl.scrollIntoView({ block: "start", behavior: "instant" });
         }
       }
-      hr(u.targetEl, "ashlar-router:navigated", {
+      _r(c.targetEl, "ashlar-router:navigated", {
         path: o,
-        fullPath: c,
+        fullPath: d,
         base: i,
-        params: u.match.params,
-        query: h,
-        route: u.match.route,
-        target: u.targetEl,
-        region: u.regionKey,
+        params: c.match.params,
+        query: u,
+        route: c.match.route,
+        target: c.targetEl,
+        region: c.regionKey,
         isHydration: !!e.isHydration
       });
     }
-    Be = o, va = c, Aa = i, Sa = h, Ta = r ? r.route : null, Ea = r ? r.params : {}, wa = new Map(
-      Array.from(s.entries()).map(([u, _]) => [u, _ ? { route: _.route, params: _.params } : null])
+    He = o, Ca = d, La = i, Ra = u, Ia = r ? r.route : null, xa = r ? r.params : {}, ka = new Map(
+      Array.from(s.entries()).map(([c, p]) => [c, p ? { route: p.route, params: p.params } : null])
     );
-  }, f = typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.startViewTransition && !e.isHydration && !f ? document.startViewTransition(b) : b();
+  }, h = typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.startViewTransition && !e.isHydration && !h ? document.startViewTransition(y) : y();
 }
-function ji(t) {
+function es(t) {
   const e = t.target.closest("a");
-  if (!e || !Fr(t, e)) return;
-  const n = e.getAttribute("href"), a = typeof window < "u" && window.location ? window.location.origin : "", o = _a(n, a);
+  if (!e || !Hr(t, e)) return;
+  const n = e.getAttribute("href"), a = typeof window < "u" && window.location ? window.location.origin : "", o = Ea(n, a);
   if (!o.ok) return;
-  const { path: h } = Vn(o.relativeUrl);
+  const { path: u } = Xn(o.relativeUrl);
   for (const i of mt.values())
-    if (Ca(h, i.sorted)) {
+    if (Da(u, i.sorted)) {
       t.preventDefault(), ue(o.relativeUrl, { historyAction: "push" });
       return;
     }
 }
-function Vi(t, e) {
+function ns(t, e) {
   const n = Object.keys(t), a = Object.keys(e);
   if (n.length !== a.length) return !1;
   for (let o = 0; o < n.length; o++) {
-    const h = n[o];
-    if (t[h] !== e[h]) return !1;
+    const u = n[o];
+    if (t[u] !== e[u]) return !1;
   }
   return !0;
 }
-function Gi() {
-  const t = window.location.pathname + window.location.search, e = ya.current();
+function rs() {
+  const t = window.location.pathname + window.location.search, e = Sa.current();
   if (e && e.path != null) {
-    const n = Vn(t);
-    if (e.path === n.path && Vi(e.query, n.query))
+    const n = Xn(t);
+    if (e.path === n.path && ns(e.query, n.query))
       return;
   }
   ue(t, { historyAction: "skip" });
 }
-function La() {
-  ur || (ur = !0, gt(function() {
-    document.addEventListener("click", ji), window.addEventListener("popstate", Gi), Sn = !0;
+function Oa() {
+  gr || (gr = !0, gt(function() {
+    document.addEventListener("click", es), window.addEventListener("popstate", rs), xn = !0;
     const t = window.location.pathname + window.location.search + window.location.hash;
-    ue(t, { historyAction: "replace", isHydration: !0 }), Sn = !1;
+    ue(t, { historyAction: "replace", isHydration: !0 }), xn = !1;
   }, "ashlar-router"));
 }
-function xa(t) {
-  const e = t.getAttribute(jn);
+function Ma(t) {
+  const e = t.getAttribute(Qn);
   if (!e) return;
   const n = t.getAttribute("data-ashlar-route-target") || null;
   if (n === "__primary__") {
@@ -2799,31 +2878,31 @@ function xa(t) {
     K(`[ashlar-router] Duplicate route pattern registered: "${e}" in region "${a}"`);
     return;
   }
-  const h = t.getAttribute("data-ashlar-route-title"), i = e.split("/").filter(Boolean), c = {
+  const u = t.getAttribute("data-ashlar-route-title"), i = e.split("/").filter(Boolean), d = {
     pattern: e,
     segments: i,
     target: n,
-    title: h,
+    title: u,
     templateNode: t
-  }, s = Tn(a);
-  s && s.contains(t) && K(`[ashlar-router] Route template with pattern "${e}" is declared inside its own outlet element:`, t), o.routes.set(e, c), o.sorted = Array.from(o.routes.values()).sort(ka);
+  }, s = Rn(a);
+  s && s.contains(t) && K(`[ashlar-router] Route template with pattern "${e}" is declared inside its own outlet element:`, t), o.routes.set(e, d), o.sorted = Array.from(o.routes.values()).sort(qa);
 }
-function Ra(t) {
-  const e = t.getAttribute(jn);
+function Na(t) {
+  const e = t.getAttribute(Qn);
   if (!e) return;
   const a = t.getAttribute("data-ashlar-route-target") || null || "__primary__", o = mt.get(a);
-  o && (o.routes.delete(e), o.sorted = Array.from(o.routes.values()).sort(ka), o.routes.size === 0 && mt.delete(a));
+  o && (o.routes.delete(e), o.sorted = Array.from(o.routes.values()).sort(qa), o.routes.size === 0 && mt.delete(a));
 }
-function Ia(t) {
-  return this.dom = t, xa(t), this;
+function Pa(t) {
+  return this.dom = t, Ma(t), this;
 }
-Ia.prototype.destroy = function() {
-  Ra(this.dom), delete this.dom[ba];
+Pa.prototype.destroy = function() {
+  Na(this.dom), delete this.dom[Ta];
 };
-j(jn, ba, Ia, "ashlar-router", {
-  attributes: Ki,
+j(Qn, Ta, Pa, "ashlar-router", {
+  attributes: ts,
   onInit: function() {
-    mt.size > 0 && La();
+    mt.size > 0 && Oa();
   }
 });
 (function() {
@@ -2851,21 +2930,21 @@ j(jn, ba, Ia, "ashlar-router", {
       type: "trigger",
       description: "Click dismiss trigger inside the modal"
     }
-  }, h = /* @__PURE__ */ new Set();
+  }, u = /* @__PURE__ */ new Set();
   let i = null;
-  function c() {
+  function d() {
     i || (i = function(g) {
-      if (Mt(g)) return;
+      if (Ot(g)) return;
       const m = g.target.closest("[" + n + "]");
-      if (!m || In(m)) return;
-      const d = m.getAttribute(n);
-      if (!d) return;
-      const p = document.getElementById(d);
-      !p || !p[e] || (g.preventDefault(), m.hasAttribute("data-ashlar-modal-mode") ? p.setAttribute("data-ashlar-modal-mode", m.getAttribute("data-ashlar-modal-mode")) : p.hasAttribute("data-ashlar-modal-mode") && p.setAttribute("data-ashlar-modal-mode", "new"), p.setAttribute(t, "open"));
+      if (!m || Mn(m)) return;
+      const _ = m.getAttribute(n);
+      if (!_) return;
+      const f = document.getElementById(_);
+      !f || !f[e] || (g.preventDefault(), m.hasAttribute("data-ashlar-modal-mode") ? f.setAttribute("data-ashlar-modal-mode", m.getAttribute("data-ashlar-modal-mode")) : f.hasAttribute("data-ashlar-modal-mode") && f.setAttribute("data-ashlar-modal-mode", "new"), f.setAttribute(t, "open"));
     }, document.addEventListener("click", i));
   }
   function s() {
-    h.size > 0 || !i || (document.removeEventListener("click", i), i = null);
+    u.size > 0 || !i || (document.removeEventListener("click", i), i = null);
   }
   function r(g) {
     this.dom = g, this.isOpen = g.getAttribute(t) === "open";
@@ -2874,14 +2953,14 @@ j(jn, ba, Ia, "ashlar-router", {
       m.dom.setAttribute(t, "open");
     }, this._onRequestClose = function() {
       m.dom.setAttribute(t, "close");
-    }, this._onCancel = function(d) {
-      d.preventDefault(), m.dom.setAttribute(t, "close");
+    }, this._onCancel = function(_) {
+      _.preventDefault(), m.dom.setAttribute(t, "close");
     }, this._onClose = function() {
       !m.isOpen || m.dom.getAttribute(t) !== "open" || m.dom.open || (m._isNativeClosing = !0, m.dom.setAttribute(t, "close"));
-    }, this._onClickClose = function(d) {
-      const p = d.target.closest("[" + a + "]");
-      p && m.dom.contains(p) && (d.preventDefault(), m.dom.setAttribute(t, "close"));
-    }, this.dom.addEventListener("ashlar-modal:request-open", this._onRequestOpen), this.dom.addEventListener("ashlar-modal:request-close", this._onRequestClose), this.dom.addEventListener("cancel", this._onCancel), this.dom.addEventListener("close", this._onClose), this.dom.addEventListener("click", this._onClickClose), h.add(this), c(), this.isOpen && (typeof this.dom.showModal == "function" && this.dom.showModal(), document.body.classList.add("ashlar-modal-open"), q(this.dom, "ashlar-modal:open", { modalId: this.dom.id, target: this.dom })), this;
+    }, this._onClickClose = function(_) {
+      const f = _.target.closest("[" + a + "]");
+      f && m.dom.contains(f) && (_.preventDefault(), m.dom.setAttribute(t, "close"));
+    }, this.dom.addEventListener("ashlar-modal:request-open", this._onRequestOpen), this.dom.addEventListener("ashlar-modal:request-close", this._onRequestClose), this.dom.addEventListener("cancel", this._onCancel), this.dom.addEventListener("close", this._onClose), this.dom.addEventListener("click", this._onClickClose), u.add(this), d(), this.isOpen && (typeof this.dom.showModal == "function" && this.dom.showModal(), document.body.classList.add("ashlar-modal-open"), q(this.dom, "ashlar-modal:open", { modalId: this.dom.id, target: this.dom })), this;
   }
   r.prototype.open = function() {
     this.dom.setAttribute(t, "open");
@@ -2892,12 +2971,12 @@ j(jn, ba, Ia, "ashlar-router", {
     this.dom.setAttribute(t, g === "open" ? "close" : "open");
   }, r.prototype.destroy = function() {
     if (this.dom[e]) {
-      if (this.dom.removeEventListener("ashlar-modal:request-open", this._onRequestOpen), this.dom.removeEventListener("ashlar-modal:request-close", this._onRequestClose), this.dom.removeEventListener("cancel", this._onCancel), this.dom.removeEventListener("close", this._onClose), this.dom.removeEventListener("click", this._onClickClose), h.delete(this), s(), this.isOpen) {
+      if (this.dom.removeEventListener("ashlar-modal:request-open", this._onRequestOpen), this.dom.removeEventListener("ashlar-modal:request-close", this._onRequestClose), this.dom.removeEventListener("cancel", this._onCancel), this.dom.removeEventListener("close", this._onClose), this.dom.removeEventListener("click", this._onClickClose), u.delete(this), s(), this.isOpen) {
         const g = this.dom;
         Array.prototype.some.call(
           document.querySelectorAll("[" + t + '="open"]'),
-          function(d) {
-            return d !== g;
+          function(_) {
+            return _ !== g;
           }
         ) || document.body.classList.remove("ashlar-modal-open");
       }
@@ -2907,24 +2986,24 @@ j(jn, ba, Ia, "ashlar-router", {
   function l(g) {
     const m = g[e];
     if (!m) return;
-    const d = !!m._isNativeClosing;
+    const _ = !!m._isNativeClosing;
     m._isNativeClosing = !1;
-    const b = g.getAttribute(t) === "open";
-    if (b === m.isOpen) {
-      b && g.isConnected && !g.open && typeof g.showModal == "function" && g.showModal();
+    const y = g.getAttribute(t) === "open";
+    if (y === m.isOpen) {
+      y && g.isConnected && !g.open && typeof g.showModal == "function" && g.showModal();
       return;
     }
-    if (b) {
+    if (y) {
       if ($(g, "ashlar-modal:before-open", { modalId: g.id, target: g }).defaultPrevented) {
         g.setAttribute(t, "close");
         return;
       }
       m.isOpen = !0, document.body.classList.add("ashlar-modal-open"), typeof g.showModal == "function" && g.showModal();
-      const u = g.querySelector("[autofocus]");
-      if (u && pt(u))
-        u.focus();
+      const c = g.querySelector("[autofocus]");
+      if (c && pt(c))
+        c.focus();
       else {
-        const _ = g.querySelectorAll('input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled])'), E = Array.prototype.find.call(_, pt);
+        const p = g.querySelectorAll('input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled])'), E = Array.prototype.find.call(p, pt);
         if (E) E.focus();
         else {
           const T = g.querySelectorAll("a[href], button:not([disabled])"), L = Array.prototype.find.call(T, pt);
@@ -2933,7 +3012,7 @@ j(jn, ba, Ia, "ashlar-router", {
       }
       q(g, "ashlar-modal:open", { modalId: g.id, target: g });
     } else {
-      if (!d && $(g, "ashlar-modal:before-close", { modalId: g.id, target: g }).defaultPrevented) {
+      if (!_ && $(g, "ashlar-modal:before-close", { modalId: g.id, target: g }).defaultPrevented) {
         g.setAttribute(t, "open");
         return;
       }
@@ -2957,12 +3036,12 @@ j(jn, ba, Ia, "ashlar-router", {
     if (r.ctrlKey || r.metaKey || r.button === 1) return;
     const l = r.target.closest('a[href^="#"]');
     if (!l) return;
-    const g = l.getAttribute("href"), m = It(g);
-    for (const d in m) {
-      const p = document.getElementById(d);
-      if (p && p.ashlarModal) {
-        if (!zn(r)) return;
-        ut(d, m[d]), p.ashlarModal.isOpen || q(p, "ashlar-modal:request-open", {});
+    const g = l.getAttribute("href"), m = Rt(g);
+    for (const _ in m) {
+      const f = document.getElementById(_);
+      if (f && f.ashlarModal) {
+        if (!Vn(r)) return;
+        ut(_, m[_]), f.ashlarModal.isOpen || q(f, "ashlar-modal:request-open", {});
         return;
       }
     }
@@ -2972,15 +3051,15 @@ j(jn, ba, Ia, "ashlar-router", {
   }
   function o(r) {
     if (!r || !r.id || !location.hash) return;
-    const l = It(location.hash);
+    const l = Rt(location.hash);
     r.id in l && (r.ashlarModal ? a(r) : queueMicrotask(function() {
-      r.isConnected && r.ashlarModal && r.id in It(location.hash) && a(r);
+      r.isConnected && r.ashlarModal && r.id in Rt(location.hash) && a(r);
     }));
   }
-  function h() {
+  function u() {
     const r = location.hash;
     if (!r) return;
-    const l = It(r);
+    const l = Rt(r);
     for (const g in l) {
       const m = document.getElementById(g);
       m && o(m);
@@ -2989,16 +3068,16 @@ j(jn, ba, Ia, "ashlar-router", {
   function i(r) {
     const l = document.querySelectorAll("[data-ashlar-dropdown]");
     for (let m = 0; m < l.length; m++) {
-      const d = l[m];
-      r && r.contains(d) || d.querySelector('[data-ashlar-toggle="open"]') && d.dispatchEvent(new CustomEvent("ashlar-dropdown:request-close", { bubbles: !1 }));
+      const _ = l[m];
+      r && r.contains(_) || _.querySelector('[data-ashlar-toggle="open"]') && _.dispatchEvent(new CustomEvent("ashlar-dropdown:request-close", { bubbles: !1 }));
     }
     const g = document.querySelectorAll('[data-ashlar-popover="open"]');
     for (let m = 0; m < g.length; m++) {
-      const d = g[m];
-      r && r.contains(d) || d.dispatchEvent(new CustomEvent("ashlar-popover:request-close", { bubbles: !1 }));
+      const _ = g[m];
+      r && r.contains(_) || _.dispatchEvent(new CustomEvent("ashlar-popover:request-close", { bubbles: !1 }));
     }
   }
-  function c() {
+  function d() {
     if (typeof window > "u" || typeof window.matchMedia != "function" || !window.matchMedia("(max-width: 767.98px)").matches) return;
     const r = document.querySelectorAll('.app-sidebar[data-ashlar-toggle="open"], aside[id][data-ashlar-toggle="open"]');
     for (let l = 0; l < r.length; l++) {
@@ -3006,8 +3085,8 @@ j(jn, ba, Ia, "ashlar-router", {
       (g.classList.contains("app-sidebar") || g.parentElement && g.parentElement.querySelector('.app-scrim, [data-ashlar-toggle-for="' + m + '"][data-ashlar-toggle-action="close"]')) && g.dispatchEvent(new CustomEvent("ashlar-toggle:request-close", { bubbles: !1 }));
     }
   }
-  window.addEventListener("hashchange", h), document.addEventListener("ashlar-router:navigated", function(r) {
-    h(), r && r.detail && !r.detail.isHydration && (i(null), r.detail.region === "__primary__" && c());
+  window.addEventListener("hashchange", u), document.addEventListener("ashlar-router:navigated", function(r) {
+    u(), r && r.detail && !r.detail.isHydration && (i(null), r.detail.region === "__primary__" && d());
   }), document.addEventListener("ashlar-modal:open", function(r) {
     i(r && r.target ? r.target : null);
   }), fe({
@@ -3015,19 +3094,19 @@ j(jn, ba, Ia, "ashlar-router", {
     onInit: o
   }), document.addEventListener("ashlar-modal:close", function(r) {
     const l = r.target;
-    l && l.id && it(l.id) !== null && ut(l.id, null);
+    l && l.id && rt(l.id) !== null && ut(l.id, null);
   }), document.addEventListener("ashlar-ajax:success", function(r) {
     const g = (r.detail || {}).data;
     if (g && g.message) {
-      const d = g.message;
+      const _ = g.message;
       q(window, "ashlar-toast:enqueue", {
-        type: d.type || "success",
-        title: d.title || "",
-        message: typeof d == "string" ? d : d.body || ""
+        type: _.type || "success",
+        title: _.title || "",
+        message: typeof _ == "string" ? _ : _.body || ""
       });
     }
     const m = r.target.closest("[data-ashlar-modal]");
-    m && m.ashlarModal && (m.id && it(m.id) !== null && ut(m.id, null), q(m, "ashlar-modal:request-close", {}));
+    m && m.ashlarModal && (m.id && rt(m.id) !== null && ut(m.id, null), q(m, "ashlar-modal:request-close", {}));
   }), document.addEventListener("ashlar-ajax:error", function(r) {
     const g = (r.detail || {}).data;
     if (g && g.message) {
@@ -3053,10 +3132,10 @@ j(jn, ba, Ia, "ashlar-router", {
     delete this.dom[e];
   }, j(t, e, s, "ashlar-ui-coordinator", {
     attributes: n,
-    onInit: h
+    onInit: u
   });
 })();
-function $i(t, e) {
+function as(t, e) {
   if (!t) return 0;
   if (e <= 0)
     return t.startsWith("-") ? 1 : 0;
@@ -3078,11 +3157,11 @@ function $i(t, e) {
     "data-ashlar-number-decimals": { type: "integer", fallback: 0, min: 0, max: 20, effect: n, description: "Number of decimal fraction digits" },
     "data-ashlar-number-min": { type: "float", effect: n, description: "Minimum allowed numeric value" },
     "data-ashlar-number-max": { type: "float", effect: n, description: "Maximum allowed numeric value" }
-  }, o = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value"), h = /* @__PURE__ */ new Set();
+  }, o = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value"), u = /* @__PURE__ */ new Set();
   let i = !1;
-  function c() {
+  function d() {
     Yt(), !i && (i = !0, document.addEventListener("ashlar-core:locale-change", function() {
-      h.forEach(function(l) {
+      u.forEach(function(l) {
         l.isTextElement ? l._formatTextContent() : isNaN(l.value) || l._displayFormatted(l.value);
       });
     }));
@@ -3091,75 +3170,75 @@ function $i(t, e) {
     if (l[e]) return l[e];
     l[e] = this, this.dom = l;
     const g = this;
-    if (h.add(this), c(), l.tagName !== "INPUT")
-      return this.isTextElement = !0, this._animating = !1, this._onCountStart = function(p) {
-        p.target === l && (g._animating = !0);
-      }, this._onCountDone = function(p) {
-        p.target === l && (g._animating = !1, g._formatTextContent());
+    if (u.add(this), d(), l.tagName !== "INPUT")
+      return this.isTextElement = !0, this._animating = !1, this._onCountStart = function(f) {
+        f.target === l && (g._animating = !0);
+      }, this._onCountDone = function(f) {
+        f.target === l && (g._animating = !1, g._formatTextContent());
       }, l.addEventListener("ashlar-count:start", this._onCountStart), l.addEventListener("ashlar-count:done", this._onCountDone), this._initTextElement(), this;
     const m = document.createElement("input");
     m.type = "hidden", m.name = l.name, l.removeAttribute("name"), l.hasAttribute("data-ashlar-fill-as") && m.setAttribute("data-ashlar-fill-as", l.getAttribute("data-ashlar-fill-as")), l.type = "text", l.setAttribute("inputmode", "decimal"), l.insertAdjacentElement("afterend", m), this._hidden = m, this._formReset = he(l, function() {
-      const p = l.defaultValue;
-      if (p !== "") {
-        const b = parseFloat(p);
-        if (!isNaN(b)) {
-          const f = l.getAttribute("data-ashlar-number-decimals");
-          g._setHiddenRaw(b), g._setDisplayRaw(rt(b, Z(l), { maxDecimals: f })), l.dispatchEvent(new Event("input", { bubbles: !0 }));
+      const f = l.defaultValue;
+      if (f !== "") {
+        const y = parseFloat(f);
+        if (!isNaN(y)) {
+          const h = l.getAttribute("data-ashlar-number-decimals");
+          g._setHiddenRaw(y), g._setDisplayRaw(nt(y, Z(l), { maxDecimals: h })), l.dispatchEvent(new Event("input", { bubbles: !0 }));
           return;
         }
       }
       g._setHiddenRaw(""), g._setDisplayRaw(""), l.dispatchEvent(new Event("input", { bubbles: !0 }));
-    }), le(m, o, {
-      set: function(p, b) {
-        if (g._formReset.cancel(), b(p), p !== "" && !isNaN(parseFloat(p))) {
-          const f = g.dom.getAttribute("data-ashlar-number-decimals");
-          g._setDisplayRaw(rt(parseFloat(p), Z(g.dom), { maxDecimals: f }));
+    }), oe(m, o, {
+      set: function(f, y) {
+        if (g._formReset.cancel(), y(f), f !== "" && !isNaN(parseFloat(f))) {
+          const h = g.dom.getAttribute("data-ashlar-number-decimals");
+          g._setDisplayRaw(nt(parseFloat(f), Z(g.dom), { maxDecimals: h }));
         } else
           g._setDisplayRaw("");
         g.dom.dispatchEvent(new Event("input", { bubbles: !0 }));
       }
-    }), le(l, o, {
+    }), oe(l, o, {
       get: function() {
         return o.get.call(l);
       },
-      set: function(p) {
-        if (g._formReset.cancel(), p === "") {
+      set: function(f) {
+        if (g._formReset.cancel(), f === "") {
           g._setDisplayRaw(""), g._setHiddenRaw(""), l.dispatchEvent(new Event("input", { bubbles: !0 }));
           return;
         }
-        const b = typeof p == "number" ? p : parseFloat(String(p));
-        if (isNaN(b))
-          g._setDisplayRaw(String(p)), g._setHiddenRaw("");
+        const y = typeof f == "number" ? f : parseFloat(String(f));
+        if (isNaN(y))
+          g._setDisplayRaw(String(f)), g._setHiddenRaw("");
         else {
-          g._setHiddenRaw(b);
-          const f = l.getAttribute("data-ashlar-number-decimals");
-          g._setDisplayRaw(rt(b, Z(l), { maxDecimals: f }));
+          g._setHiddenRaw(y);
+          const h = l.getAttribute("data-ashlar-number-decimals");
+          g._setDisplayRaw(nt(y, Z(l), { maxDecimals: h }));
         }
         l.dispatchEvent(new Event("input", { bubbles: !0 }));
       }
     }), this._onInput = function() {
       g._handleInput();
-    }, l.addEventListener("input", this._onInput), this._onKeyDown = function(p) {
-      if (p.key !== "Backspace") return;
-      const b = l.selectionStart, f = l.selectionEnd;
-      if (b !== f || b === 0) return;
-      const u = de(Z(l)), _ = o.get.call(l), E = _[b - 1];
-      if (E === u.groupSep || /\s/.test(E)) {
-        p.preventDefault();
-        const T = b - 2 >= 0 ? b - 2 : 0, L = _.slice(0, T) + _.slice(b);
+    }, l.addEventListener("input", this._onInput), this._onKeyDown = function(f) {
+      if (f.key !== "Backspace") return;
+      const y = l.selectionStart, h = l.selectionEnd;
+      if (y !== h || y === 0) return;
+      const c = de(Z(l)), p = o.get.call(l), E = p[y - 1];
+      if (E === c.groupSep || /\s/.test(E)) {
+        f.preventDefault();
+        const T = y - 2 >= 0 ? y - 2 : 0, L = p.slice(0, T) + p.slice(y);
         o.set.call(l, L), l.setSelectionRange(T, T), l.dispatchEvent(new Event("input", { bubbles: !0 }));
       }
-    }, l.addEventListener("keydown", this._onKeyDown), this._onPaste = function(p) {
-      p.preventDefault();
-      const b = (p.clipboardData || window.clipboardData).getData("text"), f = qi(b, Z(l));
-      g.value = isNaN(f) ? NaN : f;
+    }, l.addEventListener("keydown", this._onKeyDown), this._onPaste = function(f) {
+      f.preventDefault();
+      const y = (f.clipboardData || window.clipboardData).getData("text"), h = zi(y, Z(l));
+      g.value = isNaN(h) ? NaN : h;
     }, l.addEventListener("paste", this._onPaste);
-    const d = l.value;
-    if (d !== "") {
-      const p = parseFloat(d);
-      if (!isNaN(p)) {
-        const b = l.getAttribute("data-ashlar-number-decimals");
-        this._setHiddenRaw(p), this._setDisplayRaw(rt(p, Z(l), { maxDecimals: b })), l.dispatchEvent(new Event("input", { bubbles: !0 }));
+    const _ = l.value;
+    if (_ !== "") {
+      const f = parseFloat(_);
+      if (!isNaN(f)) {
+        const y = l.getAttribute("data-ashlar-number-decimals");
+        this._setHiddenRaw(f), this._setDisplayRaw(nt(f, Z(l), { maxDecimals: y })), l.dispatchEvent(new Event("input", { bubbles: !0 }));
       }
     }
     return this;
@@ -3167,24 +3246,24 @@ function $i(t, e) {
   s.prototype._initTextElement = function() {
     const l = this.dom;
     let g = l.getAttribute("data-ashlar-value"), m = l.getAttribute("data-ashlar-number");
-    const d = m !== null && m !== "" && m !== "true", p = this._autoValue && g !== null && g === this._mirrorValue;
-    p && (d || l.textContent !== this._formattedText) && (g = null);
-    let b = null;
-    const f = l.tagName === "DATA" ? l.getAttribute("value") : null;
-    g !== null && g !== "" ? b = g : f !== null && f !== "" ? b = f : d ? b = m : b = l.textContent.trim();
-    const u = parseFloat(b);
-    if (isNaN(u))
+    const _ = m !== null && m !== "" && m !== "true", f = this._autoValue && g !== null && g === this._mirrorValue;
+    f && (_ || l.textContent !== this._formattedText) && (g = null);
+    let y = null;
+    const h = l.tagName === "DATA" ? l.getAttribute("value") : null;
+    g !== null && g !== "" ? y = g : h !== null && h !== "" ? y = h : _ ? y = m : y = l.textContent.trim();
+    const c = parseFloat(y);
+    if (isNaN(c))
       this._rawValue = null;
     else {
-      if (this._rawValue = u, !l.hasAttribute("data-ashlar-value") || p) {
-        const _ = String(u);
-        this._autoValue = !0, this._mirrorValue = _, l.getAttribute("data-ashlar-value") !== _ && l.setAttribute("data-ashlar-value", _);
+      if (this._rawValue = c, !l.hasAttribute("data-ashlar-value") || f) {
+        const p = String(c);
+        this._autoValue = !0, this._mirrorValue = p, l.getAttribute("data-ashlar-value") !== p && l.setAttribute("data-ashlar-value", p);
       }
       this._formatTextContent();
     }
   }, s.prototype._formatTextContent = function() {
     if (!this._animating && this._rawValue !== null && !isNaN(this._rawValue)) {
-      const l = this.dom.getAttribute("data-ashlar-number-decimals"), g = rt(this._rawValue, Z(this.dom), { maxDecimals: l });
+      const l = this.dom.getAttribute("data-ashlar-number-decimals"), g = nt(this._rawValue, Z(this.dom), { maxDecimals: l });
       this._formattedText = g, this.dom.textContent !== g && (this.dom.textContent = g);
     }
   }, s.prototype._handleInput = function() {
@@ -3198,51 +3277,51 @@ function $i(t, e) {
       return;
     }
     const m = l.selectionStart;
-    let d = 0;
-    for (let A = 0; A < m; A++)
-      /[0-9]/.test(g[A]) && d++;
-    const p = Z(l), b = de(p);
-    let f = g, u = Kn(g, b.groupSep, b.decimalSep), _ = parseFloat(u);
-    if (isNaN(_)) {
+    let _ = 0;
+    for (let b = 0; b < m; b++)
+      /[0-9]/.test(g[b]) && _++;
+    const f = Z(l), y = de(f);
+    let h = g, c = $n(g, y.groupSep, y.decimalSep), p = parseFloat(c);
+    if (isNaN(p)) {
       this._setHiddenRaw(""), q(l, "ashlar-number:input", { value: NaN, formatted: g });
       return;
     }
-    const E = l.getAttribute("data-ashlar-number-decimals"), T = u.indexOf(".");
+    const E = l.getAttribute("data-ashlar-number-decimals"), T = c.indexOf(".");
     if (E !== null && T !== -1) {
-      const A = parseInt(E, 10), S = u.slice(T + 1);
-      if (A === 0)
-        u = u.slice(0, T), f = f.split(b.decimalSep)[0], _ = parseFloat(u), this._setDisplayRaw(f);
-      else if (S.length > A) {
-        u = u.slice(0, T + 1 + A);
-        const C = f.split(b.decimalSep);
-        f = C[0] + b.decimalSep + C[1].slice(0, A), _ = parseFloat(u), this._setDisplayRaw(f);
+      const b = parseInt(E, 10), S = c.slice(T + 1);
+      if (b === 0)
+        c = c.slice(0, T), h = h.split(y.decimalSep)[0], p = parseFloat(c), this._setDisplayRaw(h);
+      else if (S.length > b) {
+        c = c.slice(0, T + 1 + b);
+        const C = h.split(y.decimalSep);
+        h = C[0] + y.decimalSep + C[1].slice(0, b), p = parseFloat(c), this._setDisplayRaw(h);
       }
     }
     const L = l.getAttribute("data-ashlar-number-max");
-    if (L !== null && _ > parseFloat(L)) {
-      const A = parseFloat(L), S = rt(A, p, { maxDecimals: E });
-      this._setDisplayRaw(S), this._setHiddenRaw(A), l.setSelectionRange(S.length, S.length), q(l, "ashlar-number:input", { value: A, formatted: S });
+    if (L !== null && p > parseFloat(L)) {
+      const b = parseFloat(L), S = nt(b, f, { maxDecimals: E });
+      this._setDisplayRaw(S), this._setHiddenRaw(b), l.setSelectionRange(S.length, S.length), q(l, "ashlar-number:input", { value: b, formatted: S });
       return;
     }
-    if (f.endsWith(b.decimalSep) || b.decimalSep !== "." && f.endsWith(".")) {
-      this._setHiddenRaw(_), q(l, "ashlar-number:input", { value: _, formatted: f });
+    if (h.endsWith(y.decimalSep) || y.decimalSep !== "." && h.endsWith(".")) {
+      this._setHiddenRaw(p), q(l, "ashlar-number:input", { value: p, formatted: h });
       return;
     }
-    const w = u.indexOf(".");
-    if (w !== -1 && u.slice(w + 1).endsWith("0")) {
-      this._setHiddenRaw(_), q(l, "ashlar-number:input", { value: _, formatted: f });
+    const A = c.indexOf(".");
+    if (A !== -1 && c.slice(A + 1).endsWith("0")) {
+      this._setHiddenRaw(p), q(l, "ashlar-number:input", { value: p, formatted: h });
       return;
     }
     let v;
     if (E !== null)
-      v = rt(_, p, { maxDecimals: E });
+      v = nt(p, f, { maxDecimals: E });
     else {
-      const A = w !== -1 ? u.slice(w + 1).length : 0;
-      v = rt(_, p, { userDecimals: A });
+      const b = A !== -1 ? c.slice(A + 1).length : 0;
+      v = nt(p, f, { userDecimals: b });
     }
     this._setDisplayRaw(v);
-    const y = $i(v, d);
-    l.setSelectionRange(y, y), this._setHiddenRaw(_), q(l, "ashlar-number:input", { value: _, formatted: v });
+    const w = as(v, _);
+    l.setSelectionRange(w, w), this._setHiddenRaw(p), q(l, "ashlar-number:input", { value: p, formatted: v });
   }, s.prototype._setHiddenRaw = function(l) {
     this._hidden && o.set.call(this._hidden, String(l));
   }, s.prototype._setDisplayRaw = function(l) {
@@ -3252,7 +3331,7 @@ function $i(t, e) {
       this._formatTextContent();
     else {
       const g = this.dom.getAttribute("data-ashlar-number-decimals");
-      this._setDisplayRaw(rt(l, Z(this.dom), { maxDecimals: g }));
+      this._setDisplayRaw(nt(l, Z(this.dom), { maxDecimals: g }));
     }
   }, Object.defineProperty(s.prototype, "value", {
     get: function() {
@@ -3273,7 +3352,7 @@ function $i(t, e) {
       }
       this._setHiddenRaw(g);
       const m = this.dom.getAttribute("data-ashlar-number-decimals");
-      this._setDisplayRaw(rt(g, Z(this.dom), { maxDecimals: m })), this.dom.dispatchEvent(new Event("input", { bubbles: !0 }));
+      this._setDisplayRaw(nt(g, Z(this.dom), { maxDecimals: m })), this.dom.dispatchEvent(new Event("input", { bubbles: !0 }));
     }
   }), Object.defineProperty(s.prototype, "formatted", {
     get: function() {
@@ -3281,7 +3360,7 @@ function $i(t, e) {
     }
   }), s.prototype.destroy = function() {
     if (this.dom[e] === this) {
-      if (h.delete(this), this._onLocaleChange && document.removeEventListener("ashlar-core:locale-change", this._onLocaleChange), this.isTextElement)
+      if (u.delete(this), this._onLocaleChange && document.removeEventListener("ashlar-core:locale-change", this._onLocaleChange), this.isTextElement)
         this.dom.removeEventListener("ashlar-count:start", this._onCountStart), this.dom.removeEventListener("ashlar-count:done", this._onCountDone);
       else {
         this._formReset.dispose(), this.dom.removeEventListener("input", this._onInput), this.dom.removeEventListener("keydown", this._onKeyDown), this.dom.removeEventListener("paste", this._onPaste);
@@ -3302,18 +3381,26 @@ function $i(t, e) {
     onSubtreeChange: r
   });
 })();
-const kn = /^(short|medium|long)(\s+datetime)?$/, Qi = {
+const Fa = /^(short|medium|long)(\s+datetime)?$/, is = {
   short: { dateStyle: "short" },
   medium: { dateStyle: "medium" },
   long: { dateStyle: "long" },
   "short datetime": { dateStyle: "short", timeStyle: "short" },
   "medium datetime": { dateStyle: "medium", timeStyle: "short" },
   "long datetime": { dateStyle: "long", timeStyle: "short" }
-};
-function Xi(t) {
-  return !t || t === "" ? { dateStyle: "medium" } : String(t).trim().match(kn) ? Qi[t.trim()] : null;
+}, sn = {};
+function xe(t, e) {
+  const n = String(t) + "|" + JSON.stringify(e);
+  if (!sn[n]) {
+    const a = new Intl.DateTimeFormat(t, e);
+    sn[n] = { fmt: a, language: a.resolvedOptions().locale.toLowerCase().split("-")[0] };
+  }
+  return sn[n];
 }
-function te(t) {
+function ss(t) {
+  return !t || t === "" ? { dateStyle: "medium" } : String(t).trim().match(Fa) ? is[t.trim()] : null;
+}
+function Wt(t) {
   if (!t || typeof t != "string") return null;
   const e = t.trim();
   if (e.length < 6) return null;
@@ -3333,78 +3420,77 @@ function te(t) {
     if (isNaN(l)) return null;
     o.push(l);
   }
-  let h, i, c;
-  n === "." ? (h = o[0], i = o[1], c = o[2]) : n === "/" ? (i = o[0], h = o[1], c = o[2]) : a[0].length === 4 ? (c = o[0], i = o[1], h = o[2]) : (h = o[0], i = o[1], c = o[2]), c < 100 && (c += c < 50 ? 2e3 : 1900);
-  const s = new Date(c, i - 1, h);
-  return s.getFullYear() !== c || s.getMonth() !== i - 1 || s.getDate() !== h ? null : s;
+  let u, i, d;
+  n === "." ? (u = o[0], i = o[1], d = o[2]) : n === "/" ? (i = o[0], u = o[1], d = o[2]) : a[0].length === 4 ? (d = o[0], i = o[1], u = o[2]) : (u = o[0], i = o[1], d = o[2]), d < 100 && (d += d < 50 ? 2e3 : 1900);
+  const s = new Date(d, i - 1, u);
+  return s.getFullYear() !== d || s.getMonth() !== i - 1 || s.getDate() !== u ? null : s;
 }
-function rn(t, e, n, a) {
+function on(t, e, n, a) {
   if (!t || !(t instanceof Date) || isNaN(t.getTime()) || !e || typeof e != "string") return "";
-  const o = t.getDate(), h = t.getMonth(), i = t.getFullYear(), c = t.getHours(), s = t.getMinutes();
+  const o = t.getDate(), u = t.getMonth(), i = t.getFullYear(), d = t.getHours(), s = t.getMinutes();
   let r, l;
   const g = (n || "").toLowerCase().split("-")[0];
   let m = !1;
   try {
-    const b = new Intl.DateTimeFormat(n, { month: "long" }).resolvedOptions().locale.toLowerCase().split("-")[0];
-    m = !!(a && b !== g);
+    m = !!(a && xe(n, { month: "long" }).language !== g);
   } catch {
     m = !!a;
   }
   if (m && a && a.monthsLong)
-    r = a.monthsLong[h];
+    r = a.monthsLong[u];
   else
     try {
-      r = new Intl.DateTimeFormat(n, { month: "long" }).format(t);
+      r = xe(n, { month: "long" }).fmt.format(t);
     } catch {
-      r = String(h + 1);
+      r = String(u + 1);
     }
   if (m && a && a.monthsShort)
-    l = a.monthsShort[h];
+    l = a.monthsShort[u];
   else
     try {
-      l = new Intl.DateTimeFormat(n, { month: "short" }).format(t);
+      l = xe(n, { month: "short" }).fmt.format(t);
     } catch {
-      l = String(h + 1);
+      l = String(u + 1);
     }
-  const d = {
+  const _ = {
     yyyy: String(i),
     yy: String(i).slice(-2),
     MMMM: r,
     MMM: l,
-    MM: String(h + 1).padStart(2, "0"),
-    M: String(h + 1),
+    MM: String(u + 1).padStart(2, "0"),
+    M: String(u + 1),
     dd: String(o).padStart(2, "0"),
     d: String(o),
-    HH: String(c).padStart(2, "0"),
+    HH: String(d).padStart(2, "0"),
     mm: String(s).padStart(2, "0")
   };
-  return e.replace(/yyyy|yy|MMMM|MMM|MM|M|dd|d|HH|mm/g, function(p) {
-    return d[p] !== void 0 ? d[p] : p;
+  return e.replace(/yyyy|yy|MMMM|MMM|MM|M|dd|d|HH|mm/g, function(f) {
+    return _[f] !== void 0 ? _[f] : f;
   });
 }
-function we(t, e, n, a) {
+function ve(t, e, n, a) {
   if (!t || !(t instanceof Date) || isNaN(t.getTime())) return "";
-  const o = Xi(e);
+  const o = ss(e);
   if (o)
     try {
-      const h = new Intl.DateTimeFormat(n, o), i = (n || "").toLowerCase().split("-")[0], c = h.resolvedOptions().locale.toLowerCase().split("-")[0];
-      return a && c !== i ? rn(t, "dd.MM.yyyy", n, a) : h.format(t);
+      const u = xe(n, o), i = (n || "").toLowerCase().split("-")[0];
+      return a && u.language !== i ? on(t, "dd.MM.yyyy", n, a) : u.fmt.format(t);
     } catch {
-      return rn(t, "dd.MM.yyyy", n, a);
+      return on(t, "dd.MM.yyyy", n, a);
     }
-  return rn(t, e || "dd.MM.yyyy", n, a);
+  return on(t, e || "dd.MM.yyyy", n, a);
 }
 (function() {
   const t = "data-ashlar-date", e = "ashlarDate";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function n(d) {
-    const p = d[e];
-    if (p) {
-      if (p.isTextElement)
-        p._initTextElement();
-      else if (p.value) {
-        const b = nt(p.value);
-        b && p._displayFormatted(b);
+  function n(f) {
+    const y = f[e];
+    if (y) {
+      if (y.isTextElement)
+        y._initTextElement();
+      else if (y.value) {
+        const h = et(y.value);
+        h && y._displayFormatted(h);
       }
     }
   }
@@ -3418,163 +3504,166 @@ function we(t, e, n, a) {
     "data-ashlar-date-field": { type: "string", description: "Field name mapping for date record binding" },
     "data-ashlar-date-label": { type: "string", description: "Accessible label text for the date input" }
   }, o = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
-  function h(d, p, b) {
-    q(d.dom, "ashlar-date:change", {
-      value: p,
-      formatted: d.dom.value,
-      date: b
-    }), d.dom.dispatchEvent(new Event("change", { bubbles: !0 }));
+  function u(f) {
+    return Fa.test(f) || /[dMy]/.test(f) && !et(f) && !Wt(f);
   }
-  function i(d, p, b, f) {
-    d._formReset.cancel(), d._setHiddenRaw(p), o.set.call(d._picker, p), d._lastISO = p, f !== void 0 ? (d._isFormatting = !0, d.dom.value = f, d._isFormatting = !1) : b && d._displayFormatted(b), h(d, p, b);
+  function i(f, y, h) {
+    q(f.dom, "ashlar-date:change", {
+      value: y,
+      formatted: f.dom.value,
+      date: h
+    }), f.dom.dispatchEvent(new Event("change", { bubbles: !0 }));
   }
-  function c(d) {
-    d._formReset.cancel(), d._setHiddenRaw(""), o.set.call(d._picker, ""), d._isFormatting = !0, d.dom.value = "", d._isFormatting = !1, d._lastISO = "", h(d, "", null);
+  function d(f, y, h, c) {
+    f._formReset.cancel(), f._setHiddenRaw(y), o.set.call(f._picker, y), f._lastISO = y, c !== void 0 ? (f._isFormatting = !0, f.dom.value = c, f._isFormatting = !1) : h && f._displayFormatted(h), i(f, y, h);
   }
-  const s = /* @__PURE__ */ new Set();
-  let r = !1;
-  function l() {
-    Yt(), !r && (r = !0, document.addEventListener("ashlar-core:locale-change", function() {
-      s.forEach(function(d) {
-        if (d.isTextElement)
-          d._formatTextContent();
-        else if (d.value) {
-          const p = nt(d.value);
-          p && d._displayFormatted(p);
+  function s(f) {
+    f._formReset.cancel(), f._setHiddenRaw(""), o.set.call(f._picker, ""), f._isFormatting = !0, f.dom.value = "", f._isFormatting = !1, f._lastISO = "", i(f, "", null);
+  }
+  const r = /* @__PURE__ */ new Set();
+  let l = !1;
+  function g() {
+    Yt(), !l && (l = !0, document.addEventListener("ashlar-core:locale-change", function() {
+      r.forEach(function(f) {
+        if (f.isTextElement)
+          f._formatTextContent();
+        else if (f.value) {
+          const y = et(f.value);
+          y && f._displayFormatted(y);
         }
       });
     }));
   }
-  function g(d) {
-    if (d[e]) return d[e];
-    d[e] = this, this.dom = d, this._destroyed = !1;
-    const p = this;
-    if (s.add(this), l(), d.tagName !== "INPUT")
+  function m(f) {
+    if (f[e]) return f[e];
+    f[e] = this, this.dom = f, this._destroyed = !1;
+    const y = this;
+    if (r.add(this), g(), f.tagName !== "INPUT")
       return this.isTextElement = !0, this._initTextElement(), this;
     this.isTextElement = !1;
-    const b = d.value, f = d.name, u = d.parentNode;
-    if (u) {
-      const w = u.querySelectorAll("[data-ashlar-date-dict]");
-      for (let v = 0; v < w.length; v++) {
-        const y = w[v].getAttribute("data-ashlar-date-dict");
-        if (y) {
-          const A = Fn(w[v], "data-ashlar-date-dict-key");
-          A["months-long"] && (A.monthsLong = A["months-long"].split(",").map((S) => S.trim())), A["months-short"] && (A.monthsShort = A["months-short"].split(",").map((S) => S.trim())), Wr(y, A);
+    const h = f.value, c = f.name, p = f.parentNode;
+    if (p) {
+      const v = p.querySelectorAll("[data-ashlar-date-dict]");
+      for (let w = 0; w < v.length; w++) {
+        const b = v[w].getAttribute("data-ashlar-date-dict");
+        if (b) {
+          const S = Hn(v[w], "data-ashlar-date-dict-key");
+          S["months-long"] && (S.monthsLong = S["months-long"].split(",").map((C) => C.trim())), S["months-short"] && (S.monthsShort = S["months-short"].split(",").map((C) => C.trim())), Gr(b, S);
         }
       }
     }
-    const _ = document.createElement("span");
-    _.setAttribute("data-ashlar-date-field", ""), d.parentNode.insertBefore(_, d), _.appendChild(d), this._wrapper = _;
-    const E = document.createElement("input");
-    E.type = "hidden", E.name = f, d.removeAttribute("name"), d.hasAttribute("data-ashlar-fill-as") && E.setAttribute("data-ashlar-fill-as", d.getAttribute("data-ashlar-fill-as")), d.insertAdjacentElement("afterend", E), this._hidden = E;
+    const E = document.createElement("span");
+    E.setAttribute("data-ashlar-date-field", ""), f.parentNode.insertBefore(E, f), E.appendChild(f), this._wrapper = E;
     const T = document.createElement("input");
-    T.type = "date", T.tabIndex = -1, T.setAttribute("tabindex", "-1"), T.setAttribute("aria-hidden", "true"), T.setAttribute("aria-label", d.getAttribute("data-ashlar-date-label") || "Date picker"), T.style.cssText = "position:absolute;opacity:0;width:0;height:0;overflow:hidden;pointer-events:none", E.insertAdjacentElement("afterend", T), this._picker = T, d.type = "text";
-    const L = document.createElement("button");
-    if (L.type = "button", L.setAttribute("aria-label", d.getAttribute("data-ashlar-date-label") || "Open date picker"), L.innerHTML = '<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-calendar"></use></svg>', T.insertAdjacentElement("afterend", L), this._btn = L, this._lastISO = "", this._formReset = he(d, function() {
-      const w = p.dom.value;
-      if (w) {
-        const v = nt(w) || te(w);
-        if (v) {
-          const y = Kt(v);
-          i(p, y, v);
+    T.type = "hidden", T.name = c, f.removeAttribute("name"), f.hasAttribute("data-ashlar-fill-as") && T.setAttribute("data-ashlar-fill-as", f.getAttribute("data-ashlar-fill-as")), f.insertAdjacentElement("afterend", T), this._hidden = T;
+    const L = document.createElement("input");
+    L.type = "date", L.tabIndex = -1, L.setAttribute("tabindex", "-1"), L.setAttribute("aria-hidden", "true"), L.setAttribute("aria-label", f.getAttribute("data-ashlar-date-label") || "Date picker"), L.style.cssText = "position:absolute;opacity:0;width:0;height:0;overflow:hidden;pointer-events:none", T.insertAdjacentElement("afterend", L), this._picker = L, f.type = "text";
+    const A = document.createElement("button");
+    if (A.type = "button", A.setAttribute("aria-label", f.getAttribute("data-ashlar-date-label") || "Open date picker"), A.innerHTML = '<svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-calendar"></use></svg>', L.insertAdjacentElement("afterend", A), this._btn = A, this._lastISO = "", this._formReset = he(f, function() {
+      const v = y.dom.value;
+      if (v) {
+        const w = et(v) || Wt(v);
+        if (w) {
+          const b = zt(w);
+          d(y, b, w);
           return;
         }
       }
-      c(p);
-    }), le(E, o, {
-      set: function(w, v) {
-        if (v(w), w && w !== "") {
-          const y = nt(w);
-          y && i(p, w, y);
-        } else w === "" && c(p);
+      s(y);
+    }), oe(T, o, {
+      set: function(v, w) {
+        if (w(v), v && v !== "") {
+          const b = et(v);
+          b && d(y, v, b);
+        } else v === "" && s(y);
       }
-    }), le(d, o, {
+    }), oe(f, o, {
       get: function() {
-        return o.get.call(d);
+        return o.get.call(f);
       },
-      set: function(w, v) {
-        if (p._isFormatting) {
-          v(w);
+      set: function(v, w) {
+        if (y._isFormatting) {
+          w(v);
           return;
         }
-        if (!w || w === "") {
-          v(""), c(p);
+        if (!v || v === "") {
+          w(""), s(y);
           return;
         }
-        const y = nt(w) || te(w);
-        if (y) {
-          const A = Kt(y), S = d.getAttribute(t) || "", C = Z(d), I = Rt(C), k = we(y, S, C, I);
-          v(k), i(p, A, y, k);
+        const b = et(v) || Wt(v);
+        if (b) {
+          const S = zt(b), C = f.getAttribute(t) || "", R = Z(f), k = xt(R), I = ve(b, C, R, k);
+          w(I), d(y, S, b, I);
         } else
-          v(String(w)), c(p);
+          w(String(v)), s(y);
       }
     }), this._onPickerChange = function() {
-      const w = T.value;
-      if (w) {
-        const v = nt(w);
-        v && i(p, w, v);
+      const v = L.value;
+      if (v) {
+        const w = et(v);
+        w && d(y, v, w);
       } else
-        c(p);
-    }, T.addEventListener("change", this._onPickerChange), this._onBlur = function() {
-      const w = p.dom.value.trim();
-      if (w === "") {
-        p._lastISO !== "" && c(p);
+        s(y);
+    }, L.addEventListener("change", this._onPickerChange), this._onBlur = function() {
+      const v = y.dom.value.trim();
+      if (v === "") {
+        y._lastISO !== "" && s(y);
         return;
       }
-      if (p._lastISO) {
-        const y = nt(p._lastISO);
-        if (y) {
-          const A = p.dom.getAttribute(t) || "", S = Z(p.dom), C = Rt(S);
-          if (w === we(y, A, S, C)) return;
+      if (y._lastISO) {
+        const b = et(y._lastISO);
+        if (b) {
+          const S = y.dom.getAttribute(t) || "", C = Z(y.dom), R = xt(C);
+          if (v === ve(b, S, C, R)) return;
         }
       }
-      const v = te(w);
-      if (v) {
-        const y = Kt(v);
-        i(p, y, v);
-      } else if (p._lastISO) {
-        const y = nt(p._lastISO);
-        y && p._displayFormatted(y);
+      const w = Wt(v);
+      if (w) {
+        const b = zt(w);
+        d(y, b, w);
+      } else if (y._lastISO) {
+        const b = et(y._lastISO);
+        b && y._displayFormatted(b);
       } else
-        p.dom.value = "";
-    }, d.addEventListener("blur", this._onBlur), this._onBtnClick = function() {
-      p._openPicker();
-    }, L.addEventListener("click", this._onBtnClick), b && b !== "") {
-      const w = nt(b);
-      w && i(p, b, w);
+        y.dom.value = "";
+    }, f.addEventListener("blur", this._onBlur), this._onBtnClick = function() {
+      y._openPicker();
+    }, A.addEventListener("click", this._onBtnClick), h && h !== "") {
+      const v = et(h);
+      v && d(y, h, v);
     }
     return this;
   }
-  g.prototype._initTextElement = function() {
-    const d = this.dom;
-    let p = d.getAttribute("data-ashlar-value");
-    const b = d.getAttribute("data-ashlar-date"), f = d.getAttribute("datetime");
-    let u = null;
-    f !== null && f !== "" ? u = f : b !== null && b !== "" && b !== "true" && !kn.test(b) && (u = b);
-    const _ = this._autoValue && p !== null && p === this._mirrorValue;
-    _ && (u !== null || d.textContent !== this._formattedText) && (p = null);
-    let E = null;
-    d.tagName === "TIME" && f !== null && f !== "" ? E = f : p !== null && p !== "" ? E = p : u !== null ? E = u : E = d.textContent.trim();
-    const T = nt(E) || te(E);
-    if (T && !isNaN(T.getTime())) {
-      const L = Kt(T);
-      this._rawValue = L, d.tagName !== "TIME" && (!d.hasAttribute("data-ashlar-value") || _) && (this._autoValue = !0, this._mirrorValue = L, d.getAttribute("data-ashlar-value") !== L && d.setAttribute("data-ashlar-value", L)), this._formatTextContent();
+  m.prototype._initTextElement = function() {
+    const f = this.dom;
+    let y = f.getAttribute("data-ashlar-value");
+    const h = f.getAttribute("data-ashlar-date"), c = f.getAttribute("datetime");
+    let p = null;
+    c !== null && c !== "" ? p = c : h !== null && h !== "" && h !== "true" && !u(h) && (p = h);
+    const E = this._autoValue && y !== null && y === this._mirrorValue;
+    E && (p !== null || f.textContent !== this._formattedText) && (y = null);
+    let T = null;
+    f.tagName === "TIME" && c !== null && c !== "" ? T = c : y !== null && y !== "" ? T = y : p !== null ? T = p : T = f.textContent.trim();
+    const L = et(T) || Wt(T);
+    if (L && !isNaN(L.getTime())) {
+      const A = zt(L);
+      this._rawValue = A, f.tagName !== "TIME" && (!f.hasAttribute("data-ashlar-value") || E) && (this._autoValue = !0, this._mirrorValue = A, f.getAttribute("data-ashlar-value") !== A && f.setAttribute("data-ashlar-value", A)), this._formatTextContent();
     } else
       this._rawValue = null;
-  }, g.prototype._formatTextContent = function() {
+  }, m.prototype._formatTextContent = function() {
     if (this._rawValue) {
-      const d = nt(this._rawValue);
-      if (d) {
-        let b = this.dom.getAttribute("data-ashlar-date-format");
-        if (!b) {
-          const E = this.dom.getAttribute("data-ashlar-date");
-          E && kn.test(E) && (b = E);
+      const f = et(this._rawValue);
+      if (f) {
+        let h = this.dom.getAttribute("data-ashlar-date-format");
+        if (!h) {
+          const T = this.dom.getAttribute("data-ashlar-date");
+          T && u(T) && (h = T);
         }
-        const f = Z(this.dom), u = Rt(f), _ = we(d, b || "medium", f, u);
-        this._formattedText = _, this.dom.textContent !== _ && (this.dom.textContent = _);
+        const c = Z(this.dom), p = xt(c), E = ve(f, h || "medium", c, p);
+        this._formattedText = E, this.dom.textContent !== E && (this.dom.textContent = E);
       }
     }
-  }, g.prototype._openPicker = function() {
+  }, m.prototype._openPicker = function() {
     if (typeof this._picker.showPicker == "function")
       try {
         this._picker.showPicker();
@@ -3583,75 +3672,75 @@ function we(t, e, n, a) {
       }
     else
       this._picker.click();
-  }, g.prototype._setHiddenRaw = function(d) {
-    o.set.call(this._hidden, d);
-  }, g.prototype._displayFormatted = function(d) {
-    const p = this.dom.getAttribute(t) || "", b = Z(this.dom), f = Rt(b);
-    this._isFormatting = !0, this.dom.value = we(d, p, b, f), this._isFormatting = !1;
-  }, Object.defineProperty(g.prototype, "value", {
+  }, m.prototype._setHiddenRaw = function(f) {
+    o.set.call(this._hidden, f);
+  }, m.prototype._displayFormatted = function(f) {
+    const y = this.dom.getAttribute(t) || "", h = Z(this.dom), c = xt(h);
+    this._isFormatting = !0, this.dom.value = ve(f, y, h, c), this._isFormatting = !1;
+  }, Object.defineProperty(m.prototype, "value", {
     get: function() {
       return this.isTextElement ? this._rawValue || "" : o.get.call(this._hidden);
     },
-    set: function(d) {
+    set: function(f) {
       if (this.isTextElement) {
-        if (!d || d === "") {
+        if (!f || f === "") {
           this._rawValue = null, this.dom.removeAttribute("data-ashlar-value"), this.dom.tagName === "TIME" && this.dom.removeAttribute("datetime"), this.dom.textContent = "";
           return;
         }
-        const b = nt(d) || te(d);
-        if (!b) return;
-        const f = Kt(b);
-        this._rawValue = f, this.dom.tagName === "TIME" ? this.dom.setAttribute("datetime", f) : this.dom.setAttribute("data-ashlar-value", f), this._formatTextContent();
+        const h = et(f) || Wt(f);
+        if (!h) return;
+        const c = zt(h);
+        this._rawValue = c, this.dom.tagName === "TIME" ? this.dom.setAttribute("datetime", c) : this.dom.setAttribute("data-ashlar-value", c), this._formatTextContent();
         return;
       }
-      if (!d || d === "") {
-        c(this);
+      if (!f || f === "") {
+        s(this);
         return;
       }
-      const p = nt(d);
-      p && i(this, d, p);
+      const y = et(f);
+      y && d(this, f, y);
     }
-  }), Object.defineProperty(g.prototype, "date", {
+  }), Object.defineProperty(m.prototype, "date", {
     get: function() {
-      const d = this.value;
-      return d ? nt(d) : null;
+      const f = this.value;
+      return f ? et(f) : null;
     },
-    set: function(d) {
-      if (!d || !(d instanceof Date) || isNaN(d.getTime())) {
+    set: function(f) {
+      if (!f || !(f instanceof Date) || isNaN(f.getTime())) {
         this.value = "";
         return;
       }
-      this.value = Kt(d);
+      this.value = zt(f);
     }
-  }), Object.defineProperty(g.prototype, "formatted", {
+  }), Object.defineProperty(m.prototype, "formatted", {
     get: function() {
       return this.isTextElement ? this.dom.textContent : this.dom.value;
     }
-  }), g.prototype.destroy = function() {
+  }), m.prototype.destroy = function() {
     if (this.dom[e] !== this || this._destroyed) return;
-    if (this._destroyed = !0, s.delete(this), this._onLocaleChange && document.removeEventListener("ashlar-core:locale-change", this._onLocaleChange), this.isTextElement) {
+    if (this._destroyed = !0, r.delete(this), this._onLocaleChange && document.removeEventListener("ashlar-core:locale-change", this._onLocaleChange), this.isTextElement) {
       delete this.dom[e];
       return;
     }
     this._formReset.dispose(), this._picker.removeEventListener("change", this._onPickerChange), this.dom.removeEventListener("blur", this._onBlur), this._btn.removeEventListener("click", this._onBtnClick);
-    const d = this.value, p = this._hidden.name;
+    const f = this.value, y = this._hidden.name;
     if (this._hidden.remove(), this._picker.remove(), this._btn.remove(), this._wrapper) {
-      const b = this._wrapper, f = this.dom;
-      this._wrapper = null, Hn(function() {
-        b.contains(f) && b.parentNode && b.parentNode.insertBefore(f, b), b.remove();
+      const h = this._wrapper, c = this.dom;
+      this._wrapper = null, jn(function() {
+        h.contains(c) && h.parentNode && h.parentNode.insertBefore(c, h), h.remove();
       });
     }
-    delete this.dom.value, this.dom.name = p, this.dom.type = "date", d && (this.dom.value = d), delete this.dom[e];
+    delete this.dom.value, this.dom.name = y, this.dom.type = "date", f && (this.dom.value = f), delete this.dom[e];
   };
-  function m(d) {
-    const p = d[e];
-    !p || !p.isTextElement || d.textContent !== p._formattedText && (p._autoValue && d.removeAttribute("data-ashlar-value"), p._initTextElement());
+  function _(f) {
+    const y = f[e];
+    !y || !y.isTextElement || f.textContent !== y._formattedText && (y._autoValue && f.removeAttribute("data-ashlar-value"), y._initTextElement());
   }
-  j(t, e, g, "ashlar-date", {
+  j(t, e, m, "ashlar-date", {
     attributes: a,
     extraAttributes: ["datetime", "lang"],
     onAttributeChange: n,
-    onSubtreeChange: m
+    onSubtreeChange: _
   });
 })();
 (function() {
@@ -3659,12 +3748,12 @@ function we(t, e, n, a) {
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const n = {
     "data-ashlar-nav": { effect: i, type: "string", fallback: "active", description: "CSS class name applied to active navigation links" },
-    "data-ashlar-nav-exact": { prop: "exact", read: Pt, effect: i, type: "boolean", fallback: !1, description: "Match exact URL pathname instead of prefix matching" }
+    "data-ashlar-nav-exact": { prop: "exact", read: Nt, effect: i, type: "boolean", fallback: !1, description: "Match exact URL pathname instead of prefix matching" }
   }, a = J(n);
   if (history._ashlarNavCallbacks = history._ashlarNavCallbacks || [], !history._ashlarNavPatched) {
-    const c = history.pushState;
+    const d = history.pushState;
     history.pushState = function() {
-      c.apply(history, arguments);
+      d.apply(history, arguments);
       for (const r of history._ashlarNavCallbacks)
         r();
     };
@@ -3675,15 +3764,15 @@ function we(t, e, n, a) {
         r();
     }, history._ashlarNavPatched = !0;
   }
-  function o(c) {
-    return this.dom = c, Y(this, c, a), this.activeClass = c.getAttribute(t) || "active", this.updateHandler = () => this.update(), window.addEventListener("popstate", this.updateHandler), history._ashlarNavCallbacks.push(this.updateHandler), this.observer = null, this.update(), this;
+  function o(d) {
+    return this.dom = d, Y(this, d, a), this.activeClass = d.getAttribute(t) || "active", this.updateHandler = () => this.update(), window.addEventListener("popstate", this.updateHandler), history._ashlarNavCallbacks.push(this.updateHandler), this.observer = null, this.update(), this;
   }
   o.prototype.update = function() {
     if (!this.activeClass || $(this.dom, "ashlar-nav:before-update", { target: this.dom }).defaultPrevented) return;
-    const s = Array.from(this.dom.querySelectorAll("a")), r = window.location.pathname, l = h(r), g = [];
+    const s = Array.from(this.dom.querySelectorAll("a")), r = window.location.pathname, l = u(r), g = [];
     for (const m of s) {
-      const d = m.getAttribute("href");
-      if (!d || d === "#" || d.startsWith("#") || d.startsWith("javascript:") || d.startsWith("mailto:") || d.startsWith("tel:")) {
+      const _ = m.getAttribute("href");
+      if (!_ || _ === "#" || _.startsWith("#") || _.startsWith("javascript:") || _.startsWith("mailto:") || _.startsWith("tel:")) {
         m.classList.remove(this.activeClass), m.removeAttribute("aria-current");
         continue;
       }
@@ -3691,36 +3780,36 @@ function we(t, e, n, a) {
         m.classList.remove(this.activeClass), m.removeAttribute("aria-current");
         continue;
       }
-      const p = h(d), b = p === l, f = !this.exact && p !== "/" && l.startsWith(p + "/");
-      b || f ? (m.classList.add(this.activeClass), m.setAttribute("aria-current", "page"), g.push(m)) : (m.classList.remove(this.activeClass), m.removeAttribute("aria-current"));
+      const f = u(_), y = f === l, h = !this.exact && f !== "/" && l.startsWith(f + "/");
+      y || h ? (m.classList.add(this.activeClass), m.setAttribute("aria-current", "page"), g.push(m)) : (m.classList.remove(this.activeClass), m.removeAttribute("aria-current"));
     }
     q(this.dom, "ashlar-nav:update", { target: this.dom, activeLinks: g });
   }, o.prototype.destroy = function() {
     if (!this.dom[e]) return;
     this.observer && this.observer.disconnect(), window.removeEventListener("popstate", this.updateHandler);
-    const c = history._ashlarNavCallbacks.indexOf(this.updateHandler);
-    c !== -1 && history._ashlarNavCallbacks.splice(c, 1), delete this.dom[e];
+    const d = history._ashlarNavCallbacks.indexOf(this.updateHandler);
+    d !== -1 && history._ashlarNavCallbacks.splice(d, 1), delete this.dom[e];
   };
-  function h(c) {
+  function u(d) {
     try {
-      return new URL(c, window.location.href).pathname.replace(/\/$/, "") || "/";
+      return new URL(d, window.location.href).pathname.replace(/\/$/, "") || "/";
     } catch {
-      return c.replace(/\/$/, "") || "/";
+      return d.replace(/\/$/, "") || "/";
     }
   }
-  function i(c, s) {
-    const r = c[e];
+  function i(d, s) {
+    const r = d[e];
     if (r) {
       if (s === t) {
-        if (!c.hasAttribute(t)) {
+        if (!d.hasAttribute(t)) {
           r.destroy();
           return;
         }
-        const l = r.activeClass, g = c.getAttribute(t) || "active";
+        const l = r.activeClass, g = d.getAttribute(t) || "active";
         if (l !== g) {
-          const m = c.querySelectorAll("a");
-          for (const d of m)
-            l && d.classList.remove(l);
+          const m = d.querySelectorAll("a");
+          for (const _ of m)
+            l && _.classList.remove(l);
           r.activeClass = g;
         }
       }
@@ -3729,8 +3818,8 @@ function we(t, e, n, a) {
   }
   j(t, e, o, "ashlar-nav", {
     attributes: n,
-    onSubtreeChange: function(c) {
-      c[e] && c[e].update();
+    onSubtreeChange: function(d) {
+      d[e] && d[e].update();
     }
   });
 })();
@@ -3740,9 +3829,9 @@ function we(t, e, n, a) {
   function t() {
     return location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
   }
-  function e(i, c) {
+  function e(i, d) {
     const s = i.getAttribute("data-ashlar-persist"), r = s !== null && s !== "" ? s : i.id;
-    return r ? i.getAttribute("data-ashlar-persist-scope") === "page" ? "ashlar:" + r + ":" + t() + ":" + c : "ashlar:" + r + ":" + c : (K('[ashlar-persist] Element requires id or data-ashlar-persist="key"', i), null);
+    return r ? i.getAttribute("data-ashlar-persist-scope") === "page" ? "ashlar:" + r + ":" + t() + ":" + d : "ashlar:" + r + ":" + d : (K('[ashlar-persist] Element requires id or data-ashlar-persist="key"', i), null);
   }
   let n = null;
   function a() {
@@ -3756,63 +3845,63 @@ function we(t, e, n, a) {
     }
   }
   const o = /* @__PURE__ */ new Set();
-  function h(i, c) {
+  function u(i, d) {
     const s = window.Ashlar && window.Ashlar._attrRegistry, r = s && s.persist || [];
     let l = null;
-    for (let p = 0; p < r.length; p++)
-      if (r[p].selector === c) {
-        l = r[p];
+    for (let f = 0; f < r.length; f++)
+      if (r[f].selector === d) {
+        l = r[f];
         break;
       }
     if (!l) return;
     const g = l.persist;
-    if (o.has(g.attr) || (o.add(g.attr), Bt([g.attr], function(p, b) {
-      if (!p.hasAttribute("data-ashlar-persist") || g.hashActive && g.hashActive(p)) return;
-      const f = e(p, b);
-      if (!f || !a()) return;
-      const u = p.getAttribute(b);
+    if (o.has(g.attr) || (o.add(g.attr), Pt([g.attr], function(f, y) {
+      if (!f.hasAttribute("data-ashlar-persist") || g.hashActive && g.hashActive(f)) return;
+      const h = e(f, y);
+      if (!h || !a()) return;
+      const c = f.getAttribute(y);
       try {
-        u === null ? localStorage.removeItem(f) : localStorage.setItem(f, u);
+        c === null ? localStorage.removeItem(h) : localStorage.setItem(h, c);
       } catch {
       }
     })), g.hashActive && g.hashActive(i)) return;
     const m = e(i, g.attr);
     if (!m || !a()) return;
-    const d = localStorage.getItem(m);
-    d !== null && i.setAttribute(g.attr, d);
+    const _ = localStorage.getItem(m);
+    _ !== null && i.setAttribute(g.attr, _);
   }
-  ri(h);
+  di(u);
 })();
-function pr(t, e, n, a) {
+function br(t, e, n, a) {
   const o = (t || "").toLowerCase().trim();
   if (o) return o;
   if ((e || "").toUpperCase() !== "A") return "";
-  const h = n || "";
-  if (!h.startsWith("#")) return "";
-  const i = h.slice(1);
+  const u = n || "";
+  if (!u.startsWith("#")) return "";
+  const i = u.slice(1);
   if (!i) return "";
-  const c = i.split("&"), s = (a || "").toLowerCase().trim();
+  const d = i.split("&"), s = (a || "").toLowerCase().trim();
   if (s)
-    for (const g of c) {
+    for (const g of d) {
       const m = g.indexOf(":");
       if (m > 0 && g.slice(0, m).toLowerCase().trim() === s)
         return g.slice(m + 1).toLowerCase().trim();
     }
-  const r = c[c.length - 1] || "", l = r.indexOf(":");
+  const r = d[d.length - 1] || "", l = r.indexOf(":");
   return (l > 0 ? r.slice(l + 1) : r).toLowerCase().trim();
 }
-function mr(t, e) {
+function wr(t, e) {
   if (!Array.isArray(t) || t.length === 0)
     return { hashEnabled: !1, warning: null };
   const n = t.filter(
-    (h) => (h.tagName || "").toUpperCase() === "A" && (h.href || "").startsWith("#")
+    (u) => (u.tagName || "").toUpperCase() === "A" && (u.href || "").startsWith("#")
   ), a = n.length > 0 && n.length === t.length, o = (e || "").toLowerCase().trim();
   return n.length > 0 && n.length !== t.length ? { hashEnabled: !1, warning: "mixed" } : a && !o ? { hashEnabled: !1, warning: "missing-namespace" } : {
     hashEnabled: a && !!o,
     warning: null
   };
 }
-function gr(t, e, n) {
+function vr(t, e, n) {
   const a = (t || "").toLowerCase().trim();
   return a && Array.isArray(e) && e.includes(a) ? a : (n || "").toLowerCase().trim();
 }
@@ -3830,24 +3919,24 @@ function gr(t, e, n) {
     "data-ashlar-tabs": { type: "marker", description: "Mounts ashlarTabs component instance on tabs container" },
     "data-ashlar-tabs-active": { effect: n, type: "string", description: "Active tab key identifier" },
     "data-ashlar-tabs-default": { type: "string", description: "Default fallback tab key when none selected" },
-    "data-ashlar-tabs-focus": { prop: "autoFocus", read: Pt, type: "boolean", fallback: !0, description: "Whether to shift focus to newly activated tab panel" },
+    "data-ashlar-tabs-focus": { prop: "autoFocus", read: Nt, type: "boolean", fallback: !0, description: "Whether to shift focus to newly activated tab panel" },
     "data-ashlar-tabs-key": { prop: "nsKey", read: a, type: "string", description: "Hash namespace key for URL hash synchronization" },
     "data-ashlar-tab": { type: "string", description: "Tab trigger key identifier" },
     "data-ashlar-panel": { type: "string", description: "Tab content panel key identifier matching corresponding tab" },
     "data-ashlar-active": { type: "marker", description: "Runtime marker applied to the currently active tab trigger" }
-  }, h = J(o);
+  }, u = J(o);
   function i(s) {
-    return this.dom = s, Y(this, s, h), this.activeKey = null, c.call(this), this;
+    return this.dom = s, Y(this, s, u), this.activeKey = null, d.call(this), this;
   }
-  function c() {
+  function d() {
     this.tabs = Array.from(this.dom.querySelectorAll("[data-ashlar-tab]")), this.panels = Array.from(this.dom.querySelectorAll("[data-ashlar-panel]"));
     const s = this.tabs.map((g) => ({
       tagName: g.tagName,
       href: g.getAttribute("href")
-    })), r = mr(s, this.nsKey);
+    })), r = wr(s, this.nsKey);
     this.hashEnabled = r.hashEnabled, r.warning === "mixed" ? K('[ashlar-tabs] Mixed <a href="#…"> and <button> triggers in one group — using persist mode. Pick one: anchors for URL hash, buttons for localStorage persist.', this.dom) : r.warning === "missing-namespace" && K("[ashlar-tabs] Anchor triggers need a hash namespace — add id or data-ashlar-tabs-key to the wrapper. Falling back to non-hash mode.", this.dom), this.mapTabs = {}, this.mapPanels = {};
     for (const g of this.tabs) {
-      const m = pr(g.getAttribute("data-ashlar-tab"), g.tagName, g.getAttribute("href"), this.nsKey);
+      const m = br(g.getAttribute("data-ashlar-tab"), g.tagName, g.getAttribute("href"), this.nsKey);
       m ? this.mapTabs[m] = g : K('[ashlar-tabs] Trigger has no resolvable key — needs `data-ashlar-tab="key"` or `<a href="#…">`.', g);
     }
     for (const g of this.panels) {
@@ -3859,11 +3948,11 @@ function gr(t, e, n) {
     this._clickHandlers = [];
     for (const g of this.tabs) {
       if (g[e + "Trigger"]) continue;
-      const m = function(d) {
-        const p = g.tagName === "A";
-        if (!p && (d.ctrlKey || d.metaKey || d.button === 1)) return;
-        const b = pr(g.getAttribute("data-ashlar-tab"), g.tagName, g.getAttribute("href"), l.nsKey);
-        b && (p && !zn(d) || (l.hashEnabled ? it(l.nsKey) === b ? l.dom.setAttribute("data-ashlar-tabs-active", b) : ut(l.nsKey, b) : l.dom.setAttribute("data-ashlar-tabs-active", b)));
+      const m = function(_) {
+        const f = g.tagName === "A";
+        if (!f && (_.ctrlKey || _.metaKey || _.button === 1)) return;
+        const y = br(g.getAttribute("data-ashlar-tab"), g.tagName, g.getAttribute("href"), l.nsKey);
+        y && (f && !Vn(_) || (l.hashEnabled ? rt(l.nsKey) === y ? l.dom.setAttribute("data-ashlar-tabs-active", y) : ut(l.nsKey, y) : l.dom.setAttribute("data-ashlar-tabs-active", y)));
       };
       g.addEventListener("click", m), g[e + "Trigger"] = m, l._clickHandlers.push({ el: g, handler: m });
     }
@@ -3872,21 +3961,21 @@ function gr(t, e, n) {
       m && l.select(m);
     }, this.dom.addEventListener("ashlar-tabs:request-select", this._onRequestSelect), this._hashHandler = function() {
       if (!l.hashEnabled) return;
-      const g = it(l.nsKey);
+      const g = rt(l.nsKey);
       l.dom.setAttribute("data-ashlar-tabs-active", g !== null ? g : l.defaultKey);
     }, this.hashEnabled)
       window.addEventListener("hashchange", this._hashHandler), this._hashHandler();
     else {
-      const g = gr(this.dom.getAttribute("data-ashlar-tabs-active"), Object.keys(this.mapPanels), this.defaultKey);
+      const g = vr(this.dom.getAttribute("data-ashlar-tabs-active"), Object.keys(this.mapPanels), this.defaultKey);
       this.dom.setAttribute("data-ashlar-tabs-active", g);
     }
   }
   i.prototype.select = function(s) {
     const r = (s + "").toLowerCase().trim();
-    r && (this.hashEnabled ? it(this.nsKey) === r ? this.dom.setAttribute("data-ashlar-tabs-active", r) : ut(this.nsKey, r) : this.dom.setAttribute("data-ashlar-tabs-active", r));
+    r && (this.hashEnabled ? rt(this.nsKey) === r ? this.dom.setAttribute("data-ashlar-tabs-active", r) : ut(this.nsKey, r) : this.dom.setAttribute("data-ashlar-tabs-active", r));
   }, i.prototype._applyActive = function(s) {
     var l;
-    if (s = gr(s, Object.keys(this.mapPanels), this.defaultKey), s === this.activeKey) return;
+    if (s = vr(s, Object.keys(this.mapPanels), this.defaultKey), s === this.activeKey) return;
     const r = this.activeKey;
     if (r !== null && $(this.dom, "ashlar-tabs:before-change", {
       key: s,
@@ -3895,7 +3984,7 @@ function gr(t, e, n) {
       panel: this.mapPanels[s],
       target: this.dom
     }).defaultPrevented) {
-      r in this.mapPanels && (this.dom.setAttribute("data-ashlar-tabs-active", r), this.hashEnabled && it(this.nsKey) !== r && ut(this.nsKey, r));
+      r in this.mapPanels && (this.dom.setAttribute("data-ashlar-tabs-active", r), this.hashEnabled && rt(this.nsKey) !== r && ut(this.nsKey, r));
       return;
     }
     this.activeKey = s;
@@ -3904,10 +3993,10 @@ function gr(t, e, n) {
       g === s ? (m.hasAttribute("data-ashlar-active") || m.setAttribute("data-ashlar-active", ""), m.getAttribute("aria-selected") !== "true" && m.setAttribute("aria-selected", "true")) : (m.hasAttribute("data-ashlar-active") && m.removeAttribute("data-ashlar-active"), m.getAttribute("aria-selected") !== "false" && m.setAttribute("aria-selected", "false"));
     }
     for (const g in this.mapPanels) {
-      const m = this.mapPanels[g], d = g === s;
-      m.hidden !== !d && (m.hidden = !d), m.classList.contains("hidden") !== !d && m.classList.toggle("hidden", !d);
-      const p = d ? "false" : "true";
-      m.getAttribute("aria-hidden") !== p && m.setAttribute("aria-hidden", p);
+      const m = this.mapPanels[g], _ = g === s;
+      m.hidden !== !_ && (m.hidden = !_), m.classList.contains("hidden") !== !_ && m.classList.toggle("hidden", !_);
+      const f = _ ? "false" : "true";
+      m.getAttribute("aria-hidden") !== f && m.setAttribute("aria-hidden", f);
     }
     if (this.autoFocus) {
       const g = (l = this.mapPanels[s]) == null ? void 0 : l.querySelector('input,button,select,textarea,[tabindex]:not([tabindex="-1"])');
@@ -3935,7 +4024,7 @@ function gr(t, e, n) {
         const r = Array.from(s.querySelectorAll("[data-ashlar-tab]")).map(function(g) {
           return { tagName: g.tagName, href: g.getAttribute("href") };
         }), l = (s.getAttribute("data-ashlar-tabs-key") || s.id || "").toLowerCase().trim();
-        return mr(r, l).hashEnabled;
+        return wr(r, l).hashEnabled;
       }
     }
   });
@@ -3947,74 +4036,74 @@ function gr(t, e, n) {
     "data-ashlar-toggle": { effect: m, type: "enum", values: ["open", "close"], fallback: "close", description: "Visibility state of toggleable element" },
     "data-ashlar-toggle-for": { type: "string", description: "Target element ID to toggle on trigger click" },
     "data-ashlar-toggle-action": { type: "enum", values: ["open", "close", "toggle"], fallback: "toggle", description: "Action performed on target element when trigger is clicked" }
-  }, h = /* @__PURE__ */ new Set();
+  }, u = /* @__PURE__ */ new Set();
   let i = null;
-  function c(d, p) {
-    return p === "open" ? "open" : p === "close" || d === "open" ? "close" : "open";
+  function d(_, f) {
+    return f === "open" ? "open" : f === "close" || _ === "open" ? "close" : "open";
   }
   function s() {
-    i || (i = function(d) {
-      if (Mt(d)) return;
-      const p = d.target.closest("[" + n + "]");
-      if (!p || In(p)) return;
-      const b = p.getAttribute(n);
-      if (!b) return;
-      const f = document.getElementById(b);
-      if (!f || !f[e]) return;
-      d.preventDefault();
-      const u = p.getAttribute(a) || "toggle", _ = f.getAttribute(t);
-      f.setAttribute(t, c(_, u));
+    i || (i = function(_) {
+      if (Ot(_)) return;
+      const f = _.target.closest("[" + n + "]");
+      if (!f || Mn(f)) return;
+      const y = f.getAttribute(n);
+      if (!y) return;
+      const h = document.getElementById(y);
+      if (!h || !h[e]) return;
+      _.preventDefault();
+      const c = f.getAttribute(a) || "toggle", p = h.getAttribute(t);
+      h.setAttribute(t, d(p, c));
     }, document.addEventListener("click", i));
   }
   function r() {
-    h.size > 0 || !i || (document.removeEventListener("click", i), i = null);
+    u.size > 0 || !i || (document.removeEventListener("click", i), i = null);
   }
-  function l(d, p) {
-    if (!d || !d.id) return;
-    const b = document.querySelectorAll(
-      "[" + n + '="' + d.id + '"]'
+  function l(_, f) {
+    if (!_ || !_.id) return;
+    const y = document.querySelectorAll(
+      "[" + n + '="' + _.id + '"]'
     );
-    for (let f = 0; f < b.length; f++)
-      b[f].setAttribute("aria-expanded", p ? "true" : "false");
+    for (let h = 0; h < y.length; h++)
+      y[h].setAttribute("aria-expanded", f ? "true" : "false");
   }
-  function g(d) {
-    this.dom = d;
-    const p = this;
+  function g(_) {
+    this.dom = _;
+    const f = this;
     return this._onRequestOpen = function() {
-      p.open();
+      f.open();
     }, this._onRequestClose = function() {
-      p.close();
+      f.close();
     }, this._onRequestToggle = function() {
-      p.toggle();
-    }, this.dom.addEventListener("ashlar-toggle:request-open", this._onRequestOpen), this.dom.addEventListener("ashlar-toggle:request-close", this._onRequestClose), this.dom.addEventListener("ashlar-toggle:request-toggle", this._onRequestToggle), this.isOpen = d.getAttribute(t) === "open", this.isOpen && d.classList.add("open"), l(d, this.isOpen), h.add(this), s(), this;
+      f.toggle();
+    }, this.dom.addEventListener("ashlar-toggle:request-open", this._onRequestOpen), this.dom.addEventListener("ashlar-toggle:request-close", this._onRequestClose), this.dom.addEventListener("ashlar-toggle:request-toggle", this._onRequestToggle), this.isOpen = _.getAttribute(t) === "open", this.isOpen && _.classList.add("open"), l(_, this.isOpen), u.add(this), s(), this;
   }
   g.prototype.open = function() {
     this.dom.setAttribute(t, "open");
   }, g.prototype.close = function() {
     this.dom.setAttribute(t, "close");
   }, g.prototype.toggle = function() {
-    const d = this.dom.getAttribute(t);
-    this.dom.setAttribute(t, c(d, "toggle"));
+    const _ = this.dom.getAttribute(t);
+    this.dom.setAttribute(t, d(_, "toggle"));
   }, g.prototype.destroy = function() {
-    this.dom[e] && (this.dom.removeEventListener("ashlar-toggle:request-open", this._onRequestOpen), this.dom.removeEventListener("ashlar-toggle:request-close", this._onRequestClose), this.dom.removeEventListener("ashlar-toggle:request-toggle", this._onRequestToggle), h.delete(this), delete this.dom[e], r());
+    this.dom[e] && (this.dom.removeEventListener("ashlar-toggle:request-open", this._onRequestOpen), this.dom.removeEventListener("ashlar-toggle:request-close", this._onRequestClose), this.dom.removeEventListener("ashlar-toggle:request-toggle", this._onRequestToggle), u.delete(this), delete this.dom[e], r());
   };
-  function m(d) {
-    const p = d[e];
-    if (!p) return;
-    const f = d.getAttribute(t) === "open";
-    if (f !== p.isOpen)
-      if (f) {
-        if ($(d, "ashlar-toggle:before-open", { target: d }).defaultPrevented) {
-          d.setAttribute(t, "close");
+  function m(_) {
+    const f = _[e];
+    if (!f) return;
+    const h = _.getAttribute(t) === "open";
+    if (h !== f.isOpen)
+      if (h) {
+        if ($(_, "ashlar-toggle:before-open", { target: _ }).defaultPrevented) {
+          _.setAttribute(t, "close");
           return;
         }
-        p.isOpen = !0, d.classList.add("open"), l(d, !0), q(d, "ashlar-toggle:open", { target: d });
+        f.isOpen = !0, _.classList.add("open"), l(_, !0), q(_, "ashlar-toggle:open", { target: _ });
       } else {
-        if ($(d, "ashlar-toggle:before-close", { target: d }).defaultPrevented) {
-          d.setAttribute(t, "open");
+        if ($(_, "ashlar-toggle:before-close", { target: _ }).defaultPrevented) {
+          _.setAttribute(t, "open");
           return;
         }
-        p.isOpen = !1, d.classList.remove("open"), l(d, !1), q(d, "ashlar-toggle:close", { target: d });
+        f.isOpen = !1, _.classList.remove("open"), l(_, !1), q(_, "ashlar-toggle:close", { target: _ });
       }
   }
   j(t, e, g, "ashlar-toggle", {
@@ -4029,12 +4118,12 @@ function gr(t, e, n) {
     "data-ashlar-accordion": { type: "marker", description: "Identifies container as an accordion that coordinates single-panel expansion" }
   };
   function a(o) {
-    return this.dom = o, this._onToggleOpen = function(h) {
-      if (!h.detail || !h.detail.target || h.detail.target.closest("[data-ashlar-accordion]") !== o) return;
+    return this.dom = o, this._onToggleOpen = function(u) {
+      if (!u.detail || !u.detail.target || u.detail.target.closest("[data-ashlar-accordion]") !== o) return;
       const i = o.querySelectorAll("[data-ashlar-toggle]");
-      for (const c of i)
-        c !== h.detail.target && c.closest("[data-ashlar-accordion]") === o && c.getAttribute("data-ashlar-toggle") === "open" && c.setAttribute("data-ashlar-toggle", "close");
-      q(o, "ashlar-accordion:change", { target: h.detail.target });
+      for (const d of i)
+        d !== u.detail.target && d.closest("[data-ashlar-accordion]") === o && d.getAttribute("data-ashlar-toggle") === "open" && d.setAttribute("data-ashlar-toggle", "close");
+      q(o, "ashlar-accordion:change", { target: u.detail.target });
     }, o.addEventListener("ashlar-toggle:open", this._onToggleOpen), this;
   }
   a.prototype.destroy = function() {
@@ -4043,16 +4132,16 @@ function gr(t, e, n) {
     attributes: n
   });
 })();
-const ve = typeof Symbol == "function" ? Symbol.for("ashlar.floatingStack") : "__ashlarFloatingStack__", ae = "data-ashlar-floating-stacked", _r = { stack: [], escHandler: null };
-function Qe() {
-  if (typeof window > "u") return _r;
+const Ae = typeof Symbol == "function" ? Symbol.for("ashlar.floatingStack") : "__ashlarFloatingStack__", re = "data-ashlar-floating-stacked", Ar = { stack: [], escHandler: null };
+function Ye() {
+  if (typeof window > "u") return Ar;
   try {
-    return (!Object.prototype.hasOwnProperty.call(window, ve) || !window[ve]) && (window[ve] = { stack: [], escHandler: null }), window[ve];
+    return (!Object.prototype.hasOwnProperty.call(window, Ae) || !window[Ae]) && (window[Ae] = { stack: [], escHandler: null }), window[Ae];
   } catch {
-    return _r;
+    return Ar;
   }
 }
-function yr() {
+function Er() {
   if (typeof document > "u") return [];
   try {
     return Array.from(document.querySelectorAll("dialog:modal"));
@@ -4060,70 +4149,70 @@ function yr() {
     return [];
   }
 }
-function Cn(t, e) {
+function In(t, e) {
   return !e || !t ? !1 : typeof t.composedPath == "function" ? t.composedPath().indexOf(e) !== -1 : typeof e.contains == "function" && e.contains(t.target);
 }
-function Gn(t, e) {
-  if (!t || !e || !Cn(e, t)) return !1;
+function Yn(t, e) {
+  if (!t || !e || !In(e, t)) return !1;
   if (e.target !== t || !e.isTrusted || !(e.detail > 0)) return !0;
   const n = t.getBoundingClientRect();
   return e.clientX >= n.left && e.clientX <= n.right && e.clientY >= n.top && e.clientY <= n.bottom;
 }
-function qa(t) {
+function Ba(t) {
   if (!t) return [];
-  const e = Qe(), n = /* @__PURE__ */ new Set([t]), a = [t];
+  const e = Ye(), n = /* @__PURE__ */ new Set([t]), a = [t];
   for (; a.length > 0; ) {
     const o = a.shift();
-    for (let h = 0; h < e.stack.length; h++) {
-      const i = e.stack[h];
+    for (let u = 0; u < e.stack.length; u++) {
+      const i = e.stack[u];
       if (n.has(i)) continue;
-      const c = typeof i.getTrigger == "function" ? i.getTrigger() : null;
-      !!(o.panel && i.panel && o.panel.contains && o.panel.contains(i.panel) || o.host && i.host && o.host.contains && o.host.contains(i.host) || c && (o.panel && o.panel.contains && o.panel.contains(c) || o.host && o.host.contains && o.host.contains(c))) && (n.add(i), a.push(i));
+      const d = typeof i.getTrigger == "function" ? i.getTrigger() : null;
+      !!(o.panel && i.panel && o.panel.contains && o.panel.contains(i.panel) || o.host && i.host && o.host.contains && o.host.contains(i.host) || d && (o.panel && o.panel.contains && o.panel.contains(d) || o.host && o.host.contains && o.host.contains(d))) && (n.add(i), a.push(i));
     }
   }
   return n.delete(t), n.size === 0 ? [] : e.stack.filter(function(o) {
     return n.has(o);
   });
 }
-function Da(t, e) {
-  const n = qa(t);
+function Ua(t, e) {
+  const n = Ba(t);
   for (let a = 0; a < n.length; a++) {
     const o = n[a];
-    if (Gn(o.panel, e)) return !0;
-    const h = typeof o.getTrigger == "function" ? o.getTrigger() : null;
-    if (h && Cn(e, h) || o.host && o.host !== o.panel && e.target !== o.panel && Cn(e, o.host)) return !0;
+    if (Yn(o.panel, e)) return !0;
+    const u = typeof o.getTrigger == "function" ? o.getTrigger() : null;
+    if (u && In(e, u) || o.host && o.host !== o.panel && e.target !== o.panel && In(e, o.host)) return !0;
   }
   return !1;
 }
-function Oa(t) {
-  const e = qa(t);
+function Ha(t) {
+  const e = Ba(t);
   for (let n = e.length - 1; n >= 0; n--)
     typeof e[n].onAncestorClose == "function" && e[n].onAncestorClose();
 }
-function Ma() {
-  const t = Qe();
+function za() {
+  const t = Ye();
   let e = 0;
   for (let n = 0; n < t.stack.length; n++) {
     const a = t.stack[n] && t.stack[n].panel;
-    !a || !a.isConnected || (e === 0 ? a.hasAttribute(ae) && a.removeAttribute(ae) : a.hasAttribute(ae) || a.setAttribute(ae, ""), e++);
+    !a || !a.isConnected || (e === 0 ? a.hasAttribute(re) && a.removeAttribute(re) : a.hasAttribute(re) || a.setAttribute(re, ""), e++);
   }
 }
-function Na(t) {
+function Wa(t) {
   if (!t) return;
-  const e = Qe();
-  t.modalsAtOpen = new Set(yr());
+  const e = Ye();
+  t.modalsAtOpen = new Set(Er());
   const n = e.stack.indexOf(t);
-  n !== -1 && e.stack.splice(n, 1), e.stack.push(t), Ma(), !e.escHandler && typeof document < "u" && (e.escHandler = function(a) {
+  n !== -1 && e.stack.splice(n, 1), e.stack.push(t), za(), !e.escHandler && typeof document < "u" && (e.escHandler = function(a) {
     if (a.key !== "Escape" || a.defaultPrevented || a.isComposing || e.stack.length === 0) return;
     const o = e.stack[e.stack.length - 1];
-    yr().some(function(c) {
-      return !(o.modalsAtOpen && o.modalsAtOpen.has(c));
+    Er().some(function(d) {
+      return !(o.modalsAtOpen && o.modalsAtOpen.has(d));
     }) || (a.preventDefault(), typeof o.onEscape == "function" && o.onEscape());
   }, document.addEventListener("keydown", e.escHandler));
 }
-function Ue(t) {
-  const e = Qe(), n = e.stack.indexOf(t);
-  n !== -1 && e.stack.splice(n, 1), t && t.panel && typeof t.panel.removeAttribute == "function" && t.panel.removeAttribute(ae), Ma(), e.stack.length === 0 && e.escHandler && typeof document < "u" && (document.removeEventListener("keydown", e.escHandler), e.escHandler = null);
+function ze(t) {
+  const e = Ye(), n = e.stack.indexOf(t);
+  n !== -1 && e.stack.splice(n, 1), t && t.panel && typeof t.panel.removeAttribute == "function" && t.panel.removeAttribute(re), za(), e.stack.length === 0 && e.escHandler && typeof document < "u" && (document.removeEventListener("keydown", e.escHandler), e.escHandler = null);
 }
 (function() {
   const t = "data-ashlar-dropdown", e = "ashlarDropdown", n = "bottom-end";
@@ -4135,129 +4224,129 @@ function Ue(t) {
     "data-ashlar-dropdown-menu": { type: "marker", description: "Dropdown menu element containing items" },
     "data-ashlar-floating-stacked": { type: "marker", description: "Runtime marker applied to stacked floating overlays to suppress duplicate top-layer backdrops" }
   }, o = J(a);
-  function h(i) {
+  function u(i) {
     this.dom = i, Y(this, i, o), this.toggleEl = i.querySelector("[data-ashlar-toggle]"), this._boundDocClick = null, this._docClickTimeout = null, this._boundScrollReposition = null, this._boundResizeClose = null, this._dismissReason = null, this._destroying = !1, this.toggleEl && (this.toggleEl.setAttribute("data-ashlar-dropdown-menu", ""), this.toggleEl.setAttribute("role", "menu"), this.toggleEl.setAttribute("popover", "manual"), this._initMenuAria()), this.triggerBtn = i.querySelector("[data-ashlar-toggle-for]"), this.triggerBtn && (this.triggerBtn.setAttribute("aria-haspopup", "menu"), this.triggerBtn.setAttribute("aria-expanded", "false"));
-    const c = this;
+    const d = this;
     return this._overlayEntry = this.toggleEl ? {
       panel: this.toggleEl,
       host: i,
       getTrigger: function() {
-        return c.triggerBtn;
+        return d.triggerBtn;
       },
       onEscape: function() {
-        c.toggleEl && c.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (c._dismissReason = "escape", c.toggleEl.setAttribute("data-ashlar-toggle", "close"), queueMicrotask(function() {
-          c.toggleEl && c.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (c._dismissReason = null);
+        d.toggleEl && d.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (d._dismissReason = "escape", d.toggleEl.setAttribute("data-ashlar-toggle", "close"), queueMicrotask(function() {
+          d.toggleEl && d.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (d._dismissReason = null);
         }));
       },
       onAncestorClose: function() {
-        c.toggleEl && c.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (c._dismissReason = "ancestor", c.toggleEl.setAttribute("data-ashlar-toggle", "close"), queueMicrotask(function() {
-          c.toggleEl && c.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (c._dismissReason = null);
+        d.toggleEl && d.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (d._dismissReason = "ancestor", d.toggleEl.setAttribute("data-ashlar-toggle", "close"), queueMicrotask(function() {
+          d.toggleEl && d.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (d._dismissReason = null);
         }));
       }
     } : null, this._onRequestOpen = function() {
-      c.toggleEl && c.toggleEl.setAttribute("data-ashlar-toggle", "open");
+      d.toggleEl && d.toggleEl.setAttribute("data-ashlar-toggle", "open");
     }, this._onRequestClose = function() {
-      c.toggleEl && c.toggleEl.setAttribute("data-ashlar-toggle", "close");
+      d.toggleEl && d.toggleEl.setAttribute("data-ashlar-toggle", "close");
     }, this._onRequestToggle = function() {
-      if (c.toggleEl) {
-        const s = c.toggleEl.getAttribute("data-ashlar-toggle");
-        c.toggleEl.setAttribute("data-ashlar-toggle", s === "open" ? "close" : "open");
+      if (d.toggleEl) {
+        const s = d.toggleEl.getAttribute("data-ashlar-toggle");
+        d.toggleEl.setAttribute("data-ashlar-toggle", s === "open" ? "close" : "open");
       }
     }, this._onKeydown = function(s) {
-      const r = c.toggleEl && c.toggleEl.getAttribute("data-ashlar-toggle") === "open";
+      const r = d.toggleEl && d.toggleEl.getAttribute("data-ashlar-toggle") === "open";
       if (s.key === "Tab") {
-        r && (c.triggerBtn && c.triggerBtn.focus(), c.toggleEl.setAttribute("data-ashlar-toggle", "close"));
+        r && (d.triggerBtn && d.triggerBtn.focus(), d.toggleEl.setAttribute("data-ashlar-toggle", "close"));
         return;
       }
-      const l = c._getMenuItems().filter(pt);
-      if (l.length === 0) return;
       if (!r && (s.key === "ArrowDown" || s.key === "ArrowUp")) {
-        s.preventDefault(), c.toggleEl.setAttribute("data-ashlar-toggle", "open"), setTimeout(function() {
-          const m = c._getMenuItems().filter(pt);
-          m.length > 0 && c._focusItem(m, s.key === "ArrowDown" ? 0 : m.length - 1);
+        if (d._getMenuItems().length === 0) return;
+        s.preventDefault(), d.toggleEl.setAttribute("data-ashlar-toggle", "open"), setTimeout(function() {
+          const m = d._getMenuItems().filter(pt);
+          m.length > 0 && d._focusItem(m, s.key === "ArrowDown" ? 0 : m.length - 1);
         }, 0);
         return;
       }
-      if (!r) return;
+      const l = d._getMenuItems().filter(pt);
+      if (l.length === 0 || !r) return;
       const g = l.indexOf(document.activeElement);
       if (s.key === "ArrowDown") {
         s.preventDefault();
         const m = g < l.length - 1 ? g + 1 : 0;
-        c._focusItem(l, m);
+        d._focusItem(l, m);
       } else if (s.key === "ArrowUp") {
         s.preventDefault();
         const m = g > 0 ? g - 1 : l.length - 1;
-        c._focusItem(l, m);
-      } else s.key === "Home" ? (s.preventDefault(), c._focusItem(l, 0)) : s.key === "End" && (s.preventDefault(), c._focusItem(l, l.length - 1));
+        d._focusItem(l, m);
+      } else s.key === "Home" ? (s.preventDefault(), d._focusItem(l, 0)) : s.key === "End" && (s.preventDefault(), d._focusItem(l, l.length - 1));
     }, this.dom.addEventListener("ashlar-dropdown:request-open", this._onRequestOpen), this.dom.addEventListener("ashlar-dropdown:request-close", this._onRequestClose), this.dom.addEventListener("ashlar-dropdown:request-toggle", this._onRequestToggle), this.dom.addEventListener("keydown", this._onKeydown), this._onNativeToggle = function(s) {
-      s.target === c.toggleEl && s.newState === "closed" && c.toggleEl.getAttribute("data-ashlar-toggle") === "open" && c.toggleEl.setAttribute("data-ashlar-toggle", "close");
+      s.target === d.toggleEl && s.newState === "closed" && d.toggleEl.getAttribute("data-ashlar-toggle") === "open" && d.toggleEl.setAttribute("data-ashlar-toggle", "close");
     }, this._onToggleOpen = function(s) {
-      !s.detail || s.detail.target !== c.toggleEl || (c._dismissReason = null, c.triggerBtn && c.triggerBtn.setAttribute("aria-expanded", "true"), typeof c.toggleEl.showPopover == "function" && c.toggleEl.isConnected && !c.toggleEl.matches(":popover-open") && c.toggleEl.showPopover(), c._initMenuAria(), c._reposition(), c._addOutsideClickListener(), c._addScrollRepositionListener(), c._addResizeCloseListener(), Na(c._overlayEntry), q(i, "ashlar-dropdown:open", { target: s.detail.target }));
+      !s.detail || s.detail.target !== d.toggleEl || (d._dismissReason = null, d.triggerBtn && d.triggerBtn.setAttribute("aria-expanded", "true"), typeof d.toggleEl.showPopover == "function" && d.toggleEl.isConnected && !d.toggleEl.matches(":popover-open") && d.toggleEl.showPopover(), d._initMenuAria(), d._reposition(), d._addOutsideClickListener(), d._addScrollRepositionListener(), d._addResizeCloseListener(), Wa(d._overlayEntry), q(i, "ashlar-dropdown:open", { target: s.detail.target }));
     }, this._onToggleClose = function(s) {
-      if (!s.detail || s.detail.target !== c.toggleEl) return;
-      const r = c._dismissReason;
-      c._dismissReason = null;
+      if (!s.detail || s.detail.target !== d.toggleEl) return;
+      const r = d._dismissReason;
+      d._dismissReason = null;
       const l = typeof document < "u" ? document.activeElement : null;
-      Oa(c._overlayEntry);
-      const g = !!(l && (c.toggleEl && c.toggleEl.contains(l) || l === document.body));
-      c.triggerBtn && c.triggerBtn.setAttribute("aria-expanded", "false"), c._removeOutsideClickListener(), c._removeScrollRepositionListener(), c._removeResizeCloseListener(), c.toggleEl.style.top = "", c.toggleEl.style.left = "", c.toggleEl.removeAttribute("data-ashlar-dropdown-placement"), typeof c.toggleEl.hidePopover == "function" && c.toggleEl.matches(":popover-open") && c.toggleEl.hidePopover(), Ue(c._overlayEntry), !c._destroying && r !== "outside" && r !== "ancestor" && r !== "resize" && (r === "escape" || g) && c.triggerBtn && c.triggerBtn.isConnected && pt(c.triggerBtn) && c.triggerBtn.focus(), q(i, "ashlar-dropdown:close", { target: s.detail.target });
+      Ha(d._overlayEntry);
+      const g = !!(l && (d.toggleEl && d.toggleEl.contains(l) || l === document.body));
+      d.triggerBtn && d.triggerBtn.setAttribute("aria-expanded", "false"), d._removeOutsideClickListener(), d._removeScrollRepositionListener(), d._removeResizeCloseListener(), d.toggleEl.style.top = "", d.toggleEl.style.left = "", d.toggleEl.removeAttribute("data-ashlar-dropdown-placement"), typeof d.toggleEl.hidePopover == "function" && d.toggleEl.matches(":popover-open") && d.toggleEl.hidePopover(), ze(d._overlayEntry), !d._destroying && r !== "outside" && r !== "ancestor" && r !== "resize" && (r === "escape" || g) && d.triggerBtn && d.triggerBtn.isConnected && pt(d.triggerBtn) && d.triggerBtn.focus(), q(i, "ashlar-dropdown:close", { target: s.detail.target });
     }, this.toggleEl && (this.toggleEl.addEventListener("ashlar-toggle:open", this._onToggleOpen), this.toggleEl.addEventListener("ashlar-toggle:close", this._onToggleClose), this.toggleEl.addEventListener("toggle", this._onNativeToggle)), this;
   }
-  h.prototype._initMenuAria = function() {
+  u.prototype._initMenuAria = function() {
     if (!this.toggleEl) return;
     const i = this.toggleEl.querySelectorAll("li");
     for (const s of i)
       s.closest("[data-ashlar-dropdown-menu]") === this.toggleEl && !s.closest("[data-ashlar-popover]") && s.setAttribute("role", "none");
-    const c = this._getMenuItems();
-    for (let s = 0; s < c.length; s++)
-      c[s].setAttribute("role", "menuitem"), c[s].setAttribute("tabindex", s === 0 ? "0" : "-1");
-  }, h.prototype._getMenuItems = function() {
+    const d = this._getMenuItems();
+    for (let s = 0; s < d.length; s++)
+      d[s].setAttribute("role", "menuitem"), d[s].setAttribute("tabindex", s === 0 ? "0" : "-1");
+  }, u.prototype._getMenuItems = function() {
     if (!this.toggleEl) return [];
     const i = this.toggleEl;
-    return Array.from(i.querySelectorAll('a[href], button:not([disabled]), [role="menuitem"]:not([disabled])')).filter(function(c) {
-      return c.closest("[data-ashlar-dropdown-menu]") === i && !c.closest("[data-ashlar-popover]");
+    return Array.from(i.querySelectorAll('a[href], button:not([disabled]), [role="menuitem"]:not([disabled])')).filter(function(d) {
+      return d.closest("[data-ashlar-dropdown-menu]") === i && !d.closest("[data-ashlar-popover]");
     });
-  }, h.prototype._focusItem = function(i, c) {
+  }, u.prototype._focusItem = function(i, d) {
     for (let s = 0; s < i.length; s++)
-      i[s].setAttribute("tabindex", s === c ? "0" : "-1");
-    i[c] && i[c].focus();
-  }, h.prototype._reposition = function() {
+      i[s].setAttribute("tabindex", s === d ? "0" : "-1");
+    i[d] && i[d].focus();
+  }, u.prototype._reposition = function() {
     if (!this.triggerBtn || !this.toggleEl || !document.contains(this.toggleEl)) return;
-    const i = this.triggerBtn.getBoundingClientRect(), c = vn(this.toggleEl), s = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--size-xs")) * 16 || 4, r = this.position || n, l = Pe(i, c, r, s), g = l.top + "px", m = l.left + "px";
+    const i = this.triggerBtn.getBoundingClientRect(), d = En(this.toggleEl), s = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--size-xs")) * 16 || 4, r = this.position || n, l = Ue(i, d, r, s), g = l.top + "px", m = l.left + "px";
     this.toggleEl.style.top !== g && (this.toggleEl.style.top = g), this.toggleEl.style.left !== m && (this.toggleEl.style.left = m), this.toggleEl.getAttribute("data-ashlar-dropdown-placement") !== l.placement && this.toggleEl.setAttribute("data-ashlar-dropdown-placement", l.placement);
-  }, h.prototype._addOutsideClickListener = function() {
+  }, u.prototype._addOutsideClickListener = function() {
     if (this._boundDocClick) return;
     const i = this;
-    this._boundDocClick = function(c) {
-      i.dom.contains(c.target) && c.target !== i.toggleEl && !(i.toggleEl && i.toggleEl.contains(c.target)) || Gn(i.toggleEl, c) || Da(i._overlayEntry, c) || i.toggleEl && i.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (i._dismissReason = "outside", i.toggleEl.setAttribute("data-ashlar-toggle", "close"), queueMicrotask(function() {
+    this._boundDocClick = function(d) {
+      i.dom.contains(d.target) && d.target !== i.toggleEl && !(i.toggleEl && i.toggleEl.contains(d.target)) || Yn(i.toggleEl, d) || Ua(i._overlayEntry, d) || i.toggleEl && i.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (i._dismissReason = "outside", i.toggleEl.setAttribute("data-ashlar-toggle", "close"), queueMicrotask(function() {
         i.toggleEl && i.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (i._dismissReason = null);
       }));
     }, i._docClickTimeout = setTimeout(function() {
       i._docClickTimeout = null, document.addEventListener("click", i._boundDocClick);
     }, 0);
-  }, h.prototype._removeOutsideClickListener = function() {
+  }, u.prototype._removeOutsideClickListener = function() {
     this._docClickTimeout && (clearTimeout(this._docClickTimeout), this._docClickTimeout = null), this._boundDocClick && (document.removeEventListener("click", this._boundDocClick), this._boundDocClick = null);
-  }, h.prototype._addScrollRepositionListener = function() {
+  }, u.prototype._addScrollRepositionListener = function() {
     const i = this;
     this._scrollRepositionRaf = null, this._boundScrollReposition = function() {
       i._scrollRepositionRaf || (i._scrollRepositionRaf = requestAnimationFrame(function() {
         i._scrollRepositionRaf = null, i._reposition();
       }));
     }, window.addEventListener("scroll", this._boundScrollReposition, { passive: !0, capture: !0 });
-  }, h.prototype._removeScrollRepositionListener = function() {
+  }, u.prototype._removeScrollRepositionListener = function() {
     this._scrollRepositionRaf && (cancelAnimationFrame(this._scrollRepositionRaf), this._scrollRepositionRaf = null), this._boundScrollReposition && (window.removeEventListener("scroll", this._boundScrollReposition, { capture: !0 }), this._boundScrollReposition = null);
-  }, h.prototype._addResizeCloseListener = function() {
+  }, u.prototype._addResizeCloseListener = function() {
     const i = this;
     this._boundResizeClose = function() {
       i.toggleEl && i.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (i._dismissReason = "resize", i.toggleEl.setAttribute("data-ashlar-toggle", "close"), queueMicrotask(function() {
         i.toggleEl && i.toggleEl.getAttribute("data-ashlar-toggle") === "open" && (i._dismissReason = null);
       }));
     }, window.addEventListener("resize", this._boundResizeClose);
-  }, h.prototype._removeResizeCloseListener = function() {
+  }, u.prototype._removeResizeCloseListener = function() {
     this._boundResizeClose && (window.removeEventListener("resize", this._boundResizeClose), this._boundResizeClose = null, this._dismissReason = null, this._destroying = !1);
-  }, h.prototype.destroy = function() {
-    this.dom[e] && (this._destroying = !0, this.dom.removeEventListener("ashlar-dropdown:request-open", this._onRequestOpen), this.dom.removeEventListener("ashlar-dropdown:request-close", this._onRequestClose), this.dom.removeEventListener("ashlar-dropdown:request-toggle", this._onRequestToggle), this.dom.removeEventListener("keydown", this._onKeydown), this._removeOutsideClickListener(), this._removeScrollRepositionListener(), this._removeResizeCloseListener(), this._overlayEntry && Ue(this._overlayEntry), this.toggleEl && typeof this.toggleEl.hidePopover == "function" && this.toggleEl.matches(":popover-open") && this.toggleEl.hidePopover(), this.toggleEl && (this.toggleEl.removeAttribute("data-ashlar-dropdown-placement"), this.toggleEl.removeEventListener("ashlar-toggle:open", this._onToggleOpen), this.toggleEl.removeEventListener("ashlar-toggle:close", this._onToggleClose), this.toggleEl.removeEventListener("toggle", this._onNativeToggle)), delete this.dom[e]);
-  }, j(t, e, h, "ashlar-dropdown", {
+  }, u.prototype.destroy = function() {
+    this.dom[e] && (this._destroying = !0, this.dom.removeEventListener("ashlar-dropdown:request-open", this._onRequestOpen), this.dom.removeEventListener("ashlar-dropdown:request-close", this._onRequestClose), this.dom.removeEventListener("ashlar-dropdown:request-toggle", this._onRequestToggle), this.dom.removeEventListener("keydown", this._onKeydown), this._removeOutsideClickListener(), this._removeScrollRepositionListener(), this._removeResizeCloseListener(), this._overlayEntry && ze(this._overlayEntry), this.toggleEl && typeof this.toggleEl.hidePopover == "function" && this.toggleEl.matches(":popover-open") && this.toggleEl.hidePopover(), this.toggleEl && (this.toggleEl.removeAttribute("data-ashlar-dropdown-placement"), this.toggleEl.removeEventListener("ashlar-toggle:open", this._onToggleOpen), this.toggleEl.removeEventListener("ashlar-toggle:close", this._onToggleClose), this.toggleEl.removeEventListener("toggle", this._onNativeToggle)), delete this.dom[e]);
+  }, j(t, e, u, "ashlar-dropdown", {
     attributes: a
   });
 })();
@@ -4265,13 +4354,13 @@ function Ue(t) {
   const t = "data-ashlar-popover", e = "ashlarPopover", n = "data-ashlar-popover-for", a = "data-ashlar-popover-position";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const o = {
-    "data-ashlar-popover": { type: "enum", values: ["open", "close"], fallback: "close", effect: c, description: "Control state of the popover" },
+    "data-ashlar-popover": { type: "enum", values: ["open", "close"], fallback: "close", effect: d, description: "Control state of the popover" },
     "data-ashlar-popover-for": { type: "string", description: "Target element ID that this trigger controls" },
     "data-ashlar-popover-position": { type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], fallback: "bottom", description: "Preferred positioning anchor" },
     "data-ashlar-popover-placement": { type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], description: "Active calculated placement applied at runtime" },
     "data-ashlar-floating-stacked": { type: "marker", description: "Runtime marker applied to stacked floating overlays to suppress duplicate top-layer backdrops" }
   };
-  function h(s) {
+  function u(s) {
     this.dom = s, this.isOpen = s.getAttribute(t) === "open", this.trigger = null, this._previousFocus = null, this._boundDocClick = null, this._docClickTimeout = null, this._boundReposition = null, this._dismissReason = null, this._destroying = !1;
     const r = this;
     return this._overlayEntry = {
@@ -4298,52 +4387,52 @@ function Ue(t) {
       l.target === r.dom && l.newState === "closed" && r.isOpen && (r._applyClose(), r.dom.setAttribute(t, "closed"));
     }, s.addEventListener("ashlar-popover:request-open", this._onRequestOpen), s.addEventListener("ashlar-popover:request-close", this._onRequestClose), s.addEventListener("ashlar-popover:request-toggle", this._onRequestToggle), s.addEventListener("toggle", this._onNativeToggle), s.hasAttribute("tabindex") || s.setAttribute("tabindex", "-1"), s.hasAttribute("role") || s.setAttribute("role", "dialog"), s.hasAttribute("popover") || s.setAttribute("popover", "manual"), this.isOpen && this._applyOpen(null), this;
   }
-  h.prototype.open = function(s) {
+  u.prototype.open = function(s) {
     this.isOpen || (this.trigger = s || null, this.dom.setAttribute(t, "open"));
-  }, h.prototype.close = function() {
+  }, u.prototype.close = function() {
     this.isOpen && this.dom.setAttribute(t, "closed");
-  }, h.prototype.toggle = function(s) {
+  }, u.prototype.toggle = function(s) {
     this.isOpen ? this.close() : this.open(s);
-  }, h.prototype._applyOpen = function(s) {
+  }, u.prototype._applyOpen = function(s) {
     this.isOpen = !0, this._dismissReason = null, s && (this.trigger = s), this._previousFocus = document.activeElement, typeof this.dom.showPopover == "function" && this.dom.isConnected && !this.dom.matches(":popover-open") && this.dom.showPopover();
-    const r = vn(this.dom);
+    const r = En(this.dom);
     if (this.trigger) {
-      const d = this.trigger.getBoundingClientRect(), p = this.dom.getAttribute(a) || "bottom", b = Pe(d, r, p, 8);
-      this.dom.style.top = b.top + "px", this.dom.style.left = b.left + "px", this.dom.setAttribute("data-ashlar-popover-placement", b.placement), this.trigger.setAttribute("aria-expanded", "true");
+      const _ = this.trigger.getBoundingClientRect(), f = this.dom.getAttribute(a) || "bottom", y = Ue(_, r, f, 8);
+      this.dom.style.top = y.top + "px", this.dom.style.left = y.left + "px", this.dom.setAttribute("data-ashlar-popover-placement", y.placement), this.trigger.setAttribute("aria-expanded", "true");
     }
-    const l = this, g = this.dom.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'), m = Array.prototype.find.call(g, function(d) {
-      return d.closest("[data-ashlar-popover]") === l.dom && pt(d);
+    const l = this, g = this.dom.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'), m = Array.prototype.find.call(g, function(_) {
+      return _.closest("[data-ashlar-popover]") === l.dom && pt(_);
     });
-    m ? m.focus() : this.dom.focus(), this._boundDocClick = function(d) {
-      Gn(l.dom, d) || l.trigger && l.trigger.contains(d.target) || Da(l._overlayEntry, d) || (l._dismissReason = "outside", l.close());
+    m ? m.focus() : this.dom.focus(), this._boundDocClick = function(_) {
+      Yn(l.dom, _) || l.trigger && l.trigger.contains(_.target) || Ua(l._overlayEntry, _) || (l._dismissReason = "outside", l.close());
     }, l._docClickTimeout = setTimeout(function() {
       l._docClickTimeout = null, document.addEventListener("click", l._boundDocClick);
     }, 0), this._repositionRaf = null, this._performReposition = function() {
       if (!l.trigger || !document.contains(l.dom)) return;
-      const d = l.trigger.getBoundingClientRect(), p = vn(l.dom), b = l.dom.getAttribute(a) || "bottom", f = Pe(d, p, b, 8), u = f.top + "px", _ = f.left + "px";
-      l.dom.style.top !== u && (l.dom.style.top = u), l.dom.style.left !== _ && (l.dom.style.left = _), l.dom.getAttribute("data-ashlar-popover-placement") !== f.placement && l.dom.setAttribute("data-ashlar-popover-placement", f.placement);
+      const _ = l.trigger.getBoundingClientRect(), f = En(l.dom), y = l.dom.getAttribute(a) || "bottom", h = Ue(_, f, y, 8), c = h.top + "px", p = h.left + "px";
+      l.dom.style.top !== c && (l.dom.style.top = c), l.dom.style.left !== p && (l.dom.style.left = p), l.dom.getAttribute("data-ashlar-popover-placement") !== h.placement && l.dom.setAttribute("data-ashlar-popover-placement", h.placement);
     }, this._boundReposition = function() {
       l._repositionRaf || (l._repositionRaf = requestAnimationFrame(function() {
         l._repositionRaf = null, l._performReposition();
       }));
-    }, window.addEventListener("scroll", this._boundReposition, { passive: !0, capture: !0 }), window.addEventListener("resize", this._boundReposition), Na(this._overlayEntry), q(this.dom, "ashlar-popover:open", {
+    }, window.addEventListener("scroll", this._boundReposition, { passive: !0, capture: !0 }), window.addEventListener("resize", this._boundReposition), Wa(this._overlayEntry), q(this.dom, "ashlar-popover:open", {
       popoverId: this.dom.id,
       target: this.dom,
       trigger: this.trigger
     });
-  }, h.prototype._applyClose = function() {
+  }, u.prototype._applyClose = function() {
     const s = this._dismissReason;
     this._dismissReason = null;
     const r = typeof document < "u" ? document.activeElement : null;
-    this.isOpen = !1, Oa(this._overlayEntry), this._repositionRaf && (cancelAnimationFrame(this._repositionRaf), this._repositionRaf = null), this._docClickTimeout && (clearTimeout(this._docClickTimeout), this._docClickTimeout = null), this._boundDocClick && (document.removeEventListener("click", this._boundDocClick), this._boundDocClick = null), this._boundReposition && (window.removeEventListener("scroll", this._boundReposition, { capture: !0 }), window.removeEventListener("resize", this._boundReposition), this._boundReposition = null), this.dom.style.top = "", this.dom.style.left = "", this.dom.removeAttribute("data-ashlar-popover-placement"), this.trigger && this.trigger.setAttribute("aria-expanded", "false");
+    this.isOpen = !1, Ha(this._overlayEntry), this._repositionRaf && (cancelAnimationFrame(this._repositionRaf), this._repositionRaf = null), this._docClickTimeout && (clearTimeout(this._docClickTimeout), this._docClickTimeout = null), this._boundDocClick && (document.removeEventListener("click", this._boundDocClick), this._boundDocClick = null), this._boundReposition && (window.removeEventListener("scroll", this._boundReposition, { capture: !0 }), window.removeEventListener("resize", this._boundReposition), this._boundReposition = null), this.dom.style.top = "", this.dom.style.left = "", this.dom.removeAttribute("data-ashlar-popover-placement"), this.trigger && this.trigger.setAttribute("aria-expanded", "false");
     const l = !!(r && (this.dom.contains(r) || r === document.body));
-    typeof this.dom.hidePopover == "function" && this.dom.matches(":popover-open") && this.dom.hidePopover(), Ue(this._overlayEntry), !this._destroying && s !== "outside" && s !== "ancestor" && (s === "escape" || l) && (this.trigger && this.trigger.isConnected && pt(this.trigger) ? this.trigger.focus() : this._previousFocus && this._previousFocus.isConnected && pt(this._previousFocus) && this._previousFocus.focus()), this._previousFocus = null, q(this.dom, "ashlar-popover:close", {
+    typeof this.dom.hidePopover == "function" && this.dom.matches(":popover-open") && this.dom.hidePopover(), ze(this._overlayEntry), !this._destroying && s !== "outside" && s !== "ancestor" && (s === "escape" || l) && (this.trigger && this.trigger.isConnected && pt(this.trigger) ? this.trigger.focus() : this._previousFocus && this._previousFocus.isConnected && pt(this._previousFocus) && this._previousFocus.focus()), this._previousFocus = null, q(this.dom, "ashlar-popover:close", {
       popoverId: this.dom.id,
       target: this.dom,
       trigger: this.trigger
     }), this.trigger = null;
-  }, h.prototype.destroy = function() {
-    this.dom[e] && (this._destroying = !0, this.dom.removeEventListener("ashlar-popover:request-open", this._onRequestOpen), this.dom.removeEventListener("ashlar-popover:request-close", this._onRequestClose), this.dom.removeEventListener("ashlar-popover:request-toggle", this._onRequestToggle), this.dom.removeEventListener("toggle", this._onNativeToggle), this.isOpen ? this._applyClose() : Ue(this._overlayEntry), delete this.dom[e]);
+  }, u.prototype.destroy = function() {
+    this.dom[e] && (this._destroying = !0, this.dom.removeEventListener("ashlar-popover:request-open", this._onRequestOpen), this.dom.removeEventListener("ashlar-popover:request-close", this._onRequestClose), this.dom.removeEventListener("ashlar-popover:request-toggle", this._onRequestToggle), this.dom.removeEventListener("toggle", this._onNativeToggle), this.isOpen ? this._applyClose() : ze(this._overlayEntry), delete this.dom[e]);
   };
   function i(s) {
     this.dom = s;
@@ -4361,7 +4450,7 @@ function Ue(t) {
   i.prototype.destroy = function() {
     this.dom.removeEventListener("click", this._onClick), delete this.dom[e + "Trigger"];
   };
-  function c(s) {
+  function d(s) {
     const r = s[e];
     if (!r) return;
     const g = s.getAttribute(t) === "open";
@@ -4388,73 +4477,73 @@ function Ue(t) {
         r._applyClose();
       }
   }
-  j(t, e, h, "ashlar-popover", {
+  j(t, e, u, "ashlar-popover", {
     attributes: o
   }), j(n, e + "Trigger", i, "ashlar-popover-trigger");
 })();
 (function() {
   const t = "data-ashlar-tooltip-enhance", e = "data-ashlar-tooltip", n = "data-ashlar-tooltip-position", a = "ashlarTooltipEnhance", o = "ashlar-tooltip-portal";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[a] !== void 0) return;
-  const h = {
+  const u = {
     "data-ashlar-tooltip-enhance": { type: "marker", description: "Activates enhanced tooltip behavior on element or container" },
     "data-ashlar-tooltip-enhanced": { type: "marker", description: "Runtime marker applied to enhanced tooltip trigger" },
     "data-ashlar-tooltip": { type: "string", description: "Tooltip text content to display" },
     "data-ashlar-tooltip-position": { type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], fallback: "top", description: "Preferred positioning anchor" },
     "data-ashlar-tooltip-placement": { type: "enum", values: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"], description: "Active calculated placement applied at runtime" }
   };
-  let i = 0, c = null, s = null, r = null, l = null, g = null, m = null;
-  function d() {
-    return c && c.parentNode || (c = document.getElementById(o), c || (c = document.createElement("div"), c.id = o, document.body.appendChild(c)), c.hasAttribute("popover") || c.setAttribute("popover", "manual")), c;
+  let i = 0, d = null, s = null, r = null, l = null, g = null, m = null;
+  function _() {
+    return d && d.parentNode || (d = document.getElementById(o), d || (d = document.createElement("div"), d.id = o, document.body.appendChild(d)), d.hasAttribute("popover") || d.setAttribute("popover", "manual")), d;
   }
-  function p() {
+  function f() {
     m || (m = function(E) {
-      E.key === "Escape" && u();
+      E.key === "Escape" && c();
     }, document.addEventListener("keydown", m));
   }
-  function b() {
+  function y() {
     m && (document.removeEventListener("keydown", m), m = null);
   }
-  function f(E) {
+  function h(E) {
     if (r === E) return;
-    u();
+    c();
     const T = E.getAttribute(e) || E.getAttribute("title");
     if (!T) return;
-    d(), typeof c.showPopover == "function" && c.showPopover(), E.hasAttribute("title") && (l = E.getAttribute("title"), E.removeAttribute("title"));
+    _(), typeof d.showPopover == "function" && d.showPopover(), E.hasAttribute("title") && (l = E.getAttribute("title"), E.removeAttribute("title"));
     const L = E.getAttribute("aria-describedby");
     L ? g = L : g = null;
-    const w = document.createElement("div");
-    w.className = "ashlar-tooltip", w.textContent = T, E[a + "Uid"] || (i += 1, E[a + "Uid"] = "ashlar-tooltip-" + i), w.id = E[a + "Uid"], c.appendChild(w);
-    const v = w.offsetWidth, y = w.offsetHeight, A = E.getBoundingClientRect(), S = E.getAttribute(n) || "top", C = Pe(A, { width: v, height: y }, S, 6);
-    w.style.top = C.top + "px", w.style.left = C.left + "px", w.setAttribute("data-ashlar-tooltip-placement", C.placement), g ? E.setAttribute("aria-describedby", g + " " + w.id) : E.setAttribute("aria-describedby", w.id), s = w, r = E, p();
+    const A = document.createElement("div");
+    A.className = "ashlar-tooltip", A.textContent = T, E[a + "Uid"] || (i += 1, E[a + "Uid"] = "ashlar-tooltip-" + i), A.id = E[a + "Uid"], d.appendChild(A);
+    const v = A.offsetWidth, w = A.offsetHeight, b = E.getBoundingClientRect(), S = E.getAttribute(n) || "top", C = Ue(b, { width: v, height: w }, S, 6);
+    A.style.top = C.top + "px", A.style.left = C.left + "px", A.setAttribute("data-ashlar-tooltip-placement", C.placement), g ? E.setAttribute("aria-describedby", g + " " + A.id) : E.setAttribute("aria-describedby", A.id), s = A, r = E, f();
   }
-  function u() {
+  function c() {
     if (!s) {
-      b();
+      y();
       return;
     }
-    r && (g !== null ? r.setAttribute("aria-describedby", g) : r.removeAttribute("aria-describedby"), g = null, l !== null && r.setAttribute("title", l)), l = null, s.parentNode && s.parentNode.removeChild(s), s = null, r = null, c && typeof c.hidePopover == "function" && c.matches(":popover-open") && c.hidePopover(), b();
+    r && (g !== null ? r.setAttribute("aria-describedby", g) : r.removeAttribute("aria-describedby"), g = null, l !== null && r.setAttribute("title", l)), l = null, s.parentNode && s.parentNode.removeChild(s), s = null, r = null, d && typeof d.hidePopover == "function" && d.matches(":popover-open") && d.hidePopover(), y();
   }
-  function _(E) {
+  function p(E) {
     return this.dom = E, E.hasAttribute("data-ashlar-tooltip-enhanced") || (E.setAttribute("data-ashlar-tooltip-enhanced", ""), this._addedEnhancedAttr = !0), this._onEnter = function() {
-      f(E);
+      h(E);
     }, this._onLeave = function() {
-      r === E && !E.contains(document.activeElement) && u();
+      r === E && !E.contains(document.activeElement) && c();
     }, this._onFocus = function() {
-      f(E);
+      h(E);
     }, this._onBlur = function() {
-      r === E && !E.matches(":hover") && u();
+      r === E && !E.matches(":hover") && c();
     }, E.addEventListener("mouseenter", this._onEnter), E.addEventListener("mouseleave", this._onLeave), E.addEventListener("focus", this._onFocus, !0), E.addEventListener("blur", this._onBlur, !0), this;
   }
-  _.prototype.destroy = function() {
+  p.prototype.destroy = function() {
     const E = this.dom;
-    E.removeEventListener("mouseenter", this._onEnter), E.removeEventListener("mouseleave", this._onLeave), E.removeEventListener("focus", this._onFocus, !0), E.removeEventListener("blur", this._onBlur, !0), r === E && u(), this._addedEnhancedAttr && E.removeAttribute("data-ashlar-tooltip-enhanced"), delete E[a], delete E[a + "Uid"];
+    E.removeEventListener("mouseenter", this._onEnter), E.removeEventListener("mouseleave", this._onLeave), E.removeEventListener("focus", this._onFocus, !0), E.removeEventListener("blur", this._onBlur, !0), r === E && c(), this._addedEnhancedAttr && E.removeAttribute("data-ashlar-tooltip-enhanced"), delete E[a], delete E[a + "Uid"];
   }, j(
     "[" + t + "], [data-ashlar-tooltip-enhanced], [" + e + "][title]",
     a,
-    _,
+    p,
     "ashlar-tooltip",
     {
-      attributes: h
+      attributes: u
     }
   );
 })();
@@ -4468,168 +4557,168 @@ function Ue(t) {
     "data-ashlar-toast-close": { type: "trigger", description: "Click dismiss trigger inside a toast item" },
     "data-ashlar-toast-item": { type: "marker", description: "Individual toast notification element" }
   }, o = J(a);
-  function h(f) {
-    if (!(!f || !(f instanceof HTMLElement)) && (f.hasAttribute("popover") || f.setAttribute("popover", "manual"), typeof f.showPopover == "function")) {
-      if (f.matches(":popover-open"))
+  function u(h) {
+    if (!(!h || !(h instanceof HTMLElement)) && (h.hasAttribute("popover") || h.setAttribute("popover", "manual"), typeof h.showPopover == "function")) {
+      if (h.matches(":popover-open"))
         try {
-          f.hidePopover();
+          h.hidePopover();
         } catch {
         }
       try {
-        f.showPopover();
+        h.showPopover();
       } catch {
       }
     }
   }
-  function i(f) {
-    if (!f || !(f instanceof HTMLElement)) return;
-    if (f.querySelectorAll("[data-ashlar-toast-item]").length === 0 && typeof f.hidePopover == "function" && f.matches(":popover-open"))
+  function i(h) {
+    if (!h || !(h instanceof HTMLElement)) return;
+    if (h.querySelectorAll("[data-ashlar-toast-item]").length === 0 && typeof h.hidePopover == "function" && h.matches(":popover-open"))
       try {
-        f.hidePopover();
+        h.hidePopover();
       } catch {
       }
   }
-  function c(f) {
-    this.dom = f, Y(this, f, o);
-    const u = Array.from(f.querySelectorAll("[data-ashlar-toast-item]"));
-    for (; u.length > this.max; ) f.removeChild(u.shift());
-    for (const _ of u) d(_, this);
-    return u.length > 0 && h(f), this;
+  function d(h) {
+    this.dom = h, Y(this, h, o);
+    const c = Array.from(h.querySelectorAll("[data-ashlar-toast-item]"));
+    for (; c.length > this.max; ) h.removeChild(c.shift());
+    for (const p of c) _(p, this);
+    return c.length > 0 && u(h), this;
   }
-  c.prototype.enqueue = function(f) {
-    if (!f) return;
-    const u = s(f, this.dom);
-    if (!u) return;
-    const _ = Number.isFinite(f.timeout) ? f.timeout : this.timeoutDefault;
-    l(this, u), _ > 0 && (u._timer = setTimeout(() => g(u), _));
-  }, c.prototype.clear = function() {
-    for (const f of Array.from(this.dom.querySelectorAll("[data-ashlar-toast-item]")))
-      g(f);
-  }, c.prototype.destroy = function() {
+  d.prototype.enqueue = function(h) {
+    if (!h) return;
+    const c = s(h, this.dom);
+    if (!c) return;
+    const p = Number.isFinite(h.timeout) ? h.timeout : this.timeoutDefault;
+    l(this, c), p > 0 && (c._timer = setTimeout(() => g(c), p));
+  }, d.prototype.clear = function() {
+    for (const h of Array.from(this.dom.querySelectorAll("[data-ashlar-toast-item]")))
+      g(h);
+  }, d.prototype.destroy = function() {
     if (this.dom[e]) {
-      for (const f of Array.from(this.dom.querySelectorAll("[data-ashlar-toast-item]")))
-        g(f);
+      for (const h of Array.from(this.dom.querySelectorAll("[data-ashlar-toast-item]")))
+        g(h);
       i(this.dom), delete this.dom[e];
     }
   };
-  function s(f, u) {
-    const _ = ((f.type || "") + "").trim().toLowerCase(), E = at(u, n, "ashlar-toast");
+  function s(h, c) {
+    const p = ((h.type || "") + "").trim().toLowerCase(), E = it(c, n, "ashlar-toast");
     if (!E)
       return K('[ashlar-toast] Template "' + n + '" not found'), null;
-    st(E, {
-      type: _,
-      title: f.title,
-      message: typeof f.message == "string" ? f.message : void 0
+    at(E, {
+      type: p,
+      title: h.title,
+      message: typeof h.message == "string" ? h.message : void 0
     });
     const T = E.firstElementChild;
     if (!T) return null;
     T.hasAttribute("data-ashlar-toast-item") || T.setAttribute("data-ashlar-toast-item", ""), T.classList.add("ashlar-enter");
     const L = T.querySelector('[data-ashlar-field="message"]');
-    L && r(L, f);
-    const w = T.querySelector("[data-ashlar-toast-close]");
-    return w && w.addEventListener("click", function() {
+    L && r(L, h);
+    const A = T.querySelector("[data-ashlar-toast-close]");
+    return A && A.addEventListener("click", function() {
       g(T);
     }), T;
   }
-  function r(f, u) {
-    if (Array.isArray(u.message)) {
-      const _ = document.createElement("ul");
-      for (const E of u.message) {
+  function r(h, c) {
+    if (Array.isArray(c.message)) {
+      const p = document.createElement("ul");
+      for (const E of c.message) {
         const T = document.createElement("li");
-        T.textContent = E, _.appendChild(T);
+        T.textContent = E, p.appendChild(T);
       }
-      f.appendChild(_);
+      h.appendChild(p);
     }
-    if (u.data && u.data.errors) {
-      const _ = document.createElement("ul");
-      for (const E of Object.values(u.data.errors).flat()) {
+    if (c.data && c.data.errors) {
+      const p = document.createElement("ul");
+      for (const E of Object.values(c.data.errors).flat()) {
         const T = document.createElement("li");
-        T.textContent = E, _.appendChild(T);
+        T.textContent = E, p.appendChild(T);
       }
-      f.appendChild(_);
+      h.appendChild(p);
     }
   }
-  function l(f, u) {
-    const _ = Array.from(f.dom.querySelectorAll("[data-ashlar-toast-item]"));
-    for (; _.length >= f.max && _.length > 0; ) f.dom.removeChild(_.shift());
-    f.dom.appendChild(u), h(f.dom), requestAnimationFrame(() => u.classList.remove("ashlar-enter"));
+  function l(h, c) {
+    const p = Array.from(h.dom.querySelectorAll("[data-ashlar-toast-item]"));
+    for (; p.length >= h.max && p.length > 0; ) h.dom.removeChild(p.shift());
+    h.dom.appendChild(c), u(h.dom), requestAnimationFrame(() => c.classList.remove("ashlar-enter"));
   }
-  function g(f) {
-    if (!f || !f.parentNode) return;
-    const u = f.parentNode;
-    clearTimeout(f._timer), f.classList.remove("ashlar-enter"), f.classList.add("ashlar-out"), setTimeout(() => {
-      f.parentNode && (f.parentNode.removeChild(f), i(u));
+  function g(h) {
+    if (!h || !h.parentNode) return;
+    const c = h.parentNode;
+    clearTimeout(h._timer), h.classList.remove("ashlar-enter"), h.classList.add("ashlar-out"), setTimeout(() => {
+      h.parentNode && (h.parentNode.removeChild(h), i(c));
     }, 200);
   }
-  function m(f) {
-    let u = f && f.container;
-    return typeof u == "string" && (u = document.querySelector(u)), u instanceof HTMLElement || (u = document.querySelector("[" + t + "]") || document.getElementById("ashlar-toast-container")), u || null;
+  function m(h) {
+    let c = h && h.container;
+    return typeof c == "string" && (c = document.querySelector(c)), c instanceof HTMLElement || (c = document.querySelector("[" + t + "]") || document.getElementById("ashlar-toast-container")), c || null;
   }
-  function d(f, u) {
-    if (f._ashlarToastHydrated) return;
-    f._ashlarToastHydrated = !0;
-    const _ = f.querySelector("[data-ashlar-toast-close]");
-    _ && _.addEventListener("click", function() {
-      g(f);
+  function _(h, c) {
+    if (h._ashlarToastHydrated) return;
+    h._ashlarToastHydrated = !0;
+    const p = h.querySelector("[data-ashlar-toast-close]");
+    p && p.addEventListener("click", function() {
+      g(h);
     });
-    const E = +(f.getAttribute("data-ashlar-toast-timeout") ?? u.timeoutDefault);
-    E > 0 && (f._timer = setTimeout(function() {
-      g(f);
+    const E = +(h.getAttribute("data-ashlar-toast-timeout") ?? c.timeoutDefault);
+    E > 0 && (h._timer = setTimeout(function() {
+      g(h);
     }, E));
   }
-  function p(f) {
-    const u = f.detail || {}, _ = m(u);
-    if (!_) {
+  function f(h) {
+    const c = h.detail || {}, p = m(c);
+    if (!p) {
       K("[ashlar-toast] No toast container found");
       return;
     }
-    (_[e] || (_[e] = new c(_))).enqueue(u);
+    (p[e] || (p[e] = new d(p))).enqueue(c);
   }
-  function b(f) {
-    const u = f && f.detail || {};
-    if (u.container) {
-      const _ = m(u);
-      _ && (_[e] || (_[e] = new c(_))).clear();
+  function y(h) {
+    const c = h && h.detail || {};
+    if (c.container) {
+      const p = m(c);
+      p && (p[e] || (p[e] = new d(p))).clear();
     } else {
-      const _ = document.querySelectorAll("[" + t + "]");
-      for (const E of Array.from(_))
-        (E[e] || (E[e] = new c(E))).clear();
+      const p = document.querySelectorAll("[" + t + "]");
+      for (const E of Array.from(p))
+        (E[e] || (E[e] = new d(E))).clear();
     }
   }
   gt(function() {
-    window.addEventListener("ashlar-toast:enqueue", p), window.addEventListener("ashlar-toast:clear", b), window.addEventListener("ashlar-modal:open", function() {
-      const f = document.querySelectorAll("[" + t + "], #ashlar-toast-container");
-      for (const u of Array.from(f))
-        u.querySelectorAll("[data-ashlar-toast-item]").length > 0 && h(u);
+    window.addEventListener("ashlar-toast:enqueue", f), window.addEventListener("ashlar-toast:clear", y), window.addEventListener("ashlar-modal:open", function() {
+      const h = document.querySelectorAll("[" + t + "], #ashlar-toast-container");
+      for (const c of Array.from(h))
+        c.querySelectorAll("[data-ashlar-toast-item]").length > 0 && u(c);
     });
-  }, "ashlar-toast"), j(t, e, c, "ashlar-toast", {
+  }, "ashlar-toast"), j(t, e, d, "ashlar-toast", {
     attributes: a
   });
 })();
-function Yi(t) {
+function os(t) {
   if (!t) return null;
   const e = String(t).split(",").map((n) => n.trim().toLowerCase()).filter(Boolean).map((n) => n.startsWith(".") ? n.slice(1) : n);
   return e.length ? e : null;
 }
-function Fa(t) {
+function Ka(t) {
   return !t || typeof t != "string" || !t.includes(".") ? "" : t.split(".").pop().toLowerCase();
 }
-function Ji(t, e) {
+function ls(t, e) {
   if (!e || e.length === 0) return !0;
   if (!t) return !1;
-  const n = Fa(t.name), a = String(t.type || "").toLowerCase();
+  const n = Ka(t.name), a = String(t.type || "").toLowerCase();
   return e.some((o) => {
     if (o.includes("/")) {
       if (o.endsWith("/*")) {
-        const h = o.slice(0, -1);
-        return a.startsWith(h);
+        const u = o.slice(0, -1);
+        return a.startsWith(u);
       }
       return a === o;
     }
     return n === o;
   });
 }
-function Zi(t, e = "en", n = {}) {
+function cs(t, e = "en", n = {}) {
   if (typeof t != "number" || isNaN(t) || t === 0)
     return "0 " + (n["unit-b"] || "B");
   const a = 1024, o = [
@@ -4637,11 +4726,11 @@ function Zi(t, e = "en", n = {}) {
     n["unit-kb"] || "KB",
     n["unit-mb"] || "MB",
     n["unit-gb"] || "GB"
-  ], h = Math.floor(Math.log(t) / Math.log(a)), i = Math.min(h, o.length - 1), c = t / Math.pow(a, i);
+  ], u = Math.floor(Math.log(t) / Math.log(a)), i = Math.min(u, o.length - 1), d = t / Math.pow(a, i);
   return new Intl.NumberFormat(e, {
     maximumFractionDigits: 1,
     minimumFractionDigits: 0
-  }).format(c) + " " + o[i];
+  }).format(d) + " " + o[i];
 }
 (function() {
   const t = "data-ashlar-upload", e = "ashlarUpload", n = "file", a = "file_ids[]";
@@ -4664,42 +4753,42 @@ function Zi(t, e = "en", n = {}) {
     "data-ashlar-upload-local-id": { type: "string", description: "Client-generated unique ID for tracking file item in DOM" },
     "data-ashlar-upload-size": { type: "integer", min: 0, description: "File size in bytes" },
     "data-ashlar-upload-ext": { type: "string", description: "Normalized file extension" }
-  }, h = J(o);
+  }, u = J(o);
   function i(r, l, g) {
-    return Zi(r, l, g);
+    return cs(r, l, g);
   }
-  function c() {
+  function d() {
     const r = document.querySelector('meta[name="csrf-token"]');
     return r ? r.getAttribute("content") : "";
   }
   function s(r) {
-    this.dom = r, Y(this, r, h), this.dict = Fn(r, "data-ashlar-upload-dict"), this.locale = Z(r), this.zone = r.querySelector("[data-ashlar-upload-zone]") || r, this.list = r.querySelector("[data-ashlar-upload-list]"), this.input = r.querySelector('input[type="file"]'), this.input || K('[ashlar-upload] Missing <input type="file"> in container:', r);
+    this.dom = r, Y(this, r, u), this.dict = Hn(r, "data-ashlar-upload-dict"), this.locale = Z(r), this.zone = r.querySelector("[data-ashlar-upload-zone]") || r, this.list = r.querySelector("[data-ashlar-upload-list]"), this.input = r.querySelector('input[type="file"]'), this.input || K('[ashlar-upload] Missing <input type="file"> in container:', r);
     const l = r.getAttribute("data-ashlar-upload-accept") || (this.input ? this.input.getAttribute("accept") : "");
-    return this.allowedExts = Yi(l), this.uploadedFiles = /* @__PURE__ */ new Map(), this.fileIdCounter = 0, this._dragDepth = 0, this._hydrate(), this._bindEvents(), this;
+    return this.allowedExts = os(l), this.uploadedFiles = /* @__PURE__ */ new Map(), this.fileIdCounter = 0, this._dragDepth = 0, this._hydrate(), this._bindEvents(), this;
   }
   s.prototype._hydrate = function() {
     const r = this;
     if (!this.list) return;
     const l = this.list.querySelectorAll("[data-ashlar-upload-item]");
     for (let m = 0; m < l.length; m++) {
-      const d = l[m], p = d.getAttribute("data-ashlar-upload-id"), b = "file-" + ++r.fileIdCounter;
-      d.setAttribute("data-ashlar-upload-local-id", b);
-      const f = d.querySelector('[data-ashlar-field="name"]'), u = d.querySelector('[data-ashlar-field="sizeText"]'), _ = d.getAttribute("data-ashlar-upload-size"), E = _ ? parseInt(_, 10) : null;
-      r.uploadedFiles.set(b, {
-        serverId: p || null,
-        name: f ? f.textContent.trim() : "",
-        size: E !== null && !isNaN(E) ? E : u ? u.textContent.trim() : ""
+      const _ = l[m], f = _.getAttribute("data-ashlar-upload-id"), y = "file-" + ++r.fileIdCounter;
+      _.setAttribute("data-ashlar-upload-local-id", y);
+      const h = _.querySelector('[data-ashlar-field="name"]'), c = _.querySelector('[data-ashlar-field="sizeText"]'), p = _.getAttribute("data-ashlar-upload-size"), E = p ? parseInt(p, 10) : null;
+      r.uploadedFiles.set(y, {
+        serverId: f || null,
+        name: h ? h.textContent.trim() : "",
+        size: E !== null && !isNaN(E) ? E : c ? c.textContent.trim() : ""
       });
     }
     const g = this.dom.querySelectorAll('input[type="hidden"]');
     for (let m = 0; m < g.length; m++) {
-      const d = g[m];
-      if (d.name === r.idsFieldName && d.value && !Array.from(r.uploadedFiles.values()).some(function(b) {
-        return String(b.serverId) === String(d.value);
+      const _ = g[m];
+      if (_.name === r.idsFieldName && _.value && !Array.from(r.uploadedFiles.values()).some(function(y) {
+        return String(y.serverId) === String(_.value);
       })) {
-        const b = "file-" + ++r.fileIdCounter;
-        r.uploadedFiles.set(b, {
-          serverId: d.value,
+        const y = "file-" + ++r.fileIdCounter;
+        r.uploadedFiles.set(y, {
+          serverId: _.value,
           name: "",
           size: ""
         });
@@ -4734,8 +4823,8 @@ function Zi(t, e = "en", n = {}) {
       if (!g || !r.list || !r.list.contains(g) || g.disabled) return;
       const m = g.closest("[data-ashlar-upload-item]");
       if (m) {
-        const d = m.getAttribute("data-ashlar-upload-local-id");
-        d && r.remove(d);
+        const _ = m.getAttribute("data-ashlar-upload-local-id");
+        _ && r.remove(_);
       }
     }, this._onRequestUpload = function(l) {
       l.detail && l.detail.files && r.upload(l.detail.files);
@@ -4750,37 +4839,37 @@ function Zi(t, e = "en", n = {}) {
   }, s.prototype.upload = function(r) {
     const l = this, g = Array.from(r);
     for (let m = 0; m < g.length; m++) {
-      const d = g[m];
+      const _ = g[m];
       if (l.maxFiles > 0 && l.uploadedFiles.size >= l.maxFiles) {
         q(l.dom, "ashlar-upload:invalid", {
-          file: d,
+          file: _,
           reason: "max-files"
         });
         continue;
       }
-      if (!Ji(d, l.allowedExts)) {
+      if (!ls(_, l.allowedExts)) {
         q(l.dom, "ashlar-upload:invalid", {
-          file: d,
+          file: _,
           reason: "accept"
         });
         continue;
       }
-      if (l.maxSize > 0 && d.size > l.maxSize) {
+      if (l.maxSize > 0 && _.size > l.maxSize) {
         q(l.dom, "ashlar-upload:invalid", {
-          file: d,
+          file: _,
           reason: "max-size"
         });
         continue;
       }
-      $(l.dom, "ashlar-upload:before-upload", { file: d }).defaultPrevented || l._uploadSingleFile(d);
+      $(l.dom, "ashlar-upload:before-upload", { file: _ }).defaultPrevented || l._uploadSingleFile(_);
     }
   }, s.prototype._uploadSingleFile = function(r) {
-    const l = this, g = "file-" + ++l.fileIdCounter, m = Fa(r.name);
-    let d = null;
+    const l = this, g = "file-" + ++l.fileIdCounter, m = Ka(r.name);
+    let _ = null;
     if (this.list) {
-      const _ = at(this.dom, "ashlar-upload-item", "ashlar-upload");
-      if (_ && (d = _.firstElementChild, d)) {
-        d.setAttribute("data-ashlar-upload-item", ""), d.setAttribute("data-ashlar-upload-local-id", g), d.setAttribute("data-ashlar-upload-ext", m), d.setAttribute("data-ashlar-upload-state", "uploading"), st(d, {
+      const p = it(this.dom, "ashlar-upload-item", "ashlar-upload");
+      if (p && (_ = p.firstElementChild, _)) {
+        _.setAttribute("data-ashlar-upload-item", ""), _.setAttribute("data-ashlar-upload-local-id", g), _.setAttribute("data-ashlar-upload-ext", m), _.setAttribute("data-ashlar-upload-state", "uploading"), at(_, {
           name: r.name,
           sizeText: "0%",
           removeLabel: l.dict.remove || "Remove",
@@ -4788,60 +4877,60 @@ function Zi(t, e = "en", n = {}) {
           error: !1,
           deleting: !1
         });
-        const E = d.querySelector('[data-ashlar-upload-action="remove"]');
+        const E = _.querySelector('[data-ashlar-upload-action="remove"]');
         E && (E.disabled = !0);
-        const T = d.querySelector("[data-ashlar-progress]");
-        T && T.setAttribute("data-ashlar-progress", "0"), l.list.appendChild(d);
+        const T = _.querySelector("[data-ashlar-progress]");
+        T && T.setAttribute("data-ashlar-progress", "0"), l.list.appendChild(_);
       }
     }
-    const p = new FormData();
-    p.append(l.fileFieldName, r);
-    const b = this.dom.querySelectorAll("input, select, textarea");
-    for (let _ = 0; _ < b.length; _++) {
-      const E = b[_];
-      !E.name || E.name === l.idsFieldName || E.type === "file" || (E.type === "checkbox" || E.type === "radio") && !E.checked || p.append(E.name, E.value);
+    const f = new FormData();
+    f.append(l.fileFieldName, r);
+    const y = this.dom.querySelectorAll("input, select, textarea");
+    for (let p = 0; p < y.length; p++) {
+      const E = y[p];
+      !E.name || E.name === l.idsFieldName || E.type === "file" || (E.type === "checkbox" || E.type === "radio") && !E.checked || f.append(E.name, E.value);
     }
-    const f = new XMLHttpRequest();
+    const h = new XMLHttpRequest();
     l.uploadedFiles.set(g, {
       serverId: null,
       name: r.name,
       size: r.size,
-      xhr: f
-    }), f.upload.addEventListener("progress", function(_) {
-      if (_.lengthComputable) {
-        const E = Math.round(_.loaded / _.total * 100);
-        if (d) {
-          const T = d.querySelector("[data-ashlar-progress]");
-          T && T.setAttribute("data-ashlar-progress", String(E)), st(d, { sizeText: E + "%" });
+      xhr: h
+    }), h.upload.addEventListener("progress", function(p) {
+      if (p.lengthComputable) {
+        const E = Math.round(p.loaded / p.total * 100);
+        if (_) {
+          const T = _.querySelector("[data-ashlar-progress]");
+          T && T.setAttribute("data-ashlar-progress", String(E)), at(_, { sizeText: E + "%" });
         }
         q(l.dom, "ashlar-upload:progress", {
           localId: g,
           file: r,
           percent: E,
-          loaded: _.loaded,
-          total: _.total
+          loaded: p.loaded,
+          total: p.total
         });
       }
-    }), f.addEventListener("load", function() {
-      const _ = l.uploadedFiles.get(g);
-      if (_ && delete _.xhr, f.status >= 200 && f.status < 300) {
+    }), h.addEventListener("load", function() {
+      const p = l.uploadedFiles.get(g);
+      if (p && delete p.xhr, h.status >= 200 && h.status < 300) {
         let E;
         try {
-          E = JSON.parse(f.responseText);
+          E = JSON.parse(h.responseText);
         } catch (L) {
-          u(l.dict.error || "Error", f.status, L);
+          c(l.dict.error || "Error", h.status, L);
           return;
         }
         const T = E.id || E.serverId;
-        if (d) {
-          d.removeAttribute("data-ashlar-upload-state"), T && d.setAttribute("data-ashlar-upload-id", String(T)), st(d, {
+        if (_) {
+          _.removeAttribute("data-ashlar-upload-state"), T && _.setAttribute("data-ashlar-upload-id", String(T)), at(_, {
             sizeText: i(E.size || r.size, l.locale, l.dict),
             uploading: !1
           });
-          const L = d.querySelector('[data-ashlar-upload-action="remove"]');
+          const L = _.querySelector('[data-ashlar-upload-action="remove"]');
           L && (L.disabled = !1);
         }
-        _ && (_.serverId = T, _.size = E.size || r.size, _.name = E.name || r.name), l._syncHiddenInputs(), q(l.dom, "ashlar-upload:uploaded", {
+        p && (p.serverId = T, p.size = E.size || r.size, p.name = E.name || r.name), l._syncHiddenInputs(), q(l.dom, "ashlar-upload:uploaded", {
           localId: g,
           serverId: T,
           name: E.name || r.name,
@@ -4851,80 +4940,80 @@ function Zi(t, e = "en", n = {}) {
       } else {
         let E = "";
         try {
-          E = JSON.parse(f.responseText).message || "";
+          E = JSON.parse(h.responseText).message || "";
         } catch {
         }
-        u(E, f.status, null);
+        c(E, h.status, null);
       }
-    }), f.addEventListener("error", function() {
-      const _ = l.uploadedFiles.get(g);
-      _ && delete _.xhr, u("", 0, null);
+    }), h.addEventListener("error", function() {
+      const p = l.uploadedFiles.get(g);
+      p && delete p.xhr, c("", 0, null);
     });
-    function u(_, E, T) {
-      if (d) {
-        d.setAttribute("data-ashlar-upload-state", "error"), st(d, {
+    function c(p, E, T) {
+      if (_) {
+        _.setAttribute("data-ashlar-upload-state", "error"), at(_, {
           sizeText: l.dict.error || "Error",
           uploading: !1,
           error: !0
         });
-        const L = d.querySelector('[data-ashlar-upload-action="remove"]');
+        const L = _.querySelector('[data-ashlar-upload-action="remove"]');
         L && (L.disabled = !1);
       }
       q(l.dom, "ashlar-upload:error", {
         file: r,
-        message: _,
+        message: p,
         status: E,
         error: T
       });
     }
-    l.uploadUrl ? (f.open("POST", l.uploadUrl), f.setRequestHeader("X-CSRF-TOKEN", c()), f.setRequestHeader("X-Requested-With", "XMLHttpRequest"), f.setRequestHeader("Accept", "application/json"), f.send(p)) : K("[ashlar-upload] No upload URL configured (missing data-ashlar-upload)");
+    l.uploadUrl ? (h.open("POST", l.uploadUrl), h.setRequestHeader("X-CSRF-TOKEN", d()), h.setRequestHeader("X-Requested-With", "XMLHttpRequest"), h.setRequestHeader("Accept", "application/json"), h.send(f)) : K("[ashlar-upload] No upload URL configured (missing data-ashlar-upload)");
   }, s.prototype.remove = function(r) {
     const l = this;
     let g = null, m = null;
     if (l.uploadedFiles.has(r))
       g = r, m = l.uploadedFiles.get(r);
     else
-      for (const [f, u] of l.uploadedFiles)
-        if (String(u.serverId) === String(r)) {
-          g = f, m = u;
+      for (const [h, c] of l.uploadedFiles)
+        if (String(c.serverId) === String(r)) {
+          g = h, m = c;
           break;
         }
     if (!g || !m || $(l.dom, "ashlar-upload:before-remove", {
       localId: g,
       serverId: m.serverId
     }).defaultPrevented) return;
-    const p = l.list ? l.list.querySelector('[data-ashlar-upload-local-id="' + g + '"]') : null;
+    const f = l.list ? l.list.querySelector('[data-ashlar-upload-local-id="' + g + '"]') : null;
     if (m.xhr && typeof m.xhr.abort == "function" && m.xhr.abort(), !m.serverId) {
-      p && p.remove(), l.uploadedFiles.delete(g), l._syncHiddenInputs(), q(l.dom, "ashlar-upload:removed", { localId: g, serverId: null });
+      f && f.remove(), l.uploadedFiles.delete(g), l._syncHiddenInputs(), q(l.dom, "ashlar-upload:removed", { localId: g, serverId: null });
       return;
     }
-    let b = null;
-    if (l.deleteUrlPattern ? b = l.deleteUrlPattern.replace("{id}", encodeURIComponent(m.serverId)) : l.uploadUrl && l.uploadUrl.includes("{id}") && (b = l.uploadUrl.replace("{id}", encodeURIComponent(m.serverId))), !b) {
-      p && p.remove(), l.uploadedFiles.delete(g), l._syncHiddenInputs(), q(l.dom, "ashlar-upload:removed", { localId: g, serverId: m.serverId });
+    let y = null;
+    if (l.deleteUrlPattern ? y = l.deleteUrlPattern.replace("{id}", encodeURIComponent(m.serverId)) : l.uploadUrl && l.uploadUrl.includes("{id}") && (y = l.uploadUrl.replace("{id}", encodeURIComponent(m.serverId))), !y) {
+      f && f.remove(), l.uploadedFiles.delete(g), l._syncHiddenInputs(), q(l.dom, "ashlar-upload:removed", { localId: g, serverId: m.serverId });
       return;
     }
-    p && (p.setAttribute("data-ashlar-upload-state", "deleting"), st(p, { deleting: !0 })), fetch(b, {
+    f && (f.setAttribute("data-ashlar-upload-state", "deleting"), at(f, { deleting: !0 })), fetch(y, {
       method: "DELETE",
       headers: {
-        "X-CSRF-TOKEN": c(),
+        "X-CSRF-TOKEN": d(),
         "X-Requested-With": "XMLHttpRequest",
         Accept: "application/json"
       }
-    }).then(function(f) {
-      f.ok ? (p && p.remove(), l.uploadedFiles.delete(g), l._syncHiddenInputs(), q(l.dom, "ashlar-upload:removed", {
+    }).then(function(h) {
+      h.ok ? (f && f.remove(), l.uploadedFiles.delete(g), l._syncHiddenInputs(), q(l.dom, "ashlar-upload:removed", {
         localId: g,
         serverId: m.serverId
-      })) : (p && (p.removeAttribute("data-ashlar-upload-state"), st(p, { deleting: !1 })), q(l.dom, "ashlar-upload:error", {
+      })) : (f && (f.removeAttribute("data-ashlar-upload-state"), at(f, { deleting: !1 })), q(l.dom, "ashlar-upload:error", {
         file: m,
         message: "",
-        status: f.status
+        status: h.status
       }));
-    }).catch(function(f) {
-      p && (p.removeAttribute("data-ashlar-upload-state"), st(p, { deleting: !1 })), q(l.dom, "ashlar-upload:error", {
+    }).catch(function(h) {
+      f && (f.removeAttribute("data-ashlar-upload-state"), at(f, { deleting: !1 })), q(l.dom, "ashlar-upload:error", {
         file: m,
         message: "",
         status: 0,
-        error: f
+        error: h
       });
     });
   }, s.prototype.clear = function() {
@@ -4936,7 +5025,7 @@ function Zi(t, e = "en", n = {}) {
           r.deleteUrlPattern ? m = r.deleteUrlPattern.replace("{id}", encodeURIComponent(g.serverId)) : r.uploadUrl && r.uploadUrl.includes("{id}") && (m = r.uploadUrl.replace("{id}", encodeURIComponent(g.serverId))), m && fetch(m, {
             method: "DELETE",
             headers: {
-              "X-CSRF-TOKEN": c(),
+              "X-CSRF-TOKEN": d(),
               "X-Requested-With": "XMLHttpRequest",
               Accept: "application/json"
             }
@@ -4967,7 +5056,7 @@ function Zi(t, e = "en", n = {}) {
     attributes: o
   });
 })();
-function Pa(t, e) {
+function ja(t, e) {
   if (t.length !== 1) return t;
   const n = t.charCodeAt(0);
   if (n >= 65 && n <= 90) {
@@ -4984,20 +5073,20 @@ function Pa(t, e) {
   }
   return t;
 }
-function Ba(t) {
+function Va(t) {
   if (t == null || t === "") return "";
   const e = String(t);
   if (typeof TextEncoder < "u" && typeof btoa < "u") {
     const n = new TextEncoder().encode(e);
     let a = "";
     const o = n.length;
-    for (let h = 0; h < o; h++)
-      a += String.fromCharCode(n[h]);
+    for (let u = 0; u < o; u++)
+      a += String.fromCharCode(n[u]);
     return btoa(a);
   }
   return typeof Buffer < "u" ? Buffer.from(e, "utf-8").toString("base64") : "";
 }
-function Ua(t) {
+function Ga(t) {
   if (t == null || t === "") return "";
   try {
     const e = String(t).trim();
@@ -5014,16 +5103,16 @@ function Ua(t) {
   }
   return t;
 }
-function Ha(t, e) {
+function $a(t, e) {
   const n = String(e || "ashlar-ashlar");
   let a;
   typeof TextEncoder < "u" ? a = new TextEncoder().encode(n) : typeof Buffer < "u" ? a = Buffer.from(n, "utf-8") : a = [108, 110];
-  const o = a.length || 1, h = new Uint8Array(t.length);
+  const o = a.length || 1, u = new Uint8Array(t.length);
   for (let i = 0; i < t.length; i++)
-    h[i] = t[i] ^ a[i % o];
-  return h;
+    u[i] = t[i] ^ a[i % o];
+  return u;
 }
-function za(t, e = "ashlar-ashlar") {
+function Qa(t, e = "ashlar-ashlar") {
   if (t == null || t === "") return "";
   const n = String(t);
   let a;
@@ -5033,13 +5122,13 @@ function za(t, e = "ashlar-ashlar") {
     a = Buffer.from(n, "utf-8");
   else
     return "";
-  const o = Ha(a, e);
-  let h = "";
+  const o = $a(a, e);
+  let u = "";
   for (let i = 0; i < o.length; i++)
-    h += String.fromCharCode(o[i]);
-  return typeof btoa < "u" ? btoa(h) : typeof Buffer < "u" ? Buffer.from(o).toString("base64") : "";
+    u += String.fromCharCode(o[i]);
+  return typeof btoa < "u" ? btoa(u) : typeof Buffer < "u" ? Buffer.from(o).toString("base64") : "";
 }
-function Wa(t, e = "ashlar-ashlar") {
+function Xa(t, e = "ashlar-ashlar") {
   if (t == null || t === "") return "";
   try {
     const n = String(t).trim();
@@ -5053,17 +5142,17 @@ function Wa(t, e = "ashlar-ashlar") {
     const o = new Uint8Array(a.length);
     for (let i = 0; i < a.length; i++)
       o[i] = a.charCodeAt(i);
-    const h = Ha(o, e);
+    const u = $a(o, e);
     if (typeof TextDecoder < "u")
-      return new TextDecoder().decode(h);
+      return new TextDecoder().decode(u);
     if (typeof Buffer < "u")
-      return Buffer.from(h).toString("utf-8");
+      return Buffer.from(u).toString("utf-8");
   } catch {
     return t;
   }
   return t;
 }
-function Ka(t) {
+function Ya(t) {
   if (typeof t == "number" || typeof t == "string" && /^-?\d+$/.test(String(t).trim()))
     return { codec: "rot", shift: Number(t) || 13, key: "ashlar-ashlar" };
   if (t && typeof t == "object") {
@@ -5072,22 +5161,22 @@ function Ka(t) {
   }
   return { codec: "rot", shift: 13, key: "ashlar-ashlar" };
 }
-function ts(t, e = 13) {
+function ds(t, e = 13) {
   if (t == null || (typeof t != "string" && (t = String(t)), t.length === 0)) return "";
-  const n = Ka(e);
-  return n.codec === "base64" ? Ba(t) : n.codec === "xor" ? za(t, n.key) : t.replace(/[a-zA-Z0-9]/g, (a) => Pa(a, n.shift));
+  const n = Ya(e);
+  return n.codec === "base64" ? Va(t) : n.codec === "xor" ? Qa(t, n.key) : t.replace(/[a-zA-Z0-9]/g, (a) => ja(a, n.shift));
 }
-function an(t, e = 13) {
+function ln(t, e = 13) {
   if (t == null || (typeof t != "string" && (t = String(t)), t.length === 0)) return "";
-  const n = Ka(e);
-  return n.codec === "base64" ? Ua(t) : n.codec === "xor" ? Wa(t, n.key) : t.replace(/[a-zA-Z0-9]/g, (a) => Pa(a, -n.shift));
+  const n = Ya(e);
+  return n.codec === "base64" ? Ga(t) : n.codec === "xor" ? Xa(t, n.key) : t.replace(/[a-zA-Z0-9]/g, (a) => ja(a, -n.shift));
 }
 (function() {
   const t = "data-ashlar-obfuscator", e = "ashlarObfuscator";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   function n(i) {
-    const c = i[e];
-    c && c.deobfuscate();
+    const d = i[e];
+    d && d.deobfuscate();
   }
   const a = {
     "data-ashlar-obfuscator": { type: "enum", values: ["rot13", "base64", "xor"], fallback: "rot13", effect: n, description: "Codec used to deobfuscate text or links" },
@@ -5099,51 +5188,51 @@ function an(t, e = 13) {
   }
   o.prototype.deobfuscate = function() {
     const i = !!(this.dom.matches && (this.dom.matches("a") || this.dom.matches("area")));
-    if (this._originalHref === null && i && this.dom.hasAttribute("href") && (this._originalHref = this.dom.getAttribute("href")), (!this._originalTextNodes || this._originalTextNodes.length === 0 || this._originalTextNodes.some((f) => !this.dom.contains(f.node))) && (this._originalTextNodes = [], typeof document < "u" && document.createTreeWalker)) {
-      const f = document.createTreeWalker(this.dom, NodeFilter.SHOW_TEXT, {
-        acceptNode: function(u) {
-          return u.parentElement && u.parentElement.hasAttribute("data-ashlar-external-links-hint") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+    if (this._originalHref === null && i && this.dom.hasAttribute("href") && (this._originalHref = this.dom.getAttribute("href")), (!this._originalTextNodes || this._originalTextNodes.length === 0 || this._originalTextNodes.some((h) => !this.dom.contains(h.node))) && (this._originalTextNodes = [], typeof document < "u" && document.createTreeWalker)) {
+      const h = document.createTreeWalker(this.dom, NodeFilter.SHOW_TEXT, {
+        acceptNode: function(c) {
+          return c.parentElement && c.parentElement.hasAttribute("data-ashlar-external-links-hint") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
         }
       });
-      for (; f.nextNode(); )
+      for (; h.nextNode(); )
         this._originalTextNodes.push({
-          node: f.currentNode,
-          raw: f.currentNode.nodeValue
+          node: h.currentNode,
+          raw: h.currentNode.nodeValue
         });
     }
     const s = this.dom.getAttribute(t), r = parseInt(s, 10), l = isNaN(r) ? 13 : r, g = (this.dom.getAttribute("data-ashlar-obfuscator-codec") || "").toLowerCase().trim(), m = this.dom.getAttribute("data-ashlar-obfuscator-key");
-    let d = "rot";
-    g === "xor" || g === "base64" ? d = g : m && (d = "xor");
-    const p = m || "ashlar-ashlar", b = { codec: d, shift: l, key: p };
+    let _ = "rot";
+    g === "xor" || g === "base64" ? _ = g : m && (_ = "xor");
+    const f = m || "ashlar-ashlar", y = { codec: _, shift: l, key: f };
     if (this._originalTextNodes)
-      for (let f = 0; f < this._originalTextNodes.length; f++) {
-        const u = this._originalTextNodes[f];
-        u.node && u.raw && u.raw.length > 0 && (u.node.nodeValue = an(u.raw, b));
+      for (let h = 0; h < this._originalTextNodes.length; h++) {
+        const c = this._originalTextNodes[h];
+        c.node && c.raw && c.raw.length > 0 && (c.node.nodeValue = ln(c.raw, y));
       }
     if (i && this._originalHref) {
-      const f = an(this._originalHref, b);
-      this.dom.setAttribute("href", f);
+      const h = ln(this._originalHref, y);
+      this.dom.setAttribute("href", h);
     }
     q(this.dom, "ashlar-obfuscator:deobfuscated", {
       target: this.dom,
-      codec: d,
+      codec: _,
       shift: l,
-      key: d === "xor" ? p : null
+      key: _ === "xor" ? f : null
     });
   }, o.prototype.destroy = function() {
     if (this.dom[e]) {
       if (this._originalTextNodes)
         for (let i = 0; i < this._originalTextNodes.length; i++) {
-          const c = this._originalTextNodes[i];
-          c.node && c.raw && (c.node.nodeValue = c.raw);
+          const d = this._originalTextNodes[i];
+          d.node && d.raw && (d.node.nodeValue = d.raw);
         }
       this._originalHref !== null && this.dom.setAttribute("href", this._originalHref), delete this.dom[e];
     }
   };
-  const h = j(t, e, o, "ashlar-obfuscator", {
+  const u = j(t, e, o, "ashlar-obfuscator", {
     attributes: a
   });
-  h.obfuscate = ts, h.deobfuscate = an, h.utf8ToBase64 = Ba, h.base64ToUtf8 = Ua, h.xorObfuscate = za, h.xorDeobfuscate = Wa;
+  u.obfuscate = ds, u.deobfuscate = ln, u.utf8ToBase64 = Va, u.base64ToUtf8 = Ga, u.xorObfuscate = Qa, u.xorDeobfuscate = Xa;
 })();
 (function() {
   const t = "a[href], area[href]", e = "ashlarExternalLinks";
@@ -5153,48 +5242,48 @@ function an(t, e = 13) {
     "data-ashlar-external-links-hint": { type: "marker", description: "Marks the visually hidden hint span appended inside a processed link" },
     "data-ashlar-external-links-label": { type: "string", fallback: "(opens in new tab)", description: "Text of the screen reader hint, for pages that are not in English. Set on the html element for the whole page, or on any ancestor for one part of it; the nearest one wins. Read when a link is decorated and when the page language changes." }
   };
-  function a(c) {
-    return c.isContentEditable ? !1 : (c.protocol === "http:" || c.protocol === "https:") && c.hostname !== window.location.hostname;
+  function a(d) {
+    return d.isContentEditable ? !1 : (d.protocol === "http:" || d.protocol === "https:") && d.hostname !== window.location.hostname;
   }
-  function o(c) {
-    return ((c.closest("[data-ashlar-external-links-label]") || document.documentElement).getAttribute("data-ashlar-external-links-label") || "").trim() || n["data-ashlar-external-links-label"].fallback;
+  function o(d) {
+    return ((d.closest("[data-ashlar-external-links-label]") || document.documentElement).getAttribute("data-ashlar-external-links-label") || "").trim() || n["data-ashlar-external-links-label"].fallback;
   }
-  function h(c) {
-    return this.dom = c, this._added = null, this.sync(), this;
+  function u(d) {
+    return this.dom = d, this._added = null, this.sync(), this;
   }
-  h.prototype.sync = function() {
-    const c = a(this.dom);
-    c && !this._added ? this._decorate() : !c && this._added && this._restore();
-  }, h.prototype._decorate = function() {
-    const c = this.dom;
-    if (c.getAttribute("data-ashlar-external-link") === "processed") return;
-    const s = ["noopener", "noreferrer"].filter((l) => !c.relList.contains(l)), r = document.createElement("span");
-    r.setAttribute("data-ashlar-external-links-hint", ""), r.textContent = o(c), this._added = { target: c.getAttribute("target"), rel: s, hint: r }, c.target = "_blank", c.relList.add(...s), c.appendChild(r), c.setAttribute("data-ashlar-external-link", "processed"), q(c, "ashlar-external-links:processed", {
-      link: c,
-      href: c.href
+  u.prototype.sync = function() {
+    const d = a(this.dom);
+    d && !this._added ? this._decorate() : !d && this._added && this._restore();
+  }, u.prototype._decorate = function() {
+    const d = this.dom;
+    if (d.getAttribute("data-ashlar-external-link") === "processed") return;
+    const s = ["noopener", "noreferrer"].filter((l) => !d.relList.contains(l)), r = document.createElement("span");
+    r.setAttribute("data-ashlar-external-links-hint", ""), r.textContent = o(d), this._added = { target: d.getAttribute("target"), rel: s, hint: r }, d.target = "_blank", d.relList.add(...s), d.appendChild(r), d.setAttribute("data-ashlar-external-link", "processed"), q(d, "ashlar-external-links:processed", {
+      link: d,
+      href: d.href
     });
-  }, h.prototype._restore = function() {
-    const c = this.dom, s = this._added;
-    s && (this._added = null, s.hint.remove(), s.target === null ? c.removeAttribute("target") : c.setAttribute("target", s.target), c.relList.remove(...s.rel), c.relList.length || c.removeAttribute("rel"), c.removeAttribute("data-ashlar-external-link"));
-  }, h.prototype.destroy = function() {
+  }, u.prototype._restore = function() {
+    const d = this.dom, s = this._added;
+    s && (this._added = null, s.hint.remove(), s.target === null ? d.removeAttribute("target") : d.setAttribute("target", s.target), d.relList.remove(...s.rel), d.relList.length || d.removeAttribute("rel"), d.removeAttribute("data-ashlar-external-link"));
+  }, u.prototype.destroy = function() {
     this._restore(), delete this.dom[e];
   };
-  const i = j(t, e, h, "ashlar-external-links", {
+  const i = j(t, e, u, "ashlar-external-links", {
     attributes: n,
-    onAttributeChange: function(c) {
-      c[e].sync();
+    onAttributeChange: function(d) {
+      d[e].sync();
     }
   });
-  i.process = function(c) {
-    const s = c || document.body;
+  i.process = function(d) {
+    const s = d || document.body;
     i(s);
     for (const r of s.querySelectorAll(t)) r[e].sync();
   }, Yt(), document.addEventListener("ashlar-core:locale-change", function() {
-    for (const c of document.querySelectorAll("[data-ashlar-external-links-hint]"))
-      c.textContent = o(c.parentElement);
+    for (const d of document.querySelectorAll("[data-ashlar-external-links-hint]"))
+      d.textContent = o(d.parentElement);
   }), gt(function() {
-    document.body.addEventListener("click", function(c) {
-      const s = c.target.closest("a, area");
+    document.body.addEventListener("click", function(d) {
+      const s = d.target.closest("a, area");
       s && s.getAttribute("data-ashlar-external-link") === "processed" && q(s, "ashlar-external-links:clicked", {
         link: s,
         href: s.href,
@@ -5210,105 +5299,105 @@ function an(t, e = 13) {
   function a() {
     n = document.createElement("div"), n.className = "ashlar-link-status", document.body.appendChild(n);
   }
-  function o(u) {
-    n && (n.textContent = u, n.classList.add("ashlar-link-status--visible"));
+  function o(c) {
+    n && (n.textContent = c, n.classList.add("ashlar-link-status--visible"));
   }
-  function h() {
+  function u() {
     n && n.classList.remove("ashlar-link-status--visible");
   }
-  function i(u, _) {
-    if (_.target.closest("a, button, input, select, textarea")) return;
-    const E = u.querySelector("a");
+  function i(c, p) {
+    if (p.target.closest("a, button, input, select, textarea")) return;
+    const E = c.querySelector("a");
     if (!E) return;
     const T = E.getAttribute("href");
-    if (!T || !Ft(T, "href")) return;
-    if (_.ctrlKey || _.metaKey || _.button === 1) {
+    if (!T || !Mt(T, "href")) return;
+    if (p.ctrlKey || p.metaKey || p.button === 1) {
       window.open(T, "_blank", "noopener,noreferrer");
       return;
     }
-    $(u, "ashlar-link:navigate", { target: u, href: T, link: E }).defaultPrevented || E.click();
+    $(c, "ashlar-link:navigate", { target: c, href: T, link: E }).defaultPrevented || E.click();
   }
-  function c(u) {
-    const _ = u.querySelector("a");
-    if (!_) return;
-    const E = _.getAttribute("href");
+  function d(c) {
+    const p = c.querySelector("a");
+    if (!p) return;
+    const E = p.getAttribute("href");
     E && o(E);
   }
   function s() {
-    h();
+    u();
   }
-  function r(u) {
-    u[e + "Row"] || !u.querySelector("a") || (u[e + "Row"] = !0, u._ashlarLinkClick = function(E) {
-      i(u, E);
-    }, u._ashlarLinkEnter = function() {
-      c(u);
-    }, u.addEventListener("click", u._ashlarLinkClick), u.addEventListener("mouseenter", u._ashlarLinkEnter), u.addEventListener("mouseleave", s));
+  function r(c) {
+    c[e + "Row"] || !c.querySelector("a") || (c[e + "Row"] = !0, c._ashlarLinkClick = function(E) {
+      i(c, E);
+    }, c._ashlarLinkEnter = function() {
+      d(c);
+    }, c.addEventListener("click", c._ashlarLinkClick), c.addEventListener("mouseenter", c._ashlarLinkEnter), c.addEventListener("mouseleave", s));
   }
-  function l(u) {
-    u[e + "Row"] && (u._ashlarLinkClick && u.removeEventListener("click", u._ashlarLinkClick), u._ashlarLinkEnter && u.removeEventListener("mouseenter", u._ashlarLinkEnter), u.removeEventListener("mouseleave", s), delete u._ashlarLinkClick, delete u._ashlarLinkEnter, delete u[e + "Row"]);
+  function l(c) {
+    c[e + "Row"] && (c._ashlarLinkClick && c.removeEventListener("click", c._ashlarLinkClick), c._ashlarLinkEnter && c.removeEventListener("mouseenter", c._ashlarLinkEnter), c.removeEventListener("mouseleave", s), delete c._ashlarLinkClick, delete c._ashlarLinkEnter, delete c[e + "Row"]);
   }
-  function g(u) {
-    if (!u[e + "Init"]) return;
-    const _ = u.tagName;
-    if (_ === "TABLE" || _ === "TBODY") {
-      const E = _ === "TABLE" && u.querySelector("tbody") || u;
+  function g(c) {
+    if (!c[e + "Init"]) return;
+    const p = c.tagName;
+    if (p === "TABLE" || p === "TBODY") {
+      const E = p === "TABLE" && c.querySelector("tbody") || c;
       for (const T of E.querySelectorAll("tr"))
         l(T);
     } else
-      l(u);
-    delete u[e + "Init"];
+      l(c);
+    delete c[e + "Init"];
   }
-  function m(u) {
-    if (u[e + "Init"]) return;
-    u[e + "Init"] = !0;
-    const _ = u.tagName;
-    if (_ === "TABLE" || _ === "TBODY") {
-      const E = _ === "TABLE" && u.querySelector("tbody") || u;
+  function m(c) {
+    if (c[e + "Init"]) return;
+    c[e + "Init"] = !0;
+    const p = c.tagName;
+    if (p === "TABLE" || p === "TBODY") {
+      const E = p === "TABLE" && c.querySelector("tbody") || c;
       for (const T of E.querySelectorAll("tr"))
         r(T);
     } else
-      r(u);
+      r(c);
   }
-  function d(u) {
-    u.hasAttribute && u.hasAttribute(t) && m(u);
-    const _ = u.querySelectorAll ? u.querySelectorAll("[" + t + "]") : [];
-    for (const E of _)
+  function _(c) {
+    c.hasAttribute && c.hasAttribute(t) && m(c);
+    const p = c.querySelectorAll ? c.querySelectorAll("[" + t + "]") : [];
+    for (const E of p)
       m(E);
   }
-  function p() {
+  function f() {
     gt(function() {
       fe({
         query: "[" + t + "]",
-        onInit: function(u) {
-          d(u);
+        onInit: function(c) {
+          _(c);
         },
-        onSubtreeChange: function(u, _) {
-          for (let E = 0; E < _.addedNodes.length; E++) {
-            const T = _.addedNodes[E];
+        onSubtreeChange: function(c, p) {
+          for (let E = 0; E < p.addedNodes.length; E++) {
+            const T = p.addedNodes[E];
             if (T.nodeType === 1) {
               if (T.tagName === "TR")
                 r(T);
               else if (T.querySelectorAll) {
                 const L = T.querySelectorAll("tr");
-                for (let w = 0; w < L.length; w++)
-                  r(L[w]);
+                for (let A = 0; A < L.length; A++)
+                  r(L[A]);
               }
             }
           }
         }
-      }), Bt([t], function(u) {
-        u.hasAttribute && u.hasAttribute(t) ? d(u) : g(u);
+      }), Pt([t], function(c) {
+        c.hasAttribute && c.hasAttribute(t) ? _(c) : g(c);
       });
     }, "ashlar-link");
   }
-  function b(u) {
-    d(u);
+  function y(c) {
+    _(c);
   }
-  typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar[e] = { init: b, destroy: g });
-  function f() {
-    a(), p(), b(document.body);
+  typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar[e] = { init: y, destroy: g });
+  function h() {
+    a(), f(), y(document.body);
   }
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", f) : f();
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", h) : h();
 })();
 (function() {
   const t = "data-ashlar-scroll", e = "ashlarScroll";
@@ -5330,27 +5419,27 @@ function an(t, e = 13) {
   a.prototype._handleClick = function(o) {
     if (this.dom.tagName === "A" && (o.ctrlKey || o.metaKey || o.shiftKey || o.altKey || o.button !== 0))
       return;
-    let h = (this.dom.getAttribute("data-ashlar-scroll") || "").trim();
-    if (h || (h = (this.dom.getAttribute("href") || "").trim()), !h || h === "#")
+    let u = (this.dom.getAttribute("data-ashlar-scroll") || "").trim();
+    if (u || (u = (this.dom.getAttribute("href") || "").trim()), !u || u === "#")
       return;
-    !h.startsWith("#") && !h.startsWith(".") && !h.startsWith("[") && (h = "#" + h);
+    !u.startsWith("#") && !u.startsWith(".") && !u.startsWith("[") && (u = "#" + u);
     let i = null;
     try {
-      i = document.querySelector(h);
+      i = document.querySelector(u);
     } catch {
-      const p = h.replace(/^#/, "");
-      i = document.getElementById(p);
+      const f = u.replace(/^#/, "");
+      i = document.getElementById(f);
     }
     if (!i) return;
     o.preventDefault();
-    const c = this.dom.getAttribute("data-ashlar-scroll-set");
-    if (c) {
-      const d = c.indexOf(":");
-      if (d !== -1) {
-        const p = c.slice(0, d).trim(), b = c.slice(d + 1).trim();
+    const d = this.dom.getAttribute("data-ashlar-scroll-set");
+    if (d) {
+      const _ = d.indexOf(":");
+      if (_ !== -1) {
+        const f = d.slice(0, _).trim(), y = d.slice(_ + 1).trim();
         try {
-          const f = document.querySelector(p);
-          f && (f.value = b, f.dispatchEvent(new Event("input", { bubbles: !0 })), f.dispatchEvent(new Event("change", { bubbles: !0 })));
+          const h = document.querySelector(f);
+          h && (h.value = y, h.dispatchEvent(new Event("input", { bubbles: !0 })), h.dispatchEvent(new Event("change", { bubbles: !0 })));
         } catch {
         }
       }
@@ -5358,31 +5447,31 @@ function an(t, e = 13) {
     if ($(this.dom, "ashlar-scroll:before-scroll", {
       target: i,
       link: this.dom,
-      href: h
+      href: u
     }).defaultPrevented) return;
     const r = this.dom.getAttribute("data-ashlar-scroll-behavior") || "smooth", l = this.dom.getAttribute("data-ashlar-scroll-block") || "start";
-    if (i.scrollIntoView({ behavior: r, block: l }), Pt(this.dom, "data-ashlar-scroll-update-hash", !1))
+    if (i.scrollIntoView({ behavior: r, block: l }), Nt(this.dom, "data-ashlar-scroll-update-hash", !1))
       try {
-        window.history && window.history.pushState && window.history.pushState(null, "", h);
+        window.history && window.history.pushState && window.history.pushState(null, "", u);
       } catch {
       }
     const m = this.dom.getAttribute("data-ashlar-scroll-focus");
     if (m !== "false" && m !== "0") {
-      const d = parseInt(this.dom.getAttribute("data-ashlar-scroll-delay"), 10), p = isNaN(d) ? 450 : d;
+      const _ = parseInt(this.dom.getAttribute("data-ashlar-scroll-delay"), 10), f = isNaN(_) ? 450 : _;
       window.setTimeout(function() {
-        let b = null;
+        let y = null;
         if (m && m !== "true" && m !== "1")
           try {
-            b = document.querySelector(m);
+            y = document.querySelector(m);
           } catch {
           }
-        b || (b = i.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])')), !b && i.getAttribute("tabindex") !== null && (b = i), b && typeof b.focus == "function" && b.focus({ preventScroll: !0 });
-      }, p);
+        y || (y = i.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])')), !y && i.getAttribute("tabindex") !== null && (y = i), y && typeof y.focus == "function" && y.focus({ preventScroll: !0 });
+      }, f);
     }
     q(this.dom, "ashlar-scroll:scrolled", {
       target: i,
       link: this.dom,
-      href: h
+      href: u
     });
   }, a.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("click", this._handleClick), delete this.dom[e]);
@@ -5390,7 +5479,7 @@ function an(t, e = 13) {
     attributes: n
   });
 })();
-function es(t) {
+function us(t) {
   if (!t.length) return "";
   const e = t[t.length - 1];
   if (e.fullyVisible) return e.id;
@@ -5398,7 +5487,7 @@ function es(t) {
     if (t[n].inZone) return t[n].id;
   return "";
 }
-function ns(t) {
+function hs(t) {
   if (!t || t.charAt(0) !== "#" || t.length < 2) return "";
   try {
     return decodeURIComponent(t.slice(1));
@@ -5410,17 +5499,17 @@ function ns(t) {
   const t = "data-ashlar-scrollspy", e = "ashlarScrollspy", n = "location";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const a = {
-    "data-ashlar-scrollspy": { effect: c, type: "string", description: "Control state: id of the active section. Written by the component as sections scroll past; write an id to activate its link, empty for none." }
+    "data-ashlar-scrollspy": { effect: d, type: "string", description: "Control state: id of the active section. Written by the component as sections scroll past; write an id to activate its link, empty for none." }
   }, o = "0px 0px -60% 0px";
-  function h(s) {
+  function u(s) {
     if (s[e]) return s[e];
     s[e] = this, this.dom = s, this._links = /* @__PURE__ */ new Map(), this._geometry = /* @__PURE__ */ new Map(), this._sections = [], this._committed = s.getAttribute(t) || "";
     const r = s.querySelectorAll('a[href^="#"]');
     for (let g = 0; g < r.length; g++) {
-      const m = ns(r[g].getAttribute("href")), d = m ? document.getElementById(m) : null;
-      d && (this._links.has(m) || (this._links.set(m, []), this._sections.push(d), this._geometry.set(m, { inZone: !1, fullyVisible: !1 })), this._links.get(m).push(r[g]));
+      const m = hs(r[g].getAttribute("href")), _ = m ? document.getElementById(m) : null;
+      _ && (this._links.has(m) || (this._links.set(m, []), this._sections.push(_), this._geometry.set(m, { inZone: !1, fullyVisible: !1 })), this._links.get(m).push(r[g]));
     }
-    if (this._sections.sort(Pr), i(this, this._committed, !0), !this._sections.length) return this;
+    if (this._sections.sort(zr), i(this, this._committed, !0), !this._sections.length) return this;
     const l = this;
     this._zone = new IntersectionObserver(function(g) {
       for (let m = 0; m < g.length; m++)
@@ -5434,13 +5523,13 @@ function ns(t) {
     for (let g = 0; g < this._sections.length; g++) this._zone.observe(this._sections[g]);
     return this._end.observe(this._sections[this._sections.length - 1]), this;
   }
-  h.prototype._update = function() {
-    const s = this, r = es(this._sections.map(function(l) {
+  u.prototype._update = function() {
+    const s = this, r = us(this._sections.map(function(l) {
       const g = s._geometry.get(l.id);
       return { id: l.id, inZone: g.inZone, fullyVisible: g.fullyVisible };
     }));
     r !== (this.dom.getAttribute(t) || "") && this.dom.setAttribute(t, r);
-  }, h.prototype.destroy = function() {
+  }, u.prototype.destroy = function() {
     this.dom[e] === this && (this._zone && this._zone.disconnect(), this._end && this._end.disconnect(), i(this, this._committed, !1), delete this.dom[e]);
   };
   function i(s, r, l) {
@@ -5449,7 +5538,7 @@ function ns(t) {
       for (let m = 0; m < g.length; m++)
         l ? g[m].setAttribute("aria-current", n) : g[m].removeAttribute("aria-current");
   }
-  function c(s) {
+  function d(s) {
     const r = s[e];
     if (!r) return;
     const l = r._committed, g = s.getAttribute(t) || "";
@@ -5459,230 +5548,230 @@ function ns(t) {
       return;
     }
     i(r, l, !1), i(r, g, !0), r._committed = g;
-    const d = g ? r._links.get(g) : null;
-    q(s, "ashlar-scrollspy:change", { from: l, to: g, link: d ? d[0] : null });
+    const _ = g ? r._links.get(g) : null;
+    q(s, "ashlar-scrollspy:change", { from: l, to: g, link: _ ? _[0] : null });
   }
-  j(t, e, h, "ashlar-scrollspy", {
+  j(t, e, u, "ashlar-scrollspy", {
     attributes: a
   });
 })();
-function rs(t) {
+function fs(t) {
   const e = Math.min(1, Math.max(0, t));
   return 1 - Math.pow(1 - e, 3);
 }
-function as(t, e, n, a) {
-  const h = t != null && String(t).trim() !== "" ? String(t).trim() : Kn(String(e || ""), n, a);
-  if (!/^-?\d+(\.\d+)?$/.test(h)) return null;
-  const i = h.indexOf(".");
+function ps(t, e, n, a) {
+  const u = t != null && String(t).trim() !== "" ? String(t).trim() : $n(String(e || ""), n, a);
+  if (!/^-?\d+(\.\d+)?$/.test(u)) return null;
+  const i = u.indexOf(".");
   return {
-    value: parseFloat(h),
-    decimals: i === -1 ? 0 : h.length - i - 1
+    value: parseFloat(u),
+    decimals: i === -1 ? 0 : u.length - i - 1
   };
 }
-function is(t, e, n) {
+function ms(t, e, n) {
   const a = Math.pow(10, n);
-  return Math.round(t * rs(e) * a) / a;
+  return Math.round(t * fs(e) * a) / a;
 }
 (function() {
   const t = "data-ashlar-count", e = "ashlarCount";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const n = {
-    "data-ashlar-count": { effect: p, type: "enum", values: ["idle", "done"], fallback: "idle", description: "Control state: idle (armed, counts up when it enters the viewport) or done (final value shown). Write idle to re-arm." },
+    "data-ashlar-count": { effect: f, type: "enum", values: ["idle", "done"], fallback: "idle", description: "Control state: idle (armed, counts up when it enters the viewport) or done (final value shown). Write idle to re-arm." },
     "data-ashlar-count-duration": { prop: "duration", type: "integer", fallback: 1600, min: 0, description: "Count-up duration in milliseconds" }
   }, a = J(n), o = /* @__PURE__ */ new Set();
-  let h = null;
-  function i(b) {
-    for (let f = 0; f < b.length; f++) {
-      const u = b[f];
-      if (!u.isIntersecting) continue;
-      const _ = u.target[e];
-      s(_, u.target), _ && _._run();
+  let u = null;
+  function i(y) {
+    for (let h = 0; h < y.length; h++) {
+      const c = y[h];
+      if (!c.isIntersecting) continue;
+      const p = c.target[e];
+      s(p, c.target), p && p._run();
     }
   }
-  function c(b) {
-    h || (h = new IntersectionObserver(i, { threshold: 0.4 })), o.add(b), h.observe(b.dom);
+  function d(y) {
+    u || (u = new IntersectionObserver(i, { threshold: 0.4 })), o.add(y), u.observe(y.dom);
   }
-  function s(b, f) {
-    b && o.delete(b), h && h.unobserve(f), h && o.size === 0 && (h.disconnect(), h = null);
+  function s(y, h) {
+    y && o.delete(y), u && u.unobserve(h), u && o.size === 0 && (u.disconnect(), u = null);
   }
-  function r(b) {
-    return b.getAttribute(t) === "done" ? "done" : "idle";
+  function r(y) {
+    return y.getAttribute(t) === "done" ? "done" : "idle";
   }
   const l = /* @__PURE__ */ new Set();
   let g = !1;
   function m() {
     Yt(), !g && (g = !0, document.addEventListener("ashlar-core:locale-change", function() {
-      l.forEach(function(b) {
-        b._onLocaleChange();
+      l.forEach(function(y) {
+        y._onLocaleChange();
       });
     }));
   }
-  function d(b) {
-    return this.dom = b, Y(this, b, a), this.isRunning = !1, this._frame = 0, this._authored = b.textContent, this._parsed = this._target(), this._committed = r(b), l.add(this), m(), this._committed === "idle" && this._arm(), this;
+  function _(y) {
+    return this.dom = y, Y(this, y, a), this.isRunning = !1, this._frame = 0, this._authored = y.textContent, this._parsed = this._target(), this._committed = r(y), l.add(this), m(), this._committed === "idle" && this._arm(), this;
   }
-  d.prototype._target = function() {
-    const b = this.dom.getAttribute("value") || this.dom.getAttribute("data-ashlar-value"), f = de(Z(this.dom));
-    return as(b, this._authored, f.groupSep, f.decimalSep);
-  }, d.prototype._onLocaleChange = function() {
-    const b = this._target() || this._parsed;
-    if (!b) return;
-    this._parsed = b;
-    const f = rt(b.value, Z(this.dom), { maxDecimals: b.decimals });
-    this._authored = f, this.isRunning || (this.dom.textContent = f);
-  }, d.prototype._arm = function() {
+  _.prototype._target = function() {
+    const y = this.dom.getAttribute("value") || this.dom.getAttribute("data-ashlar-value"), h = de(Z(this.dom));
+    return ps(y, this._authored, h.groupSep, h.decimalSep);
+  }, _.prototype._onLocaleChange = function() {
+    const y = this._target() || this._parsed;
+    if (!y) return;
+    this._parsed = y;
+    const h = nt(y.value, Z(this.dom), { maxDecimals: y.decimals });
+    this._authored = h, this.isRunning || (this.dom.textContent = h);
+  }, _.prototype._arm = function() {
     if (!this.isRunning) {
       this._authored = this.dom.textContent;
-      const b = this._target();
-      b && (this._parsed = b);
+      const y = this._target();
+      y && (this._parsed = y);
     }
-    c(this);
-  }, d.prototype._run = function() {
-    const b = this.dom, f = this._target() || this._parsed;
-    if (!f) {
-      b.setAttribute(t, "done");
+    d(this);
+  }, _.prototype._run = function() {
+    const y = this.dom, h = this._target() || this._parsed;
+    if (!h) {
+      y.setAttribute(t, "done");
       return;
     }
-    if (this._parsed = f, $(b, "ashlar-count:before-start", { value: f.value }).defaultPrevented || Xt() || !(this.duration > 0)) {
-      b.setAttribute(t, "done");
+    if (this._parsed = h, $(y, "ashlar-count:before-start", { value: h.value }).defaultPrevented || Xt() || !(this.duration > 0)) {
+      y.setAttribute(t, "done");
       return;
     }
-    const _ = this, E = this.duration, T = performance.now();
-    this.isRunning = !0, q(b, "ashlar-count:start", { value: f.value });
-    function L(w) {
-      if (!document.body.contains(b)) {
-        _.isRunning = !1, _._frame = 0;
+    const p = this, E = this.duration, T = performance.now();
+    this.isRunning = !0, q(y, "ashlar-count:start", { value: h.value });
+    function L(A) {
+      if (!document.body.contains(y)) {
+        p.isRunning = !1, p._frame = 0;
         return;
       }
-      const v = (w - T) / E;
+      const v = (A - T) / E;
       if (v >= 1) {
-        _._frame = 0, b.setAttribute(t, "done");
+        p._frame = 0, y.setAttribute(t, "done");
         return;
       }
-      b.textContent = rt(is(f.value, v, f.decimals), Z(b), { maxDecimals: f.decimals }), _._frame = requestAnimationFrame(L);
+      y.textContent = nt(ms(h.value, v, h.decimals), Z(y), { maxDecimals: h.decimals }), p._frame = requestAnimationFrame(L);
     }
     this._frame = requestAnimationFrame(L);
-  }, d.prototype._stop = function() {
+  }, _.prototype._stop = function() {
     this._frame && cancelAnimationFrame(this._frame), this._frame = 0, this.isRunning && (this.dom.textContent = this._authored), this.isRunning = !1;
-  }, d.prototype.destroy = function() {
+  }, _.prototype.destroy = function() {
     this.dom[e] && (l.delete(this), this._stop(), s(this, this.dom), delete this.dom[e]);
   };
-  function p(b) {
-    const f = b[e];
-    if (!f) return;
-    const u = r(b);
-    if (u === f._committed) return;
-    if (f._committed = u, u === "idle") {
-      f._arm();
+  function f(y) {
+    const h = y[e];
+    if (!h) return;
+    const c = r(y);
+    if (c === h._committed) return;
+    if (h._committed = c, c === "idle") {
+      h._arm();
       return;
     }
-    s(f, b), f._stop(), b.textContent = f._authored;
-    const _ = f._target();
-    q(b, "ashlar-count:done", { value: _ ? _.value : null });
+    s(h, y), h._stop(), y.textContent = h._authored;
+    const p = h._target();
+    q(y, "ashlar-count:done", { value: p ? p.value : null });
   }
-  j(t, e, d, "ashlar-count", {
+  j(t, e, _, "ashlar-count", {
     attributes: n
   });
 })();
-function ss(t, e, n) {
+function gs(t, e, n) {
   return e <= 0 || t < n ? "shown" : "idle";
 }
-function os(t, e, n) {
+function _s(t, e, n) {
   return Math.min(Math.max(0, t) * e, n);
 }
 (function() {
   const t = "data-ashlar-reveal", e = "ashlarReveal";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const n = {
-    "data-ashlar-reveal": { effect: p, type: "enum", values: ["idle", "shown"], fallback: "shown", description: "Control state. Bare: decided on load (visible content stays visible, content below the viewport is armed). idle: hidden, plays the entrance when it scrolls into view. shown: visible." }
-  }, a = 700, o = "cubic-bezier(0.2, 0.7, 0.2, 1)", h = 90, i = 450, c = [
+    "data-ashlar-reveal": { effect: f, type: "enum", values: ["idle", "shown"], fallback: "shown", description: "Control state. Bare: decided on load (visible content stays visible, content below the viewport is armed). idle: hidden, plays the entrance when it scrolls into view. shown: visible." }
+  }, a = 700, o = "cubic-bezier(0.2, 0.7, 0.2, 1)", u = 90, i = 450, d = [
     { opacity: 0, translate: "0 1.5rem" },
     { opacity: 1, translate: "0 0" }
   ], s = /* @__PURE__ */ new Set();
   let r = null;
-  function l(b) {
-    let f = 0;
-    for (let u = 0; u < b.length; u++) {
-      const _ = b[u], E = _.target[e];
+  function l(y) {
+    let h = 0;
+    for (let c = 0; c < y.length; c++) {
+      const p = y[c], E = p.target[e];
       if (E) {
         if (E._committed === "auto") {
-          const T = _.boundingClientRect, L = ss(T.top, T.bottom, window.innerHeight);
-          L === "shown" && m(E), E._quiet = L === "shown", _.target.setAttribute(t, L);
+          const T = p.boundingClientRect, L = gs(T.top, T.bottom, window.innerHeight);
+          L === "shown" && m(E), E._quiet = L === "shown", p.target.setAttribute(t, L);
           continue;
         }
-        _.isIntersecting && (E._delay = os(f++, h, i), _.target.setAttribute(t, "shown"));
+        p.isIntersecting && (E._delay = _s(h++, u, i), p.target.setAttribute(t, "shown"));
       }
     }
   }
-  function g(b) {
-    r || (r = new IntersectionObserver(l, { rootMargin: "0px 0px -8% 0px", threshold: 0 })), s.add(b), r.observe(b.dom);
+  function g(y) {
+    r || (r = new IntersectionObserver(l, { rootMargin: "0px 0px -8% 0px", threshold: 0 })), s.add(y), r.observe(y.dom);
   }
-  function m(b) {
-    s.delete(b) && (r && r.unobserve(b.dom), r && s.size === 0 && (r.disconnect(), r = null));
+  function m(y) {
+    s.delete(y) && (r && r.unobserve(y.dom), r && s.size === 0 && (r.disconnect(), r = null));
   }
-  function d(b) {
-    this.dom = b, this._animation = null, this._delay = 0, this._quiet = !1;
-    const f = b.getAttribute(t);
-    return this._committed = f === "idle" || f === "shown" ? f : "auto", Xt() && this._committed !== "shown" ? (this._committed = "shown", b.setAttribute(t, "shown"), this) : (this._committed !== "shown" && g(this), this);
+  function _(y) {
+    this.dom = y, this._animation = null, this._delay = 0, this._quiet = !1;
+    const h = y.getAttribute(t);
+    return this._committed = h === "idle" || h === "shown" ? h : "auto", Xt() && this._committed !== "shown" ? (this._committed = "shown", y.setAttribute(t, "shown"), this) : (this._committed !== "shown" && g(this), this);
   }
-  d.prototype._play = function() {
+  _.prototype._play = function() {
     if (this._animation && this._animation.cancel(), typeof this.dom.animate != "function" || Xt()) return;
-    const b = this;
-    this._animation = this.dom.animate(c, {
+    const y = this;
+    this._animation = this.dom.animate(d, {
       duration: a,
       delay: this._delay,
       easing: o,
       fill: "backwards"
     }), this._animation.onfinish = function() {
-      b._animation = null;
+      y._animation = null;
     };
-  }, d.prototype.destroy = function() {
+  }, _.prototype.destroy = function() {
     this.dom[e] && (m(this), this._animation && this._animation.cancel(), this._animation = null, delete this.dom[e]);
   };
-  function p(b) {
-    const f = b[e];
-    if (!f) return;
-    const u = b.getAttribute(t) === "idle" ? "idle" : "shown";
-    if (u === f._committed) return;
-    if (u === "idle") {
-      f._animation && f._animation.cancel(), f._animation = null, f._committed = "idle", g(f);
+  function f(y) {
+    const h = y[e];
+    if (!h) return;
+    const c = y.getAttribute(t) === "idle" ? "idle" : "shown";
+    if (c === h._committed) return;
+    if (c === "idle") {
+      h._animation && h._animation.cancel(), h._animation = null, h._committed = "idle", g(h);
       return;
     }
-    if (f._quiet) {
-      f._quiet = !1, f._committed = "shown";
+    if (h._quiet) {
+      h._quiet = !1, h._committed = "shown";
       return;
     }
-    if ($(b, "ashlar-reveal:before-show", { target: b }).defaultPrevented) {
-      b.setAttribute(t, "idle");
+    if ($(y, "ashlar-reveal:before-show", { target: y }).defaultPrevented) {
+      y.setAttribute(t, "idle");
       return;
     }
-    m(f), f._committed = "shown", f._play(), f._delay = 0, q(b, "ashlar-reveal:show", { target: b });
+    m(h), h._committed = "shown", h._play(), h._delay = 0, q(y, "ashlar-reveal:show", { target: y });
   }
-  j(t, e, d, "ashlar-reveal", {
+  j(t, e, _, "ashlar-reveal", {
     attributes: n
   });
 })();
-function ls(t, e, n) {
+function ys(t, e, n) {
   const a = t.index;
   if (t.phase === "hold")
     return { state: { index: a, chars: t.chars, phase: "erase" }, wait: n.erase };
   if (t.phase === "erase") {
-    const h = t.chars - 1;
-    return h <= 0 ? { state: { index: (a + 1) % e.length, chars: 0, phase: "type" }, wait: n.gap } : { state: { index: a, chars: h, phase: "erase" }, wait: n.erase };
+    const u = t.chars - 1;
+    return u <= 0 ? { state: { index: (a + 1) % e.length, chars: 0, phase: "type" }, wait: n.gap } : { state: { index: a, chars: u, phase: "erase" }, wait: n.erase };
   }
   const o = t.chars + 1;
   return o >= e[a] ? { state: { index: a, chars: e[a], phase: "hold" }, wait: n.hold } : { state: { index: a, chars: o, phase: "type" }, wait: n.type };
 }
-function cs(t, e) {
+function bs(t, e) {
   return Array.from(t).slice(0, Math.max(0, e)).join("");
 }
 (function() {
   const t = "data-ashlar-typewriter", e = "ashlarTypewriter";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const n = {
-    "data-ashlar-typewriter": { effect: c, type: "enum", values: ["running", "paused"], fallback: "running", description: "Control state: running (phrases rotate) or paused (current phrase shown in full)" },
+    "data-ashlar-typewriter": { effect: d, type: "enum", values: ["running", "paused"], fallback: "running", description: "Control state: running (phrases rotate) or paused (current phrase shown in full)" },
     "data-ashlar-typewriter-speed": { prop: "speed", type: "integer", fallback: 70, min: 10, description: "Milliseconds per typed character; erasing runs twice as fast" },
     "data-ashlar-typewriter-hold": { prop: "hold", type: "integer", fallback: 1800, min: 0, description: "Milliseconds a complete phrase stays on screen" }
-  }, a = J(n), o = 350, h = 300;
+  }, a = J(n), o = 350, u = 300;
   function i(s) {
     this.dom = s, Y(this, s, a), this._items = [];
     for (let l = 0; l < s.children.length; l++)
@@ -5707,7 +5796,7 @@ function cs(t, e) {
     const s = this._state;
     for (let r = 0; r < this._items.length; r++) {
       const l = this._items[r];
-      r === s.index ? (l.removeAttribute("hidden"), l.textContent = cs(this._texts[r], s.chars)) : (l.setAttribute("hidden", ""), l.textContent = this._texts[r]);
+      r === s.index ? (l.removeAttribute("hidden"), l.textContent = bs(this._texts[r], s.chars)) : (l.setAttribute("hidden", ""), l.textContent = this._texts[r]);
     }
   }, i.prototype._schedule = function(s) {
     const r = this;
@@ -5717,10 +5806,10 @@ function cs(t, e) {
   }, i.prototype._tick = function() {
     if (this._timer = 0, !document.body.contains(this.dom)) return;
     if (this._held || document.hidden) {
-      this._schedule(h);
+      this._schedule(u);
       return;
     }
-    const s = ls(this._state, this._lengths, this._timing());
+    const s = ys(this._state, this._lengths, this._timing());
     this._state = s.state, this._render(), this._schedule(s.wait);
   }, i.prototype._complete = function() {
     clearTimeout(this._timer), this._timer = 0;
@@ -5736,7 +5825,7 @@ function cs(t, e) {
       delete this.dom[e];
     }
   };
-  function c(s) {
+  function d(s) {
     const r = s[e];
     if (!r || r._inert) return;
     const l = r._committed, g = s.getAttribute(t) === "paused" ? "paused" : "running";
@@ -5752,14 +5841,14 @@ function cs(t, e) {
     attributes: n
   });
 })();
-function ds(t, e) {
+function ws(t, e) {
   return t > 0 ? Math.max(1, Math.ceil(e / t)) * 2 : 2;
 }
 (function() {
   const t = "data-ashlar-marquee", e = "ashlarMarquee", n = "data-ashlar-marquee-clone";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const a = {
-    "data-ashlar-marquee": { effect: h, type: "enum", values: ["running", "paused"], fallback: "running", description: "Control state: running (track scrolls) or paused. A bare host becomes running once its copies are in place." }
+    "data-ashlar-marquee": { effect: u, type: "enum", values: ["running", "paused"], fallback: "running", description: "Control state: running (track scrolls) or paused. A bare host becomes running once its copies are in place." }
   };
   function o(i) {
     this.dom = i, this._originals = [];
@@ -5767,19 +5856,19 @@ function ds(t, e) {
       i.children[s].tagName === "LI" && this._originals.push(i.children[s]);
     if (this._clones = [], this._inert = !this._originals.length || !i.parentElement || Xt(), this._inert) return this;
     this._committed = i.getAttribute(t) === "paused" ? "paused" : "running";
-    const c = this;
+    const d = this;
     return this._resize = new ResizeObserver(function() {
-      c._fill();
+      d._fill();
     }), this._resize.observe(i.parentElement), this;
   }
   o.prototype._fill = function() {
-    const i = 1 + this._clones.length / this._originals.length, c = this.dom.scrollWidth / i, s = ds(c, this.dom.parentElement.clientWidth);
+    const i = 1 + this._clones.length / this._originals.length, d = this.dom.scrollWidth / i, s = ws(d, this.dom.parentElement.clientWidth);
     for (let r = i; r < s; r++)
       for (let l = 0; l < this._originals.length; l++) {
         const g = this._originals[l].cloneNode(!0);
         g.setAttribute(n, ""), g.setAttribute("aria-hidden", "true"), g.setAttribute("inert", "");
         const m = g.querySelectorAll("[id]");
-        for (let d = 0; d < m.length; d++) m[d].removeAttribute("id");
+        for (let _ = 0; _ < m.length; _++) m[_].removeAttribute("id");
         g.removeAttribute("id"), this.dom.appendChild(g), this._clones.push(g);
       }
     this.dom.getAttribute(t) || this.dom.setAttribute(t, this._committed);
@@ -5790,23 +5879,23 @@ function ds(t, e) {
       this._clones = [], delete this.dom[e];
     }
   };
-  function h(i) {
-    const c = i[e];
-    if (!c || c._inert) return;
-    const s = c._committed, r = i.getAttribute(t) === "paused" ? "paused" : "running";
+  function u(i) {
+    const d = i[e];
+    if (!d || d._inert) return;
+    const s = d._committed, r = i.getAttribute(t) === "paused" ? "paused" : "running";
     if (r === s) return;
     const l = r === "paused";
     if ((l ? $(i, "ashlar-marquee:before-pause", { target: i }) : $(i, "ashlar-marquee:before-resume", { target: i })).defaultPrevented) {
       i.setAttribute(t, s);
       return;
     }
-    c._committed = r, l ? q(i, "ashlar-marquee:pause", { target: i }) : q(i, "ashlar-marquee:resume", { target: i });
+    d._committed = r, l ? q(i, "ashlar-marquee:pause", { target: i }) : q(i, "ashlar-marquee:resume", { target: i });
   }
   j(t, e, o, "ashlar-marquee", {
     attributes: a
   });
 })();
-const ie = ["Ctrl", "Alt", "Shift", "Meta"], us = {
+const ae = ["Ctrl", "Alt", "Shift", "Meta"], vs = {
   alt: "Alt",
   control: "Ctrl",
   ctrl: "Ctrl",
@@ -5839,58 +5928,58 @@ const ie = ["Ctrl", "Alt", "Shift", "Meta"], us = {
   arrowright: "ArrowRight",
   right: "ArrowRight"
 };
-function ja(t) {
+function Ja(t) {
   if (t === " ") return "Space";
   const e = String(t || "").trim();
   if (!e) return "";
-  const n = us[e.toLowerCase()];
+  const n = vs[e.toLowerCase()];
   return n || (e.length === 1 || /^f\d{1,2}$/i.test(e) ? e.toUpperCase() : e.charAt(0).toUpperCase() + e.slice(1));
 }
-function Va(t) {
+function Za(t) {
   const e = String(t || "").replace(/\s*\+\s*/g, "+").trim();
   if (!e) return "";
   const n = e.split("+"), a = /* @__PURE__ */ new Set();
   let o = "";
   for (let i = 0; i < n.length; i++) {
-    const c = ja(n[i]);
-    if (!c) return "";
-    if (ie.indexOf(c) !== -1) {
-      a.add(c);
+    const d = Ja(n[i]);
+    if (!d) return "";
+    if (ae.indexOf(d) !== -1) {
+      a.add(d);
       continue;
     }
     if (o) return "";
-    o = c;
+    o = d;
   }
   if (!o) return "";
-  const h = [];
-  for (let i = 0; i < ie.length; i++)
-    a.has(ie[i]) && h.push(ie[i]);
-  return h.push(o), h.join("+");
+  const u = [];
+  for (let i = 0; i < ae.length; i++)
+    a.has(ae[i]) && u.push(ae[i]);
+  return u.push(o), u.join("+");
 }
-function hs(t) {
+function As(t) {
   const e = String(t || "").replace(/\s*\+\s*/g, "+").trim();
   if (!e) return [];
   const n = e.split(/[\s,]+/), a = [];
   for (let o = 0; o < n.length; o++) {
-    const h = Va(n[o]);
-    h && a.indexOf(h) === -1 && a.push(h);
+    const u = Za(n[o]);
+    u && a.indexOf(u) === -1 && a.push(u);
   }
   return a;
 }
-function fs(t, e) {
+function Es(t, e) {
   const n = String(e || "").trim();
   if (!n || /[\s,]/.test(n)) return "";
   const a = String(t || "").replace(/\s*\+\s*/g, "+").trim();
-  return /[\s,]/.test(a) ? "" : Va(a ? a + "+" + n : n);
+  return /[\s,]/.test(a) ? "" : Za(a ? a + "+" + n : n);
 }
-function ps(t) {
+function Ss(t) {
   if (!t) return "";
-  const e = ja(t.key);
-  if (!e || ie.indexOf(e) !== -1) return "";
+  const e = Ja(t.key);
+  if (!e || ae.indexOf(e) !== -1) return "";
   const n = [];
   return t.ctrlKey && n.push("Ctrl"), t.altKey && n.push("Alt"), t.shiftKey && n.push("Shift"), t.metaKey && n.push("Meta"), n.push(e), n.join("+");
 }
-function ms(t) {
+function Ts(t) {
   if (!t || !t.tagName) return null;
   const e = String(t.tagName).toLowerCase();
   if (e === "button" || e === "a" && t.hasAttribute && t.hasAttribute("href")) return "click";
@@ -5901,123 +5990,123 @@ function ms(t) {
   }
   return null;
 }
-function gs(t, e, n, a) {
+function ks(t, e, n, a) {
   if (!t || !e || n !== "click" || t.target !== e || t.ctrlKey || t.altKey || t.shiftKey || t.metaKey) return !1;
   const o = String(e.tagName || "").toLowerCase();
   return o === "button" ? a === "Enter" || a === "Space" : o === "a" && e.hasAttribute && e.hasAttribute("href") && a === "Enter";
 }
 (function() {
-  const t = "data-ashlar-key", e = "ashlarKey", n = "data-ashlar-key-target", a = "data-ashlar-key-allow-input", o = "data-ashlar-key-modifier", h = "data-ashlar-key-for", i = "ashlarKeyFor";
+  const t = "data-ashlar-key", e = "ashlarKey", n = "data-ashlar-key-target", a = "data-ashlar-key-allow-input", o = "data-ashlar-key-modifier", u = "data-ashlar-key-for", i = "ashlarKeyFor";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function c(_) {
-    const E = _[e];
+  function d(p) {
+    const E = p[e];
     if (E) {
-      if (!_.hasAttribute(t)) {
+      if (!p.hasAttribute(t)) {
         E.destroy();
         return;
       }
       E.sync();
     }
   }
-  function s(_) {
-    const E = _[i];
-    E && !_.hasAttribute(h) && E.destroy();
+  function s(p) {
+    const E = p[i];
+    E && !p.hasAttribute(u) && E.destroy();
   }
   const r = {
-    "data-ashlar-key": { type: "string", effect: c, description: "Keyboard shortcut combination (e.g. meta+k, ctrl+s)" },
-    "data-ashlar-key-target": { type: "string", effect: c, description: "Target element selector or ID to receive synthetic click or focus" },
-    "data-ashlar-key-allow-input": { type: "boolean", effect: c, description: "Permits shortcut execution even when focused inside an editable input" }
+    "data-ashlar-key": { type: "string", effect: d, description: "Keyboard shortcut combination (e.g. meta+k, ctrl+s)" },
+    "data-ashlar-key-target": { type: "string", effect: d, description: "Target element selector or ID to receive synthetic click or focus" },
+    "data-ashlar-key-allow-input": { type: "boolean", effect: d, description: "Permits shortcut execution even when focused inside an editable input" }
   }, l = {
     "data-ashlar-key-for": { type: "string", effect: s, description: "Target element ID that this shortcut badge is displayed for" },
     "data-ashlar-key-modifier": { type: "string", description: "Platform modifier text representation override" },
     "data-ashlar-key-map": { type: "string", description: "Container modifier context alias for external shortcut badges" }
   }, g = /* @__PURE__ */ new Set();
   let m = null;
-  function d() {
-    m || (m = function(_) {
-      if (_.defaultPrevented || _.isComposing || _.repeat) return;
-      const E = ps(_);
+  function _() {
+    m || (m = function(p) {
+      if (p.defaultPrevented || p.isComposing || p.repeat) return;
+      const E = Ss(p);
       if (!E) return;
-      const T = ai(_.target), L = document.querySelectorAll("[" + t + "], [" + h + "]");
-      let w = null, v = !1, y = !1;
+      const T = ui(p.target), L = document.querySelectorAll("[" + t + "], [" + u + "]");
+      let A = null, v = !1, w = !1;
       for (let C = 0; C < L.length; C++) {
-        const I = L[C], k = I[e] || I[i];
+        const R = L[C], k = R[e] || R[i];
         if (!k || !k.matches(E) || T && !k.allowsInput()) continue;
-        const R = k.resolveTarget(), x = ms(R);
-        if (!(!x || !ii(R, x))) {
-          if (gs(_, R, x, E)) {
-            y = !0;
+        const I = k.resolveTarget(), x = Ts(I);
+        if (!(!x || !hi(I, x))) {
+          if (ks(p, I, x, E)) {
+            w = !0;
             continue;
           }
-          w ? v = !0 : w = { host: I, target: R, action: x };
+          A ? v = !0 : A = { host: R, target: I, action: x };
         }
       }
-      if (y || !w) return;
+      if (w || !A) return;
       v && K('[ashlar-key] Duplicate active shortcut "' + E + '"; first DOM match wins.');
-      const A = {
-        source: w.host,
-        target: w.target,
-        action: w.action,
+      const b = {
+        source: A.host,
+        target: A.target,
+        action: A.action,
         key: E,
-        event: _
+        event: p
       };
-      $(w.host, "ashlar-key:before-trigger", A).defaultPrevented || (_.preventDefault(), w.target[w.action](), q(w.host, "ashlar-key:trigger", A));
+      $(A.host, "ashlar-key:before-trigger", b).defaultPrevented || (p.preventDefault(), A.target[A.action](), q(A.host, "ashlar-key:trigger", b));
     }, document.addEventListener("keydown", m));
   }
-  function p() {
+  function f() {
     g.size > 0 || !m || (document.removeEventListener("keydown", m), m = null);
   }
-  function b(_) {
-    return this.dom = _, this.shortcuts = [], g.add(this), this.sync(), d(), this;
+  function y(p) {
+    return this.dom = p, this.shortcuts = [], g.add(this), this.sync(), _(), this;
   }
-  b.prototype.sync = function() {
-    this.shortcuts = hs(this.dom.getAttribute(t));
-  }, b.prototype.matches = function(_) {
-    return this.shortcuts.indexOf(_) !== -1;
-  }, b.prototype.allowsInput = function() {
+  y.prototype.sync = function() {
+    this.shortcuts = As(this.dom.getAttribute(t));
+  }, y.prototype.matches = function(p) {
+    return this.shortcuts.indexOf(p) !== -1;
+  }, y.prototype.allowsInput = function() {
     return this.dom.hasAttribute(a);
-  }, b.prototype.resolveTarget = function() {
-    const _ = this.dom.getAttribute(n);
-    return _ ? u(_, n) : this.dom;
-  }, b.prototype.destroy = function() {
-    this.dom[e] && (g.delete(this), delete this.dom[e], p());
+  }, y.prototype.resolveTarget = function() {
+    const p = this.dom.getAttribute(n);
+    return p ? c(p, n) : this.dom;
+  }, y.prototype.destroy = function() {
+    this.dom[e] && (g.delete(this), delete this.dom[e], f());
   };
-  function f(_) {
-    return this.dom = _, g.add(this), d(), this;
+  function h(p) {
+    return this.dom = p, g.add(this), _(), this;
   }
-  f.prototype._modifierContext = function() {
+  h.prototype._modifierContext = function() {
     return this.dom.closest("[" + o + "], [data-ashlar-key-map]");
-  }, f.prototype.shortcut = function() {
-    const _ = this._modifierContext(), E = _ && (_.getAttribute(o) || _.getAttribute("data-ashlar-key-map")) || "";
-    return fs(E, this.dom.textContent);
-  }, f.prototype.matches = function(_) {
-    return this.shortcut() === _;
-  }, f.prototype.allowsInput = function() {
+  }, h.prototype.shortcut = function() {
+    const p = this._modifierContext(), E = p && (p.getAttribute(o) || p.getAttribute("data-ashlar-key-map")) || "";
+    return Es(E, this.dom.textContent);
+  }, h.prototype.matches = function(p) {
+    return this.shortcut() === p;
+  }, h.prototype.allowsInput = function() {
     if (this.dom.hasAttribute(a)) return !0;
-    const _ = this._modifierContext();
-    return !!(_ && _.hasAttribute(a));
-  }, f.prototype.resolveTarget = function() {
-    return u(this.dom.getAttribute(h), h);
-  }, f.prototype.destroy = function() {
-    this.dom[i] && (g.delete(this), delete this.dom[i], p());
+    const p = this._modifierContext();
+    return !!(p && p.hasAttribute(a));
+  }, h.prototype.resolveTarget = function() {
+    return c(this.dom.getAttribute(u), u);
+  }, h.prototype.destroy = function() {
+    this.dom[i] && (g.delete(this), delete this.dom[i], f());
   };
-  function u(_, E) {
-    if (!_) return null;
+  function c(p, E) {
+    if (!p) return null;
     try {
-      const T = document.querySelector(_) || document.getElementById(_);
-      return T || K("[ashlar-key] Target not found for " + E + ' selector or ID "' + _ + '".'), T;
+      const T = document.querySelector(p) || document.getElementById(p);
+      return T || K("[ashlar-key] Target not found for " + E + ' selector or ID "' + p + '".'), T;
     } catch {
-      const L = document.getElementById(_);
-      return L || (K("[ashlar-key] Invalid " + E + ' selector "' + _ + '".'), null);
+      const L = document.getElementById(p);
+      return L || (K("[ashlar-key] Invalid " + E + ' selector "' + p + '".'), null);
     }
   }
-  j(t, e, b, "ashlar-key", {
+  j(t, e, y, "ashlar-key", {
     attributes: r
-  }), j(h, i, f, "ashlar-key-for", {
+  }), j(u, i, h, "ashlar-key-for", {
     attributes: l
   });
 })();
-function _s(t, e, n = 100) {
+function Cs(t, e, n = 100) {
   if (e != null && e !== "") {
     const a = parseFloat(String(e));
     if (!isNaN(a) && a > 0) return a;
@@ -6032,21 +6121,21 @@ function _s(t, e, n = 100) {
   const t = "[data-ashlar-progress]", e = "ashlarProgress";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   function n(i) {
-    const c = i[e];
-    c && h.call(c);
+    const d = i[e];
+    d && u.call(d);
   }
   const a = {
     "data-ashlar-progress": { type: "float", fallback: 0, min: 0, effect: n, description: "Current progress value" },
     "data-ashlar-progress-max": { type: "float", fallback: 100, min: 0, effect: n, description: "Maximum progress scale value" }
   };
   function o(i) {
-    return this.dom = i, this._parentObserver = null, h.call(this), this;
+    return this.dom = i, this._parentObserver = null, u.call(this), this;
   }
   o.prototype.destroy = function() {
     this.dom[e] && (this._parentObserver && this._parentObserver.disconnect(), delete this.dom[e]);
   };
-  function h() {
-    const i = this.dom.getAttribute("data-ashlar-progress"), c = this.dom.parentElement, s = c ? c.getAttribute("data-ashlar-progress-max") : null, r = this.dom.getAttribute("data-ashlar-progress-max"), l = _s(r, s, 100), g = fa(i, l);
+  function u() {
+    const i = this.dom.getAttribute("data-ashlar-progress"), d = this.dom.parentElement, s = d ? d.getAttribute("data-ashlar-progress-max") : null, r = this.dom.getAttribute("data-ashlar-progress-max"), l = Cs(r, s, 100), g = ya(i, l);
     this.dom.style.width = g.percentage + "%", this.dom.setAttribute("role", "progressbar"), this.dom.setAttribute("aria-valuemin", String(g.min)), this.dom.setAttribute("aria-valuemax", String(g.max)), this.dom.setAttribute("aria-valuenow", String(g.clampedValue)), q(this.dom, "ashlar-progress:change", {
       target: this.dom,
       value: g.value,
@@ -6062,34 +6151,34 @@ function _s(t, e, n = 100) {
     {
       attributes: a
     }
-  ), Bt(["data-ashlar-progress-max"], function(i) {
-    const c = i.querySelectorAll ? i.querySelectorAll(t) : [];
-    for (let s = 0; s < c.length; s++) {
-      const r = c[s][e];
-      r && h.call(r);
+  ), Pt(["data-ashlar-progress-max"], function(i) {
+    const d = i.querySelectorAll ? i.querySelectorAll(t) : [];
+    for (let s = 0; s < d.length; s++) {
+      const r = d[s][e];
+      r && u.call(r);
     }
   });
 })();
-function Ga(t, e) {
+function ti(t, e) {
   if (!Array.isArray(t) || !Array.isArray(e)) return t !== e;
   if (t.length !== e.length) return !0;
   for (let n = 0; n < t.length; n++)
     if (t[n] !== e[n]) return !0;
   return !1;
 }
-function ys(t, e, n) {
+function Ls(t, e, n) {
   if (!e || typeof e != "object") return !0;
   const a = Object.keys(e);
   if (a.length === 0) return !0;
   for (let o = 0; o < a.length; o++) {
-    const h = e[a[o]];
+    const u = e[a[o]];
     let i = "";
-    if (h.col !== null && h.col !== void 0 ? i = t[h.col] || "" : h.attr && n && typeof n.getAttribute == "function" && (i = n.getAttribute(h.attr) || ""), !$e(i, h.values))
+    if (u.col !== null && u.col !== void 0 ? i = t[u.col] || "" : u.attr && n && typeof n.getAttribute == "function" && (i = n.getAttribute(u.attr) || ""), !Xe(i, u.values))
       return !1;
   }
   return !0;
 }
-function br(t, e, n, a) {
+function Sr(t, e, n, a) {
   if (a != null && !isNaN(a))
     return parseInt(a, 10);
   if (e && typeof e.getAttribute == "function") {
@@ -6097,14 +6186,14 @@ function br(t, e, n, a) {
     if (o !== null && !isNaN(parseInt(o, 10)))
       return parseInt(o, 10);
     if (typeof e.closest == "function") {
-      const h = e.closest("th");
-      if (h && typeof h.cellIndex == "number")
-        return h.cellIndex;
+      const u = e.closest("th");
+      if (u && typeof u.cellIndex == "number")
+        return u.cellIndex;
       const i = e.closest("[data-ashlar-popover], [id]");
       if (i && i.id) {
-        const c = t && t.ownerDocument ? t.ownerDocument : e.ownerDocument || (typeof document < "u" ? document : null);
-        if (c && typeof c.querySelector == "function") {
-          const s = c.querySelector('[data-ashlar-popover-for="' + i.id + '"]');
+        const d = t && t.ownerDocument ? t.ownerDocument : e.ownerDocument || (typeof document < "u" ? document : null);
+        if (d && typeof d.querySelector == "function") {
+          const s = d.querySelector('[data-ashlar-popover-for="' + i.id + '"]');
           if (s && typeof s.closest == "function") {
             const r = s.closest("th");
             if (r && typeof r.cellIndex == "number")
@@ -6115,30 +6204,30 @@ function br(t, e, n, a) {
     }
   }
   if (t && n && typeof t.querySelectorAll == "function") {
-    const o = t.querySelectorAll("thead th, tr:first-child th"), h = String(n).trim().toLowerCase();
+    const o = t.querySelectorAll("thead th, tr:first-child th"), u = String(n).trim().toLowerCase();
     for (let i = 0; i < o.length; i++) {
-      const c = o[i], s = c.getAttribute("data-ashlar-table-filter-col") || c.getAttribute("data-ashlar-filter-col") || c.getAttribute("data-ashlar-filter-key") || c.getAttribute("data-ashlar-table-col") || c.getAttribute("data-ashlar-col") || c.getAttribute("data-ashlar-field");
-      if (s && s.trim().toLowerCase() === h)
-        return typeof c.cellIndex == "number" ? c.cellIndex : i;
+      const d = o[i], s = d.getAttribute("data-ashlar-table-filter-col") || d.getAttribute("data-ashlar-filter-col") || d.getAttribute("data-ashlar-filter-key") || d.getAttribute("data-ashlar-table-col") || d.getAttribute("data-ashlar-col") || d.getAttribute("data-ashlar-field");
+      if (s && s.trim().toLowerCase() === u)
+        return typeof d.cellIndex == "number" ? d.cellIndex : i;
     }
     if (e) {
-      const i = e.closest ? e.closest("[data-ashlar-popover], [id]") : null, c = i && i.id || e.id || null;
-      if (c)
+      const i = e.closest ? e.closest("[data-ashlar-popover], [id]") : null, d = i && i.id || e.id || null;
+      if (d)
         for (let s = 0; s < o.length; s++) {
           const r = o[s];
-          if (typeof r.querySelector == "function" && r.querySelector('[data-ashlar-popover-for="' + c + '"]'))
+          if (typeof r.querySelector == "function" && r.querySelector('[data-ashlar-popover-for="' + d + '"]'))
             return typeof r.cellIndex == "number" ? r.cellIndex : s;
         }
     }
     for (let i = 0; i < o.length; i++) {
-      const c = o[i], r = Array.from(c.childNodes || []).filter((g) => g.nodeType === 3), l = (r.length > 0 ? r.map((g) => g.textContent.trim()).join(" ") : c.textContent || "").trim().toLowerCase();
-      if (l && l === h)
-        return typeof c.cellIndex == "number" ? c.cellIndex : i;
+      const d = o[i], r = Array.from(d.childNodes || []).filter((g) => g.nodeType === 3), l = (r.length > 0 ? r.map((g) => g.textContent.trim()).join(" ") : d.textContent || "").trim().toLowerCase();
+      if (l && l === u)
+        return typeof d.cellIndex == "number" ? d.cellIndex : i;
     }
   }
   return null;
 }
-function bs(t) {
+function xs(t) {
   if (!Array.isArray(t)) return { key: null, values: [] };
   let e = null;
   const n = [];
@@ -6148,10 +6237,10 @@ function bs(t) {
   }
   return { key: e, values: n };
 }
-function ws(t) {
+function Rs(t) {
   return !Array.isArray(t) || t.length === 0 ? null : t.map(encodeURIComponent).join(",");
 }
-function wr(t) {
+function Tr(t) {
   return t ? t.split(",").map(function(e) {
     try {
       return decodeURIComponent(e);
@@ -6160,35 +6249,35 @@ function wr(t) {
     }
   }).filter(Boolean) : [];
 }
-const $a = "..";
-function Ln(t) {
+const ei = "..";
+function qn(t) {
   return t == null ? "" : String(t).trim();
 }
-function vs(t, e) {
-  const n = Ln(t), a = Ln(e);
-  return !n && !a ? null : n + $a + a;
+function Is(t, e) {
+  const n = qn(t), a = qn(e);
+  return !n && !a ? null : n + ei + a;
 }
-function ee(t) {
+function te(t) {
   const e = { min: "", max: "" };
   if (!t || typeof t != "string") return e;
-  const n = t.split($a);
+  const n = t.split(ei);
   return n.length !== 2 ? e : { min: n[0].trim(), max: n[1].trim() };
 }
-function vr(t, e) {
-  const n = Ln(t);
+function kr(t, e) {
+  const n = qn(t);
   if (!n) return null;
   if (e === "date") {
-    const o = nt(n);
+    const o = et(n);
     return o ? new Date(o.getFullYear(), o.getMonth(), o.getDate()).getTime() : null;
   }
   const a = Number(n);
   return Number.isFinite(a) ? a : null;
 }
-function As(t, e, n, a, o) {
-  let h = vr(t, n), i = vr(e, n);
-  if (h !== null && i !== null && h > i) {
-    const r = h;
-    h = i, i = r;
+function qs(t, e, n, a, o) {
+  let u = kr(t, n), i = kr(e, n);
+  if (u !== null && i !== null && u > i) {
+    const r = u;
+    u = i, i = r;
   }
   if (n === "date") {
     const r = a === "ms" ? 1 : 1e3;
@@ -6197,44 +6286,44 @@ function As(t, e, n, a, o) {
       const g = new Date(i), m = new Date(g.getFullYear(), g.getMonth(), g.getDate() + 1).getTime();
       l = String(Math.floor(m / r) - 1);
     }
-    return { min: h === null ? "" : String(Math.floor(h / r)), max: l };
+    return { min: u === null ? "" : String(Math.floor(u / r)), max: l };
   }
-  const c = Number.isFinite(o) && o > 0 ? o : 1, s = (r) => r === null ? "" : String(Number((r * c).toPrecision(15)));
-  return { min: s(h), max: s(i) };
+  const d = Number.isFinite(o) && o > 0 ? o : 1, s = (r) => r === null ? "" : String(Number((r * d).toPrecision(15)));
+  return { min: s(u), max: s(i) };
 }
-function Es(t, e, n, a) {
-  const o = t || { key: e, values: ["", ""], state: null }, h = o.key !== e || Ga(o.values, n), i = o.values[0] !== "" || o.values[1] !== "";
+function Ds(t, e, n, a) {
+  const o = t || { key: e, values: ["", ""], state: null }, u = o.key !== e || ti(o.values, n), i = o.values[0] !== "" || o.values[1] !== "";
   return {
-    changed: h || o.state !== a,
-    boundsChanged: h,
-    reset: h && i && n[0] === "" && n[1] === ""
+    changed: u || o.state !== a,
+    boundsChanged: u,
+    reset: u && i && n[0] === "" && n[1] === ""
   };
 }
 (function() {
-  const t = "data-ashlar-filter", e = "ashlarFilter", n = "data-ashlar-filter-key", a = "data-ashlar-filter-value", o = "data-ashlar-filter-hide", h = "data-ashlar-filter-reset", i = "data-ashlar-filter-col", c = "data-ashlar-hash", s = "data-ashlar-query", r = "data-ashlar-filter-values", l = "data-ashlar-filter-target", g = "data-ashlar-filter-range", m = "data-ashlar-filter-unit", d = "data-ashlar-filter-scale", p = /* @__PURE__ */ new WeakMap();
+  const t = "data-ashlar-filter", e = "ashlarFilter", n = "data-ashlar-filter-key", a = "data-ashlar-filter-value", o = "data-ashlar-filter-hide", u = "data-ashlar-filter-reset", i = "data-ashlar-filter-col", d = "data-ashlar-hash", s = "data-ashlar-query", r = "data-ashlar-filter-values", l = "data-ashlar-filter-target", g = "data-ashlar-filter-range", m = "data-ashlar-filter-unit", _ = "data-ashlar-filter-scale", f = /* @__PURE__ */ new WeakMap();
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function b(k, R) {
-    return k.hasAttribute(R) ? k.getAttribute(R) === "date" ? "date" : "number" : null;
+  function y(k, I) {
+    return k.hasAttribute(I) ? k.getAttribute(I) === "date" ? "date" : "number" : null;
   }
-  const f = {
-    "data-ashlar-filter": { prop: "targetId", type: "string", read: Q, fallback: null, effect: I, description: "Target table or list element ID to filter" },
-    "data-ashlar-hash": { type: "string", effect: I, description: "URL hash routing key for filter state persistence" },
-    "data-ashlar-query": { type: "string", effect: I, description: "URL query parameter name for filter state synchronization" },
-    "data-ashlar-filter-values": { type: "string", effect: I, description: "Encoded active filter values, present only while the root is active (checkbox root: comma-joined; range root: min..max in typed units)" },
+  const h = {
+    "data-ashlar-filter": { prop: "targetId", type: "string", read: Q, fallback: null, effect: R, description: "Target table or list element ID to filter" },
+    "data-ashlar-hash": { type: "string", effect: R, description: "URL hash routing key for filter state persistence" },
+    "data-ashlar-query": { type: "string", effect: R, description: "URL query parameter name for filter state synchronization" },
+    "data-ashlar-filter-values": { type: "string", effect: R, description: "Encoded active filter values, present only while the root is active (checkbox root: comma-joined; range root: min..max in typed units)" },
     "data-ashlar-filter-col": { type: "string", description: "Column name or index filter specifier" },
     "data-ashlar-filter-key": { type: "string", description: "Field key for filter matching" },
     "data-ashlar-filter-reset": { type: "trigger", description: "Filter reset button or option trigger" },
     "data-ashlar-filter-value": { type: "string", description: "Value to match for this filter input" },
     "data-ashlar-filter-hide": { type: "enum", values: ["collapse", "none"], fallback: "collapse", description: "CSS hiding strategy for non-matching rows" },
     "data-ashlar-filter-target": { type: "marker", description: "Marker on target container or table observed by ashlar-filter" },
-    "data-ashlar-filter-range": { prop: "rangeType", type: "enum", values: ["number", "date"], fallback: "number", read: b, effect: I, description: "Marks a range root whose two inputs are named field[min] and field[max]; value sets how typed bounds are read" },
-    "data-ashlar-filter-unit": { prop: "rangeUnit", type: "enum", values: ["s", "ms"], fallback: "s", effect: I, description: "Timestamp unit of the record field for a date range" },
-    "data-ashlar-filter-scale": { prop: "rangeScale", type: "float", fallback: 1, effect: I, description: "Multiplier from typed value to record value for a number range (1048576 for MB to bytes)" }
-  }, u = J(f);
-  function _(k) {
+    "data-ashlar-filter-range": { prop: "rangeType", type: "enum", values: ["number", "date"], fallback: "number", read: y, effect: R, description: "Marks a range root whose two inputs are named field[min] and field[max]; value sets how typed bounds are read" },
+    "data-ashlar-filter-unit": { prop: "rangeUnit", type: "enum", values: ["s", "ms"], fallback: "s", effect: R, description: "Timestamp unit of the record field for a date range" },
+    "data-ashlar-filter-scale": { prop: "rangeScale", type: "float", fallback: 1, effect: R, description: "Multiplier from typed value to record value for a number range (1048576 for MB to bytes)" }
+  }, c = J(h);
+  function p(k) {
     if (!k.hasAttribute(s)) return null;
-    const R = k.getAttribute(s);
-    if (R && R.trim() !== "") return R.trim();
+    const I = k.getAttribute(s);
+    if (I && I.trim() !== "") return I.trim();
     const x = k.getAttribute(i);
     if (x && isNaN(parseInt(x, 10))) return x.trim();
     const O = k.querySelector("[" + n + "]");
@@ -6243,15 +6332,15 @@ function Es(t, e, n, a) {
       if (N && N.trim() !== "") return N.trim();
     }
     const M = v(k).field;
-    return M || Dt(k, "filter");
+    return M || qt(k, "filter");
   }
   function E(k) {
-    return k.hasAttribute(h) || !k.getAttribute(a);
+    return k.hasAttribute(u) || !k.getAttribute(a);
   }
   function T(k) {
-    const R = k.dom.querySelectorAll("[" + n + "]"), x = [];
-    for (let M = 0; M < R.length; M++) {
-      const N = R[M];
+    const I = k.dom.querySelectorAll("[" + n + "]"), x = [];
+    for (let M = 0; M < I.length; M++) {
+      const N = I[M];
       x.push({
         key: N.getAttribute(n),
         value: N.getAttribute(a) || "",
@@ -6259,46 +6348,46 @@ function Es(t, e, n, a) {
         isReset: E(N)
       });
     }
-    const O = bs(x);
+    const O = xs(x);
     return { key: O.key, values: O.values, targetId: k.targetId };
   }
-  function L(k, R, x) {
+  function L(k, I, x) {
     const O = k.querySelectorAll("[" + n + "]"), M = Array.isArray(x) && x.length > 0;
     for (let N = 0; N < O.length; N++) {
       const B = O[N];
-      E(B) ? B.checked = !M : M && B.getAttribute(n) === R && x.indexOf(B.getAttribute(a)) !== -1 ? B.checked = !0 : B.checked = !1;
+      E(B) ? B.checked = !M : M && B.getAttribute(n) === I && x.indexOf(B.getAttribute(a)) !== -1 ? B.checked = !0 : B.checked = !1;
     }
   }
-  function w(k) {
-    const R = { field: null, min: null, max: null }, x = k.querySelectorAll("[name]");
+  function A(k) {
+    const I = { field: null, min: null, max: null }, x = k.querySelectorAll("[name]");
     for (let O = 0; O < x.length; O++) {
-      const M = Ge(x[O].getAttribute("name"));
-      M && (R.field === null && (R.field = M.field), M.field === R.field && (R[M.bound] = x[O]));
+      const M = Qe(x[O].getAttribute("name"));
+      M && (I.field === null && (I.field = M.field), M.field === I.field && (I[M.bound] = x[O]));
     }
-    return R;
+    return I;
   }
   function v(k) {
-    const R = w(k), x = (O) => O ? String(O.value || "").trim() : "";
-    return { field: R.field, min: x(R.min), max: x(R.max) };
+    const I = A(k), x = (O) => O ? String(O.value || "").trim() : "";
+    return { field: I.field, min: x(I.min), max: x(I.max) };
   }
-  function y(k, R) {
-    const x = w(k.dom);
+  function w(k, I) {
+    const x = A(k.dom);
     k._writingRange = !0;
     try {
-      x.min && x.min.value !== R.min && (x.min.value = R.min), x.max && x.max.value !== R.max && (x.max.value = R.max);
+      x.min && x.min.value !== I.min && (x.min.value = I.min), x.max && x.max.value !== I.max && (x.max.value = I.max);
     } finally {
       k._writingRange = !1;
     }
   }
-  function A(k) {
-    this.dom = k, Y(this, k, u);
-    const R = k.getAttribute(i);
-    this.colIndex = R !== null ? parseInt(R, 10) : null, this._lastSnapshot = null, this._destroyed = !1, this.nsKey = At(k, "filter"), this.hashEnabled = !!this.nsKey, this.queryParam = _(k), this.queryEnabled = !!this.queryParam;
-    const x = this, O = Nt(function() {
+  function b(k) {
+    this.dom = k, Y(this, k, c);
+    const I = k.getAttribute(i);
+    this.colIndex = I !== null ? parseInt(I, 10) : null, this._lastSnapshot = null, this._destroyed = !1, this.nsKey = At(k, "filter"), this.hashEnabled = !!this.nsKey, this.queryParam = p(k), this.queryEnabled = !!this.queryParam;
+    const x = this, O = Ct(function() {
       x._destroyed || x._render();
     });
     this._queueRender = O;
-    const M = Nt(function() {
+    const M = Ct(function() {
       !x._destroyed && !x._delegated && x._applyDomFilter();
     });
     this._delegated = !1, this._queueDomFilter = M;
@@ -6312,22 +6401,22 @@ function Es(t, e, n, a) {
     }), this._attachHandlers(), this._onHashChange = function() {
       if (x._destroyed || !x.hashEnabled) return;
       if (x.dom.hasAttribute(g)) {
-        y(x, ee(it(x.nsKey))), x._render();
+        w(x, te(rt(x.nsKey))), x._render();
         return;
       }
-      const U = it(x.nsKey), H = _n(U);
+      const U = rt(x.nsKey), H = bn(U);
       H && H.key && H.values.length > 0 ? L(x.dom, H.key, H.values) : L(x.dom, null, []), x._render();
     }, this._onPopState = function() {
       if (x._destroyed || !x.queryEnabled) return;
       if (x.dom.hasAttribute(g)) {
-        y(x, ee(bt(x.queryParam))), x._render();
+        w(x, te(bt(x.queryParam))), x._render();
         return;
       }
-      const U = bt(x.queryParam), H = wn(U), W = x.dom.querySelector("[" + n + "]"), G = W ? W.getAttribute(n) : x.queryParam;
+      const U = bt(x.queryParam), H = An(U), W = x.dom.querySelector("[" + n + "]"), G = W ? W.getAttribute(n) : x.queryParam;
       L(x.dom, G, H), x._render();
     }, this.hashEnabled && window.addEventListener("hashchange", this._onHashChange), this.queryEnabled && window.addEventListener("popstate", this._onPopState), k.hasAttribute(g)) {
-      let U = ee(this.hashEnabled ? it(this.nsKey) : this.queryEnabled ? bt(this.queryParam) : null);
-      !U.min && !U.max && (U = ee(k.getAttribute(r))), (U.min || U.max) && y(this, U);
+      let U = te(this.hashEnabled ? rt(this.nsKey) : this.queryEnabled ? bt(this.queryParam) : null);
+      !U.min && !U.max && (U = te(k.getAttribute(r))), (U.min || U.max) && w(this, U);
       const H = v(k);
       return (H.min || H.max || k.hasAttribute(r)) && lt(function() {
         x._destroyed || x._render();
@@ -6335,12 +6424,12 @@ function Es(t, e, n, a) {
     }
     let B = !1;
     if (this.hashEnabled) {
-      const U = it(this.nsKey), H = _n(U);
+      const U = rt(this.nsKey), H = bn(U);
       H && H.key && H.values.length > 0 && (L(k, H.key, H.values), lt(function() {
         x._destroyed || x._render();
       }), B = !0);
     } else if (this.queryEnabled) {
-      const U = bt(this.queryParam), H = wn(U);
+      const U = bt(this.queryParam), H = An(U);
       if (H.length > 0) {
         const W = k.querySelector("[" + n + "]"), G = W ? W.getAttribute(n) : x.queryParam;
         L(k, G, H), lt(function() {
@@ -6349,7 +6438,7 @@ function Es(t, e, n, a) {
       }
     }
     if (!B) {
-      const U = wr(k.getAttribute(r));
+      const U = Tr(k.getAttribute(r));
       if (U.length > 0) {
         const H = k.querySelector("[" + n + "]"), W = H ? H.getAttribute(n) : null;
         W && (L(k, W, U), lt(function() {
@@ -6373,14 +6462,14 @@ function Es(t, e, n, a) {
     }
     return this;
   }
-  A.prototype._attachHandlers = function() {
+  b.prototype._attachHandlers = function() {
     const k = this;
-    this._onDomChange = function(R) {
+    this._onDomChange = function(I) {
       if (k.dom.hasAttribute(g)) {
         k._writingRange || k._queueRender();
         return;
       }
-      const x = R.target;
+      const x = I.target;
       if (!x || !x.hasAttribute || !x.hasAttribute(n)) return;
       const O = Array.from(k.dom.querySelectorAll("[" + n + "]"));
       if (E(x)) {
@@ -6424,46 +6513,46 @@ function Es(t, e, n, a) {
     }, this._onDomInput = function() {
       k.dom.hasAttribute(g) && !k._writingRange && k._queueRender();
     }, this.dom.addEventListener("change", this._onDomChange), this.dom.addEventListener("input", this._onDomInput);
-  }, A.prototype._render = function() {
+  }, b.prototype._render = function() {
     if (this.dom.hasAttribute(g)) {
       this._renderRange();
       return;
     }
-    const k = this, R = T(this), x = ws(R.values);
+    const k = this, I = T(this), x = Rs(I.values);
     x ? this.dom.getAttribute(r) !== x && this.dom.setAttribute(r, x) : this.dom.hasAttribute(r) && this.dom.removeAttribute(r);
     const O = this._lastSnapshot;
-    if (!(!O || O.key !== R.key || Ga(O.values, R.values))) return;
-    R.key === null || R.values.length;
+    if (!(!O || O.key !== I.key || ti(O.values, I.values))) return;
+    I.key === null || I.values.length;
     const N = document.getElementById(k.targetId), B = {
-      key: R.key,
-      values: R.values.slice(),
+      key: I.key,
+      values: I.values.slice(),
       targetId: k.targetId
     };
     q(k.dom, "ashlar-filter:change", B);
     let U = !1;
     N && N !== k.dom && $(N, "ashlar-filter:change", B).defaultPrevented && (U = !0);
-    const H = O && O.values.length > 0, W = R.values.length === 0;
+    const H = O && O.values.length > 0, W = I.values.length === 0;
     if (H && W) {
       const G = { targetId: k.targetId };
       q(k.dom, "ashlar-filter:reset", G), N && N !== k.dom && q(N, "ashlar-filter:reset", G);
     }
-    if (this._lastSnapshot = { key: R.key, values: R.values.slice() }, this.hashEnabled) {
-      const G = ca(R.key, R.values);
+    if (this._lastSnapshot = { key: I.key, values: I.values.slice() }, this.hashEnabled) {
+      const G = pa(I.key, I.values);
       ut(this.nsKey, G);
     } else if (this.queryEnabled) {
-      const G = ua(R.values), tt = this.queryParam || R.key;
-      tt && ce(tt, G);
+      const G = ga(I.values), st = this.queryParam || I.key;
+      st && ce(st, G);
     }
     this._delegated = U, !U && k._applyDomFilter(N);
-  }, A.prototype._renderRange = function() {
-    const k = v(this.dom), R = As(k.min, k.max, this.rangeType, this.rangeUnit, this.rangeScale), x = vs(R.min === "" ? "" : k.min, R.max === "" ? "" : k.max);
+  }, b.prototype._renderRange = function() {
+    const k = v(this.dom), I = qs(k.min, k.max, this.rangeType, this.rangeUnit, this.rangeScale), x = Is(I.min === "" ? "" : k.min, I.max === "" ? "" : k.max);
     if (x === null ? this.dom.hasAttribute(r) && this.dom.removeAttribute(r) : this.dom.getAttribute(r) !== x && this.dom.setAttribute(r, x), !k.field) return;
-    const O = [R.min, R.max], M = Es(this._lastSnapshot, k.field, O, x);
+    const O = [I.min, I.max], M = Ds(this._lastSnapshot, k.field, O, x);
     if (M.changed) {
       if (this._lastSnapshot = { key: k.field, values: O, state: x }, M.boundsChanged) {
         const N = document.getElementById(this.targetId), B = N && N !== this.dom;
         let U = !1;
-        const H = [["min", R.min], ["max", R.max]];
+        const H = [["min", I.min], ["max", I.max]];
         for (let W = 0; W < H.length; W++) {
           const G = { key: k.field + "[" + H[W][0] + "]", values: H[W][1] === "" ? [] : [H[W][1]], targetId: this.targetId };
           q(this.dom, "ashlar-filter:change", G), B && $(N, "ashlar-filter:change", G).defaultPrevented && (U = !0);
@@ -6476,89 +6565,89 @@ function Es(t, e, n, a) {
       }
       this.hashEnabled ? ut(this.nsKey, x) : this.queryEnabled && ce(this.queryParam, x);
     }
-  }, A.prototype._applyDomFilter = function(k) {
-    const R = k || document.getElementById(this.targetId);
-    if (!R) return;
-    const x = T(this), O = x.key === null || x.values.length === 0, M = R.tagName === "TABLE" ? R : R.querySelector ? R.querySelector("table") : null;
+  }, b.prototype._applyDomFilter = function(k) {
+    const I = k || document.getElementById(this.targetId);
+    if (!I) return;
+    const x = T(this), O = x.key === null || x.values.length === 0, M = I.tagName === "TABLE" ? I : I.querySelector ? I.querySelector("table") : null;
     if (M)
       this._filterTableRows(x, M);
     else {
-      const N = R.children;
+      const N = I.children;
       for (let B = 0; B < N.length; B++) {
-        const U = N[B], H = O ? null : U.getAttribute("data-" + x.key), W = !O && H !== null && !$e(H, x.values), G = U.hasAttribute(o);
+        const U = N[B], H = O ? null : U.getAttribute("data-" + x.key), W = !O && H !== null && !Xe(H, x.values), G = U.hasAttribute(o);
         W && !G ? U.setAttribute(o, "true") : !W && G && U.removeAttribute(o);
       }
     }
   };
   function S(k) {
     if (!k) return "";
-    const R = k.querySelector ? k.querySelector("[data-ashlar-value]") : null;
-    return vt(R || k);
+    const I = k.querySelector ? k.querySelector("[data-ashlar-value]") : null;
+    return vt(I || k);
   }
   function C(k) {
     return !!(!k || typeof k != "object" || k.tagName === "TEMPLATE" || typeof k.hasAttribute == "function" && (k.hasAttribute("data-ashlar-sort-exclude") || k.hasAttribute("data-ashlar-table-empty") || k.hasAttribute("hidden")) || k.classList && k.classList.contains("hidden") || k.style && k.style.display === "none");
   }
-  A.prototype._filterTableRows = function(k, R) {
-    if (!R) {
+  b.prototype._filterTableRows = function(k, I) {
+    if (!I) {
       const U = document.getElementById(this.targetId);
-      if (!U || (R = U.tagName === "TABLE" ? U : U.querySelector ? U.querySelector("table") : null, !R)) return;
+      if (!U || (I = U.tagName === "TABLE" ? U : U.querySelector ? U.querySelector("table") : null, !I)) return;
     }
-    const x = br(R, this.dom, k.key, this.colIndex), O = k.key || this.dom.getAttribute("data-ashlar-filter-key") || (x !== null ? "col" + x : "attr-filter"), M = k.values;
-    p.has(R) || p.set(R, {});
-    const N = p.get(R);
+    const x = Sr(I, this.dom, k.key, this.colIndex), O = k.key || this.dom.getAttribute("data-ashlar-filter-key") || (x !== null ? "col" + x : "attr-filter"), M = k.values;
+    f.has(I) || f.set(I, {});
+    const N = f.get(I);
     O && M.length > 0 ? N[O] = {
       col: x,
       values: M.slice(),
       attr: "data-" + O
     } : O && delete N[O];
-    const B = R.tBodies;
+    const B = I.tBodies;
     for (let U = 0; U < B.length; U++) {
       const H = B[U].rows;
       for (let W = 0; W < H.length; W++) {
         const G = H[W];
         if (C(G)) continue;
-        const tt = {};
-        for (let Ht = 0; Ht < G.cells.length; Ht++)
-          tt[Ht] = S(G.cells[Ht]);
-        const Ct = !ys(tt, N, G), Ut = G.hasAttribute(o);
-        Ct && !Ut ? G.setAttribute(o, "true") : !Ct && Ut && G.removeAttribute(o);
+        const st = {};
+        for (let Bt = 0; Bt < G.cells.length; Bt++)
+          st[Bt] = S(G.cells[Bt]);
+        const pe = !Ls(st, N, G), Ft = G.hasAttribute(o);
+        pe && !Ft ? G.setAttribute(o, "true") : !pe && Ft && G.removeAttribute(o);
       }
     }
-  }, A.prototype.destroy = function() {
+  }, b.prototype.destroy = function() {
     if (!this.dom[e]) return;
     this._destroyed = !0;
     const k = document.getElementById(this.targetId);
     if (k) {
-      const R = k.tagName === "TABLE" ? k : k.querySelector ? k.querySelector("table") : null;
-      if (R && !this.dom.hasAttribute(g) && p.has(R)) {
-        const x = p.get(R), O = br(R, this.dom, this.dom.getAttribute("data-ashlar-filter-key"), this.colIndex), M = this.dom.getAttribute("data-ashlar-filter-key") || (O !== null ? "col" + O : this.colIndex !== null ? "col" + this.colIndex : null);
-        M && x[M] && (delete x[M], this._filterTableRows({ key: null, values: [] }, R)), Object.keys(x).length === 0 && p.delete(R);
+      const I = k.tagName === "TABLE" ? k : k.querySelector ? k.querySelector("table") : null;
+      if (I && !this.dom.hasAttribute(g) && f.has(I)) {
+        const x = f.get(I), O = Sr(I, this.dom, this.dom.getAttribute("data-ashlar-filter-key"), this.colIndex), M = this.dom.getAttribute("data-ashlar-filter-key") || (O !== null ? "col" + O : this.colIndex !== null ? "col" + this.colIndex : null);
+        M && x[M] && (delete x[M], this._filterTableRows({ key: null, values: [] }, I)), Object.keys(x).length === 0 && f.delete(I);
       }
       this.targetId && document.querySelectorAll("[" + t + '="' + this.targetId + '"]').length <= 1 && k.removeAttribute(l);
     }
     this._onDomChange && (this.dom.removeEventListener("change", this._onDomChange), delete this._onDomChange), this._onDomInput && (this.dom.removeEventListener("input", this._onDomInput), delete this._onDomInput), this.hashEnabled && this._onHashChange && window.removeEventListener("hashchange", this._onHashChange), this.queryEnabled && this._onPopState && window.removeEventListener("popstate", this._onPopState), delete this.dom[e];
   };
-  function I(k, R) {
+  function R(k, I) {
     const x = k[e];
     if (!(!x || x._destroyed))
-      if (R === c)
+      if (I === d)
         x.hashEnabled && x._onHashChange && window.removeEventListener("hashchange", x._onHashChange), x.nsKey = At(k, "filter"), x.hashEnabled = !!x.nsKey, x.hashEnabled && window.addEventListener("hashchange", x._onHashChange);
-      else if (R === s)
-        x.queryEnabled && x._onPopState && window.removeEventListener("popstate", x._onPopState), x.queryParam = _(k), x.queryEnabled = !!x.queryParam, x.queryEnabled && window.addEventListener("popstate", x._onPopState);
-      else if (R === r) {
+      else if (I === s)
+        x.queryEnabled && x._onPopState && window.removeEventListener("popstate", x._onPopState), x.queryParam = p(k), x.queryEnabled = !!x.queryParam, x.queryEnabled && window.addEventListener("popstate", x._onPopState);
+      else if (I === r) {
         if (k.hasAttribute(g)) {
-          y(x, ee(k.getAttribute(r))), x._render();
+          w(x, te(k.getAttribute(r))), x._render();
           return;
         }
-        const O = wr(k.getAttribute(r)), M = k.querySelector("[" + n + "]"), N = M ? M.getAttribute(n) : null;
+        const O = Tr(k.getAttribute(r)), M = k.querySelector("[" + n + "]"), N = M ? M.getAttribute(n) : null;
         N ? (L(k, N, O), x._render()) : k.hasAttribute(r) && k.removeAttribute(r);
-      } else R === g || R === m || R === d ? x._render() : R === t && (x.targetId = k.getAttribute(t) || null, x._ensureTargetMarked(), x._render());
+      } else I === g || I === m || I === _ ? x._render() : I === t && (x.targetId = k.getAttribute(t) || null, x._ensureTargetMarked(), x._render());
   }
-  j(t, e, A, "ashlar-filter", {
-    attributes: f,
+  j(t, e, b, "ashlar-filter", {
+    attributes: h,
     subtreeQuery: "[" + t + "], [" + l + "]",
-    onSubtreeChange: function(k, R) {
-      if (R.addedNodes.length === 0 && R.removedNodes.length === 0) return;
+    onSubtreeChange: function(k, I) {
+      if (I.addedNodes.length === 0 && I.removedNodes.length === 0) return;
       let x = null, O = null;
       if (k.hasAttribute(l) ? (O = k, x = k.getAttribute(l) || k.id) : k.hasAttribute(t) && (x = k.getAttribute(t), O = x ? document.getElementById(x) : null), !x || !O) return;
       const M = document.querySelectorAll("[" + t + '="' + x + '"]');
@@ -6570,13 +6659,13 @@ function Es(t, e, n, a) {
     persist: {
       attr: r,
       hashActive: function(k) {
-        return !!At(k, "filter") || !!_(k);
+        return !!At(k, "filter") || !!p(k);
       }
     }
   });
 })();
 (function() {
-  const t = "data-ashlar-search", e = "ashlarSearch", n = "data-ashlar-search-for", a = "ashlarSearchControl", o = "data-ashlar-search-items", h = "data-ashlar-search-fields", i = "data-ashlar-search-exclude", c = "data-ashlar-search-hide", s = "data-ashlar-hash", r = "data-ashlar-query";
+  const t = "data-ashlar-search", e = "ashlarSearch", n = "data-ashlar-search-for", a = "ashlarSearchControl", o = "data-ashlar-search-items", u = "data-ashlar-search-fields", i = "data-ashlar-search-exclude", d = "data-ashlar-search-hide", s = "data-ashlar-hash", r = "data-ashlar-query";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const l = {
     "data-ashlar-search": { type: "string", effect: L, description: "Active search query term on target element or container" },
@@ -6589,209 +6678,209 @@ function Es(t, e, n, a) {
     "data-ashlar-search-hide": { type: "enum", values: ["collapse", "none"], fallback: "collapse", description: "CSS hiding strategy for non-matching rows" },
     "data-ashlar-search-clear-for": { type: "trigger", description: "Click trigger to clear search input for target" }
   }, g = J(l);
-  function m(w) {
-    const v = At(w, "search");
+  function m(A) {
+    const v = At(A, "search");
     if (v) return v;
-    if (w.id) {
-      const y = document.querySelector("[" + n + '="' + w.id + '"]');
-      if (y) {
-        const A = At(y, "search");
-        if (A) return A;
+    if (A.id) {
+      const w = document.querySelector("[" + n + '="' + A.id + '"]');
+      if (w) {
+        const b = At(w, "search");
+        if (b) return b;
       }
     }
     return null;
   }
-  function d(w) {
-    const v = Dt(w, "search");
+  function _(A) {
+    const v = qt(A, "search");
     if (v) return v;
-    if (w.id) {
-      const y = document.querySelector("[" + n + '="' + w.id + '"]');
-      if (y) {
-        const A = Dt(y, "search");
-        if (A) return A;
+    if (A.id) {
+      const w = document.querySelector("[" + n + '="' + A.id + '"]');
+      if (w) {
+        const b = qt(w, "search");
+        if (b) return b;
       }
     }
     return null;
   }
-  function p(w) {
-    return w.matches("input, textarea") ? w : w.querySelector("input, textarea");
+  function f(A) {
+    return A.matches("input, textarea") ? A : A.querySelector("input, textarea");
   }
-  function b(w, v) {
-    const y = w.childNodes;
-    for (let A = 0; A < y.length; A++) {
-      const S = y[A];
+  function y(A, v) {
+    const w = A.childNodes;
+    for (let b = 0; b < w.length; b++) {
+      const S = w[b];
       if (S.nodeType === 3) {
         v.push(S.nodeValue);
         continue;
       }
-      S.nodeType === 1 && (S.hasAttribute(i) || b(S, v));
+      S.nodeType === 1 && (S.hasAttribute(i) || y(S, v));
     }
   }
-  function f(w) {
-    if (w._ashlarSearchText !== void 0) return w._ashlarSearchText;
+  function h(A) {
+    if (A._ashlarSearchText !== void 0) return A._ashlarSearchText;
     const v = [];
-    b(w, v);
-    const y = Oi(v);
-    return w._ashlarSearchText = y, y;
+    y(A, v);
+    const w = Ki(v);
+    return A._ashlarSearchText = w, w;
   }
-  function u(w, v) {
-    if (!w.id) return;
-    const y = document.querySelectorAll("[" + n + '="' + w.id + '"]');
-    for (const A of y) {
-      const S = p(A);
+  function c(A, v) {
+    if (!A.id) return;
+    const w = document.querySelectorAll("[" + n + '="' + A.id + '"]');
+    for (const b of w) {
+      const S = f(b);
       S && S.value !== v && (S.value = v);
     }
   }
-  function _(w) {
-    this.dom = w, this.term = w.getAttribute(t) || "", this._destroyed = !1, this._delegated = !1;
+  function p(A) {
+    this.dom = A, this.term = A.getAttribute(t) || "", this._destroyed = !1, this._delegated = !1;
     const v = this;
-    return this.nsKey = m(w), this.hashEnabled = !!this.nsKey, this.queryParam = d(w), this.queryEnabled = !!this.queryParam, this._queueDomFilter = Nt(function() {
+    return this.nsKey = m(A), this.hashEnabled = !!this.nsKey, this.queryParam = _(A), this.queryEnabled = !!this.queryParam, this._queueDomFilter = Ct(function() {
       !v._destroyed && !v._delegated && v._applyDomFilter();
     }), this._onHashChange = function() {
       if (v._destroyed || !v.hashEnabled) return;
-      const y = it(v.nsKey), A = v.dom.getAttribute(t) || "";
-      y !== null && y !== A ? v.dom.setAttribute(t, y) : y === null && A !== "" && v.dom.setAttribute(t, "");
+      const w = rt(v.nsKey), b = v.dom.getAttribute(t) || "";
+      w !== null && w !== b ? v.dom.setAttribute(t, w) : w === null && b !== "" && v.dom.setAttribute(t, "");
     }, this._onPopState = function() {
       if (v._destroyed || !v.queryEnabled) return;
-      const y = bt(v.queryParam) || "", A = v.dom.getAttribute(t) || "";
-      y !== A && v.dom.setAttribute(t, y);
+      const w = bt(v.queryParam) || "", b = v.dom.getAttribute(t) || "";
+      w !== b && v.dom.setAttribute(t, w);
     }, this.hashEnabled && window.addEventListener("hashchange", this._onHashChange), this.queryEnabled && window.addEventListener("popstate", this._onPopState), lt(function() {
       if (!v._destroyed) {
         if (v.hashEnabled) {
-          const y = it(v.nsKey);
-          if (y !== null && y !== v.term) {
-            v.term = y, v.dom.setAttribute(t, y), u(v.dom, y), v._apply();
+          const w = rt(v.nsKey);
+          if (w !== null && w !== v.term) {
+            v.term = w, v.dom.setAttribute(t, w), c(v.dom, w), v._apply();
             return;
           }
         } else if (v.queryEnabled) {
-          const y = bt(v.queryParam);
-          if (y !== null && y !== v.term) {
-            v.term = y, v.dom.setAttribute(t, y), u(v.dom, y), v._apply();
+          const w = bt(v.queryParam);
+          if (w !== null && w !== v.term) {
+            v.term = w, v.dom.setAttribute(t, w), c(v.dom, w), v._apply();
             return;
           }
         }
-        re(v.term) && (u(v.dom, v.term), v._apply());
+        ne(v.term) && (c(v.dom, v.term), v._apply());
       }
     }), this;
   }
-  _.prototype._apply = function() {
-    const w = this.dom, v = re(this.term), y = An(v);
+  p.prototype._apply = function() {
+    const A = this.dom, v = ne(this.term), w = Cn(v);
     this.hashEnabled ? ut(this.nsKey, this.term ? this.term : null) : this.queryEnabled && ce(this.queryParam, this.term ? this.term : null);
-    const A = Di(w.getAttribute(h)), S = $(w, "ashlar-search:change", {
+    const b = Wi(A.getAttribute(u)), S = $(A, "ashlar-search:change", {
       term: v,
-      tokens: y,
-      targetId: w.id,
-      fields: A
+      tokens: w,
+      targetId: A.id,
+      fields: b
     });
-    this._delegated = S.defaultPrevented, !S.defaultPrevented && this._applyDomFilter(y);
-  }, _.prototype._applyDomFilter = function(w) {
-    const v = this.dom, y = w !== void 0 ? w : An(re(this.term)), A = v.getAttribute(o), S = A ? v.querySelectorAll(A) : v.children;
+    this._delegated = S.defaultPrevented, !S.defaultPrevented && this._applyDomFilter(w);
+  }, p.prototype._applyDomFilter = function(A) {
+    const v = this.dom, w = A !== void 0 ? A : Cn(ne(this.term)), b = v.getAttribute(o), S = b ? v.querySelectorAll(b) : v.children;
     for (let C = 0; C < S.length; C++) {
-      const I = S[C];
-      if (I.hasAttribute(i)) {
-        I.hasAttribute(c) && I.removeAttribute(c);
+      const R = S[C];
+      if (R.hasAttribute(i)) {
+        R.hasAttribute(d) && R.removeAttribute(d);
         continue;
       }
-      const k = y.length > 0 && !ma(f(I), y), R = I.hasAttribute(c);
-      k && !R ? I.setAttribute(c, "true") : !k && R && I.removeAttribute(c);
+      const k = w.length > 0 && !va(h(R), w), I = R.hasAttribute(d);
+      k && !I ? R.setAttribute(d, "true") : !k && I && R.removeAttribute(d);
     }
-  }, _.prototype.destroy = function() {
+  }, p.prototype.destroy = function() {
     this.dom[e] && (this._destroyed = !0, this.hashEnabled && this._onHashChange && window.removeEventListener("hashchange", this._onHashChange), this.queryEnabled && this._onPopState && window.removeEventListener("popstate", this._onPopState), delete this.dom[e]);
   };
-  function E(w) {
-    if (this.dom = w, Y(this, w, g), this.input = p(w), this._attachHandler(), this.input && this.input.value.trim()) {
+  function E(A) {
+    if (this.dom = A, Y(this, A, g), this.input = f(A), this._attachHandler(), this.input && this.input.value.trim()) {
       const v = this;
       lt(function() {
-        const y = document.getElementById(v.targetId);
-        y && ((y.getAttribute(t) || "").trim() || v._write(v.input.value));
+        const w = document.getElementById(v.targetId);
+        w && ((w.getAttribute(t) || "").trim() || v._write(v.input.value));
       });
     }
     return this;
   }
-  E.prototype._write = function(w) {
+  E.prototype._write = function(A) {
     const v = document.getElementById(this.targetId);
-    v && v.getAttribute(t) !== w && v.setAttribute(t, w);
+    v && v.getAttribute(t) !== A && v.setAttribute(t, A);
   }, E.prototype._attachHandler = function() {
     if (!this.input) return;
-    const w = this;
+    const A = this;
     this._onInput = function() {
-      w._write(w.input.value);
+      A._write(A.input.value);
     }, this.input.addEventListener("input", this._onInput);
   }, E.prototype.destroy = function() {
     this.dom[a] && (this.input && this._onInput && this.input.removeEventListener("input", this._onInput), delete this.dom[a]);
   };
-  function T(w) {
-    const v = w.getAttribute("data-ashlar-search-clear-for");
+  function T(A) {
+    const v = A.getAttribute("data-ashlar-search-clear-for");
     if (v) {
-      const I = document.getElementById(v), k = document.querySelector("[" + n + '="' + v + '"]'), R = k ? p(k) : null;
-      return { target: I, input: R };
+      const R = document.getElementById(v), k = document.querySelector("[" + n + '="' + v + '"]'), I = k ? f(k) : null;
+      return { target: R, input: I };
     }
-    const y = w.closest("[" + t + "]");
-    if (y) {
-      const I = y.id ? document.querySelector("[" + n + '="' + y.id + '"]') : null, k = I ? p(I) : null;
-      return { target: y, input: k };
+    const w = A.closest("[" + t + "]");
+    if (w) {
+      const R = w.id ? document.querySelector("[" + n + '="' + w.id + '"]') : null, k = R ? f(R) : null;
+      return { target: w, input: k };
     }
-    const A = w.closest("[data-ashlar-table-source], [data-ashlar-list-source]");
-    if (A) {
-      const I = A.getAttribute("data-ashlar-table-source") || A.getAttribute("data-ashlar-list-source"), k = I ? document.getElementById(I) : null;
+    const b = A.closest("[data-ashlar-table-source], [data-ashlar-list-source]");
+    if (b) {
+      const R = b.getAttribute("data-ashlar-table-source") || b.getAttribute("data-ashlar-list-source"), k = R ? document.getElementById(R) : null;
       if (k && k.hasAttribute(t)) {
-        const R = document.querySelector("[" + n + '="' + I + '"]'), x = R ? p(R) : null;
+        const I = document.querySelector("[" + n + '="' + R + '"]'), x = I ? f(I) : null;
         return { target: k, input: x };
       }
     }
-    const S = w.closest("[" + n + "]");
+    const S = A.closest("[" + n + "]");
     if (S) {
-      const I = S.getAttribute(n), k = I ? document.getElementById(I) : null, R = p(S);
-      return { target: k, input: R };
+      const R = S.getAttribute(n), k = R ? document.getElementById(R) : null, I = f(S);
+      return { target: k, input: I };
     }
-    const C = w.parentElement;
+    const C = A.parentElement;
     if (C) {
-      const I = C.querySelector("[" + n + "]");
-      if (I) {
-        const k = I.getAttribute(n), R = k ? document.getElementById(k) : null, x = p(I);
-        return { target: R, input: x };
+      const R = C.querySelector("[" + n + "]");
+      if (R) {
+        const k = R.getAttribute(n), I = k ? document.getElementById(k) : null, x = f(R);
+        return { target: I, input: x };
       }
     }
     return { target: null, input: null };
   }
-  document.addEventListener("click", function(w) {
-    const v = w.target.closest("[data-ashlar-search-clear], [data-ashlar-search-clear-for]");
+  document.addEventListener("click", function(A) {
+    const v = A.target.closest("[data-ashlar-search-clear], [data-ashlar-search-clear-for]");
     if (!v) return;
-    const y = T(v);
-    !y.target && !y.input || (w.preventDefault(), y.input && (y.input.value = "", y.input.focus()), y.target && y.target.setAttribute(t, ""));
+    const w = T(v);
+    !w.target && !w.input || (A.preventDefault(), w.input && (w.input.value = "", w.input.focus()), w.target && w.target.setAttribute(t, ""));
   });
-  function L(w, v) {
-    const y = w[e];
-    if (!y || y._destroyed) return;
+  function L(A, v) {
+    const w = A[e];
+    if (!w || w._destroyed) return;
     if (v === s) {
-      y._onHashChange && window.removeEventListener("hashchange", y._onHashChange), y.nsKey = m(w), y.hashEnabled = !!y.nsKey, y.hashEnabled && window.addEventListener("hashchange", y._onHashChange);
+      w._onHashChange && window.removeEventListener("hashchange", w._onHashChange), w.nsKey = m(A), w.hashEnabled = !!w.nsKey, w.hashEnabled && window.addEventListener("hashchange", w._onHashChange);
       return;
     }
     if (v === r) {
-      y._onPopState && window.removeEventListener("popstate", y._onPopState), y.queryParam = d(w), y.queryEnabled = !!y.queryParam, y.queryEnabled && window.addEventListener("popstate", y._onPopState);
+      w._onPopState && window.removeEventListener("popstate", w._onPopState), w.queryParam = _(A), w.queryEnabled = !!w.queryParam, w.queryEnabled && window.addEventListener("popstate", w._onPopState);
       return;
     }
-    const A = w.getAttribute(t) || "";
-    A !== y.term && (y.term = A, u(w, A), y._apply());
+    const b = A.getAttribute(t) || "";
+    b !== w.term && (w.term = b, c(A, b), w._apply());
   }
-  j(t, e, _, "ashlar-search", {
+  j(t, e, p, "ashlar-search", {
     attributes: l,
-    onSubtreeChange: function(w, v) {
-      const y = v.target;
-      y && y._ashlarSearchText !== void 0 && delete y._ashlarSearchText, y && y.parentElement && y.parentElement._ashlarSearchText !== void 0 && delete y.parentElement._ashlarSearchText;
-      const A = w[e];
-      if (A && !A._destroyed && !A._delegated && re(A.term) && (v.addedNodes.length > 0 || v.removedNodes.length > 0)) {
+    onSubtreeChange: function(A, v) {
+      const w = v.target;
+      w && w._ashlarSearchText !== void 0 && delete w._ashlarSearchText, w && w.parentElement && w.parentElement._ashlarSearchText !== void 0 && delete w.parentElement._ashlarSearchText;
+      const b = A[e];
+      if (b && !b._destroyed && !b._delegated && ne(b.term) && (v.addedNodes.length > 0 || v.removedNodes.length > 0)) {
         for (let S = 0; S < v.addedNodes.length; S++) {
           const C = v.addedNodes[S];
           C._ashlarSearchText !== void 0 && delete C._ashlarSearchText;
         }
-        A._queueDomFilter();
+        b._queueDomFilter();
       }
     },
     persist: {
       attr: t,
-      hashActive: function(w) {
-        return !!m(w) || !!d(w);
+      hashActive: function(A) {
+        return !!m(A) || !!_(A);
       }
     }
   }), j(n, a, E, "ashlar-search-control");
@@ -6800,26 +6889,26 @@ function kt(t) {
   const e = String(t || "").trim().toLowerCase();
   return e === "asc" || e === "ascending" ? "asc" : e === "desc" || e === "descending" ? "desc" : "none";
 }
-function Ss(t) {
+function Os(t) {
   const e = kt(t);
   return e === "asc" ? "ascending" : e === "desc" ? "descending" : "none";
 }
-function Ts(t, e) {
+function Ms(t, e) {
   return !t || !e ? !1 : t.field !== null && t.field !== void 0 && e.field !== null && e.field !== void 0 ? t.field === e.field : t.column !== null && t.column !== void 0 && e.column !== null && e.column !== void 0 ? String(t.column) === String(e.column) : !1;
 }
-function ks(t, e, n, a) {
+function Ns(t, e, n, a) {
   const o = kt(t);
   if (o === "none") return () => 0;
-  const h = o === "desc" ? -1 : 1, i = typeof a == "function" ? a : (c) => c;
-  return function(c, s) {
-    const r = i(c), l = i(s);
-    return Ve(r, l, e, n) * h;
+  const u = o === "desc" ? -1 : 1, i = typeof a == "function" ? a : (d) => d;
+  return function(d, s) {
+    const r = i(d), l = i(s);
+    return $e(r, l, e, n) * u;
   };
 }
-function sn(t) {
+function cn(t) {
   return !!(!t || typeof t != "object" || t.nodeType !== 1 || t.tagName === "TEMPLATE" || typeof t.hasAttribute == "function" && (t.hasAttribute("data-ashlar-sort-exclude") || t.hasAttribute("data-ashlar-table-empty") || t.hasAttribute("hidden")) || t.classList && t.classList.contains("hidden") || t.style && t.style.display === "none");
 }
-function Cs(t, e) {
+function Ps(t, e) {
   if (!t || typeof t != "object" || t.nodeType !== 1) return [];
   const n = e || (typeof t.getAttribute == "function" ? t.getAttribute("data-ashlar-sort-items") : null) || null;
   if (n && typeof t.querySelectorAll == "function")
@@ -6834,220 +6923,220 @@ function Cs(t, e) {
   return Array.from(t.children || []);
 }
 (function() {
-  const t = "data-ashlar-sort", e = "ashlarSort", n = "data-ashlar-sort-field", a = "data-ashlar-sort-state", o = "data-ashlar-sort-dir", h = "data-ashlar-hash", i = "data-ashlar-query";
+  const t = "data-ashlar-sort", e = "ashlarSort", n = "data-ashlar-sort-field", a = "data-ashlar-sort-state", o = "data-ashlar-sort-dir", u = "data-ashlar-hash", i = "data-ashlar-query";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function c(p, b) {
-    return p.getAttribute(b) || null;
+  function d(f, y) {
+    return f.getAttribute(y) || null;
   }
   const s = {
     "data-ashlar-sort": { prop: "targetId", type: "string", read: Q, fallback: null, description: "Target table or list element ID to sort" },
-    "data-ashlar-sort-field": { prop: "field", type: "string", read: c, effect: d, description: "Field name or column key to sort by" },
+    "data-ashlar-sort-field": { prop: "field", type: "string", read: d, effect: _, description: "Field name or column key to sort by" },
     "data-ashlar-sort-dir": { type: "enum", values: ["asc", "desc"], fallback: "asc", description: "Default or requested sort direction" },
-    "data-ashlar-sort-items": { prop: "itemsSelector", type: "string", read: c, description: "CSS selector matching sortable child items" },
-    "data-ashlar-sort-state": { type: "enum", values: ["asc", "desc", "none"], fallback: "none", effect: d, description: "Active sort state applied to column or control" },
-    "data-ashlar-hash": { type: "string", effect: d, description: "URL hash routing key for sort state persistence" },
-    "data-ashlar-query": { type: "string", effect: d, description: "URL query parameter name for sort state persistence" }
+    "data-ashlar-sort-items": { prop: "itemsSelector", type: "string", read: d, description: "CSS selector matching sortable child items" },
+    "data-ashlar-sort-state": { type: "enum", values: ["asc", "desc", "none"], fallback: "none", effect: _, description: "Active sort state applied to column or control" },
+    "data-ashlar-hash": { type: "string", effect: _, description: "URL hash routing key for sort state persistence" },
+    "data-ashlar-query": { type: "string", effect: _, description: "URL query parameter name for sort state persistence" }
   }, r = J(s), l = /* @__PURE__ */ new WeakMap();
-  function g(p, b, f) {
-    if (b) {
-      const u = p.querySelector('[data-ashlar-field="' + b + '"]');
-      return u ? vt(u) : "";
+  function g(f, y, h) {
+    if (y) {
+      const c = f.querySelector('[data-ashlar-field="' + y + '"]');
+      return c ? vt(c) : "";
     }
-    return f != null && p.cells && p.cells[f] ? vt(p.cells[f]) : vt(p);
+    return h != null && f.cells && f.cells[h] ? vt(f.cells[h]) : vt(f);
   }
-  function m(p) {
-    this.dom = p, Y(this, p, r);
-    const b = p.closest("th");
-    this.column = !this.field && b ? b.cellIndex : null, this._state = kt(p.getAttribute(a)), p.hasAttribute(a) || p.setAttribute(a, this._state), this._destroyed = !1, this.nsKey = At(p, "sort"), this.hashEnabled = !!this.nsKey, this.queryParam = Dt(p, "sort"), this.queryEnabled = !!this.queryParam;
-    const f = this;
-    this._onClick = function(_) {
-      const E = _.target.closest("[" + o + "]");
+  function m(f) {
+    this.dom = f, Y(this, f, r);
+    const y = f.closest("th");
+    this.column = !this.field && y ? y.cellIndex : null, this._state = kt(f.getAttribute(a)), f.hasAttribute(a) || f.setAttribute(a, this._state), this._destroyed = !1, this.nsKey = At(f, "sort"), this.hashEnabled = !!this.nsKey, this.queryParam = qt(f, "sort"), this.queryEnabled = !!this.queryParam;
+    const h = this;
+    this._onClick = function(p) {
+      const E = p.target.closest("[" + o + "]");
       if (!E) return;
       const T = kt(E.getAttribute(o));
-      f._apply(T);
-    }, p.addEventListener("click", this._onClick), this._onSortChange = function(_) {
-      if (f._destroyed || !_.detail) return;
-      const E = f._resolveTarget();
-      if (!(E && (_.target === E || E.contains(_.target)) || _.detail.targetId && _.detail.targetId === f.targetId)) return;
-      if (Ts(
-        { field: f.field, column: f.column },
-        { field: _.detail.field, column: _.detail.column }
+      h._apply(T);
+    }, f.addEventListener("click", this._onClick), this._onSortChange = function(p) {
+      if (h._destroyed || !p.detail) return;
+      const E = h._resolveTarget();
+      if (!(E && (p.target === E || E.contains(p.target)) || p.detail.targetId && p.detail.targetId === h.targetId)) return;
+      if (Ms(
+        { field: h.field, column: h.column },
+        { field: p.detail.field, column: p.detail.column }
       )) {
-        const w = kt(_.detail.direction);
-        w && p.getAttribute(a) !== w && (f._state = w, p.setAttribute(a, w), f._updateAriaSort(w));
+        const A = kt(p.detail.direction);
+        A && f.getAttribute(a) !== A && (h._state = A, f.setAttribute(a, A), h._updateAriaSort(A));
         return;
       }
-      p.getAttribute(a) !== "none" && (f._state = "none", p.setAttribute(a, "none"), f._updateAriaSort("none"));
+      f.getAttribute(a) !== "none" && (h._state = "none", f.setAttribute(a, "none"), h._updateAriaSort("none"));
     }, document.addEventListener("ashlar-sort:change", this._onSortChange), this._onHashChange = function() {
-      if (f._destroyed || !f.hashEnabled) return;
-      const _ = it(f.nsKey), E = gn(_);
+      if (h._destroyed || !h.hashEnabled) return;
+      const p = rt(h.nsKey), E = yn(p);
       if (E)
-        f.field !== null && E.fieldOrColumn === f.field || f.column !== null && String(f.column) === E.fieldOrColumn ? f._state !== E.direction && f._apply(E.direction, !0) : f._state !== "none" && (f._state = "none", p.setAttribute(a, "none"), f._updateAriaSort("none"));
-      else if (f._state !== "none") {
-        f._state = "none", p.setAttribute(a, "none"), f._updateAriaSort("none");
-        const T = f._resolveTarget();
+        h.field !== null && E.fieldOrColumn === h.field || h.column !== null && String(h.column) === E.fieldOrColumn ? h._state !== E.direction && h._apply(E.direction, !0) : h._state !== "none" && (h._state = "none", f.setAttribute(a, "none"), h._updateAriaSort("none"));
+      else if (h._state !== "none") {
+        h._state = "none", f.setAttribute(a, "none"), h._updateAriaSort("none");
+        const T = h._resolveTarget();
         T && ($(T, "ashlar-sort:change", {
-          field: f.field,
-          column: f.column,
+          field: h.field,
+          column: h.column,
           direction: "none",
-          targetId: f.targetId
-        }).defaultPrevented || f._defaultSort(T, "none"));
+          targetId: h.targetId
+        }).defaultPrevented || h._defaultSort(T, "none"));
       }
     }, this._onPopState = function() {
-      if (f._destroyed || !f.queryEnabled) return;
-      const _ = bt(f.queryParam), E = yn(), T = bn(_, E);
+      if (h._destroyed || !h.queryEnabled) return;
+      const p = bt(h.queryParam), E = wn(), T = vn(p, E);
       if (T)
-        f.field !== null && T.fieldOrColumn === f.field || f.column !== null && String(f.column) === T.fieldOrColumn ? f._state !== T.direction && f._apply(T.direction, !0) : f._state !== "none" && (f._state = "none", p.setAttribute(a, "none"), f._updateAriaSort("none"));
-      else if (f._state !== "none") {
-        f._state = "none", p.setAttribute(a, "none"), f._updateAriaSort("none");
-        const L = f._resolveTarget();
+        h.field !== null && T.fieldOrColumn === h.field || h.column !== null && String(h.column) === T.fieldOrColumn ? h._state !== T.direction && h._apply(T.direction, !0) : h._state !== "none" && (h._state = "none", f.setAttribute(a, "none"), h._updateAriaSort("none"));
+      else if (h._state !== "none") {
+        h._state = "none", f.setAttribute(a, "none"), h._updateAriaSort("none");
+        const L = h._resolveTarget();
         L && ($(L, "ashlar-sort:change", {
-          field: f.field,
-          column: f.column,
+          field: h.field,
+          column: h.column,
           direction: "none",
-          targetId: f.targetId
-        }).defaultPrevented || f._defaultSort(L, "none"));
+          targetId: h.targetId
+        }).defaultPrevented || h._defaultSort(L, "none"));
       }
     }, this.hashEnabled && window.addEventListener("hashchange", this._onHashChange), this.queryEnabled && window.addEventListener("popstate", this._onPopState);
-    let u = !1;
+    let c = !1;
     if (this.hashEnabled) {
-      const _ = it(this.nsKey), E = gn(_);
-      E && ((f.field !== null && E.fieldOrColumn === f.field || f.column !== null && String(f.column) === E.fieldOrColumn) && lt(function() {
-        f._destroyed || f._apply(E.direction, !0);
-      }), u = !0);
+      const p = rt(this.nsKey), E = yn(p);
+      E && ((h.field !== null && E.fieldOrColumn === h.field || h.column !== null && String(h.column) === E.fieldOrColumn) && lt(function() {
+        h._destroyed || h._apply(E.direction, !0);
+      }), c = !0);
     } else if (this.queryEnabled) {
-      const _ = bt(this.queryParam), E = yn(), T = bn(_, E);
-      T && ((f.field !== null && T.fieldOrColumn === f.field || f.column !== null && String(f.column) === T.fieldOrColumn) && lt(function() {
-        f._destroyed || f._apply(T.direction, !0);
-      }), u = !0);
+      const p = bt(this.queryParam), E = wn(), T = vn(p, E);
+      T && ((h.field !== null && T.fieldOrColumn === h.field || h.column !== null && String(h.column) === T.fieldOrColumn) && lt(function() {
+        h._destroyed || h._apply(T.direction, !0);
+      }), c = !0);
     }
-    if (!u) {
-      const _ = kt(p.getAttribute(a));
-      _ && _ !== "none" && lt(function() {
-        f._destroyed || f._apply(_, !0);
+    if (!c) {
+      const p = kt(f.getAttribute(a));
+      p && p !== "none" && lt(function() {
+        h._destroyed || h._apply(p, !0);
       });
     }
     return this;
   }
   m.prototype._resolveTarget = function() {
     return document.getElementById(this.targetId);
-  }, m.prototype._updateAriaSort = function(p) {
-    const b = this.dom.closest("th");
-    b && b.setAttribute("aria-sort", Ss(p));
-  }, m.prototype._apply = function(p, b) {
+  }, m.prototype._updateAriaSort = function(f) {
+    const y = this.dom.closest("th");
+    y && y.setAttribute("aria-sort", Os(f));
+  }, m.prototype._apply = function(f, y) {
     if (this._destroyed) return;
     if (!this.field && this.column === null) {
       const T = this.dom.closest("th");
       T && T.cellIndex !== void 0 && (this.column = T.cellIndex);
     }
-    const f = kt(p);
-    this._state = f, this.dom.getAttribute(a) !== f && this.dom.setAttribute(a, f), this._updateAriaSort(f);
-    const u = this._resolveTarget();
-    if (!u) return;
-    const _ = {
+    const h = kt(f);
+    this._state = h, this.dom.getAttribute(a) !== h && this.dom.setAttribute(a, h), this._updateAriaSort(h);
+    const c = this._resolveTarget();
+    if (!c) return;
+    const p = {
       field: this.field,
       column: this.column,
-      direction: f,
+      direction: h,
       targetId: this.targetId
     };
-    if (!b) {
+    if (!y) {
       if (this.hashEnabled) {
-        const T = la(this.field !== null ? this.field : this.column, f);
+        const T = fa(this.field !== null ? this.field : this.column, h);
         ut(this.nsKey, T);
       } else if (this.queryEnabled) {
-        const T = da(this.field !== null ? this.field : this.column, f);
+        const T = ma(this.field !== null ? this.field : this.column, h);
         ce(this.queryParam, T);
       }
     }
-    $(u, "ashlar-sort:change", _).defaultPrevented || this._defaultSort(u, f);
-  }, m.prototype._defaultSort = function(p, b) {
-    const f = Cs(p, this.itemsSelector);
-    if (!f.length) return;
-    const u = f[0].parentNode, _ = f.filter(function(T) {
-      return !sn(T);
+    $(c, "ashlar-sort:change", p).defaultPrevented || this._defaultSort(c, h);
+  }, m.prototype._defaultSort = function(f, y) {
+    const h = Ps(f, this.itemsSelector);
+    if (!h.length) return;
+    const c = h[0].parentNode, p = h.filter(function(T) {
+      return !cn(T);
     });
-    if (!_.length) return;
-    l.has(p) || l.set(p, _.slice());
+    if (!p.length) return;
+    l.has(f) || l.set(f, p.slice());
     let E;
-    if (b === "none") {
-      const T = l.get(p) || _;
-      l.delete(p), E = T.filter(function(L) {
-        return L.parentNode === u && !sn(L);
+    if (y === "none") {
+      const T = l.get(f) || p;
+      l.delete(f), E = T.filter(function(L) {
+        return L.parentNode === c && !cn(L);
       });
     } else {
-      const T = this.field, L = this.column, w = _.map(function(S) {
+      const T = this.field, L = this.column, A = p.map(function(S) {
         return { el: S, val: g(S, T, L) };
-      }), v = je(w.map(function(S) {
+      }), v = Ge(A.map(function(S) {
         return S.val;
-      })), y = typeof Intl < "u" ? new Intl.Collator(Z(this.dom), { sensitivity: "base", numeric: !0 }) : null, A = ks(b, v, y, function(S) {
+      })), w = typeof Intl < "u" ? new Intl.Collator(Z(this.dom), { sensitivity: "base", numeric: !0 }) : null, b = Ns(y, v, w, function(S) {
         return S.val;
       });
-      w.sort(A), E = w.map(function(S) {
+      A.sort(b), E = A.map(function(S) {
         return S.el;
       });
     }
-    Hn(function() {
+    jn(function() {
       const T = document.createDocumentFragment();
       let L = 0;
-      for (let w = 0; w < f.length; w++) {
-        const v = f[w];
-        sn(v) ? T.appendChild(v) : L < E.length && T.appendChild(E[L++]);
+      for (let A = 0; A < h.length; A++) {
+        const v = h[A];
+        cn(v) ? T.appendChild(v) : L < E.length && T.appendChild(E[L++]);
       }
-      u.appendChild(T);
+      c.appendChild(T);
     });
   }, m.prototype.destroy = function() {
     this._destroyed || (this._destroyed = !0, this.dom.removeEventListener("click", this._onClick), document.removeEventListener("ashlar-sort:change", this._onSortChange), this.hashEnabled && this._onHashChange && window.removeEventListener("hashchange", this._onHashChange), this.queryEnabled && this._onPopState && window.removeEventListener("popstate", this._onPopState), delete this.dom[e]);
   };
-  function d(p, b) {
-    const f = p[e];
-    if (!(!f || f._destroyed))
-      if (b === n) {
-        const u = p.closest("th");
-        f.column = !f.field && u ? u.cellIndex : null;
-      } else if (b === a) {
-        const u = kt(p.getAttribute(a));
-        u !== f._state && f._apply(u);
-      } else b === h ? (f.hashEnabled && f._onHashChange && window.removeEventListener("hashchange", f._onHashChange), f.nsKey = At(p, "sort"), f.hashEnabled = !!f.nsKey, f.hashEnabled && window.addEventListener("hashchange", f._onHashChange)) : b === i && (f.queryEnabled && f._onPopState && window.removeEventListener("popstate", f._onPopState), f.queryParam = Dt(p, "sort"), f.queryEnabled = !!f.queryParam, f.queryEnabled && window.addEventListener("popstate", f._onPopState));
+  function _(f, y) {
+    const h = f[e];
+    if (!(!h || h._destroyed))
+      if (y === n) {
+        const c = f.closest("th");
+        h.column = !h.field && c ? c.cellIndex : null;
+      } else if (y === a) {
+        const c = kt(f.getAttribute(a));
+        c !== h._state && h._apply(c);
+      } else y === u ? (h.hashEnabled && h._onHashChange && window.removeEventListener("hashchange", h._onHashChange), h.nsKey = At(f, "sort"), h.hashEnabled = !!h.nsKey, h.hashEnabled && window.addEventListener("hashchange", h._onHashChange)) : y === i && (h.queryEnabled && h._onPopState && window.removeEventListener("popstate", h._onPopState), h.queryParam = qt(f, "sort"), h.queryEnabled = !!h.queryParam, h.queryEnabled && window.addEventListener("popstate", h._onPopState));
   }
   j(t, e, m, "ashlar-sort", {
     attributes: s,
     persist: {
       attr: a,
-      hashActive: function(p) {
-        return !!At(p, "sort") || !!Dt(p, "sort");
+      hashActive: function(f) {
+        return !!At(f, "sort") || !!qt(f, "sort");
       }
     }
   });
 })();
-function Ls(t, e, n) {
-  const a = Wn(n);
+function Fs(t, e, n) {
+  const a = Gn(n);
   return a.indexOf("1") === -1 ? !1 : e !== t.width || a !== t.columns;
 }
-const Ar = {};
+const Cr = {};
 (function() {
   const t = "data-ashlar-table", e = "ashlarTable";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function i(y) {
-    var A;
-    (A = y[e]) == null || A._syncSource();
+  function i(w) {
+    var b;
+    (b = w[e]) == null || b._syncSource();
   }
-  function c(y) {
-    const A = y[e];
-    if (!A || !A.isDataDriven || y.getAttribute("data-ashlar-table-source") !== A._boundSource) return;
-    const S = y.hasAttribute("data-ashlar-table-window");
-    S && !A._windowed ? (clearTimeout(A._initialRequestTimer), A._queryGen++, A._data = [], A._filteredData = [], A._hasInitialSeed = !1, A._enterWindowedMode(), A._kickWindowInitial()) : !S && A._windowed ? (clearTimeout(A._initialRequestTimer), A._exitWindowedMode()) : S && A._cache.configure({ windowSize: A._windowSize });
+  function d(w) {
+    const b = w[e];
+    if (!b || !b.isDataDriven || w.getAttribute("data-ashlar-table-source") !== b._boundSource) return;
+    const S = w.hasAttribute("data-ashlar-table-window");
+    S && !b._windowed ? (clearTimeout(b._initialRequestTimer), b._queryGen++, b._data = [], b._filteredData = [], b._hasInitialSeed = !1, b._enterWindowedMode(), b._kickWindowInitial()) : !S && b._windowed ? (clearTimeout(b._initialRequestTimer), b._exitWindowedMode()) : S && b._cache.configure({ windowSize: b._windowSize });
   }
-  function s(y) {
-    const A = y[e];
-    !A || !A._windowed || A._cache.configure({ pageSize: A._windowPage });
+  function s(w) {
+    const b = w[e];
+    !b || !b._windowed || b._cache.configure({ pageSize: b._windowPage });
   }
-  function r(y) {
-    const A = y[e];
-    !A || !A._windowed || A._cache.configure({ threshold: A._windowThreshold });
+  function r(w) {
+    const b = w[e];
+    !b || !b._windowed || b._cache.configure({ threshold: b._windowThreshold });
   }
-  function l(y) {
-    const A = y[e];
-    !A || !A._windowed || !(A._declaredTotal >= 0) || A._cache.setGrandTotal(A._declaredTotal);
+  function l(w) {
+    const b = w[e];
+    !b || !b._windowed || !(b._declaredTotal >= 0) || b._cache.setGrandTotal(b._declaredTotal);
   }
   const g = {
     "data-ashlar-table": { prop: "name", type: "string", read: Q, fallback: "", description: "Table instance name or identifier" },
@@ -7058,227 +7147,227 @@ const Ar = {};
     "data-ashlar-table-row-action": { type: "trigger", description: "Action trigger inside a table row" },
     "data-ashlar-table-col": { type: "string", description: "Column header identifier or field mapping" },
     "data-ashlar-table-cell-attr": { type: "string", description: "Cell attribute template mapping" },
-    "data-ashlar-table-window": { prop: "_windowSize", type: "integer", fallback: 1e3, min: 10, effect: c, description: "Opt-in server-side sliding window (data-driven mode); value is the resident-row cap" },
+    "data-ashlar-table-window": { prop: "_windowSize", type: "integer", fallback: 1e3, min: 10, effect: d, description: "Opt-in server-side sliding window (data-driven mode); value is the resident-row cap" },
     "data-ashlar-table-window-page": { prop: "_windowPage", type: "integer", fallback: 200, min: 5, effect: s, description: "Rows requested per page in windowed mode" },
     "data-ashlar-table-window-threshold": { prop: "_windowThreshold", type: "integer", fallback: 25, min: 0, effect: r, description: "Prefetch margin in rows before an unloaded page boundary in windowed mode" },
     "data-ashlar-table-count": { prop: "_declaredTotal", type: "integer", min: 0, effect: l, description: "Declared unfiltered grand total for a windowed table" }
-  }, m = J(g), d = /* @__PURE__ */ Object.create(null);
-  function p(y) {
+  }, m = J(g), _ = /* @__PURE__ */ Object.create(null);
+  function f(w) {
     if (typeof Intl > "u") return null;
-    const A = Z(y) || "";
-    return d[A] ?? (d[A] = new Intl.Collator(A || void 0, { sensitivity: "base" }));
+    const b = Z(w) || "";
+    return _[b] ?? (_[b] = new Intl.Collator(b || void 0, { sensitivity: "base" }));
   }
-  function b(y, A, S) {
+  function y(w, b, S) {
     if (S === null) {
-      if (!y.hasAttribute(A)) return;
-      y.removeAttribute(A);
+      if (!w.hasAttribute(b)) return;
+      w.removeAttribute(b);
     } else {
-      if (y.getAttribute(A) === S) return;
-      y.setAttribute(A, S);
+      if (w.getAttribute(b) === S) return;
+      w.setAttribute(b, S);
     }
-    A === "value" && "value" in y && (y.value = S === null ? "" : S);
+    b === "value" && "value" in w && (w.value = S === null ? "" : S);
   }
-  function f(y) {
-    return y.id == null ? null : String(y.id);
+  function h(w) {
+    return w.id == null ? null : String(w.id);
   }
-  function u(y) {
-    const A = [];
-    for (let S = y.firstElementChild; S; S = S.nextElementSibling)
-      S._ashlarBindings && S._ashlarRecord && A.push(S);
-    return A;
+  function c(w) {
+    const b = [];
+    for (let S = w.firstElementChild; S; S = S.nextElementSibling)
+      S._ashlarBindings && S._ashlarRecord && b.push(S);
+    return b;
   }
-  function _(y) {
-    const A = $t();
-    for (let S = 0; S < y.length; S++) {
-      const C = y[S];
-      C.style.display !== "none" && A.add(f(C._ashlarRecord), C);
+  function p(w) {
+    const b = $t();
+    for (let S = 0; S < w.length; S++) {
+      const C = w[S];
+      C.style.display !== "none" && b.add(h(C._ashlarRecord), C);
     }
-    return A;
+    return b;
   }
-  function E(y) {
-    const A = $t(), S = /* @__PURE__ */ new Map();
-    for (let C = y.firstElementChild; C; C = C.nextElementSibling)
-      C._ashlarHtml !== void 0 && (C._ashlarHtmlKey !== null ? A.add(C._ashlarHtmlKey, C) : C._ashlarRecord && S.set(C._ashlarRecord, C));
-    return { keyed: A, unkeyed: S };
+  function E(w) {
+    const b = $t(), S = /* @__PURE__ */ new Map();
+    for (let C = w.firstElementChild; C; C = C.nextElementSibling)
+      C._ashlarHtml !== void 0 && (C._ashlarHtmlKey !== null ? b.add(C._ashlarHtmlKey, C) : C._ashlarRecord && S.set(C._ashlarRecord, C));
+    return { keyed: b, unkeyed: S };
   }
-  function T(y) {
-    const A = document.createElement("tbody");
-    return A.innerHTML = y.html, A.firstElementChild;
+  function T(w) {
+    const b = document.createElement("tbody");
+    return b.innerHTML = w.html, b.firstElementChild;
   }
-  function L(y) {
-    return y.offsetWidth;
+  function L(w) {
+    return w.offsetWidth;
   }
-  function w(y) {
-    const A = document.createElement("tr");
-    A.className = "ashlar-table__spacer", A.setAttribute("aria-hidden", "true");
+  function A(w) {
+    const b = document.createElement("tr");
+    b.className = "ashlar-table__spacer", b.setAttribute("aria-hidden", "true");
     const S = document.createElement("td");
-    return S.setAttribute("colspan", y), S.style.padding = "0", S.style.border = "none", A.appendChild(S), A;
+    return S.setAttribute("colspan", w), S.style.padding = "0", S.style.border = "none", b.appendChild(S), b;
   }
-  function v(y) {
-    this.dom = y, this._authoredVisibility = /* @__PURE__ */ new Map(), Y(this, y, m), this.table = y.querySelector("table"), this.tbody = y.querySelector("[data-ashlar-table-body]") || y.querySelector("tbody"), this.thead = y.querySelector("thead"), this.ths = qn(y), this._totalSpan = y.querySelector("[data-ashlar-table-total]"), this._filteredSpan = y.querySelector("[data-ashlar-table-filtered]"), this._filteredSpan && (this._filteredWrap = this._filteredSpan.parentElement !== y ? this._filteredSpan.parentElement : null), this._loadingIndicator = y.querySelector("[data-ashlar-table-loading]"), this._loadingIndicator && dt(this._authoredVisibility, this._loadingIndicator, !0), this._boundSource = y.getAttribute("data-ashlar-table-source"), this.isDataDriven = this._boundSource !== null, this._queryGen = 0, this._data = [], this._filteredData = [], this._searchTerm = "", this._sortCol = -1, this._sortDir = null, this._columnFilters = {}, this._virtual = !1, this._rowHeight = 0, this._vStart = -1, this._vEnd = -1, this._vResized = !1, this._vTop = 0, this._scroll = null, this._colgroup = null, this._lockedFor = null, this._supplied = !1, this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null;
-    const A = this;
+  function v(w) {
+    this.dom = w, this._authoredVisibility = /* @__PURE__ */ new Map(), Y(this, w, m), this.table = w.querySelector("table"), this.tbody = w.querySelector("[data-ashlar-table-body]") || w.querySelector("tbody"), this.thead = w.querySelector("thead"), this.ths = Nn(w), this._totalSpan = w.querySelector("[data-ashlar-table-total]"), this._filteredSpan = w.querySelector("[data-ashlar-table-filtered]"), this._filteredSpan && (this._filteredWrap = this._filteredSpan.parentElement !== w ? this._filteredSpan.parentElement : null), this._loadingIndicator = w.querySelector("[data-ashlar-table-loading]"), this._loadingIndicator && dt(this._authoredVisibility, this._loadingIndicator, !0), this._boundSource = w.getAttribute("data-ashlar-table-source"), this.isDataDriven = this._boundSource !== null, this._queryGen = 0, this._data = [], this._filteredData = [], this._searchTerm = "", this._sortCol = -1, this._sortDir = null, this._columnFilters = {}, this._virtual = !1, this._rowHeight = 0, this._vStart = -1, this._vEnd = -1, this._vResized = !1, this._vTop = 0, this._scroll = null, this._colgroup = null, this._lockedFor = null, this._supplied = !1, this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null;
+    const b = this;
     return this._onSetSearch = function(S) {
       const C = (S.detail && S.detail.query != null ? S.detail.query : S.detail && S.detail.term != null ? S.detail.term : "").trim();
-      if (A.isDataDriven)
-        A.currentSearch = C, q(y, "ashlar-table:search", {
-          table: A.name,
-          query: A.currentSearch
-        }), A._requestData();
+      if (b.isDataDriven)
+        b.currentSearch = C, q(w, "ashlar-table:search", {
+          table: b.name,
+          query: b.currentSearch
+        }), b._requestData();
       else {
-        const I = C.toLowerCase();
-        if (I === A._searchTerm) return;
-        A._searchTerm = I, A._applyFilterAndSort(), A._vStart = -1, A._vEnd = -1, A._render(), A._updateFooter(), q(y, "ashlar-table:filter", {
-          term: A._searchTerm,
-          matched: A._filteredData.length,
-          total: A._data.length
+        const R = C.toLowerCase();
+        if (R === b._searchTerm) return;
+        b._searchTerm = R, b._applyFilterAndSort(), b._vStart = -1, b._vEnd = -1, b._render(), b._updateFooter(), q(w, "ashlar-table:filter", {
+          term: b._searchTerm,
+          matched: b._filteredData.length,
+          total: b._data.length
         });
       }
-    }, y.addEventListener("ashlar-table:set-search", this._onSetSearch), this._onSearchChange = function(S) {
-      S.target !== y && S.target !== A.table || (S.preventDefault(), A._onSetSearch(S));
-    }, y.addEventListener("ashlar-search:change", this._onSearchChange), this._onRequestClearFilters = function() {
-      A.isDataDriven ? (A.currentFilters = {}, A.currentSearch = "", q(y, "ashlar-table:clear-filters", { table: A.name }), A._requestData()) : (A._searchTerm = "", A._columnFilters = {}, A._applyFilterAndSort(), A._vStart = -1, A._vEnd = -1, A._render(), A._updateFooter(), q(y, "ashlar-table:filter", {
+    }, w.addEventListener("ashlar-table:set-search", this._onSetSearch), this._onSearchChange = function(S) {
+      S.target !== w && S.target !== b.table || (S.preventDefault(), b._onSetSearch(S));
+    }, w.addEventListener("ashlar-search:change", this._onSearchChange), this._onRequestClearFilters = function() {
+      b.isDataDriven ? (b.currentFilters = {}, b.currentSearch = "", q(w, "ashlar-table:clear-filters", { table: b.name }), b._requestData()) : (b._searchTerm = "", b._columnFilters = {}, b._applyFilterAndSort(), b._vStart = -1, b._vEnd = -1, b._render(), b._updateFooter(), q(w, "ashlar-table:filter", {
         term: "",
-        matched: A._filteredData.length,
-        total: A._data.length
+        matched: b._filteredData.length,
+        total: b._data.length
       }));
-    }, y.addEventListener("ashlar-table:request-clear-filters", this._onRequestClearFilters), this._onRequestRelock = function(S) {
-      S.target === y && (A._unlockColumnWidths(), A._supplied && (A.table.style.width = ""), A._colgroup = null, A._supplied = !1, A._lockColumnWidths());
-    }, y.addEventListener("ashlar-table:request-relock", this._onRequestRelock), this._onCollectRows = function(S) {
-      S.target !== y || !S.detail || !A._hasInitialSeed || A._windowed || (S.detail.rows = A._data.map(function(C) {
+    }, w.addEventListener("ashlar-table:request-clear-filters", this._onRequestClearFilters), this._onRequestRelock = function(S) {
+      S.target === w && (b._unlockColumnWidths(), b._supplied && (b.table.style.width = ""), b._colgroup = null, b._supplied = !1, b._lockColumnWidths(), b._virtual && (b._vResized = !0, b._scroll.schedule()));
+    }, w.addEventListener("ashlar-table:request-relock", this._onRequestRelock), this._onCollectRows = function(S) {
+      S.target !== w || !S.detail || b._windowed || ("rows" in S.detail && b._hasInitialSeed && (S.detail.rows = b._data.map(function(C) {
         return C.el;
-      }));
-    }, y.addEventListener("ashlar-table:collect-rows", this._onCollectRows), this.isDataDriven && (this._authoredRows = this.tbody ? Array.from(this.tbody.rows) : []), this._bindSourceMode(!0), this._lockColumnWidths(!0), this;
+      })), "filteredIds" in S.detail && b._virtual && (S.detail.filteredIds = kn(b._filteredData, "data-ashlar-table-row-id", b._hasInitialSeed)));
+    }, w.addEventListener("ashlar-table:collect-rows", this._onCollectRows), this.isDataDriven && (this._authoredRows = this.tbody ? Array.from(this.tbody.rows) : []), this._bindSourceMode(!0), this._lockColumnWidths(!0), this;
   }
-  v.prototype._bindSourceMode = function(y) {
-    const A = this, S = this.dom;
+  v.prototype._bindSourceMode = function(w) {
+    const b = this, S = this.dom;
     this.isDataDriven ? (this.isLoaded = !1, this._initialLoaded = !1, this.totalCount = 0, this.visibleCount = 0, this.currentSort = null, this.currentFilters = {}, this.currentSearch = "", this._lastTotal = 0, this._lastFiltered = 0, this._resultSearch = "", this._hasInitialSeed = !1, this._windowed = !1, this._cache = null, S.hasAttribute("data-ashlar-table-window") && this._enterWindowedMode(), this._onSetData = function(C) {
-      const I = C.detail || {};
-      if (S.getAttribute("data-ashlar-table-source") !== A._boundSource || Gt(A, I)) return;
-      const k = I.data || [], R = I.total != null ? I.total : k.length;
-      if (A._hasInitialSeed && !A.isLoaded && k.length === 0 && R === 0)
+      const R = C.detail || {};
+      if (S.getAttribute("data-ashlar-table-source") !== b._boundSource || Gt(b, R)) return;
+      const k = R.data || [], I = R.total != null ? R.total : k.length;
+      if (b._hasInitialSeed && !b.isLoaded && k.length === 0 && I === 0)
         return;
-      const x = typeof I.search == "string" ? I.search : A.currentSearch;
-      if (A._windowed) {
-        A._cache.ingest(I) && (A._resultSearch = x, S.classList.remove("ashlar-table--loading"), S.setAttribute("aria-busy", "false"), A._loadingIndicator && dt(A._authoredVisibility, A._loadingIndicator, !0));
+      const x = typeof R.search == "string" ? R.search : b.currentSearch;
+      if (b._windowed) {
+        b._cache.ingest(R) && (b._resultSearch = x, S.classList.remove("ashlar-table--loading"), S.setAttribute("aria-busy", "false"), b._loadingIndicator && dt(b._authoredVisibility, b._loadingIndicator, !0));
         return;
       }
-      A._resultSearch = x, A._data = k, A._lastTotal = R, A._lastFiltered = I.filtered != null ? I.filtered : A._data.length, A.totalCount = A._lastTotal, A.visibleCount = A._lastFiltered, A.isLoaded = !0, A._initialLoaded = !0, A._hasInitialSeed = !1, S.classList.remove("ashlar-table--loading"), S.setAttribute("aria-busy", "false"), A._loadingIndicator && dt(A._authoredVisibility, A._loadingIndicator, !0), A._vStart = -1, A._vEnd = -1, A._applyFilterAndSort(), A._render(), A._updateFooter(), q(S, "ashlar-table:rendered", {
-        table: A.name,
-        total: A.totalCount,
-        visible: A.visibleCount
+      b._resultSearch = x, b._data = k, b._lastTotal = I, b._lastFiltered = R.filtered != null ? R.filtered : b._data.length, b.totalCount = b._lastTotal, b.visibleCount = b._lastFiltered, b.isLoaded = !0, b._initialLoaded = !0, b._hasInitialSeed = !1, S.classList.remove("ashlar-table--loading"), S.setAttribute("aria-busy", "false"), b._loadingIndicator && dt(b._authoredVisibility, b._loadingIndicator, !0), b._vStart = -1, b._vEnd = -1, b._applyFilterAndSort(), b._render(), b._updateFooter(), q(S, "ashlar-table:rendered", {
+        table: b.name,
+        total: b.totalCount,
+        visible: b.visibleCount
       });
     }, S.addEventListener("ashlar-table:set-data", this._onSetData), this._onSetLoading = function(C) {
-      if (S.getAttribute("data-ashlar-table-source") !== A._boundSource || Gt(A, C.detail)) return;
-      const I = !!(C.detail && C.detail.loading);
-      I && A._windowed && A._initialLoaded || (S.classList.toggle("ashlar-table--loading", I), S.setAttribute("aria-busy", I ? "true" : "false"), I && !A._initialLoaded && (A.isLoaded = !1, A._showLoadingState()), A._loadingIndicator && dt(A._authoredVisibility, A._loadingIndicator, !(I && A._initialLoaded)));
+      if (S.getAttribute("data-ashlar-table-source") !== b._boundSource || Gt(b, C.detail)) return;
+      const R = !!(C.detail && C.detail.loading);
+      R && b._windowed && b._initialLoaded || (S.classList.toggle("ashlar-table--loading", R), S.setAttribute("aria-busy", R ? "true" : "false"), R && !b._initialLoaded && (b.isLoaded = !1, b._showLoadingState()), b._loadingIndicator && dt(b._authoredVisibility, b._loadingIndicator, !(R && b._initialLoaded)));
     }, S.addEventListener("ashlar-table:set-loading", this._onSetLoading), this._onRequestRevalidate = function() {
-      A._windowed && A._cache.revalidate();
+      b._windowed && b._cache.revalidate();
     }, S.addEventListener("ashlar-table:request-revalidate", this._onRequestRevalidate), this._onPageFailed = function(C) {
-      S.getAttribute("data-ashlar-table-source") !== A._boundSource || Gt(A, C.detail) || A._windowed && A._cache.release(C.detail && C.detail.offset);
+      S.getAttribute("data-ashlar-table-source") !== b._boundSource || Gt(b, C.detail) || b._windowed && b._cache.release(C.detail && C.detail.offset);
     }, S.addEventListener("ashlar-table:page-failed", this._onPageFailed), this._onRequestInvalidate = function() {
-      A._windowed && A._requestData();
+      b._windowed && b._requestData();
     }, S.addEventListener("ashlar-table:request-invalidate", this._onRequestInvalidate), this._onSort = function(C) {
-      !C.detail || C.detail.field == null || (C.preventDefault(), A.currentSort = C.detail.direction === "none" ? null : { field: C.detail.field, direction: C.detail.direction }, A._requestData());
+      !C.detail || C.detail.field == null || (C.preventDefault(), b.currentSort = C.detail.direction === "none" ? null : { field: C.detail.field, direction: C.detail.direction }, b._requestData());
     }, S.addEventListener("ashlar-sort:change", this._onSort), this._onRowClick = function(C) {
       if (C.target.closest("[data-ashlar-table-select-row]") || C.target.closest("[data-ashlar-table-row-action]") || C.target.closest("a") || C.target.closest("button") || C.ctrlKey || C.metaKey || C.button === 1) return;
-      const I = C.target.closest("[data-ashlar-table-row]");
-      if (!I) return;
-      const k = I.getAttribute("data-ashlar-table-row-id"), R = I._ashlarRecord || {};
+      const R = C.target.closest("[data-ashlar-table-row]");
+      if (!R) return;
+      const k = R.getAttribute("data-ashlar-table-row-id"), I = R._ashlarRecord || {};
       q(S, "ashlar-table:row-click", {
-        table: A.name,
+        table: b.name,
         id: k,
-        record: R
+        record: I
       });
     }, this.tbody && this.tbody.addEventListener("click", this._onRowClick), this._onRowAction = function(C) {
-      const I = C.target.closest("[data-ashlar-table-row-action]");
-      if (!I) return;
-      const k = I.closest("[data-ashlar-table-row]");
+      const R = C.target.closest("[data-ashlar-table-row-action]");
+      if (!R) return;
+      const k = R.closest("[data-ashlar-table-row]");
       if (!k) return;
-      const R = I.getAttribute("data-ashlar-table-row-action"), x = k.getAttribute("data-ashlar-table-row-id"), O = k._ashlarRecord || {};
+      const I = R.getAttribute("data-ashlar-table-row-action"), x = k.getAttribute("data-ashlar-table-row-id"), O = k._ashlarRecord || {};
       q(S, "ashlar-table:row-action", {
-        table: A.name,
+        table: b.name,
         id: x,
-        action: R,
+        action: I,
         record: O
       });
-    }, this.tbody && this.tbody.addEventListener("click", this._onRowAction), y && this.tbody && this.tbody.rows.length > 0 ? this._parseRows() : (this._showLoadingState(), S.setAttribute("aria-busy", "true")), this._initialRequestTimer = setTimeout(function() {
-      if (!(!A.dom[e] || !document.contains(A.dom) || S.getAttribute("data-ashlar-table-source") !== A._boundSource)) {
-        if (A._windowed) {
-          A._kickWindowInitial();
+    }, this.tbody && this.tbody.addEventListener("click", this._onRowAction), w && this.tbody && this.tbody.rows.length > 0 ? this._parseRows() : (this._showLoadingState(), S.setAttribute("aria-busy", "true")), this._initialRequestTimer = setTimeout(function() {
+      if (!(!b.dom[e] || !document.contains(b.dom) || S.getAttribute("data-ashlar-table-source") !== b._boundSource)) {
+        if (b._windowed) {
+          b._kickWindowInitial();
           return;
         }
         q(S, "ashlar-table:request-data", {
-          queryGen: A._queryGen,
-          table: A.name,
-          sort: A.currentSort,
-          filters: A.currentFilters,
-          search: A.currentSearch
+          queryGen: b._queryGen,
+          table: b.name,
+          sort: b.currentSort,
+          filters: b.currentFilters,
+          search: b.currentSearch
         });
       }
     }, 0)) : (this._emptyTbodyObserver = null, this.tbody && this.tbody.rows.length > 0 ? this._parseRows() : this.tbody && (this._emptyTbodyObserver = new MutationObserver(function() {
-      A.tbody.rows.length > 0 && (A._emptyTbodyObserver.disconnect(), A._emptyTbodyObserver = null, A._parseRows());
+      b.tbody.rows.length > 0 && (b._emptyTbodyObserver.disconnect(), b._emptyTbodyObserver = null, b._parseRows());
     }), this._emptyTbodyObserver.observe(this.tbody, { childList: !0 })), this._onSort = function(C) {
       if (!C.detail || C.detail.column == null && C.detail.field == null) return;
       C.preventDefault();
-      const I = C.detail.direction === "none" ? null : C.detail.direction;
+      const R = C.detail.direction === "none" ? null : C.detail.direction;
       let k = C.detail.column;
       if (k == null && C.detail.field != null) {
-        for (let R = 0; R < A.ths.length; R++)
-          if (A.ths[R].getAttribute("data-ashlar-table-col") === C.detail.field) {
-            k = R;
+        for (let I = 0; I < b.ths.length; I++)
+          if (b.ths[I].getAttribute("data-ashlar-table-col") === C.detail.field) {
+            k = I;
             break;
           }
       }
-      A._sortCol = I === null || k == null ? -1 : k, A._sortDir = I, A._applyFilterAndSort(), A._vStart = -1, A._vEnd = -1, A._render(), q(S, "ashlar-table:sorted", {
+      b._sortCol = R === null || k == null ? -1 : k, b._sortDir = R, b._applyFilterAndSort(), b._vStart = -1, b._vEnd = -1, b._render(), q(S, "ashlar-table:sorted", {
         column: k,
         direction: C.detail.direction,
-        matched: A._filteredData.length,
-        total: A._data.length
+        matched: b._filteredData.length,
+        total: b._data.length
       });
     }, S.addEventListener("ashlar-sort:change", this._onSort), this._onFilterChange = function(C) {
-      if (C.target !== S && C.target !== A.table || (C.preventDefault(), !C.detail)) return;
-      const I = C.detail.key, k = C.detail.values || [];
-      if (I) {
-        if (Ge(I)) {
-          A._rangeFilterWarned || (A._rangeFilterWarned = !0, K('[ashlar-table] Range filter "' + I + '" ignored: range filters need a data-store source (data-ashlar-table-source).', S));
+      if (C.target !== S && C.target !== b.table || (C.preventDefault(), !C.detail)) return;
+      const R = C.detail.key, k = C.detail.values || [];
+      if (R) {
+        if (Qe(R)) {
+          b._rangeFilterWarned || (b._rangeFilterWarned = !0, K('[ashlar-table] Range filter "' + R + '" ignored: range filters need a data-store source (data-ashlar-table-source).', S));
           return;
         }
         if (k.length === 0)
-          delete A._columnFilters[I];
+          delete b._columnFilters[R];
         else {
-          const R = [];
+          const I = [];
           for (let x = 0; x < k.length; x++)
-            R.push(k[x].toLowerCase());
-          A._columnFilters[I] = R;
+            I.push(k[x].toLowerCase());
+          b._columnFilters[R] = I;
         }
-        A._applyFilterAndSort(), A._vStart = -1, A._vEnd = -1, A._render(), A._updateFooter(), q(S, "ashlar-table:filter", {
-          term: A._searchTerm,
-          matched: A._filteredData.length,
-          total: A._data.length
+        b._applyFilterAndSort(), b._vStart = -1, b._vEnd = -1, b._render(), b._updateFooter(), q(S, "ashlar-table:filter", {
+          term: b._searchTerm,
+          matched: b._filteredData.length,
+          total: b._data.length
         });
       }
     }, S.addEventListener("ashlar-filter:change", this._onFilterChange));
   }, v.prototype._syncSource = function() {
-    const y = this.dom.getAttribute("data-ashlar-table-source");
-    y !== this._boundSource && (this.isDataDriven || (this._authoredRows = this._data.map(function(A) {
-      return A.el;
-    }).filter(Boolean)), this._unbindSourceMode(), this._disableVirtualScroll(), this._boundSource = y, this.isDataDriven = y !== null, this._queryGen++, this._data = [], this._filteredData = [], this._rowHeight = 0, this._vStart = -1, this._vEnd = -1, this.dom.classList.remove("ashlar-table--loading"), this.dom.removeAttribute("aria-busy"), dt(this._authoredVisibility, this._loadingIndicator, !0), this.tbody && _t(this.tbody, this.isDataDriven ? [] : this._authoredRows || []), this._bindSourceMode(!this.isDataDriven), this.isDataDriven || (this._applyFilterAndSort(), this._render(), this._updateFooter(), this._authoredRows = null));
+    const w = this.dom.getAttribute("data-ashlar-table-source");
+    w !== this._boundSource && (this.isDataDriven || (this._authoredRows = this._data.map(function(b) {
+      return b.el;
+    }).filter(Boolean)), this._unbindSourceMode(), this._disableVirtualScroll(), this._boundSource = w, this.isDataDriven = w !== null, this._queryGen++, this._data = [], this._filteredData = [], this._rowHeight = 0, this._vStart = -1, this._vEnd = -1, this.dom.classList.remove("ashlar-table--loading"), this.dom.removeAttribute("aria-busy"), dt(this._authoredVisibility, this._loadingIndicator, !0), this.tbody && _t(this.tbody, this.isDataDriven ? [] : this._authoredRows || []), this._bindSourceMode(!this.isDataDriven), this.isDataDriven || (this._applyFilterAndSort(), this._render(), this._updateFooter(), this._authoredRows = null));
   }, v.prototype._parseRows = function() {
-    const y = this.tbody.rows, A = this.ths;
-    this._data = [], y.length > 0 && (this._rowHeight = y[0].offsetHeight || 40), this._lockColumnWidths();
-    for (let S = 0; S < y.length; S++) {
-      const C = y[S], I = [], k = [], R = [];
+    const w = this.tbody.rows, b = this.ths;
+    this._data = [], w.length > 0 && (this._rowHeight = w[0].offsetHeight || 40), this._lockColumnWidths();
+    for (let S = 0; S < w.length; S++) {
+      const C = w[S], R = [], k = [], I = [];
       for (let N = 0; N < C.cells.length; N++) {
         const B = C.cells[N], U = B.textContent.trim();
-        I[N] = vt(B), k[N] = U.toLowerCase(), B.querySelector("[data-ashlar-table-row-action]") || R.push(U.toLowerCase());
+        R[N] = vt(B), k[N] = U.toLowerCase(), B.querySelector("[data-ashlar-table-row-action]") || I.push(U.toLowerCase());
       }
       let x = null;
       if (this.isDataDriven) {
         x = {};
         const N = C.getAttribute("data-ashlar-table-row-id");
         N != null && (x.id = N);
-        for (let B = 0; B < A.length; B++) {
-          const U = A[B].getAttribute("data-ashlar-table-col");
+        for (let B = 0; B < b.length; B++) {
+          const U = b[B].getAttribute("data-ashlar-table-col");
           if (U) {
             const H = B;
             if (H < C.cells.length) {
@@ -7297,10 +7386,10 @@ const Ar = {};
         }
       }
       const M = {
-        values: I,
+        values: R,
         rawTexts: k,
         attrs: O,
-        searchText: R.join(" "),
+        searchText: I.join(" "),
         id: this.isDataDriven && x ? x.id : void 0,
         ...x,
         el: C,
@@ -7316,10 +7405,10 @@ const Ar = {};
       this._filteredData = this._data ? this._data.slice() : [], this.visibleCount = this._lastFiltered != null ? this._lastFiltered : this._filteredData.length;
       return;
     }
-    const y = this._data || [], A = this._searchTerm, S = A ? A.split(/\s+/).filter(Boolean) : [], C = this._columnFilters || {}, I = Object.keys(C), k = I.length > 0, R = {};
+    const w = this._data || [], b = this._searchTerm, S = b ? b.split(/\s+/).filter(Boolean) : [], C = this._columnFilters || {}, R = Object.keys(C), k = R.length > 0, I = {};
     if (k)
-      for (let x = 0; x < I.length; x++) {
-        const O = I[x];
+      for (let x = 0; x < R.length; x++) {
+        const O = R[x];
         let M = -1;
         for (let N = 0; N < this.ths.length; N++) {
           const B = this.ths[N];
@@ -7328,18 +7417,18 @@ const Ar = {};
             break;
           }
         }
-        R[O] = M;
+        I[O] = M;
       }
-    if (S.length === 0 && !k ? this._filteredData = y.slice() : this._filteredData = y.filter(function(x) {
+    if (S.length === 0 && !k ? this._filteredData = w.slice() : this._filteredData = w.filter(function(x) {
       if (S.length > 0) {
         for (let O = 0; O < S.length; O++)
           if (!x.searchText || x.searchText.indexOf(S[O]) === -1) return !1;
       }
       if (k)
-        for (let O = 0; O < I.length; O++) {
-          const M = I[O], N = C[M];
+        for (let O = 0; O < R.length; O++) {
+          const M = R[O], N = C[M];
           if (!N || N.length === 0) continue;
-          const B = R[M];
+          const B = I[M];
           let U = !1;
           if (B !== -1) {
             const H = x.rawTexts && x.rawTexts[B] != null ? x.rawTexts[B] : "", W = x.values && x.values[B] != null ? String(x.values[B]).toLowerCase() : "";
@@ -7349,44 +7438,44 @@ const Ar = {};
         }
       return !0;
     }), this._sortCol >= 0 && this._sortDir) {
-      const x = this._sortCol, O = this._sortDir === "desc" ? -1 : 1, M = p(this.dom), N = this._filteredData.map(function(U) {
+      const x = this._sortCol, O = this._sortDir === "desc" ? -1 : 1, M = f(this.dom), N = this._filteredData.map(function(U) {
         return U.values ? U.values[x] : void 0;
-      }), B = je(N);
+      }), B = Ge(N);
       this._filteredData.sort(function(U, H) {
         const W = U.values ? U.values[x] : void 0, G = H.values ? H.values[x] : void 0;
-        return Ve(W, G, B, M) * O;
+        return $e(W, G, B, M) * O;
       });
     }
     this.visibleCount = this._filteredData.length;
-  }, v.prototype._lockColumnWidths = function(y) {
+  }, v.prototype._lockColumnWidths = function(w) {
     if (!this.table || !this.thead || this._colgroup) return;
-    const A = this.dom.clientWidth, S = this.table.querySelector(":scope > colgroup");
+    const b = this.dom.clientWidth, S = this.table.querySelector(":scope > colgroup");
     if (S) {
       const x = { natural: this.ths.map(function() {
         return 1;
-      }), hostWidth: A, adopted: !0, lock: null };
-      if (q(this.dom, "ashlar-table:lock-columns", x), y && !x.lock || (this._colgroup = S, !x.lock)) return;
+      }), hostWidth: b, adopted: !0, lock: null };
+      if (q(this.dom, "ashlar-table:lock-columns", x), w && !x.lock || (this._colgroup = S, !x.lock)) return;
       const O = S.children;
       x.lock.cols.forEach(function(M, N) {
         O[N].style.width = M;
       }), this.table.style.tableLayout = "fixed", this.table.style.width = x.lock.tableWidth, this._supplied = !0;
       return;
     }
-    const C = this.ths.map(L), I = { natural: C, hostWidth: A, adopted: !1, lock: null };
-    if (q(this.dom, "ashlar-table:lock-columns", I), !I.lock && (y || getComputedStyle(this.table).tableLayout === "fixed")) return;
-    const k = I.lock || pa(C, A);
+    const C = this.ths.map(L), R = { natural: C, hostWidth: b, adopted: !1, lock: null };
+    if (q(this.dom, "ashlar-table:lock-columns", R), !R.lock && (w || getComputedStyle(this.table).tableLayout === "fixed")) return;
+    const k = R.lock || ba(C, b);
     if (!k) return;
-    const R = document.createElement("colgroup");
+    const I = document.createElement("colgroup");
     k.cols.forEach(function(x) {
       const O = document.createElement("col");
-      O.style.width = x, R.appendChild(O);
-    }), this.table.insertBefore(R, this.table.firstChild), this.table.style.tableLayout = "fixed", k.tableWidth && (this.table.style.width = k.tableWidth), this._colgroup = R, this._supplied = !!I.lock, this._lockedFor = { width: this.dom.clientWidth, columns: k.columns };
+      O.style.width = x, I.appendChild(O);
+    }), this.table.insertBefore(I, this.table.firstChild), this.table.style.tableLayout = "fixed", k.tableWidth && (this.table.style.width = k.tableWidth), this._colgroup = I, this._supplied = !!R.lock, this._lockedFor = { width: this.dom.clientWidth, columns: k.columns };
   }, v.prototype._unlockColumnWidths = function() {
     if (!this._lockedFor) return;
-    const y = this._supplied;
-    this._colgroup.remove(), this._colgroup = null, this._lockedFor = null, this._supplied = !1, this.table.style.tableLayout = "", y && (this.table.style.width = "");
+    const w = this._supplied;
+    this._colgroup.remove(), this._colgroup = null, this._lockedFor = null, this._supplied = !1, this.table.style.tableLayout = "", w && (this.table.style.width = "");
   }, v.prototype._relockColumnWidths = function() {
-    return !this._lockedFor || !Ls(this._lockedFor, this.dom.clientWidth, this.ths.map(L)) ? !1 : (this._unlockColumnWidths(), this._lockColumnWidths(), !0);
+    return !this._lockedFor || !Fs(this._lockedFor, this.dom.clientWidth, this.ths.map(L)) ? !1 : (this._unlockColumnWidths(), this._lockColumnWidths(), !0);
   }, v.prototype._render = function() {
     if (this.tbody) {
       if (this._windowed) {
@@ -7394,8 +7483,8 @@ const Ar = {};
         return;
       }
       if (this.isDataDriven) {
-        const y = this._lastTotal, A = this.visibleCount;
-        if (y === 0) {
+        const w = this._lastTotal, b = this.visibleCount;
+        if (w === 0) {
           if (this._disableVirtualScroll(), !this.isLoaded) {
             this._showLoadingState();
             return;
@@ -7403,7 +7492,7 @@ const Ar = {};
           this._showEmptyState();
           return;
         }
-        if (this._filteredData.length === 0 || A === 0) {
+        if (this._filteredData.length === 0 || b === 0) {
           if (this._disableVirtualScroll(), !this.isLoaded) {
             this._showLoadingState();
             return;
@@ -7411,302 +7500,292 @@ const Ar = {};
           this._showEmptyState();
           return;
         }
-        this._filteredData.length > Ne ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
+        this._filteredData.length > Fe ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
       } else {
-        const y = this._filteredData.length;
-        y === 0 && (this._searchTerm || Object.keys(this._columnFilters).length > 0) ? (this._disableVirtualScroll(), this._showEmptyState()) : y > Ne ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
+        const w = this._filteredData.length;
+        w === 0 && (this._searchTerm || Object.keys(this._columnFilters).length > 0) ? (this._disableVirtualScroll(), this._showEmptyState()) : w > Fe ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
       }
     }
   }, v.prototype._renderAll = function() {
     this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null;
-    const y = this, A = this.table && this.table.parentElement || this.tbody, S = this._filteredData;
+    const w = this, b = this.table && this.table.parentElement || this.tbody, S = this._filteredData;
     if (this.isDataDriven && !this._hasInitialSeed || S.length > 0 && !S[0].html && !S[0].el) {
-      const C = this._rowsFor(S);
-      Fe(A, function() {
-        _t(y.tbody, C);
+      const C = this._rowsFor(S, void 0, this._rowTemplate());
+      Be(b, function() {
+        _t(w.tbody, C);
       });
     } else {
       const C = [];
-      for (let I = 0; I < S.length; I++) {
-        const k = S[I].el || T(S[I]);
-        k && (S[I].el = k, k._ashlarRecord = S[I], C.push(k));
+      for (let R = 0; R < S.length; R++) {
+        const k = S[R].el || T(S[R]);
+        k && (S[R].el = k, k._ashlarRecord = S[R], C.push(k));
       }
-      Fe(A, function() {
-        _t(y.tbody, C);
+      Be(b, function() {
+        _t(w.tbody, C);
       });
     }
     q(this.dom, "ashlar-table:rows-rendered");
   }, v.prototype._enableVirtualScroll = function() {
     if (this._virtual) return;
     this._virtual = !0, this._vStart = -1, this._vEnd = -1;
-    const y = this;
-    if (!this._rowHeight)
-      if (this._windowed)
-        this._rowHeight = this._measureWindowedRow();
-      else if (this.tbody && this.tbody.rows.length > 0)
-        this._rowHeight = this.tbody.rows[0].offsetHeight || 40;
-      else {
-        let A = null;
-        this.isDataDriven && this._data.length > 0 && (A = this._buildRow(this._data[0])), A && this.tbody && (this.tbody.appendChild(A), this._rowHeight = A.offsetHeight || 40, A.remove());
-      }
-    this.tbody && !this._windowed && this._ensureSpacers(this.ths.length || 1), this._scroll = sa({
+    const w = this;
+    this._rowHeight || (this._windowed ? this._rowHeight = this._measureSampleRow(this._cache.peek()) : this.tbody && this.tbody.rows.length > 0 && !this.tbody.rows[0].hasAttribute("data-ashlar-table-empty") ? this._rowHeight = this.tbody.rows[0].offsetHeight || 40 : this.isDataDriven && this._data.length > 0 && (this._rowHeight = this._measureSampleRow(this._data[0]))), this.tbody && !this._windowed && this._ensureSpacers(this.ths.length || 1), this._scroll = ua({
       host: this.dom,
       body: this.tbody,
       from: this.table.parentElement,
       // onResize runs first in a frame whose width changed; a column hidden or shown by CSS needs no resize.
       onFrame: function() {
-        y._relockColumnWidths() && (y._vResized = !0), y._windowed ? y._renderWindowed() : y._renderVirtual();
+        w._relockColumnWidths() && (w._vResized = !0), w._windowed ? w._renderWindowed() : w._renderVirtual();
       },
       // A lock deferred while no header cell had a box happens here; onFrame measures a stale one again.
       onResize: function() {
-        y._lockColumnWidths(), y._vResized = !0;
+        w._lockColumnWidths(), w._vResized = !0;
       }
     });
   }, v.prototype._disableVirtualScroll = function() {
     this._virtual && (this._virtual = !1, this._scroll.destroy(), this._scroll = null, this._vStart = -1, this._vEnd = -1, this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null, this.isDataDriven && !this._supplied && this._unlockColumnWidths());
-  }, v.prototype._compileRowBindings = function(y) {
-    const A = [], S = Array.from(y.querySelectorAll("[data-ashlar-table-cell-attr]"));
-    y.hasAttribute("data-ashlar-table-cell-attr") && S.push(y);
+  }, v.prototype._compileRowBindings = function(w) {
+    const b = [], S = Array.from(w.querySelectorAll("[data-ashlar-table-cell-attr]"));
+    w.hasAttribute("data-ashlar-table-cell-attr") && S.push(w);
     for (let C = 0; C < S.length; C++) {
-      const I = S[C].getAttribute("data-ashlar-table-cell-attr").split(",");
-      for (let k = 0; k < I.length; k++) {
-        const R = I[k].trim().split(":");
-        if (R.length !== 2) continue;
-        const x = R[1].trim();
-        if (ze(x)) {
+      const R = S[C].getAttribute("data-ashlar-table-cell-attr").split(",");
+      for (let k = 0; k < R.length; k++) {
+        const I = R[k].trim().split(":");
+        if (I.length !== 2) continue;
+        const x = I[1].trim();
+        if (Ke(x)) {
           K('[ashlar-table] Refusing to bind unsafe attribute "' + x + '" in data-ashlar-table-cell-attr', S[C]);
           continue;
         }
         const O = S[C].getAttribute(x);
-        A.push({ el: S[C], field: R[0].trim(), attr: x, base: O, last: O });
+        b.push({ el: S[C], field: I[0].trim(), attr: x, base: O, last: O });
       }
     }
-    return y._ashlarBindings = { tokens: jr(y), cellAttrs: A }, y._ashlarBindings;
-  }, v.prototype._hasRowTemplate = function() {
-    const y = '[data-ashlar-template="' + this.name + '-row"]';
-    return !!(this.dom.querySelector(y + ", template[data-ashlar-table-row]") || document.querySelector(y));
-  }, v.prototype._cloneRow = function() {
-    let y = at(this.dom, this.name + "-row", "ashlar-table");
-    if (!y) {
-      const S = this.dom.querySelector("template[data-ashlar-table-row]");
-      S && (y = document.importNode(S.content, !0));
-    }
-    const A = y ? y.querySelector("[data-ashlar-table-row]") || y.firstElementChild : null;
-    return A && this._compileRowBindings(A), A;
-  }, v.prototype._createTemplateRow = function() {
-    const y = this._cloneRow();
-    return !y && wt(this.dom) && K(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom), y;
-  }, v.prototype._updateRow = function(y, A) {
-    A && (y._ashlarBindings || this._compileRowBindings(y), this._bindRow(y, A));
-  }, v.prototype._bindRow = function(y, A) {
-    y._ashlarRecord = A;
-    const S = y._ashlarBindings;
+    return w._ashlarBindings = { tokens: Qr(w), cellAttrs: b }, w._ashlarBindings;
+  }, v.prototype._rowTemplate = function() {
+    const w = '[data-ashlar-template="' + this.name + '-row"]';
+    return this.dom.querySelector(w) || document.querySelector(w) || this.dom.querySelector("template[data-ashlar-table-row]");
+  }, v.prototype._cloneRow = function(w) {
+    const b = w.content.cloneNode(!0), S = b.querySelector("[data-ashlar-table-row]") || b.firstElementChild;
+    return S && this._compileRowBindings(S), S;
+  }, v.prototype._createTemplateRow = function(w) {
+    const b = this._cloneRow(w);
+    return !b && wt(this.dom) && K(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom), b;
+  }, v.prototype._updateRow = function(w, b) {
+    b && (w._ashlarBindings || this._compileRowBindings(w), this._bindRow(w, b));
+  }, v.prototype._bindRow = function(w, b) {
+    w._ashlarRecord = b;
+    const S = w._ashlarBindings;
     if (S) {
-      un(S.tokens, A);
+      pn(S.tokens, b);
       for (let C = 0; C < S.cellAttrs.length; C++) {
-        const I = S.cellAttrs[C], k = A[I.field], R = k == null ? I.base : String(k);
-        if (We(I.attr) && R !== null && !Ft(R, I.attr)) {
-          I.last !== Ar && K('[ashlar-table] Refusing unsafe URL for "' + I.attr + '" in data-ashlar-table-cell-attr', I.el), I.last = Ar, I.el.hasAttribute(I.attr) && I.el.removeAttribute(I.attr);
+        const R = S.cellAttrs[C], k = b[R.field], I = k == null ? R.base : String(k);
+        if (je(R.attr) && I !== null && !Mt(I, R.attr)) {
+          R.last !== Cr && K('[ashlar-table] Refusing unsafe URL for "' + R.attr + '" in data-ashlar-table-cell-attr', R.el), R.last = Cr, R.el.hasAttribute(R.attr) && R.el.removeAttribute(R.attr);
           continue;
         }
-        R !== I.last && (I.last = R, b(I.el, I.attr, R));
+        I !== R.last && (R.last = I, y(R.el, R.attr, I));
       }
       if (S.tokens.texts.length === 0 && S.tokens.attrs.length === 0) {
-        S.columns ?? (S.columns = this.ths.flatMap(function(C, I) {
-          const k = C.getAttribute("data-ashlar-table-col"), R = y.cells[I];
-          return k && R ? [{ field: k, cell: R, initial: Array.from(R.childNodes, function(x) {
+        S.columns ?? (S.columns = this.ths.flatMap(function(C, R) {
+          const k = C.getAttribute("data-ashlar-table-col"), I = w.cells[R];
+          return k && I ? [{ field: k, cell: I, initial: Array.from(I.childNodes, function(x) {
             return x.cloneNode(!0);
           }), last: null }] : [];
         }));
         for (const C of S.columns) {
-          const I = A[C.field], k = I == null ? null : String(I);
-          k !== C.last && (C.last = k, k !== null ? C.cell.textContent = k : C.cell.replaceChildren(...C.initial.map(function(R) {
-            return R.cloneNode(!0);
+          const R = b[C.field], k = R == null ? null : String(R);
+          k !== C.last && (C.last = k, k !== null ? C.cell.textContent = k : C.cell.replaceChildren(...C.initial.map(function(I) {
+            return I.cloneNode(!0);
           })));
         }
       }
     }
-    b(y, "data-ashlar-table-row-id", A.id == null ? null : String(A.id));
-  }, v.prototype._ensureSpacers = function(y) {
+    y(w, "data-ashlar-table-row-id", b.id == null ? null : String(b.id));
+  }, v.prototype._ensureSpacers = function(w) {
     if (this._topSpacer) {
-      this._topTd.getAttribute("colspan") !== String(y) && (this._topTd.setAttribute("colspan", y), this._bottomTd.setAttribute("colspan", y));
+      this._topTd.getAttribute("colspan") !== String(w) && (this._topTd.setAttribute("colspan", w), this._bottomTd.setAttribute("colspan", w));
       return;
     }
-    this._topSpacer = w(y), this._topTd = this._topSpacer.firstChild, this._bottomSpacer = w(y), this._bottomTd = this._bottomSpacer.firstChild, this.tbody.insertBefore(this._topSpacer, this.tbody.firstChild), this.tbody.appendChild(this._bottomSpacer);
-  }, v.prototype._setSpacers = function(y, A) {
-    this._topTd.style.height = y > 0 ? y + "px" : "0px", this._topSpacer.style.display = y > 0 ? "" : "none", this._bottomTd.style.height = A > 0 ? A + "px" : "0px", this._bottomSpacer.style.display = A > 0 ? "" : "none";
-  }, v.prototype._growPool = function(y) {
-    for (; this._rowPool.length < y; ) {
-      const A = this._createTemplateRow();
-      if (!A) break;
-      this._rowPool.push(A), this.tbody.insertBefore(A, this._bottomSpacer);
+    this._topSpacer = A(w), this._topTd = this._topSpacer.firstChild, this._bottomSpacer = A(w), this._bottomTd = this._bottomSpacer.firstChild, this.tbody.insertBefore(this._topSpacer, this.tbody.firstChild), this.tbody.appendChild(this._bottomSpacer);
+  }, v.prototype._setSpacers = function(w, b) {
+    this._topTd.style.height = w > 0 ? w + "px" : "0px", this._topSpacer.style.display = w > 0 ? "" : "none", this._bottomTd.style.height = b > 0 ? b + "px" : "0px", this._bottomSpacer.style.display = b > 0 ? "" : "none";
+  }, v.prototype._growPool = function(w, b) {
+    for (; this._rowPool.length < w; ) {
+      const S = this._createTemplateRow(b);
+      if (!S) break;
+      this._rowPool.push(S), this.tbody.insertBefore(S, this._bottomSpacer);
     }
-  }, v.prototype._assignPool = function(y, A, S) {
-    const C = Math.min(S, y.length - A), I = u(this.tbody), k = _(I), R = [], x = [], O = /* @__PURE__ */ new Set();
-    for (let U = 0; U < C; U++) {
-      const H = f(y[A + U]);
-      R.push(H);
-      const W = k.take(H);
-      W && O.add(W), x.push(W);
+  }, v.prototype._assignPool = function(w, b, S, C) {
+    const R = Math.min(S, w.length - b), k = c(this.tbody), I = p(k), x = [], O = [], M = /* @__PURE__ */ new Set();
+    for (let H = 0; H < R; H++) {
+      const W = h(w[b + H]);
+      x.push(W);
+      const G = I.take(W);
+      G && M.add(G), O.push(G);
     }
-    Re("ashlar-table", this.name, R, this.tbody);
-    const M = I.filter(function(U) {
-      return !O.has(U);
+    De("ashlar-table", this.name, x, this.tbody);
+    const N = k.filter(function(H) {
+      return !M.has(H);
     });
-    let N = 0;
-    const B = [];
-    for (let U = 0; U < C; U++) {
-      const H = x[U] || M[N++] || this._createTemplateRow();
-      if (!H) break;
-      B.push(H);
+    let B = 0;
+    const U = [];
+    for (let H = 0; H < R; H++) {
+      const W = O[H] || N[B++] || this._createTemplateRow(C);
+      if (!W) break;
+      U.push(W);
     }
-    this._rowPool = B, _t(this.tbody, [this._topSpacer].concat(B, [this._bottomSpacer]));
-  }, v.prototype._showServerRows = function(y) {
-    const A = new Map(this._rowPool.map(function(S) {
+    this._rowPool = U, _t(this.tbody, [this._topSpacer].concat(U, [this._bottomSpacer]));
+  }, v.prototype._showServerRows = function(w) {
+    const b = new Map(this._rowPool.map(function(S) {
       return [S._ashlarRecord, S];
     }));
-    this._rowPool = y.map(function(S) {
-      const C = S.el || A.get(S) || T(S);
+    this._rowPool = w.map(function(S) {
+      const C = S.el || b.get(S) || T(S);
       return C && (S.el = C, C._ashlarRecord = S), C;
     }).filter(Boolean), _t(this.tbody, [this._topSpacer].concat(this._rowPool, [this._bottomSpacer]));
-  }, v.prototype._shiftRowPool = function(y) {
-    const A = this._rowPool, S = Math.abs(y);
-    if (!(S === 0 || S >= A.length))
-      if (y > 0) {
-        const C = A.splice(0, S);
-        for (let I = 0; I < S; I++) this.tbody.insertBefore(C[I], this._bottomSpacer);
-        A.push(...C);
+  }, v.prototype._shiftRowPool = function(w) {
+    const b = this._rowPool, S = Math.abs(w);
+    if (!(S === 0 || S >= b.length))
+      if (w > 0) {
+        const C = b.splice(0, S);
+        for (let R = 0; R < S; R++) this.tbody.insertBefore(C[R], this._bottomSpacer);
+        b.push(...C);
       } else {
-        const C = A.splice(A.length - S, S), I = A[0];
-        for (let k = 0; k < S; k++) this.tbody.insertBefore(C[k], I);
-        A.unshift(...C);
+        const C = b.splice(b.length - S, S), R = b[0];
+        for (let k = 0; k < S; k++) this.tbody.insertBefore(C[k], R);
+        b.unshift(...C);
       }
-  }, v.prototype._renderVirtual = function() {
-    const y = this._filteredData, A = y.length;
-    if (!this._rowHeight || !A) return;
+  }, v.prototype._measurePoolPitch = function() {
+    const w = this._vEnd - this._vStart, b = this._rowPool && this._rowPool[w - 1];
+    return b ? (b.getBoundingClientRect().bottom - this._rowPool[0].getBoundingClientRect().top) / w : 0;
+  }, v.prototype._nextVirtualWindow = function(w, b) {
+    if (!w) return null;
     const S = this._scroll.metrics();
     let C = S.offset;
     if (this._vResized) {
-      this._vResized = !1;
-      const W = this._vEnd - this._vStart, G = this._rowPool && this._rowPool[W - 1], tt = G ? (G.getBoundingClientRect().bottom - this._rowPool[0].getBoundingClientRect().top) / W : 0;
-      tt && tt !== this._rowHeight && (this._rowHeight = tt, this._vStart = -1, this._vTop > 0 && (C = this._vTop * tt));
+      const I = b.call(this);
+      I && (this._vResized = !1, I !== this._rowHeight && (this._rowHeight = I, this._vStart = -1, this._vTop > 0 && (C = this._vTop * I)));
     }
-    const I = this._rowHeight;
-    this._vTop = C / I;
-    const k = mn(C, S.height, I, A), R = k.start, x = k.end;
-    if (R === this._vStart && x === this._vEnd) return;
-    const O = this._vStart, M = O >= 0;
-    this._vStart = R, this._vEnd = x;
-    const N = this.ths.length || 1, B = x - R;
-    this._ensureSpacers(N), this._rowPool || (this._rowPool = []);
-    const U = this._hasInitialSeed, H = !U && !this._hasRowTemplate();
-    if (U)
-      this._showServerRows(y.slice(R, x)), this._setSpacers(k.topPadding, k.bottomPadding);
-    else if (H)
-      this._setSpacers(k.topPadding, k.bottomPadding), this._rowPool = this._rowsFor(y.slice(R, x), N), _t(this.tbody, [this._topSpacer].concat(this._rowPool, [this._bottomSpacer]));
+    if (!this._rowHeight) return null;
+    this._vTop = C / this._rowHeight;
+    const R = ca(C, S.height, this._rowHeight, w);
+    if (R.start === this._vStart && R.end === this._vEnd) return null;
+    const k = this._vStart;
+    return this._vStart = R.start, this._vEnd = R.end, { vw: R, prevStart: k, scrollDelta: C - S.offset };
+  }, v.prototype._renderVirtual = function() {
+    const w = this._filteredData, b = w.length, S = this._nextVirtualWindow(b, this._measurePoolPitch);
+    if (!S) return;
+    const C = S.vw, R = C.start, k = C.end, I = S.prevStart, x = I >= 0, O = this.ths.length || 1, M = k - R;
+    this._ensureSpacers(O), this._rowPool || (this._rowPool = []);
+    const N = this._hasInitialSeed, B = N ? null : this._rowTemplate();
+    if (N)
+      this._showServerRows(w.slice(R, k)), this._setSpacers(C.topPadding, C.bottomPadding);
+    else if (!B)
+      this._setSpacers(C.topPadding, C.bottomPadding), this._rowPool = this._rowsFor(w.slice(R, k), O, null), _t(this.tbody, [this._topSpacer].concat(this._rowPool, [this._bottomSpacer]));
     else {
-      M ? (this._growPool(B), this._shiftRowPool(R - O)) : this._assignPool(y, R, B), this._setSpacers(k.topPadding, k.bottomPadding);
-      for (let W = 0; W < this._rowPool.length; W++) {
-        const G = this._rowPool[W], tt = R + W;
-        if (W < B && tt < A) {
-          G.style.display && (G.style.display = "");
-          const Ct = y[tt];
-          if (M && G._ashlarRecord === Ct) continue;
-          this._updateRow(G, Ct);
-        } else G.style.display !== "none" && (G.style.display = "none");
+      x ? (this._growPool(M, B), this._shiftRowPool(R - I)) : this._assignPool(w, R, M, B), this._setSpacers(C.topPadding, C.bottomPadding);
+      for (let U = 0; U < this._rowPool.length; U++) {
+        const H = this._rowPool[U], W = R + U;
+        if (U < M && W < b) {
+          H.style.display && (H.style.display = "");
+          const G = w[W];
+          if (x && H._ashlarRecord === G) continue;
+          this._updateRow(H, G);
+        } else H.style.display !== "none" && (H.style.display = "none");
       }
     }
-    q(this.dom, "ashlar-table:rows-rendered"), this._lockColumnWidths(), C !== S.offset && this._scroll.scrollBy(C - S.offset);
+    q(this.dom, "ashlar-table:rows-rendered"), this._lockColumnWidths(), S.scrollDelta && this._scroll.scrollBy(S.scrollDelta);
   }, v.prototype._showLoadingState = function() {
     this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null;
-    const y = this.ths.length || 1;
-    let A = null, S = at(this.dom, this.name + "-loading", "ashlar-table") || at(this.dom, "table-loading", "ashlar-table");
+    const w = this.ths.length || 1;
+    let b = null, S = it(this.dom, this.name + "-loading", "ashlar-table") || it(this.dom, "table-loading", "ashlar-table");
     if (!S) {
       const C = this.dom.querySelector("template[data-ashlar-table-loading]");
       C && (S = document.importNode(C.content, !0));
     }
     if (S)
       if (S.tagName === "TR")
-        A = S;
+        b = S;
       else {
         const C = document.createElement("td");
-        C.setAttribute("colspan", String(y)), C.appendChild(S);
-        const I = document.createElement("tr");
-        I.appendChild(C), A = I;
+        C.setAttribute("colspan", String(w)), C.appendChild(S);
+        const R = document.createElement("tr");
+        R.appendChild(C), b = R;
       }
-    A ? (A.setAttribute("data-ashlar-table-empty", ""), this.tbody.replaceChildren(A)) : this.tbody.replaceChildren();
+    b ? (b.setAttribute("data-ashlar-table-empty", ""), this.tbody.replaceChildren(b)) : this.tbody.replaceChildren();
   }, v.prototype._showEmptyState = function() {
     this._rowPool = null, this._topSpacer = null, this._topTd = null, this._bottomSpacer = null, this._bottomTd = null;
-    const y = this.ths.length || 1;
-    let A = null, S = null;
+    const w = this.ths.length || 1;
+    let b = null, S = null;
     if (this.isDataDriven) {
-      const C = this._lastTotal != null ? this._lastTotal : this._data.length, k = this.visibleCount === 0 && C > 0, R = k ? this.name + "-empty-filtered" : this.name + "-empty";
-      if (S = at(this.dom, R, "ashlar-table") || at(this.dom, k ? "table-empty-filtered" : "table-empty", "ashlar-table"), !S) {
+      const C = this._lastTotal != null ? this._lastTotal : this._data.length, k = this.visibleCount === 0 && C > 0, I = k ? this.name + "-empty-filtered" : this.name + "-empty";
+      if (S = it(this.dom, I, "ashlar-table") || it(this.dom, k ? "table-empty-filtered" : "table-empty", "ashlar-table"), !S) {
         const x = this.dom.querySelector("template[data-ashlar-table-empty]");
         if (x) {
           const O = k ? "search" : "initial", M = x.content.querySelector('[data-ashlar-table-empty-when="' + O + '"]') || x.content.firstElementChild;
           M && (S = document.importNode(M, !0));
         }
       }
-    } else if (S = at(this.dom, this.name + "-empty", "ashlar-table") || at(this.dom, "table-empty", "ashlar-table"), !S) {
+    } else if (S = it(this.dom, this.name + "-empty", "ashlar-table") || it(this.dom, "table-empty", "ashlar-table"), !S) {
       const C = this.dom.querySelector("template[data-ashlar-table-empty]");
       C && (S = document.importNode(C.content, !0));
     }
     if (S)
       if (S.tagName === "TR")
-        A = S;
+        b = S;
       else {
         const C = document.createElement("td");
-        C.setAttribute("colspan", String(y)), C.appendChild(S);
-        const I = document.createElement("tr");
-        I.appendChild(C), A = I;
+        C.setAttribute("colspan", String(w)), C.appendChild(S);
+        const R = document.createElement("tr");
+        R.appendChild(C), b = R;
       }
-    A ? (A.setAttribute("data-ashlar-table-empty", ""), this.tbody.replaceChildren(A)) : this.tbody.replaceChildren(), q(this.dom, "ashlar-table:empty", {
+    b ? (b.setAttribute("data-ashlar-table-empty", ""), this.tbody.replaceChildren(b)) : this.tbody.replaceChildren(), q(this.dom, "ashlar-table:empty", {
       term: this.isDataDriven ? this._resultSearch : this._searchTerm,
       total: this.isDataDriven ? this._lastTotal != null ? this._lastTotal : this._data.length : this._data.length
     });
-  }, v.prototype._markHtmlRow = function(y, A) {
-    y._ashlarRecord = A, A.id != null && b(y, "data-ashlar-table-row-id", String(A.id));
-  }, v.prototype._buildRow = function(y) {
-    if (this._hasRowTemplate()) {
-      const A = this._cloneRow();
-      if (A)
-        return this._bindRow(A, y), A;
+  }, v.prototype._markHtmlRow = function(w, b) {
+    w._ashlarRecord = b, b.id != null && y(w, "data-ashlar-table-row-id", String(b.id));
+  }, v.prototype._buildRow = function(w, b) {
+    if (b) {
+      const S = this._cloneRow(b);
+      if (S)
+        return this._bindRow(S, w), S;
     }
-    if (y && y.html) {
-      const A = T(y);
-      return A && (A._ashlarHtml = y.html, A._ashlarHtmlKey = Ie(y, "data-ashlar-table-row-id"), this._markHtmlRow(A, y)), A;
+    if (w && w.html) {
+      const S = T(w);
+      return S && (S._ashlarHtml = w.html, S._ashlarHtmlKey = le(w, "data-ashlar-table-row-id"), this._markHtmlRow(S, w)), S;
     }
     return wt(this.dom) && K(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom), null;
-  }, v.prototype._rowsFor = function(y, A) {
-    const S = this._hasRowTemplate(), C = S ? _(u(this.tbody)) : null, I = S ? null : E(this.tbody), k = [], R = [];
+  }, v.prototype._rowsFor = function(w, b, S) {
+    const C = S ? p(c(this.tbody)) : null, R = S ? null : E(this.tbody), k = [], I = [];
     let x = !1;
-    for (let O = 0; O < y.length; O++) {
-      const M = y[O];
+    for (let O = 0; O < w.length; O++) {
+      const M = w[O];
       if (M === null) {
-        R.push(this._buildPlaceholderRow(A));
+        I.push(this._buildPlaceholderRow(b));
         continue;
       }
       if (S) {
-        const N = f(M);
+        const N = h(M);
         k.push(N);
         let B = C.take(N);
-        B ? this._bindRow(B, M) : B = this._buildRow(M), B && R.push(B);
+        B ? this._bindRow(B, M) : B = this._buildRow(M, S), B && I.push(B);
       } else if (M && M.html) {
-        const N = Ie(M, "data-ashlar-table-row-id");
+        const N = le(M, "data-ashlar-table-row-id");
         k.push(N);
         let B = null;
         if (N !== null) {
-          const U = I.keyed.take(N);
+          const U = R.keyed.take(N);
           U && U._ashlarHtml === M.html && (B = U);
         } else {
-          const U = I.unkeyed.get(M);
-          U && U._ashlarHtml === M.html && (I.unkeyed.delete(M), B = U);
+          const U = R.unkeyed.get(M);
+          U && U._ashlarHtml === M.html && (R.unkeyed.delete(M), B = U);
         }
-        B || (B = T(M), B && (B._ashlarHtml = M.html, B._ashlarHtmlKey = N)), B && (this._markHtmlRow(B, M), R.push(B));
+        B || (B = T(M), B && (B._ashlarHtml = M.html, B._ashlarHtmlKey = N)), B && (this._markHtmlRow(B, M), I.push(B));
       } else x || (x = !0, wt(this.dom) && K(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom));
     }
-    return Re("ashlar-table", this.name, k, this.tbody), R;
+    return De("ashlar-table", this.name, k, this.tbody), I;
   }, v.prototype._requestData = function() {
     if (this._windowed) {
       this.dom.classList.add("ashlar-table--loading"), this.dom.setAttribute("aria-busy", "true"), this._cache.invalidate({
@@ -7716,31 +7795,31 @@ const Ar = {};
       });
       return;
     }
-    Nr(this, "ashlar-table:request-data", "table");
+    Ur(this, "ashlar-table:request-data", "table");
   }, v.prototype._enterWindowedMode = function() {
-    const y = this, A = this.dom;
+    const w = this, b = this.dom;
     this._onCacheChange = function() {
-      y._cache !== S || A.getAttribute("data-ashlar-table-source") !== y._boundSource || (y.totalCount = y._cache.grandTotal, y.visibleCount = y._cache.logicalTotal, y._lastTotal = y._cache.grandTotal, y.isLoaded = !0, y._initialLoaded = !0, y._vStart = -1, y._vEnd = -1, y._render(), y._updateFooter(), q(A, "ashlar-table:rendered", {
-        table: y.name,
-        total: y.totalCount,
-        visible: y.visibleCount
+      w._cache !== S || b.getAttribute("data-ashlar-table-source") !== w._boundSource || (w.totalCount = w._cache.grandTotal, w.visibleCount = w._cache.logicalTotal, w._lastTotal = w._cache.grandTotal, w.isLoaded = !0, w._initialLoaded = !0, w._vStart = -1, w._vEnd = -1, w._render(), w._updateFooter(), q(b, "ashlar-table:rendered", {
+        table: w.name,
+        total: w.totalCount,
+        visible: w.visibleCount
       }));
-    }, this._renderBatch = Nt(this._onCacheChange);
-    const S = this._cache = ra({
+    }, this._renderBatch = Ct(this._onCacheChange);
+    const S = this._cache = oa({
       queryGen: this._queryGen,
       windowSize: this._windowSize,
       pageSize: this._windowPage,
       threshold: this._windowThreshold,
       fetchDebounce: 120,
-      requestPage: function(C, I, k) {
-        A.getAttribute("data-ashlar-table-source") === y._boundSource && q(A, "ashlar-table:request-data", {
-          table: y.name,
+      requestPage: function(C, R, k) {
+        b.getAttribute("data-ashlar-table-source") === w._boundSource && q(b, "ashlar-table:request-data", {
+          table: w.name,
           sort: C.sort,
           filters: C.filters,
           search: C.search,
-          offset: I,
+          offset: R,
           limit: k,
-          queryGen: y._cache.queryGen
+          queryGen: w._cache.queryGen
         });
       },
       onChange: this._renderBatch
@@ -7748,8 +7827,8 @@ const Ar = {};
     this._windowed = !0;
   }, v.prototype._kickWindowInitial = function() {
     if (this._data.length > 0) {
-      const y = this._declaredTotal > 0 ? this._declaredTotal : this._data.length;
-      this._cache.ingest({ data: this._data, offset: 0, total: y, filtered: y });
+      const w = this._declaredTotal > 0 ? this._declaredTotal : this._data.length;
+      this._cache.ingest({ data: this._data, offset: 0, total: w, filtered: w });
     } else
       this._cache.requestInitial({
         sort: this.currentSort,
@@ -7760,54 +7839,49 @@ const Ar = {};
     this._disableVirtualScroll(), this._cache && (this._queryGen = this._cache.queryGen, this._cache.destroy()), this._cache = null, this._windowed = !1, this._renderBatch = null, this._onCacheChange = null;
   }, v.prototype._exitWindowedMode = function() {
     this._teardownWindow(), this._data = [], this._filteredData = [], this._lastTotal = 0, this._lastFiltered = 0, this.isLoaded = !1, this._vStart = -1, this._vEnd = -1, this._requestData();
-  }, v.prototype._measureWindowedRow = function() {
-    const y = this._cache.peek(), A = y ? this._buildRow(y) : null;
-    if (!A || !this.tbody) return 0;
-    this.tbody.appendChild(A);
-    const S = A.offsetHeight || 40;
-    return A.remove(), S;
-  }, v.prototype._buildPlaceholderRow = function(y) {
-    const A = document.createElement("tr");
-    A.className = "ashlar-table__placeholder", A.setAttribute("aria-hidden", "true"), A.style.height = this._rowHeight + "px";
+  }, v.prototype._measureSampleRow = function(w) {
+    const b = w ? this._buildRow(w, this._rowTemplate()) : null;
+    if (!b || !this.tbody) return 0;
+    this.tbody.appendChild(b), q(this.dom, "ashlar-table:rows-rendered");
+    const S = b.offsetHeight || 40;
+    return b.remove(), S;
+  }, v.prototype._buildPlaceholderRow = function(w) {
+    const b = document.createElement("tr");
+    b.className = "ashlar-table__placeholder", b.setAttribute("aria-hidden", "true"), b.style.height = this._rowHeight + "px";
     const S = document.createElement("td");
-    return S.setAttribute("colspan", y), A.appendChild(S), A;
+    return S.setAttribute("colspan", w), b.appendChild(S), b;
   }, v.prototype._renderWindowed = function() {
-    const y = this._cache;
-    if (this.isLoaded && y.logicalTotal === 0) {
+    const w = this._cache;
+    if (this.isLoaded && w.logicalTotal === 0) {
       this._disableVirtualScroll(), this._showEmptyState();
       return;
     }
-    if (this._virtual || this._enableVirtualScroll(), this._vResized) {
-      this._vResized = !1;
-      const R = this._measureWindowedRow();
-      R && R !== this._rowHeight && (this._rowHeight = R, this._vStart = -1);
-    }
-    const A = y.logicalTotal;
-    if (!this._rowHeight || !A) return;
-    const S = this._scroll.metrics(), C = mn(S.offset, S.height, this._rowHeight, A);
-    if (C.start === this._vStart && C.end === this._vEnd) return;
-    this._vStart = C.start, this._vEnd = C.end;
-    const I = this.ths.length || 1, k = [];
-    for (let R = C.start; R < C.end; R++) k.push(y.has(R) ? y.get(R) : null);
-    this._ensureSpacers(I), this._setSpacers(C.topPadding, C.bottomPadding), _t(this.tbody, [this._topSpacer].concat(this._rowsFor(k, I), [this._bottomSpacer])), q(this.dom, "ashlar-table:rows-rendered"), this._lockColumnWidths(), y.ensure(C.start, C.end);
+    this._virtual || this._enableVirtualScroll();
+    const b = this._nextVirtualWindow(w.logicalTotal, function() {
+      return this._measureSampleRow(w.peek());
+    });
+    if (!b) return;
+    const S = b.vw, C = this.ths.length || 1, R = [];
+    for (let k = S.start; k < S.end; k++) R.push(w.has(k) ? w.get(k) : null);
+    this._ensureSpacers(C), this._setSpacers(S.topPadding, S.bottomPadding), _t(this.tbody, [this._topSpacer].concat(this._rowsFor(R, C, this._rowTemplate()), [this._bottomSpacer])), q(this.dom, "ashlar-table:rows-rendered"), this._lockColumnWidths(), b.scrollDelta && this._scroll.scrollBy(b.scrollDelta), w.ensure(S.start, S.end);
   }, v.prototype._updateFooter = function() {
-    let y = 0, A = 0;
-    this.isDataDriven ? (y = this._lastTotal != null ? this._lastTotal : this._data.length, A = this.visibleCount) : (y = this._data.length, A = this._filteredData.length);
-    const S = A < y;
-    this._totalSpan && Ce(this._totalSpan, y), this._filteredSpan && Ce(this._filteredSpan, S ? A : null), this._filteredWrap && dt(this._authoredVisibility, this._filteredWrap, !S);
+    let w = 0, b = 0;
+    this.isDataDriven ? (w = this._lastTotal != null ? this._lastTotal : this._data.length, b = this.visibleCount) : (w = this._data.length, b = this._filteredData.length);
+    const S = b < w;
+    this._totalSpan && Re(this._totalSpan, w), this._filteredSpan && Re(this._filteredSpan, S ? b : null), this._filteredWrap && dt(this._authoredVisibility, this._filteredWrap, !S);
   }, v.prototype._unbindSourceMode = function() {
     clearTimeout(this._initialRequestTimer), this.isDataDriven ? (this._windowed && this._teardownWindow(), this.dom.removeEventListener("ashlar-table:set-data", this._onSetData), this.dom.removeEventListener("ashlar-table:set-loading", this._onSetLoading), this.dom.removeEventListener("ashlar-table:request-revalidate", this._onRequestRevalidate), this.dom.removeEventListener("ashlar-table:page-failed", this._onPageFailed), this.dom.removeEventListener("ashlar-table:request-invalidate", this._onRequestInvalidate), this.dom.removeEventListener("ashlar-sort:change", this._onSort), this.tbody && (this.tbody.removeEventListener("click", this._onRowClick), this.tbody.removeEventListener("click", this._onRowAction))) : (this._emptyTbodyObserver && (this._emptyTbodyObserver.disconnect(), this._emptyTbodyObserver = null), this.dom.removeEventListener("ashlar-sort:change", this._onSort), this.dom.removeEventListener("ashlar-filter:change", this._onFilterChange));
   }, v.prototype.destroy = function() {
     if (!this.dom[e]) return;
-    const y = this._virtual && !this.isDataDriven;
-    this._disableVirtualScroll(), y && this._renderAll(), this.dom.removeEventListener("ashlar-table:set-search", this._onSetSearch), this.dom.removeEventListener("ashlar-search:change", this._onSearchChange), this.dom.removeEventListener("ashlar-table:request-clear-filters", this._onRequestClearFilters), this.dom.removeEventListener("ashlar-table:request-relock", this._onRequestRelock), this.dom.removeEventListener("ashlar-table:collect-rows", this._onCollectRows), this._unbindSourceMode(), this._unlockColumnWidths(), this._colgroup = null, this._supplied && (this.table.style.width = ""), this._supplied = !1, this._windowed && this._teardownWindow(), this.dom.classList.remove("ashlar-table--loading"), this.dom.removeAttribute("aria-busy"), this._loadingIndicator = null;
-    for (const A of Array.from(this._authoredVisibility.keys())) qt(this._authoredVisibility, A);
+    const w = this._virtual && !this.isDataDriven;
+    this._disableVirtualScroll(), w && this._renderAll(), this.dom.removeEventListener("ashlar-table:set-search", this._onSetSearch), this.dom.removeEventListener("ashlar-search:change", this._onSearchChange), this.dom.removeEventListener("ashlar-table:request-clear-filters", this._onRequestClearFilters), this.dom.removeEventListener("ashlar-table:request-relock", this._onRequestRelock), this.dom.removeEventListener("ashlar-table:collect-rows", this._onCollectRows), this._unbindSourceMode(), this._unlockColumnWidths(), this._colgroup = null, this._supplied && (this.table.style.width = ""), this._supplied = !1, this._windowed && this._teardownWindow(), this.dom.classList.remove("ashlar-table--loading"), this.dom.removeAttribute("aria-busy"), this._loadingIndicator = null;
+    for (const b of Array.from(this._authoredVisibility.keys())) It(this._authoredVisibility, b);
     this._data = [], this._filteredData = [], delete this.dom[e];
   }, j(t, e, v, "ashlar-table", {
     attributes: g
   });
 })();
-function xs(t, e) {
+function Bs(t, e) {
   if (!t) return null;
   const n = t.split(",").map(function(o) {
     return o.trim();
@@ -7820,392 +7894,410 @@ function xs(t, e) {
     return o > 0;
   }) ? a : null;
 }
-function Rs(t) {
+function Us(t) {
   return t.map(Math.round).join(",");
 }
-function Is(t, e, n, a) {
-  const o = t + e, h = Math.max(n.min, o - a.max), i = Math.min(n.max, o - a.min);
-  return h > i ? { min: t, max: t } : { min: h, max: i };
+function Hs(t, e, n, a) {
+  const o = t + e, u = Math.max(n.min, o - a.max), i = Math.min(n.max, o - a.min);
+  return u > i ? { min: t, max: t } : { min: u, max: i };
 }
-function Er(t, e, n, a) {
+function Lr(t, e, n, a) {
+  if (a !== "adjacent") return { j: -1, min: n[t].min, max: n[t].max };
+  const o = e.findIndex(function(i, d) {
+    return d > t && i > 0;
+  });
+  if (o === -1) return { j: -1, min: e[t], max: e[t] };
+  const u = Hs(e[t], e[o], n[t], n[o]);
+  return { j: o, min: u.min, max: u.max };
+}
+function xr(t, e, n, a) {
   const o = [];
-  if (e.forEach(function(i, c) {
-    i > 0 && o.push(Math.min(a[c].max, Math.max(a[c].min, t[c])));
+  if (e.forEach(function(i, d) {
+    i > 0 && o.push(Math.min(a[d].max, Math.max(a[d].min, t[d])));
   }), !o.length) return null;
-  const h = o.reduce(function(i, c) {
-    return i + c;
+  const u = o.reduce(function(i, d) {
+    return i + d;
   }, 0);
   return {
-    columns: Wn(e),
+    columns: Gn(e),
     cols: o.map(function(i) {
-      return n === "adjacent" ? (i / h * 100).toFixed(3) + "%" : i + "px";
+      return n === "adjacent" ? (i / u * 100).toFixed(3) + "%" : i + "px";
     }),
-    tableWidth: n === "adjacent" ? "" : h + "px"
+    tableWidth: n === "adjacent" ? "" : u + "px"
   };
 }
 (function() {
-  const t = "data-ashlar-table-resize", e = "ashlarTableResize", n = "data-ashlar-table-resize-widths", a = "data-ashlar-table-resize-min", o = "data-ashlar-table-resize-max";
+  const t = "data-ashlar-table-resize", e = "ashlarTableResize", n = "data-ashlar-table-resize-widths", a = "data-ashlar-table-resize-min", o = "data-ashlar-table-resize-max", u = "data-ashlar-table-resize-label";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function i(m) {
-    const d = m[e];
-    if (d) {
-      if (!m.hasAttribute(t)) {
-        d.destroy();
+  function d(y) {
+    const h = y[e];
+    if (h) {
+      if (!y.hasAttribute(t)) {
+        h.destroy();
         return;
       }
-      d._sync();
+      h._sync();
     }
   }
-  function c(m) {
-    var d;
-    (d = m[e]) == null || d._syncWidths();
+  function s(y) {
+    var h;
+    (h = y[e]) == null || h._syncWidths();
   }
-  const s = {
-    "data-ashlar-table-resize": { prop: "_mode", type: "enum", values: ["independent", "adjacent"], fallback: "", effect: i, description: "Opt-in column resize: independent (the table width follows) or adjacent (the next column gives or takes the difference)" },
-    "data-ashlar-table-resize-widths": { prop: "_widths", type: "string", fallback: "", effect: c, description: "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable" },
+  function r(y) {
+    var h;
+    (h = y[e]) == null || h._syncLabels();
+  }
+  const l = {
+    "data-ashlar-table-resize": { prop: "_mode", type: "enum", values: ["independent", "adjacent"], fallback: "", effect: d, description: "Opt-in column resize: independent (the table width follows) or adjacent (the next column gives or takes the difference)" },
+    "data-ashlar-table-resize-widths": { prop: "_widths", type: "string", fallback: "", effect: s, description: "Column widths in pixels, comma-separated, one per column-header cell; written when a resize ends, persistable" },
     "data-ashlar-table-resize-min": { type: "float", description: "Minimum width in pixels of a resizable column (on its <th>)" },
     "data-ashlar-table-resize-max": { type: "float", description: "Maximum width in pixels of a resizable column (on its <th>)" },
+    "data-ashlar-table-resize-label": { type: "string", effect: r, description: "Accessibility label of the resize handles, followed by the name of the column" },
     "data-ashlar-table-resize-handle": { type: "marker", description: "Resize handle written into a resizable <th> by the component" }
-  }, r = J(s);
-  function l(m) {
-    if (m[e]) return m[e];
-    m[e] = this, this.dom = m, Y(this, m, r), this.table = m.querySelector("table"), this.ths = qn(m), this._handles = [], this._drag = null, this._adopted = null;
-    const d = this;
-    return this._onLockColumns = function(p) {
-      if (p.target !== m || !p.detail) return;
-      const b = p.detail;
-      if (d._adopted = b.adopted, !d._mode) return;
-      const f = d._storedWidths();
-      if (f) {
-        if (b.adopted && !d._authoredColsMatch()) return;
-        b.lock = Er(f, b.natural, d._mode, d._limits());
-      } else !b.adopted && getComputedStyle(d.table).tableLayout === "fixed" && (b.lock = pa(b.natural, b.hostWidth));
-    }, m.addEventListener("ashlar-table:lock-columns", this._onLockColumns), this._sync(), this;
+  }, g = J(l);
+  function m(y) {
+    const h = document.createTreeWalker(y, NodeFilter.SHOW_TEXT);
+    for (; h.nextNode(); ) {
+      const c = h.currentNode.data.trim();
+      if (c) return c;
+    }
+    return "";
   }
-  l.prototype._colgroup = function() {
+  function _(y) {
+    if (y[e]) return y[e];
+    y[e] = this, this.dom = y, Y(this, y, g), this.table = y.querySelector("table"), this.ths = Nn(y), this._handles = [], this._drag = null, this._adopted = null;
+    const h = this;
+    return this._scheduleAria = Ct(function() {
+      h._syncAria();
+    }), this._onLockColumns = function(c) {
+      if (c.target !== y || !c.detail) return;
+      const p = c.detail;
+      if (h._adopted = p.adopted, !h._mode) return;
+      h._scheduleAria();
+      const E = h._storedWidths();
+      if (E) {
+        if (p.adopted && !h._authoredColsMatch()) return;
+        p.lock = xr(E, p.natural, h._mode, h._limits());
+      } else !p.adopted && getComputedStyle(h.table).tableLayout === "fixed" && (p.lock = ba(p.natural, p.hostWidth));
+    }, y.addEventListener("ashlar-table:lock-columns", this._onLockColumns), this._sync(), this;
+  }
+  _.prototype._colgroup = function() {
     return this.table ? this.table.querySelector(":scope > colgroup") : null;
-  }, l.prototype._limits = function() {
-    return this.ths.map(function(m) {
-      const d = parseFloat(getComputedStyle(m).minWidth) || 0, p = qe(m, a, Math.max(40, d));
-      return { min: p, max: Math.max(p, qe(m, o, 1 / 0)) };
+  }, _.prototype._limits = function() {
+    return this.ths.map(function(y) {
+      const h = parseFloat(getComputedStyle(y).minWidth) || 0, c = Oe(y, a, Math.max(40, h));
+      return { min: c, max: Math.max(c, Oe(y, o, 1 / 0)) };
     });
-  }, l.prototype._storedWidths = function() {
-    return this._mode ? xs(this._widths, this.ths.length) : null;
-  }, l.prototype._authoredColsMatch = function() {
-    const m = this._colgroup();
-    return m.children.length === this.ths.length ? !0 : (K("[ashlar-table-resize] Column resize needs one <col> per column-header cell in the authored <colgroup>.", m), !1);
-  }, l.prototype._requestRelock = function() {
+  }, _.prototype._storedWidths = function() {
+    return this._mode ? Bs(this._widths, this.ths.length) : null;
+  }, _.prototype._authoredColsMatch = function() {
+    const y = this._colgroup();
+    return y.children.length === this.ths.length ? !0 : (K("[ashlar-table-resize] Column resize needs one <col> per column-header cell in the authored <colgroup>.", y), !1);
+  }, _.prototype._requestRelock = function() {
     q(this.dom, "ashlar-table:request-relock");
-  }, l.prototype._relockIfNeeded = function() {
+  }, _.prototype._relockIfNeeded = function() {
     (this._storedWidths() || this._colgroup()) && this._requestRelock();
-  }, l.prototype._syncWidths = function() {
+  }, _.prototype._syncWidths = function() {
     this._mode && this._relockIfNeeded();
-  }, l.prototype._sync = function() {
+  }, _.prototype._sync = function() {
     this._disposeHandles();
-    const m = this._mode;
-    if (!m) {
+    const y = this._mode;
+    if (!y) {
       this._relockIfNeeded();
       return;
     }
     this._widths && !this._storedWidths() && K('[ashlar-table-resize] Ignoring column widths "' + this._widths + '": expected ' + this.ths.length + " positive numbers, comma-separated.", this.dom), this._relockIfNeeded();
-    const d = this, p = this._limits();
-    this.ths.forEach(function(b, f) {
-      if (b.colSpan > 1 || p[f].min >= p[f].max || m === "adjacent" && f === d.ths.length - 1) return;
-      const u = document.createElement("span");
-      u.setAttribute("data-ashlar-table-resize-handle", ""), u.setAttribute("role", "separator"), u.setAttribute("aria-orientation", "vertical"), b.appendChild(u), d._handles.push({
-        el: u,
-        resize: ki(u, {
+    const h = this, c = this._limits();
+    this.ths.forEach(function(p, E) {
+      if (p.colSpan > 1 || c[E].min >= c[E].max || y === "adjacent" && E === h.ths.length - 1) return;
+      const T = document.createElement("span");
+      T.setAttribute("data-ashlar-table-resize-handle", ""), T.setAttribute("role", "separator"), T.setAttribute("aria-orientation", "vertical"), T.setAttribute("tabindex", "0"), T.addEventListener("focus", function() {
+        h._syncAria();
+      }), p.appendChild(T), h._handles.push({
+        el: T,
+        i: E,
+        resize: Mi(T, {
           onStart: function() {
-            return d._startDrag(f);
+            return h._startDrag(E);
           },
-          onResize: function(_) {
-            d._moveDrag(_);
+          onResize: function(L) {
+            h._moveDrag(L), T.setAttribute("aria-valuenow", Math.round(L));
           },
-          onEnd: function(_) {
-            d._endDrag(_);
+          onEnd: function(L) {
+            h._endDrag(L);
           }
         })
       });
+    }), this._syncLabels(), this._scheduleAria();
+  }, _.prototype._syncLabels = function() {
+    if (!this._handles.length) return;
+    const y = this.dom.getAttribute(u) || "Resize column", h = this.ths;
+    this._handles.forEach(function(c) {
+      c.el.setAttribute("aria-label", [y, m(h[c.i])].filter(Boolean).join(": "));
     });
-  }, l.prototype._disposeHandles = function() {
-    this._handles.forEach(function(m) {
-      m.resize.destroy(), m.el.remove();
+  }, _.prototype._syncAria = function() {
+    if (!this._handles.length) return;
+    const y = this._mode, h = this.ths.map(f), c = this._limits();
+    this._handles.forEach(function(p) {
+      const E = Lr(p.i, h, c, y);
+      p.el.setAttribute("aria-valuemin", Math.round(E.min)), p.el.setAttribute("aria-valuemax", Math.round(Math.min(E.max, Number.MAX_SAFE_INTEGER))), p.el.setAttribute("aria-valuenow", h[p.i]);
+    });
+  }, _.prototype._disposeHandles = function() {
+    this._handles.forEach(function(y) {
+      y.resize.destroy(), y.el.remove();
     }), this._handles = [], this._drag = null;
   };
-  function g(m) {
-    return m.offsetWidth;
+  function f(y) {
+    return y.offsetWidth;
   }
-  l.prototype._startDrag = function(m) {
-    if ((!this._colgroup() || this._adopted === null) && this._requestRelock(), !this._colgroup() || this._adopted === null || this._adopted && !this._authoredColsMatch()) return !1;
-    const d = this._limits(), p = this.ths.map(g);
-    let b = -1;
-    if (this._mode === "adjacent") {
-      for (let u = m + 1; u < p.length && b === -1; u++) p[u] > 0 && (b = u);
-      if (b === -1) return !1;
-    }
-    const f = b === -1 ? d[m] : Is(p[m], p[b], d[m], d[b]);
-    return this._drag = { i: m, j: b, start: p, limits: d, live: null, width: this.table.style.width }, { size: p[m], min: f.min, max: f.max };
-  }, l.prototype._moveDrag = function(m) {
-    const d = this._drag, p = d.start.slice();
-    p[d.i] = m, d.j !== -1 && (p[d.j] = d.start[d.i] + d.start[d.j] - m), d.live = p, this._paint(p, d.start, d.limits);
-  }, l.prototype._paint = function(m, d, p) {
-    const b = this._adopted ? this.ths.map(function() {
+  _.prototype._startDrag = function(y) {
+    if (this._drag || ((!this._colgroup() || this._adopted === null) && this._requestRelock(), !this._colgroup() || this._adopted === null) || this._adopted && !this._authoredColsMatch()) return !1;
+    const h = this._limits(), c = this.ths.map(f), p = Lr(y, c, h, this._mode);
+    return this._mode === "adjacent" && p.j === -1 ? !1 : (this._drag = { i: y, j: p.j, start: c, limits: h, live: null, width: this.table.style.width }, { size: c[y], min: p.min, max: p.max });
+  }, _.prototype._moveDrag = function(y) {
+    const h = this._drag, c = h.start.slice();
+    c[h.i] = y, h.j !== -1 && (c[h.j] = h.start[h.i] + h.start[h.j] - y), h.live = c, this._paint(c, h.start, h.limits);
+  }, _.prototype._paint = function(y, h, c) {
+    const p = this._adopted ? this.ths.map(function() {
       return 1;
-    }) : d, f = Er(m, b, this._mode, p), u = this._colgroup().children;
-    f.cols.forEach(function(_, E) {
-      u[E].style.width !== _ && (u[E].style.width = _);
-    }), this.table.style.width = f.tableWidth;
-  }, l.prototype._endDrag = function(m) {
-    const d = this._drag;
-    if (this._drag = null, m.canceled) {
-      this._paint(d.start, d.start, d.limits), this.table.style.width = d.width;
+    }) : h, E = xr(y, p, this._mode, c), T = this._colgroup().children;
+    E.cols.forEach(function(L, A) {
+      T[A].style.width !== L && (T[A].style.width = L);
+    }), this.table.style.width = E.tableWidth;
+  }, _.prototype._endDrag = function(y) {
+    const h = this._drag;
+    if (this._drag = null, y.canceled) {
+      this._paint(h.start, h.start, h.limits), this.table.style.width = h.width, this._scheduleAria();
       return;
     }
-    if (!d.live) return;
-    const p = this._storedWidths(), b = d.live.map(function(u, _) {
-      return d.start[_] > 0 ? u : p ? p[_] : d.limits[_].min;
-    }), f = Rs(b);
-    f !== this._widths && this.dom.setAttribute(n, f);
-  }, l.prototype.destroy = function() {
+    if (!h.live) return;
+    const c = this._storedWidths(), p = h.live.map(function(T, L) {
+      return h.start[L] > 0 ? T : c ? c[L] : h.limits[L].min;
+    }), E = Us(p);
+    E !== this._widths && this.dom.setAttribute(n, E);
+  }, _.prototype.destroy = function() {
     this.dom[e] === this && (this.dom.removeEventListener("ashlar-table:lock-columns", this._onLockColumns), this._disposeHandles(), delete this.dom[e]);
-  }, j(t, e, l, "ashlar-table-resize", {
-    attributes: s,
+  }, j(t, e, _, "ashlar-table-resize", {
+    attributes: l,
     persist: { attr: n, hashActive: null }
   });
 })();
-function qs(t) {
+function zs(t) {
   return t.filter(function(e, n) {
     return t.indexOf(e) === n;
   }).join(",");
 }
-function Ds(t, e, n) {
+function Ws(t, e, n) {
   const a = t.filter(function(o) {
     return o !== e;
   });
   return n ? a : a.concat(e);
 }
-function Os(t, e) {
+function Ks(t, e) {
   const n = /* @__PURE__ */ new Set();
   return e.forEach(function(a, o) {
     a && t.indexOf(a) !== -1 && n.add(o);
   }), n;
 }
 (function() {
-  const t = "data-ashlar-table-columns", e = "ashlarTableColumns", n = "data-ashlar-table-columns-hidden", a = "data-ashlar-table-columns-toggle", o = "data-ashlar-table-col", h = "[data-ashlar-table-columns-toggle]";
+  const t = "data-ashlar-table-columns", e = "ashlarTableColumns", n = "data-ashlar-table-columns-hidden", a = "data-ashlar-table-columns-toggle", o = "data-ashlar-table-col", u = "[data-ashlar-table-columns-toggle]";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   function i(m) {
-    const d = m[e];
-    d && !m.hasAttribute(t) && d.destroy();
+    const _ = m[e];
+    _ && !m.hasAttribute(t) && _.destroy();
   }
-  function c(m) {
-    var d;
-    (d = m[e]) == null || d._apply();
+  function d(m) {
+    var _;
+    (_ = m[e]) == null || _._apply();
   }
   const s = {
     "data-ashlar-table-columns": { type: "marker", effect: i, description: "Opt-in column visibility on a table host; removing it destroys the component" },
-    "data-ashlar-table-columns-hidden": { prop: "_hidden", type: "list", effect: c, description: "Names of the hidden columns (data-ashlar-table-col of the header cells), comma-separated; absent = all visible; persistable" },
+    "data-ashlar-table-columns-hidden": { prop: "_hidden", type: "list", effect: d, description: "Names of the hidden columns (data-ashlar-table-col of the header cells), comma-separated; absent = all visible; persistable" },
     "data-ashlar-table-columns-toggle": { type: "string", description: "Checkbox that shows or hides the column of that name" }
   }, r = J(s);
-  function l(m, d) {
-    m.hidden !== d && (m.hidden = d);
+  function l(m, _) {
+    m.hidden !== _ && (m.hidden = _);
   }
   function g(m) {
     if (m[e]) return m[e];
-    m[e] = this, this.dom = m, Y(this, m, r), this.table = m.querySelector("table"), this.tbody = m.querySelector("[data-ashlar-table-body]") || m.querySelector("tbody"), this.ths = qn(m);
-    const d = this;
-    return this._onRowsRendered = function(p) {
-      p.target === m && d._markRows();
-    }, m.addEventListener("ashlar-table:rows-rendered", this._onRowsRendered), this._onToggle = function(p) {
-      const b = p.target.closest(h);
-      if (!b) return;
-      const f = qs(Ds(d._hidden, b.getAttribute(a), b.checked));
-      f ? m.setAttribute(n, f) : m.removeAttribute(n);
+    m[e] = this, this.dom = m, Y(this, m, r), this.table = m.querySelector("table"), this.tbody = m.querySelector("[data-ashlar-table-body]") || m.querySelector("tbody"), this.ths = Nn(m);
+    const _ = this;
+    return this._onRowsRendered = function(f) {
+      f.target === m && _._markRows();
+    }, m.addEventListener("ashlar-table:rows-rendered", this._onRowsRendered), this._onToggle = function(f) {
+      const y = f.target.closest(u);
+      if (!y) return;
+      const h = zs(Ws(_._hidden, y.getAttribute(a), y.checked));
+      h ? m.setAttribute(n, h) : m.removeAttribute(n);
     }, m.addEventListener("change", this._onToggle), this._apply(), this;
   }
   g.prototype._colgroup = function() {
     return this.table ? this.table.querySelector(":scope > colgroup") : null;
   }, g.prototype._hiddenIndexes = function() {
-    return Os(this._hidden, this.ths.map(function(m) {
+    return Ks(this._hidden, this.ths.map(function(m) {
       return m.getAttribute(o);
     }));
   }, g.prototype._apply = function() {
     const m = this._hiddenIndexes();
-    this._syncBoxes(), this.ths.forEach(function(d, p) {
-      l(d, m.has(p));
+    this._syncBoxes(), this.ths.forEach(function(_, f) {
+      l(_, m.has(f));
     }), this._markRows(m), this._colgroup() && q(this.dom, "ashlar-table:request-relock");
   }, g.prototype._syncBoxes = function() {
-    const m = this._hidden, d = this.dom.querySelectorAll(h);
-    for (let p = 0; p < d.length; p++) {
-      if (d[p].disabled) continue;
-      const b = m.indexOf(d[p].getAttribute(a)) === -1;
-      d[p].checked !== b && (d[p].checked = b);
+    const m = this._hidden, _ = this.dom.querySelectorAll(u);
+    for (let f = 0; f < _.length; f++) {
+      if (_[f].disabled) continue;
+      const y = m.indexOf(_[f].getAttribute(a)) === -1;
+      _[f].checked !== y && (_[f].checked = y);
     }
-  }, g.prototype._markRows = function(m) {
+  }, g.prototype._markRows = function(m, _) {
     if (!this.tbody) return;
-    const d = m || this._hiddenIndexes(), p = this.ths.length, b = this.tbody.rows;
-    for (let f = 0; f < b.length; f++) {
-      const u = b[f].cells;
-      if (u.length === p)
-        for (let _ = 0; _ < p; _++) l(u[_], d.has(_));
+    const f = m || this._hiddenIndexes(), y = this.ths.length, h = _ || this.tbody.rows;
+    for (let c = 0; c < h.length; c++) {
+      const p = h[c].cells;
+      if (p.length === y)
+        for (let E = 0; E < y; E++) l(p[E], f.has(E));
     }
   }, g.prototype.destroy = function() {
-    this.dom[e] === this && (this.dom.removeEventListener("ashlar-table:rows-rendered", this._onRowsRendered), this.dom.removeEventListener("change", this._onToggle), this.ths.forEach(function(m) {
-      l(m, !1);
-    }), this._markRows(/* @__PURE__ */ new Set()), delete this.dom[e]);
+    if (this.dom[e] !== this) return;
+    this.dom.removeEventListener("ashlar-table:rows-rendered", this._onRowsRendered), this.dom.removeEventListener("change", this._onToggle);
+    const m = { rows: null };
+    q(this.dom, "ashlar-table:collect-rows", m), this.ths.forEach(function(_) {
+      l(_, !1);
+    }), this._markRows(/* @__PURE__ */ new Set(), m.rows), delete this.dom[e];
   }, j(t, e, g, "ashlar-table-columns", {
     attributes: s,
     persist: { attr: n, hashActive: null }
   });
 })();
-function Ms(t, e) {
-  const n = Array.isArray(t) ? t.length : 0, a = e instanceof Set ? e : new Set(e || []);
-  let o = 0;
-  if (Array.isArray(t))
-    for (let c = 0; c < t.length; c++)
-      a.has(t[c]) && o++;
-  else
-    o = a.size;
-  const h = n > 0 && o === n, i = o > 0 && o < n;
-  return { totalCount: n, selectedCount: o, isAllSelected: h, isIndeterminate: i };
-}
-function Sr(t, e, n) {
-  const a = new Set(t);
-  return e == null || ((n !== void 0 ? n : !a.has(e)) ? a.add(e) : a.delete(e)), a;
-}
-function Tr(t, e, n) {
-  const a = new Set(t);
-  if (!Array.isArray(e)) return a;
-  if (n)
-    for (let o = 0; o < e.length; o++)
-      e[o] != null && a.add(e[o]);
-  else
-    for (let o = 0; o < e.length; o++)
-      a.delete(e[o]);
-  return a;
-}
 (function() {
-  const t = "data-ashlar-table-select", e = "ashlarTableSelect", n = "data-ashlar-table", a = "data-ashlar-table-source", o = "data-ashlar-table-window", h = "data-ashlar-table-select-all-label", i = "data-ashlar-table-select-checked", c = "data-ashlar-table-row-id", s = "[data-ashlar-table-row]", r = "[data-ashlar-table-select-row]";
+  const t = "data-ashlar-table-select", e = "ashlarTableSelect", n = "data-ashlar-table", a = "data-ashlar-table-source", o = "data-ashlar-table-window", u = "data-ashlar-table-select-all-label", i = "data-ashlar-table-select-checked", d = "data-ashlar-table-row-id", s = "[data-ashlar-table-row]", r = "[data-ashlar-table-select-row]";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function l(f) {
-    const u = f[e];
-    u && !f.hasAttribute(t) && u.destroy();
+  function l(c) {
+    const p = c[e];
+    p && !c.hasAttribute(t) && p.destroy();
   }
-  function g(f) {
-    var u;
-    (u = f[e]) == null || u._onSource();
+  function g(c) {
+    var p;
+    (p = c[e]) == null || p._onSource();
   }
-  function m(f) {
-    var u;
-    (u = f[e]) == null || u._syncWindowed();
+  function m(c) {
+    var p;
+    (p = c[e]) == null || p._syncWindowed();
   }
-  const d = {
+  function _(c) {
+    var p;
+    (p = c[e]) == null || p._syncAllLabel();
+  }
+  const f = {
     "data-ashlar-table-select": { type: "marker", effect: l, description: "Opt-in row selection on a table host; removing it destroys the component" },
     "data-ashlar-table-select-row": { type: "trigger", description: "Row selection checkbox" },
-    "data-ashlar-table-select-all": { type: "trigger", description: "Header cell or checkbox that selects every rendered row" },
-    "data-ashlar-table-select-all-label": { type: "string", description: "Accessibility label of the select-all checkbox the component creates in a header cell" },
+    "data-ashlar-table-select-all": { type: "trigger", description: "Header cell or checkbox that selects every row that passes the table filter" },
+    "data-ashlar-table-select-all-label": { type: "string", effect: _, description: "Accessibility label of the select-all checkbox the component creates in a header cell" },
     "data-ashlar-table-select-count": { type: "marker", description: "Footer element that shows the number of selected rows" },
     "data-ashlar-table-select-checked": { type: "marker", description: "Written on each selected row by the component" },
     "data-ashlar-table-source": { type: "string", effect: g, description: "Read from the table: a change of the source clears the selection" },
     "data-ashlar-table-window": { type: "integer", effect: m, description: "Read from the table: windowed mode hides the select-all checkbox" }
   };
-  function p(f, u) {
-    f.hasAttribute(i) !== u && f.toggleAttribute(i, u);
+  function y(c, p) {
+    c.hasAttribute(i) !== p && c.toggleAttribute(i, p);
   }
-  function b(f) {
-    if (f[e]) return f[e];
-    f[e] = this, this.dom = f, this.selectedIds = /* @__PURE__ */ new Set(), this._authoredVisibility = /* @__PURE__ */ new Map(), this._all = null, this._createdAll = !1, this._authoredAll = null, this.tbody = f.querySelector("[data-ashlar-table-body]") || f.querySelector("tbody"), this._countSpan = f.querySelector("[data-ashlar-table-select-count]"), this._countWrap = null, this._countSpan && this._countSpan.parentElement !== f && (this._countWrap = this._countSpan.parentElement);
-    const u = this;
-    if (this._onRowChange = function(_) {
-      const E = _.target.closest(r);
-      if (!E) return;
-      const T = E.closest(s);
+  function h(c) {
+    if (c[e]) return c[e];
+    c[e] = this, this.dom = c, this.selectedIds = /* @__PURE__ */ new Set(), this._authoredVisibility = /* @__PURE__ */ new Map(), this._all = null, this._createdAll = !1, this._authoredAll = null, this.tbody = c.querySelector("[data-ashlar-table-body]") || c.querySelector("tbody"), this._countSpan = c.querySelector("[data-ashlar-table-select-count]"), this._countWrap = null, this._countSpan && this._countSpan.parentElement !== c && (this._countWrap = this._countSpan.parentElement);
+    const p = this;
+    if (this._onRowChange = function(E) {
+      const T = E.target.closest(r);
       if (!T) return;
-      const L = T.getAttribute(c);
-      if (L == null) {
-        E.checked = !1;
+      const L = T.closest(s);
+      if (!L) return;
+      const A = L.getAttribute(d);
+      if (A == null) {
+        T.checked = !1;
         return;
       }
-      u.selectedIds = Sr(u.selectedIds, L, E.checked), p(T, E.checked), u._updateAll(), u._syncCount(), q(f, "ashlar-table-select:change", {
-        table: Q(f, n, ""),
-        selectedIds: u.selectedIds,
-        count: u.selectedCount
+      p.selectedIds = Tn(p.selectedIds, A, T.checked), y(L, T.checked), p._updateAll(), p._syncCount(), q(c, "ashlar-table-select:change", {
+        table: Q(c, n, ""),
+        selectedIds: p.selectedIds,
+        count: p.selectedCount
       });
-    }, this.tbody && this.tbody.addEventListener("change", this._onRowChange), this._all = f.querySelector('[data-ashlar-table-select-all] input[type="checkbox"]') || f.querySelector("[data-ashlar-table-select-all]"), this._all && this._all.tagName === "TH") {
-      const _ = document.createElement("input");
-      _.type = "checkbox", _.setAttribute("aria-label", f.getAttribute(h) || "Select all"), this._all.appendChild(_), this._all = _, this._createdAll = !0;
+    }, this.tbody && this.tbody.addEventListener("change", this._onRowChange), this._all = c.querySelector('[data-ashlar-table-select-all] input[type="checkbox"]') || c.querySelector("[data-ashlar-table-select-all]"), this._all && this._all.tagName === "TH") {
+      const E = document.createElement("input");
+      E.type = "checkbox", this._all.appendChild(E), this._all = E, this._createdAll = !0, this._syncAllLabel();
     }
     return this._all && (this._authoredAll = { checked: this._all.checked, indeterminate: this._all.indeterminate }, this._onAll = function() {
-      const _ = u._all.checked, E = u.tbody ? u.tbody.querySelectorAll(s) : [], T = [];
-      for (let w = 0; w < E.length; w++) {
-        const v = E[w].getAttribute(c);
-        if (v == null) continue;
-        T.push(v), p(E[w], _);
-        const y = E[w].querySelector(r);
-        y && (y.checked = _);
-      }
-      u.selectedIds = Tr(u.selectedIds, T, _);
-      const L = Q(f, n, "");
-      q(f, "ashlar-table-select:all", { table: L, selected: _ }), q(f, "ashlar-table-select:change", { table: L, selectedIds: u.selectedIds, count: u.selectedCount }), u._syncCount();
-    }, this._all.addEventListener("change", this._onAll)), this._onRowsRendered = function(_) {
-      _.target === f && u._markRows();
-    }, f.addEventListener("ashlar-table:rows-rendered", this._onRowsRendered), this._onRequestClear = function(_) {
-      _.target === f && (u.selectedIds = Tr(u.selectedIds, Array.from(u.selectedIds), !1), u._markRows(), u._syncCount(), q(f, "ashlar-table-select:change", { table: Q(f, n, ""), selectedIds: u.selectedIds, count: 0 }));
-    }, f.addEventListener("ashlar-table-select:request-clear", this._onRequestClear), this._readAuthored(), this._syncWindowed(), this._markRows(), this._syncCount(), this;
+      const E = p._all.checked, T = p._filteredIds();
+      p.selectedIds = wa(p.selectedIds, T, E);
+      const L = Sn(T, p.selectedIds);
+      p._all.checked = L.isAllSelected, p._all.indeterminate = L.isIndeterminate, p._markRows();
+      const A = Q(c, n, "");
+      q(c, "ashlar-table-select:all", { table: A, selected: L.isAllSelected }), q(c, "ashlar-table-select:change", { table: A, selectedIds: p.selectedIds, count: p.selectedCount }), p._syncCount();
+    }, this._all.addEventListener("change", this._onAll)), this._onRowsRendered = function(E) {
+      E.target === c && p._markRows();
+    }, c.addEventListener("ashlar-table:rows-rendered", this._onRowsRendered), this._onRowSetChanged = function(E) {
+      E.target === c && p._updateAll();
+    }, c.addEventListener("ashlar-table:ready", this._onRowSetChanged), c.addEventListener("ashlar-table:filter", this._onRowSetChanged), c.addEventListener("ashlar-table:rendered", this._onRowSetChanged), this._onRequestClear = function(E) {
+      E.target === c && (p.selectedIds = /* @__PURE__ */ new Set(), p._markRows(), p._updateAll(), p._syncCount(), q(c, "ashlar-table-select:change", { table: Q(c, n, ""), selectedIds: p.selectedIds, count: 0 }));
+    }, c.addEventListener("ashlar-table-select:request-clear", this._onRequestClear), this._readAuthored(), this._syncWindowed(), this._markRows(), this._updateAll(), this._syncCount(), this;
   }
-  Object.defineProperty(b.prototype, "selectedCount", {
+  Object.defineProperty(h.prototype, "selectedCount", {
     get: function() {
       return this.selectedIds.size;
     }
-  }), b.prototype._allRows = function() {
-    const f = { rows: null };
-    return q(this.dom, "ashlar-table:collect-rows", f), f.rows ? f.rows : this.tbody ? this.tbody.querySelectorAll(s) : [];
-  }, b.prototype._readAuthored = function() {
-    const f = this._allRows();
-    for (let u = 0; u < f.length; u++) {
-      if (!f[u].matches(s)) continue;
-      const _ = f[u].querySelector(r), E = f[u].getAttribute(c);
-      _ && _.checked && E != null && (this.selectedIds = Sr(this.selectedIds, E, !0));
+  }), h.prototype._allRows = function() {
+    const c = { rows: null };
+    return q(this.dom, "ashlar-table:collect-rows", c), c.rows ? c.rows : this.tbody ? this.tbody.querySelectorAll(s) : [];
+  }, h.prototype._syncAllLabel = function() {
+    this._createdAll && this._all && this._all.setAttribute("aria-label", this.dom.getAttribute(u) || "Select all");
+  }, h.prototype._filteredIds = function() {
+    const c = { filteredIds: null };
+    if (q(this.dom, "ashlar-table:collect-rows", c), c.filteredIds) return c.filteredIds;
+    const p = this.tbody ? this.tbody.querySelectorAll(s) : [], E = [];
+    for (let T = 0; T < p.length; T++) {
+      const L = p[T].getAttribute(d);
+      L != null && E.push(L);
     }
-  }, b.prototype._markRows = function() {
+    return E;
+  }, h.prototype._readAuthored = function() {
+    const c = this._allRows();
+    for (let p = 0; p < c.length; p++) {
+      if (!c[p].matches(s)) continue;
+      const E = c[p].querySelector(r), T = c[p].getAttribute(d);
+      E && E.checked && T != null && (this.selectedIds = Tn(this.selectedIds, T, !0));
+    }
+  }, h.prototype._markRows = function() {
     if (!this.tbody) return;
-    const f = this.tbody.querySelectorAll(s);
-    for (let u = 0; u < f.length; u++) {
-      const _ = f[u].getAttribute(c), E = _ != null && this.selectedIds.has(_);
-      p(f[u], E);
-      const T = f[u].querySelector(r);
-      T && T.checked !== E && (T.checked = E);
+    const c = this.tbody.querySelectorAll(s);
+    for (let p = 0; p < c.length; p++) {
+      const E = c[p].getAttribute(d), T = E != null && this.selectedIds.has(E);
+      y(c[p], T);
+      const L = c[p].querySelector(r);
+      L && L.checked !== T && (L.checked = T);
     }
-    this._updateAll();
-  }, b.prototype._updateAll = function() {
+  }, h.prototype._updateAll = function() {
     if (!this._all || !this.tbody) return;
-    const f = this.tbody.querySelectorAll(s), u = [];
-    for (let E = 0; E < f.length; E++) {
-      const T = f[E].getAttribute(c);
-      T != null && u.push(T);
-    }
-    const _ = Ms(u, this.selectedIds);
-    this._all.checked = _.isAllSelected, this._all.indeterminate = _.isIndeterminate;
-  }, b.prototype._syncCount = function() {
+    const c = Sn(this._filteredIds(), this.selectedIds);
+    this._all.checked = c.isAllSelected, this._all.indeterminate = c.isIndeterminate;
+  }, h.prototype._syncCount = function() {
     if (!this._countSpan) return;
-    const f = this.selectedIds.size;
-    Ce(this._countSpan, f > 0 ? f : null), this._countWrap && dt(this._authoredVisibility, this._countWrap, f === 0);
-  }, b.prototype._syncWindowed = function() {
-    this._all && (this.dom.hasAttribute(o) && this.dom.hasAttribute(a) ? dt(this._authoredVisibility, this._all, !0) : qt(this._authoredVisibility, this._all));
-  }, b.prototype._onSource = function() {
-    this._syncWindowed(), this.selectedIds.clear(), this._markRows(), this._syncCount();
-  }, b.prototype.destroy = function() {
+    const c = this.selectedIds.size;
+    Re(this._countSpan, c > 0 ? c : null), this._countWrap && dt(this._authoredVisibility, this._countWrap, c === 0);
+  }, h.prototype._syncWindowed = function() {
+    this._all && (this.dom.hasAttribute(o) && this.dom.hasAttribute(a) ? dt(this._authoredVisibility, this._all, !0) : It(this._authoredVisibility, this._all));
+  }, h.prototype._onSource = function() {
+    this._syncWindowed(), this.selectedIds = /* @__PURE__ */ new Set(), this._markRows(), this._updateAll(), this._syncCount();
+  }, h.prototype.destroy = function() {
     if (this.dom[e] !== this) return;
-    this.dom.removeEventListener("ashlar-table:rows-rendered", this._onRowsRendered), this.dom.removeEventListener("ashlar-table-select:request-clear", this._onRequestClear), this.tbody && this.tbody.removeEventListener("change", this._onRowChange), this._all && (this._all.removeEventListener("change", this._onAll), Object.assign(this._all, this._authoredAll), qt(this._authoredVisibility, this._all), this._createdAll && this._all.remove(), this._all = null);
-    const f = this._allRows();
-    for (let u = 0; u < f.length; u++) {
-      if (!f[u].matches(s)) continue;
-      p(f[u], !1);
-      const _ = f[u].querySelector(r);
-      _ && (_.checked = !1);
+    this.dom.removeEventListener("ashlar-table:rows-rendered", this._onRowsRendered), this.dom.removeEventListener("ashlar-table:ready", this._onRowSetChanged), this.dom.removeEventListener("ashlar-table:filter", this._onRowSetChanged), this.dom.removeEventListener("ashlar-table:rendered", this._onRowSetChanged), this.dom.removeEventListener("ashlar-table-select:request-clear", this._onRequestClear), this.tbody && this.tbody.removeEventListener("change", this._onRowChange), this._all && (this._all.removeEventListener("change", this._onAll), Object.assign(this._all, this._authoredAll), It(this._authoredVisibility, this._all), this._createdAll && this._all.remove(), this._all = null);
+    const c = this._allRows();
+    for (let p = 0; p < c.length; p++) {
+      if (!c[p].matches(s)) continue;
+      y(c[p], !1);
+      const E = c[p].querySelector(r);
+      E && (E.checked = !1);
     }
-    this._countSpan && (Ce(this._countSpan, null), this._countWrap && qt(this._authoredVisibility, this._countWrap)), this.selectedIds = /* @__PURE__ */ new Set(), delete this.dom[e];
-  }, j(t, e, b, "ashlar-table-select", {
-    attributes: d
+    this._countSpan && (Re(this._countSpan, null), this._countWrap && It(this._authoredVisibility, this._countWrap)), this.selectedIds = /* @__PURE__ */ new Set(), delete this.dom[e];
+  }, j(t, e, h, "ashlar-table-select", {
+    attributes: f
   });
 })();
 (function() {
@@ -8218,8 +8310,8 @@ function Tr(t, e, n) {
     if (g.key !== "/" || g.defaultPrevented || document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA" || document.activeElement.isContentEditable)) return;
     const m = document.querySelector("[" + t + "] [data-ashlar-search-for]") || document.querySelector("[data-ashlar-search-for]");
     if (!m) return;
-    const d = m.tagName === "INPUT" || m.tagName === "TEXTAREA" ? m : m.querySelector('input[type="search"], input[type="text"], input');
-    d && (g.preventDefault(), d.focus());
+    const _ = m.tagName === "INPUT" || m.tagName === "TEXTAREA" ? m : m.querySelector('input[type="search"], input[type="text"], input');
+    _ && (g.preventDefault(), _.focus());
   });
   function a(g) {
     return !(g.hasAttribute("data-ashlar-search-hide") || g.hasAttribute("data-ashlar-filter-hide") || g.hidden || g.classList && g.classList.contains("hidden") || g.style && g.style.display === "none");
@@ -8228,68 +8320,68 @@ function Tr(t, e, n) {
     if (g._emptyEl) return g._emptyEl;
     const m = g.dom.querySelector("template[data-ashlar-table-empty]");
     if (!m) return null;
-    const d = m.content.firstElementChild;
-    if (!d) return null;
-    const p = document.importNode(d, !0);
-    p.setAttribute("data-ashlar-table-empty", ""), p.classList.add("hidden"), p.hidden = !0;
-    const b = g.dom.querySelector("table");
-    return b ? ((b.closest(".table-container") || b).insertAdjacentElement("afterend", p), g._emptyEl = p, p) : null;
+    const _ = m.content.firstElementChild;
+    if (!_) return null;
+    const f = document.importNode(_, !0);
+    f.setAttribute("data-ashlar-table-empty", ""), f.classList.add("hidden"), f.hidden = !0;
+    const y = g.dom.querySelector("table");
+    return y ? ((y.closest(".table-container") || y).insertAdjacentElement("afterend", f), g._emptyEl = f, f) : null;
   }
-  function h(g) {
+  function u(g) {
     const m = g.dom.querySelector("table");
     if (!m || m.hasAttribute("data-ashlar-table") || m.parentElement && m.parentElement.hasAttribute("data-ashlar-table") || !g.dom.querySelector("template[data-ashlar-table-empty]")) return;
-    const p = o(g);
-    if (!p) return;
-    const b = m.querySelectorAll("tbody tr");
-    let f = !1;
-    for (let _ = 0; _ < b.length; _++) {
-      const E = b[_];
+    const f = o(g);
+    if (!f) return;
+    const y = m.querySelectorAll("tbody tr");
+    let h = !1;
+    for (let p = 0; p < y.length; p++) {
+      const E = y[p];
       if (!E.hasAttribute("data-ashlar-table-empty") && a(E)) {
-        f = !0;
+        h = !0;
         break;
       }
     }
-    b.length > 0 && !f ? (p.classList.remove("hidden"), p.hidden = !1) : (p.classList.add("hidden"), p.hidden = !0);
+    y.length > 0 && !h ? (f.classList.remove("hidden"), f.hidden = !1) : (f.classList.add("hidden"), f.hidden = !0);
   }
   function i(g) {
     const m = g.dom.querySelector("table");
     if (!m || m.hasAttribute("data-ashlar-table") || m.parentElement && m.parentElement.hasAttribute("data-ashlar-table") || !g.dom.querySelector("template[data-ashlar-table-empty]")) return;
-    const p = m.querySelector("tbody") || m, b = new MutationObserver(function() {
-      h(g);
+    const f = m.querySelector("tbody") || m, y = new MutationObserver(function() {
+      u(g);
     });
-    b.observe(p, {
+    y.observe(f, {
       attributes: !0,
       attributeFilter: ["data-ashlar-search-hide", "data-ashlar-filter-hide", "hidden", "class", "style"],
       subtree: !0,
       childList: !0
-    }), g._emptyObserver = b, h(g);
+    }), g._emptyObserver = y, u(g);
   }
-  function c(g) {
+  function d(g) {
     return this.dom = g, this._emptyEl = null, this._emptyObserver = null, l(this), i(this), this;
   }
   function s(g, m) {
-    const d = m ? '[data-ashlar-search-for="' + m + '"]' : "[data-ashlar-search-for]", p = g.querySelector(d) || document.querySelector(d);
-    return p ? p.tagName === "INPUT" || p.tagName === "TEXTAREA" ? p : p.querySelector("input, textarea") : null;
+    const _ = m ? '[data-ashlar-search-for="' + m + '"]' : "[data-ashlar-search-for]", f = g.querySelector(_) || document.querySelector(_);
+    return f ? f.tagName === "INPUT" || f.tagName === "TEXTAREA" ? f : f.querySelector("input, textarea") : null;
   }
   function r(g, m) {
     if (m) {
-      const p = g.querySelectorAll('[data-ashlar-filter="' + m + '"]');
-      if (p.length > 0) return p;
-      const b = document.querySelectorAll('[data-ashlar-filter="' + m + '"]');
-      if (b.length > 0) return b;
+      const f = g.querySelectorAll('[data-ashlar-filter="' + m + '"]');
+      if (f.length > 0) return f;
+      const y = document.querySelectorAll('[data-ashlar-filter="' + m + '"]');
+      if (y.length > 0) return y;
     }
-    const d = g.querySelectorAll("[data-ashlar-filter]");
-    return d.length > 0 ? d : document.querySelectorAll("[data-ashlar-filter]");
+    const _ = g.querySelectorAll("[data-ashlar-filter]");
+    return _.length > 0 ? _ : document.querySelectorAll("[data-ashlar-filter]");
   }
   function l(g) {
     const m = g.dom;
-    function d(p) {
-      const b = p.target;
-      if (b && b.hasAttribute && (b.hasAttribute("data-ashlar-table") || b.tagName === "TABLE")) return b;
-      const f = p.detail && p.detail.targetId || b && b.id;
-      if (!f) return null;
-      const u = typeof CSS < "u" && typeof CSS.escape == "function" ? CSS.escape(f) : f.replace(/(["\\])/g, "\\$1");
-      return m.querySelector('[data-ashlar-table-source="' + u + '"]') || m.querySelector('[data-ashlar-table="' + u + '"]') || (m.id === f ? m : null) || document.getElementById(f);
+    function _(f) {
+      const y = f.target;
+      if (y && y.hasAttribute && (y.hasAttribute("data-ashlar-table") || y.tagName === "TABLE")) return y;
+      const h = f.detail && f.detail.targetId || y && y.id;
+      if (!h) return null;
+      const c = typeof CSS < "u" && typeof CSS.escape == "function" ? CSS.escape(h) : h.replace(/(["\\])/g, "\\$1");
+      return m.querySelector('[data-ashlar-table-source="' + c + '"]') || m.querySelector('[data-ashlar-table="' + c + '"]') || (m.id === h ? m : null) || document.getElementById(h);
     }
     g._handlers = {
       // Query state is not forwarded here. The source owns search/filter/sort
@@ -8298,290 +8390,290 @@ function Tr(t, e, n) {
       // user change. The header funnel is not touched either: its active look is
       // CSS on the filter root's own data-ashlar-filter-values, read through the
       // trigger + popover adjacency. What is left is the plain-table empty state.
-      filter: function(p) {
-        p.detail && d(p) && h(g);
+      filter: function(f) {
+        f.detail && _(f) && u(g);
       },
       // Clear-all has no ID binding of its own — resolve structurally,
       // scoped to this host only (never document-wide).
-      clear: function(p) {
-        const b = p.target.closest("[data-ashlar-table-clear], [data-ashlar-table-clear-all]");
-        if (!b) return;
-        const f = b.closest("[data-ashlar-table], table") || m.querySelector("[data-ashlar-table], table");
-        if (!f) return;
-        const u = f.ashlarTable && f.ashlarTable.name || f.id, _ = f.getAttribute("data-ashlar-table-source") || f.id, E = _ ? document.getElementById(_) || m.querySelector('[data-ashlar-data-coordinator="' + _ + '"]') : null;
+      clear: function(f) {
+        const y = f.target.closest("[data-ashlar-table-clear], [data-ashlar-table-clear-all]");
+        if (!y) return;
+        const h = y.closest("[data-ashlar-table], table") || m.querySelector("[data-ashlar-table], table");
+        if (!h) return;
+        const c = h.ashlarTable && h.ashlarTable.name || h.id, p = h.getAttribute("data-ashlar-table-source") || h.id, E = p ? document.getElementById(p) || m.querySelector('[data-ashlar-data-coordinator="' + p + '"]') : null;
         if (E && E.hasAttribute("data-ashlar-search"))
           E.setAttribute("data-ashlar-search", "");
         else {
-          const w = s(m, _);
-          w && w.value !== "" && (w.value = "", w.dispatchEvent(new Event("input", { bubbles: !0 })));
+          const A = s(m, p);
+          A && A.value !== "" && (A.value = "", A.dispatchEvent(new Event("input", { bubbles: !0 })));
         }
         const T = E && E.hasAttribute("data-ashlar-data-coordinator") ? E : E && E.closest ? E.closest("[data-ashlar-data-coordinator]") : null;
         T && T.getAttribute("data-ashlar-data-coordinator-search") && T.setAttribute("data-ashlar-data-coordinator-search", "");
-        const L = r(m, _);
-        for (let w = 0; w < L.length; w++) {
-          if (L[w].hasAttribute("data-ashlar-filter-range")) {
-            L[w].removeAttribute("data-ashlar-filter-values");
+        const L = r(m, p);
+        for (let A = 0; A < L.length; A++) {
+          if (L[A].hasAttribute("data-ashlar-filter-range")) {
+            L[A].removeAttribute("data-ashlar-filter-values");
             continue;
           }
-          const v = L[w].querySelector("[data-ashlar-filter-reset]");
+          const v = L[A].querySelector("[data-ashlar-filter-reset]");
           if (!v) continue;
-          const y = L[w].querySelectorAll("input:not([data-ashlar-filter-reset]):checked").length > 0;
-          (!v.checked || y) && (v.checked = !0, v.dispatchEvent(new Event("change", { bubbles: !0 })));
+          const w = L[A].querySelectorAll("input:not([data-ashlar-filter-reset]):checked").length > 0;
+          (!v.checked || w) && (v.checked = !0, v.dispatchEvent(new Event("change", { bubbles: !0 })));
         }
-        f.ashlarTable && !f.hasAttribute("data-ashlar-table-source") && q(f, "ashlar-table:request-clear-filters", { table: u }), h(g);
+        h.ashlarTable && !h.hasAttribute("data-ashlar-table-source") && q(h, "ashlar-table:request-clear-filters", { table: c }), u(g);
       }
     }, m.addEventListener("ashlar-filter:change", g._handlers.filter), m.addEventListener("click", g._handlers.clear);
   }
-  c.prototype.destroy = function() {
+  d.prototype.destroy = function() {
     this.dom[e] && (this._emptyObserver && (this._emptyObserver.disconnect(), this._emptyObserver = null), this._emptyEl && (this._emptyEl.parentNode && this._emptyEl.remove(), this._emptyEl = null), this._handlers && (this.dom.removeEventListener("ashlar-filter:change", this._handlers.filter), this.dom.removeEventListener("click", this._handlers.clear), this._handlers = null), delete this.dom[e]);
-  }, j(t, e, c, "ashlar-table-coordinator", {
+  }, j(t, e, d, "ashlar-table-coordinator", {
     attributes: n
   });
 })();
 (function() {
   const t = "data-ashlar-list", e = "ashlarList", n = "data-ashlar-list-empty";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function i(w) {
+  function i(A) {
     var v;
-    (v = w[e]) == null || v._syncSource();
+    (v = A[e]) == null || v._syncSource();
   }
-  function c(w) {
-    const v = w[e];
+  function d(A) {
+    const v = A[e];
     v && (v._selectable ? v._enableSelection() : v._disableSelection());
   }
-  function s(w) {
-    const v = w[e];
-    if (!v || !v.isDataDriven || w.getAttribute("data-ashlar-list-source") !== v._boundSource) return;
-    const y = w.hasAttribute("data-ashlar-list-window");
-    y && !v._windowed ? (v._queryGen++, v._data = [], v._filteredData = [], v._hasInitialSeed = !1, v._enterWindowedMode(), v._kickWindowInitial()) : !y && v._windowed ? v._exitWindowedMode() : y && v._windowed && v._cache.configure({ windowSize: v._windowSize });
+  function s(A) {
+    const v = A[e];
+    if (!v || !v.isDataDriven || A.getAttribute("data-ashlar-list-source") !== v._boundSource) return;
+    const w = A.hasAttribute("data-ashlar-list-window");
+    w && !v._windowed ? (v._queryGen++, v._data = [], v._filteredData = [], v._hasInitialSeed = !1, v._enterWindowedMode(), v._kickWindowInitial()) : !w && v._windowed ? v._exitWindowedMode() : w && v._windowed && v._cache.configure({ windowSize: v._windowSize });
   }
-  function r(w) {
-    const v = w[e];
+  function r(A) {
+    const v = A[e];
     !v || !v.isDataDriven || !v._windowed || !v._cache || v._cache.configure({ pageSize: v._windowPage });
   }
-  function l(w) {
-    const v = w[e];
+  function l(A) {
+    const v = A[e];
     !v || !v.isDataDriven || !v._windowed || !v._cache || v._cache.configure({ threshold: v._windowThreshold });
   }
-  function g(w) {
-    const v = w[e];
+  function g(A) {
+    const v = A[e];
     !v || !v.isDataDriven || !v._windowed || !v._cache || !(v._declaredTotal >= 0) || v._cache.setGrandTotal(v._declaredTotal);
   }
   const m = {
     "data-ashlar-list": { prop: "name", type: "string", read: Q, fallback: "", description: "List instance name or identifier" },
     "data-ashlar-list-source": { prop: "source", type: "string", read: Q, fallback: "", effect: i, description: "Source store or coordinator addressing" },
-    "data-ashlar-list-selectable": { prop: "_selectable", type: "boolean", read: Pt, effect: c, description: "Enables item selection controls" },
+    "data-ashlar-list-selectable": { prop: "_selectable", type: "boolean", read: Nt, effect: d, description: "Enables item selection controls" },
     "data-ashlar-list-window": { prop: "_windowSize", type: "integer", fallback: 1e3, min: 10, effect: s, description: "Virtual scrolling window size in items" },
     "data-ashlar-list-window-page": { prop: "_windowPage", type: "integer", fallback: 200, min: 5, effect: r, description: "Virtual scrolling slice page size" },
     "data-ashlar-list-window-threshold": { prop: "_windowThreshold", type: "integer", fallback: 25, min: 0, effect: l, description: "Scroll threshold margin in items to trigger page fetch" },
     "data-ashlar-list-count": { prop: "_declaredTotal", type: "integer", min: 0, effect: g, description: "Total item count override for virtual scrollbar calculation" },
     "data-ashlar-list-empty": { type: "marker", description: "Container for list empty state" },
     "data-ashlar-list-field": { type: "string", description: "Field name mapping for list item binding" }
-  }, d = J(m);
-  function p(w, v) {
-    if (w == null || isNaN(w)) return "";
+  }, _ = J(m);
+  function f(A, v) {
+    if (A == null || isNaN(A)) return "";
     try {
-      return new Intl.NumberFormat(Z(v)).format(w);
+      return new Intl.NumberFormat(Z(v)).format(A);
     } catch {
-      return String(w);
+      return String(A);
     }
   }
-  function b(w) {
-    if (!w) return 0;
-    const v = getComputedStyle(w), y = parseFloat(v.marginTop) || 0, A = parseFloat(v.marginBottom) || 0;
-    return w.offsetHeight + y + A;
+  function y(A) {
+    if (!A) return 0;
+    const v = getComputedStyle(A), w = parseFloat(v.marginTop) || 0, b = parseFloat(v.marginBottom) || 0;
+    return A.offsetHeight + w + b;
   }
-  function f(w) {
-    return Array.from(w.children).filter((v) => v.tagName === "TEMPLATE");
+  function h(A) {
+    return Array.from(A.children).filter((v) => v.tagName === "TEMPLATE");
   }
-  function u(w) {
-    return Array.from(w.children).filter((v) => v.tagName !== "TEMPLATE" && !v.classList.contains("ashlar-list__spacer"));
+  function c(A) {
+    return Array.from(A.children).filter((v) => v.tagName !== "TEMPLATE" && !v.classList.contains("ashlar-list__spacer"));
   }
-  function _(w) {
-    return w.id == null ? null : String(w.id);
+  function p(A) {
+    return A.id == null ? null : String(A.id);
   }
-  function E(w, v) {
-    let y = null;
-    for (const A in v)
-      (!(A in w) || w[A] !== v[A]) && (y || (y = {}), y[A] = v[A]);
-    for (const A in w)
-      if (!(A in v) || v[A] === void 0 && w[A] !== void 0) return !1;
-    return y;
+  function E(A, v) {
+    let w = null;
+    for (const b in v)
+      (!(b in A) || A[b] !== v[b]) && (w || (w = {}), w[b] = v[b]);
+    for (const b in A)
+      if (!(b in v) || v[b] === void 0 && A[b] !== void 0) return !1;
+    return w;
   }
-  function T(w, v) {
-    if (!w || !v || typeof v != "object") return !1;
-    for (const y in v)
-      if (y !== "html" && v[y] != null != (w[y] != null))
+  function T(A, v) {
+    if (!A || !v || typeof v != "object") return !1;
+    for (const w in v)
+      if (w !== "html" && v[w] != null != (A[w] != null))
         return !1;
-    for (const y in w)
-      if (y !== "html" && v[y] != null != (w[y] != null))
+    for (const w in A)
+      if (w !== "html" && v[w] != null != (A[w] != null))
         return !1;
     return !0;
   }
-  function L(w) {
-    this.dom = w, this._authoredVisibility = /* @__PURE__ */ new Map(), Y(this, w, d), this.tbody = w.querySelector("[data-ashlar-list-body]") || w, this._boundSource = w.getAttribute("data-ashlar-list-source"), this.isDataDriven = this._boundSource !== null, this._queryGen = 0, this._totalSpan = w.querySelector("[data-ashlar-list-total]"), this._filteredSpan = w.querySelector("[data-ashlar-list-filtered]"), this._filteredSpan && (this._filteredWrap = this._filteredSpan.parentElement !== w ? this._filteredSpan.parentElement : null), this._selectedSpan = w.querySelector("[data-ashlar-list-selected]"), this._selectedSpan && (this._selectedWrap = this._selectedSpan.parentElement !== w ? this._selectedSpan.parentElement : null), this._data = [], this._filteredData = [], this.selectedIds = /* @__PURE__ */ new Set(), this._searchTerm = "", this._filters = {}, this._sortField = null, this._sortDir = null, this._virtual = !1, this._itemHeight = 0, this._vStart = -1, this._vEnd = -1, this._scroll = null, this._spacerTop = null, this._spacerBottom = null, this.isUl = this.tbody.tagName === "UL" || this.tbody.tagName === "OL";
+  function L(A) {
+    this.dom = A, this._authoredVisibility = /* @__PURE__ */ new Map(), Y(this, A, _), this.tbody = A.querySelector("[data-ashlar-list-body]") || A, this._boundSource = A.getAttribute("data-ashlar-list-source"), this.isDataDriven = this._boundSource !== null, this._queryGen = 0, this._totalSpan = A.querySelector("[data-ashlar-list-total]"), this._filteredSpan = A.querySelector("[data-ashlar-list-filtered]"), this._filteredSpan && (this._filteredWrap = this._filteredSpan.parentElement !== A ? this._filteredSpan.parentElement : null), this._selectedSpan = A.querySelector("[data-ashlar-list-selected]"), this._selectedSpan && (this._selectedWrap = this._selectedSpan.parentElement !== A ? this._selectedSpan.parentElement : null), this._data = [], this._filteredData = [], this.selectedIds = /* @__PURE__ */ new Set(), this._searchTerm = "", this._filters = {}, this._sortField = null, this._sortDir = null, this._virtual = !1, this._itemHeight = 0, this._vStart = -1, this._vEnd = -1, this._scroll = null, this._spacerTop = null, this._spacerBottom = null, this.isUl = this.tbody.tagName === "UL" || this.tbody.tagName === "OL";
     const v = this;
-    return this._onSetSearch = function(y) {
-      const A = (y.detail && y.detail.query != null ? y.detail.query : y.detail && y.detail.term != null ? y.detail.term : "").trim();
+    return this._onSetSearch = function(w) {
+      const b = (w.detail && w.detail.query != null ? w.detail.query : w.detail && w.detail.term != null ? w.detail.term : "").trim();
       if (v.isDataDriven)
-        v.currentSearch = A, q(w, "ashlar-list:search", {
+        v.currentSearch = b, q(A, "ashlar-list:search", {
           list: v.name,
           query: v.currentSearch
         }), v._requestData();
       else {
-        const S = A.toLowerCase();
+        const S = b.toLowerCase();
         if (S === v._searchTerm) return;
-        v._searchTerm = S, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), q(w, "ashlar-list:filter", {
+        v._searchTerm = S, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), q(A, "ashlar-list:filter", {
           term: v._searchTerm,
           matched: v._filteredData.length,
           total: v._data.length
         });
       }
-    }, w.addEventListener("ashlar-list:set-search", this._onSetSearch), this._onSearchChange = function(y) {
-      y.preventDefault(), v._onSetSearch(y);
-    }, w.addEventListener("ashlar-search:change", this._onSearchChange), this._onRequestClearFilters = function() {
-      v.isDataDriven ? (v.currentFilters = {}, v.currentSearch = "", q(w, "ashlar-list:clear-filters", { list: v.name }), v._requestData()) : (v._searchTerm = "", v._filters = {}, v._sortField = null, v._sortDir = null, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), q(w, "ashlar-list:filter", {
+    }, A.addEventListener("ashlar-list:set-search", this._onSetSearch), this._onSearchChange = function(w) {
+      w.preventDefault(), v._onSetSearch(w);
+    }, A.addEventListener("ashlar-search:change", this._onSearchChange), this._onRequestClearFilters = function() {
+      v.isDataDriven ? (v.currentFilters = {}, v.currentSearch = "", q(A, "ashlar-list:clear-filters", { list: v.name }), v._requestData()) : (v._searchTerm = "", v._filters = {}, v._sortField = null, v._sortDir = null, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), q(A, "ashlar-list:filter", {
         term: "",
         matched: v._filteredData.length,
         total: v._data.length
       }));
-    }, w.addEventListener("ashlar-list:request-clear-filters", this._onRequestClearFilters), this._onRequestClearSelection = function() {
-      v._selectableActive && (v.selectedIds.clear(), v._restoreSelection(), v._updateFooter(), q(w, "ashlar-list:select", { list: v.name, selectedIds: v.selectedIds, count: 0 }));
-    }, w.addEventListener("ashlar-list:request-clear-selection", this._onRequestClearSelection), this._selectableActive = !1, this._selectable && this._enableSelection(), this.isDataDriven && (this._authoredItems = u(this.tbody)), this._bindSourceMode(!0), this;
+    }, A.addEventListener("ashlar-list:request-clear-filters", this._onRequestClearFilters), this._onRequestClearSelection = function() {
+      v._selectableActive && (v.selectedIds = /* @__PURE__ */ new Set(), v._restoreSelection(), v._updateFooter(), q(A, "ashlar-list:select", { list: v.name, selectedIds: v.selectedIds, count: 0 }));
+    }, A.addEventListener("ashlar-list:request-clear-selection", this._onRequestClearSelection), this._selectableActive = !1, this._selectable && this._enableSelection(), this.isDataDriven && (this._authoredItems = c(this.tbody)), this._bindSourceMode(!0), this;
   }
-  L.prototype._bindSourceMode = function(w) {
-    const v = this, y = this.dom;
-    this.isDataDriven ? (this.isLoaded = !1, this._initialLoaded = !1, this.totalCount = 0, this.visibleCount = 0, this.currentSort = null, this.currentFilters = {}, this.currentSearch = "", this._lastTotal = 0, this._lastFiltered = 0, this._resultSearch = "", this._hasInitialSeed = !1, this._windowed = !1, this._cache = null, y.hasAttribute("data-ashlar-list-window") && this._enterWindowedMode(), this._onSetData = function(A) {
-      const S = A.detail || {};
-      if (y.getAttribute("data-ashlar-list-source") !== v._boundSource || Gt(v, S)) return;
-      const C = S.data || [], I = S.total != null ? S.total : C.length;
-      if (v._hasInitialSeed && !v.isLoaded && C.length === 0 && I === 0)
+  L.prototype._bindSourceMode = function(A) {
+    const v = this, w = this.dom;
+    this.isDataDriven ? (this.isLoaded = !1, this._initialLoaded = !1, this.totalCount = 0, this.visibleCount = 0, this.currentSort = null, this.currentFilters = {}, this.currentSearch = "", this._lastTotal = 0, this._lastFiltered = 0, this._resultSearch = "", this._hasInitialSeed = !1, this._windowed = !1, this._cache = null, w.hasAttribute("data-ashlar-list-window") && this._enterWindowedMode(), this._onSetData = function(b) {
+      const S = b.detail || {};
+      if (w.getAttribute("data-ashlar-list-source") !== v._boundSource || Gt(v, S)) return;
+      const C = S.data || [], R = S.total != null ? S.total : C.length;
+      if (v._hasInitialSeed && !v.isLoaded && C.length === 0 && R === 0)
         return;
       const k = typeof S.search == "string" ? S.search : v.currentSearch;
       if (v._windowed) {
-        v._cache.ingest(S) && (v._resultSearch = k, y.classList.remove("ashlar-list--loading"), y.setAttribute("aria-busy", "false"));
+        v._cache.ingest(S) && (v._resultSearch = k, w.classList.remove("ashlar-list--loading"), w.setAttribute("aria-busy", "false"));
         return;
       }
-      v._resultSearch = k, v._data = C, v._lastTotal = I, v._lastFiltered = S.filtered != null ? S.filtered : v._data.length, v.totalCount = v._lastTotal, v.visibleCount = v._lastFiltered, v.isLoaded = !0, v._initialLoaded = !0, v._hasInitialSeed = !1, y.classList.remove("ashlar-list--loading"), y.setAttribute("aria-busy", "false"), v._vStart = -1, v._vEnd = -1, v._applyFilterAndSort(), v._render(), v._updateFooter(), q(y, "ashlar-list:rendered", {
+      v._resultSearch = k, v._data = C, v._lastTotal = R, v._lastFiltered = S.filtered != null ? S.filtered : v._data.length, v.totalCount = v._lastTotal, v.visibleCount = v._lastFiltered, v.isLoaded = !0, v._initialLoaded = !0, v._hasInitialSeed = !1, w.classList.remove("ashlar-list--loading"), w.setAttribute("aria-busy", "false"), v._vStart = -1, v._vEnd = -1, v._applyFilterAndSort(), v._render(), v._updateFooter(), q(w, "ashlar-list:rendered", {
         list: v.name,
         total: v.totalCount,
         visible: v.visibleCount
       });
-    }, y.addEventListener("ashlar-list:set-data", this._onSetData), this._onSetLoading = function(A) {
-      if (y.getAttribute("data-ashlar-list-source") !== v._boundSource || Gt(v, A.detail)) return;
-      const S = !!(A.detail && A.detail.loading);
-      S && v._windowed && v._initialLoaded || (y.classList.toggle("ashlar-list--loading", S), y.setAttribute("aria-busy", S ? "true" : "false"), S && !v._initialLoaded && (v.isLoaded = !1));
-    }, y.addEventListener("ashlar-list:set-loading", this._onSetLoading), this._onPageFailed = function(A) {
-      y.getAttribute("data-ashlar-list-source") !== v._boundSource || Gt(v, A.detail) || !v._windowed || !v._cache || v._cache.release(A.detail && A.detail.offset);
-    }, y.addEventListener("ashlar-list:page-failed", this._onPageFailed), this._onRequestRevalidate = function() {
+    }, w.addEventListener("ashlar-list:set-data", this._onSetData), this._onSetLoading = function(b) {
+      if (w.getAttribute("data-ashlar-list-source") !== v._boundSource || Gt(v, b.detail)) return;
+      const S = !!(b.detail && b.detail.loading);
+      S && v._windowed && v._initialLoaded || (w.classList.toggle("ashlar-list--loading", S), w.setAttribute("aria-busy", S ? "true" : "false"), S && !v._initialLoaded && (v.isLoaded = !1));
+    }, w.addEventListener("ashlar-list:set-loading", this._onSetLoading), this._onPageFailed = function(b) {
+      w.getAttribute("data-ashlar-list-source") !== v._boundSource || Gt(v, b.detail) || !v._windowed || !v._cache || v._cache.release(b.detail && b.detail.offset);
+    }, w.addEventListener("ashlar-list:page-failed", this._onPageFailed), this._onRequestRevalidate = function() {
       !v._windowed || !v._cache || v._cache.revalidate();
-    }, y.addEventListener("ashlar-list:request-revalidate", this._onRequestRevalidate), this._onRequestInvalidate = function() {
+    }, w.addEventListener("ashlar-list:request-revalidate", this._onRequestRevalidate), this._onRequestInvalidate = function() {
       !v._windowed || !v._cache || v._requestData();
-    }, y.addEventListener("ashlar-list:request-invalidate", this._onRequestInvalidate), this._onSort = function(A) {
-      !A.detail || A.detail.field == null || (A.preventDefault(), v.currentSort = A.detail.direction === "none" ? null : { field: A.detail.field, direction: A.detail.direction }, v._requestData());
-    }, y.addEventListener("ashlar-sort:change", this._onSort), this._onItemClick = function(A) {
-      if (A.target.closest("[data-ashlar-item-select]") || A.target.closest("[data-ashlar-item-action]") || A.target.closest("a") || A.target.closest("button") || A.ctrlKey || A.metaKey || A.button === 1) return;
-      const S = A.target.closest("[data-ashlar-item]");
+    }, w.addEventListener("ashlar-list:request-invalidate", this._onRequestInvalidate), this._onSort = function(b) {
+      !b.detail || b.detail.field == null || (b.preventDefault(), v.currentSort = b.detail.direction === "none" ? null : { field: b.detail.field, direction: b.detail.direction }, v._requestData());
+    }, w.addEventListener("ashlar-sort:change", this._onSort), this._onItemClick = function(b) {
+      if (b.target.closest("[data-ashlar-item-select]") || b.target.closest("[data-ashlar-item-action]") || b.target.closest("a") || b.target.closest("button") || b.ctrlKey || b.metaKey || b.button === 1) return;
+      const S = b.target.closest("[data-ashlar-item]");
       if (!S) return;
-      const C = S.getAttribute("data-ashlar-item-id"), I = S._ashlarRecord || {};
-      q(y, "ashlar-list:item-click", {
+      const C = S.getAttribute("data-ashlar-item-id"), R = S._ashlarRecord || {};
+      q(w, "ashlar-list:item-click", {
         list: v.name,
         id: C,
-        record: I
+        record: R
       });
-    }, this.tbody && this.tbody.addEventListener("click", this._onItemClick), this._onItemAction = function(A) {
-      const S = A.target.closest("[data-ashlar-item-action]");
+    }, this.tbody && this.tbody.addEventListener("click", this._onItemClick), this._onItemAction = function(b) {
+      const S = b.target.closest("[data-ashlar-item-action]");
       if (!S) return;
       const C = S.closest("[data-ashlar-item]");
       if (!C) return;
-      const I = S.getAttribute("data-ashlar-item-action"), k = C.getAttribute("data-ashlar-item-id"), R = C._ashlarRecord || {};
-      q(y, "ashlar-list:item-action", {
+      const R = S.getAttribute("data-ashlar-item-action"), k = C.getAttribute("data-ashlar-item-id"), I = C._ashlarRecord || {};
+      q(w, "ashlar-list:item-action", {
         list: v.name,
         id: k,
-        action: I,
-        record: R
+        action: R,
+        record: I
       });
-    }, this.tbody && this.tbody.addEventListener("click", this._onItemAction), w && u(this.tbody).length > 0 && this._parseChildren(), this._windowed ? this._kickWindowInitial() : q(y, "ashlar-list:request-data", {
+    }, this.tbody && this.tbody.addEventListener("click", this._onItemAction), A && c(this.tbody).length > 0 && this._parseChildren(), this._windowed ? this._kickWindowInitial() : q(w, "ashlar-list:request-data", {
       queryGen: v._queryGen,
       list: this.name,
       sort: this.currentSort,
       filters: this.currentFilters,
       search: this.currentSearch
-    })) : (this._emptyObserver = null, u(this.tbody).length > 0 ? this._parseChildren() : this.tbody && (this._emptyObserver = new MutationObserver(function() {
-      u(v.tbody).length > 0 && (v._emptyObserver.disconnect(), v._emptyObserver = null, v._parseChildren());
-    }), this._emptyObserver.observe(this.tbody, { childList: !0 })), this._onFilterChange = function(A) {
-      if (A.preventDefault(), !A.detail) return;
-      const S = A.detail.key, C = A.detail.values || [];
+    })) : (this._emptyObserver = null, c(this.tbody).length > 0 ? this._parseChildren() : this.tbody && (this._emptyObserver = new MutationObserver(function() {
+      c(v.tbody).length > 0 && (v._emptyObserver.disconnect(), v._emptyObserver = null, v._parseChildren());
+    }), this._emptyObserver.observe(this.tbody, { childList: !0 })), this._onFilterChange = function(b) {
+      if (b.preventDefault(), !b.detail) return;
+      const S = b.detail.key, C = b.detail.values || [];
       if (S) {
-        if (Ge(S)) {
-          v._rangeFilterWarned || (v._rangeFilterWarned = !0, K('[ashlar-list] Range filter "' + S + '" ignored: range filters need a data-store source (data-ashlar-list-source).', y));
+        if (Qe(S)) {
+          v._rangeFilterWarned || (v._rangeFilterWarned = !0, K('[ashlar-list] Range filter "' + S + '" ignored: range filters need a data-store source (data-ashlar-list-source).', w));
           return;
         }
         if (C.length === 0)
           delete v._filters[S];
         else {
-          const I = [];
+          const R = [];
           for (let k = 0; k < C.length; k++)
-            I.push(C[k].toLowerCase());
-          v._filters[S] = I;
+            R.push(C[k].toLowerCase());
+          v._filters[S] = R;
         }
-        v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), q(y, "ashlar-list:filter", {
+        v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), q(w, "ashlar-list:filter", {
           term: v._searchTerm,
           matched: v._filteredData.length,
           total: v._data.length
         });
       }
-    }, y.addEventListener("ashlar-filter:change", this._onFilterChange), this._onSort = function(A) {
-      if (!A.detail || A.detail.field == null) return;
-      A.preventDefault();
-      const S = A.detail.direction === "none" ? null : A.detail.direction;
-      v._sortField = S === null ? null : A.detail.field, v._sortDir = S, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), q(y, "ashlar-list:sorted", {
+    }, w.addEventListener("ashlar-filter:change", this._onFilterChange), this._onSort = function(b) {
+      if (!b.detail || b.detail.field == null) return;
+      b.preventDefault();
+      const S = b.detail.direction === "none" ? null : b.detail.direction;
+      v._sortField = S === null ? null : b.detail.field, v._sortDir = S, v._applyFilterAndSort(), v._vStart = -1, v._vEnd = -1, v._render(), v._updateFooter(), q(w, "ashlar-list:sorted", {
         field: v._sortField,
-        direction: A.detail && A.detail.direction,
+        direction: b.detail && b.detail.direction,
         matched: v._filteredData.length,
         total: v._data.length
       });
-    }, y.addEventListener("ashlar-sort:change", this._onSort));
+    }, w.addEventListener("ashlar-sort:change", this._onSort));
   }, L.prototype._syncSource = function() {
-    const w = this.dom.getAttribute("data-ashlar-list-source");
-    w !== this._boundSource && (this.isDataDriven || (this._authoredItems = this._data.map(function(v) {
+    const A = this.dom.getAttribute("data-ashlar-list-source");
+    A !== this._boundSource && (this.isDataDriven || (this._authoredItems = this._data.map(function(v) {
       return v.el;
-    }).filter(Boolean)), this._unbindSourceMode(), this._disableVirtualScroll(), this._boundSource = w, this.isDataDriven = w !== null, this._queryGen++, this._data = [], this._filteredData = [], this.selectedIds.clear(), this._itemHeight = 0, this._vStart = -1, this._vEnd = -1, this.dom.classList.remove("ashlar-list--loading"), this.dom.removeAttribute("aria-busy"), this._mount(this.isDataDriven ? [] : this._authoredItems || [], 0, 0), this._bindSourceMode(!this.isDataDriven), this.isDataDriven || (this._applyFilterAndSort(), this._render(), this._updateFooter(), this._authoredItems = null));
+    }).filter(Boolean)), this._unbindSourceMode(), this._disableVirtualScroll(), this._boundSource = A, this.isDataDriven = A !== null, this._queryGen++, this._data = [], this._filteredData = [], this.selectedIds = /* @__PURE__ */ new Set(), this._itemHeight = 0, this._vStart = -1, this._vEnd = -1, this.dom.classList.remove("ashlar-list--loading"), this.dom.removeAttribute("aria-busy"), this._mount(this.isDataDriven ? [] : this._authoredItems || [], 0, 0), this._bindSourceMode(!this.isDataDriven), this.isDataDriven || (this._applyFilterAndSort(), this._render(), this._updateFooter(), this._authoredItems = null));
   }, L.prototype._parseChildren = function() {
-    const w = u(this.tbody);
-    this._data = [], w.length > 0 && (this._itemHeight = b(w[0]) || 50);
-    for (let v = 0; v < w.length; v++) {
-      const y = w[v], A = y.getAttribute("data-ashlar-item-id") || y.getAttribute("id"), S = y.textContent.trim().toLowerCase();
+    const A = c(this.tbody);
+    this._data = [], A.length > 0 && (this._itemHeight = y(A[0]) || 50);
+    for (let v = 0; v < A.length; v++) {
+      const w = A[v], b = w.getAttribute("data-ashlar-item-id") || w.getAttribute("id"), S = w.textContent.trim().toLowerCase();
       let C = null;
       if (this.isDataDriven) {
-        C = {}, A != null && (C.id = A);
-        const x = y.querySelectorAll("[data-ashlar-list-field]");
+        C = {}, b != null && (C.id = b);
+        const x = w.querySelectorAll("[data-ashlar-list-field]");
         for (let O = 0; O < x.length; O++) {
           const M = x[O], N = M.getAttribute("data-ashlar-list-field");
           N && (C[N] = vt(M));
         }
       }
-      const I = {}, k = y.querySelectorAll("[data-ashlar-list-field], [data-ashlar-field]");
+      const R = {}, k = w.querySelectorAll("[data-ashlar-list-field], [data-ashlar-field]");
       for (let x = 0; x < k.length; x++) {
         const O = k[x], M = O.getAttribute("data-ashlar-list-field") || O.getAttribute("data-ashlar-field");
-        M && (I[M] = vt(O));
+        M && (R[M] = vt(O));
       }
-      for (let x = 0; x < y.attributes.length; x++) {
-        const O = y.attributes[x];
+      for (let x = 0; x < w.attributes.length; x++) {
+        const O = w.attributes[x];
         if (O.name.startsWith("data-") && !O.name.startsWith("data-ashlar-")) {
           const M = O.name.slice(5);
-          M && (I[M] = O.value);
+          M && (R[M] = O.value);
         }
       }
-      const R = {
-        id: A,
+      const I = {
+        id: b,
         searchText: S,
-        fields: I,
+        fields: R,
         ...C || {},
-        el: y,
-        html: y.outerHTML
+        el: w,
+        html: w.outerHTML
       };
-      y._ashlarRecord = R, this._data.push(R);
+      w._ashlarRecord = I, this._data.push(I);
     }
     this._filteredData = this._data.slice(), this._data.length > 0 && (this._hasInitialSeed = !0), this.isDataDriven && (this._lastTotal = this._data.length, this._lastFiltered = this._data.length, this.totalCount = this._data.length, this.visibleCount = this._data.length, this._updateFooter()), this._render(), q(this.dom, "ashlar-list:ready", {
       total: this._data.length
@@ -8590,28 +8682,28 @@ function Tr(t, e, n) {
     if (this.isDataDriven)
       this._filteredData = this._data ? this._data.slice() : [], this.visibleCount = this.isDataDriven && this._lastFiltered != null ? this._lastFiltered : this._filteredData.length;
     else {
-      const w = this._searchTerm, v = w ? w.split(/\s+/).filter(Boolean) : [], y = this._filters || {}, A = Object.keys(y).length > 0;
-      if (v.length === 0 && !A ? this._filteredData = this._data.slice() : this._filteredData = this._data.filter(function(S) {
-        if (v.length > 0 && !v.every(function(I) {
-          return S.searchText && S.searchText.indexOf(I) !== -1;
+      const A = this._searchTerm, v = A ? A.split(/\s+/).filter(Boolean) : [], w = this._filters || {}, b = Object.keys(w).length > 0;
+      if (v.length === 0 && !b ? this._filteredData = this._data.slice() : this._filteredData = this._data.filter(function(S) {
+        if (v.length > 0 && !v.every(function(R) {
+          return S.searchText && S.searchText.indexOf(R) !== -1;
         }))
           return !1;
-        if (A)
-          for (const C in y) {
-            const I = y[C];
-            if (I && I.length > 0) {
-              const k = S.fields && S.fields[C] !== void 0 ? S.fields[C] : S[C] !== void 0 ? S[C] : null, R = k != null ? String(k).toLowerCase() : "";
-              if (I.indexOf(R) === -1) return !1;
+        if (b)
+          for (const C in w) {
+            const R = w[C];
+            if (R && R.length > 0) {
+              const k = S.fields && S.fields[C] !== void 0 ? S.fields[C] : S[C] !== void 0 ? S[C] : null, I = k != null ? String(k).toLowerCase() : "";
+              if (R.indexOf(I) === -1) return !1;
             }
           }
         return !0;
       }), this._sortField && this._sortDir) {
-        const S = this._sortField, C = this._sortDir === "desc" ? -1 : 1, I = typeof Intl < "u" ? new Intl.Collator(Z(this.dom), { sensitivity: "base" }) : null, k = this._filteredData.map(function(x) {
+        const S = this._sortField, C = this._sortDir === "desc" ? -1 : 1, R = typeof Intl < "u" ? new Intl.Collator(Z(this.dom), { sensitivity: "base" }) : null, k = this._filteredData.map(function(x) {
           return x.fields && x.fields[S] !== void 0 ? x.fields[S] : x[S];
-        }), R = je(k);
+        }), I = Ge(k);
         this._filteredData.sort(function(x, O) {
           const M = x.fields && x.fields[S] !== void 0 ? x.fields[S] : x[S], N = O.fields && O.fields[S] !== void 0 ? O.fields[S] : O[S];
-          return Ve(M, N, R, I) * C;
+          return $e(M, N, I, R) * C;
         });
       }
     }
@@ -8622,172 +8714,172 @@ function Tr(t, e, n) {
           this._renderWindowed();
           return;
         }
-        const w = this._lastTotal, v = this.visibleCount;
-        if (w === 0 || this._filteredData.length === 0 || v === 0) {
+        const A = this._lastTotal, v = this.visibleCount;
+        if (A === 0 || this._filteredData.length === 0 || v === 0) {
           this._disableVirtualScroll(), this._showEmptyState();
           return;
         }
-        this._filteredData.length > Ne ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
+        this._filteredData.length > Fe ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
       } else {
-        const w = this._filteredData.length;
-        w === 0 && (this._searchTerm || Object.keys(this._filters || {}).length > 0) ? (this._disableVirtualScroll(), this._showEmptyState()) : w > Ne ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
+        const A = this._filteredData.length;
+        A === 0 && (this._searchTerm || Object.keys(this._filters || {}).length > 0) ? (this._disableVirtualScroll(), this._showEmptyState()) : A > Fe ? (this._enableVirtualScroll(), this._renderVirtual()) : (this._disableVirtualScroll(), this._renderAll());
       }
   }, L.prototype._renderAll = function() {
-    const w = this;
+    const A = this;
     if (this.isDataDriven && !this._hasInitialSeed) {
       const v = this._itemsFor(this._filteredData);
-      Fe(this.tbody, function() {
-        w._mount(v, 0, 0);
+      Be(this.tbody, function() {
+        A._mount(v, 0, 0);
       }), this._selectable && this._updateSelectAll();
     } else {
-      const v = this._filteredData, y = [];
-      for (let A = 0; A < v.length; A++) {
-        const S = v[A].el || this._parseHtmlItem(v[A].html);
-        S && (v[A].el = S, S._ashlarRecord = v[A], y.push(S));
+      const v = this._filteredData, w = [];
+      for (let b = 0; b < v.length; b++) {
+        const S = v[b].el || this._parseHtmlItem(v[b].html);
+        S && (v[b].el = S, S._ashlarRecord = v[b], w.push(S));
       }
-      Fe(this.tbody, function() {
-        w._mount(y, 0, 0);
+      Be(this.tbody, function() {
+        A._mount(w, 0, 0);
       }), this._selectable && this._restoreSelection();
     }
-  }, L.prototype._spacer = function(w, v) {
+  }, L.prototype._spacer = function(A, v) {
     if (v <= 0) return null;
-    let y = this[w];
-    return y || (y = this[w] = document.createElement(this.isUl ? "li" : "div"), y.className = "ashlar-list__spacer", y.setAttribute("aria-hidden", "true")), y.style.height = v + "px", y;
-  }, L.prototype._mount = function(w, v, y) {
-    const A = f(this.tbody), S = this._spacer("_spacerTop", v), C = this._spacer("_spacerBottom", y);
-    S && A.push(S);
-    for (let I = 0; I < w.length; I++) A.push(w[I]);
-    C && A.push(C), _t(this.tbody, A);
+    let w = this[A];
+    return w || (w = this[A] = document.createElement(this.isUl ? "li" : "div"), w.className = "ashlar-list__spacer", w.setAttribute("aria-hidden", "true")), w.style.height = v + "px", w;
+  }, L.prototype._mount = function(A, v, w) {
+    const b = h(this.tbody), S = this._spacer("_spacerTop", v), C = this._spacer("_spacerBottom", w);
+    S && b.push(S);
+    for (let R = 0; R < A.length; R++) b.push(A[R]);
+    C && b.push(C), _t(this.tbody, b);
   }, L.prototype._readGridLayout = function() {
-    const w = getComputedStyle(this.tbody), v = w.gridTemplateColumns;
-    let y = 1;
+    const A = getComputedStyle(this.tbody), v = A.gridTemplateColumns;
+    let w = 1;
     if (v && v !== "none") {
       const S = v.trim().split(/\s+/).filter(Boolean);
-      S.length > 0 && (y = S.length);
+      S.length > 0 && (w = S.length);
     }
-    const A = parseFloat(w.rowGap);
-    return { columns: y, rowGap: isNaN(A) ? 0 : A };
+    const b = parseFloat(A.rowGap);
+    return { columns: w, rowGap: isNaN(b) ? 0 : b };
   }, L.prototype._measureItemHeight = function() {
     if (this._windowed || this.isDataDriven) {
-      let w = this.tbody.querySelector("[data-ashlar-item]");
-      if (w) {
-        this._itemHeight = b(w) || 50;
+      let A = this.tbody.querySelector("[data-ashlar-item]");
+      if (A) {
+        this._itemHeight = y(A) || 50;
         return;
       }
       const v = this._windowed ? this._cache.peek() : this._data[0];
-      v ? w = this._buildItem(v) : this._windowed && (w = this._buildPlaceholderItem()), w && (this._mount([w], 0, 0), this._itemHeight = b(w) || 50, this._mount([], 0, 0));
+      v ? A = this._buildItem(v) : this._windowed && (A = this._buildPlaceholderItem()), A && (this._mount([A], 0, 0), this._itemHeight = y(A) || 50, this._mount([], 0, 0));
     } else {
-      const w = this.tbody.querySelector(":scope > :not(.ashlar-list__spacer)");
-      w && (this._itemHeight = b(w) || 50);
+      const A = this.tbody.querySelector(":scope > :not(.ashlar-list__spacer)");
+      A && (this._itemHeight = y(A) || 50);
     }
   }, L.prototype._enableVirtualScroll = function() {
     if (this._virtual) return;
     this._virtual = !0, this._vStart = -1, this._vEnd = -1;
-    const w = this;
-    this._itemHeight || this._measureItemHeight(), this._scroll = sa({
+    const A = this;
+    this._itemHeight || this._measureItemHeight(), this._scroll = ua({
       host: this.dom,
       body: this.tbody,
       onFrame: function() {
-        w._windowed ? w._renderWindowed() : w._renderVirtual();
+        A._windowed ? A._renderWindowed() : A._renderVirtual();
       },
       onResize: function() {
-        w._itemHeight = 0, w._measureItemHeight(), w._vStart = -1, w._vEnd = -1;
+        A._itemHeight = 0, A._measureItemHeight(), A._vStart = -1, A._vEnd = -1;
       }
     });
   }, L.prototype._disableVirtualScroll = function() {
     this._virtual && (this._virtual = !1, this._scroll.destroy(), this._scroll = null, this._vStart = -1, this._vEnd = -1);
-  }, L.prototype._nextWindow = function(w) {
-    const v = this._scroll.metrics(), y = this._readGridLayout(), A = mn(v.offset, v.height, this._itemHeight + y.rowGap, w, aa, y.columns);
-    return A.start === this._vStart && A.end === this._vEnd ? null : (this._vStart = A.start, this._vEnd = A.end, A);
+  }, L.prototype._nextWindow = function(A) {
+    const v = this._scroll.metrics(), w = this._readGridLayout(), b = ca(v.offset, v.height, this._itemHeight + w.rowGap, A, la, w.columns);
+    return b.start === this._vStart && b.end === this._vEnd ? null : (this._vStart = b.start, this._vEnd = b.end, b);
   }, L.prototype._renderVirtual = function() {
-    const w = this._filteredData;
-    if (!this._itemHeight || !w.length) return;
-    const v = this._nextWindow(w.length);
+    const A = this._filteredData;
+    if (!this._itemHeight || !A.length) return;
+    const v = this._nextWindow(A.length);
     if (v)
       if (this.isDataDriven && !this._hasInitialSeed)
-        this._mount(this._itemsFor(w.slice(v.start, v.end)), v.topPadding, v.bottomPadding), this._selectable && this._updateSelectAll();
+        this._mount(this._itemsFor(A.slice(v.start, v.end)), v.topPadding, v.bottomPadding), this._selectable && this._updateSelectAll();
       else {
-        const y = [];
-        for (let A = v.start; A < v.end; A++) {
-          const S = w[A].el || this._parseHtmlItem(w[A].html);
-          S && (w[A].el = S, S._ashlarRecord = w[A], y.push(S));
+        const w = [];
+        for (let b = v.start; b < v.end; b++) {
+          const S = A[b].el || this._parseHtmlItem(A[b].html);
+          S && (A[b].el = S, S._ashlarRecord = A[b], w.push(S));
         }
-        this._mount(y, v.topPadding, v.bottomPadding), this._selectable && this._restoreSelection();
+        this._mount(w, v.topPadding, v.bottomPadding), this._selectable && this._restoreSelection();
       }
   }, L.prototype._buildPlaceholderItem = function() {
-    const w = document.createElement(this.isUl ? "li" : "div");
-    return w.className = "ashlar-list__placeholder", w.setAttribute("aria-hidden", "true"), w.style.height = this._itemHeight + "px", w;
+    const A = document.createElement(this.isUl ? "li" : "div");
+    return A.className = "ashlar-list__placeholder", A.setAttribute("aria-hidden", "true"), A.style.height = this._itemHeight + "px", A;
   }, L.prototype._renderWindowed = function() {
     if (this.isLoaded && this._cache.logicalTotal === 0) {
       this._disableVirtualScroll(), this._showEmptyState();
       return;
     }
     if (this._virtual || this._enableVirtualScroll(), !this._itemHeight) return;
-    const w = this._nextWindow(this._cache.logicalTotal);
-    if (!w) return;
+    const A = this._nextWindow(this._cache.logicalTotal);
+    if (!A) return;
     const v = [];
-    for (let y = w.start; y < w.end; y++) v.push(this._cache.has(y) ? this._cache.get(y) : null);
-    this._mount(this._itemsFor(v), w.topPadding, w.bottomPadding), this._cache.ensure(w.start, w.end);
+    for (let w = A.start; w < A.end; w++) v.push(this._cache.has(w) ? this._cache.get(w) : null);
+    this._mount(this._itemsFor(v), A.topPadding, A.bottomPadding), this._cache.ensure(A.start, A.end);
   }, L.prototype._showEmptyState = function() {
-    let w = null;
+    let A = null;
     if (this.isDataDriven) {
-      const v = this._lastTotal != null ? this._lastTotal : this._data.length, A = this.visibleCount === 0 && v > 0, S = A ? this.name + "-empty-filtered" : this.name + "-empty";
-      if (w = at(this.dom, S, "ashlar-list"), !w) {
+      const v = this._lastTotal != null ? this._lastTotal : this._data.length, b = this.visibleCount === 0 && v > 0, S = b ? this.name + "-empty-filtered" : this.name + "-empty";
+      if (A = it(this.dom, S, "ashlar-list"), !A) {
         const C = this.dom.querySelector("template[data-ashlar-empty], template[data-ashlar-list-empty]");
         if (C) {
-          const I = A ? "search" : "initial", k = C.content.querySelector(`[data-ashlar-empty-when="${I}"]`) || C.content.firstElementChild;
-          k && (w = document.importNode(k, !0));
+          const R = b ? "search" : "initial", k = C.content.querySelector(`[data-ashlar-empty-when="${R}"]`) || C.content.firstElementChild;
+          k && (A = document.importNode(k, !0));
         }
       }
     } else {
       const v = this.dom.querySelector(`template[${n}]`);
       if (v) {
-        const y = v.content.firstElementChild;
-        y && (w = document.importNode(y, !0));
+        const w = v.content.firstElementChild;
+        w && (A = document.importNode(w, !0));
       }
     }
-    if (w)
-      if (w.tagName === "LI" || w.tagName === "TR")
-        this._mount([w], 0, 0);
+    if (A)
+      if (A.tagName === "LI" || A.tagName === "TR")
+        this._mount([A], 0, 0);
       else {
         const v = document.createElement(this.isUl ? "li" : "div");
-        v.appendChild(w), this._mount([v], 0, 0);
+        v.appendChild(A), this._mount([v], 0, 0);
       }
     else
       this._mount([], 0, 0);
-    q(this.dom, "ashlar-list:empty", {
+    this._selectable && this._updateSelectAll(), q(this.dom, "ashlar-list:empty", {
       term: this.isDataDriven ? this._resultSearch : this._searchTerm,
       total: this.isDataDriven ? this._lastTotal != null ? this._lastTotal : this._data.length : this._data.length
     });
-  }, L.prototype._hasRowTemplate = function() {
-    const w = '[data-ashlar-template="' + this.name + '-row"]';
-    return !!(this.dom.querySelector(w + ", template[data-ashlar-item]") || document.querySelector(w));
-  }, L.prototype._parseHtmlItem = function(w) {
-    if (!w) return null;
+  }, L.prototype._rowTemplate = function() {
+    const A = '[data-ashlar-template="' + this.name + '-row"]';
+    return this.dom.querySelector(A) || document.querySelector(A) || this.dom.querySelector("template[data-ashlar-item]");
+  }, L.prototype._parseHtmlItem = function(A) {
+    if (!A) return null;
     const v = document.createElement(this.isUl ? "ul" : "div");
-    return v.innerHTML = w, v.firstElementChild;
-  }, L.prototype._itemsFor = function(w) {
-    const v = this._hasRowTemplate(), y = $t(), A = $t(), S = /* @__PURE__ */ new Map(), C = $t();
-    for (let R = this.tbody.firstElementChild; R; R = R.nextElementSibling)
-      R._ashlarTokens ? y.add(_(R._ashlarSeen), R) : R._ashlarHtml !== void 0 ? R._ashlarHtmlKey !== null ? A.add(R._ashlarHtmlKey, R) : R._ashlarRecord && S.set(R._ashlarRecord, R) : R._ashlarGenerated && C.add(_(R._ashlarSeen), R);
-    const I = [], k = [];
-    for (let R = 0; R < w.length; R++) {
-      const x = w[R];
+    return v.innerHTML = A, v.firstElementChild;
+  }, L.prototype._itemsFor = function(A) {
+    const v = this._rowTemplate(), w = $t(), b = $t(), S = /* @__PURE__ */ new Map(), C = $t();
+    for (let I = this.tbody.firstElementChild; I; I = I.nextElementSibling)
+      I._ashlarTokens ? w.add(p(I._ashlarSeen), I) : I._ashlarHtml !== void 0 ? I._ashlarHtmlKey !== null ? b.add(I._ashlarHtmlKey, I) : I._ashlarRecord && S.set(I._ashlarRecord, I) : I._ashlarGenerated && C.add(p(I._ashlarSeen), I);
+    const R = [], k = [];
+    for (let I = 0; I < A.length; I++) {
+      const x = A[I];
       if (x === null) {
         k.push(this._buildPlaceholderItem());
         continue;
       }
       if (v) {
-        const O = _(x);
-        I.push(O);
-        const M = y.take(O), N = M && this._reuseItem(M, x) || this._buildTemplateItem(x);
+        const O = p(x);
+        R.push(O);
+        const M = w.take(O), N = M && this._reuseItem(M, x) || this._buildTemplateItem(x, v);
         N && k.push(N);
       } else if (x && x.html) {
-        const O = Ie(x, "data-ashlar-item-id");
-        I.push(O);
+        const O = le(x, "data-ashlar-item-id");
+        R.push(O);
         let M = null;
         if (O !== null) {
-          const N = A.take(O);
+          const N = b.take(O);
           N && N._ashlarHtml === x.html && (M = N);
         } else {
           const N = S.get(x);
@@ -8795,144 +8887,131 @@ function Tr(t, e, n) {
         }
         M || (M = this._parseHtmlItem(x.html), M && (M._ashlarHtml = x.html, M._ashlarHtmlKey = O)), M && (this._markHtmlItem(M, x), k.push(M));
       } else {
-        const O = _(x);
-        I.push(O);
+        const O = p(x);
+        R.push(O);
         const M = C.take(O), N = M && this._reuseGeneratedItem(M, x) || this._buildGeneratedItem(x);
         N && k.push(N);
       }
     }
-    return Re("ashlar-list", this.name, I, this.tbody), k;
-  }, L.prototype._reuseItem = function(w, v) {
-    const y = E(w._ashlarSeen, v);
-    return y === !1 ? null : (y !== null && (un(w._ashlarTokens, v), st(w, y)), this._markItem(w, v), w);
-  }, L.prototype._reuseGeneratedItem = function(w, v) {
-    if (!T(w._ashlarSeen, v)) return null;
-    const y = E(w._ashlarSeen, v);
-    return y === !1 ? null : (y !== null && st(w, y), this._markItem(w, v), w);
-  }, L.prototype._buildTemplateItem = function(w) {
-    let v = at(this.dom, this.name + "-row", "ashlar-list");
-    if (!v) {
-      const A = this.dom.querySelector("template[data-ashlar-item]");
-      A && (v = document.importNode(A.content, !0));
-    }
-    const y = v ? v.querySelector("[data-ashlar-item]") || v.firstElementChild : null;
-    return y ? (y._ashlarTokens = jr(y), un(y._ashlarTokens, w), st(y, w), this._markItem(y, w), y) : null;
-  }, L.prototype._buildGeneratedItem = function(w) {
+    return De("ashlar-list", this.name, R, this.tbody), k;
+  }, L.prototype._reuseItem = function(A, v) {
+    const w = E(A._ashlarSeen, v);
+    return w === !1 ? null : (w !== null && (pn(A._ashlarTokens, v), at(A, w)), this._markItem(A, v), A);
+  }, L.prototype._reuseGeneratedItem = function(A, v) {
+    if (!T(A._ashlarSeen, v)) return null;
+    const w = E(A._ashlarSeen, v);
+    return w === !1 ? null : (w !== null && at(A, w), this._markItem(A, v), A);
+  }, L.prototype._buildTemplateItem = function(A, v) {
+    const w = v.content.cloneNode(!0), b = w.querySelector("[data-ashlar-item]") || w.firstElementChild;
+    return b ? (b._ashlarTokens = Qr(b), pn(b._ashlarTokens, A), at(b, A), this._markItem(b, A), b) : null;
+  }, L.prototype._buildGeneratedItem = function(A) {
     const v = document.createElement(this.isUl ? "li" : "div");
-    if (v.setAttribute("data-ashlar-item", ""), v._ashlarGenerated = !0, w && typeof w == "object") {
-      for (const y in w)
-        if (y !== "html" && w[y] != null) {
-          const A = document.createElement("span");
-          A.setAttribute("data-ashlar-field", y), A.textContent = String(w[y]), v.appendChild(A);
+    if (v.setAttribute("data-ashlar-item", ""), v._ashlarGenerated = !0, A && typeof A == "object") {
+      for (const w in A)
+        if (w !== "html" && A[w] != null) {
+          const b = document.createElement("span");
+          b.setAttribute("data-ashlar-field", w), b.textContent = String(A[w]), v.appendChild(b);
         }
     }
-    return this._markItem(v, w), v;
-  }, L.prototype._buildItem = function(w) {
-    if (this._hasRowTemplate()) {
-      const v = this._buildTemplateItem(w);
-      if (v) return v;
+    return this._markItem(v, A), v;
+  }, L.prototype._buildItem = function(A) {
+    const v = this._rowTemplate();
+    if (v) {
+      const w = this._buildTemplateItem(A, v);
+      if (w) return w;
     }
-    if (w && w.html) {
-      const v = this._parseHtmlItem(w.html);
-      return v && (v._ashlarHtml = w.html, v._ashlarHtmlKey = Ie(w, "data-ashlar-item-id"), this._markHtmlItem(v, w)), v;
+    if (A && A.html) {
+      const w = this._parseHtmlItem(A.html);
+      return w && (w._ashlarHtml = A.html, w._ashlarHtmlKey = le(A, "data-ashlar-item-id"), this._markHtmlItem(w, A)), w;
     }
-    return this._buildGeneratedItem(w);
-  }, L.prototype._markItem = function(w, v) {
-    w._ashlarRecord = v, (w._ashlarTokens || w._ashlarGenerated) && (w._ashlarSeen = Object.assign({}, v));
-    const y = _(v);
-    if (y === null ? w.removeAttribute("data-ashlar-item-id") : w.getAttribute("data-ashlar-item-id") !== y && w.setAttribute("data-ashlar-item-id", y), this._selectable) {
-      const A = y !== null && this.selectedIds.has(y);
-      w.classList.toggle("ashlar-item-selected", A);
-      const S = w.querySelector("[data-ashlar-item-select]");
-      S && S.checked !== A && (S.checked = A);
+    return this._buildGeneratedItem(A);
+  }, L.prototype._markItem = function(A, v) {
+    A._ashlarRecord = v, (A._ashlarTokens || A._ashlarGenerated) && (A._ashlarSeen = Object.assign({}, v));
+    const w = p(v);
+    if (w === null ? A.removeAttribute("data-ashlar-item-id") : A.getAttribute("data-ashlar-item-id") !== w && A.setAttribute("data-ashlar-item-id", w), this._selectable) {
+      const b = w !== null && this.selectedIds.has(w);
+      A.classList.toggle("ashlar-item-selected", b);
+      const S = A.querySelector("[data-ashlar-item-select]");
+      S && S.checked !== b && (S.checked = b);
     }
-  }, L.prototype._markHtmlItem = function(w, v) {
-    if (w._ashlarRecord = v, v.id != null) {
-      const y = String(v.id);
-      w.getAttribute("data-ashlar-item-id") !== y && w.setAttribute("data-ashlar-item-id", y);
+  }, L.prototype._markHtmlItem = function(A, v) {
+    if (A._ashlarRecord = v, v.id != null) {
+      const w = String(v.id);
+      A.getAttribute("data-ashlar-item-id") !== w && A.setAttribute("data-ashlar-item-id", w);
     }
     if (this._selectable) {
-      const y = w.getAttribute("data-ashlar-item-id"), A = y !== null && this.selectedIds.has(y);
-      w.classList.toggle("ashlar-item-selected", A);
-      const S = w.querySelector("[data-ashlar-item-select]");
-      S && S.checked !== A && (S.checked = A);
+      const w = A.getAttribute("data-ashlar-item-id"), b = w !== null && this.selectedIds.has(w);
+      A.classList.toggle("ashlar-item-selected", b);
+      const S = A.querySelector("[data-ashlar-item-select]");
+      S && S.checked !== b && (S.checked = b);
     }
   }, L.prototype._restoreSelection = function() {
     if (!this.tbody) return;
-    const w = this.tbody.querySelectorAll("[data-ashlar-item]");
-    for (let v = 0; v < w.length; v++) {
-      const y = w[v].getAttribute("data-ashlar-item-id"), A = y != null && this.selectedIds.has(String(y));
-      w[v].classList.toggle("ashlar-item-selected", A);
-      const S = w[v].querySelector("[data-ashlar-item-select]");
-      S && (S.checked = A);
+    const A = this.tbody.querySelectorAll("[data-ashlar-item]");
+    for (let v = 0; v < A.length; v++) {
+      const w = A[v].getAttribute("data-ashlar-item-id"), b = w != null && this.selectedIds.has(String(w));
+      A[v].classList.toggle("ashlar-item-selected", b);
+      const S = A[v].querySelector("[data-ashlar-item-select]");
+      S && (S.checked = b);
     }
     this._updateSelectAll();
   }, L.prototype._enableSelection = function() {
     if (this._selectableActive) return;
     this._selectableActive = !0;
-    const w = this;
+    const A = this;
     this._onSelectionChange = function(v) {
-      const y = v.target.closest("[data-ashlar-item-select]");
-      if (!y) return;
-      const A = y.closest("[data-ashlar-item]");
-      if (!A) return;
-      const S = A.getAttribute("data-ashlar-item-id");
+      const w = v.target.closest("[data-ashlar-item-select]");
+      if (!w) return;
+      const b = w.closest("[data-ashlar-item]");
+      if (!b) return;
+      const S = b.getAttribute("data-ashlar-item-id");
       if (S == null) {
-        y.checked = !1;
+        w.checked = !1;
         return;
       }
-      y.checked ? (w.selectedIds.add(String(S)), A.classList.add("ashlar-item-selected")) : (w.selectedIds.delete(String(S)), A.classList.remove("ashlar-item-selected")), w._updateSelectAll(), w._updateFooter(), q(w.dom, "ashlar-list:select", {
-        list: w.name,
-        selectedIds: w.selectedIds,
-        count: w.selectedIds.size
+      A.selectedIds = Tn(A.selectedIds, String(S), w.checked), b.classList.toggle("ashlar-item-selected", w.checked), A._updateSelectAll(), A._updateFooter(), q(A.dom, "ashlar-list:select", {
+        list: A.name,
+        selectedIds: A.selectedIds,
+        count: A.selectedIds.size
       });
     }, this.tbody.addEventListener("change", this._onSelectionChange), this._selectAllCheckbox = this.dom.querySelector("[data-ashlar-list-select-all]"), this._selectAllCheckbox && (this._authoredSelectAll = {
       checked: this._selectAllCheckbox.checked,
       indeterminate: this._selectAllCheckbox.indeterminate
     }, this._onSelectAll = function() {
-      const v = w._selectAllCheckbox.checked, y = w.tbody.querySelectorAll("[data-ashlar-item]");
-      for (let A = 0; A < y.length; A++) {
-        const S = y[A], C = S.getAttribute("data-ashlar-item-id"), I = S.querySelector("[data-ashlar-item-select]");
-        C != null && (v ? (w.selectedIds.add(String(C)), S.classList.add("ashlar-item-selected")) : (w.selectedIds.delete(String(C)), S.classList.remove("ashlar-item-selected")), I && (I.checked = v));
-      }
-      q(w.dom, "ashlar-list:select-all", { list: w.name, selected: v }), q(w.dom, "ashlar-list:select", {
-        list: w.name,
-        selectedIds: w.selectedIds,
-        count: w.selectedIds.size
-      }), w._updateFooter();
+      const v = A._selectAllCheckbox.checked, w = kn(A._filteredData, "data-ashlar-item-id", A._hasInitialSeed);
+      A.selectedIds = wa(A.selectedIds, w, v), A._restoreSelection(), q(A.dom, "ashlar-list:select-all", { list: A.name, selected: A._selectAllCheckbox.checked }), q(A.dom, "ashlar-list:select", {
+        list: A.name,
+        selectedIds: A.selectedIds,
+        count: A.selectedIds.size
+      }), A._updateFooter();
     }, this._selectAllCheckbox.addEventListener("change", this._onSelectAll), this._windowed && dt(this._authoredVisibility, this._selectAllCheckbox, !0));
   }, L.prototype._disableSelection = function() {
     if (this._selectableActive) {
-      if (this._selectableActive = !1, this.tbody && this._onSelectionChange && this.tbody.removeEventListener("change", this._onSelectionChange), this._selectAllCheckbox && (this._onSelectAll && this._selectAllCheckbox.removeEventListener("change", this._onSelectAll), this._authoredSelectAll && Object.assign(this._selectAllCheckbox, this._authoredSelectAll), qt(this._authoredVisibility, this._selectAllCheckbox), this._selectAllCheckbox = null), this.selectedIds.clear(), this.tbody) {
-        const w = this.tbody.querySelectorAll("[data-ashlar-item]");
-        for (let v = 0; v < w.length; v++) {
-          w[v].classList.remove("ashlar-item-selected");
-          const y = w[v].querySelector("[data-ashlar-item-select]");
-          y && (y.checked = !1);
+      if (this._selectableActive = !1, this.tbody && this._onSelectionChange && this.tbody.removeEventListener("change", this._onSelectionChange), this._selectAllCheckbox && (this._onSelectAll && this._selectAllCheckbox.removeEventListener("change", this._onSelectAll), this._authoredSelectAll && Object.assign(this._selectAllCheckbox, this._authoredSelectAll), It(this._authoredVisibility, this._selectAllCheckbox), this._selectAllCheckbox = null), this.selectedIds = /* @__PURE__ */ new Set(), this.tbody) {
+        const A = this.tbody.querySelectorAll("[data-ashlar-item]");
+        for (let v = 0; v < A.length; v++) {
+          A[v].classList.remove("ashlar-item-selected");
+          const w = A[v].querySelector("[data-ashlar-item-select]");
+          w && (w.checked = !1);
         }
       }
-      for (let w = 0; w < this._data.length; w++) {
-        const v = this._data[w] && this._data[w].el;
+      for (let A = 0; A < this._data.length; A++) {
+        const v = this._data[A] && this._data[A].el;
         if (v) {
           v.classList.remove("ashlar-item-selected");
-          const y = v.querySelector("[data-ashlar-item-select]");
-          y && (y.checked = !1);
+          const w = v.querySelector("[data-ashlar-item-select]");
+          w && (w.checked = !1);
         }
       }
       this._updateFooter();
     }
   }, L.prototype._updateSelectAll = function() {
-    if (!this._selectAllCheckbox) return;
-    const w = this.tbody.querySelectorAll("[data-ashlar-item]");
-    let v = !0, y = !1;
-    for (let A = 0; A < w.length; A++) {
-      const S = w[A].getAttribute("data-ashlar-item-id");
-      if (S != null && (y = !0, !this.selectedIds.has(S))) {
-        v = !1;
-        break;
-      }
-    }
-    this._selectAllCheckbox.checked = y && v;
+    if (!this._selectAllCheckbox || this._windowed) return;
+    const A = Sn(
+      kn(this._filteredData, "data-ashlar-item-id", this._hasInitialSeed),
+      this.selectedIds
+    );
+    this._selectAllCheckbox.checked = A.isAllSelected, this._selectAllCheckbox.indeterminate = A.isIndeterminate;
   }, L.prototype._requestData = function() {
     if (this._windowed) {
       this.dom.classList.add("ashlar-list--loading"), this.dom.setAttribute("aria-busy", "true"), this._cache.invalidate({
@@ -8942,31 +9021,31 @@ function Tr(t, e, n) {
       });
       return;
     }
-    Nr(this, "ashlar-list:request-data", "list");
+    Ur(this, "ashlar-list:request-data", "list");
   }, L.prototype._enterWindowedMode = function() {
-    const w = this, v = this.dom;
+    const A = this, v = this.dom;
     this._onCacheChange = function() {
-      w._cache !== y || v.getAttribute("data-ashlar-list-source") !== w._boundSource || (w.totalCount = w._cache.grandTotal, w.visibleCount = w._cache.logicalTotal, w._lastTotal = w._cache.grandTotal, w.isLoaded = !0, w._initialLoaded = !0, w._vStart = -1, w._vEnd = -1, w._render(), w._updateFooter(), q(v, "ashlar-list:rendered", {
-        list: w.name,
-        total: w.totalCount,
-        visible: w.visibleCount
+      A._cache !== w || v.getAttribute("data-ashlar-list-source") !== A._boundSource || (A.totalCount = A._cache.grandTotal, A.visibleCount = A._cache.logicalTotal, A._lastTotal = A._cache.grandTotal, A.isLoaded = !0, A._initialLoaded = !0, A._vStart = -1, A._vEnd = -1, A._render(), A._updateFooter(), q(v, "ashlar-list:rendered", {
+        list: A.name,
+        total: A.totalCount,
+        visible: A.visibleCount
       }));
-    }, this._renderBatch = Nt(this._onCacheChange);
-    const y = this._cache = ra({
+    }, this._renderBatch = Ct(this._onCacheChange);
+    const w = this._cache = oa({
       queryGen: this._queryGen,
       windowSize: this._windowSize,
       pageSize: this._windowPage,
       threshold: this._windowThreshold,
       fetchDebounce: 120,
-      requestPage: function(A, S, C) {
-        v.getAttribute("data-ashlar-list-source") === w._boundSource && q(v, "ashlar-list:request-data", {
-          list: w.name,
-          sort: A.sort,
-          filters: A.filters,
-          search: A.search,
+      requestPage: function(b, S, C) {
+        v.getAttribute("data-ashlar-list-source") === A._boundSource && q(v, "ashlar-list:request-data", {
+          list: A.name,
+          sort: b.sort,
+          filters: b.filters,
+          search: b.search,
           offset: S,
           limit: C,
-          queryGen: w._cache.queryGen
+          queryGen: A._cache.queryGen
         });
       },
       onChange: this._renderBatch
@@ -8974,7 +9053,7 @@ function Tr(t, e, n) {
     this._windowed = !0, this._selectable && this._selectAllCheckbox && dt(this._authoredVisibility, this._selectAllCheckbox, !0);
   }, L.prototype._kickWindowInitial = function() {
     if (this._data.length > 0) {
-      const w = this._declaredTotal, v = w > 0 ? w : this._data.length;
+      const A = this._declaredTotal, v = A > 0 ? A : this._data.length;
       this._cache.ingest({
         data: this._data,
         offset: 0,
@@ -8988,24 +9067,24 @@ function Tr(t, e, n) {
         search: this.currentSearch
       });
   }, L.prototype._teardownWindow = function() {
-    this._disableVirtualScroll(), this._cache && (this._queryGen = this._cache.queryGen, this._cache.destroy()), this._cache = null, this._windowed = !1, this._renderBatch = null, this._onCacheChange = null, this._selectAllCheckbox && qt(this._authoredVisibility, this._selectAllCheckbox);
+    this._disableVirtualScroll(), this._cache && (this._queryGen = this._cache.queryGen, this._cache.destroy()), this._cache = null, this._windowed = !1, this._renderBatch = null, this._onCacheChange = null, this._selectAllCheckbox && It(this._authoredVisibility, this._selectAllCheckbox);
   }, L.prototype._exitWindowedMode = function() {
     this._teardownWindow(), this._itemHeight = 0, this._vStart = -1, this._vEnd = -1, this._data = [], this._filteredData = [], this.dom.classList.add("ashlar-list--loading"), this.dom.setAttribute("aria-busy", "true"), this._requestData();
   }, L.prototype._updateFooter = function() {
-    let w = 0, v = 0;
-    this.isDataDriven ? (w = this._lastTotal != null ? this._lastTotal : this._data.length, v = this.visibleCount) : (w = this._data.length, v = this._filteredData.length);
-    const y = v < w;
-    if (this._totalSpan && (this._totalSpan.textContent = p(w, this.dom)), this._filteredSpan && (this._filteredSpan.textContent = y ? p(v, this.dom) : ""), this._filteredWrap && dt(this._authoredVisibility, this._filteredWrap, !y), this._selectedSpan) {
-      const A = this.selectedIds ? this.selectedIds.size : 0;
-      this._selectedSpan.textContent = A > 0 ? p(A, this.dom) : "", this._selectedWrap && dt(this._authoredVisibility, this._selectedWrap, A === 0);
+    let A = 0, v = 0;
+    this.isDataDriven ? (A = this._lastTotal != null ? this._lastTotal : this._data.length, v = this.visibleCount) : (A = this._data.length, v = this._filteredData.length);
+    const w = v < A;
+    if (this._totalSpan && (this._totalSpan.textContent = f(A, this.dom)), this._filteredSpan && (this._filteredSpan.textContent = w ? f(v, this.dom) : ""), this._filteredWrap && dt(this._authoredVisibility, this._filteredWrap, !w), this._selectedSpan) {
+      const b = this.selectedIds ? this.selectedIds.size : 0;
+      this._selectedSpan.textContent = b > 0 ? f(b, this.dom) : "", this._selectedWrap && dt(this._authoredVisibility, this._selectedWrap, b === 0);
     }
   }, L.prototype._unbindSourceMode = function() {
     this.isDataDriven ? (this._windowed && this._teardownWindow(), this.dom.removeEventListener("ashlar-list:set-data", this._onSetData), this.dom.removeEventListener("ashlar-list:set-loading", this._onSetLoading), this.dom.removeEventListener("ashlar-list:page-failed", this._onPageFailed), this.dom.removeEventListener("ashlar-list:request-revalidate", this._onRequestRevalidate), this.dom.removeEventListener("ashlar-list:request-invalidate", this._onRequestInvalidate), this.dom.removeEventListener("ashlar-sort:change", this._onSort), this.tbody && (this.tbody.removeEventListener("click", this._onItemClick), this.tbody.removeEventListener("click", this._onItemAction))) : (this._emptyObserver && (this._emptyObserver.disconnect(), this._emptyObserver = null), this._onFilterChange && this.dom.removeEventListener("ashlar-filter:change", this._onFilterChange), this._onSort && this.dom.removeEventListener("ashlar-sort:change", this._onSort));
   }, L.prototype.destroy = function() {
     if (!this.dom[e]) return;
-    const w = this._virtual && !this.isDataDriven;
-    this._disableVirtualScroll(), w && this._renderAll(), this.dom.removeEventListener("ashlar-list:set-search", this._onSetSearch), this.dom.removeEventListener("ashlar-search:change", this._onSearchChange), this.dom.removeEventListener("ashlar-list:request-clear-filters", this._onRequestClearFilters), this.dom.removeEventListener("ashlar-list:request-clear-selection", this._onRequestClearSelection), this._unbindSourceMode(), this.dom.classList.remove("ashlar-list--loading"), this.dom.removeAttribute("aria-busy"), this._onSelectionChange && this.tbody && this.tbody.removeEventListener("change", this._onSelectionChange), this._selectAllCheckbox && this._onSelectAll && (this._selectAllCheckbox.removeEventListener("change", this._onSelectAll), Object.assign(this._selectAllCheckbox, this._authoredSelectAll));
-    for (const v of Array.from(this._authoredVisibility.keys())) qt(this._authoredVisibility, v);
+    const A = this._virtual && !this.isDataDriven;
+    this._disableVirtualScroll(), A && this._renderAll(), this.dom.removeEventListener("ashlar-list:set-search", this._onSetSearch), this.dom.removeEventListener("ashlar-search:change", this._onSearchChange), this.dom.removeEventListener("ashlar-list:request-clear-filters", this._onRequestClearFilters), this.dom.removeEventListener("ashlar-list:request-clear-selection", this._onRequestClearSelection), this._unbindSourceMode(), this.dom.classList.remove("ashlar-list--loading"), this.dom.removeAttribute("aria-busy"), this._onSelectionChange && this.tbody && this.tbody.removeEventListener("change", this._onSelectionChange), this._selectAllCheckbox && this._onSelectAll && (this._selectAllCheckbox.removeEventListener("change", this._onSelectAll), Object.assign(this._selectAllCheckbox, this._authoredSelectAll));
+    for (const v of Array.from(this._authoredVisibility.keys())) It(this._authoredVisibility, v);
     this._data = [], this._filteredData = [], delete this.dom[e];
   }, j(t, e, L, "ashlar-list", {
     attributes: m
@@ -9015,58 +9094,58 @@ function Tr(t, e, n) {
   const t = "data-ashlar-circular-progress", e = "ashlarCircularProgress";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   function n(m) {
-    const d = m[e];
-    d && g.call(d);
+    const _ = m[e];
+    _ && g.call(_);
   }
   const a = {
     "data-ashlar-circular-progress": { type: "float", fallback: 0, min: 0, effect: n, description: "Current circular progress value" },
     "data-ashlar-circular-progress-max": { type: "float", fallback: 100, min: 0, effect: n, description: "Maximum circular progress scale value" },
     "data-ashlar-circular-progress-label": { type: "string", effect: n, description: "Text label format or template inside circular progress" }
-  }, o = "http://www.w3.org/2000/svg", h = 36, i = 16, c = 2 * Math.PI * i;
+  }, o = "http://www.w3.org/2000/svg", u = 36, i = 16, d = 2 * Math.PI * i;
   function s(m) {
     return this.dom = m, this.svg = null, this.trackCircle = null, this.progressCircle = null, this.labelEl = null, l.call(this), g.call(this), this;
   }
   s.prototype.destroy = function() {
     this.dom[e] && (this.svg && this.svg.remove(), this.labelEl && this.labelEl.remove(), delete this.dom[e]);
   };
-  function r(m, d) {
-    const p = document.createElementNS(o, m);
-    for (const [b, f] of Object.entries(d))
-      p.setAttribute(b, f);
-    return p;
+  function r(m, _) {
+    const f = document.createElementNS(o, m);
+    for (const [y, h] of Object.entries(_))
+      f.setAttribute(y, h);
+    return f;
   }
   function l() {
     this.svg = r("svg", {
-      viewBox: "0 0 " + h + " " + h,
-      width: h,
-      height: h
+      viewBox: "0 0 " + u + " " + u,
+      width: u,
+      height: u
     }), this.svg.classList.add("ashlar-circular-progress__svg"), this.trackCircle = r("circle", {
-      cx: h / 2,
-      cy: h / 2,
+      cx: u / 2,
+      cy: u / 2,
       r: i,
       fill: "none",
       "stroke-width": "3"
     }), this.trackCircle.classList.add("ashlar-circular-progress__track"), this.progressCircle = r("circle", {
-      cx: h / 2,
-      cy: h / 2,
+      cx: u / 2,
+      cy: u / 2,
       r: i,
       fill: "none",
       "stroke-width": "3",
       "stroke-linecap": "round",
-      "stroke-dasharray": c,
-      "stroke-dashoffset": c,
-      transform: "rotate(-90 " + h / 2 + " " + h / 2 + ")"
+      "stroke-dasharray": d,
+      "stroke-dashoffset": d,
+      transform: "rotate(-90 " + u / 2 + " " + u / 2 + ")"
     }), this.progressCircle.classList.add("ashlar-circular-progress__fill"), this.svg.appendChild(this.trackCircle), this.svg.appendChild(this.progressCircle), this.labelEl = document.createElement("strong"), this.labelEl.classList.add("ashlar-circular-progress__label"), this.dom.appendChild(this.svg), this.dom.appendChild(this.labelEl);
   }
   function g() {
-    const m = this.dom.getAttribute("data-ashlar-circular-progress"), d = this.dom.getAttribute("data-ashlar-circular-progress-max"), p = fa(m, d || 100), b = c - p.percentage / 100 * c;
-    this.progressCircle.setAttribute("stroke-dashoffset", b);
-    const f = this.dom.getAttribute("data-ashlar-circular-progress-label"), u = f !== null ? f : Math.round(p.percentage) + "%";
-    this.labelEl.textContent = u, this.dom.setAttribute("role", "progressbar"), this.dom.setAttribute("aria-valuemin", String(p.min)), this.dom.setAttribute("aria-valuemax", String(p.max)), this.dom.setAttribute("aria-valuenow", String(p.clampedValue)), this.dom.setAttribute("aria-valuetext", u), q(this.dom, "ashlar-circular-progress:change", {
+    const m = this.dom.getAttribute("data-ashlar-circular-progress"), _ = this.dom.getAttribute("data-ashlar-circular-progress-max"), f = ya(m, _ || 100), y = d - f.percentage / 100 * d;
+    this.progressCircle.setAttribute("stroke-dashoffset", y);
+    const h = this.dom.getAttribute("data-ashlar-circular-progress-label"), c = h !== null ? h : Math.round(f.percentage) + "%";
+    this.labelEl.textContent = c, this.dom.setAttribute("role", "progressbar"), this.dom.setAttribute("aria-valuemin", String(f.min)), this.dom.setAttribute("aria-valuemax", String(f.max)), this.dom.setAttribute("aria-valuenow", String(f.clampedValue)), this.dom.setAttribute("aria-valuetext", c), q(this.dom, "ashlar-circular-progress:change", {
       target: this.dom,
-      value: p.value,
-      max: p.max,
-      percentage: p.percentage
+      value: f.value,
+      max: f.max,
+      percentage: f.percentage
     });
   }
   j(t, e, s, "ashlar-circular-progress", {
@@ -9076,8 +9155,8 @@ function Tr(t, e, n) {
 (function() {
   const t = "data-ashlar-sortable", e = "ashlarSortable", n = "data-ashlar-sortable-handle", o = "cubic-bezier(0.4, 0, 0.2, 1)";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  const h = {
-    "data-ashlar-sortable": { effect: c, type: "enum", values: ["enabled", "disabled"], fallback: "enabled", description: "Enables drag-and-drop item reordering or disables when set to disabled" },
+  const u = {
+    "data-ashlar-sortable": { effect: d, type: "enum", values: ["enabled", "disabled"], fallback: "enabled", description: "Enables drag-and-drop item reordering or disables when set to disabled" },
     "data-ashlar-sortable-handle": { type: "marker", description: "Designates an element as the drag handle for its parent sortable item" }
   };
   function i(s) {
@@ -9125,35 +9204,35 @@ function Tr(t, e, n) {
     this._dragging && (s.preventDefault(), s.stopPropagation(), s.stopImmediatePropagation(), this._applyPointer(s.clientY));
   }, i.prototype._applyPointer = function(s) {
     const r = this._dragging, l = Array.from(this.dom.children), g = this.dom.getBoundingClientRect().top - this._listTop;
-    let m = 0, d = null;
-    for (let p = 0; p < l.length; p++) {
-      const b = l[p];
-      if (b === r) continue;
-      const f = this._rects.get(b), u = f.top + g, _ = u + f.height / 2;
-      if (s >= u && s < _) {
-        d = m;
+    let m = 0, _ = null;
+    for (let f = 0; f < l.length; f++) {
+      const y = l[f];
+      if (y === r) continue;
+      const h = this._rects.get(y), c = h.top + g, p = c + h.height / 2;
+      if (s >= c && s < p) {
+        _ = m;
         break;
       }
-      if (s >= _ && s <= u + f.height) {
-        d = m + 1;
+      if (s >= p && s <= c + h.height) {
+        _ = m + 1;
         break;
       }
       m++;
     }
-    d !== null && this._placeAt(d, !0);
+    _ !== null && this._placeAt(_, !0);
   }, i.prototype._placeAt = function(s, r) {
-    const l = this._dragging, g = this.dom, m = Array.from(g.children), d = m.indexOf(l);
-    if (s === d) return;
-    const p = r && typeof l.animate == "function" && !Xt(), b = p ? this._readRects(m) : null;
-    if (this._cancelAnimations(), s > d)
-      for (let u = d + 1; u <= s; u++) g.insertBefore(m[u], l);
+    const l = this._dragging, g = this.dom, m = Array.from(g.children), _ = m.indexOf(l);
+    if (s === _) return;
+    const f = r && typeof l.animate == "function" && !Xt(), y = f ? this._readRects(m) : null;
+    if (this._cancelAnimations(), s > _)
+      for (let c = _ + 1; c <= s; c++) g.insertBefore(m[c], l);
     else {
-      const u = l.nextElementSibling;
-      for (let _ = s; _ < d; _++) g.insertBefore(m[_], u);
+      const c = l.nextElementSibling;
+      for (let p = s; p < _; p++) g.insertBefore(m[p], c);
     }
     if (!r) return;
-    const f = this._cacheLayout(m);
-    p && this._flip(m, b, f);
+    const h = this._cacheLayout(m);
+    f && this._flip(m, y, h);
   }, i.prototype._readRects = function(s) {
     const r = /* @__PURE__ */ new Map();
     for (let l = 0; l < s.length; l++) r.set(s[l], s[l].getBoundingClientRect());
@@ -9163,14 +9242,14 @@ function Tr(t, e, n) {
   }, i.prototype._flip = function(s, r, l) {
     const g = this;
     for (let m = 0; m < s.length; m++) {
-      const d = s[m], p = r.get(d).top - l.get(d).top;
-      if (p === 0) continue;
-      const b = d.animate(
-        [{ translate: "0 " + p + "px" }, { translate: "0 0" }],
+      const _ = s[m], f = r.get(_).top - l.get(_).top;
+      if (f === 0) continue;
+      const y = _.animate(
+        [{ translate: "0 " + f + "px" }, { translate: "0 0" }],
         { duration: 180, easing: o }
       );
-      this._animations.add(b), b.onfinish = function() {
-        g._animations.delete(b);
+      this._animations.add(y), y.onfinish = function() {
+        g._animations.delete(y);
       };
     }
   }, i.prototype._cancelAnimations = function() {
@@ -9192,25 +9271,25 @@ function Tr(t, e, n) {
     const s = this._dragging, r = this._handle;
     this._raf && (cancelAnimationFrame(this._raf), this._raf = 0), r.removeEventListener("pointermove", this._onPointerMove), r.removeEventListener("pointerup", this._onPointerUp), r.removeEventListener("pointercancel", this._onPointerCancel), r.hasPointerCapture(this._pointerId) && r.releasePointerCapture(this._pointerId), s.classList.remove("ashlar-sortable--dragging"), s.removeAttribute("aria-grabbed"), this.dom.classList.remove("ashlar-sortable--active"), this._dragging = null, this._handle = null, this._rects = null, this._lastEvent = null;
   };
-  function c(s) {
+  function d(s) {
     const r = s[e];
     if (!r) return;
     const l = s.getAttribute(t) !== "disabled";
     l !== r.isEnabled && (r.isEnabled = l, q(s, l ? "ashlar-sortable:enabled" : "ashlar-sortable:disabled", { target: s }));
   }
   j(t, e, i, "ashlar-sortable", {
-    attributes: h
+    attributes: u
   });
 })();
 (function() {
   const t = "data-ashlar-picklist", e = "ashlarPicklist", n = "data-ashlar-picklist-list", a = "data-ashlar-picklist-max";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const o = {
-    "data-ashlar-picklist": { type: "enum", values: ["enabled", "disabled"], fallback: "enabled", effect: c, description: "Controls enabled/disabled state of the dual-list picklist" },
+    "data-ashlar-picklist": { type: "enum", values: ["enabled", "disabled"], fallback: "enabled", effect: d, description: "Controls enabled/disabled state of the dual-list picklist" },
     "data-ashlar-picklist-max": { type: "integer", fallback: 1 / 0, min: 1, effect: s, description: "Maximum selectable items in the selected list" },
     "data-ashlar-picklist-list": { type: "enum", values: ["available", "selected"], description: "Role marker for available or selected picklist columns" }
   };
-  function h(r) {
+  function u(r) {
     if (r[e]) return r[e];
     if (r[e] = this, this.dom = r, this.isEnabled = r.getAttribute(t) !== "disabled", this.max = i(r), this.available = r.querySelector("[" + n + '="available"]'), this.selected = r.querySelector("[" + n + '="selected"]'), !this.available || !this.selected)
       return K("[ashlar-picklist] requires both [" + n + '="available"] and [' + n + '="selected"]', r), this;
@@ -9224,13 +9303,13 @@ function Tr(t, e, n) {
       l.sync();
     }), this;
   }
-  h.prototype.destroy = function() {
+  u.prototype.destroy = function() {
     this.dom[e] === this && (this._onChange && this.dom.removeEventListener("change", this._onChange), this._formReset && this._formReset.dispose(), delete this.dom[e]);
-  }, h.prototype.enable = function() {
+  }, u.prototype.enable = function() {
     this.dom.setAttribute(t, "");
-  }, h.prototype.disable = function() {
+  }, u.prototype.disable = function() {
     this.dom.setAttribute(t, "disabled");
-  }, h.prototype.sync = function() {
+  }, u.prototype.sync = function() {
     if (!this.available || !this.selected) return;
     const r = Array.from(this.available.children).concat(Array.from(this.selected.children));
     for (let g = 0; g < r.length; g++)
@@ -9239,12 +9318,12 @@ function Tr(t, e, n) {
     for (let g = 0; g < this._initial.length; g++) {
       const m = this._initial[g];
       if (!m.isConnected) continue;
-      const d = m.querySelector('input[type="checkbox"]');
-      if (!d) continue;
-      let p;
-      d.checked ? this.max === null || l < this.max ? (p = this.selected, l++) : (d.checked = !1, p = this.available) : p = this.available, p.appendChild(m);
+      const _ = m.querySelector('input[type="checkbox"]');
+      if (!_) continue;
+      let f;
+      _.checked ? this.max === null || l < this.max ? (f = this.selected, l++) : (_.checked = !1, f = this.available) : f = this.available, f.appendChild(m);
     }
-  }, h.prototype._onChange = function(r) {
+  }, u.prototype._onChange = function(r) {
     const l = r.target.closest('input[type="checkbox"]');
     if (!l) return;
     const g = l.closest("li");
@@ -9255,9 +9334,9 @@ function Tr(t, e, n) {
       l.checked = !l.checked;
       return;
     }
-    const d = l.checked ? this.selected : this.available;
-    if (m === d) return;
-    if (d === this.selected && this.max !== null && this.selected.children.length >= this.max) {
+    const _ = l.checked ? this.selected : this.available;
+    if (m === _) return;
+    if (_ === this.selected && this.max !== null && this.selected.children.length >= this.max) {
       l.checked = !l.checked, q(this.dom, "ashlar-picklist:max-reached", {
         max: this.max,
         item: g,
@@ -9266,13 +9345,13 @@ function Tr(t, e, n) {
       });
       return;
     }
-    const p = { item: g, from: m, to: d, checkbox: l };
-    if ($(this.dom, "ashlar-picklist:before-move", p).defaultPrevented) {
+    const f = { item: g, from: m, to: _, checkbox: l };
+    if ($(this.dom, "ashlar-picklist:before-move", f).defaultPrevented) {
       l.checked = !l.checked;
       return;
     }
-    const b = document.activeElement === l;
-    d.appendChild(g), b && l.focus(), q(this.dom, "ashlar-picklist:move", p);
+    const y = document.activeElement === l;
+    _.appendChild(g), y && l.focus(), q(this.dom, "ashlar-picklist:move", f);
   };
   function i(r) {
     const l = r.getAttribute(a);
@@ -9280,7 +9359,7 @@ function Tr(t, e, n) {
     const g = parseInt(l, 10);
     return isNaN(g) || g < 0 ? null : g;
   }
-  function c(r) {
+  function d(r) {
     const l = r[e];
     if (!l) return;
     const g = r.getAttribute(t) !== "disabled";
@@ -9290,36 +9369,36 @@ function Tr(t, e, n) {
     const l = r[e];
     l && (l.max = i(r));
   }
-  j(t, e, h, "ashlar-picklist", {
+  j(t, e, u, "ashlar-picklist", {
     attributes: o
   });
 })();
 (function() {
   const t = "data-ashlar-confirm", e = "ashlarConfirm", n = "data-ashlar-confirm-state", a = "data-ashlar-confirm-announcer";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function h(g, m, d) {
-    return g.getAttribute(m) || d;
+  function u(g, m, _) {
+    return g.getAttribute(m) || _;
   }
-  function i(g, m, d) {
-    const p = parseFloat(g.getAttribute(m));
-    return isNaN(p) || p <= 0 ? d : p;
+  function i(g, m, _) {
+    const f = parseFloat(g.getAttribute(m));
+    return isNaN(f) || f <= 0 ? _ : f;
   }
-  function c(g) {
+  function d(g) {
     const m = document.createElement("span");
     return m.setAttribute(a, ""), m.setAttribute("role", "alert"), m.textContent = g, m;
   }
   const s = {
-    "data-ashlar-confirm": { prop: "confirmText", type: "string", read: h, fallback: "Confirm?", description: "Prompt text or confirmation action trigger" },
+    "data-ashlar-confirm": { prop: "confirmText", type: "string", read: u, fallback: "Confirm?", description: "Prompt text or confirmation action trigger" },
     "data-ashlar-confirm-timeout": { prop: "timeout", type: "float", read: i, fallback: 3, min: 0.1, description: "Confirmation timeout in seconds before reverting" },
     "data-ashlar-confirm-state": { prop: "confirming", type: "enum", values: ["confirming"], read: (g, m) => g.getAttribute(m) === "confirming", description: 'Active confirmation state marker on button ("confirming")' }
   }, r = J(s);
   function l(g) {
     this.dom = g, Y(this, g, r), this.revertTimer = null, this._submitted = !1, this.idleEl = g.querySelector("[data-ashlar-confirm-idle]"), this.activeEl = g.querySelector("[data-ashlar-confirm-active]"), this.isTwoElementMode = !!(this.idleEl || this.activeEl), this.originalText = this.isTwoElementMode ? "" : g.textContent.trim();
     const m = this;
-    return this._onClick = function(d) {
-      if (!Mt(d))
+    return this._onClick = function(_) {
+      if (!Ot(_))
         if (!m.confirming)
-          d.preventDefault(), d.stopImmediatePropagation(), m._enterConfirm();
+          _.preventDefault(), _.stopImmediatePropagation(), m._enterConfirm();
         else {
           if (m._submitted) return;
           m._submitted = !0, m._reset();
@@ -9333,7 +9412,7 @@ function Tr(t, e, n) {
       g && (this.dom.setAttribute("aria-label", g), this.dom.setAttribute("aria-live", "polite"));
     } else {
       const g = this.dom.querySelector("svg.ashlar-icon use");
-      g && this.originalText === "" ? (this.isIconButton = !0, this.originalIconHref = g.getAttribute("href"), g.setAttribute("href", "#ashlar-icon-check"), this.dom.setAttribute("aria-label", this.confirmText), this.dom.appendChild(c(this.confirmText))) : this.dom.textContent = this.confirmText;
+      g && this.originalText === "" ? (this.isIconButton = !0, this.originalIconHref = g.getAttribute("href"), g.setAttribute("href", "#ashlar-icon-check"), this.dom.setAttribute("aria-label", this.confirmText), this.dom.appendChild(d(this.confirmText))) : this.dom.textContent = this.confirmText;
     }
     this._startTimer(), q(this.dom, "ashlar-confirm:waiting", { target: this.dom });
   }, l.prototype._startTimer = function() {
@@ -9359,36 +9438,36 @@ function Tr(t, e, n) {
     attributes: s
   });
 })();
-function kr(t) {
+function Rr(t) {
   return typeof t == "string" && (t.indexOf("{index}") !== -1 || t.indexOf("{index1}") !== -1);
 }
-function Ae(t, e) {
+function Ee(t, e) {
   if (typeof t != "string") return "";
   const n = Math.max(0, Math.floor(Number(e) || 0));
   return t.replaceAll("{index1}", String(n + 1)).replaceAll("{index}", String(n));
 }
-function Ns(t, e) {
+function js(t, e) {
   const n = typeof t == "number" && Number.isFinite(t) && t >= 0 ? Math.floor(t) : 0;
   let a = typeof e == "number" && Number.isFinite(e) && e >= 1 ? Math.floor(e) : 1 / 0;
   return Number.isFinite(a) && a < n && (a = n), { min: n, max: a };
 }
-function Cr(t, e) {
+function Ir(t, e) {
   return t < e;
 }
-function Lr(t, e) {
+function qr(t, e) {
   return t > e;
 }
-function Fs(t, e = 0) {
+function Vs(t, e = 0) {
   let n = -1;
   if (Array.isArray(t)) {
     const o = /\[(\d+)\]/g;
-    for (let h = 0; h < t.length; h++) {
-      const i = t[h];
+    for (let u = 0; u < t.length; u++) {
+      const i = t[u];
       if (typeof i != "string") continue;
       o.lastIndex = 0;
-      let c;
-      for (; (c = o.exec(i)) !== null; ) {
-        const s = parseInt(c[1], 10);
+      let d;
+      for (; (d = o.exec(i)) !== null; ) {
+        const s = parseInt(d[1], 10);
         s > n && (n = s);
       }
     }
@@ -9396,7 +9475,7 @@ function Fs(t, e = 0) {
   const a = Math.max(0, Math.floor(Number(e) || 0));
   return n >= 0 ? Math.max(n + 1, a) : a;
 }
-function Ps(t) {
+function Gs(t) {
   if (Array.isArray(t)) return t;
   if (typeof t == "string" && t.trim() !== "")
     try {
@@ -9407,7 +9486,7 @@ function Ps(t) {
     }
   return null;
 }
-function Bs(t) {
+function $s(t) {
   if (typeof t != "string" || !t) return "";
   const e = t.match(/\[([^\]]*)\]/g);
   if (!e || e.length === 0) return t;
@@ -9419,15 +9498,15 @@ function Bs(t) {
   const n = t.indexOf("[");
   return n > 0 ? t.slice(0, n) : t;
 }
-function Us(t, e, n) {
+function Qs(t, e, n) {
   if (typeof t != "string" || e === n) return t || "";
   const a = "[" + e + "]", o = t.indexOf(a);
   return o === -1 ? t : t.slice(0, o) + "[" + n + "]" + t.slice(o + a.length);
 }
 (function() {
-  const t = "data-ashlar-repeater", e = "ashlarRepeater", n = "data-ashlar-repeater-list", a = "data-ashlar-repeater-item", o = "data-ashlar-repeater-add", h = "data-ashlar-repeater-add-for", i = "data-ashlar-repeater-remove";
+  const t = "data-ashlar-repeater", e = "ashlarRepeater", n = "data-ashlar-repeater-list", a = "data-ashlar-repeater-item", o = "data-ashlar-repeater-add", u = "data-ashlar-repeater-add-for", i = "data-ashlar-repeater-remove";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  const c = {
+  const d = {
     "data-ashlar-repeater": { prop: "templateName", type: "string", fallback: "", description: "Mounts dynamic row repeater on container; optional value names the template and ashlar-fill array field key" },
     "data-ashlar-repeater-min": { prop: "_minRaw", type: "integer", fallback: 0, min: 0, effect: g, description: "Minimum number of rows; blocks removal below this count and auto-seeds rows on init when empty" },
     "data-ashlar-repeater-max": { prop: "_maxRaw", type: "integer", fallback: 1 / 0, min: 1, effect: g, description: "Maximum number of rows allowed; disables add triggers once reached" },
@@ -9437,43 +9516,43 @@ function Us(t, e, n) {
     "data-ashlar-repeater-add": { type: "trigger", description: "Button trigger inside the repeater root that appends a new row from the template" },
     "data-ashlar-repeater-add-for": { type: "string", description: "External button trigger referencing a repeater container by element ID" },
     "data-ashlar-repeater-remove": { type: "trigger", description: "Button trigger inside a repeated row that removes its owning item" }
-  }, s = J(c), r = 'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)';
+  }, s = J(d), r = 'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)';
   function l(m) {
     this.dom = m, Y(this, m, s), this._destroyed = !1, this._attrTemplates = /* @__PURE__ */ new WeakMap(), this._textTemplates = /* @__PURE__ */ new WeakMap(), this._itemIndices = /* @__PURE__ */ new WeakMap(), this._triggerSnapshots = /* @__PURE__ */ new Map(), this.listEl = this._resolveList(), this._nextIndex = this._detectInitialNextIndex();
-    const d = this;
-    return this._onClick = function(p) {
-      if (Mt(p)) return;
-      const b = p.target.closest("[" + o + "]");
-      if (b && d._ownsElement(b)) {
-        if (b.disabled) return;
-        p.preventDefault(), d.add(null, { focus: !0 });
+    const _ = this;
+    return this._onClick = function(f) {
+      if (Ot(f)) return;
+      const y = f.target.closest("[" + o + "]");
+      if (y && _._ownsElement(y)) {
+        if (y.disabled) return;
+        f.preventDefault(), _.add(null, { focus: !0 });
         return;
       }
-      const f = p.target.closest("[" + i + "]");
-      if (f && d._ownsElement(f)) {
-        if (f.disabled) return;
-        p.preventDefault();
-        const u = d._resolveItemFromDescendant(f);
-        u && d.remove(u, { focusNeighbor: !0 });
+      const h = f.target.closest("[" + i + "]");
+      if (h && _._ownsElement(h)) {
+        if (h.disabled) return;
+        f.preventDefault();
+        const c = _._resolveItemFromDescendant(h);
+        c && _.remove(c, { focusNeighbor: !0 });
       }
-    }, m.addEventListener("click", this._onClick), this._onRequestAdd = function(p) {
-      if (p.target !== d.dom) return;
-      const b = p.detail || {};
-      d.add(b.values !== void 0 ? b.values : null, {
-        focus: !!b.focus
+    }, m.addEventListener("click", this._onClick), this._onRequestAdd = function(f) {
+      if (f.target !== _.dom) return;
+      const y = f.detail || {};
+      _.add(y.values !== void 0 ? y.values : null, {
+        focus: !!y.focus
       });
-    }, this._onRequestRemove = function(p) {
-      if (p.target !== d.dom || !p.detail) return;
-      const b = p.detail.item !== void 0 ? p.detail.item : p.detail.index;
-      b != null && d.remove(b, { focusNeighbor: !!p.detail.focusNeighbor });
-    }, m.addEventListener("ashlar-repeater:request-add", this._onRequestAdd), m.addEventListener("ashlar-repeater:request-remove", this._onRequestRemove), this._onReordered = function(p) {
-      p.target === d.listEl && (d.reindex && d._reindexItems(), d._syncControls());
-    }, this.listEl.addEventListener("ashlar-sortable:reordered", this._onReordered), this._onFill = function(p) {
-      if (p.target === d.dom) {
-        d._handleFill(p.detail);
+    }, this._onRequestRemove = function(f) {
+      if (f.target !== _.dom || !f.detail) return;
+      const y = f.detail.item !== void 0 ? f.detail.item : f.detail.index;
+      y != null && _.remove(y, { focusNeighbor: !!f.detail.focusNeighbor });
+    }, m.addEventListener("ashlar-repeater:request-add", this._onRequestAdd), m.addEventListener("ashlar-repeater:request-remove", this._onRequestRemove), this._onReordered = function(f) {
+      f.target === _.listEl && (_.reindex && _._reindexItems(), _._syncControls());
+    }, this.listEl.addEventListener("ashlar-sortable:reordered", this._onReordered), this._onFill = function(f) {
+      if (f.target === _.dom) {
+        _._handleFill(f.detail);
         return;
       }
-      d._form && p.target === d._form && !d.dom.hasAttribute("data-ashlar-fillable") && d._handleFill(p.detail);
+      _._form && f.target === _._form && !_.dom.hasAttribute("data-ashlar-fillable") && _._handleFill(f.detail);
     }, m.addEventListener("ashlar-fill", this._onFill), this._form = m.closest("form"), this._form && this._form !== m && this._form.addEventListener("ashlar-fill", this._onFill), this._ensureMin(), this._syncControls(), this;
   }
   Object.defineProperty(l.prototype, "items", {
@@ -9491,147 +9570,147 @@ function Us(t, e, n) {
   }), l.prototype._ownsElement = function(m) {
     return !!m && m.closest("[" + t + "]") === this.dom;
   }, l.prototype._getBounds = function() {
-    return Ns(this._minRaw, this._maxRaw);
+    return js(this._minRaw, this._maxRaw);
   }, l.prototype._resolveList = function() {
     const m = this.dom.querySelectorAll("[" + n + "]");
-    for (let d = 0; d < m.length; d++)
-      if (this._ownsElement(m[d])) return m[d];
+    for (let _ = 0; _ < m.length; _++)
+      if (this._ownsElement(m[_])) return m[_];
     return this.dom;
   }, l.prototype._getItems = function() {
-    const m = this.listEl.children, d = [], p = this.listEl === this.dom;
-    for (let b = 0; b < m.length; b++) {
-      const f = m[b];
-      f.tagName !== "TEMPLATE" && (p && !f.hasAttribute(a) || d.push(f));
+    const m = this.listEl.children, _ = [], f = this.listEl === this.dom;
+    for (let y = 0; y < m.length; y++) {
+      const h = m[y];
+      h.tagName !== "TEMPLATE" && (f && !h.hasAttribute(a) || _.push(h));
     }
-    return d;
+    return _;
   }, l.prototype._resolveItemFromDescendant = function(m) {
-    let d = m;
-    for (; d && d.parentElement !== this.listEl; )
-      d = d.parentElement;
-    return !d || d.parentElement !== this.listEl || d.tagName === "TEMPLATE" || this.listEl === this.dom && !d.hasAttribute(a) ? null : d;
+    let _ = m;
+    for (; _ && _.parentElement !== this.listEl; )
+      _ = _.parentElement;
+    return !_ || _.parentElement !== this.listEl || _.tagName === "TEMPLATE" || this.listEl === this.dom && !_.hasAttribute(a) ? null : _;
   }, l.prototype._detectInitialNextIndex = function() {
-    const m = this._getItems(), d = [];
-    for (let p = 0; p < m.length; p++) {
-      const b = m[p];
-      b.hasAttribute(a) || b.setAttribute(a, "");
-      const f = b.querySelectorAll("[name]");
-      for (let u = 0; u < f.length; u++) {
-        const _ = f[u].getAttribute("name");
-        _ && d.push(_);
+    const m = this._getItems(), _ = [];
+    for (let f = 0; f < m.length; f++) {
+      const y = m[f];
+      y.hasAttribute(a) || y.setAttribute(a, "");
+      const h = y.querySelectorAll("[name]");
+      for (let c = 0; c < h.length; c++) {
+        const p = h[c].getAttribute("name");
+        p && _.push(p);
       }
-      this._itemIndices.set(b, p);
+      this._itemIndices.set(y, f);
     }
-    return Fs(d, m.length);
+    return Vs(_, m.length);
   }, l.prototype._cloneRow = function() {
     const m = this.templateName;
     if (m) {
-      const p = this.dom.querySelectorAll('template[data-ashlar-template="' + m + '"]');
-      for (let b = 0; b < p.length; b++)
-        if (this._ownsElement(p[b]))
-          return p[b].content.cloneNode(!0);
-      return at(this.dom, m, "ashlar-repeater");
+      const f = this.dom.querySelectorAll('template[data-ashlar-template="' + m + '"]');
+      for (let y = 0; y < f.length; y++)
+        if (this._ownsElement(f[y]))
+          return f[y].content.cloneNode(!0);
+      return it(this.dom, m, "ashlar-repeater");
     }
-    const d = this.dom.querySelectorAll("template");
-    for (let p = 0; p < d.length; p++)
-      if (this._ownsElement(d[p]))
-        return d[p].content.cloneNode(!0);
-    return He() && K("[ashlar-repeater] No <template> found for repeater", this.dom), null;
-  }, l.prototype._applyTokens = function(m, d) {
-    const p = Array.from(m.querySelectorAll("*"));
-    p.unshift(m);
-    for (let b = 0; b < p.length; b++) {
-      const f = p[b], u = f.attributes;
-      let _ = null;
-      for (let E = 0; E < u.length; E++) {
-        const T = u[E];
-        kr(T.value) && (_ || (_ = /* @__PURE__ */ new Map()), _.set(T.name, T.value), f.setAttribute(T.name, Ae(T.value, d)));
+    const _ = this.dom.querySelectorAll("template");
+    for (let f = 0; f < _.length; f++)
+      if (this._ownsElement(_[f]))
+        return _[f].content.cloneNode(!0);
+    return We() && K("[ashlar-repeater] No <template> found for repeater", this.dom), null;
+  }, l.prototype._applyTokens = function(m, _) {
+    const f = Array.from(m.querySelectorAll("*"));
+    f.unshift(m);
+    for (let y = 0; y < f.length; y++) {
+      const h = f[y], c = h.attributes;
+      let p = null;
+      for (let E = 0; E < c.length; E++) {
+        const T = c[E];
+        Rr(T.value) && (p || (p = /* @__PURE__ */ new Map()), p.set(T.name, T.value), h.setAttribute(T.name, Ee(T.value, _)));
       }
-      _ && this._attrTemplates.set(f, _), f.id && (!_ || !_.has("id")) && document.getElementById(f.id) && f.removeAttribute("id");
+      p && this._attrTemplates.set(h, p), h.id && (!p || !p.has("id")) && document.getElementById(h.id) && h.removeAttribute("id");
     }
     if (typeof document.createTreeWalker == "function") {
-      const b = document.createTreeWalker(m, NodeFilter.SHOW_TEXT);
-      for (; b.nextNode(); ) {
-        const f = b.currentNode;
-        kr(f.textContent) && (this._textTemplates.set(f, f.textContent), f.textContent = Ae(f.textContent, d));
+      const y = document.createTreeWalker(m, NodeFilter.SHOW_TEXT);
+      for (; y.nextNode(); ) {
+        const h = y.currentNode;
+        Rr(h.textContent) && (this._textTemplates.set(h, h.textContent), h.textContent = Ee(h.textContent, _));
       }
     }
-    this._itemIndices.set(m, d);
-  }, l.prototype._populateRow = function(m, d) {
-    if (d == null) return;
-    const p = m.querySelectorAll("input, textarea, select");
-    if (typeof d != "object") {
-      for (let b = 0; b < p.length; b++) {
-        const f = p[b];
-        if (!(f.type === "hidden" || f.type === "button" || f.type === "submit" || f.type === "file")) {
-          f.type === "checkbox" ? f.checked = Le(d) : f.value = String(d);
+    this._itemIndices.set(m, _);
+  }, l.prototype._populateRow = function(m, _) {
+    if (_ == null) return;
+    const f = m.querySelectorAll("input, textarea, select");
+    if (typeof _ != "object") {
+      for (let y = 0; y < f.length; y++) {
+        const h = f[y];
+        if (!(h.type === "hidden" || h.type === "button" || h.type === "submit" || h.type === "file")) {
+          h.type === "checkbox" ? h.checked = Ie(_) : h.value = String(_);
           break;
         }
       }
       return;
     }
-    for (let b = 0; b < p.length; b++) {
-      const f = p[b];
-      if (f.type === "button" || f.type === "submit" || f.type === "file") continue;
-      const u = f.getAttribute("data-ashlar-fill-as");
-      let _ = null;
-      if (u && u in d)
-        _ = u;
-      else if (f.name && f.name in d)
-        _ = f.name;
-      else if (f.name) {
-        const T = Bs(f.name);
-        T && T in d && (_ = T);
+    for (let y = 0; y < f.length; y++) {
+      const h = f[y];
+      if (h.type === "button" || h.type === "submit" || h.type === "file") continue;
+      const c = h.getAttribute("data-ashlar-fill-as");
+      let p = null;
+      if (c && c in _)
+        p = c;
+      else if (h.name && h.name in _)
+        p = h.name;
+      else if (h.name) {
+        const T = $s(h.name);
+        T && T in _ && (p = T);
       }
-      if (_ === null) continue;
-      const E = d[_];
-      if (f.type === "checkbox")
-        Array.isArray(E) ? f.checked = E.indexOf(f.value) !== -1 : f.checked = Le(E);
-      else if (f.type === "radio")
-        f.checked = f.value === String(E);
-      else if (f.type === "select-multiple" && Array.isArray(E))
-        for (let T = 0; T < f.options.length; T++)
-          f.options[T].selected = E.indexOf(f.options[T].value) !== -1;
+      if (p === null) continue;
+      const E = _[p];
+      if (h.type === "checkbox")
+        Array.isArray(E) ? h.checked = E.indexOf(h.value) !== -1 : h.checked = Ie(E);
+      else if (h.type === "radio")
+        h.checked = h.value === String(E);
+      else if (h.type === "select-multiple" && Array.isArray(E))
+        for (let T = 0; T < h.options.length; T++)
+          h.options[T].selected = E.indexOf(h.options[T].value) !== -1;
       else
-        f.value = E == null ? "" : String(E), f.tagName === "SELECT" && E != null && f.setAttribute("data-ashlar-value", String(E));
+        h.value = E == null ? "" : String(E), h.tagName === "SELECT" && E != null && h.setAttribute("data-ashlar-value", String(E));
     }
-    st(m, d);
+    at(m, _);
   }, l.prototype._reindexItems = function() {
     const m = this._getItems();
-    for (let d = 0; d < m.length; d++) {
-      const p = m[d], b = this._itemIndices.has(p) ? this._itemIndices.get(p) : d, f = Array.from(p.querySelectorAll("*"));
-      f.unshift(p);
-      for (let u = 0; u < f.length; u++) {
-        const _ = f[u], E = this._attrTemplates.get(_);
+    for (let _ = 0; _ < m.length; _++) {
+      const f = m[_], y = this._itemIndices.has(f) ? this._itemIndices.get(f) : _, h = Array.from(f.querySelectorAll("*"));
+      h.unshift(f);
+      for (let c = 0; c < h.length; c++) {
+        const p = h[c], E = this._attrTemplates.get(p);
         if (E)
           E.forEach(function(T, L) {
-            _.setAttribute(L, Ae(T, d));
+            p.setAttribute(L, Ee(T, _));
           });
-        else if (b !== d) {
-          const T = _.getAttribute("name");
-          T && T.indexOf("[" + b + "]") !== -1 && _.setAttribute("name", Us(T, b, d));
+        else if (y !== _) {
+          const T = p.getAttribute("name");
+          T && T.indexOf("[" + y + "]") !== -1 && p.setAttribute("name", Qs(T, y, _));
         }
       }
       if (typeof document.createTreeWalker == "function") {
-        const u = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
-        for (; u.nextNode(); ) {
-          const _ = u.currentNode, E = this._textTemplates.get(_);
-          E !== void 0 && (_.textContent = Ae(E, d));
+        const c = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+        for (; c.nextNode(); ) {
+          const p = c.currentNode, E = this._textTemplates.get(p);
+          E !== void 0 && (p.textContent = Ee(E, _));
         }
       }
-      this._itemIndices.set(p, d);
+      this._itemIndices.set(f, _);
     }
     this._nextIndex = m.length, q(this.dom, "ashlar-repeater:reindexed", {
       target: this.dom,
       count: m.length
     });
   }, l.prototype._getAddTriggers = function() {
-    const m = [], d = this.dom.querySelectorAll("[" + o + "]");
-    for (let p = 0; p < d.length; p++)
-      this._ownsElement(d[p]) && m.push(d[p]);
+    const m = [], _ = this.dom.querySelectorAll("[" + o + "]");
+    for (let f = 0; f < _.length; f++)
+      this._ownsElement(_[f]) && m.push(_[f]);
     if (this.dom.id) {
-      const p = window.CSS && CSS.escape ? CSS.escape(this.dom.id) : this.dom.id, b = document.querySelectorAll("[" + h + '="' + p + '"]');
-      for (let f = 0; f < b.length; f++)
-        m.push(b[f]);
+      const f = window.CSS && CSS.escape ? CSS.escape(this.dom.id) : this.dom.id, y = document.querySelectorAll("[" + u + '="' + f + '"]');
+      for (let h = 0; h < y.length; h++)
+        m.push(y[h]);
     }
     return m;
   }, l.prototype._snapshotTrigger = function(m) {
@@ -9640,120 +9719,121 @@ function Us(t, e, n) {
       ariaDisabled: m.getAttribute("aria-disabled")
     });
   }, l.prototype._restoreTrigger = function(m) {
-    const d = this._triggerSnapshots.get(m);
-    d && (m.disabled = d.disabled, d.ariaDisabled !== null ? m.setAttribute("aria-disabled", d.ariaDisabled) : m.removeAttribute("aria-disabled"), this._triggerSnapshots.delete(m));
+    const _ = this._triggerSnapshots.get(m);
+    _ && (m.disabled = _.disabled, _.ariaDisabled !== null ? m.setAttribute("aria-disabled", _.ariaDisabled) : m.removeAttribute("aria-disabled"), this._triggerSnapshots.delete(m));
   }, l.prototype._syncControls = function() {
-    const m = this._getBounds(), d = this._getItems(), p = d.length, b = Cr(p, m.max), f = Lr(p, m.min), u = this._getAddTriggers();
-    for (let _ = 0; _ < u.length; _++) {
-      const E = u[_];
-      this._snapshotTrigger(E), E.disabled = !b, b ? E.removeAttribute("aria-disabled") : E.setAttribute("aria-disabled", "true");
+    const m = this._getBounds(), _ = this._getItems(), f = _.length, y = Ir(f, m.max), h = qr(f, m.min), c = this._getAddTriggers();
+    for (let p = 0; p < c.length; p++) {
+      const E = c[p];
+      this._snapshotTrigger(E), E.disabled = !y, y ? E.removeAttribute("aria-disabled") : E.setAttribute("aria-disabled", "true");
     }
-    for (let _ = 0; _ < d.length; _++) {
-      const E = d[_].querySelectorAll("[" + i + "]");
+    for (let p = 0; p < _.length; p++) {
+      const E = _[p].querySelectorAll("[" + i + "]");
       for (let T = 0; T < E.length; T++) {
         const L = E[T];
-        this._ownsElement(L) && (this._snapshotTrigger(L), L.disabled = !f, f ? L.removeAttribute("aria-disabled") : L.setAttribute("aria-disabled", "true"));
+        this._ownsElement(L) && (this._snapshotTrigger(L), L.disabled = !h, h ? L.removeAttribute("aria-disabled") : L.setAttribute("aria-disabled", "true"));
       }
     }
   }, l.prototype._ensureMin = function() {
     const m = this._getBounds();
-    let d = m.min;
-    for (; this._getItems().length < m.min && d-- > 0 && this.add(null, { focus: !1, _silent: !0 }); )
+    let _ = m.min;
+    for (; this._getItems().length < m.min && _-- > 0 && this.add(null, { focus: !1, _silent: !0, _skipSync: !0 }); )
       ;
   }, l.prototype._handleFill = function(m) {
     if (m == null) {
-      this.clear({ force: !0, _silent: !0 }), this._nextIndex = 0, this._ensureMin(), this._syncControls();
+      this.clear({ force: !0, _silent: !0, _skipSync: !0 }), this._nextIndex = 0, this._ensureMin(), this._syncControls();
       return;
     }
-    const d = this.templateName;
-    if (!d || !(d in m)) return;
-    const p = Ps(m[d]);
-    if (p === null) return;
-    this.clear({ force: !0, _silent: !0 }), this._nextIndex = 0;
-    const b = this._getBounds(), f = Math.min(p.length, b.max);
-    for (let u = 0; u < f; u++)
-      this.add(p[u], { focus: !1 });
+    const _ = this.templateName;
+    if (!_ || !(_ in m)) return;
+    const f = Gs(m[_]);
+    if (f === null) return;
+    this.clear({ force: !0, _silent: !0, _skipSync: !0 }), this._nextIndex = 0;
+    const y = this._getBounds(), h = Math.min(f.length, y.max);
+    for (let c = 0; c < h; c++)
+      this.add(f[c], { focus: !1, _skipSync: !0 });
     this._ensureMin(), this._syncControls();
   }, l.prototype._focusFirstControl = function(m) {
     if (!m) return;
-    const d = m.querySelector(r);
-    d && typeof d.focus == "function" && d.focus();
+    const _ = m.querySelector(r);
+    _ && typeof _.focus == "function" && _.focus();
   }, l.prototype._focusAfterRemove = function(m) {
-    const d = this._getItems();
-    if (d.length > 0) {
-      const b = d[Math.min(m, d.length - 1)], f = b.querySelector(r) || b.querySelector("[" + i + "]:not(:disabled)");
-      if (f && typeof f.focus == "function") {
-        f.focus();
+    const _ = this._getItems();
+    if (_.length > 0) {
+      const y = _[Math.min(m, _.length - 1)], h = y.querySelector(r) || y.querySelector("[" + i + "]:not(:disabled)");
+      if (h && typeof h.focus == "function") {
+        h.focus();
         return;
       }
     }
-    const p = this._getAddTriggers();
-    for (let b = 0; b < p.length; b++)
-      if (!p[b].disabled && typeof p[b].focus == "function") {
-        p[b].focus();
+    const f = this._getAddTriggers();
+    for (let y = 0; y < f.length; y++)
+      if (!f[y].disabled && typeof f[y].focus == "function") {
+        f[y].focus();
         return;
       }
-  }, l.prototype.add = function(m, d) {
+  }, l.prototype.add = function(m, _) {
     if (this._destroyed) return null;
-    const p = d || {}, b = this._getBounds(), f = this._getItems().length;
-    if (!Cr(f, b.max))
+    const f = _ || {}, y = this._getBounds(), h = this._getItems().length;
+    if (!Ir(h, y.max))
       return q(this.dom, "ashlar-repeater:max-reached", {
         target: this.dom,
-        max: b.max,
-        count: f
+        max: y.max,
+        count: h
       }), null;
-    const u = this.reindex ? f : this._nextIndex;
-    if (!p._silent && $(this.dom, "ashlar-repeater:before-add", {
+    const c = this.reindex ? h : this._nextIndex;
+    if (!f._silent && $(this.dom, "ashlar-repeater:before-add", {
       target: this.dom,
-      index: u,
-      count: f
+      index: c,
+      count: h
     }).defaultPrevented)
       return null;
-    const _ = this._cloneRow();
-    if (!_) return null;
-    const E = _.firstElementChild;
-    return E ? (E.hasAttribute(a) || E.setAttribute(a, ""), this._applyTokens(E, u), this._populateRow(E, m), this.listEl.appendChild(E), this._nextIndex = Math.max(this._nextIndex + 1, u + 1), this._syncControls(), p.focus && this._focusFirstControl(E), p._silent || q(this.dom, "ashlar-repeater:added", {
+    const p = this._cloneRow();
+    if (!p) return null;
+    const E = p.firstElementChild;
+    return E ? (E.hasAttribute(a) || E.setAttribute(a, ""), this._applyTokens(E, c), this._populateRow(E, m), this.listEl.appendChild(E), this._nextIndex = Math.max(this._nextIndex + 1, c + 1), f._skipSync || this._syncControls(), f.focus && this._focusFirstControl(E), f._silent || q(this.dom, "ashlar-repeater:added", {
       target: this.dom,
       item: E,
-      index: u,
+      index: c,
       count: this._getItems().length
     }), E) : null;
-  }, l.prototype.remove = function(m, d) {
+  }, l.prototype.remove = function(m, _) {
     if (this._destroyed) return !1;
-    const p = d || {}, b = this._getBounds(), f = this._getItems();
-    let u = null, _ = -1;
-    if (typeof m == "number" ? (_ = m, u = f[_] || null) : (u = m, _ = f.indexOf(u)), !u || _ === -1) return !1;
-    if (!p.force && !Lr(f.length, b.min))
+    const f = _ || {}, y = this._getBounds(), h = this._getItems();
+    let c = null, p = -1;
+    if (typeof m == "number" ? (p = m, c = h[p] || null) : (c = m, p = h.indexOf(c)), !c || p === -1) return !1;
+    if (!f.force && !qr(h.length, y.min))
       return q(this.dom, "ashlar-repeater:min-reached", {
         target: this.dom,
-        min: b.min,
-        count: f.length
+        min: y.min,
+        count: h.length
       }), !1;
-    const E = this._itemIndices.has(u) ? this._itemIndices.get(u) : _;
-    if (!p._silent && $(this.dom, "ashlar-repeater:before-remove", {
+    const E = this._itemIndices.has(c) ? this._itemIndices.get(c) : p;
+    if (!f._silent && $(this.dom, "ashlar-repeater:before-remove", {
       target: this.dom,
-      item: u,
+      item: c,
       index: E,
-      count: f.length
+      count: h.length
     }).defaultPrevented)
       return !1;
-    const T = !!(document.activeElement && u.contains(document.activeElement));
-    return u.parentNode && u.parentNode.removeChild(u), this.reindex && !p._skipReindex && this._reindexItems(), this._syncControls(), p.focusNeighbor && T && this._focusAfterRemove(_), p._silent || q(this.dom, "ashlar-repeater:removed", {
+    const T = !!(document.activeElement && c.contains(document.activeElement));
+    return c.parentNode && c.parentNode.removeChild(c), this.reindex && !f._skipReindex && this._reindexItems(), f._skipSync || this._syncControls(), f.focusNeighbor && T && this._focusAfterRemove(p), f._silent || q(this.dom, "ashlar-repeater:removed", {
       target: this.dom,
-      item: u,
+      item: c,
       index: E,
       count: this._getItems().length
     }), !0;
   }, l.prototype.clear = function(m) {
     if (this._destroyed) return;
-    const d = m || {}, p = this._getItems();
-    for (let b = p.length - 1; b >= 0 && this.remove(p[b], {
-      force: !!d.force,
-      _silent: !!d._silent,
-      _skipReindex: !0
-    }); b--)
+    const _ = m || {}, f = this._getItems();
+    for (let y = f.length - 1; y >= 0 && this.remove(f[y], {
+      force: !!_.force,
+      _silent: !!_._silent,
+      _skipReindex: !0,
+      _skipSync: !!_._skipSync
+    }); y--)
       ;
-    this.reindex && !d._silent && this._reindexItems(), this._syncControls();
+    this.reindex && !_._silent && this._reindexItems(), _._skipSync || this._syncControls();
   }, l.prototype.destroy = function() {
     if (this.dom[e]) {
       this._destroyed = !0, this.dom.removeEventListener("click", this._onClick), this.dom.removeEventListener("ashlar-repeater:request-add", this._onRequestAdd), this.dom.removeEventListener("ashlar-repeater:request-remove", this._onRequestRemove), this.dom.removeEventListener("ashlar-fill", this._onFill), this.listEl.removeEventListener("ashlar-sortable:reordered", this._onReordered), this._form && this._form !== this.dom && this._form.removeEventListener("ashlar-fill", this._onFill);
@@ -9763,31 +9843,31 @@ function Us(t, e, n) {
     }
   };
   function g(m) {
-    const d = m[e];
-    d && (d._ensureMin(), d._syncControls());
+    const _ = m[e];
+    _ && (_._ensureMin(), _._syncControls());
   }
   typeof document < "u" && document.addEventListener("click", function(m) {
-    if (Mt(m)) return;
-    const d = m.target.closest("[" + h + "]");
-    if (!d || d.disabled) return;
-    const p = d.getAttribute(h);
-    if (!p) return;
-    const b = document.getElementById(p);
-    b && (m.preventDefault(), q(b, "ashlar-repeater:request-add", { focus: !0 }));
+    if (Ot(m)) return;
+    const _ = m.target.closest("[" + u + "]");
+    if (!_ || _.disabled) return;
+    const f = _.getAttribute(u);
+    if (!f) return;
+    const y = document.getElementById(f);
+    y && (m.preventDefault(), q(y, "ashlar-repeater:request-add", { focus: !0 }));
   }), j(t, e, l, "ashlar-repeater", {
-    attributes: c
+    attributes: d
   });
 })();
-function Hs(t, e, n = "") {
+function Xs(t, e, n = "") {
   return !t || !e ? "" : n ? `${n}[trans][${e}][${t}]` : `trans[${e}][${t}]`;
 }
-function zs(t, e) {
+function Ys(t, e) {
   return (t || "{lang} translation").replaceAll("{lang}", e || "");
 }
-function Ws(t, e) {
+function Js(t, e) {
   return (t || "Remove {lang}").replaceAll("{lang}", e || "");
 }
-function xr(t, e = {}) {
+function Dr(t, e = {}) {
   if (!t) return { ...e };
   if (typeof t == "object" && t !== null && !Array.isArray(t))
     return { ...t };
@@ -9800,7 +9880,7 @@ function xr(t, e = {}) {
     }
   return { ...e };
 }
-function on(t, e = {}, n = "") {
+function dn(t, e = {}, n = "") {
   if (!t) return "";
   if (e && e[t])
     return e[t];
@@ -9815,32 +9895,32 @@ function on(t, e = {}, n = "") {
     }
   return t;
 }
-function Ks(t, e, n = "") {
+function Zs(t, e, n = "") {
   if (!t || typeof t != "object") return [];
-  const a = e instanceof Set ? e : new Set(e || []), o = (n || "").toLowerCase().trim(), h = [];
-  for (const [i, c] of Object.entries(t)) {
+  const a = e instanceof Set ? e : new Set(e || []), o = (n || "").toLowerCase().trim(), u = [];
+  for (const [i, d] of Object.entries(t)) {
     const s = i.toLowerCase().trim();
-    !a.has(i) && !a.has(s) && (!o || s !== o) && h.push([i, c]);
+    !a.has(i) && !a.has(s) && (!o || s !== o) && u.push([i, d]);
   }
-  return h;
+  return u;
 }
-function js(t, e, n = "") {
+function to(t, e, n = "") {
   if (!t || typeof t != "object" || !e) return "";
   if (n) {
     const a = n.replace(/\]/g, "").split("[").filter(Boolean);
     let o = t;
-    for (let c = 0; c < a.length; c++) {
+    for (let d = 0; d < a.length; d++) {
       if (o == null || typeof o != "object") {
         o = void 0;
         break;
       }
-      o = o[a[c]];
+      o = o[a[d]];
     }
     if (o && typeof o == "object" && o[e] !== void 0 && o[e] !== null)
       return String(o[e]);
-    const h = `${n}[${e}]`;
-    if (t[h] !== void 0 && t[h] !== null)
-      return String(t[h]);
+    const u = `${n}[${e}]`;
+    if (t[u] !== void 0 && t[u] !== null)
+      return String(t[u]);
     const i = `${n}.${e}`;
     return t[i] !== void 0 && t[i] !== null ? String(t[i]) : "";
   }
@@ -9854,7 +9934,7 @@ function js(t, e, n = "") {
     "data-ashlar-translations-default": { prop: "defaultLang", read: Q, type: "string", fallback: "", description: "Default primary language code (e.g. en)" },
     "data-ashlar-translations-placeholder": { prop: "placeholderLabel", read: Q, type: "string", fallback: "{lang} translation", description: "Placeholder label pattern for cloned translation inputs" },
     "data-ashlar-translations-remove-label": { prop: "removeLabel", read: Q, type: "string", fallback: "Remove {lang}", description: "Accessible label template for translation removal buttons" },
-    "data-ashlar-translations-locales": { prop: "_localesRaw", read: Bn, type: "json", fallback: null, description: "JSON dictionary of supported locale codes and display labels" },
+    "data-ashlar-translations-locales": { prop: "_localesRaw", read: Wn, type: "json", fallback: null, description: "JSON dictionary of supported locale codes and display labels" },
     "data-ashlar-translations-dict": { type: "string", description: "Dictionary key prefix mapping for translatable labels" },
     "data-ashlar-translations-menu": { type: "marker", description: "Menu container holding available language items" },
     "data-ashlar-translations-active": { type: "marker", description: "Container holding active language badge tags" },
@@ -9864,143 +9944,143 @@ function js(t, e, n = "") {
     "data-ashlar-translatable": { type: "string", description: "Marks form control container as translatable, value is field name" },
     "data-ashlar-translatable-lang": { type: "string", description: "Language code assigned to specific translatable input instance" }
   }, a = J(n);
-  function o(h) {
-    this.dom = h, Y(this, h, a), this.dict = Fn(h, "data-ashlar-translations-dict"), this.locale = Z(h), this.activeLanguages = /* @__PURE__ */ new Set(), this._clonedFields = /* @__PURE__ */ new Set(), this._flaggedOriginals = /* @__PURE__ */ new Set(), this._triggerHiddenSnapshots = /* @__PURE__ */ new WeakMap(), this.badgesEl = h.querySelector("[data-ashlar-translations-active]"), this.menuEl = h.querySelector("[data-ashlar-translations-menu]") || h.querySelector("[data-ashlar-dropdown] > [data-ashlar-toggle]"), this.locales = xr(this._localesRaw, {}), this._applyDefaultLang();
+  function o(u) {
+    this.dom = u, Y(this, u, a), this.dict = Hn(u, "data-ashlar-translations-dict"), this.locale = Z(u), this.activeLanguages = /* @__PURE__ */ new Set(), this._clonedFields = /* @__PURE__ */ new Set(), this._flaggedOriginals = /* @__PURE__ */ new Set(), this._triggerHiddenSnapshots = /* @__PURE__ */ new WeakMap(), this.badgesEl = u.querySelector("[data-ashlar-translations-active]"), this.menuEl = u.querySelector("[data-ashlar-translations-menu]") || u.querySelector("[data-ashlar-dropdown] > [data-ashlar-toggle]"), this.locales = Dr(this._localesRaw, {}), this._applyDefaultLang();
     const i = this;
-    return this.menuEl && (this._boundMenuClick = function(c) {
-      if (Mt(c)) return;
-      const s = c.target.closest("button[data-ashlar-translations-lang]");
+    return this.menuEl && (this._boundMenuClick = function(d) {
+      if (Ot(d)) return;
+      const s = d.target.closest("button[data-ashlar-translations-lang]");
       if (!s || !i.menuEl.contains(s)) return;
-      c.preventDefault(), c.stopPropagation();
+      d.preventDefault(), d.stopPropagation();
       const r = s.getAttribute("data-ashlar-translations-lang");
       i.menuEl.getAttribute("data-ashlar-toggle") === "open" && i.menuEl.setAttribute("data-ashlar-toggle", "close"), r && i.addLanguage(r);
-    }, this.menuEl.addEventListener("click", this._boundMenuClick)), this.badgesEl && (this._boundBadgesClick = function(c) {
-      if (Mt(c)) return;
-      const s = c.target.closest("button");
+    }, this.menuEl.addEventListener("click", this._boundMenuClick)), this.badgesEl && (this._boundBadgesClick = function(d) {
+      if (Ot(d)) return;
+      const s = d.target.closest("button");
       if (!s || !i.badgesEl.contains(s)) return;
       const r = s.closest("[data-ashlar-translations-lang]"), l = r ? r.getAttribute("data-ashlar-translations-lang") : null;
-      l && (c.preventDefault(), c.stopPropagation(), i.removeLanguage(l));
-    }, this.badgesEl.addEventListener("click", this._boundBadgesClick)), this._updateDropdown(), this._onRequestAdd = function(c) {
-      c.detail && c.detail.lang && i.addLanguage(c.detail.lang, c.detail.values);
-    }, this._onRequestRemove = function(c) {
-      c.detail && c.detail.lang && i.removeLanguage(c.detail.lang);
-    }, h.addEventListener("ashlar-translations:request-add", this._onRequestAdd), h.addEventListener("ashlar-translations:request-remove", this._onRequestRemove), this._onFill = function(c) {
-      if (c.target !== i.dom || (i._clearLanguages(), !c.detail)) return;
-      const s = xr(c.detail.trans);
+      l && (d.preventDefault(), d.stopPropagation(), i.removeLanguage(l));
+    }, this.badgesEl.addEventListener("click", this._boundBadgesClick)), this._updateDropdown(), this._onRequestAdd = function(d) {
+      d.detail && d.detail.lang && i.addLanguage(d.detail.lang, d.detail.values);
+    }, this._onRequestRemove = function(d) {
+      d.detail && d.detail.lang && i.removeLanguage(d.detail.lang);
+    }, u.addEventListener("ashlar-translations:request-add", this._onRequestAdd), u.addEventListener("ashlar-translations:request-remove", this._onRequestRemove), this._onFill = function(d) {
+      if (d.target !== i.dom || (i._clearLanguages(), !d.detail)) return;
+      const s = Dr(d.detail.trans);
       for (const r of Object.keys(s))
         i.addLanguage(r, s[r]);
-    }, h.addEventListener("ashlar-fill", this._onFill), this._detectExisting(), this;
+    }, u.addEventListener("ashlar-fill", this._onFill), this._detectExisting(), this;
   }
-  o.prototype._applyDefaultLangToWrapper = function(h) {
-    if (!this.defaultLang || !h) return;
-    const i = h.querySelectorAll("input:not([data-ashlar-translatable-lang]), textarea:not([data-ashlar-translatable-lang]), select:not([data-ashlar-translatable-lang])");
-    for (const c of i)
-      c.setAttribute("data-ashlar-translatable-lang", this.defaultLang), this._flaggedOriginals.add(c);
+  o.prototype._applyDefaultLangToWrapper = function(u) {
+    if (!this.defaultLang || !u) return;
+    const i = u.querySelectorAll("input:not([data-ashlar-translatable-lang]), textarea:not([data-ashlar-translatable-lang]), select:not([data-ashlar-translatable-lang])");
+    for (const d of i)
+      d.setAttribute("data-ashlar-translatable-lang", this.defaultLang), this._flaggedOriginals.add(d);
   }, o.prototype._applyDefaultLang = function() {
     if (!this.defaultLang) return;
-    const h = this.dom.querySelectorAll("[data-ashlar-translatable]");
-    for (const i of h)
+    const u = this.dom.querySelectorAll("[data-ashlar-translatable]");
+    for (const i of u)
       this._applyDefaultLangToWrapper(i);
-  }, o.prototype._cloneForWrapper = function(h, i, c) {
-    if (!h || !i || h.querySelector('[data-ashlar-translatable-lang="' + i + '"]')) return;
-    const s = h.getAttribute("data-ashlar-translatable"), r = h.getAttribute("data-ashlar-translations-prefix") || "", l = h.querySelector('[data-ashlar-translatable-lang="' + this.defaultLang + '"]') || h.querySelector("input, textarea, select");
+  }, o.prototype._cloneForWrapper = function(u, i, d) {
+    if (!u || !i || u.querySelector('[data-ashlar-translatable-lang="' + i + '"]')) return;
+    const s = u.getAttribute("data-ashlar-translatable"), r = u.getAttribute("data-ashlar-translations-prefix") || "", l = u.querySelector('[data-ashlar-translatable-lang="' + this.defaultLang + '"]') || u.querySelector("input, textarea, select");
     if (!l) return;
-    const g = on(i, this.locales, this.locale), m = this.dict && this.dict.placeholder || this.placeholderLabel, d = zs(m, g), p = l.cloneNode(l.tagName === "SELECT");
-    p.name = Hs(s, i, r), p.value = c ? js(c, s, r) : "", p.removeAttribute("id"), "placeholder" in p && (p.placeholder = d), p.setAttribute("aria-label", d), p.setAttribute("data-ashlar-translatable-lang", i);
-    const b = h.querySelectorAll("[data-ashlar-translatable-lang]"), f = b.length > 0 ? b[b.length - 1] : l;
-    f.parentNode.insertBefore(p, f.nextSibling), this._clonedFields.add(p);
-  }, o.prototype._syncWrapper = function(h) {
-    if (h) {
-      this._applyDefaultLangToWrapper(h);
+    const g = dn(i, this.locales, this.locale), m = this.dict && this.dict.placeholder || this.placeholderLabel, _ = Ys(m, g), f = l.cloneNode(l.tagName === "SELECT");
+    f.name = Xs(s, i, r), f.value = d ? to(d, s, r) : "", f.removeAttribute("id"), "placeholder" in f && (f.placeholder = _), f.setAttribute("aria-label", _), f.setAttribute("data-ashlar-translatable-lang", i);
+    const y = u.querySelectorAll("[data-ashlar-translatable-lang]"), h = y.length > 0 ? y[y.length - 1] : l;
+    h.parentNode.insertBefore(f, h.nextSibling), this._clonedFields.add(f);
+  }, o.prototype._syncWrapper = function(u) {
+    if (u) {
+      this._applyDefaultLangToWrapper(u);
       for (const i of this.activeLanguages)
-        this._cloneForWrapper(h, i, null);
+        this._cloneForWrapper(u, i, null);
     }
-  }, o.prototype._onSubtreeChange = function(h) {
-    if (!(!h || !h.addedNodes || !h.addedNodes.length))
-      for (let i = 0; i < h.addedNodes.length; i++) {
-        const c = h.addedNodes[i];
-        if (c.nodeType === 1 && (c.matches && c.matches("[data-ashlar-translatable]") && this._syncWrapper(c), c.querySelectorAll)) {
-          const s = c.querySelectorAll("[data-ashlar-translatable]");
+  }, o.prototype._onSubtreeChange = function(u) {
+    if (!(!u || !u.addedNodes || !u.addedNodes.length))
+      for (let i = 0; i < u.addedNodes.length; i++) {
+        const d = u.addedNodes[i];
+        if (d.nodeType === 1 && (d.matches && d.matches("[data-ashlar-translatable]") && this._syncWrapper(d), d.querySelectorAll)) {
+          const s = d.querySelectorAll("[data-ashlar-translatable]");
           for (let r = 0; r < s.length; r++)
             this._syncWrapper(s[r]);
         }
       }
   }, o.prototype._detectExisting = function() {
-    const h = this.dom.querySelectorAll("[data-ashlar-translatable-lang]");
-    for (const i of h) {
-      const c = i.getAttribute("data-ashlar-translatable-lang");
-      c && c !== this.defaultLang && this.activeLanguages.add(c);
+    const u = this.dom.querySelectorAll("[data-ashlar-translatable-lang]");
+    for (const i of u) {
+      const d = i.getAttribute("data-ashlar-translatable-lang");
+      d && d !== this.defaultLang && this.activeLanguages.add(d);
     }
     this.activeLanguages.size > 0 && (this._updateBadges(), this._updateDropdown());
   }, o.prototype._updateDropdown = function() {
     if (!this.menuEl) return;
     this.menuEl.textContent = "";
-    const h = Ks(this.locales, this.activeLanguages, this.defaultLang);
-    for (let c = 0; c < h.length; c++) {
-      const [s, r] = h[c], l = at(this.dom, "ashlar-translations-menu-item") || xe("ashlar-translations-menu-item", "ashlar-translations");
+    const u = Zs(this.locales, this.activeLanguages, this.defaultLang);
+    for (let d = 0; d < u.length; d++) {
+      const [s, r] = u[d], l = it(this.dom, "ashlar-translations-menu-item") || qe("ashlar-translations-menu-item", "ashlar-translations");
       if (!l) return;
       const g = l.querySelector("[data-ashlar-translations-lang]");
       g && (g.setAttribute("data-ashlar-translations-lang", s), g.textContent = r, this.menuEl.appendChild(l));
     }
     const i = this.dom.querySelector("[data-ashlar-translations-add]");
-    i && (this._triggerHiddenSnapshots.has(i) || this._triggerHiddenSnapshots.set(i, i.hidden), i.hidden = h.length === 0);
+    i && (this._triggerHiddenSnapshots.has(i) || this._triggerHiddenSnapshots.set(i, i.hidden), i.hidden = u.length === 0);
   }, o.prototype._updateBadges = function() {
     if (!this.badgesEl) return;
     this.badgesEl.textContent = "";
-    const h = this, i = this.dict && this.dict["remove-label"] || this.removeLabel;
-    this.activeLanguages.forEach(function(c) {
-      const s = at(h.dom, "ashlar-translations-badge") || xe("ashlar-translations-badge", "ashlar-translations");
+    const u = this, i = this.dict && this.dict["remove-label"] || this.removeLabel;
+    this.activeLanguages.forEach(function(d) {
+      const s = it(u.dom, "ashlar-translations-badge") || qe("ashlar-translations-badge", "ashlar-translations");
       if (!s) return;
       const r = s.querySelector("[data-ashlar-translations-lang]");
       if (!r) return;
-      r.setAttribute("data-ashlar-translations-lang", c);
-      const l = on(c, h.locales, h.locale), g = r.querySelector("span");
+      r.setAttribute("data-ashlar-translations-lang", d);
+      const l = dn(d, u.locales, u.locale), g = r.querySelector("span");
       g && (g.textContent = l);
       const m = r.querySelector("button");
-      m && m.setAttribute("aria-label", Ws(i, l)), h.badgesEl.appendChild(s);
+      m && m.setAttribute("aria-label", Js(i, l)), u.badgesEl.appendChild(s);
     });
-  }, o.prototype._removeLanguageFields = function(h) {
-    const i = this.dom.querySelectorAll('[data-ashlar-translatable-lang="' + h + '"]');
-    for (const c of i)
-      this._clonedFields.delete(c), c.parentNode.removeChild(c);
-    this.activeLanguages.delete(h);
+  }, o.prototype._removeLanguageFields = function(u) {
+    const i = this.dom.querySelectorAll('[data-ashlar-translatable-lang="' + u + '"]');
+    for (const d of i)
+      this._clonedFields.delete(d), d.parentNode.removeChild(d);
+    this.activeLanguages.delete(u);
   }, o.prototype._clearLanguages = function() {
-    for (const h of Array.from(this.activeLanguages))
-      this._removeLanguageFields(h);
+    for (const u of Array.from(this.activeLanguages))
+      this._removeLanguageFields(u);
     this._updateDropdown(), this._updateBadges();
-  }, o.prototype.addLanguage = function(h, i) {
-    if (!h || h === this.defaultLang || this.activeLanguages.has(h)) return;
-    const c = on(h, this.locales, this.locale);
+  }, o.prototype.addLanguage = function(u, i) {
+    if (!u || u === this.defaultLang || this.activeLanguages.has(u)) return;
+    const d = dn(u, this.locales, this.locale);
     if ($(this.dom, "ashlar-translations:before-add", {
       target: this.dom,
-      lang: h,
-      langName: c
+      lang: u,
+      langName: d
     }).defaultPrevented) return;
-    this.activeLanguages.add(h), i = i || {};
+    this.activeLanguages.add(u), i = i || {};
     const r = this.dom.querySelectorAll("[data-ashlar-translatable]");
     for (const l of r)
-      this._cloneForWrapper(l, h, i);
+      this._cloneForWrapper(l, u, i);
     this._updateDropdown(), this._updateBadges(), q(this.dom, "ashlar-translations:added", {
       target: this.dom,
-      lang: h,
-      langName: c
+      lang: u,
+      langName: d
     });
   }, o.prototype.sync = function() {
-    const h = this.dom.querySelectorAll("[data-ashlar-translatable]");
-    for (const i of h)
+    const u = this.dom.querySelectorAll("[data-ashlar-translatable]");
+    for (const i of u)
       this._syncWrapper(i);
-  }, o.prototype.removeLanguage = function(h) {
-    !h || h === this.defaultLang || !this.activeLanguages.has(h) || $(this.dom, "ashlar-translations:before-remove", {
+  }, o.prototype.removeLanguage = function(u) {
+    !u || u === this.defaultLang || !this.activeLanguages.has(u) || $(this.dom, "ashlar-translations:before-remove", {
       target: this.dom,
-      lang: h
-    }).defaultPrevented || (this._removeLanguageFields(h), this._updateDropdown(), this._updateBadges(), q(this.dom, "ashlar-translations:removed", {
+      lang: u
+    }).defaultPrevented || (this._removeLanguageFields(u), this._updateDropdown(), this._updateBadges(), q(this.dom, "ashlar-translations:removed", {
       target: this.dom,
-      lang: h
+      lang: u
     }));
   }, o.prototype.getActiveLanguages = function() {
     return new Set(this.activeLanguages);
-  }, o.prototype.hasLanguage = function(h) {
-    return this.activeLanguages.has(h);
+  }, o.prototype.hasLanguage = function(u) {
+    return this.activeLanguages.has(u);
   }, o.prototype.destroy = function() {
     if (!this.dom[e]) return;
     for (const i of this._clonedFields)
@@ -10009,20 +10089,20 @@ function js(t, e, n = "") {
     for (const i of this._flaggedOriginals)
       i.removeAttribute("data-ashlar-translatable-lang");
     this._flaggedOriginals.clear(), this.badgesEl && (this.badgesEl.textContent = "", this._boundBadgesClick && (this.badgesEl.removeEventListener("click", this._boundBadgesClick), this._boundBadgesClick = null)), this.menuEl && (this.menuEl.textContent = "", this._boundMenuClick && (this.menuEl.removeEventListener("click", this._boundMenuClick), this._boundMenuClick = null));
-    const h = this.dom.querySelector("[data-ashlar-translations-add]");
-    h && this._triggerHiddenSnapshots.has(h) && (h.hidden = this._triggerHiddenSnapshots.get(h), this._triggerHiddenSnapshots.delete(h)), this.dom.removeEventListener("ashlar-translations:request-add", this._onRequestAdd), this.dom.removeEventListener("ashlar-translations:request-remove", this._onRequestRemove), this.dom.removeEventListener("ashlar-fill", this._onFill), this.activeLanguages.clear(), delete this.dom[e];
+    const u = this.dom.querySelector("[data-ashlar-translations-add]");
+    u && this._triggerHiddenSnapshots.has(u) && (u.hidden = this._triggerHiddenSnapshots.get(u), this._triggerHiddenSnapshots.delete(u)), this.dom.removeEventListener("ashlar-translations:request-add", this._onRequestAdd), this.dom.removeEventListener("ashlar-translations:request-remove", this._onRequestRemove), this.dom.removeEventListener("ashlar-fill", this._onFill), this.activeLanguages.clear(), delete this.dom[e];
   }, j(t, e, o, "ashlar-translations", {
     attributes: n,
-    onSubtreeChange: function(h, i) {
-      h[e] && h[e]._onSubtreeChange(i);
+    onSubtreeChange: function(u, i) {
+      u[e] && u[e]._onSubtreeChange(i);
     }
   });
 })();
-const Vs = "ashlar-autosave:", Gs = 1e3;
-function $s(t, e) {
-  return e ? Vs + (t || "") + ":" + e : null;
+const eo = "ashlar-autosave:", no = 1e3;
+function ro(t, e) {
+  return e ? eo + (t || "") + ":" + e : null;
 }
-function Qs(t, e = Gs) {
+function ao(t, e = no) {
   if (t == null) return 0;
   if (t === "") return e;
   const n = parseInt(String(t), 10);
@@ -10031,7 +10111,7 @@ function Qs(t, e = Gs) {
 (function() {
   const t = "data-ashlar-autosave", e = "ashlarAutosave", n = "data-ashlar-autosave-clear", a = "data-ashlar-autosave-debounce-input", o = '[data-ashlar-autosave-exclude], input[type="password"]';
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  const h = {
+  const u = {
     "data-ashlar-autosave": { type: "string", description: "Form autosave storage key identifier" },
     "data-ashlar-autosave-debounce-input": { type: "integer", fallback: 500, min: 0, description: "Debounce delay in milliseconds before saving on input events" },
     "data-ashlar-autosave-clear": { type: "marker", description: "Designates a button that clears saved form data from localStorage" },
@@ -10041,44 +10121,44 @@ function Qs(t, e = Gs) {
     const r = s.tagName;
     return r === "INPUT" || r === "TEXTAREA" || r === "SELECT";
   }
-  function c(s) {
-    const l = s.getAttribute(t) || s.id, g = $s(window.location.pathname, l);
+  function d(s) {
+    const l = s.getAttribute(t) || s.id, g = ro(window.location.pathname, l);
     if (!g) {
       K("ashlar-autosave: form needs an id or data-ashlar-autosave value", s);
       return;
     }
     this.dom = s, this.key = g;
     let m = null;
-    function d() {
-      const u = Dn(s, { exclude: o });
+    function _() {
+      const c = Pn(s, { exclude: o });
       try {
-        localStorage.setItem(g, JSON.stringify(u));
+        localStorage.setItem(g, JSON.stringify(c));
       } catch {
         return;
       }
-      q(s, "ashlar-autosave:saved", { target: s, data: u });
+      q(s, "ashlar-autosave:saved", { target: s, data: c });
     }
-    function p() {
-      let u;
+    function f() {
+      let c;
       try {
-        u = localStorage.getItem(g);
+        c = localStorage.getItem(g);
       } catch {
         return;
       }
-      if (!u) return;
-      let _;
+      if (!c) return;
+      let p;
       try {
-        _ = JSON.parse(u);
+        p = JSON.parse(c);
       } catch {
         return;
       }
-      if ($(s, "ashlar-autosave:before-restore", { target: s, data: _ }).defaultPrevented) return;
-      const T = On(s, _);
+      if ($(s, "ashlar-autosave:before-restore", { target: s, data: p }).defaultPrevented) return;
+      const T = Fn(s, p);
       for (let L = 0; L < T.length; L++)
         T[L].dispatchEvent(new Event("input", { bubbles: !0 })), T[L].dispatchEvent(new Event("change", { bubbles: !0 }));
-      q(s, "ashlar-autosave:restored", { target: s, data: _ });
+      q(s, "ashlar-autosave:restored", { target: s, data: p });
     }
-    function b() {
+    function y() {
       try {
         localStorage.removeItem(g);
       } catch {
@@ -10086,28 +10166,28 @@ function Qs(t, e = Gs) {
       }
       q(s, "ashlar-autosave:cleared", { target: s });
     }
-    this._onFocusout = function(u) {
-      const _ = u.target;
-      i(_) && _.name && !_.matches(o) && d();
-    }, this._onChange = function(u) {
-      const _ = u.target;
-      i(_) && _.name && !_.matches(o) && d();
+    this._onFocusout = function(c) {
+      const p = c.target;
+      i(p) && p.name && !p.matches(o) && _();
+    }, this._onChange = function(c) {
+      const p = c.target;
+      i(p) && p.name && !p.matches(o) && _();
     }, this._onSubmit = function() {
-      b();
+      y();
     }, this._onReset = function() {
-      b();
-    }, this._onClearClick = function(u) {
-      u.target.closest("[" + n + "]") && b();
+      y();
+    }, this._onClearClick = function(c) {
+      c.target.closest("[" + n + "]") && y();
     }, s.addEventListener("focusout", this._onFocusout), s.addEventListener("change", this._onChange), s.addEventListener("submit", this._onSubmit), s.addEventListener("reset", this._onReset), s.addEventListener("click", this._onClearClick);
-    const f = Qs(s.getAttribute(a));
-    return f > 0 && (this._onInput = function(u) {
-      const _ = u.target;
-      !i(_) || !_.name || _.matches(o) || (m !== null && clearTimeout(m), m = setTimeout(d, f));
+    const h = ao(s.getAttribute(a));
+    return h > 0 && (this._onInput = function(c) {
+      const p = c.target;
+      !i(p) || !p.name || p.matches(o) || (m !== null && clearTimeout(m), m = setTimeout(_, h));
     }, s.addEventListener("input", this._onInput)), this._getInputTimer = function() {
       return m;
-    }, p(), this;
+    }, f(), this;
   }
-  c.prototype.destroy = function() {
+  d.prototype.destroy = function() {
     if (this.dom[e]) {
       if (this.dom.removeEventListener("focusout", this._onFocusout), this.dom.removeEventListener("change", this._onChange), this.dom.removeEventListener("submit", this._onSubmit), this.dom.removeEventListener("reset", this._onReset), this.dom.removeEventListener("click", this._onClearClick), this._onInput) {
         this.dom.removeEventListener("input", this._onInput);
@@ -10116,8 +10196,8 @@ function Qs(t, e = Gs) {
       }
       delete this.dom[e];
     }
-  }, j(t, e, c, "ashlar-autosave", {
-    attributes: h
+  }, j(t, e, d, "ashlar-autosave", {
+    attributes: u
   });
 })();
 (function() {
@@ -10164,11 +10244,11 @@ function Qs(t, e = Gs) {
     XMP: !0,
     NOEMBED: !0,
     NOFRAMES: !0
-  }, h = /^(?:https?:|mailto:|\/|#)/i;
-  function i(w) {
-    return h.test(String(w ?? "").replace(/[\u0000-\u0020\u007f]/g, ""));
+  }, u = /^(?:https?:|mailto:|\/|#)/i;
+  function i(A) {
+    return u.test(String(A ?? "").replace(/[\u0000-\u0020\u007f]/g, ""));
   }
-  const c = {
+  const d = {
     bold: "bold",
     italic: "italic",
     underline: "underline",
@@ -10185,32 +10265,32 @@ function Qs(t, e = Gs) {
     "unordered-list": "insertUnorderedList"
   };
   let l = 0;
-  function g(w) {
-    return !!(c[w] || s[w] || r[w] || w === "link");
+  function g(A) {
+    return !!(d[A] || s[A] || r[A] || A === "link");
   }
-  function m(w) {
-    if (w[e]) return w[e];
-    w[e] = this, this.dom = w;
+  function m(A) {
+    if (A[e]) return A[e];
+    A[e] = this, this.dom = A;
     const v = this;
-    if (this._textarea = w.querySelector("textarea"), !this._textarea)
-      return K("[ashlar-editor] No <textarea> found inside", w), this;
-    const y = this._textarea.getAttribute("placeholder") || "";
-    this._textarea.setAttribute("data-ashlar-editor-source", ""), this._surface = document.createElement("div"), this._surface.className = "ashlar-editor__surface", this._surface.setAttribute("contenteditable", "true"), this._surface.setAttribute("role", "textbox"), this._surface.setAttribute("aria-multiline", "true"), y && this._surface.setAttribute("data-ashlar-placeholder", y);
-    const A = this._textarea.id;
-    if (A) {
-      const I = w.querySelector('label[for="' + A + '"]');
-      I && (I.id || (I.id = A + "-label"), this._surface.setAttribute("aria-labelledby", I.id));
+    if (this._textarea = A.querySelector("textarea"), !this._textarea)
+      return K("[ashlar-editor] No <textarea> found inside", A), this;
+    const w = this._textarea.getAttribute("placeholder") || "";
+    this._textarea.setAttribute("data-ashlar-editor-source", ""), this._surface = document.createElement("div"), this._surface.className = "ashlar-editor__surface", this._surface.setAttribute("contenteditable", "true"), this._surface.setAttribute("role", "textbox"), this._surface.setAttribute("aria-multiline", "true"), w && this._surface.setAttribute("data-ashlar-placeholder", w);
+    const b = this._textarea.id;
+    if (b) {
+      const R = A.querySelector('label[for="' + b + '"]');
+      R && (R.id || (R.id = b + "-label"), this._surface.setAttribute("aria-labelledby", R.id));
     }
-    this._surface.id = A ? A + "-surface" : "ashlar-editor-surface-" + ++l;
+    this._surface.id = b ? b + "-surface" : "ashlar-editor-surface-" + ++l;
     const S = this._textarea.value.trim();
     S && this._setSurfaceHTML(S) && this._syncToTextarea();
-    const C = w.querySelector('[role="toolbar"]');
-    if (C && C.nextSibling ? w.insertBefore(this._surface, C.nextSibling) : w.appendChild(this._surface), C) {
+    const C = A.querySelector('[role="toolbar"]');
+    if (C && C.nextSibling ? A.insertBefore(this._surface, C.nextSibling) : A.appendChild(this._surface), C) {
       C.setAttribute("aria-controls", this._surface.id);
-      const I = C.querySelectorAll("[data-ashlar-editor-action]");
-      for (let k = 0; k < I.length; k++) {
-        const R = I[k].getAttribute("data-ashlar-editor-action");
-        g(R) && I[k].setAttribute("aria-pressed", "false");
+      const R = C.querySelectorAll("[data-ashlar-editor-action]");
+      for (let k = 0; k < R.length; k++) {
+        const I = R[k].getAttribute("data-ashlar-editor-action");
+        g(I) && R[k].setAttribute("aria-pressed", "false");
       }
     }
     return this._onInput = function() {
@@ -10218,24 +10298,24 @@ function Qs(t, e = Gs) {
         html: v._textarea.value,
         target: v.dom
       });
-    }, this._onMousedownToolbar = function(I) {
-      I.target.closest("[data-ashlar-editor-action]") && I.preventDefault();
-    }, this._onClickToolbar = function(I) {
-      const k = I.target.closest("[data-ashlar-editor-action]");
+    }, this._onMousedownToolbar = function(R) {
+      R.target.closest("[data-ashlar-editor-action]") && R.preventDefault();
+    }, this._onClickToolbar = function(R) {
+      const k = R.target.closest("[data-ashlar-editor-action]");
       if (!k) return;
-      const R = k.getAttribute("data-ashlar-editor-action");
-      v._execAction(R);
-    }, this._onPaste = function(I) {
-      I.preventDefault();
-      const k = b(I.clipboardData);
+      const I = k.getAttribute("data-ashlar-editor-action");
+      v._execAction(I);
+    }, this._onPaste = function(R) {
+      R.preventDefault();
+      const k = y(R.clipboardData);
       k && v._execEditCommand("insertHTML", k);
-    }, this._onDragOver = function(I) {
-      const k = I.dataTransfer;
-      !k || !k.types.includes("text/html") && !k.types.includes("text/plain") || (I.preventDefault(), k.dropEffect = "copy");
-    }, this._onDrop = function(I) {
-      f(v, I);
-    }, this._onKeydown = function(I) {
-      T(v, I);
+    }, this._onDragOver = function(R) {
+      const k = R.dataTransfer;
+      !k || !k.types.includes("text/html") && !k.types.includes("text/plain") || (R.preventDefault(), k.dropEffect = "copy");
+    }, this._onDrop = function(R) {
+      h(v, R);
+    }, this._onKeydown = function(R) {
+      T(v, R);
     }, this._listeningSelection = !1, this._rafSelection = null, this._onSelectionChange = function() {
       v._rafSelection || (v._rafSelection = requestAnimationFrame(function() {
         v._rafSelection = null, document.contains(v._surface) && v._updateActiveStates();
@@ -10249,98 +10329,98 @@ function Qs(t, e = Gs) {
     }, this._onBlur = function() {
       v._detachSelection(), v._syncToTextarea(), q(v.dom, "ashlar-editor:blur", { target: v.dom });
     }, this._onTextareaInput = function() {
-      const I = v._surface.innerHTML;
-      v._setSurfaceHTML(v._textarea.value) && v._syncToTextarea(), v._surface.innerHTML !== I && q(v.dom, "ashlar-editor:changed", {
+      const R = v._surface.innerHTML;
+      v._setSurfaceHTML(v._textarea.value) && v._syncToTextarea(), v._surface.innerHTML !== R && q(v.dom, "ashlar-editor:changed", {
         html: v._surface.innerHTML,
         target: v.dom
       });
-    }, this._surface.addEventListener("input", this._onInput), this._surface.addEventListener("paste", this._onPaste), this._surface.addEventListener("dragover", this._onDragOver), this._surface.addEventListener("drop", this._onDrop), this._surface.addEventListener("keydown", this._onKeydown), this._surface.addEventListener("focus", this._onFocus), this._surface.addEventListener("blur", this._onBlur), this._textarea.addEventListener("input", this._onTextareaInput), C && (C.addEventListener("mousedown", this._onMousedownToolbar), C.addEventListener("click", this._onClickToolbar)), this._onSetContent = function(I) {
-      const k = I.detail && I.detail.html;
+    }, this._surface.addEventListener("input", this._onInput), this._surface.addEventListener("paste", this._onPaste), this._surface.addEventListener("dragover", this._onDragOver), this._surface.addEventListener("drop", this._onDrop), this._surface.addEventListener("keydown", this._onKeydown), this._surface.addEventListener("focus", this._onFocus), this._surface.addEventListener("blur", this._onBlur), this._textarea.addEventListener("input", this._onTextareaInput), C && (C.addEventListener("mousedown", this._onMousedownToolbar), C.addEventListener("click", this._onClickToolbar)), this._onSetContent = function(R) {
+      const k = R.detail && R.detail.html;
       k !== void 0 && (v._setSurfaceHTML(k), v._syncToTextarea(), q(v.dom, "ashlar-editor:changed", {
         html: v._textarea.value,
         target: v.dom
       }));
-    }, w.addEventListener("ashlar-editor:set-content", this._onSetContent), this._formReset = he(this._textarea, function() {
-      v._setSurfaceHTML(v._textarea.value) && v._syncToTextarea(), q(w, "ashlar-editor:changed", {
+    }, A.addEventListener("ashlar-editor:set-content", this._onSetContent), this._formReset = he(this._textarea, function() {
+      v._setSurfaceHTML(v._textarea.value) && v._syncToTextarea(), q(A, "ashlar-editor:changed", {
         html: v._surface.innerHTML,
-        target: w
+        target: A
       });
     }), this;
   }
-  m.prototype._setSurfaceHTML = function(w) {
-    const v = [], y = { mutated: !1 }, A = _(w == null ? "" : String(w), v, y);
-    return this._surface.innerHTML !== A && (this._surface.innerHTML = A), v.length && wt(this.dom) && K("[ashlar-editor] Sanitizer removed: " + v.join(", "), this.dom), v.length > 0 || y.mutated;
+  m.prototype._setSurfaceHTML = function(A) {
+    const v = [], w = { mutated: !1 }, b = p(A == null ? "" : String(A), v, w);
+    return this._surface.innerHTML !== b && (this._surface.innerHTML = b), v.length && wt(this.dom) && K("[ashlar-editor] Sanitizer removed: " + v.join(", "), this.dom), v.length > 0 || w.mutated;
   }, m.prototype._syncToTextarea = function() {
     this._textarea && (this._textarea.value = this._surface.innerHTML);
-  }, m.prototype._execEditCommand = function(w, v = null) {
-    const y = this._surface, A = y.innerHTML;
+  }, m.prototype._execEditCommand = function(A, v = null) {
+    const w = this._surface, b = w.innerHTML;
     let S = !1;
     const C = () => {
       S = !0;
     };
-    y.addEventListener("input", C, !0);
+    w.addEventListener("input", C, !0);
     try {
-      document.execCommand(w, !1, v);
+      document.execCommand(A, !1, v);
     } finally {
-      y.removeEventListener("input", C, !0);
+      w.removeEventListener("input", C, !0);
     }
-    !S && y.innerHTML !== A && this._onInput();
-  }, m.prototype._execAction = function(w) {
-    if (!(!w || $(this.dom, "ashlar-editor:before-change", {
-      action: w,
+    !S && w.innerHTML !== b && this._onInput();
+  }, m.prototype._execAction = function(A) {
+    if (!(!A || $(this.dom, "ashlar-editor:before-change", {
+      action: A,
       target: this.dom
     }).defaultPrevented)) {
-      if (this._surface.focus(), c[w])
-        this._execEditCommand(c[w]);
-      else if (s[w]) {
-        const y = s[w], A = d(this._surface);
-        A && A.toLowerCase() === y ? this._execEditCommand("formatBlock", "<p>") : this._execEditCommand("formatBlock", "<" + y + ">");
-      } else r[w] ? this._execEditCommand(r[w]) : w === "link" ? L(this) : w === "unlink" ? this._execEditCommand("unlink") : w === "clear" && (this._execEditCommand("removeFormat"), this._execEditCommand("formatBlock", "<p>"));
+      if (this._surface.focus(), d[A])
+        this._execEditCommand(d[A]);
+      else if (s[A]) {
+        const w = s[A], b = _(this._surface);
+        b && b.toLowerCase() === w ? this._execEditCommand("formatBlock", "<p>") : this._execEditCommand("formatBlock", "<" + w + ">");
+      } else r[A] ? this._execEditCommand(r[A]) : A === "link" ? L(this) : A === "unlink" ? this._execEditCommand("unlink") : A === "clear" && (this._execEditCommand("removeFormat"), this._execEditCommand("formatBlock", "<p>"));
       this._syncToTextarea(), this._updateActiveStates();
     }
   }, m.prototype._updateActiveStates = function() {
-    const w = this.dom.querySelector('[role="toolbar"]');
-    if (!w) return;
+    const A = this.dom.querySelector('[role="toolbar"]');
+    if (!A) return;
     const v = window.getSelection();
     if (!v || v.rangeCount === 0) return;
-    const y = v.anchorNode;
-    if (!y || !this._surface.contains(y)) return;
-    const A = w.querySelectorAll("[data-ashlar-editor-action]");
-    for (let S = 0; S < A.length; S++) {
-      const C = A[S], I = C.getAttribute("data-ashlar-editor-action");
+    const w = v.anchorNode;
+    if (!w || !this._surface.contains(w)) return;
+    const b = A.querySelectorAll("[data-ashlar-editor-action]");
+    for (let S = 0; S < b.length; S++) {
+      const C = b[S], R = C.getAttribute("data-ashlar-editor-action");
       let k = !1;
-      if (c[I])
+      if (d[R])
         try {
-          k = document.queryCommandState(c[I]);
+          k = document.queryCommandState(d[R]);
         } catch {
         }
-      else if (s[I]) {
-        const R = d(this._surface);
-        k = R && R.toLowerCase() === s[I];
-      } else if (r[I])
+      else if (s[R]) {
+        const I = _(this._surface);
+        k = I && I.toLowerCase() === s[R];
+      } else if (r[R])
         try {
-          k = document.queryCommandState(r[I]);
+          k = document.queryCommandState(r[R]);
         } catch {
         }
-      else I === "link" && (k = !!p(v.anchorNode, "A", this._surface));
-      if (g(I)) {
-        const R = String(k);
-        C.getAttribute("aria-pressed") !== R && C.setAttribute("aria-pressed", R);
+      else R === "link" && (k = !!f(v.anchorNode, "A", this._surface));
+      if (g(R)) {
+        const I = String(k);
+        C.getAttribute("aria-pressed") !== I && C.setAttribute("aria-pressed", I);
       }
       k ? C.classList.contains("ashlar-editor-active") || C.classList.add("ashlar-editor-active") : C.classList.contains("ashlar-editor-active") && C.classList.remove("ashlar-editor-active");
     }
   }, m.prototype.getHTML = function() {
     return this._surface ? this._surface.innerHTML : "";
-  }, m.prototype.setHTML = function(w) {
-    this._surface && (this._setSurfaceHTML(w), this._syncToTextarea(), q(this.dom, "ashlar-editor:changed", {
+  }, m.prototype.setHTML = function(A) {
+    this._surface && (this._setSurfaceHTML(A), this._syncToTextarea(), q(this.dom, "ashlar-editor:changed", {
       html: this._textarea.value,
       target: this.dom
     }));
   }, m.prototype.destroy = function() {
     if (this.dom[e] !== this) return;
     this._surface && (this._surface.removeEventListener("input", this._onInput), this._surface.removeEventListener("paste", this._onPaste), this._surface.removeEventListener("dragover", this._onDragOver), this._surface.removeEventListener("drop", this._onDrop), this._surface.removeEventListener("keydown", this._onKeydown), this._surface.removeEventListener("focus", this._onFocus), this._surface.removeEventListener("blur", this._onBlur), this._surface.remove());
-    const w = this.dom.querySelector('[role="toolbar"]');
-    if (w && (w.removeEventListener("mousedown", this._onMousedownToolbar), w.removeEventListener("click", this._onClickToolbar)), this._detachSelection ? this._detachSelection() : document.removeEventListener("selectionchange", this._onSelectionChange), this.dom.removeEventListener("ashlar-editor:set-content", this._onSetContent), this._formReset && this._formReset.dispose(), this._textarea && (this._onTextareaInput && this._textarea.removeEventListener("input", this._onTextareaInput), this._textarea.removeAttribute("data-ashlar-editor-source")), this._closeLinkPopover)
+    const A = this.dom.querySelector('[role="toolbar"]');
+    if (A && (A.removeEventListener("mousedown", this._onMousedownToolbar), A.removeEventListener("click", this._onClickToolbar)), this._detachSelection ? this._detachSelection() : document.removeEventListener("selectionchange", this._onSelectionChange), this.dom.removeEventListener("ashlar-editor:set-content", this._onSetContent), this._formReset && this._formReset.dispose(), this._textarea && (this._onTextareaInput && this._textarea.removeEventListener("input", this._onTextareaInput), this._textarea.removeAttribute("data-ashlar-editor-source")), this._closeLinkPopover)
       this._closeLinkPopover();
     else {
       const v = this.dom.querySelector(".ashlar-editor__link-popover");
@@ -10348,166 +10428,166 @@ function Qs(t, e = Gs) {
     }
     delete this.dom[e];
   };
-  function d(w) {
+  function _(A) {
     const v = window.getSelection();
     if (!v || v.rangeCount === 0) return null;
-    let y = v.anchorNode;
-    if (!y) return null;
-    for (; y && y !== w; ) {
-      if (y.nodeType === 1) {
-        const A = y.tagName;
-        if (A === "H2" || A === "H3" || A === "H4" || A === "BLOCKQUOTE" || A === "PRE" || A === "P")
-          return A;
+    let w = v.anchorNode;
+    if (!w) return null;
+    for (; w && w !== A; ) {
+      if (w.nodeType === 1) {
+        const b = w.tagName;
+        if (b === "H2" || b === "H3" || b === "H4" || b === "BLOCKQUOTE" || b === "PRE" || b === "P")
+          return b;
       }
-      y = y.parentNode;
-    }
-    return null;
-  }
-  function p(w, v, y) {
-    for (; w && w !== y; ) {
-      if (w.nodeType === 1 && w.tagName === v)
-        return w;
       w = w.parentNode;
     }
     return null;
   }
-  function b(w) {
-    if (!w) return "";
-    const v = w.getData("text/html");
-    if (v) return _(v);
-    const y = w.getData("text/plain");
-    if (!y) return "";
-    const A = y.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>");
-    return _("<p>" + A + "</p>");
+  function f(A, v, w) {
+    for (; A && A !== w; ) {
+      if (A.nodeType === 1 && A.tagName === v)
+        return A;
+      A = A.parentNode;
+    }
+    return null;
   }
-  function f(w, v) {
-    var k, R;
+  function y(A) {
+    if (!A) return "";
+    const v = A.getData("text/html");
+    if (v) return p(v);
+    const w = A.getData("text/plain");
+    if (!w) return "";
+    const b = w.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>");
+    return p("<p>" + b + "</p>");
+  }
+  function h(A, v) {
+    var k, I;
     if (v.defaultPrevented) return;
     v.preventDefault();
-    const y = b(v.dataTransfer);
-    if (!y) return;
-    const A = w._surface, S = (k = document.caretPositionFromPoint) == null ? void 0 : k.call(document, v.clientX, v.clientY);
+    const w = y(v.dataTransfer);
+    if (!w) return;
+    const b = A._surface, S = (k = document.caretPositionFromPoint) == null ? void 0 : k.call(document, v.clientX, v.clientY);
     let C = document.createRange();
-    S ? C.setStart(S.offsetNode, S.offset) : C = ((R = document.caretRangeFromPoint) == null ? void 0 : R.call(document, v.clientX, v.clientY)) || C, A.contains(C.startContainer) || (C.selectNodeContents(A), C.collapse(!1)), A.focus({ preventScroll: !0 });
-    const I = document.getSelection();
-    I.removeAllRanges(), I.addRange(C), w._execEditCommand("insertHTML", y);
+    S ? C.setStart(S.offsetNode, S.offset) : C = ((I = document.caretRangeFromPoint) == null ? void 0 : I.call(document, v.clientX, v.clientY)) || C, b.contains(C.startContainer) || (C.selectNodeContents(b), C.collapse(!1)), b.focus({ preventScroll: !0 });
+    const R = document.getSelection();
+    R.removeAllRanges(), R.addRange(C), A._execEditCommand("insertHTML", w);
   }
-  function u(w, v) {
-    w && w.indexOf(v) === -1 && w.push(v);
+  function c(A, v) {
+    A && A.indexOf(v) === -1 && A.push(v);
   }
-  function _(w, v, y) {
-    const A = document.createElement("template");
-    return A.innerHTML = w, E(A.content, v, y), A.innerHTML;
+  function p(A, v, w) {
+    const b = document.createElement("template");
+    return b.innerHTML = A, E(b.content, v, w), b.innerHTML;
   }
-  function E(w, v, y) {
-    const A = Array.from(w.childNodes);
-    for (let S = 0; S < A.length; S++) {
-      const C = A[S];
+  function E(A, v, w) {
+    const b = Array.from(A.childNodes);
+    for (let S = 0; S < b.length; S++) {
+      const C = b[S];
       if (C.nodeType === 3) continue;
       if (C.nodeType !== 1) {
-        y && (y.mutated = !0), w.removeChild(C);
+        w && (w.mutated = !0), A.removeChild(C);
         continue;
       }
-      const I = C.tagName, k = I.toLowerCase();
-      if (C.namespaceURI !== "http://www.w3.org/1999/xhtml" || o[I]) {
-        u(v, k), y && (y.mutated = !0), w.removeChild(C);
+      const R = C.tagName, k = R.toLowerCase();
+      if (C.namespaceURI !== "http://www.w3.org/1999/xhtml" || o[R]) {
+        c(v, k), w && (w.mutated = !0), A.removeChild(C);
         continue;
       }
-      if (a[I]) {
-        const R = Array.from(C.attributes);
-        for (let x = 0; x < R.length; x++) {
-          const O = R[x].name;
-          if (I === "A" && O === "href") {
+      if (a[R]) {
+        const I = Array.from(C.attributes);
+        for (let x = 0; x < I.length; x++) {
+          const O = I[x].name;
+          if (R === "A" && O === "href") {
             const M = C.getAttribute("href") || "";
             if (!i(M))
-              u(v, "a[href]"), y && (y.mutated = !0), C.removeAttribute("href");
+              c(v, "a[href]"), w && (w.mutated = !0), C.removeAttribute("href");
             else {
               const N = M.replace(/[\u0000-\u001f\u007f]+/g, "").trim();
-              N !== M && (C.setAttribute("href", N), y && (y.mutated = !0));
+              N !== M && (C.setAttribute("href", N), w && (w.mutated = !0));
             }
           } else {
-            if (I === "A" && O === "rel" && C.getAttribute("rel") === "noopener noreferrer")
+            if (R === "A" && O === "rel" && C.getAttribute("rel") === "noopener noreferrer")
               continue;
-            u(v, k + "[" + O + "]"), y && (y.mutated = !0), C.removeAttribute(O);
+            c(v, k + "[" + O + "]"), w && (w.mutated = !0), C.removeAttribute(O);
           }
         }
-        I === "A" && C.getAttribute("rel") !== "noopener noreferrer" && (C.setAttribute("rel", "noopener noreferrer"), y && (y.mutated = !0)), E(C, v, y);
+        R === "A" && C.getAttribute("rel") !== "noopener noreferrer" && (C.setAttribute("rel", "noopener noreferrer"), w && (w.mutated = !0)), E(C, v, w);
       } else {
-        for (E(C, v, y), u(v, k), y && (y.mutated = !0); C.firstChild; )
-          w.insertBefore(C.firstChild, C);
-        w.removeChild(C);
+        for (E(C, v, w), c(v, k), w && (w.mutated = !0); C.firstChild; )
+          A.insertBefore(C.firstChild, C);
+        A.removeChild(C);
       }
     }
   }
-  function T(w, v) {
+  function T(A, v) {
     if (!(v.ctrlKey || v.metaKey)) return;
-    let y = null;
+    let w = null;
     switch (v.key.toLowerCase()) {
       case "b":
-        y = "bold";
+        w = "bold";
         break;
       case "i":
-        y = "italic";
+        w = "italic";
         break;
       case "u":
-        y = "underline";
+        w = "underline";
         break;
       case "k":
-        y = "link";
+        w = "link";
         break;
     }
-    y && (v.preventDefault(), w._execAction(y));
+    w && (v.preventDefault(), A._execAction(w));
   }
-  function L(w) {
+  function L(A) {
     const v = window.getSelection();
     if (!v || v.rangeCount === 0) return;
-    const y = p(v.anchorNode, "A", w._surface), A = v.getRangeAt(0).cloneRange();
-    w._closeLinkPopover && w._closeLinkPopover();
-    const S = at(w.dom, "ashlar-editor-link-popover", "ashlar-editor");
+    const w = f(v.anchorNode, "A", A._surface), b = v.getRangeAt(0).cloneRange();
+    A._closeLinkPopover && A._closeLinkPopover();
+    const S = it(A.dom, "ashlar-editor-link-popover", "ashlar-editor");
     if (!S) return;
     const C = S.firstElementChild;
     if (!C) return;
-    const I = C.querySelector('input[type="url"]'), k = C.querySelector('[data-ashlar-editor-action="confirm-link"]'), R = C.querySelector('[data-ashlar-editor-action="cancel-link"]');
-    y && (I.value = y.getAttribute("href") || "");
-    const x = w.dom.querySelector('[role="toolbar"]');
-    x ? x.after(C) : w.dom.insertBefore(C, w._surface), I.focus();
+    const R = C.querySelector('input[type="url"]'), k = C.querySelector('[data-ashlar-editor-action="confirm-link"]'), I = C.querySelector('[data-ashlar-editor-action="cancel-link"]');
+    w && (R.value = w.getAttribute("href") || "");
+    const x = A.dom.querySelector('[role="toolbar"]');
+    x ? x.after(C) : A.dom.insertBefore(C, A._surface), R.focus();
     function O() {
       const W = window.getSelection();
-      W.removeAllRanges(), W.addRange(A);
+      W.removeAllRanges(), W.addRange(b);
     }
     function M() {
-      document.removeEventListener("mousedown", H), w._closeLinkPopover = null, C.remove();
+      document.removeEventListener("mousedown", H), A._closeLinkPopover = null, C.remove();
     }
     function N() {
-      const W = I.value.replace(/[\u0000-\u001f\u007f]+/g, "").trim();
-      if (M(), O(), w._surface.focus(), !(W && !i(W)))
+      const W = R.value.replace(/[\u0000-\u001f\u007f]+/g, "").trim();
+      if (M(), O(), A._surface.focus(), !(W && !i(W)))
         if (W)
-          if (y)
-            y.setAttribute("href", W), y.setAttribute("rel", "noopener noreferrer"), w._syncToTextarea(), q(w.dom, "ashlar-editor:changed", {
-              html: w._textarea.value,
-              target: w.dom
+          if (w)
+            w.setAttribute("href", W), w.setAttribute("rel", "noopener noreferrer"), A._syncToTextarea(), q(A.dom, "ashlar-editor:changed", {
+              html: A._textarea.value,
+              target: A.dom
             });
           else {
-            w._execEditCommand("createLink", W);
+            A._execEditCommand("createLink", W);
             const G = window.getSelection();
             if (G && G.anchorNode) {
-              const tt = p(G.anchorNode, "A", w._surface);
-              tt && (tt.setAttribute("rel", "noopener noreferrer"), w._syncToTextarea());
+              const st = f(G.anchorNode, "A", A._surface);
+              st && (st.setAttribute("rel", "noopener noreferrer"), A._syncToTextarea());
             }
           }
-        else y && w._execEditCommand("unlink");
+        else w && A._execEditCommand("unlink");
     }
     function B() {
-      M(), O(), w._surface.focus();
+      M(), O(), A._surface.focus();
     }
     function U() {
       M();
     }
     function H(W) {
-      const G = w.dom.contains(W.target) && W.target.closest('[data-ashlar-editor-action="link"]');
+      const G = A.dom.contains(W.target) && W.target.closest('[data-ashlar-editor-action="link"]');
       !C.contains(W.target) && !G && U();
     }
-    w._closeLinkPopover = M, k.addEventListener("click", N), R.addEventListener("click", B), I.addEventListener("keydown", function(W) {
+    A._closeLinkPopover = M, k.addEventListener("click", N), I.addEventListener("click", B), R.addEventListener("keydown", function(W) {
       W.key === "Enter" ? (W.preventDefault(), N()) : W.key === "Escape" && (W.preventDefault(), B());
     }), document.addEventListener("mousedown", H);
   }
@@ -10520,22 +10600,22 @@ function Qs(t, e = Gs) {
   typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar._fillDeclarativeBound = !0);
   const t = { ashlarFillForm: !0, ashlarFillStore: !0 };
   function e(a) {
-    const o = {}, h = a.dataset;
-    for (const i in h) {
+    const o = {}, u = a.dataset;
+    for (const i in u) {
       if (!i.startsWith("ashlarFill") || t[i]) continue;
-      const c = i.slice(10);
-      c && (o[c.charAt(0).toLowerCase() + c.slice(1)] = h[i]);
+      const d = i.slice(10);
+      d && (o[d.charAt(0).toLowerCase() + d.slice(1)] = u[i]);
     }
     return o;
   }
   function n(a, o) {
-    const h = window.CSS && CSS.escape ? CSS.escape(o) : o, i = document.querySelectorAll('[data-ashlar-fill-id="' + h + '"]');
+    const u = window.CSS && CSS.escape ? CSS.escape(o) : o, i = document.querySelectorAll('[data-ashlar-fill-id="' + u + '"]');
     if (i.length === 0) return null;
-    for (let c = 0; c < i.length; c++) {
-      const s = i[c].getAttribute("data-ashlar-fill-form");
+    for (let d = 0; d < i.length; d++) {
+      const s = i[d].getAttribute("data-ashlar-fill-form");
       if (s) {
         const r = document.getElementById(s);
-        if (r && a.contains(r)) return i[c];
+        if (r && a.contains(r)) return i[d];
       }
     }
     return i[0];
@@ -10544,25 +10624,25 @@ function Qs(t, e = Gs) {
     if (a.ctrlKey || a.metaKey || a.button === 1) return;
     const o = a.target.closest("[data-ashlar-fill-form]");
     if (!o) return;
-    const h = o.getAttribute("data-ashlar-fill-form"), i = document.getElementById(h);
+    const u = o.getAttribute("data-ashlar-fill-form"), i = document.getElementById(u);
     if (!i) return;
-    const c = e(o), s = Object.keys(c).length > 0;
-    window.Ashlar.ashlarFill(i, s ? c : null);
+    const d = e(o), s = Object.keys(d).length > 0;
+    window.Ashlar.ashlarFill(i, s ? d : null);
   }), document.addEventListener("ashlar-fill:request", function(a) {
     const o = a.detail;
     if (!o) return;
-    const h = a.target, i = o.id;
+    const u = a.target, i = o.id;
     if (i == null) {
-      window.Ashlar.ashlarFill(h, null);
+      window.Ashlar.ashlarFill(u, null);
       return;
     }
-    const c = n(h, i);
-    if (!c) return;
-    const s = e(c);
-    window.Ashlar.ashlarFill(h, s);
+    const d = n(u, i);
+    if (!d) return;
+    const s = e(d);
+    window.Ashlar.ashlarFill(u, s);
   });
 })();
-function Xs(t, e = "-") {
+function io(t, e = "-") {
   if (t == null) return "";
   const n = e || "-", a = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, n).replace(new RegExp(`${a}+`, "g"), n).replace(new RegExp(`^${a}+|${a}+$`, "g"), "");
@@ -10573,23 +10653,23 @@ function Xs(t, e = "-") {
   const n = {
     "data-ashlar-slug-from": { prop: "sourceName", type: "string", read: Q, fallback: "", description: "Name of the source input field to derive URL slug from" }
   }, a = J(n), o = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
-  function h(i) {
+  function u(i) {
     if (i[e]) return i[e];
     if (i[e] = this, this.dom = i, this.form = null, this.source = null, i.tagName !== "INPUT")
       return K("[ashlar-slug] Can only be applied to <input>, got:", i.tagName), this;
-    const c = i.form;
-    if (!c)
+    const d = i.form;
+    if (!d)
       return K("[ashlar-slug] Slug input is not inside a <form>:", i), this;
     Y(this, i, a);
-    const s = c.elements[this.sourceName];
+    const s = d.elements[this.sourceName];
     if (!s)
       return K('[ashlar-slug] Source field "' + this.sourceName + '" not found in form:', i), this;
     if (typeof s.addEventListener != "function")
       return K('[ashlar-slug] Source field "' + this.sourceName + '" is a RadioNodeList (same-name group) — single source field required:', i), this;
     const r = this;
-    return this.form = c, this.source = s, this._pristine = i.value === "", this._mirroring = !1, this._formReset = he(i, function() {
+    return this.form = d, this.source = s, this._pristine = i.value === "", this._mirroring = !1, this._formReset = he(i, function() {
       r._pristine = i.value === "";
-    }), le(i, o, {
+    }), oe(i, o, {
       get: function() {
         return o.get.call(i);
       },
@@ -10602,26 +10682,26 @@ function Xs(t, e = "-") {
       r._mirroring || (r._pristine = i.value === "");
     }, s.addEventListener("input", this._onSource), i.addEventListener("input", this._onSlug), this._pristine && s.value.trim() !== "" && this._mirror(), this;
   }
-  h.prototype._mirror = function() {
+  u.prototype._mirror = function() {
     this._mirroring = !0;
     try {
-      this.dom.value = Xs(this.source.value), this.dom.dispatchEvent(new Event("input", { bubbles: !0 }));
+      this.dom.value = io(this.source.value), this.dom.dispatchEvent(new Event("input", { bubbles: !0 }));
     } finally {
       this._mirroring = !1;
     }
-  }, h.prototype.destroy = function() {
+  }, u.prototype.destroy = function() {
     this.dom[e] === this && (this.source && (this.source.removeEventListener("input", this._onSource), this.dom.removeEventListener("input", this._onSlug), this._formReset.dispose(), delete this.dom.value), this.form = null, this.source = null, delete this.dom[e]);
-  }, j(t, e, h, "ashlar-slug", {
+  }, j(t, e, u, "ashlar-slug", {
     attributes: n
   });
 })();
-function Ys(t, e = Date.now()) {
+function so(t, e = Date.now()) {
   if (!t)
     return { value: 0, unit: "second", isOlderThanMonth: !1 };
-  const n = typeof e == "number" ? e : e.getTime(), a = t.getTime(), o = Math.floor((a - n) / 1e3), h = Math.abs(o);
-  return h < 10 ? { value: 0, unit: "second", isOlderThanMonth: !1 } : h < 60 ? { value: o, unit: "second", isOlderThanMonth: !1 } : h < 3600 ? { value: Math.round(o / 60), unit: "minute", isOlderThanMonth: !1 } : h < 86400 ? { value: Math.round(o / 3600), unit: "hour", isOlderThanMonth: !1 } : h < 604800 ? { value: Math.round(o / 86400), unit: "day", isOlderThanMonth: !1 } : h < 2592e3 ? { value: Math.round(o / 604800), unit: "week", isOlderThanMonth: !1 } : { value: Math.round(o / 2592e3), unit: "month", isOlderThanMonth: !0 };
+  const n = typeof e == "number" ? e : e.getTime(), a = t.getTime(), o = Math.floor((a - n) / 1e3), u = Math.abs(o);
+  return u < 10 ? { value: 0, unit: "second", isOlderThanMonth: !1 } : u < 60 ? { value: o, unit: "second", isOlderThanMonth: !1 } : u < 3600 ? { value: Math.round(o / 60), unit: "minute", isOlderThanMonth: !1 } : u < 86400 ? { value: Math.round(o / 3600), unit: "hour", isOlderThanMonth: !1 } : u < 604800 ? { value: Math.round(o / 86400), unit: "day", isOlderThanMonth: !1 } : u < 2592e3 ? { value: Math.round(o / 604800), unit: "week", isOlderThanMonth: !1 } : { value: Math.round(o / 2592e3), unit: "month", isOlderThanMonth: !0 };
 }
-function Ee(t, e, n = /* @__PURE__ */ new Date()) {
+function Se(t, e, n = /* @__PURE__ */ new Date()) {
   switch (t) {
     case "full":
       return { dateStyle: "long", timeStyle: "short" };
@@ -10643,14 +10723,18 @@ function Ee(t, e, n = /* @__PURE__ */ new Date()) {
     "data-ashlar-time": { type: "enum", values: ["relative", "short", "medium", "long", "iso"], fallback: "relative", effect: v, description: "Time format style preset or activator" },
     "data-ashlar-time-locale": { type: "string", effect: v, description: "BCP 47 language tag override for time formatting" }
   }, a = {}, o = {};
-  function h(S) {
+  function u(S) {
     return S.getAttribute("data-ashlar-time-locale") || Z(S);
   }
   function i(S, C) {
-    const I = (S || "") + "|" + JSON.stringify(C);
-    return a[I] || (a[I] = new Intl.DateTimeFormat(S, C)), a[I];
+    const R = (S || "") + "|" + JSON.stringify(C);
+    if (!a[R]) {
+      const k = new Intl.DateTimeFormat(S, C);
+      a[R] = { fmt: k, language: k.resolvedOptions().locale.toLowerCase().split("-")[0] };
+    }
+    return a[R];
   }
-  function c(S) {
+  function d(S) {
     const C = S || "";
     return o[C] || (o[C] = new Intl.RelativeTimeFormat(S, { numeric: "auto", style: "narrow" })), o[C];
   }
@@ -10668,179 +10752,179 @@ function Ee(t, e, n = /* @__PURE__ */ new Date()) {
         s.delete(S);
         continue;
       }
-      _(S);
+      p(S);
     }
     s.size === 0 && g();
   }
-  function d(S, C) {
-    const I = Rt(C), k = (C || "").toLowerCase().split("-")[0], R = i(C, Ee("full", S)), x = R.resolvedOptions().locale.toLowerCase().split("-")[0];
-    if (I && x !== k && I.monthsLong) {
-      const O = I.monthsLong[S.getMonth()], M = S.getDate(), N = S.getFullYear(), B = String(S.getHours()).padStart(2, "0"), U = String(S.getMinutes()).padStart(2, "0");
+  function _(S, C) {
+    const R = xt(C), k = (C || "").toLowerCase().split("-")[0], { fmt: I, language: x } = i(C, Se("full", S));
+    if (R && x !== k && R.monthsLong) {
+      const O = R.monthsLong[S.getMonth()], M = S.getDate(), N = S.getFullYear(), B = String(S.getHours()).padStart(2, "0"), U = String(S.getMinutes()).padStart(2, "0");
       return `${M} ${O} ${N}, ${B}:${U}`;
     }
-    return R.format(S);
+    return I.format(S);
   }
-  function p(S, C) {
-    const I = Ee("short", S), k = Rt(C), R = (C || "").toLowerCase().split("-")[0], x = i(C, I), O = x.resolvedOptions().locale.toLowerCase().split("-")[0];
-    if (k && O !== R && k.monthsShort) {
-      const M = k.monthsShort[S.getMonth()], N = S.getDate(), B = I.year ? " " + S.getFullYear() : "";
+  function f(S, C) {
+    const R = Se("short", S), k = xt(C), I = (C || "").toLowerCase().split("-")[0], { fmt: x, language: O } = i(C, R);
+    if (k && O !== I && k.monthsShort) {
+      const M = k.monthsShort[S.getMonth()], N = S.getDate(), B = R.year ? " " + S.getFullYear() : "";
       return `${N} ${M}${B}`;
     }
     return x.format(S);
   }
-  function b(S, C) {
-    return i(C, Ee("date", S)).format(S);
+  function y(S, C) {
+    return i(C, Se("date", S)).fmt.format(S);
   }
-  function f(S, C) {
-    return i(C, Ee("time", S)).format(S);
+  function h(S, C) {
+    return i(C, Se("time", S)).fmt.format(S);
   }
-  function u(S, C) {
-    const I = Ys(S);
-    return I.isOlderThanMonth ? p(S, C) : c(C).format(I.value, I.unit);
+  function c(S, C) {
+    const R = so(S);
+    return R.isOlderThanMonth ? f(S, C) : d(C).format(R.value, R.unit);
   }
-  function _(S) {
+  function p(S) {
     const C = S.dom.getAttribute("datetime");
     if (!C) return;
-    const I = nt(C);
-    if (!I) return;
-    const k = S.dom.getAttribute(t) || "short", R = h(S.dom);
+    const R = et(C);
+    if (!R) return;
+    const k = S.dom.getAttribute(t) || "short", I = u(S.dom);
     let x;
     switch (k) {
       case "relative":
-        x = u(I, R);
+        x = c(R, I);
         break;
       case "full":
-        x = d(I, R);
+        x = _(R, I);
         break;
       case "date":
-        x = b(I, R);
+        x = y(R, I);
         break;
       case "time":
-        x = f(I, R);
+        x = h(R, I);
         break;
       default:
-        x = p(I, R);
+        x = f(R, I);
         break;
     }
-    S._formattedText = x, S.dom.textContent !== x && (S.dom.textContent = x), k !== "full" && (S.dom.title = d(I, R));
+    S._formattedText = x, S.dom.textContent !== x && (S.dom.textContent = x), k !== "full" && (S.dom.title = _(R, I));
   }
   const E = /* @__PURE__ */ new Set();
   let T = !1;
   function L() {
     Yt(), !T && (T = !0, document.addEventListener("ashlar-core:locale-change", function() {
       E.forEach(function(S) {
-        _(S);
+        p(S);
       });
     }));
   }
-  function w(S) {
-    return this.dom = S, E.add(this), L(), _(this), S.getAttribute(t) === "relative" && (s.add(this), l()), this;
+  function A(S) {
+    return this.dom = S, E.add(this), L(), p(this), S.getAttribute(t) === "relative" && (s.add(this), l()), this;
   }
-  w.prototype.render = function() {
-    _(this);
-  }, w.prototype.destroy = function() {
+  A.prototype.render = function() {
+    p(this);
+  }, A.prototype.destroy = function() {
     E.delete(this), this._onLocaleChange && document.removeEventListener("ashlar-core:locale-change", this._onLocaleChange), s.delete(this), s.size === 0 && g(), delete this.dom[e];
   };
   function v(S) {
     const C = S[e];
     if (!C) return;
-    S.getAttribute(t) === "relative" ? (s.add(C), l()) : (s.delete(C), s.size === 0 && g()), _(C);
+    S.getAttribute(t) === "relative" ? (s.add(C), l()) : (s.delete(C), s.size === 0 && g()), p(C);
   }
-  function y(S) {
-    S.nodeType === 1 && S.hasAttribute && S.hasAttribute(t) && S[e] && _(S[e]);
+  function w(S) {
+    S.nodeType === 1 && S.hasAttribute && S.hasAttribute(t) && S[e] && p(S[e]);
   }
-  function A(S) {
+  function b(S) {
     const C = S[e];
-    C && S.textContent !== C._formattedText && _(C);
+    C && S.textContent !== C._formattedText && p(C);
   }
-  j(t, e, w, "ashlar-time", {
+  j(t, e, A, "ashlar-time", {
     attributes: n,
     extraAttributes: ["datetime", "lang"],
     onAttributeChange: v,
-    onSubtreeChange: A,
-    onInit: y
+    onSubtreeChange: b,
+    onInit: w
   });
 })();
-function Js(t, e, n) {
+function oo(t, e, n) {
   if (!Array.isArray(t) || !e || !e.field) return t;
-  const { field: a, direction: o } = e, h = o === "desc", i = t.map((s) => s ? s[a] : void 0), c = je(i);
+  const { field: a, direction: o } = e, u = o === "desc", i = t.map((s) => s ? s[a] : void 0), d = Ge(i);
   return [...t].sort((s, r) => {
-    const l = s ? s[a] : void 0, g = r ? r[a] : void 0, m = Ve(l, g, c, n);
-    return h ? -m : m;
+    const l = s ? s[a] : void 0, g = r ? r[a] : void 0, m = $e(l, g, d, n);
+    return u ? -m : m;
   });
 }
-function ln(t) {
+function un(t) {
   const e = typeof t == "number" ? t : typeof t == "string" && t.trim() !== "" ? Number(t) : NaN;
   return Number.isFinite(e) ? e : NaN;
 }
-function Qa(t, e) {
+function ni(t, e) {
   if (!Array.isArray(t) || !e || typeof e != "object") return t;
   const n = Object.keys(e).filter((o) => Array.isArray(e[o]) && e[o].length > 0);
   if (!n.length) return t;
   const a = n.map((o) => {
-    const h = Ge(o);
-    if (!h) return (c) => $e(c[o], e[o]);
-    const i = ln(e[o][0]);
-    return Number.isNaN(i) ? () => !1 : h.bound === "min" ? (c) => ln(c[h.field]) >= i : (c) => ln(c[h.field]) <= i;
+    const u = Qe(o);
+    if (!u) return (d) => Xe(d[o], e[o]);
+    const i = un(e[o][0]);
+    return Number.isNaN(i) ? () => !1 : u.bound === "min" ? (d) => un(d[u.field]) >= i : (d) => un(d[u.field]) <= i;
   });
-  return t.filter((o) => !!o && a.every((h) => h(o)));
+  return t.filter((o) => !!o && a.every((u) => u(o)));
 }
-function Zs(t, e, n) {
+function lo(t, e, n) {
   if (!Array.isArray(t) || !e || !n || !n.length) return t;
-  const a = An(e);
+  const a = Cn(e);
   return a.length ? t.filter((o) => o ? a.every(
-    (h) => n.some((i) => {
-      const c = o[i];
-      return c != null && ma(String(c), [h]);
+    (u) => n.some((i) => {
+      const d = o[i];
+      return d != null && va(String(d), [u]);
     })
   ) : !1) : t;
 }
-function to(t, e, n) {
+function co(t, e, n) {
   if (!Array.isArray(t) || !t.length) return 0;
   if (n === "count") return t.length;
-  const a = t.map((h) => h && h[e] != null ? parseFloat(h[e]) : NaN).filter((h) => Number.isFinite(h)), o = a.reduce((h, i) => h + i, 0);
+  const a = t.map((u) => u && u[e] != null ? parseFloat(u[e]) : NaN).filter((u) => Number.isFinite(u)), o = a.reduce((u, i) => u + i, 0);
   return n === "sum" ? o : n === "avg" && a.length ? o / a.length : 0;
 }
-function eo(t, e = {}, n = [], a) {
+function uo(t, e = {}, n = [], a) {
   if (!Array.isArray(t))
     return { records: [], total: 0, filtered: 0 };
   const o = t.length;
-  let h = t;
-  e.filters && (h = Qa(h, e.filters)), e.search && (h = Zs(h, e.search, n));
-  const i = h.length;
-  if (e.sort && (h = Js(h, e.sort, a)), e.offset || e.limit) {
-    const c = e.offset || 0, s = e.limit || h.length;
-    h = h.slice(c, c + s);
+  let u = t;
+  e.filters && (u = ni(u, e.filters)), e.search && (u = lo(u, e.search, n));
+  const i = u.length;
+  if (e.sort && (u = oo(u, e.sort, a)), e.offset || e.limit) {
+    const d = e.offset || 0, s = e.limit || u.length;
+    u = u.slice(d, d + s);
   }
-  return { records: h, total: o, filtered: i };
+  return { records: u, total: o, filtered: i };
 }
-function no(t, e) {
+function ho(t, e) {
   return !Array.isArray(t) || !e || typeof e != "object" ? t : t.map((n) => {
     if (!n) return null;
     const a = { ...n };
-    for (const [o, h] of Object.entries(e))
-      if (typeof h == "function")
+    for (const [o, u] of Object.entries(e))
+      if (typeof u == "function")
         try {
-          a[o] = h(n);
+          a[o] = u(n);
         } catch {
           a[o] = void 0;
         }
     return a;
   });
 }
-function ro(t, e, n, a = "_meta") {
+function fo(t, e, n, a = "_meta") {
   if (!Array.isArray(t) || !t.includes(a)) return !0;
   for (const o of Object.keys(e || {})) {
     if (!t.includes(o)) return !0;
-    const h = e[o] && e[o].indexes || [], i = n && n[o] || [];
-    if (h.some((c) => !i.includes(c))) return !0;
+    const u = e[o] && e[o].indexes || [], i = n && n[o] || [];
+    if (u.some((d) => !i.includes(d))) return !0;
   }
   return !1;
 }
-function Rr(t) {
+function Or(t) {
   return { ok: !1, error: t && t.message ? t.message : String(t) };
 }
-function ao(t) {
+function po(t) {
   if (!t || typeof t != "string") return null;
   const e = t.trim();
   if (!e) return null;
@@ -10849,129 +10933,129 @@ function ao(t) {
     if (!Array.isArray(n)) return null;
     const a = /* @__PURE__ */ new Map();
     for (const o of n) {
-      const h = o == null ? void 0 : o.id;
-      if (typeof h != "string" && typeof h != "number") return null;
-      a.set(h, o);
+      const u = o == null ? void 0 : o.id;
+      if (typeof u != "string" && typeof u != "number") return null;
+      a.set(u, o);
     }
-    return Array.from(a.values()).sort((o, h) => typeof o.id != typeof h.id ? typeof o.id == "number" ? -1 : 1 : o.id < h.id ? -1 : o.id > h.id ? 1 : 0);
+    return Array.from(a.values()).sort((o, u) => typeof o.id != typeof u.id ? typeof o.id == "number" ? -1 : 1 : o.id < u.id ? -1 : o.id > u.id ? 1 : 0);
   } catch {
     return null;
   }
 }
-const xt = "ashlar_data_store";
-function io({ name: t = xt, getIdb: e, getRequiredStores: n, metaStore: a, onBlocked: o, warn: h }) {
-  const i = typeof t == "string" && t.trim() ? t.trim() : xt;
-  let c = null, s = null;
+const Lt = "ashlar_data_store";
+function mo({ name: t = Lt, getIdb: e, getRequiredStores: n, metaStore: a, onBlocked: o, warn: u }) {
+  const i = typeof t == "string" && t.trim() ? t.trim() : Lt;
+  let d = null, s = null;
   function r(g) {
     const m = () => {
-      c === g && (c = null, s = null);
+      d === g && (d = null, s = null);
     };
     g.onversionchange = () => {
       g.close(), m();
-    }, g.onclose = m, c = g, s = null;
+    }, g.onclose = m, d = g, s = null;
   }
   function l() {
-    if (c) return Promise.resolve(c);
+    if (d) return Promise.resolve(d);
     if (s) return s;
     const g = e();
     if (!g)
-      return h("[ashlar-data-store] IndexedDB is not available in this environment"), Promise.resolve(null);
+      return u("[ashlar-data-store] IndexedDB is not available in this environment"), Promise.resolve(null);
     let m;
     try {
       m = g.open(i);
     } catch {
-      return h("[ashlar-data-store] IndexedDB open failed"), Promise.resolve(null);
+      return u("[ashlar-data-store] IndexedDB open failed"), Promise.resolve(null);
     }
-    const d = new Promise((p) => {
-      const b = (_) => {
-        s === d && (s = null), h(_), p(null);
-      }, f = n(), u = Object.keys(f);
-      m.onerror = () => b("[ashlar-data-store] IndexedDB open failed"), m.onsuccess = (_) => {
-        const E = _.target.result;
+    const _ = new Promise((f) => {
+      const y = (p) => {
+        s === _ && (s = null), u(p), f(null);
+      }, h = n(), c = Object.keys(h);
+      m.onerror = () => y("[ashlar-data-store] IndexedDB open failed"), m.onsuccess = (p) => {
+        const E = p.target.result;
         try {
-          const T = Array.from(E.objectStoreNames), L = u.filter((I) => T.includes(I));
-          let w = {};
+          const T = Array.from(E.objectStoreNames), L = c.filter((R) => T.includes(R));
+          let A = {};
           if (L.length > 0) {
-            const I = E.transaction(L, "readonly");
+            const R = E.transaction(L, "readonly");
             for (const k of L)
-              w[k] = Array.from(I.objectStore(k).indexNames);
+              A[k] = Array.from(R.objectStore(k).indexNames);
           }
-          if (!ro(T, f, w, a))
-            return r(E), p(E);
-          const y = E.version;
+          if (!fo(T, h, A, a))
+            return r(E), f(E);
+          const w = E.version;
           E.close();
-          const A = g.open(i, y + 1);
+          const b = g.open(i, w + 1);
           let S = !1, C = null;
-          A.onblocked = () => {
-            h("[ashlar-data-store] Database upgrade blocked — waiting for other tabs to close connection"), o(), C || (C = setTimeout(() => {
-              S || (S = !0, b("[ashlar-data-store] Database upgrade timed out while blocked"));
+          b.onblocked = () => {
+            u("[ashlar-data-store] Database upgrade blocked — waiting for other tabs to close connection"), o(), C || (C = setTimeout(() => {
+              S || (S = !0, y("[ashlar-data-store] Database upgrade timed out while blocked"));
             }, 5e3));
-          }, A.onerror = () => {
-            S || (C && clearTimeout(C), S = !0, b("[ashlar-data-store] Database upgrade failed"));
-          }, A.onupgradeneeded = (I) => {
-            const k = I.target.result, R = I.target.transaction;
+          }, b.onerror = () => {
+            S || (C && clearTimeout(C), S = !0, y("[ashlar-data-store] Database upgrade failed"));
+          }, b.onupgradeneeded = (R) => {
+            const k = R.target.result, I = R.target.transaction;
             k.objectStoreNames.contains(a) || k.createObjectStore(a, { keyPath: "key" });
-            for (const x of u)
+            for (const x of c)
               if (k.objectStoreNames.contains(x)) {
-                const O = R.objectStore(x);
-                for (const M of f[x].indexes)
+                const O = I.objectStore(x);
+                for (const M of h[x].indexes)
                   O.indexNames.contains(M) || O.createIndex(M, M, { unique: !1 });
               } else {
                 const O = k.createObjectStore(x, { keyPath: "id" });
-                for (const M of f[x].indexes)
+                for (const M of h[x].indexes)
                   O.createIndex(M, M, { unique: !1 });
               }
-          }, A.onsuccess = (I) => {
+          }, b.onsuccess = (R) => {
             if (S) {
-              I.target.result && I.target.result.close();
+              R.target.result && R.target.result.close();
               return;
             }
             C && clearTimeout(C), S = !0;
-            const k = I.target.result;
-            r(k), p(k);
+            const k = R.target.result;
+            r(k), f(k);
           };
         } catch {
           try {
             E && E.close();
           } catch {
           }
-          b("[ashlar-data-store] Database upgrade failed");
+          y("[ashlar-data-store] Database upgrade failed");
         }
       };
     });
-    return s = d, d;
+    return s = _, _;
   }
   return { get: l };
 }
 (function() {
   const t = "data-ashlar-data-store", e = "ashlarDataStore";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function n(D, F, P) {
-    const V = D.getAttribute(F);
+  function n(D, P, F) {
+    const V = D.getAttribute(P);
     if (V === "never" || V === "-1") return -1;
     const z = parseInt(V, 10);
-    return isNaN(z) ? P : z;
+    return isNaN(z) ? F : z;
   }
   const a = {
-    "data-ashlar-data-store": { type: "marker", effect: Xe, description: "Identifies the element as a data-store definition container" },
-    "data-ashlar-data-store-db": { type: "string", fallback: xt, effect: Xe, description: "IndexedDB database name (namespace). All data-store elements on a page must use the same value." },
-    "data-ashlar-data-store-indexes": { type: "list", effect: Xe, description: "Comma-separated index field names for the IndexedDB store" },
+    "data-ashlar-data-store": { type: "marker", effect: Je, description: "Identifies the element as a data-store definition container" },
+    "data-ashlar-data-store-db": { type: "string", fallback: Lt, effect: Je, description: "IndexedDB database name (namespace). All data-store elements on a page must use the same value." },
+    "data-ashlar-data-store-indexes": { type: "list", effect: Je, description: "Comma-separated index field names for the IndexedDB store" },
     "data-ashlar-data-store-seed": { type: "string", description: "Selector or element ID of an external seed script block" },
     "data-ashlar-data-store-stale": { prop: "_staleThreshold", type: "integer", read: n, fallback: 300, description: "Cache staleness threshold in seconds, or -1/never" },
-    "data-ashlar-data-store-search-fields": { prop: "_searchFields", type: "list", read: Pn, description: "Record fields to index for client-side search" },
-    "data-ashlar-data-store-no-local-query": { prop: "noLocalQuery", type: "boolean", read: Pt, description: "Bypasses local IndexedDB query resolution, forcing remote fetching" },
+    "data-ashlar-data-store-search-fields": { prop: "_searchFields", type: "list", read: zn, description: "Record fields to index for client-side search" },
+    "data-ashlar-data-store-no-local-query": { prop: "noLocalQuery", type: "boolean", read: Nt, description: "Bypasses local IndexedDB query resolution, forcing remote fetching" },
     "data-ashlar-data-store-frozen": { type: "marker", description: "Applied at runtime to indicate store schema is locked in IndexedDB" }
-  }, o = J(a), h = "_meta", i = "1.0", c = /* @__PURE__ */ Object.create(null);
+  }, o = J(a), u = "_meta", i = "1.0", d = /* @__PURE__ */ Object.create(null);
   function s(D) {
     D && D.name === "QuotaExceededError" && q(document, "ashlar-data-store:quota-exceeded", { error: D });
   }
   function r() {
     const D = {};
-    for (const F of document.querySelectorAll(`[${t}]`)) {
-      const P = F.id;
-      if (P) {
-        const V = F.getAttribute("data-ashlar-data-store-indexes") || "";
-        D[P] = {
+    for (const P of document.querySelectorAll(`[${t}]`)) {
+      const F = P.id;
+      if (F) {
+        const V = P.getAttribute("data-ashlar-data-store-indexes") || "";
+        D[F] = {
           indexes: V.split(",").map((z) => z.trim()).filter(Boolean)
         };
       }
@@ -10980,94 +11064,94 @@ function io({ name: t = xt, getIdb: e, getRequiredStores: n, metaStore: a, onBlo
   }
   let l = null, g = null;
   function m(D) {
-    if (!D) return xt;
-    const F = D.getAttribute("data-ashlar-data-store-db");
-    if (F === null) return xt;
-    const P = F.trim();
-    return P || (K('[ashlar-data-store] Empty data-ashlar-data-store-db attribute — falling back to "' + xt + '"', D), xt);
+    if (!D) return Lt;
+    const P = D.getAttribute("data-ashlar-data-store-db");
+    if (P === null) return Lt;
+    const F = P.trim();
+    return F || (K('[ashlar-data-store] Empty data-ashlar-data-store-db attribute — falling back to "' + Lt + '"', D), Lt);
   }
-  function d(D) {
+  function _(D) {
     if (g) return g;
-    const F = D || (typeof document < "u" ? document.querySelector(`[${t}]`) : null);
-    return l = m(F), g = io({
+    const P = D || (typeof document < "u" ? document.querySelector(`[${t}]`) : null);
+    return l = m(P), g = mo({
       name: l,
       getIdb: () => typeof indexedDB > "u" ? null : indexedDB,
       getRequiredStores: r,
-      metaStore: h,
+      metaStore: u,
       onBlocked: () => q(document, "ashlar-data-store:blocked", { db: l }),
-      warn: (P) => K(P)
+      warn: (F) => K(F)
     }), g;
   }
-  const p = () => d().get();
-  async function b(D) {
-    if (!be() || !D) return D;
-    const F = { ...D }, P = F.id, V = await Ri(F);
+  const f = () => _().get();
+  async function y(D) {
+    if (!we() || !D) return D;
+    const P = { ...D }, F = P.id, V = await Bi(P);
     return !V || !V.encrypted ? D : {
       ...V,
-      id: P
+      id: F
     };
   }
-  async function f(D) {
-    return !D || !D.encrypted || !be() ? D : Ii(D, { silent: !0 });
+  async function h(D) {
+    return !D || !D.encrypted || !we() ? D : Ui(D, { silent: !0 });
   }
-  const u = (D, F) => p().then((P) => P ? P.transaction(D, F).objectStore(D) : null);
-  function _(D) {
-    return new Promise((F, P) => {
-      D.onsuccess = () => F(D.result), D.onerror = () => P(D.error);
+  const c = (D, P) => f().then((F) => F ? F.transaction(D, P).objectStore(D) : null);
+  function p(D) {
+    return new Promise((P, F) => {
+      D.onsuccess = () => P(D.result), D.onerror = () => F(D.error);
     });
   }
-  const E = (D) => u(D, "readonly").then((F) => F ? _(F.getAll()) : []).then((F) => be() ? Promise.all(F.map((P) => f(P))) : F), T = (D) => {
+  const E = (D) => c(D, "readonly").then((P) => P ? p(P.getAll()) : []).then((P) => we() ? Promise.all(P.map((F) => h(F))) : P), T = (D) => {
     if (typeof D == "string" && D.trim() !== "") {
-      const F = Number(D);
-      return Number.isFinite(F) && String(F) === D.trim() ? F : void 0;
+      const P = Number(D);
+      return Number.isFinite(P) && String(P) === D.trim() ? P : void 0;
     }
     if (typeof D == "number" && Number.isFinite(D)) return String(D);
-  }, L = (D, F) => u(D, "readonly").then((P) => P ? _(P.get(F)).then((V) => {
+  }, L = (D, P) => c(D, "readonly").then((F) => F ? p(F.get(P)).then((V) => {
     if (V !== void 0) return V;
-    const z = T(F);
-    return z === void 0 ? null : _(P.get(z));
-  }) : null).then((P) => P ? f(P) : null), w = (D) => u(D, "readonly").then((F) => F ? _(F.count()) : 0), v = (D) => u(h, "readonly").then((F) => F ? _(F.get(D)) : null);
-  function y(D) {
+    const z = T(P);
+    return z === void 0 ? null : p(F.get(z));
+  }) : null).then((F) => F ? h(F) : null), A = (D) => c(D, "readonly").then((P) => P ? p(P.count()) : 0), v = (D) => c(u, "readonly").then((P) => P ? p(P.get(D)) : null);
+  function w(D) {
     if (D._destroyed) throw new DOMException("Data store destroyed", "AbortError");
   }
-  async function A(D, {
-    records: F = [],
-    ids: P = [],
+  async function b(D, {
+    records: P = [],
+    ids: F = [],
     resolveIds: V = !1,
     reset: z = !1,
     snapshot: X = !0,
     syncedAt: Et = D.lastSyncedAt,
-    total: me
+    total: ge
   } = {}) {
-    y(D);
-    const zt = be() ? await Promise.all(F.map(b)) : F, ge = await p();
-    if (y(D), !ge) throw new Error("IndexedDB is unavailable");
-    const St = D._writing = ge.transaction(X ? [D._name, h] : D._name, "readwrite"), Xn = new Promise((ht, Jt) => {
+    w(D);
+    const Ut = we() ? await Promise.all(P.map(y)) : P, _e = await f();
+    if (w(D), !_e) throw new Error("IndexedDB is unavailable");
+    const St = D._writing = _e.transaction(X ? [D._name, u] : D._name, "readwrite"), tr = new Promise((ht, Jt) => {
       St.oncomplete = ht, St.onabort = () => Jt(St.error || new DOMException("Write aborted", "AbortError"));
     });
     try {
       const ht = St.objectStore(D._name);
       z && ht.clear();
-      for (const Wt of zt) ht.put(Wt);
-      if (V && P.length) {
-        const Wt = await Promise.all(P.map((_e) => _(ht.getKey(_e))));
-        P = P.map((_e, ei) => Wt[ei] === void 0 ? T(_e) : _e);
+      for (const Ht of Ut) ht.put(Ht);
+      if (V && F.length) {
+        const Ht = await Promise.all(F.map((ye) => p(ht.getKey(ye))));
+        F = F.map((ye, li) => Ht[li] === void 0 ? T(ye) : ye);
       }
-      for (const Wt of P) Wt !== void 0 && ht.delete(Wt);
-      const Jt = me !== void 0 ? me : await _(ht.count());
-      return X && St.objectStore(h).put({
+      for (const Ht of F) Ht !== void 0 && ht.delete(Ht);
+      const Jt = ge !== void 0 ? ge : await p(ht.count());
+      return X && St.objectStore(u).put({
         key: D._name,
         schema_version: i,
         last_synced_at: Et,
         has_cache: !z || Et !== null,
         record_count: Jt
-      }), await Xn, y(D), Jt;
+      }), await tr, w(D), Jt;
     } catch (ht) {
       try {
         St.abort();
       } catch {
       }
-      throw await Xn.catch(() => {
+      throw await tr.catch(() => {
       }), D._destroyed || s(St.error || ht), St.error || ht;
     } finally {
       D._writing = null;
@@ -11075,213 +11159,213 @@ function io({ name: t = xt, getIdb: e, getRequiredStores: n, metaStore: a, onBlo
   }
   function S(D) {
     if (this.dom = D, this._name = D.id, this._name || K("[ashlar-data-store] missing id — the store cannot be addressed", D), Y(this, D, o), !g)
-      d(D);
+      _(D);
     else {
-      const F = m(D);
-      F !== l && K(`[ashlar-data-store] Conflicting data-ashlar-data-store-db="${F}" on #${this._name || "(anonymous)"} ignored — using "${l}"`, D);
+      const P = m(D);
+      P !== l && K(`[ashlar-data-store] Conflicting data-ashlar-data-store-db="${P}" on #${this._name || "(anonymous)"} ignored — using "${l}"`, D);
     }
-    return this._handlers = null, this.isLoaded = !1, this.canServe = !1, this.isInitialized = !1, this.initializationError = null, this.hasCache = !1, this.isSyncing = !1, this.lastSyncedAt = null, this.totalCount = 0, this.presenters = null, this._destroyed = !1, this._writing = null, this._mutationChain = Promise.resolve(), c[this._name] = this, C(this), this.ready = U(this), this;
+    return this._handlers = null, this.isLoaded = !1, this.canServe = !1, this.isInitialized = !1, this.initializationError = null, this.hasCache = !1, this.isSyncing = !1, this.lastSyncedAt = null, this.totalCount = 0, this.presenters = null, this._destroyed = !1, this._writing = null, this._mutationChain = Promise.resolve(), d[this._name] = this, C(this), this.ready = U(this), this;
   }
   function C(D) {
     D._handlers = {
-      create: (F) => k(D, "create", F.detail, () => x(D, F.detail)),
-      update: (F) => k(D, "update", F.detail, () => O(D, F.detail)),
-      delete: (F) => k(D, "delete", F.detail, () => M(D, F.detail)),
-      "bulk-delete": (F) => k(D, "bulk-delete", F.detail, () => N(D, F.detail)),
+      create: (P) => k(D, "create", P.detail, () => x(D, P.detail)),
+      update: (P) => k(D, "update", P.detail, () => O(D, P.detail)),
+      delete: (P) => k(D, "delete", P.detail, () => M(D, P.detail)),
+      "bulk-delete": (P) => k(D, "bulk-delete", P.detail, () => N(D, P.detail)),
       "force-sync": () => D.forceSync(),
-      "apply-query": (F) => {
-        const P = F.detail;
-        if (!Array.isArray(P == null ? void 0 : P.records)) return;
-        const V = D.applyQuery(P.records, P.meta);
-        typeof P.respondWith == "function" && P.respondWith(V);
+      "apply-query": (P) => {
+        const F = P.detail;
+        if (!Array.isArray(F == null ? void 0 : F.records)) return;
+        const V = D.applyQuery(F.records, F.meta);
+        typeof F.respondWith == "function" && F.respondWith(V);
       },
-      "apply-sync": (F) => {
-        const P = F.detail;
-        if (!Array.isArray(P == null ? void 0 : P.records) || !Array.isArray(P.deletedIds)) return;
-        const V = D.applySync(P.records, P.deletedIds, P.syncedAt, P.meta);
-        typeof P.respondWith == "function" && P.respondWith(V);
+      "apply-sync": (P) => {
+        const F = P.detail;
+        if (!Array.isArray(F == null ? void 0 : F.records) || !Array.isArray(F.deletedIds)) return;
+        const V = D.applySync(F.records, F.deletedIds, F.syncedAt, F.meta);
+        typeof F.respondWith == "function" && F.respondWith(V);
       },
-      "sync-failed": (F) => {
+      "sync-failed": (P) => {
         D.isSyncing = !1, q(D.dom, "ashlar-data-store:sync-error", {
           store: D._name,
-          error: F.detail && F.detail.error,
-          status: F.detail && F.detail.status
+          error: P.detail && P.detail.error,
+          status: P.detail && P.detail.status
         });
       }
     };
-    for (const [F, P] of Object.entries(D._handlers))
-      D.dom.addEventListener(`ashlar-data-store:request-${F}`, P);
+    for (const [P, F] of Object.entries(D._handlers))
+      D.dom.addEventListener(`ashlar-data-store:request-${P}`, F);
   }
-  function I(D, F) {
-    const P = D._mutationChain.then(async () => (y(D), await D.ready, y(D), F()));
-    return D._mutationChain = P.then(() => {
+  function R(D, P) {
+    const F = D._mutationChain.then(async () => (w(D), await D.ready, w(D), P()));
+    return D._mutationChain = F.then(() => {
     }, () => {
-    }), P;
+    }), F;
   }
-  function k(D, F, P, V) {
-    return I(D, async () => {
-      if (await D._population, y(D), D.initializationError) throw D.initializationError;
+  function k(D, P, F, V) {
+    return R(D, async () => {
+      if (await D._population, w(D), D.initializationError) throw D.initializationError;
       return V();
     }).catch((z) => {
-      D._destroyed || (console.error("[ashlar-data-store] " + F + " failed:", z), q(D.dom, "ashlar-data-store:mutation-error", {
+      D._destroyed || (console.error("[ashlar-data-store] " + P + " failed:", z), q(D.dom, "ashlar-data-store:mutation-error", {
         store: D._name,
-        action: F,
-        requestId: P && P.requestId,
+        action: P,
+        requestId: F && F.requestId,
         error: z
       }));
     });
   }
-  async function R(D, F) {
-    const P = await A(D, F);
-    y(D), D.totalCount = P, D.hasCache = D.isLoaded = D.canServe = !0;
+  async function I(D, P) {
+    const F = await b(D, P);
+    w(D), D.totalCount = F, D.hasCache = D.isLoaded = D.canServe = !0;
   }
-  async function x(D, { tempId: F, data: P = {}, requestId: V } = {}) {
-    const z = { ...P, id: F };
-    await R(D, { records: [z] }), D._destroyed || q(D.dom, "ashlar-data-store:created", { store: D._name, record: z, tempId: F, requestId: V });
+  async function x(D, { tempId: P, data: F = {}, requestId: V } = {}) {
+    const z = { ...F, id: P };
+    await I(D, { records: [z] }), D._destroyed || q(D.dom, "ashlar-data-store:created", { store: D._name, record: z, tempId: P, requestId: V });
   }
-  async function O(D, { id: F, data: P = {}, requestId: V } = {}) {
-    const z = await L(D._name, F);
-    if (!z) throw new Error(`Record not found: ${F}`);
-    const X = { ...z, ...P, id: P.id === void 0 ? z.id : P.id };
-    await R(D, { records: [X], ids: X.id !== z.id ? [z.id] : [] }), D._destroyed || q(D.dom, "ashlar-data-store:updated", { store: D._name, record: X, previous: z, requestId: V });
+  async function O(D, { id: P, data: F = {}, requestId: V } = {}) {
+    const z = await L(D._name, P);
+    if (!z) throw new Error(`Record not found: ${P}`);
+    const X = { ...z, ...F, id: F.id === void 0 ? z.id : F.id };
+    await I(D, { records: [X], ids: X.id !== z.id ? [z.id] : [] }), D._destroyed || q(D.dom, "ashlar-data-store:updated", { store: D._name, record: X, previous: z, requestId: V });
   }
-  async function M(D, { id: F, requestId: P } = {}) {
-    const V = await L(D._name, F);
-    V && await R(D, { ids: [V.id] }), D._destroyed || q(D.dom, "ashlar-data-store:deleted", {
+  async function M(D, { id: P, requestId: F } = {}) {
+    const V = await L(D._name, P);
+    V && await I(D, { ids: [V.id] }), D._destroyed || q(D.dom, "ashlar-data-store:deleted", {
       store: D._name,
-      id: V ? V.id : F,
-      requestId: P,
+      id: V ? V.id : P,
+      requestId: F,
       ...!V && { missing: !0 }
     });
   }
-  async function N(D, { ids: F = [], requestId: P } = {}) {
-    const z = (await Promise.all(F.map((X) => L(D._name, X)))).filter(Boolean).map((X) => X.id);
-    z.length && await R(D, { ids: z }), D._destroyed || q(D.dom, "ashlar-data-store:deleted", { store: D._name, ids: z, requestId: P });
+  async function N(D, { ids: P = [], requestId: F } = {}) {
+    const z = (await Promise.all(P.map((X) => L(D._name, X)))).filter(Boolean).map((X) => X.id);
+    z.length && await I(D, { ids: z }), D._destroyed || q(D.dom, "ashlar-data-store:deleted", { store: D._name, ids: z, requestId: F });
   }
   function B(D) {
-    let F = null;
-    const P = D.dom.getAttribute("data-ashlar-data-store-seed");
-    if (P && (F = document.getElementById(P), !F))
+    let P = null;
+    const F = D.dom.getAttribute("data-ashlar-data-store-seed");
+    if (F && (P = document.getElementById(F), !P))
       try {
-        F = document.querySelector(P);
+        P = document.querySelector(F);
       } catch {
       }
-    return F || (F = D.dom.querySelector('script[type="application/json"]') || D.dom.querySelector("script")), F && F.textContent ? ao(F.textContent) : null;
+    return P || (P = D.dom.querySelector('script[type="application/json"]') || D.dom.querySelector("script")), P && P.textContent ? po(P.textContent) : null;
   }
   function U(D) {
-    const F = B(D);
-    return D._seedRecords = F, D._population = Promise.resolve(), F ? (D.lastSyncedAt = Math.floor(Date.now() / 1e3), D.totalCount = F.length, D.hasCache = !0, D.isLoaded = !0, D.canServe = !0, D.isInitialized = !0, D._readyTimer = setTimeout(() => {
+    const P = B(D);
+    return D._seedRecords = P, D._population = Promise.resolve(), P ? (D.lastSyncedAt = Math.floor(Date.now() / 1e3), D.totalCount = P.length, D.hasCache = !0, D.isLoaded = !0, D.canServe = !0, D.isInitialized = !0, D._readyTimer = setTimeout(() => {
       D._destroyed || (q(D.dom, "ashlar-data-store:ready", { store: D._name, count: D.totalCount, source: "seed" }), D._destroyed || q(D.dom, "ashlar-data-store:initialized", { store: D._name, hasCache: !0, lastSyncedAt: D.lastSyncedAt, count: D.totalCount, source: "seed" }));
-    }, 0), D._population = p().then((P) => {
-      if (!P) throw new Error("IndexedDB is unavailable");
-      return A(D, { records: F, reset: !0 });
+    }, 0), D._population = f().then((F) => {
+      if (!F) throw new Error("IndexedDB is unavailable");
+      return b(D, { records: P, reset: !0 });
     }).then(() => {
       D._destroyed || (D._seedRecords = null);
     }), D._population.catch(() => {
-    }), Promise.resolve({ ok: !0, source: "seed" })) : p().then((P) => {
-      if (!P) throw new Error("IndexedDB is unavailable");
+    }), Promise.resolve({ ok: !0, source: "seed" })) : f().then((F) => {
+      if (!F) throw new Error("IndexedDB is unavailable");
       return v(D._name);
-    }).then(async (P) => {
+    }).then(async (F) => {
       if (!D._destroyed) {
-        if (P && P.schema_version !== i) {
-          if (await A(D, { reset: !0 }), D._destroyed) return;
-          P = null;
+        if (F && F.schema_version !== i) {
+          if (await b(D, { reset: !0 }), D._destroyed) return;
+          F = null;
         }
-        D.lastSyncedAt = (P == null ? void 0 : P.last_synced_at) || null, D.totalCount = (P == null ? void 0 : P.record_count) || 0, D.hasCache = (P == null ? void 0 : P.has_cache) === !0 || D.totalCount > 0, !(D.hasCache && (D.isLoaded = D.canServe = !0, q(D.dom, "ashlar-data-store:ready", { store: D._name, count: D.totalCount, source: "cache" }), D._destroyed)) && (D.isInitialized = !0, q(D.dom, "ashlar-data-store:initialized", { store: D._name, hasCache: D.hasCache, lastSyncedAt: D.lastSyncedAt, count: D.totalCount }));
+        D.lastSyncedAt = (F == null ? void 0 : F.last_synced_at) || null, D.totalCount = (F == null ? void 0 : F.record_count) || 0, D.hasCache = (F == null ? void 0 : F.has_cache) === !0 || D.totalCount > 0, !(D.hasCache && (D.isLoaded = D.canServe = !0, q(D.dom, "ashlar-data-store:ready", { store: D._name, count: D.totalCount, source: "cache" }), D._destroyed)) && (D.isInitialized = !0, q(D.dom, "ashlar-data-store:initialized", { store: D._name, hasCache: D.hasCache, lastSyncedAt: D.lastSyncedAt, count: D.totalCount }));
       }
-    }).catch((P) => {
+    }).catch((F) => {
       if (!D._destroyed)
-        return D.isInitialized = !0, D.isLoaded = !1, D.canServe = !1, D.hasCache = !1, D.isSyncing = !1, D.initializationError = P, q(D.dom, "ashlar-data-store:initialization-error", { store: D._name, error: P }), { ok: !1, error: P };
+        return D.isInitialized = !0, D.isLoaded = !1, D.canServe = !1, D.hasCache = !1, D.isSyncing = !1, D.initializationError = F, q(D.dom, "ashlar-data-store:initialization-error", { store: D._name, error: F }), { ok: !1, error: F };
     });
   }
   function H(D) {
     D.isSyncing = !0, q(D.dom, "ashlar-data-store:request-remote-sync", { since: D.lastSyncedAt });
   }
   const W = new Intl.Collator(void 0, { numeric: !0, sensitivity: "base" });
-  function G(D, F, P) {
-    return to(D, F, P);
+  function G(D, P, F) {
+    return co(D, P, F);
   }
-  function tt(D, F) {
-    return no(F, D.presenters && D.presenters.computed);
+  function st(D, P) {
+    return ho(P, D.presenters && D.presenters.computed);
   }
-  function Ct(D, F, P) {
-    return eo(F, P, D._searchFields, W);
+  function pe(D, P, F) {
+    return uo(P, F, D._searchFields, W);
   }
-  const Ut = (D) => D._seedRecords ? Promise.resolve(D._seedRecords) : E(D._name), Ht = (D, F) => {
-    if (!D._seedRecords) return L(D._name, F);
-    const P = T(F), V = D._seedRecords.find((z) => z.id === F) || (P === void 0 ? null : D._seedRecords.find((z) => z.id === P));
+  const Ft = (D) => D._seedRecords ? Promise.resolve(D._seedRecords) : E(D._name), Bt = (D, P) => {
+    if (!D._seedRecords) return L(D._name, P);
+    const F = T(P), V = D._seedRecords.find((z) => z.id === P) || (F === void 0 ? null : D._seedRecords.find((z) => z.id === F));
     return Promise.resolve(V || null);
   };
-  function Qn(D) {
+  function Zn(D) {
     D._seedRecords = null, D._population = Promise.resolve();
   }
   S.prototype.getAll = function(D = {}) {
-    const F = this;
-    return Ut(F).then((P) => {
-      const V = Ct(F, P, D);
+    const P = this;
+    return Ft(P).then((F) => {
+      const V = pe(P, F, D);
       return {
-        data: tt(F, V.records),
+        data: st(P, V.records),
         total: V.total,
         filtered: V.filtered
       };
     });
   }, S.prototype.getById = function(D) {
-    return Ht(this, D).then((F) => F ? tt(this, [F])[0] : null);
+    return Bt(this, D).then((P) => P ? st(this, [P])[0] : null);
   }, S.prototype.count = function(D) {
-    return !(D && Object.keys(D).length > 0) && !this._seedRecords ? w(this._name) : Ut(this).then((P) => Qa(P, D).length);
-  }, S.prototype.aggregate = function(D, F) {
-    return Ut(this).then((P) => G(P, D, F));
+    return !(D && Object.keys(D).length > 0) && !this._seedRecords ? A(this._name) : Ft(this).then((F) => ni(F, D).length);
+  }, S.prototype.aggregate = function(D, P) {
+    return Ft(this).then((F) => G(F, D, P));
   }, S.prototype.setPresenters = function(D) {
     this.presenters = D;
   }, Object.defineProperty(S.prototype, "settled", {
     get: function() {
       return this._mutationChain;
     }
-  }), S.prototype.applySync = function(D, F, P, V) {
+  }), S.prototype.applySync = function(D, P, F, V) {
     V = V || {};
     const z = this;
-    return I(z, async () => {
+    return R(z, async () => {
       await z._population;
-      const X = await A(z, { records: D, ids: F, resolveIds: !0, syncedAt: P, total: V.total });
-      y(z), z.totalCount = X, z.hasCache = !0;
+      const X = await b(z, { records: D, ids: P, resolveIds: !0, syncedAt: F, total: V.total });
+      w(z), z.totalCount = X, z.hasCache = !0;
       const Et = !z.isLoaded;
-      return z.isLoaded = !0, z.canServe = !0, z.isSyncing = !1, z.lastSyncedAt = P, Et ? (q(z.dom, "ashlar-data-store:loaded", { store: z._name, count: z.totalCount, meta: V }), z._destroyed || q(z.dom, "ashlar-data-store:ready", { store: z._name, count: z.totalCount, source: "server", meta: V })) : q(z.dom, "ashlar-data-store:synced", {
+      return z.isLoaded = !0, z.canServe = !0, z.isSyncing = !1, z.lastSyncedAt = F, Et ? (q(z.dom, "ashlar-data-store:loaded", { store: z._name, count: z.totalCount, meta: V }), z._destroyed || q(z.dom, "ashlar-data-store:ready", { store: z._name, count: z.totalCount, source: "server", meta: V })) : q(z.dom, "ashlar-data-store:synced", {
         store: z._name,
         added: D.length,
-        deleted: F.length,
+        deleted: P.length,
         changed: !0,
         meta: V
       }), { ok: !0 };
     }).catch((X) => {
-      if (z._destroyed) return Rr(X);
+      if (z._destroyed) return Or(X);
       z.isSyncing = !1;
       const Et = X && X.message ? X.message : String(X);
       return console.error("[ashlar-data-store] applySync failed:", X), q(z.dom, "ashlar-data-store:sync-error", {
         store: z._name,
         error: Et
-      }), Rr(X);
+      }), Or(X);
     });
-  }, S.prototype.applyQuery = function(D, F) {
-    F = F || {};
-    const P = this;
-    return I(P, async () => {
+  }, S.prototype.applyQuery = function(D, P) {
+    P = P || {};
+    const F = this;
+    return R(F, async () => {
       try {
-        await P._population;
+        await F._population;
       } catch {
-        return P._destroyed ? [] : tt(P, D);
+        return F._destroyed ? [] : st(F, D);
       }
-      const V = await A(P, { records: D, snapshot: !1, total: F.total });
-      return y(P), P.totalCount = V, D.length > 0 && (P.canServe = !0), tt(P, D);
-    }).catch((V) => (P._destroyed || console.error("[ashlar-data-store] applyQuery failed:", V), []));
+      const V = await b(F, { records: D, snapshot: !1, total: P.total });
+      return w(F), F.totalCount = V, D.length > 0 && (F.canServe = !0), st(F, D);
+    }).catch((V) => (F._destroyed || console.error("[ashlar-data-store] applyQuery failed:", V), []));
   }, S.prototype.forceSync = function() {
     this._destroyed || this.isSyncing || H(this);
   }, S.prototype.fullReload = function() {
     const D = this;
-    return I(D, async () => {
+    return R(D, async () => {
       await D._population.catch(() => {
-      }), await A(D, { reset: !0, syncedAt: null }), Qn(D), D.isLoaded = D.hasCache = D.canServe = !1, D.lastSyncedAt = null, D.totalCount = 0, H(D);
-    }).catch((F) => {
-      if (!D._destroyed) throw F;
+      }), await b(D, { reset: !0, syncedAt: null }), Zn(D), D.isLoaded = D.hasCache = D.canServe = !1, D.lastSyncedAt = null, D.totalCount = 0, H(D);
+    }).catch((P) => {
+      if (!D._destroyed) throw P;
     });
   }, S.prototype.destroy = function() {
     if (!this._destroyed) {
@@ -11291,86 +11375,89 @@ function io({ name: t = xt, getIdb: e, getRequiredStores: n, metaStore: a, onBlo
         } catch {
         }
       if (this._handlers) {
-        for (const [D, F] of Object.entries(this._handlers))
-          this.dom.removeEventListener(`ashlar-data-store:request-${D}`, F);
+        for (const [D, P] of Object.entries(this._handlers))
+          this.dom.removeEventListener(`ashlar-data-store:request-${D}`, P);
         this._handlers = null;
       }
-      c[this._name] === this && delete c[this._name], delete this.dom[e];
+      d[this._name] === this && delete d[this._name], delete this.dom[e];
     }
   };
-  function Za() {
-    const D = Object.values(c);
+  function si() {
+    const D = Object.values(d);
     for (const z of D) clearTimeout(z._readyTimer);
-    const F = D.map((z) => Promise.all([z.ready, z._population.catch(() => {
-    }), z._mutationChain])), P = Promise.all(F).then(() => p()).then((z) => {
+    const P = D.map((z) => Promise.all([z.ready, z._population.catch(() => {
+    }), z._mutationChain])), F = Promise.all(P).then(() => f()).then((z) => {
       if (!z) return !1;
       const X = Array.from(z.objectStoreNames);
-      return new Promise((Et, me) => {
-        const zt = z.transaction(X, "readwrite");
-        X.forEach((ge) => zt.objectStore(ge).clear()), zt.oncomplete = () => Et(!0), zt.onabort = () => me(zt.error);
+      return new Promise((Et, ge) => {
+        const Ut = z.transaction(X, "readwrite");
+        X.forEach((_e) => Ut.objectStore(_e).clear()), Ut.oncomplete = () => Et(!0), Ut.onabort = () => ge(Ut.error);
       });
     }).then((z) => {
       z && D.forEach((X) => {
-        X._destroyed || (Qn(X), X.isLoaded = !1, X.canServe = !1, X.isInitialized = !0, X.initializationError = null, X.hasCache = !1, X.isSyncing = !1, X.lastSyncedAt = null, X.totalCount = 0);
+        X._destroyed || (Zn(X), X.isLoaded = !1, X.canServe = !1, X.isInitialized = !0, X.initializationError = null, X.hasCache = !1, X.isSyncing = !1, X.lastSyncedAt = null, X.totalCount = 0);
       });
-    }), V = P.catch(() => {
+    }), V = F.catch(() => {
     });
     for (const z of D) z._mutationChain = V;
-    return P;
+    return F;
   }
-  const ti = "data-ashlar-data-store-frozen";
-  function Xe(D, F) {
-    D.setAttribute(ti, F);
+  const oi = "data-ashlar-data-store-frozen";
+  function Je(D, P) {
+    D.setAttribute(oi, P);
   }
-  const pe = j(t, e, S, "ashlar-data-store", {
+  const me = j(t, e, S, "ashlar-data-store", {
     attributes: a
   });
-  pe.clearAll = Za, pe.init = pe, pe.setStorageKey = lr, typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.setStorageKey = lr);
+  me.clearAll = si, me.init = me, me.setStorageKey = fr, typeof window < "u" && (window.Ashlar = window.Ashlar || {}, window.Ashlar.setStorageKey = fr);
 })();
-const so = {
+const go = {
   offset: "offset",
   limit: "limit",
   search: "search",
   sortField: "sort_field",
   sortDir: "sort_dir"
 };
-function Lt(...t) {
+function Vt(...t) {
   return t.filter((e) => e != null && e !== "").map((e, n) => {
     const a = String(e);
     return n === 0 ? a.replace(/\/+$/, "") : a.replace(/^\/+/, "").replace(/\/+$/, "");
   }).filter(Boolean).join("/");
 }
-function oo(t, e) {
+function Te(t, e) {
+  return Vt(/^([a-z][a-z\d+.-]*:)?\/\//i.test(e) ? "" : t, e);
+}
+function _o(t, e) {
   if (!t || typeof t != "object") return "";
-  const n = Object.assign({}, so);
+  const n = Object.assign({}, go);
   if (e && typeof e == "object")
     for (const o in e)
       e[o] !== void 0 && e[o] !== null && e[o] !== "" && (n[o] = e[o]);
   const a = new URLSearchParams();
   return t.search && a.append(n.search, t.search), t.offset != null && a.append(n.offset, t.offset), t.limit != null && a.append(n.limit, t.limit), t.sort && t.sort.field && t.sort.direction && (a.append(n.sortField, t.sort.field), a.append(n.sortDir, t.sort.direction)), t.filters && typeof t.filters == "object" && Object.keys(t.filters).forEach((o) => {
-    const h = t.filters[o];
-    Array.isArray(h) && h.length > 0 && a.append(o, h.join(","));
+    const u = t.filters[o];
+    Array.isArray(u) && u.length > 0 && a.append(o, u.join(","));
   }), a.toString();
 }
-function lo(t, e, n) {
-  let a = Lt(t, e);
+function yo(t, e, n) {
+  let a = Vt(t, e);
   return n && (a += (a.indexOf("?") !== -1 ? "&" : "?") + n), a;
 }
-function Ir(t) {
+function Mr(t) {
   const e = t && t.content !== void 0 ? t.content : t, n = t && t.message ? t.message : null;
   return { record: e, message: n };
 }
 (function() {
   const t = "data-ashlar-api-connector", e = "ashlarApiConnector", n = "ashlarConnector";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function a(d) {
-    const p = d[e];
-    p && p.refreshConfig();
+  function a(_) {
+    const f = _[e];
+    f && f.refreshConfig();
   }
-  function o(d) {
-    return d.getAttribute("data-ashlar-api-path") || d.getAttribute("data-ashlar-api-endpoint") || "";
+  function o(_) {
+    return _.getAttribute("data-ashlar-api-path") || _.getAttribute("data-ashlar-api-endpoint") || "";
   }
-  const h = {
+  const u = {
     "data-ashlar-api-connector": { type: "marker", description: "Mounts API connector bridging REST backend and Ashlar data coordinators" },
     "data-ashlar-api-base-url": { prop: "baseUrl", read: Q, type: "string", fallback: "", effect: a, description: "Base URL endpoint for API requests" },
     "data-ashlar-api-path": { prop: "path", read: o, type: "string", fallback: "", effect: a, description: "Resource path appended to base URL" },
@@ -11382,266 +11469,266 @@ function Ir(t) {
     "data-ashlar-api-param-sort-field": { effect: a, type: "string", fallback: "sort_field", description: "Query parameter name for sort field" },
     "data-ashlar-api-param-sort-dir": { effect: a, type: "string", fallback: "sort_dir", description: "Query parameter name for sort direction" },
     "data-ashlar-api-connector-query-debounce": { effect: a, type: "integer", fallback: 200, min: 0, description: "Debounce delay in milliseconds before dispatching query requests" }
-  }, i = J(h);
-  function c(d) {
-    return d.ok ? d.status === 204 ? null : d.json() : d.json().catch(() => null).then((p) => {
-      const b = new Error("HTTP " + d.status + ": " + d.statusText);
-      throw b.status = d.status, b.data = p, b;
+  }, i = J(u);
+  function d(_) {
+    return _.ok ? _.status === 204 ? null : _.json() : _.json().catch(() => null).then((f) => {
+      const y = new Error("HTTP " + _.status + ": " + _.statusText);
+      throw y.status = _.status, y.data = f, y;
     });
   }
   const s = /* @__PURE__ */ new WeakMap();
   let r = 0;
-  function l(d, p) {
-    return !d || p == null ? d || "query" : (s.has(d) || s.set(d, ++r), "page:" + s.get(d) + ":" + p);
+  function l(_, f) {
+    return !_ || f == null ? _ || "query" : (s.has(_) || s.set(_, ++r), "page:" + s.get(_) + ":" + f);
   }
-  function g(d) {
-    return this.dom = d, Y(this, d, i), d[e] = this, d[n] = this, this.namespace = "ashlar-api-connector", this._inflight = /* @__PURE__ */ new Map(), this._queryTimers = /* @__PURE__ */ new Map(), this.refreshConfig(), this._handlers = null, m(this), this;
+  function g(_) {
+    return this.dom = _, Y(this, _, i), _[e] = this, _[n] = this, this.namespace = "ashlar-api-connector", this._inflight = /* @__PURE__ */ new Map(), this._queryTimers = /* @__PURE__ */ new Map(), this.refreshConfig(), this._handlers = null, m(this), this;
   }
   g.prototype.refreshConfig = function() {
-    const d = this.dom;
-    this.credentials = "same-origin", this.headers = Ur(this.rawHeaders);
-    const p = {}, b = d.getAttribute("data-ashlar-api-param-offset");
-    b && (p.offset = b);
-    const f = d.getAttribute("data-ashlar-api-param-limit");
-    f && (p.limit = f);
-    const u = d.getAttribute("data-ashlar-api-param-search");
-    u && (p.search = u);
-    const _ = d.getAttribute("data-ashlar-api-param-sort-field");
-    _ && (p.sortField = _);
-    const E = d.getAttribute("data-ashlar-api-param-sort-dir");
-    E && (p.sortDir = E), this.paramKeys = p;
-    const T = d.getAttribute("data-ashlar-api-connector-query-debounce");
+    const _ = this.dom;
+    this.credentials = "same-origin", this.headers = Kr(this.rawHeaders);
+    const f = {}, y = _.getAttribute("data-ashlar-api-param-offset");
+    y && (f.offset = y);
+    const h = _.getAttribute("data-ashlar-api-param-limit");
+    h && (f.limit = h);
+    const c = _.getAttribute("data-ashlar-api-param-search");
+    c && (f.search = c);
+    const p = _.getAttribute("data-ashlar-api-param-sort-field");
+    p && (f.sortField = p);
+    const E = _.getAttribute("data-ashlar-api-param-sort-dir");
+    E && (f.sortDir = E), this.paramKeys = f;
+    const T = _.getAttribute("data-ashlar-api-connector-query-debounce");
     this.queryDebounce = T !== null ? +T : 200, q(this.dom, "ashlar-api-connector:config-changed", {
       baseUrl: this.baseUrl,
       path: this.path,
       headers: this.headers,
       paramKeys: this.paramKeys
     });
-  }, g.prototype._reqHeaders = function(d) {
-    const p = Object.assign({}, this.headers);
-    return !p.Accept && !p.accept && (p.Accept = "application/json"), !p["Content-Type"] && !p["content-type"] && (p["Content-Type"] = "application/json"), d && (p["X-Idempotency-Key"] = d), p;
-  }, g.prototype.cancel = function(d) {
-    return d && this._inflight.has(d) ? (this._inflight.get(d).abort(), this._inflight.delete(d), !0) : !1;
-  }, g.prototype.fetchDelta = function(d, p) {
-    const b = this;
-    let f = Lt(b.baseUrl, b.path);
-    d != null && d !== "" && (f += (f.indexOf("?") !== -1 ? "&" : "?") + "since=" + encodeURIComponent(d));
-    const u = p || "sync";
-    b._inflight.has(u) && b._inflight.get(u).abort();
-    const _ = new AbortController();
-    return b._inflight.set(u, _), window.fetch(f, {
+  }, g.prototype._reqHeaders = function(_) {
+    const f = Object.assign({}, this.headers);
+    return !f.Accept && !f.accept && (f.Accept = "application/json"), !f["Content-Type"] && !f["content-type"] && (f["Content-Type"] = "application/json"), _ && (f["X-Idempotency-Key"] = _), f;
+  }, g.prototype.cancel = function(_) {
+    return _ && this._inflight.has(_) ? (this._inflight.get(_).abort(), this._inflight.delete(_), !0) : !1;
+  }, g.prototype.fetchDelta = function(_, f) {
+    const y = this;
+    let h = Vt(y.baseUrl, y.path);
+    _ != null && _ !== "" && (h += (h.indexOf("?") !== -1 ? "&" : "?") + "since=" + encodeURIComponent(_));
+    const c = f || "sync";
+    y._inflight.has(c) && y._inflight.get(c).abort();
+    const p = new AbortController();
+    return y._inflight.set(c, p), window.fetch(h, {
       method: "GET",
-      headers: b._reqHeaders(),
-      credentials: b.credentials,
-      signal: _.signal
-    }).then(c).finally(function() {
-      b._inflight.get(u) === _ && b._inflight.delete(u);
+      headers: y._reqHeaders(),
+      credentials: y.credentials,
+      signal: p.signal
+    }).then(d).finally(function() {
+      y._inflight.get(c) === p && y._inflight.delete(c);
     });
-  }, g.prototype.query = function(d, p) {
-    const b = this, f = oo(d, b.paramKeys), u = lo(b.baseUrl, b.path, f), _ = l(p, d && d.offset);
-    b._inflight.has(_) && b._inflight.get(_).abort();
+  }, g.prototype.query = function(_, f) {
+    const y = this, h = _o(_, y.paramKeys), c = yo(y.baseUrl, y.path, h), p = l(f, _ && _.offset);
+    y._inflight.has(p) && y._inflight.get(p).abort();
     const E = new AbortController();
-    return b._inflight.set(_, E), window.fetch(u, {
+    return y._inflight.set(p, E), window.fetch(c, {
       method: "GET",
-      headers: b._reqHeaders(),
-      credentials: b.credentials,
+      headers: y._reqHeaders(),
+      credentials: y.credentials,
       signal: E.signal
-    }).then(c).finally(function() {
-      b._inflight.get(_) === E && b._inflight.delete(_);
+    }).then(d).finally(function() {
+      y._inflight.get(p) === E && y._inflight.delete(p);
     });
-  }, g.prototype.create = function(d, p, b) {
-    const f = this;
-    return window.fetch(Lt(f.baseUrl, p || f.path), {
+  }, g.prototype.create = function(_, f, y) {
+    const h = this;
+    return window.fetch(Te(h.baseUrl, f || h.path), {
       method: "POST",
-      headers: f._reqHeaders(b),
-      credentials: f.credentials,
-      body: JSON.stringify(d)
-    }).then(c);
-  }, g.prototype.update = function(d, p, b, f, u) {
-    const _ = this;
-    b != null && (p = Object.assign({}, p, { expected_version: b }));
-    const E = f ? Lt(_.baseUrl, f) : Lt(_.baseUrl, _.path, d);
+      headers: h._reqHeaders(y),
+      credentials: h.credentials,
+      body: JSON.stringify(_)
+    }).then(d);
+  }, g.prototype.update = function(_, f, y, h, c) {
+    const p = this;
+    y != null && (f = Object.assign({}, f, { expected_version: y }));
+    const E = h ? Te(p.baseUrl, h) : Vt(p.baseUrl, p.path, _);
     return window.fetch(E, {
       method: "PUT",
-      headers: _._reqHeaders(u),
-      credentials: _.credentials,
-      body: JSON.stringify(p)
-    }).then(c);
-  }, g.prototype.delete = function(d, p, b) {
-    const f = this;
-    return window.fetch(Lt(f.baseUrl, p || f.path, d), {
+      headers: p._reqHeaders(c),
+      credentials: p.credentials,
+      body: JSON.stringify(f)
+    }).then(d);
+  }, g.prototype.delete = function(_, f, y) {
+    const h = this, c = f ? Te(h.baseUrl, f) : Vt(h.baseUrl, h.path, _);
+    return window.fetch(c, {
       method: "DELETE",
-      headers: f._reqHeaders(b),
-      credentials: f.credentials
-    }).then(c);
-  }, g.prototype.bulkDelete = function(d, p, b) {
-    const f = this;
-    return window.fetch(Lt(f.baseUrl, p || f.path, "bulk-delete"), {
+      headers: h._reqHeaders(y),
+      credentials: h.credentials
+    }).then(d);
+  }, g.prototype.bulkDelete = function(_, f, y) {
+    const h = this, c = f ? Te(h.baseUrl, f) : Vt(h.baseUrl, h.path, "bulk-delete");
+    return window.fetch(c, {
       method: "DELETE",
-      headers: f._reqHeaders(b),
-      credentials: f.credentials,
-      body: JSON.stringify({ ids: d })
-    }).then(c);
+      headers: h._reqHeaders(y),
+      credentials: h.credentials,
+      body: JSON.stringify({ ids: _ })
+    }).then(d);
   };
-  function m(d) {
-    d._handlers = {
-      sync: function(p) {
-        const b = p.detail || {}, f = b.meta && b.meta.targetEl ? b.meta.targetEl : null;
-        d.fetchDelta(b.since, f).then(function(u) {
-          q(d.dom, "ashlar-api-connector:fetched", { data: u, since: b.since, meta: b.meta || null });
-        }).catch(function(u) {
-          u && u.name === "AbortError" || q(d.dom, "ashlar-api-connector:error", {
+  function m(_) {
+    _._handlers = {
+      sync: function(f) {
+        const y = f.detail || {}, h = y.meta && y.meta.targetEl ? y.meta.targetEl : null;
+        _.fetchDelta(y.since, h).then(function(c) {
+          q(_.dom, "ashlar-api-connector:fetched", { data: c, since: y.since, meta: y.meta || null });
+        }).catch(function(c) {
+          c && c.name === "AbortError" || q(_.dom, "ashlar-api-connector:error", {
             action: "sync",
-            error: u.message,
-            status: u.status || 0,
-            data: u.data || null,
-            since: b.since,
-            meta: b.meta || null
+            error: c.message,
+            status: c.status || 0,
+            data: c.data || null,
+            since: y.since,
+            meta: y.meta || null
           });
         });
       },
-      query: function(p) {
-        const b = p.detail || {}, f = b.query || b, u = b.meta && b.meta.targetEl ? b.meta.targetEl : null, _ = l(u, f.offset), E = d.queryDebounce;
-        function T(w, v, y) {
-          d.query(v, y).then(function(A) {
-            const S = A || {};
-            q(d.dom, "ashlar-api-connector:fetched", {
+      query: function(f) {
+        const y = f.detail || {}, h = y.query || y, c = y.meta && y.meta.targetEl ? y.meta.targetEl : null, p = l(c, h.offset), E = _.queryDebounce;
+        function T(A, v, w) {
+          _.query(v, w).then(function(b) {
+            const S = b || {};
+            q(_.dom, "ashlar-api-connector:fetched", {
               data: S.data || (Array.isArray(S) ? S : []),
               total: S.total,
               filtered: S.filtered,
               offset: v.offset,
               queryGen: v.queryGen,
-              meta: w.meta || null
+              meta: A.meta || null
             });
-          }).catch(function(A) {
-            A && A.name === "AbortError" || q(d.dom, "ashlar-api-connector:error", {
+          }).catch(function(b) {
+            b && b.name === "AbortError" || q(_.dom, "ashlar-api-connector:error", {
               action: "query",
-              error: A.message,
-              status: A.status || 0,
-              data: A.data || null,
-              meta: w.meta || null
+              error: b.message,
+              status: b.status || 0,
+              data: b.data || null,
+              meta: A.meta || null
             });
           });
         }
         if (E === 0) {
-          T(b, f, u);
+          T(y, h, c);
           return;
         }
-        d._queryTimers.has(_) && clearTimeout(d._queryTimers.get(_));
+        _._queryTimers.has(p) && clearTimeout(_._queryTimers.get(p));
         const L = setTimeout(function() {
-          d._queryTimers.delete(_), T(b, f, u);
+          _._queryTimers.delete(p), T(y, h, c);
         }, E);
-        d._queryTimers.set(_, L);
+        _._queryTimers.set(p, L);
       },
-      cancel: function(p) {
-        const b = p.detail || {}, f = b.meta && b.meta.targetEl ? b.meta.targetEl : b.targetEl || b.key;
-        f && d.cancel(f);
+      cancel: function(f) {
+        const y = f.detail || {}, h = y.meta && y.meta.targetEl ? y.meta.targetEl : y.targetEl || y.key;
+        h && _.cancel(h);
       },
-      create: function(p) {
-        const b = p.detail || {};
-        d.create(b.data, b.url, b.idempotencyKey).then(function(f) {
-          const u = Ir(f);
-          q(d.dom, "ashlar-api-connector:created", {
-            record: u.record,
-            tempId: b.tempId,
-            message: u.message,
-            meta: b.meta || null
+      create: function(f) {
+        const y = f.detail || {};
+        _.create(y.data, y.url, y.idempotencyKey).then(function(h) {
+          const c = Mr(h);
+          q(_.dom, "ashlar-api-connector:created", {
+            record: c.record,
+            tempId: y.tempId,
+            message: c.message,
+            meta: y.meta || null
           });
-        }).catch(function(f) {
-          f && f.name === "AbortError" || q(d.dom, "ashlar-api-connector:error", {
+        }).catch(function(h) {
+          h && h.name === "AbortError" || q(_.dom, "ashlar-api-connector:error", {
             action: "create",
-            error: f.message,
-            status: f.status || 0,
-            data: f.data || null,
-            tempId: b.tempId,
-            meta: b.meta || null
+            error: h.message,
+            status: h.status || 0,
+            data: h.data || null,
+            tempId: y.tempId,
+            meta: y.meta || null
           });
         });
       },
-      update: function(p) {
-        const b = p.detail || {};
-        d.update(b.id, b.data, b.expected_version, b.url, b.idempotencyKey).then(function(f) {
-          const u = Ir(f);
-          q(d.dom, "ashlar-api-connector:updated", {
-            record: u.record,
-            id: b.id,
-            message: u.message,
-            meta: b.meta || null
+      update: function(f) {
+        const y = f.detail || {};
+        _.update(y.id, y.data, y.expected_version, y.url, y.idempotencyKey).then(function(h) {
+          const c = Mr(h);
+          q(_.dom, "ashlar-api-connector:updated", {
+            record: c.record,
+            id: y.id,
+            message: c.message,
+            meta: y.meta || null
           });
-        }).catch(function(f) {
-          f && f.name === "AbortError" || q(d.dom, "ashlar-api-connector:error", {
+        }).catch(function(h) {
+          h && h.name === "AbortError" || q(_.dom, "ashlar-api-connector:error", {
             action: "update",
-            error: f.message,
-            status: f.status || 0,
-            data: f.data || null,
-            id: b.id,
-            conflictData: f.status === 409 ? f.data : null,
-            meta: b.meta || null
+            error: h.message,
+            status: h.status || 0,
+            data: h.data || null,
+            id: y.id,
+            conflictData: h.status === 409 ? h.data : null,
+            meta: y.meta || null
           });
         });
       },
-      delete: function(p) {
-        const b = p.detail || {};
-        d.delete(b.id, b.url, b.idempotencyKey).then(function(f) {
-          const u = f && f.message ? f.message : null;
-          q(d.dom, "ashlar-api-connector:deleted", {
-            response: f,
-            id: b.id,
-            message: u,
-            meta: b.meta || null
+      delete: function(f) {
+        const y = f.detail || {};
+        _.delete(y.id, y.url, y.idempotencyKey).then(function(h) {
+          const c = h && h.message ? h.message : null;
+          q(_.dom, "ashlar-api-connector:deleted", {
+            response: h,
+            id: y.id,
+            message: c,
+            meta: y.meta || null
           });
-        }).catch(function(f) {
-          f && f.name === "AbortError" || q(d.dom, "ashlar-api-connector:error", {
+        }).catch(function(h) {
+          h && h.name === "AbortError" || q(_.dom, "ashlar-api-connector:error", {
             action: "delete",
-            error: f.message,
-            status: f.status || 0,
-            data: f.data || null,
-            id: b.id,
-            meta: b.meta || null
+            error: h.message,
+            status: h.status || 0,
+            data: h.data || null,
+            id: y.id,
+            meta: y.meta || null
           });
         });
       },
-      bulkDelete: function(p) {
-        const b = p.detail || {};
-        d.bulkDelete(b.ids, b.url, b.idempotencyKey).then(function(f) {
-          const u = f && f.message ? f.message : null;
-          q(d.dom, "ashlar-api-connector:bulk-deleted", {
-            response: f,
-            ids: b.ids,
-            message: u,
-            meta: b.meta || null
+      bulkDelete: function(f) {
+        const y = f.detail || {};
+        _.bulkDelete(y.ids, y.url, y.idempotencyKey).then(function(h) {
+          const c = h && h.message ? h.message : null;
+          q(_.dom, "ashlar-api-connector:bulk-deleted", {
+            response: h,
+            ids: y.ids,
+            message: c,
+            meta: y.meta || null
           });
-        }).catch(function(f) {
-          f && f.name === "AbortError" || q(d.dom, "ashlar-api-connector:error", {
+        }).catch(function(h) {
+          h && h.name === "AbortError" || q(_.dom, "ashlar-api-connector:error", {
             action: "bulk-delete",
-            error: f.message,
-            status: f.status || 0,
-            data: f.data || null,
-            ids: b.ids,
-            meta: b.meta || null
+            error: h.message,
+            status: h.status || 0,
+            data: h.data || null,
+            ids: y.ids,
+            meta: y.meta || null
           });
         });
       }
-    }, d.dom.addEventListener("ashlar-api-connector:request-sync", d._handlers.sync), d.dom.addEventListener("ashlar-api-connector:request-query", d._handlers.query), d.dom.addEventListener("ashlar-api-connector:request-cancel", d._handlers.cancel), d.dom.addEventListener("ashlar-api-connector:request-create", d._handlers.create), d.dom.addEventListener("ashlar-api-connector:request-update", d._handlers.update), d.dom.addEventListener("ashlar-api-connector:request-delete", d._handlers.delete), d.dom.addEventListener("ashlar-api-connector:request-bulk-delete", d._handlers.bulkDelete);
+    }, _.dom.addEventListener("ashlar-api-connector:request-sync", _._handlers.sync), _.dom.addEventListener("ashlar-api-connector:request-query", _._handlers.query), _.dom.addEventListener("ashlar-api-connector:request-cancel", _._handlers.cancel), _.dom.addEventListener("ashlar-api-connector:request-create", _._handlers.create), _.dom.addEventListener("ashlar-api-connector:request-update", _._handlers.update), _.dom.addEventListener("ashlar-api-connector:request-delete", _._handlers.delete), _.dom.addEventListener("ashlar-api-connector:request-bulk-delete", _._handlers.bulkDelete);
   }
   g.prototype.destroy = function() {
     if (!this.dom[e]) return;
-    const d = this;
-    d._inflight && (d._inflight.forEach(function(p) {
-      p.abort();
-    }), d._inflight.clear()), this._queryTimers && (this._queryTimers.forEach(function(p) {
-      p && clearTimeout(p);
-    }), this._queryTimers.clear()), this._handlers && (d.dom.removeEventListener("ashlar-api-connector:request-sync", d._handlers.sync), d.dom.removeEventListener("ashlar-api-connector:request-query", d._handlers.query), d.dom.removeEventListener("ashlar-api-connector:request-cancel", d._handlers.cancel), d.dom.removeEventListener("ashlar-api-connector:request-create", d._handlers.create), d.dom.removeEventListener("ashlar-api-connector:request-update", d._handlers.update), d.dom.removeEventListener("ashlar-api-connector:request-delete", d._handlers.delete), d.dom.removeEventListener("ashlar-api-connector:request-bulk-delete", d._handlers.bulkDelete), d._handlers = null), delete this.dom[e], delete this.dom[n];
+    const _ = this;
+    _._inflight && (_._inflight.forEach(function(f) {
+      f.abort();
+    }), _._inflight.clear()), this._queryTimers && (this._queryTimers.forEach(function(f) {
+      f && clearTimeout(f);
+    }), this._queryTimers.clear()), this._handlers && (_.dom.removeEventListener("ashlar-api-connector:request-sync", _._handlers.sync), _.dom.removeEventListener("ashlar-api-connector:request-query", _._handlers.query), _.dom.removeEventListener("ashlar-api-connector:request-cancel", _._handlers.cancel), _.dom.removeEventListener("ashlar-api-connector:request-create", _._handlers.create), _.dom.removeEventListener("ashlar-api-connector:request-update", _._handlers.update), _.dom.removeEventListener("ashlar-api-connector:request-delete", _._handlers.delete), _.dom.removeEventListener("ashlar-api-connector:request-bulk-delete", _._handlers.bulkDelete), _._handlers = null), delete this.dom[e], delete this.dom[n];
   }, j(t, e, g, "ashlar-api-connector", {
-    attributes: h
+    attributes: u
   });
 })();
 (function() {
   const t = "data-ashlar-couchdb-connector", e = "ashlarCouchDbConnector", n = "ashlarConnector";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function a(p) {
-    const b = p[e];
-    b && b.refreshConfig();
+  function a(f) {
+    const y = f[e];
+    y && y.refreshConfig();
   }
   const o = {
     "data-ashlar-couchdb-connector": { type: "marker", description: "Mounts CouchDB/PouchDB connector bridging database and Ashlar data coordinators" },
@@ -11649,36 +11736,36 @@ function Ir(t) {
     "data-ashlar-couchdb-db": { prop: "db", read: Q, type: "string", fallback: "", effect: a, description: "Target CouchDB database name" },
     "data-ashlar-couchdb-auth": { prop: "auth", read: Q, type: "string", fallback: "", effect: a, description: "Authentication credentials for CouchDB requests" },
     "data-ashlar-couchdb-headers": { effect: a, type: "json", fallback: null, description: "Custom HTTP headers in JSON or semicolon-separated format" }
-  }, h = J(o);
-  function i(p) {
-    const b = p && p.content !== void 0 ? p.content : p, f = p && p.message ? p.message : null;
-    return { content: b, message: f };
+  }, u = J(o);
+  function i(f) {
+    const y = f && f.content !== void 0 ? f.content : f, h = f && f.message ? f.message : null;
+    return { content: y, message: h };
   }
-  function c(p) {
-    return this.dom = p, Y(this, p, h), p[e] = this, p[n] = this, this.namespace = "ashlar-couchdb-connector", this.refreshConfig(), this._deltaController = null, this._handlers = null, d(this), this;
+  function d(f) {
+    return this.dom = f, Y(this, f, u), f[e] = this, f[n] = this, this.namespace = "ashlar-couchdb-connector", this.refreshConfig(), this._deltaController = null, this._handlers = null, _(this), this;
   }
-  c.prototype.refreshConfig = function() {
-    const p = this.dom;
+  d.prototype.refreshConfig = function() {
+    const f = this.dom;
     this.credentials = "same-origin";
-    const b = p.getAttribute("data-ashlar-couchdb-headers") || "";
-    this.headers = Ur(b, "ashlar-couchdb-connector"), this.auth && K("[ashlar-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ashlar-couchdb-auth attribute. Storing basic authentication credentials in HTML DOM attributes is highly discouraged and vulnerable to XSS credential extraction. Please use HttpOnly session cookies or a Backend Proxy Gateway instead."), b.toLowerCase().includes("authorization") && K("[ashlar-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ashlar-couchdb-headers attribute. Please use HttpOnly session cookies or a Backend Proxy Gateway instead."), q(p, "ashlar-couchdb-connector:config-changed", {
+    const y = f.getAttribute("data-ashlar-couchdb-headers") || "";
+    this.headers = Kr(y, "ashlar-couchdb-connector"), this.auth && K("[ashlar-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ashlar-couchdb-auth attribute. Storing basic authentication credentials in HTML DOM attributes is highly discouraged and vulnerable to XSS credential extraction. Please use HttpOnly session cookies or a Backend Proxy Gateway instead."), y.toLowerCase().includes("authorization") && K("[ashlar-couchdb-connector] Security Warning: Sensitive authorization credentials detected in data-ashlar-couchdb-headers attribute. Please use HttpOnly session cookies or a Backend Proxy Gateway instead."), q(f, "ashlar-couchdb-connector:config-changed", {
       url: this.url,
       db: this.db,
       auth: this.auth ? "[REDACTED]" : "",
       headers: this.headers
     });
   };
-  function s(p, b, f) {
-    const u = Object.assign({}, Zt(p.headers, p.auth), f || {});
-    return b && (u["Idempotency-Key"] = b), u;
+  function s(f, y, h) {
+    const c = Object.assign({}, Zt(f.headers, f.auth), h || {});
+    return y && (c["Idempotency-Key"] = y), c;
   }
-  c.prototype.fetchDelta = function(p) {
-    const b = this;
+  d.prototype.fetchDelta = function(f) {
+    const y = this;
     this._deltaController && this._deltaController.abort(), this._deltaController = new AbortController();
-    const f = this._deltaController.signal, u = ["include_docs=true", "feed=normal"];
-    p && u.push("since=" + encodeURIComponent(p));
-    const _ = Tt(b.url, b.db, "_changes") + "?" + u.join("&");
-    return window.fetch(_, { method: "GET", headers: Zt(b.headers, b.auth), credentials: b.credentials, signal: f }).then((E) => {
+    const h = this._deltaController.signal, c = ["include_docs=true", "feed=normal"];
+    f && c.push("since=" + encodeURIComponent(f));
+    const p = Tt(y.url, y.db, "_changes") + "?" + c.join("&");
+    return window.fetch(p, { method: "GET", headers: Zt(y.headers, y.auth), credentials: y.credentials, signal: h }).then((E) => {
       if (!E.ok) throw new Error("HTTP " + E.status + ": " + E.statusText);
       return E.json();
     }).then((E) => {
@@ -11686,93 +11773,93 @@ function Ir(t) {
       return {
         data: T.filter((L) => !L.deleted && L.doc).map((L) => Object.assign({}, L.doc, { id: L.doc._id })),
         deleted: T.filter((L) => L.deleted).map((L) => L.id),
-        synced_at: E.last_seq || p || ""
+        synced_at: E.last_seq || f || ""
       };
     }).finally(() => {
-      b._deltaController && b._deltaController.signal === f && (b._deltaController = null);
+      y._deltaController && y._deltaController.signal === h && (y._deltaController = null);
     });
   };
-  function r(p, b, f) {
-    const u = Object.assign({ _id: b.id }, b);
-    return u._id || delete u._id, window.fetch(Tt(p.url, p.db), {
+  function r(f, y, h) {
+    const c = Object.assign({ _id: y.id }, y);
+    return c._id || delete c._id, window.fetch(Tt(f.url, f.db), {
       method: "POST",
-      headers: s(p, f),
-      credentials: p.credentials,
-      body: JSON.stringify(u)
-    }).then((_) => {
-      if (!_.ok) throw new Error("HTTP " + _.status + ": " + _.statusText);
-      return _.json();
-    }).then((_) => {
-      const E = i(_), T = E.content;
-      return { record: Object.assign({}, u, { id: T.id, _id: T.id, _rev: T.rev }), message: E.message };
+      headers: s(f, h),
+      credentials: f.credentials,
+      body: JSON.stringify(c)
+    }).then((p) => {
+      if (!p.ok) throw new Error("HTTP " + p.status + ": " + p.statusText);
+      return p.json();
+    }).then((p) => {
+      const E = i(p), T = E.content;
+      return { record: Object.assign({}, c, { id: T.id, _id: T.id, _rev: T.rev }), message: E.message };
     });
   }
-  c.prototype.create = function(p, b) {
-    return r(this, p, b).then((f) => f.record);
+  d.prototype.create = function(f, y) {
+    return r(this, f, y).then((h) => h.record);
   };
-  function l(p, b, f, u) {
-    const _ = Object.assign({ id: String(b), _id: String(b) }, f), E = _._rev || _.rev;
-    return (E ? Promise.resolve(E) : window.fetch(Tt(p.url, p.db, null, b), { method: "GET", headers: Zt(p.headers, p.auth), credentials: p.credentials }).then((L) => {
+  function l(f, y, h, c) {
+    const p = Object.assign({ id: String(y), _id: String(y) }, h), E = p._rev || p.rev;
+    return (E ? Promise.resolve(E) : window.fetch(Tt(f.url, f.db, null, y), { method: "GET", headers: Zt(f.headers, f.auth), credentials: f.credentials }).then((L) => {
       if (!L.ok) throw new Error("Could not retrieve document for revision mapping");
-      return L.json().then((w) => w._rev);
+      return L.json().then((A) => A._rev);
     })).then((L) => {
-      const w = Object.assign({}, _, { _rev: L });
-      delete w.rev;
-      const v = s(p, u, { "If-Match": L });
-      return window.fetch(Tt(p.url, p.db, null, b), {
+      const A = Object.assign({}, p, { _rev: L });
+      delete A.rev;
+      const v = s(f, c, { "If-Match": L });
+      return window.fetch(Tt(f.url, f.db, null, y), {
         method: "PUT",
         headers: v,
-        credentials: p.credentials,
-        body: JSON.stringify(w)
-      }).then((y) => {
-        if (y.ok) return y.json().then((A) => {
-          const S = i(A);
-          return { record: Object.assign({}, w, { _rev: S.content.rev }), message: S.message };
+        credentials: f.credentials,
+        body: JSON.stringify(A)
+      }).then((w) => {
+        if (w.ok) return w.json().then((b) => {
+          const S = i(b);
+          return { record: Object.assign({}, A, { _rev: S.content.rev }), message: S.message };
         });
-        if (y.status === 409) return y.json().then((A) => {
+        if (w.status === 409) return w.json().then((b) => {
           const S = new Error("Conflict");
-          throw S.status = 409, S.data = A, S;
+          throw S.status = 409, S.data = b, S;
         });
-        throw new Error("HTTP " + y.status + ": " + y.statusText);
+        throw new Error("HTTP " + w.status + ": " + w.statusText);
       });
     });
   }
-  c.prototype.update = function(p, b, f) {
-    return l(this, p, b, f).then((u) => u.record);
+  d.prototype.update = function(f, y, h) {
+    return l(this, f, y, h).then((c) => c.record);
   };
-  function g(p, b, f, u) {
-    return (f ? Promise.resolve(f) : window.fetch(Tt(p.url, p.db, null, b), { method: "GET", headers: Zt(p.headers, p.auth), credentials: p.credentials }).then((E) => {
+  function g(f, y, h, c) {
+    return (h ? Promise.resolve(h) : window.fetch(Tt(f.url, f.db, null, y), { method: "GET", headers: Zt(f.headers, f.auth), credentials: f.credentials }).then((E) => {
       if (!E.ok) throw new Error("Could not retrieve document for revision delete");
       return E.json().then((T) => T._rev);
     })).then((E) => {
-      const T = Tt(p.url, p.db, null, b) + "?rev=" + encodeURIComponent(E);
-      return window.fetch(T, { method: "DELETE", headers: s(p, u), credentials: p.credentials }).then((L) => {
+      const T = Tt(f.url, f.db, null, y) + "?rev=" + encodeURIComponent(E);
+      return window.fetch(T, { method: "DELETE", headers: s(f, c), credentials: f.credentials }).then((L) => {
         if (!L.ok) throw new Error("HTTP " + L.status + ": " + L.statusText);
         return L.json();
       }).then((L) => {
-        const w = i(L);
-        return { response: w.content, message: w.message };
+        const A = i(L);
+        return { response: A.content, message: A.message };
       });
     });
   }
-  c.prototype.delete = function(p, b, f) {
-    return g(this, p, b, f).then((u) => u.response);
+  d.prototype.delete = function(f, y, h) {
+    return g(this, f, y, h).then((c) => c.response);
   };
-  function m(p, b, f) {
-    return !b || b.length === 0 ? Promise.resolve({ response: { ok: !0, deletedCount: 0 }, message: null }) : window.fetch(Tt(p.url, p.db, "_all_docs"), {
+  function m(f, y, h) {
+    return !y || y.length === 0 ? Promise.resolve({ response: { ok: !0, deletedCount: 0 }, message: null }) : window.fetch(Tt(f.url, f.db, "_all_docs"), {
       method: "POST",
-      headers: Zt(p.headers, p.auth),
-      credentials: p.credentials,
-      body: JSON.stringify({ keys: b })
-    }).then((u) => {
-      if (!u.ok) throw new Error("HTTP " + u.status + ": " + u.statusText);
-      return u.json();
-    }).then((u) => {
-      const E = (u.rows || []).filter((T) => !T.error && T.value && T.value.rev).map((T) => ({ _id: T.id, _rev: T.value.rev, _deleted: !0 }));
-      return E.length === 0 ? { response: { ok: !0, deletedCount: 0 }, message: null } : window.fetch(Tt(p.url, p.db, "_bulk_docs"), {
+      headers: Zt(f.headers, f.auth),
+      credentials: f.credentials,
+      body: JSON.stringify({ keys: y })
+    }).then((c) => {
+      if (!c.ok) throw new Error("HTTP " + c.status + ": " + c.statusText);
+      return c.json();
+    }).then((c) => {
+      const E = (c.rows || []).filter((T) => !T.error && T.value && T.value.rev).map((T) => ({ _id: T.id, _rev: T.value.rev, _deleted: !0 }));
+      return E.length === 0 ? { response: { ok: !0, deletedCount: 0 }, message: null } : window.fetch(Tt(f.url, f.db, "_bulk_docs"), {
         method: "POST",
-        headers: s(p, f),
-        credentials: p.credentials,
+        headers: s(f, h),
+        credentials: f.credentials,
         body: JSON.stringify({ docs: E })
       }).then((T) => {
         if (!T.ok) throw new Error("HTTP " + T.status + ": " + T.statusText);
@@ -11783,90 +11870,90 @@ function Ir(t) {
       });
     });
   }
-  c.prototype.bulkDelete = function(p, b) {
-    return m(this, p, b).then((f) => f.response);
+  d.prototype.bulkDelete = function(f, y) {
+    return m(this, f, y).then((h) => h.response);
   };
-  function d(p) {
-    p._handlers = {
-      sync: function(b) {
-        const f = b.detail || {};
-        p.fetchDelta(f.since).then(function(u) {
-          q(p.dom, "ashlar-couchdb-connector:fetched", { data: u, since: f.since, meta: f.meta || null });
-        }).catch(function(u) {
-          u && u.name === "AbortError" || q(p.dom, "ashlar-couchdb-connector:error", {
+  function _(f) {
+    f._handlers = {
+      sync: function(y) {
+        const h = y.detail || {};
+        f.fetchDelta(h.since).then(function(c) {
+          q(f.dom, "ashlar-couchdb-connector:fetched", { data: c, since: h.since, meta: h.meta || null });
+        }).catch(function(c) {
+          c && c.name === "AbortError" || q(f.dom, "ashlar-couchdb-connector:error", {
             action: "sync",
-            error: u.message,
-            status: u.status || 0,
-            since: f.since,
-            meta: f.meta || null
+            error: c.message,
+            status: c.status || 0,
+            since: h.since,
+            meta: h.meta || null
           });
         });
       },
-      create: function(b) {
-        const f = b.detail || {};
-        r(p, f.data, f.idempotencyKey).then(function(u) {
-          q(p.dom, "ashlar-couchdb-connector:created", { record: u.record, tempId: f.tempId, message: u.message, meta: f.meta || null });
-        }).catch(function(u) {
-          q(p.dom, "ashlar-couchdb-connector:error", {
+      create: function(y) {
+        const h = y.detail || {};
+        r(f, h.data, h.idempotencyKey).then(function(c) {
+          q(f.dom, "ashlar-couchdb-connector:created", { record: c.record, tempId: h.tempId, message: c.message, meta: h.meta || null });
+        }).catch(function(c) {
+          q(f.dom, "ashlar-couchdb-connector:error", {
             action: "create",
-            error: u.message,
-            status: u.status || 0,
-            tempId: f.tempId,
-            meta: f.meta || null
+            error: c.message,
+            status: c.status || 0,
+            tempId: h.tempId,
+            meta: h.meta || null
           });
         });
       },
-      update: function(b) {
-        const f = b.detail || {}, u = Object.assign({}, f.data);
-        f.expected_version !== void 0 && (u._rev = f.expected_version), l(p, f.id, u, f.idempotencyKey).then(function(_) {
-          q(p.dom, "ashlar-couchdb-connector:updated", { record: _.record, id: f.id, message: _.message, meta: f.meta || null });
-        }).catch(function(_) {
-          q(p.dom, "ashlar-couchdb-connector:error", {
+      update: function(y) {
+        const h = y.detail || {}, c = Object.assign({}, h.data);
+        h.expected_version !== void 0 && (c._rev = h.expected_version), l(f, h.id, c, h.idempotencyKey).then(function(p) {
+          q(f.dom, "ashlar-couchdb-connector:updated", { record: p.record, id: h.id, message: p.message, meta: h.meta || null });
+        }).catch(function(p) {
+          q(f.dom, "ashlar-couchdb-connector:error", {
             action: "update",
-            error: _.message,
-            status: _.status || 0,
-            id: f.id,
-            data: _.status === 409 ? _.data : null,
-            conflictData: _.status === 409 ? _.data : null,
-            meta: f.meta || null
+            error: p.message,
+            status: p.status || 0,
+            id: h.id,
+            data: p.status === 409 ? p.data : null,
+            conflictData: p.status === 409 ? p.data : null,
+            meta: h.meta || null
           });
         });
       },
-      delete: function(b) {
-        const f = b.detail || {};
-        g(p, f.id, f.rev, f.idempotencyKey).then(function(u) {
-          q(p.dom, "ashlar-couchdb-connector:deleted", { response: u.response, id: f.id, message: u.message, meta: f.meta || null });
-        }).catch(function(u) {
-          q(p.dom, "ashlar-couchdb-connector:error", {
+      delete: function(y) {
+        const h = y.detail || {};
+        g(f, h.id, h.rev, h.idempotencyKey).then(function(c) {
+          q(f.dom, "ashlar-couchdb-connector:deleted", { response: c.response, id: h.id, message: c.message, meta: h.meta || null });
+        }).catch(function(c) {
+          q(f.dom, "ashlar-couchdb-connector:error", {
             action: "delete",
-            error: u.message,
-            status: u.status || 0,
-            id: f.id,
-            meta: f.meta || null
+            error: c.message,
+            status: c.status || 0,
+            id: h.id,
+            meta: h.meta || null
           });
         });
       },
-      bulkDelete: function(b) {
-        const f = b.detail || {};
-        m(p, f.ids, f.idempotencyKey).then(function(u) {
-          q(p.dom, "ashlar-couchdb-connector:bulk-deleted", { response: u.response, ids: f.ids, message: u.message, meta: f.meta || null });
-        }).catch(function(u) {
-          q(p.dom, "ashlar-couchdb-connector:error", {
+      bulkDelete: function(y) {
+        const h = y.detail || {};
+        m(f, h.ids, h.idempotencyKey).then(function(c) {
+          q(f.dom, "ashlar-couchdb-connector:bulk-deleted", { response: c.response, ids: h.ids, message: c.message, meta: h.meta || null });
+        }).catch(function(c) {
+          q(f.dom, "ashlar-couchdb-connector:error", {
             action: "bulk-delete",
-            error: u.message,
-            status: u.status || 0,
-            ids: f.ids,
-            meta: f.meta || null
+            error: c.message,
+            status: c.status || 0,
+            ids: h.ids,
+            meta: h.meta || null
           });
         });
       }
-    }, p.dom.addEventListener("ashlar-couchdb-connector:request-sync", p._handlers.sync), p.dom.addEventListener("ashlar-couchdb-connector:request-create", p._handlers.create), p.dom.addEventListener("ashlar-couchdb-connector:request-update", p._handlers.update), p.dom.addEventListener("ashlar-couchdb-connector:request-delete", p._handlers.delete), p.dom.addEventListener("ashlar-couchdb-connector:request-bulk-delete", p._handlers.bulkDelete);
+    }, f.dom.addEventListener("ashlar-couchdb-connector:request-sync", f._handlers.sync), f.dom.addEventListener("ashlar-couchdb-connector:request-create", f._handlers.create), f.dom.addEventListener("ashlar-couchdb-connector:request-update", f._handlers.update), f.dom.addEventListener("ashlar-couchdb-connector:request-delete", f._handlers.delete), f.dom.addEventListener("ashlar-couchdb-connector:request-bulk-delete", f._handlers.bulkDelete);
   }
-  c.prototype.destroy = function() {
+  d.prototype.destroy = function() {
     if (!this.dom[e]) return;
-    const p = this;
-    p._deltaController && (p._deltaController.abort(), p._deltaController = null), p._handlers && (p.dom.removeEventListener("ashlar-couchdb-connector:request-sync", p._handlers.sync), p.dom.removeEventListener("ashlar-couchdb-connector:request-create", p._handlers.create), p.dom.removeEventListener("ashlar-couchdb-connector:request-update", p._handlers.update), p.dom.removeEventListener("ashlar-couchdb-connector:request-delete", p._handlers.delete), p.dom.removeEventListener("ashlar-couchdb-connector:request-bulk-delete", p._handlers.bulkDelete), p._handlers = null), delete this.dom[e], delete this.dom[n];
-  }, j(t, e, c, "ashlar-couchdb-connector", {
+    const f = this;
+    f._deltaController && (f._deltaController.abort(), f._deltaController = null), f._handlers && (f.dom.removeEventListener("ashlar-couchdb-connector:request-sync", f._handlers.sync), f.dom.removeEventListener("ashlar-couchdb-connector:request-create", f._handlers.create), f.dom.removeEventListener("ashlar-couchdb-connector:request-update", f._handlers.update), f.dom.removeEventListener("ashlar-couchdb-connector:request-delete", f._handlers.delete), f.dom.removeEventListener("ashlar-couchdb-connector:request-bulk-delete", f._handlers.bulkDelete), f._handlers = null), delete this.dom[e], delete this.dom[n];
+  }, j(t, e, d, "ashlar-couchdb-connector", {
     attributes: o
   });
 })();
@@ -11874,18 +11961,18 @@ function Ir(t) {
   const t = "data-ashlar-websocket-connector", e = "ashlarWebsocketConnector", n = "ashlarConnector";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
   const a = 1e3, o = 3e4;
-  function h(m) {
-    const d = m[e];
-    d && (d.command === "connect" ? d._open() : d._disconnect());
+  function u(m) {
+    const _ = m[e];
+    _ && (_.command === "connect" ? _._open() : _._disconnect());
   }
   function i(m) {
-    const d = m[e];
-    !d || d.command !== "connect" || (d._drop("url-changed"), d._open());
+    const _ = m[e];
+    !_ || _.command !== "connect" || (_._drop("url-changed"), _._open());
   }
-  const c = {
-    "data-ashlar-websocket-connector": { prop: "command", type: "enum", values: ["connect", "disconnect"], fallback: "connect", effect: h, description: "Connection command set from outside: connect or disconnect" },
+  const d = {
+    "data-ashlar-websocket-connector": { prop: "command", type: "enum", values: ["connect", "disconnect"], fallback: "connect", effect: u, description: "Connection command set from outside: connect or disconnect" },
     "data-ashlar-websocket-connector-url": { prop: "url", read: Q, type: "string", fallback: "", effect: i, description: "WebSocket endpoint URL (ws:// or wss://)" }
-  }, s = J(c), r = {
+  }, s = J(d), r = {
     "ashlar-websocket-connector:request-sync": "sync",
     "ashlar-websocket-connector:request-query": "query",
     "ashlar-websocket-connector:request-create": "create",
@@ -11893,119 +11980,119 @@ function Ir(t) {
     "ashlar-websocket-connector:request-delete": "delete",
     "ashlar-websocket-connector:request-bulk-delete": "bulk-delete"
   };
-  function l(m, d) {
-    return m === "sync" ? { since: d.since } : m === "query" ? { query: d.query || {} } : m === "create" ? { data: d.data, idempotencyKey: d.idempotencyKey } : m === "update" ? { id: d.id, data: d.data, expected_version: d.expected_version, idempotencyKey: d.idempotencyKey } : m === "delete" ? { id: d.id, idempotencyKey: d.idempotencyKey } : { ids: d.ids, idempotencyKey: d.idempotencyKey };
+  function l(m, _) {
+    return m === "sync" ? { since: _.since } : m === "query" ? { query: _.query || {} } : m === "create" ? { data: _.data, idempotencyKey: _.idempotencyKey } : m === "update" ? { id: _.id, data: _.data, expected_version: _.expected_version, idempotencyKey: _.idempotencyKey } : m === "delete" ? { id: _.id, idempotencyKey: _.idempotencyKey } : { ids: _.ids, idempotencyKey: _.idempotencyKey };
   }
   function g(m) {
     this.dom = m, Y(this, m, s), m[e] = this, m[n] = this, this.namespace = "ashlar-websocket-connector", this._socket = null, this._status = "disconnected", this._attempt = 0, this._timer = null, this._seq = 0, this._pending = /* @__PURE__ */ new Map(), this._held = [];
-    const d = this;
-    this._onRequest = function(p) {
-      d._request(r[p.type], p.detail || {});
+    const _ = this;
+    this._onRequest = function(f) {
+      _._request(r[f.type], f.detail || {});
     };
-    for (const p in r) m.addEventListener(p, this._onRequest);
+    for (const f in r) m.addEventListener(f, this._onRequest);
     return this.command === "connect" && this._open(), this;
   }
   g.prototype._open = function() {
     if (this._socket || this._timer) return;
-    const m = this, d = this.url;
-    this._attempt++, this._status = "connecting", q(this.dom, "ashlar-websocket-connector:connecting", { url: d, attempt: this._attempt });
-    let p;
+    const m = this, _ = this.url;
+    this._attempt++, this._status = "connecting", q(this.dom, "ashlar-websocket-connector:connecting", { url: _, attempt: this._attempt });
+    let f;
     try {
-      p = new WebSocket(d);
-    } catch (b) {
-      this._status = "disconnected", this._attempt = 0, this._failAll(this._held, b.message), this._held = [], q(this.dom, "ashlar-websocket-connector:disconnected", { url: d, code: 0, reason: b.message, willReconnect: !1 });
+      f = new WebSocket(_);
+    } catch (y) {
+      this._status = "disconnected", this._attempt = 0, this._failAll(this._held, y.message), this._held = [], q(this.dom, "ashlar-websocket-connector:disconnected", { url: _, code: 0, reason: y.message, willReconnect: !1 });
       return;
     }
-    this._socket = p, p.onopen = function() {
-      m._status = "connected", m._attempt = 0, q(m.dom, "ashlar-websocket-connector:connected", { url: d });
-      const b = m._held;
+    this._socket = f, f.onopen = function() {
+      m._status = "connected", m._attempt = 0, q(m.dom, "ashlar-websocket-connector:connected", { url: _ });
+      const y = m._held;
       m._held = [];
-      for (let f = 0; f < b.length; f++) m._send(b[f]);
-    }, p.onmessage = function(b) {
-      m._receive(b.data);
-    }, p.onclose = function(b) {
+      for (let h = 0; h < y.length; h++) m._send(y[h]);
+    }, f.onmessage = function(y) {
+      m._receive(y.data);
+    }, f.onclose = function(y) {
       m._socket = null, m._status = "disconnected", m._failPending("connection closed");
-      const f = m.command === "connect";
-      q(m.dom, "ashlar-websocket-connector:disconnected", { url: d, code: b.code, reason: b.reason, willReconnect: f }), f && m._scheduleReconnect();
+      const h = m.command === "connect";
+      q(m.dom, "ashlar-websocket-connector:disconnected", { url: _, code: y.code, reason: y.reason, willReconnect: h }), h && m._scheduleReconnect();
     };
   }, g.prototype._scheduleReconnect = function() {
-    const m = this, d = Math.min(a * Math.pow(2, Math.max(0, this._attempt - 1)), o);
+    const m = this, _ = Math.min(a * Math.pow(2, Math.max(0, this._attempt - 1)), o);
     this._timer = setTimeout(function() {
       m._timer = null, m._open();
-    }, d);
+    }, _);
   }, g.prototype._drop = function(m) {
-    const d = !!(this._socket || this._timer);
-    clearTimeout(this._timer), this._timer = null, this._attempt = 0, this._socket && (this._socket.onopen = this._socket.onmessage = this._socket.onclose = null, this._socket.close(1e3, m), this._socket = null), d && (this._status = "disconnected", this._failPending("connection closed"), q(this.dom, "ashlar-websocket-connector:disconnected", { url: this.url, code: 1e3, reason: m, willReconnect: !1 }));
+    const _ = !!(this._socket || this._timer);
+    clearTimeout(this._timer), this._timer = null, this._attempt = 0, this._socket && (this._socket.onopen = this._socket.onmessage = this._socket.onclose = null, this._socket.close(1e3, m), this._socket = null), _ && (this._status = "disconnected", this._failPending("connection closed"), q(this.dom, "ashlar-websocket-connector:disconnected", { url: this.url, code: 1e3, reason: m, willReconnect: !1 }));
   }, g.prototype._disconnect = function() {
     this._drop("disconnect"), this._failAll(this._held, "disconnected"), this._held = [];
-  }, g.prototype._request = function(m, d) {
-    const p = { ref: String(++this._seq), type: m, detail: d };
-    this._status === "connected" ? this._send(p) : this.command === "connect" ? this._held.push(p) : this._fail(p, 0, "disconnected", null);
+  }, g.prototype._request = function(m, _) {
+    const f = { ref: String(++this._seq), type: m, detail: _ };
+    this._status === "connected" ? this._send(f) : this.command === "connect" ? this._held.push(f) : this._fail(f, 0, "disconnected", null);
   }, g.prototype._send = function(m) {
     this._pending.set(m.ref, m), this._socket.send(JSON.stringify(Object.assign({ ref: m.ref, type: m.type }, l(m.type, m.detail))));
   }, g.prototype._receive = function(m) {
-    let d;
+    let _;
     try {
-      d = JSON.parse(m);
+      _ = JSON.parse(m);
     } catch {
       K("[ashlar-websocket-connector] Ignored a frame that is not JSON:", m);
       return;
     }
-    if (d.ref !== void 0) {
-      const p = this._pending.get(String(d.ref));
-      if (!p) return;
-      this._pending.delete(p.ref), d.ok ? this._resolve(p, d.content, d.message || null) : this._fail(p, d.status || 0, d.error, d.data);
+    if (_.ref !== void 0) {
+      const f = this._pending.get(String(_.ref));
+      if (!f) return;
+      this._pending.delete(f.ref), _.ok ? this._resolve(f, _.content, _.message || null) : this._fail(f, _.status || 0, _.error, _.data);
       return;
     }
-    d.type === "changes" && q(this.dom, "ashlar-websocket-connector:fetched", {
-      data: { data: d.data || [], deleted: d.deleted || [], synced_at: d.synced_at },
+    _.type === "changes" && q(this.dom, "ashlar-websocket-connector:fetched", {
+      data: { data: _.data || [], deleted: _.deleted || [], synced_at: _.synced_at },
       since: null,
       meta: null
     });
-  }, g.prototype._resolve = function(m, d, p) {
-    const b = m.detail, f = b.meta || null, u = this.dom;
+  }, g.prototype._resolve = function(m, _, f) {
+    const y = m.detail, h = y.meta || null, c = this.dom;
     if (m.type === "sync")
-      q(u, "ashlar-websocket-connector:fetched", { data: d, since: b.since, meta: f });
+      q(c, "ashlar-websocket-connector:fetched", { data: _, since: y.since, meta: h });
     else if (m.type === "query") {
-      const _ = b.query || {}, E = d || {};
-      q(u, "ashlar-websocket-connector:fetched", {
+      const p = y.query || {}, E = _ || {};
+      q(c, "ashlar-websocket-connector:fetched", {
         data: E.data || [],
         total: E.total,
         filtered: E.filtered,
-        offset: _.offset,
-        queryGen: _.queryGen,
-        meta: f
+        offset: p.offset,
+        queryGen: p.queryGen,
+        meta: h
       });
-    } else m.type === "create" ? q(u, "ashlar-websocket-connector:created", { record: d, tempId: b.tempId, message: p, meta: f }) : m.type === "update" ? q(u, "ashlar-websocket-connector:updated", { record: d, id: b.id, message: p, meta: f }) : m.type === "delete" ? q(u, "ashlar-websocket-connector:deleted", { response: d, id: b.id, message: p, meta: f }) : q(u, "ashlar-websocket-connector:bulk-deleted", { response: d, ids: b.ids, message: p, meta: f });
-  }, g.prototype._fail = function(m, d, p, b) {
-    const f = m.detail;
+    } else m.type === "create" ? q(c, "ashlar-websocket-connector:created", { record: _, tempId: y.tempId, message: f, meta: h }) : m.type === "update" ? q(c, "ashlar-websocket-connector:updated", { record: _, id: y.id, message: f, meta: h }) : m.type === "delete" ? q(c, "ashlar-websocket-connector:deleted", { response: _, id: y.id, message: f, meta: h }) : q(c, "ashlar-websocket-connector:bulk-deleted", { response: _, ids: y.ids, message: f, meta: h });
+  }, g.prototype._fail = function(m, _, f, y) {
+    const h = m.detail;
     q(this.dom, "ashlar-websocket-connector:error", {
       action: m.type,
-      error: p,
-      status: d,
-      data: b || null,
-      conflictData: d === 409 && b || null,
-      since: f.since,
-      id: f.id,
-      ids: f.ids,
-      tempId: f.tempId,
-      meta: f.meta || null
+      error: f,
+      status: _,
+      data: y || null,
+      conflictData: _ === 409 && y || null,
+      since: h.since,
+      id: h.id,
+      ids: h.ids,
+      tempId: h.tempId,
+      meta: h.meta || null
     });
-  }, g.prototype._failAll = function(m, d) {
-    for (let p = 0; p < m.length; p++) this._fail(m[p], 0, d, null);
+  }, g.prototype._failAll = function(m, _) {
+    for (let f = 0; f < m.length; f++) this._fail(m[f], 0, _, null);
   }, g.prototype._failPending = function(m) {
-    const d = Array.from(this._pending.values());
-    this._pending.clear(), this._failAll(d, m);
+    const _ = Array.from(this._pending.values());
+    this._pending.clear(), this._failAll(_, m);
   }, g.prototype.destroy = function() {
     if (this.dom[e]) {
       for (const m in r) this.dom.removeEventListener(m, this._onRequest);
       clearTimeout(this._timer), this._timer = null, this._socket && (this._socket.onopen = this._socket.onmessage = this._socket.onclose = null, this._socket.close(1e3, "destroy"), this._socket = null), this._pending.clear(), this._held = [], delete this.dom[e], delete this.dom[n];
     }
   }, j(t, e, g, "ashlar-websocket-connector", {
-    attributes: c
+    attributes: d
   });
 })();
-function co(t) {
+function bo(t) {
   return t = t || {}, {
     sort: t.sort,
     filters: t.filters,
@@ -12015,22 +12102,22 @@ function co(t) {
     queryGen: t.queryGen
   };
 }
-function uo(t, e) {
+function wo(t, e) {
   const n = !t || !!t.initializationError, a = !!(t && t.noLocalQuery);
   return e && (n || !t.canServe || a) ? "remote" : t && !t.initializationError ? "store" : "none";
 }
-function ho(t, e) {
-  const n = t || {}, a = e || {}, o = n.filters && typeof n.filters == "object" ? n.filters : {}, h = a.filters && typeof a.filters == "object" ? a.filters : {};
+function vo(t, e) {
+  const n = t || {}, a = e || {}, o = n.filters && typeof n.filters == "object" ? n.filters : {}, u = a.filters && typeof a.filters == "object" ? a.filters : {};
   return {
     offset: n.offset,
     limit: n.limit,
     queryGen: n.queryGen,
-    filters: Object.assign({}, o, h),
+    filters: Object.assign({}, o, u),
     search: a.search || n.search || "",
     sort: a.sort || n.sort || null
   };
 }
-class fo {
+class Ao {
   constructor() {
     this._pending = /* @__PURE__ */ new Map();
   }
@@ -12060,396 +12147,396 @@ class fo {
 (function() {
   const t = "data-ashlar-data-coordinator", e = "ashlarDataCoordinator", n = "data-ashlar-data-coordinator-scope";
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  const a = "data-ashlar-data-coordinator-search", o = "data-ashlar-data-coordinator-filters", h = "data-ashlar-data-coordinator-sort-field", i = "data-ashlar-data-coordinator-sort-direction", c = {
+  const a = "data-ashlar-data-coordinator-search", o = "data-ashlar-data-coordinator-filters", u = "data-ashlar-data-coordinator-sort-field", i = "data-ashlar-data-coordinator-sort-direction", d = {
     "data-ashlar-data-coordinator": { prop: "_name", type: "string", description: "Coordinator name or identifier for data routing" },
     "data-ashlar-data-coordinator-scope": { type: "string", description: "Scope name addressing the bound data store and connector" },
     "data-ashlar-data-coordinator-connector": { type: "string", description: "Selector, identifier, or namespace of the bound connector" },
-    "data-ashlar-data-coordinator-mapper": { type: "string", effect: b, description: "Name of the registered data mapper transform" },
-    "data-ashlar-data-coordinator-search": { prop: "_searchAttr", type: "string", effect: b, description: "Active search query term" },
-    "data-ashlar-data-coordinator-filters": { prop: "_filtersAttr", type: "string", effect: b, description: "Active encoded filter parameters" },
-    "data-ashlar-data-coordinator-sort-field": { prop: "_sortFieldAttr", type: "string", effect: b, description: "Sort field name" },
-    "data-ashlar-data-coordinator-sort-direction": { prop: "_sortDirAttr", type: "enum", values: ["asc", "desc"], fallback: "asc", effect: b, description: "Sort direction" },
+    "data-ashlar-data-coordinator-mapper": { type: "string", effect: y, description: "Name of the registered data mapper transform" },
+    "data-ashlar-data-coordinator-search": { prop: "_searchAttr", type: "string", effect: y, description: "Active search query term" },
+    "data-ashlar-data-coordinator-filters": { prop: "_filtersAttr", type: "string", effect: y, description: "Active encoded filter parameters" },
+    "data-ashlar-data-coordinator-sort-field": { prop: "_sortFieldAttr", type: "string", effect: y, description: "Sort field name" },
+    "data-ashlar-data-coordinator-sort-direction": { prop: "_sortDirAttr", type: "enum", values: ["asc", "desc"], fallback: "asc", effect: y, description: "Sort direction" },
     "data-ashlar-data-coordinator-stale": { type: "string", description: "Staleness threshold in seconds, or never/-1" },
     "data-ashlar-data-coordinator-no-autosync": { type: "boolean", description: "Disables automatic synchronization upon state changes" }
-  }, s = J(c), r = [
+  }, s = J(d), r = [
     ["[data-ashlar-table-source]", "data-ashlar-table-source", "table"],
     ["[data-ashlar-list-source]", "data-ashlar-list-source", "list"],
     ["[data-ashlar-chart-source]", "data-ashlar-chart-source", "chart"],
     ["[data-ashlar-options]", "data-ashlar-options", "options"],
     ["[data-ashlar-stat]", "data-ashlar-stat", "stat"]
   ];
-  function l(u) {
-    const _ = u.getAttribute("data-ashlar-data-coordinator-connector");
-    if (_) return u.querySelector(_) || document.querySelector(_) || document.getElementById(_);
-    const E = u.querySelector("[data-ashlar-connector], [data-ashlar-api-connector], [data-ashlar-couchdb-connector], [data-ashlar-websocket-connector]");
+  function l(c) {
+    const p = c.getAttribute("data-ashlar-data-coordinator-connector");
+    if (p) return c.querySelector(p) || document.querySelector(p) || document.getElementById(p);
+    const E = c.querySelector("[data-ashlar-connector], [data-ashlar-api-connector], [data-ashlar-couchdb-connector], [data-ashlar-websocket-connector]");
     if (E) return E;
-    for (const T of u.querySelectorAll("*")) {
+    for (const T of c.querySelectorAll("*")) {
       if (T.ashlarConnector) return T;
       for (const L of T.attributes) if (L.name.startsWith("data-ashlar-") && L.name.endsWith("-connector")) return T;
     }
     return null;
   }
-  function g(u) {
+  function g(c) {
     var E;
-    if (!u) return "ashlar-connector";
-    if ((E = u.ashlarConnector) != null && E.namespace) return u.ashlarConnector.namespace;
-    const _ = u.getAttribute("data-ashlar-connector");
-    if (_ && _ !== "true") return _.startsWith("ashlar-") ? _ : "ashlar-" + _ + (_.endsWith("-connector") ? "" : "-connector");
-    for (const T of u.attributes) if (T.name.startsWith("data-ashlar-") && T.name.endsWith("-connector")) return T.name.replace(/^data-/, "");
+    if (!c) return "ashlar-connector";
+    if ((E = c.ashlarConnector) != null && E.namespace) return c.ashlarConnector.namespace;
+    const p = c.getAttribute("data-ashlar-connector");
+    if (p && p !== "true") return p.startsWith("ashlar-") ? p : "ashlar-" + p + (p.endsWith("-connector") ? "" : "-connector");
+    for (const T of c.attributes) if (T.name.startsWith("data-ashlar-") && T.name.endsWith("-connector")) return T.name.replace(/^data-/, "");
     return "ashlar-connector";
   }
-  function m(u) {
-    const _ = this;
-    return this.dom = u, Y(this, u, s), this._name || K("[ashlar-data-coordinator] missing id — the coordinator cannot be addressed", u), u[e] = this, this._destroyed = !1, this.mapper = null, this._unsubs = [], this._boundQueries = /* @__PURE__ */ new WeakMap(), this._mutationReceipts = new fo(), this._delivering = !1, this._queueQueryRefresh = Nt(() => {
-      _._destroyed || _._refreshAll(null, !0);
-    }), this.refreshMapper(), d(this), this._checkInitialSync(), this;
+  function m(c) {
+    const p = this;
+    return this.dom = c, Y(this, c, s), this._name || K("[ashlar-data-coordinator] missing id — the coordinator cannot be addressed", c), c[e] = this, this._destroyed = !1, this.mapper = null, this._unsubs = [], this._boundQueries = /* @__PURE__ */ new WeakMap(), this._mutationReceipts = new Ao(), this._delivering = !1, this._queueQueryRefresh = Ct(() => {
+      p._destroyed || p._refreshAll(null, !0);
+    }), this.refreshMapper(), _(this), this._checkInitialSync(), this;
   }
-  m.prototype._noAutosync = function(u) {
-    var _;
-    return this.dom.hasAttribute("data-ashlar-data-coordinator-no-autosync") || !!((_ = u.storeEl) != null && _.hasAttribute("data-ashlar-data-store-no-autosync"));
-  }, m.prototype._isStale = function(u) {
-    var L, w;
-    const _ = this.dom.getAttribute("data-ashlar-data-coordinator-stale") || ((L = u.storeEl) == null ? void 0 : L.getAttribute("data-ashlar-data-store-stale"));
-    if (_ === "never" || _ === "-1") return !1;
-    const E = parseInt(_, 10), T = isNaN(E) ? 300 : E;
-    return !((w = u.store) != null && w.lastSyncedAt) || T === 0 || Date.now() / 1e3 - u.store.lastSyncedAt > T;
+  m.prototype._noAutosync = function(c) {
+    var p;
+    return this.dom.hasAttribute("data-ashlar-data-coordinator-no-autosync") || !!((p = c.storeEl) != null && p.hasAttribute("data-ashlar-data-store-no-autosync"));
+  }, m.prototype._isStale = function(c) {
+    var L, A;
+    const p = this.dom.getAttribute("data-ashlar-data-coordinator-stale") || ((L = c.storeEl) == null ? void 0 : L.getAttribute("data-ashlar-data-store-stale"));
+    if (p === "never" || p === "-1") return !1;
+    const E = parseInt(p, 10), T = isNaN(E) ? 300 : E;
+    return !((A = c.store) != null && A.lastSyncedAt) || T === 0 || Date.now() / 1e3 - c.store.lastSyncedAt > T;
   }, m.prototype._checkInitialSync = function() {
-    const u = this, _ = this.findChildren();
-    _.store && Promise.resolve(_.store.ready).then(() => {
-      if (u._destroyed) return;
-      const E = u.findChildren();
-      E.store && !E.store.initializationError && E.connector && !u._noAutosync(E) && !E.store.isSyncing && (!E.store.hasCache || u._isStale(E)) && q(E.storeEl, "ashlar-data-store:request-force-sync");
-    }).catch((E) => u._reportError("store-initialize", E, null));
+    const c = this, p = this.findChildren();
+    p.store && Promise.resolve(p.store.ready).then(() => {
+      if (c._destroyed) return;
+      const E = c.findChildren();
+      E.store && !E.store.initializationError && E.connector && !c._noAutosync(E) && !E.store.isSyncing && (!E.store.hasCache || c._isStale(E)) && q(E.storeEl, "ashlar-data-store:request-force-sync");
+    }).catch((E) => c._reportError("store-initialize", E, null));
   }, m.prototype.refreshMapper = function() {
     var E, T;
-    const u = this.dom.getAttribute("data-ashlar-data-coordinator-mapper") || this.dom.id, _ = u && ((T = (E = window.Ashlar) == null ? void 0 : E.getDataMapper) == null ? void 0 : T.call(E, u)) || null;
-    this.mapper = { ingress: (_ == null ? void 0 : _.ingress) || ((L) => L), egress: (_ == null ? void 0 : _.egress) || ((L) => L) };
+    const c = this.dom.getAttribute("data-ashlar-data-coordinator-mapper") || this.dom.id, p = c && ((T = (E = window.Ashlar) == null ? void 0 : E.getDataMapper) == null ? void 0 : T.call(E, c)) || null;
+    this.mapper = { ingress: (p == null ? void 0 : p.ingress) || ((L) => L), egress: (p == null ? void 0 : p.egress) || ((L) => L) };
   }, m.prototype.findChildren = function() {
-    const u = this.dom.querySelector("[data-ashlar-data-store]"), _ = l(this.dom), E = this.dom.querySelector("[data-ashlar-api-queue]");
-    return { storeEl: u, connectorEl: _, queueEl: E, store: (u == null ? void 0 : u.ashlarDataStore) || null, connector: (_ == null ? void 0 : _.ashlarConnector) || (_ == null ? void 0 : _.ashlarApiConnector) || (_ == null ? void 0 : _.ashlarCouchDbConnector) || (_ == null ? void 0 : _.ashlarWebsocketConnector) || null, queue: (E == null ? void 0 : E.ashlarApiQueue) || null };
-  }, m.prototype._fanOutRemote = function(u, _, E, T) {
-    this._destroyed || (this.refreshMapper(), u.queue ? q(u.queueEl, "ashlar-api-queue:request-enqueue", E) : u.connector && q(u.connectorEl, g(u.connectorEl) + ":request-" + _, T));
-  }, m.prototype._fanOutCreate = function(u, _, E) {
-    const T = "_temp_" + ft(), L = this.mapper.egress(_);
-    u.storeEl && q(u.storeEl, "ashlar-data-store:request-create", { tempId: T, data: _ }), this._fanOutRemote(u, "create", { chainKey: T, op: "create", targetId: null, payload: L, expectedVersion: null, meta: { tempId: T, action: E } }, { data: L, url: E, meta: { entryId: ft(), queued: !1, op: "create", tempId: T } });
-  }, m.prototype._fanOutUpdate = function(u, _, E, T, L) {
-    const w = this, v = (y) => {
-      if (w._destroyed) return;
-      const A = w.mapper.egress(E);
-      u.storeEl && q(u.storeEl, "ashlar-data-store:request-update", { id: _, data: E }), w._fanOutRemote(u, "update", { chainKey: _, op: "update", targetId: _, payload: A, expectedVersion: T, meta: { id: _, action: L, snapshot: y } }, { id: _, data: A, expected_version: T, url: L, meta: { entryId: ft(), queued: !1, op: "update", id: _, snapshot: y } });
+    const c = this.dom.querySelector("[data-ashlar-data-store]"), p = l(this.dom), E = this.dom.querySelector("[data-ashlar-api-queue]");
+    return { storeEl: c, connectorEl: p, queueEl: E, store: (c == null ? void 0 : c.ashlarDataStore) || null, connector: (p == null ? void 0 : p.ashlarConnector) || (p == null ? void 0 : p.ashlarApiConnector) || (p == null ? void 0 : p.ashlarCouchDbConnector) || (p == null ? void 0 : p.ashlarWebsocketConnector) || null, queue: (E == null ? void 0 : E.ashlarApiQueue) || null };
+  }, m.prototype._fanOutRemote = function(c, p, E, T) {
+    this._destroyed || (this.refreshMapper(), c.queue ? q(c.queueEl, "ashlar-api-queue:request-enqueue", E) : c.connector && q(c.connectorEl, g(c.connectorEl) + ":request-" + p, T));
+  }, m.prototype._fanOutCreate = function(c, p, E) {
+    const T = "_temp_" + ft(), L = this.mapper.egress(p);
+    c.storeEl && q(c.storeEl, "ashlar-data-store:request-create", { tempId: T, data: p }), this._fanOutRemote(c, "create", { chainKey: T, op: "create", targetId: null, payload: L, expectedVersion: null, meta: { tempId: T, action: E } }, { data: L, url: E, meta: { entryId: ft(), queued: !1, op: "create", tempId: T } });
+  }, m.prototype._fanOutUpdate = function(c, p, E, T, L) {
+    const A = this, v = (w) => {
+      if (A._destroyed) return;
+      const b = A.mapper.egress(E);
+      c.storeEl && q(c.storeEl, "ashlar-data-store:request-update", { id: p, data: E }), A._fanOutRemote(c, "update", { chainKey: p, op: "update", targetId: p, payload: b, expectedVersion: T, meta: { id: p, action: L, snapshot: w } }, { id: p, data: b, expected_version: T, url: L, meta: { entryId: ft(), queued: !1, op: "update", id: p, snapshot: w } });
     };
-    u.store && typeof u.store.getById == "function" ? u.store.getById(_).then((y) => v(y ? Object.assign({}, y) : null)).catch(() => v(null)) : v(null);
-  }, m.prototype._fanOutDelete = function(u, _) {
+    c.store && typeof c.store.getById == "function" ? c.store.getById(p).then((w) => v(w ? Object.assign({}, w) : null)).catch(() => v(null)) : v(null);
+  }, m.prototype._fanOutDelete = function(c, p) {
     const E = this, T = (L) => {
-      E._destroyed || (u.storeEl && q(u.storeEl, "ashlar-data-store:request-delete", { id: _ }), E._fanOutRemote(u, "delete", { chainKey: _, op: "delete", targetId: _, payload: null, expectedVersion: null, meta: { id: _, snapshot: L } }, { id: _, meta: { entryId: ft(), queued: !1, op: "delete", id: _, snapshot: L } }));
+      E._destroyed || (c.storeEl && q(c.storeEl, "ashlar-data-store:request-delete", { id: p }), E._fanOutRemote(c, "delete", { chainKey: p, op: "delete", targetId: p, payload: null, expectedVersion: null, meta: { id: p, snapshot: L } }, { id: p, meta: { entryId: ft(), queued: !1, op: "delete", id: p, snapshot: L } }));
     };
-    u.store && typeof u.store.getById == "function" ? u.store.getById(_).then((L) => T(L ? Object.assign({}, L) : null)).catch(() => T(null)) : T(null);
-  }, m.prototype._fanOutBulkDelete = function(u, _) {
-    const E = _.join(",");
-    u.storeEl && q(u.storeEl, "ashlar-data-store:request-bulk-delete", { ids: _ }), this._fanOutRemote(u, "bulk-delete", { chainKey: E, op: "bulk-delete", targetId: null, payload: { ids: _ }, expectedVersion: null, meta: { bulkKey: E, ids: _ } }, { ids: _, meta: { entryId: ft(), queued: !1, op: "bulk-delete", bulkKey: E } });
-  }, m.prototype._requestStoreMutation = function(u, _, E) {
-    if (!u.storeEl) return Promise.reject(new Error("Store element not found"));
+    c.store && typeof c.store.getById == "function" ? c.store.getById(p).then((L) => T(L ? Object.assign({}, L) : null)).catch(() => T(null)) : T(null);
+  }, m.prototype._fanOutBulkDelete = function(c, p) {
+    const E = p.join(",");
+    c.storeEl && q(c.storeEl, "ashlar-data-store:request-bulk-delete", { ids: p }), this._fanOutRemote(c, "bulk-delete", { chainKey: E, op: "bulk-delete", targetId: null, payload: { ids: p }, expectedVersion: null, meta: { bulkKey: E, ids: p } }, { ids: p, meta: { entryId: ft(), queued: !1, op: "bulk-delete", bulkKey: E } });
+  }, m.prototype._requestStoreMutation = function(c, p, E) {
+    if (!c.storeEl) return Promise.reject(new Error("Store element not found"));
     const T = ft(), L = this._mutationReceipts.wait(T);
-    return q(u.storeEl, "ashlar-data-store:request-" + _, Object.assign({}, E, { requestId: T })), L;
-  }, m.prototype._reportError = function(u, _, E) {
-    this._destroyed || q(this.dom, "ashlar-data-coordinator:error", { operation: u, error: _, meta: E || null });
-  }, m.prototype._owns = function(u) {
+    return q(c.storeEl, "ashlar-data-store:request-" + p, Object.assign({}, E, { requestId: T })), L;
+  }, m.prototype._reportError = function(c, p, E) {
+    this._destroyed || q(this.dom, "ashlar-data-coordinator:error", { operation: c, error: p, meta: E || null });
+  }, m.prototype._owns = function(c) {
     var E;
-    const _ = this._name || ((E = this.findChildren().storeEl) == null ? void 0 : E.id);
-    return !!u && u === _;
+    const p = this._name || ((E = this.findChildren().storeEl) == null ? void 0 : E.id);
+    return !!c && c === p;
   }, m.prototype._currentQuery = function() {
-    const u = this.dom.getAttribute(h), _ = this.dom.getAttribute(i), E = new URLSearchParams(this.dom.getAttribute(o) || ""), T = {};
+    const c = this.dom.getAttribute(u), p = this.dom.getAttribute(i), E = new URLSearchParams(this.dom.getAttribute(o) || ""), T = {};
     for (const L of new Set(E.keys())) T[L] = E.getAll(L);
-    return { search: this.dom.getAttribute(a) || "", filters: T, sort: u && _ ? { field: u, direction: _ } : null };
-  }, m.prototype._refreshAll = function(u, _) {
+    return { search: this.dom.getAttribute(a) || "", filters: T, sort: c && p ? { field: c, direction: p } : null };
+  }, m.prototype._refreshAll = function(c, p) {
     for (const [E, T, L] of r)
-      for (const w of this.dom.ownerDocument.querySelectorAll(E))
-        if (this._owns(w.getAttribute(T))) {
-          if ((L === "table" || L === "list") && w.hasAttribute(L === "table" ? "data-ashlar-table-window" : "data-ashlar-list-window")) {
-            q(w, "ashlar-" + L + (_ ? ":request-invalidate" : ":request-revalidate"), { query: this._currentQuery() });
+      for (const A of this.dom.ownerDocument.querySelectorAll(E))
+        if (this._owns(A.getAttribute(T))) {
+          if ((L === "table" || L === "list") && A.hasAttribute(L === "table" ? "data-ashlar-table-window" : "data-ashlar-list-window")) {
+            q(A, "ashlar-" + L + (p ? ":request-invalidate" : ":request-revalidate"), { query: this._currentQuery() });
             continue;
           }
-          this._serveElement(w, L, null, u);
+          this._serveElement(A, L, null, c);
         }
   }, m.prototype._deliverWrites = function() {
-    var _;
+    var p;
     if (this._delivering) return;
     this._delivering = !0;
-    const u = this;
-    Promise.resolve((_ = this.findChildren().store) == null ? void 0 : _.settled).then(() => {
-      u._delivering = !1, u._destroyed || u._refreshAll(null, !1);
+    const c = this;
+    Promise.resolve((p = this.findChildren().store) == null ? void 0 : p.settled).then(() => {
+      c._delivering = !1, c._destroyed || c._refreshAll(null, !1);
     });
-  }, m.prototype._currentRead = function(u) {
-    if (this._destroyed || !u.targetEl) return !1;
-    const _ = this._boundQueries.get(u.targetEl);
-    return _ && !this._owns(u.targetEl.getAttribute(_.attr)) ? !1 : u.requestId != null ? (_ == null ? void 0 : _.requestId) === u.requestId : u.queryGen == null || (_ == null ? void 0 : _.queryGen) == null || _.queryGen === u.queryGen;
-  }, m.prototype._deliverRows = function(u, _, E, T) {
-    const { targetEl: L, kind: w, offset: v, queryGen: y } = u;
-    if (this._currentRead(u) && (v == null && q(L, "ashlar-" + w + ":set-loading", { loading: !1, queryGen: y }), this._currentRead(u))) {
-      const A = { data: _, total: E, filtered: T, offset: v, queryGen: y };
-      (w === "list" || w === "table") && typeof u.search == "string" && (A.search = u.search), q(L, "ashlar-" + w + ":set-data", A);
+  }, m.prototype._currentRead = function(c) {
+    if (this._destroyed || !c.targetEl) return !1;
+    const p = this._boundQueries.get(c.targetEl);
+    return p && !this._owns(c.targetEl.getAttribute(p.attr)) ? !1 : c.requestId != null ? (p == null ? void 0 : p.requestId) === c.requestId : c.queryGen == null || (p == null ? void 0 : p.queryGen) == null || p.queryGen === c.queryGen;
+  }, m.prototype._deliverRows = function(c, p, E, T) {
+    const { targetEl: L, kind: A, offset: v, queryGen: w } = c;
+    if (this._currentRead(c) && (v == null && q(L, "ashlar-" + A + ":set-loading", { loading: !1, queryGen: w }), this._currentRead(c))) {
+      const b = { data: p, total: E, filtered: T, offset: v, queryGen: w };
+      (A === "list" || A === "table") && typeof c.search == "string" && (b.search = c.search), q(L, "ashlar-" + A + ":set-data", b);
     }
-  }, m.prototype._serveElement = function(u, _, E, T) {
-    const L = this.findChildren(), w = L.store, v = this._boundQueries.get(u), y = E || v || {}, A = E ? E.queryGen : void 0, C = y.offset != null && (v == null ? void 0 : v.offset) != null && A === v.queryGen ? v.requestId : ft(), I = r.find(([, , M]) => M === _)[1];
-    this._boundQueries.set(u, { ...y, queryGen: A, attr: I, requestId: C });
-    const k = ho(y, this._currentQuery()), R = { targetEl: u, kind: _, offset: y.offset, limit: y.limit, queryGen: A, requestId: C };
-    (_ === "list" || _ === "table") && (R.search = k.search);
-    const x = () => this._currentRead(R), O = this;
-    return Promise.resolve(w == null ? void 0 : w.ready).then(() => {
+  }, m.prototype._serveElement = function(c, p, E, T) {
+    const L = this.findChildren(), A = L.store, v = this._boundQueries.get(c), w = E || v || {}, b = E ? E.queryGen : void 0, C = w.offset != null && (v == null ? void 0 : v.offset) != null && b === v.queryGen ? v.requestId : ft(), R = r.find(([, , M]) => M === p)[1];
+    this._boundQueries.set(c, { ...w, queryGen: b, attr: R, requestId: C });
+    const k = vo(w, this._currentQuery()), I = { targetEl: c, kind: p, offset: w.offset, limit: w.limit, queryGen: b, requestId: C };
+    (p === "list" || p === "table") && (I.search = k.search);
+    const x = () => this._currentRead(I), O = this;
+    return Promise.resolve(A == null ? void 0 : A.ready).then(() => {
       if (!x()) return;
-      const M = uo(w, L.connector);
-      if (_ === "table" || _ === "list" || _ === "chart") {
+      const M = wo(A, L.connector);
+      if (p === "table" || p === "list" || p === "chart") {
         if (M === "remote") {
-          q(u, "ashlar-" + _ + ":set-loading", { loading: !0, queryGen: R.queryGen }), x() && q(L.connectorEl, g(L.connectorEl) + ":request-query", { query: k, meta: R });
+          q(c, "ashlar-" + p + ":set-loading", { loading: !0, queryGen: I.queryGen }), x() && q(L.connectorEl, g(L.connectorEl) + ":request-query", { query: k, meta: I });
           return;
         }
-        return M !== "store" ? q(u, "ashlar-" + _ + ":set-loading", { loading: !1, queryGen: R.queryGen }) : w.getAll(k).then((N) => O._deliverRows(R, N.data, (T == null ? void 0 : T.total) ?? N.total, (T == null ? void 0 : T.filtered) ?? N.filtered));
+        return M !== "store" ? q(c, "ashlar-" + p + ":set-loading", { loading: !1, queryGen: I.queryGen }) : A.getAll(k).then((N) => O._deliverRows(I, N.data, (T == null ? void 0 : T.total) ?? N.total, (T == null ? void 0 : T.filtered) ?? N.filtered));
       }
-      if (_ === "options") {
-        if (M === "remote") return q(L.connectorEl, g(L.connectorEl) + ":request-query", { query: {}, meta: R });
-        if (M === "store") return w.getAll({}).then((N) => x() && q(u, "ashlar-options:set-data", { data: N.data }));
+      if (p === "options") {
+        if (M === "remote") return q(L.connectorEl, g(L.connectorEl) + ":request-query", { query: {}, meta: I });
+        if (M === "store") return A.getAll({}).then((N) => x() && q(c, "ashlar-options:set-data", { data: N.data }));
       }
-      if (_ === "stat") {
+      if (p === "stat") {
         let N = E == null ? void 0 : E.filters;
         if (!N) {
-          const B = u.getAttribute("data-ashlar-stat-filter");
+          const B = c.getAttribute("data-ashlar-stat-filter");
           if (B != null && B.includes(":")) {
             const U = B.split(":");
             N = { [U[0].trim()]: [U.slice(1).join(":").trim()] };
           }
         }
-        if (M === "remote") return q(L.connectorEl, g(L.connectorEl) + ":request-query", { query: { filters: N }, meta: R });
-        if (M === "store") return w.count(N).then((B) => x() && q(u, "ashlar-stat:set-count", { count: B }));
+        if (M === "remote") return q(L.connectorEl, g(L.connectorEl) + ":request-query", { query: { filters: N }, meta: I });
+        if (M === "store") return A.count(N).then((B) => x() && q(c, "ashlar-stat:set-count", { count: B }));
       }
     }).catch((M) => {
-      x() && (p(R), O._reportError(_ + "-query", M, { targetEl: u, kind: _ }));
+      x() && (f(I), O._reportError(p + "-query", M, { targetEl: c, kind: p }));
     });
   };
-  function d(u) {
-    const _ = u._unsubs = [], E = (k, R, x) => {
-      k.addEventListener(R, x), _.push(() => k.removeEventListener(R, x));
+  function _(c) {
+    const p = c._unsubs = [], E = (k, I, x) => {
+      k.addEventListener(I, x), p.push(() => k.removeEventListener(I, x));
     };
-    E(u.dom, "ashlar-data-store:request-remote-sync", (k) => {
+    E(c.dom, "ashlar-data-store:request-remote-sync", (k) => {
       var x;
-      u.refreshMapper();
-      const R = u.findChildren();
-      R.store && R.connector && q(R.connectorEl, g(R.connectorEl) + ":request-sync", { since: (x = k.detail) == null ? void 0 : x.since, meta: { op: "sync" } });
+      c.refreshMapper();
+      const I = c.findChildren();
+      I.store && I.connector && q(I.connectorEl, g(I.connectorEl) + ":request-sync", { since: (x = k.detail) == null ? void 0 : x.since, meta: { op: "sync" } });
     });
     const T = (k) => typeof k == "string" || Number.isFinite(k), L = (k) => k && typeof k == "object" && !Array.isArray(k);
-    E(u.dom, "ashlar-data-coordinator:request-create", ({ detail: k }) => {
-      L(k == null ? void 0 : k.data) && u._fanOutCreate(u.findChildren(), k.data, k.action);
-    }), E(u.dom, "ashlar-data-coordinator:request-update", ({ detail: k }) => {
-      T(k == null ? void 0 : k.id) && L(k.data) && u._fanOutUpdate(u.findChildren(), k.id, k.data, k.expected_version, k.action);
-    }), E(u.dom, "ashlar-data-coordinator:request-delete", ({ detail: k }) => {
-      T(k == null ? void 0 : k.id) && u._fanOutDelete(u.findChildren(), k.id);
-    }), E(u.dom, "ashlar-data-coordinator:request-bulk-delete", ({ detail: k }) => {
-      Array.isArray(k == null ? void 0 : k.ids) && k.ids.length && k.ids.every(T) && u._fanOutBulkDelete(u.findChildren(), k.ids);
-    }), E(u.dom, "ashlar-api-queue:send", (k) => u._onQueueSend(k.detail || {})), E(u.dom, "ashlar-api-queue:failed", (k) => {
-      var R;
-      return u._reportError("queue-failed", ((R = k == null ? void 0 : k.detail) == null ? void 0 : R.error) || new Error("Queue failed"), (k == null ? void 0 : k.detail) || null);
-    }), E(u.dom, "ashlar-data-store:initialized", (k) => {
+    E(c.dom, "ashlar-data-coordinator:request-create", ({ detail: k }) => {
+      L(k == null ? void 0 : k.data) && c._fanOutCreate(c.findChildren(), k.data, k.action);
+    }), E(c.dom, "ashlar-data-coordinator:request-update", ({ detail: k }) => {
+      T(k == null ? void 0 : k.id) && L(k.data) && c._fanOutUpdate(c.findChildren(), k.id, k.data, k.expected_version, k.action);
+    }), E(c.dom, "ashlar-data-coordinator:request-delete", ({ detail: k }) => {
+      T(k == null ? void 0 : k.id) && c._fanOutDelete(c.findChildren(), k.id);
+    }), E(c.dom, "ashlar-data-coordinator:request-bulk-delete", ({ detail: k }) => {
+      Array.isArray(k == null ? void 0 : k.ids) && k.ids.length && k.ids.every(T) && c._fanOutBulkDelete(c.findChildren(), k.ids);
+    }), E(c.dom, "ashlar-api-queue:send", (k) => c._onQueueSend(k.detail || {})), E(c.dom, "ashlar-api-queue:failed", (k) => {
+      var I;
+      return c._reportError("queue-failed", ((I = k == null ? void 0 : k.detail) == null ? void 0 : I.error) || new Error("Queue failed"), (k == null ? void 0 : k.detail) || null);
+    }), E(c.dom, "ashlar-data-store:initialized", (k) => {
       var x;
-      const R = u.findChildren();
-      R.store && !R.store.initializationError && R.connector && !u._noAutosync(R) && !R.store.isSyncing && (!((x = k.detail) != null && x.hasCache) || u._isStale(R)) && q(R.storeEl, "ashlar-data-store:request-force-sync");
+      const I = c.findChildren();
+      I.store && !I.store.initializationError && I.connector && !c._noAutosync(I) && !I.store.isSyncing && (!((x = k.detail) != null && x.hasCache) || c._isStale(I)) && q(I.storeEl, "ashlar-data-store:request-force-sync");
     });
-    const w = () => {
-      const k = u.findChildren();
-      k.store && !k.store.initializationError && k.connector && !u._noAutosync(k) && k.store.isInitialized && !k.store.isSyncing && q(k.storeEl, "ashlar-data-store:request-force-sync");
+    const A = () => {
+      const k = c.findChildren();
+      k.store && !k.store.initializationError && k.connector && !c._noAutosync(k) && k.store.isInitialized && !k.store.isSyncing && q(k.storeEl, "ashlar-data-store:request-force-sync");
     };
-    E(u.dom, "ashlar-websocket-connector:connected", w), E(document, "submit", (k) => u._onFormSubmit(k));
-    const v = (k, R, x) => {
+    E(c.dom, "ashlar-websocket-connector:connected", A), E(document, "submit", (k) => c._onFormSubmit(k));
+    const v = (k, I, x) => {
       var O;
-      u._owns(k.target.getAttribute(x)) && u._serveElement(k.target, R, R === "stat" ? { filters: ((O = k.detail) == null ? void 0 : O.filters) || null } : R === "options" ? null : co(k.detail || {}), null);
+      c._owns(k.target.getAttribute(x)) && c._serveElement(k.target, I, I === "stat" ? { filters: ((O = k.detail) == null ? void 0 : O.filters) || null } : I === "options" ? null : bo(k.detail || {}), null);
     };
     E(document, "ashlar-table:request-data", (k) => v(k, "table", "data-ashlar-table-source")), E(document, "ashlar-list:request-data", (k) => v(k, "list", "data-ashlar-list-source")), E(document, "ashlar-chart:request-data", (k) => v(k, "chart", "data-ashlar-chart-source")), E(document, "ashlar-options:request-data", (k) => v(k, "options", "data-ashlar-options")), E(document, "ashlar-stat:request-count", (k) => v(k, "stat", "data-ashlar-stat"));
-    const y = (k) => {
-      u._mutationReceipts.resolve(k.detail), u._refreshAll(null, !1);
-    }, A = (k) => {
-      u._mutationReceipts.resolve(k.detail), u._deliverWrites();
+    const w = (k) => {
+      c._mutationReceipts.resolve(k.detail), c._refreshAll(null, !1);
+    }, b = (k) => {
+      c._mutationReceipts.resolve(k.detail), c._deliverWrites();
     };
-    E(u.dom, "ashlar-data-store:ready", y), E(u.dom, "ashlar-data-store:created", A), E(u.dom, "ashlar-data-store:updated", A), E(u.dom, "ashlar-data-store:deleted", A), E(u.dom, "ashlar-data-store:mutation-error", (k) => u._mutationReceipts.reject(k.detail)), E(u.dom, "ashlar-data-store:synced", (k) => {
-      var R;
-      (R = k.detail) != null && R.changed && u._refreshAll(k.detail.meta, !1);
-    }), E(u.dom, "ashlar-search:change", (k) => {
+    E(c.dom, "ashlar-data-store:ready", w), E(c.dom, "ashlar-data-store:created", b), E(c.dom, "ashlar-data-store:updated", b), E(c.dom, "ashlar-data-store:deleted", b), E(c.dom, "ashlar-data-store:mutation-error", (k) => c._mutationReceipts.reject(k.detail)), E(c.dom, "ashlar-data-store:synced", (k) => {
+      var I;
+      (I = k.detail) != null && I.changed && c._refreshAll(k.detail.meta, !1);
+    }), E(c.dom, "ashlar-search:change", (k) => {
       var x;
       k.preventDefault();
-      const R = ((x = k.detail) == null ? void 0 : x.term) != null ? k.detail.term : "";
-      R !== (u.dom.getAttribute(a) || "") && u.dom.setAttribute(a, R);
-    }), E(u.dom, "ashlar-filter:change", (k) => {
+      const I = ((x = k.detail) == null ? void 0 : x.term) != null ? k.detail.term : "";
+      I !== (c.dom.getAttribute(a) || "") && c.dom.setAttribute(a, I);
+    }), E(c.dom, "ashlar-filter:change", (k) => {
       var U;
       k.preventDefault();
-      const R = (U = k.detail) == null ? void 0 : U.key;
-      if (!R) return;
-      const x = (k.detail.values || []).slice(), O = u._currentQuery().filters, M = O[R];
+      const I = (U = k.detail) == null ? void 0 : U.key;
+      if (!I) return;
+      const x = (k.detail.values || []).slice(), O = c._currentQuery().filters, M = O[I];
       if (M ? M.length === x.length && M.every((H, W) => H === x[W]) : !x.length) return;
-      x.length ? O[R] = x : delete O[R];
+      x.length ? O[I] = x : delete O[I];
       const N = new URLSearchParams();
       Object.keys(O).forEach((H) => O[H].forEach((W) => N.append(H, W)));
       const B = N.toString();
-      B ? u.dom.setAttribute(o, B) : u.dom.removeAttribute(o);
-    }), E(u.dom, "ashlar-sort:change", (k) => {
+      B ? c.dom.setAttribute(o, B) : c.dom.removeAttribute(o);
+    }), E(c.dom, "ashlar-sort:change", (k) => {
       var N, B;
       k.preventDefault();
-      const R = (N = k.detail) == null ? void 0 : N.field, x = (B = k.detail) == null ? void 0 : B.direction, O = R && x && x !== "none" ? { field: R, direction: x } : null, M = u._currentQuery().sort;
-      !M && !O || M && O && M.field === O.field && M.direction === O.direction || (O ? (u.dom.setAttribute(h, O.field), u.dom.setAttribute(i, O.direction)) : (u.dom.removeAttribute(h), u.dom.removeAttribute(i)));
+      const I = (N = k.detail) == null ? void 0 : N.field, x = (B = k.detail) == null ? void 0 : B.direction, O = I && x && x !== "none" ? { field: I, direction: x } : null, M = c._currentQuery().sort;
+      !M && !O || M && O && M.field === O.field && M.direction === O.direction || (O ? (c.dom.setAttribute(u, O.field), c.dom.setAttribute(i, O.direction)) : (c.dom.removeAttribute(u), c.dom.removeAttribute(i)));
     });
-    const S = /* @__PURE__ */ new Set(["ashlar-api-connector", "ashlar-couchdb-connector", "ashlar-websocket-connector", "ashlar-connector"]), C = u.findChildren().connectorEl;
+    const S = /* @__PURE__ */ new Set(["ashlar-api-connector", "ashlar-couchdb-connector", "ashlar-websocket-connector", "ashlar-connector"]), C = c.findChildren().connectorEl;
     if (C) {
       const k = g(C);
-      S.add(k), E(u.dom, k + ":connected", w);
+      S.add(k), E(c.dom, k + ":connected", A);
     }
-    const I = () => {
-      const k = u.findChildren().store;
-      (!k || k.initializationError) && u._refreshAll(null, !1);
+    const R = () => {
+      const k = c.findChildren().store;
+      (!k || k.initializationError) && c._refreshAll(null, !1);
     };
     S.forEach((k) => {
-      E(u.dom, k + ":fetched", (R) => u._reconcileServerFetch(R.detail).catch((x) => {
+      E(c.dom, k + ":fetched", (I) => c._reconcileServerFetch(I.detail).catch((x) => {
         var M;
-        const O = (M = R.detail) == null ? void 0 : M.meta;
+        const O = (M = I.detail) == null ? void 0 : M.meta;
         if (O != null && O.kind) {
-          if (!u._currentRead(O)) return;
-          p(O);
+          if (!c._currentRead(O)) return;
+          f(O);
         }
-        u._reportError("connector-fetch", x, O);
-      })), E(u.dom, k + ":created", (R) => u._reconcileServerMutation("create", R.detail)), E(u.dom, k + ":updated", (R) => u._reconcileServerMutation("update", R.detail)), E(u.dom, k + ":deleted", (R) => u._reconcileServerMutation("ack", R.detail)), E(u.dom, k + ":bulk-deleted", (R) => u._reconcileServerMutation("ack", R.detail)), E(u.dom, k + ":created", I), E(u.dom, k + ":updated", I), E(u.dom, k + ":deleted", I), E(u.dom, k + ":bulk-deleted", I), E(u.dom, k + ":error", (R) => u._reconcileServerMutation("error", R.detail));
+        c._reportError("connector-fetch", x, O);
+      })), E(c.dom, k + ":created", (I) => c._reconcileServerMutation("create", I.detail)), E(c.dom, k + ":updated", (I) => c._reconcileServerMutation("update", I.detail)), E(c.dom, k + ":deleted", (I) => c._reconcileServerMutation("ack", I.detail)), E(c.dom, k + ":bulk-deleted", (I) => c._reconcileServerMutation("ack", I.detail)), E(c.dom, k + ":created", R), E(c.dom, k + ":updated", R), E(c.dom, k + ":deleted", R), E(c.dom, k + ":bulk-deleted", R), E(c.dom, k + ":error", (I) => c._reconcileServerMutation("error", I.detail));
     });
   }
-  m.prototype._onQueueSend = function(u) {
+  m.prototype._onQueueSend = function(c) {
     this.refreshMapper();
-    const _ = this.findChildren();
-    if (!_.connector || !_.queue) return;
-    const E = u.meta || {}, T = g(_.connectorEl), L = u.idempotencyKey || u.entryId, w = {
-      create: () => q(_.connectorEl, T + ":request-create", { data: u.payload, url: E.action || null, idempotencyKey: L, meta: { entryId: u.entryId, queued: !0, op: "create", tempId: E.tempId } }),
-      update: () => q(_.connectorEl, T + ":request-update", { id: u.targetId, data: u.payload, expected_version: u.expectedVersion, url: E.action || null, idempotencyKey: L, meta: { entryId: u.entryId, queued: !0, op: "update", id: u.targetId } }),
-      delete: () => q(_.connectorEl, T + ":request-delete", { id: u.targetId, idempotencyKey: L, meta: { entryId: u.entryId, queued: !0, op: "delete", id: u.targetId } }),
+    const p = this.findChildren();
+    if (!p.connector || !p.queue) return;
+    const E = c.meta || {}, T = g(p.connectorEl), L = c.idempotencyKey || c.entryId, A = {
+      create: () => q(p.connectorEl, T + ":request-create", { data: c.payload, url: E.action || null, idempotencyKey: L, meta: { entryId: c.entryId, queued: !0, op: "create", tempId: E.tempId } }),
+      update: () => q(p.connectorEl, T + ":request-update", { id: c.targetId, data: c.payload, expected_version: c.expectedVersion, url: E.action || null, idempotencyKey: L, meta: { entryId: c.entryId, queued: !0, op: "update", id: c.targetId } }),
+      delete: () => q(p.connectorEl, T + ":request-delete", { id: c.targetId, idempotencyKey: L, meta: { entryId: c.entryId, queued: !0, op: "delete", id: c.targetId } }),
       "bulk-delete": () => {
         var v;
-        return q(_.connectorEl, T + ":request-bulk-delete", { ids: ((v = u.payload) == null ? void 0 : v.ids) || [], idempotencyKey: L, meta: { entryId: u.entryId, queued: !0, op: "bulk-delete", bulkKey: E.bulkKey } });
+        return q(p.connectorEl, T + ":request-bulk-delete", { ids: ((v = c.payload) == null ? void 0 : v.ids) || [], idempotencyKey: L, meta: { entryId: c.entryId, queued: !0, op: "bulk-delete", bulkKey: E.bulkKey } });
       }
     };
-    w[u.op] && w[u.op]();
-  }, m.prototype._onFormSubmit = function(u) {
-    const _ = u.target;
-    if (u.defaultPrevented) return;
-    const E = _.hasAttribute(n) ? _.getAttribute(n) : null;
-    if (E === null || (E ? !this._owns(E) : _.closest("[" + t + "]") !== this.dom)) return;
-    const T = Br(_);
+    A[c.op] && A[c.op]();
+  }, m.prototype._onFormSubmit = function(c) {
+    const p = c.target;
+    if (c.defaultPrevented) return;
+    const E = p.hasAttribute(n) ? p.getAttribute(n) : null;
+    if (E === null || (E ? !this._owns(E) : p.closest("[" + t + "]") !== this.dom)) return;
+    const T = Wr(p);
     if (T !== "POST" && T !== "PUT" && T !== "PATCH") return;
-    u.preventDefault();
-    const L = Dn(_);
+    c.preventDefault();
+    const L = Pn(p);
     delete L._method, delete L._token;
-    const w = L.id, v = L.expected_version, y = _.getAttribute("action") || "", A = this.findChildren();
-    delete L.id, delete L.expected_version, T === "POST" ? this._fanOutCreate(A, L, y) : this._fanOutUpdate(A, w, L, v, y);
+    const A = L.id, v = L.expected_version, w = p.getAttribute("action") || "", b = this.findChildren();
+    delete L.id, delete L.expected_version, T === "POST" ? this._fanOutCreate(b, L, w) : this._fanOutUpdate(b, A, L, v, w);
   };
-  function p({ targetEl: u, kind: _, offset: E, queryGen: T }) {
-    _ !== "table" && _ !== "list" && _ !== "chart" || (E != null && q(u, "ashlar-" + _ + ":page-failed", { offset: E, queryGen: T }), q(u, "ashlar-" + _ + ":set-loading", { loading: !1, queryGen: T }));
+  function f({ targetEl: c, kind: p, offset: E, queryGen: T }) {
+    p !== "table" && p !== "list" && p !== "chart" || (E != null && q(c, "ashlar-" + p + ":page-failed", { offset: E, queryGen: T }), q(c, "ashlar-" + p + ":set-loading", { loading: !1, queryGen: T }));
   }
-  m.prototype._reconcileServerFetch = async function(u) {
-    if (!u) return;
-    const _ = u.meta || {}, E = this.findChildren(), T = u.data;
-    if (_.kind && !this._currentRead(_)) return;
+  m.prototype._reconcileServerFetch = async function(c) {
+    if (!c) return;
+    const p = c.meta || {}, E = this.findChildren(), T = c.data;
+    if (p.kind && !this._currentRead(p)) return;
     this.refreshMapper();
     const L = Array.isArray(T) ? T : (T == null ? void 0 : T.data) || [];
     if (!Array.isArray(L)) return;
-    const w = Array.isArray(T == null ? void 0 : T.deleted) ? T.deleted : [], v = Array.isArray(T) ? Math.floor(Date.now() / 1e3) : (T == null ? void 0 : T.synced_at) ?? (T == null ? void 0 : T.since) ?? Math.floor(Date.now() / 1e3), y = L.map((R) => this.mapper.ingress(R)), A = !E.store || E.store.initializationError;
-    if (A && !_.kind) return;
-    if (!_.kind) return q(E.storeEl, "ashlar-data-store:request-apply-sync", {
-      records: y,
-      deletedIds: w,
+    const A = Array.isArray(T == null ? void 0 : T.deleted) ? T.deleted : [], v = Array.isArray(T) ? Math.floor(Date.now() / 1e3) : (T == null ? void 0 : T.synced_at) ?? (T == null ? void 0 : T.since) ?? Math.floor(Date.now() / 1e3), w = L.map((I) => this.mapper.ingress(I)), b = !E.store || E.store.initializationError;
+    if (b && !p.kind) return;
+    if (!p.kind) return q(E.storeEl, "ashlar-data-store:request-apply-sync", {
+      records: w,
+      deletedIds: A,
       syncedAt: v,
-      meta: { total: u.total, filtered: u.filtered }
+      meta: { total: c.total, filtered: c.filtered }
     });
-    const { targetEl: S, kind: C } = _;
-    let I = y;
-    A || q(E.storeEl, "ashlar-data-store:request-apply-query", {
-      records: y,
-      meta: { total: u.total },
-      respondWith: (R) => {
-        I = R;
+    const { targetEl: S, kind: C } = p;
+    let R = w;
+    b || q(E.storeEl, "ashlar-data-store:request-apply-query", {
+      records: w,
+      meta: { total: c.total },
+      respondWith: (I) => {
+        R = I;
       }
     });
-    const k = await I;
-    if (this._currentRead(_))
+    const k = await R;
+    if (this._currentRead(p))
       if (C === "table" || C === "list" || C === "chart")
-        this._deliverRows({ ..._, offset: u.offset ?? _.offset }, k, u.total ?? k.length, u.filtered ?? k.length);
+        this._deliverRows({ ...p, offset: c.offset ?? p.offset }, k, c.total ?? k.length, c.filtered ?? k.length);
       else if (C === "options") {
-        const R = A ? k : (await E.store.getAll({})).data;
-        this._currentRead(_) && q(S, "ashlar-options:set-data", { data: R });
-      } else C === "stat" && q(S, "ashlar-stat:set-count", { count: u.filtered ?? u.total ?? y.length });
-  }, m.prototype._reconcileServerMutation = function(u, _) {
+        const I = b ? k : (await E.store.getAll({})).data;
+        this._currentRead(p) && q(S, "ashlar-options:set-data", { data: I });
+      } else C === "stat" && q(S, "ashlar-stat:set-count", { count: c.filtered ?? c.total ?? w.length });
+  }, m.prototype._reconcileServerMutation = function(c, p) {
     var L;
-    if (!_) return;
-    const E = this.findChildren(), T = _.meta || {};
-    if (u === "create") {
-      if (!_.record) return this._reportError("create-empty-response", new Error("Create response missing record payload"), T);
-      const w = this.mapper.ingress(_.record);
-      (E.storeEl ? this._requestStoreMutation(E, "update", { id: T.tempId, data: w }) : Promise.resolve()).then(() => {
-        !this._destroyed && T.queued && E.queue && q(E.queueEl, "ashlar-api-queue:resolve-create", { entryId: T.entryId, oldKey: T.tempId, newId: w.id });
+    if (!p) return;
+    const E = this.findChildren(), T = p.meta || {};
+    if (c === "create") {
+      if (!p.record) return this._reportError("create-empty-response", new Error("Create response missing record payload"), T);
+      const A = this.mapper.ingress(p.record);
+      (E.storeEl ? this._requestStoreMutation(E, "update", { id: T.tempId, data: A }) : Promise.resolve()).then(() => {
+        !this._destroyed && T.queued && E.queue && q(E.queueEl, "ashlar-api-queue:resolve-create", { entryId: T.entryId, oldKey: T.tempId, newId: A.id });
       }).catch((v) => this._reportError("create-reconcile", v, T));
-    } else if (u === "update") {
-      const w = _.record ? this.mapper.ingress(_.record) : null;
-      (E.storeEl && w ? this._requestStoreMutation(E, "update", { id: T.id, data: w }) : Promise.resolve()).then(() => {
+    } else if (c === "update") {
+      const A = p.record ? this.mapper.ingress(p.record) : null;
+      (E.storeEl && A ? this._requestStoreMutation(E, "update", { id: T.id, data: A }) : Promise.resolve()).then(() => {
         !this._destroyed && T.queued && E.queue && q(E.queueEl, "ashlar-api-queue:ack", { entryId: T.entryId });
       }).catch((v) => this._reportError("update-reconcile", v, T));
-    } else if (u === "ack")
+    } else if (c === "ack")
       T.queued && E.queue && q(E.queueEl, "ashlar-api-queue:ack", { entryId: T.entryId });
-    else if (u === "error") {
-      const w = _.status || ((L = _.error) == null ? void 0 : L.status) || 0;
+    else if (c === "error") {
+      const A = p.status || ((L = p.error) == null ? void 0 : L.status) || 0;
       if (T.kind)
-        return this._currentRead(T) ? (p(T), this._reportError("connector-error", _.error || _, T)) : void 0;
-      T.queued && E.queue && q(E.queueEl, "ashlar-api-queue:nack", { entryId: T.entryId, reason: w === 401 || w === 419 ? "auth" : w === 0 || w >= 500 ? "retry" : "drop" }), E.storeEl && (q(E.storeEl, "ashlar-data-store:request-sync-failed", { error: _.error || _, status: w }), T.queued || (T.op === "update" && T.snapshot ? q(E.storeEl, "ashlar-data-store:request-update", { id: T.id, data: T.snapshot }) : T.op === "create" && T.tempId ? q(E.storeEl, "ashlar-data-store:request-delete", { id: T.tempId }) : T.op === "delete" && T.snapshot && q(E.storeEl, "ashlar-data-store:request-create", { tempId: T.id, data: T.snapshot }))), this._reportError("connector-error", _.error || _, T);
+        return this._currentRead(T) ? (f(T), this._reportError("connector-error", p.error || p, T)) : void 0;
+      T.queued && E.queue && q(E.queueEl, "ashlar-api-queue:nack", { entryId: T.entryId, reason: A === 401 || A === 419 ? "auth" : A === 0 || A >= 500 ? "retry" : "drop" }), E.storeEl && (q(E.storeEl, "ashlar-data-store:request-sync-failed", { error: p.error || p, status: A }), T.queued || (T.op === "update" && T.snapshot ? q(E.storeEl, "ashlar-data-store:request-update", { id: T.id, data: T.snapshot }) : T.op === "create" && T.tempId ? q(E.storeEl, "ashlar-data-store:request-delete", { id: T.tempId }) : T.op === "delete" && T.snapshot && q(E.storeEl, "ashlar-data-store:request-create", { tempId: T.id, data: T.snapshot }))), this._reportError("connector-error", p.error || p, T);
     }
   }, m.prototype.destroy = function() {
-    var u;
+    var c;
     if (this.dom[e]) {
-      for (this._destroyed = !0; (u = this._unsubs) != null && u.length; ) this._unsubs.pop()();
+      for (this._destroyed = !0; (c = this._unsubs) != null && c.length; ) this._unsubs.pop()();
       this._unsubs = this._boundQueries = this._queueQueryRefresh = null, this._mutationReceipts.close(new Error("Data coordinator destroyed")), this._mutationReceipts = null, delete this.dom[e];
     }
   };
-  function b(u, _) {
-    const E = u[e];
+  function y(c, p) {
+    const E = c[e];
     if (E) {
-      if (_ === "data-ashlar-data-coordinator-mapper") E.refreshMapper();
-      else if (_ === a || _ === o || _ === h || _ === i) {
-        if (_ === a) {
-          const T = u.getAttribute(a) || "";
-          u.hasAttribute("data-ashlar-search") && u.getAttribute("data-ashlar-search") !== T && u.setAttribute("data-ashlar-search", T);
+      if (p === "data-ashlar-data-coordinator-mapper") E.refreshMapper();
+      else if (p === a || p === o || p === u || p === i) {
+        if (p === a) {
+          const T = c.getAttribute(a) || "";
+          c.hasAttribute("data-ashlar-search") && c.getAttribute("data-ashlar-search") !== T && c.setAttribute("data-ashlar-search", T);
         }
         E._queueQueryRefresh();
       }
     }
   }
-  const f = j(t, e, m, "ashlar-data-coordinator", {
-    attributes: c
+  const h = j(t, e, m, "ashlar-data-coordinator", {
+    attributes: d
   });
-  f.init = f;
+  h.init = h;
 })();
-const po = "ashlar_api_queue", mo = 2, et = "outbox", ot = "_queue_meta";
+const Eo = "ashlar_api_queue", So = 2, tt = "outbox", ot = "_queue_meta";
 function ct(t, e) {
   return t.error || new Error(e);
 }
-function jt(t, e) {
+function Kt(t, e) {
   return t.bound([e, -1 / 0], [e, 1 / 0]);
 }
-function qr(t) {
+function Nr(t) {
   return "seq:" + t;
 }
-function Se(t) {
+function ke(t) {
   return "paused:" + t;
 }
-function Dr(t) {
+function Pr(t) {
   t.leaseOwner = null, t.leaseUntil = 0;
 }
-function go(t, e, n) {
+function To(t, e, n) {
   return typeof t != "string" || t.indexOf(e) === -1 ? t : t.split(e).join(n);
 }
-function _o(t, e, n, a) {
-  const o = /* @__PURE__ */ new Map(), h = [], i = [];
-  for (const c of t || [])
-    o.has(c.chainKey) || o.set(c.chainKey, []), o.get(c.chainKey).push(c);
-  return o.forEach((c, s) => {
-    c.sort((l, g) => l.seq - g.seq);
-    const r = c[0];
+function ko(t, e, n, a) {
+  const o = /* @__PURE__ */ new Map(), u = [], i = [];
+  for (const d of t || [])
+    o.has(d.chainKey) || o.set(d.chainKey, []), o.get(d.chainKey).push(d);
+  return o.forEach((d, s) => {
+    d.sort((l, g) => l.seq - g.seq);
+    const r = d[0];
     if (!(!r || r.status === "failed")) {
       if (r.status === "inflight" && (r.leaseUntil || 0) > a) {
         i.push({ chainKey: s, at: r.leaseUntil });
@@ -12459,32 +12546,32 @@ function _o(t, e, n, a) {
         i.push({ chainKey: s, at: r.nextAttemptAt });
         return;
       }
-      r.status = "inflight", r.leaseOwner = e, r.leaseUntil = a + n, r.updatedAt = a, h.push(r);
+      r.status = "inflight", r.leaseOwner = e, r.leaseUntil = a + n, r.updatedAt = a, u.push(r);
     }
-  }), { entries: h, wakeups: i };
+  }), { entries: u, wakeups: i };
 }
-function yo(t, e, n, a, o) {
-  const h = [], i = [];
-  for (const c of t || []) {
-    if (c.entryId === e) {
-      i.push(c.entryId);
+function Co(t, e, n, a, o) {
+  const u = [], i = [];
+  for (const d of t || []) {
+    if (d.entryId === e) {
+      i.push(d.entryId);
       continue;
     }
-    c.chainKey === n && (c.chainKey = a, c.targetId === n && (c.targetId = a), c.meta && c.meta.id === n && (c.meta.id = a), c.meta && typeof c.meta.action == "string" && (c.meta.action = go(c.meta.action, n, a)), c.updatedAt = o, h.push(c));
+    d.chainKey === n && (d.chainKey = a, d.targetId === n && (d.targetId = a), d.meta && d.meta.id === n && (d.meta.id = a), d.meta && typeof d.meta.action == "string" && (d.meta.action = To(d.meta.action, n, a)), d.updatedAt = o, u.push(d));
   }
-  return { changed: h, deleted: i };
+  return { changed: u, deleted: i };
 }
-class bo {
+class Lo {
   constructor(e) {
-    e = e || {}, this.indexedDB = e.indexedDB || globalThis.indexedDB, this.keyRange = e.IDBKeyRange || globalThis.IDBKeyRange, this.dbName = e.dbName || po, this.now = e.now || (() => Date.now()), this.uuid = e.uuid || (() => crypto.randomUUID()), this._db = null, this._ready = null;
+    e = e || {}, this.indexedDB = e.indexedDB || globalThis.indexedDB, this.keyRange = e.IDBKeyRange || globalThis.IDBKeyRange, this.dbName = e.dbName || Eo, this.now = e.now || (() => Date.now()), this.uuid = e.uuid || (() => crypto.randomUUID()), this._db = null, this._ready = null;
   }
   open() {
     return this._ready ? this._ready : !this.indexedDB || !this.keyRange ? Promise.resolve(null) : (this._ready = new Promise((e, n) => {
-      const a = this.indexedDB.open(this.dbName, mo);
+      const a = this.indexedDB.open(this.dbName, So);
       a.onupgradeneeded = (o) => {
-        const h = o.target.result;
+        const u = o.target.result;
         let i;
-        h.objectStoreNames.contains(et) ? i = o.target.transaction.objectStore(et) : i = h.createObjectStore(et, { keyPath: "entryId" }), i.indexNames.contains("by_scope_chain") || i.createIndex("by_scope_chain", ["scope", "chainKey"], { unique: !1 }), i.indexNames.contains("by_scope_seq") || i.createIndex("by_scope_seq", ["scope", "seq"], { unique: !1 }), h.objectStoreNames.contains(ot) || h.createObjectStore(ot, { keyPath: "key" });
+        u.objectStoreNames.contains(tt) ? i = o.target.transaction.objectStore(tt) : i = u.createObjectStore(tt, { keyPath: "entryId" }), i.indexNames.contains("by_scope_chain") || i.createIndex("by_scope_chain", ["scope", "chainKey"], { unique: !1 }), i.indexNames.contains("by_scope_seq") || i.createIndex("by_scope_seq", ["scope", "seq"], { unique: !1 }), u.objectStoreNames.contains(ot) || u.createObjectStore(ot, { keyPath: "key" });
       }, a.onerror = () => n(ct(a, "Queue database open failed")), a.onsuccess = (o) => {
         this._db = o.target.result, this._db.onversionchange = () => this.close(), e(this._db);
       };
@@ -12501,21 +12588,21 @@ class bo {
   }
   allForScope(e) {
     return this.open().then((n) => n ? new Promise((a, o) => {
-      const i = n.transaction(et, "readonly").objectStore(et).index("by_scope_seq").getAll(jt(this.keyRange, e));
+      const i = n.transaction(tt, "readonly").objectStore(tt).index("by_scope_seq").getAll(Kt(this.keyRange, e));
       i.onsuccess = () => a(i.result || []), i.onerror = () => o(ct(i, "Queue scope read failed"));
     }) : []);
   }
   enqueue(e, n) {
-    return n = n || {}, this.open().then((a) => a ? new Promise((o, h) => {
-      const i = a.transaction([ot, et], "readwrite"), c = i.objectStore(ot), s = i.objectStore(et), r = qr(e);
+    return n = n || {}, this.open().then((a) => a ? new Promise((o, u) => {
+      const i = a.transaction([ot, tt], "readwrite"), d = i.objectStore(ot), s = i.objectStore(tt), r = Nr(e);
       let l = null;
-      const g = (d) => {
-        const p = d + 1;
+      const g = (_) => {
+        const f = _ + 1;
         l = {
           entryId: this.uuid(),
           scope: e,
           chainKey: n.chainKey,
-          seq: p,
+          seq: f,
           op: n.op,
           targetId: n.targetId !== void 0 ? n.targetId : null,
           payload: n.payload,
@@ -12528,30 +12615,30 @@ class bo {
           leaseUntil: 0,
           createdAt: this.now(),
           updatedAt: this.now()
-        }, c.put({ key: r, value: p }), s.put(l);
-      }, m = c.get(r);
-      m.onerror = () => h(ct(m, "Queue sequence read failed")), m.onsuccess = () => {
-        const d = m.result;
-        if (d && typeof d.value == "number") {
-          g(d.value);
+        }, d.put({ key: r, value: f }), s.put(l);
+      }, m = d.get(r);
+      m.onerror = () => u(ct(m, "Queue sequence read failed")), m.onsuccess = () => {
+        const _ = m.result;
+        if (_ && typeof _.value == "number") {
+          g(_.value);
           return;
         }
-        const p = s.index("by_scope_seq").getAll(jt(this.keyRange, e));
-        p.onerror = () => h(ct(p, "Queue sequence migration failed")), p.onsuccess = () => {
-          const b = (p.result || []).reduce((f, u) => Math.max(f, u.seq || 0), 0);
-          g(b);
+        const f = s.index("by_scope_seq").getAll(Kt(this.keyRange, e));
+        f.onerror = () => u(ct(f, "Queue sequence migration failed")), f.onsuccess = () => {
+          const y = (f.result || []).reduce((h, c) => Math.max(h, c.seq || 0), 0);
+          g(y);
         };
-      }, i.oncomplete = () => o(l), i.onerror = () => h(i.error || new Error("Queue enqueue transaction failed")), i.onabort = () => h(i.error || new Error("Queue enqueue transaction aborted"));
+      }, i.oncomplete = () => o(l), i.onerror = () => u(i.error || new Error("Queue enqueue transaction failed")), i.onabort = () => u(i.error || new Error("Queue enqueue transaction aborted"));
     }) : null);
   }
   claimReady(e, n, a) {
-    return this.open().then((o) => o ? new Promise((h, i) => {
-      const c = o.transaction(et, "readwrite"), s = c.objectStore(et), r = s.index("by_scope_seq").getAll(jt(this.keyRange, e)), l = this.now();
+    return this.open().then((o) => o ? new Promise((u, i) => {
+      const d = o.transaction(tt, "readwrite"), s = d.objectStore(tt), r = s.index("by_scope_seq").getAll(Kt(this.keyRange, e)), l = this.now();
       let g = { entries: [], wakeups: [] };
       r.onerror = () => i(ct(r, "Queue claim read failed")), r.onsuccess = () => {
-        g = _o(r.result || [], n, a, l);
+        g = ko(r.result || [], n, a, l);
         for (const m of g.entries) s.put(m);
-      }, c.oncomplete = () => h(g), c.onerror = () => i(c.error || new Error("Queue claim transaction failed")), c.onabort = () => i(c.error || new Error("Queue claim transaction aborted"));
+      }, d.oncomplete = () => u(g), d.onerror = () => i(d.error || new Error("Queue claim transaction failed")), d.onabort = () => i(d.error || new Error("Queue claim transaction aborted"));
     }) : { entries: [], wakeups: [] });
   }
   ack(e, n) {
@@ -12559,31 +12646,31 @@ class bo {
   }
   nack(e, n, a, o) {
     o = o || {};
-    const h = o.maxAttempts || 8, i = o.backoff || [2e3, 5e3, 15e3, 6e4, 3e5];
-    return this.open().then((c) => c ? new Promise((s, r) => {
-      const l = c.transaction([et, ot], "readwrite"), g = l.objectStore(et), m = l.objectStore(ot), d = g.get(n);
-      let p = null;
-      d.onerror = () => r(ct(d, "Queue nack read failed")), d.onsuccess = () => {
-        const b = d.result;
-        if (!(!b || b.scope !== e)) {
+    const u = o.maxAttempts || 8, i = o.backoff || [2e3, 5e3, 15e3, 6e4, 3e5];
+    return this.open().then((d) => d ? new Promise((s, r) => {
+      const l = d.transaction([tt, ot], "readwrite"), g = l.objectStore(tt), m = l.objectStore(ot), _ = g.get(n);
+      let f = null;
+      _.onerror = () => r(ct(_, "Queue nack read failed")), _.onsuccess = () => {
+        const y = _.result;
+        if (!(!y || y.scope !== e)) {
           if (a === "drop") {
-            g.delete(b.entryId), p = { status: "dropped", entry: b };
+            g.delete(y.entryId), f = { status: "dropped", entry: y };
             return;
           }
-          if (Dr(b), b.updatedAt = this.now(), a === "auth") {
-            b.status = "pending", g.put(b), m.put({ key: Se(e), value: "auth" }), p = { status: "auth", entry: b };
+          if (Pr(y), y.updatedAt = this.now(), a === "auth") {
+            y.status = "pending", g.put(y), m.put({ key: ke(e), value: "auth" }), f = { status: "auth", entry: y };
             return;
           }
           if (a === "retry") {
-            if (b.attempts = (b.attempts || 0) + 1, b.attempts >= h) {
-              b.status = "failed", b.nextAttemptAt = 0, g.put(b), p = { status: "failed", entry: b };
+            if (y.attempts = (y.attempts || 0) + 1, y.attempts >= u) {
+              y.status = "failed", y.nextAttemptAt = 0, g.put(y), f = { status: "failed", entry: y };
               return;
             }
-            const f = i[Math.min(b.attempts - 1, i.length - 1)];
-            b.status = "pending", b.nextAttemptAt = this.now() + f, g.put(b), p = { status: "retry", entry: b, delay: f };
+            const h = i[Math.min(y.attempts - 1, i.length - 1)];
+            y.status = "pending", y.nextAttemptAt = this.now() + h, g.put(y), f = { status: "retry", entry: y, delay: h };
           }
         }
-      }, l.oncomplete = () => s(p), l.onerror = () => r(l.error || new Error("Queue nack transaction failed")), l.onabort = () => r(l.error || new Error("Queue nack transaction aborted"));
+      }, l.oncomplete = () => s(f), l.onerror = () => r(l.error || new Error("Queue nack transaction failed")), l.onabort = () => r(l.error || new Error("Queue nack transaction aborted"));
     }) : null);
   }
   remap(e, n, a) {
@@ -12593,41 +12680,41 @@ class bo {
     return this._remapTransaction(e, n, a, o);
   }
   _remapTransaction(e, n, a, o) {
-    return this.open().then((h) => h ? new Promise((i, c) => {
-      const s = h.transaction(et, "readwrite"), r = s.objectStore(et), l = r.index("by_scope_seq").getAll(jt(this.keyRange, e));
+    return this.open().then((u) => u ? new Promise((i, d) => {
+      const s = u.transaction(tt, "readwrite"), r = s.objectStore(tt), l = r.index("by_scope_seq").getAll(Kt(this.keyRange, e));
       let g = { changed: [], deleted: [] };
-      l.onerror = () => c(ct(l, "Queue remap read failed")), l.onsuccess = () => {
-        g = yo(l.result || [], n, a, o, this.now());
+      l.onerror = () => d(ct(l, "Queue remap read failed")), l.onsuccess = () => {
+        g = Co(l.result || [], n, a, o, this.now());
         for (const m of g.deleted) r.delete(m);
         for (const m of g.changed) r.put(m);
-      }, s.oncomplete = () => i(g.changed), s.onerror = () => c(s.error || new Error("Queue remap transaction failed")), s.onabort = () => c(s.error || new Error("Queue remap transaction aborted"));
+      }, s.oncomplete = () => i(g.changed), s.onerror = () => d(s.error || new Error("Queue remap transaction failed")), s.onabort = () => d(s.error || new Error("Queue remap transaction aborted"));
     }) : []);
   }
   resetFailed(e) {
     return this.open().then((n) => n ? new Promise((a, o) => {
-      const h = n.transaction(et, "readwrite"), i = h.objectStore(et), c = i.index("by_scope_seq").getAll(jt(this.keyRange, e));
+      const u = n.transaction(tt, "readwrite"), i = u.objectStore(tt), d = i.index("by_scope_seq").getAll(Kt(this.keyRange, e));
       let s = 0;
-      c.onerror = () => o(ct(c, "Queue failed-entry read failed")), c.onsuccess = () => {
-        for (const r of c.result || [])
-          r.status === "failed" && (r.status = "pending", r.attempts = 0, r.nextAttemptAt = 0, r.updatedAt = this.now(), Dr(r), i.put(r), s++);
-      }, h.oncomplete = () => a(s), h.onerror = () => o(h.error || new Error("Queue failed-entry reset failed")), h.onabort = () => o(h.error || new Error("Queue failed-entry reset aborted"));
+      d.onerror = () => o(ct(d, "Queue failed-entry read failed")), d.onsuccess = () => {
+        for (const r of d.result || [])
+          r.status === "failed" && (r.status = "pending", r.attempts = 0, r.nextAttemptAt = 0, r.updatedAt = this.now(), Pr(r), i.put(r), s++);
+      }, u.oncomplete = () => a(s), u.onerror = () => o(u.error || new Error("Queue failed-entry reset failed")), u.onabort = () => o(u.error || new Error("Queue failed-entry reset aborted"));
     }) : 0);
   }
   getPaused(e) {
     return this.open().then((n) => n ? new Promise((a, o) => {
-      const i = n.transaction(ot, "readonly").objectStore(ot).get(Se(e));
+      const i = n.transaction(ot, "readonly").objectStore(ot).get(ke(e));
       i.onsuccess = () => {
-        const c = i.result ? i.result.value : !1;
-        a(c || !1);
+        const d = i.result ? i.result.value : !1;
+        a(d || !1);
       }, i.onerror = () => o(ct(i, "Queue pause-state read failed"));
     }) : !1);
   }
   setPaused(e, n) {
     return this.open().then((a) => {
       if (a)
-        return new Promise((o, h) => {
-          const i = a.transaction(ot, "readwrite"), c = typeof n == "string" ? n : n ? "manual" : !1;
-          i.objectStore(ot).put({ key: Se(e), value: c }), i.oncomplete = () => o(), i.onerror = () => h(i.error || new Error("Queue pause-state write failed")), i.onabort = () => h(i.error || new Error("Queue pause-state write aborted"));
+        return new Promise((o, u) => {
+          const i = a.transaction(ot, "readwrite"), d = typeof n == "string" ? n : n ? "manual" : !1;
+          i.objectStore(ot).put({ key: ke(e), value: d }), i.oncomplete = () => o(), i.onerror = () => u(i.error || new Error("Queue pause-state write failed")), i.onabort = () => u(i.error || new Error("Queue pause-state write aborted"));
         });
     });
   }
@@ -12635,36 +12722,36 @@ class bo {
     return this.open().then((n) => {
       if (n)
         return new Promise((a, o) => {
-          const h = n.transaction([et, ot], "readwrite"), c = h.objectStore(et).index("by_scope_seq").openCursor(jt(this.keyRange, e));
-          c.onsuccess = (s) => {
+          const u = n.transaction([tt, ot], "readwrite"), d = u.objectStore(tt).index("by_scope_seq").openCursor(Kt(this.keyRange, e));
+          d.onsuccess = (s) => {
             const r = s.target.result;
             r && (r.delete(), r.continue());
-          }, c.onerror = () => o(ct(c, "Queue clear failed")), h.objectStore(ot).delete(qr(e)), h.objectStore(ot).delete(Se(e)), h.oncomplete = () => a(), h.onerror = () => o(h.error || new Error("Queue clear transaction failed")), h.onabort = () => o(h.error || new Error("Queue clear transaction aborted"));
+          }, d.onerror = () => o(ct(d, "Queue clear failed")), u.objectStore(ot).delete(Nr(e)), u.objectStore(ot).delete(ke(e)), u.oncomplete = () => a(), u.onerror = () => o(u.error || new Error("Queue clear transaction failed")), u.onabort = () => o(u.error || new Error("Queue clear transaction aborted"));
         });
     });
   }
   _updateEntry(e, n, a) {
-    return this.open().then((o) => o ? new Promise((h, i) => {
-      const c = o.transaction(et, "readwrite"), s = c.objectStore(et), r = s.get(n);
+    return this.open().then((o) => o ? new Promise((u, i) => {
+      const d = o.transaction(tt, "readwrite"), s = d.objectStore(tt), r = s.get(n);
       let l = null;
       r.onerror = () => i(ct(r, "Queue entry read failed")), r.onsuccess = () => {
         const g = r.result;
         !g || g.scope !== e || (l = a(g, s));
-      }, c.oncomplete = () => h(l), c.onerror = () => i(c.error || new Error("Queue entry transaction failed")), c.onabort = () => i(c.error || new Error("Queue entry transaction aborted"));
+      }, d.oncomplete = () => u(l), d.onerror = () => i(d.error || new Error("Queue entry transaction failed")), d.onabort = () => i(d.error || new Error("Queue entry transaction aborted"));
     }) : null);
   }
 }
 (function() {
   const t = "data-ashlar-api-queue", e = "ashlarApiQueue", n = [2e3, 5e3, 15e3, 6e4, 3e5], a = 8, o = 6e4;
   if (typeof window < "u" && window.Ashlar && window.Ashlar[e] !== void 0) return;
-  function h(r) {
+  function u(r) {
     const l = r[e];
     l && l._drain();
   }
   const i = {
     "data-ashlar-api-queue": { type: "marker", description: "Mounts offline API synchronization queue backed by IndexedDB" },
-    "data-ashlar-api-queue-online": { effect: h, type: "enum", values: ["true", "false"], fallback: "auto", description: "Network connectivity override (true/false, or auto-detect from navigator.onLine)" }
-  }, c = new bo({
+    "data-ashlar-api-queue-online": { effect: u, type: "enum", values: ["true", "false"], fallback: "auto", description: "Network connectivity override (true/false, or auto-detect from navigator.onLine)" }
+  }, d = new Lo({
     indexedDB: window.indexedDB,
     IDBKeyRange: window.IDBKeyRange,
     uuid: ft
@@ -12674,10 +12761,10 @@ class bo {
     const l = r.closest("[data-ashlar-data-coordinator]");
     this.scope = r.id || (l ? l.id : null) || "default", this._paused = !1, this._timers = /* @__PURE__ */ new Map(), this._workerId = ft(), this._drainPromise = null, this._onlineHandler = () => this._drain(), this._bindEvents(), window.addEventListener("online", this._onlineHandler);
     const g = this;
-    return c.open().then((m) => m ? c.getPaused(g.scope) : (K("[ashlar-api-queue] IndexedDB not available — queue disabled"), !1)).then((m) => {
+    return d.open().then((m) => m ? d.getPaused(g.scope) : (K("[ashlar-api-queue] IndexedDB not available — queue disabled"), !1)).then((m) => {
       if (g._paused = !!m, g._paused) {
-        const d = typeof m == "string" ? m : "auth";
-        q(g.dom, "ashlar-api-queue:paused", { reason: d, restored: !0 });
+        const _ = typeof m == "string" ? m : "auth";
+        q(g.dom, "ashlar-api-queue:paused", { reason: _, restored: !0 });
       }
       return g._emitPendingCount();
     }).then(() => g._drain()).catch((m) => {
@@ -12689,20 +12776,20 @@ class bo {
     return r === "true" ? !0 : r === "false" ? !1 : navigator.onLine;
   }, s.prototype._emitPendingCount = function() {
     const r = this;
-    return c.allForScope(r.scope).then((l) => (q(r.dom, "ashlar-api-queue:pending-count", { count: l.length, scope: r.scope }), l.length === 0 && q(r.dom, "ashlar-api-queue:drained", { scope: r.scope }), l));
+    return d.allForScope(r.scope).then((l) => (q(r.dom, "ashlar-api-queue:pending-count", { count: l.length, scope: r.scope }), l.length === 0 && q(r.dom, "ashlar-api-queue:drained", { scope: r.scope }), l));
   }, s.prototype._clearTimer = function(r) {
     const l = this._timers.get(r);
     l && (clearTimeout(l), this._timers.delete(r));
   }, s.prototype._scheduleTimer = function(r, l) {
     const g = Math.max(0, l), m = this._timers.get(r);
     m && clearTimeout(m);
-    const d = this, p = setTimeout(() => {
-      d._timers.delete(r), d._drain();
+    const _ = this, f = setTimeout(() => {
+      _._timers.delete(r), _._drain();
     }, g);
-    this._timers.set(r, p);
+    this._timers.set(r, f);
   }, s.prototype._drain = function() {
     const r = this;
-    return r._paused || !r._isOnline() ? Promise.resolve() : (r._drainPromise || (r._drainPromise = c.claimReady(r.scope, r._workerId, o).then((l) => {
+    return r._paused || !r._isOnline() ? Promise.resolve() : (r._drainPromise || (r._drainPromise = d.claimReady(r.scope, r._workerId, o).then((l) => {
       for (const g of l.wakeups)
         r._scheduleTimer(g.chainKey, g.at - Date.now());
       for (const g of l.entries)
@@ -12723,7 +12810,7 @@ class bo {
     })), r._drainPromise);
   }, s.prototype._onEnqueue = function(r) {
     const l = this;
-    return c.enqueue(l.scope, r.detail || {}).then((g) => {
+    return d.enqueue(l.scope, r.detail || {}).then((g) => {
       if (g)
         return l._emitPendingCount().then((m) => (q(l.dom, "ashlar-api-queue:enqueued", {
           entryId: g.entryId,
@@ -12735,12 +12822,12 @@ class bo {
     });
   }, s.prototype._onAck = function(r) {
     const l = this, g = r.detail || {};
-    return c.ack(l.scope, g.entryId).then(() => l._emitPendingCount()).then(() => l._drain()).catch((m) => {
+    return d.ack(l.scope, g.entryId).then(() => l._emitPendingCount()).then(() => l._drain()).catch((m) => {
       q(l.dom, "ashlar-api-queue:error", { operation: "ack", entryId: g.entryId, error: m });
     });
   }, s.prototype._onNack = function(r) {
     const l = this, g = r.detail || {};
-    return c.nack(l.scope, g.entryId, g.reason, {
+    return d.nack(l.scope, g.entryId, g.reason, {
       maxAttempts: a,
       backoff: n
     }).then((m) => {
@@ -12760,12 +12847,12 @@ class bo {
     });
   }, s.prototype._onRemap = function(r) {
     const l = this, g = r.detail || {};
-    return c.remap(l.scope, g.oldKey, g.newId).catch((m) => {
+    return d.remap(l.scope, g.oldKey, g.newId).catch((m) => {
       q(l.dom, "ashlar-api-queue:error", { operation: "remap", error: m });
     });
   }, s.prototype._onResolveCreate = function(r) {
     const l = this, g = r.detail || {};
-    return c.resolveCreate(l.scope, g.entryId, g.oldKey, g.newId).then(() => l._emitPendingCount()).then(() => l._drain()).catch((m) => {
+    return d.resolveCreate(l.scope, g.entryId, g.oldKey, g.newId).then(() => l._emitPendingCount()).then(() => l._drain()).catch((m) => {
       q(l.dom, "ashlar-api-queue:error", {
         operation: "resolve-create",
         entryId: g.entryId,
@@ -12774,19 +12861,19 @@ class bo {
     });
   }, s.prototype._onResume = function() {
     const r = this;
-    return c.setPaused(r.scope, !1).then(() => (r._paused = !1, q(r.dom, "ashlar-api-queue:resumed", {}), r._drain())).catch((l) => {
+    return d.setPaused(r.scope, !1).then(() => (r._paused = !1, q(r.dom, "ashlar-api-queue:resumed", {}), r._drain())).catch((l) => {
       q(r.dom, "ashlar-api-queue:error", { operation: "resume", error: l });
     });
   }, s.prototype._onPause = function() {
     const r = this;
-    return c.setPaused(r.scope, "manual").then(() => {
+    return d.setPaused(r.scope, "manual").then(() => {
       r._paused = !0, q(r.dom, "ashlar-api-queue:paused", { reason: "manual" });
     }).catch((l) => {
       q(r.dom, "ashlar-api-queue:error", { operation: "pause", error: l });
     });
   }, s.prototype._onDrain = function() {
     const r = this;
-    return c.resetFailed(r.scope).then(() => {
+    return d.resetFailed(r.scope).then(() => {
       const l = r._drainPromise;
       return l ? l.then(() => r._drain()) : r._drain();
     }).catch((l) => {
@@ -12794,7 +12881,7 @@ class bo {
     });
   }, s.prototype._onClear = function() {
     const r = this;
-    return r._timers.forEach((l) => clearTimeout(l)), r._timers.clear(), c.clear(r.scope).then(() => {
+    return r._timers.forEach((l) => clearTimeout(l)), r._timers.clear(), d.clear(r.scope).then(() => {
       r._paused = !1, q(r.dom, "ashlar-api-queue:pending-count", { count: 0, scope: r.scope }), q(r.dom, "ashlar-api-queue:drained", { scope: r.scope });
     }).catch((l) => {
       q(r.dom, "ashlar-api-queue:error", { operation: "clear", error: l });
@@ -12820,24 +12907,24 @@ class bo {
     attributes: i
   });
 })();
-function Xa(t) {
+function ri(t) {
   if (t == null || t === "") return null;
   const e = Number(t);
   return Number.isFinite(e) ? e : null;
 }
-function Vt(t) {
+function jt(t) {
   return String(Math.round(t * 1e3) / 1e3);
 }
-function wo(t, e, n) {
-  const a = Xa(t);
+function xo(t, e, n) {
+  const a = ri(t);
   return a === null || a < 0 ? 0 : Math.min(a, Math.min(e, n) / 2);
 }
-function vo(t) {
+function Ro(t) {
   if (typeof t != "string") return null;
   const e = t.trim().split(/[\s,]+/).map(Number);
   return e.length !== 4 || e.some((n) => !Number.isFinite(n)) || e[2] <= 0 || e[3] <= 0 ? null : { x: e[0], y: e[1], width: e[2], height: e[3] };
 }
-function Ao(t) {
+function Io(t) {
   if (!t || typeof t != "string") return null;
   const e = t.split(":"), n = e[0].trim();
   return n ? {
@@ -12845,16 +12932,16 @@ function Ao(t) {
     direction: e[1] && e[1].trim().toLowerCase() === "desc" ? "desc" : "asc"
   } : null;
 }
-function Eo(t, e) {
+function qo(t, e) {
   e = e || {};
-  const n = e.viewBox || { x: 0, y: 0, width: 1e3, height: 320 }, a = e.xField || "label", o = e.yField || "value", h = e.includeZero !== !1, i = wo(e.padding, n.width, n.height), c = Array.isArray(t) ? t : [], s = [];
-  for (let T = 0; T < c.length; T++) {
-    const L = c[T] || {}, w = Xa(L[o]);
-    w !== null && s.push({
+  const n = e.viewBox || { x: 0, y: 0, width: 1e3, height: 320 }, a = e.xField || "label", o = e.yField || "value", u = e.includeZero !== !1, i = xo(e.padding, n.width, n.height), d = Array.isArray(t) ? t : [], s = [];
+  for (let T = 0; T < d.length; T++) {
+    const L = d[T] || {}, A = ri(L[o]);
+    A !== null && s.push({
       record: L,
       sourceIndex: T,
       label: L[a] == null ? String(T + 1) : String(L[a]),
-      value: w
+      value: A
     });
   }
   if (s.length === 0)
@@ -12873,36 +12960,36 @@ function Eo(t, e) {
   for (let T = 1; T < s.length; T++)
     s[T].value < r && (r = s[T].value), s[T].value > l && (l = s[T].value);
   let g = r, m = l;
-  h && (g = Math.min(0, g), m = Math.max(0, m)), g === m && (m === 0 ? m = 1 : m > 0 ? g = 0 : m = 0);
-  const d = Math.max(1, n.width - i * 2), p = Math.max(1, n.height - i * 2), b = m - g, f = n.y + n.height - i - (0 - g) / b * p, u = [];
+  u && (g = Math.min(0, g), m = Math.max(0, m)), g === m && (m === 0 ? m = 1 : m > 0 ? g = 0 : m = 0);
+  const _ = Math.max(1, n.width - i * 2), f = Math.max(1, n.height - i * 2), y = m - g, h = n.y + n.height - i - (0 - g) / y * f, c = [];
   for (let T = 0; T < s.length; T++) {
-    const L = s[T], w = s.length === 1 ? 0.5 : T / (s.length - 1), v = n.x + i + w * d, y = n.y + n.height - i - (L.value - g) / b * p;
-    u.push({
+    const L = s[T], A = s.length === 1 ? 0.5 : T / (s.length - 1), v = n.x + i + A * _, w = n.y + n.height - i - (L.value - g) / y * f;
+    c.push({
       record: L.record,
       sourceIndex: L.sourceIndex,
       label: L.label,
       value: L.value,
       x: v,
-      y,
-      pointString: Vt(v) + "," + Vt(y)
+      y: w,
+      pointString: jt(v) + "," + jt(w)
     });
   }
-  const _ = u.map((T) => T.pointString).join(" ");
+  const p = c.map((T) => T.pointString).join(" ");
   let E = "";
-  if (u.length > 0) {
-    const T = u[0], L = u[u.length - 1], w = Vt(T.x) + "," + Vt(f), v = Vt(L.x) + "," + Vt(f);
-    E = w + " " + _ + " " + v;
+  if (c.length > 0) {
+    const T = c[0], L = c[c.length - 1], A = jt(T.x) + "," + jt(h), v = jt(L.x) + "," + jt(h);
+    E = A + " " + p + " " + v;
   }
   return {
-    points: u,
-    linePoints: _,
+    points: c,
+    linePoints: p,
     areaPoints: E,
-    count: u.length,
+    count: c.length,
     min: r,
     max: l,
     domainMin: g,
     domainMax: m,
-    baselineY: f
+    baselineY: h
   };
 }
 (function() {
@@ -12916,7 +13003,7 @@ function Eo(t, e) {
     const l = r[e];
     l && l._render();
   }
-  const h = {
+  const u = {
     "data-ashlar-chart": { prop: "name", type: "string", read: Q, fallback: "", effect: o, description: "Chart instance name or identifier" },
     "data-ashlar-chart-source": { type: "string", effect: a, description: "Source store or coordinator identifier" },
     "data-ashlar-chart-sort": { type: "string", effect: a, description: "Field name to sort chart series data by" },
@@ -12925,8 +13012,8 @@ function Eo(t, e) {
     "data-ashlar-chart-y": { type: "string", effect: o, description: "Field name mapping to Y axis" },
     "data-ashlar-chart-padding": { type: "integer", fallback: 20, min: 0, effect: o, description: "Internal plot padding in pixels" },
     "data-ashlar-chart-zero": { type: "boolean", effect: o, description: "Forces Y axis scale to start at zero" }
-  }, i = J(h);
-  function c(r, l) {
+  }, i = J(u);
+  function d(r, l) {
     r && (r.textContent = l);
   }
   function s(r) {
@@ -12949,7 +13036,7 @@ function Eo(t, e) {
       includeZero: this.dom.getAttribute("data-ashlar-chart-zero") !== "false",
       padding: Number.isFinite(l) && l >= 0 ? l : 16,
       type: g === "area" || g === "polygon" ? "area" : "line",
-      viewBox: this.plot && vo(this.plot.getAttribute("viewBox")) || n
+      viewBox: this.plot && Ro(this.plot.getAttribute("viewBox")) || n
     };
   }, s.prototype._setLoading = function(r) {
     this.dom.classList.toggle("ashlar-chart--loading", r), this.dom.setAttribute("aria-busy", r ? "true" : "false");
@@ -12957,23 +13044,23 @@ function Eo(t, e) {
     if (!this.labels || (this.labels.replaceChildren(), r.count === 0)) return;
     const l = this.name + "-label", g = '[data-ashlar-template="' + l + '"]';
     if (!this.dom.querySelector(g) && !document.querySelector(g)) return;
-    const m = at(this.dom, l, "ashlar-chart");
+    const m = it(this.dom, l, "ashlar-chart");
     if (!m) return;
-    const d = Z(this.dom);
-    for (const p of r.points) {
-      const b = m.cloneNode(!0);
-      Nn(b, {
-        label: p.label,
-        value: rt(p.value, d)
-      }), this.labels.appendChild(b);
+    const _ = Z(this.dom);
+    for (const f of r.points) {
+      const y = m.cloneNode(!0);
+      Un(y, {
+        label: f.label,
+        value: nt(f.value, _)
+      }), this.labels.appendChild(y);
     }
   }, s.prototype._render = function() {
-    const r = this._readOptions(), l = Eo(this._data, r);
+    const r = this._readOptions(), l = qo(this._data, r);
     this.model = l, this.line && (this.line.setAttribute("points", l.linePoints), this.line.toggleAttribute("hidden", l.count === 0)), this.area && (this.area.setAttribute("points", l.areaPoints), this.area.toggleAttribute("hidden", l.count === 0 || r.type !== "area"));
     const g = l.count === 0;
     this.dom.classList.toggle("ashlar-chart--empty", g), this.empty && this.empty.toggleAttribute("hidden", !g);
     const m = Z(this.dom);
-    c(this.minimum, rt(l.min, m)), c(this.maximum, rt(l.max, m)), c(this.count, rt(l.count, m)), this._renderLabels(l), q(this.dom, "ashlar-chart:rendered", {
+    d(this.minimum, nt(l.min, m)), d(this.maximum, nt(l.max, m)), d(this.count, nt(l.count, m)), this._renderLabels(l), q(this.dom, "ashlar-chart:rendered", {
       chart: this.name,
       count: l.count,
       min: l.min,
@@ -12983,14 +13070,14 @@ function Eo(t, e) {
     this.source = this.dom.getAttribute("data-ashlar-chart-source") || this.name, q(this.dom, "ashlar-chart:request-data", {
       chart: this.name,
       source: this.source,
-      sort: Ao(this.dom.getAttribute("data-ashlar-chart-sort")),
+      sort: Io(this.dom.getAttribute("data-ashlar-chart-sort")),
       filters: {},
       search: ""
     });
   }, s.prototype.destroy = function() {
     this.dom[e] && (this.dom.removeEventListener("ashlar-chart:set-data", this._onSetData), this.dom.removeEventListener("ashlar-chart:set-loading", this._onSetLoading), this.dom.removeEventListener("ashlar-chart:request-refresh", this._onRefresh), this._data = [], this.model = null, delete this.dom[e]);
   }, j(t, e, s, "ashlar-chart", {
-    attributes: h
+    attributes: u
   });
 })();
 (function() {
@@ -13001,20 +13088,20 @@ function Eo(t, e) {
     "data-ashlar-options-value": { prop: "_valueField", type: "string", read: Q, fallback: "id", description: "Field name used for option value attribute" },
     "data-ashlar-options-label": { prop: "_labelField", type: "string", read: Q, fallback: "name", description: "Field name used for option visible label text" }
   }, a = J(n);
-  function o(h) {
-    this.dom = h, Y(this, h, a);
+  function o(u) {
+    this.dom = u, Y(this, u, a);
     const i = this;
-    return this._onSetData = function(c) {
-      c.detail && i._rebuild(c.detail.data || []);
-    }, h.addEventListener("ashlar-options:set-data", this._onSetData), q(h, "ashlar-options:request-data", { options: this._storeName }), this;
+    return this._onSetData = function(d) {
+      d.detail && i._rebuild(d.detail.data || []);
+    }, u.addEventListener("ashlar-options:set-data", this._onSetData), q(u, "ashlar-options:request-data", { options: this._storeName }), this;
   }
-  o.prototype._rebuild = function(h) {
-    const i = this.dom, c = this._valueField, s = this._labelField, r = i.getAttribute("data-ashlar-value") || i.value, l = i.querySelectorAll("option");
+  o.prototype._rebuild = function(u) {
+    const i = this.dom, d = this._valueField, s = this._labelField, r = i.getAttribute("data-ashlar-value") || i.value, l = i.querySelectorAll("option");
     for (let m = l.length - 1; m >= 0; m--)
       l[m].value !== "" && i.removeChild(l[m]);
-    for (let m = 0; m < h.length; m++) {
-      const d = h[m], p = document.createElement("option");
-      p.value = String(d[c]), p.textContent = d[s] != null ? d[s] : "", i.appendChild(p);
+    for (let m = 0; m < u.length; m++) {
+      const _ = u[m], f = document.createElement("option");
+      f.value = String(_[d]), f.textContent = _[s] != null ? _[s] : "", i.appendChild(f);
     }
     const g = i.options;
     for (let m = 0; m < g.length; m++)
@@ -13028,7 +13115,7 @@ function Eo(t, e) {
     attributes: n
   });
 })();
-function So(t) {
+function Do(t) {
   if (!t || typeof t != "string") return null;
   const e = t.indexOf(":");
   if (e === -1) return null;
@@ -13037,7 +13124,7 @@ function So(t) {
   const o = {};
   return o[n] = [a], o;
 }
-function To(t) {
+function Oo(t) {
   return t == null ? "" : String(t);
 }
 (function() {
@@ -13047,12 +13134,12 @@ function To(t) {
     "data-ashlar-stat": { prop: "_storeName", type: "string", read: Q, fallback: "", description: "Store or entity name to count" },
     "data-ashlar-stat-filter": { prop: "_filterRaw", type: "string", read: Q, fallback: "", description: "JSON or key:value filter criteria for record counting" }
   }, a = J(n);
-  function o(h) {
-    return this.dom = h, Y(this, h, a), this._onSetCount = function(i) {
-      h.textContent = To(i.detail && i.detail.count), h.classList.remove("is-loading");
-    }, h.addEventListener("ashlar-stat:set-count", this._onSetCount), q(h, "ashlar-stat:request-count", {
+  function o(u) {
+    return this.dom = u, Y(this, u, a), this._onSetCount = function(i) {
+      u.textContent = Oo(i.detail && i.detail.count), u.classList.remove("is-loading");
+    }, u.addEventListener("ashlar-stat:set-count", this._onSetCount), q(u, "ashlar-stat:request-count", {
       stat: this._storeName,
-      filters: So(this._filterRaw)
+      filters: Do(this._filterRaw)
     }), this;
   }
   o.prototype.destroy = function() {
@@ -13063,13 +13150,13 @@ function To(t) {
 })();
 (function() {
   const t = "ashlar-icon-sprite", e = "#ashlar-icon-", n = "#ashlar-icon-custom-", a = /* @__PURE__ */ new Set(), o = /* @__PURE__ */ new Set();
-  let h = null;
-  const i = (window.Ashlar && window.Ashlar.iconCdn || "https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline").replace(/\/$/, ""), c = (window.Ashlar && window.Ashlar.iconCustomCdn || "").replace(/\/$/, ""), s = "ashlar_icon:", r = "ashlar_icon:v", l = "1";
+  let u = null;
+  const i = (window.Ashlar && window.Ashlar.iconCdn || "https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline").replace(/\/$/, ""), d = (window.Ashlar && window.Ashlar.iconCustomCdn || "").replace(/\/$/, ""), s = "ashlar_icon:", r = "ashlar_icon:v", l = "1";
   function g() {
     try {
       if (localStorage.getItem(r) !== l) {
-        for (let _ = localStorage.length - 1; _ >= 0; _--) {
-          const E = localStorage.key(_);
+        for (let p = localStorage.length - 1; p >= 0; p--) {
+          const E = localStorage.key(p);
           E && E.indexOf(s) === 0 && localStorage.removeItem(E);
         }
         localStorage.setItem(r, l);
@@ -13079,77 +13166,77 @@ function To(t) {
   }
   g();
   function m() {
-    return h || (h = document.getElementById(t), h || (h = document.createElementNS("http://www.w3.org/2000/svg", "svg"), h.id = t, h.setAttribute("hidden", ""), h.setAttribute("aria-hidden", "true"), h.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "defs")), document.body.insertBefore(h, document.body.firstChild))), h;
+    return u || (u = document.getElementById(t), u || (u = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u.id = t, u.setAttribute("hidden", ""), u.setAttribute("aria-hidden", "true"), u.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "defs")), document.body.insertBefore(u, document.body.firstChild))), u;
   }
-  function d(_) {
-    return _.indexOf(n) === 0 ? c + "/" + _.slice(n.length) + ".svg" : i + "/" + _.slice(e.length) + ".svg";
+  function _(p) {
+    return p.indexOf(n) === 0 ? d + "/" + p.slice(n.length) + ".svg" : i + "/" + p.slice(e.length) + ".svg";
   }
-  function p(_, E) {
-    const T = E.match(/viewBox="([^"]+)"/), L = T ? T[1] : "0 0 24 24", w = E.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i), v = w ? w[1].trim() : "", y = E.match(/<svg([^>]*)>/i), A = y ? y[1] : "", S = document.createElementNS("http://www.w3.org/2000/svg", "symbol");
-    S.id = _, S.setAttribute("viewBox", L), ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"].forEach(function(C) {
-      const I = A.match(new RegExp(C + '="([^"]*)"'));
-      I && S.setAttribute(C, I[1]);
+  function f(p, E) {
+    const T = E.match(/viewBox="([^"]+)"/), L = T ? T[1] : "0 0 24 24", A = E.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i), v = A ? A[1].trim() : "", w = E.match(/<svg([^>]*)>/i), b = w ? w[1] : "", S = document.createElementNS("http://www.w3.org/2000/svg", "symbol");
+    S.id = p, S.setAttribute("viewBox", L), ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"].forEach(function(C) {
+      const R = b.match(new RegExp(C + '="([^"]*)"'));
+      R && S.setAttribute(C, R[1]);
     }), S.innerHTML = v, m().querySelector("defs").appendChild(S);
   }
-  function b(_) {
-    if (a.has(_) || o.has(_)) return;
-    if (_.indexOf(n) === 0 && !c) {
-      K("[ashlar-icon] Custom icon requested but no iconCustomCdn configured:", _);
+  function y(p) {
+    if (a.has(p) || o.has(p)) return;
+    if (p.indexOf(n) === 0 && !d) {
+      K("[ashlar-icon] Custom icon requested but no iconCustomCdn configured:", p);
       return;
     }
-    const E = _.slice(1);
+    const E = p.slice(1);
     try {
       const L = localStorage.getItem(s + E);
       if (L) {
-        p(E, L), a.add(_);
+        f(E, L), a.add(p);
         return;
       }
     } catch {
     }
-    o.add(_);
-    const T = d(_);
+    o.add(p);
+    const T = _(p);
     fetch(T).then(function(L) {
       if (!L.ok) throw new Error(L.status);
       return L.text();
     }).then(function(L) {
-      p(E, L), a.add(_), o.delete(_);
+      f(E, L), a.add(p), o.delete(p);
       try {
         localStorage.setItem(s + E, L);
       } catch {
       }
     }).catch(function(L) {
-      console.error("[ashlar-icon] Fetch failed for:", E, L), o.delete(_);
+      console.error("[ashlar-icon] Fetch failed for:", E, L), o.delete(p);
     });
   }
-  function f(_) {
-    const E = 'use[href^="' + e + '"], use[href^="' + n + '"]', T = _.querySelectorAll ? _.querySelectorAll(E) : [];
-    if (_.matches && _.matches(E)) {
-      const L = _.getAttribute("href");
-      L && b(L);
+  function h(p) {
+    const E = 'use[href^="' + e + '"], use[href^="' + n + '"]', T = p.querySelectorAll ? p.querySelectorAll(E) : [];
+    if (p.matches && p.matches(E)) {
+      const L = p.getAttribute("href");
+      L && y(L);
     }
     Array.prototype.forEach.call(T, function(L) {
-      const w = L.getAttribute("href");
-      w && b(w);
+      const A = L.getAttribute("href");
+      A && y(A);
     });
   }
-  function u() {
-    f(document), gt(function() {
+  function c() {
+    h(document), gt(function() {
       fe({
         query: 'use[href^="#ashlar-icon-"]',
-        onInit: function(_) {
-          f(_);
+        onInit: function(p) {
+          h(p);
         }
-      }), Bt(["href"], function(_) {
-        if ((_.tagName ? _.tagName.toLowerCase() : "") === "use") {
-          const T = _.getAttribute("href");
-          T && (T.indexOf(e) === 0 || T.indexOf(n) === 0) && b(T);
+      }), Pt(["href"], function(p) {
+        if ((p.tagName ? p.tagName.toLowerCase() : "") === "use") {
+          const T = p.getAttribute("href");
+          T && (T.indexOf(e) === 0 || T.indexOf(n) === 0) && y(T);
         }
       });
     }, "ashlar-icon");
   }
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", u) : u();
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", c) : c();
 })();
-const $n = /* @__PURE__ */ new Set([
+const Jn = /* @__PURE__ */ new Set([
   "data-ashlar-accordion",
   "data-ashlar-active",
   "data-ashlar-ajax",
@@ -13413,6 +13500,7 @@ const $n = /* @__PURE__ */ new Set([
   "data-ashlar-table-loading",
   "data-ashlar-table-resize",
   "data-ashlar-table-resize-handle",
+  "data-ashlar-table-resize-label",
   "data-ashlar-table-resize-max",
   "data-ashlar-table-resize-min",
   "data-ashlar-table-resize-widths",
@@ -13499,7 +13587,7 @@ const $n = /* @__PURE__ */ new Set([
   "data-ashlar-websocket-connector",
   "data-ashlar-websocket-connector-url"
 ]);
-function ko(t, e) {
+function Mo(t, e) {
   if (t === e) return 0;
   if (!t.length) return e.length;
   if (!e.length) return t.length;
@@ -13515,29 +13603,29 @@ function ko(t, e) {
       );
   return n[e.length][t.length];
 }
-function Co(t, e = $n) {
+function No(t, e = Jn) {
   if (e.has(t)) return null;
   let n = null, a = 1 / 0;
   const o = Math.max(3, Math.floor(t.length * 0.4));
-  for (const h of e) {
-    if (Math.abs(t.length - h.length) > 3 || Math.abs(t.length - h.length) >= a) continue;
-    const i = ko(t, h);
-    i < a && (a = i, n = h);
+  for (const u of e) {
+    if (Math.abs(t.length - u.length) > 3 || Math.abs(t.length - u.length) >= a) continue;
+    const i = Mo(t, u);
+    i < a && (a = i, n = u);
   }
   return a <= o ? n : null;
 }
-function Ya(t) {
+function ai(t) {
   return typeof CSS < "u" && CSS.escape ? CSS.escape(t) : t.replace(/([!"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~])/g, "\\$1");
 }
-function Lo(t = document) {
+function Po(t = document) {
   const e = t.ownerDocument || t, n = t.nodeType === 9 ? t.body || t.documentElement : t;
   if (!n) return [];
   const a = [], o = [n, ...n.querySelectorAll("*")];
-  for (let h = 0; h < o.length; h++) {
-    const i = o[h];
+  for (let u = 0; u < o.length; u++) {
+    const i = o[u];
     if (i.attributes)
-      for (let c = 0; c < i.attributes.length; c++) {
-        const s = i.attributes[c];
+      for (let d = 0; d < i.attributes.length; d++) {
+        const s = i.attributes[d];
         if (s.name.startsWith("data-ashlar-") && s.name.endsWith("-for")) {
           const r = (s.value || "").trim();
           if (!r) {
@@ -13550,7 +13638,7 @@ function Lo(t = document) {
             });
             continue;
           }
-          e.getElementById(r) || e.querySelector("#" + Ya(r)) || a.push({
+          e.getElementById(r) || e.querySelector("#" + ai(r)) || a.push({
             type: "id-unresolved",
             element: i,
             attribute: s.name,
@@ -13562,15 +13650,15 @@ function Lo(t = document) {
   }
   return a;
 }
-function xo(t = document) {
+function Fo(t = document) {
   const e = t.ownerDocument || t, n = t.nodeType === 9 ? t.body || t.documentElement : t;
   if (!n) return [];
   const a = [], o = [n, ...n.querySelectorAll("*")];
-  for (let h = 0; h < o.length; h++) {
-    const i = o[h];
+  for (let u = 0; u < o.length; u++) {
+    const i = o[u];
     if (i.attributes)
-      for (let c = 0; c < i.attributes.length; c++) {
-        const s = i.attributes[c];
+      for (let d = 0; d < i.attributes.length; d++) {
+        const s = i.attributes[d];
         if (s.name.startsWith("data-ashlar-") && (s.name.endsWith("-source") || s.name.endsWith("-store")) && s.name !== "data-ashlar-data-store") {
           const l = (s.value || "").trim();
           if (!l) {
@@ -13583,8 +13671,8 @@ function xo(t = document) {
             });
             continue;
           }
-          const g = Ya(l), m = e.querySelector(`[data-ashlar-data-store="${g}"], [data-ashlar-store="${g}"]`), d = typeof window < "u" && window.Ashlar && window.Ashlar.ashlarDataStore && typeof window.Ashlar.ashlarDataStore.getStore == "function" && window.Ashlar.ashlarDataStore.getStore(l);
-          !m && !d && a.push({
+          const g = ai(l), m = e.querySelector(`[data-ashlar-data-store="${g}"], [data-ashlar-store="${g}"]`), _ = typeof window < "u" && window.Ashlar && window.Ashlar.ashlarDataStore && typeof window.Ashlar.ashlarDataStore.getStore == "function" && window.Ashlar.ashlarDataStore.getStore(l);
+          !m && !_ && a.push({
             type: "store-unresolved",
             element: i,
             attribute: s.name,
@@ -13596,37 +13684,37 @@ function xo(t = document) {
   }
   return a;
 }
-function Ro(t = document) {
+function Bo(t = document) {
   t.ownerDocument;
   const e = t.nodeType === 9 ? t.body || t.documentElement : t;
   if (!e) return [];
   const n = [], a = Array.from(e.querySelectorAll("[data-ashlar-data-store]"));
   e.hasAttribute && e.hasAttribute("data-ashlar-data-store") && a.unshift(e);
   const o = /* @__PURE__ */ new Map();
-  for (let h = 0; h < a.length; h++) {
-    const i = a[h], c = (i.getAttribute("data-ashlar-data-store") || "").trim();
-    c && (o.has(c) || o.set(c, []), o.get(c).push(i));
+  for (let u = 0; u < a.length; u++) {
+    const i = a[u], d = (i.getAttribute("data-ashlar-data-store") || "").trim();
+    d && (o.has(d) || o.set(d, []), o.get(d).push(i));
   }
-  for (const [h, i] of o.entries())
+  for (const [u, i] of o.entries())
     i.length > 1 && n.push({
       type: "store-duplicate",
-      storeName: h,
+      storeName: u,
       elements: i,
-      message: `[ashlar-debug] Duplicate store name: Multiple elements declare data-ashlar-data-store="${h}". Store names must be unique across the document.`
+      message: `[ashlar-debug] Duplicate store name: Multiple elements declare data-ashlar-data-store="${u}". Store names must be unique across the document.`
     });
   return n;
 }
-function Io(t = typeof document < "u" ? document : null, e = $n) {
+function Uo(t = typeof document < "u" ? document : null, e = Jn) {
   const n = t && (t.nodeType === 9 ? t.body || t.documentElement : t);
   if (!n) return [];
   const a = [], o = [n, ...n.querySelectorAll("*")];
-  for (let h = 0; h < o.length; h++) {
-    const i = o[h];
+  for (let u = 0; u < o.length; u++) {
+    const i = o[u];
     if (i.attributes)
-      for (let c = 0; c < i.attributes.length; c++) {
-        const s = i.attributes[c];
+      for (let d = 0; d < i.attributes.length; d++) {
+        const s = i.attributes[d];
         if (!s.name.startsWith("data-ashlar-") || e.has(s.name)) continue;
-        const r = Co(s.name, e);
+        const r = No(s.name, e);
         a.push({
           type: "attribute-unknown",
           element: i,
@@ -13638,66 +13726,66 @@ function Io(t = typeof document < "u" ? document : null, e = $n) {
   }
   return a;
 }
-function xn(t = typeof document < "u" ? document : null, e = {}) {
+function Dn(t = typeof document < "u" ? document : null, e = {}) {
   if (!t)
     return { idIssues: [], storeIssues: [], uniquenessIssues: [], spellingIssues: [], total: 0 };
-  const n = e.validAttributes || $n, a = Lo(t), o = xo(t), h = Ro(t), i = Io(t, n), c = [
+  const n = e.validAttributes || Jn, a = Po(t), o = Fo(t), u = Bo(t), i = Uo(t, n), d = [
     ...a,
     ...o,
-    ...h,
+    ...u,
     ...i
   ];
   if (!e.silent)
-    for (let s = 0; s < c.length; s++)
-      console.warn(c[s].message);
+    for (let s = 0; s < d.length; s++)
+      console.warn(d[s].message);
   return {
     idIssues: a,
     storeIssues: o,
-    uniquenessIssues: h,
+    uniquenessIssues: u,
     spellingIssues: i,
-    total: c.length
+    total: d.length
   };
 }
-let cn = null;
-function Te(t = typeof document < "u" ? document : null, e = 50, n = null) {
-  if (!t || !He()) return;
-  clearTimeout(cn);
+let hn = null;
+function Ce(t = typeof document < "u" ? document : null, e = 50, n = null) {
+  if (!t || !We()) return;
+  clearTimeout(hn);
   const a = () => {
-    cn = setTimeout(() => {
-      cn = null;
-      const o = xn(t);
+    hn = setTimeout(() => {
+      hn = null;
+      const o = Dn(t);
       n && n(o);
     }, e);
   };
-  if (Yr() > 0) return lt(a);
+  if (ea() > 0) return lt(a);
   a();
 }
-function qo(t, e, n, a) {
+function Ho(t, e, n, a) {
   t === "event" ? (console.groupCollapsed("[ashlar-debug] event", e), console.log("target", n), console.log("detail", a), console.groupEnd()) : t === "attr" && (console.groupCollapsed("[ashlar-debug] attr", e), console.log("target", n), console.log("old → new", a.oldValue, "→", a.newValue), console.groupEnd());
 }
-let Ot = [];
-function Do() {
-  Ot = Array.from(document.body.querySelectorAll("[data-ashlar-debug]")), document.body.hasAttribute("data-ashlar-debug") && Ot.push(document.body);
+let Dt = [];
+function zo() {
+  Dt = Array.from(document.body.querySelectorAll("[data-ashlar-debug]")), document.body.hasAttribute("data-ashlar-debug") && Dt.push(document.body);
 }
-function Ja(t) {
+function ii(t) {
   if (t === window || t === document)
-    return Ot.indexOf(document.body) !== -1;
-  for (let e = 0; e < Ot.length; e++)
-    if (Ot[e].contains(t)) return !0;
+    return Dt.indexOf(document.body) !== -1;
+  for (let e = 0; e < Dt.length; e++)
+    if (Dt[e].contains(t)) return !0;
   return !1;
 }
-function Oo(t, e, n, a) {
-  Ja(n) && qo(t, e, n, a);
+function Wo(t, e, n, a) {
+  ii(n) && Ho(t, e, n, a);
 }
-function Rn() {
-  Do(), ni(Ot.length > 0 ? Oo : null, Ot.length > 0 ? Ja : null);
+function On() {
+  zo(), ci(Dt.length > 0 ? Wo : null, Dt.length > 0 ? ii : null);
 }
-function Or() {
-  Rn();
+function Fr() {
+  On();
 }
-function Mo() {
+function Ko() {
   typeof window > "u" || (window.Ashlar = window.Ashlar || {}, !window.Ashlar._debugGateBound && (window.Ashlar._debugGateBound = !0, gt(function() {
-    Rn(), Bt(["data-ashlar-debug"], Rn);
+    On(), Pt(["data-ashlar-debug"], On);
   }, "ashlar-debug")));
 }
 (function() {
@@ -13706,23 +13794,23 @@ function Mo() {
   const n = {
     "data-ashlar-debug": { type: "marker", description: "Enables developer diagnostics overlay, live validation badges, and inspection logging" }
   };
-  Mo();
-  function a(h) {
-    return this.dom = h, Te(h), Or(), this;
+  Ko();
+  function a(u) {
+    return this.dom = u, Ce(u), Fr(), this;
   }
-  a.prototype.verify = function(h, i) {
-    return xn(h || (this.dom ? this.dom.ownerDocument || this.dom : document), i);
+  a.prototype.verify = function(u, i) {
+    return Dn(u || (this.dom ? this.dom.ownerDocument || this.dom : document), i);
   }, a.prototype.destroy = function() {
-    delete this.dom[e], Or();
+    delete this.dom[e], Fr();
   };
   const o = j(t, e, a, "ashlar-debug", {
     attributes: n,
-    onInit: (h) => Te(h),
-    onSubtreeChange: (h) => Te(h)
+    onInit: (u) => Ce(u),
+    onSubtreeChange: (u) => Ce(u)
   });
-  o.verify = function(h, i) {
-    return xn(h || document, i);
-  }, o.schedule = function(h, i, c) {
-    return Te(h || document, i, c);
+  o.verify = function(u, i) {
+    return Dn(u || document, i);
+  }, o.schedule = function(u, i, d) {
+    return Ce(u || document, i, d);
   };
 })();

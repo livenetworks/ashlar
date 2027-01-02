@@ -1596,6 +1596,10 @@
 			"valueSet": "v"
 		},
 		{
+			"name": "data-ashlar-table-resize-label",
+			"description": "Accessibility label of the resize handles, followed by the name of the column"
+		},
+		{
 			"name": "data-ashlar-table-resize-max",
 			"description": "Maximum width in pixels of a resizable column (on its <th>)"
 		},
@@ -1605,7 +1609,7 @@
 		},
 		{
 			"name": "data-ashlar-table-resize-widths",
-			"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
+			"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a resize ends, persistable"
 		},
 		{
 			"name": "data-ashlar-table-row",
@@ -1627,7 +1631,7 @@
 		},
 		{
 			"name": "data-ashlar-table-select-all",
-			"description": "Header cell or checkbox that selects every rendered row"
+			"description": "Header cell or checkbox that selects every row that passes the table filter"
 		},
 		{
 			"name": "data-ashlar-table-select-all-label",

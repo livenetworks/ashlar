@@ -323,9 +323,10 @@ run('demo/admin/include.html', async ({ page }) => {
 		}, { timeout: 5000 });
 		const all = await page.evaluate(() => ({
 			rows: document.querySelectorAll('#documents-table tbody tr[data-ashlar-table-row]').length,
+			passing: document.getElementById('documents-table').ashlarTable.visibleCount,
 			sel: document.getElementById('documents-table').ashlarTableSelect.selectedIds.size
 		}));
-		assert(all.sel === all.rows, `Select-all selects every rendered row (${all.rows})`);
+		assert(all.sel === all.passing && all.passing > all.rows, `Select-all selects every row that passes the filter (${all.sel}, ${all.rows} in the DOM)`);
 
 		await page.click('#documents-table th[data-ashlar-table-select-all] input[type="checkbox"]');
 		await page.waitForFunction(() => document.getElementById('documents-table').ashlarTableSelect.selectedIds.size === 0, { timeout: 5000 });

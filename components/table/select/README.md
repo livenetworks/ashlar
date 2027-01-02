@@ -9,6 +9,7 @@
 ## 🧭 Philosophy & Architecture
 
 - **Keyed by row id:** Selection entries are stored in `selectedIds` by `data-ashlar-table-row-id`, so selection survives sort, filter, row recycling, and windowed eviction.
+- **Select-all follows the filter:** The header checkbox covers every row that passes the table's current filter and search, including rows virtual scrolling keeps out of the DOM. Unchecking removes only those ids; ids selected earlier and now filtered out stay selected. Its checked and indeterminate states are computed over the same rows.
 - **Attribute state:** Selected rows carry `data-ashlar-table-select-checked`, derived from `selectedIds` rather than a CSS class.
 - **Author-written controls:** Row checkboxes and the header select-all cell are authored in HTML. A `<th data-ashlar-table-select-all>` receives a generated checkbox labelled by `data-ashlar-table-select-all-label` on the host (default `Select all`).
 - **Windowed tables:** When both `data-ashlar-table-window` and `data-ashlar-table-source` are present on the host, the select-all checkbox is hidden because only resident rows exist.
@@ -29,9 +30,9 @@
 				<th data-ashlar-table-select-all></th>
 				<th>Name
 					<ul data-ashlar-sort="employees-table">
-						<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
-						<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
-						<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
+						<li><button type="button" data-ashlar-sort-dir="asc" aria-label="Sort ascending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrows-sort"></use></svg></button></li>
+						<li><button type="button" data-ashlar-sort-dir="desc" aria-label="Sort descending"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-up"></use></svg></button></li>
+						<li><button type="button" data-ashlar-sort-dir="none" aria-label="Remove sort"><svg class="ashlar-icon" aria-hidden="true"><use href="#ashlar-icon-arrow-down"></use></svg></button></li>
 					</ul>
 				</th>
 				<th>Salary</th>
@@ -100,8 +101,8 @@
 | :--- | :--- | :--- |
 | `data-ashlar-table-select` | Table host | Presence opts in to row selection. Removing it destroys the component. |
 | `data-ashlar-table-select-row` | `<input type="checkbox">` | Row selection checkbox inside a `[data-ashlar-table-row]` row. |
-| `data-ashlar-table-select-all` | `<th>` or `<input type="checkbox">` | Header cell or checkbox that toggles selection for rendered rows. |
-| `data-ashlar-table-select-all-label` | Table host | Accessible `aria-label` for the checkbox created inside a `<th data-ashlar-table-select-all>` cell (default `Select all`). |
+| `data-ashlar-table-select-all` | `<th>` or `<input type="checkbox">` | Header cell or checkbox that toggles selection for every row that passes the table's current filter, including rows outside the DOM. |
+| `data-ashlar-table-select-all-label` | Table host | Accessible `aria-label` for the checkbox created inside a `<th data-ashlar-table-select-all>` cell (default `Select all`). Live-observed: mutating it updates a component-created checkbox immediately. |
 | `data-ashlar-table-select-count` | Footer element | Displays the number of selected rows; its parent element is shown only while the count is above zero. |
 | `data-ashlar-table-select-checked` | `<tr>` (written by component) | Presence marker written on each selected row. |
 | `data-ashlar-table` | Table host | Read from [`table`](../README.md); passed as `detail.table` on emitted events. |
@@ -129,15 +130,17 @@
 	Dispatched on the table host after a row toggle, a select-all toggle, or `ashlar-table-select:request-clear`.
 - **`ashlar-table-select:all`** `{ table, selected }`  
 	Dispatched on the table host when the header select-all checkbox changes, immediately before `ashlar-table-select:change`.
-- **`ashlar-table:collect-rows`** `{ rows }`  
-	Dispatched on the table host at construction and on `destroy()`; [`table`](../README.md) sets `rows` to the server-written rows, including those outside the DOM. Unanswered, the component reads the `<tbody>`.
+- **`ashlar-table:collect-rows`** `{ rows, filteredIds }`  
+	Dispatched on the table host. At construction and on `destroy()` the component reads `rows`: the server-written rows, including those outside the DOM. For the select-all click and the header state it reads `filteredIds`: the ids that pass the filter. Unanswered, it reads the `<tbody>`.
 
 ### Received Events
 
 - **`ashlar-table-select:request-clear`**  
 	Listened for on the table host with no payload; clears `selectedIds`, unchecks rendered row checkboxes and the header control, updates the footer counter, and emits `ashlar-table-select:change` with `count: 0`.
 - **`ashlar-table:rows-rendered`**  
-	Listened for on the table host with no payload; re-marks every rendered row from `selectedIds` and refreshes the select-all state.
+	Listened for on the table host with no payload; re-marks every rendered row from `selectedIds`.
+- **`ashlar-table:ready`**, **`ashlar-table:filter`**, **`ashlar-table:rendered`**  
+	Listened for on the table host; the rows that pass the filter changed, so the select-all state is computed again.
 
 ---
 
@@ -155,12 +158,12 @@
 
 ## 🔧 Internals
 
-Source: `components/table/select/src/table-select.js` and `components/table/select/src/table-select-model.js`. One instance per `[data-ashlar-table-select]`, stored at `element.ashlarTableSelect`. Works alongside [`table-columns`](../columns/README.md) and [`table-resize`](../resize/README.md) on the same table host.
+Source: `components/table/select/src/table-select.js`, with pure selection helpers in [selection.js](../../core/selection.js) (re-exported by `components/table/select/src/table-select-model.js`). One instance per `[data-ashlar-table-select]`, stored at `element.ashlarTableSelect`. Works alongside [`table-columns`](../columns/README.md) and [`table-resize`](../resize/README.md) on the same table host.
 
 A sub-component is a directory `components/<parent>/<sub>/` with `src/<parent>-<sub>.js`, discovered one level below a top-level component only; a sub-component of a sub-component is not discovered by the build, schema sync, events sync, manifest extraction or the source scan.
 
-- **`_markRows` and `_updateAll`:** `_markRows` toggles `data-ashlar-table-select-checked` (via `_mark`, only on state change) and syncs row checkboxes in both directions (idempotent), then calls `_updateAll` to compute `checked` and `indeterminate` via `calculateSelectionState`.
-- **Load-order independence:** The constructor catch-up pass runs `_readAuthored`, `_syncWindowed`, `_markRows`, and `_syncCount`, so load order relative to `table` does not matter. `_readAuthored` collects checked boxes from `_allRows`: the rows [`table`](../README.md) returns for `ashlar-table:collect-rows`, else the rows in the `<tbody>`. It runs once; rows parsed later are not collected.
+- **`_markRows` and `_updateAll`:** `_markRows` toggles `data-ashlar-table-select-checked` (via `_mark`, only on state change) and syncs row checkboxes in both directions (idempotent). `_updateAll` computes `checked` and `indeterminate` via `calculateSelectionState` over `_filteredIds`, the same ids a select-all click uses. A virtual-scroll frame runs `_markRows` only, so scrolling never walks all ids.
+- **Load-order independence:** The constructor catch-up pass runs `_readAuthored`, `_syncWindowed`, `_markRows`, `_updateAll`, and `_syncCount`, so load order relative to `table` does not matter. `_readAuthored` collects checked boxes from `_allRows`: the rows [`table`](../README.md) returns for `ashlar-table:collect-rows`, else the rows in the `<tbody>`. It runs once; rows parsed later are not collected.
 - **Windowed select-all:** `_syncWindowed` reads `data-ashlar-table-window` and `data-ashlar-table-source` live from the host and hides or restores the select-all control via core `setHidden` / `restoreHidden`.
 - **Source reset:** `_onSource` runs `_syncWindowed`, clears `selectedIds`, re-marks rows, and updates the footer counter without emitting an event.
 - **Footer counter ownership:** `_syncCount` writes the selected count via core `setNumberValue` and hides or shows the counter's parent element when it is not the host itself.

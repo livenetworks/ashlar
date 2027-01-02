@@ -104,7 +104,7 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `reorderChildren` | `(parent: HTMLElement, ordered: Array<HTMLElement>)` | `void` | Reconciles `parent`'s child order to `ordered` with minimal DOM moves using LIS and `moveBefore` when connected. |
 | `warnDuplicateKeys` | `(tag: String, name: String, keys: Array, container: HTMLElement, prefix?: String)` | `void` | Logs a single dev-mode warning via `warn()` listing any duplicate keys rendered in a list or table. |
 | `createKeyPool` | `()` | `{ add: Function, take: Function }` | Builds an O(1) lookup pool of existing keyed DOM rows (supporting duplicate/null keys without prototype collisions). |
-| `htmlRecordKey` | `(record: Object, idAttr?: String)` | `String\|null` | Resolves a stable string key from `record.id` or the root tag's `idAttr`/`id` attribute in `record.html`. |
+| `htmlRecordKey` | `(record: Object, idAttr?: String, fallbackToId?: Boolean)` | `String\|null` | Resolves a stable string key from `record.id` or the root tag's `idAttr` (and `id` when `fallbackToId` is `true`, the default) in `record.html`. |
 | `dispatch` | `(element: HTMLElement, eventName: String, detail?: Object)` | `void` | Dispatches a bubbling `CustomEvent` (`bubbles: true`). |
 | `dispatchCancelable` | `(element: HTMLElement, eventName: String, detail?: Object)` | `CustomEvent` | Dispatches a bubbling, cancelable `CustomEvent` (`cancelable: true`). Returns the event object to check `event.defaultPrevented`. |
 | `requestData` | `(component: Object, eventName: String, keyName: String)` | `void` | Re-filters, sorts, and re-renders list/table components, then dispatches data request event with current sort, filter, and search state. |
@@ -150,8 +150,8 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `BUFFER_ROWS` | `const Number` | `15` | Default overscan row count kept above and below the visible virtual window. |
 | `calculateVirtualWindow` | `(offset: Number, viewportHeight: Number, rowHeight: Number, totalCount: Number, bufferRows?: Number, columns?: Number)` | `Object` | Computes `{ start, end, topPadding, bottomPadding }` for the visible slice. |
 | `keepScrollPosition` | `(el: HTMLElement, write: Function)` | `void` | Runs `write()` and restores ancestor/document scroll positions (`behavior: 'instant'`). |
-| `createVirtualScroll` | `(config: { host: HTMLElement, body: HTMLElement, from?: HTMLElement, onFrame: Function, onResize: Function })` | `Object` | Tracks scrollport/resize observers and returns `{ metrics, scrollBy, destroy }`. |
-| `createResize` | `(handle: HTMLElement, config: { axis?: 'x'\|'y', edge?: 'end'\|'start', onStart: Function, onResize: Function, onEnd?: Function })` | `Object` | Manages edge-drag pointer capture, clamping, RTL-aware axis/edge sign, and rAF batching; returns `{ destroy }`. |
+| `createVirtualScroll` | `(config: { host: HTMLElement, body: HTMLElement, from?: HTMLElement, onFrame: Function, onResize: Function })` | `Object` | Tracks scrollport/resize observers and returns `{ metrics, scrollBy, schedule, destroy }`; `schedule()` asks for a frame after a change that neither scrolls nor resizes a box. |
+| `createResize` | `(handle: HTMLElement, config: { axis?: 'x'\|'y', edge?: 'end'\|'start', onStart: Function, onResize: Function, onEnd?: Function })` | `Object` | Manages moving one edge by pointer (with capture) or arrow keys (10px per keydown, `Escape` cancels), clamping, RTL-aware axis/edge sign, and rAF batching; returns `{ destroy }`. |
 | `queryParse` | `(searchStr?: String)` | `Object` | Parses `location.search` (or `searchStr`) into a key-value map. |
 | `queryGet` | `(key: String)` | `String\|null` | Reads a single query parameter from `window.location.search`. |
 | `querySet` | `(key: String, value: String\|null)` | `void` | Updates or deletes a URL query parameter via `history.replaceState` without reloading. |
@@ -164,6 +164,11 @@ This service module exposes no declarative HTML attributes directly on itself.
 | `uint8ToBase64` | `(bytes: Uint8Array)` | `String` | Encodes a `Uint8Array` into Base64 in 32 KB chunks. |
 | `base64ToUint8` | `(base64: String)` | `Uint8Array` | Decodes a Base64 string into a `Uint8Array`. |
 | `calculateProgress` | `(rawValue: unknown, rawMax?: unknown, min?: Number)` | `Object` | Computes `{ value, min, max, clampedValue, percentage }` with numerical clamping. |
+| `calculateSelectionState` | `(allIds: Array, selectedIds: Set\|Array)` | `Object` | Computes `{ totalCount, selectedCount, isAllSelected, isIndeterminate }` over `allIds`. |
+| `toggleRowSelection` | `(selectedSet: Set, rowId: String\|Number, forceState?: Boolean)` | `Set` | Returns a new `Set` with `rowId` added, removed, or toggled immutably. |
+| `toggleSelectAll` | `(selectedSet: Set, allIds: Array, selectAll: Boolean)` | `Set` | Returns a new `Set` with all non-null IDs in `allIds` added or removed without touching other IDs. |
+| `recordSelectionId` | `(record: Object\|null, idAttr: String, seeded?: Boolean)` | `String\|null` | Resolves a record's selection ID from `record.el` when `seeded`, else via `htmlRecordKey(record, idAttr, false)` (no plain `id` fallback). |
+| `recordSelectionIds` | `(records: Array, idAttr: String, seeded?: Boolean)` | `String[]` | Maps `records` through `recordSelectionId`, omitting `null` entries. |
 | `columnLock` | `(widths: Number[], hostWidth: Number)` | `Object\|null` | Computes the `<col>` widths `{ columns, cols }` that lock a table's columns: percentages when the header cells fit the host, pixels when they overflow it, one per cell that has a box; `null` when none has one. |
 | `shownColumns` | `(widths: Number[])` | `String` | Returns `'1'` for each column-header cell that has a box and `'0'` for one hidden by CSS; the `columns` value of a lock. |
 | `parseDateInput` | `(raw: unknown)` | `Date\|null` | Parses ISO strings, Unix timestamps (seconds or ms), or Date objects into a valid `Date` or `null`. A date-only `YYYY-MM-DD` is local midnight of that day (not UTC), so it round-trips through `formatDateToISO` in every timezone; a non-existent calendar date returns `null`. |
@@ -216,6 +221,7 @@ This service module exposes no declarative HTML attributes directly on itself.
 - **`resize.js`** — `createResize`
 - **`reorder.js`** — `reorderChildren`
 - **`template.js`** — `cloneTemplate`, `cloneTemplateScoped`, `fill`, `ashlarFill`, `fillTemplate`, `compileTokens`, `applyTokens`, `warnDuplicateKeys`, `createKeyPool`, `htmlRecordKey`, `renderList`, `buildDict`
+- **`selection.js`** — `calculateSelectionState`, `toggleRowSelection`, `toggleSelectAll`, `recordSelectionId`, `recordSelectionIds`
 - **`date.js`** — `parseDateInput`, `formatDateToISO`
 - **`number.js`** — `getSeparators`, `cleanNumericString`, `parseNumber`, `formatNumber`
 - **`progress.js`** — `calculateProgress`

@@ -142,7 +142,7 @@ svg.ashlar-icon.ashlar-chevron {
 
 > [!CAUTION]
 > 1. **Omiting the `ashlar-icon` class:** Browser SVG elements default to expanding to 100% width and height of their parent. Omiting the `ashlar-icon` class will cause the SVG to render in a giant, broken layout.
-> 2. **Missing Custom CDN:** Attempting to render `#ashlar-icon-custom-` custom icons without configuring `window.Ashlar.iconCustomCdn` beforehand will cause the fetch request to fail, leaving an empty space in the UI.
+> 2. **Missing Custom CDN:** Attempting to render `#ashlar-icon-custom-` custom icons without configuring `window.Ashlar.iconCustomCdn` beforehand leaves an empty space in the UI: the loader skips the icon without a fetch, and logs a warning in dev mode.
 > 3. **Lower-level innerHTML/createElement exception:** In order to build the hidden `#ashlar-icon-sprite` dynamically in the DOM, `icon` leverages `document.createElementNS` and parses fetched vector contents via `.innerHTML`. This is a conscious low-level framework design choice to support on-demand SVG caching, and does not warrant modification.
 
 ---

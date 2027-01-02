@@ -4,8 +4,8 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 // and components/ashlar-popover/src/ashlar-popover.js (+ ashlar-core positioning.js computePlacement).
 
 const PAGE_URL = BASE_URL + 'popover.html';
-const POPOVER_COUNT = 13; // 10 demo popovers (1+4+1+2+1+1) + 3 shell pickers (demo-theme-picker, demo-density-picker, demo-engine-picker)
-const TRIGGER_COUNT = 13; // one trigger per popover
+const POPOVER_COUNT = 14; // 11 demo popovers + 3 shell pickers (demo-theme-picker, demo-density-picker, demo-engine-picker)
+const TRIGGER_COUNT = 14; // one trigger per popover
 
 run('demo/admin/popover.html', async ({ page }) => {
 

@@ -237,19 +237,19 @@ run('demo/admin/icons.html', async ({ page }) => {
 		assert(cdnRequests.length === hrefs.length, `One fetch per distinct icon (${cdnRequests.length} vs ${hrefs.length})`);
 
 		const cache = await page.evaluate(() => ({
-			ver: localStorage.getItem('lni:v'),
-			home: localStorage.getItem('lni:ashlar-icon-home')
+			ver: localStorage.getItem('ashlar_icon:v'),
+			home: localStorage.getItem('ashlar_icon:ashlar-icon-home')
 		}));
-		assert(cache.ver === '1', 'localStorage lni:v cache version is "1"');
-		assert(cache.home === SYNTHETIC_SVG, 'Fetched SVG cached under lni:ashlar-icon-home');
+		assert(cache.ver === '1', 'localStorage ashlar_icon:v cache version is "1"');
+		assert(cache.home === SYNTHETIC_SVG, 'Fetched SVG cached under ashlar_icon:ashlar-icon-home');
 	});
 
 	await guarded('ashlar-icon: custom icons without Ashlar.iconCustomCdn', async () => {
 		const ids = await symbolIds();
 		for (const href of CUSTOM_HREFS) {
 			assert(ids.indexOf(href.slice(1)) === -1, `No symbol created for ${href}`);
-			assert(warnings.some(w => w.indexOf('Custom icon requested but no CUSTOM_CDN configured') !== -1 && w.indexOf(href) !== -1),
-				`console.warn emitted for ${href}`);
+			assert(warnings.some(w => w.indexOf('Custom icon requested but no iconCustomCdn configured') !== -1 && w.indexOf(href) !== -1),
+				`console.warn emitted for ${href} (dev mode: <body data-ashlar-debug>)`);
 		}
 		assert(cdnRequests.every(u => u.indexOf('custom') === -1), 'No fetch attempted for custom icons');
 	});

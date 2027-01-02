@@ -1186,55 +1186,6 @@ input:focus-visible {
 
 		<h4>Event log</h4>
 		<pre id="rest-event-log"></pre>
-
-		<script>
-		(function () {
-			const modal  = document.getElementById('demo-rest-modal');
-			const form   = document.getElementById('demo-rest-form');
-			const readout = document.getElementById('rest-action-readout');
-			const log    = document.getElementById('rest-event-log');
-			if (!modal || !form || !readout || !log) return;
-
-			const ts = function () {
-				const d = new Date();
-				const pad = function (n) { return String(n).padStart(2, '0'); };
-				return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-			};
-
-			const appendLog = function (line) {
-				log.textContent += (log.textContent ? '\n' : '') + line;
-				log.scrollTop = log.scrollHeight;
-			};
-
-			const updateReadout = function () {
-				const methodInput = form.querySelector('input[name="_method"]');
-				const method = methodInput ? methodInput.value : '(none)';
-				readout.textContent = 'action: ' + form.getAttribute('action') + '\n_method: ' + method;
-			};
-
-			// ashlar-form rewrites action during the ashlar-fill event.
-			// Read on the next tick so we observe the post-rewrite state.
-			form.addEventListener('ashlar-fill', function () {
-				setTimeout(updateReadout, 0);
-			});
-
-			// Also update when the modal opens (covers all open paths).
-			modal.addEventListener('ashlar-modal:open', function () {
-				updateReadout();
-			});
-
-			// Intercept ashlar-ajax:before-start to prevent the 404
-			// (cancelable — see js/ashlar-ajax/README.md step 3).
-			form.addEventListener('ashlar-ajax:before-start', function (e) {
-				e.preventDefault();
-				const methodInput = form.querySelector('input[name="_method"]');
-				const verb = (methodInput && methodInput.value) ? methodInput.value : 'POST';
-				const action = form.getAttribute('action');
-				appendLog('[' + ts() + '] → would ' + verb + ' ' + action + ' (demo: no backend)');
-				modal.setAttribute('data-ashlar-modal', 'close');
-			});
-		})();
-		</script>
 	</main>
 	<script type="text/plain" data-demo-scss>
 // RESTful action routing demo modal
@@ -1316,6 +1267,55 @@ input:focus-visible {
 		</footer>
 	</form>
 </dialog>
+
+<script>
+(function () {
+	const modal  = document.getElementById('demo-rest-modal');
+	const form   = document.getElementById('demo-rest-form');
+	const readout = document.getElementById('rest-action-readout');
+	const log    = document.getElementById('rest-event-log');
+	if (!modal || !form || !readout || !log) return;
+
+	const ts = function () {
+		const d = new Date();
+		const pad = function (n) { return String(n).padStart(2, '0'); };
+		return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+	};
+
+	const appendLog = function (line) {
+		log.textContent += (log.textContent ? '\n' : '') + line;
+		log.scrollTop = log.scrollHeight;
+	};
+
+	const updateReadout = function () {
+		const methodInput = form.querySelector('input[name="_method"]');
+		const method = methodInput ? methodInput.value : '(none)';
+		readout.textContent = 'action: ' + form.getAttribute('action') + '\n_method: ' + method;
+	};
+
+	// ashlar-form rewrites action during the ashlar-fill event.
+	// Read on the next tick so we observe the post-rewrite state.
+	form.addEventListener('ashlar-fill', function () {
+		setTimeout(updateReadout, 0);
+	});
+
+	// Also update when the modal opens (covers all open paths).
+	modal.addEventListener('ashlar-modal:open', function () {
+		updateReadout();
+	});
+
+	// Intercept ashlar-ajax:before-start to prevent the 404
+	// (cancelable — see js/ashlar-ajax/README.md step 3).
+	form.addEventListener('ashlar-ajax:before-start', function (e) {
+		e.preventDefault();
+		const methodInput = form.querySelector('input[name="_method"]');
+		const verb = (methodInput && methodInput.value) ? methodInput.value : 'POST';
+		const action = form.getAttribute('action');
+		appendLog('[' + ts() + '] → would ' + verb + ' ' + action + ' (demo: no backend)');
+		modal.setAttribute('data-ashlar-modal', 'close');
+	});
+})();
+</script>
 
 
 <!-- Form-grid demo modal (outside section — document-level overlay) -->

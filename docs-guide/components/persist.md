@@ -8,11 +8,11 @@ order: 18
 
 # Persist
 
-> Add `data-ashlar-persist` to a `toggle`, `tabs`, `sort`, `search`, or `filter` element so its state attribute saves automatically to `localStorage` and restores before the component initializes.
+> Add `data-ashlar-persist` to a `toggle`, `tabs`, `sort`, `search`, `filter`, `table-resize`, or `table-columns` element so its state attribute saves automatically to `localStorage` and restores before the component initializes.
 
 ## When to use it
 
-- Remembering UI state across reloads—collapsed sidebars ([`toggle`](./toggle.md)), active tab panels ([`tabs`](./tabs.md)), or table search/filter/sort preferences ([`search`](./search.md), [`filter`](./filter.md), [`sort`](./sort.md)).
+- Remembering UI state across reloads—collapsed sidebars ([`toggle`](./toggle.md)), active tab panels ([`tabs`](./tabs.md)), table search/filter/sort preferences ([`search`](./search.md), [`filter`](./filter.md), [`sort`](./sort.md)), or table column widths and visibility ([`table-resize`](./table-resize.md), [`table-columns`](./table-columns.md)).
 - Use [`theme`](./theme.md) (`ashlar-theme.iife.js` in `<head>`) instead for root `<html>` appearance attributes (`data-ashlar-mode`, `data-ashlar-skin`, `data-ashlar-theme`, `data-ashlar-density`) that must apply before the first paint to prevent theme flicker.
 - Use [`autosave`](./autosave.md) instead for multi-field `<form>` drafts.
 - Use [`data-store`](./data-store.md) instead for structured data records or offline queues.
@@ -30,7 +30,7 @@ Place `data-ashlar-persist` on any supported component element that has an `id` 
 
 ## How it works
 
-`persist` is a document-level persistence sink wired into `core` via `setPersistSink`—it creates no component instance of its own and has no imperative JavaScript API. It only activates on elements whose owning component declares persistence metadata in `registerComponent` (`toggle`, `tabs`, `sort`, `search`, `filter`). Placing `data-ashlar-persist` on any other element is a silent no-op.
+`persist` is a document-level persistence sink wired into `core` via `setPersistSink`—it creates no component instance of its own and has no imperative JavaScript API. It only activates on elements whose owning component declares persistence metadata in `registerComponent` (`toggle`, `tabs`, `sort`, `search`, `filter`, `table-resize`, `table-columns`). Placing `data-ashlar-persist` on any other element is a silent no-op.
 
 When `core` discovers a supported element:
 1. If the component reports that an active URL hash already governs that element (`persist.hashActive(el)`), `persist` skips both restore and save so the URL hash stays authoritative.
@@ -75,7 +75,7 @@ Remember the user's preferred tab globally without requiring an HTML `id`:
 
 | Attribute | Element | Values | Default | Description |
 |---|---|---|---|---|
-| `data-ashlar-persist` *(author)* | Host of `toggle`, `tabs`, `sort`, `search`, or `filter` | Presence or key string | `""` (uses `el.id`) | Opts the component's primary state attribute into `localStorage` persistence; bare presence reads `el.id`. |
+| `data-ashlar-persist` *(author)* | Host of `toggle`, `tabs`, `sort`, `search`, `filter`, `table-resize`, or `table-columns` | Presence or key string | `""` (uses `el.id`) | Opts the component's primary state attribute into `localStorage` persistence; bare presence reads `el.id`. |
 | `data-ashlar-persist-scope` *(author)* | Same element as `data-ashlar-persist` | `"global"` \| `"page"` | `"global"` | Namespaces storage keys per pathname (`page`) or across the origin (`global`). |
 
 ### Events
@@ -93,7 +93,7 @@ Because restoration happens synchronously before component construction, restore
 ## Common mistakes
 
 - Adding `data-ashlar-persist` without either an `id` attribute or a value (`data-ashlar-persist="my-key"`) → logs `[ashlar-persist] Element requires id or data-ashlar-persist="key"` and skips saving → provide an `id` or explicit key string.
-- Adding `data-ashlar-persist` to unsupported elements (such as a plain `<div class="card">` or `<form>`) → silent no-op → use `autosave` for `<form>` drafts or attach `data-ashlar-persist` directly to a supported `toggle`/`tabs`/`sort`/`search`/`filter` host.
+- Adding `data-ashlar-persist` to unsupported elements (such as a plain `<div class="card">` or `<form>`) → silent no-op → use `autosave` for `<form>` drafts or attach `data-ashlar-persist` directly to a supported `toggle`/`tabs`/`sort`/`search`/`filter`/`table-resize`/`table-columns` host.
 
 ## Related
 

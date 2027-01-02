@@ -501,6 +501,70 @@ run('demo/admin/table-columns.html', async ({ page }) => {
 			const s2 = await stateOn(page2, '#v');
 			assert(hc2 === 0 && s2.rows > 0 && s2.bad === 0, `scrolled rows stay unhidden (hidden=${hc2}, rows=${s2.rows}, bad=${s2.bad})`);
 		});
+		await section('18. self-destroy shows the cells of server rows outside the DOM', async () => {
+			const rows = Array.from({ length: 300 }, (_, i) => `<tr><td>Row ${i}</td><td>City</td><td>${10000 + i}</td></tr>`).join('');
+			await open(page2, {
+				markup: FIXTURE_CSS
+					+ '<section id="v" class="box" data-ashlar-table="v" data-ashlar-table-columns data-ashlar-table-columns-hidden="city">'
+					+ '<table><thead><tr><th data-ashlar-table-col="name">Name</th><th data-ashlar-table-col="city">City</th><th data-ashlar-table-col="zip">Zip</th></tr></thead>'
+					+ `<tbody>${rows}</tbody></table></section>`,
+				before: fixtureBefore(true)
+			});
+			await page2.waitForFunction(() => !!document.getElementById('v')?.ashlarTableColumns, { timeout: 5000 });
+			await nextFrames(page2);
+			assert(await hiddenCount(page2, '#v') > 1, 'the first rows are hidden in the city column');
+
+			await page2.evaluate(() => { const h = document.getElementById('v'); h.scrollTop = h.scrollHeight; });
+			await sleep(300);
+			const firstGone = await page2.evaluate(() => !/Row 0City/.test(document.querySelector('#v tbody').textContent));
+			assert(firstGone, 'the first rows left the DOM');
+
+			await page2.evaluate(() => document.getElementById('v').removeAttribute('data-ashlar-table-columns'));
+			await page2.waitForFunction(() => !document.getElementById('v').ashlarTableColumns, { timeout: 5000 });
+			// The first scroll after a column appears makes the table lock its columns again and stay where it was.
+			for (let i = 0; i < 2; i++) {
+				await page2.evaluate(() => { document.getElementById('v').scrollTop = 0; });
+				await sleep(300);
+			}
+			const back = await page2.evaluate(() => /Row 0City/.test(document.querySelector('#v tbody').textContent));
+			const hc = await hiddenCount(page2, '#v');
+			assert(back && hc === 0, `the first rows are back with every cell shown (hidden=${hc})`);
+		});
+
+		for (const [mode, extra] of [['virtual', ''], ['windowed', ' data-ashlar-table-window="600" data-ashlar-table-window-page="200"']]) {
+			await section(`19. ${mode} table measures its rows again after a column that wraps is hidden`, async () => {
+				await open(page2, {
+					markup: '<style>#v{width:420px}</style>' + dataMarkup(extra, null),
+					before: fixtureBefore(false) + 'window.__records.forEach(function (r) { r.city = "a long city name ".repeat(12); });'
+				});
+				await page2.waitForFunction(() => /Record/.test(document.querySelector('#v tbody').textContent), { timeout: 5000 });
+				await nextFrames(page2);
+				// Scrolls to record 100, then lets every scroll frame pass.
+				await page2.evaluate(() => {
+					const h = document.getElementById('v');
+					h.scrollTop = 100 * h.querySelector('tbody tr[data-ashlar-table-row]').offsetHeight;
+				});
+				await sleep(400);
+
+				const look = () => page2.evaluate(() => {
+					const h = document.getElementById('v');
+					const head = h.querySelector('thead').offsetHeight;
+					const rows = Array.from(h.querySelectorAll('tbody tr[data-ashlar-table-row]'));
+					const pitch = (rows[rows.length - 1].getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top) / rows.length;
+					const top = h.getBoundingClientRect().top;
+					const first = rows.find((r) => r.getBoundingClientRect().bottom > top + 1);
+					return { pitch: pitch, off: Math.abs(h.scrollHeight - head - 1000 * pitch) / pitch, first: first ? Number(first.getAttribute('data-ashlar-table-row-id').slice(1)) : -1 };
+				});
+				const before = await look();
+				await page2.evaluate((attr) => document.getElementById('v').setAttribute(attr, 'city'), HIDDEN_ATTR);
+				await sleep(400);
+				const after = await look();
+
+				assert(after.pitch < before.pitch / 2, `rows are lower without the wrapped column (${before.pitch} -> ${after.pitch})`);
+				assert(after.off < 20, `the scroll height fits 1000 rows of the new height (off by ${after.off.toFixed(1)} rows)`);
+				assert(Math.abs(after.first - before.first) <= 1, `the same record stays on top (${before.first} -> ${after.first})`);
+			});
+		}
 	} finally {
 		await page2.close();
 	}

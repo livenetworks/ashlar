@@ -2,7 +2,7 @@
 
 > Sub-component of [`table`](../README.md), attached to the same `data-ashlar-table` host with `data-ashlar-table-columns`.
 > Hides and shows columns with native `hidden` on the header cell and the body cells at the same position.
-> The visible state is the `data-ashlar-table-columns-hidden` attribute; there are zero private state mirrors and zero component events (it only sends the table's own `ashlar-table:request-relock`).
+> The visible state is the `data-ashlar-table-columns-hidden` attribute; there are zero private state mirrors and zero component events (it only sends the table's own `ashlar-table:request-relock` and `ashlar-table:collect-rows`).
 
 ---
 
@@ -97,18 +97,20 @@
 
 | Member | Type | Description |
 | :--- | :--- | :--- |
-| `destroy()` | `() => void` | Removes event listeners, clears `hidden` on cells currently in the DOM, and releases `el.ashlarTableColumns`. |
+| `destroy()` | `() => void` | Removes event listeners, clears `hidden` on every cell, including server-written rows outside the DOM, and releases `el.ashlarTableColumns`. |
 
 ---
 
 ## ⚡ DOM Events
 
-No events of its own are emitted: `data-ashlar-table-columns-hidden` is the observable state surface. The only event it sends is the table's own `ashlar-table:request-relock`.
+No events of its own are emitted: `data-ashlar-table-columns-hidden` is the observable state surface. It sends only two events of the table: `ashlar-table:request-relock` and `ashlar-table:collect-rows`.
 
 ### Emitted Events
 
 - **`ashlar-table:request-relock`**  
 	Dispatched on the table host with no payload after an attribute apply, only when `table > colgroup` exists.
+- **`ashlar-table:collect-rows`** `{ rows }`  
+	Dispatched on the table host by `destroy()`. The table sets `detail.rows` to the rows the server wrote, also those outside the DOM; with no answer the `<tbody>` rows are used.
 
 ### Received Events
 
@@ -125,7 +127,6 @@ No events of its own are emitted: `data-ashlar-table-columns-hidden` is the obse
 - **Do not combine with an authored `<colgroup>`:** An authored `<colgroup>` means the author owns the layout, and its `<col>` slots do not follow hidden cells, so column widths misalign.
 - **Nested search clear button:** A `<search>` inside the column popover must put `data-ashlar-search-clear-for="<list id>"` on its clear button so it clears the popover list rather than the table search.
 - **Removing `data-ashlar-table-columns` at runtime:** Shows the columns again, while leaving the current column-width lock until the table locks again.
-- **Cached SSR-virtual rows:** SSR-virtual rows cached out of the DOM by the table are re-marked only when rendered again; destroying the component while such rows are out of the DOM leaves their `hidden` flags until the table is rebuilt.
 
 ---
 
@@ -141,4 +142,4 @@ A sub-component is a directory `components/<parent>/<sub>/` with `src/<parent>-<
 - **Load-order independence:** A single catch-up `_apply()` pass runs in the constructor, so mounting order relative to `table` does not matter.
 - **Row filter:** Only rows where `cells.length === ths.length` are touched, skipping spacer, placeholder, empty, and loading rows (each carries a single `colspan` cell).
 - **Header lookup:** Uses core `columnHeaderCells`, shared with the table and `table-resize` (the last `<tr>` of `thead`).
-- **Self-destroy & teardown:** Removing `data-ashlar-table-columns` triggers the attribute effect and calls `destroy()`, which removes listeners, clears `hidden` flags on cells currently in the DOM, releases `el.ashlarTableColumns`, and dispatches nothing.
+- **Self-destroy & teardown:** Removing `data-ashlar-table-columns` triggers the attribute effect and calls `destroy()`, which removes listeners, asks the table for its server-written rows with `ashlar-table:collect-rows`, clears the `hidden` flags on them (on the `<tbody>` rows when nobody answers), and releases `el.ashlarTableColumns`.

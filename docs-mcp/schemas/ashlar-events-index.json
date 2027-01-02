@@ -1829,7 +1829,7 @@
 			],
 			"listened_by": [],
 			"cancelable": false,
-			"description": "Fires after a row is appended and controls are synced.",
+			"description": "Fires after a row is appended. Controls are synced, except during an `ashlar-fill`, which syncs them once after the last row.",
 			"detail": "{ target: HTMLElement, item: HTMLElement, index: number, count: number }",
 			"source": "static"
 		},
@@ -2154,14 +2154,15 @@
 		},
 		"ashlar-table:collect-rows": {
 			"emitted_by": [
+				"table-columns",
 				"table-select"
 			],
 			"listened_by": [
 				"table"
 			],
 			"cancelable": false,
-			"description": "Pull request for the rows the server wrote. The table sets `detail.rows` to every such `<tr>`, including those outside the DOM; `rows` stays `null` for a windowed table and once a `set-data` delivery replaced them. Sent by [`table-select`](./table-select.md).",
-			"detail": "{ rows: HTMLTableRowElement[]|null }",
+			"description": "Pull request, unanswered by a windowed table. The table sets `detail.rows` to every `<tr>` the server wrote, including those outside the DOM and whatever the filter (`null` once a `set-data` delivery replaced them), and, while virtual scrolling is active, `detail.filteredIds` to the row ids that pass the current filter. Sent by [`table-select`](./table-select.md) and [`table-columns`](./table-columns.md).",
+			"detail": "{ rows: HTMLTableRowElement[]|null, filteredIds: String[]|null }",
 			"source": "static"
 		},
 		"ashlar-table:empty": {
@@ -2178,7 +2179,9 @@
 			"emitted_by": [
 				"table"
 			],
-			"listened_by": [],
+			"listened_by": [
+				"table-select"
+			],
 			"cancelable": false,
 			"description": "Emitted after applying search, column filter, or clear actions locally (SSR mode).",
 			"detail": "{ term: String, matched: Number, total: Number }",
@@ -2212,7 +2215,9 @@
 			"emitted_by": [
 				"table"
 			],
-			"listened_by": [],
+			"listened_by": [
+				"table-select"
+			],
 			"cancelable": false,
 			"description": "Fired once after initial row hydration/parsing completes (SSR and Data-Driven modes).",
 			"detail": "{ total: Number }",
@@ -2222,7 +2227,9 @@
 			"emitted_by": [
 				"table"
 			],
-			"listened_by": [],
+			"listened_by": [
+				"table-select"
+			],
 			"cancelable": false,
 			"description": "Fired after `ashlar-table:set-data` finishes rendering (Data-Driven mode).",
 			"detail": "{ table: String, total: Number, visible: Number }",
@@ -2273,7 +2280,7 @@
 				"table"
 			],
 			"cancelable": false,
-			"description": "Drops an owned column-width lock and measures and locks again; an authored `<colgroup>` is adopted again. Sent by sub-components such as [`table-resize`](./table-resize.md).",
+			"description": "Drops an owned column-width lock and measures and locks again; an authored `<colgroup>` is adopted again. A virtual or windowed table also measures its row height again in the next frame. Sent by sub-components such as [`table-resize`](./table-resize.md).",
 			"detail": "*(no payload)*",
 			"source": "static"
 		},
@@ -2318,7 +2325,7 @@
 				"table-select"
 			],
 			"cancelable": false,
-			"description": "Fired after the table rewrote the rows in `<tbody>` (SSR and data-driven renders, virtual-scroll frames whose window changed, windowed renders); not for the empty or loading state. Sub-components such as [`table-columns`](./table-columns.md) re-mark every rendered row.",
+			"description": "Fired after the table rewrote the rows in `<tbody>` (SSR and data-driven renders, virtual-scroll frames whose window changed, windowed renders, the sample row a windowed table measures); not for the empty or loading state. Sub-components such as [`table-columns`](./table-columns.md) re-mark every rendered row.",
 			"detail": "*(no payload)*",
 			"source": "static"
 		},

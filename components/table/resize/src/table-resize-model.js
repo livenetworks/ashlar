@@ -35,6 +35,22 @@ export function adjacentLimits(startA, startB, a, b) {
 }
 
 /**
+ * How far column i can go, and the neighbour that gives or takes the difference.
+ * @param {number} i
+ * @param {number[]} widths - width of each column now; 0 = hidden
+ * @param {{min:number,max:number}[]} limits - one per column
+ * @param {'independent'|'adjacent'} mode
+ * @returns {{j:number,min:number,max:number}} j -1 = no neighbour; in adjacent mode the column then stays as it is
+ */
+export function columnReach(i, widths, limits, mode) {
+	if (mode !== 'adjacent') return { j: -1, min: limits[i].min, max: limits[i].max };
+	const j = widths.findIndex(function (w, k) { return k > i && w > 0; });
+	if (j === -1) return { j: -1, min: widths[i], max: widths[i] };
+	const range = adjacentLimits(widths[i], widths[j], limits[i], limits[j]);
+	return { j: j, min: range.min, max: range.max };
+}
+
+/**
  * The <col> widths for stored/dragged widths, one per column-header cell that has a box (same shape as columnLock).
  * independent: pixels, and the table is as wide as their sum. adjacent: percentages of their sum, so the
  * table keeps the width its host gives it.

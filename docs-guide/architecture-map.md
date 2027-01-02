@@ -85,6 +85,9 @@ order: 3
 | Module | Use it when you need… |
 |---|---|
 | [Table](./components/table.md) | Sortable, filterable, selectable tables (server-rendered HTML or data-driven templates with virtual/windowed scrolling) |
+| [Table Select](./components/table-select.md) | Opt-in row checkboxes, filter-aware select-all, and live selection counter on a [Table](./components/table.md) host |
+| [Table Resize](./components/table-resize.md) | Opt-in pointer and keyboard column resizing with per-column limits on a [Table](./components/table.md) host |
+| [Table Columns](./components/table-columns.md) | Opt-in column visibility toggles using native `hidden` on a [Table](./components/table.md) host |
 | [List](./components/list.md) | Repeating cards, feeds, or grids with search, sort, filter, selection, and virtual/windowed scrolling |
 | [Search](./components/search.md) | Real-time text search box driving a list, plain table, [Table](./components/table.md), or [Data Coordinator](./components/data-coordinator.md) |
 | [Filter](./components/filter.md) | Checkbox filter groups with an "All" sentinel, numeric/date range filters on a data-store source, URL sync, and table/list filtering |
@@ -140,7 +143,7 @@ Headless persistence, network transports, HTML partial loaders, and declarative 
 | [AJAX](./components/ajax.md) | Progressive HTML-over-the-wire link and form enhancement without full page reloads |
 | [Include](./components/include.md) | External HTML partial loader for `<template>` tags with startup boot gating |
 | [Fill](./components/fill.md) | Declarative `data-ashlar-fill-form` buttons and `ashlar-fill` event population |
-| [Persist](./components/persist.md) | Saves and restores component state attributes (`toggle`, `tabs`, `search`, `filter`, `sort`) in `localStorage` |
+| [Persist](./components/persist.md) | Saves and restores component state attributes (`toggle`, `tabs`, `search`, `filter`, `sort`, `table-resize`, `table-columns`) in `localStorage` |
 | [Theme](./components/theme.md) | Synchronous `<head>` pre-paint bootstrapper that restores saved mode, skin, brand palette, and density attributes from `localStorage` onto `<html>` without theme flicker |
 
 ---

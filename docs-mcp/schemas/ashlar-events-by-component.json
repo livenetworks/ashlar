@@ -2037,7 +2037,7 @@
 				{
 					"name": "ashlar-repeater:added",
 					"cancelable": false,
-					"description": "Fires after a row is appended and controls are synced.",
+					"description": "Fires after a row is appended. Controls are synced, except during an `ashlar-fill`, which syncs them once after the last row.",
 					"detail": "{ target: HTMLElement, item: HTMLElement, index: number, count: number }",
 					"source": "static"
 				},
@@ -2369,7 +2369,7 @@
 				{
 					"name": "ashlar-table:rows-rendered",
 					"cancelable": false,
-					"description": "Fired after the table rewrote the rows in `<tbody>` (SSR and data-driven renders, virtual-scroll frames whose window changed, windowed renders); not for the empty or loading state. Sub-components such as [`table-columns`](./table-columns.md) re-mark every rendered row.",
+					"description": "Fired after the table rewrote the rows in `<tbody>` (SSR and data-driven renders, virtual-scroll frames whose window changed, windowed renders, the sample row a windowed table measures); not for the empty or loading state. Sub-components such as [`table-columns`](./table-columns.md) re-mark every rendered row.",
 					"detail": "*(no payload)*",
 					"source": "static"
 				},
@@ -2391,21 +2391,21 @@
 			"listens": [
 				{
 					"name": "ashlar-filter:change",
-					"cancelable": false,
-					"description": "Consumed directly on itself in SSR mode only (`!this.isDataDriven`), applying column filters to the in-memory `_data` cache.",
+					"cancelable": true,
+					"description": "Consumed directly on itself in SSR mode only (`!this.isDataDriven`), applying column filters to the in-memory `_data` cache. The table calls `preventDefault()`.",
 					"detail": "{ key: String, values: Array, targetId: String }",
 					"source": "static"
 				},
 				{
 					"name": "ashlar-search:change",
-					"cancelable": false,
-					"description": "Consumed directly on itself in SSR mode only, triggering local in-memory search matching. In Data-Driven mode `ashlar-table-coordinator` intercepts this event on the search input's target and dispatches `ashlar-table:set-search` instead.",
+					"cancelable": true,
+					"description": "Consumed directly on itself in SSR mode only, triggering local in-memory search matching. In Data-Driven mode `ashlar-table-coordinator` intercepts this event on the search input's target and dispatches `ashlar-table:set-search` instead. The table calls `preventDefault()`.",
 					"detail": "{ term: String }",
 					"source": "static"
 				},
 				{
 					"name": "ashlar-sort:change",
-					"cancelable": false,
+					"cancelable": true,
 					"description": "Column sort intent from [`sort`](./sort.md). SSR mode re-orders in-memory rows locally and dispatches `ashlar-table:sorted`; Data-Driven mode sets `currentSort` and dispatches a fresh `ashlar-table:request-data`. `ashlar-table` always calls `preventDefault()`, superseding `sort`'s own default DOM-reorder fallback.",
 					"detail": "{ field: String|null, column: Number|null, direction: 'asc'|'desc'|'none', targetId: String }",
 					"source": "static"
@@ -2413,8 +2413,8 @@
 				{
 					"name": "ashlar-table:collect-rows",
 					"cancelable": false,
-					"description": "Pull request for the rows the server wrote. The table sets `detail.rows` to every such `<tr>`, including those outside the DOM; `rows` stays `null` for a windowed table and once a `set-data` delivery replaced them. Sent by [`table-select`](./table-select.md).",
-					"detail": "{ rows: HTMLTableRowElement[]|null }",
+					"description": "Pull request, unanswered by a windowed table. The table sets `detail.rows` to every `<tr>` the server wrote, including those outside the DOM and whatever the filter (`null` once a `set-data` delivery replaced them), and, while virtual scrolling is active, `detail.filteredIds` to the row ids that pass the current filter. Sent by [`table-select`](./table-select.md) and [`table-columns`](./table-columns.md).",
+					"detail": "{ rows: HTMLTableRowElement[]|null, filteredIds: String[]|null }",
 					"source": "static"
 				},
 				{
@@ -2441,7 +2441,7 @@
 				{
 					"name": "ashlar-table:request-relock",
 					"cancelable": false,
-					"description": "Drops an owned column-width lock and measures and locks again; an authored `<colgroup>` is adopted again. Sent by sub-components such as [`table-resize`](./table-resize.md).",
+					"description": "Drops an owned column-width lock and measures and locks again; an authored `<colgroup>` is adopted again. A virtual or windowed table also measures its row height again in the next frame. Sent by sub-components such as [`table-resize`](./table-resize.md).",
 					"detail": "*(no payload)*",
 					"source": "static"
 				},
@@ -2477,6 +2477,13 @@
 		},
 		"table-columns": {
 			"emits": [
+				{
+					"name": "ashlar-table:collect-rows",
+					"cancelable": false,
+					"description": "Dispatched on the table host by `destroy()`. [`table`](./table.md) sets `detail.rows` to the server-written rows, including those outside the DOM; with no answer the `<tbody>` rows are used.",
+					"detail": "{ rows: HTMLTableRowElement[]|null }",
+					"source": "static"
+				},
 				{
 					"name": "ashlar-table:request-relock",
 					"cancelable": false,
@@ -2554,8 +2561,8 @@
 				{
 					"name": "ashlar-table:collect-rows",
 					"cancelable": false,
-					"description": "Dispatched on the table host at construction and on `destroy()`; [`table`](./table.md) sets `detail.rows` to the server-written rows, including those outside the DOM.",
-					"detail": "{ rows: HTMLTableRowElement[]|null }",
+					"description": "Dispatched on the table host. [`table`](./table.md) sets `detail.rows` to the server-written rows (read at construction and on `destroy()`) and `detail.filteredIds` to the ids that pass the filter (read for the select-all click and the header state). Unanswered, the `<tbody>` is read.",
+					"detail": "{ rows: HTMLTableRowElement[]|null, filteredIds: String[]|null }",
 					"source": "static"
 				}
 			],
@@ -2568,9 +2575,30 @@
 					"source": "static"
 				},
 				{
+					"name": "ashlar-table:filter",
+					"cancelable": false,
+					"description": "Fired by [`table`](./table.md) after a local search, filter or clear (SSR mode); the select-all state is computed again.",
+					"detail": "{ term: String, matched: Number, total: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:ready",
+					"cancelable": false,
+					"description": "Fired by [`table`](./table.md) after it parsed the initial rows; the select-all state is computed again.",
+					"detail": "{ total: Number }",
+					"source": "static"
+				},
+				{
+					"name": "ashlar-table:rendered",
+					"cancelable": false,
+					"description": "Fired by [`table`](./table.md) after a delivery was rendered (Data-Driven mode); the select-all state is computed again.",
+					"detail": "{ table: String, total: Number, visible: Number }",
+					"source": "static"
+				},
+				{
 					"name": "ashlar-table:rows-rendered",
 					"cancelable": false,
-					"description": "Fired by [`table`](./table.md) after rewriting rows in `<tbody>`; re-marks every rendered row and refreshes select-all.",
+					"description": "Fired by [`table`](./table.md) after rewriting rows in `<tbody>`; re-marks every rendered row.",
 					"detail": "*(no payload)*",
 					"source": "static"
 				}

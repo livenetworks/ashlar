@@ -86,7 +86,7 @@ useElement.setAttribute('href', '#ashlar-icon-check');
 ## ⚠️ Common Pitfalls
 
 - **Forgetting `ashlar-icon` Class:** Standard SVGs default to `100%` width/height. Failing to include the `ashlar-icon` class will cause the icon to blow up to full viewport size.
-- **Incorrect Prefix Configuration:** Forgetting to define `window.Ashlar.iconCustomCdn` when using `#ashlar-icon-custom-` will cause the loader to fail silently with undefined endpoint errors.
+- **Incorrect Prefix Configuration:** Forgetting to define `window.Ashlar.iconCustomCdn` when using `#ashlar-icon-custom-` makes the loader skip the icon, which stays blank. In dev mode it logs a warning.
 - **Omitting `aria-hidden="true"`:** Screen readers attempt to read SVG nodes. Always decorate decorative icons with `aria-hidden="true"`, or include an `aria-label` on their parent button.
 
 ---
@@ -105,7 +105,7 @@ Two in-memory `Set`s (`loaded`, `pending`), keyed by full `href`, prevent duplic
 
 ### Fetch + symbol injection
 
-On a cache miss: resolve the CDN URL (`#ashlar-icon-custom-` → `window.Ashlar.iconCustomCdn`, `#ashlar-icon-` → `window.Ashlar.iconCdn`; `#ashlar-icon-custom-` bails silently if the custom CDN isn't configured), `fetch()`, then parse the raw SVG string — extract `viewBox` (fallback `'0 0 24 24'`), the inner content between the `<svg>` tags, and root presentation attributes (`fill`, `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin`). A `<symbol>` is built from these and appended to the sprite's `<defs>`; the raw SVG is also written back to `localStorage`. Errors delete the `pending` entry silently — the icon stays blank, no retry.
+On a cache miss: resolve the CDN URL (`#ashlar-icon-custom-` → `window.Ashlar.iconCustomCdn`, `#ashlar-icon-` → `window.Ashlar.iconCdn`; without a custom CDN, `_load` skips a `#ashlar-icon-custom-` icon and logs a warning in dev mode), `fetch()`, then parse the raw SVG string — extract `viewBox` (fallback `'0 0 24 24'`), the inner content between the `<svg>` tags, and root presentation attributes (`fill`, `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin`). A `<symbol>` is built from these and appended to the sprite's `<defs>`; the raw SVG is also written back to `localStorage`. Errors delete the `pending` entry silently — the icon stays blank, no retry.
 
 ### Sprite element
 

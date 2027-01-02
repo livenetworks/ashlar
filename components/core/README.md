@@ -16,7 +16,7 @@ core exposes helpers in these categories:
 - **Reactivity & Batching** — microtask-coalesced render batcher (`createBatcher`) and development-only runaway-loop diagnostics (`loop-watch.js`)
 - **Windowing** — sliding-window sparse cache for server-side virtualization (`createWindowCache`)
 - **Virtual scroll** — which elements scroll the rows, which part of them is visible, and which records belong in the DOM (`createVirtualScroll`, `calculateVirtualWindow`, `keepScrollPosition`) (`virtual-scroll.js`)
-- **Resize** — dragging one edge of an element: pointer lifecycle, clamped size, axis and edge (RTL aware), one update per frame (`createResize`) (`resize.js`)
+- **Resize** — moving one edge of an element by pointer or arrow keys: lifecycle, clamped size, axis and edge (RTL aware), one update per frame (`createResize`) (`resize.js`)
 - **Layout & Positioning** — viewport-aware positioning (`computePlacement`), measurement (`measureHidden`)
 - **Hash codec** — namespaced URL fragment state (`hashParse`, `hashGet`, `hashSet`, `hashSortEncode`, `hashSortDecode`, `hashFilterEncode`, `hashFilterDecode`, `resolveHashNamespace`)
 - **Query codec** — URL search query parameter state (`queryParse`, `queryGet`, `querySet`, `querySortEncode`, `querySortDecode`, `queryFilterEncode`, `queryFilterDecode`, `resolveQueryParam`) (`query.js`)
@@ -24,6 +24,7 @@ core exposes helpers in these categories:
 - **Searching & Filtering** — query tokenization, multi-field and filter matching (`matching.js`)
 - **Comparing & Sorting** — type inference and localized/numeric comparison (`compare.js`)
 - **Progress Math** — clamp and percentage calculations (`progress.js`)
+- **Selection** — selection state and record ID extraction shared by table and list (`calculateSelectionState`, `toggleRowSelection`, `toggleSelectAll`, `recordSelectionId`, `recordSelectionIds`) (`selection.js`)
 - **Date Utilities** — flexible date input parsing and ISO formatting (`date.js`)
 - **Number Utilities** — locale-aware separators, number sanitizing, parsing, and formatting (`number.js`)
 - **Motion Preferences** — live `prefers-reduced-motion: reduce` query for JS-driven presentation components (`prefersReducedMotion`) (`motion.js`)
@@ -195,7 +196,7 @@ applyTokens(bindings, record);         // on every data change
 
 - `compileTokens(root)` finds every `{{ key }}` in text nodes and attribute values of `root` and its descendants (including `root` itself) and keeps the original text. It writes nothing.
 - `applyTokens(bindings, data)` writes each binding only when its new value differs from the value that binding wrote last; a missing, `undefined` or `null` key prints as an empty string. The comparison is with the last written value, never with the DOM text, so a cell that a formatter (`number`, `date`) rewrote is left alone while its value is unchanged and is written again when it changes.
-- A text node that is its parent's only child is written through the parent (`textContent`), so formatters watching the element notice the change. Other text nodes are written through `nodeValue`.
+- Text is written into the existing text node (`nodeValue`), which page code sees as a `characterData` change. Two cases go through the parent (`textContent`, a `childList` change): a text that is the only child of an element with any `data-ashlar-*` attribute, so that a formatter on it (`number`, `date`) notices, and a text whose node page code replaced or added a sibling to.
 - A bound `value` attribute also sets the control's `.value`, so a changed value shows in an input the user has typed in, and an unchanged one leaves the typed text alone.
 - Two bindings on the same element and attribute are not defined.
 - `compileTokens` skips `on*` and `srcdoc` attributes; `applyTokens` removes URL-bearing attributes (`href`, `src`, `action`, `formaction`, `xlink:href`, `poster`, `data`) when a record resolves to an unsafe URL scheme (`javascript:`, `vbscript:`, unsafe `data:`), restoring them when a later reused record provides a safe URL.
@@ -203,6 +204,10 @@ applyTokens(bindings, record);         // on every data change
 ### warnDuplicateKeys(tag, name, keys, container, prefix)
 
 Dev-only warning for views that match rows by record id. `keys` is the key of every rendered record (`null` for a record without an id). When a key repeats and `isDevMode(container)` is true it writes one warning via `warn()` (`[tag] "name": duplicate keys "1", "7"`, or `[tag] renderList "name": ...` when `prefix` is given, with `container` as the second argument); otherwise it does nothing.
+
+### htmlRecordKey(record, idAttr, fallbackToId = true)
+
+Resolves a stable string key for HTML-backed records (`{ id, html }` or an authored attribute on the root tag of `record.html`). Returns `String(record.id)` when `record.id != null`. Otherwise parses the opening tag of `record.html` for `idAttr`, falling back to `id` when `fallbackToId` is `true` (the default for DOM node pooling) and returning `null` when `fallbackToId` is `false` (used for selection IDs so plain HTML `id` attributes never diverge from `data-ashlar-*-id`).
 
 ### renderList(container, items, templateName, keyFn, fillFn, componentTag)
 
@@ -842,6 +847,7 @@ this._scroll = createVirtualScroll({
 |---|---|---|
 | `metrics` | `() → { offset, height }` | `offset`: how far the first row is scrolled past the top of the visible area, negative while it is below that top. `height`: the height of the visible area. |
 | `scrollBy` | `(delta)` | Scrolls the innermost element that has something to scroll, or the window. |
+| `schedule` | `()` | Asks for a frame after a change that neither scrolls nor resizes a box, such as rows with a new height. |
 | `destroy` | `()` | Removes every listener, the observer and a waiting frame, and puts the inline `overflow-anchor` values back. |
 
 - **Scrollers:** every element from `from` upward whose computed `overflow-y` is `auto` or `scroll`, and always the window. The search stops after an element with `position: fixed`: an open dialog does not move with its DOM ancestors. The scrollers are looked up again whenever `onResize()` is due.
@@ -865,17 +871,17 @@ Runs `write()` and puts every scroller of `el` back where it was. For renders ou
 
 ### createResize(handle, config)
 
-Dragging one edge of an element: owns the pointer lifecycle, clamping and animation-frame batching. What is resized and how a size is applied stay in the caller.
+Moving one edge of an element, by dragging a handle or with the arrow keys while it has focus: owns the lifecycle of one resize, clamping and animation-frame batching. What is resized and how a size is applied stay in the caller, and so do `tabindex`, `role` and the ARIA values of the handle.
 
 **Config:**
 
 | Key | Default | Purpose |
 |---|---|---|
-| `axis` | `'x'` | `'x'` reads `clientX`; `'y'` reads `clientY`. |
+| `axis` | `'x'` | `'x'` reads `clientX` and the left and right arrow keys; `'y'` reads `clientY` and the up and down keys. |
 | `edge` | `'end'` | `'end'` or `'start'` edge of the resized element. On `'x'`, `'end'` follows writing direction (right in LTR, left in RTL). |
-| `onStart()` | required | Called on `pointerdown`; returns `{ size, min, max }` or `false` to refuse the drag. |
+| `onStart()` | required | Called on `pointerdown` and on the first arrow `keydown`; returns `{ size, min, max }` or `false` to refuse. |
 | `onResize(size)` | required | Called with the clamped size, at most once per animation frame, only when it changed. |
-| `onEnd(info)` | optional | Called once with `{ size, canceled }`; a canceled drag reports its start size. |
+| `onEnd(info)` | optional | Called once with `{ size, canceled }`; a canceled resize reports its start size. |
 
 **Returns:** `{ destroy }` — removes listeners, releases capture and cancels any pending frame silently.
 
@@ -885,6 +891,8 @@ Dragging one edge of an element: owns the pointer lifecycle, clamping and animat
 - Size is clamped to `{ min, max }` returned by `onStart()`.
 - At most one `onResize` runs per animation frame; `pointerup` flushes a pending position before `onEnd`.
 - `pointercancel` reports the start size with `canceled: true`.
+- Each arrow `keydown` moves the size 10px toward the arrow (mirrored in RTL, like the pointer), from the clamped size. `keyup` or `blur` ends the key resize; `Escape` cancels it. Arrows with a modifier key and all other keys are left alone, and `preventDefault()` is called only for a handled key.
+- A pointer drag and a key resize never overlap: while one is live, the other is ignored.
 - `destroy()` is silent: no callback runs after it.
 - The helper never writes styles or storage.
 
@@ -1163,6 +1171,32 @@ Returns the `<col>` widths that lock a table's columns at their current rendered
 ### shownColumns(widths)
 
 Returns a string with `'1'` for each column-header cell that has a box and `'0'` for one hidden by CSS. It is the `columns` value of a lock, compared by the table to detect a changed set of visible columns.
+
+---
+
+## selection.js
+
+Pure selection state and record ID helpers shared by `table-select`, `table`, and `list`.
+
+### calculateSelectionState(allIds, selectedIds)
+
+Computes `{ totalCount, selectedCount, isAllSelected, isIndeterminate }` over `allIds`.
+
+### toggleRowSelection(selectedSet, rowId, forceState)
+
+Returns a new `Set` with `rowId` added, removed, or toggled immutably.
+
+### toggleSelectAll(selectedSet, allIds, selectAll)
+
+Returns a new `Set` with all non-null IDs in `allIds` added or removed without touching IDs outside `allIds`.
+
+### recordSelectionId(record, idAttr, seeded = false)
+
+Resolves a record's selection ID from `record.el.getAttribute(idAttr)` when `seeded`, otherwise via `htmlRecordKey(record, idAttr, false)` (never falling back to a plain HTML `id` attribute).
+
+### recordSelectionIds(records, idAttr, seeded = false)
+
+Maps `records` through `recordSelectionId` and filters out `null` entries.
 
 ---
 

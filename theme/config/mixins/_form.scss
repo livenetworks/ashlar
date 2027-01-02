@@ -107,6 +107,16 @@
 // ─── Text inputs, textareas, selects ────────────────────────────
 
 @mixin form-input {
+	@include _form-input-shell;
+
+	&::placeholder {
+		--color-fg: var(--fg-subtle);
+		color: var(--color-fg);
+	}
+}
+
+// Everything but the placeholder, which a wrapper (form-field-group-shell) does not have.
+@mixin _form-input-shell {
 	@include w-full;
 	--padding-y: var(--input-padding-y, var(--size-xs-up));
 	--padding-x: var(--size-sm-up);
@@ -141,11 +151,6 @@
 
 	&:focus-visible {
 		@include _form-focus-style;
-	}
-
-	&::placeholder {
-		--color-fg: var(--fg-subtle);
-		color: var(--color-fg);
 	}
 
 	&:disabled {
@@ -215,7 +220,7 @@
 // Split shell/parts so the binding can emit the wrapper's own chrome at base
 // weight while the child resets and state chrome keep full weight.
 @mixin form-field-group-shell {
-	@include form-input;       // visual shell: border, bg, radius, transition, outline
+	@include _form-input-shell; // visual shell: border, bg, radius, transition, outline
 	@include inline-flex;      // override form-input's block display
 	@include items-center;
 	position: relative;        // anchors any absolute-positioned children (e.g. native pickers)
@@ -250,7 +255,9 @@
 		--color-bg: var(--bg-sunken);
 		background: var(--color-bg);
 
-		* {
+		// Elements with a cursor of their own; the rest inherit it. Not `*`: a universal subject after
+		// `:has()` restyles the whole page on every DOM change.
+		:is(input, select, textarea, button, a, label) {
 			@include cursor-not-allowed;
 		}
 	}

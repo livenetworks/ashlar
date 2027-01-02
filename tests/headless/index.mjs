@@ -1,17 +1,16 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // demo/admin/index.html is NOT a static link index. It is the admin shell (sidebar nav with
-// 66 links, header with appearance/density pickers, toast host) wrapped around a live
-// "Dashboard" page that mounts ashlar-modal, ashlar-tabs, ashlar-toggle, ashlar-progress, ashlar-toast,
-// ashlar-upload, ashlar-ui-coordinator, ashlar-popover, ashlar-search, ashlar-nav and ashlar-persist.
+// NAV_LINK_COUNT links, header with appearance/density pickers, toast host) wrapped around a live
+// "Dashboard" page: welcome, stat cards, a tabbed register, a quick order form and a timeline.
 //
 // Every fact below is read from demo/admin/index.html (compiled from src/shell.html +
 // src/pages/index.html), the inline <script> blocks at the bottom of it (mode / skin /
-// theme / density pickers) and the components themselves (ashlar-toggle, ashlar-nav, ashlar-search,
-// ashlar-persist, ashlar-popover, ashlar-modal, ashlar-tabs, ashlar-progress, ashlar-toast, ashlar-ui-coordinator).
+// theme / density / sidebar pickers) and the components themselves (ashlar-toggle, ashlar-nav, ashlar-search,
+// ashlar-persist, ashlar-popover, ashlar-tabs, ashlar-number, ashlar-form, ashlar-toast).
 
 const PAGE_URL = BASE_URL + 'index.html';
-const NAV_LINK_COUNT = 66; // 1 Dashboard + 19 CSS Components + 46 JS Components
+const NAV_LINK_COUNT = 74; // Dashboard, Getting started + 19 CSS Components + 53 JS Components
 const NAV_SEARCH_KEY = 'ashlar:demo-nav:data-ashlar-search'; // ashlar:{data-ashlar-persist -> id demo-nav}:{attr}
 
 const NAV_INPUT = 'input[data-ashlar-search-for="demo-nav"]';
@@ -49,12 +48,8 @@ run('demo/admin/index.html', async ({ page }) => {
 			if (!sidebar || !sidebar.ashlarToggle) return false;
 			if (!document.getElementById('demo-theme-picker').ashlarPopover) return false;
 			if (!document.getElementById('demo-density-picker').ashlarPopover) return false;
-			if (!document.getElementById('demo-basic').ashlarModal || !document.getElementById('demo-form').ashlarModal) return false;
-			if (!document.querySelector('[data-ashlar-tabs]').ashlarTabs) return false;
-			if (!document.getElementById('server-status').ashlarToggle) return false;
-			if (!document.querySelector('[data-ashlar-upload]').ashlarUpload) return false;
-			const bars = document.querySelectorAll('[data-ashlar-progress]');
-			return bars.length === 7 && Array.from(bars).every(b => b.getAttribute('role') === 'progressbar');
+			if (!document.getElementById('register').ashlarTabs || !document.getElementById('quick-order-form').ashlarForm) return false;
+			return Array.from(document.querySelectorAll('#dashboard-stats [data-ashlar-number]')).every(el => el.ashlarNumber);
 		}, { timeout: 10000 });
 	}
 
@@ -146,7 +141,7 @@ run('demo/admin/index.html', async ({ page }) => {
 
 	await guarded('Page loads and the shell mounts', async () => {
 		await load();
-		assert(await page.title() === 'ashlar-gui — Demo', 'document title is "ashlar-gui — Demo"');
+		assert(await page.title() === 'ashlar-gui — Dashboard', 'document title is "ashlar-gui — Dashboard"');
 		assert(await page.evaluate(() => document.querySelector('.app-header h1').textContent.trim()) === 'Dashboard', 'header h1 is "Dashboard"');
 		const mounted = await page.evaluate(() => ({
 			nav: !!document.getElementById('demo-nav').ashlarNav,
@@ -254,8 +249,10 @@ run('demo/admin/index.html', async ({ page }) => {
 		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-skin="outline"]');
 		assert(await rootAttr('data-ashlar-skin') === 'outline' && await stored('ashlar-demo-skin') === 'outline', 'Outline: data-ashlar-skin="outline" and stored');
 		assert(same(await currentOf('[data-demo-skin]'), ['Outline']), '"Outline" is aria-current');
-		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-skin="soft"]');
-		assert(await rootAttr('data-ashlar-skin') === 'soft', 'Soft: data-ashlar-skin="soft"');
+		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-skin="hairline"]');
+		assert(await rootAttr('data-ashlar-skin') === 'hairline', 'Hairline: data-ashlar-skin="hairline"');
+		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-skin="enterprise-edge"]');
+		assert(await rootAttr('data-ashlar-skin') === 'enterprise-edge', 'Enterprise Edge: data-ashlar-skin="enterprise-edge"');
 		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-skin="glass"]');
 		assert(await rootAttr('data-ashlar-skin') === 'glass', 'Glass: data-ashlar-skin="glass"');
 		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-skin="default"]');
@@ -265,7 +262,7 @@ run('demo/admin/index.html', async ({ page }) => {
 
 	await guarded('Appearance picker: theme', async () => {
 		await load();
-		for (const name of ['ocean', 'sunset', 'midnight', 'glass']) {
+		for (const name of ['ocean', 'sunset', 'midnight', 'glass', 'aurora', 'violet', 'cyber']) {
 			await pick('demo-theme-trigger', 'demo-theme-picker', `button[data-demo-theme="${name}"]`);
 			assert(await rootAttr('data-ashlar-theme') === name && await stored('ashlar-demo-theme') === name, `theme "${name}": data-ashlar-theme set and stored`);
 		}
@@ -277,13 +274,13 @@ run('demo/admin/index.html', async ({ page }) => {
 	await guarded('Appearance picker: state survives a reload (pre-paint bootstrap)', async () => {
 		await load();
 		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-mode="dark"]');
-		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-skin="soft"]');
+		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-skin="outline"]');
 		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-theme="ocean"]');
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await ready();
-		assert(await rootAttr('data-ashlar-mode') === 'dark' && await rootAttr('data-ashlar-skin') === 'soft' && await rootAttr('data-ashlar-theme') === 'ocean',
-			'after reload <html> carries data-ashlar-mode="dark" data-ashlar-skin="soft" data-ashlar-theme="ocean"');
-		assert(same(await currentOf('[data-demo-mode]'), ['Dark']) && same(await currentOf('[data-demo-skin]'), ['Soft'])
+		assert(await rootAttr('data-ashlar-mode') === 'dark' && await rootAttr('data-ashlar-skin') === 'outline' && await rootAttr('data-ashlar-theme') === 'ocean',
+			'after reload <html> carries data-ashlar-mode="dark" data-ashlar-skin="outline" data-ashlar-theme="ocean"');
+		assert(same(await currentOf('[data-demo-mode]'), ['Dark']) && same(await currentOf('[data-demo-skin]'), ['Outline'])
 			&& same(await currentOf('[data-demo-theme]'), ['Ocean']), 'the matching option buttons are aria-current');
 	});
 
@@ -292,7 +289,7 @@ run('demo/admin/index.html', async ({ page }) => {
 	await guarded('Density picker', async () => {
 		await load();
 		assert(await rootAttr('data-ashlar-density') === null, 'no data-ashlar-density on <html> without stored state');
-		assert(same(await currentOf('[data-demo-density]'), ['Compact']), '"Compact" is aria-current (fallback "compact")');
+		assert(same(await currentOf('[data-demo-density]'), ['Comfortable']), '"Comfortable" is aria-current (fallback "comfortable")');
 		await pick('demo-density-trigger', 'demo-density-picker', 'button[data-demo-density="spacious"]');
 		assert(await rootAttr('data-ashlar-density') === 'spacious' && await stored('ashlar-demo-density') === 'spacious', 'Spacious: data-ashlar-density="spacious" and stored');
 		assert(same(await currentOf('[data-demo-density]'), ['Spacious']), '"Spacious" is aria-current');
@@ -334,7 +331,10 @@ run('demo/admin/index.html', async ({ page }) => {
 		await expectNavVisible(['Store — Usecase'], 'two tokens are AND-ed ("store usecase")');
 		await page.click(NAV_CLEAR);
 		await typeNav('table');
-		await expectNavVisible(['Tables', 'Sortable', 'Table', 'Table — Filtering', 'Table — Data Sync'], 'substring "table" matches Tables, Sortable, Table, Table — Filtering, Table — Data Sync');
+		await expectNavVisible([
+			'Tables', 'Sortable', 'Table 1: SSR Pre-Rendered', 'Table 2: Remote API Sync', 'Table 3: Injected JSON Seed',
+			'Table — Advanced Filters', 'Table — Column Resize', 'Table — Column Visibility', 'Table — Full-Page Audit'
+		], 'substring "table" matches Tables, Sortable and every Table page');
 		await page.click(NAV_CLEAR);
 		await typeNav('zzzz');
 		await expectNavVisible([], 'no match hides every item');
@@ -354,129 +354,122 @@ run('demo/admin/index.html', async ({ page }) => {
 		assert(s.input === 'websocket' && s.attr === 'websocket', 'input value and data-ashlar-search are restored');
 	});
 
-	// ═══ 6. Modals ═══════════════════════════════════════════
-
-	await guarded('Basic modal opens and closes', async () => {
+	await guarded('Sidebar color (light / navy)', async () => {
 		await load();
-		await page.click('button[data-ashlar-modal-for="demo-basic"]');
-		await page.waitForFunction(() => document.getElementById('demo-basic').getAttribute('data-ashlar-modal') === 'open'
-			&& document.getElementById('demo-basic').open, { timeout: 5000 });
-		assert(true, 'trigger opens #demo-basic (data-ashlar-modal="open", dialog.open)');
-		assert(await page.evaluate(() => document.body.classList.contains('ashlar-modal-open')), 'body gets ashlar-modal-open');
-		await page.click('#demo-basic header button[data-ashlar-modal-close]');
-		await page.waitForFunction(() => !document.getElementById('demo-basic').open, { timeout: 5000 });
-		assert(await attr('#demo-basic', 'data-ashlar-modal') === 'close', 'header close button closes it');
-
-		await page.click('button[data-ashlar-modal-for="demo-basic"]');
-		await page.waitForFunction(() => document.getElementById('demo-basic').open, { timeout: 5000 });
-		await page.click('#demo-basic footer button[data-ashlar-modal-close]');
-		await page.waitForFunction(() => !document.getElementById('demo-basic').open, { timeout: 5000 });
-		assert(true, 'footer Close button closes it');
-
-		await page.click('button[data-ashlar-modal-for="demo-basic"]');
-		await page.waitForFunction(() => document.getElementById('demo-basic').open, { timeout: 5000 });
-		await page.keyboard.press('Escape');
-		await page.waitForFunction(() => !document.getElementById('demo-basic').open
-			&& document.getElementById('demo-basic').getAttribute('data-ashlar-modal') === 'close', { timeout: 5000 });
-		assert(await page.evaluate(() => !document.body.classList.contains('ashlar-modal-open')), 'Escape closes it and ashlar-modal-open is removed');
+		assert(same(await currentOf('[data-demo-sidebar]'), ['Light']), 'sidebar: "Light" is aria-current initially');
+		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-sidebar="navy"]');
+		assert(await attr('#demo-sidebar', 'data-ashlar-mode') === 'dark' && await attr('#demo-sidebar', 'data-ashlar-theme') === 'navy',
+			'Navy: sidebar gets data-ashlar-mode="dark" data-ashlar-theme="navy"');
+		assert(await rootAttr('data-ashlar-theme') === null, '<html> keeps no theme');
+		await pick('demo-theme-trigger', 'demo-theme-picker', 'button[data-demo-sidebar="light"]');
+		assert(await attr('#demo-sidebar', 'data-ashlar-mode') === null && await attr('#demo-sidebar', 'data-ashlar-theme') === null, 'Light removes both attributes');
 	});
 
-	await guarded('Form modal: Save fires the success toast and closes the modal', async () => {
+	// ═══ 6. Welcome ══════════════════════════════════════════
+
+	await guarded('Welcome: greeting and primary actions', async () => {
 		await load();
-		await page.click('button[data-ashlar-modal-for="demo-form"]');
-		await page.waitForFunction(() => document.getElementById('demo-form').open, { timeout: 5000 });
-		await page.type('#modal-name', 'Test User');
-		await page.click('#demo-form footer button[type="submit"]');
-		await expectToastCount(1);
-		const t = await toasts();
-		assert(t[0].title === 'User Saved' && t[0].body === 'User "Test User" was saved successfully.' && t[0].cls.includes('success'),
-			'toast "User Saved" / User "Test User" was saved successfully. (success)');
-		await page.waitForFunction(() => !document.getElementById('demo-form').open, { timeout: 5000 });
-		assert(await attr('#demo-form', 'data-ashlar-modal') === 'close', 'ashlar-ui-coordinator closed the modal after ashlar-ajax:success');
-		assert(await page.evaluate(() => location.hash === '' && location.pathname.endsWith('index.html')), 'submit was prevented (no navigation, no hash)');
+		const w = await page.evaluate(() => {
+			const s = document.getElementById('dashboard-welcome');
+			return {
+				label: document.getElementById(s.getAttribute('aria-labelledby')).textContent.trim(),
+				actions: Array.from(s.querySelectorAll('ul button')).map(b => b.textContent.trim() + ':' + b.type)
+			};
+		});
+		assert(w.label === 'Good morning, Ana', 'section is labelled by its greeting');
+		assert(same(w.actions, ['Export report:button', 'New request:button']), `two actions: Export report, New request (got ${w.actions.join(', ')})`);
 	});
 
-	await guarded('Form modal: Delete fires the success toast and closes the modal', async () => {
+	// ═══ 7. Key figures ══════════════════════════════════════
+
+	await guarded('Key figures: four stat cards', async () => {
 		await load();
-		await page.click('button[data-ashlar-modal-for="demo-form"]');
-		await page.waitForFunction(() => document.getElementById('demo-form').open, { timeout: 5000 });
-		await page.click('#demo-form footer button.delete-action');
-		await expectToastCount(1);
-		const t = await toasts();
-		assert(t[0].title === 'User Deleted' && t[0].body === 'User record was permanently removed.' && t[0].cls.includes('success'),
-			'toast "User Deleted" / User record was permanently removed. (success)');
-		await page.waitForFunction(() => !document.getElementById('demo-form').open, { timeout: 5000 });
-		assert(true, 'modal closed');
+		const cards = await page.evaluate(() => Array.from(document.querySelectorAll('#dashboard-stats > ul > li > [data-ashlar-stat-card]')).map(c => ({
+			tone: c.className,
+			label: c.querySelector('[data-ashlar-stat-label]').textContent.trim(),
+			value: c.querySelector('[data-ashlar-stat-value]').textContent.trim(),
+			number: !!c.querySelector('[data-ashlar-stat-value]').ashlarNumber,
+			trend: c.querySelector('[data-ashlar-stat-trend]').getAttribute('data-ashlar-stat-trend'),
+			visible: c.checkVisibility()
+		})));
+		const expected = [
+			['', 'Employees', '548', 'up'],
+			['success', 'Network devices', '142', 'neutral'],
+			['warning', 'Field orders', '24', 'neutral'],
+			['info', 'Leave requests', '11', 'neutral']
+		];
+		assert(cards.length === expected.length, `${expected.length} stat cards (got ${cards.length})`);
+		expected.forEach(([tone, label, value, trend], i) => {
+			const c = cards[i];
+			assert(c.visible && c.tone === tone && c.label === label && c.value === value && c.trend === trend,
+				`card ${i + 1}: ${label} ${value}, tone "${tone}", trend "${trend}"`);
+		});
+		assert(cards.every(c => c.number), 'every value has an ashlar-number instance');
 	});
 
-	// ═══ 7. Tabs ═════════════════════════════════════════════
+	// ═══ 8. Operations register ══════════════════════════════
 
-	await guarded('Tabs switch panels (data-ashlar-tabs-default="overview")', async () => {
+	await guarded('Operations register: tabs switch panels (data-ashlar-tabs-default="devices")', async () => {
 		await load();
 		const tabState = () => page.evaluate(() => {
-			const host = document.querySelector('[data-ashlar-tabs]');
+			const host = document.getElementById('register');
 			return {
 				active: host.getAttribute('data-ashlar-tabs-active'),
 				selected: Array.from(host.querySelectorAll('[data-ashlar-tab]')).filter(t => t.getAttribute('aria-selected') === 'true').map(t => t.getAttribute('data-ashlar-tab')),
-				shown: Array.from(host.querySelectorAll('[data-ashlar-panel]')).filter(p => !p.hidden).map(p => p.getAttribute('data-ashlar-panel'))
+				shown: Array.from(host.querySelectorAll('[data-ashlar-panel]')).filter(p => p.checkVisibility()).map(p => p.getAttribute('data-ashlar-panel')),
+				rows: Array.from(host.querySelectorAll('[data-ashlar-panel] tbody tr')).filter(r => r.checkVisibility()).length
 			};
 		});
 		let s = await tabState();
-		assert(s.active === 'overview' && same(s.selected, ['overview']) && same(s.shown, ['overview']), 'overview is active and the only visible panel');
-		for (const key of ['users', 'settings', 'overview']) {
-			await page.click(`[data-ashlar-tabs] [data-ashlar-tab="${key}"]`);
-			await page.waitForFunction(k => document.querySelector('[data-ashlar-tabs]').getAttribute('data-ashlar-tabs-active') === k, { timeout: 5000 }, key);
+		assert(s.active === 'devices' && same(s.selected, ['devices']) && same(s.shown, ['devices']), 'devices is active and the only visible panel');
+		assert(s.rows === 5, `devices panel lists 5 rows (got ${s.rows})`);
+		for (const [key, rows] of [['orders', 3], ['devices', 5]]) {
+			await page.click(`#register [data-ashlar-tab="${key}"]`);
+			await page.waitForFunction(k => document.getElementById('register').getAttribute('data-ashlar-tabs-active') === k, { timeout: 5000 }, key);
 			s = await tabState();
-			assert(same(s.selected, [key]) && same(s.shown, [key]), `tab "${key}": aria-selected and the visible panel are "${key}" only`);
+			assert(same(s.selected, [key]) && same(s.shown, [key]) && s.rows === rows,
+				`tab "${key}": aria-selected and the visible panel are "${key}" only, ${rows} rows`);
 		}
 	});
 
-	// ═══ 8. Collapsible toggle ═══════════════════════════════
+	// ═══ 9. Quick field order ════════════════════════════════
 
-	await guarded('Server Status collapsible (ashlar-toggle)', async () => {
+	await guarded('Quick field order form', async () => {
 		await load();
-		const st = () => page.evaluate(() => {
-			const el = document.getElementById('server-status');
+		const f = await page.evaluate(() => {
+			const form = document.getElementById('quick-order-form');
 			return {
-				attr: el.getAttribute('data-ashlar-toggle'),
-				open: el.classList.contains('open'),
-				expanded: document.querySelector('[data-ashlar-toggle-for="server-status"]').getAttribute('aria-expanded')
+				mounted: !!form.ashlarForm,
+				labelled: Array.from(form.querySelectorAll('select, input')).every(el => el.labels.length === 1),
+				data: Object.fromEntries(new FormData(form)),
+				options: Array.from(form.querySelectorAll('select')).map(s => s.options.length),
+				submit: form.querySelector('button[type="submit"]').textContent.trim()
 			};
 		});
-		let s = await st();
-		assert(s.attr === 'open' && s.open && s.expanded === 'true', 'starts open, trigger aria-expanded="true"');
-		await page.click('[data-ashlar-toggle-for="server-status"]');
-		await page.waitForFunction(() => document.getElementById('server-status').getAttribute('data-ashlar-toggle') === 'close', { timeout: 5000 });
-		s = await st();
-		assert(!s.open && s.expanded === 'false', 'click closes it: .open removed, aria-expanded="false"');
-		await page.click('[data-ashlar-toggle-for="server-status"]');
-		await page.waitForFunction(() => document.getElementById('server-status').getAttribute('data-ashlar-toggle') === 'open', { timeout: 5000 });
-		s = await st();
-		assert(s.open && s.expanded === 'true', 'second click re-opens it');
+		assert(f.mounted, 'ashlar-form instance exists');
+		assert(f.labelled, 'every field has a label');
+		assert(JSON.stringify(f.data) === JSON.stringify({ lead: 'Marko Petrovski', site: 'North substation', task: '' }), `initial values (got ${JSON.stringify(f.data)})`);
+		assert(same(f.options, [3, 3]), 'crew lead and site offer 3 options each');
+		assert(f.submit === 'Create order', 'submit button is "Create order"');
+		await page.evaluate(() => document.getElementById('quick-order-form').ashlarForm.fill({ lead: 'Ivan Dimitrov', site: 'East substation', task: 'Inspect' }));
+		const filled = await page.evaluate(() => Object.fromEntries(new FormData(document.getElementById('quick-order-form'))));
+		assert(filled.lead === 'Ivan Dimitrov' && filled.site === 'East substation' && filled.task === 'Inspect', 'ashlarForm.fill sets all three fields');
 	});
 
-	// ═══ 9. Progress bars ════════════════════════════════════
+	// ═══ 10. Recent activity ═════════════════════════════════
 
-	await guarded('Progress bars render value / max', async () => {
+	await guarded('Recent activity timeline', async () => {
 		await load();
-		const bars = await page.evaluate(() => Array.from(document.querySelectorAll('[data-ashlar-progress]')).map(b => ({
-			value: b.getAttribute('data-ashlar-progress'),
-			max: b.getAttribute('data-ashlar-progress-max'),
-			now: b.getAttribute('aria-valuenow'),
-			aMax: b.getAttribute('aria-valuemax'),
-			aMin: b.getAttribute('aria-valuemin'),
-			width: parseFloat(b.style.width)
+		const items = await page.evaluate(() => Array.from(document.querySelectorAll('#activity ol.timeline > li')).map(li => ({
+			title: li.querySelector('h4').textContent.trim(),
+			datetime: li.querySelector('time').getAttribute('datetime'),
+			visible: li.checkVisibility()
 		})));
-		assert(bars.length === 7, '7 progress bars on the page (4 stats + CPU/RAM/Disk)');
-		for (const b of bars) {
-			const max = b.max === null ? 100 : Number(b.max);
-			const pct = Number(b.value) / max * 100;
-			assert(b.now === b.value && b.aMax === String(max) && b.aMin === '0' && Math.abs(b.width - pct) < 0.01,
-				`value ${b.value}/${max}: aria-valuenow=${b.now}, aria-valuemax=${b.aMax}, width ${b.width.toFixed(2)}% (expected ${pct.toFixed(2)}%)`);
-		}
+		assert(same(items.map(i => i.title), ['R-East-07 went offline', 'FO-2026-112 started', 'Leave request approved']), 'three entries, newest first');
+		assert(items.every(i => i.visible) && same(items.map(i => i.datetime), items.map(i => i.datetime).sort().reverse()), 'entries are visible and ordered by datetime');
 	});
 
-	// ═══ 10. Toasts ══════════════════════════════════════════
+	// ═══ 11. Toast ══════════════════════════════════════════
 
 	await guarded('Header "Test Toast" button', async () => {
 		await load();
@@ -484,48 +477,6 @@ run('demo/admin/index.html', async ({ page }) => {
 		await expectToastCount(1);
 		const t = await toasts();
 		assert(t[0].title === 'Info' && t[0].body === 'This is a demo notification.' && t[0].cls.includes('info'), 'info toast "Info" / This is a demo notification.');
-	});
-
-	await guarded('Toast demo buttons (success / error / warn / info / validation list)', async () => {
-		await load();
-		const buttons = await page.$$('section.section-card nav.demo-actions button.btn');
-		const labels = await Promise.all(buttons.map(b => b.evaluate(el => el.textContent.trim())));
-		const toastBtns = ['Success', 'Error', 'Warning', 'Info', 'Validation Errors'];
-		for (const label of toastBtns) {
-			const idx = labels.lastIndexOf(label);
-			assert(idx !== -1, `demo button "${label}" exists`);
-			await buttons[idx].click();
-		}
-		await expectToastCount(5);
-		const t = await toasts();
-		const expected = [
-			['success', 'Success', 'The record has been saved.'],
-			['error', 'Error', 'Something went wrong.'],
-			['warn', 'Warning', 'Please check the data.'],
-			['info', 'Info', 'A new version is available.']
-		];
-		expected.forEach(([type, title, body], i) => {
-			assert(t[i].cls.includes(type) && t[i].title === title && t[i].body === body, `toast ${i + 1}: ${type} / "${title}" / "${body}"`);
-		});
-		assert(t[4].cls.includes('error') && t[4].title === 'Validation'
-			&& same(t[4].bodyItems, ['Name is required', 'Email format is invalid', 'Password is too short']),
-			'toast 5: error / "Validation" with the 3 messages as a <ul> list');
-
-		await page.click('[data-ashlar-toast-item]:first-of-type [data-ashlar-toast-close]');
-		await expectToastCount(4);
-		assert(true, 'a toast close button dismisses that toast');
-	});
-
-	// ═══ 11. Upload (mount only) ═════════════════════════════
-
-	await guarded('Upload zone is mounted', async () => {
-		await load();
-		const u = await page.evaluate(() => {
-			const el = document.querySelector('[data-ashlar-upload]');
-			return { mounted: !!el.ashlarUpload, url: el.getAttribute('data-ashlar-upload'), accept: el.getAttribute('data-ashlar-upload-accept') };
-		});
-		assert(u.mounted, 'ashlar-upload instance exists on the upload host');
-		assert(u.url === '/api/files' && u.accept === 'pdf,doc,docx,jpg,png', 'host carries data-ashlar-upload="/api/files" and the accept list [source]');
 	});
 
 	if (failures > 0) {

@@ -227,7 +227,7 @@ export function compileTokens(root) {
 		const node = walker.currentNode;
 		if (node.nodeValue.indexOf('{{') === -1) continue;
 		const parent = node.parentNode;
-		// An only child is written through its parent: a formatter watching the element's children notices it.
+		// `el` only for an only child: see _writeOnlyChild.
 		texts.push({ node: node, el: parent.childNodes.length === 1 ? parent : null, raw: node.nodeValue, last: node.nodeValue });
 	}
 
@@ -250,6 +250,28 @@ export function compileTokens(root) {
 	return { texts: texts, attrs: attrs };
 }
 
+function _hasAshlarAttribute(el) {
+	const attrs = el.attributes;
+	for (let i = 0; i < attrs.length; i++) {
+		if (attrs[i].name.startsWith('data-ashlar-')) return true;
+	}
+	return false;
+}
+
+// A component such as number or date notices new text by the childList record of its element, so an element
+// with a data-ashlar-* attribute gets a new text node. Asked on every write: the attribute can arrive later.
+// On a plain element the text node is rewritten, which spares the page the style recalculation that a DOM
+// insertion causes, unless page code replaced the node or added another one.
+function _writeOnlyChild(b, value) {
+	const el = b.el;
+	if (el.firstChild === b.node && el.lastChild === b.node && !_hasAshlarAttribute(el)) {
+		b.node.nodeValue = value;
+		return;
+	}
+	el.textContent = value;
+	if (el.firstChild) b.node = el.firstChild;
+}
+
 // null and undefined print as an empty string. A value is written only when it differs from the last one written.
 export function applyTokens(bindings, data) {
 	const texts = bindings.texts;
@@ -258,7 +280,7 @@ export function applyTokens(bindings, data) {
 		const value = _interpolate(b.raw, data);
 		if (value === b.last) continue;
 		b.last = value;
-		if (b.el) b.el.textContent = value;
+		if (b.el) _writeOnlyChild(b, value);
 		else b.node.nodeValue = value;
 	}
 
@@ -326,11 +348,12 @@ function _extractOpenTagAttr(html, target) {
 }
 
 // Resolves a stable key for HTML-backed records ({ id, html } or authored id attribute on the root tag).
-export function htmlRecordKey(record, idAttr) {
+export function htmlRecordKey(record, idAttr, fallbackToId = true) {
 	if (!record) return null;
 	if (record.id != null) return String(record.id);
 	if (typeof record.html === 'string') {
-		return (idAttr && _extractOpenTagAttr(record.html, idAttr)) || _extractOpenTagAttr(record.html, 'id');
+		return (idAttr && _extractOpenTagAttr(record.html, idAttr))
+			|| (fallbackToId ? _extractOpenTagAttr(record.html, 'id') : null);
 	}
 	return null;
 }

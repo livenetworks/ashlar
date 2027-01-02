@@ -686,6 +686,10 @@ body.ashlar-modal-open {
   --btn-border-hover: var(--border-strong);
 }
 
+:where([data-ashlar-mode]) {
+  --nested-card-bg: initial;
+}
+
 :where([data-ashlar-mode=dark]:not([data-ashlar-theme], [data-ashlar-theme] *)) {
   --brand-primary: 199 89% 64%;
   --color-accent-fg: hsl(var(--color-ink));
@@ -4781,6 +4785,8 @@ button[data-ashlar-toggle-for]:has(> .ashlar-icon:only-child) {
   box-shadow: var(--shadow);
   position: fixed;
   max-width: 20rem;
+  width: max-content;
+  white-space: normal;
 }
 @media (prefers-reduced-motion: no-preference) {
   .ashlar-tooltip {

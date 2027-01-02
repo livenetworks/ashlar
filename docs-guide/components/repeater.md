@@ -126,7 +126,7 @@ Dispatching `ashlar-fill` with an array (or JSON array string) matching `data-as
 | `ashlar-fill` | *(listens)* | Object \| `null` | Hydrates rows from `detail[name]` (array or JSON array string) or resets to `min` rows when `null`. |
 | `ashlar-sortable:reordered` | *(listens)* | `—` | Triggers reindexing (when enabled) and control syncing after drag-and-drop reorder. |
 | `ashlar-repeater:before-add` | Yes | `{ target, index, count }` | Before cloning and appending a new row. |
-| `ashlar-repeater:added` | No | `{ target, item, index, count }` | After appending the row and syncing bounds. |
+| `ashlar-repeater:added` | No | `{ target, item, index, count }` | After appending the row and syncing bounds. During an `ashlar-fill` the bounds are synced once, after the last row. |
 | `ashlar-repeater:before-remove` | Yes | `{ target, item, index, count }` | Before removing an item. |
 | `ashlar-repeater:removed` | No | `{ target, item, index, count }` | After removing the item and syncing bounds. |
 | `ashlar-repeater:reindexed` | No | `{ target, count }` | After sequential reindexing updates row tokens. |

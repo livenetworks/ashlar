@@ -1,7 +1,7 @@
 import { run, assert, BASE_URL } from './_harness.mjs';
 
 // Static/visual page: every fact below is counted from
-// demo/admin/src/pages/page-header.html (4 live .ph-wrap demos, no JS behavior).
+// demo/admin/src/pages/page-header.html (5 live .ph-wrap demos, no JS behavior).
 
 const PAGE_URL = BASE_URL + 'page-header.html';
 
@@ -26,8 +26,8 @@ run('demo/admin/page-header.html', async ({ page }) => {
 
 	section('Load');
 	await page.goto(PAGE_URL, { waitUntil: 'load' });
-	await page.waitForFunction(() => document.querySelectorAll('.ph-wrap').length === 4, { timeout: 10000 });
-	assert(true, 'Page loaded with 4 .ph-wrap demos');
+	await page.waitForFunction(() => document.querySelectorAll('.ph-wrap').length === 5, { timeout: 10000 });
+	assert(true, 'Page loaded with 5 .ph-wrap demos');
 	const title = await page.title();
 	assert(title === 'Page Header — Ashlar', `Document title is "Page Header — Ashlar" (got "${title}")`);
 
@@ -63,9 +63,18 @@ run('demo/admin/page-header.html', async ({ page }) => {
 		assert(d.navs === 0 && d.buttons.length === 0 && d.subtitle === null, 'No breadcrumbs, no actions, no subtitle');
 	}
 
-	section('Demo 4: title + subtitle, no actions');
+	section('Demo 4: title + single action, no wrappers');
 	{
 		const d = data[3];
+		assert(d.visible, 'Wrap is rendered');
+		assert(d.headers === 1 && d.h1Text === 'Documents', 'One header, title is "Documents"');
+		assert(d.navs === 0 && d.subtitle === null, 'No breadcrumbs, no subtitle');
+		assert(d.buttons.join('|') === 'New Document:button', 'One action: New Document (button)');
+	}
+
+	section('Demo 5: title + subtitle, no actions');
+	{
+		const d = data[4];
 		assert(d.visible, 'Wrap is rendered');
 		assert(d.crumbs === 2 && d.current === 1, 'Two breadcrumbs, one aria-current');
 		assert(d.h1Text === 'Notification Settings', 'Title is "Notification Settings"');

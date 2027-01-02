@@ -236,8 +236,8 @@
 				}));
 			}
 
-			// Sidebar region data binding — runs only when the sidebar actually swapped
-			if (detail.region === 'router-sidebar' && detail.params.id) {
+			// Auxiliary region data binding — runs only when the region actually swapped
+			if ((detail.region === 'router-sidebar' || detail.region === 'detail-pane') && detail.params.id) {
 				window.Ashlar.fillTemplate(detail.target, { id: detail.params.id });
 			}
 		});

@@ -475,18 +475,20 @@ import {
 		}
 	};
 
+	// The caller syncs the controls afterwards.
 	AshlarRepeater.prototype._ensureMin = function () {
 		const bounds = this._getBounds();
 		let safety = bounds.min;
 		while (this._getItems().length < bounds.min && safety-- > 0) {
-			const added = this.add(null, { focus: false, _silent: true });
+			const added = this.add(null, { focus: false, _silent: true, _skipSync: true });
 			if (!added) break;
 		}
 	};
 
+	// Syncs the controls once, at the end: once per row would visit every row for every row.
 	AshlarRepeater.prototype._handleFill = function (record) {
 		if (record === null || record === undefined) {
-			this.clear({ force: true, _silent: true });
+			this.clear({ force: true, _silent: true, _skipSync: true });
 			this._nextIndex = 0;
 			this._ensureMin();
 			this._syncControls();
@@ -499,13 +501,13 @@ import {
 		const list = parseItemsPayload(record[key]);
 		if (list === null) return;
 
-		this.clear({ force: true, _silent: true });
+		this.clear({ force: true, _silent: true, _skipSync: true });
 		this._nextIndex = 0;
 
 		const bounds = this._getBounds();
 		const limit = Math.min(list.length, bounds.max);
 		for (let i = 0; i < limit; i++) {
-			this.add(list[i], { focus: false });
+			this.add(list[i], { focus: false, _skipSync: true });
 		}
 
 		this._ensureMin();
@@ -583,7 +585,7 @@ import {
 		this.listEl.appendChild(row);
 		this._nextIndex = Math.max(this._nextIndex + 1, index + 1);
 
-		this._syncControls();
+		if (!opts._skipSync) this._syncControls();
 
 		if (opts.focus) {
 			this._focusFirstControl(row);
@@ -649,7 +651,7 @@ import {
 			this._reindexItems();
 		}
 
-		this._syncControls();
+		if (!opts._skipSync) this._syncControls();
 
 		if (opts.focusNeighbor && hadFocus) {
 			this._focusAfterRemove(pos);
@@ -675,14 +677,15 @@ import {
 			const removed = this.remove(items[i], {
 				force: !!opts.force,
 				_silent: !!opts._silent,
-				_skipReindex: true
+				_skipReindex: true,
+				_skipSync: !!opts._skipSync
 			});
 			if (!removed) break;
 		}
 		if (this.reindex && !opts._silent) {
 			this._reindexItems();
 		}
-		this._syncControls();
+		if (!opts._skipSync) this._syncControls();
 	};
 
 	AshlarRepeater.prototype.destroy = function () {

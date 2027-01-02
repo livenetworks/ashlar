@@ -165,6 +165,8 @@ Visual styling is separated from JS logic. Local pseudo-elements are styled in `
 	@include tooltip-bubble;
 	position: fixed;
 	max-width: 20rem;
+	width: max-content;
+	white-space: normal;
 
 	@include motion-safe {
 		animation: ashlar-tooltip-fade var(--transition-fast);

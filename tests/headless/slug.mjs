@@ -117,28 +117,22 @@ run('demo/admin/slug.html', async ({ page }) => {
 		await expectValue(SLUG, 'after', 'Mirroring still active after reset');
 	});
 
-	// Source (ashlar-slug.js) has no 'reset' listener: _pristine is only updated by slug 'input'
-	// events, and a native reset fires none. The page prose says "Form reset clears slug to
-	// empty -> Pristine, mirroring resumes". Asserting the SOURCE behaviour here.
-	await check('Form reset after manual slug (source behaviour)', async () => {
+	await check('Form reset after manual slug resumes mirroring', async () => {
 		await load();
 		await type(SLUG, 'manual');
 		await page.evaluate(() => document.getElementById('slug-demo-form').reset());
 		await expectValue(SLUG, '', 'Reset clears manual slug');
 		await type(NAME, 'Later');
-		await expectValue(SLUG, '', 'Slug stays empty: no reset handler re-arms pristine (source)');
+		await expectValue(SLUG, 'later', 'Mirroring resumes after the reset');
 	});
 
-	// ashlarForm.fill sets name then slug (form.elements order), dispatching 'input' on each.
-	// Name's input event reaches the still-pristine slug first and mirrors over the loaded
-	// slug; the slug's own input then marks it non-pristine. Asserting the SOURCE behaviour.
-	await check('ashlarForm.fill (source behaviour)', async () => {
+	await check('ashlarForm.fill keeps the loaded slug', async () => {
 		await load();
 		await page.evaluate(() => document.getElementById('slug-demo-form').ashlarForm.fill({ name: 'Loaded Title', slug: 'custom-loaded' }));
 		await expectValue(NAME, 'Loaded Title', 'fill sets name');
-		await expectValue(SLUG, 'loaded-title', 'fill: name input mirrors over loaded slug before slug input arrives (source)');
+		await expectValue(SLUG, 'custom-loaded', 'fill keeps the loaded slug');
 		await type(NAME, ' More');
-		await expectValue(SLUG, 'loaded-title', 'After fill, slug is non-pristine: later name input does not overwrite');
+		await expectValue(SLUG, 'custom-loaded', 'After fill, slug is non-pristine: later name input does not overwrite');
 	});
 
 	await check('Fill with slug matching generated value is preserved', async () => {

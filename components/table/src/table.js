@@ -1,4 +1,4 @@
-import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, setNumberValue, columnHeaderCells, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, columnLock, VIRTUAL_THRESHOLD, warn, parseRangeFilterKey, isUnsafeAttrName, isUrlAttr, isSafeUrl } from '../../core';
+import { cloneTemplateScoped, dispatch, fill, readValue, getLocale, isDevMode, setHidden, restoreHidden, setNumberValue, columnHeaderCells, detectValueType, compareValues, registerComponent, requestData, staleDelivery, attrStr, attrSpec, defineAttrs, createWindowCache, createBatcher, compileTokens, applyTokens, reorderChildren, warnDuplicateKeys, createKeyPool, htmlRecordKey, recordSelectionIds, createVirtualScroll, calculateVirtualWindow, keepScrollPosition, columnLock, VIRTUAL_THRESHOLD, warn, parseRangeFilterKey, isUnsafeAttrName, isUrlAttr, isSafeUrl } from '../../core';
 import { isColumnLockStale } from './table-model.js';
 
 const UNSAFE_URL_SENTINEL = {};
@@ -285,14 +285,24 @@ const UNSAFE_URL_SENTINEL = {};
 			self._colgroup = null;
 			self._supplied = false;
 			self._lockColumnWidths();
+			// Text wraps differently at other widths: the next frame measures the rows again.
+			if (self._virtual) {
+				self._vResized = true;
+				self._scroll.schedule();
+			}
 		};
 		dom.addEventListener('ashlar-table:request-relock', this._onRequestRelock);
-		// Pull request for the rows the server wrote, also those outside the DOM. Unanswered for a windowed table
-		// and once a delivery replaced them: the tbody is then all there is.
+		// Pull request, unanswered for a windowed table. `rows`: the rows the server wrote, whatever the filter, until
+		// a delivery replaces them. `filteredIds`: the ids that pass the filter, while virtual scrolling keeps some of
+		// those rows out of the DOM; otherwise the tbody holds them all.
 		this._onCollectRows = function (e) {
-			if (e.target !== dom || !e.detail) return;
-			if (!self._hasInitialSeed || self._windowed) return;
-			e.detail.rows = self._data.map(function (record) { return record.el; });
+			if (e.target !== dom || !e.detail || self._windowed) return;
+			if ('rows' in e.detail && self._hasInitialSeed) {
+				e.detail.rows = self._data.map(function (record) { return record.el; });
+			}
+			if ('filteredIds' in e.detail && self._virtual) {
+				e.detail.filteredIds = recordSelectionIds(self._filteredData, 'data-ashlar-table-row-id', self._hasInitialSeed);
+			}
 		};
 		dom.addEventListener('ashlar-table:collect-rows', this._onCollectRows);
 
@@ -924,7 +934,7 @@ const UNSAFE_URL_SENTINEL = {};
 		const data = this._filteredData;
 
 		if ((this.isDataDriven && !this._hasInitialSeed) || (data.length > 0 && !data[0].html && !data[0].el)) {
-			const rows = this._rowsFor(data);
+			const rows = this._rowsFor(data, undefined, this._rowTemplate());
 			keepScrollPosition(scrollFrom, function () { reorderChildren(self.tbody, rows); });
 		} else {
 			const rows = [];
@@ -953,19 +963,11 @@ const UNSAFE_URL_SENTINEL = {};
 
 		if (!this._rowHeight) {
 			if (this._windowed) {
-				this._rowHeight = this._measureWindowedRow();
-			} else if (this.tbody && this.tbody.rows.length > 0) {
+				this._rowHeight = this._measureSampleRow(this._cache.peek());
+			} else if (this.tbody && this.tbody.rows.length > 0 && !this.tbody.rows[0].hasAttribute('data-ashlar-table-empty')) {
 				this._rowHeight = this.tbody.rows[0].offsetHeight || 40;
-			} else {
-				let tempRow = null;
-				if (this.isDataDriven && this._data.length > 0) {
-					tempRow = this._buildRow(this._data[0]);
-				}
-				if (tempRow && this.tbody) {
-					this.tbody.appendChild(tempRow);
-					this._rowHeight = tempRow.offsetHeight || 40;
-					tempRow.remove();
-				}
+			} else if (this.isDataDriven && this._data.length > 0) {
+				this._rowHeight = this._measureSampleRow(this._data[0]);
 			}
 		}
 
@@ -1034,26 +1036,21 @@ const UNSAFE_URL_SENTINEL = {};
 		return tr._ashlarBindings;
 	};
 
-	AshlarTable.prototype._hasRowTemplate = function () {
-		const tplName = '[data-ashlar-template="' + this.name + '-row"]';
-		return !!(this.dom.querySelector(tplName + ', template[data-ashlar-table-row]') || document.querySelector(tplName));
+	// Looked up once per render pass and handed down: a name in the table, then in the document, then the unnamed one.
+	AshlarTable.prototype._rowTemplate = function () {
+		const named = '[data-ashlar-template="' + this.name + '-row"]';
+		return this.dom.querySelector(named) || document.querySelector(named) || this.dom.querySelector('template[data-ashlar-table-row]');
 	};
 
-	AshlarTable.prototype._cloneRow = function () {
-		let clone = cloneTemplateScoped(this.dom, this.name + '-row', 'ashlar-table');
-		if (!clone) {
-			const genericTpl = this.dom.querySelector('template[data-ashlar-table-row]');
-			if (genericTpl) {
-				clone = document.importNode(genericTpl.content, true);
-			}
-		}
-		const tr = clone ? (clone.querySelector('[data-ashlar-table-row]') || clone.firstElementChild) : null;
+	AshlarTable.prototype._cloneRow = function (template) {
+		const clone = template.content.cloneNode(true);
+		const tr = clone.querySelector('[data-ashlar-table-row]') || clone.firstElementChild;
 		if (tr) this._compileRowBindings(tr);
 		return tr;
 	};
 
-	AshlarTable.prototype._createTemplateRow = function () {
-		const tr = this._cloneRow();
+	AshlarTable.prototype._createTemplateRow = function (template) {
+		const tr = this._cloneRow(template);
 		if (!tr && isDevMode(this.dom)) {
 			warn(`[ashlar-table] Missing row template: <template data-ashlar-template="${this.name}-row">`, this.dom);
 		}
@@ -1138,9 +1135,9 @@ const UNSAFE_URL_SENTINEL = {};
 	};
 
 	// Scrolling only: the pool grows until it covers the window.
-	AshlarTable.prototype._growPool = function (requiredCount) {
+	AshlarTable.prototype._growPool = function (requiredCount, template) {
 		while (this._rowPool.length < requiredCount) {
-			const tr = this._createTemplateRow();
+			const tr = this._createTemplateRow(template);
 			if (!tr) break;
 			this._rowPool.push(tr);
 			this.tbody.insertBefore(tr, this._bottomSpacer);
@@ -1149,7 +1146,7 @@ const UNSAFE_URL_SENTINEL = {};
 
 	// A data change: pool slot k shows data[start + k]. A row that already shows that record (same id) keeps
 	// its slot; the other slots take the rows left over, in document order, or a new row.
-	AshlarTable.prototype._assignPool = function (data, start, needed) {
+	AshlarTable.prototype._assignPool = function (data, start, needed, template) {
 		const count = Math.min(needed, data.length - start);
 		const rows = _boundRows(this.tbody);
 		const byId = _rowsById(rows);
@@ -1169,7 +1166,7 @@ const UNSAFE_URL_SENTINEL = {};
 		let next = 0;
 		const pool = [];
 		for (let k = 0; k < count; k++) {
-			const tr = slots[k] || spare[next++] || this._createTemplateRow();
+			const tr = slots[k] || spare[next++] || this._createTemplateRow(template);
 			if (!tr) break;
 			pool.push(tr);
 		}
@@ -1211,42 +1208,52 @@ const UNSAFE_URL_SENTINEL = {};
 		}
 	};
 
+	AshlarTable.prototype._measurePoolPitch = function () {
+		const n = this._vEnd - this._vStart;
+		const last = this._rowPool && this._rowPool[n - 1];
+		return last ? (last.getBoundingClientRect().bottom - this._rowPool[0].getBoundingClientRect().top) / n : 0;
+	};
+
+	// Re-measures the row pitch after a resize or column relock (keeping the top record in place) and returns the
+	// virtual window to render, or null when nothing can or needs to be rendered in this frame.
+	AshlarTable.prototype._nextVirtualWindow = function (total, measurePitch) {
+		if (!total) return null;
+		const metrics = this._scroll.metrics();
+		let target = metrics.offset;
+		if (this._vResized) {
+			const measured = measurePitch.call(this);
+			if (measured) {
+				this._vResized = false;
+				if (measured !== this._rowHeight) {
+					this._rowHeight = measured;
+					this._vStart = -1;
+					if (this._vTop > 0) target = this._vTop * measured;
+				}
+			}
+		}
+		if (!this._rowHeight) return null;
+		this._vTop = target / this._rowHeight;
+
+		const vw = calculateVirtualWindow(target, metrics.height, this._rowHeight, total);
+		if (vw.start === this._vStart && vw.end === this._vEnd) return null;
+		const prevStart = this._vStart;
+		this._vStart = vw.start;
+		this._vEnd = vw.end;
+		return { vw: vw, prevStart: prevStart, scrollDelta: target - metrics.offset };
+	};
+
 	AshlarTable.prototype._renderVirtual = function () {
 		const data = this._filteredData;
 		const total = data.length;
-		if (!this._rowHeight || !total) return;
-
-		const metrics = this._scroll.metrics();
-
-		// After a resize a media query may have restyled rows (e.g. stacked cards):
-		// re-measure the rendered block's pitch (read before any write) and keep the
-		// record that was at the viewport top in place.
-		let target = metrics.offset;
-		if (this._vResized) {
-			this._vResized = false;
-			const n = this._vEnd - this._vStart;
-			const last = this._rowPool && this._rowPool[n - 1];
-			const pitch = last ? (last.getBoundingClientRect().bottom - this._rowPool[0].getBoundingClientRect().top) / n : 0;
-			if (pitch && pitch !== this._rowHeight) {
-				this._rowHeight = pitch;
-				this._vStart = -1;
-				if (this._vTop > 0) target = this._vTop * pitch;
-			}
-		}
-		const rowH = this._rowHeight;
-		this._vTop = target / rowH;
-
-		const vw = calculateVirtualWindow(target, metrics.height, rowH, total);
+		const step = this._nextVirtualWindow(total, this._measurePoolPitch);
+		if (!step) return;
+		const vw = step.vw;
 		const startRow = vw.start;
 		const endRow = vw.end;
-
-		if (startRow === this._vStart && endRow === this._vEnd) return;
 		// Every data, filter, sort or pitch change resets _vStart to -1 before rendering;
 		// a set _vStart means only the scroll position moved since the last render.
-		const prevStart = this._vStart;
+		const prevStart = step.prevStart;
 		const scrolled = prevStart >= 0;
-		this._vStart = startRow;
-		this._vEnd = endRow;
 
 		const colSpan = this.ths.length || 1;
 		const neededRows = endRow - startRow;
@@ -1255,20 +1262,20 @@ const UNSAFE_URL_SENTINEL = {};
 		if (!this._rowPool) this._rowPool = [];
 		// Until a delivery replaces them, the records are the rows the server wrote.
 		const serverRows = this._hasInitialSeed;
-		const htmlRows = !serverRows && !this._hasRowTemplate();
+		const template = serverRows ? null : this._rowTemplate();
 		if (serverRows) {
 			this._showServerRows(data.slice(startRow, endRow));
 			this._setSpacers(vw.topPadding, vw.bottomPadding);
-		} else if (htmlRows) {
+		} else if (!template) {
 			this._setSpacers(vw.topPadding, vw.bottomPadding);
-			this._rowPool = this._rowsFor(data.slice(startRow, endRow), colSpan);
+			this._rowPool = this._rowsFor(data.slice(startRow, endRow), colSpan, null);
 			reorderChildren(this.tbody, [this._topSpacer].concat(this._rowPool, [this._bottomSpacer]));
 		} else {
 			if (scrolled) {
-				this._growPool(neededRows);
+				this._growPool(neededRows, template);
 				this._shiftRowPool(startRow - prevStart);
 			} else {
-				this._assignPool(data, startRow, neededRows);
+				this._assignPool(data, startRow, neededRows, template);
 			}
 			this._setSpacers(vw.topPadding, vw.bottomPadding);
 
@@ -1293,7 +1300,7 @@ const UNSAFE_URL_SENTINEL = {};
 		// First rows on screen: lock the column widths (no-op once locked).
 		this._lockColumnWidths();
 
-		if (target !== metrics.offset) this._scroll.scrollBy(target - metrics.offset);
+		if (step.scrollDelta) this._scroll.scrollBy(step.scrollDelta);
 	};
 
 
@@ -1421,9 +1428,9 @@ const UNSAFE_URL_SENTINEL = {};
 		}
 	};
 
-	AshlarTable.prototype._buildRow = function (record) {
-		if (this._hasRowTemplate()) {
-			const tr = this._cloneRow();
+	AshlarTable.prototype._buildRow = function (record, template) {
+		if (template) {
+			const tr = this._cloneRow(template);
 			if (tr) {
 				this._bindRow(tr, record);
 				return tr;
@@ -1446,10 +1453,9 @@ const UNSAFE_URL_SENTINEL = {};
 
 	// Rows for the records, in order. Template rows match by id and update in place; HTML rows (record.html
 	// without a template) reuse their DOM node when their key and html string match; null is an unloaded slot.
-	AshlarTable.prototype._rowsFor = function (records, colSpan) {
-		const hasTemplate = this._hasRowTemplate();
-		const byId = hasTemplate ? _rowsById(_boundRows(this.tbody)) : null;
-		const htmlPool = hasTemplate ? null : _htmlRows(this.tbody);
+	AshlarTable.prototype._rowsFor = function (records, colSpan, template) {
+		const byId = template ? _rowsById(_boundRows(this.tbody)) : null;
+		const htmlPool = template ? null : _htmlRows(this.tbody);
 		const keys = [];
 		const rows = [];
 		let warnedMissing = false;
@@ -1459,12 +1465,12 @@ const UNSAFE_URL_SENTINEL = {};
 				rows.push(this._buildPlaceholderRow(colSpan));
 				continue;
 			}
-			if (hasTemplate) {
+			if (template) {
 				const key = _rowKey(record);
 				keys.push(key);
 				let tr = byId.take(key);
 				if (tr) this._bindRow(tr, record);
-				else tr = this._buildRow(record);
+				else tr = this._buildRow(record, template);
 				if (tr) rows.push(tr);
 			} else if (record && record.html) {
 				const key = htmlRecordKey(record, 'data-ashlar-table-row-id');
@@ -1605,11 +1611,12 @@ const UNSAFE_URL_SENTINEL = {};
 		this._requestData();
 	};
 
-	AshlarTable.prototype._measureWindowedRow = function () {
-		const sample = this._cache.peek();
-		const tr = sample ? this._buildRow(sample) : null;
+	AshlarTable.prototype._measureSampleRow = function (sample) {
+		const tr = sample ? this._buildRow(sample, this._rowTemplate()) : null;
 		if (!tr || !this.tbody) return 0;
 		this.tbody.appendChild(tr);
+		// Sub-components mark it like any other row, so a hidden column does not count.
+		dispatch(this.dom, 'ashlar-table:rows-rendered');
 		const height = tr.offsetHeight || 40;
 		tr.remove();
 		return height;
@@ -1635,37 +1642,24 @@ const UNSAFE_URL_SENTINEL = {};
 		}
 		if (!this._virtual) this._enableVirtualScroll();
 
-		// A media query may have restyled rows on resize (e.g. stacked cards): re-measure the pitch.
-		if (this._vResized) {
-			this._vResized = false;
-			const measured = this._measureWindowedRow();
-			if (measured && measured !== this._rowHeight) {
-				this._rowHeight = measured;
-				this._vStart = -1;
-			}
-		}
-
-		const total = cache.logicalTotal;
-		if (!this._rowHeight || !total) return;
-
-		const metrics = this._scroll.metrics();
-		const vw = calculateVirtualWindow(metrics.offset, metrics.height, this._rowHeight, total);
-		if (vw.start === this._vStart && vw.end === this._vEnd) return;
-		this._vStart = vw.start;
-		this._vEnd = vw.end;
+		const step = this._nextVirtualWindow(cache.logicalTotal, function () { return this._measureSampleRow(cache.peek()); });
+		if (!step) return;
+		const vw = step.vw;
 
 		const colSpan = this.ths.length || 1;
 		const records = [];
 		for (let i = vw.start; i < vw.end; i++) records.push(cache.has(i) ? cache.get(i) : null);
 		this._ensureSpacers(colSpan);
 		this._setSpacers(vw.topPadding, vw.bottomPadding);
-		reorderChildren(this.tbody, [this._topSpacer].concat(this._rowsFor(records, colSpan), [this._bottomSpacer]));
+		reorderChildren(this.tbody, [this._topSpacer].concat(this._rowsFor(records, colSpan, this._rowTemplate()), [this._bottomSpacer]));
 
 		// Rows are in the DOM: sub-components mark them before the lock measures the header cells.
 		dispatch(this.dom, 'ashlar-table:rows-rendered');
 
 		// First data on screen: lock column widths once (no-op after the first success).
 		this._lockColumnWidths();
+
+		if (step.scrollDelta) this._scroll.scrollBy(step.scrollDelta);
 
 		cache.ensure(vw.start, vw.end);
 	};

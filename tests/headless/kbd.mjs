@@ -77,6 +77,12 @@ run('demo/admin/kbd.html', async ({ page }) => {
 		for (const m of mods.slice().reverse()) await page.keyboard.up(m);
 	}
 
+	// An open popover closes on Escape (LIFO) and takes the next outside click, so close it first.
+	async function closePopover() {
+		await page.evaluate(() => document.getElementById('demo-key-popover').ashlarPopover.close());
+		await page.waitForFunction(() => !document.getElementById('demo-key-popover').matches(':popover-open'), { timeout: 5000 });
+	}
+
 	const logRows = () => page.evaluate(() => Array.from(document.querySelectorAll('#key-log-tbody tr'))
 		.map(tr => tr.cells.length));
 
@@ -121,6 +127,9 @@ run('demo/admin/kbd.html', async ({ page }) => {
 			const m = document.getElementById('demo-key-modal');
 			if (m && m.open) m.close();
 		});
+		// Focus leaves the input of the closed dialog a frame later; until then Escape counts as typed in it.
+		await page.waitForFunction(() => document.activeElement === document.body, { timeout: 5000 });
+		await closePopover();
 
 		await page.keyboard.press('Escape');
 		assert((await clicks()).pop() === 'btn-cancel-action', 'Escape clicks #btn-cancel-action');
@@ -162,6 +171,7 @@ run('demo/admin/kbd.html', async ({ page }) => {
 		}));
 		assert(rows.count === 2 && rows.newest === 'Alt+P', 'Second event is prepended (2 rows, newest Alt+P first)');
 
+		await closePopover();
 		await page.click('#btn-clear-log');
 		const cleared = await page.evaluate(() => ({
 			status: document.getElementById('key-log-status').textContent,
@@ -205,7 +215,7 @@ run('demo/admin/kbd.html', async ({ page }) => {
 	await section('4. Input protection and allow-input', async () => {
 		await load();
 
-		await page.focus('input[type="text"].form-control');
+		await page.focus('input[placeholder="Type here to test hotkey isolation..."]');
 		await chord(['Alt'], 'KeyN');
 		await page.keyboard.press('Escape');
 		assert((await triggers()).length === 0 && (await clicks()).length === 0,

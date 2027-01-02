@@ -22,6 +22,8 @@ import {
 	renderList,
 	createKeyPool,
 	htmlRecordKey,
+	recordSelectionId,
+	recordSelectionIds,
 	staleDelivery
 } from '../components/core/index.js';
 
@@ -650,6 +652,25 @@ test('htmlRecordKey resolves explicit record.id, root-tag id attributes, and unk
 	assert.equal(htmlRecordKey({ html: '<li data-other-id="fake">No key</li>' }, 'data-ashlar-item-id'), null);
 	assert.equal(htmlRecordKey({ html: '<li>Unkeyed</li>' }, 'data-ashlar-item-id'), null);
 	assert.equal(htmlRecordKey(null, 'data-ashlar-item-id'), null);
+	assert.equal(htmlRecordKey({ html: '<tr id="dom-only"><td>A</td></tr>' }, 'data-ashlar-table-row-id', false), null);
+});
+
+test('recordSelectionId and recordSelectionIds resolve selection ids without falling back to plain HTML id', () => {
+	assert.equal(recordSelectionId({ id: 7, html: '<tr id="dom"></tr>' }, 'data-ashlar-table-row-id'), '7');
+	assert.equal(recordSelectionId({ html: '<tr data-ashlar-table-row-id="r4" id="dom"></tr>' }, 'data-ashlar-table-row-id'), 'r4');
+	assert.equal(recordSelectionId({ html: '<tr id="dom-only"></tr>' }, 'data-ashlar-table-row-id'), null);
+	assert.equal(recordSelectionId({ el: { getAttribute: (name) => (name === 'data-ashlar-item-id' ? 's1' : null) } }, 'data-ashlar-item-id', true), 's1');
+	assert.equal(recordSelectionId(null, 'data-ashlar-item-id', true), null);
+
+	assert.deepEqual(
+		recordSelectionIds([
+			{ id: 1 },
+			{ html: '<tr id="dom-only"></tr>' },
+			{ html: '<tr data-ashlar-table-row-id="r2"></tr>' },
+			null
+		], 'data-ashlar-table-row-id'),
+		['1', 'r2']
+	);
 });
 
 test('columnLock locks fitting columns in percentages and overflowing ones in pixels', () => {

@@ -34,7 +34,7 @@ tags: [table, columns, visibility, hidden]
 > - **Does NOT persist by itself:** [`persist`](./persist.md) reads and saves `data-ashlar-table-columns-hidden` in `localStorage` when `data-ashlar-persist` is present on the host.
 > - **Does NOT filter, search, or sort:** Hidden columns stay in the table's row model for search, sort, and filter.
 > - **Does NOT render the toolbar or checkboxes:** The trigger button, [`popover`](./popover.md), optional [`search`](./search.md), and checkbox list are author markup.
-> - **Does NOT emit events of its own:** `data-ashlar-table-columns-hidden` is the observable state surface. The only event it sends is the table's own `ashlar-table:request-relock`.
+> - **Does NOT emit events of its own:** `data-ashlar-table-columns-hidden` is the observable state surface. It sends only two events of the table: `ashlar-table:request-relock` and `ashlar-table:collect-rows`.
 > - **Does NOT work without a `table` host:** It relies on `ashlar-table:rows-rendered` and `ashlar-table:request-relock` on the [`table`](./table.md) host.
 
 ---
@@ -158,7 +158,7 @@ Author required column checkboxes as `checked disabled`. On virtual or data-driv
 
 | Property / Method | Type | Description |
 |---|---|---|
-| `element.ashlarTableColumns.destroy()` | `Function` | Removes event listeners, clears `hidden` on cells currently in the DOM, and deletes `element.ashlarTableColumns`. |
+| `element.ashlarTableColumns.destroy()` | `Function` | Removes event listeners, clears `hidden` on every cell, including server-written rows outside the DOM, and deletes `element.ashlarTableColumns`. |
 
 ### Events API
 
@@ -166,6 +166,7 @@ Author required column checkboxes as `checked disabled`. On virtual or data-driv
 |---|---|---|---|---|
 | `ashlar-table:rows-rendered` | Listens | No | Fired by [`table`](./table.md) after rewriting rows in `<tbody>`; re-marks every rendered row in both directions without requesting a relock. | *(no payload)* |
 | `ashlar-table:request-relock` | Emits | No | Requests [`table`](./table.md) to measure and apply the column-width lock after an attribute apply when `table > colgroup` exists. | *(no payload)* |
+| `ashlar-table:collect-rows` | Emits | No | Dispatched on the table host by `destroy()`. [`table`](./table.md) sets `detail.rows` to the server-written rows, including those outside the DOM; with no answer the `<tbody>` rows are used. | `{ rows: HTMLTableRowElement[]\|null }` |
 
 ---
 
@@ -201,7 +202,6 @@ No component stylesheet is injected. Visibility relies on the native `hidden` at
 > 4. **Authored `<colgroup>` incompatibility:** Do not combine `table-columns` with an authored `<colgroup>` (an authored colgroup means the author owns the layout, and its `<col>` slots do not follow hidden cells, so widths misalign).
 > 5. **Nested search clear button:** A `<search>` inside the column popover must carry `data-ashlar-search-clear-for="<list id>"` on its clear button.
 > 6. **Selector removal leaves the lock:** Removing `data-ashlar-table-columns` at runtime shows columns again while keeping the current column-width lock until [`table`](./table.md) locks again.
-> 7. **Detached SSR-virtual rows:** SSR-virtual rows cached out of the DOM by [`table`](./table.md) are re-marked only when rendered again; destroying the component while such rows are out of the DOM leaves their `hidden` flags until the table is rebuilt.
 
 ---
 

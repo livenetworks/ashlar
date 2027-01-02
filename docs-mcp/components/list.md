@@ -217,7 +217,7 @@ In Data-Driven mode, the list requests data via coordinator events and populates
 | `data-ashlar-item` | Template element | `Flag` | - | Identifies a row/card element inside a template or hydrated list. |
 | `data-ashlar-item-id` | `[data-ashlar-item]` | `String` | - | Unique ID of the row item (mapped from the data record). |
 | `data-ashlar-item-select` | `<input>` | `Flag` | - | Checkbox inside the row template for toggling row selection. |
-| `data-ashlar-list-select-all` | `<input>` | `Flag` | - | Global checkbox to select or deselect all items simultaneously. |
+| `data-ashlar-list-select-all` | `<input>` | `Flag` | - | Selects every item that passes the current search and filter, including items outside the DOM; unchecking leaves filtered-out selections alone. Its `checked` and `indeterminate` states follow the filtered set. Hidden in windowed mode. |
 | `data-ashlar-list-field` | Sub-element | `String` | - | Placed on elements within a row to map their value (via `readValue()`) to a property of the parsed record for local sorting/filtering. |
 | `data-ashlar-item-action` | `<button>` | `String` | - | Declares a named action on the item. Click bubbles up as `ashlar-list:item-action`. |
 | `data-ashlar-list-total` | `<span>` | `Flag` | - | Displays total number of records. |

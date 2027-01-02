@@ -351,15 +351,17 @@ run('demo/admin/table.html', async ({ page }) => {
 	await clickFilter('category', null);
 	await expectVisible(ALL_IDS, 'resetting the filter shows every row in the original order');
 
-	// ═══ 6. Persist ═══════════════════════════════════════════
+	// ═══ 6. URL query ═════════════════════════════════════════
 
-	section('Persist: search term survives a reload (data-ashlar-persist on the table)');
+	section('URL query: search term survives a reload (data-ashlar-query="q" on the input)');
 	await load();
 	await typeSearch('usb');
 	await expectVisible([3, 18, 19], 'search "usb"');
-	const stored = await page.waitForFunction(() => localStorage.getItem('ashlar:demo-table:data-ashlar-search') === 'usb', { timeout: 5000 })
+	const inUrl = await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'usb', { timeout: 5000 })
 		.then(() => true, () => false);
-	assert(stored, 'localStorage "ashlar:demo-table:data-ashlar-search" holds "usb"');
+	assert(inUrl, 'the URL holds ?q=usb');
+	const stored = await page.evaluate(() => localStorage.getItem('ashlar:demo-table:data-ashlar-search'));
+	assert(stored === null, 'the URL owns the term, so data-ashlar-persist stores nothing');
 	await page.reload({ waitUntil: 'load' });
 	await ready();
 	await expectVisible([3, 18, 19], 'after reload the search is re-applied');

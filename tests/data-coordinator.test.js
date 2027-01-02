@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
-import { setupAttrObserver } from './_attr-observer-env.js';
+import { installBundlerResolve, setupAttrObserver } from './_attr-observer-env.js';
 
 import {
 	normalizeDataQuery,
@@ -130,13 +129,7 @@ test('MutationReceipts correlates wait, resolve, reject, and close lifecycle', a
 // ─── Coordinator instance ──────────────────────────────
 
 // The source uses bundler-style specifiers that Node does not resolve on its own.
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		if (specifier === '../../core') return nextResolve('../../core/index.js', context);
-		if (specifier === './data-read-policy' || specifier === './mutation-receipts') return nextResolve(specifier + '.js', context);
-		return nextResolve(specifier, context);
-	}
-});
+installBundlerResolve();
 
 setupAttrObserver();
 Object.assign(globalThis.document, { removeEventListener: () => {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null });

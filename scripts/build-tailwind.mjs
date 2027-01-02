@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 
 const REPO_ROOT = resolve();
@@ -25,7 +25,9 @@ execSync(`"${twBin}" -i theme/tailwind/entry.css -o dist/ashlar-tailwind.css --m
 const builtFile = join(distDir, 'ashlar-tailwind.css');
 if (existsSync(builtFile)) {
 	copyFileSync(builtFile, join(demoDistDir, 'ashlar-tailwind.css'));
-	copyFileSync(builtFile, join(adminDistDir, 'admin-tailwind.css'));
+	const adminFile = join(adminDistDir, 'admin-tailwind.css');
+	copyFileSync(builtFile, adminFile);
+	appendFileSync(adminFile, '\n' + readFileSync(join(REPO_ROOT, 'demo/admin/src/tailwind/pages.css'), 'utf8'));
 	const bytes = statSync(builtFile).size;
 	console.log(`✓ Tailwind v4 bundle built & mirrored (${(bytes / 1024).toFixed(1)} KB)`);
 } else {

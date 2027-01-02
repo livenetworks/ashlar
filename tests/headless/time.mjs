@@ -302,9 +302,9 @@ run('demo/admin/time.html', async ({ page }) => {
 		const sel = '#demo-modes-table tbody tr:nth-child(4) time';
 		const want = await textOf(sel);
 		await page.evaluate(s => { document.querySelector(s).textContent = 'overwritten'; }, sel);
-		assert(await textOf(sel) === 'overwritten', 'text overwritten by hand');
+		assert(await waitText(sel, want) === want, `text overwritten by hand is rendered again as "${want}"`);
 		await page.evaluate(s => document.querySelector(s).ashlarTime.render(), sel);
-		assert(await textOf(sel) === want, `el.ashlarTime.render() restores "${want}"`);
+		assert(await textOf(sel) === want, `el.ashlarTime.render() keeps "${want}"`);
 	});
 
 	// ─── Locale change broadcast ───────────────────────────────
@@ -323,6 +323,40 @@ run('demo/admin/time.html', async ({ page }) => {
 		await page.evaluate(() => document.documentElement.setAttribute('lang', 'en'));
 		const wantEn = await exp('rel', 'en', -3, 'hour');
 		assert(await waitText(sel, wantEn) === wantEn, 'lang restored to en re-renders back');
+	});
+
+	await check('Language without browser support: dictionary registered after the first render', async () => {
+		const r = await page.evaluate(async () => {
+			const root = document.documentElement;
+			const el = document.querySelector('#demo-modes-table time[data-ashlar-time="full"]');
+			const settle = () => new Promise(resolve => setTimeout(resolve, 50));
+			const switchTo = async lang => { root.setAttribute('lang', lang); await settle(); return el.textContent; };
+			const lang = ['mk', 'mi', 'bo', 'ia', 'tlh'].find(l => Intl.DateTimeFormat.supportedLocalesOf(l).length === 0);
+			const months = Array.from({ length: 12 }, (_, i) => 'month' + (i + 1));
+
+			const before = await switchTo(lang);
+			window.Ashlar.registerLocaleFallback(lang, { monthsLong: months, monthsShort: months });
+			el.ashlarTime.render();
+			const after = el.textContent;
+			const german = await switchTo('de');
+			const again = await switchTo(lang);
+
+			const proto = Intl.DateTimeFormat.prototype;
+			const original = proto.resolvedOptions;
+			let calls = 0;
+			proto.resolvedOptions = function () { calls++; return original.call(this); };
+			for (let i = 0; i < 5; i++) el.ashlarTime.render();
+			proto.resolvedOptions = original;
+
+			await switchTo('en');
+			return { lang, before, after, german, again, calls, ms: Number(el.getAttribute('datetime')) * 1000 };
+		});
+		assert(!!r.lang, `the browser has no date format for "${r.lang}"`);
+		assert(!r.before.includes('month'), `no dictionary yet: the browser's own format ("${r.before}")`);
+		assert(/^\d+ month\d+ \d{4}, \d\d:\d\d$/.test(r.after), `registered later: the dictionary is used ("${r.after}")`);
+		assert(r.german === await exp('full', 'de', r.ms), `lang=de: German format ("${r.german}")`);
+		assert(r.again === r.after, `back to "${r.lang}": the dictionary again ("${r.again}")`);
+		assert(r.calls === 0, `a repeated render does not resolve the language again (got ${r.calls} calls)`);
 	});
 
 	// ─── Edge cases ────────────────────────────────────────────

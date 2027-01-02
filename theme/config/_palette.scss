@@ -278,6 +278,11 @@
 	--btn-border-hover: var(--border-strong);
 }
 
+// A surface value set outside an island was resolved in the other polarity: the island's cards use its own.
+:where([data-ashlar-mode]) {
+	--nested-card-bg: initial;
+}
+
 // ---------------------------------------------------------------------------
 // Default dark lift — brighter accent with an ink label on dark surfaces.
 // Zero specificity; [data-ashlar-theme] subtrees are excluded so an ancestor theme's

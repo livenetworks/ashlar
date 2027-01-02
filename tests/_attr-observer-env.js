@@ -1,5 +1,26 @@
+import { registerHooks } from 'node:module';
+
 // Shared setup for the attribute-observer tests: a fresh window, a fake document, and a MutationObserver
 // that hands the attribute callback to the test so records can be fired by hand.
+
+let _bundlerResolveInstalled = false;
+
+// Lets Node load component sources that use bundler-style imports (`../../core`, extensionless `./foo`).
+export function installBundlerResolve() {
+	if (_bundlerResolveInstalled) return;
+	_bundlerResolveInstalled = true;
+	registerHooks({
+		resolve(specifier, context, nextResolve) {
+			if (specifier === '../../core' || specifier === '../../../core') {
+				return nextResolve(specifier + '/index.js', context);
+			}
+			if (specifier.startsWith('./') && !specifier.endsWith('.js')) {
+				return nextResolve(specifier + '.js', context);
+			}
+			return nextResolve(specifier, context);
+		}
+	});
+}
 
 export function setupAttrObserver({ debug = false, sink = null } = {}) {
 	const saved = { window: globalThis.window, document: globalThis.document, observer: globalThis.MutationObserver };

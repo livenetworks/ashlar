@@ -52,6 +52,12 @@ import {
 
 	// ─── Component Helpers ────────────────────────────────────
 
+	// On a text element data-ashlar-date holds either a date or a format. A format is a keyword, or a pattern: it has
+	// d, M or y and is not itself a date.
+	function _isFormat(value) {
+		return KEYWORD_RE.test(value) || (/[dMy]/.test(value) && !parseDateInput(value) && !parseTypedDate(value));
+	}
+
 	function _notifyChange(self, iso, date) {
 		dispatch(self.dom, 'ashlar-date:change', {
 			value: iso,
@@ -318,7 +324,7 @@ import {
 		let attrSource = null;
 		if (datetimeAttr !== null && datetimeAttr !== '') {
 			attrSource = datetimeAttr;
-		} else if (dateAttr !== null && dateAttr !== '' && dateAttr !== 'true' && !KEYWORD_RE.test(dateAttr)) {
+		} else if (dateAttr !== null && dateAttr !== '' && dateAttr !== 'true' && !_isFormat(dateAttr)) {
 			attrSource = dateAttr;
 		}
 
@@ -365,7 +371,7 @@ import {
 				let format = formatAttr;
 				if (!format) {
 					const dateAttr = this.dom.getAttribute('data-ashlar-date');
-					if (dateAttr && KEYWORD_RE.test(dateAttr)) {
+					if (dateAttr && _isFormat(dateAttr)) {
 						format = dateAttr;
 					}
 				}

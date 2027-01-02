@@ -107,11 +107,9 @@ import {
 				return;
 			}
 
-			const items = self._getMenuItems().filter(isVisible);
-			if (items.length === 0) return;
-
 			// Open from trigger on ArrowDown or ArrowUp
 			if (!isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+				if (self._getMenuItems().length === 0) return;
 				e.preventDefault();
 				self.toggleEl.setAttribute('data-ashlar-toggle', 'open');
 				// Macrotask deferral: ensures ashlar-toggle's MutationObserver microtask has finished opening and showing the popover before moving focus
@@ -123,6 +121,9 @@ import {
 				}, 0);
 				return;
 			}
+
+			const items = self._getMenuItems().filter(isVisible);
+			if (items.length === 0) return;
 
 			if (!isOpen) return;
 

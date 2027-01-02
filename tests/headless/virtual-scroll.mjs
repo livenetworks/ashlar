@@ -372,7 +372,7 @@ run('virtual scroll of ashlar-list and ashlar-table in every layout', async ({ p
 
 		await click('#v thead input');
 		const all = await selection();
-		assert(all.count === all.shown && all.on.split(',').length === all.shown && all.all, `select-all selects the ${all.shown} rows in the DOM`);
+		assert(all.count === 300 && all.on.split(',').length === all.shown && all.all, `select-all selects all 300 rows, ${all.shown} of them in the DOM`);
 		await scrollTo(page, 6000);
 		await scrollTo(page, 0);
 		assert((await selection()).on === all.on, 'they came back selected');

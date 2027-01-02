@@ -24,6 +24,14 @@
 			"type": "marker",
 			"description": "Resize handle written into a resizable <th> by the component"
 		},
+		"data-ashlar-table-resize-label": {
+			"direction": "author",
+			"sources": [
+				"src/table-resize.js"
+			],
+			"type": "string",
+			"description": "Accessibility label of the resize handles, followed by the name of the column"
+		},
 		"data-ashlar-table-resize-max": {
 			"direction": null,
 			"sources": [
@@ -47,7 +55,7 @@
 			],
 			"type": "string",
 			"fallback": "",
-			"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a drag ends, persistable"
+			"description": "Column widths in pixels, comma-separated, one per column-header cell; written when a resize ends, persistable"
 		}
 	}
 }

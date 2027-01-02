@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { run, assert, sleep } from './_harness.mjs';
 
 // Runaway-loop diagnostics (ashlar-core loop-watch.js) and project attribute prefixes.
@@ -21,6 +24,14 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 			failures.push(`${title}: ${err.message}`);
 		}
 	}
+
+	const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+	await page.setRequestInterception(true);
+	page.on('request', req => {
+		const match = /\/(components\/core\/[\w-]+\.js)$/.exec(new URL(req.url()).pathname);
+		if (!match) return req.continue();
+		return req.respond({ status: 200, contentType: 'text/javascript', body: readFileSync(join(repoRoot, match[1])) });
+	});
 
 	const warnings = [];
 	page.on('console', msg => {
@@ -69,14 +80,17 @@ run('loop diagnostics and project prefixes', async ({ page, baseUrl }) => {
 
 	let nativeOk = false;
 	await guarded('native import of ashlar-core', async () => {
-		const facts = await page.evaluate(async () => {
-			const core = await import(new URL('../../components/core/index.js', location.href).href);
+		// The module URL is built from the site root. The demo server answers 404 for the component sources
+		// (.htaccess rewrites every file to demo/), so they are read from disk.
+		const coreUrl = new URL('../components/core/index.js', baseUrl).href;
+		const facts = await page.evaluate(async url => {
+			const core = await import(url);
 			window.__core = core;
 			return {
 				nativeImport: typeof core.createBatcher === 'function',
 				onWindow: { createBatcher: typeof window.Ashlar.createBatcher, dispatch: typeof window.Ashlar.dispatch, observeAttributes: typeof window.Ashlar.observeAttributes, fill: typeof window.Ashlar.fill }
 			};
-		});
+		}, coreUrl);
 		console.log('  facts', JSON.stringify(facts));
 		assert(facts.nativeImport, 'native ES-module import of ashlar-core works');
 		nativeOk = true;

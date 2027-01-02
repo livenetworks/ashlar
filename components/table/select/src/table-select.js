@@ -1,5 +1,4 @@
-import { attrStr, dispatch, registerComponent, restoreHidden, setHidden, setNumberValue } from '../../../core';
-import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './table-select-model.js';
+import { attrStr, calculateSelectionState, dispatch, registerComponent, restoreHidden, setHidden, setNumberValue, toggleRowSelection, toggleSelectAll } from '../../../core';
 
 (function () {
 	const DOM_SELECTOR = 'data-ashlar-table-select';
@@ -30,12 +29,16 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		el[DOM_ATTRIBUTE]?._syncWindowed();
 	}
 
+	function _applyAllLabel(el) {
+		el[DOM_ATTRIBUTE]?._syncAllLabel();
+	}
+
 	// ─── Attribute Contract (SSOT) ──────────────────────────
 	const ATTRIBUTES = {
 		'data-ashlar-table-select':           { type: 'marker', effect: _applySelect, description: 'Opt-in row selection on a table host; removing it destroys the component' },
 		'data-ashlar-table-select-row':       { type: 'trigger', description: 'Row selection checkbox' },
-		'data-ashlar-table-select-all':       { type: 'trigger', description: 'Header cell or checkbox that selects every rendered row' },
-		'data-ashlar-table-select-all-label': { type: 'string', description: 'Accessibility label of the select-all checkbox the component creates in a header cell' },
+		'data-ashlar-table-select-all':       { type: 'trigger', description: 'Header cell or checkbox that selects every row that passes the table filter' },
+		'data-ashlar-table-select-all-label': { type: 'string', effect: _applyAllLabel, description: 'Accessibility label of the select-all checkbox the component creates in a header cell' },
 		'data-ashlar-table-select-count':     { type: 'marker', description: 'Footer element that shows the number of selected rows' },
 		'data-ashlar-table-select-checked':   { type: 'marker', description: 'Written on each selected row by the component' },
 		'data-ashlar-table-source':           { type: 'string', effect: _applySource, description: 'Read from the table: a change of the source clears the selection' },
@@ -95,28 +98,23 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		if (this._all && this._all.tagName === 'TH') {
 			const cb = document.createElement('input');
 			cb.type = 'checkbox';
-			cb.setAttribute('aria-label', dom.getAttribute(LABEL_ATTR) || 'Select all');
 			this._all.appendChild(cb);
 			this._all = cb;
 			this._createdAll = true;
+			this._syncAllLabel();
 		}
 		if (this._all) {
 			this._authoredAll = { checked: this._all.checked, indeterminate: this._all.indeterminate };
 			this._onAll = function () {
 				const checked = self._all.checked;
-				const rows = self.tbody ? self.tbody.querySelectorAll(ROW_SELECTOR) : [];
-				const ids = [];
-				for (let i = 0; i < rows.length; i++) {
-					const id = rows[i].getAttribute(ROW_ID_ATTR);
-					if (id == null) continue;
-					ids.push(id);
-					_mark(rows[i], checked);
-					const box = rows[i].querySelector(ROW_BOX_SELECTOR);
-					if (box) box.checked = checked;
-				}
+				const ids = self._filteredIds();
 				self.selectedIds = toggleSelectAll(self.selectedIds, ids, checked);
+				const state = calculateSelectionState(ids, self.selectedIds);
+				self._all.checked = state.isAllSelected;
+				self._all.indeterminate = state.isIndeterminate;
+				self._markRows();
 				const table = attrStr(dom, TABLE_ATTR, '');
-				dispatch(dom, 'ashlar-table-select:all', { table: table, selected: checked });
+				dispatch(dom, 'ashlar-table-select:all', { table: table, selected: state.isAllSelected });
 				dispatch(dom, 'ashlar-table-select:change', { table: table, selectedIds: self.selectedIds, count: self.selectedCount });
 				self._syncCount();
 			};
@@ -130,11 +128,21 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		};
 		dom.addEventListener('ashlar-table:rows-rendered', this._onRowsRendered);
 
+		// The rows that pass the filter change only here, never while scrolling, so a scroll frame skips this pass.
+		this._onRowSetChanged = function (e) {
+			if (e.target !== dom) return;
+			self._updateAll();
+		};
+		dom.addEventListener('ashlar-table:ready', this._onRowSetChanged);
+		dom.addEventListener('ashlar-table:filter', this._onRowSetChanged);
+		dom.addEventListener('ashlar-table:rendered', this._onRowSetChanged);
+
 		// A coordinator asks for the selection to be cleared; it is dispatched on the table host.
 		this._onRequestClear = function (e) {
 			if (e.target !== dom) return;
-			self.selectedIds = toggleSelectAll(self.selectedIds, Array.from(self.selectedIds), false);
+			self.selectedIds = new Set();
 			self._markRows();
+			self._updateAll();
 			self._syncCount();
 			dispatch(dom, 'ashlar-table-select:change', { table: attrStr(dom, TABLE_ATTR, ''), selectedIds: self.selectedIds, count: 0 });
 		};
@@ -145,6 +153,7 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		this._readAuthored();
 		this._syncWindowed();
 		this._markRows();
+		this._updateAll();
 		this._syncCount();
 		return this;
 	}
@@ -160,6 +169,27 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		dispatch(this.dom, 'ashlar-table:collect-rows', request);
 		if (request.rows) return request.rows;
 		return this.tbody ? this.tbody.querySelectorAll(ROW_SELECTOR) : [];
+	};
+
+	AshlarTableSelect.prototype._syncAllLabel = function () {
+		if (this._createdAll && this._all) {
+			this._all.setAttribute('aria-label', this.dom.getAttribute(LABEL_ATTR) || 'Select all');
+		}
+	};
+
+	// The ids select-all covers: every row that passes the table's filter. The table answers while it keeps some of
+	// them out of the DOM; with no answer the tbody holds them all.
+	AshlarTableSelect.prototype._filteredIds = function () {
+		const request = { filteredIds: null };
+		dispatch(this.dom, 'ashlar-table:collect-rows', request);
+		if (request.filteredIds) return request.filteredIds;
+		const rows = this.tbody ? this.tbody.querySelectorAll(ROW_SELECTOR) : [];
+		const ids = [];
+		for (let i = 0; i < rows.length; i++) {
+			const id = rows[i].getAttribute(ROW_ID_ATTR);
+			if (id != null) ids.push(id);
+		}
+		return ids;
 	};
 
 	// Rows whose checkbox is checked and that have an id are selected from the start.
@@ -184,19 +214,12 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 			const box = rows[i].querySelector(ROW_BOX_SELECTOR);
 			if (box && box.checked !== selected) box.checked = selected;
 		}
-		this._updateAll();
 	};
 
-	// The select-all checkbox shows whether every rendered row, some of them, or none is selected.
+	// The select-all checkbox shows whether all, some or none of the rows it covers are selected.
 	AshlarTableSelect.prototype._updateAll = function () {
 		if (!this._all || !this.tbody) return;
-		const rows = this.tbody.querySelectorAll(ROW_SELECTOR);
-		const ids = [];
-		for (let i = 0; i < rows.length; i++) {
-			const id = rows[i].getAttribute(ROW_ID_ATTR);
-			if (id != null) ids.push(id);
-		}
-		const state = calculateSelectionState(ids, this.selectedIds);
+		const state = calculateSelectionState(this._filteredIds(), this.selectedIds);
 		this._all.checked = state.isAllSelected;
 		this._all.indeterminate = state.isIndeterminate;
 	};
@@ -220,8 +243,9 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 	// The table's source changed: the selection belongs to the old rows. No event is sent.
 	AshlarTableSelect.prototype._onSource = function () {
 		this._syncWindowed();
-		this.selectedIds.clear();
+		this.selectedIds = new Set();
 		this._markRows();
+		this._updateAll();
 		this._syncCount();
 	};
 
@@ -229,6 +253,9 @@ import { calculateSelectionState, toggleRowSelection, toggleSelectAll } from './
 		// Only the instance that owns the host tears it down (DOCTRINE.md:148); the claim is released last.
 		if (this.dom[DOM_ATTRIBUTE] !== this) return;
 		this.dom.removeEventListener('ashlar-table:rows-rendered', this._onRowsRendered);
+		this.dom.removeEventListener('ashlar-table:ready', this._onRowSetChanged);
+		this.dom.removeEventListener('ashlar-table:filter', this._onRowSetChanged);
+		this.dom.removeEventListener('ashlar-table:rendered', this._onRowSetChanged);
 		this.dom.removeEventListener('ashlar-table-select:request-clear', this._onRequestClear);
 		if (this.tbody) this.tbody.removeEventListener('change', this._onRowChange);
 		if (this._all) {

@@ -17,8 +17,9 @@ const OCEAN_LIGHT = '190 80% 24%';
 const SUNSET_LIGHT = '10 80% 36%';
 const MIDNIGHT_DARK = '265 70% 75%';   // card carries data-ashlar-mode="dark"
 const GLASS = '218 95% 71%';           // no polarity block, one value in both
-// [source] _theme.scss root: :root{--brand-primary:221 83% 43%} in _palette.scss
-const ROOT_BRAND = '221 83% 43%';
+// [source] _palette.scss: :where(:root) { --brand-primary }
+const ROOT_BRAND = '201 96% 32%';
+const ROOT_BRAND_DARK = '199 89% 64%';
 
 run('demo/scoped-theme.html', async ({ page }) => {
 
@@ -92,7 +93,7 @@ run('demo/scoped-theme.html', async ({ page }) => {
 		// root <html> + nested light card
 		assert(counts.modeLight === 2, `2 data-ashlar-mode="light" scopes (html, nested island), got ${counts.modeLight}`);
 		assert(counts.themes.join() === 'ocean,sunset,midnight,glass', `data-ashlar-theme islands ocean,sunset,midnight,glass, got ${counts.themes.join()}`);
-		assert(counts.ln === 0, 'no live data-ashlar-* components on the page (CSS-only)');
+		assert(counts.ashlar === 0, 'no live data-ashlar-* components on the page (CSS-only)');
 		for (const [name, sel] of Object.entries(SEL)) {
 			const n = await page.evaluate(s => document.querySelectorAll(s).length, sel);
 			assert(n === 1, `island selector ${name} matches exactly one element`);
@@ -169,7 +170,8 @@ run('demo/scoped-theme.html', async ({ page }) => {
 		const rootCardBrand = await fieldToken('light-name', '--brand-primary');
 		const darkCardBrand = await fieldToken('dark-server', '--brand-primary');
 		assert(rootCardBrand === ROOT_BRAND, 'root canvas card keeps the root brand (no leak from sibling islands)');
-		assert(darkCardBrand === ROOT_BRAND, 'dark-mode island without data-ashlar-theme keeps the root brand (polarity does not change brand)');
+		// docs-mcp/css/theming.md "Default Dark Lift": outside any [data-ashlar-theme] the brand lifts on dark surfaces.
+		assert(darkCardBrand === ROOT_BRAND_DARK, `dark-mode island without data-ashlar-theme gets the default dark lift ${ROOT_BRAND_DARK}, got ${darkCardBrand}`);
 
 		// [source] _palette.scss: --color-primary derives from --brand-primary at every scope;
 		// --color-accent = hsl(var(--color-primary)). A scope where brand moved but these did not is half-themed.

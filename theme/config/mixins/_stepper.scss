@@ -59,6 +59,7 @@
 				background: var(--color-accent);
 			}
 			> [data-ashlar-step-label] {
+				--color-fg: var(--fg-default);
 				color: var(--color-fg);
 			}
 		}
@@ -70,6 +71,7 @@
 				box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 20%, transparent);
 			}
 			> [data-ashlar-step-label] {
+				--color-fg: var(--fg-default);
 				color: var(--color-fg);
 				font-weight: var(--font-semibold);
 			}

@@ -27,7 +27,7 @@
 |---|---|---|
 | `table` (`data-ashlar-table`) | Any tabular data. Sorting, filtering, search, virtual scrolling. SSR **or** data-driven mode | Static tables with no interactivity → plain `<table>`; card grids → `list` |
 | `table-select` (`data-ashlar-table-select`) | Opt-in row selection on a `table`: row checkboxes, select-all, selected count | Selection in card lists → `list`; two-list picking → `picklist` |
-| `table-resize` (`data-ashlar-table-resize`) | Opt-in column resizing on a `table` by dragging header handles | Showing or hiding columns → `table-columns` |
+| `table-resize` (`data-ashlar-table-resize`) | Opt-in column resizing on a `table` by dragging header handles or using arrow keys | Showing or hiding columns → `table-columns` |
 | `table-columns` (`data-ashlar-table-columns`) | Opt-in column visibility on a `table`, driven by checkboxes | Hiding rows → `filter` / `search` |
 | `list` | Repeating cards, rows, or grids with virtual scrolling, search, filter, sort, and selection | Tabular column grids → `table`; dynamic editable form rows → `repeater` |
 | `stat` | Metric count display resolved from a `data-coordinator` / `data-store` via events | Static KPI cards with server-rendered numbers → CSS `stat-card` |
@@ -119,7 +119,7 @@
 | `time` | Auto-updating relative timestamps | Precise absolute dates → plain `<time>` |
 | `obfuscator` | Anti-crawler text & email/phone/link obfuscation (`data-ashlar-obfuscator`) | Cryptographic encryption at rest/in transit → `core` / `crypto` |
 | `translations` | Multi-language form field cloning (`data-ashlar-translatable`) with locale dropdown & active badges | Static UI label translation → dictionary (`<ul hidden>`) / `Intl`; RTL layout (CSS concern) |
-| `persist` | Automatic `localStorage` attribute persistence for `toggle`, `tabs`, `filter`, `search`, `sort` | Record collections → `data-store`; pre-paint `<html>` theme/polarity attributes → `theme` |
+| `persist` | Automatic `localStorage` attribute persistence for `toggle`, `tabs`, `filter`, `search`, `sort`, `table-resize`, `table-columns` | Record collections → `data-store`; pre-paint `<html>` theme/polarity attributes → `theme` |
 | `theme` (`ashlar-theme.iife.js`) | Synchronous `<head>` pre-paint bootstrap restoring validated `mode`, `skin`, `theme`, and `density` from `localStorage` onto `<html>` to eliminate dark/light FOUC | Component-level state persistence in `<body>` → `persist`; CSS token definitions → `css/theming` |
 | `icon` | Sprite-based icons, localStorage-cached | Inline one-off SVGs |
 
@@ -147,7 +147,7 @@ Only the flags that change a decision. Everything else → `get_attribute`.
 
 - `ashlar-table` + `data-ashlar-table-window` → server-side sliding-window virtualization exists; don't hand-roll paging.
 - `form` + `data-ashlar-data-coordinator-scope` → local-first write path; the coordinator claims submit, so **do not** also add `ajax`.
-- `data-ashlar-persist` → available on `toggle`, `tabs`, `filter`, `search`, and `sort` for localStorage state.
+- `data-ashlar-persist` → available on `toggle`, `tabs`, `filter`, `search`, `sort`, `table-resize`, and `table-columns` for localStorage state.
 - `theme` (`dist/ashlar-theme.iife.js` / `@livenetworks/ashlar/theme-init.js`) → load synchronously in `<head>` before stylesheets (never `defer`, `async`, or `type="module"`) to restore `localStorage` theme preferences onto `<html>` without FOUC.
 - `accordion` → removing the wrapper attribute turns panels multi-open. No config needed.
 - `toast` → server can render items directly for SSR flash messages; JS only hydrates timers.

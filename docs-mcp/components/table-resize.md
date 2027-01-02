@@ -3,7 +3,7 @@ name: table-resize
 classification: simple
 status: stable
 domain: frontend
-summary: Opt-in column resize for a table host: drag handles in the header cells, widths stored in an attribute and applied through the table's column lock.
+summary: Opt-in column resize for a table host: pointer and keyboard handles in the header cells, widths stored in an attribute and applied through the table's column lock.
 source: components/table/resize/src/table-resize.js
 tags: [table, resize, columns, widths]
 ---
@@ -12,7 +12,7 @@ tags: [table, resize, columns, widths]
 
 > **Classification:** 🟢 Simple sub-component of [`table`](./table.md) (same `data-ashlar-table` host)  
 > Opt in with `data-ashlar-table-resize="independent"` or `"adjacent"` on a `data-ashlar-table` host.
-> Injects drag handles into resizable `<th>` elements, paints inline `<col>` widths while dragging, and commits comma-separated pixel widths to `data-ashlar-table-resize-widths` when a drag ends.
+> Injects handles into resizable `<th>` elements, paints inline `<col>` widths while one is dragged or moved with the arrow keys, and commits comma-separated pixel widths to `data-ashlar-table-resize-widths` when the resize ends.
 > It supplies widths through `ashlar-table:lock-columns` and requests relocks through `ashlar-table:request-relock`; the table owns the `<colgroup>` lock.
 
 ---
@@ -22,9 +22,9 @@ tags: [table, resize, columns, widths]
 `table-resize` provides opt-in column resizing for a [`table`](./table.md) host. Its source lives at [`../../components/table/resize/src/table-resize.js`](../../components/table/resize/src/table-resize.js) with pure helpers in [`../../components/table/resize/src/table-resize-model.js`](../../components/table/resize/src/table-resize-model.js).
 
 * **Modes:** `independent` writes `<col>` widths in `px` and sets `table.style.width` to their sum (the host switches to `overflow-x: auto`). `adjacent` writes `<col>` widths as percentages of their sum and leaves table width untouched; the last column has no handle. Absent, bare, or invalid mode values leave resize off.
-* **Handles:** Writes a `<span data-ashlar-table-resize-handle role="separator" aria-orientation="vertical">` into each `<th>` of the last `thead` row except `colSpan > 1`, cells with `min >= max`, and the last cell in `adjacent` mode. Default minimum width is `max(40, computed CSS min-width)`; default maximum is `Infinity`.
-* **Widths attribute:** `data-ashlar-table-resize-widths` holds comma-separated positive pixel numbers, one per column-header cell. Invalid values (wrong count, non-number, `<= 0`) are ignored without rewriting the attribute. Written once on pointerup, never per drag frame.
-* **Lock seam:** Listens to `ashlar-table:lock-columns` on the table host and fills `detail.lock` with `storedColumnLock(...)` when valid widths exist (after checking `<col>` count on an adopted `<colgroup>`), or with `columnLock(natural, hostWidth)` when resize is on without valid widths on a CSS `table-layout: fixed` non-adopted table. Dispatches `ashlar-table:request-relock` on mount/attribute sync when widths or a `<colgroup>` exist, and at drag start when no `<colgroup>` exists or `lock-columns` has not yet fired.
+* **Handles:** Writes a focusable `<span data-ashlar-table-resize-handle role="separator" aria-orientation="vertical" tabindex="0">` with a name and ARIA values into each `<th>` of the last `thead` row except `colSpan > 1`, cells with `min >= max`, and the last cell in `adjacent` mode. Default minimum width is `max(40, computed CSS min-width)`; default maximum is `Infinity`.
+* **Widths attribute:** `data-ashlar-table-resize-widths` holds comma-separated positive pixel numbers, one per column-header cell. Invalid values (wrong count, non-number, `<= 0`) are ignored without rewriting the attribute. Written once when a resize ends (pointerup, keyup or blur), never per frame.
+* **Lock seam:** Listens to `ashlar-table:lock-columns` on the table host and fills `detail.lock` with `storedColumnLock(...)` when valid widths exist (after checking `<col>` count on an adopted `<colgroup>`), or with `columnLock(natural, hostWidth)` when resize is on without valid widths on a CSS `table-layout: fixed` non-adopted table. Dispatches `ashlar-table:request-relock` on mount/attribute sync when widths or a `<colgroup>` exist, and at the start of a resize when no `<colgroup>` exists or `lock-columns` has not yet fired.
 
 > [!IMPORTANT]
 > **What the component does NOT do (Orthogonality Doctrine):**
@@ -112,10 +112,11 @@ Space is traded between a column and its right neighbor while the table width fo
 | Attribute | Element | Type / Values | Default | Description |
 |---|---|---|---|---|
 | `data-ashlar-table-resize` | Table host | `'independent'\|'adjacent'` | `""` (off) | Opt-in column resize mode: `independent` (table width follows) or `adjacent` (next column gives or takes the difference). |
-| `data-ashlar-table-resize-widths` | Table host | `String` | `""` | Comma-separated positive pixel widths, one per column-header cell; written once when a drag ends, persistable via `data-ashlar-persist`. |
+| `data-ashlar-table-resize-widths` | Table host | `String` | `""` | Comma-separated positive pixel widths, one per column-header cell; written once when a drag or key resize ends, persistable via `data-ashlar-persist`. |
+| `data-ashlar-table-resize-label` | Table host | `String` | `"Resize column"` | Accessibility label of the handles, followed by the column name (`Resize column: Name`). |
 | `data-ashlar-table-resize-min` | `<th>` | `Float` | `max(40, CSS min-width)` | Minimum width in pixels of a resizable column. |
 | `data-ashlar-table-resize-max` | `<th>` | `Float` | `Infinity` | Maximum width in pixels of a resizable column. |
-| `data-ashlar-table-resize-handle` | `<span>` inside `<th>` | `Marker` | — | Resize handle injected into each resizable `<th>` (`role="separator"`, `aria-orientation="vertical"`). |
+| `data-ashlar-table-resize-handle` | `<span>` inside `<th>` | `Marker` | — | Resize handle injected into each resizable `<th>` (`role="separator"`, `aria-orientation="vertical"`, `tabindex="0"`, `aria-label`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`). |
 | `data-ashlar-persist` | Table host | Presence \| `String` (key) | Absent | Opt-in persistence for `data-ashlar-table-resize-widths`. Uses `el.id` when bare or the attribute value as key. |
 | `data-ashlar-persist-scope` | Table host | `"page"` | Absent (global) | Scopes the persisted key to the current URL pathname. |
 
@@ -138,7 +139,7 @@ Space is traded between a column and its right neighbor while the table width fo
 
 - **Storage:** `localStorage` via [`persist`](./persist.md) when `data-ashlar-persist` is present on the table host.
 - **Key format:** `ashlar:{id}:data-ashlar-table-resize-widths` (global), or `ashlar:{id}:{pathname}:data-ashlar-table-resize-widths` with `data-ashlar-persist-scope="page"`.
-- **Written when:** Once when a drag ends and the rounded comma-separated width string differs from the current attribute value.
+- **Written when:** Once when a drag or key resize ends and the rounded comma-separated width string differs from the current attribute value.
 - **Restore & invalidation:** A stored value beats an authored `data-ashlar-table-resize-widths` attribute (`persist` restores before construction). A stored value with the wrong column count or a non-number is ignored and neither rewritten nor removed. Clamping to min/max happens only when applied; the attribute keeps the stored string until the next drag ends.
 
 ---
@@ -155,8 +156,11 @@ Space is traded between a column and its right neighbor while the table width fo
 
 ### ARIA & Keyboard
 
-- Each injected handle `<span data-ashlar-table-resize-handle>` sets `role="separator"` and `aria-orientation="vertical"`.
-- Dragging is powered by `createResize` from `core/resize.js` with `touch-action: none` and `user-select: none` on the handle.
+- Each injected handle `<span data-ashlar-table-resize-handle>` is a focusable `role="separator"` with `aria-orientation="vertical"` (WAI-ARIA window splitter pattern).
+- <kbd>←</kbd> / <kbd>→</kbd> move the column edge 10px per keydown, mirrored in RTL and clamped like a drag; in `adjacent` mode the neighbour gives or takes the difference. Releasing the key or leaving the handle commits once; <kbd>Escape</kbd> while a key is down restores the widths. Arrows with a modifier key are ignored.
+- `aria-valuenow` is the column width in pixels, `aria-valuemin` / `aria-valuemax` its limits. A column without a maximum has `aria-valuemax="9007199254740991"`, because a missing value means 100. The values are refreshed after each column lock, during a resize, and when a handle receives focus.
+- `aria-label` joins `data-ashlar-table-resize-label` (fallback `Resize column`) and the first text of the header cell. `data-ashlar-table-resize-label` is live-observed, so changing it updates existing handle labels immediately. Like a sort button, the handle contributes its name to the name of its `<th>`.
+- Pointer and keys are handled by `createResize` from `core/resize.js`, with `touch-action: none` and `user-select: none` on the handle.
 
 ### Common Pitfalls & Anti-patterns
 
@@ -178,7 +182,7 @@ sequenceDiagram
 	participant Table as table
 	participant DOM as Host / colgroup
 
-	User->>Resize: pointerdown on [data-ashlar-table-resize-handle]
+	User->>Resize: pointerdown or arrow keydown on [data-ashlar-table-resize-handle]
 	alt No colgroup yet or lock-columns not yet seen
 		Resize->>Table: dispatch ashlar-table:request-relock
 		Table->>Table: unlock owned lock, clear adopted ref
@@ -186,9 +190,9 @@ sequenceDiagram
 		Resize-->>Table: fill detail.lock (storedColumnLock or fixed-layout columnLock)
 		Table->>DOM: write <colgroup>/<col> and inline layout/width
 	end
-	User->>Resize: pointermove
+	User->>Resize: pointermove or repeated keydown
 	Resize->>DOM: paint inline <col> widths and table.style.width (rAF-batched)
-	User->>Resize: pointerup
+	User->>Resize: pointerup, keyup or blur
 	Resize->>DOM: setAttribute('data-ashlar-table-resize-widths', ...)
 	DOM-->>Resize: attribute effect triggers _syncWidths
 	Resize->>Table: dispatch ashlar-table:request-relock

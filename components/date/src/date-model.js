@@ -9,6 +9,25 @@ export const KEYWORD_OPTIONS = {
 	'long datetime':   { dateStyle: 'long', timeStyle: 'short' }
 };
 
+const _formatters = {};
+
+/**
+ * One Intl.DateTimeFormat per locale and options, with the language it resolved to.
+ * An invalid locale throws on every call and is not stored.
+ * @param {string|undefined} locale
+ * @param {Intl.DateTimeFormatOptions} options
+ * @returns {{ fmt: Intl.DateTimeFormat, language: string }}
+ */
+function getFormatter(locale, options) {
+	// String(), not `|| ''`: undefined is the browser's locale, an empty string is invalid.
+	const key = String(locale) + '|' + JSON.stringify(options);
+	if (!_formatters[key]) {
+		const fmt = new Intl.DateTimeFormat(locale, options);
+		_formatters[key] = { fmt, language: fmt.resolvedOptions().locale.toLowerCase().split('-')[0] };
+	}
+	return _formatters[key];
+}
+
 /**
  * Returns Intl.DateTimeFormat options if format is a recognized keyword, or null for custom patterns.
  * @param {string} format
@@ -110,9 +129,7 @@ export function formatCustomDate(date, pattern, locale, fallback) {
 
 	let isFallbackNeeded = false;
 	try {
-		const fmt = new Intl.DateTimeFormat(locale, { month: 'long' });
-		const resolvedLocale = fmt.resolvedOptions().locale.toLowerCase().split('-')[0];
-		isFallbackNeeded = Boolean(fallback && resolvedLocale !== langPrefix);
+		isFallbackNeeded = Boolean(fallback && getFormatter(locale, { month: 'long' }).language !== langPrefix);
 	} catch (e) {
 		isFallbackNeeded = Boolean(fallback);
 	}
@@ -121,7 +138,7 @@ export function formatCustomDate(date, pattern, locale, fallback) {
 		mmmmVal = fallback.monthsLong[month];
 	} else {
 		try {
-			mmmmVal = new Intl.DateTimeFormat(locale, { month: 'long' }).format(date);
+			mmmmVal = getFormatter(locale, { month: 'long' }).fmt.format(date);
 		} catch (e) {
 			mmmmVal = String(month + 1);
 		}
@@ -131,7 +148,7 @@ export function formatCustomDate(date, pattern, locale, fallback) {
 		mmmVal = fallback.monthsShort[month];
 	} else {
 		try {
-			mmmVal = new Intl.DateTimeFormat(locale, { month: 'short' }).format(date);
+			mmmVal = getFormatter(locale, { month: 'short' }).fmt.format(date);
 		} catch (e) {
 			mmmVal = String(month + 1);
 		}
@@ -169,14 +186,13 @@ export function formatDateValue(date, format, locale, fallback) {
 	const intlOptions = getIntlDateOptions(format);
 	if (intlOptions) {
 		try {
-			const formatter = new Intl.DateTimeFormat(locale, intlOptions);
+			const formatter = getFormatter(locale, intlOptions);
 			const langPrefix = (locale || '').toLowerCase().split('-')[0];
-			const resolvedLocale = formatter.resolvedOptions().locale.toLowerCase().split('-')[0];
 
-			if (fallback && resolvedLocale !== langPrefix) {
+			if (fallback && formatter.language !== langPrefix) {
 				return formatCustomDate(date, 'dd.MM.yyyy', locale, fallback);
 			}
-			return formatter.format(date);
+			return formatter.fmt.format(date);
 		} catch (e) {
 			return formatCustomDate(date, 'dd.MM.yyyy', locale, fallback);
 		}

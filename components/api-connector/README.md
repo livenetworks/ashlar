@@ -167,16 +167,15 @@ You can trigger mutations and fetches asynchronously by dispatching standard eve
 | `ashlar-api-connector:request-bulk-delete` | `{ ids, url, idempotencyKey?, meta }` | Triggers a bulk-deletion request. |
 
 `url` is optional — when present, it replaces the connector's own `path`
-for that call (still joined with `data-ashlar-api-base-url`). For `update`,
-`delete`, and `bulk-delete`, a supplied `url` is the complete resource URL
-already carrying the id — the connector does not append the id a second
-time (create has no id to append; delete/bulk-delete currently receive no
-url in practice). `meta` is
+for that call. A relative `url` is joined with `data-ashlar-api-base-url`; an
+absolute one (`https://host/tasks`, `//host/tasks`) is used as it is. For `update`,
+`delete`, and `bulk-delete`, a supplied `url` is the complete resource URL —
+the connector appends neither the id nor `bulk-delete` to it. `meta` is
 opaque, default `null`, echoed untouched on the response.
 
 `url` is same-origin-relative by convention (it originates from a form's
-HTML `action` attribute) and always passes through the same `buildUrl()`
-join as `path` — `data-ashlar-api-base-url` still prepends when configured.
+HTML `action` attribute) and is joined like `path` — `data-ashlar-api-base-url`
+prepends when configured, except to an absolute `url`.
 
 ### Notifications (Emitted BY the connector)
 

@@ -71,7 +71,7 @@ export function keepScrollPosition(el, write) {
  * @param {HTMLElement} [config.from] - where the search for scrollers starts
  * @param {Function} config.onFrame - render; at most once per animation frame
  * @param {Function} config.onResize - the rows may have a new height; runs right before onFrame
- * @returns {{ metrics: Function, scrollBy: Function, destroy: Function }}
+ * @returns {{ metrics: Function, scrollBy: Function, schedule: Function, destroy: Function }}
  */
 export function createVirtualScroll({ host, body, from = body, onFrame, onResize }) {
 	let scrollers = [];
@@ -151,6 +151,9 @@ export function createVirtualScroll({ host, body, from = body, onFrame, onResize
 			const scroller = scrollers.find(function (s) { return s.scrollHeight > s.clientHeight; }) || window;
 			scroller.scrollBy({ top: delta, behavior: 'instant' });
 		},
+
+		// Asks for a frame after a change that neither scrolls nor resizes a box, such as rows with a new height.
+		schedule: _schedule,
 
 		destroy: function () {
 			_unfollow();

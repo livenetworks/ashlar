@@ -31,7 +31,7 @@
       "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
     },
     "core": {
-      "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
+      "sha": "95c86355a1e879996b9db825b2b52628290260b4"
     },
     "couchdb-connector": {
       "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
@@ -94,7 +94,7 @@
       "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
     },
     "list": {
-      "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
+      "sha": "95c86355a1e879996b9db825b2b52628290260b4"
     },
     "marquee": {
       "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
@@ -112,7 +112,7 @@
       "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
     },
     "persist": {
-      "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
+      "sha": "95c86355a1e879996b9db825b2b52628290260b4"
     },
     "picklist": {
       "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
@@ -160,7 +160,7 @@
       "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
     },
     "table": {
-      "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
+      "sha": "95c86355a1e879996b9db825b2b52628290260b4"
     },
     "table-coordinator": {
       "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
@@ -203,6 +203,15 @@
     },
     "theme": {
       "sha": "5a4ad9d404e110a876eac58e43ed5c0816cb048b"
+    },
+    "table-select": {
+      "sha": "95c86355a1e879996b9db825b2b52628290260b4"
+    },
+    "table-resize": {
+      "sha": "95c86355a1e879996b9db825b2b52628290260b4"
+    },
+    "table-columns": {
+      "sha": "95c86355a1e879996b9db825b2b52628290260b4"
     }
   }
 }

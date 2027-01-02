@@ -4,7 +4,7 @@ import { run, assert, BASE_URL } from './_harness.mjs';
 // components it mounts: ashlar-filter (components/ashlar-filter/src), ashlar-search (components/ashlar-search/src).
 
 const PAGE_URL = BASE_URL + 'filter.html';
-const FILTER_ROOTS = 8; // basic, cards, combo, api, table-1, table-2 (x2), table-3
+const FILTER_ROOTS = 14; // basic, cards, combo, api, table-1, table-2 (x2), table-3, query, range-docs (x5)
 
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 

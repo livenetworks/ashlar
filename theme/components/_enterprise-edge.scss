@@ -583,16 +583,19 @@ border: var(--border-width) solid var(--color-border);
 		}
 	}
 
+	// Set by the two `:has()` rules below. Read here, because a universal subject after `:has()`
+	// restyles the whole page on every DOM change.
+	.app-main>section>.app-content-wrapper>* {
+		flex-shrink: var(--_page-item-shrink, 1);
+	}
+
 	.app-main>section:has(> .app-content-wrapper > :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child):not(:has(> .app-content-wrapper > .section-card ~ :is([data-ashlar-table], [data-ashlar-table-coordinator]):last-child)) {
 		overflow: hidden;
 
 		>.app-content-wrapper {
 			flex: 1;
 			min-height: 0;
-
-			>* {
-				flex-shrink: 0;
-			}
+			--_page-item-shrink: 0;
 
 			>[data-ashlar-table-coordinator]:last-child {
 				display: flex;
@@ -675,10 +678,7 @@ border: var(--border-width) solid var(--color-border);
 			min-height: 0;
 			--split-layout-flex: 1 1 0%;
 			--split-layout-height: auto;
-
-			>* {
-				flex-shrink: 0;
-			}
+			--_page-item-shrink: 0;
 		}
 	}
 

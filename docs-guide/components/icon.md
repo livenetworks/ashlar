@@ -90,7 +90,7 @@ Always put `aria-hidden="true"` on decorative `<svg class="ashlar-icon">` elemen
 ## Common mistakes
 
 - Omitting the `ashlar-icon` class on `<svg>` → unstyled `<svg>` expands to browser defaults (300x150) → always include `class="ashlar-icon"`.
-- Using `#ashlar-icon-custom-*` without setting `window.Ashlar.iconCustomCdn` before script load → logs a warning and skips fetching → set `window.Ashlar.iconCustomCdn` in `<head>` before loading Ashlar.
+- Using `#ashlar-icon-custom-*` without setting `window.Ashlar.iconCustomCdn` before script load → skips fetching and logs a warning in dev mode → set `window.Ashlar.iconCustomCdn` in `<head>` before loading Ashlar.
 - Using `xlink:href` instead of `href` → the observer only matches `[href^="#ashlar-icon-"]` → use SVG2 `href`.
 
 ## Related

@@ -47,7 +47,7 @@ docs-guide/
 │   ├── 04-working-with-data.md      #   4. Data Store, API Connector & Data Coordinator (Local commit / Server confirmation / Sync failure)
 │   ├── 05-complete-interface.md     #   5. Stat, Data-Driven Table, Table Coordinator, Search, Filter, Sort & dataset scaling
 │   └── 06-production-ready.md       #   6. Offline API Queue, Modal bulk delete, 422 & sync errors, Debug, a11y & logout cleanup
-└── components/                      # All 67 module reference pages (1:1 with docs-mcp/components/<name>.md)
+└── components/                      # All 70 module reference pages (1:1 with docs-mcp/components/<name>.md)
     └── <name>.md                    # Keep flat in components/ for stable URLs & docs:status; group via frontmatter `category`
 ```
 
@@ -59,7 +59,7 @@ docs-guide/
 |---|---|---|
 | **`Start`** *(default for root files)* | `docs-guide/*.md` | `1` Getting started · `2` Core concepts · `3` Architecture & catalog |
 | **`Tutorial`** | `docs-guide/tutorial/*.md` | `1..6` Sequential chapters of *Building an application with Ashlar* |
-| **`UI Components`** | `docs-guide/components/*.md` | `10–19` State, overlays & feedback (`toggle`, `modal`, `popover`, `tooltip`, `confirm`, `toast`)<br>`20–29` Navigation & keyboard (`nav`, `tabs`, `link`, `external-links`, `scroll`, `scrollspy`, `key`)<br>`30–39` Forms & inputs (`form`, `validate`, `autosave`, `autoresize`, `upload`, `editor`, `picklist`, `repeater`, `slug`, `options`)<br>`40–59` Tables, lists, charts & query controls (`table`, `list`, `search`, `filter`, `sort`, `sortable`, `chart`, `progress`, `circular-progress`, `stat`)<br>`60–69` Formatting, content protection & motion (`date`, `time`, `number`, `obfuscator`, `count`, `marquee`, `reveal`, `typewriter`) |
+| **`UI Components`** | `docs-guide/components/*.md` | `10–19` State, overlays & feedback (`toggle`, `modal`, `popover`, `tooltip`, `confirm`, `toast`)<br>`20–29` Navigation & keyboard (`nav`, `tabs`, `link`, `external-links`, `scroll`, `scrollspy`, `key`)<br>`30–39` Forms & inputs (`form`, `validate`, `autosave`, `autoresize`, `upload`, `editor`, `picklist`, `repeater`, `slug`, `options`)<br>`40–59` Tables, lists, charts & query controls (`table`, `table-select`, `table-resize`, `table-columns`, `list`, `search`, `filter`, `sort`, `sortable`, `chart`, `progress`, `circular-progress`, `stat`)<br>`60–69` Formatting, content protection & motion (`date`, `time`, `number`, `obfuscator`, `count`, `marquee`, `reveal`, `typewriter`) |
 | **`Coordinators`** | `docs-guide/components/*.md` | `10–19` `accordion`, `dropdown`, `table-coordinator`, `data-coordinator`, `ui-coordinator`, `router`, `translations` |
 | **`Data & Network`** | `docs-guide/components/*.md` | `10–19` `data-store`, `api-connector`, `couchdb-connector`, `websocket-connector`, `api-queue`, `ajax`, `include`, `fill`, `persist` |
 | **`Runtime Utilities`** | `docs-guide/components/*.md` | `10–19` `core`, `helpers`, `reactive`, `positioning`, `window-cache`, `http`, `hash`, `crypto`, `icon`, `debug` |
@@ -70,7 +70,7 @@ When adding a new module, place its file at `docs-guide/components/<name>.md`, p
 
 #### A. Module reference page (`docs-guide/_templates/component.md`)
 
-Keep sections in this exact order so readers build a predictable mental map across all 67 modules:
+Keep sections in this exact order so readers build a predictable mental map across all 70 modules:
 
 1. **Frontmatter** — `title`, `summary` (1 sentence), `since`, `category`, `order`.
 2. **`# Title` + `> Summary blockquote`** (*What is it?*) — 1–2 plain-language sentences. Prefix non-UI modules explicitly (`> **Coordinator** — ...`, `> **Data infrastructure** — ...`, `> **Runtime utility (JavaScript API, not an HTML UI component)** — ...`).
